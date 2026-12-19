@@ -1701,7 +1701,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Milestone: M1
 - Priority: P0
 - Depends on: S11.01
-- Spec: SR-IMG-041, FR-TXT-027
+- Spec: SR-IMG-041, FR-TXT-027, FR-TXT-010
 - Story: As a developer, I want picture bullets and the guides of warped text in the model, so that text formatting is complete.
 - Acceptance criteria:
   1. A paragraph is never written with two bullets.
@@ -1715,3 +1715,13 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Files: src/PowerSharp/RichText/BulletValues.cs, src/PowerSharp/RichText/TextBodyProperties.cs, src/PowerSharp/RichText/TextWarp.cs
 - Done when: Both members exist and map both ways, a picture bullet counts as a use of its image, and setting a bullet replaces a kept one.
 - Tests: tests/PowerSharp.Tests/RichText/PictureBulletTests.cs and TextWarpTests.cs.
+
+#### T11.29.02 — Clone of text bodies and paragraphs
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: S
+- Depends on: T11.01.02, T11.01.03, T01.05.02
+- Spec: FR-TXT-010
+- Files: src/PowerSharp/RichText/TextBody.Clone.cs, src/PowerSharp/RichText/Paragraph.Clone.cs
+- Done when: `TextBody.Clone()` and `Paragraph.Clone()` deep-copy declared values, every kind of inline item and preserved content, give fields new identifiers, and return detached nodes that share nothing with the source.
+- Tests: tests/PowerSharp.Tests/RichText/TextCloneTests.cs has a case for each member and item kind and fails when a new member is not copied.

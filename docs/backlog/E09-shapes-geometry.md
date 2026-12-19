@@ -616,7 +616,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: M
-- Depends on: T09.08.05, T01.05.02
+- Depends on: T09.08.05, T01.05.02, T11.29.02, T09.28.01, T09.28.02
 - Spec: FR-SHP-253
 - Files: src/PowerSharp/Shapes/ShapeCloner.cs
 - Done when: `InsertClone` deep-copies a shape with descendants per chapter 09 §6.15: new IDs depth-first, names kept, relationships remapped, images deduplicated, internal connector ends rewritten and external ones detached, new creation IDs.
