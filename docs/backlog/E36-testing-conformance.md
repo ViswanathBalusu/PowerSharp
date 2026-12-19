@@ -182,7 +182,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Milestone: M0
 - Priority: P0
-- Depends on: S36.02
+- Depends on: T36.02.04, T36.02.07
 - Spec: FR-TST-090..095, FR-TST-098, FR-TST-110..120, SR-TST-004, SR-TST-010
 - Story: As the owner of goal G1, I want an automated round-trip check that accepts only documented normalizations, so that any unintended change in saved files is caught on every run.
 - Acceptance criteria:
@@ -192,7 +192,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.03.01 — Normalized XML trees
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: FR-TST-110, FR-TST-114, FR-TST-115
@@ -202,7 +202,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.03.02 — Typed value normalization and defaults tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T36.03.01
 - Spec: FR-TST-111, FR-TST-113, FR-TST-117, FR-TST-118
@@ -212,7 +212,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.03.03 — XML semantic diff
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T36.03.02
 - Spec: FR-TST-112, FR-TST-116, FR-TST-119, FR-TST-120, SR-TST-010
@@ -222,7 +222,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.03.04 — Round-trip harness runner
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T36.03.03, T36.02.04
 - Spec: FR-TST-090..093

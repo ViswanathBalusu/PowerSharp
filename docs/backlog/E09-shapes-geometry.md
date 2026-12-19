@@ -554,7 +554,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S09.06, S09.07, S08.01
+- Depends on: T09.06.03, T09.07.03, T08.01.07
 - Spec: FR-SHP-186, FR-SHP-250..259
 - Story: As a document-generation developer, I want to add, remove, clone and move shapes with PowerPoint's defaults, so that generated slides look like hand-made ones.
 - Acceptance criteria:
