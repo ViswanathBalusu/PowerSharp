@@ -465,9 +465,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: M
 - Depends on: T24.06.01
 - Spec: FR-SCN-186
-- Files: docs/rendering/3d-presets.md, src/PowerSharp.Rendering/Scene/Effects3D/LightRigPresets.cs, src/PowerSharp.Rendering/Scene/Effects3D/MaterialPresets.cs, src/PowerSharp.Rendering/Scene/Effects3D/BevelPresets.cs
-- Done when: Light rigs (every `ST_LightRigType` with every `ST_LightRigDirection`, as light direction and intensity), materials (ambient, diffuse, specular and shininess for every `ST_PresetMaterialType`) and per-preset bevel highlight and shadow strengths are authored from observation, documented next to the camera table and loaded by the three table classes.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/LightAndMaterialTests.cs (completeness over the three enumerations; the C# tables equal the tables parsed from the document).
+- Files: docs/rendering/3d-presets.md, src/PowerSharp.Rendering/Scene/Effects3D/BevelPresets.cs
+- Done when: Per-preset bevel highlight and shadow strengths are authored from observation and held by `BevelPresets`; they are documented next to the camera table together with the light rigs and materials that T10.04.05 measured, which the rendering reads from `LightRigPresets` and `MaterialPresets` of the core library.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/LightAndMaterialTests.cs (completeness over rigs, directions, materials and bevels; `LightRigPresets`, `MaterialPresets` and `BevelPresets` equal the tables parsed from the document).
 
 #### T24.06.03 — Affine camera projection
 

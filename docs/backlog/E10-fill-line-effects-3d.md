@@ -344,7 +344,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.05 — Light rig and material definitions
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T10.04.02
 - Spec: FR-FMT-186

@@ -10275,3 +10275,67 @@ static PowerSharp.Formatting.CameraPresets.Count.get -> int
 static PowerSharp.Formatting.CameraPresets.EyeDistanceScale.get -> PowerSharp.Primitives.Length
 static PowerSharp.Formatting.CameraPresets.Get(PowerSharp.Formatting.PresetCamera preset) -> PowerSharp.Formatting.CameraPresetDefinition!
 static PowerSharp.Formatting.CameraPresets.LegacyEyeMargin.get -> PowerSharp.Primitives.Length
+PowerSharp.Formatting.LightIntensity
+PowerSharp.Formatting.LightIntensity.Blue.get -> double
+PowerSharp.Formatting.LightIntensity.Blue.init -> void
+PowerSharp.Formatting.LightIntensity.Deconstruct(out double Red, out double Green, out double Blue) -> void
+PowerSharp.Formatting.LightIntensity.Equals(PowerSharp.Formatting.LightIntensity other) -> bool
+PowerSharp.Formatting.LightIntensity.Green.get -> double
+PowerSharp.Formatting.LightIntensity.Green.init -> void
+PowerSharp.Formatting.LightIntensity.LightIntensity() -> void
+PowerSharp.Formatting.LightIntensity.LightIntensity(double Red, double Green, double Blue) -> void
+PowerSharp.Formatting.LightIntensity.Red.get -> double
+PowerSharp.Formatting.LightIntensity.Red.init -> void
+PowerSharp.Formatting.LightRigDefinition
+PowerSharp.Formatting.LightRigDefinition.Ambient.get -> PowerSharp.Formatting.LightIntensity
+PowerSharp.Formatting.LightRigDefinition.Lights.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formatting.RigLight>!
+PowerSharp.Formatting.LightRigPresets
+PowerSharp.Formatting.MaterialDefinition
+PowerSharp.Formatting.MaterialDefinition.Ambient.get -> double
+PowerSharp.Formatting.MaterialDefinition.Diffuse.get -> double
+PowerSharp.Formatting.MaterialDefinition.EdgeExponent.get -> double
+PowerSharp.Formatting.MaterialDefinition.EdgeLevel.get -> double
+PowerSharp.Formatting.MaterialDefinition.EdgeOpacity.get -> double
+PowerSharp.Formatting.MaterialDefinition.EdgeStrength.get -> double
+PowerSharp.Formatting.MaterialDefinition.Emission.get -> double
+PowerSharp.Formatting.MaterialDefinition.FacingOpacity.get -> double
+PowerSharp.Formatting.MaterialDefinition.OpacityExponent.get -> double
+PowerSharp.Formatting.MaterialDefinition.Specular.get -> double
+PowerSharp.Formatting.MaterialDefinition.SpecularExponent.get -> double
+PowerSharp.Formatting.MaterialDefinition.SpecularModel.get -> PowerSharp.Formatting.SpecularModel
+PowerSharp.Formatting.MaterialDefinition.SpecularTint.get -> double
+PowerSharp.Formatting.MaterialDefinition.Whitening.get -> double
+PowerSharp.Formatting.MaterialPresets
+PowerSharp.Formatting.RigLight
+PowerSharp.Formatting.RigLight.Deconstruct(out double X, out double Y, out double Z, out PowerSharp.Formatting.LightIntensity Diffuse, out PowerSharp.Formatting.LightIntensity Specular) -> void
+PowerSharp.Formatting.RigLight.Diffuse.get -> PowerSharp.Formatting.LightIntensity
+PowerSharp.Formatting.RigLight.Diffuse.init -> void
+PowerSharp.Formatting.RigLight.Equals(PowerSharp.Formatting.RigLight other) -> bool
+PowerSharp.Formatting.RigLight.RigLight() -> void
+PowerSharp.Formatting.RigLight.RigLight(double X, double Y, double Z, PowerSharp.Formatting.LightIntensity Diffuse, PowerSharp.Formatting.LightIntensity Specular) -> void
+PowerSharp.Formatting.RigLight.Specular.get -> PowerSharp.Formatting.LightIntensity
+PowerSharp.Formatting.RigLight.Specular.init -> void
+PowerSharp.Formatting.RigLight.X.get -> double
+PowerSharp.Formatting.RigLight.X.init -> void
+PowerSharp.Formatting.RigLight.Y.get -> double
+PowerSharp.Formatting.RigLight.Y.init -> void
+PowerSharp.Formatting.RigLight.Z.get -> double
+PowerSharp.Formatting.RigLight.Z.init -> void
+PowerSharp.Formatting.SpecularModel
+PowerSharp.Formatting.SpecularModel.HalfVector = 1 -> PowerSharp.Formatting.SpecularModel
+PowerSharp.Formatting.SpecularModel.Reflection = 0 -> PowerSharp.Formatting.SpecularModel
+override PowerSharp.Formatting.LightIntensity.GetHashCode() -> int
+override PowerSharp.Formatting.RigLight.GetHashCode() -> int
+static PowerSharp.Formatting.LightIntensity.operator !=(PowerSharp.Formatting.LightIntensity left, PowerSharp.Formatting.LightIntensity right) -> bool
+static PowerSharp.Formatting.LightIntensity.operator ==(PowerSharp.Formatting.LightIntensity left, PowerSharp.Formatting.LightIntensity right) -> bool
+static PowerSharp.Formatting.LightRigPresets.Count.get -> int
+static PowerSharp.Formatting.LightRigPresets.Get(PowerSharp.Formatting.LightRigType rig) -> PowerSharp.Formatting.LightRigDefinition!
+static PowerSharp.Formatting.LightRigPresets.GetDirectionAngle(PowerSharp.Formatting.LightRigDirection direction) -> PowerSharp.Primitives.Angle
+static PowerSharp.Formatting.MaterialPresets.Count.get -> int
+static PowerSharp.Formatting.MaterialPresets.Get(PowerSharp.Formatting.PresetMaterial material) -> PowerSharp.Formatting.MaterialDefinition!
+static PowerSharp.Formatting.RigLight.operator !=(PowerSharp.Formatting.RigLight left, PowerSharp.Formatting.RigLight right) -> bool
+static PowerSharp.Formatting.RigLight.operator ==(PowerSharp.Formatting.RigLight left, PowerSharp.Formatting.RigLight right) -> bool
+~override PowerSharp.Formatting.LightIntensity.Equals(object obj) -> bool
+~override PowerSharp.Formatting.LightIntensity.ToString() -> string
+~override PowerSharp.Formatting.RigLight.Equals(object obj) -> bool
+~override PowerSharp.Formatting.RigLight.ToString() -> string
