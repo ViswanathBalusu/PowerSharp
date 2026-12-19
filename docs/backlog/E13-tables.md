@@ -1159,7 +1159,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.19.01 — Text body of table cells
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T13.01.04, T13.01.06, T11.01.08, T09.28.02
 - Spec: FR-TXT-009, FR-TBL-101, FR-TBL-430
