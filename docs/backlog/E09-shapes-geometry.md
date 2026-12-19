@@ -1893,7 +1893,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.28.02 — Text body of auto shapes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T11.01.08
 - Spec: FR-SHP-002, FR-TXT-009

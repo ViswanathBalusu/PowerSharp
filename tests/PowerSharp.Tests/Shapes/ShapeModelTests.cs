@@ -111,7 +111,8 @@ public sealed class ShapeModelTests
             Assert.IsTrue(
                 type.IsSealed || (HasModelHierarchyAttribute(type) && (type.IsAbstract || type == typeof(PowerSharp.Pictures.PictureFrame))),
                 type.Name + " (PSR001, IR-SHP-001)");
-            Assert.AreEqual(0, type.GetInterfaces().Length, type.Name + " implements an interface (ADR-0001).");
+            // ADR-0001 keeps interface-per-class out of the public model; the internal owner contract of text bodies (ITextBodyOwner, FR-TXT-009) is not part of it.
+            Assert.AreEqual(0, type.GetInterfaces().Count(static i => i.IsVisible), type.Name + " implements a public interface (ADR-0001).");
             Assert.AreEqual(
                 0,
                 type.GetConstructors(BindingFlags.Public | BindingFlags.Instance).Length,

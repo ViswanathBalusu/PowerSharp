@@ -67,9 +67,10 @@ internal static class HyperlinkTargetTracker
     /// <exception cref="ArgumentException">A link jumps to a node that does not belong to <paramref name="presentation"/>.</exception>
     internal static void ThrowIfForeignTarget(Shape shape, Presentation? presentation)
     {
-        // Most shapes have no link and no text: skip the enumerators for them, because every shape that is attached passes here.
+        // Most shapes have no link and no text: skip the enumerators for them, because every shape that is attached passes here. An
+        // auto shape or text box hosts a body, but most of them have none, and a shape without a body holds no run to look at.
         if (presentation is null
-            || (shape is not (GroupShape or ITextBodyOwner) && shape.ClickAction is null && shape.HoverAction is null))
+            || (shape is not (GroupShape or ITextBodyOwner { TextBody: not null }) && shape.ClickAction is null && shape.HoverAction is null))
         {
             return;
         }

@@ -10974,3 +10974,5 @@ PowerSharp.AgentInterface.Lint.TextRunMeasurement.FontSizePoints.get -> double
 PowerSharp.AgentInterface.Lint.TextRunMeasurement.IsBold.get -> bool
 PowerSharp.AgentInterface.Lint.TextRunMeasurement.Ref.get -> PowerSharp.AgentInterface.ElementRef!
 PowerSharp.AgentInterface.Lint.TextRunMeasurement.TextRunMeasurement(PowerSharp.AgentInterface.ElementRef! element, double fontSizePoints, bool isBold, PowerSharp.Primitives.Colors.ColorF color, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorF>! backgrounds) -> void
+PowerSharp.Shapes.AutoShape.EnsureTextBody() -> PowerSharp.RichText.TextBody!
+PowerSharp.Shapes.AutoShape.TextBody.get -> PowerSharp.RichText.TextBody?
