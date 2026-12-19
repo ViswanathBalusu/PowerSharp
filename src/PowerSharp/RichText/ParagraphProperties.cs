@@ -6,9 +6,6 @@ using PowerSharp.Primitives;
 
 namespace PowerSharp.RichText;
 
-// Owed to later tasks: Bullet.Picture(ImageReference) (a:buBlip) is added to the Bullet hierarchy when ImageReference of
-// chapter 14 exists (T14.01.02); this class holds any Bullet and needs no change for it.
-
 /// <summary>
 /// The properties of a paragraph (<c>a:pPr</c>), of the default of a list style (<c>a:defPPr</c>) or of one of its nine levels
 /// (<c>a:lvl1pPr</c> to <c>a:lvl9pPr</c>); <c>CT_TextParagraphProperties</c>, spec 11 section 3.3, FR-TXT-040 to FR-TXT-049,

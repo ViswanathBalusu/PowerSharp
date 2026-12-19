@@ -3,9 +3,12 @@
 using System.Collections;
 using System.Reflection;
 using PowerSharp.Equations;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Tests.RichText;
@@ -462,6 +465,50 @@ public sealed class TextCloneTests
         Assert.AreSame(Hyperlink.NextSlide, copied.Properties.HoverHyperlink);
     }
 
+    // ---- Picture bullets (T11.29.01) ----
+
+    [TestMethod]
+    public void BodyClone_WithoutAnImageMap_KeepsThePictureBulletsImage()
+    {
+        TextBody source = NewBody(false);
+
+        TextBody copy = source.Clone();
+
+        var bullet = (Bullet.Picture)copy.ListStyle.GetLevel(3)!.Bullet!;
+        Assert.AreEqual(s_bulletImage, bullet.Image);
+        AssertCopied(source, copy, "body");
+    }
+
+    [TestMethod]
+    public void BodyClone_WithAnImageMap_DrawsTheMappedImage_InEveryPlaceOfAPictureBullet_AndLeavesTheSourceAlone()
+    {
+        TextBody source = NewBody(false);
+        source.Paragraphs[0].Properties.Bullet = new Bullet.Picture(s_bulletImage);
+        var field = (TextField)source.Paragraphs[0].Items.OfType<TextField>().Single();
+        field.ParagraphProperties!.Bullet = new Bullet.Picture(s_bulletImage);
+        var map = new TextCloneMap(image: static image => image == s_bulletImage ? s_otherImage : null);
+
+        TextBody copy = source.Clone(map);
+
+        Assert.AreEqual(s_otherImage, ((Bullet.Picture)copy.ListStyle.GetLevel(3)!.Bullet!).Image);
+        Assert.AreEqual(s_otherImage, ((Bullet.Picture)copy.Paragraphs[0].Properties.Bullet!).Image);
+        Assert.AreEqual(s_otherImage, ((Bullet.Picture)copy.Paragraphs[0].Items.OfType<TextField>().Single().ParagraphProperties!.Bullet!).Image);
+        Assert.AreEqual(s_bulletImage, ((Bullet.Picture)source.ListStyle.GetLevel(3)!.Bullet!).Image, "The source keeps its image.");
+        Assert.IsInstanceOfType<Bullet.Character>(copy.ListStyle.GetLevel(2)!.Bullet, "Other bullets are not touched by the image map.");
+    }
+
+    [TestMethod]
+    public void BodyClone_WithAnImageMapThatHasNoCounterpart_DeclaresNoBulletInTheCopy()
+    {
+        TextBody source = NewBody(false);
+        var map = new TextCloneMap(image: static _ => null);
+
+        TextBody copy = source.Clone(map);
+
+        Assert.IsNull(copy.ListStyle.GetLevel(3)!.Bullet);
+        Assert.IsNotNull(source.ListStyle.GetLevel(3)!.Bullet);
+    }
+
     // ---- ListStyle and the body properties ----
 
     [TestMethod]
@@ -490,7 +537,8 @@ public sealed class TextCloneTests
 
         Assert.AreEqual("futureOverflow", copy.Properties.VerticalOverflowRawToken);
         Assert.AreEqual(TextVerticalOverflow.Unknown, copy.Properties.VerticalOverflow);
-        Assert.AreEqual("futureWarp", copy.Properties.WarpPresetRawToken);
+        Assert.AreEqual("futureWarp", copy.Properties.Warp!.RawToken);
+        Assert.AreEqual(TextWarpPreset.Unknown, copy.Properties.Warp.Preset);
         Assert.AreEqual(new Length(-100), copy.Properties.InsetLeft, "A negative inset of a file is kept.");
     }
 
@@ -498,6 +546,14 @@ public sealed class TextCloneTests
 
     // A body that declares every member of every node type of the text model, with two paragraphs. With tokens it declares the values
     // that the schema does not list (kept with their raw tokens) in place of the schema members, and is clean; without, it is dirty.
+    private static readonly ImageReference s_bulletImage = new(BlobId.Compute("bullet bytes"u8), "image/png", "/ppt/media/image1.png");
+    private static readonly ImageReference s_otherImage = new(BlobId.Compute("other bytes"u8), "image/png", "/ppt/media/image2.png");
+
+    private static GeometryGuide WarpGuide()
+    {
+        return new GeometryGuide("adj", GuideFormula.Parse("val 5000", "adj"));
+    }
+
     private static TextBody NewBody(bool tokens)
     {
         var body = new TextBody();
@@ -507,6 +563,8 @@ public sealed class TextCloneTests
         {
             DeclareParagraphProperties(body.ListStyle.GetOrCreateLevel(level), tokens);
         }
+
+        body.ListStyle.GetOrCreateLevel(3).Bullet = new Bullet.Picture(s_bulletImage);
 
         Paragraph first = body.Paragraphs[0];
         DeclareParagraphProperties(first.Properties, tokens);
@@ -644,7 +702,7 @@ public sealed class TextCloneTests
             properties.SetVerticalTypeToken("futureVertical");
             properties.SetWrapToken("futureWrap");
             properties.SetAnchorToken("futureAnchor");
-            properties.SetWarpPresetToken("futureWarp");
+            properties.Warp = TextWarp.FromToken("futureWarp", [WarpGuide()]);
             properties.LoadInsets(new Length(-100), new Length(10), new Length(20), new Length(30));
             properties.Autofit = new Autofit.Shape();
         }
@@ -655,7 +713,7 @@ public sealed class TextCloneTests
             properties.VerticalType = VerticalTextKind.Vertical;
             properties.Wrap = TextWrapping.Square;
             properties.Anchor = TextAnchor.Center;
-            properties.WarpPreset = TextWarpPreset.ArchUp;
+            properties.Warp = new TextWarp(TextWarpPreset.ArchUp, [WarpGuide()]);
             properties.InsetLeft = new Length(91_440);
             properties.InsetTop = new Length(45_720);
             properties.InsetRight = new Length(91_441);

@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -44,7 +46,7 @@ internal delegate bool RunPropertiesElementWriter(PptxXmlWriter writer, Preserve
 /// <para>
 /// <b>Children.</b> In the order of SR-TXT-051: <c>a:lnSpc</c>, <c>a:spcBef</c>, <c>a:spcAft</c> (each in the form that was declared, <c>a:spcPct</c> with the percentage, <c>a:spcPts</c> with
 /// 1/100 point), the bullet colour, size, typeface and kind, <c>a:tabLst</c>, <c>a:defRPr</c>, the preserved content in the gaps where it sat (an <c>a:buBlip</c> that the reader kept stays
-/// where the kind group is; SR-TXT-164) and the extension list last (SR-TXT-056). An <c>a:buAutoNum</c> gets <c>startAt</c> only when it is not 1, because the model cannot tell an absent <c>startAt</c> from 1
+/// where the kind group is, unless the properties declare a bullet, which replaces it so that no paragraph gets two bullets; SR-TXT-164) and the extension list last (SR-TXT-056). A <see cref="Bullet.Picture"/> is written as <c>a:buBlip</c> through the <see cref="IBlipWriteHost"/> that the caller passes (<see cref="PictureBulletMapping"/>); without a host, or when the save does not write its image, no kind element is written. An <c>a:buAutoNum</c> gets <c>startAt</c> only when it is not 1, because the model cannot tell an absent <c>startAt</c> from 1
 /// (SR-TXT-061). Every tab is written with <c>pos</c> and <c>algn</c> (SR-TXT-052); of more than 32 tabs the first 32 are written and PS1104 is reported (SR-TXT-054).
 /// </para>
 /// <para>
@@ -77,7 +79,8 @@ internal static class ParagraphPropertiesWriter
     /// <param name="defaultRunProperties">The writer of <c>a:defRPr</c>, or <see langword="null"/> to write none.</param>
     /// <param name="extensionLayout">The order of the extensions as read, or <see langword="null"/>.</param>
     /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
-    /// <exception cref="ArgumentNullException">An argument other than <paramref name="emitter"/>, <paramref name="defaultRunProperties"/> and <paramref name="extensionLayout"/> is <see langword="null"/>.</exception>
+    /// <param name="images">The part that is written, for the image of a picture bullet, or <see langword="null"/> to write none.</param>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="emitter"/>, <paramref name="defaultRunProperties"/>, <paramref name="extensionLayout"/> and <paramref name="images"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The emitter has not written its root, or a payload was not planned.</exception>
     public static void Write(
         PptxXmlWriter writer,
@@ -88,7 +91,8 @@ internal static class ParagraphPropertiesWriter
         PreservedXmlEmitter? emitter = null,
         RunPropertiesElementWriter? defaultRunProperties = null,
         ExtensionListLayout? extensionLayout = null,
-        string prefix = DrawingColorWriter.DefaultPrefix)
+        string prefix = DrawingColorWriter.DefaultPrefix,
+        IBlipWriteHost? images = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(scope);
@@ -101,14 +105,15 @@ internal static class ParagraphPropertiesWriter
         WriteAttributes(writer, source);
         _ = emitter?.WriteAttributes(writer.Writer, source);
 
-        var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
+        // A bullet that the properties declare replaces the a:buBlip that the reader kept: a paragraph is never written with two bullets.
+        var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source, source.Bullet is null ? null : static payload => IsKeptPictureBullet(payload));
         WriteSpacing(writer, prefix, "lnSpc", source.LineSpacing, source, gaps);
         WriteSpacing(writer, prefix, "spcBef", source.SpaceBefore, source, gaps);
         WriteSpacing(writer, prefix, "spcAft", source.SpaceAfter, source, gaps);
         WriteBulletColor(writer, prefix, source.BulletColor, gaps);
         WriteBulletSize(writer, prefix, source.BulletSize, source, gaps);
         WriteBulletFont(writer, prefix, source.BulletFont, gaps);
-        WriteBullet(writer, prefix, source.Bullet, source, gaps);
+        WriteBullet(writer, prefix, source.Bullet, source, gaps, images);
         WriteTabs(writer, scope, partName, prefix, elementName, source.TabStops, gaps);
         if (defaultRunProperties is not null)
         {
@@ -260,7 +265,16 @@ internal static class ParagraphPropertiesWriter
         gaps.ChildWritten();
     }
 
-    private static void WriteBullet(PptxXmlWriter writer, string prefix, Bullet? value, ParagraphProperties source, TextWriteSupport.ChildGaps gaps)
+    // The a:buBlip that the reader kept as raw XML, because it had no host for the images or the image led nowhere.
+    private static bool IsKeptPictureBullet(PreservedPayload payload)
+    {
+        return payload.Kind == PreservedKind.Element
+            && string.Equals(payload.LocalName, "buBlip", StringComparison.Ordinal)
+            && (string.Equals(payload.NamespaceUri, OoxmlNamespaces.DrawingMlTransitional, StringComparison.Ordinal)
+                || string.Equals(payload.NamespaceUri, OoxmlNamespaces.DrawingMlStrict, StringComparison.Ordinal));
+    }
+
+    private static void WriteBullet(PptxXmlWriter writer, string prefix, Bullet? value, ParagraphProperties source, TextWriteSupport.ChildGaps gaps, IBlipWriteHost? images)
     {
         if (value is null)
         {
@@ -268,6 +282,16 @@ internal static class ParagraphPropertiesWriter
         }
 
         gaps.BeforeChild();
+        if (value is Bullet.Picture picture)
+        {
+            if (PictureBulletMapping.Write(writer, prefix, picture, images))
+            {
+                gaps.ChildWritten();
+            }
+
+            return;
+        }
+
         switch (value)
         {
             case Bullet.Character character:

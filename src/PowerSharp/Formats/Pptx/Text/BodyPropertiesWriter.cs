@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives;
@@ -28,10 +27,9 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// Unknown attributes that the reader kept are written after the known ones, at the attributes anchor (SR-TXT-163).
 /// </para>
 /// <para>
-/// <b>Children.</b> In the order of SR-TXT-020: the warp (<c>a:prstTxWarp</c>, with an <c>a:avLst</c> that holds the guides in the order they were given, empty when there are none, as
+/// <b>Children.</b> In the order of SR-TXT-020: the warp (<c>a:prstTxWarp</c>, with an <c>a:avLst</c> that holds the adjustments of <see cref="TextBodyProperties.Warp"/> in the order they were given, empty when there are none, as
 /// PowerPoint writes it), the autofit choice (<c>a:normAutofit</c> with <c>fontScale</c> and <c>lnSpcReduction</c> only when declared), then the preserved content that sits there
-/// (<c>a:scene3d</c>, <c>a:sp3d</c>, <c>a:flatTx</c>, unknown children; SR-TXT-164) and the extension list last (SR-TXT-028). The warp guides come from the caller because
-/// <see cref="TextBodyProperties"/> has no slot for them yet (see <see cref="BodyPropertiesReadResult"/>); without a declared warp they are not written.
+/// (<c>a:scene3d</c>, <c>a:sp3d</c>, <c>a:flatTx</c>, unknown children; SR-TXT-164) and the extension list last (SR-TXT-028). The preset of an unknown token is written back as the raw token that was read (SR-TXT-025).
 /// </para>
 /// <para>
 /// <b>Preserved content.</b> It needs an emitter that has planned the payloads of <c>source</c> and written the root of the part; without one it is dropped, as the reader drops it
@@ -56,7 +54,6 @@ internal static class BodyPropertiesWriter
     /// <param name="writer">The part writer, with the text body element open.</param>
     /// <param name="source">The properties to write.</param>
     /// <param name="emitter">The emitter of the part, which has planned the payloads of <paramref name="source"/> and written the root, or <see langword="null"/> to drop preserved content.</param>
-    /// <param name="warpGuides">The adjustment guides of the warp, in file order, as <see cref="BodyPropertiesReadResult.WarpGuides"/> gave them, or <see langword="null"/> for none.</param>
     /// <param name="extensionLayout">The order of the extensions as read, or <see langword="null"/>.</param>
     /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/>, <paramref name="source"/> or <paramref name="prefix"/> is <see langword="null"/>.</exception>
@@ -65,7 +62,6 @@ internal static class BodyPropertiesWriter
         PptxXmlWriter writer,
         TextBodyProperties source,
         PreservedXmlEmitter? emitter = null,
-        IReadOnlyList<GeometryGuide>? warpGuides = null,
         ExtensionListLayout? extensionLayout = null,
         string prefix = DrawingColorWriter.DefaultPrefix)
     {
@@ -78,7 +74,7 @@ internal static class BodyPropertiesWriter
         _ = emitter?.WriteAttributes(writer.Writer, source);
 
         var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
-        if (WriteWarp(writer, prefix, source, warpGuides, gaps))
+        if (WriteWarp(writer, prefix, source, gaps))
         {
             gaps.ChildWritten();
         }
@@ -145,10 +141,10 @@ internal static class BodyPropertiesWriter
         }
     }
 
-    // Writes the warp when the properties declare a preset; returns whether it was written.
-    private static bool WriteWarp(PptxXmlWriter writer, string prefix, TextBodyProperties source, IReadOnlyList<GeometryGuide>? guides, TextWriteSupport.ChildGaps gaps)
+    // Writes the warp when the properties declare one; returns whether it was written.
+    private static bool WriteWarp(PptxXmlWriter writer, string prefix, TextBodyProperties source, TextWriteSupport.ChildGaps gaps)
     {
-        if (source.WarpPreset is not { } preset || TextWriteSupport.TokenOf(TextTokens.WarpPreset, preset, source.WarpPresetRawToken) is not { } token)
+        if (source.Warp is not { } warp || TextWriteSupport.TokenOf(TextTokens.WarpPreset, warp.Preset, warp.RawToken) is not { } token)
         {
             return false;
         }
@@ -157,15 +153,12 @@ internal static class BodyPropertiesWriter
         writer.StartElement(prefix, PrstTxWarp, s_warpOrder);
         writer.WriteAttribute("prst", token);
         writer.StartElement(prefix, AvLst);
-        if (guides is not null)
+        foreach (GeometryGuide guide in warp.Adjustments)
         {
-            foreach (GeometryGuide guide in guides)
-            {
-                writer.StartElement(prefix, "gd", s_guideOrder);
-                writer.WriteAttribute("name", guide.Name);
-                writer.WriteAttribute("fmla", guide.Formula.Text);
-                writer.EndElement();
-            }
+            writer.StartElement(prefix, "gd", s_guideOrder);
+            writer.WriteAttribute("name", guide.Name);
+            writer.WriteAttribute("fmla", guide.Formula.Text);
+            writer.EndElement();
         }
 
         writer.EndElement();

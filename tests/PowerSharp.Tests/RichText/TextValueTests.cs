@@ -717,9 +717,9 @@ public sealed class TextValueTests
     }
 
     [TestMethod]
-    public void BulletHierarchy_IsClosedOverNoneCharacterAndAutoNumber()
+    public void BulletHierarchy_IsClosedOverNoneCharacterAutoNumberAndPicture()
     {
-        AssertClosed(typeof(Bullet), typeof(Bullet.None), typeof(Bullet.Character), typeof(Bullet.AutoNumber));
+        AssertClosed(typeof(Bullet), typeof(Bullet.None), typeof(Bullet.Character), typeof(Bullet.AutoNumber), typeof(Bullet.Picture));
     }
 
     [TestMethod]
@@ -747,6 +747,7 @@ public sealed class TextValueTests
             Bullet.None => "none",
             Bullet.Character c => "char:" + c.Char,
             Bullet.AutoNumber a => "auto:" + a.StartAt.ToString(CultureInfo.InvariantCulture),
+            Bullet.Picture => "picture",
             _ => throw new InvalidOperationException("Unhandled bullet " + bullet.GetType().Name),
         };
     }

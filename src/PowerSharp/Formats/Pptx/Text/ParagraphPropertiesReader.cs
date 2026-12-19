@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -47,8 +48,7 @@ internal delegate void RunPropertiesElementReader(PptxReadContext context, PptxP
 /// <para>
 /// <b>Bullets.</b> The four groups (colour, size, typeface, kind) are read independently (FR-TXT-060). When two choices of one group are present the first stays and the others are dropped with
 /// PS1103 (SR-TXT-064). A colour is read with the colour reader of chapter 04; <c>a:buAutoNum</c> without <c>type</c>, <c>a:buChar</c> without <c>char</c> and a bullet size without <c>val</c> are not usable and
-/// declare nothing (PS1103 or PS0410). <c>a:buBlip</c> becomes <c>Bullet.Picture</c> through the image collection once chapter 14 provides <c>ImageReference</c> (T14.01.02); until then the element is kept as raw
-/// XML with its relationship reference, and it still takes the place of the kind group, so that a later choice of the group is a duplicate.
+/// declare nothing (PS1103 or PS0410). <c>a:buBlip</c> becomes <see cref="Bullet.Picture"/> when the caller passes the image host of the part: the image is the one that the relationship of <c>a:blip@r:embed</c> leads to, and the element is kept as raw XML in the state of the bullet, so that the effects and extensions inside the blip are written back (see <see cref="PictureBulletMapping"/>); an identifier that leads to no image is reported with the missing-image diagnostic of the host (PS1003 by default) and the element is kept as raw XML as an unknown child. Without a host the element is kept as raw XML with its relationship reference. In every case it takes the place of the kind group, so that a later choice of the group is a duplicate.
 /// </para>
 /// <para>
 /// <b>Tabs.</b> <c>a:tabLst</c> is a declared list, empty for <c>&lt;a:tabLst/&gt;</c>, and absent means <see langword="null"/> (SR-TXT-053). An absent <c>pos</c> reads as 0 and an absent <c>algn</c> as left; the
@@ -87,6 +87,7 @@ internal static class ParagraphPropertiesReader
     /// <param name="target">The properties that receive the declared values; the members that the element does not declare keep their value.</param>
     /// <param name="recorder">The recorder of the part, which keeps what no mapper reads on <paramref name="target"/>, or <see langword="null"/> to drop it.</param>
     /// <param name="defaultRunProperties">The reader of <c>a:defRPr</c>, or <see langword="null"/> to keep the element as raw XML.</param>
+    /// <param name="images">The part that holds the element, for the image of a picture bullet (<c>a:buBlip</c>), or <see langword="null"/> to keep <c>a:buBlip</c> as raw XML.</param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="reader"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of an element.</exception>
     public static void Read(
@@ -94,7 +95,8 @@ internal static class ParagraphPropertiesReader
         PptxPartReader reader,
         ParagraphProperties target,
         PreservedXmlRecorder? recorder = null,
-        RunPropertiesElementReader? defaultRunProperties = null)
+        RunPropertiesElementReader? defaultRunProperties = null,
+        IBlipReadHost? images = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
@@ -119,7 +121,7 @@ internal static class ParagraphPropertiesReader
             return;
         }
 
-        var children = new ChildState(context, reader, values, target, recorder, defaultRunProperties, parent, tracker);
+        var children = new ChildState(context, reader, values, target, recorder, defaultRunProperties, images, parent, tracker);
         int index = 0;
         while (reader.Read())
         {
@@ -254,6 +256,7 @@ internal static class ParagraphPropertiesReader
         private readonly ParagraphProperties _target;
         private readonly PreservedXmlRecorder? _recorder;
         private readonly RunPropertiesElementReader? _defaultRunProperties;
+        private readonly IBlipReadHost? _images;
         private readonly TextReadSupport.ParentElement _parent;
         private readonly TextReadSupport.ChildTracker _tracker;
 
@@ -274,6 +277,7 @@ internal static class ParagraphPropertiesReader
             ParagraphProperties target,
             PreservedXmlRecorder? recorder,
             RunPropertiesElementReader? defaultRunProperties,
+            IBlipReadHost? images,
             TextReadSupport.ParentElement parent,
             TextReadSupport.ChildTracker tracker)
         {
@@ -283,6 +287,7 @@ internal static class ParagraphPropertiesReader
             _target = target;
             _recorder = recorder;
             _defaultRunProperties = defaultRunProperties;
+            _images = images;
             _parent = parent;
             _tracker = tracker;
         }
@@ -551,9 +556,14 @@ internal static class ParagraphPropertiesReader
             {
                 bullet = ReadAutoNumber();
             }
+            else if (_images is not null)
+            {
+                ReadPictureBullet(index, _images);
+                return;
+            }
             else
             {
-                // a:buBlip: Bullet.Picture needs the image collection of chapter 14; the element is kept as raw XML in the meantime.
+                // a:buBlip without a host that knows the images of the part: the element is kept as raw XML with its relationship reference.
                 TextReadSupport.Preserve(_recorder, _reader, _parent, index);
                 return;
             }
@@ -563,6 +573,48 @@ internal static class ParagraphPropertiesReader
                 _target.Bullet = bullet;
                 _tracker.Add(index);
             }
+        }
+
+        // a:buBlip with a host: the image of its blip becomes Bullet.Picture. The element is first kept as raw XML as an unknown child would be, which the bullet then takes over (it holds the
+        // raw XML in its state); an element whose image leads nowhere stays kept and the bullet is not set.
+        private void ReadPictureBullet(int index, IBlipReadHost images)
+        {
+            string? xml;
+            PreservedPayload? kept = null;
+            if (_recorder is null)
+            {
+                xml = _reader.ReadRawElement(out _);
+            }
+            else
+            {
+                int before = _target.PreservedOrNull?.Count ?? 0;
+                TextReadSupport.Preserve(_recorder, _reader, _parent, index);
+                if (_target.PreservedOrNull is { } content && content.Count > before)
+                {
+                    kept = content[content.Count - 1];
+                }
+
+                xml = kept?.Text;
+            }
+
+            if (xml is null)
+            {
+                return;
+            }
+
+            if (PictureBulletMapping.Read(xml, images, _target, out string? embedId) is { } picture)
+            {
+                if (kept is not null)
+                {
+                    _ = _target.Preserved.Remove(kept);
+                }
+
+                _target.Bullet = picture;
+                _tracker.Add(index);
+                return;
+            }
+
+            _reader.Report(images.MissingImageDescriptor, default, string.Concat("blip-embed:", embedId ?? string.Empty));
         }
 
         private Bullet.Character? ReadCharacterBullet()

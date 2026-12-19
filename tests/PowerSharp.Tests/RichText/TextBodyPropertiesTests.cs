@@ -47,11 +47,10 @@ public sealed class TextBodyPropertiesTests
         Assert.IsNull(properties.ForceAntialias);
         Assert.IsNull(properties.Upright);
         Assert.IsNull(properties.CompatibleLineSpacing);
-        Assert.IsNull(properties.WarpPreset);
+        Assert.IsNull(properties.Warp);
         Assert.IsNull(properties.Autofit);
         Assert.IsNull(properties.VerticalOverflowRawToken);
         Assert.IsNull(properties.AnchorRawToken);
-        Assert.IsNull(properties.WarpPresetRawToken);
         Assert.IsFalse(properties.HasPreserved);
     }
 
@@ -256,21 +255,21 @@ public sealed class TextBodyPropertiesTests
     }
 
     [TestMethod]
-    public void WarpPreset_TextNoShapeIsADeclaredWarpAndDiffersFromNoWarp()
+    public void Warp_TextNoShapeIsADeclaredWarpAndDiffersFromNoWarp()
     {
         var properties = new TextBodyProperties();
-        Assert.IsNull(properties.WarpPreset);
+        Assert.IsNull(properties.Warp);
 
-        properties.WarpPreset = TextWarpPreset.NoShape;
+        properties.Warp = new TextWarp(TextWarpPreset.NoShape);
 
-        Assert.IsNotNull(properties.WarpPreset);
-        Assert.AreEqual(TextWarpPreset.NoShape, properties.WarpPreset);
+        Assert.IsNotNull(properties.Warp);
+        Assert.AreEqual(TextWarpPreset.NoShape, properties.Warp.Preset);
 
-        properties.WarpPreset = TextWarpPreset.ArchUp;
-        Assert.AreEqual(TextWarpPreset.ArchUp, properties.WarpPreset);
+        properties.Warp = new TextWarp(TextWarpPreset.ArchUp);
+        Assert.AreEqual(TextWarpPreset.ArchUp, properties.Warp.Preset);
 
-        properties.WarpPreset = null;
-        Assert.IsNull(properties.WarpPreset);
+        properties.Warp = null;
+        Assert.IsNull(properties.Warp);
     }
 
     [TestMethod]
@@ -283,7 +282,7 @@ public sealed class TextBodyPropertiesTests
         properties.SetVerticalTypeToken("vertX");
         properties.SetWrapToken("Square");
         properties.SetAnchorToken("middle");
-        properties.SetWarpPresetToken("textFuture");
+        properties.Warp = TextWarp.FromToken("textFuture", []);
 
         Assert.AreEqual(TextVerticalOverflow.Unknown, properties.VerticalOverflow);
         Assert.AreEqual("fancy", properties.VerticalOverflowRawToken);
@@ -295,17 +294,17 @@ public sealed class TextBodyPropertiesTests
         Assert.AreEqual("Square", properties.WrapRawToken);
         Assert.AreEqual(TextAnchor.Unknown, properties.Anchor);
         Assert.AreEqual("middle", properties.AnchorRawToken);
-        Assert.AreEqual(TextWarpPreset.Unknown, properties.WarpPreset);
-        Assert.AreEqual("textFuture", properties.WarpPresetRawToken);
+        Assert.AreEqual(TextWarpPreset.Unknown, properties.Warp!.Preset);
+        Assert.AreEqual("textFuture", properties.Warp.RawToken);
 
         properties.SetAnchorToken("ctr");
-        properties.WarpPreset = TextWarpPreset.Plain;
+        properties.Warp = properties.Warp! with { Preset = TextWarpPreset.Plain };
         properties.Wrap = null;
 
         Assert.AreEqual(TextAnchor.Center, properties.Anchor);
         Assert.IsNull(properties.AnchorRawToken);
-        Assert.AreEqual(TextWarpPreset.Plain, properties.WarpPreset);
-        Assert.IsNull(properties.WarpPresetRawToken);
+        Assert.AreEqual(TextWarpPreset.Plain, properties.Warp.Preset);
+        Assert.IsNull(properties.Warp.RawToken);
         Assert.IsNull(properties.Wrap);
         Assert.IsNull(properties.WrapRawToken);
     }
@@ -317,15 +316,14 @@ public sealed class TextBodyPropertiesTests
 
         ArgumentException unknown = Assert.ThrowsExactly<ArgumentException>(() => properties.Anchor = TextAnchor.Unknown);
         Assert.AreEqual("value", unknown.ParamName);
-        Assert.ThrowsExactly<ArgumentException>(() => properties.WarpPreset = TextWarpPreset.Unknown);
         Assert.ThrowsExactly<ArgumentException>(() => properties.VerticalOverflow = TextVerticalOverflow.Unknown);
         Assert.ThrowsExactly<ArgumentException>(() => properties.HorizontalOverflow = TextHorizontalOverflow.Unknown);
         Assert.ThrowsExactly<ArgumentException>(() => properties.VerticalType = VerticalTextKind.Unknown);
         Assert.ThrowsExactly<ArgumentException>(() => properties.Wrap = TextWrapping.Unknown);
         Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => properties.Anchor = (TextAnchor)99);
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => properties.WarpPreset = (TextWarpPreset)(-1));
+        Assert.ThrowsExactly<ArgumentException>(() => new TextWarp(TextWarpPreset.Unknown));
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new TextWarp((TextWarpPreset)(-1)));
         Assert.IsNull(properties.Anchor);
-        Assert.IsNull(properties.WarpPreset);
     }
 
     [TestMethod]
@@ -355,7 +353,7 @@ public sealed class TextBodyPropertiesTests
         properties.Autofit = new Autofit.Normal(Ratio.FromPercent(80));
         properties.SetAnchorToken("odd");
         properties.SetAnchorToken("odd");
-        properties.WarpPreset = TextWarpPreset.NoShape;
+        properties.Warp = new TextWarp(TextWarpPreset.NoShape);
         properties.LoadInsets(new Length(-1), null, null, null);
         properties.LoadInsets(new Length(-1), null, null, null);
 

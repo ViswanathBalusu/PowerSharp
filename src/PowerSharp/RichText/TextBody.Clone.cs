@@ -132,15 +132,7 @@ internal static class TextBodyPropertiesCloning
         target.ForceAntialias = source.ForceAntialias;
         target.Upright = source.Upright;
         target.CompatibleLineSpacing = source.CompatibleLineSpacing;
-        if (source.WarpPresetRawToken is { } warpPreset)
-        {
-            target.SetWarpPresetToken(warpPreset);
-        }
-        else
-        {
-            target.WarpPreset = source.WarpPreset;
-        }
-
+        target.Warp = source.Warp;
         target.Autofit = source.Autofit;
         TextCloning.CopyPreserved(source, target, map);
     }

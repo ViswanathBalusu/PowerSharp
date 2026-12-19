@@ -36,13 +36,12 @@ public sealed class BodyPropertiesWriteTests
 
     private static string Write(
         TextBodyProperties source,
-        IReadOnlyList<GeometryGuide>? guides = null,
         OoxmlConformance conformance = OoxmlConformance.Transitional,
         bool withEmitter = true)
     {
         var sink = new RecordingDiagnosticsSink();
         string xml = TextPropertiesWriteHarness.Run(
-            (writer, emitter, _) => BodyPropertiesWriter.Write(writer, source, withEmitter ? emitter : null, guides),
+            (writer, emitter, _) => BodyPropertiesWriter.Write(writer, source, withEmitter ? emitter : null),
             sink,
             [source],
             conformance);
@@ -50,11 +49,11 @@ public sealed class BodyPropertiesWriteTests
         return TextPropertiesWriteHarness.WithoutDeclarations(xml);
     }
 
-    private static TextBodyProperties Read(string bodyPr, out IReadOnlyList<GeometryGuide> guides, ConformanceClass conformance = ConformanceClass.Transitional)
+    private static TextBodyProperties Read(string bodyPr, ConformanceClass conformance = ConformanceClass.Transitional)
     {
         using TextReadHarness harness = new(bodyPr, conformance);
         var target = new TextBodyProperties();
-        guides = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder).WarpGuides;
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
         return target;
     }
@@ -62,11 +61,11 @@ public sealed class BodyPropertiesWriteTests
     // Reads a fixture, writes it and reads the written text; both reads must give the same model, and the written text is returned.
     private static string RoundTrip(string bodyPr)
     {
-        TextBodyProperties first = Read(bodyPr, out IReadOnlyList<GeometryGuide> firstGuides);
-        string written = Write(first, firstGuides);
-        TextBodyProperties second = Read(written, out IReadOnlyList<GeometryGuide> secondGuides);
-        Assert.AreEqual(Dump(first, firstGuides), Dump(second, secondGuides), "Written: " + written);
-        Assert.AreEqual(written, Write(second, secondGuides), "A second write differs.");
+        TextBodyProperties first = Read(bodyPr);
+        string written = Write(first);
+        TextBodyProperties second = Read(written);
+        Assert.AreEqual(Dump(first), Dump(second), "Written: " + written);
+        Assert.AreEqual(written, Write(second), "A second write differs.");
         return written;
     }
 
@@ -76,7 +75,7 @@ public sealed class BodyPropertiesWriteTests
     }
 
     // Every declared member of the properties, the raw tokens, the guides and the preserved content (with its anchors), in one text.
-    private static string Dump(TextBodyProperties p, IReadOnlyList<GeometryGuide> guides)
+    private static string Dump(TextBodyProperties p)
     {
         string autofit = p.Autofit switch
         {
@@ -107,8 +106,8 @@ public sealed class BodyPropertiesWriteTests
             "forceAA=" + p.ForceAntialias,
             "upright=" + p.Upright,
             "compatLnSpc=" + p.CompatibleLineSpacing,
-            "warp=" + p.WarpPreset + "/" + p.WarpPresetRawToken,
-            "guides=" + string.Join(",", guides.Select(static g => g.Name + ":" + g.Formula.Text)),
+            "warp=" + p.Warp?.Preset + "/" + p.Warp?.RawToken,
+            "guides=" + string.Join(",", (p.Warp?.Adjustments ?? []).Select(static g => g.Name + ":" + g.Formula.Text)),
             "autofit=" + autofit,
             "preserved=" + preserved);
     }
@@ -324,12 +323,12 @@ public sealed class BodyPropertiesWriteTests
     [TestMethod]
     public void Warp_WithGuides_WritesThemInTheOrderGiven()
     {
-        var source = new TextBodyProperties { WarpPreset = TextWarpPreset.Wave2 };
         GeometryGuide[] guides = [Guide("adj2", "val 0"), Guide("adj1", "val 12500")];
+        var source = new TextBodyProperties { Warp = new TextWarp(TextWarpPreset.Wave2, guides) };
 
         Assert.AreEqual(
             "<a:bodyPr><a:prstTxWarp prst=\"textWave2\"><a:avLst><a:gd name=\"adj2\" fmla=\"val 0\" /><a:gd name=\"adj1\" fmla=\"val 12500\" /></a:avLst></a:prstTxWarp></a:bodyPr>",
-            Write(source, guides));
+            Write(source));
     }
 
     [TestMethod]
@@ -337,13 +336,7 @@ public sealed class BodyPropertiesWriteTests
     {
         Assert.AreEqual(
             "<a:bodyPr><a:prstTxWarp prst=\"textNoShape\"><a:avLst /></a:prstTxWarp></a:bodyPr>",
-            Write(new TextBodyProperties { WarpPreset = TextWarpPreset.NoShape }));
-    }
-
-    [TestMethod]
-    public void Guides_WithoutADeclaredWarp_AreNotWritten()
-    {
-        Assert.AreEqual("<a:bodyPr />", Write(new TextBodyProperties(), [Guide("adj1", "val 1")]));
+            Write(new TextBodyProperties { Warp = new TextWarp(TextWarpPreset.NoShape) }));
     }
 
     [TestMethod]
@@ -372,7 +365,7 @@ public sealed class BodyPropertiesWriteTests
 
         foreach (string token in tokens)
         {
-            TextBodyProperties read = Read("<a:bodyPr><a:prstTxWarp prst=\"" + token + "\"><a:avLst/></a:prstTxWarp></a:bodyPr>", out _);
+            TextBodyProperties read = Read("<a:bodyPr><a:prstTxWarp prst=\"" + token + "\"><a:avLst/></a:prstTxWarp></a:bodyPr>");
 
             Assert.AreEqual(
                 "<a:bodyPr><a:prstTxWarp prst=\"" + token + "\"><a:avLst /></a:prstTxWarp></a:bodyPr>",
@@ -424,8 +417,8 @@ public sealed class BodyPropertiesWriteTests
     [TestMethod]
     public void PreservedContent_BehindARemovedChild_IsStillWrittenAfterTheChildrenThatRemain()
     {
-        TextBodyProperties source = Read("<a:bodyPr><a:prstTxWarp prst=\"textPlain\"/><a:noAutofit/><a:scene3d><a:camera prst=\"orthographicFront\"/></a:scene3d></a:bodyPr>", out _);
-        source.WarpPreset = null;
+        TextBodyProperties source = Read("<a:bodyPr><a:prstTxWarp prst=\"textPlain\"/><a:noAutofit/><a:scene3d><a:camera prst=\"orthographicFront\"/></a:scene3d></a:bodyPr>");
+        source.Warp = null;
 
         string written = Write(source);
 
@@ -458,8 +451,7 @@ public sealed class BodyPropertiesWriteTests
     public void WithoutAnEmitter_PreservedContentIsDropped_AndTheKnownContentIsWritten()
     {
         TextBodyProperties source = Read(
-            "<a:bodyPr foo=\"1\" anchor=\"b\"><x:first/><a:noAutofit/><a:scene3d><a:camera prst=\"orthographicFront\"/></a:scene3d>" + ExtLst + "</a:bodyPr>",
-            out _);
+            "<a:bodyPr foo=\"1\" anchor=\"b\"><x:first/><a:noAutofit/><a:scene3d><a:camera prst=\"orthographicFront\"/></a:scene3d>" + ExtLst + "</a:bodyPr>");
         Assert.IsTrue(source.HasPreserved);
 
         Assert.AreEqual("<a:bodyPr anchor=\"b\"><a:noAutofit /></a:bodyPr>", Write(source, withEmitter: false));
@@ -487,7 +479,7 @@ public sealed class BodyPropertiesWriteTests
     [TestMethod]
     public void TheSameModel_WritesTheSameBytes()
     {
-        TextBodyProperties source = Read("<a:bodyPr wrap=\"none\" x:n=\"1\"><a:noAutofit/><x:late/>" + ExtLst + "</a:bodyPr>", out _);
+        TextBodyProperties source = Read("<a:bodyPr wrap=\"none\" x:n=\"1\"><a:noAutofit/><x:late/>" + ExtLst + "</a:bodyPr>");
 
         Assert.AreEqual(Write(source), Write(source));
     }

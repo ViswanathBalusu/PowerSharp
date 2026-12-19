@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 
@@ -9,11 +10,22 @@ namespace PowerSharp.RichText;
 // The four bullet groups of a paragraph (FR-TXT-060, section 6.1.3 of spec 11): colour, size, typeface and kind. Each group is
 // a closed hierarchy (IR-TXT-002): the base constructors are not accessible outside the assembly, so a switch expression over
 // the nested records is exhaustive. A group that a paragraph does not declare is null and inherits as a whole.
-// Bullet.Picture(ImageReference) is added by T11.01.05, when the image handle of chapter 14 exists.
+
+/// <summary>
+/// What a mapper keeps inside a <see cref="Bullet.Picture"/> (its <c>FormatState</c>) can name images besides the bullet image; a clone for another presentation translates them.
+/// </summary>
+internal interface IPictureFormatState
+{
+    /// <summary>Gives the state for a copy that draws the images that <paramref name="map"/> gives.</summary>
+    /// <param name="map">The translation; an image without counterpart maps onto <see langword="null"/>.</param>
+    /// <returns>The state of the copy.</returns>
+    object MapImages(Func<ImageReference, ImageReference?> map);
+}
 
 /// <summary>
 /// The kind of a bullet (<c>a:buNone</c>, <c>a:buChar</c>, <c>a:buAutoNum</c>, <c>a:buBlip</c>; spec 11 FR-TXT-060 to FR-TXT-063,
-/// SR-TXT-060 to SR-TXT-063). The hierarchy is closed: <see cref="None"/>, <see cref="Character"/> and <see cref="AutoNumber"/>.
+/// SR-TXT-060 to SR-TXT-063). The hierarchy is closed: <see cref="None"/>, <see cref="Character"/>, <see cref="AutoNumber"/> and
+/// <see cref="Picture"/>.
 /// </summary>
 [ModelHierarchy]
 public abstract record Bullet
@@ -119,6 +131,88 @@ public abstract record Bullet
             }
 
             return value;
+        }
+    }
+
+    /// <summary>
+    /// A picture bullet (<c>a:buBlip</c>): the bullet draws an image of the presentation (FR-TXT-063, SR-TXT-063). The image is held through its
+    /// <see cref="ImageReference"/> only, so it is deduplicated by the image collection, which also manages its relationship (spec 14 FR-IMG-070); the
+    /// image counts as used while a paragraph or list style level declares the bullet.
+    /// </summary>
+    /// <remarks>
+    /// Equality compares <see cref="Image"/> only. What a file declares inside the <c>a:blip</c> besides the image (an extension such as
+    /// <c>a14:useLocalDpi</c>, image effects) is kept by the reader of the file and written back with the bullet, whatever image the bullet holds; it is not part of the value.
+    /// </remarks>
+    public sealed record Picture : Bullet
+    {
+        private readonly ImageReference _image;
+
+        /// <summary>Initializes a picture bullet.</summary>
+        /// <param name="image">The image of the presentation that the bullet draws.</param>
+        /// <exception cref="ArgumentException"><paramref name="image"/> is <c>default(ImageReference)</c>, which refers to no image.</exception>
+        public Picture(ImageReference image)
+        {
+            _image = Check(image, nameof(image));
+        }
+
+        /// <summary>Gets the image that the bullet draws (<c>a:buBlip/a:blip@r:embed</c>).</summary>
+        /// <exception cref="ArgumentException">The value assigned in an object initializer or <see langword="with"/> expression is <c>default(ImageReference)</c>.</exception>
+        public ImageReference Image
+        {
+            get => _image;
+            init => _image = Check(value, nameof(Image));
+        }
+
+        /// <summary>
+        /// Gets what the PPTX reader kept of the <c>a:buBlip</c> element besides the image, for the PPTX writer; <see langword="null"/> for a bullet that was not read from a file.
+        /// It is opaque to the model and not part of the value.
+        /// </summary>
+        internal object? FormatState { get; init; }
+
+        /// <summary>Gives the bullet that draws the images of a copy: the image through <paramref name="map"/>, and the images that the kept state names besides it.</summary>
+        /// <param name="map">The translation of an image of this bullet onto the image of the copy, or <see langword="null"/> for none.</param>
+        /// <returns>The bullet for the copy, or <see langword="null"/> when the copy has no counterpart of the image.</returns>
+        internal Picture? MapImages(Func<ImageReference, ImageReference?> map)
+        {
+            ArgumentNullException.ThrowIfNull(map);
+            if (map(_image) is not { } image || image.IsDefault)
+            {
+                return null;
+            }
+
+            return new Picture(image) { FormatState = FormatState is IPictureFormatState state ? state.MapImages(map) : FormatState };
+        }
+
+        /// <summary>Deconstructs the bullet into its image.</summary>
+        /// <param name="image">The image.</param>
+        public void Deconstruct(out ImageReference image)
+        {
+            image = _image;
+        }
+
+        /// <summary>Tells whether another picture bullet draws the same image (<see cref="ImageReference"/> equality: the same bytes).</summary>
+        /// <param name="other">The other bullet.</param>
+        /// <returns><see langword="true"/> when both bullets hold equal images.</returns>
+        public bool Equals(Picture? other)
+        {
+            return other is not null && _image.Equals(other._image);
+        }
+
+        /// <summary>Gets a hash code over <see cref="Image"/>.</summary>
+        /// <returns>The hash code.</returns>
+        public override int GetHashCode()
+        {
+            return _image.GetHashCode();
+        }
+
+        private static ImageReference Check(ImageReference image, string paramName)
+        {
+            if (image.IsDefault)
+            {
+                throw new ArgumentException("A picture bullet needs an image; default(ImageReference) refers to none.", paramName);
+            }
+
+            return image;
         }
     }
 }

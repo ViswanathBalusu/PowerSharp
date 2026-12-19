@@ -10,8 +10,10 @@ using System.Security.Cryptography;
 using System.Threading;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -135,6 +137,7 @@ internal static class TextBodyWriter
         RegisterListStyle(namespaces, source.ListStyle);
         foreach (Paragraph paragraph in source.Paragraphs)
         {
+            RegisterPictureBullet(namespaces, paragraph.Properties);
             RunPropertiesWriter.RegisterNamespaces(namespaces, paragraph.Properties.DefaultRunProperties);
             RunPropertiesWriter.RegisterNamespaces(namespaces, paragraph.EndProperties);
             foreach (InlineItem item in paragraph.Items)
@@ -151,6 +154,7 @@ internal static class TextBodyWriter
                         RunPropertiesWriter.RegisterNamespaces(namespaces, field.Properties);
                         if (field.ParagraphProperties is { } properties)
                         {
+                            RegisterPictureBullet(namespaces, properties);
                             RunPropertiesWriter.RegisterNamespaces(namespaces, properties.DefaultRunProperties);
                         }
 
@@ -174,7 +178,8 @@ internal static class TextBodyWriter
     /// <param name="listStyle">The writer of <c>a:lstStyle</c>, or <see langword="null"/> to write back what the reader kept of it.</param>
     /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
     /// <param name="elementName">The local name of the body element.</param>
-    /// <exception cref="ArgumentNullException">An argument other than <paramref name="emitter"/>, <paramref name="details"/> and <paramref name="listStyle"/> is <see langword="null"/>.</exception>
+    /// <param name="imageHost">The part that is written, where the relationships of the images of picture bullets are added, or <see langword="null"/> to write no picture bullet.</param>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="emitter"/>, <paramref name="details"/>, <paramref name="listStyle"/> and <paramref name="imageHost"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The emitter has not written its root, or a payload was not planned.</exception>
     public static void Write(
         PptxXmlWriter writer,
@@ -187,7 +192,8 @@ internal static class TextBodyWriter
         TextBodyReadResult? details = null,
         ListStyleElementWriter? listStyle = null,
         string prefix = DrawingColorWriter.DefaultPrefix,
-        string elementName = "txBody")
+        string elementName = "txBody",
+        IBlipWriteHost? imageHost = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(scope);
@@ -198,10 +204,10 @@ internal static class TextBodyWriter
         ArgumentNullException.ThrowIfNull(prefix);
         ArgumentNullException.ThrowIfNull(elementName);
 
-        var context = new WriteContext(writer, scope, partName, hyperlinkHost, emitter, details ?? TextBodyReadResult.None, prefix);
+        var context = new WriteContext(writer, scope, partName, hyperlinkHost, emitter, details ?? TextBodyReadResult.None, prefix, imageHost);
         writer.StartElement(elementPrefix, elementName);
         _ = emitter?.WriteAttributes(writer.Writer, source);
-        BodyPropertiesWriter.Write(writer, source.Properties, emitter, context.Details.WarpGuides, prefix: prefix);
+        BodyPropertiesWriter.Write(writer, source.Properties, emitter, prefix: prefix);
         if (listStyle is not null)
         {
             listStyle(writer, emitter, prefix, source.ListStyle);
@@ -279,6 +285,7 @@ internal static class TextBodyWriter
     {
         if (listStyle.DefaultLevel is { } defaultLevel)
         {
+            RegisterPictureBullet(namespaces, defaultLevel);
             RunPropertiesWriter.RegisterNamespaces(namespaces, defaultLevel.DefaultRunProperties);
         }
 
@@ -286,8 +293,18 @@ internal static class TextBodyWriter
         {
             if (listStyle.GetLevel(level) is { } properties)
             {
+                RegisterPictureBullet(namespaces, properties);
                 RunPropertiesWriter.RegisterNamespaces(namespaces, properties.DefaultRunProperties);
             }
+        }
+    }
+
+    // A picture bullet that the PPTX reader did not read is written as a:buBlip with an r:embed, which needs the relationships prefix on the root.
+    private static void RegisterPictureBullet(NamespaceOrder namespaces, ParagraphProperties properties)
+    {
+        if (properties.Bullet is Bullet.Picture)
+        {
+            _ = namespaces.UseKnown("r");
         }
     }
 
@@ -308,7 +325,7 @@ internal static class TextBodyWriter
         _ = emitter?.WriteAttributes(writer.Writer, paragraph);
         if (context.Details.WasPresent(paragraph.Properties) || HasContent(paragraph.Properties, emitter))
         {
-            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", paragraph.Properties, emitter, context.DefaultRunProperties, prefix: context.Prefix);
+            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", paragraph.Properties, emitter, context.DefaultRunProperties, prefix: context.Prefix, images: context.ImageHost);
         }
 
         // The mc:AlternateContent blocks whose selected branch the items came from are written once (SR-TXT-165).
@@ -361,7 +378,7 @@ internal static class TextBodyWriter
             }
         }
 
-        var details = new TextBodyReadResult([], present, new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
+        var details = new TextBodyReadResult(present, new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
         using var stream = new MemoryStream();
         using (var writer = new PptxXmlWriter(stream, scope, CanonicalPartName))
@@ -370,7 +387,7 @@ internal static class TextBodyWriter
             _ = namespaces.UseKnown("r");
             _ = namespaces.UseKnown("ahyp");
             writer.StartRoot("p", namespaces);
-            var context = new WriteContext(writer, scope, CanonicalPartName, CanonicalHyperlinkHost.Instance, null, details, DrawingColorWriter.DefaultPrefix);
+            var context = new WriteContext(writer, scope, CanonicalPartName, CanonicalHyperlinkHost.Instance, null, details, DrawingColorWriter.DefaultPrefix, CanonicalImageHost.Instance);
             foreach (InlineItem item in items)
             {
                 switch (item)
@@ -458,7 +475,7 @@ internal static class TextBodyWriter
         if (field.ParagraphProperties is { } properties)
         {
             gaps.BeforeChild();
-            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", properties, context.Emitter, context.DefaultRunProperties, prefix: context.Prefix);
+            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", properties, context.Emitter, context.DefaultRunProperties, prefix: context.Prefix, images: context.ImageHost);
             gaps.ChildWritten();
         }
 
@@ -564,6 +581,27 @@ internal static class TextBodyWriter
         }
     }
 
+    // The image host of the canonical hash: an image is named by its content, which is what the hash has to tell apart; nothing is added to a part.
+    private sealed class CanonicalImageHost : IBlipWriteHost
+    {
+        public static CanonicalImageHost Instance { get; } = new();
+
+        public string? AddImageRelationship(ImageReference image, BlipImageRole role)
+        {
+            return string.Concat("i:", image.Id.ToString());
+        }
+
+        public string AddLinkRelationship(Uri link)
+        {
+            return string.Concat("l:", link.OriginalString);
+        }
+
+        public string? KeepUnresolvedRelationship(string id)
+        {
+            return id;
+        }
+    }
+
     // What the writers of one body share.
     private sealed class WriteContext
     {
@@ -574,7 +612,8 @@ internal static class TextBodyWriter
             IHyperlinkWriteHost hyperlinkHost,
             PreservedXmlEmitter? emitter,
             TextBodyReadResult details,
-            string prefix)
+            string prefix,
+            IBlipWriteHost? imageHost)
         {
             Writer = writer;
             Scope = scope;
@@ -583,6 +622,7 @@ internal static class TextBodyWriter
             Emitter = emitter;
             Details = details;
             Prefix = prefix;
+            ImageHost = imageHost;
             DefaultRunProperties = RunPropertiesWriter.CreateElementWriter(hyperlinkHost);
         }
 
@@ -599,6 +639,8 @@ internal static class TextBodyWriter
         public TextBodyReadResult Details { get; }
 
         public string Prefix { get; }
+
+        public IBlipWriteHost? ImageHost { get; }
 
         public RunPropertiesElementWriter DefaultRunProperties { get; }
     }

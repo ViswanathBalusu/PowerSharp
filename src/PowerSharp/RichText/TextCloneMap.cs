@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Pictures;
 
 namespace PowerSharp.RichText;
 
@@ -28,10 +29,16 @@ internal sealed class TextCloneMap
     /// Maps a slide or custom-show node that a hyperlink of the source jumps to onto the node of the copy, or onto <see langword="null"/>
     /// when it has none, in which case the link of the copy does nothing (FR-DOM-225). <see langword="null"/> keeps every target.
     /// </param>
-    internal TextCloneMap(Func<string, string?>? relationshipId = null, Func<ModelNode, ModelNode?>? target = null)
+    /// <param name="image">
+    /// Maps an image that a picture bullet of the source draws (and an image that its blip names besides) onto the image of the copy, which is the same handle when the copy goes to the same presentation and its image collection
+    /// holds the image otherwise, or onto <see langword="null"/> when the copy has none, in which case the copy declares no bullet. It is a pure function of its argument: it can be called more than once for one image.
+    /// <see langword="null"/> keeps every image.
+    /// </param>
+    internal TextCloneMap(Func<string, string?>? relationshipId = null, Func<ModelNode, ModelNode?>? target = null, Func<ImageReference, ImageReference?>? image = null)
     {
         RelationshipId = relationshipId;
         Target = target;
+        Image = image;
     }
 
     /// <summary>Gets the translation of relationship IDs of preserved payloads, or <see langword="null"/> to keep them.</summary>
@@ -39,4 +46,7 @@ internal sealed class TextCloneMap
 
     /// <summary>Gets the translation of slide and custom-show targets of hyperlinks, or <see langword="null"/> to keep them.</summary>
     internal Func<ModelNode, ModelNode?>? Target { get; }
+
+    /// <summary>Gets the translation of the images of picture bullets, or <see langword="null"/> to keep them.</summary>
+    internal Func<ImageReference, ImageReference?>? Image { get; }
 }

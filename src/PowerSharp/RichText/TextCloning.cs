@@ -74,7 +74,7 @@ internal static class TextCloning
         return map?.RelationshipId is { } translate ? RelationshipReferenceRewriter.Remap(payload, translate) : payload;
     }
 
-    /// <summary>Returns a copy of <paramref name="source"/> that holds the translated payloads and the link targets of the map.</summary>
+    /// <summary>Returns a copy of <paramref name="source"/> that holds the translated payloads, the link targets and the picture bullet image of the map.</summary>
     /// <param name="source">The paragraph properties, of a paragraph, a list style level or a field.</param>
     /// <param name="map">The translation, or <see langword="null"/> to copy as it is.</param>
     /// <returns>A detached copy.</returns>
@@ -86,6 +86,10 @@ internal static class TextCloning
         {
             copy.DefaultRunProperties.ApplyMap(map);
             RemapPreserved(copy, map);
+            if (map.Image is { } translate && copy.Bullet is Bullet.Picture picture)
+            {
+                copy.Bullet = picture.MapImages(translate);
+            }
         }
 
         return copy;

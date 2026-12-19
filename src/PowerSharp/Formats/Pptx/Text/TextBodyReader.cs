@@ -6,12 +6,12 @@ using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Values;
 using PowerSharp.RichText;
-using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Pptx.Text;
 
@@ -35,20 +35,15 @@ internal sealed class TextBodyReadResult
     private readonly Dictionary<RunProperties, RunPropertiesReadResult> _hyperlinkExtensions;
 
     internal TextBodyReadResult(
-        IReadOnlyList<GeometryGuide> warpGuides,
         HashSet<ModelNode> present,
         Dictionary<RunProperties, RunPropertiesReadResult> hyperlinkExtensions)
     {
-        WarpGuides = warpGuides;
         _present = present;
         _hyperlinkExtensions = hyperlinkExtensions;
     }
 
-    /// <summary>Gets the result of a body that was not read: no warp guides, no element present in a source, no hyperlink extensions.</summary>
-    public static TextBodyReadResult None { get; } = new([], new HashSet<ModelNode>(ReferenceEqualityComparer.Instance), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
-
-    /// <summary>Gets the adjustment guides of the warp of <c>a:bodyPr</c> (<see cref="BodyPropertiesReadResult.WarpGuides"/>).</summary>
-    public IReadOnlyList<GeometryGuide> WarpGuides { get; }
+    /// <summary>Gets the result of a body that was not read: no element present in a source, no hyperlink extensions.</summary>
+    public static TextBodyReadResult None { get; } = new(new HashSet<ModelNode>(ReferenceEqualityComparer.Instance), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
 
     /// <summary>
     /// Tells whether the optional element of a node was in the source, so that the writer writes it back even when it declares nothing (SR-TXT-122): the
@@ -128,6 +123,7 @@ internal static class TextBodyReader
     /// <param name="details">What the model cannot hold, for the writer.</param>
     /// <param name="recorder">The recorder of the part, which keeps what no mapper reads, or <see langword="null"/> to drop it.</param>
     /// <param name="listStyle">The reader of <c>a:lstStyle</c>, or <see langword="null"/> to keep its content as raw XML.</param>
+    /// <param name="imageHost">The part that holds the body, for the images of its picture bullets (<c>a:buBlip</c>), or <see langword="null"/> to keep <c>a:buBlip</c> as raw XML (see <see cref="ParagraphPropertiesReader"/>).</param>
     /// <returns>The body, detached and not layout-dirty.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="reader"/> or <paramref name="host"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of an element.</exception>
@@ -138,7 +134,8 @@ internal static class TextBodyReader
         IHyperlinkReadHost host,
         out TextBodyReadResult details,
         PreservedXmlRecorder? recorder = null,
-        ListStyleElementReader? listStyle = null)
+        ListStyleElementReader? listStyle = null,
+        IBlipReadHost? imageHost = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
@@ -149,9 +146,8 @@ internal static class TextBodyReader
             throw new ArgumentException("The reader must be on the start tag of a text body.", nameof(reader));
         }
 
-        var state = new ReadState(context, reader, host, recorder);
+        var state = new ReadState(context, reader, host, recorder, imageHost);
         var body = new TextBody();
-        IReadOnlyList<GeometryGuide> warpGuides = [];
         var paragraphs = new List<Paragraph>();
 
         // The payloads of the body are kept on a holder until the paragraphs are in place: attaching a paragraph would move the anchors of payloads recorded behind it.
@@ -183,7 +179,7 @@ internal static class TextBodyReader
                 {
                     if (state.Claim(ref hasBodyPr))
                     {
-                        warpGuides = BodyPropertiesReader.Read(context, reader, body.Properties, recorder).WarpGuides;
+                        BodyPropertiesReader.Read(context, reader, body.Properties, recorder);
                     }
                 }
                 else if (TextReadSupport.IsDrawingMl(reader, LstStyle))
@@ -236,7 +232,7 @@ internal static class TextBodyReader
 
         MovePayloads(holder, body);
         body.MarkLayoutClean();
-        details = new TextBodyReadResult(warpGuides, state.Present, state.HyperlinkExtensions);
+        details = new TextBodyReadResult(state.Present, state.HyperlinkExtensions);
         return body;
     }
 
@@ -325,7 +321,7 @@ internal static class TextBodyReader
                         case "pPr":
                             if (state.Claim(ref hasProperties))
                             {
-                                ParagraphPropertiesReader.Read(context, reader, paragraph.Properties, recorder, state.DefaultRunProperties);
+                                ParagraphPropertiesReader.Read(context, reader, paragraph.Properties, recorder, state.DefaultRunProperties, state.ImageHost);
                                 _ = state.Present.Add(paragraph.Properties);
                             }
 
@@ -511,7 +507,7 @@ internal static class TextBodyReader
                     if (state.Claim(ref hasParagraphProperties))
                     {
                         var properties = new ParagraphProperties();
-                        ParagraphPropertiesReader.Read(context, reader, properties, state.Recorder, state.DefaultRunProperties);
+                        ParagraphPropertiesReader.Read(context, reader, properties, state.Recorder, state.DefaultRunProperties, state.ImageHost);
                         field.SetParagraphProperties(properties);
                         tracker.Add(index);
                     }
@@ -601,8 +597,9 @@ internal static class TextBodyReader
         private readonly IHyperlinkReadHost _host;
         private long _textLength;
 
-        public ReadState(PptxReadContext context, PptxPartReader reader, IHyperlinkReadHost host, PreservedXmlRecorder? recorder)
+        public ReadState(PptxReadContext context, PptxPartReader reader, IHyperlinkReadHost host, PreservedXmlRecorder? recorder, IBlipReadHost? imageHost)
         {
+            ImageHost = imageHost;
             Context = context;
             Reader = reader;
             _host = host;
@@ -618,6 +615,8 @@ internal static class TextBodyReader
         public PptxPartReader Reader { get; }
 
         public PreservedXmlRecorder? Recorder { get; }
+
+        public IBlipReadHost? ImageHost { get; }
 
         public RunPropertiesElementReader DefaultRunProperties { get; }
 

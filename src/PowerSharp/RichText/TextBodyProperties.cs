@@ -6,8 +6,6 @@ using PowerSharp.Primitives;
 namespace PowerSharp.RichText;
 
 // Owed to later tasks (the spec 11 section 3.3 members that this class cannot have yet):
-//   - Warp (TextWarp: preset plus the adjustment guides of a:prstTxWarp/a:avLst) waits for GeometryGuide of chapter 9; until
-//     then WarpPreset and WarpPresetRawToken hold the preset, and TextWarp replaces them when the guide model exists.
 //   - Scene3D and Text3D are added by T11.28.04 once the 3D models of chapter 10 exist.
 
 /// <summary>
@@ -52,7 +50,7 @@ public sealed class TextBodyProperties : ModelNode
     private bool? _forceAntialias;
     private bool? _upright;
     private bool? _compatibleLineSpacing;
-    private TextEnumSlot<TextWarpPreset>? _warpPreset;
+    private TextWarp? _warp;
     private Autofit? _autofit;
 
     /// <summary>Initializes body properties that declare nothing, which is <c>&lt;a:bodyPr/&gt;</c> (SR-TXT-001).</summary>
@@ -299,24 +297,18 @@ public sealed class TextBodyProperties : ModelNode
     }
 
     /// <summary>
-    /// Gets or sets the preset of the declared text warp (<c>a:prstTxWarp@prst</c>, FR-TXT-027). <see langword="null"/> means
-    /// that no warp is declared; <see cref="TextWarpPreset.NoShape"/> (<c>textNoShape</c>) is a declared warp and differs from
-    /// <see langword="null"/>.
+    /// Gets or sets the declared text warp (<c>a:prstTxWarp</c>, FR-TXT-027): a preset with its adjustment guides. <see langword="null"/> means that no warp is declared;
+    /// a warp of <see cref="TextWarpPreset.NoShape"/> (<c>textNoShape</c>) is a declared warp and differs from <see langword="null"/>.
     /// </summary>
     /// <remarks>
-    /// This property and <see cref="WarpPresetRawToken"/> stand in for the <c>Warp</c> member of spec 11 section 3.3 until the
-    /// guide model of chapter 9 exists; the warp's adjustment guides cannot be held yet.
+    /// A <see cref="TextWarp"/> is immutable: change the guides or the preset by assigning <c>Warp with { … }</c> or a new warp. A token of a file that is not in the schema reads as a
+    /// warp whose preset is <see cref="TextWarpPreset.Unknown"/> with its raw token (SR-TXT-025).
     /// </remarks>
-    /// <exception cref="ArgumentOutOfRangeException">The value is not a member of <see cref="TextWarpPreset"/>.</exception>
-    /// <exception cref="ArgumentException">The value is <see cref="TextWarpPreset.Unknown"/>, which only a file token sets.</exception>
-    public TextWarpPreset? WarpPreset
+    public TextWarp? Warp
     {
-        get => _warpPreset?.Value;
-        set => ModelProperty.Set(this, ref _warpPreset, TextEnumSlot<TextWarpPreset>.FromValue(TextTokens.WarpPreset, value, nameof(value)));
+        get => _warp;
+        set => ModelProperty.Set(this, ref _warp, value);
     }
-
-    /// <summary>Gets the token of a <see cref="WarpPreset"/> that is <see cref="TextWarpPreset.Unknown"/>, or <see langword="null"/>.</summary>
-    public string? WarpPresetRawToken => _warpPreset?.RawToken;
 
     /// <summary>
     /// Gets or sets the declared autofit choice (<c>a:noAutofit</c>, <c>a:normAutofit</c> or <c>a:spAutoFit</c>;
@@ -371,15 +363,6 @@ public sealed class TextBodyProperties : ModelNode
     internal void SetAnchorToken(string token)
     {
         ModelProperty.Set(this, ref _anchor, TextEnumSlot<TextAnchor>.FromToken(TextTokens.Anchor, token, nameof(token)));
-    }
-
-    /// <summary>Sets <see cref="WarpPreset"/> from a token of a file; see <see cref="SetVerticalOverflowToken"/>.</summary>
-    /// <param name="token">The attribute value.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="token"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="token"/> is empty or not valid XML text.</exception>
-    internal void SetWarpPresetToken(string token)
-    {
-        ModelProperty.Set(this, ref _warpPreset, TextEnumSlot<TextWarpPreset>.FromToken(TextTokens.WarpPreset, token, nameof(token)));
     }
 
     /// <summary>

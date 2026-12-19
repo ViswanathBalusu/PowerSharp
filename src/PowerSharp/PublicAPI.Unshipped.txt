@@ -1373,9 +1373,6 @@ PowerSharp.RichText.TextBodyProperties.VerticalOverflowRawToken.get -> string?
 PowerSharp.RichText.TextBodyProperties.VerticalType.get -> PowerSharp.RichText.VerticalTextKind?
 PowerSharp.RichText.TextBodyProperties.VerticalType.set -> void
 PowerSharp.RichText.TextBodyProperties.VerticalTypeRawToken.get -> string?
-PowerSharp.RichText.TextBodyProperties.WarpPreset.get -> PowerSharp.RichText.TextWarpPreset?
-PowerSharp.RichText.TextBodyProperties.WarpPreset.set -> void
-PowerSharp.RichText.TextBodyProperties.WarpPresetRawToken.get -> string?
 PowerSharp.RichText.TextBodyProperties.Wrap.get -> PowerSharp.RichText.TextWrapping?
 PowerSharp.RichText.TextBodyProperties.Wrap.set -> void
 PowerSharp.RichText.TextBodyProperties.WrapRawToken.get -> string?
@@ -11040,3 +11037,33 @@ PowerSharp.Shapes.ZOrderStep.NextOverlapping = 0 -> PowerSharp.Shapes.ZOrderStep
 PowerSharp.Shapes.ZOrderStep.OnePosition = 1 -> PowerSharp.Shapes.ZOrderStep
 PowerSharp.Pictures.EffectivePicture.Effects.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties?>
 PowerSharp.Pictures.EffectivePicture.Outline.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>
+PowerSharp.RichText.Bullet.Picture
+PowerSharp.RichText.Bullet.Picture.Deconstruct(out PowerSharp.Pictures.ImageReference image) -> void
+PowerSharp.RichText.Bullet.Picture.Equals(PowerSharp.RichText.Bullet.Picture? other) -> bool
+PowerSharp.RichText.Bullet.Picture.Image.get -> PowerSharp.Pictures.ImageReference
+PowerSharp.RichText.Bullet.Picture.Image.init -> void
+PowerSharp.RichText.Bullet.Picture.Picture(PowerSharp.Pictures.ImageReference image) -> void
+PowerSharp.RichText.TextBodyProperties.Warp.get -> PowerSharp.RichText.TextWarp?
+PowerSharp.RichText.TextBodyProperties.Warp.set -> void
+PowerSharp.RichText.TextWarp
+PowerSharp.RichText.TextWarp.<Clone>$() -> PowerSharp.RichText.TextWarp!
+PowerSharp.RichText.TextWarp.Adjustments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>!
+PowerSharp.RichText.TextWarp.Adjustments.init -> void
+PowerSharp.RichText.TextWarp.Deconstruct(out PowerSharp.RichText.TextWarpPreset preset, out System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>! adjustments) -> void
+PowerSharp.RichText.TextWarp.Equals(PowerSharp.RichText.TextWarp? other) -> bool
+PowerSharp.RichText.TextWarp.Preset.get -> PowerSharp.RichText.TextWarpPreset
+PowerSharp.RichText.TextWarp.Preset.init -> void
+PowerSharp.RichText.TextWarp.RawToken.get -> string?
+PowerSharp.RichText.TextWarp.TextWarp(PowerSharp.RichText.TextWarpPreset preset, System.Collections.Generic.IEnumerable<PowerSharp.Shapes.Geometry.GeometryGuide>? adjustments = null) -> void
+override PowerSharp.RichText.Bullet.Picture.<Clone>$() -> PowerSharp.RichText.Bullet.Picture!
+override PowerSharp.RichText.Bullet.Picture.Equals(object? obj) -> bool
+override PowerSharp.RichText.Bullet.Picture.GetHashCode() -> int
+override PowerSharp.RichText.Bullet.Picture.ToString() -> string!
+override PowerSharp.RichText.TextWarp.Equals(object? obj) -> bool
+override PowerSharp.RichText.TextWarp.GetHashCode() -> int
+override PowerSharp.RichText.TextWarp.ToString() -> string!
+override sealed PowerSharp.RichText.Bullet.Picture.Equals(PowerSharp.RichText.Bullet? other) -> bool
+static PowerSharp.RichText.Bullet.Picture.operator !=(PowerSharp.RichText.Bullet.Picture? left, PowerSharp.RichText.Bullet.Picture? right) -> bool
+static PowerSharp.RichText.Bullet.Picture.operator ==(PowerSharp.RichText.Bullet.Picture? left, PowerSharp.RichText.Bullet.Picture? right) -> bool
+static PowerSharp.RichText.TextWarp.operator !=(PowerSharp.RichText.TextWarp? left, PowerSharp.RichText.TextWarp? right) -> bool
+static PowerSharp.RichText.TextWarp.operator ==(PowerSharp.RichText.TextWarp? left, PowerSharp.RichText.TextWarp? right) -> bool

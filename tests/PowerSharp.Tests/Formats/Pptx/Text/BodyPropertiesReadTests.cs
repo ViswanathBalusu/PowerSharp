@@ -38,7 +38,7 @@ public sealed class BodyPropertiesReadTests
     {
         harness = new TextReadHarness(bodyPr + after, conformance);
         var target = new TextBodyProperties();
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         return target;
     }
 
@@ -46,7 +46,7 @@ public sealed class BodyPropertiesReadTests
     {
         using TextReadHarness harness = new(bodyPr);
         var target = new TextBodyProperties();
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
         harness.Sink.AssertNone();
         return target;
@@ -78,7 +78,7 @@ public sealed class BodyPropertiesReadTests
         Assert.IsNull(target.ForceAntialias);
         Assert.IsNull(target.Upright);
         Assert.IsNull(target.CompatibleLineSpacing);
-        Assert.IsNull(target.WarpPreset);
+        Assert.IsNull(target.Warp);
         Assert.IsNull(target.Autofit);
         Assert.IsFalse(target.HasPreserved);
     }
@@ -149,7 +149,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr upright=\"maybe\" anchorCtr=\"1\"/>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         Assert.IsNull(target.Upright);
         Assert.AreEqual(true, target.AnchorCenter);
@@ -224,7 +224,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr vert=\"sideways\" anchor=\"CTR\" wrap=\"balanced\"/>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         Assert.AreEqual(VerticalTextKind.Unknown, target.VerticalType);
         Assert.AreEqual("sideways", target.VerticalTypeRawToken);
@@ -242,7 +242,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr anchor=\"\" wrap=\"none\"/>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         Assert.IsNull(target.Anchor);
         Assert.AreEqual(TextWrapping.None, target.Wrap);
@@ -293,7 +293,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr numCol=\"" + text + "\"/>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         Assert.AreEqual(expected, target.ColumnCount);
         bool outside = text is "0" or "17" or "-4" or "2000";
@@ -307,7 +307,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr spcCol=\"-12700\"/>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         Assert.AreEqual(0, target.ColumnSpacing!.Value.Emu);
         _ = harness.Sink.Only("PS1103");
@@ -373,7 +373,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr><a:normAutofit fontScale=\"" + text + "\"/></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         var normal = (Autofit.Normal)target.Autofit!;
         Assert.AreEqual(expectedUnits, normal.FontScale!.Value.Units);
@@ -386,7 +386,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr><a:normAutofit lnSpcReduction=\"14000000\"/></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         Assert.AreEqual(13_200_000, ((Autofit.Normal)target.Autofit!).LineSpacingReduction!.Value.Units);
         _ = harness.Sink.Only("PS1103");
@@ -398,7 +398,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr><a:normAutofit fontScale=\"92.5%\" lnSpcReduction=\"10000\"/></a:bodyPr>", ConformanceClass.Strict);
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         var normal = (Autofit.Normal)target.Autofit!;
         Assert.AreEqual(92_500, normal.FontScale!.Value.Units);
@@ -412,7 +412,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr><a:spAutoFit/><a:noAutofit/><a:normAutofit fontScale=\"50000\"/></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
 
         Assert.IsInstanceOfType<Autofit.Shape>(target.Autofit);
@@ -431,9 +431,11 @@ public sealed class BodyPropertiesReadTests
         TextBodyProperties arch = Read("<a:bodyPr><a:prstTxWarp prst=\"textArchUp\"><a:avLst/></a:prstTxWarp></a:bodyPr>");
         TextBodyProperties none = Read("<a:bodyPr/>");
 
-        Assert.AreEqual(TextWarpPreset.NoShape, noShape.WarpPreset);
-        Assert.AreEqual(TextWarpPreset.ArchUp, arch.WarpPreset);
-        Assert.IsNull(none.WarpPreset);
+        Assert.IsNotNull(noShape.Warp);
+        Assert.AreEqual(TextWarpPreset.NoShape, noShape.Warp.Preset);
+        Assert.AreEqual(0, noShape.Warp.Adjustments.Count);
+        Assert.AreEqual(TextWarpPreset.ArchUp, arch.Warp!.Preset);
+        Assert.IsNull(none.Warp);
     }
 
     [TestMethod]
@@ -442,10 +444,10 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr><a:prstTxWarp prst=\"textSpiral\"/></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
-        Assert.AreEqual(TextWarpPreset.Unknown, target.WarpPreset);
-        Assert.AreEqual("textSpiral", target.WarpPresetRawToken);
+        Assert.AreEqual(TextWarpPreset.Unknown, target.Warp!.Preset);
+        Assert.AreEqual("textSpiral", target.Warp.RawToken);
         _ = harness.Sink.Only("PS1103");
     }
 
@@ -455,10 +457,9 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr><a:prstTxWarp><a:avLst><a:gd name=\"adj\" fmla=\"val 5\"/></a:avLst></a:prstTxWarp><a:noAutofit/></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        BodyPropertiesReadResult result = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
-        Assert.IsNull(target.WarpPreset);
-        Assert.AreEqual(0, result.WarpGuides.Count);
+        Assert.IsNull(target.Warp);
         Assert.IsInstanceOfType<Autofit.None>(target.Autofit);
         _ = harness.Sink.Only("PS1103");
     }
@@ -470,14 +471,15 @@ public sealed class BodyPropertiesReadTests
             "<a:bodyPr><a:prstTxWarp prst=\"textWave2\"><a:avLst><a:gd name=\"adj1\" fmla=\"val 12500\"/><a:gd name=\"adj2\" fmla=\"val  0\"/></a:avLst></a:prstTxWarp></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        BodyPropertiesReadResult result = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
-        Assert.AreEqual(TextWarpPreset.Wave2, target.WarpPreset);
-        Assert.AreEqual(2, result.WarpGuides.Count);
-        Assert.AreEqual("adj1", result.WarpGuides[0].Name);
-        Assert.AreEqual("val 12500", result.WarpGuides[0].Formula.Text);
-        Assert.AreEqual("adj2", result.WarpGuides[1].Name);
-        Assert.AreEqual("val  0", result.WarpGuides[1].Formula.Text);
+        TextWarp warp = target.Warp!;
+        Assert.AreEqual(TextWarpPreset.Wave2, warp.Preset);
+        Assert.AreEqual(2, warp.Adjustments.Count);
+        Assert.AreEqual("adj1", warp.Adjustments[0].Name);
+        Assert.AreEqual("val 12500", warp.Adjustments[0].Formula.Text);
+        Assert.AreEqual("adj2", warp.Adjustments[1].Name);
+        Assert.AreEqual("val  0", warp.Adjustments[1].Formula.Text);
         harness.Sink.AssertNone();
     }
 
@@ -488,10 +490,10 @@ public sealed class BodyPropertiesReadTests
             "<a:bodyPr><a:prstTxWarp prst=\"textWave2\"><a:avLst><a:gd name=\"adj1\" fmla=\"frobnicate 1\"/><a:gd fmla=\"val 5\"/><a:gd name=\"adj2\" fmla=\"val 7\"/></a:avLst></a:prstTxWarp></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        BodyPropertiesReadResult result = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
-        Assert.AreEqual(1, result.WarpGuides.Count);
-        Assert.AreEqual("adj2", result.WarpGuides[0].Name);
+        Assert.AreEqual(1, target.Warp!.Adjustments.Count);
+        Assert.AreEqual("adj2", target.Warp.Adjustments[0].Name);
         Assert.AreEqual(1, harness.Sink.With("PS1103").Count);
     }
 
@@ -514,9 +516,9 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr><a:prstTxWarp prst=\"textPlain\"/><a:prstTxWarp prst=\"textStop\"/></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
-        Assert.AreEqual(TextWarpPreset.Plain, target.WarpPreset);
+        Assert.AreEqual(TextWarpPreset.Plain, target.Warp!.Preset);
         _ = harness.Sink.Only("PS1103");
     }
 
@@ -533,7 +535,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new(Content);
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
 
         // The warp and the autofit are the two mapped children in front of both 3D elements.
@@ -549,7 +551,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr><a:flatTx z=\"635\"/></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
 
         PreservedPayload payload = target.Preserved.Single();
@@ -564,7 +566,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr><a:noAutofit/><a:spAutoFit/><x:extra/></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
 
         Assert.AreEqual("Element x:extra BeforeChild(1)", string.Join("|", TextReadHarness.Describe(target.Preserved)));
@@ -577,7 +579,7 @@ public sealed class BodyPropertiesReadTests
             "<a:bodyPr><a:noAutofit/><a:extLst><a:ext uri=\"{AAAAAAAA-0000-0000-0000-000000000001}\"><x:data xmlns:x=\"urn:test:x\" v=\"1\"/></a:ext></a:extLst></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
 
         PreservedPayload payload = target.Preserved.Single();
@@ -593,7 +595,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr wrap=\"none\" foo=\"1\" x:bar=\"2\"/>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
 
         Assert.AreEqual(TextWrapping.None, target.Wrap);
@@ -611,7 +613,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr foo=\"1\" anchor=\"b\"><a:scene3d/><a:spAutoFit/></a:bodyPr>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target);
 
         Assert.AreEqual(TextAnchor.Bottom, target.Anchor);
         Assert.IsInstanceOfType<Autofit.Shape>(target.Autofit);
@@ -626,7 +628,7 @@ public sealed class BodyPropertiesReadTests
     {
         using (TextReadHarness full = new("<a:bodyPr><a:noAutofit/></a:bodyPr><a:lstStyle/>"))
         {
-            _ = BodyPropertiesReader.Read(full.Context, full.Reader, new TextBodyProperties(), full.Recorder);
+            BodyPropertiesReader.Read(full.Context, full.Reader, new TextBodyProperties(), full.Recorder);
             Assert.AreEqual("EndElement:bodyPr", full.Position());
             Assert.IsTrue(full.Reader.Read());
             Assert.AreEqual("Element:lstStyle", full.Position());
@@ -634,7 +636,7 @@ public sealed class BodyPropertiesReadTests
 
         using (TextReadHarness empty = new("<a:bodyPr anchor=\"t\"/><a:lstStyle/>"))
         {
-            _ = BodyPropertiesReader.Read(empty.Context, empty.Reader, new TextBodyProperties(), empty.Recorder);
+            BodyPropertiesReader.Read(empty.Context, empty.Reader, new TextBodyProperties(), empty.Recorder);
             Assert.AreEqual("Element:bodyPr", empty.Position());
             Assert.IsTrue(empty.Reader.Read());
             Assert.AreEqual("Element:lstStyle", empty.Position());
@@ -648,7 +650,7 @@ public sealed class BodyPropertiesReadTests
         _ = harness.Reader.MoveToFirstAttribute();
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         Assert.AreEqual(TextAnchor.Bottom, target.Anchor);
     }
@@ -703,11 +705,11 @@ public sealed class BodyPropertiesReadTests
             "<a:bodyPr wrap=\"none\" lIns=\"100\"><a:prstTxWarp prst=\"textStop\"/><a:spAutoFit/></a:bodyPr>", ConformanceClass.Strict);
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
 
         Assert.AreEqual(TextWrapping.None, target.Wrap);
         Assert.AreEqual(100, target.InsetLeft!.Value.Emu);
-        Assert.AreEqual(TextWarpPreset.Stop, target.WarpPreset);
+        Assert.AreEqual(TextWarpPreset.Stop, target.Warp!.Preset);
         Assert.IsInstanceOfType<Autofit.Shape>(target.Autofit);
     }
 
@@ -717,7 +719,7 @@ public sealed class BodyPropertiesReadTests
         using TextReadHarness harness = new("<a:bodyPr rot=\"60000\"/><a:lstStyle/><a:p><a:r><a:t>x</a:t></a:r></a:p>");
         var target = new TextBodyProperties();
 
-        _ = BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
+        BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
 
         Assert.AreEqual(60_000, target.Rotation!.Value.Units);
