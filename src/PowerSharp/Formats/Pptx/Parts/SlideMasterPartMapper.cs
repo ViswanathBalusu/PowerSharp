@@ -134,8 +134,8 @@ internal sealed class SlideMasterPartRelationships
 /// <see cref="PlanRelationships"/> relates the saved master part to the part of the master's theme.
 /// </para>
 /// <para>
-/// <b>Hand-offs.</b> While the rows of <c>p:clrMap</c>, <c>p:hf</c> and <c>p:txStyles</c> are placeholders their elements are preserved at their slots and written
-/// back in the order of SR-PPTX-032. The text styles of SR-DOM-022 come with the handler of chapter 11 (T07.10.01).
+/// <b>Hand-offs.</b> <c>p:hf</c> is mapped into <see cref="SlideMaster.HeaderFooter"/> by <see cref="HeaderFooterMapper"/> (T07.06.05). While the rows of <c>p:clrMap</c> and
+/// <c>p:txStyles</c> are placeholders their elements are preserved at their slots and written back in the order of SR-PPTX-032. The text styles of SR-DOM-022 come with the handler of chapter 11 (T07.10.01).
 /// </para>
 /// <para>
 /// <b>Masters without layouts.</b> <see cref="AddBlankLayouts"/> gives a master that ends the load without layouts a blank layout, with PS2121; call it after

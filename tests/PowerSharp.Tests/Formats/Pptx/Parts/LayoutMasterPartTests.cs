@@ -182,13 +182,13 @@ public sealed class LayoutMasterPartTests
         using Outcome outcome = Open(layout1: SldLayout(string.Empty, FullLayoutBody));
         (SlideLayout layout, _) = outcome.ReadLayout(Layout1);
 
-        // Gaps after p:cSld: clrMapOvr 7, transition 8, timing 9, hf 10, extLst 11.
+        // Gaps after p:cSld: clrMapOvr 7, transition 8, timing 9, hf 10 (mapped into HeaderFooter, T07.06.05, not preserved), extLst 11.
         AssertSequence(
             Describe(layout.Preserved.Where(p => p.Kind == PreservedKind.Element)),
             "Element p:clrMapOvr BeforeChild(7)",
             "Element p:transition BeforeChild(8)",
-            "Element p:timing BeforeChild(9)",
-            "Element p:hf BeforeChild(10)");
+            "Element p:timing BeforeChild(9)");
+        Assert.AreEqual(new HeaderFooterFlags(SlideNumber: false, Header: false, Footer: true, DateTime: false), layout.HeaderFooter);
         outcome.Sink.AssertNone(DiagnosticSeverity.Warning);
     }
 
@@ -409,14 +409,14 @@ public sealed class LayoutMasterPartTests
         using Outcome outcome = Open(master1: SldMaster(string.Empty, FullMasterBody));
         SlideMasterPartReadResult result = outcome.ReadMaster(0);
 
-        // Gaps after p:cSld: clrMap 7, sldLayoutIdLst 8 (mapped), transition 9, timing 10, hf 11, txStyles 12, extLst 13.
+        // Gaps after p:cSld: clrMap 7, sldLayoutIdLst 8 (mapped), transition 9, timing 10, hf 11 (mapped into HeaderFooter, T07.06.05), txStyles 12, extLst 13.
         AssertSequence(
             Describe(result.Master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
             "Element p:clrMap BeforeChild(7)",
             "Element p:transition BeforeChild(9)",
             "Element p:timing BeforeChild(10)",
-            "Element p:hf BeforeChild(11)",
             "Element p:txStyles BeforeChild(12)");
+        Assert.AreEqual(new HeaderFooterFlags(Header: false), result.Master.HeaderFooter);
         outcome.Sink.AssertNone(DiagnosticSeverity.Warning);
     }
 

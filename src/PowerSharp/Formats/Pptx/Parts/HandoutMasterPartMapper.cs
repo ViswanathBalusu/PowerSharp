@@ -37,8 +37,8 @@ internal sealed class HandoutMasterPartReadResult
 /// <remarks>
 /// <para>
 /// <b>Content.</b> <c>p:handoutMaster</c> has no attributes of its own and, unlike the notes master, no text style: the attributes the reader finds on the root are
-/// preserved, and so is a <c>p:notesStyle</c> that a damaged file puts here, as an unknown element. While the rows of <c>p:clrMap</c> and <c>p:hf</c> are
-/// placeholders their elements are preserved at their slots and written back in the order of SR-PPTX-033.
+/// preserved, and so is a <c>p:notesStyle</c> that a damaged file puts here, as an unknown element. <c>p:hf</c> is mapped into <see cref="HandoutMaster.HeaderFooter"/>
+/// by <see cref="HeaderFooterMapper"/> (T07.06.05); while the row of <c>p:clrMap</c> is a placeholder its element is preserved at its slot and written back in the order of SR-PPTX-033.
 /// </para>
 /// <para>
 /// <b>Theme.</b> The theme part is the theme reader's (chapter 08, T08.01.05): the read returns it as <see cref="HandoutMasterPartReadResult.ThemePart"/> and

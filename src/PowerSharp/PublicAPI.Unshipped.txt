@@ -10925,3 +10925,14 @@ PowerSharp.Shapes.Shape.GetSlideBounds(PowerSharp.Shapes.BoundsKind kind = Power
 PowerSharp.Shapes.ShapeCollection.AddInk(System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.InkTrace!>! traces, PowerSharp.Primitives.Geometry.Rect2D? bounds = null) -> PowerSharp.Objects.InkShape!
 static PowerSharp.Shapes.Geometry.GeometryEvaluator.Evaluate(PowerSharp.Shapes.Geometry.ShapeGeometry! geometry, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null, PowerSharp.Primitives.Limits.ResourceLimits? limits = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Shapes.Geometry.EvaluatedGeometry!
 static PowerSharp.Shapes.Geometry.GeometryEvaluator.EvaluateWarp(PowerSharp.Shapes.Geometry.PresetTextWarp warp, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Geometry.GeometryGuide>! adjustments, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null, PowerSharp.Primitives.Limits.ResourceLimits? limits = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Shapes.Geometry.EvaluatedTextWarp!
+PowerSharp.NotesSlide.HeaderFooter.get -> PowerSharp.SlideHeaderFooter!
+PowerSharp.Slide.HeaderFooter.get -> PowerSharp.SlideHeaderFooter!
+PowerSharp.SlideHeaderFooter
+PowerSharp.SlideHeaderFooter.IsDateTimeVisible.get -> bool
+PowerSharp.SlideHeaderFooter.IsFooterVisible.get -> bool
+PowerSharp.SlideHeaderFooter.IsHeaderVisible.get -> bool
+PowerSharp.SlideHeaderFooter.IsSlideNumberVisible.get -> bool
+PowerSharp.SlideHeaderFooter.SetDateTimeVisible(bool visible) -> void
+PowerSharp.SlideHeaderFooter.SetFooterVisible(bool visible) -> void
+PowerSharp.SlideHeaderFooter.SetHeaderVisible(bool visible) -> void
+PowerSharp.SlideHeaderFooter.SetSlideNumberVisible(bool visible) -> void

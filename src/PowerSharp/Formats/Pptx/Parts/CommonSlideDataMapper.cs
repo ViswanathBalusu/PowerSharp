@@ -135,7 +135,8 @@ internal sealed class PagePartLayout
         ExtensionListLayout? commonSlideDataExtensions,
         ExtensionListLayout? rootExtensions,
         IReadOnlyDictionary<ModelNode, ExtensionListLayout> shapeExtensionLists,
-        IReadOnlySet<Shape>? shapesDeclaringBackgroundFill = null)
+        IReadOnlySet<Shape>? shapesDeclaringBackgroundFill = null,
+        HeaderFooterLayout? headerFooter = null)
     {
         MceContext = mceContext;
         AlternateContent = alternateContent;
@@ -144,6 +145,7 @@ internal sealed class PagePartLayout
         RootExtensions = rootExtensions;
         ShapeExtensionLists = shapeExtensionLists;
         ShapesDeclaringBackgroundFill = shapesDeclaringBackgroundFill ?? ShapeTreeReadResult.NoShapes;
+        HeaderFooter = headerFooter;
     }
 
     /// <summary>Gets the layout of a page that was not read from a part.</summary>
@@ -178,6 +180,28 @@ internal sealed class PagePartLayout
 
     /// <summary>Gets the shapes whose <c>p:sp</c> declared <c>useBgFill</c>, as <see cref="ShapeTreeReadResult.DeclaredBackgroundFill"/> gave them.</summary>
     public IReadOnlySet<Shape> ShapesDeclaringBackgroundFill { get; }
+
+    /// <summary>
+    /// Gets what the read kept of the <c>p:hf</c> element (T07.06.05): which of its attributes the file declared and which payloads of the page were its attributes and extensions, or
+    /// <see langword="null"/> when the part had none.
+    /// </summary>
+    public HeaderFooterLayout? HeaderFooter { get; }
+
+    /// <summary>Returns whether an attribute payload of the page was an attribute of <c>p:hf</c>.</summary>
+    /// <param name="payload">The payload.</param>
+    /// <returns><see langword="true"/> for an attribute of <c>p:hf</c>.</returns>
+    public bool IsHeaderFooterAttribute(PreservedPayload payload)
+    {
+        return HeaderFooter is not null && HeaderFooter.IsAttribute(payload);
+    }
+
+    /// <summary>Returns whether an extension payload of the page was an extension of the <c>p:extLst</c> of <c>p:hf</c>.</summary>
+    /// <param name="payload">The payload.</param>
+    /// <returns><see langword="true"/> for an extension of <c>p:hf</c>.</returns>
+    public bool IsHeaderFooterExtension(PreservedPayload payload)
+    {
+        return HeaderFooter is not null && HeaderFooter.IsExtension(payload);
+    }
 
     /// <summary>Returns whether an attribute payload of the page was an attribute of <c>p:cSld</c>.</summary>
     /// <param name="payload">The payload.</param>
@@ -420,7 +444,9 @@ internal abstract class PageShapeTreeWriter
 /// is a placeholder its child is preserved at its place. <c>p:spTree</c> goes to the <see cref="ShapeTreeReader"/> of chapter 09, which the table cannot call because
 /// it needs the recorder of the part, and <c>p:custDataLst</c> to the <see cref="CustomerDataMapper"/> when the options give what resolves it. The extension lists go
 /// to the <see cref="ExtensionListHandler"/>; the creation ID (<c>p14:creationId</c>, SR-DOM-025) is the extension of <c>p:cSld</c> that this mapper registers in
-/// <see cref="PptxExtensions.Default"/>. On the write, a row with a write delegate writes its child after the payloads of its gap.
+/// <see cref="PptxExtensions.Default"/>. On the write, a row with a write delegate writes its child after the payloads of its gap. <c>p:hf</c> of the layout, the master, the notes master and
+/// the handout master is mapped here into their <c>HeaderFooter</c> flags by <see cref="HeaderFooterMapper"/> (T07.06.05), as the background is; its row of the table stays a placeholder, and the
+/// unknown attributes, the extension list and the unknown children of the element are kept on the page, the last in the gap behind the children of the root (<see cref="PageSchema.EndGap"/> plus one).
 /// </para>
 /// <para>
 /// <b>Anchors.</b> The page node holds the preserved content of both the root and <c>p:cSld</c>, so its child anchors count the slots of the schema rather than the
@@ -604,7 +630,7 @@ internal static class CommonSlideDataMapper
 
         emitter.StartRoot(writer, schema.RootLocalName, namespaces, schema.RootAttributes);
         writeRootAttributes(writer);
-        _ = emitter.WriteAttributes(writer.Writer, page, payload => !layout.IsCommonSlideDataAttribute(payload));
+        _ = emitter.WriteAttributes(writer.Writer, page, payload => !layout.IsCommonSlideDataAttribute(payload) && !layout.IsHeaderFooterAttribute(payload));
         _ = session.WriteGap(page, BeforeCommonSlideDataGap);
         WriteCommonSlideData(session, page, schema.Kind, handlers, options.CustomerData, options.BlipHost);
 
@@ -624,6 +650,11 @@ internal static class CommonSlideDataMapper
                     RootExtensions(page, layout),
                     layout.RootExtensions,
                     emitter.WritePreserved);
+            }
+            else if (string.Equals(child, PptxNames.Hf, StringComparison.Ordinal))
+            {
+                // T07.06.05: the flags are mapped here, as the background is; the table row of p:hf stays a placeholder.
+                _ = HeaderFooterMapper.Write(session, page, layout.HeaderFooter, schema.EndGap + 1);
             }
             else if (writeRootChild is null || !writeRootChild(writer, child))
             {
@@ -853,7 +884,7 @@ internal static class CommonSlideDataMapper
     {
         foreach (PreservedPayload payload in page.Preserved.GetOfKind(PreservedAnchorKind.ExtensionList))
         {
-            if (!layout.IsCommonSlideDataExtension(payload))
+            if (!layout.IsCommonSlideDataExtension(payload) && !layout.IsHeaderFooterExtension(payload))
             {
                 yield return payload;
             }
@@ -917,6 +948,7 @@ internal static class CommonSlideDataMapper
         private bool _backgroundSeen;
         private bool _shapeTreeSeen;
         private bool _customerDataSeen;
+        private HeaderFooterLayout? _headerFooter;
 
         public PageReading(PptxReadContext context, PptxPartReader reader, SlideBase page, PageSchema schema, PageReadOptions options, PageRootChildReader? readRootChild)
         {
@@ -963,7 +995,8 @@ internal static class CommonSlideDataMapper
                 _commonSlideDataExtensions,
                 _rootExtensions,
                 _shapeExtensions ?? PagePartLayout.Empty.ShapeExtensionLists,
-                _shapesDeclaringBackgroundFill);
+                _shapesDeclaringBackgroundFill,
+                _headerFooter);
         }
 
         // The anchor position of a payload of the page: the slot that the walk chose for the child it hands to the recorder, or the slot after the last child of the
@@ -1041,6 +1074,14 @@ internal static class CommonSlideDataMapper
             if (string.Equals(child.LocalName, PptxNames.ExtLst, StringComparison.Ordinal) && _rootExtensions is null)
             {
                 _rootExtensions = _extensions.Read(_context, reader, _recorder!, P, _schema.RootLocalName, _page);
+                _lastSlot = slot;
+                return;
+            }
+
+            // T07.06.05: p:hf is mapped into the flags of the page; a second one is preserved like any repeated child.
+            if (string.Equals(child.LocalName, PptxNames.Hf, StringComparison.Ordinal) && slot >= 0 && _headerFooter is null)
+            {
+                _headerFooter = HeaderFooterMapper.Read(_context, reader, _page, _schema.Kind, _recorder!, _extensions, _preserver!.UnhandledChild, _schema.EndGap + 1);
                 _lastSlot = slot;
                 return;
             }

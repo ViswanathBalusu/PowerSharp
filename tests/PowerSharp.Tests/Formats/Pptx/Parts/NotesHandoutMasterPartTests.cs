@@ -19,7 +19,7 @@ namespace PowerSharp.Tests.Formats.Pptx.Parts;
 
 /// <summary>
 /// Tests of <see cref="NotesMasterPartMapper"/> and <see cref="HandoutMasterPartMapper"/> (T21.04.05): the roots <c>p:notesMaster</c> and <c>p:handoutMaster</c> with
-/// <c>p:cSld</c> and the hand-offs of <c>p:clrMap</c>, <c>p:hf</c> and <c>p:notesStyle</c> preserved at their slots, the children in the order of SR-PPTX-033, the
+/// <c>p:cSld</c>, <c>p:hf</c> (mapped into <c>HeaderFooter</c>) and the hand-offs of <c>p:clrMap</c> and <c>p:notesStyle</c> preserved at their slots, the children in the order of SR-PPTX-033, the
 /// required relationship to the theme, notes slides without a notes master (PS0711) and extra masters of the lists (PS0723). Every deck is one hand-written package
 /// with fixed relationships (see <see cref="Package"/>); the expected values, anchors and element orders are worked out by hand from the XML of each test and from the
 /// child orders of <c>CT_NotesMaster</c> and <c>CT_HandoutMaster</c> (ECMA-376 Part 1 §19.3.1.27 and §19.3.1.24).
@@ -83,12 +83,12 @@ public sealed class NotesHandoutMasterPartTests
         using Outcome outcome = Open(notes: NotesMasterXml(string.Empty, FullNotesBody));
         (NotesMaster master, _) = outcome.ReadNotes();
 
-        // Gaps after p:cSld: clrMap 7, hf 8, notesStyle 9, extLst 10 (read by the extension list handler).
+        // Gaps after p:cSld: clrMap 7, hf 8 (mapped into HeaderFooter, T07.06.05), notesStyle 9, extLst 10 (read by the extension list handler).
         AssertSequence(
             Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
             "Element p:clrMap BeforeChild(7)",
-            "Element p:hf BeforeChild(8)",
             "Element p:notesStyle BeforeChild(9)");
+        Assert.AreEqual(new HeaderFooterFlags(DateTime: false), master.HeaderFooter);
         outcome.Sink.AssertNone(DiagnosticSeverity.Warning);
     }
 
@@ -133,9 +133,9 @@ public sealed class NotesHandoutMasterPartTests
             Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
             "Element p:clrMap BeforeChild(7)",
             "Element x:between BeforeChild(8)",
-            "Element p:hf BeforeChild(8)",
             "Element p:notesStyle BeforeChild(9)",
             "Element x:last BeforeChild(10)");
+        Assert.AreEqual(new HeaderFooterFlags(), master.HeaderFooter);
         XElement root = WriteNotes(master, result.Layout);
         AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMap", "between", "hf", "notesStyle", "last");
         Assert.AreEqual("1", (string?)root.Attribute(XName.Get("flag", X)));
@@ -327,11 +327,11 @@ public sealed class NotesHandoutMasterPartTests
         using Outcome outcome = Open(handout: HandoutMasterXml(string.Empty, FullHandoutBody));
         (HandoutMaster master, _) = outcome.ReadHandout();
 
-        // Gaps after p:cSld: clrMap 7, hf 8, extLst 9.
+        // Gaps after p:cSld: clrMap 7, hf 8 (mapped into HeaderFooter, T07.06.05), extLst 9.
         AssertSequence(
             Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
-            "Element p:clrMap BeforeChild(7)",
-            "Element p:hf BeforeChild(8)");
+            "Element p:clrMap BeforeChild(7)");
+        Assert.AreEqual(new HeaderFooterFlags(Header: false), master.HeaderFooter);
         outcome.Sink.AssertNone(DiagnosticSeverity.Warning);
     }
 
@@ -372,7 +372,6 @@ public sealed class NotesHandoutMasterPartTests
         AssertSequence(
             Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
             "Element p:clrMap BeforeChild(7)",
-            "Element p:hf BeforeChild(8)",
             "Element p:notesStyle BeforeChild(9)");
         XElement root = WriteHandout(master, result.Layout);
         AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMap", "hf", "notesStyle");

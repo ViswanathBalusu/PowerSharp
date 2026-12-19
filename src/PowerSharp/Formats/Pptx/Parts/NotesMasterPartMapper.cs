@@ -38,8 +38,9 @@ internal sealed class NotesMasterPartReadResult
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Content.</b> <c>p:notesMaster</c> has no attributes of its own: the attributes the reader finds on the root are preserved. While the rows of <c>p:clrMap</c>,
-/// <c>p:hf</c> and <c>p:notesStyle</c> are placeholders their elements are preserved at their slots and written back in the order of SR-PPTX-033.
+/// <b>Content.</b> <c>p:notesMaster</c> has no attributes of its own: the attributes the reader finds on the root are preserved. <c>p:hf</c> is mapped into
+/// <see cref="NotesMaster.HeaderFooter"/> by <see cref="HeaderFooterMapper"/> (T07.06.05); while the rows of <c>p:clrMap</c> and <c>p:notesStyle</c> are placeholders their elements are preserved
+/// at their slots and written back in the order of SR-PPTX-033.
 /// </para>
 /// <para>
 /// <b>Theme.</b> The theme part is the theme reader's (chapter 08, T08.01.05): the read returns it as <see cref="NotesMasterPartReadResult.ThemePart"/> and

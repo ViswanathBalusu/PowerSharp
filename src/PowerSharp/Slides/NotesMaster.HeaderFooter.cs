@@ -13,8 +13,9 @@ public sealed partial class NotesMaster
     /// <see langword="true"/>, are different states. Assigning an equal value changes nothing; a change is one mutation.
     /// </summary>
     /// <remarks>
-    /// The Open XML reader and writer map the element in T07.06.05; until then a loaded <c>p:hf</c> is preserved as it was read and is not
-    /// reflected here, and a value assigned here is not written.
+    /// The Open XML reader and writer map the element (T07.06.05, SR-DOM-026): a part without <c>p:hf</c> loads as <see langword="null"/>, an element loads with each
+    /// of <c>sldNum</c>, <c>hdr</c>, <c>ftr</c> and <c>dt</c> that it leaves out at <see langword="true"/>, and <see langword="null"/> writes no element. Unknown attributes
+    /// and the extension list of the element are preserved on the page and written back with it.
     /// </remarks>
     public HeaderFooterFlags? HeaderFooter
     {
