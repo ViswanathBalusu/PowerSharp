@@ -948,12 +948,14 @@ OperationTypeInfo { get; } -> System.Text.Json.Serialization.Metadata.JsonTypeIn
 Operations { get; } -> System.Collections.Generic.IReadOnlyList<OperationDescriptor>
 SerializerOptions { get; } -> System.Text.Json.JsonSerializerOptions
 TryGetDescriptor(string name, out OperationDescriptor? descriptor) -> bool
+static Core { get; } -> OperationRegistry
 ```
 
 #### OperationRegistryBuilder
 
 ```text
 Add(IOperationModule module) -> OperationRegistryBuilder
+AddCore() -> OperationRegistryBuilder
 Build() -> OperationRegistry
 OperationRegistryBuilder() -> void
 ```
@@ -995,6 +997,12 @@ static AlternativeIds(string? requestKey) -> System.Collections.Generic.IReadOnl
 static IsOutOfScope(string? requestKey) -> bool
 static TryCreate(string? requestKey, string jsonPointer, out OpError? error, int? operationIndex = null, string? operationId = null, string? target = null) -> bool
 static TryReport(ValidationContext context, string? requestKey, string relativePointer, string? target = null) -> bool
+```
+
+#### PresentationOperations
+
+```text
+static Apply(this PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> ops, ApplyOptions? options = null) -> ApplyResult
 ```
 
 #### PsaCodes

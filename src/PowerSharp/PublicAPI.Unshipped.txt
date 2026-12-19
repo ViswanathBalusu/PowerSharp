@@ -11004,3 +11004,7 @@ override PowerSharp.Pictures.EffectivePicture.GetHashCode() -> int
 override PowerSharp.Pictures.EffectivePicture.ToString() -> string!
 static PowerSharp.Pictures.EffectivePicture.operator !=(PowerSharp.Pictures.EffectivePicture? left, PowerSharp.Pictures.EffectivePicture? right) -> bool
 static PowerSharp.Pictures.EffectivePicture.operator ==(PowerSharp.Pictures.EffectivePicture? left, PowerSharp.Pictures.EffectivePicture? right) -> bool
+PowerSharp.AgentInterface.Operations.OperationRegistryBuilder.AddCore() -> PowerSharp.AgentInterface.Operations.OperationRegistryBuilder!
+PowerSharp.AgentInterface.Operations.PresentationOperations
+static PowerSharp.AgentInterface.Operations.OperationRegistry.Core.get -> PowerSharp.AgentInterface.Operations.OperationRegistry!
+static PowerSharp.AgentInterface.Operations.PresentationOperations.Apply(this PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>! ops, PowerSharp.AgentInterface.Operations.ApplyOptions? options = null) -> PowerSharp.AgentInterface.Operations.ApplyResult!

@@ -76,6 +76,13 @@ internal static class PolymorphicOperationResolver
         {
             if (typeInfo.Type == typeof(DeckOperation))
             {
+                if (_descriptors.Count == 0)
+                {
+                    // A registry without operations (the core list before any area registers its module): the discriminator needs at least
+                    // one derived type, and there is nothing to read or write, so the contract stays the plain abstract record.
+                    return;
+                }
+
                 var polymorphism = new JsonPolymorphismOptions
                 {
                     TypeDiscriminatorPropertyName = DiscriminatorPropertyName,

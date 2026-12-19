@@ -38,7 +38,7 @@ internal sealed class SchemaInput
     /// <summary>Gets the contracts that are not operations.</summary>
     public IReadOnlyList<SchemaContract> Contracts { get; init; } = [];
 
-    /// <summary>Gets the registered operation modules; with none, no operation document is written.</summary>
+    /// <summary>Gets the registered operation modules; with no operation in any of them, no operation document is written.</summary>
     public IReadOnlyList<IOperationModule> Modules { get; init; } = [];
 
     /// <summary>Gets the shared definitions and constraints.</summary>
@@ -134,7 +134,7 @@ internal static class SchemaGenerator
             documents.Add(Finish(contract.Name, contract.Title, contract.Description, exported.Schema, exported.Definitions, input));
         }
 
-        if (input.Modules.Count > 0)
+        if (HasOperations(input.Modules))
         {
             AddOperationDocuments(input, usedConstraints, names, documents, problems);
         }
@@ -166,6 +166,20 @@ internal static class SchemaGenerator
         int slash = name.LastIndexOf('/');
         string last = slash < 0 ? name : name[(slash + 1)..];
         return IdBase + name + "/" + version.ToString() + "/" + last + ".schema.json";
+    }
+
+    // The built-in modules are listed before any of them has an operation; with no operation there is nothing to write.
+    private static bool HasOperations(IReadOnlyList<IOperationModule> modules)
+    {
+        foreach (IOperationModule module in modules)
+        {
+            if (module.Operations is { Count: > 0 })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void AddOperationDocuments(
@@ -503,15 +517,15 @@ internal static class SchemaSources
 
     /// <summary>
     /// Gets the input of the repository. Each contract of spec 38 section 11 is added with the task that creates it (<c>ApplyResult</c>,
-    /// <c>OpError</c>, lint findings, <c>MarkMap</c>, <c>DeckOutline</c>, <c>BuildReport</c>, chunks); each operation module is added
-    /// to <see cref="SchemaInput.Modules"/> with the task that registers it, so a module's operations have documents as soon as it exists.
+    /// <c>OpError</c>, lint findings, <c>MarkMap</c>, <c>DeckOutline</c>, <c>BuildReport</c>, chunks); the operation modules are those of <see cref="OperationRegistry.Core"/>, so a module's operations have documents as soon as
+    /// the task that creates it adds it to <c>CoreOperationModules</c>.
     /// <c>presentation-text</c> is the one hand-written schema (spec 34 section 6.7, T34.07.07); it leaves this list when a generated
     /// contract replaces it.
     /// </summary>
     public static SchemaInput Default { get; } = new()
     {
         Contracts = [DeckView],
-        Modules = [],
+        Modules = OperationRegistry.Core.Modules,
         Constraints = SchemaConstraints.Core,
         HandWritten = ["presentation-text.schema.json"],
     };

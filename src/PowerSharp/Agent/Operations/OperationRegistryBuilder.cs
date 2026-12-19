@@ -22,7 +22,10 @@ namespace PowerSharp.AgentInterface.Operations;
 /// </para>
 /// <list type="bullet">
 /// <item><description>a module added twice, a module without a name or two modules with the same name;</description></item>
-/// <item><description>no operation at all: the <c>op</c> discriminator needs at least one registered type;</description></item>
+/// <item><description>
+/// no operation at all, unless <see cref="AddCore"/> was called: the <c>op</c> discriminator needs at least one registered type, and the
+/// core list may hold no operation until the first area registers its module;
+/// </description></item>
 /// <item><description>a module whose operation list is <see langword="null"/> or holds <see langword="null"/>;</description></item>
 /// <item><description>two descriptors with the same operation name, in the same module or in two (FR-AIX-130, FR-AIX-211);</description></item>
 /// <item><description>two descriptors with the same operation type, which can have only one <c>op</c>;</description></item>
@@ -42,6 +45,7 @@ public sealed class OperationRegistryBuilder
     private static readonly byte[] s_emptyObject = "{}"u8.ToArray();
 
     private readonly List<IOperationModule> _modules = [];
+    private bool _coreAdded;
 
     /// <summary>Adds a module.</summary>
     /// <param name="module">The module.</param>
@@ -51,6 +55,18 @@ public sealed class OperationRegistryBuilder
     {
         ArgumentNullException.ThrowIfNull(module);
         _modules.Add(module);
+        return this;
+    }
+
+    /// <summary>
+    /// Adds the modules of the core package, the list in <see cref="CoreOperationModules"/>: the built-in operations of every area. Adding
+    /// them twice to one builder fails at <see cref="Build"/> like any module added twice.
+    /// </summary>
+    /// <returns>This builder.</returns>
+    public OperationRegistryBuilder AddCore()
+    {
+        _modules.AddRange(CoreOperationModules.All);
+        _coreAdded = true;
         return this;
     }
 
@@ -65,7 +81,7 @@ public sealed class OperationRegistryBuilder
         CollectEntries(modules, entries, problems);
         entries.Sort(Entry.Compare);
         CheckUniqueness(entries, problems);
-        if (entries.Count == 0 && problems.Count == 0)
+        if (entries.Count == 0 && problems.Count == 0 && !_coreAdded)
         {
             problems.Add("No module contributes an operation; a registry needs at least one.");
         }

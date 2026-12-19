@@ -70,6 +70,12 @@ public sealed class OperationRegistry
         OperationListTypeInfo = (JsonTypeInfo<IReadOnlyList<DeckOperation>>)options.GetTypeInfo(typeof(IReadOnlyList<DeckOperation>));
     }
 
+    /// <summary>
+    /// Gets the registry of the built-in operations: the modules of <see cref="CoreOperationModules"/>, which <c>Presentation.Apply</c> and the
+    /// schema export use. Hosts that add modules of other packages combine them with <see cref="OperationRegistryBuilder.AddCore"/>.
+    /// </summary>
+    public static OperationRegistry Core { get; } = new OperationRegistryBuilder().AddCore().Build();
+
     /// <summary>Gets the registered modules, in registration order.</summary>
     public IReadOnlyList<IOperationModule> Modules { get; }
 
@@ -126,7 +132,7 @@ public sealed class OperationRegistry
     /// 64 code units; names that are equally close come in ordinal order.
     /// </summary>
     /// <param name="name">The name, typically one that is not registered.</param>
-    /// <returns>One to three names. A registered name is its own closest name.</returns>
+    /// <returns>One to three names, or none when no operation is registered. A registered name is its own closest name.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
     public IReadOnlyList<string> GetClosestNames(string name)
     {
@@ -183,7 +189,7 @@ public sealed class UnknownOperationError
     /// <summary>Gets the <c>op</c> as the request has it.</summary>
     public string Name { get; }
 
-    /// <summary>Gets one to three known operation names closest to <see cref="Name"/>, closest first.</summary>
+    /// <summary>Gets up to three known operation names closest to <see cref="Name"/>, closest first.</summary>
     public IReadOnlyList<string> Expected { get; }
 
     /// <summary>
@@ -203,6 +209,11 @@ public sealed class UnknownOperationError
     {
         var builder = new StringBuilder("The operation '");
         _ = builder.Append(MessageText.Sanitize(name)).Append("' is unknown.");
+        if (expected.Count == 0)
+        {
+            return builder.Append(" No operation is registered.").ToString();
+        }
+
         _ = builder.Append(expected.Count == 1 ? " The closest known operation is " : " The closest known operations are ");
         for (int i = 0; i < expected.Count; i++)
         {
