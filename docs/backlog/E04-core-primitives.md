@@ -695,7 +695,7 @@
 - Status: todo
 - Estimate: M
 - Depends on: T04.10.01, T04.03.03
-- Spec: FR-CORE-325
+- Spec: FR-CORE-325, TR-CORE-014
 - Files: src/PowerSharp/Agent/Literals/ColorLiteralParser.cs, src/PowerSharp/Agent/Literals/ColorLiteralJson.cs, docs/articles/primitives/colors.md, samples/Primitives/UnitsAndColors/Program.cs, samples/Primitives/UnitsAndColors/UnitsAndColors.expected.txt
 - Done when: The string grammar (hex, rgb, hsl, scrgb, scheme names and aliases, preset and `sys:` names, transform calls, `lighter`/`darker`) and the JSON object form parse into `ColorSpec`; names are case-insensitive. The colors guide (docs/articles/primitives/colors.md §10) documents the grammar with compiled examples, replacing the note that it is not yet implemented (moved here from T04.15.02, which landed before the parser). The UnitsAndColors sample (T04.15.04) also parses a color literal, with its transcript updated.
 - Tests: tests/PowerSharp.Tests/Agent/Literals/ColorLiteralTests.cs covers every grammar branch, `#36c` expansion, `#RRGGBBAA` alpha, `rgb(68 114 196 / 50%)`, `accent1 lighter(40%)` expansion, and equivalence of string and object forms.

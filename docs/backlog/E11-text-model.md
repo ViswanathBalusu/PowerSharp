@@ -230,7 +230,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Status: todo
 - Estimate: M
 - Depends on: T11.01.07
-- Spec: FR-TXT-130..133, FR-TXT-137, FR-TXT-141, FR-TXT-143, FR-TXT-144
+- Spec: FR-TXT-130..133, FR-TXT-137, FR-TXT-141, FR-TXT-143, FR-TXT-144, IR-TXT-004
 - Files: src/PowerSharp/RichText/Effective/TextChain.cs, src/PowerSharp/RichText/Effective/EffectiveRunProperties.cs, src/PowerSharp/RichText/Effective/EffectiveParagraphProperties.cs, src/PowerSharp/RichText/Effective/ITableTextLevelProvider.cs
 - Done when: Levels 1–3, 5, 6, 8, 9 and 11 of spec §6.1.1 are providers in the S01.06 framework with the level-then-default-level rule; fill, outline and effects resolve as groups; hyperlinks come only from levels 1 and 2; the table-style level is an extension point implemented later by E13; end-of-paragraph properties, fields and breaks use the run chain; layout and master text starts its chain at that shape.
 - Tests: tests/PowerSharp.Tests/RichText/Effective/TextChainTests.cs uses synthetic masters, layouts and slides to assert the value and source level for every property group at every level, the level-then-default-level order, and group resolution of fills.
@@ -907,7 +907,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Status: todo
 - Estimate: S
 - Depends on: T11.14.01
-- Spec: FR-TXT-291, FR-TXT-292
+- Spec: FR-TXT-291, FR-TXT-292, TR-TXT-009
 - Files: src/PowerSharp/RichText/Search/LiteralMatcher.cs
 - Done when: Literal search uses ordinal or ordinal ignore-case comparison and the whole-word rule of spec §6.8.2 with the General_Category table from `PowerSharp.Primitives`.
 - Tests: tests/PowerSharp.Tests/RichText/Search/LiteralMatcherTests.cs covers case folding of non-ASCII letters, `C++` as a whole word, CJK text and results under `tr-TR` and invariant cultures.
@@ -1107,7 +1107,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Milestone: M1
 - Priority: P0
 - Depends on: S38.03, S11.10, S11.12, S11.05
-- Spec: FR-TXT-420, FR-TXT-421, FR-TXT-425, FR-TXT-429, FR-TXT-440, TR-TXT-014
+- Spec: FR-TXT-420, FR-TXT-421, FR-TXT-425, FR-TXT-429, FR-TXT-440, TR-TXT-014, IR-DOM-006, FR-TXT-250, FR-ARC-090
 - Story: As an AI agent, I want operations to set, insert and delete text and paragraphs and insert fields, so that I can write slide content safely with validation and undo.
 - Acceptance criteria:
   1. Each operation has a JSON schema, a validator and an applier on the shared engine, with the parameters of spec §12.3.
@@ -1163,6 +1163,16 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Files: src/PowerSharp/Agent/Errors/TextOperationErrors.cs, docs/ai/codes/PSA11xx.md
 - Done when: PSA1101–PSA1112 exist with messages, `expected`/`found` values and the hints of spec §12.3, and catalogue entries with remediation text.
 - Tests: tests/PowerSharp.Tests/Agent/Errors/TextOperationErrorTests.cs asserts code, pointer and hint for each error.
+
+#### T11.18.06 — Typed document and text members through the operations engine
+
+- Status: todo
+- Estimate: M
+- Depends on: S07.20, T11.18.01, T11.18.02, T11.18.03, T11.18.04
+- Spec: IR-DOM-006, FR-TXT-250, FR-ARC-090
+- Files: src/PowerSharp/Model, src/PowerSharp/RichText
+- Done when: Each typed member that an operation of chapters 07 and 11 mirrors calls the shared engine, with the same journal entry and diagnostics on both paths.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/TypedApiEquivalenceTests.cs compares model, journal and diagnostics for each pair.
 
 ### S11.19 — AI surface: formatting operations
 
@@ -1398,7 +1408,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Milestone: M1
 - Priority: P0
 - Depends on: S36.03, S36.05, S11.02, S11.04
-- Spec: TR-TXT-002, TR-TXT-003, TR-TXT-004, SR-TXT-160, SR-TXT-161
+- Spec: TR-TXT-002, TR-TXT-003, TR-TXT-004, SR-TXT-160, SR-TXT-161, TR-TXT-001, TR-PPTX-001, TR-CORE-001, TR-CORE-003, TR-PKG-001
 - Story: As a maintainer, I want the text corpus and a PowerPoint-checked inheritance matrix in CI, so that regressions in mapping or inheritance are caught at once.
 - Acceptance criteria:
   1. The text corpus round-trips with zero semantic diffs; written text validates against both schemas.
@@ -1443,6 +1453,16 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Files: tests/PowerSharp.Conformance/Text/TextStrictRoundTripTests.cs
 - Done when: Decks saved as Strict and reloaded have the same text model as their Transitional originals.
 - Tests: tests/PowerSharp.Conformance/Text/TextStrictRoundTripTests.cs.
+
+#### T11.23.05 — Requirement traceability of chapters 04, 06, 11 and 21
+
+- Status: todo
+- Estimate: M
+- Depends on: T36.01.01
+- Spec: TR-TXT-001, TR-PPTX-001, TR-CORE-001, TR-CORE-003, TR-PKG-001
+- Files: tests/PowerSharp.Tests/Traceability/TextAndFormatTraceabilityTests.cs, tests/PowerSharp.Primitives.Tests/Units/LengthConversionTests.cs
+- Done when: Every requirement row of these chapters whose tasks are done is cited by a test, and every length unit converts at both coordinate bounds and one unit beyond.
+- Tests: The test itself, with a negative fixture.
 
 ### S11.24 — Visual tests and rendering rules
 

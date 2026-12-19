@@ -791,7 +791,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T21.11.02, T21.11.03, T21.22.02
-- Spec: FR-PPTX-241
+- Spec: FR-PPTX-241, TR-PPTX-010
 - Files: corpus/fixtures/repairs/, tests/PowerSharp.Conformance/Pptx/RepairFixtureTests.cs
 - Done when: Each catalog row has a fixture that repairs with its code by default and fails under `RepairPolicy.Strict` where marked (TR-PPTX-010).
 - Tests: The fixture test.
@@ -1196,7 +1196,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: S21.04, T21.22.01
-- Spec: NFR-PPTX-001
+- Spec: NFR-PPTX-001, TR-PPTX-014
 - Files: benchmarks/PowerSharp.Benchmarks/Pptx/LoadBenchmarks.cs
 - Done when: Load time and allocations for the 100-slide deck are measured against the budget.
 - Tests: The nightly budget check.
@@ -1402,7 +1402,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Milestone: M1
 - Priority: P0
 - Depends on: S21.04
-- Spec: FR-PPTX-106, SR-DOM-013, FR-PPTX-100, FR-PPTX-101, SR-TXT-163, SR-TXT-164
+- Spec: FR-PPTX-106, SR-DOM-013, FR-PPTX-100, FR-PPTX-101, SR-TXT-163, SR-TXT-164, SR-PPTX-041, SR-FMT-040, SR-IMG-001, SR-SHP-003
 - Story: As a user, I want edits of any shape and guide to be saved, so that nothing I change is lost.
 - Acceptance criteria:
   1. An edit inside an alternate content block changes the file.
@@ -1423,7 +1423,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Status: todo
 - Estimate: XS
 - Depends on: T21.04.07
-- Spec: SR-DOM-013, SR-DOM-027, SR-DOM-028
+- Spec: SR-DOM-013, SR-DOM-027, SR-DOM-028, TR-DOM-012
 - Files: src/PowerSharp/Formats/Pptx/Mapping/GuideListMapper.cs, src/PowerSharp/Formats/Pptx/Preservation/PptxExtensionTable.cs
 - Done when: The guide extensions of layouts, slide masters, notes masters and handout masters are read and written with one mapper.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Mapping/GuideListMapperTests.cs.
@@ -1437,3 +1437,13 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Files: src/PowerSharp/Formats/Pptx/Text/BodyPropertiesReader.cs, src/PowerSharp/Formats/Pptx/Shapes/PresetGeometryReader.cs, src/PowerSharp/Formats/Pptx/Shapes/CustomGeometryReader.cs, src/PowerSharp/Formats/Pptx/Parts/ViewPropsPartMapper.cs, src/PowerSharp/Formats/Pptx/Themes/ThemePartReader.cs
 - Done when: The owning node keeps unknown attributes and children of such elements with the path to the element and writes them back while the element exists; what cannot be kept is reported.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Preservation/ValueElementPreservationTests.cs has one case for each element.
+
+#### T21.23.04 — Alternate content around page and shape properties
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: M
+- Depends on: T10.26.02
+- Spec: FR-PPTX-106, SR-PPTX-041, SR-FMT-040, SR-IMG-001, SR-SHP-003
+- Files: src/PowerSharp/Formats/Pptx/Preservation/AlternateContentPreserver.cs, src/PowerSharp/Formats/Pptx/Parts/CommonSlideDataMapper.cs, src/PowerSharp/Formats/Pptx/Pictures/PicReader.cs, src/PowerSharp/Formats/Pptx/Pictures/PicWriter.cs, src/PowerSharp/Formats/Pptx/Shapes/GeometryMapping.cs
+- Done when: A block around a background, header and footer, customer data, picture fill, shape properties, style or a child of the shape properties is written once and in its place: as it was while its content is unchanged, otherwise regenerated with PS2112.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Preservation/PropertyAlternateContentTests.cs has an unchanged and an edited case for each element, with a picture that offers PDF and PNG.

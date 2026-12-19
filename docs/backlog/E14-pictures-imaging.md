@@ -677,7 +677,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Status: todo
 - Estimate: S
 - Depends on: none
-- Spec: FR-IMG-110..112
+- Spec: FR-IMG-110..112, TR-IMG-015
 - Files: src/PowerSharp/Pictures/CropMath.cs, src/PowerSharp/Pictures/PictureFrame.Crop.cs
 - Done when: `SetCrop` validates sums below 1 and values from −1; `CropToFill` and `CropToFit` follow spec §6.4.1–6.4.2 with rounding to 1/100,000 and zero fill-rectangle insets.
 - Tests: tests/PowerSharp.Tests/Pictures/CropMathTests.cs with table-driven exact expectations for wide, tall and square images and focal points at the edges.

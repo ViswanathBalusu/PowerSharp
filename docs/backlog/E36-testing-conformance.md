@@ -215,7 +215,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T36.03.02
-- Spec: FR-TST-112, FR-TST-116, FR-TST-119, FR-TST-120, SR-TST-010
+- Spec: FR-TST-112, FR-TST-116, FR-TST-119, FR-TST-120, SR-TST-010, TR-TST-001
 - Files: tests/PowerSharp.TestUtilities/Xml/XmlSemanticDiff.cs, tests/PowerSharp.TestUtilities/Xml/NormalizationProfile.cs, tests/PowerSharp.Conformance/Normalizations/generic.json
 - Done when: `XmlSemanticDiff.Compare` implements spec 36 §6.1 with ordered and unordered children, relationship-ID mapping input, the generic rules NR-36-01 to NR-36-13 loaded from JSON, a difference cap, linear time, and an assertion helper with readable messages.
 - Tests: tests/PowerSharp.TestUtilities.Tests/Xml/XmlSemanticDiffTests.cs with an accepted and a rejected pair for each rule (TR-TST-001) and path-format tests.
@@ -225,7 +225,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T36.03.03, T36.02.04
-- Spec: FR-TST-090..093
+- Spec: FR-TST-090..093, TR-TST-007
 - Files: tests/PowerSharp.Conformance/RoundTrip/RoundTripHarness.cs, tests/PowerSharp.Conformance/RoundTrip/IRoundTripSubject.cs, tests/PowerSharp.Conformance/RoundTrip/PackageComparer.cs
 - Done when: The harness takes a subset and an `IRoundTripSubject` (load and save functions registered by format epics), compares part sets, resolved content types and relationships (building the relationship-ID mapping), then XML parts with the diff and other parts byte by byte, checks the second save is byte-identical to the first, and returns per-file results.
 - Tests: tests/PowerSharp.Conformance.Tests/RoundTripHarnessTests.cs with a fake subject and fixture pairs: identical, normalization-only, and a real change per part kind (TR-TST-007).
@@ -351,7 +351,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 - Status: todo
 - Estimate: M
 - Depends on: T36.05.01, T06.03.03
-- Spec: FR-TST-190, FR-TST-191
+- Spec: FR-TST-190, FR-TST-191, TR-TST-005
 - Files: tests/PowerSharp.Conformance/Schemas/SchemaValidator.cs
 - Done when: `SchemaValidator.ValidatePackage(stream)` detects the conformance class, reads each XML part through chapter 06's MCE reader with the understood set equal to the schema namespaces, and validates the processed view.
 - Tests: tests/PowerSharp.Conformance.Tests/SchemaValidatorTests.cs with valid and invalid fixtures for both classes and MCE content valid only after pre-processing (TR-TST-005).

@@ -27,7 +27,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Milestone: M1
 - Priority: P0
 - Depends on: S07.01, S04.03, S21.01, S21.02, S21.03
-- Spec: FR-THM-001..005, FR-THM-020..023, FR-THM-040..042, FR-THM-064, FR-THM-080, FR-THM-082, FR-THM-083, FR-THM-100..103, SR-THM-001..009, SR-THM-020, SR-THM-021
+- Spec: FR-THM-001..005, FR-THM-020..023, FR-THM-040..042, FR-THM-064, FR-THM-080, FR-THM-082, FR-THM-083, FR-THM-100..103, SR-THM-001..009, SR-THM-020, SR-THM-021, FR-THM-002, FR-THM-100, FR-THM-101
 - Story: As a template author, I want themes and theme overrides read, held and written exactly, so that every deck keeps its colors, fonts and effects through edits.
 - Acceptance criteria:
   1. Color schemes, font schemes with per-script fonts, format schemes, object defaults, extra color schemes, custom colors, theme families and theme overrides round-trip without semantic diff.
@@ -113,13 +113,23 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Done when: Team-authored PowerPoint and LibreOffice decks with every theme component, variants, custom colors, families and overrides round-trip without semantic diff (TR-THM-002).
 - Tests: The round-trip test runs the chapter 36 harness on the fixture folder.
 
+#### T08.01.09 — Pictures of themes assigned to another owner
+
+- Status: todo
+- Estimate: M
+- Depends on: T08.01.07
+- Spec: FR-THM-002, FR-THM-100, FR-THM-101, SR-THM-020
+- Files: src/PowerSharp/Formats/Pptx/Themes/ThemePartWiring.cs, src/PowerSharp/Formats/Pptx/Themes/ThemeOverridePartMapper.cs, src/PowerSharp/Themes/ThemeOverride.cs
+- Done when: A cloned theme or override carries the targets of its relationships, and the writer gives them identifiers in the new part, also for a master of another presentation.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Themes/ThemeAssignmentTests.cs assigns a theme with a picture background to another master, the notes master, a master of another presentation and an override.
+
 ### S08.02 — Color map and color resolution
 
 - Status: todo
 - Milestone: M1
 - Priority: P0
 - Depends on: S08.01, S04.03
-- Spec: FR-THM-024, FR-THM-104..106, FR-THM-120..126, SR-THM-030..033
+- Spec: FR-THM-024, FR-THM-104..106, FR-THM-120..126, SR-THM-030..033, FR-THM-127
 - Story: As a rendering and export implementer, I want one resolver that turns any color on any page into the color PowerPoint shows, so that every backend agrees.
 - Acceptance criteria:
   1. Effective themes and color maps follow chapter 08 §6.1 and §6.2 with source levels.
@@ -150,7 +160,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Status: todo
 - Estimate: M
 - Depends on: T08.02.01, T01.06.02
-- Spec: FR-THM-104, FR-THM-126
+- Spec: FR-THM-104, FR-THM-126, IR-THM-003
 - Files: src/PowerSharp/Themes/EffectiveTheme.cs, src/PowerSharp/Themes/EffectiveThemeComposer.cs, src/PowerSharp/Slides/SlideBase.Theme.cs
 - Done when: `GetEffectiveTheme()` composes colors, fonts, formats and the color map per chapter 08 §6.1 and §6.2 for every page kind, reports source levels and caches per version.
 - Tests: tests/PowerSharp.Tests/Themes/EffectiveThemeComposerTests.cs covers each level for each component, notes and handout masters, and cache invalidation.
@@ -160,7 +170,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Status: todo
 - Estimate: M
 - Depends on: T08.02.03, S04.03
-- Spec: FR-THM-105, FR-THM-106, FR-THM-123, FR-THM-124
+- Spec: FR-THM-105, FR-THM-106, FR-THM-123, FR-THM-124, FR-THM-107
 - Files: src/PowerSharp/Themes/EffectiveTheme.cs, src/PowerSharp/Themes/EffectiveColorScheme.cs
 - Done when: `GetSchemeColor`, `SystemColors`, `WithPlaceholderColor`, `Resolve`, `Explain` and `GetColorScheme` follow chapter 08 §6.3, including nested `phClr` resolving as `tx1` with `PS0809`.
 - Tests: tests/PowerSharp.Tests/Themes/ThemeColorContextTests.cs resolves every scheme name under default and inverted maps, `phClr` in and out of scope, and system colors.
@@ -180,10 +190,20 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Status: todo
 - Estimate: S
 - Depends on: T08.02.03, S21.04
-- Spec: FR-THM-122, FR-THM-104
+- Spec: FR-THM-122, FR-THM-104, TR-THM-006
 - Files: corpus/fixtures/themes/inheritance/, tests/PowerSharp.Conformance/Themes/ThemeInheritanceTests.cs, docs/spec/08-themes-styles.md
 - Done when: Team-built decks with layout-level theme and color-map overrides record which colors PowerPoint shows on slides; the tests assert the composer matches, and the answer to chapter 08 open question 1 is written into sections 6.1 and 6.2 (TR-THM-006).
 - Tests: The inheritance test compares effective slot colors with the recorded expectations.
+
+#### T08.02.07 — Nearest theme slot of a color
+
+- Status: todo
+- Estimate: S
+- Depends on: T08.02.04
+- Spec: FR-THM-127
+- Files: src/PowerSharp/Themes/EffectiveTheme.NearestSlot.cs
+- Done when: The closest scheme name by CIEDE2000 and its distance are returned, with a fixed rule for ties.
+- Tests: tests/PowerSharp.Tests/Themes/NearestSlotTests.cs covers exact, near and tied colors and an inverted map.
 
 ### S08.03 — Style matrix references
 
@@ -202,7 +222,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Status: todo
 - Estimate: XS
 - Depends on: T08.01.01
-- Spec: FR-THM-140
+- Spec: FR-THM-140, IR-THM-002
 - Files: src/PowerSharp/Themes/ShapeStyleReference.cs, src/PowerSharp/Themes/StyleMatrixReference.cs, src/PowerSharp/Themes/FontReference.cs, src/PowerSharp/Themes/ThemeFontCollectionIndex.cs
 - Done when: The types of chapter 08 §3.3 exist and chapter 09's `Shape.Style` uses `ShapeStyleReference`.
 - Tests: tests/PowerSharp.Tests/Themes/StyleReferenceTests.cs covers construction and equality.

@@ -450,7 +450,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Estimate: S
 - Depends on: T07.06.04, S21.04, S36.03
-- Spec: FR-DOM-128, FR-DOM-129
+- Spec: FR-DOM-128, FR-DOM-129, TR-DOM-003
 - Files: corpus/fixtures/header-footer/, tests/PowerSharp.Conformance/DocumentModel/HeaderFooterParityTests.cs
 - Done when: Decks saved by PowerPoint after "Apply to All" (with and without title exclusion, notes and handouts) match the API result on the same source after semantic diff (TR-DOM-003).
 - Tests: The parity test applies the recorded settings to each source deck and diffs against the PowerPoint output.
@@ -522,7 +522,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Estimate: S
 - Depends on: T07.07.05, S21.04, S36.03
-- Spec: FR-DOM-222, FR-DOM-223
+- Spec: FR-DOM-222, FR-DOM-223, TR-DOM-007
 - Files: corpus/fixtures/hyperlinks/, tests/PowerSharp.Conformance/DocumentModel/HyperlinkRoundTripTests.cs
 - Done when: One PowerPoint-authored fixture per action, for shapes and runs and both triggers, round-trips without semantic diff (TR-DOM-007).
 - Tests: The round-trip test runs the chapter 36 harness on the fixture folder.
@@ -823,7 +823,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Estimate: S
 - Depends on: T07.12.02, S36.05
-- Spec: FR-DOM-320, FR-DOM-321
+- Spec: FR-DOM-320, FR-DOM-321, TR-DOM-010
 - Files: tests/PowerSharp.Conformance/DocumentModel/DefaultTemplateAcceptanceTests.cs, docs/testing/manual/default-template.md
 - Done when: A deck with one slide per default layout validates against the schemas and the manual check on the Windows runner records "opened without repair" in PowerPoint and LibreOffice (TR-DOM-010).
 - Tests: The acceptance test saves the deck and runs schema validation; the manual record lists the PowerPoint and LibreOffice versions used.
@@ -875,7 +875,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Estimate: S
 - Depends on: T07.01.04
-- Spec: FR-DOM-082
+- Spec: FR-DOM-082, TR-DOM-013
 - Files: corpus/fixtures/slide-sizes/, src/PowerSharp/Slides/SlideSizePreset.cs, docs/spec/07-document-model.md
 - Done when: Reference files created in PowerPoint for every preset are measured, the remaining presets in chapter 07 §6.4 are filled in, and `FromPreset` supports them (TR-DOM-013).
 - Tests: tests/PowerSharp.Tests/Slides/SlideSizePresetFixtureTests.cs loads each fixture and compares `p:sldSz` with `FromPreset`.
@@ -898,7 +898,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Estimate: M
 - Depends on: T07.09.01
-- Spec: FR-DOM-280, FR-DOM-288
+- Spec: FR-DOM-280, FR-DOM-288, IR-DOM-003
 - Files: src/PowerSharp/Import/SlideCloner.cs, src/PowerSharp/Import/CloneOptions.cs, src/PowerSharp/Slides/SlideCollection.cs
 - Done when: `AddClone` and `InsertClone` copy the slide, notes, optional comments, customer data, tags, timing, transition and preserved content with new slide and creation IDs and the same layout and shape IDs.
 - Tests: tests/PowerSharp.Tests/Import/SlideClonerTests.cs asserts deep independence, ID rules, `IncludeComments` and section placement.
@@ -958,7 +958,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Estimate: M
 - Depends on: T07.14.06, S36.03
-- Spec: FR-DOM-281, FR-DOM-283
+- Spec: FR-DOM-281, FR-DOM-283, TR-DOM-008
 - Files: tests/PowerSharp.Conformance/DocumentModel/ImporterConformanceTests.cs, corpus/fixtures/import/
 - Done when: Cross-deck imports of the fixture set under each policy validate against the schemas and are recorded as opening without repair in PowerPoint and LibreOffice (TR-DOM-008).
 - Tests: The conformance test imports, saves, validates and diffs master and layout counts against expectations.
@@ -1102,7 +1102,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Estimate: S
 - Depends on: T07.16.06, S36.03
-- Spec: SR-DOM-056, FR-DOM-175
+- Spec: SR-DOM-056, FR-DOM-175, TR-DOM-005
 - Files: corpus/fixtures/comments/, tests/PowerSharp.Conformance/DocumentModel/CommentRoundTripTests.cs, docs/spec/07-document-model.md
 - Done when: PowerPoint-authored fixtures (legacy, threaded legacy, modern with every anchor) round-trip without semantic diff, and the measured `p188:pos` unit is recorded in chapter 07 section 5 (TR-DOM-005, TR-DOM-012).
 - Tests: The round-trip test runs the chapter 36 harness; a unit test places a comment at a known point and compares coordinates.
@@ -1113,7 +1113,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Milestone: M1
 - Priority: P0
 - Depends on: S07.05, S21.01, S21.02, S21.03
-- Spec: SR-DOM-010, SR-DOM-060..066, SR-DOM-070..072
+- Spec: SR-DOM-010, SR-DOM-060..066, SR-DOM-070..072, FR-PKG-202, FR-PKG-205
 - Story: As a content-processing developer, I want metadata and custom data parts to round-trip exactly, so that integrations relying on them keep working.
 - Acceptance criteria:
   1. Core, extended and custom property parts round-trip, including raw variants.
@@ -1174,10 +1174,20 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Estimate: S
 - Depends on: T07.17.03, T07.17.05, S36.03
-- Spec: SR-DOM-060..066, SR-DOM-070..072
+- Spec: SR-DOM-060..066, SR-DOM-070..072, TR-DOM-006
 - Files: corpus/fixtures/properties/, tests/PowerSharp.Conformance/DocumentModel/PropertiesRoundTripTests.cs
 - Done when: Fixtures covering every variant type, tags on every owner kind and shared custom XML parts round-trip without semantic diff (TR-DOM-006).
 - Tests: The round-trip test runs the chapter 36 harness and compares recomputed statistics with golden values.
+
+#### T07.17.07 — Language of core properties
+
+- Status: todo
+- Estimate: XS
+- Depends on: T07.17.01
+- Spec: FR-PKG-202, FR-PKG-205
+- Files: src/PowerSharp/Formats/Pptx/Mapping/CorePropertiesMapper.cs
+- Done when: The language of each text element survives load and save, and stays when another property changes.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Mapping/CorePropertiesLanguageTests.cs.
 
 ### S07.18 — AI surface: DeckView fields and element refs
 

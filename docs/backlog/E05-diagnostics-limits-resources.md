@@ -494,7 +494,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 - Milestone: M1
 - Priority: P1
 - Depends on: S38.02, S38.03, S38.04, S05.04
-- Spec: FR-DIA-048, FR-DIA-310..313, TR-DIA-012
+- Spec: FR-DIA-048, FR-DIA-310..313, TR-DIA-012, SR-DIA-008
 - Story: As an AI agent, I want to see what was repaired at load, why an operation failed for resource reasons, and which external links a deck depends on, so that I can explain results and choose safe edits.
 - Acceptance criteria:
   1. `ApplyResult` carries diagnostics raised during each operation.
@@ -526,7 +526,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 - Status: todo
 - Estimate: S
 - Depends on: T05.07.01, T05.04.04
-- Spec: FR-DIA-312
+- Spec: FR-DIA-312, FR-DIA-196
 - Files: src/PowerSharp/Agent/Operations/ResourceOperationErrors.cs
 - Done when: `ResourceLimitExceededException`, cancellation, the time budget and resource resolution failures inside operations map to PSA0501 to PSA0507 with `expected`, `found` and `hint` per spec 05 §12.2.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/ResourceOperationErrorTests.cs (one case per code, including `addPicture` with a denied path).
@@ -540,6 +540,16 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 - Files: src/PowerSharp/Agent/Lint/Rules/ExternalLinkRules.cs
 - Done when: PSL0501 (only with `CheckExternalLinks`, using the resolver with purpose `Lint`), PSL0502 and PSL0503 run in the core linter with findings carrying refs and measured values.
 - Tests: tests/PowerSharp.Tests/Agent/Lint/ExternalLinkRuleTests.cs with positive and negative fixtures for each rule.
+
+#### T05.07.05 — JSON contracts of diagnostics, progress and resource requests
+
+- Status: todo
+- Estimate: S
+- Depends on: none
+- Spec: SR-DIA-008
+- Files: src/PowerSharp.Primitives/Diagnostics/DiagnosticsJsonContext.cs
+- Done when: `Diagnostic`, `DiagnosticSummary`, `ProgressInfo` and `ResourceRequest` have source-generated contracts, and agent results use them.
+- Tests: tests/PowerSharp.Primitives.Tests/Diagnostics/DiagnosticsJsonTests.cs round-trips each type without reflection.
 
 ### S05.08 — Logging bridge
 

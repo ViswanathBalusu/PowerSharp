@@ -493,7 +493,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Milestone: M1
 - Priority: P0
 - Depends on: S09.02, S05.01
-- Spec: FR-SHP-270..275, SR-SHP-081, SR-SHP-082
+- Spec: FR-SHP-270..275, SR-SHP-081, SR-SHP-082, FR-SHP-271, FR-SHP-273, FR-SHP-274
 - Story: As an agent developer, I want every shape to have a unique, stable ID even in damaged files, so that refs like `slide:257/shape:12` always resolve to one shape.
 - Acceptance criteria:
   1. Files with duplicate IDs load with `PS0902` per renumbered shape, and references keep pointing at the first occurrence.
@@ -548,6 +548,16 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Files: corpus/shapes/duplicate-ids/README.md, tests/PowerSharp.Conformance/Shapes/DuplicateIdConformanceTests.cs
 - Done when: Repaired corpus files open in PowerPoint (Windows runner) without the repair prompt, recorded in the corpus manifest.
 - Tests: tests/PowerSharp.Conformance/Shapes/DuplicateIdConformanceTests.cs runs the repair over the corpus and checks uniqueness; the PowerPoint check is recorded as a manual step in the corpus README.
+
+#### T09.07.06 — IDs inside unmodelled shapes
+
+- Status: todo
+- Estimate: S
+- Depends on: T09.07.04
+- Spec: FR-SHP-271, FR-SHP-273, FR-SHP-274
+- Files: src/PowerSharp/Formats/Pptx/Shapes/DuplicateIdRepair.cs, src/PowerSharp/Formats/Pptx/Shapes/ShapeTreeWriter.cs
+- Done when: Raw identifiers in kept shapes count for the maximum, the repair and the check of the writer, and an unknown shape keeps the same model identifier on every read.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Shapes/UnmodelledShapeIdTests.cs.
 
 ### S09.08 — Shape editing API
 
