@@ -1532,7 +1532,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.01 — SVG path parser
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T09.04.04
 - Spec: FR-SHP-165, FR-SHP-306

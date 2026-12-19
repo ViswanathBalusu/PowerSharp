@@ -10431,3 +10431,8 @@ static PowerSharp.Tables.TableOptions.operator !=(PowerSharp.Tables.TableOptions
 static PowerSharp.Tables.TableOptions.operator ==(PowerSharp.Tables.TableOptions left, PowerSharp.Tables.TableOptions right) -> bool
 ~override PowerSharp.Tables.TableOptions.Equals(object obj) -> bool
 ~override PowerSharp.Tables.TableOptions.ToString() -> string
+PowerSharp.Shapes.Geometry.SvgPathException
+PowerSharp.Shapes.Geometry.SvgPathException.Expected.get -> string!
+PowerSharp.Shapes.Geometry.SvgPathException.Found.get -> string!
+PowerSharp.Shapes.Geometry.SvgPathException.IsLimitExceeded.get -> bool
+PowerSharp.Shapes.Geometry.SvgPathException.Offset.get -> int
