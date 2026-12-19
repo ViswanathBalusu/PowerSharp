@@ -10917,3 +10917,10 @@ static PowerSharp.Shapes.Geometry.SvgViewBox.operator !=(PowerSharp.Shapes.Geome
 static PowerSharp.Shapes.Geometry.SvgViewBox.operator ==(PowerSharp.Shapes.Geometry.SvgViewBox left, PowerSharp.Shapes.Geometry.SvgViewBox right) -> bool
 ~override PowerSharp.Shapes.Geometry.SvgViewBox.Equals(object obj) -> bool
 ~override PowerSharp.Shapes.Geometry.SvgViewBox.ToString() -> string
+PowerSharp.Shapes.BoundsKind
+PowerSharp.Shapes.BoundsKind.Frame = 0 -> PowerSharp.Shapes.BoundsKind
+PowerSharp.Shapes.BoundsKind.RotatedFrame = 1 -> PowerSharp.Shapes.BoundsKind
+PowerSharp.Shapes.BoundsKind.Visual = 2 -> PowerSharp.Shapes.BoundsKind
+PowerSharp.Shapes.Shape.GetEffectiveFrame() -> PowerSharp.EffectiveValue<PowerSharp.Shapes.ShapeFrame>
+PowerSharp.Shapes.Shape.GetLocalToSlideTransform() -> PowerSharp.Shapes.ShapeTransform
+PowerSharp.Shapes.Shape.GetSlideBounds(PowerSharp.Shapes.BoundsKind kind = PowerSharp.Shapes.BoundsKind.RotatedFrame) -> PowerSharp.Primitives.Geometry.Rect2D

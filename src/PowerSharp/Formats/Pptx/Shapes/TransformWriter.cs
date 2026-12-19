@@ -12,34 +12,37 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Pptx.Shapes;
 
 /// <summary>
-/// The transforms of the shapes of one part, keyed by shape: the model has no transform slot on <see cref="Shape"/> yet, so the readers of <c>a:xfrm</c>, <c>p:xfrm</c> and the
-/// group transform put what they read here and the writer takes it from here (T09.02.07). Each entry also keeps the transform as it was read and the payloads that its element
-/// kept, so that an unchanged transform is written as read and a changed one adds only what the model needs (SR-SHP-045, SR-SHP-080). Not thread-safe: one table belongs to
-/// one read or write of a part.
+/// What the read of one part knows about the transforms of its shapes beside the model. The transform itself is on the shape (<see cref="Shape.DeclaredTransform"/>,
+/// <see cref="GroupShape.DeclaredGroupTransform"/>) and nowhere else: the readers of <c>a:xfrm</c>, <c>p:xfrm</c> and the group transform store it there through this table, and the
+/// writer takes it from there (T09.02.07, T09.06.01). The table keeps the transform as it was read and the payloads that its element kept, so that an unchanged transform is written as
+/// read and a changed one adds only what the model needs (SR-SHP-045, SR-SHP-080). Not thread-safe: one table belongs to one read or write of a part.
 /// </summary>
+[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The transform is on the shape; the members stay on the table, which is what the readers and writers of a part are given.")]
 internal sealed class ShapeTransformTable
 {
-    private readonly Dictionary<Shape, Entry> _entries = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Shape, ReadRecord> _reads = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>Gets the number of shapes with a transform.</summary>
-    public int Count => _entries.Count;
+    /// <summary>Gets the number of shapes whose transform was read.</summary>
+    public int Count => _reads.Count;
 
-    /// <summary>Records the transform that was read for a shape.</summary>
-    /// <param name="shape">The shape.</param>
+    /// <summary>Stores the transform that was read on the shape and records it as read.</summary>
+    /// <param name="shape">The shape, which is not a group.</param>
     /// <param name="read">What the reader returned.</param>
     public void SetRead(Shape shape, TransformRead read)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        _entries[shape] = new Entry(read.Transform, null, read.Transform, null, read.Preserved.IsDefault ? [] : read.Preserved);
+        shape.DeclaredTransform = read.Transform;
+        _reads[shape] = new ReadRecord(read.Transform, null, read.Preserved.IsDefault ? [] : read.Preserved);
     }
 
-    /// <summary>Records the transform that was read for a group.</summary>
+    /// <summary>Stores the transform that was read on the group and records it as read.</summary>
     /// <param name="group">The group.</param>
     /// <param name="read">What the reader returned.</param>
     public void SetRead(GroupShape group, GroupTransformRead read)
     {
         ArgumentNullException.ThrowIfNull(group);
-        _entries[group] = new Entry(null, read.Transform, null, read.Transform, read.Preserved.IsDefault ? [] : read.Preserved);
+        group.DeclaredGroupTransform = read.Transform;
+        _reads[group] = new ReadRecord(null, read.Transform, read.Preserved.IsDefault ? [] : read.Preserved);
     }
 
     /// <summary>Sets the transform of a shape, keeping what the read recorded for it.</summary>
@@ -48,9 +51,7 @@ internal sealed class ShapeTransformTable
     public void Set(Shape shape, DeclaredTransform? transform)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        _entries[shape] = _entries.TryGetValue(shape, out Entry? entry)
-            ? entry with { Transform = transform }
-            : new Entry(transform, null, null, null, []);
+        shape.DeclaredTransform = transform;
     }
 
     /// <summary>Sets the transform of a group, keeping what the read recorded for it.</summary>
@@ -59,9 +60,7 @@ internal sealed class ShapeTransformTable
     public void SetGroup(GroupShape group, DeclaredGroupTransform? transform)
     {
         ArgumentNullException.ThrowIfNull(group);
-        _entries[group] = _entries.TryGetValue(group, out Entry? entry)
-            ? entry with { GroupTransform = transform }
-            : new Entry(null, transform, null, null, []);
+        group.DeclaredGroupTransform = transform;
     }
 
     /// <summary>Gets the transform of a shape.</summary>
@@ -69,7 +68,8 @@ internal sealed class ShapeTransformTable
     /// <returns>The transform, or <see langword="null"/> when the shape has none.</returns>
     public DeclaredTransform? Get(Shape shape)
     {
-        return _entries.TryGetValue(shape, out Entry? entry) ? entry.Transform : null;
+        ArgumentNullException.ThrowIfNull(shape);
+        return shape.DeclaredTransform;
     }
 
     /// <summary>Gets the transform of a group.</summary>
@@ -77,31 +77,60 @@ internal sealed class ShapeTransformTable
     /// <returns>The transform, or <see langword="null"/> when the group has none.</returns>
     public DeclaredGroupTransform? GetGroup(GroupShape group)
     {
-        return _entries.TryGetValue(group, out Entry? entry) ? entry.GroupTransform : null;
+        ArgumentNullException.ThrowIfNull(group);
+        return group.DeclaredGroupTransform;
     }
 
-    /// <summary>Gets everything the table holds for a shape.</summary>
+    /// <summary>Gets the transform of a shape together with what the read recorded for it.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="entry">The entry, or <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> when the shape has an entry.</returns>
+    /// <returns><see langword="true"/> when the shape has a transform or had one when it was read.</returns>
     public bool TryGetEntry(Shape shape, [NotNullWhen(true)] out Entry? entry)
     {
-        return _entries.TryGetValue(shape, out entry);
+        ArgumentNullException.ThrowIfNull(shape);
+        DeclaredTransform? transform = shape.DeclaredTransform;
+        DeclaredGroupTransform? groupTransform = (shape as GroupShape)?.DeclaredGroupTransform;
+        if (!_reads.TryGetValue(shape, out ReadRecord? read) && transform is null && groupTransform is null)
+        {
+            entry = null;
+            return false;
+        }
+
+        entry = new Entry(transform, groupTransform, read?.Transform, read?.GroupTransform, read?.Preserved ?? []);
+        return true;
     }
 
-    /// <summary>Moves the entry of a shape to another, as <see cref="NonVisualPropertiesReader.TransferPreservation"/> does when a staging shape is replaced.</summary>
-    /// <param name="from">The shape that has the entry.</param>
-    /// <param name="to">The shape that takes it over.</param>
+    /// <summary>
+    /// Moves the transform of a shape, and what the read recorded for it, to another shape of the same class of transform, as
+    /// <see cref="NonVisualPropertiesReader.TransferPreservation"/> does when a staging shape is replaced.
+    /// </summary>
+    /// <param name="from">The shape that has the transform.</param>
+    /// <param name="to">The shape that takes it over; nothing changes when <paramref name="from"/> has none.</param>
     public void Transfer(Shape from, Shape to)
     {
         ArgumentNullException.ThrowIfNull(from);
         ArgumentNullException.ThrowIfNull(to);
-        if (_entries.Remove(from, out Entry? entry))
+        if (ReferenceEquals(from, to))
         {
-            _entries[to] = entry;
+            return;
+        }
+
+        if (from is GroupShape fromGroup && to is GroupShape toGroup)
+        {
+            toGroup.DeclaredGroupTransform = fromGroup.DeclaredGroupTransform ?? toGroup.DeclaredGroupTransform;
+            fromGroup.DeclaredGroupTransform = null;
+        }
+        else
+        {
+            to.DeclaredTransform = from.DeclaredTransform ?? to.DeclaredTransform;
+            from.DeclaredTransform = null;
+        }
+
+        if (_reads.Remove(from, out ReadRecord? read))
+        {
+            _reads[to] = read;
         }
     }
-
     /// <summary>Creates the reader of the <c>p:xfrm</c> of graphic frames that records into this table (<see cref="TransformReader.CreateGraphicFrameReader"/>).</summary>
     /// <returns>The reader, for <see cref="ShapeTreeSeams.RegisterChild"/>.</returns>
     public ShapeChildReader CreateGraphicFrameReader()
@@ -109,7 +138,7 @@ internal sealed class ShapeTransformTable
         return TransformReader.CreateGraphicFrameReader(SetRead);
     }
 
-    /// <summary>What the table holds for one shape.</summary>
+    /// <summary>The transform of one shape with what the read of its element recorded.</summary>
     /// <param name="Transform">The transform of a shape that is not a group, or <see langword="null"/>.</param>
     /// <param name="GroupTransform">The transform of a group, or <see langword="null"/>.</param>
     /// <param name="ReadTransform">The transform of a shape as it was read, or <see langword="null"/> when none was read.</param>
@@ -121,6 +150,9 @@ internal sealed class ShapeTransformTable
         DeclaredTransform? ReadTransform,
         DeclaredGroupTransform? ReadGroupTransform,
         ImmutableArray<PreservedPayload> Preserved);
+
+    // The transform as it was read, one of the two, and the payloads that its element kept.
+    private sealed record ReadRecord(DeclaredTransform? Transform, DeclaredGroupTransform? GroupTransform, ImmutableArray<PreservedPayload> Preserved);
 }
 
 /// <summary>
@@ -132,7 +164,8 @@ internal sealed class ShapeTransformTable
 /// <b>Offset and extent.</b> A transform that is as it was read is written as read, with only the components the file had. A transform that changed writes both <c>a:off</c>
 /// and <c>a:ext</c> (SR-SHP-045); a component the transform does not declare comes from the effective frame of the shape
 /// (<see cref="ShapeTreeWriteSeams.EffectiveFrames"/>), or is 0 for a shape that is not a placeholder; a placeholder without an effective frame leaves it out, because it
-/// inherits it. A group writes <c>a:chOff</c> and <c>a:chExt</c> too, as its offset and extent when it does not declare them (a child space equal to the frame).
+/// inherits it. A group writes <c>a:chOff</c> and <c>a:chExt</c> too; a child space that it does not declare is written as the one it has without the elements, which is how the
+/// children are placed (<see cref="CompleteChildSpace"/>).
 /// </para>
 /// <para>
 /// <b>Rotation and flips.</b> <c>rot</c>, <c>flipH</c> and <c>flipV</c> are written when the transform declares them and they were in the file, or when they hold a value other
@@ -201,8 +234,7 @@ internal static class TransformWriter
         if (!unchanged)
         {
             Complete(services, group, ref offset, ref extent);
-            childOffset ??= offset;
-            childExtent ??= extent;
+            CompleteChildSpace(extent, ref childOffset, ref childExtent);
         }
 
         PptxXmlWriter writer = services.Writer;
@@ -249,6 +281,21 @@ internal static class TransformWriter
 
         offset ??= new Point2D(Length.Zero, Length.Zero);
         extent ??= new Size2D(Length.Zero, Length.Zero);
+    }
+
+    /// <summary>
+    /// Completes the child space of a changed group transform (SR-SHP-045) without moving the children. A group without <c>a:chOff</c> has its child space at (0, 0), and one without
+    /// <c>a:chExt</c> does not scale its children (<see cref="PowerSharp.Shapes.Effective.EffectiveFrameResolver.GetChildSpace"/>, measured with PowerPoint 16.0), whatever size it has: the same
+    /// group with the elements has the offset 0 and a child extent equal to the extent that is written, also after a resize. An extent of 0 gives a child extent of 0, which means the scale 1
+    /// as well (FR-SHP-055).
+    /// </summary>
+    /// <param name="extent">The extent that is written, or <see langword="null"/> when none is; the child extent then stays missing too.</param>
+    /// <param name="childOffset">The child offset, completed in place.</param>
+    /// <param name="childExtent">The child extent, completed in place.</param>
+    internal static void CompleteChildSpace(Size2D? extent, ref Point2D? childOffset, ref Size2D? childExtent)
+    {
+        childOffset ??= new Point2D(Length.Zero, Length.Zero);
+        childExtent ??= extent;
     }
 
     private static void WriteRotationAndFlips(

@@ -104,7 +104,7 @@ internal sealed class ShapeTreeWriteSeams
 }
 
 /// <summary>
-/// What the read of a part kept for the shape-tree writer beside the model, which has no slot for it: the side tables of the non-visual properties and the transforms, the
+/// What the read of a part kept for the shape-tree writer beside the model, which has no slot for it: the side tables of the non-visual properties and of the transforms as read, the
 /// order of the extension lists and the shapes that declared <c>useBgFill</c>. A tree made in memory has <see cref="Empty"/>; a member left <see langword="null"/> falls back to
 /// the <see cref="PagePartLayout"/> of the write where it has one.
 /// </summary>
@@ -116,8 +116,11 @@ internal sealed class ShapeReadState
     /// <summary>Gets the reader of the non-visual properties of the part, whose <see cref="NonVisualPropertiesReader.TryGetPreservation"/> gives what each shape kept, or <see langword="null"/>.</summary>
     public NonVisualPropertiesReader? NonVisual { get; init; }
 
-    /// <summary>Gets the transforms of the shapes with what their elements kept, or <see langword="null"/> when no transform was read or set.</summary>
-    public ShapeTransformTable? Transforms { get; init; }
+    /// <summary>
+    /// Gets what the read recorded about the transforms of the shapes. The transforms themselves are on the shapes, so a table without records, the default, still writes them;
+    /// <see langword="null"/> writes none.
+    /// </summary>
+    public ShapeTransformTable? Transforms { get; init; } = new();
 
     /// <summary>Gets the geometry of the shapes with what its elements kept (<see cref="PresetGeometryWriter"/>), or <see langword="null"/> when no geometry was read or set.</summary>
     public ShapeGeometryTable? Geometries { get; init; }

@@ -439,7 +439,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.06.01 — Effective frame resolution
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T09.02.01, T01.06.01
 - Spec: IR-SHP-009, FR-SHP-051
@@ -469,7 +469,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.06.04 — Slide bounds
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.02.02, T09.03.05
 - Spec: FR-SHP-056

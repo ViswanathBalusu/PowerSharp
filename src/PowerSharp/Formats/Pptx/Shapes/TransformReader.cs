@@ -49,8 +49,8 @@ internal readonly record struct GroupTransformRead(DeclaredGroupTransform Transf
 /// (SR-SHP-042).
 /// </para>
 /// <para>
-/// <b>Wiring.</b> The model has no slot for the transform yet: the readers of <c>p:spPr</c> and <c>p:grpSpPr</c> (chapter 10 and S09.03) call <see cref="ReadTransform"/> and
-/// <see cref="ReadGroupTransform"/>, and <see cref="CreateGraphicFrameReader"/> builds the seam reader of the <c>p:xfrm</c> of a graphic frame around the delegate that stores the result.
+/// <b>Wiring.</b> The readers of <c>p:spPr</c> and <c>p:grpSpPr</c> (chapter 10 and S09.03) call <see cref="ReadTransform"/> and <see cref="ReadGroupTransform"/> and store the result on the
+/// shape through <see cref="ShapeTransformTable"/>, and <see cref="CreateGraphicFrameReader"/> builds the seam reader of the <c>p:xfrm</c> of a graphic frame around the delegate that stores the result.
 /// </para>
 /// </remarks>
 internal static class TransformReader

@@ -744,6 +744,26 @@ public sealed class ShapeTreeWriterTests
     }
 
     [TestMethod]
+    public void Write_TheTransformOfTheModelIsWrittenWithoutAnyReadState()
+    {
+        var tree = new ShapeTree();
+        var shape = new AutoShape
+        {
+            Name = "S",
+            DeclaredTransform = new DeclaredTransform(new Point2D(new Length(1), new Length(2)), new Size2D(new Length(3), new Length(4)), null, null, null),
+        };
+        tree.Shapes.Add(shape);
+        shape.Id = 2;
+
+        XElement written = Shapes(Write(tree, PagePartLayout.Empty, new ShapeTreeWriter(null))).Single();
+
+        AssertXml(
+            Element("<p:spPr><a:xfrm><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/></a:xfrm></p:spPr>"),
+            written.Element(XName.Get("spPr", P))!,
+            "The shape properties");
+    }
+
+    [TestMethod]
     public void Write_TheEffectiveFrameCompletesAChangedTransform()
     {
         var tree = new ShapeTree();
@@ -828,7 +848,7 @@ public sealed class ShapeTreeWriterTests
     }
 
     [TestMethod]
-    public void Write_AGroupWithoutAChildSpaceUsesItsFrame()
+    public void Write_AGroupWithoutAChildSpaceGetsTheOneThatKeepsItsChildren()
     {
         Reading reading = ReadOne(
             "<p:grpSp><p:nvGrpSpPr><p:cNvPr id=\"3\" name=\"G\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>"
@@ -841,9 +861,67 @@ public sealed class ShapeTreeWriterTests
         XElement written = Shapes(Write(reading)).Single();
 
         AssertXml(
-            Element("<p:grpSpPr><a:xfrm><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/><a:chOff x=\"1\" y=\"2\"/><a:chExt cx=\"3\" cy=\"4\"/></a:xfrm></p:grpSpPr>"),
+            Element("<p:grpSpPr><a:xfrm><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"3\" cy=\"4\"/></a:xfrm></p:grpSpPr>"),
             written.Element(XName.Get("grpSpPr", P))!,
             "SR-SHP-004: the group properties");
+    }
+
+    // A group at (100, 100) of 180 × 120 with a child at (100, 100) of 60 × 40, as measured with PowerPoint: without a:chOff the child space starts at 0, so the child is at (200, 200); without
+    // a:chExt the scale is 1, also when the size of the group changes. By hand: a turn of 90° about the center (190, 160) takes the center of the child from (230, 220) to (130, 200).
+    [TestMethod]
+    [DataRow("", "", 150, 130, 180, 120, 0, 250, 230, 60, 40, DisplayName = "moved")]
+    [DataRow("", "", 100, 100, 360, 60, 0, 200, 200, 60, 40, DisplayName = "resized")]
+    [DataRow("", "", 100, 100, 180, 120, 90, 110, 170, 40, 60, DisplayName = "rotated")]
+    [DataRow("", "", 150, 130, 0, 0, 0, 250, 230, 60, 40, DisplayName = "resized to nothing")]
+    [DataRow("<a:chOff x=\"100\" y=\"100\"/>", "", 150, 130, 360, 60, 0, 150, 130, 60, 40, DisplayName = "moved and resized, with a:chOff only")]
+    [DataRow("", "<a:chExt cx=\"90\" cy=\"60\"/>", 150, 130, 180, 120, 0, 350, 330, 120, 80, DisplayName = "moved, with a:chExt only")]
+    [Requirement("FR-SHP-055")]
+    public void Write_AChangedGroupWithoutAChildSpace_KeepsTheSlidePositionOfItsChildren(
+        string childOffset, string childExtent, int x, int y, int width, int height, int degrees, int left, int top, int boundsWidth, int boundsHeight)
+    {
+        Reading reading = ReadOne(
+            "<p:grpSp><p:nvGrpSpPr><p:cNvPr id=\"3\" name=\"G\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>"
+            + "<p:grpSpPr><a:xfrm><a:off x=\"100\" y=\"100\"/><a:ext cx=\"180\" cy=\"120\"/>" + childOffset + childExtent + "</a:xfrm></p:grpSpPr>"
+            + "<p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"A\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>"
+            + "<p:spPr><a:xfrm><a:off x=\"100\" y=\"100\"/><a:ext cx=\"60\" cy=\"40\"/></a:xfrm></p:spPr></p:sp></p:grpSp>");
+        var group = (GroupShape)reading[0];
+        group.DeclaredGroupTransform = new DeclaredGroupTransform(
+            new Point2D(new Length(x), new Length(y)),
+            new Size2D(new Length(width), new Length(height)),
+            group.DeclaredGroupTransform!.ChildOffset,
+            group.DeclaredGroupTransform.ChildExtent,
+            degrees == 0 ? null : Angle.FromDegrees(degrees),
+            null,
+            null);
+        var expected = new Rect2D(new Length(left), new Length(top), new Length(boundsWidth), new Length(boundsHeight));
+        Assert.AreEqual(expected, group.Shapes[0].GetSlideBounds(), "Before the save");
+
+        var again = (GroupShape)Read(Content(Write(reading)), Readers.Full)[0];
+
+        Assert.AreEqual(expected, again.Shapes[0].GetSlideBounds(), "After the save");
+        Assert.AreEqual(group.Shapes[0].GetSlideBounds(BoundsKind.Frame), again.Shapes[0].GetSlideBounds(BoundsKind.Frame));
+        Assert.AreEqual(group.GetSlideBounds(), again.GetSlideBounds());
+    }
+
+    [TestMethod]
+    public void Write_AChangedGroupWithoutAnExtent_KeepsTheSlidePositionOfItsChildren()
+    {
+        Reading reading = ReadOne(
+            "<p:grpSp><p:nvGrpSpPr><p:cNvPr id=\"3\" name=\"G\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"100\" y=\"100\"/></a:xfrm></p:grpSpPr>"
+            + "<p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"A\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>"
+            + "<p:spPr><a:xfrm><a:off x=\"10\" y=\"20\"/><a:ext cx=\"60\" cy=\"40\"/></a:xfrm></p:spPr></p:sp></p:grpSp>");
+        var group = (GroupShape)reading[0];
+        group.DeclaredGroupTransform = new DeclaredGroupTransform(new Point2D(new Length(300), new Length(400)), null, null, null, null, null, null);
+        var expected = new Rect2D(new Length(310), new Length(420), new Length(60), new Length(40));
+        Assert.AreEqual(expected, group.Shapes[0].GetSlideBounds());
+
+        XElement written = Write(reading);
+
+        AssertXml(
+            Element("<a:xfrm><a:off x=\"300\" y=\"400\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm>"),
+            Shapes(written).Single().Element(XName.Get("grpSpPr", P))!.Element(XName.Get("xfrm", A))!,
+            "An extent of 0 means the scale 1");
+        Assert.AreEqual(expected, ((GroupShape)Read(Content(written), Readers.Full)[0]).Shapes[0].GetSlideBounds());
     }
 
     // ---- order and seams ----

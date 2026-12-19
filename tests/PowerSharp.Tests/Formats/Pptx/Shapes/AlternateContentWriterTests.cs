@@ -507,9 +507,9 @@ public sealed class AlternateContentWriterTests
         Written written = Write(reading);
 
         AssertXml(
-            Element("<a:xfrm><a:off x=\"10\" y=\"20\"/><a:ext cx=\"30\" cy=\"40\"/><a:chOff x=\"10\" y=\"20\"/><a:chExt cx=\"30\" cy=\"40\"/></a:xfrm>"),
+            Element("<a:xfrm><a:off x=\"10\" y=\"20\"/><a:ext cx=\"30\" cy=\"40\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"30\" cy=\"40\"/></a:xfrm>"),
             written.Branches[1].Elements().Single().Element(XName.Get("grpSpPr", P))!.Element(XName.Get("xfrm", A))!,
-            "The fallback group: a child space equal to the frame, as the writer writes it");
+            "The fallback group: the child space that a group without one has, as the writer writes it");
         Assert.AreEqual(2, written.Branches[1].Descendants(XName.Get("sp", P)).Count() + written.Branches[1].Descendants(XName.Get("grpSp", P)).Count());
     }
 

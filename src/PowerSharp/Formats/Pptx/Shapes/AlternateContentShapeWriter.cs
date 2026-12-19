@@ -556,8 +556,8 @@ internal static class AlternateContentShapeWriter
 
             (offset, extent, rotation, flipHorizontal, flipVertical) = (transform.Offset, transform.Extent, transform.Rotation, transform.FlipHorizontal, transform.FlipVertical);
             TransformWriter.Complete(services, shape, ref offset, ref extent);
-            childOffset = transform.ChildOffset ?? offset;
-            childExtent = transform.ChildExtent ?? extent;
+            (childOffset, childExtent) = (transform.ChildOffset, transform.ChildExtent);
+            TransformWriter.CompleteChildSpace(extent, ref childOffset, ref childExtent);
         }
         else
         {
