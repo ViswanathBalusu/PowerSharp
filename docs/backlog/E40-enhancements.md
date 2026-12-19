@@ -2517,7 +2517,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.37.04 — XLIFF fuzz target and entity-expansion tests
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Milestone: M4
 - Estimate: S
 - Depends on: T40.19.04

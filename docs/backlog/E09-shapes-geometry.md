@@ -1572,7 +1572,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.05 — SVG importer fuzz target
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T09.22.01, S36.06
 - Spec: TR-SHP-011

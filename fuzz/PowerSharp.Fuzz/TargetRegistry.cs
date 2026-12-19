@@ -47,9 +47,11 @@ public sealed class TargetRegistry
             .Register(new BindingTemplateTarget())
             .Register(new NumberFormatTarget())
             .Register(new GuideFormulaTarget())
+            .Register(new SvgPathTarget())
             .Register(new SpreadsheetFormulaTarget())
             .Register(new TextBodyTarget())
             .Register(new PptxReaderTarget())
+            .Register(new XliffTarget())
 
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())
