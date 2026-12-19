@@ -412,14 +412,14 @@ public sealed class TableReaderTests
     }
 
     [TestMethod]
-    public void Cell_SpansThatDoNotFit_AreKeptForTheRepair()
+    public void Cell_SpansThatDoNotFit_AreRepaired()
     {
         Run run = Read(Tbl(Grid(2) + Row("<a:tc rowSpan=\"2147483647\" gridSpan=\"2147483647\">" + Body + "</a:tc>", Cell)));
 
-        AssertCodes(run);
-        Assert.AreEqual(new CellMergeState(int.MaxValue, int.MaxValue, false, false), run.Table[0, 0].MergeState);
-        Assert.AreNotEqual(0, MergeMap.Build(run.Table).Issues.Count);
-        Assert.AreSame(run.Table[0, 1], run.Table[0, 1].MergeOrigin);
+        AssertCodes(run, "PS1301", "PS1302");
+        Assert.AreEqual(new CellMergeState(1, 2, false, false), run.Table[0, 0].MergeState);
+        Assert.AreEqual(0, MergeMap.Build(run.Table).Issues.Count);
+        Assert.AreSame(run.Table[0, 0], run.Table[0, 1].MergeOrigin);
     }
 
     [TestMethod]

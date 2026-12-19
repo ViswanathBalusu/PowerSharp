@@ -683,12 +683,24 @@ internal static class CellPropertiesMapping
     // A block whose selected branch had elements: they were read as children, into the model or into payloads of their own, and are written from there.
     private static bool IsReadAlternateContent(PptxXmlWriter writer, PreservedPayload payload)
     {
+        return IsReadAlternateContent(writer, payload, ElementName);
+    }
+
+    /// <summary>
+    /// Tells whether a payload is an <c>mc:AlternateContent</c> block whose selected branch was read, which the writer leaves out, and reports PS2112 for the branches that are lost with it.
+    /// </summary>
+    /// <param name="writer">The part writer.</param>
+    /// <param name="payload">The payload.</param>
+    /// <param name="element">The local name of the DrawingML element that holds the block, for the diagnostic, which is reported once for the element in a part.</param>
+    /// <returns><see langword="true"/> when the content of the block is written from the model and from payloads of its own.</returns>
+    internal static bool IsReadAlternateContent(PptxXmlWriter writer, PreservedPayload payload, string element)
+    {
         if (payload is not { Kind: PreservedKind.AlternateContent, Text: { } text, Mce.SelectedChoice: { } selected } || TextPreservation.CountBranchElements(text, selected) == 0)
         {
             return false;
         }
 
-        writer.Scope.Diagnostics.Report(DiagnosticDescriptors.AlternateContentFallbackDropped, new DiagnosticLocation(PartName: writer.PartName), deduplicationKey: "PS2112:a:tcPr");
+        writer.Scope.Diagnostics.Report(DiagnosticDescriptors.AlternateContentFallbackDropped, new DiagnosticLocation(PartName: writer.PartName), deduplicationKey: "PS2112:a:" + element);
         return true;
     }
 

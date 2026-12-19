@@ -60,6 +60,26 @@ internal enum TableOptionAttributes
     BandedColumns = 64,
 }
 
+/// <summary>The merge attributes of <c>a:tc</c> that the file had at their default (<see cref="TablePreservation.GetExplicitMergeDefaults"/>).</summary>
+[Flags]
+internal enum CellMergeAttributes
+{
+    /// <summary>None.</summary>
+    None = 0,
+
+    /// <summary><c>rowSpan</c>.</summary>
+    RowSpan = 1,
+
+    /// <summary><c>gridSpan</c>.</summary>
+    ColumnSpan = 2,
+
+    /// <summary><c>hMerge</c>.</summary>
+    HorizontalContinuation = 4,
+
+    /// <summary><c>vMerge</c>.</summary>
+    VerticalContinuation = 8,
+}
+
 /// <summary>
 /// Holds the preserved content of an element of a table that has no model node of its own: <see cref="ModelNode.Preserved"/> of the <see cref="Table"/> belongs to its
 /// <c>p:graphicFrame</c>. The node hangs under its table and the API does not show it.
@@ -80,8 +100,8 @@ internal sealed class TableElementNode : ModelNode
 }
 
 /// <summary>
-/// What <see cref="TableReader"/> kept of a table besides the values that the model holds (spec 13 section 5.1, SR-TBL-003, SR-TBL-004, FR-TBL-010). The writer of the table
-/// (T13.01.06) puts each part back into its element. It lives as long as its table. What a row, a column or a cell keeps is on the node itself, and the rest of an <c>a:tcPr</c> is
+/// What <see cref="TableReader"/> kept of a table besides the values that the model holds (spec 13 section 5.1, SR-TBL-003, SR-TBL-004, FR-TBL-010).
+/// <see cref="TableWriter"/> puts each part back into its element. It lives as long as its table. What a row, a column or a cell keeps is on the node itself, and the rest of an <c>a:tcPr</c> is
 /// with <see cref="CellPropertiesMapping"/>.
 /// </summary>
 internal sealed class TablePreservation
@@ -89,6 +109,7 @@ internal sealed class TablePreservation
     private static readonly ConditionalWeakTable<Table, TablePreservation> s_tables = [];
 
     private readonly Dictionary<ModelNode, ExtensionListLayout> _extensionLists = new(ReferenceEqualityComparer.Instance);
+    private Dictionary<TableCell, CellMergeAttributes>? _mergeDefaults;
 
     private TablePreservation(Table table)
     {
@@ -128,6 +149,15 @@ internal sealed class TablePreservation
     /// <summary>Gets the attributes of <c>a:tblPr</c> that the file had, whatever their value, so that an explicit default is written back.</summary>
     public TableOptionAttributes DeclaredOptions { get; internal set; }
 
+    /// <summary>Gets <see cref="Table.Background"/> as it was read, or <see langword="null"/> when the file had no fill that the model holds.</summary>
+    public Fill? ReadBackground { get; internal set; }
+
+    /// <summary>Gets <see cref="Table.Effects"/> as it was read, or <see langword="null"/> when the file had none.</summary>
+    public EffectProperties? ReadEffects { get; internal set; }
+
+    /// <summary>Gets the sum of the column widths as it was read, or <see langword="null"/> when the table had no columns; the writer compares it to see whether the grid was resized.</summary>
+    public Length? ReadGridWidth { get; internal set; }
+
     /// <summary>Gets what the fill mapper kept beside <see cref="Table.Background"/>, or <see langword="null"/> when the file had no fill.</summary>
     public FillReadDetails? BackgroundDetails { get; internal set; }
 
@@ -146,6 +176,23 @@ internal sealed class TablePreservation
     {
         ArgumentNullException.ThrowIfNull(table);
         return s_tables.TryGetValue(table, out preservation);
+    }
+
+    /// <summary>Gets the merge attributes that the <c>a:tc</c> of a cell had although they held their default (<c>gridSpan="1"</c>, <c>hMerge="0"</c>), so that they are written back.</summary>
+    /// <param name="cell">A cell of the table.</param>
+    /// <returns>The attributes; none for a cell that was not read.</returns>
+    public CellMergeAttributes GetExplicitMergeDefaults(TableCell cell)
+    {
+        ArgumentNullException.ThrowIfNull(cell);
+        return _mergeDefaults is not null && _mergeDefaults.TryGetValue(cell, out CellMergeAttributes attributes) ? attributes : CellMergeAttributes.None;
+    }
+
+    internal void SetExplicitMergeDefaults(TableCell cell, CellMergeAttributes attributes)
+    {
+        if (attributes != CellMergeAttributes.None)
+        {
+            (_mergeDefaults ??= new Dictionary<TableCell, CellMergeAttributes>(ReferenceEqualityComparer.Instance))[cell] = attributes;
+        }
     }
 
     internal static TablePreservation CreateFor(Table table)
@@ -182,8 +229,8 @@ internal sealed class TablePreservation
 /// </para>
 /// <para>
 /// <b>Damaged tables.</b> Every row gets one cell for each column, as the model needs (section 6.1 step 1): a shorter row gets empty cells appended, and the <c>a:tc</c> elements beyond
-/// the grid are kept verbatim on the row; PS1301 is reported once for the table. Spans and continuation flags are kept as the file has them, whether or not they fit
-/// (<see cref="MergeMap"/> treats a damaged area as not merged); their repair is T13.01.07. A span below 1 is clamped to 1 (PS0411). A width or height outside the range of the model is
+/// the grid are kept verbatim on the row; PS1301 is reported once for the table. Once the rows are read, <see cref="TableGridRepair"/> repairs the spans and the continuation flags
+/// (section 6.1 steps 2 and 3, PS1301 and PS1302). A span below 1 is clamped to 1 (PS0411). A width or height outside the range of the model is
 /// clamped into it (PS0411), and one that is missing or not a coordinate is 0 (PS0410). A table whose <c>a:tblGrid</c> is missing or stands behind a row has no columns, so every cell
 /// is an extra cell of its row and nothing is lost. A frame without <c>a:tbl</c> is a table without columns and rows, with PS0410.
 /// </para>
@@ -222,11 +269,20 @@ internal sealed class TableReader
 
     private const string A = PptxNames.DrawingMl;
     private const string A16 = "http://schemas.microsoft.com/office/drawing/2014/main";
-    private const string GraphicDataName = "graphicData";
-    private const string ColumnName = "gridCol";
-    private const string RowName = "tr";
-    private const string CellName = "tc";
-    private const string TextBodyName = "txBody";
+    /// <summary>The local name of the element that holds the table in its graphic frame.</summary>
+    internal const string GraphicDataName = "graphicData";
+
+    /// <summary>The local name of a column of the grid.</summary>
+    internal const string ColumnName = "gridCol";
+
+    /// <summary>The local name of a row.</summary>
+    internal const string RowName = "tr";
+
+    /// <summary>The local name of a cell.</summary>
+    internal const string CellName = "tc";
+
+    /// <summary>The local name of the text body of a cell.</summary>
+    internal const string TextBodyName = "txBody";
 
     private static readonly Func<string, string, bool> s_isKnownGraphicDataAttribute = static (namespaceUri, name) => namespaceUri.Length == 0 && name is "uri";
     private static readonly Func<string, string, bool> s_isKnownColumnAttribute = static (namespaceUri, name) => namespaceUri.Length == 0 && name is "w";
@@ -287,13 +343,29 @@ internal sealed class TableReader
         Mapped,
     }
 
-    /// <summary>Gets the handler over the extension table of <c>a:gridCol</c>, whose row sets <see cref="TableColumn.ColumnId"/> (SR-TBL-006).</summary>
+    /// <summary>Gets the handler over the extension table of <c>a:gridCol</c>, whose row reads and writes <see cref="TableColumn.ColumnId"/> (SR-TBL-006).</summary>
     internal static ExtensionListHandler ColumnExtensionHandler { get; } = new(new PptxExtensionTable(
-        [CreateIdRow(ColumnName, ColumnIdUri, "a16:colId", static (context, reader, owner) => ((TableColumn)owner).ColumnId = ReadId(context, reader, "colId"))]));
+        [
+            CreateIdRow(
+                ColumnName,
+                ColumnIdUri,
+                "a16:colId",
+                static (context, reader, owner) => ((TableColumn)owner).ColumnId = ReadId(context, reader, "colId"),
+                static (writer, owner) => TableWriter.WriteId(writer, "colId", ((TableColumn)owner).ColumnId),
+                static owner => ((TableColumn)owner).ColumnId is not null),
+        ]));
 
-    /// <summary>Gets the handler over the extension table of <c>a:tr</c>, whose row sets <see cref="TableRow.RowId"/> (SR-TBL-007).</summary>
+    /// <summary>Gets the handler over the extension table of <c>a:tr</c>, whose row reads and writes <see cref="TableRow.RowId"/> (SR-TBL-007).</summary>
     internal static ExtensionListHandler RowExtensionHandler { get; } = new(new PptxExtensionTable(
-        [CreateIdRow(RowName, RowIdUri, "a16:rowId", static (context, reader, owner) => ((TableRow)owner).RowId = ReadId(context, reader, "rowId"))]));
+        [
+            CreateIdRow(
+                RowName,
+                RowIdUri,
+                "a16:rowId",
+                static (context, reader, owner) => ((TableRow)owner).RowId = ReadId(context, reader, "rowId"),
+                static (writer, owner) => TableWriter.WriteId(writer, "rowId", ((TableRow)owner).RowId),
+                static owner => ((TableRow)owner).RowId is not null),
+        ]));
 
     /// <summary>Gets or sets the reader of the text body of a cell, which chapter 11 owns, or <see langword="null"/> to keep every text body as a preserved payload.</summary>
     public CellTextBodyReader? TextBodyReader { get; set; }
@@ -405,9 +477,15 @@ internal sealed class TableReader
             "a");
     }
 
-    private static PptxExtensionRow CreateIdRow(string parent, string uri, string element, PptxExtensionReadHandler read)
+    private static PptxExtensionRow CreateIdRow(
+        string parent,
+        string uri,
+        string element,
+        PptxExtensionReadHandler read,
+        PptxExtensionWriteHandler write,
+        PptxExtensionPresence isPresent)
     {
-        return new PptxExtensionRow([new PptxExtensionParent(A, parent)], uri, element, A16, PptxExtensionStatus.Confirmed, "[MS-ODRAWXML] 2.10", [13], read);
+        return new PptxExtensionRow([new PptxExtensionParent(A, parent)], uri, element, A16, PptxExtensionStatus.Confirmed, "[MS-ODRAWXML] 2.10", [13], read, write, isPresent);
     }
 
     // a16:colId@val or a16:rowId@val (xsd:unsignedInt) of the extension that the reader is on; null with PS0410 when it has none.
@@ -496,6 +574,7 @@ internal sealed class TableReader
         // a:tbl: a:tblPr, a:tblGrid, a:tr (SR-TBL-002).
         private void ReadTable()
         {
+            DiagnosticLocation location = _reader.CurrentLocation();
             int depth = _reader.Depth;
             bool isEmpty = _reader.IsEmptyElement;
             var parent = new TextReadSupport.ParentElement(A, TableName);
@@ -526,6 +605,9 @@ internal sealed class TableReader
 
                 EndChild(parent, tracker, index, childDepth, outcome);
             }
+
+            _kept.ReadGridWidth = TableWriter.GetGridWidth(_table);
+            _ = TableGridRepair.RepairMerges(_table, _context.Scope.Diagnostics, location, _key);
         }
 
         // a:tblPr (SR-TBL-003, SR-TBL-004).
@@ -560,19 +642,19 @@ internal sealed class TableReader
                 {
                     FillReadResult fill = FillReader.Read(_context, _reader, _owner._blipHost);
                     _kept.BackgroundDetails = fill.Details;
-                    _table.Background = fill.Fill;
+                    _kept.ReadBackground = _table.Background = fill.Fill;
                     outcome = fill.Fill is null ? Outcome.Read : Outcome.Mapped;
                 }
                 else if (_table.Effects is null && EffectListReader.IsEffectList(_reader))
                 {
                     EffectListReadResult effects = EffectListReader.Read(_context, _reader, _owner._blipHost);
                     _kept.EffectDetails = effects.Details;
-                    _table.Effects = effects.List;
+                    _kept.ReadEffects = _table.Effects = effects.List;
                     outcome = Outcome.Mapped;
                 }
                 else if (_table.Effects is null && EffectDagMapping.IsEffectDag(_reader))
                 {
-                    _table.Effects = EffectDagMapping.Read(_context, _reader, _owner._blipHost);
+                    _kept.ReadEffects = _table.Effects = EffectDagMapping.Read(_context, _reader, _owner._blipHost);
                     outcome = Outcome.Mapped;
                 }
                 else if (TryReadExtensions(node, PropertiesName, ExtensionListHandler.Default))
@@ -698,7 +780,13 @@ internal sealed class TableReader
             int depth = _reader.Depth;
             bool isEmpty = _reader.IsEmptyElement;
             var cell = new TableCell { CellId = _reader.GetAttribute("id") };
-            _ = cell.SetMergeState(new CellMergeState(ReadSpan("rowSpan"), ReadSpan("gridSpan"), ReadFlag("hMerge"), ReadFlag("vMerge")));
+            CellMergeAttributes defaults = CellMergeAttributes.None;
+            _ = cell.SetMergeState(new CellMergeState(
+                ReadSpan("rowSpan", CellMergeAttributes.RowSpan, ref defaults),
+                ReadSpan("gridSpan", CellMergeAttributes.ColumnSpan, ref defaults),
+                ReadFlag("hMerge", CellMergeAttributes.HorizontalContinuation, ref defaults),
+                ReadFlag("vMerge", CellMergeAttributes.VerticalContinuation, ref defaults)));
+            _kept.SetExplicitMergeDefaults(cell, defaults);
 
             var parent = new TextReadSupport.ParentElement(A, CellName);
             var tracker = new TextReadSupport.ChildTracker();
@@ -773,14 +861,28 @@ internal sealed class TableReader
             return _values.TryReadCoordinate(attribute, CoordinateType.PositiveCoordinate, out Length value, required: true) ? value : Length.Zero;
         }
 
-        private int ReadSpan(string attribute)
+        // A span of the cell, 1 when it has none; an attribute that says 1 is noted in the defaults, to be written back.
+        private int ReadSpan(string attribute, CellMergeAttributes flag, ref CellMergeAttributes defaults)
         {
-            return _values.TryReadInteger(attribute, 1, int.MaxValue, out long value) ? (int)value : 1;
+            if (!_values.TryReadInteger(attribute, 1, int.MaxValue, out long value))
+            {
+                return 1;
+            }
+
+            defaults |= value == 1 ? flag : CellMergeAttributes.None;
+            return (int)value;
         }
 
-        private bool ReadFlag(string attribute)
+        // A continuation flag of the cell, false when it has none; an attribute that says false is noted in the defaults, to be written back.
+        private bool ReadFlag(string attribute, CellMergeAttributes flag, ref CellMergeAttributes defaults)
         {
-            return _values.TryReadBoolean(attribute, out bool value) && value;
+            if (!_values.TryReadBoolean(attribute, out bool value))
+            {
+                return false;
+            }
+
+            defaults |= value ? CellMergeAttributes.None : flag;
+            return value;
         }
 
         // Called before a column or row is made: the cells of the table with it, where no columns or no rows count as one.

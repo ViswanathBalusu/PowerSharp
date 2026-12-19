@@ -48,7 +48,10 @@ public sealed partial class Table : GraphicFrame
         Rows = new TableRowCollection(this);
     }
 
-    /// <summary>Initializes a detached table with an empty cell at every grid position, every option off and no fill, effects or identifiers.</summary>
+    /// <summary>
+    /// Initializes a detached table with an empty cell at every grid position, every option off and no fill, effects or identifiers. Like a table that PowerPoint makes,
+    /// it has the lock <c>noGrp</c> (SR-TBL-040).
+    /// </summary>
     /// <param name="columnWidths">The width of each column, at least one.</param>
     /// <param name="rowHeights">The declared minimum height of each row, at least one.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
@@ -78,6 +81,8 @@ public sealed partial class Table : GraphicFrame
         {
             Rows.AttachLastForRead(new TableRow(rowHeights[i], columnWidths.Count));
         }
+
+        Locks = ShapeLockFlags.Grouping;
     }
 
     /// <summary>Gets <see cref="ShapeKind.Table"/>.</summary>
