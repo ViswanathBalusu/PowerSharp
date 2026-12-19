@@ -407,7 +407,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.06.02 — Item visibility on slides and notes slides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T07.06.01, T07.02.03
 - Spec: FR-DOM-121, FR-DOM-122, FR-DOM-126
@@ -437,7 +437,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.06.05 — p:hf mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T07.06.01, S21.01, S21.02
 - Spec: SR-DOM-026
