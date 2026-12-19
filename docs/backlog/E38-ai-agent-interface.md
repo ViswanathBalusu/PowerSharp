@@ -341,7 +341,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.04.04 — Reading order: PSL3811
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T38.04.01
 - Spec: FR-AIX-050

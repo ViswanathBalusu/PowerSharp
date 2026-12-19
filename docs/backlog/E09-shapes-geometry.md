@@ -449,7 +449,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.06.02 — Effective geometry inheritance
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.06.01, T09.05.01
 - Spec: FR-SHP-061
@@ -459,7 +459,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.06.03 — Placeholder transform override
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.06.01
 - Spec: FR-SHP-058
@@ -479,7 +479,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.06.05 — Group resize and rotation support by kind
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.06.01
 - Spec: FR-SHP-059, FR-SHP-060
