@@ -338,7 +338,8 @@ public sealed class PptRc4FixtureTests
     {
         using var run = new Run();
 
-        _ = Assert.ThrowsExactly<InvalidPasswordException>(() => ReadModel(run, fixture.Bytes, fixture.Password + "x"));
+        byte[] bytes = fixture.Bytes; // Read first: without the corpus file the test is inconclusive, which the assertion would turn into a failure.
+        _ = Assert.ThrowsExactly<InvalidPasswordException>(() => ReadModel(run, bytes, fixture.Password + "x"));
     }
 
     [TestMethod]
@@ -347,7 +348,8 @@ public sealed class PptRc4FixtureTests
     {
         using var run = new Run();
 
-        _ = Assert.ThrowsExactly<EncryptedDocumentException>(() => ReadModel(run, fixture.Bytes, password: null));
+        byte[] bytes = fixture.Bytes; // Read first: without the corpus file the test is inconclusive, which the assertion would turn into a failure.
+        _ = Assert.ThrowsExactly<EncryptedDocumentException>(() => ReadModel(run, bytes, password: null));
     }
 
     // ------------------------------------------------------------------ the model of the twin
