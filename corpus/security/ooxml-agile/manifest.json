@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "group": "security/ooxml-agile",
+  "description": "Encrypted PPTX files saved by PowerPoint with a password (agile encryption, [MS-OFFCRYPTO] 2.3.4.10 and following), for T32.01.09: PowerSharp decrypts them and writes the data-space streams that PowerPoint wrote. The passwords are made-up test values that protect nothing (FR-TST-075). Each file holds the same small deck: a title-only slide with a rectangle with text and a PNG picture, a blank slide with a text box and speaker notes, and the document properties title, subject, keywords and comments. Personal information was removed before every save (Presentation.RemovePersonalInformation).",
+  "purpose": "Reference files for the OOXML encryption reader and writer: the verifier, the key derivation, the integrity check, the package framing and the layout of EncryptionInfo and of the DataSpaces storage, taken from the application that defines what Office accepts.",
+  "storage": "The files are not in git (FR-TST-040): they are in the corpus store, group team-authored, and tests select them with Corpus.Query by the manual tags below; a test is inconclusive where the store does not have them.",
+  "generator": "eng/interop/make-encryption-fixtures.ps1, run through the PowerPoint wrapper of the reference runner (one run writes the files of corpus/security/ooxml-agile and corpus/security/ppt-rc4, which are then added to the corpus store).",
+  "author": "PowerSharp team",
+  "license": "MIT",
+  "madeOn": "2026-12-18",
+  "producer": {
+    "application": "Microsoft PowerPoint",
+    "version": "16.0",
+    "build": "20625",
+    "edition": "Office Home & Business 2019 retail installation (not a Microsoft 365 subscription), 32-bit, Windows 11"
+  },
+  "measuredWithThisBuild": [
+    "Presentation.Password with no further option writes agile encryption, version 4.4, keyData and the password key encryptor both AES-256-CBC with SHA-512, spin count 100,000, 16-byte salts, dataIntegrity present, one password key encryptor and no certificate key encryptor.",
+    "Presentation.SetPasswordEncryptionOptions: the AES provider names ('Microsoft Enhanced RSA and AES Cryptographic Provider', with and without '(Prototype)') are refused with 'Failed' for AES-128 and AES-256; the RC4 options are accepted and change nothing in a saved PPTX (EncryptionInfo is 1,289 bytes with the same agile SHA-512/AES-256 parameters). Measured by saving and parsing the files; the error text is the one of the COM call."
+  ],
+  "files": [
+    {
+      "file": "agile-sha512-aes256-ascii-password.pptx",
+      "corpusId": "team-authored/agile-sha512-aes256-ascii-password",
+      "sha256": "2f0c254b85c766461b4b350a5428ef885cce92033fed9b1ac6257bead0c45682",
+      "size": 86016,
+      "format": "pptx",
+      "purpose": "The default PowerPoint encryption with a password of printable ASCII characters.",
+      "password": "PowerSharp-Test-Agile-1",
+      "encryption": { "scheme": "agile", "cipher": "AES", "keyBits": 256, "chaining": "ChainingModeCBC", "hash": "SHA512", "spinCount": 100000 },
+      "privacyCheck": "Decrypted with the recorded password: core.xml creator and lastModifiedBy empty, app.xml Company and Manager empty, no C:\\Users path and no account name of the machine in any part; the container has only the DataSpaces, EncryptionInfo and EncryptedPackage entries."
+    },
+    {
+      "file": "agile-sha512-aes256-unicode-password.pptx",
+      "corpusId": "team-authored/agile-sha512-aes256-unicode-password",
+      "sha256": "551c2da30148da3190020058cbba8b594d2962d5fbcfc7701d913d0ecdcd166b",
+      "size": 86016,
+      "format": "pptx",
+      "purpose": "The same deck with a password that has non-ASCII characters (U+00E4, U+00F6 and U+20AC), which the key derivation takes as UTF-16LE.",
+      "password": "P\u00e4ssw\u00f6rd-\u20ac-Agile-2",
+      "encryption": { "scheme": "agile", "cipher": "AES", "keyBits": 256, "chaining": "ChainingModeCBC", "hash": "SHA512", "spinCount": 100000 },
+      "privacyCheck": "As for the other file."
+    }
+  ],
+  "notProduced": [
+    {
+      "what": "An agile SHA-1/AES-128 PPTX",
+      "why": "This build of PowerPoint cannot be made to write it: SetPasswordEncryptionOptions refuses AES and has no effect on a PPTX, and the only other route is a change of the Office policy or registry, which the task forbids. PowerSharp's SHA-1/AES-128 output is opened by PowerPoint in the interop job instead (AgileEncryptionInteropTests)."
+    },
+    {
+      "what": "A standard-encryption (Office 2007, version 3.2/4.2 with fCryptoAPI and fAES) PPTX",
+      "why": "No PowerPoint 2007 is available; the 2019 build writes agile encryption only. T32.01.03 and T32.04.02 wait for a 2007 file."
+    }
+  ]
+}

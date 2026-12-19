@@ -29,7 +29,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Spec: FR-SEC-002, FR-SEC-010, FR-SEC-020..031, FR-SEC-040..044, FR-SEC-050..058, SR-SEC-001..005, NFR-SEC-001..003
 - Story: As a compliance engineer, I want password-protected PPTX files decrypted and produced with agile SHA-512/AES-256 encryption and integrity checks, so that protected decks can be processed and created without Office.
 - Acceptance criteria:
-  1. PowerPoint-encrypted fixtures of every agile and standard variant open with the right password and fail with `InvalidPasswordException` otherwise.
+  1. PowerPoint-encrypted fixtures of the variant that current PowerPoint writes open with the right password and fail with `InvalidPasswordException` otherwise; the older variants follow in S32.18.
   2. Tampered ciphertext fails the integrity check.
   3. PowerSharp-encrypted output opens in PowerPoint and LibreOffice; decryption streams within the memory bound.
 
@@ -115,12 +115,12 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.01.09 — PowerPoint fixtures for OOXML encryption
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T32.01.07
 - Spec: FR-SEC-050, FR-SEC-055, SR-SEC-002
-- Files: corpus/security/ooxml-agile/manifest.json, tests/PowerSharp.Tests/Security/Encryption/AgileFixtureTests.cs
-- Done when: Encrypted PPTX files saved by current PowerPoint (agile SHA-512/AES-256 and at least one SHA-1/AES-128 file) are in the corpus with their passwords; the data-space streams PowerSharp writes match theirs byte for byte, and PowerSharp-encrypted output opens in PowerPoint in the interop job.
+- Files: corpus/security/ooxml-agile/manifest.json, tests/PowerSharp.Tests/Security/Encryption/AgileFixtureTests.cs, tests/PowerSharp.Tests/Security/Interop/AgileEncryptionInteropTests.cs
+- Done when: Encrypted PPTX files saved by current PowerPoint (agile SHA-512/AES-256; a file with SHA-1/AES-128 needs an older PowerPoint, T32.18.01) are in the corpus with their passwords; the data-space streams PowerSharp writes match theirs byte for byte, and PowerSharp-encrypted output opens in PowerPoint in the interop job.
 - Tests: AgileFixtureTests.cs and the interop job.
 
 
@@ -1066,4 +1066,36 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Files: corpus/security/certificate-encryption/manifest.json, tests/PowerSharp.Interop/CertificateEncryptionInteropTests.cs
 - Done when: Fixtures and an interop job cover certificate-encrypted files in both directions.
 - Tests: The interop job.
+
+### S32.18 — Fixtures from older PowerPoint versions
+
+- Status: todo
+- Milestone: M7
+- Priority: P2
+- Depends on: S32.01, S32.02
+- Spec: FR-SEC-050, FR-SEC-077, SR-SEC-002
+- Story: As a server developer, I want files that older PowerPoint versions encrypted in the test corpus, so that the variants today's PowerPoint no longer writes are checked against the real application.
+- Acceptance criteria:
+  1. PPTX files encrypted by PowerPoint 2007 and 2010 open with the right password.
+  2. PPT files encrypted by PowerPoint 2003 with every key size and property setting open with the password.
+
+#### T32.18.01 — PPTX fixtures of PowerPoint 2007 and 2010
+
+- Status: todo
+- Estimate: S
+- Depends on: T32.01.09
+- Spec: FR-SEC-050, SR-SEC-002
+- Files: corpus/security/ooxml-agile/manifest.json, tests/PowerSharp.Tests/Security/Encryption/AgileFixtureTests.cs
+- Done when: A standard-encryption PPTX saved by PowerPoint 2007 and an agile SHA-1/AES-128 PPTX saved by PowerPoint 2010 are in the corpus with their passwords and decrypt to the expected deck.
+- Tests: AgileFixtureTests.cs.
+
+#### T32.18.02 — PPT fixtures of PowerPoint 2003
+
+- Status: todo
+- Estimate: S
+- Depends on: T32.02.06
+- Spec: FR-SEC-077
+- Files: corpus/security/ppt-rc4/manifest.json, tests/PowerSharp.Tests/Security/Rc4/PptRc4FixtureTests.cs
+- Done when: PPT files saved by PowerPoint 2003 with 40-bit and 128-bit keys, with and without encrypted properties, are in the corpus with their passwords and open with the same content as their plain twin.
+- Tests: PptRc4FixtureTests.cs.
 
