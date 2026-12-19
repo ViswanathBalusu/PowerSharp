@@ -493,7 +493,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 - Status: todo
 - Milestone: M1
 - Priority: P1
-- Depends on: S38.02, S38.03, S38.04, S05.04
+- Depends on: S05.04
 - Spec: FR-DIA-048, FR-DIA-310..313, TR-DIA-012, SR-DIA-008
 - Story: As an AI agent, I want to see what was repaired at load, why an operation failed for resource reasons, and which external links a deck depends on, so that I can explain results and choose safe edits.
 - Acceptance criteria:
@@ -503,19 +503,19 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.07.01 — Diagnostics in operation results
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
-- Depends on: T05.01.03, S38.03
+- Depends on: T05.01.03, T38.03.07
 - Spec: FR-DIA-310
 - Files: src/PowerSharp/Agent/Operations/OperationDiagnostics.cs
-- Done when: The operations engine runs each operation inside an `OperationScope` whose reporter collects diagnostics into that operation's result entry with code, severity, message and ref.
+- Done when: The operations engine runs each operation inside an `OperationScope` whose reporter collects diagnostics into that operation's result entry with code, severity, message and ref. Validators and appliers can report warnings with a `PSA` code (such as PSA0907, PSA0911, PSA0912 and PSA0918) that land in the same entry and do not reject the operation.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/OperationDiagnosticsTests.cs (an operation that clamps a value reports PS0420 in its result; dry run reports the same).
 
 #### T05.07.02 — Load diagnostics in DeckView
 
 - Status: todo
 - Estimate: S
-- Depends on: T05.01.03, S38.02
+- Depends on: T05.01.03, T38.02.05
 - Spec: FR-DIA-048, FR-DIA-311
 - Files: src/PowerSharp/Presentation.LoadDiagnostics.cs, src/PowerSharp/Agent/View/LoadDiagnosticsView.cs
 - Done when: Load entry points attach the frozen `DiagnosticSummary` as `Presentation.LoadDiagnostics`, and `Describe` at `Full` level emits `loadDiagnostics` sorted by severity then code.
@@ -535,7 +535,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 - Status: todo
 - Estimate: M
-- Depends on: T05.04.06, S38.04
+- Depends on: T05.04.06, T38.04.01
 - Spec: FR-DIA-313
 - Files: src/PowerSharp/Agent/Lint/Rules/ExternalLinkRules.cs
 - Done when: PSL0501 (only with `CheckExternalLinks`, using the resolver with purpose `Lint`), PSL0502 and PSL0503 run in the core linter with findings carrying refs and measured values.

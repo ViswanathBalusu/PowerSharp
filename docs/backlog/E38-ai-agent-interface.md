@@ -846,7 +846,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S38.03, S38.02
+- Depends on: S38.03
 - Spec: FR-AIX-033, FR-AIX-035, FR-AIX-036, FR-AIX-143, FR-AIX-144
 - Story: As an agent working over several turns, I want stale reads and mismatched positions rejected, compact diffs of what changed, and typed APIs that behave exactly like operations, so that concurrent edits are safe and results are trustworthy.
 - Acceptance criteria:
@@ -855,7 +855,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.11.01 — Versions, ETags and IfMatchVersion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T38.03.07, T01.04.03
 - Spec: FR-AIX-033
@@ -865,7 +865,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.11.02 — expectText and expectValue guards
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T38.03.05
 - Spec: FR-AIX-033
@@ -885,7 +885,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.11.04 — Lint hook
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T38.03.07, T38.04.01
 - Spec: FR-AIX-035
@@ -895,7 +895,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.11.05 — Progress and cancellation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T38.03.07
 - Spec: FR-AIX-143
