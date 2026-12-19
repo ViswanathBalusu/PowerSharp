@@ -7,6 +7,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Effective;
 
 namespace PowerSharp.Pictures;
 
@@ -26,9 +27,8 @@ namespace PowerSharp.Pictures;
 /// (FR-IMG-003). Picture locks are user-interface hints that no member of the typed API enforces (FR-IMG-021).
 /// </para>
 /// <para>
-/// The editing members of spec 14 section 3.3 (<c>ReplaceImage</c>, the crop methods, <c>ResetSize</c>, <c>SetRelativeScale</c> and
-/// <c>GetEffective</c>) are added by the tasks of story S14.06; the geometry, the transform and the other common shape members come
-/// from chapter 09 (FR-IMG-008).
+/// The editing members of spec 14 section 3.3 (<c>ReplaceImage</c>, the crop methods, <c>ResetSize</c> and <c>SetRelativeScale</c>) are
+/// added by the tasks of story S14.06; the geometry, the transform and the other common shape members come from chapter 09 (FR-IMG-008).
 /// </para>
 /// </remarks>
 [ModelHierarchy]
@@ -145,7 +145,7 @@ public partial class PictureFrame : Shape
     /// An axis whose crop leaves nothing visible (the insets sum to 100 percent or more) is reported as 100 percent; a scale beyond the
     /// range of <see cref="Ratio"/> is clamped to it.
     /// </remarks>
-    public ScaleFactors RelativeScale => ComputeRelativeScale(_frameExtent, NaturalSize, _fill.SourceRect);
+    public ScaleFactors RelativeScale => ComputeRelativeScale(FrameExtent, NaturalSize, _fill.SourceRect);
 
     /// <summary>
     /// Gets the declared formatting of the picture: the fill behind the image, the outline, the effects and the 3D of <c>p:spPr</c>
@@ -159,12 +159,17 @@ public partial class PictureFrame : Shape
 
     /// <summary>
     /// Gets or sets the extent of the frame (<c>a:xfrm/a:ext</c>) that <see cref="RelativeScale"/> divides, or <see langword="null"/>
-    /// when it is not known. This is the interim source of the frame size until the shape transform of chapter 09 (S09.06) is on
-    /// the model; <see cref="RelativeScale"/> then reads the effective frame instead.
+    /// when it is not known. It is the extent of the effective frame when the picture or a placeholder it inherits from declares one; the
+    /// value that is set applies otherwise, which is the extent of a <c>p:spPr</c> that was read without a reader of the transform and kept as it was.
     /// </summary>
     internal Size2D? FrameExtent
     {
-        get => _frameExtent;
+        get
+        {
+            EffectiveValue<Size2D> extent = EffectiveFrameResolver.Default.Extent.Resolve(this);
+            return extent.Source == SourceLevel.BuiltInDefault ? _frameExtent : extent.Value;
+        }
+
         set => ModelProperty.Set(this, ref _frameExtent, value);
     }
 

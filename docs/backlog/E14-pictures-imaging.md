@@ -633,9 +633,9 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: M
-- Depends on: none
+- Depends on: T10.26.01
 - Spec: FR-IMG-150..153
-- Files: src/PowerSharp/Pictures/EffectivePicture.cs, src/PowerSharp/Pictures/PictureResolution.cs
+- Files: src/PowerSharp/Pictures/EffectivePicture.cs, src/PowerSharp/Pictures/EffectivePictureResolver.cs
 - Done when: `GetEffective()` returns image, crop, fill mode, geometry, transform, outline and effects, with transform and geometry resolved slide → layout → master placeholder and the zero-size fallback reporting PS1415, and picture-specific groups resolved from the slide only, each with its `SourceLevel`.
 - Tests: tests/PowerSharp.Tests/Pictures/EffectivePictureTests.cs with three-level placeholder fixtures (circular picture placeholder geometry, missing xfrm) asserting values and source levels.
 

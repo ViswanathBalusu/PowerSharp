@@ -1,0 +1,69 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using PowerSharp.Formatting;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
+
+namespace PowerSharp.Pictures;
+
+/// <summary>
+/// What a picture shows and where, after inheritance (spec 14 section 6.3, FR-IMG-150): the image, the crop, the fill mode, the geometry that masks the
+/// image and the frame, each with the level that supplied it (FR-IMG-153). <see cref="PictureFrame.GetEffective"/> returns it.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Two kinds of groups.</b> <see cref="Geometry"/> and <see cref="Transform"/> are common shape properties: a picture that is a placeholder takes one
+/// that it does not declare from its layout placeholder, then from its master placeholder (FR-IMG-151). <see cref="Image"/>, <see cref="Link"/>,
+/// <see cref="Crop"/> and <see cref="FillMode"/> belong to the picture (<c>p:blipFill</c>, ECMA-376 Part 1 §19.3.1.4) and never inherit
+/// (FR-IMG-152): their level is <see cref="SourceLevel.Declared"/>, or <see cref="SourceLevel.BuiltInDefault"/> when the picture declares none.
+/// </para>
+/// <para>
+/// The object is an immutable snapshot of one version of the presentation and may be shared between threads. The outline and the effects join it when
+/// chapter 10 has them (S10.05).
+/// </para>
+/// </remarks>
+public sealed record EffectivePicture
+{
+    /// <summary>Initializes a snapshot.</summary>
+    internal EffectivePicture()
+    {
+    }
+
+    /// <summary>
+    /// Gets the raster image of the picture, or the raster fallback of its SVG image (<c>a:blip@r:embed</c>), as in <see cref="PictureFrame.Image"/>;
+    /// <see langword="null"/>, at <see cref="SourceLevel.BuiltInDefault"/>, when the picture has none.
+    /// </summary>
+    public EffectiveValue<ImageReference?> Image { get; internal init; }
+
+    /// <summary>
+    /// Gets the address of the linked image (<c>a:blip@r:link</c>); <see langword="null"/>, at <see cref="SourceLevel.BuiltInDefault"/>, when the picture is
+    /// not linked. It is never fetched.
+    /// </summary>
+    public EffectiveValue<Uri?> Link { get; internal init; }
+
+    /// <summary>
+    /// Gets the crop (<c>a:srcRect</c>): the ratios of the image that are cut from each side, negative ones extending it. An image without a crop has
+    /// <see cref="RelativeRect.None"/> at <see cref="SourceLevel.BuiltInDefault"/>.
+    /// </summary>
+    public EffectiveValue<RelativeRect> Crop { get; internal init; }
+
+    /// <summary>
+    /// Gets how the cropped image fills the frame (<c>a:stretch</c> or <c>a:tile</c>). A picture that declares neither stretches the image over the whole
+    /// frame: a <see cref="StretchMode"/> with <see cref="RelativeRect.None"/>, at <see cref="SourceLevel.BuiltInDefault"/>.
+    /// </summary>
+    public EffectiveValue<PictureFillMode> FillMode { get; internal init; }
+
+    /// <summary>
+    /// Gets the geometry that masks the image (<c>a:prstGeom</c> or <c>a:custGeom</c>), as one unit with its adjust values: that of the picture, its layout
+    /// placeholder or its master placeholder, else the preset <c>rect</c>.
+    /// </summary>
+    public EffectiveValue<ShapeGeometry> Geometry { get; internal init; }
+
+    /// <summary>
+    /// Gets the frame (<c>a:xfrm</c>), as <see cref="Shape.GetEffectiveFrame"/> returns it: each component from the picture, its layout placeholder or its
+    /// master placeholder. When none of them declares an extent the frame has no size, which is reported as PS1415.
+    /// </summary>
+    public EffectiveValue<ShapeFrame> Transform { get; internal init; }
+}

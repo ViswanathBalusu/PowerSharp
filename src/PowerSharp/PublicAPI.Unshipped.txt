@@ -10986,3 +10986,21 @@ PowerSharp.Shapes.GroupShape.Transform.get -> PowerSharp.Shapes.DeclaredGroupTra
 PowerSharp.Shapes.GroupShape.Transform.set -> void
 PowerSharp.Shapes.Shape.Transform.get -> PowerSharp.Shapes.DeclaredTransform?
 PowerSharp.Shapes.Shape.Transform.set -> void
+PowerSharp.Pictures.EffectivePicture
+PowerSharp.Pictures.EffectivePicture.<Clone>$() -> PowerSharp.Pictures.EffectivePicture!
+PowerSharp.Pictures.EffectivePicture.Crop.get -> PowerSharp.EffectiveValue<PowerSharp.Primitives.Geometry.RelativeRect>
+PowerSharp.Pictures.EffectivePicture.Equals(PowerSharp.Pictures.EffectivePicture? other) -> bool
+PowerSharp.Pictures.EffectivePicture.FillMode.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.PictureFillMode!>
+PowerSharp.Pictures.EffectivePicture.Geometry.get -> PowerSharp.EffectiveValue<PowerSharp.Shapes.Geometry.ShapeGeometry!>
+PowerSharp.Pictures.EffectivePicture.Image.get -> PowerSharp.EffectiveValue<PowerSharp.Pictures.ImageReference?>
+PowerSharp.Pictures.EffectivePicture.Link.get -> PowerSharp.EffectiveValue<System.Uri?>
+PowerSharp.Pictures.EffectivePicture.Transform.get -> PowerSharp.EffectiveValue<PowerSharp.Shapes.ShapeFrame>
+PowerSharp.Pictures.PictureFrame.Geometry.get -> PowerSharp.Shapes.Geometry.ShapeGeometry?
+PowerSharp.Pictures.PictureFrame.Geometry.set -> void
+PowerSharp.Pictures.PictureFrame.GetEffective() -> PowerSharp.Pictures.EffectivePicture!
+PowerSharp.Pictures.PictureFrame.GetEffectiveGeometry() -> PowerSharp.EffectiveValue<PowerSharp.Shapes.Geometry.ShapeGeometry!>
+override PowerSharp.Pictures.EffectivePicture.Equals(object? obj) -> bool
+override PowerSharp.Pictures.EffectivePicture.GetHashCode() -> int
+override PowerSharp.Pictures.EffectivePicture.ToString() -> string!
+static PowerSharp.Pictures.EffectivePicture.operator !=(PowerSharp.Pictures.EffectivePicture? left, PowerSharp.Pictures.EffectivePicture? right) -> bool
+static PowerSharp.Pictures.EffectivePicture.operator ==(PowerSharp.Pictures.EffectivePicture? left, PowerSharp.Pictures.EffectivePicture? right) -> bool
