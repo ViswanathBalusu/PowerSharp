@@ -236,6 +236,7 @@ public sealed class ConditionList : ModelNode, IReadOnlyList<TimeCondition>
     /// <param name="condition">The new condition.</param>
     internal void RewriteAt(int index, TimeCondition condition)
     {
+        ModelJournal.ListChanging(this, _items, recorded: false);
         _items[index] = condition;
     }
 

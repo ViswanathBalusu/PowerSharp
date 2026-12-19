@@ -39,6 +39,8 @@ public sealed class CustomShowCollection : ModelCollection<CustomShow>
         AddReferrer(removed => HyperlinkTargetTracker.OnCustomShowRemoved(presentation, removed));
     }
 
+    private IAllocatorJournal? Journal => ModelJournal.FindAllocators(_presentation);
+
     /// <summary>
     /// Creates a custom show with the next ID and appends it (FR-DOM-262).
     /// </summary>
@@ -55,7 +57,7 @@ public sealed class CustomShowCollection : ModelCollection<CustomShow>
         ThrowIfInvalidName(name, nameof(name));
         ThrowIfNameInUse(name, null, nameof(name));
         Slide[] checkedSlides = CustomShow.CopyChecked(slides, _presentation);
-        return Attach(name, _ids.Allocate(), checkedSlides);
+        return Attach(name, _ids.Allocate(Journal), checkedSlides);
     }
 
     /// <summary>Returns the show with the file ID <paramref name="id"/> (<c>p:custShow@id</c>).</summary>
@@ -138,12 +140,12 @@ public sealed class CustomShowCollection : ModelCollection<CustomShow>
         uint resolved;
         if (id is { } given)
         {
-            _ids.TryReserve(given);
+            _ids.TryReserve(given, Journal);
             resolved = given;
         }
         else
         {
-            resolved = _ids.Allocate();
+            resolved = _ids.Allocate(Journal);
         }
 
         return Attach(name, resolved, checkedSlides);

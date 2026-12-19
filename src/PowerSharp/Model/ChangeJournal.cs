@@ -236,6 +236,24 @@ internal static class ModelJournal
     }
 
     /// <summary>
+    /// Returns the journal of the ID allocators that covers an ID given to or inside <paramref name="scope"/>, by the same rule as
+    /// <see cref="Find"/> and <see cref="FindForAttach"/>: an ID is given back exactly when a rollback also undoes the change that needed it.
+    /// </summary>
+    /// <param name="scope">The node or presentation whose allocator hands out the ID, or <see langword="null"/>.</param>
+    /// <param name="joining">The detached node that is about to be attached to <paramref name="scope"/>, if any.</param>
+    /// <returns>The journal, or <see langword="null"/> when no transaction covers the allocation.</returns>
+    internal static IAllocatorJournal? FindAllocators(object? scope, ModelNode? joining = null)
+    {
+        object? root = scope is ModelNode node ? node.RootOwner : scope;
+        return root switch
+        {
+            Presentation presentation => presentation.VersionStamp.AllocatorJournal,
+            PresentationVersion tracked => tracked.AllocatorJournal,
+            _ => joining?.TrackedBy?.AllocatorJournal,
+        };
+    }
+
+    /// <summary>
     /// Reports that a field of <paramref name="owner"/> is about to be overwritten and that the change is recorded right after
     /// through <see cref="ModelNode.OnChanged"/>. Call it immediately before the assignment, after every check that can fail.
     /// </summary>

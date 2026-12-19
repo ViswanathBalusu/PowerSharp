@@ -12,15 +12,14 @@ namespace PowerSharp.Agent.TestKit;
 /// Writes the complete state of a presentation as text, independently of the code under test: every instance field of every object
 /// reachable from the presentation, read by reflection, with object identity. Two dumps made with one instance share the identity
 /// numbers, so equal dumps mean equal values and the same objects in the same places; that is how the kit proves that a dry run or a
-/// rollback left the model as it was (FR-AIX-032, FR-AIX-140).
+/// rollback left the model and its ID allocators as they were (FR-AIX-032, FR-AIX-034, FR-AIX-140).
 /// </summary>
 /// <remarks>
 /// <para>
 /// The dump is stricter than a saved file, as it also covers state that a writer does not emit, and it does not depend on a writer,
 /// which several formats still lack. Left out: the version stamp (the version keeps growing by design, FR-ARC-031, and the kit checks
 /// it separately), the mutation guard, the blob store (blobs are immutable and never removed, and nodes refer to them by ID, which the
-/// dump covers), the ID allocators (the numbers handed out inside a rolled-back batch stay used, and spec 38 open question 9 tracks
-/// journaling them), delegates and caches that are recomputed from the version. Unordered collections are written sorted and shallow.
+/// dump covers), delegates and caches that are recomputed from the version. Unordered collections are written sorted and shallow.
 /// </para>
 /// <para>
 /// A test that needs another notion of "unchanged", for example the bytes of the saved file, passes its own function to
@@ -31,17 +30,13 @@ public sealed class DeckStateDump
 {
     private const BindingFlags InstanceFields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-    // Counters that hand out numbers which are never reused within the life of a presentation, like the ID allocators: a rollback
-    // does not wind them back (the numbers handed out inside it stay used).
-    private static readonly HashSet<string> s_counterFields = new(StringComparer.Ordinal) { "_lastCommentRefNumber" };
 
     // Internal types of the library, matched by name because the kit sees only the public API.
     private static readonly HashSet<string> s_skippedTypeNames = new(StringComparer.Ordinal)
     {
         "PresentationVersion",
         "MutationGuard",
-        "IdAllocator",
-        "GuidIdAllocator",
+
     };
 
     private readonly Dictionary<object, int> _ids = new(ReferenceEqualityComparer.Instance);
@@ -215,10 +210,6 @@ public sealed class DeckStateDump
         builder.Append(' ').Append(type.Name).Append(" {");
         foreach (FieldInfo field in FieldsOf(type))
         {
-            if (s_counterFields.Contains(field.Name))
-            {
-                continue;
-            }
 
             builder.Append('\n').Append(' ', indent + 2).Append(field.Name).Append(" = ");
             Write(builder, field.GetValue(value), expanded, indent + 2);

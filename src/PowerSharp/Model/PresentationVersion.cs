@@ -156,6 +156,12 @@ internal sealed class PresentationVersion
     internal IChangeJournal? Journal => _journal;
 
     /// <summary>
+    /// Gets or sets the journal of the ID allocators of the open transaction, or <see langword="null"/> when none is open. The journal of
+    /// history never sets it, and it stays attached while a transaction rolls back, unlike <see cref="Journal"/>.
+    /// </summary>
+    internal IAllocatorJournal? AllocatorJournal { get; set; }
+
+    /// <summary>
     /// Gets or sets the state the agent layer keeps for this presentation (its transaction events); the model does not read it.
     /// </summary>
     internal object? AgentState { get; set; }

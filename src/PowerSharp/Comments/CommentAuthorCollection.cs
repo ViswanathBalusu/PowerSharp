@@ -35,6 +35,8 @@ public sealed class CommentAuthorCollection : ModelCollection<CommentAuthor>
         _presentation = presentation;
     }
 
+    private IAllocatorJournal? Journal => ModelJournal.FindAllocators(_presentation);
+
     /// <summary>
     /// Creates an author with the next legacy ID, a new deterministic modern ID, the provider <c>None</c> and the user ID
     /// <paramref name="name"/>, and appends it (FR-DOM-161). Several authors may share a name; each call creates a new author.
@@ -47,7 +49,7 @@ public sealed class CommentAuthorCollection : ModelCollection<CommentAuthor>
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(initials);
-        uint legacyId = _legacyIds.Allocate();
+        uint legacyId = _legacyIds.Allocate(Journal);
         Guid modernId = _presentation.Ids.NewCommentAuthorId();
         var author = new CommentAuthor(name, initials, legacyId, modernId);
         author.SetColorIndex(Count);
@@ -175,7 +177,7 @@ public sealed class CommentAuthorCollection : ModelCollection<CommentAuthor>
 
         if (legacyId is { } reservedLegacy)
         {
-            _legacyIds.TryReserve(reservedLegacy);
+            _legacyIds.TryReserve(reservedLegacy, Journal);
         }
 
         if (modernId is { } reservedModern)
@@ -255,7 +257,7 @@ public sealed class CommentAuthorCollection : ModelCollection<CommentAuthor>
             return existing;
         }
 
-        uint id = _legacyIds.Allocate();
+        uint id = _legacyIds.Allocate(Journal);
         author.SetLegacyId(id);
         return id;
     }

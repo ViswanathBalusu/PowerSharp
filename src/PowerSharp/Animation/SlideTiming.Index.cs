@@ -50,7 +50,7 @@ public sealed partial class SlideTiming : ModelNode
     /// <param name="subtree">The attached subtree.</param>
     internal void OnSubtreeAttached(TimeNode subtree)
     {
-        AssignIds(subtree);
+        AssignIds(subtree, ModelJournal.FindAllocators(this));
         InvalidateIndex();
     }
 
@@ -63,7 +63,7 @@ public sealed partial class SlideTiming : ModelNode
     // Reserves the IDs of the subtree first, so that a new ID, which lies above every reserved one, can never collide with an ID a later
     // node of the subtree carries. An ID that is used already (a duplicate of the file, or an ID from another timing) is replaced, and the
     // conditions of the subtree that referred to the old ID follow the node that had it.
-    private void AssignIds(TimeNode subtree)
+    private void AssignIds(TimeNode subtree, IAllocatorJournal? journal)
     {
         List<TimeNode> nodes = [];
         CollectSubtree(subtree, nodes);
@@ -83,13 +83,13 @@ public sealed partial class SlideTiming : ModelNode
                 continue;
             }
 
-            if (_nodeIds.TryReserve(timing.Id))
+            if (_nodeIds.TryReserve(timing.Id, journal))
             {
-                timing.SetIssuedId(timing.Id, _nodeIds);
+                timing.SetIssuedId(timing.Id, _nodeIds, journal);
             }
             else
             {
-                timing.ClearId();
+                timing.ClearId(journal);
                 renumbered = true;
             }
         }
@@ -99,7 +99,7 @@ public sealed partial class SlideTiming : ModelNode
             CommonTimeNode timing = node.Timing;
             if (!timing.HasId)
             {
-                timing.SetIssuedId(_nodeIds.Allocate(), _nodeIds);
+                timing.SetIssuedId(_nodeIds.Allocate(journal), _nodeIds, journal);
             }
         }
 

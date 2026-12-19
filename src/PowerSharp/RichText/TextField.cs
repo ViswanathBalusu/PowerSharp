@@ -58,7 +58,10 @@ public sealed class TextField : InlineItem
     /// generator (FR-TXT-011). A field created through the API that has never belonged to a presentation has no GUID yet and
     /// returns <see cref="Guid.Empty"/>; reading it while the field belongs to a presentation assigns the next GUID.
     /// </summary>
-    /// <remarks>Assigning a GUID is not a change of the model and records nothing.</remarks>
+    /// <remarks>
+    /// Assigning a GUID is not a change of the model and records no change. A GUID assigned inside a transaction that is rolled back (a dry
+    /// run, a rejected batch) is taken back with the rollback, so that the next run assigns the same one.
+    /// </remarks>
     public Guid Id
     {
         get
@@ -125,7 +128,9 @@ public sealed class TextField : InlineItem
     {
         if (_id is null && Presentation is { } presentation)
         {
-            _id = presentation.Ids.NewFieldId();
+            Guid id = presentation.Ids.NewFieldId();
+            ModelJournal.FindAllocators(this)?.IdAssigning(this, ref _id);
+            _id = id;
         }
     }
 

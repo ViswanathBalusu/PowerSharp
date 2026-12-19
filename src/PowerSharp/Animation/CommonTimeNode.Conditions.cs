@@ -90,6 +90,7 @@ public sealed partial class CommonTimeNode
     /// <param name="value">The new condition.</param>
     internal void RewriteEndSync(TimeCondition? value)
     {
+        ModelJournal.UnversionedFieldChanging(this, ref _endSync);
         _endSync = value;
     }
 

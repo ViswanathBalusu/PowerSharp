@@ -18,7 +18,8 @@ namespace PowerSharp.Shapes;
 /// The tree owns the shape IDs of its page (spec 09 sections 3.2 and 3.7, IR-ARC-011): the root of the tree has
 /// <see cref="RootId"/>, every shape inserted into the tree or into one of its groups gets an ID from the tree's allocator
 /// when it has none or when its ID belongs to another tree (FR-SHP-012), and an ID is never handed out twice, even after its
-/// shape was removed. A new ID is one greater than the largest ID the tree ever used.
+/// shape was removed. A new ID is one greater than the largest ID the tree ever used. IDs handed out inside a batch of agent operations
+/// that is rolled back (a dry run or a rejected batch) were never given, so the next run gives the same ones; undo and redo keep the IDs.
 /// </para>
 /// <para>
 /// Grouping and ungrouping are added by S09.09, alignment and distribution by S09.12; the reader that fills
@@ -217,12 +218,14 @@ public sealed class ShapeTree : ModelNode
             return;
         }
 
-        AssignId(subtreeRoot);
+        // The tree may be detached and join the transaction only when the shape, which the transaction tracks, is attached to it.
+        IAllocatorJournal? journal = ModelJournal.FindAllocators(this, subtreeRoot);
+        AssignId(subtreeRoot, journal);
         if (subtreeRoot is GroupShape group)
         {
             foreach (Shape shape in EnumerateSubtrees(group.Shapes))
             {
-                AssignId(shape);
+                AssignId(shape, journal);
             }
         }
     }
@@ -267,13 +270,7 @@ public sealed class ShapeTree : ModelNode
     /// <returns><see langword="true"/> when the tree now owns the ID; <see langword="false"/> when the shape has no ID, or the tree used it already (a duplicate).</returns>
     internal bool TryAdoptReadId(Shape shape)
     {
-        if (!shape.HasId || !_ids.TryReserve(shape.Id))
-        {
-            return false;
-        }
-
-        shape.IdTree = this;
-        return true;
+        return TryReserveReadId(shape, ModelJournal.FindAllocators(this, shape));
     }
 
     /// <summary>
@@ -283,7 +280,7 @@ public sealed class ShapeTree : ModelNode
     /// <param name="id">The ID that the branch declares.</param>
     internal void ReserveAliasId(uint id)
     {
-        _ = _ids.TryReserve(id);
+        _ = _ids.TryReserve(id, ModelJournal.FindAllocators(this));
     }
 
     /// <summary>Gives a shape a new ID from the allocator of the tree and records that the tree issued it.</summary>
@@ -291,20 +288,35 @@ public sealed class ShapeTree : ModelNode
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">Every shape ID of the tree is used.</exception>
     internal void AssignNewId(Shape shape)
     {
-        shape.Id = _ids.Allocate();
-        shape.IdTree = this;
+        AllocateId(shape, ModelJournal.FindAllocators(this, shape));
     }
 
-    private void AssignId(Shape shape)
+    private bool TryReserveReadId(Shape shape, IAllocatorJournal? journal)
+    {
+        if (!shape.HasId || !_ids.TryReserve(shape.Id, journal))
+        {
+            return false;
+        }
+
+        shape.IssueId(shape.Id, this, journal);
+        return true;
+    }
+
+    private void AllocateId(Shape shape, IAllocatorJournal? journal)
+    {
+        shape.IssueId(_ids.Allocate(journal), this, journal);
+    }
+
+    private void AssignId(Shape shape, IAllocatorJournal? journal)
     {
         if (ReferenceEquals(shape.IdTree, this))
         {
             return;
         }
 
-        if (shape.IdTree is not null || !TryAdoptReadId(shape))
+        if (shape.IdTree is not null || !TryReserveReadId(shape, journal))
         {
-            AssignNewId(shape);
+            AllocateId(shape, journal);
         }
     }
 }

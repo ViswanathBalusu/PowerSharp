@@ -52,7 +52,10 @@ namespace PowerSharp.AgentInterface.Operations;
 /// <para>
 /// <b>Dry runs.</b> A dry run runs the same pipeline and always rolls back, so that it reports the same status, operation results and
 /// errors as the real run would; the deck and its version are left unchanged (FR-AIX-032). An exact rollback (a dry run or a rejected
-/// batch) sets the version back to <see cref="ApplyResult.VersionBefore"/>, and the versions used inside are never handed out again.
+/// batch) sets the version back to <see cref="ApplyResult.VersionBefore"/>, and the versions used inside are never handed out again. It
+/// also restores the ID allocators, so that the real run gives the refs that the dry run predicted (FR-AIX-034; the rule is in the remarks of
+/// <see cref="AllocatorJournal"/>). A dry run works on the deck itself: until it returns, other threads must not read the presentation, as
+/// during any mutation (spec 01 section 8).
 /// </para>
 /// <para>
 /// <b>Operation log.</b> When the presentation was created or loaded with <c>EnableOperationLog</c>, each batch that is committed (a real
@@ -525,6 +528,12 @@ public sealed class OperationEngine
                         _statuses[i] = OperationStatus.RolledBack;
                     }
                 }
+            }
+
+            if (status != ApplyStatus.Rejected && !_options.DryRun)
+            {
+                // Applied without a change: the results may still name an ID that a read assigned, so no ID is given back.
+                transaction.KeepAllocatedIds();
             }
 
             if (!TryRollback(transaction.Rollback, failedIndex))

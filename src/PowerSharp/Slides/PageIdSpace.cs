@@ -25,17 +25,24 @@ namespace PowerSharp;
 /// does not release its ID, so a new page never takes the ID of a deleted one. The result depends only on the IDs used so
 /// far, so allocation is deterministic.
 /// </para>
+/// <para>
+/// A transaction that is rolled back gives back the IDs that were allocated or reserved while it was open, and a page that got one from
+/// <see cref="AssignNewId"/> has the ID it had before (spec 38 FR-AIX-034). Undo and redo give none back.
+/// </para>
 /// <para>The ID space is not thread-safe; mutation of a presentation is single-threaded (spec 01 section 8).</para>
 /// </remarks>
 internal sealed class PageIdSpace
 {
     private readonly IdAllocator _slides;
     private readonly IdAllocator _mastersAndLayouts;
+    private readonly Presentation? _presentation;
 
     /// <summary>Initializes the empty ID spaces of a presentation with the full ranges of INV-DOM-2.</summary>
-    internal PageIdSpace()
+    /// <param name="presentation">The presentation whose open transaction journals the IDs, or <see langword="null"/> for an ID space on its own.</param>
+    internal PageIdSpace(Presentation? presentation = null)
         : this(IdAllocator.ForSlides(), IdAllocator.ForMastersAndLayouts())
     {
+        _presentation = presentation;
     }
 
     /// <summary>
@@ -64,6 +71,8 @@ internal sealed class PageIdSpace
     /// <summary>Gets the largest master or layout ID ever used, or <see langword="null"/> when none was.</summary>
     internal uint? HighestMasterLayoutId => _mastersAndLayouts.Highest;
 
+    private IAllocatorJournal? Journal => ModelJournal.FindAllocators(_presentation);
+
     /// <summary>Returns whether <paramref name="id"/> was used in the ID space of <paramref name="kind"/>.</summary>
     /// <param name="kind"><see cref="PageKind.Slide"/>, <see cref="PageKind.Master"/> or <see cref="PageKind.Layout"/>.</param>
     /// <param name="id">The ID.</param>
@@ -84,7 +93,7 @@ internal sealed class PageIdSpace
     /// <exception cref="ResourceLimitExceededException">Every ID of the space is used.</exception>
     internal uint Allocate(PageKind kind)
     {
-        return SpaceOf(kind).Allocate();
+        return SpaceOf(kind).Allocate(Journal);
     }
 
     /// <summary>
@@ -108,8 +117,9 @@ internal sealed class PageIdSpace
                 "Cannot assign a new ID to " + page.DiagnosticName + " while it is attached: the presentation indexes pages by ID.");
         }
 
-        uint id = space.Allocate();
-        page.PageId = id;
+        IAllocatorJournal? journal = Journal;
+        uint id = space.Allocate(journal);
+        page.AssignPageId(id, journal);
         return id;
     }
 
@@ -125,7 +135,7 @@ internal sealed class PageIdSpace
     /// <exception cref="ArgumentException"><paramref name="kind"/> is a page kind without a file ID.</exception>
     internal bool TryReserve(PageKind kind, uint id)
     {
-        return SpaceOf(kind).TryReserve(id);
+        return SpaceOf(kind).TryReserve(id, Journal);
     }
 
     /// <summary>
@@ -157,7 +167,7 @@ internal sealed class PageIdSpace
         List<PageIdRepair>? repairs = null;
         foreach (SlideBase page in pages)
         {
-            if (!SpaceOf(page.Kind).TryReserve(page.PageId))
+            if (!SpaceOf(page.Kind).TryReserve(page.PageId, Journal))
             {
                 (repairs ??= []).Add(new PageIdRepair(page, page.PageId));
             }
@@ -170,7 +180,8 @@ internal sealed class PageIdSpace
 
         foreach (PageIdRepair repair in repairs)
         {
-            repair.Page.PageId = SpaceOf(repair.Page.Kind).Allocate();
+            IAllocatorJournal? journal = Journal;
+            repair.Page.AssignPageId(SpaceOf(repair.Page.Kind).Allocate(journal), journal);
         }
 
         return repairs;
@@ -184,7 +195,7 @@ internal sealed class PageIdSpace
     /// <param name="page">A slide, layout or master whose ID is in the range of its space.</param>
     internal void MarkUsed(SlideBase page)
     {
-        _ = SpaceOf(page.Kind).TryReserve(page.PageId);
+        _ = SpaceOf(page.Kind).TryReserve(page.PageId, Journal);
     }
 
     private IdAllocator SpaceOf(PageKind kind)

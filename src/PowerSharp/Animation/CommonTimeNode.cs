@@ -384,19 +384,36 @@ public sealed partial class CommonTimeNode : ModelNode
     /// <summary>Records that <paramref name="id"/> was reserved or allocated in <paramref name="scope"/> for this node.</summary>
     /// <param name="id">The ID.</param>
     /// <param name="scope">The allocator that now holds the ID.</param>
-    internal void SetIssuedId(uint id, TimeNodeIdAllocator scope)
+    /// <param name="journal">The journal that the allocation was reported to, or <see langword="null"/>.</param>
+    internal void SetIssuedId(uint id, TimeNodeIdAllocator scope, IAllocatorJournal? journal)
     {
+        IdChanging(journal);
         _id = id;
         _hasId = true;
         _idScope = scope;
     }
 
     /// <summary>Forgets the ID, so that the timing allocates a new one.</summary>
-    internal void ClearId()
+    /// <param name="journal">The journal of the open transaction, or <see langword="null"/>.</param>
+    internal void ClearId(IAllocatorJournal? journal)
     {
+        IdChanging(journal);
         _id = 0;
         _hasId = false;
         _idScope = null;
+    }
+
+    // The ID is not versioned on its own: it changes when the node joins a timing. The change journal restores it when that is undone, so
+    // that a node that came from another timing goes back with the ID it had there; the allocator journal also covers a new node, whose
+    // ID is free again after a rollback.
+    private void IdChanging(IAllocatorJournal? journal)
+    {
+        ModelJournal.UnversionedFieldChanging(this, ref _id);
+        ModelJournal.UnversionedFieldChanging(this, ref _hasId);
+        ModelJournal.UnversionedFieldChanging(this, ref _idScope);
+        journal?.IdAssigning(this, ref _id);
+        journal?.IdAssigning(this, ref _hasId);
+        journal?.IdAssigning(this, ref _idScope);
     }
 
     /// <summary>Sets the preset class from the <c>presetClass</c> attribute of a file; any token that is not in the schema is kept as <see cref="EffectClass.Unknown"/>.</summary>

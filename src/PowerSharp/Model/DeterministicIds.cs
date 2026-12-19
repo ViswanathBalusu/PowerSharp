@@ -31,6 +31,10 @@ namespace PowerSharp;
 /// used is skipped, and the counter still advances, so counters only increase and a skipped value is never retried.
 /// Identifiers read from a file are reserved and keep their value.
 /// </para>
+/// <para>
+/// A transaction that is rolled back gives back every identifier that was handed out or reserved while it was open, so that a dry run and the
+/// real run after it give the same ones (spec 38 FR-AIX-034); undo and redo give none back.
+/// </para>
 /// <para>The service is not thread-safe; mutation of a presentation is single-threaded (spec 01 section 8).</para>
 /// </remarks>
 internal sealed class DeterministicIds
@@ -59,6 +63,7 @@ internal sealed class DeterministicIds
     private readonly GuidIdAllocator _guids;
     private readonly HashSet<uint> _creationIds = [];
     private long _creationIdCounter;
+    private Presentation? _presentation;
 
     /// <summary>Initializes the service for <paramref name="seed"/>.</summary>
     /// <param name="seed">The ID seed of the presentation.</param>
@@ -69,6 +74,8 @@ internal sealed class DeterministicIds
 
     /// <summary>Gets the ID seed of the presentation.</summary>
     internal Guid Seed => _guids.Seed;
+
+    private IAllocatorJournal? Journal => ModelJournal.FindAllocators(_presentation);
 
     /// <summary>Gets the number of creation IDs reserved or allocated so far.</summary>
     internal int CreationIdCount => _creationIds.Count;
@@ -129,39 +136,48 @@ internal sealed class DeterministicIds
         return new Guid(hash[..16], bigEndian: true);
     }
 
+    /// <summary>Makes <paramref name="presentation"/> the owner of the service, whose open transaction then journals the identifiers. The presentation calls it once.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>This service.</returns>
+    internal DeterministicIds AttachTo(Presentation presentation)
+    {
+        _presentation = presentation;
+        return this;
+    }
+
     /// <summary>Allocates the next section ID (FR-DOM-150).</summary>
     /// <returns>The GUID.</returns>
     internal Guid NewSectionId()
     {
-        return _guids.Allocate(SectionKind);
+        return _guids.Allocate(SectionKind, Journal);
     }
 
     /// <summary>Allocates the next ID of a modern comment.</summary>
     /// <returns>The GUID.</returns>
     internal Guid NewCommentId()
     {
-        return _guids.Allocate(CommentKind);
+        return _guids.Allocate(CommentKind, Journal);
     }
 
     /// <summary>Allocates the next ID of a modern comment author.</summary>
     /// <returns>The GUID.</returns>
     internal Guid NewCommentAuthorId()
     {
-        return _guids.Allocate(CommentAuthorKind);
+        return _guids.Allocate(CommentAuthorKind, Journal);
     }
 
     /// <summary>Allocates the next ID of a custom XML item.</summary>
     /// <returns>The GUID.</returns>
     internal Guid NewCustomXmlItemId()
     {
-        return _guids.Allocate(CustomXmlItemKind);
+        return _guids.Allocate(CustomXmlItemKind, Journal);
     }
 
     /// <summary>Allocates the next GUID of a field.</summary>
     /// <returns>The GUID.</returns>
     internal Guid NewFieldId()
     {
-        return _guids.Allocate(FieldKind);
+        return _guids.Allocate(FieldKind, Journal);
     }
 
     /// <summary>Allocates the next GUID of a caller-defined <paramref name="kind"/>.</summary>
@@ -170,7 +186,7 @@ internal sealed class DeterministicIds
     /// <exception cref="ArgumentException"><paramref name="kind"/> is <see langword="null"/> or empty.</exception>
     internal Guid NewGuid(string kind)
     {
-        return _guids.Allocate(kind);
+        return _guids.Allocate(kind, Journal);
     }
 
     /// <summary>Returns whether <paramref name="id"/> was reserved or allocated.</summary>
@@ -186,7 +202,7 @@ internal sealed class DeterministicIds
     /// <returns><see langword="true"/> when it is now reserved; <see langword="false"/> when it was already used.</returns>
     internal bool TryReserveGuid(Guid id)
     {
-        return _guids.TryReserve(id);
+        return _guids.TryReserve(id, Journal);
     }
 
     /// <summary>Returns whether <paramref name="id"/> was reserved or allocated as a creation ID.</summary>
@@ -205,7 +221,13 @@ internal sealed class DeterministicIds
     /// </returns>
     internal bool TryReserveCreationId(uint id)
     {
-        return id != 0 && _creationIds.Add(id);
+        if (id == 0 || !_creationIds.Add(id))
+        {
+            return false;
+        }
+
+        Journal?.Reserved(_creationIds, id);
+        return true;
     }
 
     /// <summary>Allocates the next creation ID: not 0 and not used, from the next counter value that gives one.</summary>
@@ -215,6 +237,7 @@ internal sealed class DeterministicIds
         Span<byte> input = stackalloc byte[16 + 32];
         _ = _guids.Seed.TryWriteBytes(input, bigEndian: true, out _);
         Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
+        long previous = _creationIdCounter;
         while (true)
         {
             _creationIdCounter++;
@@ -222,8 +245,9 @@ internal sealed class DeterministicIds
             int length = 16 + Encoding.UTF8.GetBytes(name, input[16..]);
             SHA256.HashData(input[..length], hash);
             uint candidate = BinaryPrimitives.ReadUInt32BigEndian(hash);
-            if (candidate != 0 && _creationIds.Add(candidate))
+            if (TryReserveCreationId(candidate))
             {
+                Journal?.CounterAdvanced(this, ref _creationIdCounter, previous);
                 return candidate;
             }
         }

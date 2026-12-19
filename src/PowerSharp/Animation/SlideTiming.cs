@@ -64,7 +64,7 @@ public sealed partial class SlideTiming
         root?.ThrowIfCannotAttachTo(this);
         if (root is not null)
         {
-            AssignIds(root);
+            AssignIds(root, ModelJournal.FindAllocators(this, root));
         }
 
         bool wasPresent = _root is not null;
@@ -92,7 +92,9 @@ public sealed partial class SlideTiming
             root.Timing.Duration = TimeValue.Indefinite;
             root.Timing.Restart = TimeNodeRestart.Never;
             root.Timing.NodeType = TimeNodeType.TimingRoot;
-            AssignIds(root);
+
+            // A rollback does not undo a read, so the root stays and keeps its ID: the journal of a transaction does not hear of it.
+            AssignIds(root, journal: null);
             root.AttachTo(this);
             InvalidateIndex();
             Volatile.Write(ref _root, root);

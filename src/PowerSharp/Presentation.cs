@@ -40,7 +40,7 @@ public sealed partial class Presentation
     private static readonly Size2D s_defaultNotesSize = new(new Length(6_858_000), new Length(9_144_000));
 
     private readonly PresentationVersion _versionStamp = new();
-    private readonly PageIdSpace _pageIds = new();
+    private readonly PageIdSpace _pageIds;
     private readonly PageIndex _pageIndex;
     private readonly SlideCollection _slides;
     private readonly MasterCollection _masters;
@@ -57,6 +57,7 @@ public sealed partial class Presentation
     /// <summary>Initializes an empty presentation. The public entry points are <c>Create</c> and <c>Load</c>.</summary>
     internal Presentation()
     {
+        _pageIds = new PageIdSpace(this);
         _pageIndex = new PageIndex(_pageIds);
         _slides = new SlideCollection(this);
         _masters = new MasterCollection(this);

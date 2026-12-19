@@ -38,6 +38,10 @@ public sealed class CustomXmlPartCollection : ModelCollection<CustomXmlPart>
     private readonly Presentation _presentation;
     private readonly Dictionary<Guid, CustomXmlPart> _byId = [];
 
+    // Whether the item ID of a part was ever changed. Undoing such a change (a rollback, or undo and redo) writes the ID of the part back
+    // without this collection, so from then on _byId may miss a part, or find one under an ID that it no longer has.
+    private bool _itemIdsChanged;
+
     /// <summary>Initializes the empty collection of <paramref name="presentation"/>.</summary>
     /// <param name="presentation">The presentation that owns the parts.</param>
     internal CustomXmlPartCollection(Presentation presentation)
@@ -110,7 +114,23 @@ public sealed class CustomXmlPartCollection : ModelCollection<CustomXmlPart>
     /// <returns>The part, or <see langword="null"/> when no part has the ID.</returns>
     public CustomXmlPart? FindByItemId(Guid itemId)
     {
-        return _byId.GetValueOrDefault(itemId);
+        if (_byId.TryGetValue(itemId, out CustomXmlPart? found) && (!_itemIdsChanged || (found.ItemId == itemId && Contains(found))))
+        {
+            return found;
+        }
+
+        if (_itemIdsChanged)
+        {
+            foreach (CustomXmlPart part in this)
+            {
+                if (part.ItemId == itemId)
+                {
+                    return part;
+                }
+            }
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -175,7 +195,7 @@ public sealed class CustomXmlPartCollection : ModelCollection<CustomXmlPart>
         EnsureRoom();
         ThrowIfTooLong(source.Length);
         Guid id;
-        if (itemId is { } read && !_byId.ContainsKey(read))
+        if (itemId is { } read && FindByItemId(read) is null)
         {
             id = read;
             _ = _presentation.Ids.TryReserveGuid(id);
@@ -211,12 +231,13 @@ public sealed class CustomXmlPartCollection : ModelCollection<CustomXmlPart>
             return;
         }
 
-        if (_byId.TryGetValue(itemId, out CustomXmlPart? other) && !ReferenceEquals(other, part))
+        if (FindByItemId(itemId) is { } other && !ReferenceEquals(other, part))
         {
             throw new ArgumentException("Another custom XML part has the item ID " + itemId.ToString("D") + " (FR-DOM-202).", nameof(itemId));
         }
 
         using var mutation = MutationScope.Begin(_presentation.VersionStamp);
+        _itemIdsChanged = true;
         _ = _byId.Remove(part.ItemId);
         _byId[itemId] = part;
         _ = _presentation.Ids.TryReserveGuid(itemId);
@@ -284,7 +305,7 @@ public sealed class CustomXmlPartCollection : ModelCollection<CustomXmlPart>
     /// <inheritdoc/>
     private protected override void OnAttaching(CustomXmlPart item)
     {
-        if (_byId.TryGetValue(item.ItemId, out CustomXmlPart? other) && !ReferenceEquals(other, item))
+        if (FindByItemId(item.ItemId) is { } other && !ReferenceEquals(other, item))
         {
             throw new ArgumentException("Another custom XML part has the item ID " + item.ItemId.ToString("D") + " (FR-DOM-202).", nameof(item));
         }
@@ -306,7 +327,7 @@ public sealed class CustomXmlPartCollection : ModelCollection<CustomXmlPart>
     {
         EnsureRoom();
         XmlQualifiedName root = CheckWellFormed(data, paramName);
-        if (requestedId is { } requested && _byId.ContainsKey(requested))
+        if (requestedId is { } requested && FindByItemId(requested) is not null)
         {
             throw new ArgumentException("Another custom XML part has the item ID " + requested.ToString("D") + " (FR-DOM-202).", nameof(requestedId));
         }
@@ -334,7 +355,7 @@ public sealed class CustomXmlPartCollection : ModelCollection<CustomXmlPart>
     private Guid NextItemId()
     {
         Guid id = _presentation.Ids.NewCustomXmlItemId();
-        while (_byId.ContainsKey(id))
+        while (FindByItemId(id) is not null)
         {
             id = _presentation.Ids.NewCustomXmlItemId();
         }

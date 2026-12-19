@@ -158,6 +158,21 @@ public abstract partial class Shape : ModelNode
     }
 
     /// <summary>
+    /// Sets <see cref="Id"/> to an ID that <paramref name="tree"/> just reserved or allocated, and <see cref="IdTree"/> to the tree. A rollback
+    /// that gives the ID back also takes it from the shape, so that a shape a caller still holds gets a new ID when it is added again.
+    /// </summary>
+    /// <param name="id">The ID.</param>
+    /// <param name="tree">The tree that issued it.</param>
+    /// <param name="journal">The journal that the allocation was reported to, or <see langword="null"/>.</param>
+    internal void IssueId(uint id, ShapeTree tree, IAllocatorJournal? journal)
+    {
+        journal?.IdAssigning(this, ref _id);
+        Id = id;
+        journal?.IdAssigning(this, ref _idTree);
+        IdTree = tree;
+    }
+
+    /// <summary>
     /// Gets the collection that holds the shape: the shapes of its tree or of its group, or <see langword="null"/> while
     /// the shape is detached.
     /// </summary>

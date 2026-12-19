@@ -36,10 +36,9 @@ namespace PowerSharp.Agent.TestKit;
 /// property, a node, a preserved payload or a collection order fails the test; <see cref="WithSnapshot"/> replaces it.
 /// </para>
 /// <para>
-/// <b>Known gap.</b> ID allocators are not journaled (spec 38 open question 9), so a dry run followed by a real run on the same deck can
-/// hand out different IDs to created elements. <see cref="DryRunEqualsRealRun(Func{Presentation}, DeckOperation[])"/> therefore runs the
-/// two on two identical decks, which is exact for every operation; <see cref="DryRunThenRealRun(Presentation, DeckOperation[])"/> uses
-/// one deck and only suits operations that create nothing.
+/// A rollback restores the ID allocators too (T38.16.02), so a dry run and the real run that follows it on the same deck give created
+/// elements the same IDs: <see cref="DryRunThenRealRun(Presentation, DeckOperation[])"/> suits every operation.
+/// <see cref="DryRunEqualsRealRun(Func{Presentation}, DeckOperation[])"/> runs the two on two identical decks.
 /// </para>
 /// </remarks>
 public sealed class OperationTestKit
@@ -218,8 +217,8 @@ public sealed class OperationTestKit
     }
 
     /// <summary>
-    /// Asserts dry-run equality on one deck: a dry run leaves it as it is, and the real run that follows reports the same. It suits
-    /// operations that create nothing; because ID allocators are not journaled (spec 38 open question 9), the refs of created elements can differ.
+    /// Asserts dry-run equality on one deck: a dry run leaves it as it is, and the real run that follows reports the same, the refs of
+    /// created elements included.
     /// </summary>
     /// <param name="deck">The presentation.</param>
     /// <param name="operations">The operations, in batch order.</param>

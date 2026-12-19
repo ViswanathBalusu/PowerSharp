@@ -12,6 +12,8 @@ public sealed partial class Comment
 {
     private string? _richBodyXml;
     private string? _anchorXml;
+    private Guid? _modernId;
+    private uint? _legacyIdx;
 
     /// <summary>
     /// Gets or sets the XML of the rich <c>p188:txBody</c> of a modern comment as the file holds it, or <see langword="null"/> when
@@ -50,13 +52,31 @@ public sealed partial class Comment
     /// Gets or sets the GUID of a modern comment (<c>p188:cm@id</c>), or <see langword="null"/> while none is assigned: the comment
     /// was read from a legacy file or made in legacy storage, and the conversion to modern storage assigns one (spec 07 section 6.8).
     /// </summary>
-    internal Guid? ModernId { get; set; }
+    /// <remarks>Not versioned on its own: it is assigned as part of the conversion. A rollback that gives the GUID back also takes it from the comment.</remarks>
+    internal Guid? ModernId
+    {
+        get => _modernId;
+        set
+        {
+            ModelJournal.FindAllocators(this)?.IdAssigning(this, ref _modernId);
+            _modernId = value;
+        }
+    }
 
     /// <summary>
     /// Gets or sets the legacy index of the comment (<c>p:cm@idx</c>, FR-DOM-169), or <see langword="null"/> while none is assigned:
     /// the comment was made in modern storage, and the conversion to legacy storage assigns one from the author's indexes.
     /// </summary>
-    internal uint? LegacyIdx { get; set; }
+    /// <remarks>Not versioned on its own: it is assigned as part of the conversion. A rollback that gives the index back also takes it from the comment.</remarks>
+    internal uint? LegacyIdx
+    {
+        get => _legacyIdx;
+        set
+        {
+            ModelJournal.FindAllocators(this)?.IdAssigning(this, ref _legacyIdx);
+            _legacyIdx = value;
+        }
+    }
 
     /// <inheritdoc/>
     /// <remarks>

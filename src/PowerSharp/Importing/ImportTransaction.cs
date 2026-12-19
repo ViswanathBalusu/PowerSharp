@@ -53,8 +53,9 @@ public enum ImportTransactionState
 /// <see cref="Exception.Data"/> under <see cref="IrreversibleChangesDataKey"/>; a commit with irreversible changes is allowed.
 /// </para>
 /// <para>
-/// The ID allocators and the comment counter are not wound back by a rollback (the numbers are never reused), so ids handed out inside a
-/// failed import stay used. Like every mutation, an import scope is single-threaded (spec 01 section 8). Disposing an open scope rolls it back.
+/// A rollback also restores the ID allocators, so that importing again gives the same IDs, unless an irreversible change stays (the IDs of
+/// the failed import are then never reused). Like every mutation, an import scope is single-threaded (spec 01 section 8). Disposing an open
+/// scope rolls it back.
 /// </para>
 /// </remarks>
 public sealed class ImportTransaction : IDisposable

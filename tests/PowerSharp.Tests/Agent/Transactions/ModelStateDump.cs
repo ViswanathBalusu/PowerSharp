@@ -17,14 +17,15 @@ namespace PowerSharp.Tests.Agent.Transactions;
 /// stricter, as it also covers state that a writer does not emit. Left out: the version stamp (the version keeps growing by design,
 /// FR-ARC-031), the history (it describes changes, not the deck), the mutation guard, the blob store (blobs are immutable and never
 /// removed; nodes refer to them by ID, which the dump covers), delegates and caches that are recomputed from the version. Unordered
-/// collections are written sorted and shallow.
+/// collections are written sorted and shallow. The ID allocators are left out unless asked for: undo and redo keep the IDs they handed out,
+/// while a rollback restores them (<see cref="AllocatorRollbackTests"/>).
 /// </remarks>
-internal sealed class ModelStateDump
+/// <param name="includeAllocators">Whether the dump covers the ID allocators and the counters of ref numbers.</param>
+internal sealed class ModelStateDump(bool includeAllocators = false)
 {
     private const BindingFlags InstanceFields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-    // Counters that hand out numbers which are never reused within the life of a presentation, like the ID allocators: a rollback
-    // does not wind them back (the numbers handed out inside it stay used).
+    // Counters that hand out ref numbers, like the ID allocators.
     private static readonly HashSet<string> s_counterFields = new(StringComparer.Ordinal) { "_lastCommentRefNumber" };
 
     private readonly Dictionary<object, int> _ids = new(ReferenceEqualityComparer.Instance);
@@ -63,14 +64,13 @@ internal sealed class ModelStateDump
         return builder.ToString();
     }
 
-    private static bool IsSkipped(Type type)
+    private bool IsSkipped(Type type)
     {
         return type == typeof(PresentationVersion)
             || type == typeof(PowerSharp.AgentInterface.History.PresentationHistory)
             || type == typeof(MutationGuard)
             || type == typeof(PowerSharp.Primitives.Blobs.BlobStore)
-            || type == typeof(IdAllocator)
-            || type == typeof(GuidIdAllocator)
+            || (!includeAllocators && (type == typeof(IdAllocator) || type == typeof(GuidIdAllocator)))
             || typeof(Delegate).IsAssignableFrom(type)
             || typeof(TimeProvider).IsAssignableFrom(type)
             || typeof(MemberInfo).IsAssignableFrom(type)
@@ -189,7 +189,7 @@ internal sealed class ModelStateDump
         builder.Append(' ').Append(type.Name).Append(" {");
         foreach (FieldInfo field in FieldsOf(type))
         {
-            if (s_counterFields.Contains(field.Name))
+            if (!includeAllocators && s_counterFields.Contains(field.Name))
             {
                 continue;
             }

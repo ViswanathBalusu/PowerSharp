@@ -30,8 +30,9 @@ namespace PowerSharp;
 /// </para>
 /// <para>
 /// New sections get a deterministic GUID from the ID seed of the presentation (FR-DOM-150) and the next ref number (FR-DOM-174).
-/// Both counters only increase: an ID or number that was handed out is not handed out again, also when the section was removed or a
-/// transaction that created it was rolled back. The maintenance of the runs when slides are inserted, moved and removed is done by
+/// Both counters only increase: an ID or number that was handed out is not handed out again, also when the section was removed or its
+/// creation was undone. Only the rollback of a transaction (a dry run, a rejected batch) sets them back, so that the next run gives the
+/// same ones. The maintenance of the runs when slides are inserted, moved and removed is done by
 /// the slide collection through the section index (spec 07 section 6.5, T07.03.03). The format readers create the sections they read
 /// through <c>CreateSection</c> and the collection's internal attach methods.
 /// </para>
@@ -536,7 +537,9 @@ public sealed class SectionCollection : ModelCollection<Section>
             throw new InvalidOperationException("The presentation has used every section ref number.");
         }
 
-        return ++_lastRefNumber;
+        int previous = _lastRefNumber++;
+        ModelJournal.FindAllocators(_presentation)?.CounterAdvanced(this, ref _lastRefNumber, previous);
+        return _lastRefNumber;
     }
 
     // One edit of the sections as one change of the presentation: the guard of concurrent mutation is held and the changes are

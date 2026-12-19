@@ -22,6 +22,11 @@ namespace PowerSharp;
 /// (FR-DOM-021); only when the scope's maximum is reached does the allocator take the lowest value never used. The
 /// result depends only on the reserved set, so it is deterministic.
 /// </para>
+/// <para>
+/// The one exception is an ID handed out inside a transaction that is rolled back, such as a dry run: the caller passes the journal of the
+/// transaction (<see cref="ModelJournal.FindAllocators"/>), and the rollback makes the ID unused again, because nothing can bring back the
+/// node that had it. Undo and redo of history never do.
+/// </para>
 /// <para>The allocator is not thread-safe; mutation of a presentation is single-threaded (spec 01 section 8).</para>
 /// </remarks>
 internal sealed class IdAllocator
@@ -115,29 +120,27 @@ internal sealed class IdAllocator
 
     /// <summary>Marks an ID read from a file as used; the ID keeps its value.</summary>
     /// <param name="id">The ID.</param>
+    /// <param name="journal">The journal of the open transaction, which makes the ID unused again when it rolls back, or <see langword="null"/>.</param>
     /// <returns>
     /// <see langword="true"/> when the ID is now reserved; <see langword="false"/> when it is outside the range of the
     /// scope or already used, so the caller can repair it and report the repair.
     /// </returns>
-    internal bool TryReserve(uint id)
+    internal bool TryReserve(uint id, IAllocatorJournal? journal = null)
     {
-        if (id < Min || id > Max || !_used.Add(id))
+        if (id < Min || id > Max || _used.Contains(id))
         {
             return false;
         }
 
-        if (id > _highest)
-        {
-            _highest = id;
-        }
-
+        Use(id, journal);
         return true;
     }
 
     /// <summary>Allocates a new ID that was never used in this scope and marks it used.</summary>
+    /// <param name="journal">The journal of the open transaction, which makes the ID unused again when it rolls back, or <see langword="null"/>.</param>
     /// <returns>The ID.</returns>
     /// <exception cref="ResourceLimitExceededException">Every ID of the scope is used.</exception>
-    internal uint Allocate()
+    internal uint Allocate(IAllocatorJournal? journal = null)
     {
         uint id;
         if (_used.Count == 0)
@@ -153,13 +156,20 @@ internal sealed class IdAllocator
             id = LowestUnused();
         }
 
-        _used.Add(id);
+        Use(id, journal);
+        return id;
+    }
+
+    private void Use(uint id, IAllocatorJournal? journal)
+    {
+        _ = _used.Add(id);
+        journal?.Reserved(_used, id);
         if (id > _highest)
         {
+            uint previous = _highest;
             _highest = id;
+            journal?.CounterAdvanced(this, ref _highest, previous);
         }
-
-        return id;
     }
 
     private uint LowestUnused()
@@ -189,7 +199,8 @@ internal sealed class IdAllocator
 /// A GUID is a UUID version 5 (RFC 9562 section 5.5): the SHA-1 hash of the seed, taken as the namespace, followed by the
 /// name <c>kind:counter</c>. The counter starts at 1 for each kind and only increases, so one seed gives one sequence per
 /// kind. A GUID that is already used, for example one read from a file, is skipped. GUIDs read from a file are reserved
-/// with <see cref="TryReserve"/> and keep their value; none is ever allocated twice.
+/// with <see cref="TryReserve"/> and keep their value; none is ever allocated twice, except one that a rolled-back transaction
+/// handed out (see <see cref="IdAllocator"/>).
 /// </para>
 /// <para>The allocator is not thread-safe; mutation of a presentation is single-threaded (spec 01 section 8).</para>
 /// </remarks>
@@ -231,27 +242,37 @@ internal sealed class GuidIdAllocator
 
     /// <summary>Marks a GUID read from a file as used; it keeps its value.</summary>
     /// <param name="id">The GUID.</param>
+    /// <param name="journal">The journal of the open transaction, which makes the GUID unused again when it rolls back, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when it is now reserved; <see langword="false"/> when it was already used.</returns>
-    internal bool TryReserve(Guid id)
+    internal bool TryReserve(Guid id, IAllocatorJournal? journal = null)
     {
-        return _used.Add(id);
+        if (!_used.Add(id))
+        {
+            return false;
+        }
+
+        journal?.Reserved(_used, id);
+        return true;
     }
 
     /// <summary>Allocates the next GUID of <paramref name="kind"/> that is not used and marks it used.</summary>
     /// <param name="kind">The kind, for example <see cref="SectionKind"/>; it is part of the hashed name.</param>
+    /// <param name="journal">The journal of the open transaction, which sets the counter back and makes the GUID unused again when it rolls back, or <see langword="null"/>.</param>
     /// <returns>The GUID.</returns>
     /// <exception cref="ArgumentException"><paramref name="kind"/> is <see langword="null"/> or empty.</exception>
-    internal Guid Allocate(string kind)
+    internal Guid Allocate(string kind, IAllocatorJournal? journal = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(kind);
-        _counters.TryGetValue(kind, out long counter);
+        _counters.TryGetValue(kind, out long previous);
+        long counter = previous;
         while (true)
         {
             counter++;
             Guid candidate = CreateNameBased(_seed, kind + ":" + counter.ToString(CultureInfo.InvariantCulture));
-            if (_used.Add(candidate))
+            if (TryReserve(candidate, journal))
             {
                 _counters[kind] = counter;
+                journal?.Add(new AdvancedKind(_counters, kind, counter, previous));
                 return candidate;
             }
         }
@@ -276,5 +297,26 @@ internal sealed class GuidIdAllocator
         hash[6] = (byte)((hash[6] & 0x0F) | 0x50);
         hash[8] = (byte)((hash[8] & 0x3F) | 0x80);
         return new Guid(hash[..16], bigEndian: true);
+    }
+
+    // The counter of one kind went from `previous` (0: the kind had none) to `issued`.
+    private sealed class AdvancedKind(Dictionary<string, long> counters, string kind, long issued, long previous) : AllocatorChange
+    {
+        internal override void Undo()
+        {
+            if (counters.GetValueOrDefault(kind) != issued)
+            {
+                return;
+            }
+
+            if (previous == 0)
+            {
+                _ = counters.Remove(kind);
+            }
+            else
+            {
+                counters[kind] = previous;
+            }
+        }
     }
 }

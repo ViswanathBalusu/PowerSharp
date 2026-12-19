@@ -9,10 +9,11 @@ namespace PowerSharp.AgentInterface;
 /// </summary>
 internal sealed class Savepoint
 {
-    internal Savepoint(DeckTransaction transaction, int position, int depth, string? name)
+    internal Savepoint(DeckTransaction transaction, int position, int allocatorPosition, int depth, string? name)
     {
         Transaction = transaction;
         Position = position;
+        AllocatorPosition = allocatorPosition;
         Depth = depth;
         Name = name;
     }
@@ -34,6 +35,9 @@ internal sealed class Savepoint
 
     /// <summary>Gets the number of change records the transaction held when the savepoint was created.</summary>
     internal int Position { get; }
+
+    /// <summary>Gets the position of the allocator journal of the transaction (<see cref="AllocatorJournal.Position"/>) when the savepoint was created.</summary>
+    internal int AllocatorPosition { get; }
 
     /// <summary>Gets or sets a value indicating whether the savepoint was released or ended with an enclosing one.</summary>
     internal bool IsEnded { get; set; }

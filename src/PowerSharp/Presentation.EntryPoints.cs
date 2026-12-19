@@ -36,7 +36,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         : this()
     {
         ArgumentNullException.ThrowIfNull(ids);
-        _ids = ids;
+        _ids = ids.AttachTo(this);
     }
 
     /// <summary>
@@ -44,7 +44,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// readers pass it to the constructor; a presentation made without one, such as by a test fake, seeds it from an
     /// empty main part on first use.
     /// </summary>
-    internal DeterministicIds Ids => _ids ??= DeterministicIds.ForLoad(null, []);
+    internal DeterministicIds Ids => _ids ??= DeterministicIds.ForLoad(null, []).AttachTo(this);
 
     /// <summary>Gets a value indicating whether the presentation has been disposed.</summary>
     internal bool IsDisposed => _disposed;

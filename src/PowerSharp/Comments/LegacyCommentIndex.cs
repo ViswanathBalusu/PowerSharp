@@ -16,7 +16,8 @@ namespace PowerSharp;
 /// twice, also after the comment that used it was removed. <see cref="LastIdx"/> is kept at the largest index used, and is never
 /// lowered: a <c>lastIdx</c> declared by a file that is larger than every index in it is kept, so that the next comment does not
 /// reuse an index that a removed comment had. Only when <see cref="LastIdx"/> is the largest <see cref="uint"/> is the lowest
-/// index that was never used taken instead.
+/// index that was never used taken instead. A transaction that is rolled back gives back the indexes that were reserved or allocated while
+/// it was open (spec 38 FR-AIX-034); undo and redo give none back.
 /// </para>
 /// <para>
 /// A reader reserves the indexes of the comments it reads with <see cref="TryReserve"/> and renumbers a comment whose index is
@@ -27,13 +28,23 @@ namespace PowerSharp;
 internal sealed class LegacyCommentIndex
 {
     private readonly HashSet<uint> _used = [];
+    private readonly CommentAuthor? _author;
     private uint _lastIdx;
+
+    /// <summary>Initializes the indexes of an author that has no comments yet.</summary>
+    /// <param name="author">The author, whose transaction journals the indexes, or <see langword="null"/> for indexes on their own.</param>
+    internal LegacyCommentIndex(CommentAuthor? author = null)
+    {
+        _author = author;
+    }
 
     /// <summary>Gets the largest index used or declared; 0 while the author has none.</summary>
     internal uint LastIdx => _lastIdx;
 
     /// <summary>Gets the number of indexes reserved or allocated.</summary>
     internal int Count => _used.Count;
+
+    private IAllocatorJournal? Journal => ModelJournal.FindAllocators(_author);
 
     /// <summary>Returns whether <paramref name="idx"/> was reserved or allocated, also for a comment that was removed.</summary>
     /// <param name="idx">The index.</param>
@@ -49,10 +60,7 @@ internal sealed class LegacyCommentIndex
     /// <param name="declared">The declared <c>p:cmAuthor@lastIdx</c>.</param>
     internal void DeclareLastIdx(uint declared)
     {
-        if (declared > _lastIdx)
-        {
-            _lastIdx = declared;
-        }
+        Declare(declared, Journal);
     }
 
     /// <summary>Marks the index of a comment read from a file as used; the index keeps its value and raises <see cref="LastIdx"/> when it is larger.</summary>
@@ -60,12 +68,12 @@ internal sealed class LegacyCommentIndex
     /// <returns><see langword="true"/> when the index is now reserved; <see langword="false"/> when it was already used, so the caller can renumber it and report the repair.</returns>
     internal bool TryReserve(uint idx)
     {
-        if (!_used.Add(idx))
+        if (_used.Contains(idx))
         {
             return false;
         }
 
-        DeclareLastIdx(idx);
+        Use(idx);
         return true;
     }
 
@@ -75,9 +83,26 @@ internal sealed class LegacyCommentIndex
     internal uint Allocate()
     {
         uint idx = _lastIdx < uint.MaxValue ? _lastIdx + 1 : LowestUnused();
-        _used.Add(idx);
-        DeclareLastIdx(idx);
+        Use(idx);
         return idx;
+    }
+
+    private void Use(uint idx)
+    {
+        IAllocatorJournal? journal = Journal;
+        _ = _used.Add(idx);
+        journal?.Reserved(_used, idx);
+        Declare(idx, journal);
+    }
+
+    private void Declare(uint declared, IAllocatorJournal? journal)
+    {
+        if (declared > _lastIdx)
+        {
+            uint previous = _lastIdx;
+            _lastIdx = declared;
+            journal?.CounterAdvanced(this, ref _lastIdx, previous);
+        }
     }
 
     private uint LowestUnused()

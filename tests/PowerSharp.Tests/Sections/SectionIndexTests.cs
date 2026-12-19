@@ -507,7 +507,7 @@ public sealed class SectionIndexTests
     }
 
     [TestMethod]
-    public void Rollback_OfANewSection_RemovesItAndKeepsTheCountersAdvanced()
+    public void Rollback_OfANewSection_RemovesItAndRestoresTheCounters()
     {
         (Presentation presentation, _, _) = Build(1);
         using (presentation)
@@ -522,8 +522,8 @@ public sealed class SectionIndexTests
             Assert.AreEqual(1, presentation.Sections.Count);
             Assert.IsNull(added.Presentation);
             Section next = presentation.Sections.CreateSection("again");
-            Assert.AreEqual(3, next.RefNumber, "A rolled back ref number is not handed out again.");
-            Assert.AreNotEqual(added.Id, next.Id);
+            Assert.AreEqual(2, next.RefNumber, "The rolled back section cannot come back, so the next one gets its ref number (FR-AIX-034).");
+            Assert.AreEqual(added.Id, next.Id);
         }
     }
 

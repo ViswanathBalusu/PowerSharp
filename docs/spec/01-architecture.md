@@ -268,7 +268,7 @@ Recoverable problems are warnings, not exceptions. Readers repair what PowerPoin
 | IR-ARC-008 | Save-time layout services (section 3.2) MUST be optional; without them writers MUST keep declared values and mark dependent caches stale as each chapter specifies. | P0 | M1 | U |
 | IR-ARC-009 | Library code MUST read time only through the `TimeProvider` in options, and saving MUST NOT change core-property timestamps unless `UpdateModifiedTime` is set. | P0 | M1 | U |
 | IR-ARC-010 | Model nodes MUST keep exactly one parent and expose their owning `Presentation`. | P0 | M1 | U |
-| IR-ARC-011 | ID allocators MUST never reuse an ID within one presentation's lifetime and MUST preserve IDs read from the file. | P0 | M1 | U |
+| IR-ARC-011 | ID allocators MUST never reuse an ID within one presentation's lifetime and MUST preserve IDs read from the file. The one exception is an exact rollback (transaction, savepoint, dry run, failed or rejected batch): it restores the allocators, because the elements that got the IDs never came to exist. Undo and redo never change an allocator. | P0 | M1 | U |
 | FR-ARC-020 | Readers MUST capture unknown elements, attributes, extensions and parts as preserved content, and writers MUST re-emit them at the same anchors when saving to the same format. | P0 | M1 | R |
 | FR-ARC-021 | Saving preserved content to another format MUST drop it and emit `PS0102` once per content kind. | P0 | M1 | U |
 | FR-ARC-030 | The effective-value resolver MUST be the only code path that computes inherited values, and each result MUST report its source level. | P0 | M1 | U |

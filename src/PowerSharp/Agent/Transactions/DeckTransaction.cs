@@ -44,6 +44,11 @@ internal enum DeckTransactionState
 /// Like every mutation, a transaction is single-threaded (spec 01 section 8). Disposing an open transaction rolls it back.
 /// </para>
 /// <para>
+/// A rollback also restores the ID allocators, so that the next run gives the same IDs and refs as the one that was rolled back
+/// (FR-AIX-034); undo and redo of history do not. The rule and its reasons are in the remarks of <see cref="AllocatorJournal"/>. Handing out
+/// an ID is not a change of the deck, so it is not in <see cref="Changes"/>.
+/// </para>
+/// <para>
 /// History (spec 38 section 6.5) keeps one <em>ambient</em> transaction (<see cref="BeginAmbient"/>) attached to the presentation as the
 /// journal whenever no real transaction is open, so that mutations made outside a transaction are described too. It never commits, rolls back
 /// or nests: history takes what it recorded with <see cref="Drain"/> after each mutating call. A real transaction takes the journal over while
@@ -55,6 +60,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     private readonly PresentationVersion _stamp;
     private readonly List<ChangeRecord> _records = [];
     private readonly List<Savepoint> _savepoints = [];
+    private readonly AllocatorJournal _allocators = new();
     private readonly IChangeJournal? _previousJournal;
     private int _irreversibleCount;
     private long _versionAtFirstRecord;
@@ -135,6 +141,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         var transaction = new DeckTransaction(presentation, ambient: false);
         events.Open = transaction;
         presentation.VersionStamp.SetJournal(transaction);
+        presentation.VersionStamp.AllocatorJournal = transaction._allocators;
         return transaction;
     }
 
@@ -179,7 +186,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     {
         ThrowIfNotOpen();
         ThrowIfAmbient();
-        var savepoint = new Savepoint(this, _records.Count, _savepoints.Count, name);
+        var savepoint = new Savepoint(this, _records.Count, _allocators.Position, _savepoints.Count, name);
         _savepoints.Add(savepoint);
         return savepoint;
     }
@@ -196,7 +203,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     {
         int index = IndexOfActive(savepoint);
         EndSavepointsFrom(index + 1);
-        UndoTo(savepoint.Position, keepOpen: true);
+        UndoTo(savepoint.Position, savepoint.AllocatorPosition, keepOpen: true);
     }
 
     /// <summary>Releases <paramref name="savepoint"/> and the savepoints nested inside it; their changes stay part of the transaction.</summary>
@@ -342,13 +349,27 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         _irreversibleCount = 0;
     }
 
-    /// <summary>Undoes every recorded change, in reverse order, and ends the transaction. Changes recorded as irreversible stay.</summary>
+    /// <summary>
+    /// Makes every ID handed out since the transaction began stay used, also when the transaction rolls back. The operations engine calls it
+    /// when it ends a batch that was applied without changing the deck, because the caller gets results that may name such an ID.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The transaction is not open.</exception>
+    internal void KeepAllocatedIds()
+    {
+        ThrowIfNotOpen();
+        _allocators.Keep();
+    }
+
+    /// <summary>
+    /// Undoes every recorded change, in reverse order, restores the ID allocators and ends the transaction. Changes recorded as irreversible
+    /// stay, and with them every ID that the transaction handed out.
+    /// </summary>
     /// <exception cref="InvalidOperationException">The transaction is not open, or undoing a change failed (the transaction is then faulted).</exception>
     public void Rollback()
     {
         ThrowIfNotOpen();
         ThrowIfAmbient();
-        UndoTo(0, keepOpen: false);
+        UndoTo(0, 0, keepOpen: false);
         Close(DeckTransactionState.RolledBack);
     }
 
@@ -451,11 +472,23 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         }
     }
 
-    private void UndoTo(int position, bool keepOpen)
+    private void UndoTo(int position, int allocatorPosition, bool keepOpen)
     {
         if (_records.Count == position)
         {
+            // Nothing changed, but an ID may have been handed out, for example to an element that was then refused.
+            _allocators.UndoTo(allocatorPosition);
             return;
+        }
+
+        for (int i = position; i < _records.Count; i++)
+        {
+            if (!_records[i].IsReversible)
+            {
+                // What the change did stays, and it may hold an element that carries one of the IDs.
+                _allocators.Keep();
+                break;
+            }
         }
 
         // The undo goes through the model's own mutators; with the journal suspended they record nothing, and the batch makes the
@@ -478,6 +511,8 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
                 _stamp.EndBatch(Presentation, changed: true);
             }
 
+            // Last, so that an ID that undoing a change handed out (a collection hook) is given back too.
+            _allocators.UndoTo(allocatorPosition);
             completed = true;
         }
         catch (Exception exception)
@@ -515,6 +550,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
 
         // The journal goes back to the one that the transaction took over (the ambient transaction of history), unless history was turned off meanwhile.
         _stamp.SetJournal(_previousJournal is DeckTransaction { IsDetached: true } ? null : _previousJournal);
+        _stamp.AllocatorJournal = null;
         var events = DeckTransactionEvents.Of(Presentation);
         if (ReferenceEquals(events.Open, this))
         {

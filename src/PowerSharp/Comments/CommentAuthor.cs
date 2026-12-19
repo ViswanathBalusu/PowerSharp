@@ -35,7 +35,7 @@ public sealed class CommentAuthor : ModelNode
 
     private readonly List<IAuthoredComment> _comments = [];
     private readonly CommentList _commentList;
-    private readonly LegacyCommentIndex _legacyIndexes = new();
+    private readonly LegacyCommentIndex _legacyIndexes;
     private string _name;
     private string _initials;
     private string? _userId;
@@ -57,6 +57,7 @@ public sealed class CommentAuthor : ModelNode
         _legacyId = legacyId;
         _modernId = modernId;
         _commentList = new CommentList(_comments);
+        _legacyIndexes = new LegacyCommentIndex(this);
     }
 
     /// <summary>Gets or sets the display name of the author (<c>p:cmAuthor@name</c>, <c>p188:author@name</c>). Never <see langword="null"/>.</summary>

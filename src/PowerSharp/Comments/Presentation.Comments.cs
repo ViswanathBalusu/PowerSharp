@@ -112,7 +112,8 @@ public sealed partial class Presentation
 
     /// <summary>
     /// Allocates the ref number of a new comment (FR-DOM-174): one greater than the last number given, starting at 1. The format
-    /// readers create their comments in document order, so the numbers follow the document; a number is never given twice.
+    /// readers create their comments in document order, so the numbers follow the document; a number is never given twice, except one
+    /// that a rolled-back transaction gave, which no comment can come back with.
     /// </summary>
     /// <returns>The ref number.</returns>
     /// <exception cref="InvalidOperationException">All 2,147,483,647 numbers are used.</exception>
@@ -123,6 +124,8 @@ public sealed partial class Presentation
             throw new InvalidOperationException("The presentation has used every comment ref number.");
         }
 
-        return ++_lastCommentRefNumber;
+        int previous = _lastCommentRefNumber++;
+        _versionStamp.AllocatorJournal?.CounterAdvanced(this, ref _lastCommentRefNumber, previous);
+        return _lastCommentRefNumber;
     }
 }

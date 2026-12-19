@@ -22,10 +22,11 @@ namespace PowerSharp.Shapes;
 /// reserved so that they are preserved and found as used, but they do not move the point from which new IDs are allocated.
 /// </para>
 /// <para>
-/// The allocator is not thread-safe (mutation of a presentation is single-threaded, spec 01 section 8) and its state is not
-/// journaled: a rolled-back transaction restores the <see cref="Shape.Id"/> of the shapes it touched but leaves the IDs it consumed
-/// reserved here, which is what IR-ARC-011 asks for.
+/// The one exception is an ID reserved or allocated inside a transaction that is rolled back: the tree passes the journal of the
+/// transaction, and the rollback makes the ID unused again and takes it from the shape that got it, so that the next run gives the same IDs
+/// (spec 38 FR-AIX-034). Undo and redo give no ID back, so an undone shape comes back with its ID and no other shape has it.
 /// </para>
+/// <para>The allocator is not thread-safe; mutation of a presentation is single-threaded (spec 01 section 8).</para>
 /// </remarks>
 internal sealed class ShapeIdAllocator
 {
@@ -60,21 +61,35 @@ internal sealed class ShapeIdAllocator
 
     /// <summary>Marks an ID read from a file as used; the ID keeps its value.</summary>
     /// <param name="id">The ID, any <c>ST_DrawingElementId</c> value.</param>
+    /// <param name="journal">The journal of the open transaction, or <see langword="null"/>.</param>
     /// <returns>
     /// <see langword="true"/> when the ID is now reserved; <see langword="false"/> when it was already used, so the caller can
     /// repair the duplicate (spec 09 section 6.14) and report the repair.
     /// </returns>
-    internal bool TryReserve(uint id)
+    internal bool TryReserve(uint id, IAllocatorJournal? journal = null)
     {
-        return IsAllocatable(id) ? _ids.TryReserve(id) : (_outsideRange ??= []).Add(id);
+        if (IsAllocatable(id))
+        {
+            return _ids.TryReserve(id, journal);
+        }
+
+        HashSet<uint> outside = _outsideRange ??= [];
+        if (!outside.Add(id))
+        {
+            return false;
+        }
+
+        journal?.Reserved(outside, id);
+        return true;
     }
 
     /// <summary>Allocates a new ID of the tree that was never used and marks it used.</summary>
+    /// <param name="journal">The journal of the open transaction, or <see langword="null"/>.</param>
     /// <returns>The ID: 1 or more, at most 2,147,483,647, above every ID of the allocated range that the tree used, until that maximum is reached.</returns>
     /// <exception cref="ResourceLimitExceededException">Every ID of the allocated range is used.</exception>
-    internal uint Allocate()
+    internal uint Allocate(IAllocatorJournal? journal = null)
     {
-        return _ids.Allocate();
+        return _ids.Allocate(journal);
     }
 
     private static bool IsAllocatable(uint id)

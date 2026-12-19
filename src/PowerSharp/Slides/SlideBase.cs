@@ -146,8 +146,19 @@ public abstract partial class SlideBase : ModelNode
                     + "Assign the ID before the page is attached.");
             }
 
+            // Not versioned: the page is detached. A removed page that the transaction or history tracks goes back under the ID it had.
+            ModelJournal.UnversionedFieldChanging(this, ref _pageId);
             _pageId = value;
         }
+    }
+
+    /// <summary>Sets <see cref="PageId"/> to an ID that was just allocated, so that a rollback that gives the ID back also takes it from the page.</summary>
+    /// <param name="id">The ID.</param>
+    /// <param name="journal">The journal that the allocation was reported to, or <see langword="null"/>.</param>
+    internal void AssignPageId(uint id, IAllocatorJournal? journal)
+    {
+        journal?.IdAssigning(this, ref _pageId);
+        PageId = id;
     }
 
     /// <inheritdoc/>
