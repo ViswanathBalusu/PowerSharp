@@ -1582,7 +1582,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.06 — Preset to custom conversion
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.04.04
 - Spec: FR-SHP-089
@@ -1592,7 +1592,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.07 — Adjustment role table
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T09.03.06
 - Spec: FR-SHP-086

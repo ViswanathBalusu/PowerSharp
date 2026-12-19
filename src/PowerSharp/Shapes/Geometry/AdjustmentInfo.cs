@@ -21,12 +21,13 @@ namespace PowerSharp.Shapes.Geometry;
 /// </param>
 /// <param name="Maximum">The upper limit of the bound handle, as <paramref name="Minimum"/>.</param>
 /// <param name="Unit">How the value is read.</param>
+/// <param name="Role">What the value does to the shape, from the team-authored table of FR-SHP-086.</param>
 /// <param name="HandleIndex">The position in <c>ahLst</c> of the first handle bound to the adjust value, or <see langword="null"/>.</param>
 /// <remarks>
 /// The limits are those the handle offers in an editor; evaluation does not apply them. A value outside them is limited only where
 /// the preset's own <c>pin</c> guides limit it (FR-SHP-084).
 /// </remarks>
-public sealed record AdjustmentInfo(string Name, long DefaultValue, long Value, long? Minimum, long? Maximum, AdjustmentUnit Unit, int? HandleIndex);
+public sealed record AdjustmentInfo(string Name, long DefaultValue, long Value, long? Minimum, long? Maximum, AdjustmentUnit Unit, AdjustmentRole Role, int? HandleIndex);
 
 /// <summary>How the value of an adjust value is read (spec 09 section 3.5).</summary>
 /// <remarks>

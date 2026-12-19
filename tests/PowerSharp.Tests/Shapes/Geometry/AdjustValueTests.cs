@@ -174,7 +174,7 @@ public sealed class AdjustValueTests
 
         AdjustmentInfo info = geometry.DescribeAdjustments().Single();
 
-        Assert.AreEqual(new AdjustmentInfo("adj", 16_667, 80_000, 0, 50_000, AdjustmentUnit.ShortSideRatio, 0), info);
+        Assert.AreEqual(new AdjustmentInfo("adj", 16_667, 80_000, 0, 50_000, AdjustmentUnit.ShortSideRatio, AdjustmentRole.CornerSize, 0), info);
     }
 
     [TestMethod]
@@ -183,8 +183,8 @@ public sealed class AdjustValueTests
         IReadOnlyList<AdjustmentInfo> infos = PresetGeometry.Create(PresetShape.RightArrow).DescribeAdjustments(s_wide, s_inch);
 
         Assert.HasCount(2, infos);
-        Assert.AreEqual(new AdjustmentInfo("adj1", 50_000, 50_000, 0, 100_000, AdjustmentUnit.HeightRatio, 0), infos[0]);
-        Assert.AreEqual(new AdjustmentInfo("adj2", 50_000, 50_000, 0, 300_000, AdjustmentUnit.ShortSideRatio, 1), infos[1]);
+        Assert.AreEqual(new AdjustmentInfo("adj1", 50_000, 50_000, 0, 100_000, AdjustmentUnit.HeightRatio, AdjustmentRole.ArrowTailThickness, 0), infos[0]);
+        Assert.AreEqual(new AdjustmentInfo("adj2", 50_000, 50_000, 0, 300_000, AdjustmentUnit.ShortSideRatio, AdjustmentRole.ArrowheadLength, 1), infos[1]);
     }
 
     [TestMethod]
@@ -203,10 +203,10 @@ public sealed class AdjustValueTests
         IReadOnlyList<AdjustmentInfo> pie = PresetGeometry.Create(PresetShape.Pie).DescribeAdjustments();
         IReadOnlyList<AdjustmentInfo> blockArc = PresetGeometry.Create(PresetShape.BlockArc).DescribeAdjustments();
 
-        Assert.AreEqual(new AdjustmentInfo("adj1", 0, 0, 0, 21_599_999, AdjustmentUnit.Angle, 0), pie[0]);
-        Assert.AreEqual(new AdjustmentInfo("adj2", 16_200_000, 16_200_000, 0, 21_599_999, AdjustmentUnit.Angle, 1), pie[1]);
-        Assert.AreEqual(new AdjustmentInfo("adj2", 0, 0, 0, 21_599_999, AdjustmentUnit.Angle, 1), blockArc[1]);
-        Assert.AreEqual(new AdjustmentInfo("adj3", 25_000, 25_000, 0, 50_000, AdjustmentUnit.ShortSideRatio, 1), blockArc[2]);
+        Assert.AreEqual(new AdjustmentInfo("adj1", 0, 0, 0, 21_599_999, AdjustmentUnit.Angle, AdjustmentRole.StartAngle, 0), pie[0]);
+        Assert.AreEqual(new AdjustmentInfo("adj2", 16_200_000, 16_200_000, 0, 21_599_999, AdjustmentUnit.Angle, AdjustmentRole.EndAngle, 1), pie[1]);
+        Assert.AreEqual(new AdjustmentInfo("adj2", 0, 0, 0, 21_599_999, AdjustmentUnit.Angle, AdjustmentRole.EndAngle, 1), blockArc[1]);
+        Assert.AreEqual(new AdjustmentInfo("adj3", 25_000, 25_000, 0, 50_000, AdjustmentUnit.ShortSideRatio, AdjustmentRole.Thickness, 1), blockArc[2]);
     }
 
     [TestMethod]

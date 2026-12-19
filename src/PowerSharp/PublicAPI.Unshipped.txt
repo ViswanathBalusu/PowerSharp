@@ -4730,8 +4730,6 @@ PowerSharp.Equations.PreservedMathNode.Payload.get -> PowerSharp.PreservedPayloa
 override PowerSharp.Equations.PreservedMathNode.Clone() -> PowerSharp.Equations.PreservedMathNode!
 PowerSharp.Shapes.Geometry.AdjustmentInfo
 PowerSharp.Shapes.Geometry.AdjustmentInfo.<Clone>$() -> PowerSharp.Shapes.Geometry.AdjustmentInfo!
-PowerSharp.Shapes.Geometry.AdjustmentInfo.AdjustmentInfo(string! Name, long DefaultValue, long Value, long? Minimum, long? Maximum, PowerSharp.Shapes.Geometry.AdjustmentUnit Unit, int? HandleIndex) -> void
-PowerSharp.Shapes.Geometry.AdjustmentInfo.Deconstruct(out string! Name, out long DefaultValue, out long Value, out long? Minimum, out long? Maximum, out PowerSharp.Shapes.Geometry.AdjustmentUnit Unit, out int? HandleIndex) -> void
 PowerSharp.Shapes.Geometry.AdjustmentInfo.DefaultValue.get -> long
 PowerSharp.Shapes.Geometry.AdjustmentInfo.DefaultValue.init -> void
 PowerSharp.Shapes.Geometry.AdjustmentInfo.Equals(PowerSharp.Shapes.Geometry.AdjustmentInfo? other) -> bool
@@ -10458,3 +10456,44 @@ static PowerSharp.Shapes.Geometry.SvgPathExportOptions.operator !=(PowerSharp.Sh
 static PowerSharp.Shapes.Geometry.SvgPathExportOptions.operator ==(PowerSharp.Shapes.Geometry.SvgPathExportOptions? left, PowerSharp.Shapes.Geometry.SvgPathExportOptions? right) -> bool
 static PowerSharp.Shapes.Geometry.SvgPathWriter.ToSvgPathData(PowerSharp.Shapes.Geometry.EvaluatedGeometry! geometry, PowerSharp.Shapes.Geometry.SvgPathExportOptions? options) -> string!
 static PowerSharp.Shapes.Geometry.SvgPathWriter.ToSvgPathData(PowerSharp.Shapes.Geometry.ShapeGeometry! geometry, PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height, PowerSharp.Shapes.Geometry.SvgPathExportOptions? options = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> string!
+PowerSharp.Shapes.Geometry.AdjustmentInfo.AdjustmentInfo(string! Name, long DefaultValue, long Value, long? Minimum, long? Maximum, PowerSharp.Shapes.Geometry.AdjustmentUnit Unit, PowerSharp.Shapes.Geometry.AdjustmentRole Role, int? HandleIndex) -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Deconstruct(out string! Name, out long DefaultValue, out long Value, out long? Minimum, out long? Maximum, out PowerSharp.Shapes.Geometry.AdjustmentUnit Unit, out PowerSharp.Shapes.Geometry.AdjustmentRole Role, out int? HandleIndex) -> void
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Role.get -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentInfo.Role.init -> void
+PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.Custom = 0 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.CornerSize = 1 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.LeftUpCorner = 2 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.RightUpCorner = 3 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.UpCorners = 4 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.DownCorners = 5 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.Thickness = 6 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ArrowTailThickness = 7 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ArrowheadLength = 8 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ArrowheadWidth = 9 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.Radius = 10 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.Depth = 11 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ShapePartOffset = 12 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.Angle = 13 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.StartAngle = 14 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.EndAngle = 15 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.StartPointX = 16 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.StartPointY = 17 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ConnectorPoint1X = 18 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ConnectorPoint1Y = 19 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ConnectorPoint2X = 20 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ConnectorPoint2Y = 21 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ConnectorBendPositionX = 22 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.ConnectorBendPositionY = 23 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.AttachX = 24 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.AttachY = 25 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.CalloutHeight = 26 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.CalloutWidth = 27 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.CalloutSize = 28 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.Curvature = 29 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.HorizontalThickness = 30 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.VerticalThickness = 31 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.VerticalSize = 32 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.HorizontalSize = 33 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.AdjustmentRole.Top = 34 -> PowerSharp.Shapes.Geometry.AdjustmentRole
+PowerSharp.Shapes.Geometry.PresetGeometry.ToCustomGeometry(PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height) -> PowerSharp.Shapes.Geometry.CustomGeometry!

@@ -193,6 +193,27 @@ public sealed record PresetGeometry : ShapeGeometry
         return Describe(width.Emu, height.Emu, sized: true);
     }
 
+    /// <summary>
+    /// Converts the preset, at a shape size, into custom geometry that draws the same outline: the "Edit Points" of an editor.
+    /// </summary>
+    /// <param name="width">The width of the shape the geometry is for.</param>
+    /// <param name="height">The height of the shape the geometry is for.</param>
+    /// <returns>
+    /// Custom geometry with literal coordinates only, no adjust values, guides or handles. Its paths, connection sites and text
+    /// rectangle evaluate, at the same size, to those of the preset with the adjust values of this geometry, within 1 EMU (FR-SHP-089).
+    /// Each path keeps its fill mode, stroke flag and extrusion flag, and has the shape size as its coordinate space (<c>w</c> and
+    /// <c>h</c>; 0 for an axis without extent), so that the outline follows when the shape is resized. The connection sites and the
+    /// text rectangle are literals in shape coordinates and do not follow: after a resize they stay at the positions of the converted
+    /// size, so a connector attached to a site and the text area keep their old place relative to the shape. Convert at the final
+    /// size, or set the sites and the text rectangle again after a resize. Arcs become cubic Bézier segments, as evaluation
+    /// makes them. An <see cref="PresetShape.Unknown"/> preset converts as <c>rect</c>.
+    /// </returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is negative or beyond <see cref="GeometryValue.MaxLiteralMagnitude"/> EMU.</exception>
+    public CustomGeometry ToCustomGeometry(Length width, Length height)
+    {
+        return PresetToCustomConverter.Convert(this, width, height);
+    }
+
     /// <summary>Tells whether another preset geometry has the same preset, raw token and declared adjust values.</summary>
     /// <param name="other">The other geometry.</param>
     /// <returns><see langword="true"/> when they are equal.</returns>
@@ -277,6 +298,7 @@ public sealed record PresetGeometry : ShapeGeometry
         var program = GuideProgram.ForPreset(Preset);
         var body = GeometryBody.ForPreset(Preset);
         AdjustmentUnit[] units = AdjustmentUnits.ForPreset(Preset);
+        AdjustmentRole[] roles = AdjustmentRoles.ForPreset(Preset);
         double[] slots = new double[program.SlotCount];
         GeometryEvaluator.EvaluateGuides(program, slots, width, height, _adjustments, default);
         bool[]? sizeDependent = sized ? null : SizeDependence(program);
@@ -307,6 +329,7 @@ public sealed record PresetGeometry : ShapeGeometry
                 Limit(minimum, slots, sizeDependent),
                 Limit(maximum, slots, sizeDependent),
                 units[i],
+                i < roles.Length ? roles[i] : AdjustmentRole.Custom,
                 handleIndex < 0 ? null : handleIndex);
         }
 
