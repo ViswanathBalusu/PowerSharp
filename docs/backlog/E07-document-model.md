@@ -397,7 +397,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.06.01 — Header/footer flags
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T07.01.05
 - Spec: FR-DOM-120

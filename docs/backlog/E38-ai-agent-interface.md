@@ -311,7 +311,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.04.01 — Lint engine
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T38.01.04
 - Spec: FR-AIX-050, FR-AIX-160, FR-AIX-161

@@ -47,7 +47,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.01.02 — Merge representation and invariants
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T13.01.01
 - Spec: FR-TBL-020, FR-TBL-021, FR-TBL-029
@@ -57,7 +57,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.01.03 — Cell format model
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T13.01.01, T10.02.01
 - Spec: FR-TBL-040, FR-TBL-041, FR-TBL-042, FR-TBL-043, FR-TBL-044, FR-TBL-045, FR-TBL-046, IR-TBL-004
