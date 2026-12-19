@@ -578,10 +578,10 @@ internal static class AlternateContentShapeWriter
             holder.AddFirst(xfrm);
         }
 
-        bool supported = ShapeTreeWriter.SupportsRotation(shape.Kind);
-        SetAttribute(xfrm, "rot", rotation is { } rot ? Format(rot) : null, rotation is { } r && supported && r != Angle.Zero);
-        SetAttribute(xfrm, "flipH", flipHorizontal is { } h ? (h ? "1" : "0") : null, flipHorizontal == true && supported);
-        SetAttribute(xfrm, "flipV", flipVertical is { } v ? (v ? "1" : "0") : null, flipVertical == true && supported);
+        (bool addsRotation, bool addsFlipHorizontal, bool addsFlipVertical) = TransformWriter.GetAdded(services, shape, rotation, flipHorizontal, flipVertical);
+        SetAttribute(xfrm, "rot", rotation is { } rot ? Format(rot) : null, addsRotation);
+        SetAttribute(xfrm, "flipH", flipHorizontal is { } h ? (h ? "1" : "0") : null, addsFlipHorizontal);
+        SetAttribute(xfrm, "flipV", flipVertical is { } v ? (v ? "1" : "0") : null, addsFlipVertical);
         SetPoint(xfrm, 0, offset);
         SetSize(xfrm, 1, extent);
         if (shape is GroupShape)

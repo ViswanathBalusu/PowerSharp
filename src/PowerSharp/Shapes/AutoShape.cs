@@ -12,8 +12,7 @@ namespace PowerSharp.Shapes;
 /// <see cref="ShapeKind.TextBox"/>, otherwise <see cref="ShapeKind.AutoShape"/>. Both kinds support the same locks.
 /// </para>
 /// <para>
-/// The other members of spec 09 section 3.4 are added by the tasks that own them: the geometry and
-/// <c>GetEffectiveGeometry</c> (S09.03 to S09.06), the formatting (<c>Format</c>, chapter 10), the style reference
+/// The other members of spec 09 section 3.4 are added by the tasks that own them: the formatting (<c>Format</c>, chapter 10), the style reference
 /// (<c>Style</c>, chapter 08) and the text body (<c>TextBody</c> and <c>EnsureTextBody</c>, chapter 11 through the text-body
 /// owner contract of T11.01.08).
 /// </para>

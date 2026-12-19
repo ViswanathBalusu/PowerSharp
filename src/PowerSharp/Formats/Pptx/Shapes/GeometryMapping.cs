@@ -7,6 +7,7 @@ using System.Xml;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Effective;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Formats.Pptx.Shapes;
@@ -26,7 +27,7 @@ internal delegate bool ShapePropertiesChildReader(ShapeReadServices services, Pp
 /// <summary>
 /// The one mapping of the geometry part of <c>p:spPr</c> (<c>CT_ShapeProperties</c>, ECMA-376 Part 1 section 20.1.2.2.35), for <c>p:sp</c>, <c>p:cxnSp</c> and <c>p:pic</c> alike (spec 09 section 3.5, SR-SHP-061, SR-SHP-050,
 /// SR-SHP-052): <c>a:prstGeom</c> through <see cref="PresetGeometryReader"/> and <see cref="PresetGeometryWriter"/>, <c>a:custGeom</c> through <see cref="CustomGeometryReader"/> and <see cref="CustomGeometryWriter"/>, both
-/// kept in the <see cref="ShapeGeometryTable"/>. <c>p:graphicFrame</c> has no <c>p:spPr</c> and no geometry (<c>p:xfrm</c> only), and neither have groups, whose <c>p:grpSpPr</c> holds a transform and no outline; this
+/// kept on the shape (<see cref="Shape.DeclaredGeometry"/>), with what only the file knows in the <see cref="ShapeGeometryTable"/>. <c>p:graphicFrame</c> has no <c>p:spPr</c> and no geometry (<c>p:xfrm</c> only), and neither have groups, whose <c>p:grpSpPr</c> holds a transform and no outline; this
 /// mapping refuses all of them (<see cref="Allows(ShapeElementKind)"/>, <see cref="Allows(Shape)"/>).
 /// </summary>
 /// <remarks>
@@ -44,9 +45,9 @@ internal delegate bool ShapePropertiesChildReader(ShapeReadServices services, Pp
 /// </para>
 /// <para>
 /// <b>Writing.</b> <see cref="CreateContentWriter"/> is the writer of <see cref="ShapeTreeWriteSeams.ShapePropertiesContent"/>, which the shape-tree writer and <see cref="PowerSharp.Formats.Pptx.Pictures.PicWriter"/> call after <c>a:xfrm</c>: it writes
-/// the geometry that the table holds (preset or custom, which of the two the model says), then the kept children of <c>p:spPr</c> that follow, and in between calls the content writer of chapter 10, which is the seam for
-/// fill, line, effects and 3D. The order is that of the schema: <c>a:xfrm</c>, the geometry, then the content. A picture that was not read, is not a placeholder and has no geometry gets <c>rect</c> (FR-IMG-009), the
-/// outline PowerPoint gives a new picture. A shape that is not a shape with <c>p:spPr</c> is refused: nothing is written for it, whatever the table holds.
+/// the geometry of the shape (preset or custom, which of the two the model says), then the kept children of <c>p:spPr</c> that follow, and in between calls the content writer of chapter 10, which is the seam for
+/// fill, line, effects and 3D. The order is that of the schema: <c>a:xfrm</c>, the geometry, then the content. A shape that was not read, is not a placeholder and has no geometry gets the geometry
+/// that the model gives it, <c>rect</c> (FR-SHP-061, FR-IMG-009) or <c>line</c> for a connector: PowerPoint draws nothing for a <c>p:sp</c> without geometry and does not open a file that has a <c>p:cxnSp</c> without it. A shape that is not a shape with <c>p:spPr</c> is refused: nothing is written for it, whatever the table holds.
 /// </para>
 /// <para>
 /// <b>Limits of the seam.</b> The anchors of children that chapter 10 reads are not known to the writer: a kept child that stood after one of them is written after the content that chapter 10 writes, and a kept
@@ -142,7 +143,7 @@ internal static class GeometryMapping
     /// <param name="services">The services of the write.</param>
     /// <param name="shape">The shape.</param>
     /// <param name="content">The writer of the content of chapter 10, or <see langword="null"/>.</param>
-    /// <param name="addDefault"><see langword="true"/> to give a picture without geometry, a placeholder aside, <c>rect</c> when the read did not see its <c>p:spPr</c>; see <see cref="WriteGeometry"/>.</param>
+    /// <param name="addDefault"><see langword="true"/> to give a shape without geometry, a placeholder aside, its default when the read did not see its <c>p:spPr</c>; see <see cref="WriteGeometry"/>.</param>
     /// <returns><see langword="true"/> when anything was written; <see langword="false"/> when the shape has no geometry and nothing was kept, or is not a shape with <c>p:spPr</c>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="shape"/> is <see langword="null"/>.</exception>
     public static bool WriteContent(ShapeWriteServices services, Shape shape, ShapeChildWriter? content, bool addDefault)
@@ -181,8 +182,8 @@ internal static class GeometryMapping
     /// <param name="services">The services of the write.</param>
     /// <param name="shape">The shape.</param>
     /// <param name="addDefault">
-    /// <see langword="true"/> to write <c>rect</c> for a picture that has no entry in the geometry table, which is a picture that was not read, and is not a placeholder (FR-IMG-009); a placeholder inherits its
-    /// outline, and a picture whose <c>p:spPr</c> was read keeps the absence of geometry that the file had.
+    /// <see langword="true"/> to write the default geometry (<see cref="EffectiveGeometryResolver.GetDefault"/>) for a shape that has no geometry and is not a placeholder (FR-SHP-061,
+    /// FR-IMG-009); a placeholder inherits its outline, and a shape that was read without geometry, or without <c>p:spPr</c>, keeps that absence. A connector gets it even as a placeholder.
     /// </param>
     /// <returns><see langword="true"/> when <c>a:prstGeom</c> or <c>a:custGeom</c> was written; <see langword="false"/> otherwise, before anything was written.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="shape"/> is <see langword="null"/>.</exception>
@@ -200,10 +201,12 @@ internal static class GeometryMapping
             return true;
         }
 
-        bool hasEntry = services.State.Geometries is { } geometries && geometries.TryGetEntry(shape, out _);
-        if (addDefault && !hasEntry && shape is PictureFrame && shape.Placeholder is null)
+        ShapeGeometryTable.Entry? entry = null;
+        _ = services.State.Geometries?.TryGetEntry(shape, out entry);
+        bool wasReadWithout = entry is null ? shape.IsFromFile : entry.ReadGeometry is null;
+        if (addDefault && !wasReadWithout && (shape.Placeholder is null || shape is Connector))
         {
-            PresetGeometryWriter.Write(services, shape, PresetGeometry.Create(PresetShape.Rectangle));
+            PresetGeometryWriter.Write(services, shape, EffectiveGeometryResolver.GetDefault(shape));
             return true;
         }
 

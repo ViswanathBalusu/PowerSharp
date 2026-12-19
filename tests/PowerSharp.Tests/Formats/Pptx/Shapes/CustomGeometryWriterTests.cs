@@ -303,9 +303,10 @@ public sealed class CustomGeometryWriterTests
     // ---- other geometry, arguments, culture ----
 
     [TestMethod]
-    public void Write_AShapeWithoutGeometry_WritesNothing()
+    public void Write_ANewShapeWithoutGeometry_WritesNoCustomGeometry()
     {
-        Assert.AreEqual(string.Empty, Content(null));
+        // It is a rectangle in the model and gets that preset (FR-SHP-061).
+        Assert.AreEqual("<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>", Content(null));
     }
 
     [TestMethod]

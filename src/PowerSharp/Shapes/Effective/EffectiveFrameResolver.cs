@@ -36,7 +36,7 @@ internal sealed class EffectiveFrameResolver : IShapeFrameSource
     /// <param name="placeholderLevels">The levels that follow the shape itself, strongest first.</param>
     internal EffectiveFrameResolver(ReadOnlySpan<LevelProvider<Shape, Shape>> placeholderLevels)
     {
-        LevelProvider<Shape, Shape>[] levels = [new(SourceLevel.Declared, static shape => shape), .. placeholderLevels];
+        LevelProvider<Shape, Shape>[] levels = ChainLevels.ShapeThen(placeholderLevels);
         Offset = ResolutionChain.Create(
             "offset",
             levels,

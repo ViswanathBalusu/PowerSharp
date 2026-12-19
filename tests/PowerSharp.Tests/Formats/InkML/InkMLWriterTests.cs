@@ -712,7 +712,9 @@ public sealed class InkMLWriterTests
         _ = ink.AddTrace(Points((720_000, 0)), Pen());
 
         // The ink is 720,000 × 720,000 EMU now. Moved, and drawn at twice its width; then a stroke that makes it half as wide again: 1,080,000, also doubled.
-        ink.DeclaredTransform = new DeclaredTransform(new Point2D(new Length(5_000), new Length(6_000)), new Size2D(new Length(1_440_720), new Length(720_360)), null, null, null);
+        // The two parts of the frame are set one by one, through the public property (T09.06.03).
+        ink.Transform = new DeclaredTransform(new Point2D(new Length(5_000), new Length(6_000)), null, null, null, null);
+        ink.Transform = new DeclaredTransform(null, new Size2D(new Length(1_440_720), new Length(720_360)), null, null, null);
         InkTrace last = ink.AddTrace(Points((1_080_000, 0)), Pen());
         Assert.AreEqual(new Rect2D(new Length(5_000), new Length(6_000), new Length(2_160_720), new Length(720_360)), ink.GetSlideBounds());
 

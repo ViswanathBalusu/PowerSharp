@@ -15,8 +15,8 @@ namespace PowerSharp.Shapes;
 /// be glued to them (FR-SHP-188).
 /// </para>
 /// <para>
-/// The other members of spec 09 section 3.4 are added by the tasks that own them: the group transform with its child space
-/// (S09.02), <c>RecalculateBounds</c> (T09.09.04) and the formatting (<c>Format</c>, chapter 10).
+/// The other members of spec 09 section 3.4 are added by the tasks that own them: <c>RecalculateBounds</c> (T09.09.04) and the formatting
+/// (<c>Format</c>, chapter 10).
 /// </para>
 /// </remarks>
 public sealed partial class GroupShape : Shape

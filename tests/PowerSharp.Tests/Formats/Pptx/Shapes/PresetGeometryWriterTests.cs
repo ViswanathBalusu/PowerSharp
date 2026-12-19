@@ -323,10 +323,10 @@ public sealed class PresetGeometryWriterTests
     }
 
     [TestMethod]
-    public void Write_AShapeWithoutPresetGeometry_WritesNoElementAndReturnsFalse()
+    public void Write_ANewShapeWithoutGeometry_WritesTheRectangleItIs()
     {
-        // No geometry and an entry that was cleared are the same: the shape inherits (FR-SHP-080).
-        AssertGeometry(string.Empty, null);
+        // A shape that is not a placeholder inherits nothing; without geometry PowerPoint would draw nothing (FR-SHP-061).
+        AssertGeometry("<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>", null);
     }
 
     [TestMethod]

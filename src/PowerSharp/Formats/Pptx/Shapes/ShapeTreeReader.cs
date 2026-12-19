@@ -518,6 +518,7 @@ internal sealed class ShapeTreeReader
     // p:sp and p:cxnSp: the shape exists before its children are read, and what no registered reader takes is kept on it.
     private Shape ReadLeaf(Shape shape, ShapeElementKind kind)
     {
+        shape.IsFromFile = true;
         var tracker = new ShapeChildTracker();
         using (_services.Enter(shape, tracker))
         {

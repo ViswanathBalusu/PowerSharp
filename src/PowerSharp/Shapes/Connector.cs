@@ -17,8 +17,7 @@ namespace PowerSharp.Shapes;
 /// connector is rerouted (S09.11).
 /// </para>
 /// <para>
-/// The other members of spec 09 section 3.4 are added by the tasks that own them: the geometry (S09.03 to S09.05),
-/// <c>Reroute</c> (S09.11), the formatting (<c>Format</c>, chapter 10) and the style reference (<c>Style</c>, chapter 08).
+/// The other members of spec 09 section 3.4 are added by the tasks that own them: <c>Reroute</c> (S09.11), the formatting (<c>Format</c>, chapter 10) and the style reference (<c>Style</c>, chapter 08).
 /// </para>
 /// </remarks>
 public sealed partial class Connector : Shape

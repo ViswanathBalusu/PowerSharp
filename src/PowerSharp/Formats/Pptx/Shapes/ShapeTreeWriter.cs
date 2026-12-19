@@ -492,14 +492,6 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
     /// <summary>Gets what the read of the part kept.</summary>
     public ShapeReadState State { get; }
 
-    /// <summary>Returns whether the rotation and flips of a kind are rendered (spec 09 section 6.17), which decides whether the writer may add them (SR-SHP-080).</summary>
-    /// <param name="kind">The kind.</param>
-    /// <returns><see langword="false"/> for tables, charts, SmartArt, legacy diagrams and unknown graphic frames.</returns>
-    public static bool SupportsRotation(ShapeKind kind)
-    {
-        return kind is not (ShapeKind.Table or ShapeKind.Chart or ShapeKind.SmartArt or ShapeKind.LegacyDiagram or ShapeKind.UnknownGraphicFrame);
-    }
-
     /// <inheritdoc/>
     public override void Plan(PageWriteSession session, ShapeTree tree)
     {

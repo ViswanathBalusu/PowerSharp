@@ -46,6 +46,9 @@ internal interface IShapeFrameSource
 /// on that axis and reports PS0904 (FR-SHP-055).
 /// </para>
 /// <para>
+/// The frame of a shape whose kind is not rendered with rotation and flips (<see cref="RotationSupport"/>) is placed without them.
+/// </para>
+/// <para>
 /// All arithmetic is in double precision in a fixed order; the sine and cosine come from <see cref="Angle.SinCos"/>, exact for
 /// every multiple of 90 degrees, so quarter-turn placements contain only 0, 1 and −1 in their linear part.
 /// </para>
@@ -69,7 +72,7 @@ internal static class TransformComposer
         GroupShape? parent = shape.ParentGroup;
         if (parent is null)
         {
-            return Place(frames.GetFrame(shape));
+            return Place(RotationSupport.GetRenderedFrame(shape, frames.GetFrame(shape)));
         }
 
         // The chain of groups from the outermost one down to the parent of the shape.
@@ -84,7 +87,7 @@ internal static class TransformComposer
         {
             GroupShape group = groups[i];
             Shape child = i > 0 ? groups[i - 1] : shape;
-            transform = PlaceChild(transform, frames.GetChildSpace(group), frames.GetFrame(child), group, reporter);
+            transform = PlaceChild(transform, frames.GetChildSpace(group), RotationSupport.GetRenderedFrame(child, frames.GetFrame(child)), group, reporter);
         }
 
         return transform;

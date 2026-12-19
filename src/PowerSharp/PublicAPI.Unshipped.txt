@@ -10976,3 +10976,13 @@ PowerSharp.AgentInterface.Lint.TextRunMeasurement.Ref.get -> PowerSharp.AgentInt
 PowerSharp.AgentInterface.Lint.TextRunMeasurement.TextRunMeasurement(PowerSharp.AgentInterface.ElementRef! element, double fontSizePoints, bool isBold, PowerSharp.Primitives.Colors.ColorF color, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorF>! backgrounds) -> void
 PowerSharp.Shapes.AutoShape.EnsureTextBody() -> PowerSharp.RichText.TextBody!
 PowerSharp.Shapes.AutoShape.TextBody.get -> PowerSharp.RichText.TextBody?
+PowerSharp.Shapes.AutoShape.Geometry.get -> PowerSharp.Shapes.Geometry.ShapeGeometry?
+PowerSharp.Shapes.AutoShape.Geometry.set -> void
+PowerSharp.Shapes.AutoShape.GetEffectiveGeometry() -> PowerSharp.EffectiveValue<PowerSharp.Shapes.Geometry.ShapeGeometry!>
+PowerSharp.Shapes.Connector.Geometry.get -> PowerSharp.Shapes.Geometry.ShapeGeometry!
+PowerSharp.Shapes.Connector.Geometry.set -> void
+PowerSharp.Shapes.Connector.GetEffectiveGeometry() -> PowerSharp.EffectiveValue<PowerSharp.Shapes.Geometry.ShapeGeometry!>
+PowerSharp.Shapes.GroupShape.Transform.get -> PowerSharp.Shapes.DeclaredGroupTransform?
+PowerSharp.Shapes.GroupShape.Transform.set -> void
+PowerSharp.Shapes.Shape.Transform.get -> PowerSharp.Shapes.DeclaredTransform?
+PowerSharp.Shapes.Shape.Transform.set -> void

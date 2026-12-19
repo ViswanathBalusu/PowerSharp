@@ -8,6 +8,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Values;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Effective;
 
 namespace PowerSharp.Formats.Pptx.Shapes;
 
@@ -169,8 +170,9 @@ internal sealed class ShapeTransformTable
 /// </para>
 /// <para>
 /// <b>Rotation and flips.</b> <c>rot</c>, <c>flipH</c> and <c>flipV</c> are written when the transform declares them and they were in the file, or when they hold a value other
-/// than their default and the kind renders them (<see cref="ShapeTreeWriter.SupportsRotation"/>); a table, chart, SmartArt or unknown frame never gets one it did not have
-/// (SR-SHP-080).
+/// than their default and the kind renders them (<see cref="RotationSupport.Supports"/>); a table, chart, SmartArt or unknown frame never gets one it did not have
+/// (SR-SHP-080). A placeholder also writes a declared default when the placeholder it inherits from has another value, which would otherwise apply again when the file is read
+/// (FR-SHP-058).
 /// </para>
 /// <para>Attributes and children that the reader kept go back in their places (FR-SHP-028).</para>
 /// </remarks>
@@ -204,7 +206,7 @@ internal static class TransformWriter
 
         PptxXmlWriter writer = services.Writer;
         writer.StartElement(prefix, localName, s_order);
-        WriteRotationAndFlips(writer, shape, transform.Rotation, transform.FlipHorizontal, transform.FlipVertical, read?.Rotation, read?.FlipHorizontal, read?.FlipVertical);
+        WriteRotationAndFlips(services, shape, transform.Rotation, transform.FlipHorizontal, transform.FlipVertical, read?.Rotation, read?.FlipHorizontal, read?.FlipVertical);
         List<PreservedPayload> kept = ShapeWriteServices.Resolve(shape, entry?.Preserved);
         services.WriteAttributes(kept);
         var children = new PreservedChildWriter(services, kept);
@@ -239,7 +241,7 @@ internal static class TransformWriter
 
         PptxXmlWriter writer = services.Writer;
         writer.StartElement("a", "xfrm", s_order);
-        WriteRotationAndFlips(writer, group, transform.Rotation, transform.FlipHorizontal, transform.FlipVertical, read?.Rotation, read?.FlipHorizontal, read?.FlipVertical);
+        WriteRotationAndFlips(services, group, transform.Rotation, transform.FlipHorizontal, transform.FlipVertical, read?.Rotation, read?.FlipHorizontal, read?.FlipVertical);
         List<PreservedPayload> kept = ShapeWriteServices.Resolve(group, entry?.Preserved);
         services.WriteAttributes(kept);
         var children = new PreservedChildWriter(services, kept);
@@ -298,8 +300,42 @@ internal static class TransformWriter
         childExtent ??= extent;
     }
 
+    /// <summary>
+    /// Decides which of the declared rotation and flips are written although the file did not have them: those of a kind that renders them (SR-SHP-080), when they hold a value other
+    /// than the default or hide the value of the placeholder that the shape inherits from (FR-SHP-058).
+    /// </summary>
+    /// <param name="services">The services of the write.</param>
+    /// <param name="shape">The shape.</param>
+    /// <param name="rotation">The declared rotation, or <see langword="null"/>.</param>
+    /// <param name="flipHorizontal">The declared horizontal flip, or <see langword="null"/>.</param>
+    /// <param name="flipVertical">The declared vertical flip, or <see langword="null"/>.</param>
+    /// <returns>Whether each of them is added.</returns>
+    internal static (bool Rotation, bool FlipHorizontal, bool FlipVertical) GetAdded(
+        ShapeWriteServices services,
+        Shape shape,
+        Angle? rotation,
+        bool? flipHorizontal,
+        bool? flipVertical)
+    {
+        if (!RotationSupport.Supports(shape.Kind))
+        {
+            return default;
+        }
+
+        ShapeFrame inherited = default;
+        if ((rotation == Angle.Zero || flipHorizontal == false || flipVertical == false) && shape.GetPlaceholderParent() is { } parent)
+        {
+            inherited = (services.Seams.EffectiveFrames ?? EffectiveFrameResolver.Default).GetFrame(parent);
+        }
+
+        return (
+            rotation is { } angle && (angle != Angle.Zero || inherited.Rotation != Angle.Zero),
+            flipHorizontal is { } horizontal && (horizontal || inherited.FlipHorizontal),
+            flipVertical is { } vertical && (vertical || inherited.FlipVertical));
+    }
+
     private static void WriteRotationAndFlips(
-        PptxXmlWriter writer,
+        ShapeWriteServices services,
         Shape shape,
         Angle? rotation,
         bool? flipHorizontal,
@@ -308,18 +344,19 @@ internal static class TransformWriter
         bool? readFlipHorizontal,
         bool? readFlipVertical)
     {
-        bool supported = ShapeTreeWriter.SupportsRotation(shape.Kind);
-        if (rotation is { } rot && (readRotation is not null || (supported && rot != Angle.Zero)))
+        PptxXmlWriter writer = services.Writer;
+        (bool addsRotation, bool addsFlipHorizontal, bool addsFlipVertical) = GetAdded(services, shape, rotation, flipHorizontal, flipVertical);
+        if (rotation is { } rot && (readRotation is not null || addsRotation))
         {
             writer.WriteAngle("rot", rot, AngleType.Angle);
         }
 
-        if (flipHorizontal is { } flipH && (readFlipHorizontal is not null || (supported && flipH)))
+        if (flipHorizontal is { } flipH && (readFlipHorizontal is not null || addsFlipHorizontal))
         {
             writer.WriteBoolean("flipH", flipH);
         }
 
-        if (flipVertical is { } flipV && (readFlipVertical is not null || (supported && flipV)))
+        if (flipVertical is { } flipV && (readFlipVertical is not null || addsFlipVertical))
         {
             writer.WriteBoolean("flipV", flipV);
         }

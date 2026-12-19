@@ -248,7 +248,11 @@ public sealed class GeometryMappingTests
         GeometryTreeHarness.Reading reading = GeometryTreeHarness.Read(GeometryTreeHarness.Sp(2, Xfrm + Ellipse + Line));
         reading.Geometries.Set(reading.Tree.Shapes.Single(), null);
 
-        AssertSpPr(Xfrm + Line, GeometryTreeHarness.ShapeProperties(GeometryTreeHarness.Write(reading, out _)).Single(), "No geometry, the rest as read");
+        // The shape is a rectangle without it (FR-SHP-061).
+        AssertSpPr(
+            Xfrm + "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>" + Line,
+            GeometryTreeHarness.ShapeProperties(GeometryTreeHarness.Write(reading, out _)).Single(),
+            "The default geometry, the rest as read");
     }
 
     [TestMethod]
