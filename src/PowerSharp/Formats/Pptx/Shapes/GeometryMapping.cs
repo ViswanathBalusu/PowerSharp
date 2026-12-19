@@ -39,7 +39,7 @@ internal delegate bool ShapePropertiesChildReader(ShapeReadServices services, Pp
 /// that is absent is reported with PS0903 for a shape that is not a placeholder (SR-SHP-042).
 /// </para>
 /// <para>
-/// <b>Preservation.</b> The attributes of <c>p:spPr</c> other than <c>bwMode</c> and the children that were kept belong to the element, not to the shape: the table keeps them apart
+/// <b>Preservation.</b> The attributes of <c>p:spPr</c> other than <c>bwMode</c>, those in ignored namespaces included, and the children that were kept belong to the element, not to the shape: the table keeps them apart
 /// (<see cref="ShapeGeometryTable.Entry.PropertiesPreserved"/>), the shape-tree writer leaves them out of the shape's own children, and they go back inside <c>p:spPr</c> (<see cref="WriteAttributes"/> in the start tag,
 /// <see cref="WriteContent"/> among the children). What the transform and geometry readers kept stays with their own entries.
 /// </para>
@@ -289,6 +289,7 @@ internal static class GeometryMapping
                 throw new ArgumentException("The reader must be on the start tag of p:spPr.", "reader");
             }
 
+            CollectIgnoredAttributes();
             using (_services.Enter(_shape, _tracker))
             {
                 if (_reader.GetAttribute(BwMode) is { } token)
@@ -348,6 +349,31 @@ internal static class GeometryMapping
             }
 
             _tracker.Add(known);
+        }
+
+        // Takes the attributes of p:spPr in ignored namespaces, which the recorder holds and gives to the next frame. A frame of a scratch node receives those of this element only: held attributes of an earlier
+        // element go to the node that owns that element, so they are not taken for attributes of p:spPr.
+        private void CollectIgnoredAttributes()
+        {
+            var scratch = new GroupShape();
+            using (_services.Recorder.Enter(scratch))
+            {
+            }
+
+            if (scratch.PreservedOrNull is not { Count: > 0 } ignored)
+            {
+                return;
+            }
+
+            int before = _shape.Preserved.Count;
+            while (ignored.Count > 0)
+            {
+                PreservedPayload payload = ignored[0];
+                ignored.RemoveAt(0);
+                _shape.Preserved.Add(payload);
+            }
+
+            Collect(before);
         }
 
         // The payloads that the shape gained since count are the element's own.

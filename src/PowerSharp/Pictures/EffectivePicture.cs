@@ -10,7 +10,7 @@ namespace PowerSharp.Pictures;
 
 /// <summary>
 /// What a picture shows and where, after inheritance (spec 14 section 6.3, FR-IMG-150): the image, the crop, the fill mode, the geometry that masks the
-/// image and the frame, each with the level that supplied it (FR-IMG-153). <see cref="PictureFrame.GetEffective"/> returns it.
+/// image, the frame, the outline and the effects, each with the level that supplied it (FR-IMG-153). <see cref="PictureFrame.GetEffective"/> returns it.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,9 +20,12 @@ namespace PowerSharp.Pictures;
 /// (FR-IMG-152): their level is <see cref="SourceLevel.Declared"/>, or <see cref="SourceLevel.BuiltInDefault"/> when the picture declares none.
 /// </para>
 /// <para>
-/// The object is an immutable snapshot of one version of the presentation and may be shared between threads. The outline and the effects join it when
-/// chapter 10 has them (S10.05).
+/// <b>Outline and effects are the declared ones.</b> <see cref="Outline"/> and <see cref="Effects"/> are those of <see cref="PictureFrame.Format"/> as
+/// the picture declares them. What a placeholder would inherit, the style of the picture (<c>p:style</c>) and the theme do not count yet; the resolution
+/// of chapter 10 adds them (S10.05). Until then <see langword="null"/> at <see cref="SourceLevel.BuiltInDefault"/> means that the picture itself declares
+/// none, not that it shows none.
 /// </para>
+/// <para>The object is an immutable snapshot of one version of the presentation and may be shared between threads.</para>
 /// </remarks>
 public sealed record EffectivePicture
 {
@@ -66,4 +69,18 @@ public sealed record EffectivePicture
     /// master placeholder. When none of them declares an extent the frame has no size, which is reported as PS1415.
     /// </summary>
     public EffectiveValue<ShapeFrame> Transform { get; internal init; }
+
+    /// <summary>
+    /// Gets the outline that the picture declares (<c>a:ln</c>, ECMA-376 Part 1 §20.1.2.2.24), as one unit; <see langword="null"/>, at
+    /// <see cref="SourceLevel.BuiltInDefault"/>, when it declares none. A member of the line that is <see langword="null"/> is not declared. A line whose
+    /// fill is <see cref="Formatting.Fill.None"/> is an explicit "no line". See the remarks of the type for what is not resolved yet.
+    /// </summary>
+    public EffectiveValue<LineProperties?> Outline { get; internal init; }
+
+    /// <summary>
+    /// Gets the effects that the picture declares (<c>a:effectLst</c> or <c>a:effectDag</c>, ECMA-376 Part 1 §20.1.8.26 and §20.1.8.25), as one unit;
+    /// <see langword="null"/>, at <see cref="SourceLevel.BuiltInDefault"/>, when it declares none. <see cref="EffectList.Empty"/> is an explicit "no
+    /// effects". See the remarks of the type for what is not resolved yet.
+    /// </summary>
+    public EffectiveValue<EffectProperties?> Effects { get; internal init; }
 }

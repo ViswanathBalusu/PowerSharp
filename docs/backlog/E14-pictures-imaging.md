@@ -631,7 +631,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.08.01 — EffectivePicture and transform/geometry chains
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T10.26.01
 - Spec: FR-IMG-150..153

@@ -435,6 +435,52 @@ public sealed class ShapeFormatMappingTests
     }
 
     [TestMethod]
+    public void RoundTrip_IgnorableAttributesOfTheProperties_StayOnTheElement()
+    {
+        const string Attributes = " bwMode=\"gray\" custom=\"7\" x:mark=\"1\" x:other=\"2\"";
+        const string Ignorable = " mc:Ignorable=\"a14 x\"";
+        foreach (string owner in s_owners)
+        {
+            // With the formatting behind it, with the geometry only, and with nothing: the attributes do not depend on the content.
+            foreach (string content in (string[])[Full, Geometry, string.Empty])
+            {
+                Reading reading = Read(Element(owner, content, Attributes), Ignorable);
+                using (reading.Presentation)
+                {
+                    XElement tree = Write(reading);
+                    AssertProperties(content, Properties(tree), owner, attributes: Attributes);
+                    Assert.AreEqual(2, tree.Descendants().Attributes().Count(static attribute => attribute.Name.NamespaceName == "urn:test:x"), owner + ": each is written once.");
+                    if (owner == "pic")
+                    {
+                        AssertProperties(content, Properties(Write(reading, seams: false)), "A picture writer without the seams of the formatting", attributes: Attributes);
+                    }
+                }
+            }
+        }
+
+        foreach (string content in (string[])[FullGroup, GroupXfrm, string.Empty])
+        {
+            Reading group = Read(Group(content, Attributes), Ignorable);
+            using (group.Presentation)
+            {
+                XElement tree = Write(group);
+                AssertProperties(content, Properties(tree, "grpSpPr"), "grpSp", "grpSpPr", Attributes);
+                Assert.AreEqual(2, tree.Descendants().Attributes().Count(static attribute => attribute.Name.NamespaceName == "urn:test:x"), "grpSp: each is written once.");
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Read_IgnorableAttributesOfAnEarlierElement_AreNotThoseOfTheProperties()
+    {
+        Reading reading = Read(Element("pic", Geometry, " x:mark=\"1\"").Replace("<p:blipFill>", "<p:blipFill x:earlier=\"2\">", StringComparison.Ordinal), " mc:Ignorable=\"x\"");
+        using (reading.Presentation)
+        {
+            AssertProperties(Geometry, Properties(Write(reading)), "pic", attributes: " x:mark=\"1\"");
+        }
+    }
+
+    [TestMethod]
     public void RoundTrip_IgnorableContentInsideChildren_StaysInTheProperties()
     {
         // Two children with the same ignorable attribute: p:spPr can carry it once.

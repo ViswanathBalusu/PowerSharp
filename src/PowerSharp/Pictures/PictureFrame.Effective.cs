@@ -38,7 +38,8 @@ public partial class PictureFrame
 
     /// <summary>
     /// Returns what the picture shows and where, after inheritance (<c>p:pic</c>, ECMA-376 Part 1 §19.3.1.37; spec 14 section 6.3, FR-IMG-150): the image,
-    /// the crop and the fill mode from the picture alone, the geometry and the frame through the placeholder chain, each with its source level.
+    /// the crop, the fill mode, the outline and the effects from the picture alone, the geometry and the frame through the placeholder chain, each with its
+    /// source level. The outline and the effects are the declared ones for now; see <see cref="EffectivePicture"/>.
     /// </summary>
     /// <returns>The snapshot. The same instance is returned until the presentation changes.</returns>
     /// <remarks>

@@ -11038,3 +11038,5 @@ PowerSharp.Shapes.ShapeCollection.SendToBack(System.Collections.Generic.IReadOnl
 PowerSharp.Shapes.ZOrderStep
 PowerSharp.Shapes.ZOrderStep.NextOverlapping = 0 -> PowerSharp.Shapes.ZOrderStep
 PowerSharp.Shapes.ZOrderStep.OnePosition = 1 -> PowerSharp.Shapes.ZOrderStep
+PowerSharp.Pictures.EffectivePicture.Effects.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties?>
+PowerSharp.Pictures.EffectivePicture.Outline.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>

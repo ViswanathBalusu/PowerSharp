@@ -4,6 +4,7 @@ using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Effective;
@@ -109,6 +110,55 @@ public sealed class EffectivePictureTests
         layout.Fill = new PictureFill(new Blip(link: s_link));
         AssertValue(null, SourceLevel.BuiltInDefault, null, layout.GetEffective().Image);
         AssertValue(s_link, SourceLevel.Declared, layout, layout.GetEffective().Link);
+    }
+
+    [TestMethod]
+    public void OutlineAndEffects_AreThoseThatThePictureDeclares()
+    {
+        var deck = new ShapeDeck();
+        PictureFrame picture = Add(deck.Slide, new PictureFrame(), transform: Full(1, 2, 3, 4));
+        var line = LineProperties.Solid(ColorSpec.FromSrgb(0xFF, 0, 0), Length.FromPoints(2));
+        var glow = new EffectList(Glow: new Glow(ColorSpec.FromSrgb(0, 0xFF, 0), Length.FromPoints(4)));
+
+        EffectivePicture nothing = picture.GetEffective();
+        AssertValue(null, SourceLevel.BuiltInDefault, null, nothing.Outline);
+        AssertValue(null, SourceLevel.BuiltInDefault, null, nothing.Effects);
+        Assert.IsNull(picture.FormatOrNull, "Resolving creates no formatting object.");
+
+        // Each group has a level of its own.
+        picture.Format.Line = line;
+        AssertValue(line, SourceLevel.Declared, picture, picture.GetEffective().Outline);
+        AssertValue(null, SourceLevel.BuiltInDefault, null, picture.GetEffective().Effects);
+
+        picture.Format.Effects = glow;
+        EffectivePicture both = picture.GetEffective();
+        AssertValue(line, SourceLevel.Declared, picture, both.Outline);
+        AssertValue(glow, SourceLevel.Declared, picture, both.Effects);
+
+        // An explicit absence is a declared value.
+        picture.Format.Line = new LineProperties(fill: Fill.None);
+        picture.Format.Effects = EffectList.Empty;
+        AssertValue(new LineProperties(fill: Fill.None), SourceLevel.Declared, picture, picture.GetEffective().Outline);
+        AssertValue(EffectList.Empty, SourceLevel.Declared, picture, picture.GetEffective().Effects);
+        AssertValue(line, SourceLevel.Declared, picture, both.Outline);
+    }
+
+    [TestMethod]
+    public void OutlineAndEffects_OfThePlaceholders_DoNotCountYet()
+    {
+        // The chains of chapter 10 (S10.05) will take them from the layout and the master; until then they come from the slide only.
+        var deck = new ShapeDeck();
+        AutoShape master = Add(deck.Master, new AutoShape(), PlaceholderType.Picture, Full(10, 20, 300, 400));
+        PictureFrame layout = Add(deck.Layout, new PictureFrame(), PlaceholderType.Picture);
+        PictureFrame picture = Add(deck.Slide, new PictureFrame(), PlaceholderType.Picture);
+        master.Format.Effects = EffectList.Empty;
+        layout.Format.Line = new LineProperties(width: Length.FromPoints(2));
+
+        EffectivePicture effective = Resolve(picture, layout, master);
+
+        AssertValue(null, SourceLevel.BuiltInDefault, null, effective.Outline);
+        AssertValue(null, SourceLevel.BuiltInDefault, null, effective.Effects);
+        AssertValue(Frame(10, 20, 300, 400), SourceLevel.Master, master, effective.Transform);
     }
 
     [TestMethod]
