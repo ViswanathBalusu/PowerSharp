@@ -47,4 +47,15 @@
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Repairs\RepairFixturePackages.cs" Link="Pptx\Fixtures\RepairFixturePackages.cs" />
   </ItemGroup>
 
+  <!--
+    T10.03.08: the effects round trip. The fixtures of the effects, effect graphs, image effects and image layers are generated text (the catalog), the package that holds them is built in
+    memory with the OPC builder of the test utilities, and the comparison is the minimal semantic one that stands in for the XML semantic diff of S36.03; none uses an internal of the
+    library, so this project compiles the three files that tests/PowerSharp.Tests compiles for its tests of the real readers and writers.
+  -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Tests\Formats\Pptx\DrawingML\RoundTrip\EffectFixtureCatalog.cs" Link="Formatting\Fixtures\EffectFixtureCatalog.cs" />
+    <Compile Include="..\PowerSharp.Tests\Formats\Pptx\DrawingML\RoundTrip\EffectFixturePackage.cs" Link="Formatting\Fixtures\EffectFixturePackage.cs" />
+    <Compile Include="..\PowerSharp.Tests\Formats\Pptx\DrawingML\RoundTrip\EffectSemanticComparer.cs" Link="Formatting\Fixtures\EffectSemanticComparer.cs" />
+  </ItemGroup>
+
 </Project>
