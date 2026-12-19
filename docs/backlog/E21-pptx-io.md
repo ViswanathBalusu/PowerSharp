@@ -448,7 +448,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: todo
 - Estimate: S
-- Depends on: T21.05.03, S36.03
+- Depends on: T21.05.03, S36.03, T21.22.02
 - Spec: FR-PPTX-163
 - Files: corpus/fixtures/variants/, tests/PowerSharp.Conformance/Pptx/VariantRoundTripTests.cs
 - Done when: Team-authored files of every variant round-trip in their own variant without semantic diff.
@@ -500,7 +500,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: todo
 - Estimate: S
-- Depends on: T21.06.02, S21.04
+- Depends on: T21.06.02, S21.04, T21.22.01
 - Spec: FR-PPTX-180
 - Files: corpus/fixtures/conformance/, tests/PowerSharp.Conformance/Pptx/ConformanceReadTests.cs
 - Done when: Pairs of Strict, Transitional and first-edition files saved by PowerPoint from the same source load into models whose DeckView Full outputs are equal.
@@ -790,7 +790,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: M
-- Depends on: T21.11.02, T21.11.03
+- Depends on: T21.11.02, T21.11.03, T21.22.02
 - Spec: FR-PPTX-241
 - Files: corpus/fixtures/repairs/, tests/PowerSharp.Conformance/Pptx/RepairFixtureTests.cs
 - Done when: Each catalog row has a fixture that repairs with its code by default and fails under `RepairPolicy.Strict` where marked (TR-PPTX-010).
@@ -916,7 +916,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: todo
 - Estimate: S
-- Depends on: S32.01
+- Depends on: S32.01, T21.22.01
 - Spec: FR-PPTX-008
 - Files: src/PowerSharp/Formats/Pptx/PptxReader.cs
 - Done when: CFB containers with encryption streams are decrypted into a temporary package in the blob store and read normally.
@@ -1030,7 +1030,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: todo
 - Estimate: S
-- Depends on: S36.03
+- Depends on: S36.03, T21.22.02
 - Spec: TR-PPTX-002
 - Files: tests/PowerSharp.Conformance/Pptx/PptxNormalizations.cs, docs/testing/pptx-normalizations.md
 - Done when: The chapter 36 semantic diff is configured with the PPTX normalizations of TR-PPTX-002, each documented with a reason.
@@ -1195,7 +1195,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: S
-- Depends on: S21.04
+- Depends on: S21.04, T21.22.01
 - Spec: NFR-PPTX-001
 - Files: benchmarks/PowerSharp.Benchmarks/Pptx/LoadBenchmarks.cs
 - Done when: Load time and allocations for the 100-slide deck are measured against the budget.
@@ -1205,7 +1205,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: S
-- Depends on: T21.02.06
+- Depends on: T21.02.06, T21.22.02
 - Spec: NFR-PPTX-002
 - Files: benchmarks/PowerSharp.Benchmarks/Pptx/SaveBenchmarks.cs
 - Done when: Unchanged and one-slide-edited saves are measured against the budgets.
@@ -1215,7 +1215,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: S
-- Depends on: T21.01.06, T21.02.08
+- Depends on: T21.01.06, T21.02.08, T21.22.02
 - Spec: NFR-PPTX-003
 - Files: tests/PowerSharp.Conformance/Pptx/LargeMediaMemoryTests.cs
 - Done when: Loading and saving a generated 1 GB media deck keeps the managed heap under 150 MB.
@@ -1235,7 +1235,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: S
-- Depends on: S21.04
+- Depends on: S21.04, T21.22.02
 - Spec: NFR-PPTX-006
 - Files: tests/PowerSharp.Aot.Smoke/Program.cs
 - Done when: The AOT smoke app loads, edits and saves PPTX, Strict and flat XML with zero AOT and trim warnings.
@@ -1324,3 +1324,44 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Done when: Throughput per core for slide parts is measured against the budget.
 - Tests: The nightly budget check.
 
+### S21.22 — Whole-package load and save
+
+- Status: in-progress
+- Milestone: M1
+- Priority: P0
+- Depends on: S21.01, S21.02, S21.03, S21.04
+- Spec: FR-PPTX-001, FR-PPTX-002, FR-PPTX-003, FR-PPTX-006, FR-PPTX-007, IR-PPTX-002
+- Story: As a developer or agent, I want `Presentation` to open and save PPTX files through the finished part mappers, so that every area is usable and testable on real files.
+- Acceptance criteria:
+  1. The minimal fixtures and the team-authored corpus decks load, save and load again to an equal model.
+  2. An unedited deck saves its parts byte for byte, and no part, relationship or preserved payload is lost.
+
+#### T21.22.01 — Load a package into a presentation
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: M
+- Depends on: T21.04.08, T21.05.01, T21.09.03
+- Spec: FR-PPTX-001, FR-PPTX-006, FR-PPTX-007, FR-PPTX-020, FR-PPTX-021, FR-PPTX-025, IR-PPTX-002
+- Files: src/PowerSharp/Formats/Pptx/PptxFormat.cs, src/PowerSharp/Formats/Pptx/PptxPresentationLoader.cs
+- Done when: `PptxFormat.Read` and its async form build a `Presentation` from the main part, its masters, layouts, slides, notes, handout master, settings and property parts in the repair order of chapter 21, with slides linked to their layout and notes, unknown parts preserved, the package kept open per D-155, and cancellation, progress and limits honoured.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/PptxPresentationLoaderTests.cs loads the minimal, strict, repair and corpus decks and checks the model, the links, the diagnostics and cancellation.
+
+#### T21.22.02 — Save a presentation to a package
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: M
+- Depends on: T21.22.01, T21.05.02
+- Spec: FR-PPTX-002, FR-PPTX-003, FR-PPTX-005, FR-PPTX-006, FR-PPTX-007
+- Files: src/PowerSharp/Formats/Pptx/PptxFormat.cs, src/PowerSharp/Formats/Pptx/PptxPresentationSaver.cs
+- Done when: `PptxFormat.Write` and its async form plan the dirty parts, write changed parts through their mappers, copy the others verbatim and apply the variant and macro policy; a new presentation saves to a package that loads again.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/PptxPresentationSaverTests.cs covers unedited, edited and new decks, every variant, saving over the loaded file and a failing target.
+
+#### T21.22.03 — Registration of the area mappers
+
+- Status: todo
+- Estimate: S
+- Depends on: T21.22.02
+- Spec: FR-PPTX-021, FR-PPTX-026
+- Files: src/PowerSharp/Formats/Pptx/PptxElementHandlers.cs
+- Done when: One static table registers the finished geometry, transform, fill, line, 3D, picture, table, text, math and ink mappers for loading and saving; an architecture test fails when a mapper in `Formats/Pptx` is neither registered nor listed with the task that will register it.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/AreaMapperRegistrationTests.cs loads and saves one deck per area.

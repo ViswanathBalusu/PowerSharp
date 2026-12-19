@@ -284,7 +284,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: S
-- Depends on: T10.03.03, T10.03.06
+- Depends on: T10.03.03, T10.03.06, T21.22.03
 - Spec: TR-FMT-001
 - Files: tests/PowerSharp.Conformance/Formatting/EffectRoundTripTests.cs
 - Done when: Every effect, DAG and image-layer fixture round-trips with no semantic diff in the S36.03 harness.
@@ -326,7 +326,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: M
-- Depends on: T10.04.02, T10.01.05
+- Depends on: T10.04.02, T10.01.05, T21.22.03
 - Spec: SR-FMT-100, SR-FMT-101, SR-FMT-102, SR-FMT-103, SR-FMT-104, SR-FMT-105
 - Files: src/PowerSharp/Formats/Pptx/DrawingML/ThreeDReader.cs, src/PowerSharp/Formats/Pptx/DrawingML/ThreeDWriter.cs
 - Done when: `a:scene3d` and `a:sp3d` map in shape, group, body and theme-style containers with all attributes and defaults.
