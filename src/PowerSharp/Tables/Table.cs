@@ -24,11 +24,11 @@ namespace PowerSharp.Tables;
 /// frame, as for every other shape; columns, rows and cells keep their own.
 /// </para>
 /// <para>
-/// The other members of spec 13 section 3.3 are added by the tasks that own them: <c>GetMergeArea</c> (T13.01.02), <c>Style</c> (T13.01.08), the structural edits and
-/// the text helpers (S13.05, S13.06) and the effective formats (S13.04). <c>ShapeCollection.AddTable</c> and <c>InsertTable</c> create tables (T13.05.01).
+/// The other members of spec 13 section 3.3 are added by the tasks that own them: <c>Style</c> (T13.01.08), the structural edits and the text helpers
+/// (S13.05, S13.06) and the effective formats (S13.04). <see cref="GetMergeArea"/> answers for the merged areas (T13.01.02, <c>Table.Merge.cs</c>). <c>ShapeCollection.AddTable</c> and <c>InsertTable</c> create tables (T13.05.01).
 /// </para>
 /// </remarks>
-public sealed class Table : GraphicFrame
+public sealed partial class Table : GraphicFrame
 {
     private TableOptions _options;
     private Fill? _background;

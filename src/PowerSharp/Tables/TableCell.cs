@@ -2,6 +2,7 @@
 
 using System;
 using System.Globalization;
+using System.Threading;
 using PowerSharp.Packaging.Namespaces;
 
 namespace PowerSharp.Tables;
@@ -15,9 +16,12 @@ namespace PowerSharp.Tables;
 /// A cell is owned by its <see cref="TableRow"/>: it is inserted, moved and deleted with its row or column, never alone.
 /// </para>
 /// <para>
-/// The other members of spec 13 section 3.3 are added by the tasks that own them: the spans, the continuation flags and the merge origin
-/// (T13.01.02), <c>Format</c> (T13.01.03) and <c>TextBody</c> (chapter 11). Until the text body is attached, the <c>a:txBody</c> element of a cell that was
-/// read from a file is kept in <see cref="ModelNode.Preserved"/> and written back as it was read.
+/// The spans, the continuation flags and the merge origin are what the cell declares about merging (FR-TBL-020); <see cref="Table.GetMergeArea"/> gives the
+/// checked answer. A merged area changes these and nothing else of its cells: each cell keeps its own <see cref="Format"/> and text (FR-TBL-029).
+/// </para>
+/// <para>
+/// <c>TextBody</c> is added by chapter 11. Until the text body is attached, the <c>a:txBody</c> element of a cell that was read from a file is kept in
+/// <see cref="ModelNode.Preserved"/> and written back as it was read.
 /// </para>
 /// </remarks>
 public sealed class TableCell : ModelNode, IGridItem
@@ -26,6 +30,8 @@ public sealed class TableCell : ModelNode, IGridItem
     private const string DrawingMl = "http://schemas.openxmlformats.org/drawingml/2006/main";
 
     private string? _cellId;
+    private CellMergeState _merge;
+    private CellFormat? _format;
     private int _storedPosition;
 
     /// <summary>Initializes a detached cell without an identifier or content.</summary>
@@ -46,8 +52,70 @@ public sealed class TableCell : ModelNode, IGridItem
         internal set => ModelProperty.Set(this, ref _cellId, value);
     }
 
+    /// <summary>
+    /// Gets the number of rows of the merged area that the cell starts (<c>a:tc@rowSpan</c>), or 1 for a cell that does not start one, including a continuation
+    /// (FR-TBL-020). It is what the cell declares: <see cref="Table.GetMergeArea"/> says whether the area is complete.
+    /// </summary>
+    public int RowSpan => _merge.IsContinuation ? 1 : _merge.RowSpan;
+
+    /// <summary>
+    /// Gets the number of columns of the merged area that the cell starts (<c>a:tc@gridSpan</c>), or 1 for a cell that does not start one, including a
+    /// continuation (FR-TBL-020).
+    /// </summary>
+    public int ColumnSpan => _merge.IsContinuation ? 1 : _merge.ColumnSpan;
+
+    /// <summary>Gets a value indicating whether the cell continues a merged area from the cell to its left (<c>a:tc@hMerge</c>, FR-TBL-020).</summary>
+    public bool IsHorizontalContinuation => _merge.HorizontalContinuation;
+
+    /// <summary>Gets a value indicating whether the cell continues a merged area from the cell above (<c>a:tc@vMerge</c>, FR-TBL-020).</summary>
+    public bool IsVerticalContinuation => _merge.VerticalContinuation;
+
+    /// <summary>Gets a value indicating whether the cell is the top-left cell of a merged area: it is not a continuation and spans more than one row or column.</summary>
+    public bool IsMergeOrigin => _merge.IsOrigin;
+
+    /// <summary>
+    /// Gets the cell that carries the content of the merged area that contains this cell: the origin for a continuation, and the cell itself for the origin, for a
+    /// cell that is not merged, for a continuation that no complete area covers, and for a cell that is not in a table (FR-TBL-029, FR-TBL-086).
+    /// </summary>
+    public TableCell MergeOrigin
+    {
+        get
+        {
+            TableRow? row = Row;
+            if (!_merge.IsContinuation || row?.Table is not { } table || row.Index < 0)
+            {
+                return this;
+            }
+
+            return MergeMap.Find(table, row.Index, ColumnIndex) is { } area ? table[area.Row, area.Column] : this;
+        }
+    }
+
+    /// <summary>
+    /// Gets the declared formatting of the cell (<c>a:tcPr</c>, FR-TBL-040 to FR-TBL-046). The cell owns it for its whole life: it is created the first time it is
+    /// read, so a caller can always write <c>cell.Format.Fill = …</c>.
+    /// </summary>
+    public CellFormat Format => CellFormat.GetOrCreate(this, ref _format);
+
+    /// <summary>Gets the formatting if it was created, without creating it; a writer uses it to leave out an empty <c>a:tcPr</c> that the file did not have.</summary>
+    internal CellFormat? FormatOrNull => Volatile.Read(ref _format);
+
+    /// <summary>Gets what the cell declares about merging.</summary>
+    internal CellMergeState MergeState => _merge;
+
     /// <summary>Gets the row that owns the cell, or <see langword="null"/>.</summary>
     internal TableRow? Row => Parent as TableRow;
+
+    /// <summary>
+    /// Sets what the cell declares about merging as one change. A reader brings the markup of a file as it is, also when it is inconsistent; the merge areas of
+    /// <see cref="MergeMap"/> are the code that keeps it consistent.
+    /// </summary>
+    /// <param name="state">The new state.</param>
+    /// <returns><see langword="true"/> when the state changed.</returns>
+    internal bool SetMergeState(CellMergeState state)
+    {
+        return ModelProperty.Set(this, ref _merge, state);
+    }
 
     /// <summary>
     /// Gets or sets the <c>a:txBody</c> element of the cell as read, one of the payloads of <see cref="ModelNode.Preserved"/>, or <see langword="null"/> when

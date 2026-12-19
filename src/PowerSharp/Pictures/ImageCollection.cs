@@ -365,6 +365,9 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
                         var frame = (PictureFrame)usage.Node;
                         frame.Fill = ImageHandles.Replace(frame.Fill, old, replacement);
                         break;
+                    case ImageUsageKind.ShapeFill when usage.Node is TableCell cell:
+                        cell.Format.Fill = cell.Format.Fill is { } cellFill ? ImageHandles.Replace(cellFill, old, replacement) : null;
+                        break;
                     case ImageUsageKind.ShapeFill when usage.Node is Table table:
                         table.Background = table.Background is { } fill ? ImageHandles.Replace(fill, old, replacement) : null;
                         table.Effects = ImageHandles.Replace(table.Effects, old, replacement);
@@ -992,6 +995,14 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
                 {
                     ImageHandles.Collect(table.Background, table, ImageUsageKind.ShapeFill, uses);
                     ImageHandles.Collect(table.Effects, table, ImageUsageKind.ShapeFill, uses);
+
+                    foreach (TableRow row in table.Rows)
+                    {
+                        foreach (TableCell cell in row.Cells)
+                        {
+                            ImageHandles.Collect(cell.FormatOrNull?.Fill, cell, ImageUsageKind.ShapeFill, uses);
+                        }
+                    }
                 }
             }
 
