@@ -67,7 +67,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.01.04 — Table reader
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T13.01.02, T09.02.03
 - Spec: SR-TBL-001, SR-TBL-002, SR-TBL-003, SR-TBL-004, SR-TBL-006, SR-TBL-007, SR-TBL-008, FR-TBL-005, FR-TBL-006, FR-TBL-007, FR-TBL-010
@@ -77,7 +77,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.01.05 — Cell properties reader and writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T13.01.03, T10.02.03, T10.01.05
 - Spec: SR-TBL-020, SR-TBL-021, SR-TBL-022, SR-TBL-023

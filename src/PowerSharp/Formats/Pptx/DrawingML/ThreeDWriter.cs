@@ -186,7 +186,7 @@ internal static class ThreeDWriter
         End(writer, details, ThreeDReader.CameraName);
     }
 
-    private static void WriteLightRig(PptxXmlWriter writer, LightRig3D rig, ThreeDReadDetails details, string prefix)
+    internal static void WriteLightRig(PptxXmlWriter writer, LightRig3D rig, ThreeDReadDetails details, string prefix)
     {
         writer.StartElement(prefix, ThreeDReader.LightRigName, s_lightRigOrder);
         string? rigToken = (uint)rig.Rig < (uint)LightRigTypeTokens.Count ? LightRigTypeTokens.GetToken(rig.Rig) : rig.RawRigToken;
@@ -255,7 +255,7 @@ internal static class ThreeDWriter
 
     // ---- shape -------------------------------------------------------------------------------------------------------------------------
 
-    private static void WriteBevel(PptxXmlWriter writer, string name, Bevel3D bevel, ThreeDReadDetails details, string prefix)
+    internal static void WriteBevel(PptxXmlWriter writer, string name, Bevel3D bevel, ThreeDReadDetails details, string prefix)
     {
         writer.StartElement(prefix, name, s_bevelOrder);
         if (bevel.Width is { } width)

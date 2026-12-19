@@ -420,8 +420,8 @@ internal static class ThreeDReader
         return new Camera3D(preset, fieldOfView, zoom, rotation, rawPreset);
     }
 
-    // CT_LightRig: rig and dir (both required); the child a:rot (SR-FMT-102).
-    private static LightRig3D ReadLightRig(PptxReadContext context, PptxPartReader reader, PptxValueReader values, ThreeDReadDetails.Builder details)
+    // CT_LightRig: rig and dir (both required); the child a:rot (SR-FMT-102). Also the a:lightRig of a:cell3D (SR-TBL-022).
+    internal static LightRig3D ReadLightRig(PptxReadContext context, PptxPartReader reader, PptxValueReader values, ThreeDReadDetails.Builder details)
     {
         LightRigType rig = LightRigType.Unknown;
         string? rawRig = null;
@@ -576,8 +576,8 @@ internal static class ThreeDReader
 
     // ---- shape -------------------------------------------------------------------------------------------------------------------------
 
-    // CT_Bevel: w and h (ST_PositiveCoordinate), prst (ST_BevelPresetType); no children (SR-FMT-104). The element is a:bevelT or a:bevelB.
-    private static Bevel3D ReadBevel(PptxReadContext context, PptxPartReader reader, PptxValueReader values, ThreeDReadDetails.Builder details)
+    // CT_Bevel: w and h (ST_PositiveCoordinate), prst (ST_BevelPresetType); no children (SR-FMT-104). The element is a:bevelT, a:bevelB, or the a:bevel of a:cell3D (SR-TBL-022).
+    internal static Bevel3D ReadBevel(PptxReadContext context, PptxPartReader reader, PptxValueReader values, ThreeDReadDetails.Builder details)
     {
         Length? width = ReadOptionalCoordinate(reader, values, "w", CoordinateType.PositiveCoordinate);
         Length? height = ReadOptionalCoordinate(reader, values, "h", CoordinateType.PositiveCoordinate);
