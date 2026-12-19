@@ -241,16 +241,21 @@ internal static class ImageHandles
     /// <returns>The new properties; equal to <paramref name="properties"/> when they do not refer to the image.</returns>
     internal static BackgroundProperties Replace(BackgroundProperties properties, ImageReference old, ImageReference replacement)
     {
-        EffectProperties? effects = properties.Effects;
-        if (effects is EffectList { FillOverlay: { } overlay } list)
-        {
-            effects = list with { FillOverlay = overlay with { Fill = Replace(overlay.Fill, old, replacement) } };
-        }
-        else if (effects is EffectDag dag)
-        {
-            effects = Replace(dag, old, replacement);
-        }
+        return properties with { Fill = Replace(properties.Fill, old, replacement), Effects = Replace(properties.Effects, old, replacement) };
+    }
 
-        return properties with { Fill = Replace(properties.Fill, old, replacement), Effects = effects };
+    /// <summary>Replaces an image in the fill overlay of an effect list or in an effect graph.</summary>
+    /// <param name="effects">The effects, or <see langword="null"/>.</param>
+    /// <param name="old">A handle of the image to replace.</param>
+    /// <param name="replacement">The handle to use instead.</param>
+    /// <returns>The new effects; equal to <paramref name="effects"/> when they do not refer to the image.</returns>
+    internal static EffectProperties? Replace(EffectProperties? effects, ImageReference old, ImageReference replacement)
+    {
+        return effects switch
+        {
+            EffectList { FillOverlay: { } overlay } list => list with { FillOverlay = overlay with { Fill = Replace(overlay.Fill, old, replacement) } },
+            EffectDag dag => Replace(dag, old, replacement),
+            _ => effects,
+        };
     }
 }

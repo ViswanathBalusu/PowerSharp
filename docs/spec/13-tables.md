@@ -669,4 +669,5 @@ The generic rule PSL3812 (table without a header row, [38](38-ai-agent-interface
 7. Default row height and default width of new tables (section 6.11). Proposed: 370,840 EMU and slide width minus 2 inches. Decides: E13.
 8. Writing full built-in style definitions into the table styles part (FR-TBL-064). Proposed: yes, matching PowerPoint. Decides: E13.
 9. Paragraph separation when merging cells' text (FR-TBL-024). Proposed: paragraphs appended as-is. Decides: E13 by comparing with PowerPoint.
+10. Table model, found by T13.01.01. The limits disagree: section 8 says 200,000 cells, 10,000 rows and 1,000 columns, chapter 05 and ResourceLimits.MaxTableCells say 100,000 cells and nothing else; the model enforces none, and the reader of T13.01.04 follows chapter 05 until this is settled. Unknown content of a:tbl and a:tblPr has no place in section 3.3, since Table.Preserved belongs to the graphic frame. Section 6.1 does not cover an invalid column width or row height, which the model refuses, so the reader must repair them first. A table without rows or columns may be read but not created.
 

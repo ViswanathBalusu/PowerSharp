@@ -10378,3 +10378,56 @@ static PowerSharp.Localization.XliffExtensions.ImportXliff(this PowerSharp.Prese
 static PowerSharp.Localization.XliffImportOptions.Default.get -> PowerSharp.Localization.XliffImportOptions!
 static PowerSharp.Localization.XliffImportOptions.operator !=(PowerSharp.Localization.XliffImportOptions? left, PowerSharp.Localization.XliffImportOptions? right) -> bool
 static PowerSharp.Localization.XliffImportOptions.operator ==(PowerSharp.Localization.XliffImportOptions? left, PowerSharp.Localization.XliffImportOptions? right) -> bool
+PowerSharp.Tables.Table
+PowerSharp.Tables.Table.Background.get -> PowerSharp.Formatting.Fill?
+PowerSharp.Tables.Table.Background.set -> void
+PowerSharp.Tables.Table.Columns.get -> PowerSharp.Tables.TableColumnCollection!
+PowerSharp.Tables.Table.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.Tables.Table.Effects.set -> void
+PowerSharp.Tables.Table.Options.get -> PowerSharp.Tables.TableOptions
+PowerSharp.Tables.Table.Options.set -> void
+PowerSharp.Tables.Table.Rows.get -> PowerSharp.Tables.TableRowCollection!
+PowerSharp.Tables.Table.this[int row, int column].get -> PowerSharp.Tables.TableCell!
+PowerSharp.Tables.TableCell
+PowerSharp.Tables.TableCell.CellId.get -> string?
+PowerSharp.Tables.TableCell.ColumnIndex.get -> int
+PowerSharp.Tables.TableCell.RowIndex.get -> int
+PowerSharp.Tables.TableColumn
+PowerSharp.Tables.TableColumn.Cells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableCell!>!
+PowerSharp.Tables.TableColumn.ColumnId.get -> uint?
+PowerSharp.Tables.TableColumn.Index.get -> int
+PowerSharp.Tables.TableColumn.Width.get -> PowerSharp.Primitives.Length
+PowerSharp.Tables.TableColumn.Width.set -> void
+PowerSharp.Tables.TableColumnCollection
+PowerSharp.Tables.TableOptions
+PowerSharp.Tables.TableOptions.BandedColumns.get -> bool
+PowerSharp.Tables.TableOptions.BandedColumns.init -> void
+PowerSharp.Tables.TableOptions.BandedRows.get -> bool
+PowerSharp.Tables.TableOptions.BandedRows.init -> void
+PowerSharp.Tables.TableOptions.Deconstruct(out bool FirstRow, out bool FirstColumn, out bool LastRow, out bool LastColumn, out bool BandedRows, out bool BandedColumns, out bool RightToLeft) -> void
+PowerSharp.Tables.TableOptions.Equals(PowerSharp.Tables.TableOptions other) -> bool
+PowerSharp.Tables.TableOptions.FirstColumn.get -> bool
+PowerSharp.Tables.TableOptions.FirstColumn.init -> void
+PowerSharp.Tables.TableOptions.FirstRow.get -> bool
+PowerSharp.Tables.TableOptions.FirstRow.init -> void
+PowerSharp.Tables.TableOptions.LastColumn.get -> bool
+PowerSharp.Tables.TableOptions.LastColumn.init -> void
+PowerSharp.Tables.TableOptions.LastRow.get -> bool
+PowerSharp.Tables.TableOptions.LastRow.init -> void
+PowerSharp.Tables.TableOptions.RightToLeft.get -> bool
+PowerSharp.Tables.TableOptions.RightToLeft.init -> void
+PowerSharp.Tables.TableOptions.TableOptions() -> void
+PowerSharp.Tables.TableOptions.TableOptions(bool FirstRow, bool FirstColumn, bool LastRow, bool LastColumn, bool BandedRows, bool BandedColumns, bool RightToLeft) -> void
+PowerSharp.Tables.TableRow
+PowerSharp.Tables.TableRow.Cells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableCell!>!
+PowerSharp.Tables.TableRow.Height.get -> PowerSharp.Primitives.Length
+PowerSharp.Tables.TableRow.Height.set -> void
+PowerSharp.Tables.TableRow.Index.get -> int
+PowerSharp.Tables.TableRow.RowId.get -> uint?
+PowerSharp.Tables.TableRowCollection
+override PowerSharp.Tables.Table.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Tables.TableOptions.GetHashCode() -> int
+static PowerSharp.Tables.TableOptions.operator !=(PowerSharp.Tables.TableOptions left, PowerSharp.Tables.TableOptions right) -> bool
+static PowerSharp.Tables.TableOptions.operator ==(PowerSharp.Tables.TableOptions left, PowerSharp.Tables.TableOptions right) -> bool
+~override PowerSharp.Tables.TableOptions.Equals(object obj) -> bool
+~override PowerSharp.Tables.TableOptions.ToString() -> string

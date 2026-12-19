@@ -15,6 +15,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Pictures;
 
@@ -363,6 +364,10 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
                     case ImageUsageKind.Picture:
                         var frame = (PictureFrame)usage.Node;
                         frame.Fill = ImageHandles.Replace(frame.Fill, old, replacement);
+                        break;
+                    case ImageUsageKind.ShapeFill when usage.Node is Table table:
+                        table.Background = table.Background is { } fill ? ImageHandles.Replace(fill, old, replacement) : null;
+                        table.Effects = ImageHandles.Replace(table.Effects, old, replacement);
                         break;
                     case ImageUsageKind.ShapeFill:
                         var shape = (Shape)usage.Node;
@@ -983,6 +988,11 @@ public sealed class ImageCollection : IReadOnlyList<PresentationImage>
                 }
 
                 ImageHandles.Collect(GetFormatFill(shape), shape, ImageUsageKind.ShapeFill, uses);
+                if (shape is Table table)
+                {
+                    ImageHandles.Collect(table.Background, table, ImageUsageKind.ShapeFill, uses);
+                    ImageHandles.Collect(table.Effects, table, ImageUsageKind.ShapeFill, uses);
+                }
             }
 
             foreach ((ImageReference, ImageUsage) use in uses)
