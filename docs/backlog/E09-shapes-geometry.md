@@ -1868,3 +1868,35 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Files: docs/agents/operations/shapes.md
 - Done when: Every shape operation, error code and lint rule is described for agents with examples, and the generated `llms-full.txt` includes it.
 - Tests: The docs build checks that every operation schema has a matching documentation section.
+
+### S09.28 — Geometry and text on shapes
+
+- Status: in-progress
+- Milestone: M1
+- Priority: P0
+- Depends on: S09.01, S09.03, S11.01
+- Spec: IR-SHP-001, FR-SHP-002, FR-TXT-009
+- Story: As a developer or agent, I want the geometry and the text of a shape as members of the shape, so that what a file holds can be read, changed and checked through the model.
+- Acceptance criteria:
+  1. `AutoShape` and `Connector` expose the members of chapter 09 §3.4 for geometry and text, with undo and change tracking.
+  2. No geometry is kept in a table beside the model.
+
+#### T09.28.01 — Geometry member of auto shapes and connectors
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: S
+- Depends on: T09.03.06, T09.04.02, T09.05.01
+- Spec: IR-SHP-001, FR-SHP-002
+- Files: src/PowerSharp/Shapes/AutoShape.Geometry.cs, src/PowerSharp/Shapes/Connector.Geometry.cs, src/PowerSharp/Formats/Pptx/Shapes/PresetGeometryReader.cs
+- Done when: `Geometry` exists on auto shapes (null means inherited or a rectangle) and connectors, is journaled and cloned with its shape, and the PPTX geometry readers and writers use it in place of their side table.
+- Tests: tests/PowerSharp.Tests/Shapes/ShapeGeometryMemberTests.cs covers set, undo, clone and a read and write of both geometry kinds.
+
+#### T09.28.02 — Text body of auto shapes
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: S
+- Depends on: T11.01.08
+- Spec: FR-SHP-002, FR-TXT-009
+- Files: src/PowerSharp/Shapes/AutoShape.TextBody.cs
+- Done when: `AutoShape.TextBody` and `EnsureTextBody` implement the owner contract of T11.01.08, and the code that looks for text owners (refs, DeckView, outline, hyperlinks, statistics, XLIFF, title and alternative-text checks) finds the text of auto shapes and text boxes.
+- Tests: tests/PowerSharp.Tests/Shapes/AutoShapeTextBodyTests.cs covers creation, ownership, undo, clone and one case per consumer.

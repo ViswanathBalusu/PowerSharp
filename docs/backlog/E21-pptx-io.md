@@ -1360,7 +1360,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: todo
 - Estimate: S
-- Depends on: T21.22.02
+- Depends on: T21.22.02, T09.28.01, T09.28.02
 - Spec: FR-PPTX-021, FR-PPTX-026
 - Files: src/PowerSharp/Formats/Pptx/PptxElementHandlers.cs
 - Done when: One static table registers the finished geometry, transform, fill, line, 3D, picture, table, text, math and ink mappers for loading and saving; an architecture test fails when a mapper in `Formats/Pptx` is neither registered nor listed with the task that will register it.
