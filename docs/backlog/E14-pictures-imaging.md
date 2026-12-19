@@ -748,7 +748,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Milestone: M1
 - Priority: P0
 - Depends on: S14.01, S05.04
-- Spec: FR-IMG-040, FR-IMG-047..050, FR-IMG-052, FR-IMG-071..072, FR-IMG-074..075
+- Spec: FR-IMG-040, FR-IMG-047..050, FR-IMG-052, FR-IMG-071..072, FR-IMG-074..075, FR-IMG-047, FR-IMG-049, FR-TXT-063
 - Story: As a content-processing developer, I want to list, extract, replace and import images across decks and to control linked pictures, so that I can audit and reuse pictures without duplicates and nothing is fetched behind my back.
 - Acceptance criteria:
   1. `Presentation.Images` order is deterministic and stable across saves.
@@ -768,7 +768,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.02 — Extraction and replacement APIs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T14.10.01
 - Spec: FR-IMG-048..050
@@ -807,6 +807,16 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Files: src/PowerSharp/Pictures/LinkedImageEmbedder.cs
 - Done when: `EmbedLinkedImage` and `EmbedLinkedImages` resolve through the chapter 05 resolver with the presentation location as base URI, sniff and add the bytes, set `Blip.Image`, keep or clear the link, and return per-image results with PS1405 for failures.
 - Tests: tests/PowerSharp.Tests/Pictures/LinkedImageEmbedderTests.cs with a fake resolver (success, denial, not found) and `keepLink` both ways.
+
+#### T14.10.06 — Bullet images in the image usages
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: S
+- Depends on: T14.10.01, T11.29.01
+- Spec: FR-IMG-047, FR-IMG-049, FR-TXT-063
+- Files: src/PowerSharp/Pictures/ImageUsageTracker.cs, src/PowerSharp/Pictures/ImageUsageKind.cs, src/PowerSharp/RichText/BulletImages.cs
+- Done when: Images of picture bullets in shapes, placeholders, table cells, master text styles and the default text style are listed as usages, are replaced by `ReplaceEverywhere`, and are never removed as unused.
+- Tests: tests/PowerSharp.Tests/Pictures/BulletImageUsageTests.cs has a case for each owner, with replacing, removing and undo.
 
 ### S14.11 — Later-priority decoders (AVIF, JPEG XL, HEIC, JPEG XR, PICT)
 
