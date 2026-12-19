@@ -3,7 +3,6 @@
 // tests/PowerSharp.Tests, which regenerates the deck in process, checks it against the manifest and compares its expansions with the library's table.
 
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using PowerSharp.Testing.Builders;
 
@@ -13,7 +12,7 @@ namespace PowerSharp.CorpusDecks;
 internal static class PresetShadowDeck
 {
     /// <summary>The path of the manifest below the repository root.</summary>
-    public const string ManifestPath = "corpus/visual/formatting/manifest.json";
+    public const string ManifestPath = DeckManifest.ManifestPath;
 
     /// <summary>The file name of the deck.</summary>
     public const string FileName = "preset-shadows.pptx";
@@ -100,29 +99,18 @@ internal static class PresetShadowDeck
         return builder.Build();
     }
 
-    /// <summary>Builds the manifest of a deck.</summary>
+    /// <summary>Updates the entry of the deck in the manifest, which other decks share.</summary>
+    /// <param name="manifest">The current text of the manifest, or an empty string.</param>
     /// <param name="deck">The bytes of the deck.</param>
     /// <returns>The JSON text, with LF line ends.</returns>
-    public static string BuildManifest(byte[] deck)
+    public static string UpdateManifest(string manifest, byte[] deck)
     {
-        ArgumentNullException.ThrowIfNull(deck);
-        return "{\n"
-            + "  \"schema\": 1,\n"
-            + "  \"generator\": \"tools/corpus-decks/GeneratePresetShadowDeck.cs\",\n"
-            + "  \"description\": \"Decks of spec 10 that are made by the generator and not committed (FR-TST-040). Regenerate with: dotnet run tools/corpus-decks/GeneratePresetShadowDeck.cs -- --out <dir>.\",\n"
-            + "  \"files\": [\n"
-            + "    {\n"
-            + "      \"name\": \"" + FileName + "\",\n"
-            + "      \"format\": \"pptx\",\n"
-            + "      \"size\": " + deck.Length.ToString(CultureInfo.InvariantCulture) + ",\n"
-            + "      \"sha256\": \"" + Convert.ToHexStringLower(SHA256.HashData(deck)) + "\",\n"
-            + "      \"author\": \"PowerSharp team\",\n"
-            + "      \"license\": \"MIT\",\n"
-            + "      \"purpose\": \"Each of the 20 a:prstShdw presets beside the a:outerShdw elements it expands to (T10.03.07, FR-FMT-123)\",\n"
-            + "      \"renderedWith\": \"PowerPoint 16.0 build 20625, 32-bit, Office Home & Business 2019\"\n"
-            + "    }\n"
-            + "  ]\n"
-            + "}\n";
+        return DeckManifest.Update(
+            manifest,
+            FileName,
+            "tools/corpus-decks/GeneratePresetShadowDeck.cs",
+            deck,
+            "Each of the 20 a:prstShdw presets beside the a:outerShdw elements it expands to (T10.03.07, FR-FMT-123)");
     }
 
     /// <summary>The command line of <c>tools/corpus-decks/GeneratePresetShadowDeck.cs</c>.</summary>
@@ -172,9 +160,9 @@ internal static class PresetShadowDeck
             output.WriteLine("Wrote " + FileName + " to " + outDirectory);
         }
 
-        string manifest = BuildManifest(deck);
         string manifestFile = Path.Combine(root, ManifestPath);
         string current = File.Exists(manifestFile) ? File.ReadAllText(manifestFile).Replace("\r\n", "\n", StringComparison.Ordinal) : string.Empty;
+        string manifest = UpdateManifest(current, deck);
         if (string.Equals(current, manifest, StringComparison.Ordinal))
         {
             output.WriteLine(manifestFile + " is up to date.");

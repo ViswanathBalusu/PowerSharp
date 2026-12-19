@@ -1,10 +1,21 @@
 {
   "schema": 1,
-  "generator": "tools/corpus-decks/GeneratePresetShadowDeck.cs",
-  "description": "Decks of spec 10 that are made by the generator and not committed (FR-TST-040). Regenerate with: dotnet run tools/corpus-decks/GeneratePresetShadowDeck.cs -- --out <dir>.",
+  "description": "Decks of spec 10 that are made by their generators and not committed (FR-TST-040). Regenerate with: dotnet run <generator> -- --out <dir>.",
   "files": [
     {
+      "name": "camera-presets.pptx",
+      "generator": "tools/corpus-decks/GenerateCameraPresetDeck.cs",
+      "format": "pptx",
+      "size": 622660,
+      "sha256": "41f35b271c74de01b5f9eca5fbba58f3c046d993e343341b079aebeaa493f410",
+      "author": "PowerSharp team",
+      "license": "MIT",
+      "purpose": "One slide per camera preset with marker discs in the planes z = 0 and z = 60 pt, from which CameraPresets was measured (T10.04.04, FR-FMT-185)",
+      "renderedWith": "PowerPoint 16.0 build 20625, 32-bit, Office Home & Business 2019"
+    },
+    {
       "name": "preset-shadows.pptx",
+      "generator": "tools/corpus-decks/GeneratePresetShadowDeck.cs",
       "format": "pptx",
       "size": 173963,
       "sha256": "1f1004c958443d233ffea6ebe61c85aaa72080f30c9847a99ff44ce1f5826449",

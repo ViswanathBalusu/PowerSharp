@@ -182,7 +182,7 @@ public sealed class PresetShadowTableTests
     {
         string committed = File.ReadAllText(RepositoryFiles.Path(PresetShadowDeck.ManifestPath)).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.AreEqual(committed, PresetShadowDeck.BuildManifest(PresetShadowDeck.Generate()), "Run tools/corpus-decks/GeneratePresetShadowDeck.cs and commit the manifest.");
+        Assert.AreEqual(committed, PresetShadowDeck.UpdateManifest(committed, PresetShadowDeck.Generate()), "Run tools/corpus-decks/GeneratePresetShadowDeck.cs and commit the manifest.");
     }
 
     // The right half of the deck is what PowerPoint drew like the presets on the left; the table must give the same attributes.

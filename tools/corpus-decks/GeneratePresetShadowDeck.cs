@@ -20,6 +20,7 @@
 #:property ImplicitUsings=enable
 #:project ../../tests/PowerSharp.TestUtilities/PowerSharp.TestUtilities.csproj
 #:include PresetShadowDeck.cs
+#:include DeckManifest.cs
 using PowerSharp.CorpusDecks;
 
 return PresetShadowDeck.Run(args, Console.Out, Console.Error);

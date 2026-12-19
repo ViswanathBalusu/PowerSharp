@@ -334,11 +334,11 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.04 — Camera preset definitions
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T10.04.01
 - Spec: FR-FMT-185
-- Files: src/PowerSharp/Formatting/ThreeD/CameraPresets.data.cs, corpus/visual/formatting/camera-presets.pptx
+- Files: src/PowerSharp/Formatting/ThreeD/CameraPresets.data.cs, tools/corpus-decks/GenerateCameraPresetDeck.cs, corpus/visual/formatting/manifest.json
 - Done when: All 62 presets have team-authored rotation, projection kind and default field of view derived from renders of a team-made deck.
 - Tests: tests/PowerSharp.Tests/Formatting/ThreeD/CameraPresetTests.cs checks completeness and that rotations are normalized.
 

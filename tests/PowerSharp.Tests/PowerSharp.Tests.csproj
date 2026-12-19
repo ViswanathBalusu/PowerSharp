@@ -27,6 +27,22 @@
     <Compile Include="..\..\tools\corpus-decks\PresetShadowDeck.cs" Link="Formatting\Effects\PresetShadowDeck.cs" />
   </ItemGroup>
 
+  <!--
+    The same for tools/corpus-decks/GenerateCameraPresetDeck.cs (T10.04.04), and the manifest code that both generators share.
+  -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\corpus-decks\CameraPresetDeck.cs" Link="Formatting\ThreeD\CameraPresetDeck.cs" />
+    <Compile Include="..\..\tools\corpus-decks\DeckManifest.cs" Link="Formatting\DeckManifest.cs" />
+  </ItemGroup>
+
+  <!--
+    T07.02.07: the golden placeholder bindings (the Conformance project owns the golden file; it has no code that can read the internal part readers, FR-TST-010, so the fixture test
+    runs here, where the readers are visible). The decks the golden file describes are corpus files, selected with Corpus.Query; they are not in git.
+  -->
+  <ItemGroup>
+    <None Include="..\PowerSharp.Conformance\DocumentModel\placeholder-bindings.json" Link="Fixtures\Placeholders\placeholder-bindings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

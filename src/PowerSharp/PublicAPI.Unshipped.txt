@@ -10259,3 +10259,19 @@ override PowerSharp.Pictures.ImageSettings.GetHashCode() -> int
 override PowerSharp.Pictures.ImageSettings.ToString() -> string!
 static PowerSharp.Pictures.ImageSettings.operator !=(PowerSharp.Pictures.ImageSettings? left, PowerSharp.Pictures.ImageSettings? right) -> bool
 static PowerSharp.Pictures.ImageSettings.operator ==(PowerSharp.Pictures.ImageSettings? left, PowerSharp.Pictures.ImageSettings? right) -> bool
+PowerSharp.Formatting.CameraPresetDefinition
+PowerSharp.Formatting.CameraPresetDefinition.DepthScale.get -> double
+PowerSharp.Formatting.CameraPresetDefinition.FieldOfView.get -> PowerSharp.Primitives.Angle
+PowerSharp.Formatting.CameraPresetDefinition.Projection.get -> PowerSharp.Formatting.CameraProjection
+PowerSharp.Formatting.CameraPresetDefinition.Rotation.get -> PowerSharp.Formatting.Rotation3D
+PowerSharp.Formatting.CameraPresetDefinition.SideX.get -> int
+PowerSharp.Formatting.CameraPresetDefinition.SideY.get -> int
+PowerSharp.Formatting.CameraPresets
+PowerSharp.Formatting.CameraProjection
+PowerSharp.Formatting.CameraProjection.Oblique = 1 -> PowerSharp.Formatting.CameraProjection
+PowerSharp.Formatting.CameraProjection.Orthographic = 0 -> PowerSharp.Formatting.CameraProjection
+PowerSharp.Formatting.CameraProjection.Perspective = 2 -> PowerSharp.Formatting.CameraProjection
+static PowerSharp.Formatting.CameraPresets.Count.get -> int
+static PowerSharp.Formatting.CameraPresets.EyeDistanceScale.get -> PowerSharp.Primitives.Length
+static PowerSharp.Formatting.CameraPresets.Get(PowerSharp.Formatting.PresetCamera preset) -> PowerSharp.Formatting.CameraPresetDefinition!
+static PowerSharp.Formatting.CameraPresets.LegacyEyeMargin.get -> PowerSharp.Primitives.Length

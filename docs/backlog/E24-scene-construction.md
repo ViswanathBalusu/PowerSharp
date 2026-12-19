@@ -455,9 +455,9 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Estimate: M
 - Depends on: none
 - Spec: FR-SCN-185
-- Files: docs/rendering/3d-presets.md, src/PowerSharp.Rendering/Scene/Effects3D/Camera3DPresets.cs
-- Done when: The team authors, from PowerPoint renders of a team-made deck, the 62 camera presets (latitude, longitude and revolution, projection kind orthographic, oblique, isometric or perspective, and field of view) and records the method, the deck and the values in `docs/rendering/3d-presets.md` (ADR-0006 §4); `Camera3DPresets` holds the table; the observation effort is recorded for chapter 24 open question 11.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/CameraPresetTests.cs (every `ST_PresetCameraType` value has an entry; the C# table equals the table parsed from the document).
+- Files: docs/rendering/3d-presets.md, src/PowerSharp.Rendering/Scene/Effects3D/CameraTransform.cs
+- Done when: `docs/rendering/3d-presets.md` records the method, the deck and the values of the 62 camera presets that T10.04.04 measured (ADR-0006 §4); the rendering reads them from `CameraPresets` of the core library and turns them into projections; the observation effort is recorded for chapter 24 open question 11.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Effects3D/CameraPresetTests.cs (every `ST_PresetCameraType` value gives a projection; `CameraPresets` equals the table parsed from the document).
 
 #### T24.06.02 — Light-rig, material and bevel tables
 
