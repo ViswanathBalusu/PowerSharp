@@ -217,9 +217,13 @@ public sealed partial class Paragraph : ModelNode
     /// </summary>
     /// <param name="source">The paragraph whose formatting is copied.</param>
     /// <param name="target">A detached paragraph that receives the copies.</param>
+    /// <param name="map">
+    /// What the copies translate when they go to another part or presentation (hyperlink targets and relationship IDs of preserved
+    /// payloads), or <see langword="null"/> to copy as it is.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="source"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="target"/> has an owner.</exception>
-    internal static void CopyFormatting(Paragraph source, Paragraph target)
+    internal static void CopyFormatting(Paragraph source, Paragraph target, TextCloneMap? map = null)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
@@ -228,8 +232,8 @@ public sealed partial class Paragraph : ModelNode
             throw new InvalidOperationException("Cannot copy formatting onto a paragraph that already has an owner. Copy onto a detached paragraph.");
         }
 
-        ParagraphProperties properties = source.Properties.Clone();
-        RunProperties endProperties = source.EndProperties.Clone();
+        ParagraphProperties properties = TextCloning.CloneParagraphProperties(source.Properties, map);
+        RunProperties endProperties = source.EndProperties.Clone(map);
         target.Properties.Detach();
         target.EndProperties.Detach();
         target.Properties = target.Adopt(properties);

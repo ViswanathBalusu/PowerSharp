@@ -11021,3 +11021,5 @@ PowerSharp.Formatting.ShapeFormat.Scene3D.set -> void
 PowerSharp.Formatting.ShapeFormat.Shape3D.get -> PowerSharp.Formatting.Shape3D?
 PowerSharp.Formatting.ShapeFormat.Shape3D.set -> void
 PowerSharp.Formatting.ShapeFormat.UpdateLine(System.Func<PowerSharp.Formatting.LineProperties!, PowerSharp.Formatting.LineProperties!>! update) -> void
+PowerSharp.RichText.Paragraph.Clone() -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.TextBody.Clone() -> PowerSharp.RichText.TextBody!

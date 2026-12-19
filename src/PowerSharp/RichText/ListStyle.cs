@@ -24,7 +24,7 @@ namespace PowerSharp.RichText;
 /// through that level. The content of <c>a:extLst</c> is kept in <see cref="ModelNode.Preserved"/>.
 /// </para>
 /// </remarks>
-public sealed class ListStyle : ModelNode
+public sealed partial class ListStyle : ModelNode
 {
     /// <summary>The number of levels of a list style.</summary>
     private const int LevelCount = 9;

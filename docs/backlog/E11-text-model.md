@@ -1738,7 +1738,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.29.02 — Clone of text bodies and paragraphs
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T11.01.02, T11.01.03, T01.05.02
 - Spec: FR-TXT-010
