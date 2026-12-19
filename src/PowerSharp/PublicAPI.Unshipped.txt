@@ -10497,3 +10497,29 @@ PowerSharp.Shapes.Geometry.AdjustmentRole.VerticalSize = 32 -> PowerSharp.Shapes
 PowerSharp.Shapes.Geometry.AdjustmentRole.HorizontalSize = 33 -> PowerSharp.Shapes.Geometry.AdjustmentRole
 PowerSharp.Shapes.Geometry.AdjustmentRole.Top = 34 -> PowerSharp.Shapes.Geometry.AdjustmentRole
 PowerSharp.Shapes.Geometry.PresetGeometry.ToCustomGeometry(PowerSharp.Primitives.Length width, PowerSharp.Primitives.Length height) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+PowerSharp.HeaderFooterFlags
+override PowerSharp.HeaderFooterFlags.Equals(object? obj) -> bool
+override PowerSharp.HeaderFooterFlags.GetHashCode() -> int
+override PowerSharp.HeaderFooterFlags.ToString() -> string!
+PowerSharp.HandoutMaster.HeaderFooter.get -> PowerSharp.HeaderFooterFlags?
+PowerSharp.HandoutMaster.HeaderFooter.set -> void
+PowerSharp.HeaderFooterFlags.<Clone>$() -> PowerSharp.HeaderFooterFlags!
+PowerSharp.HeaderFooterFlags.DateTime.get -> bool
+PowerSharp.HeaderFooterFlags.DateTime.init -> void
+PowerSharp.HeaderFooterFlags.Deconstruct(out bool SlideNumber, out bool Header, out bool Footer, out bool DateTime) -> void
+PowerSharp.HeaderFooterFlags.Equals(PowerSharp.HeaderFooterFlags? other) -> bool
+PowerSharp.HeaderFooterFlags.Footer.get -> bool
+PowerSharp.HeaderFooterFlags.Footer.init -> void
+PowerSharp.HeaderFooterFlags.Header.get -> bool
+PowerSharp.HeaderFooterFlags.Header.init -> void
+PowerSharp.HeaderFooterFlags.HeaderFooterFlags(bool SlideNumber = true, bool Header = true, bool Footer = true, bool DateTime = true) -> void
+PowerSharp.HeaderFooterFlags.SlideNumber.get -> bool
+PowerSharp.HeaderFooterFlags.SlideNumber.init -> void
+PowerSharp.NotesMaster.HeaderFooter.get -> PowerSharp.HeaderFooterFlags?
+PowerSharp.NotesMaster.HeaderFooter.set -> void
+PowerSharp.SlideLayout.HeaderFooter.get -> PowerSharp.HeaderFooterFlags?
+PowerSharp.SlideLayout.HeaderFooter.set -> void
+PowerSharp.SlideMaster.HeaderFooter.get -> PowerSharp.HeaderFooterFlags?
+PowerSharp.SlideMaster.HeaderFooter.set -> void
+static PowerSharp.HeaderFooterFlags.operator !=(PowerSharp.HeaderFooterFlags? left, PowerSharp.HeaderFooterFlags? right) -> bool
+static PowerSharp.HeaderFooterFlags.operator ==(PowerSharp.HeaderFooterFlags? left, PowerSharp.HeaderFooterFlags? right) -> bool
