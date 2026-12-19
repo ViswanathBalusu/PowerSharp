@@ -1,0 +1,8 @@
+adj val 9
+a pin 0 adj 0
+*/ ss a 0
++- r 0 1
++- b 0 1
+*/ 1 1 2
++- r 0 l
++- b 0 l

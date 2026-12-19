@@ -1,0 +1,1 @@
+<a:custGeom><a:pathLst><a:path><a:lnTo><a:pt x="5" y="0"/></a:lnTo><a:moveTo><a:pt x="0" y="5"/></a:moveTo><a:lnTo><a:pt x="0" y="5"/></a:lnTo></a:path><a:path><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="0" y="10"/></a:lnTo><a:lnTo><a:pt x="10" y="10"/></a:lnTo><a:lnTo><a:pt x="10" y="0"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>

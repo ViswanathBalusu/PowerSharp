@@ -1,0 +1,32 @@
+adj1 val 3
+a1 pin 0 adj1 65
+th */ ss a1 000
+a at2 w h
+sa sin 1 a
+ca cos 1 a
+ta tan 1 a
+dl mod w h 0
+rw */ dl 65 000
+lM +- dl 0 rw
+xM */ ca lM 2
+yM */ sa lM 2
+dxAM */ sa th 2
+dyAM */ ca th 2
+xA +- xM 0 dxAM
+yA +- yM dyAM 0
+xB +- xM dxAM 0
+yB +- yM 0 dyAM
+xBC +- hc 0 xB
+yBC */ xBC ta 1
+yC +- yBC yB 0
+xD +- r 0 xB
+xE +- r 0 xA
+yFE +- vc 0 yA
+xFE */ yFE 1 ta
+xF +- xE 0 xFE
+xL +- xA xFE 0
+yG +- b 0 yA
++- b 0 yB
+yI +- b 0 yC
+xC2 +- r 0 xM
+yC3 +- b 0 yM

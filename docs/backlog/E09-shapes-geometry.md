@@ -1222,7 +1222,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.17.04 — Fuzz targets for formulas and custom geometry
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.04.02, S36.06
 - Spec: TR-SHP-011, FR-SHP-308
@@ -1232,7 +1232,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.17.05 — Fuzz target for the shape-tree reader
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.02.06, S36.06
 - Spec: TR-SHP-011

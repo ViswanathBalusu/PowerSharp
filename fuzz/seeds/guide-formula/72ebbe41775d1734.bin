@@ -1,0 +1,128 @@
+@adj1 val 10000
+@adj2 val 1763
+a1 pin 0 adj1 20000
+a2 pin 0 adj2 2679
+th */ ss a1 100000
+lFD */ ss a2 100000
+th2 */ th 1 2
+l2 */ lFD 1 2
+l3 +- th2 l2 0
+rh +- hd2 0 th
+rw +- wd2 0 th
+dr +- rw 0 rh
+maxr ?: dr rh rw
+ha at2 maxr l3
+aA1 +- 18600000 0 ha
+aD1 +- 18600000 ha 0
+ta11 cos rw aA1
+ta12 sin rh aA1
+bA1 at2 ta11 ta12
+cta1 cos rh bA1
+sta1 sin rw bA1
+ma1 mod cta1 sta1 0
+na1 */ rw rh ma1
+dxa1 cos na1 bA1
+dya1 sin na1 bA1
+xA1 +- hc dxa1 0
+yA1 +- vc dya1 0
+td11 cos rw aD1
+td12 sin rh aD1
+bD1 at2 td11 td12
+ctd1 cos rh bD1
+std1 sin rw bD1
+md1 mod ctd1 std1 0
+nd1 */ rw rh md1
+dxd1 cos nd1 bD1
+dyd1 sin nd1 bD1
+xD1 +- hc dxd1 0
+yD1 +- vc dyd1 0
+xAD1 +- xA1 0 xD1
+yAD1 +- yA1 0 yD1
+lAD1 mod xAD1 yAD1 0
+a1 at2 yAD1 xAD1
+dxF1 sin lFD a1
+dyF1 cos lFD a1
+xF1 +- xD1 dxF1 0
+aA2 +- 21000000 0 ha
+aD2 +- 21000000 ha 0
+ta21 cos rw aA2
+ta22 sin rh aA2
+bA2 at2 ta21 ta22
+cta2 cos rh bA2
+sta2 sin rw bA2
+ma2 mod cta2 sta2 0
+na2 */ rw rh ma2
+dxa2 cos na2 bA2
+dya2 sin na2 bA2
+xA2 +- hc dxa2 0
+yA2 +- vc dya2 0
+td21 cos rw aD2
+td22 sin rh aD2
+bD2 at2 td21 td22
+ctd2 cos rh bD2
+std2 sin rw bD2
+md2 mod ctd2 std2 0
+nd2 */ rw rh md2
+dxd2 cos nd2 bD2
+dyd2 sin nd2 bD2
+xD2 +- hc dxd2 0
+yD2 +- vc dyd2 0
+xAD2 +- xA2 0 xD2
+yAD2 +- yA2 0 yD2
+lAD2 mod xAD2 yAD2 0
+a2 at2 yAD2 xAD2
+dxF2 sin lFD a2
+dyF2 cos lFD a2
+xF2 +- xD2 dxF2 0
+yF2 +- yD2 dyF2 0
+xE2 +- xA2 0 dxF2
+yE2 +- yA2 0 dyF2
+yC2t sin th a2
+xC2t cos th a2
+yC2 +- yF2 yC2t 0
+xC2 +- xF2 0 xC2t
+yB2 +- yE2 yC2t 0
+xB2 +- xE2 0 xC2t
+swAng1 +- bA2 0 bD1
+aA3 +- 1800000 0 ha
+aD3 +- 1800000 ha 0
+ta31 cos rw aA3
+ta32 sin rh aA3
+bA3 at2 ta31 ta32
+cta3 cos rh bA3
+sta3 sin rw bA3
+ma3 mod cta3 sta3 0
+na3 */ rw rh ma3
+dxa3 cos na3 bA3
+dya3 sin na3 bA3
+xA3 +- hc dxa3 0
+yA3 +- vc dya3 0
+td31 cos rw aD3
+td32 sin rh aD3
+bD3 at2 td31 td32
+ctd3 cos rh bD3
+std3 sin rw bD3
+md3 mod ctd3 std3 0
+nd3 */ rw rh md3
+dxd3 cos nd3 bD3
+dyd3 sin nd3 bD3
+xD3 +- hc dxd3 0
+yD3 +- vc dyd3 0
+xAD3 +- xA3 0 xD3
+yAD3 +- yA3 0 yD3
+lAD3 mod xAD3 yAD3 0
+a3 at2 yAD3 xAD3
+dxF3 sin lFD a3
+dyF3 cos lFD a3
+xF3 +- xD3 dxF3 0
+yF3 +- yD3 dyF3 0
+xE3 +- xA3 0 dxF3
+yE3 +- yA3 0 dyF3
+yC3t sin th a3
+xC3t cos th a3
+yC3 +- yF3 yC3t 0
+xC3 +- xF3 0 xC3t
+yB3 +- yE3 yC3t 0
+xB3 +- xE3 0 xC3t
+swAng2 +- bA3 0 bD2
+aA4 +- 4200000 0 h

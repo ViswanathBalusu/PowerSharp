@@ -5,7 +5,6 @@ using PowerSharp.Animation;
 using PowerSharp.Animation.Formulas;
 using PowerSharp.Binding.Expressions;
 using PowerSharp.Primitives.Operations;
-using PowerSharp.Shapes.Geometry;
 using PowerSharp.Spreadsheet;
 
 namespace PowerSharp.Fuzz.Targets;
@@ -179,37 +178,5 @@ internal sealed class NumberFormatTarget : IFuzzTarget
             : code.IsPercent ? "percent"
             : TextInput.Ok;
         return new FuzzRunResult(code.Sections.Count, outcome, string.Join('\u0001', code.Errors) + "\u0002" + code.ToString());
-    }
-}
-
-/// <summary>Shape guide formulas (ECMA-376 Part 1, 20.1.9.11): the public <see cref="GuideFormula.TryParse"/>.</summary>
-internal sealed class GuideFormulaTarget : IFuzzTarget
-{
-    public string Name => "guide-formula";
-
-    public FuzzInputFormat InputFormat => FuzzInputFormat.Text;
-
-    public IReadOnlyList<ReadOnlyMemory<byte>> Seeds { get; } = TextInput.Seeds(
-        "*/ -5400000 3cd4 +7",
-        "val -1",
-        "val 1099511627776",
-        "+- w h adj1",
-        "?: x1 x2 x3",
-        "pin 0 adj 50000",
-        "at2 w h");
-
-    public IReadOnlyList<string> Dictionary { get; } =
-    [
-        "*/", "+-", "+/", "?:", "abs", "at2", "cat2", "cos", "max", "min", "mod", "pin", "sat2", "sin", "sqrt", "tan", "val", " ", "w", "h",
-        "wd2", "hd2", "ss", "ls", "l", "t", "r", "b", "cd4", "3cd4", "adj", "adj1", "-", "+",
-    ];
-
-    public bool CheckDeterminism => true;
-
-    public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
-    {
-        return GuideFormula.TryParse(TextInput.Decode(input), out GuideFormula? formula)
-            ? new FuzzRunResult(formula.OperandCount, TextInput.Ok, formula.ToString())
-            : new FuzzRunResult(0, TextInput.SyntaxError);
     }
 }

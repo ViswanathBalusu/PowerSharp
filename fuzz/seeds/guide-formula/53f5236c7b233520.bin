@@ -1,0 +1,64 @@
+@adj1 val 10
+@adj2 val 0
+@adj3 val 25000
+stAng pin 0 adj1 21
+istAng pin 0 adj2 21599999
+a3 pin 0 adj3 50000
+sw11 +- istAng 0 stAng
+sw12 +- sw11 00 0
+swAng ?: sw11 sw11 sw12
+wt1 sin wd2 stAng
+ht1 cos hd2 stAng
+wt3 sin wd2 istAng
+ht3 cos hd2 istAng
+dx1 cat2 wd2 ht1 wt1
+dy1 sat2 hd2 ht1 wt1
+dx3 cat2 wd2 ht3 wt3
+dy3 sat2 hd2 ht3 wt3
+x1 +- hc dx1 0
+y1 +- vc dy1 0
+x3 +- hc dx3 0
+y3 +- vc dy3 0
+dr */ ss a3 100000
+iwd2 +- wd2 0 dr
+ihd2 +- hd2 0 dr
+wt2 sin iwd2 istAng
+ht2 cos ihd2 istAng
+wt4 sin iwd2 stAng
+ht4 cos ihd2 stAng
+dx2 cat2 iwd2 ht2 wt2
+dy2 sat2 ihd2 ht2 wt2
+dx4 cat2 iwd2 ht4 wt4
+dy4 sat2 ihd2 ht4 wt4
+x2 +- hc dx2 0
+y2 +- vc dy2 0
+x4 +- hc dx4 0
+y4 +- vc dy4 0
+sw0 +- 20 0 stAng
+da1 +- swAng 0 sw0
+g1 max x1 x2
+g2 max x3 x4
+g3 max g1 g2
+sw1 +- cd4 0 stAng
+sw2 +- 27000000 0 stAng
+sw3 ?: sw1 sw1 sw2
+da2 +- swAng 0 sw3
+g5 max y1 y2
+g6 max y3 y4
+g7 max g5 g6
+ib ?: da2 b g7
+sw4 +- cd2 0 stAng
+sw5 +- 32400000 0 stAng
+sw6 ?: sw4 sw4 sw5
+da3 +- swAng 0 sw6
+g9 min x1 x2
+g10 min x3 x4
+g11 min g9 g10
+il ?: da3 l g11
+sw7 +- 3cd4 0 stAng
+sw8 +- 37800000 0 stAng
+sw9 ?: sw7 sw7 sw8
+da4 +- swAng 0 sw9
+g13 min y1 y2
+g14 min y3 y4
+g15 min g13 g1
