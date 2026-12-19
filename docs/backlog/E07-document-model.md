@@ -606,7 +606,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 - Status: todo
 - Estimate: M
-- Depends on: T07.06.02, T07.01.03
+- Depends on: T07.06.02, T07.01.03, T07.30.01
 - Spec: FR-DOM-021..023
 - Files: src/PowerSharp/Slides/SlideCollection.cs, src/PowerSharp/Slides/SlideFactory.cs
 - Done when: `Add` and `Insert` create slides with empty placeholders and header/footer items per the effective flags, allocate IDs and creation IDs, and join sections per FR-DOM-148.
@@ -740,7 +740,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 - Status: todo
 - Estimate: M
-- Depends on: T07.12.04, T07.06.02
+- Depends on: T07.12.04, T07.06.02, T07.30.01
 - Spec: FR-DOM-060, FR-DOM-061, FR-DOM-063
 - Files: src/PowerSharp/Slides/NotesSlide.cs, src/PowerSharp/Slides/Slide.cs
 - Done when: `EnsureNotes` returns or creates the notes slide with slide-image, body and flag-driven header/footer placeholders, creating the default notes master if needed; `RemoveNotes` deletes it.
@@ -1785,7 +1785,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Milestone: M1
 - Priority: P0
 - Depends on: S07.15
-- Spec: FR-PKG-401, FR-DOM-300, FR-DIA-290
+- Spec: FR-PKG-401, FR-DOM-300, FR-DIA-290, FR-ARC-021, FR-DOM-168, FR-DOM-263
 - Story: As a developer, I want `Presentation.Load` to find the format itself and to follow my load options, so that streams and wrongly named files open.
 - Acceptance criteria:
   1. Every load option reaches its consumer.
@@ -1800,3 +1800,44 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Files: src/PowerSharp/Presentation.EntryPoints.cs, src/PowerSharp/LoadOptions.cs
 - Done when: Loads detect the format from content and a wrong hint is reported; the source is held as `SourceAccess` says and released on disposal; strict repair throws; the load context reaches the reader; warnings of later edits reach the diagnostics of the load.
 - Tests: tests/PowerSharp.Tests/EntryPointDetectionTests.cs covers renamed files, streams without seeking, each access mode, strict repair and unknown input.
+
+#### T07.29.02 — Cross-format drop check for writers
+
+- Status: todo
+- Estimate: XS
+- Depends on: T01.05.03
+- Spec: FR-ARC-021
+- Files: src/PowerSharp/Presentation.EntryPoints.cs
+- Done when: The save entry point applies the preservation policy before a writer of another format family runs, with PS0102 once for each kind of content.
+- Tests: tests/PowerSharp.Tests/CrossFormatDropTests.cs uses a fake writer.
+
+#### T07.29.03 — Diagnostics of edits on created presentations
+
+- Status: todo
+- Estimate: XS
+- Depends on: T07.29.01
+- Spec: FR-DOM-168, FR-DOM-263
+- Files: src/PowerSharp/CreateOptions.cs
+- Done when: Warnings of edits on a presentation made by `Create` reach the sink of the caller.
+- Tests: tests/PowerSharp.Tests/CreateDiagnosticsTests.cs.
+
+### S07.30 — Layout and notes of a slide
+
+- Status: todo
+- Milestone: M1
+- Priority: P0
+- Depends on: S07.01
+- Spec: FR-DOM-020, FR-DOM-102, FR-DOM-122
+- Story: As a developer or agent, I want the layout and the notes of a slide as members of the slide, so that inheritance, footers and notes work on slides.
+- Acceptance criteria:
+  1. A placeholder of a slide inherits from its layout in every place that follows the chain.
+
+#### T07.30.01 — Layout and notes links of slides
+
+- Status: todo
+- Estimate: M
+- Depends on: T07.01.03, T07.02.03, T07.06.02, T08.01.04, T21.22.01
+- Spec: FR-DOM-020, FR-DOM-102, FR-DOM-122, FR-SHP-051, FR-THM-103
+- Files: src/PowerSharp/Slides/Slide.cs, src/PowerSharp/Placeholders/PlaceholderMatcher.cs, src/PowerSharp/HeaderFooter/SlideHeaderFooter.cs, src/PowerSharp/Slides/PageThemeOverride.cs
+- Done when: `Slide.Layout` and `Slide.Notes` exist and are journaled, removing a slide removes its notes, and the placeholder matcher, the header and footer items, the theme override, the image walk and the unused-parts check use them with no default of null left.
+- Tests: tests/PowerSharp.Tests/Slides/SlideLinksTests.cs covers undo, the chain from slide to master, footers, the theme override and images of notes.

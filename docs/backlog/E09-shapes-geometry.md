@@ -1907,7 +1907,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Milestone: M1
 - Priority: P0
 - Depends on: S09.28
-- Spec: FR-DOM-203, FR-SHP-183, FR-DOM-007
+- Spec: FR-DOM-203, FR-SHP-183, FR-DOM-007, FR-SHP-024, FR-SHP-026, FR-SHP-088
 - Story: As a developer, I want tags on shapes, a method that adds connectors and the title of a slide, so that common tasks need no workaround.
 - Acceptance criteria:
   1. The title of a slide is found in one place.
@@ -1931,3 +1931,23 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Files: src/PowerSharp/Shapes/ShapeCollection.Add.cs, src/PowerSharp/Slides/SlideBase.Title.cs
 - Done when: All three routing kinds create a connector through its end points, and statistics, outline and lint use one title lookup.
 - Tests: tests/PowerSharp.Tests/Shapes/AddConnectorTests.cs and tests/PowerSharp.Tests/Slides/GetTitleTests.cs.
+
+#### T09.29.03 — Creation ID and user-drawn flag of new shapes
+
+- Status: todo
+- Estimate: XS
+- Depends on: T09.08.01
+- Spec: FR-SHP-024, FR-SHP-026
+- Files: src/PowerSharp/Shapes/ShapeCollection.cs
+- Done when: A shape made by the API gets a creation ID, and the user-drawn flag on layouts and masters; shapes read from a file keep theirs; undo restores both.
+- Tests: tests/PowerSharp.Tests/Shapes/NewShapeIdentityTests.cs.
+
+#### T09.29.04 — Connector ends after a geometry change
+
+- Status: todo
+- Estimate: S
+- Depends on: T09.28.01
+- Spec: FR-SHP-088
+- Files: src/PowerSharp/Shapes/Shape.Geometry.cs
+- Done when: Setting the geometry of a shape detaches only connector ends whose site no longer exists, in the same undo step.
+- Tests: tests/PowerSharp.Tests/Shapes/GeometryChangeConnectorTests.cs.

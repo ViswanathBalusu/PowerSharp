@@ -1330,7 +1330,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Milestone: M1
 - Priority: P0
 - Depends on: S21.01, S21.02, S21.03, S21.04
-- Spec: FR-PPTX-001, FR-PPTX-002, FR-PPTX-003, FR-PPTX-006, FR-PPTX-007, IR-PPTX-002
+- Spec: FR-PPTX-001, FR-PPTX-002, FR-PPTX-003, FR-PPTX-006, FR-PPTX-007, IR-PPTX-002, FR-DOM-170, FR-DOM-204, FR-PPTX-009, FR-PPTX-063, FR-PPTX-221, FR-PPTX-110, FR-PPTX-242
 - Story: As a developer or agent, I want `Presentation` to open and save PPTX files through the finished part mappers, so that every area is usable and testable on real files.
 - Acceptance criteria:
   1. The minimal fixtures and the team-authored corpus decks load, save and load again to an equal model.
@@ -1366,13 +1366,43 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Done when: One static table registers the finished geometry, transform, fill, line, 3D, picture, table, text, math and ink mappers for loading and saving; an architecture test fails when a mapper in `Formats/Pptx` is neither registered nor listed with the task that will register it.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/AreaMapperRegistrationTests.cs loads and saves one deck per area.
 
+#### T21.22.04 — Comments and custom XML in package load and save
+
+- Status: todo
+- Estimate: M
+- Depends on: T21.22.02, T07.16.06, T07.17.04
+- Spec: FR-DOM-170, FR-DOM-204
+- Files: src/PowerSharp/Formats/Pptx/PptxPresentationLoader.cs, src/PowerSharp/Formats/Pptx/PptxPresentationSaver.cs
+- Done when: Both kinds of comments, their authors and custom XML items load, can be edited and save, and the comment storage option converts on save.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/PptxCommentsAndDataTests.cs covers each storage setting and a shared custom XML part.
+
+#### T21.22.05 — Slide selection and part naming on save
+
+- Status: todo
+- Estimate: S
+- Depends on: T21.22.02, T21.09.06
+- Spec: FR-PPTX-009, FR-PPTX-063, FR-PPTX-221
+- Files: src/PowerSharp/Formats/Pptx/PptxPresentationSaver.cs, src/PowerSharp/Formats/Pptx/PptxWriter.cs
+- Done when: A save of selected slides holds no part, text, thumbnail or comment of an omitted slide; the naming policy applies to every part family; a test fails for a save option that nothing reads.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/SaveOptionEffectTests.cs.
+
+#### T21.22.06 — Load report and complete preserved-content inventory
+
+- Status: todo
+- Estimate: S
+- Depends on: T21.22.01
+- Spec: FR-PPTX-110, FR-PPTX-242
+- Files: src/PowerSharp/Formats/Pptx/PptxPresentationLoader.cs, src/PowerSharp/Formats/Pptx/Preservation/PreservedXmlRecorder.cs, src/PowerSharp/Presentation.PreservedContent.cs
+- Done when: Every node that keeps content is listed, also after cloning, and the loader sets the preserved parts and the load report.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/PreservedInventoryLoadTests.cs injects one unknown item for each kind of node.
+
 ### S21.23 — Page content that mappers leave out
 
 - Status: todo
 - Milestone: M1
 - Priority: P0
 - Depends on: S21.04
-- Spec: FR-PPTX-106, SR-DOM-013
+- Spec: FR-PPTX-106, SR-DOM-013, FR-PPTX-100, FR-PPTX-101, SR-TXT-163, SR-TXT-164
 - Story: As a user, I want edits of any shape and guide to be saved, so that nothing I change is lost.
 - Acceptance criteria:
   1. An edit inside an alternate content block changes the file.
@@ -1397,3 +1427,13 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Files: src/PowerSharp/Formats/Pptx/Mapping/GuideListMapper.cs, src/PowerSharp/Formats/Pptx/Preservation/PptxExtensionTable.cs
 - Done when: The guide extensions of layouts, slide masters, notes masters and handout masters are read and written with one mapper.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Mapping/GuideListMapperTests.cs.
+
+#### T21.23.03 — Unknown content of elements without a node
+
+- Status: todo
+- Estimate: M
+- Depends on: T21.03.01
+- Spec: FR-PPTX-100, FR-PPTX-101, SR-TXT-163, SR-TXT-164
+- Files: src/PowerSharp/Formats/Pptx/Text/BodyPropertiesReader.cs, src/PowerSharp/Formats/Pptx/Shapes/PresetGeometryReader.cs, src/PowerSharp/Formats/Pptx/Shapes/CustomGeometryReader.cs, src/PowerSharp/Formats/Pptx/Parts/ViewPropsPartMapper.cs, src/PowerSharp/Formats/Pptx/Themes/ThemePartReader.cs
+- Done when: The owning node keeps unknown attributes and children of such elements with the path to the element and writes them back while the element exists; what cannot be kept is reported.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Preservation/ValueElementPreservationTests.cs has one case for each element.

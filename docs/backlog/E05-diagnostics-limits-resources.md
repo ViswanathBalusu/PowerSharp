@@ -909,3 +909,24 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 - Files: docs/articles/operations/cancellation-progress.md
 - Done when: The article covers tokens, time budgets, atomic path saves, stream state after cancellation, progress phases and the percentage adapter.
 - Tests: Snippets compiled by the docs build.
+
+### S05.16 — External resource sources of the model
+
+- Status: todo
+- Milestone: M1
+- Priority: P0
+- Depends on: S05.01
+- Spec: FR-DIA-244
+- Story: As a security reviewer, I want every external target of a deck listed, so that I can trust an empty list.
+- Acceptance criteria:
+  1. A deck with a linked picture never reports an empty list.
+
+#### T05.16.01 — Pictures, hyperlinks and preserved relationships
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: S
+- Depends on: T05.04.06, T14.01.03, T07.07.04, T21.03.05
+- Spec: FR-DIA-244
+- Files: src/PowerSharp/Presentation.ExternalResources.cs, src/PowerSharp/Resources/ModelExternalResourceSources.cs
+- Done when: Linked pictures and fills, external hyperlinks and external relationships of preserved content are listed with kind, owner, target and relationship ID. Media, OLE and charts add a source in their own tasks.
+- Tests: tests/PowerSharp.Tests/Resources/ExternalResourceInventoryTests.cs has one deck for each kind and a resolver that fails when it is called.
