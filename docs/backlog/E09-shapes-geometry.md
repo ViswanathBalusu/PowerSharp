@@ -717,7 +717,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.10.01 — Front, back and move
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T09.01.02
 - Spec: FR-SHP-220, FR-SHP-224, IR-SHP-010
@@ -727,7 +727,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.10.02 — Overlap-aware stepping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.10.01, T09.06.04
 - Spec: FR-SHP-221, FR-SHP-222
@@ -737,7 +737,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.10.03 — Multi-shape z-order
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T09.10.02
 - Spec: FR-SHP-223
@@ -852,7 +852,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.12.01 — Bounds kinds for arrangement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T09.06.04
 - Spec: FR-SHP-232
@@ -924,7 +924,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.01 — Length, Bounds and Point JSON values
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: S38.03, T38.16.01
 - Spec: FR-SHP-401
@@ -934,7 +934,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.02 — Shape operation error catalog
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: S38.03, T38.16.01
 - Spec: FR-SHP-402
