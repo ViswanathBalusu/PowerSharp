@@ -11023,3 +11023,18 @@ PowerSharp.Formatting.ShapeFormat.Shape3D.set -> void
 PowerSharp.Formatting.ShapeFormat.UpdateLine(System.Func<PowerSharp.Formatting.LineProperties!, PowerSharp.Formatting.LineProperties!>! update) -> void
 PowerSharp.RichText.Paragraph.Clone() -> PowerSharp.RichText.Paragraph!
 PowerSharp.RichText.TextBody.Clone() -> PowerSharp.RichText.TextBody!
+PowerSharp.Shapes.ShapeCollection.BringForward(PowerSharp.Shapes.Shape! shape) -> void
+PowerSharp.Shapes.ShapeCollection.BringForward(PowerSharp.Shapes.Shape! shape, PowerSharp.Shapes.ZOrderStep step) -> void
+PowerSharp.Shapes.ShapeCollection.BringForward(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes) -> void
+PowerSharp.Shapes.ShapeCollection.BringForward(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes, PowerSharp.Shapes.ZOrderStep step) -> void
+PowerSharp.Shapes.ShapeCollection.BringToFront(PowerSharp.Shapes.Shape! shape) -> void
+PowerSharp.Shapes.ShapeCollection.BringToFront(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes) -> void
+PowerSharp.Shapes.ShapeCollection.SendBackward(PowerSharp.Shapes.Shape! shape) -> void
+PowerSharp.Shapes.ShapeCollection.SendBackward(PowerSharp.Shapes.Shape! shape, PowerSharp.Shapes.ZOrderStep step) -> void
+PowerSharp.Shapes.ShapeCollection.SendBackward(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes) -> void
+PowerSharp.Shapes.ShapeCollection.SendBackward(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes, PowerSharp.Shapes.ZOrderStep step) -> void
+PowerSharp.Shapes.ShapeCollection.SendToBack(PowerSharp.Shapes.Shape! shape) -> void
+PowerSharp.Shapes.ShapeCollection.SendToBack(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes) -> void
+PowerSharp.Shapes.ZOrderStep
+PowerSharp.Shapes.ZOrderStep.NextOverlapping = 0 -> PowerSharp.Shapes.ZOrderStep
+PowerSharp.Shapes.ZOrderStep.OnePosition = 1 -> PowerSharp.Shapes.ZOrderStep

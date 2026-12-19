@@ -727,7 +727,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.10.01 — Front, back and move
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T09.01.02
 - Spec: FR-SHP-220, FR-SHP-224, IR-SHP-010
@@ -737,7 +737,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.10.02 — Overlap-aware stepping
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.10.01, T09.06.04
 - Spec: FR-SHP-221, FR-SHP-222
@@ -747,7 +747,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.10.03 — Multi-shape z-order
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T09.10.02
 - Spec: FR-SHP-223
@@ -862,7 +862,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.12.01 — Bounds kinds for arrangement
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T09.06.04
 - Spec: FR-SHP-232
