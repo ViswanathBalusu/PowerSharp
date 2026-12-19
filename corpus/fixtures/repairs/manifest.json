@@ -1,0 +1,969 @@
+{
+  "schema": 1,
+  "kind": "pptx-repair-fixtures",
+  "description": "The manifest of the repair fixtures: one damaged PPTX package per row of the repair catalog of spec 21 section 6.10, and one per kind of damage where a row names several (T21.11.04, FR-PPTX-241, TR-PPTX-010). Each package is the hand-written deck of RepairDeck (two masters, four layouts, two slides with notes, comments and tags, the notes and handout masters and the settings parts) with one damage written into it. The packages are not committed (FR-TST-040, as for corpus/damaged and corpus/bombs): RepairFixturePackages builds them in memory and the tests check their size and SHA-256 against this manifest. expected.repair is the load report under RepairPolicy.Repair, in the order the repairs first occur; expected.strict is what RepairPolicy.Strict does: 'fails' with the code of the CorruptDocumentException, or 'completes' with the same repairs. The tests drive each package through the real stages of the reader in the documented order (spec 21 section 3.2, open question 36), because the whole-package loader does not exist yet; 'notExercised' lists what they do not exercise and why.",
+  "generator": "tests/PowerSharp.Tests/Formats/Pptx/Repairs/RepairFixtureCatalog.cs",
+  "regenerate": "Set POWERSHARP_REGENERATE_REPAIR_FIXTURES=1 and run the tests of RepairFixtureSuiteTests in tests/PowerSharp.Tests: they rewrite this manifest from the generated packages, and then check it. The packages are the output of the generator; the same bytes come out on every run.",
+  "spec": "docs/spec/21-pptx-io.md section 6.10 (FR-PPTX-240, FR-PPTX-241, TR-PPTX-010)",
+  "provenance": {
+    "source": "team",
+    "license": "MIT",
+    "attribution": "none",
+    "producer": {
+      "application": "PowerSharp repair fixture catalog",
+      "version": "1",
+      "build": "n/a"
+    },
+    "origin": "Generated from literals by team-authored test code with the independent OPC builder of tests/PowerSharp.TestUtilities; no file of any other source is read or copied (clean room, ADR-0006). The files are the same on every run.",
+    "privacy": "The files hold no text beyond the literals of the generator: no names, addresses or other personal data (FR-TST-073).",
+    "redistributable": true
+  },
+  "limits": {
+    "maxFixtureBytes": 24576,
+    "maxTotalBytes": 655360
+  },
+  "rows": [
+    {
+      "code": "PS2101",
+      "trigger": "Part without content type",
+      "strictFails": true,
+      "fixtures": [
+        "ps2101-part-without-content-type"
+      ]
+    },
+    {
+      "code": "PS2102",
+      "trigger": "Content type does not match relationship type",
+      "strictFails": true,
+      "fixtures": [
+        "ps2102-content-type-mismatch"
+      ]
+    },
+    {
+      "code": "PS2103",
+      "trigger": "Malformed XML in a non-main part",
+      "strictFails": true,
+      "fixtures": [
+        "ps2103-slide",
+        "ps2103-notes-slide",
+        "ps2103-layout",
+        "ps2103-master-unused",
+        "ps2103-master-with-slides",
+        "ps2103-theme",
+        "ps2103-other-part"
+      ]
+    },
+    {
+      "code": "PS2104",
+      "trigger": "Internal relationship target missing",
+      "strictFails": true,
+      "fixtures": [
+        "ps2104-relationship-target-missing"
+      ]
+    },
+    {
+      "code": "PS2105",
+      "trigger": "Part names equal ignoring case",
+      "strictFails": true,
+      "fixtures": [
+        "ps2105-part-names-equal-ignoring-case"
+      ]
+    },
+    {
+      "code": "PS2106",
+      "trigger": "Duplicate relationship ID",
+      "strictFails": true,
+      "fixtures": [
+        "ps2106-duplicate-relationship-id"
+      ]
+    },
+    {
+      "code": "PS2107",
+      "trigger": "Relationship target malformed or outside the package",
+      "strictFails": true,
+      "fixtures": [
+        "ps2107-relationship-target-invalid"
+      ]
+    },
+    {
+      "code": "PS2108",
+      "trigger": "Unexpected root element",
+      "strictFails": true,
+      "fixtures": [
+        "ps2108-unexpected-root-element",
+        "ps2108-main-part-not-a-presentation"
+      ]
+    },
+    {
+      "code": "PS2109",
+      "trigger": "ID list entry repeats a target",
+      "strictFails": true,
+      "fixtures": [
+        "ps2109-id-list-repeats-a-target"
+      ]
+    },
+    {
+      "code": "PS2110",
+      "trigger": "Non-ignorable content in a non-understood namespace",
+      "strictFails": true,
+      "fixtures": [
+        "ps2110-non-ignorable-unknown-content"
+      ]
+    },
+    {
+      "code": "PS2111",
+      "trigger": "Alternate content without an understood choice or fallback",
+      "strictFails": false,
+      "fixtures": [
+        "ps2111-alternate-content-unresolved"
+      ]
+    },
+    {
+      "code": "PS2113",
+      "trigger": "Unreachable part",
+      "strictFails": false,
+      "fixtures": [
+        "ps2113-unreachable-part"
+      ]
+    },
+    {
+      "code": "PS2114",
+      "trigger": "Presentation-properties, view-properties or table-styles part missing",
+      "strictFails": false,
+      "fixtures": [
+        "ps2114-settings-parts-missing"
+      ]
+    },
+    {
+      "code": "PS2118",
+      "trigger": "Extension and main content type disagree",
+      "strictFails": false,
+      "fixtures": [
+        "ps2118-variant-mismatch"
+      ]
+    },
+    {
+      "code": "PS2119",
+      "trigger": "Slide related but not listed in p:sldIdLst",
+      "strictFails": true,
+      "fixtures": [
+        "ps2119-slide-not-listed"
+      ]
+    },
+    {
+      "code": "PS2120",
+      "trigger": "Layout related from a slide but not listed by its master",
+      "strictFails": true,
+      "fixtures": [
+        "ps2120-layout-not-listed"
+      ]
+    },
+    {
+      "code": "PS2121",
+      "trigger": "Master without layouts",
+      "strictFails": true,
+      "fixtures": [
+        "ps2121-master-without-layouts"
+      ]
+    }
+  ],
+  "notExercised": [
+    {
+      "scope": "every fixture, end to end through Presentation.Load",
+      "reason": "PptxFormat.Read throws FeatureNotSupportedException (PSA3102) until the whole-package loader of S21.04 exists, so the fixtures cannot be loaded through the public entry point and checked against Presentation.LoadReport. Each fixture is therefore driven through the real stages of the reader in the documented order (RepairLoad.RunFixture); the end-to-end check of the Conformance project ends as inconclusive for each of them until the loader is wired.",
+      "tracked": "S21.04, T21.19.04",
+      "rows": [],
+      "withoutFixture": []
+    },
+    {
+      "scope": "PS2104, second half of the repair column (owners repair referencing elements)",
+      "reason": "The fixture checks that the relationship is dropped. The elements that refer to a relationship by identifier (pictures, charts, hyperlinks, media) are read by the chapters that own them, and a fixture that checks their repair needs the loader to read a slide with such an element next to a missing target.",
+      "tracked": "chapters 09, 13, 14, 15, 23 with S21.04",
+      "rows": [
+        "PS2104"
+      ],
+      "withoutFixture": []
+    },
+    {
+      "scope": "PS2121, 'from the default content'",
+      "reason": "The default blank layout of FR-DOM-321 does not exist yet, so the layout that the repair adds is an empty layout of type Blank named Blank; the fixture checks that and not the content of the default layout.",
+      "tracked": "T07.12.01",
+      "rows": [
+        "PS2121"
+      ],
+      "withoutFixture": []
+    },
+    {
+      "scope": "PS2108 for page parts (slide, layout, master, notes slide)",
+      "reason": "The part mappers of the pages refuse a root element that is not theirs, and the order in which the loader calls PackageRepairs.CheckRoot before them is not part of the documented call order (open question 36 of chapter 21). The fixture of the row uses a part that no mapper reads (the tags part) and the fatal main-part variant.",
+      "tracked": "S21.04",
+      "rows": [
+        "PS2108"
+      ],
+      "withoutFixture": []
+    },
+    {
+      "scope": "PS2103 for the notes master and the handout master",
+      "reason": "The catalog row names slides, notes slides, layouts, masters, themes and other parts; the notes and handout masters are covered by the master text only by extension (open question 35), so no fixture is written for them until the owner decides what an unreadable notes master does.",
+      "tracked": "open question 35 of chapter 21",
+      "rows": [
+        "PS2103"
+      ],
+      "withoutFixture": []
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "ps2101-part-without-content-type",
+      "file": "ps2101-part-without-content-type.pptx",
+      "code": "PS2101",
+      "variant": "slide without content type",
+      "description": "Slide 2 has no Override entry and the extension .xml no Default entry in [Content_Types].xml; the slide relationship of the presentation part names its kind.",
+      "format": "pptx",
+      "size": 19140,
+      "sha256": "5c177d431a87ac28345da52113df8b587f73651311c187d841c3077b406118e7",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2101",
+              "part": "/ppt/slides/slide2.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2101"
+        }
+      }
+    },
+    {
+      "id": "ps2102-content-type-mismatch",
+      "file": "ps2102-content-type-mismatch.pptx",
+      "code": "PS2102",
+      "variant": "slide with the theme content type",
+      "description": "Slide 2 is declared as a theme part, while the slide relationship of the presentation part leads to it; the relationship type decides.",
+      "format": "pptx",
+      "size": 19256,
+      "sha256": "4e48304542c0c1736a1dc039b7805bc9d34ad9077fd5a0cadd03a9d83e0bcd43",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2102",
+              "part": "/ppt/slides/slide2.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2102"
+        }
+      }
+    },
+    {
+      "id": "ps2103-slide",
+      "file": "ps2103-slide.pptx",
+      "code": "PS2103",
+      "variant": "slide",
+      "description": "Slide 1 is not well-formed XML (its first child is never closed). The slide is dropped with its notes slide and its comments; slide 2 stays.",
+      "format": "pptx",
+      "size": 19011,
+      "sha256": "3611a26fe8e7514c8b4038dbef24cb7800ce2b2b0f4da5cd78a1cdc60e28b250",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2103",
+              "part": "/ppt/slides/slide1.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2103"
+        }
+      }
+    },
+    {
+      "id": "ps2103-notes-slide",
+      "file": "ps2103-notes-slide.pptx",
+      "code": "PS2103",
+      "variant": "notes slide",
+      "description": "The notes slide of slide 1 is not well-formed XML. It is dropped and the slide stays without notes.",
+      "format": "pptx",
+      "size": 19011,
+      "sha256": "cfc56082a282335fa4ae716ca532bdeb78b898219b200f857b4df25f379d455e",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2103",
+              "part": "/ppt/notesSlides/notesSlide1.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2103"
+        }
+      }
+    },
+    {
+      "id": "ps2103-layout",
+      "file": "ps2103-layout.pptx",
+      "code": "PS2103",
+      "variant": "layout",
+      "description": "Layout 1 is not well-formed XML. It is dropped, and slide 1, which used it, is bound to the first layout that its master has left (layout 2).",
+      "format": "pptx",
+      "size": 19011,
+      "sha256": "664720b741618a3f4d25a8456aa5efae73c747b270652b13061fa12759a0a2a3",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2103",
+              "part": "/ppt/slideLayouts/slideLayout1.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2103"
+        }
+      }
+    },
+    {
+      "id": "ps2103-master-unused",
+      "file": "ps2103-master-unused.pptx",
+      "code": "PS2103",
+      "variant": "master without dependent slides",
+      "description": "Slide master 2 is not well-formed XML and no slide uses its only layout. The master is dropped.",
+      "format": "pptx",
+      "size": 18737,
+      "sha256": "78363f28da64e6d6f1f14ac602711fbd086f7cb5feb8eaf1ca40a2d04a6c1650",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2103",
+              "part": "/ppt/slideMasters/slideMaster2.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2103"
+        }
+      }
+    },
+    {
+      "id": "ps2103-master-with-slides",
+      "file": "ps2103-master-with-slides.pptx",
+      "code": "PS2103",
+      "variant": "master with dependent slides",
+      "description": "Slide master 1 is not well-formed XML and both slides use its layouts. The load fails with PS2103 under every policy.",
+      "format": "pptx",
+      "size": 18693,
+      "sha256": "6edd645ccbaef36d8124b1e8cd55e73937cf3ad2ab234f47d9f0951edf4490e0",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "fails",
+          "code": "PS2103"
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2103"
+        }
+      }
+    },
+    {
+      "id": "ps2103-theme",
+      "file": "ps2103-theme.pptx",
+      "code": "PS2103",
+      "variant": "theme",
+      "description": "The theme of slide master 1 is not well-formed XML. The master keeps the default theme (PS0801 goes to the diagnostics, not to the repair log).",
+      "format": "pptx",
+      "size": 19297,
+      "sha256": "06ef55e6c71f71630f2b233fe4ceceda4a583cd7266c66b8d56f9468d019cba1",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2103",
+              "part": "/ppt/theme/theme1.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2103"
+        }
+      }
+    },
+    {
+      "id": "ps2103-other-part",
+      "file": "ps2103-other-part.pptx",
+      "code": "PS2103",
+      "variant": "other part",
+      "description": "The tags part of slide 2 is not well-formed XML. It is kept as raw bytes and gives no model content; nothing is dropped.",
+      "format": "pptx",
+      "size": 19288,
+      "sha256": "a5c9168c56d1273a50657cecd7600d615b1070f899dd9c2c7978fc9f67c3dfd4",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2103",
+              "part": "/ppt/tags/tag1.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2103"
+        }
+      }
+    },
+    {
+      "id": "ps2104-relationship-target-missing",
+      "file": "ps2104-relationship-target-missing.pptx",
+      "code": "PS2104",
+      "variant": "target part absent",
+      "description": "Slide 2 has a tags relationship (rId2) whose target part is not in the package. The relationship is dropped.",
+      "format": "pptx",
+      "size": 18955,
+      "sha256": "9578a5b8df32992b5c08adc81ba5ec37a9bbb9d0070be31a6e63332e4c730c77",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2104",
+              "part": "/ppt/slides/slide2.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2104"
+        }
+      }
+    },
+    {
+      "id": "ps2105-part-names-equal-ignoring-case",
+      "file": "ps2105-part-names-equal-ignoring-case.pptx",
+      "code": "PS2105",
+      "variant": "second part with the name of the first in another case",
+      "description": "The package holds /ppt/slides/slide1.xml and, later, /ppt/slides/Slide1.xml with other content. The later part is ignored.",
+      "format": "pptx",
+      "size": 19472,
+      "sha256": "5fa17b739004598b7b09726eec7e3619785a15a9f2527c17ba6c742bed24c0de",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2105",
+              "part": "/ppt/slides/slide1.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2105"
+        }
+      }
+    },
+    {
+      "id": "ps2106-duplicate-relationship-id",
+      "file": "ps2106-duplicate-relationship-id.pptx",
+      "code": "PS2106",
+      "variant": "second relationship with the identifier of the first",
+      "description": "The relationships of slide 2 hold rId2 twice (the tags part both times). The first is kept.",
+      "format": "pptx",
+      "size": 19403,
+      "sha256": "dfb1ee3d153ff2ae580d2c0d7141f327ee0b0a27d73eb396ecaabb2b6ed56bf0",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2106",
+              "part": "/ppt/slides/slide2.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2106"
+        }
+      }
+    },
+    {
+      "id": "ps2107-relationship-target-invalid",
+      "file": "ps2107-relationship-target-invalid.pptx",
+      "code": "PS2107",
+      "variant": "target outside the package",
+      "description": "Slide 2 has a relationship (rId3) whose target ../../../outside.xml leaves the package. The relationship is dropped.",
+      "format": "pptx",
+      "size": 19407,
+      "sha256": "69d3b09ffc830ef375646b741de8f8490d3df8fe975d739394e443aaaa1a2b74",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2107",
+              "part": "/ppt/slides/slide2.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2107"
+        }
+      }
+    },
+    {
+      "id": "ps2108-unexpected-root-element",
+      "file": "ps2108-unexpected-root-element.pptx",
+      "code": "PS2108",
+      "variant": "part other than the main part",
+      "description": "The tags part of slide 2 has p:cmLst as its root element instead of p:tagLst. It is kept as an unknown part and preserved as read.",
+      "format": "pptx",
+      "size": 19270,
+      "sha256": "6cc822f8c85937841dd401447b852b42465b99af0ab6c82b88ba6ed0fa38679f",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2108",
+              "part": "/ppt/tags/tag1.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2108"
+        }
+      }
+    },
+    {
+      "id": "ps2108-main-part-not-a-presentation",
+      "file": "ps2108-main-part-not-a-presentation.pptx",
+      "code": "PS2108",
+      "variant": "main part (fatal)",
+      "description": "The root element of the main part is p:sld. A main part that is no presentation is fatal under every policy.",
+      "format": "pptx",
+      "size": 18733,
+      "sha256": "713b6ff089e525fac18d3226ae07b9e29028fee046b317c66db1bdb336a60308",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "fails",
+          "code": "PS2108"
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2108"
+        }
+      }
+    },
+    {
+      "id": "ps2109-id-list-repeats-a-target",
+      "file": "ps2109-id-list-repeats-a-target.pptx",
+      "code": "PS2109",
+      "variant": "slide id list",
+      "description": "p:sldIdLst lists slide 1 twice (the entries with ids 256 and 258 both name rId5). The first entry is kept.",
+      "format": "pptx",
+      "size": 19302,
+      "sha256": "8c779a300c7dbd02e8d6c502e036ae0ce6dc18b256ea737f15b1d194a7194cfa",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2109",
+              "part": "/ppt/presentation.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2109"
+        }
+      }
+    },
+    {
+      "id": "ps2110-non-ignorable-unknown-content",
+      "file": "ps2110-non-ignorable-unknown-content.pptx",
+      "code": "PS2110",
+      "variant": "element in a namespace that is neither understood nor ignorable",
+      "description": "Slide 2 holds a u:Thing element in a namespace that the reader does not understand and that mc:Ignorable does not list. The content is preserved.",
+      "format": "pptx",
+      "size": 19331,
+      "sha256": "9517a13ec917ee9bf1c8c177399b53edd57b6233cd7428a33bd4c5debf2cbab9",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2110",
+              "part": "/ppt/slides/slide2.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2110"
+        }
+      }
+    },
+    {
+      "id": "ps2111-alternate-content-unresolved",
+      "file": "ps2111-alternate-content-unresolved.pptx",
+      "code": "PS2111",
+      "variant": "choice that requires a namespace that is not understood, no fallback",
+      "description": "The shape tree of slide 2 holds mc:AlternateContent with one mc:Choice that requires a namespace the reader does not understand and no mc:Fallback. The block is preserved and gives no shapes.",
+      "format": "pptx",
+      "size": 19561,
+      "sha256": "eb34cf10bef038abfed6b44b5f845e0eeb410fb9be0d97373a1a16b3e0ffeb66",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2111",
+              "part": "/ppt/slides/slide2.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2111",
+              "part": "/ppt/slides/slide2.xml",
+              "occurrences": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ps2113-unreachable-part",
+      "file": "ps2113-unreachable-part.pptx",
+      "code": "PS2113",
+      "variant": "part that no relationship reaches",
+      "description": "The package holds /ppt/orphan.xml, which no relationship leads to. It is not loaded and not written.",
+      "format": "pptx",
+      "size": 19448,
+      "sha256": "c9865e607931fc247fcc48dba65dabdde0faaf6862ccf174fbb2114d11cffd01",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2113",
+              "part": "/ppt/orphan.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2113",
+              "part": "/ppt/orphan.xml",
+              "occurrences": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ps2114-settings-parts-missing",
+      "file": "ps2114-settings-parts-missing.pptx",
+      "code": "PS2114",
+      "variant": "all three settings parts",
+      "description": "The presentation part has no relationship to the presentation-properties, view-properties or table-styles part (and the package has none of the three). Defaults are used, one PS2114 per part.",
+      "format": "pptx",
+      "size": 17841,
+      "sha256": "c50846cfddced49750af8b5bff7e99768fa8a12a577a1ad82e4b0d12d350676f",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2114",
+              "part": "/ppt/presProps.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2114",
+              "part": "/ppt/viewProps.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2114",
+              "part": "/ppt/tableStyles.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2114",
+              "part": "/ppt/presProps.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2114",
+              "part": "/ppt/viewProps.xml",
+              "occurrences": 1
+            },
+            {
+              "code": "PS2114",
+              "part": "/ppt/tableStyles.xml",
+              "occurrences": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ps2118-variant-mismatch",
+      "file": "ps2118-variant-mismatch.pptx",
+      "code": "PS2118",
+      "variant": "macro-enabled content type, loaded as a presentation",
+      "description": "The main part has the content type of a macro-enabled presentation (.pptm) and the load asks for the format Pptx, as a file named .pptx does. The content type wins: the source format is Pptm.",
+      "format": "pptx",
+      "size": 19253,
+      "sha256": "6e70089c43965fd79d771d11f4d595b072a280394a2d5f874518e30b49a642fc",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2118",
+              "part": "/ppt/presentation.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2118",
+              "part": "/ppt/presentation.xml",
+              "occurrences": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ps2119-slide-not-listed",
+      "file": "ps2119-slide-not-listed.pptx",
+      "code": "PS2119",
+      "variant": "slide relationship without a list entry",
+      "description": "The presentation part relates to a third slide that p:sldIdLst does not list. The slide is ignored: not read, not written.",
+      "format": "pptx",
+      "size": 20458,
+      "sha256": "83018e07601b4f59fcb2388fba9483aded6fcbe460cd277d4dc6819f26309781",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2119",
+              "part": "/ppt/slides/slide3.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2119"
+        }
+      }
+    },
+    {
+      "id": "ps2120-layout-not-listed",
+      "file": "ps2120-layout-not-listed.pptx",
+      "code": "PS2120",
+      "variant": "layout of a slide that its master does not list",
+      "description": "Slide 2 uses layout 4, which relates to slide master 1 but is not in the layout list of any master. The layout is attached to master 1 and slide 2 is bound to it.",
+      "format": "pptx",
+      "size": 20401,
+      "sha256": "e633b9b6fe634965a5aec03f67d60576282e46e354a18127272f1c1392883d61",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2120",
+              "part": "/ppt/slideLayouts/slideLayout4.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2120"
+        }
+      }
+    },
+    {
+      "id": "ps2121-master-without-layouts",
+      "file": "ps2121-master-without-layouts.pptx",
+      "code": "PS2121",
+      "variant": "master with an empty layout list",
+      "description": "Slide master 2 lists no layouts. A blank layout is added to it (an empty layout of type Blank until the default content of FR-DOM-321 exists).",
+      "format": "pptx",
+      "size": 19190,
+      "sha256": "985cb4b5c313bc05e0e04732c13cbbbc94b91e005965727d146869db5934b22c",
+      "source": "team",
+      "license": "MIT",
+      "attribution": "none",
+      "requestedFormat": "Pptx",
+      "expected": {
+        "repair": {
+          "outcome": "completes",
+          "repairs": [
+            {
+              "code": "PS2121",
+              "part": "/ppt/slideMasters/slideMaster2.xml",
+              "occurrences": 1
+            }
+          ]
+        },
+        "strict": {
+          "outcome": "fails",
+          "code": "PS2121"
+        }
+      }
+    }
+  ]
+}

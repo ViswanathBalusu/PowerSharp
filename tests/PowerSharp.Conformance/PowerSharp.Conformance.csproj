@@ -38,4 +38,13 @@
     <None Include="..\..\corpus\bombs\manifest.json" Link="Fixtures\bombs-manifest.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!--
+    T21.11.04: the repair fixtures of corpus/fixtures/repairs are not committed; RepairFixturePackages builds them in memory, and RepairDeck, the deck it damages, is
+    compiled in with it from tests/PowerSharp.Tests, as that project does for its deck sources. Both use only the OPC builder of the test utilities, no internal of the library.
+  -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Repairs\RepairDeck.cs" Link="Pptx\Fixtures\RepairDeck.cs" />
+    <Compile Include="..\PowerSharp.Tests\Formats\Pptx\Repairs\RepairFixturePackages.cs" Link="Pptx\Fixtures\RepairFixturePackages.cs" />
+  </ItemGroup>
+
 </Project>
