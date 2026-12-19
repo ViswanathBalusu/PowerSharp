@@ -1181,7 +1181,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.07 — Language of core properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: XS
 - Depends on: T07.17.01
 - Spec: FR-PKG-202, FR-PKG-205
