@@ -1692,7 +1692,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.26.01 — Line, effect and 3D members of the formatting owners
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.01.07, T10.02.01, T10.03.01, T10.04.02
 - Spec: IR-FMT-002, IR-FMT-003
@@ -1702,7 +1702,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.26.02 — Formatting content of p:spPr and p:grpSpPr
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T10.26.01, T09.05.04, T10.02.03, T10.03.02
 - Spec: FR-FMT-003, SR-FMT-110, SR-FMT-111

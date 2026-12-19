@@ -30,7 +30,7 @@ namespace PowerSharp.Formats.Pptx.Pictures;
 /// <b>Shape properties.</b> <c>p:spPr</c> and <c>p:style</c> that the read kept verbatim go back verbatim. Otherwise they come from the writers that the seams register for
 /// <see cref="ShapeElementKind.Pic"/>, or, for <c>p:spPr</c>, are generated as the shape-tree writer generates them: <c>bwMode</c>, the transform of the transform table and the content of
 /// <see cref="ShapeTreeWriteSeams.ShapePropertiesContent"/>. Without that content writer, the geometry is written here through <see cref="GeometryMapping"/>, the mapping that every shape with <c>p:spPr</c> shares
-/// (SR-SHP-061): the preset or custom geometry that the geometry table holds, the children of <c>p:spPr</c> that the read kept, and <c>rect</c> for a picture that was not read and is not a placeholder (FR-IMG-009). A picture in a placeholder whose transform was changed and whose bounds equal the inherited ones is written without
+/// (SR-SHP-061): the preset or custom geometry that the geometry table holds, the formatting of the picture (<see cref="PictureFrame.Format"/>, through <see cref="ShapeFormatWriter"/>), the children of <c>p:spPr</c> that the read kept, and <c>rect</c> for a picture that was not read and is not a placeholder (FR-IMG-009). A picture in a placeholder whose transform was changed and whose bounds equal the inherited ones is written without
 /// <c>a:xfrm</c>, as PowerPoint writes it (SR-IMG-008); the inherited bounds come from the function that the writer is given.
 /// </para>
 /// <para>
@@ -57,6 +57,7 @@ internal sealed class PicWriter
     private readonly record struct Misplaced(PreservedPayload? Properties, PreservedPayload? Style);
 
     private readonly IBlipWriteHost _blipHost;
+    private readonly ShapeFormatWriter _format;
     private readonly PicReader? _reader;
     private readonly Func<Shape, ShapeFrame?>? _inheritedFrame;
 
@@ -72,6 +73,7 @@ internal sealed class PicWriter
     {
         ArgumentNullException.ThrowIfNull(blipHost);
         _blipHost = blipHost;
+        _format = new ShapeFormatWriter(blipHost);
         _reader = reader;
         _inheritedFrame = inheritedFrame;
     }
@@ -210,6 +212,7 @@ internal sealed class PicWriter
             }
 
             GeometryMapping.WriteAttributes(services, frame);
+            ShapeFormatWriter.WriteAttributes(services, frame);
             WriteTransform(services, frame);
             if (services.Seams.ShapePropertiesContent is not { } content)
             {
@@ -263,11 +266,11 @@ internal sealed class PicWriter
         return (transform.Offset is not { } offset || offset == inherited.Offset) && (transform.Extent is not { } extent || extent == inherited.Extent);
     }
 
-    // The content of p:spPr of a picture that no content writer writes: the geometry of the table, preset or custom, as the other shapes with p:spPr have it (SR-SHP-061), and the children that the
-    // read kept; rect for a picture that was not read (FR-IMG-009).
+    // The content of p:spPr of a picture that no content writer writes: the geometry of the table, preset or custom, as the other shapes with p:spPr have it (SR-SHP-061), its formatting, and
+    // the children that the read kept; rect for a picture that was not read (FR-IMG-009).
     private void WriteGeometry(ShapeWriteServices services, PictureFrame frame)
     {
-        _ = GeometryMapping.WriteContent(services, frame, content: null, addDefault: GetPreservation(frame) is null);
+        _ = GeometryMapping.WriteContent(services, frame, _format.WriteContent, addDefault: GetPreservation(frame) is null);
     }
 
     // ---- p:style ----

@@ -10,7 +10,7 @@ public sealed partial class GroupShape
     private GroupFormat? _format;
 
     /// <summary>
-    /// Gets the declared formatting of the group: the fill of <c>p:grpSpPr</c> (IR-FMT-003). Never <see langword="null"/>; the
+    /// Gets the declared formatting of the group: the fill, effects and 3D scene of <c>p:grpSpPr</c> (IR-FMT-003). Never <see langword="null"/>; the
     /// object belongs to the group for its whole life and declares nothing until a value is assigned.
     /// </summary>
     public GroupFormat Format => GroupFormat.GetOrCreate(this, ref _format);

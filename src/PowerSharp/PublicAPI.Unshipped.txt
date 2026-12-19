@@ -11008,3 +11008,16 @@ PowerSharp.AgentInterface.Operations.OperationRegistryBuilder.AddCore() -> Power
 PowerSharp.AgentInterface.Operations.PresentationOperations
 static PowerSharp.AgentInterface.Operations.OperationRegistry.Core.get -> PowerSharp.AgentInterface.Operations.OperationRegistry!
 static PowerSharp.AgentInterface.Operations.PresentationOperations.Apply(this PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>! ops, PowerSharp.AgentInterface.Operations.ApplyOptions? options = null) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.Formatting.GroupFormat.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.Formatting.GroupFormat.Effects.set -> void
+PowerSharp.Formatting.GroupFormat.Scene3D.get -> PowerSharp.Formatting.Scene3D?
+PowerSharp.Formatting.GroupFormat.Scene3D.set -> void
+PowerSharp.Formatting.ShapeFormat.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.Formatting.ShapeFormat.Effects.set -> void
+PowerSharp.Formatting.ShapeFormat.Line.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.Formatting.ShapeFormat.Line.set -> void
+PowerSharp.Formatting.ShapeFormat.Scene3D.get -> PowerSharp.Formatting.Scene3D?
+PowerSharp.Formatting.ShapeFormat.Scene3D.set -> void
+PowerSharp.Formatting.ShapeFormat.Shape3D.get -> PowerSharp.Formatting.Shape3D?
+PowerSharp.Formatting.ShapeFormat.Shape3D.set -> void
+PowerSharp.Formatting.ShapeFormat.UpdateLine(System.Func<PowerSharp.Formatting.LineProperties!, PowerSharp.Formatting.LineProperties!>! update) -> void

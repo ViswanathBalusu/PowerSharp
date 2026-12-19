@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Xml;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -506,6 +507,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         foreach (Shape shape in tree.Descendants())
         {
             _ = session.Save.Plan(session.Emitter, shape);
+            ShapeFormatWriter.Plan(session, shape);
             PreservedPayload? whole = shape switch
             {
                 UnknownShape unknown => unknown.Element,
@@ -529,6 +531,8 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         ArgumentNullException.ThrowIfNull(tree);
         foreach (Shape shape in tree.Descendants())
         {
+            ShapeFormatWriter.RegisterNamespaces(namespaces, shape);
+
             // A content part that is not kept verbatim is written by a seam, with p14:nvContentPartPr and a14:cpLocks.
             if (shape is ContentPart and not UnknownContentPart)
             {
@@ -934,6 +938,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
             writer.StartElement("p", "spPr", s_bwModeOrder);
             WriteBlackWhiteMode(writer, shape);
             GeometryMapping.WriteAttributes(services, shape);
+            ShapeFormatWriter.WriteAttributes(services, shape);
             if (services.State.Transforms?.Get(shape) is { } transform)
             {
                 TransformWriter.Write(services, "a", "xfrm", shape, transform);
