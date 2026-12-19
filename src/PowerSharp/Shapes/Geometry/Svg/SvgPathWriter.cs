@@ -180,7 +180,7 @@ public static class SvgPathWriter
     }
 
     // EMU in one unit; the constants of Length, and for pixels 914,400 per inch divided by the resolution.
-    private static double EmuPerUnit(LengthUnit unit, double dpi)
+    internal static double EmuPerUnit(LengthUnit unit, double dpi)
     {
         return unit switch
         {

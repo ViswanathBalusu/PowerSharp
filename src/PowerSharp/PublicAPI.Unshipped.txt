@@ -10883,3 +10883,37 @@ static PowerSharp.Pictures.SvgSourceOptions.operator !=(PowerSharp.Pictures.SvgS
 static PowerSharp.Pictures.SvgSourceOptions.operator ==(PowerSharp.Pictures.SvgSourceOptions? left, PowerSharp.Pictures.SvgSourceOptions? right) -> bool
 ~override PowerSharp.Pictures.ImagePixelRect.Equals(object obj) -> bool
 ~override PowerSharp.Pictures.ImagePixelRect.ToString() -> string
+PowerSharp.Shapes.Geometry.SvgImportOptions
+PowerSharp.Shapes.Geometry.SvgImportOptions.<Clone>$() -> PowerSharp.Shapes.Geometry.SvgImportOptions!
+PowerSharp.Shapes.Geometry.SvgImportOptions.Dpi.get -> double
+PowerSharp.Shapes.Geometry.SvgImportOptions.Dpi.init -> void
+PowerSharp.Shapes.Geometry.SvgImportOptions.Equals(PowerSharp.Shapes.Geometry.SvgImportOptions? other) -> bool
+PowerSharp.Shapes.Geometry.SvgImportOptions.Height.get -> PowerSharp.Primitives.Length?
+PowerSharp.Shapes.Geometry.SvgImportOptions.Height.init -> void
+PowerSharp.Shapes.Geometry.SvgImportOptions.SvgImportOptions() -> void
+PowerSharp.Shapes.Geometry.SvgImportOptions.Unit.get -> PowerSharp.Primitives.LengthUnit
+PowerSharp.Shapes.Geometry.SvgImportOptions.Unit.init -> void
+PowerSharp.Shapes.Geometry.SvgImportOptions.ViewBox.get -> PowerSharp.Shapes.Geometry.SvgViewBox?
+PowerSharp.Shapes.Geometry.SvgImportOptions.ViewBox.init -> void
+PowerSharp.Shapes.Geometry.SvgImportOptions.Width.get -> PowerSharp.Primitives.Length?
+PowerSharp.Shapes.Geometry.SvgImportOptions.Width.init -> void
+PowerSharp.Shapes.Geometry.SvgViewBox
+PowerSharp.Shapes.Geometry.SvgViewBox.Equals(PowerSharp.Shapes.Geometry.SvgViewBox other) -> bool
+PowerSharp.Shapes.Geometry.SvgViewBox.Height.get -> double
+PowerSharp.Shapes.Geometry.SvgViewBox.MinX.get -> double
+PowerSharp.Shapes.Geometry.SvgViewBox.MinY.get -> double
+PowerSharp.Shapes.Geometry.SvgViewBox.SvgViewBox() -> void
+PowerSharp.Shapes.Geometry.SvgViewBox.SvgViewBox(double minX, double minY, double width, double height) -> void
+PowerSharp.Shapes.Geometry.SvgViewBox.Width.get -> double
+override PowerSharp.Shapes.Geometry.SvgImportOptions.Equals(object? obj) -> bool
+override PowerSharp.Shapes.Geometry.SvgImportOptions.GetHashCode() -> int
+override PowerSharp.Shapes.Geometry.SvgImportOptions.ToString() -> string!
+override PowerSharp.Shapes.Geometry.SvgViewBox.GetHashCode() -> int
+static PowerSharp.Shapes.Geometry.CustomGeometry.FromSvgPathData(string! pathData, PowerSharp.Shapes.Geometry.SvgImportOptions? options = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null) -> PowerSharp.Shapes.Geometry.CustomGeometry!
+static PowerSharp.Shapes.Geometry.SvgImportOptions.Default.get -> PowerSharp.Shapes.Geometry.SvgImportOptions!
+static PowerSharp.Shapes.Geometry.SvgImportOptions.operator !=(PowerSharp.Shapes.Geometry.SvgImportOptions? left, PowerSharp.Shapes.Geometry.SvgImportOptions? right) -> bool
+static PowerSharp.Shapes.Geometry.SvgImportOptions.operator ==(PowerSharp.Shapes.Geometry.SvgImportOptions? left, PowerSharp.Shapes.Geometry.SvgImportOptions? right) -> bool
+static PowerSharp.Shapes.Geometry.SvgViewBox.operator !=(PowerSharp.Shapes.Geometry.SvgViewBox left, PowerSharp.Shapes.Geometry.SvgViewBox right) -> bool
+static PowerSharp.Shapes.Geometry.SvgViewBox.operator ==(PowerSharp.Shapes.Geometry.SvgViewBox left, PowerSharp.Shapes.Geometry.SvgViewBox right) -> bool
+~override PowerSharp.Shapes.Geometry.SvgViewBox.Equals(object obj) -> bool
+~override PowerSharp.Shapes.Geometry.SvgViewBox.ToString() -> string
