@@ -926,31 +926,31 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.03
+- Depends on: S38.03, T38.16.01
 - Spec: FR-SHP-401
-- Files: src/PowerSharp/Agents/Operations/Values/LengthJson.cs, src/PowerSharp/Agents/Operations/Values/BoundsJson.cs
+- Files: src/PowerSharp/Agent/Operations/Values/LengthJson.cs, src/PowerSharp/Agent/Operations/Values/BoundsJson.cs
 - Done when: Operation JSON accepts EMU numbers and unit strings (`emu`, `pt`, `in`, `cm`, `mm`, `px`, `%` of the relevant slide dimension) through source-generated converters, and outputs EMU numbers.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/LengthJsonTests.cs covers each unit, percentages on both axes, invalid strings and AOT-safe serialization.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/LengthJsonTests.cs covers each unit, percentages on both axes, invalid strings and AOT-safe serialization.
 
 #### T09.13.02 — Shape operation error catalog
 
 - Status: todo
 - Estimate: XS
-- Depends on: S38.03
+- Depends on: S38.03, T38.16.01
 - Spec: FR-SHP-402
-- Files: src/PowerSharp/Agents/Operations/Shapes/ShapeOperationErrors.cs, docs/agents/codes/PSA09xx.md
+- Files: src/PowerSharp/Agent/Operations/Shapes/ShapeOperationErrors.cs, docs/agents/codes/PSA09xx.md
 - Done when: Codes `PSA0901`–`PSA0918` exist with messages, hint builders and catalog entries with remediation text (FR-AIX-091).
-- Tests: tests/PowerSharp.Tests/Agents/Operations/ShapeErrorCatalogTests.cs checks that every code has a catalog entry and a hint.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/ShapeErrorCatalogTests.cs checks that every code has a catalog entry and a hint.
 
 #### T09.13.03 — addShape
 
 - Status: todo
 - Estimate: M
-- Depends on: T09.13.01, T09.08.03, T09.11.02
+- Depends on: T09.13.01, T09.08.03, T09.11.02, T09.29.02, T38.16.01
 - Spec: FR-SHP-410, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/AddShapeOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/AddShapeOperation.cs
 - Done when: `addShape` creates auto shapes, text boxes, lines and connectors with every parameter of chapter 09 §12.3, validates presets, adjustments, sites, ranges and parents, and returns the created ref.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/AddShapeOperationTests.cs covers each kind, every error code, dry run and rollback (TR-SHP-012).
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/AddShapeOperationTests.cs covers each kind, every error code, dry run and rollback (TR-SHP-012).
 
 #### T09.13.04 — Preset catalog and suggestions
 
@@ -958,7 +958,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: M
 - Depends on: T09.03.01
 - Spec: FR-SHP-090, FR-SHP-411, FR-SHP-451, TR-SHP-012
-- Files: src/PowerSharp/Shapes/Geometry/PresetCatalog.cs, src/PowerSharp/Shapes/Geometry/PresetCatalog.data.cs, src/PowerSharp/Agents/Schemas/preset-catalog.json
+- Files: src/PowerSharp/Shapes/Geometry/PresetCatalog.cs, src/PowerSharp/Shapes/Geometry/PresetCatalog.data.cs, src/PowerSharp/Agent/Schemas/preset-catalog.json
 - Done when: Team-authored display names, categories and keywords exist for all 187 presets; `PSA0901` ranks up to five suggestions by edit distance and keyword match; the catalog ships as a JSON resource with the schemas.
 - Tests: tests/PowerSharp.Tests/Shapes/Geometry/PresetCatalogTests.cs checks completeness, that "rounded rectangle" suggests `roundRect` first and that the JSON resource validates.
 
@@ -966,41 +966,41 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.08.05
+- Depends on: T09.08.05, T38.16.01
 - Spec: FR-SHP-412, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/DeleteShapeApplier.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/DeleteShapeApplier.cs
 - Done when: Deleting shapes of every kind performs the cleanup of FR-SHP-255 and reports all deleted refs including group descendants.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/DeleteShapeTests.cs covers a group, a connected shape and rollback.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/DeleteShapeTests.cs covers a group, a connected shape and rollback.
 
 #### T09.13.06 — duplicateShape
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.08.06
+- Depends on: T09.08.06, T38.16.01
 - Spec: FR-SHP-413, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/DuplicateShapeOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/DuplicateShapeOperation.cs
 - Done when: `duplicateShape` clones within or across slides with the default offsets and returns the new ref.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/DuplicateShapeTests.cs covers same-slide offset, other-slide placement and errors.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/DuplicateShapeTests.cs covers same-slide offset, other-slide placement and errors.
 
 #### T09.13.07 — setGeometry
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.03.06
+- Depends on: T09.03.06, T38.16.01
 - Spec: FR-SHP-420, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetGeometryOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetGeometryOperation.cs
 - Done when: `setGeometry` changes presets and adjustments per FR-SHP-088 and rejects kinds without geometry.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/SetGeometryTests.cs covers preset change, adjustment-only change, reset and each error.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/SetGeometryTests.cs covers preset change, adjustment-only change, reset and each error.
 
 #### T09.13.08 — setCustomGeometry with command arrays
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.04.04
+- Depends on: T09.04.04, T38.16.01
 - Spec: FR-SHP-421, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetCustomGeometryOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetCustomGeometryOperation.cs
 - Done when: Command-array paths, text rectangles and connection sites build validated custom geometry; errors report `PSA0909` with path and command index.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/SetCustomGeometryTests.cs covers a valid star, malformed arrays and dry run.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/SetCustomGeometryTests.cs covers a valid star, malformed arrays and dry run.
 
 ### S09.14 — AI operations: arrangement
 
@@ -1018,61 +1018,61 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: M
-- Depends on: T09.13.01, T09.11.07
+- Depends on: T09.13.01, T09.11.07, T38.16.01
 - Spec: FR-SHP-414, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetBoundsOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetBoundsOperation.cs
 - Done when: Partial bounds, `topLeft` and `center` anchors, `keepAspect`, connector updates (`follow`, `reroute`, `none`) and range validation work; the `snap` parameter is accepted and ignored until S09.20 enables it.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/SetBoundsTests.cs covers each parameter and error code.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/SetBoundsTests.cs covers each parameter and error code.
 
 #### T09.14.02 — setRotation and setFlip
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.06.05
+- Depends on: T09.06.05, T38.16.01
 - Spec: FR-SHP-415, FR-SHP-416, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetRotationOperation.cs, src/PowerSharp/Agents/Operations/Shapes/SetFlipOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetRotationOperation.cs, src/PowerSharp/Agent/Operations/Shapes/SetFlipOperation.cs
 - Done when: Absolute and relative rotation in degrees normalizes; flips set or toggle; kinds without rotation return `PSA0908`.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/RotationFlipTests.cs covers normalization, toggling and tables.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/RotationFlipTests.cs covers normalization, toggling and tables.
 
 #### T09.14.03 — setZOrder
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.10.03
+- Depends on: T09.10.03, T38.16.01
 - Spec: FR-SHP-417, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetZOrderOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetZOrderOperation.cs
 - Done when: The five actions and both step modes work for one or several targets with the same parent.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/SetZOrderTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/SetZOrderTests.cs.
 
 #### T09.14.04 — group and ungroup
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.09.03
+- Depends on: T09.09.03, T38.16.01
 - Spec: FR-SHP-418, FR-SHP-419, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/GroupOperation.cs, src/PowerSharp/Agents/Operations/Shapes/UngroupOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/GroupOperation.cs, src/PowerSharp/Agent/Operations/Shapes/UngroupOperation.cs
 - Done when: `group` returns the new group ref; `ungroup` returns child refs and the `PSA0907` warning listing dropped properties.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/GroupOperationTests.cs covers success, each rejection and warnings.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/GroupOperationTests.cs covers success, each rejection and warnings.
 
 #### T09.14.05 — connectShapes and rerouteConnector
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.11.06
+- Depends on: T09.11.06, T38.16.01
 - Spec: FR-SHP-422, FR-SHP-423, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/ConnectShapesOperation.cs, src/PowerSharp/Agents/Operations/Shapes/RerouteConnectorOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/ConnectShapesOperation.cs, src/PowerSharp/Agent/Operations/Shapes/RerouteConnectorOperation.cs
 - Done when: `connectShapes` creates or updates connectors with explicit or `"auto"` sites; `rerouteConnector` works in `powerpoint` mode and reports `smart` as unsupported until S09.25.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/ConnectorOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/ConnectorOperationTests.cs.
 
 #### T09.14.06 — alignShapes and distributeShapes
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.12.06
+- Depends on: T09.12.06, T38.16.01
 - Spec: FR-SHP-424, FR-SHP-425, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/AlignShapesOperation.cs, src/PowerSharp/Agents/Operations/Shapes/DistributeShapesOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/AlignShapesOperation.cs, src/PowerSharp/Agent/Operations/Shapes/DistributeShapesOperation.cs
 - Done when: Both operations support every reference, bounds kind and spacing option and emit `PSA0914`/`PSA0915` where required.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/ArrangementOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/ArrangementOperationTests.cs.
 
 ### S09.15 — AI operations: properties and locks
 
@@ -1090,41 +1090,41 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.13.02, T09.01.05
+- Depends on: T09.13.02, T09.01.05, T38.16.01
 - Spec: FR-SHP-430, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetAltTextOperation.cs, src/PowerSharp/Agents/Operations/Shapes/SetDecorativeOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetAltTextOperation.cs, src/PowerSharp/Agent/Operations/Shapes/SetDecorativeOperation.cs
 - Done when: Alternative text and title are set or cleared with length validation; `setDecorative true` clears alternative text unless `clearAltText` is false; alternative text on a decorative shape warns `PSA0911`.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/AccessibilityOperationTests.cs covers limits, clearing behaviour and the warning.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/AccessibilityOperationTests.cs covers limits, clearing behaviour and the warning.
 
 #### T09.15.02 — setHyperlink for shapes
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.01.04, T07.07.02, T07.07.03
+- Depends on: T09.01.04, T07.07.02, T07.07.03, T38.16.01
 - Spec: FR-SHP-431, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetShapeHyperlinkApplier.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetShapeHyperlinkApplier.cs
 - Done when: Click and hover actions accept URL, slide and named-action targets or `null`, with validation delegated to the chapter 07 hyperlink rules.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/ShapeHyperlinkOperationTests.cs covers each target kind and clearing.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/ShapeHyperlinkOperationTests.cs covers each target kind and clearing.
 
 #### T09.15.03 — setShapeName, setHidden and setLocks
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.13.02, T09.01.06
+- Depends on: T09.13.02, T09.01.06, T38.16.01
 - Spec: FR-SHP-432, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetShapeNameOperation.cs, src/PowerSharp/Agents/Operations/Shapes/SetHiddenOperation.cs, src/PowerSharp/Agents/Operations/Shapes/SetLocksOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetShapeNameOperation.cs, src/PowerSharp/Agent/Operations/Shapes/SetHiddenOperation.cs, src/PowerSharp/Agent/Operations/Shapes/SetLocksOperation.cs
 - Done when: Names validate length and control characters and warn `PSA0912` on duplicates; hidden flags apply to several targets; lock maps validate against `SupportedLocks` with `PSA0913`.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/ShapePropertyOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/ShapePropertyOperationTests.cs.
 
 #### T09.15.04 — Lock enforcement
 
 - Status: todo
 - Estimate: M
-- Depends on: T09.15.03, T09.14.06
+- Depends on: T09.15.03, T09.14.06, T38.16.01
 - Spec: FR-SHP-042, FR-SHP-043, FR-SHP-433, TR-SHP-012
-- Files: src/PowerSharp/Agents/Operations/Shapes/LockGuard.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/LockGuard.cs
 - Done when: Every shape operation maps its change to the lock it violates (move, resize, rotate, aspect ratio, grouping, ungrouping, change shape type, adjust handles, edit points, select for delete), fails with `PSA0905` unless `overrideLocks` is true, and adjusts extents under `noChangeAspect` with a warning.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/LockGuardTests.cs runs each operation against a shape with the matching lock, with and without override.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/LockGuardTests.cs runs each operation against a shape with the matching lock, with and without override.
 
 ### S09.16 — DeckView shape fields
 
@@ -1144,9 +1144,9 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: S
 - Depends on: S38.02, T09.01.05
 - Spec: FR-SHP-440, TR-SHP-013
-- Files: src/PowerSharp/Agents/DeckView/Shapes/ShapeContentDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Shapes/ShapeContentDescriber.cs
 - Done when: Every shape contributes `ref`, `kind`, `name`, `altText`, `altTitle`, `decorative`, `hidden` (with `IncludeHidden`), `hyperlink` and nested `children` for groups.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/ShapeContentDescriberTests.cs snapshots a slide with every kind.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/ShapeContentDescriberTests.cs snapshots a slide with every kind.
 
 #### T09.16.02 — Layout-level fields
 
@@ -1154,9 +1154,9 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: S
 - Depends on: T09.16.01, T09.06.04
 - Spec: FR-SHP-441, TR-SHP-013
-- Files: src/PowerSharp/Agents/DeckView/Shapes/ShapeLayoutDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Shapes/ShapeLayoutDescriber.cs
 - Done when: Bounds in EMU and percent of slide size, rotation, flips, `z`, `paintOrder`, geometry token, non-default adjustments, connector ends and set locks are emitted.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/ShapeLayoutDescriberTests.cs snapshots grouped, rotated and connected shapes.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/ShapeLayoutDescriberTests.cs snapshots grouped, rotated and connected shapes.
 
 #### T09.16.03 — Full-level fields
 
@@ -1164,9 +1164,9 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: XS
 - Depends on: T09.16.02
 - Spec: FR-SHP-442, TR-SHP-013
-- Files: src/PowerSharp/Agents/DeckView/Shapes/ShapeFullDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Shapes/ShapeFullDescriber.cs
 - Done when: `creationId`, custom geometry summary, AlternateContent summary, unknown extension URIs, `userDrawn`, `isPhoto` and `blackWhiteMode` are emitted at `Full`.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/ShapeFullDescriberTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/ShapeFullDescriberTests.cs.
 
 #### T09.16.04 — Truncation and untrusted text
 
@@ -1174,9 +1174,9 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: S
 - Depends on: T09.16.01
 - Spec: FR-SHP-305, FR-SHP-443
-- Files: src/PowerSharp/Agents/DeckView/Shapes/ShapeContentDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Shapes/ShapeContentDescriber.cs
 - Done when: Budgeted descriptions drop group children before top-level shapes and mark truncated groups; names and alternative text use the escaping of [38] §5.4.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/ShapeTruncationTests.cs and the prompt-injection fixtures of TR-AIX-003 with instructions placed in alternative text.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/ShapeTruncationTests.cs and the prompt-injection fixtures of TR-AIX-003 with instructions placed in alternative text.
 
 ### S09.17 — Limits, diagnostics and fuzzing
 
@@ -1216,9 +1216,9 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Estimate: XS
 - Depends on: T09.16.04
 - Spec: FR-SHP-305
-- Files: src/PowerSharp/Agents/DeckView/Shapes/ShapeContentDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Shapes/ShapeContentDescriber.cs
 - Done when: Every agent representation that includes names, alternative text or titles routes them through the shared untrusted-text escaper.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/ShapeUntrustedTextTests.cs scans all describer outputs for unescaped bidi overrides and delimiter strings.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/ShapeUntrustedTextTests.cs scans all describer outputs for unescaped bidi overrides and delimiter strings.
 
 #### T09.17.04 — Fuzz targets for formulas and custom geometry
 
@@ -1430,11 +1430,11 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.20.03, T09.14.01
+- Depends on: T09.20.03, T09.14.01, T38.16.01
 - Spec: FR-SHP-238
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetBoundsOperation.cs, src/PowerSharp/Agents/Operations/Shapes/AddShapeOperation.cs, src/PowerSharp/Agents/Operations/Shapes/AlignShapesOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetBoundsOperation.cs, src/PowerSharp/Agent/Operations/Shapes/AddShapeOperation.cs, src/PowerSharp/Agent/Operations/Shapes/AlignShapesOperation.cs
 - Done when: The `snap` parameter of `addShape`, `setBounds` and `alignShapes` applies the solver and returns the guides in the operation result.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/SnapOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/SnapOperationTests.cs.
 
 #### T09.20.05 — Shared engine for near-alignment lint
 
@@ -1564,11 +1564,11 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: XS
-- Depends on: T09.22.02, T09.13.08
+- Depends on: T09.22.02, T09.13.08, T38.16.01
 - Spec: FR-SHP-421
-- Files: src/PowerSharp/Agents/Operations/Shapes/SetCustomGeometryOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/SetCustomGeometryOperation.cs
 - Done when: `svgPath` with `viewBox` builds custom geometry and reports `PSA0916` with the character offset on errors.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/SetCustomGeometrySvgTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/SetCustomGeometrySvgTests.cs.
 
 #### T09.22.05 — SVG importer fuzz target
 
@@ -1759,11 +1759,11 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 - Status: todo
 - Estimate: S
-- Depends on: T09.25.04, T09.14.05
+- Depends on: T09.25.04, T09.14.05, T38.16.01
 - Spec: FR-SHP-190, FR-SHP-423
-- Files: src/PowerSharp/Agents/Operations/Shapes/RerouteConnectorOperation.cs, src/PowerSharp/Shapes/Connectors/ConnectorRouting.cs
+- Files: src/PowerSharp/Agent/Operations/Shapes/RerouteConnectorOperation.cs, src/PowerSharp/Shapes/Connectors/ConnectorRouting.cs
 - Done when: `routing: "smart"` and `mode: "smart"` use the router, fall back with `PSA0918` when no route exists.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Shapes/SmartRoutingOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Shapes/SmartRoutingOperationTests.cs.
 
 #### T09.25.06 — Smart routing visual tests and benchmarks
 
@@ -1900,3 +1900,34 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Files: src/PowerSharp/Shapes/AutoShape.TextBody.cs
 - Done when: `AutoShape.TextBody` and `EnsureTextBody` implement the owner contract of T11.01.08, and the code that looks for text owners (refs, DeckView, outline, hyperlinks, statistics, XLIFF, title and alternative-text checks) finds the text of auto shapes and text boxes.
 - Tests: tests/PowerSharp.Tests/Shapes/AutoShapeTextBodyTests.cs covers creation, ownership, undo, clone and one case per consumer.
+
+### S09.29 — Customer data, connectors and slide titles
+
+- Status: todo
+- Milestone: M1
+- Priority: P0
+- Depends on: S09.28
+- Spec: FR-DOM-203, FR-SHP-183, FR-DOM-007
+- Story: As a developer, I want tags on shapes, a method that adds connectors and the title of a slide, so that common tasks need no workaround.
+- Acceptance criteria:
+  1. The title of a slide is found in one place.
+
+#### T09.29.01 — Customer data on shapes
+
+- Status: todo
+- Estimate: S
+- Depends on: T07.17.05, T21.22.02
+- Spec: FR-DOM-203, SR-DOM-010, SR-DOM-072
+- Files: src/PowerSharp/Shapes/Shape.CustomData.cs
+- Done when: Tags and custom XML of shapes load, can be edited, clone and save, and an empty collection writes nothing.
+- Tests: tests/PowerSharp.Tests/Shapes/ShapeCustomDataTests.cs.
+
+#### T09.29.02 — AddConnector and GetTitle
+
+- Status: todo
+- Estimate: S
+- Depends on: T09.11.05, T09.08.03, T09.28.02
+- Spec: FR-SHP-183, FR-DOM-007
+- Files: src/PowerSharp/Shapes/ShapeCollection.Add.cs, src/PowerSharp/Slides/SlideBase.Title.cs
+- Done when: All three routing kinds create a connector through its end points, and statistics, outline and lint use one title lookup.
+- Tests: tests/PowerSharp.Tests/Shapes/AddConnectorTests.cs and tests/PowerSharp.Tests/Slides/GetTitleTests.cs.

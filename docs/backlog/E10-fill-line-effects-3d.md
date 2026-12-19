@@ -398,7 +398,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 - Status: todo
 - Estimate: M
-- Depends on: T10.05.01, T10.02.06
+- Depends on: T10.05.01, T10.02.06, T10.26.01
 - Spec: FR-FMT-202
 - Files: src/PowerSharp/Formatting/Effective/LineResolution.cs, src/PowerSharp/Formatting/Effective/EffectiveLine.cs
 - Done when: Each of the ten line sub-properties resolves independently, and visibility follows the resolved fill.
@@ -460,7 +460,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.05.07
+- Depends on: T10.05.07, T10.26.01
 - Spec: IR-FMT-002, FR-FMT-220, FR-FMT-221
 - Files: src/PowerSharp/Formatting/ShapeFormat.cs, src/PowerSharp/Formatting/GroupFormat.cs
 - Done when: Every declared member setter validates, stores the record, increments the version once, and `null` removes the declared element.
@@ -1118,9 +1118,9 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: T10.04.04, T10.17.01, T10.18.03
 - Spec: FR-FMT-189, FR-FMT-417
-- Files: src/PowerSharp/Formatting/ThreeD/QuickThreeDPresets.data.cs, src/PowerSharp/Agents/Schemas/formatting-presets.json
+- Files: src/PowerSharp/Formatting/ThreeD/QuickThreeDPresets.data.cs, src/PowerSharp/Agent/Schemas/formatting-presets.json
 - Done when: Team-authored named 3D presets (soft bevel, isometric left, perspective tilt and others) map to scene and shape 3D records, are accepted by name in `set3D`, and are added to the published preset catalog.
-- Tests: tests/PowerSharp.Tests/Formatting/ThreeD/QuickThreeDPresetTests.cs; tests/PowerSharp.Tests/Agents/Schemas/FormattingPresetCatalogTests.cs covers the 3D entries.
+- Tests: tests/PowerSharp.Tests/Formatting/ThreeD/QuickThreeDPresetTests.cs; tests/PowerSharp.Tests/Agent/Schemas/FormattingPresetCatalogTests.cs covers the 3D entries.
 
 ### S10.16 — AI operations: setFill, setLine, setEffects
 
@@ -1138,81 +1138,81 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.03, S04.03
+- Depends on: S38.03, S04.03, T38.16.01
 - Spec: FR-FMT-401
-- Files: src/PowerSharp/Agents/Operations/Values/ColorValueJson.cs
+- Files: src/PowerSharp/Agent/Operations/Values/ColorValueJson.cs
 - Done when: Hex, theme slot, preset name and object forms parse to `ColorSpec` through source-generated converters; errors return `PSA1001` with nearest slot and preset names.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/ColorValueJsonTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/ColorValueJsonTests.cs.
 
 #### T10.16.02 — FillSpec
 
 - Status: todo
 - Estimate: M
-- Depends on: T10.16.01
+- Depends on: T10.16.01, T38.16.01
 - Spec: FR-FMT-402
-- Files: src/PowerSharp/Agents/Operations/Values/FillSpecJson.cs
+- Files: src/PowerSharp/Agent/Operations/Values/FillSpecJson.cs
 - Done when: Every `FillSpec` form maps to fill records, including direction presets, picture fitting modes and transparency.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/FillSpecJsonTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/FillSpecJsonTests.cs.
 
 #### T10.16.03 — LineSpec
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.16.01
+- Depends on: T10.16.01, T38.16.01
 - Spec: FR-FMT-403
-- Files: src/PowerSharp/Agents/Operations/Values/LineSpecJson.cs
+- Files: src/PowerSharp/Agent/Operations/Values/LineSpecJson.cs
 - Done when: Partial line objects change only the members they name; `"none"` and `"inherit"` work.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/LineSpecJsonTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/LineSpecJsonTests.cs.
 
 #### T10.16.04 — EffectsSpec
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.16.01
+- Depends on: T10.16.01, T38.16.01
 - Spec: FR-FMT-404
-- Files: src/PowerSharp/Agents/Operations/Values/EffectsSpecJson.cs
+- Files: src/PowerSharp/Agent/Operations/Values/EffectsSpecJson.cs
 - Done when: Effect objects, quick-preset names and `null` removal map to effect records with merge and replace semantics.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/EffectsSpecJsonTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/EffectsSpecJsonTests.cs.
 
 #### T10.16.05 — Formatting error catalog
 
 - Status: todo
 - Estimate: XS
-- Depends on: S38.03
+- Depends on: S38.03, T38.16.01
 - Spec: FR-FMT-405
-- Files: src/PowerSharp/Agents/Operations/Formatting/FormattingOperationErrors.cs, docs/agents/codes/PSA10xx.md
+- Files: src/PowerSharp/Agent/Operations/Formatting/FormattingOperationErrors.cs, docs/agents/codes/PSA10xx.md
 - Done when: `PSA1001`–`PSA1015` exist with hints and catalog entries (FR-AIX-091).
-- Tests: tests/PowerSharp.Tests/Agents/Operations/FormattingErrorCatalogTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/FormattingErrorCatalogTests.cs.
 
 #### T10.16.06 — setFill
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.16.02, T10.06.04
+- Depends on: T10.16.02, T10.06.04, T38.16.01
 - Spec: FR-FMT-410, TR-FMT-012
-- Files: src/PowerSharp/Agents/Operations/Formatting/SetFillOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Formatting/SetFillOperation.cs
 - Done when: `setFill` applies to auto shapes, connectors, pictures and groups, with `PSA1008` and `PSA1013` where required.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Formatting/SetFillOperationTests.cs covers each fill form, errors, dry run and rollback.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Formatting/SetFillOperationTests.cs covers each fill form, errors, dry run and rollback.
 
 #### T10.16.07 — setLine
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.16.03, T10.06.02
+- Depends on: T10.16.03, T10.06.02, T38.16.01
 - Spec: FR-FMT-411, TR-FMT-012
-- Files: src/PowerSharp/Agents/Operations/Formatting/SetLineOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Formatting/SetLineOperation.cs
 - Done when: `setLine` merges partial line changes and rejects groups and graphic frames.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Formatting/SetLineOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Formatting/SetLineOperationTests.cs.
 
 #### T10.16.08 — setEffects
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.16.04
+- Depends on: T10.16.04, T38.16.01
 - Spec: FR-FMT-412, TR-FMT-012
-- Files: src/PowerSharp/Agents/Operations/Formatting/SetEffectsOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Formatting/SetEffectsOperation.cs
 - Done when: `setEffects` merges or replaces effects and returns `PSA1009` for DAG targets in merge mode.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Formatting/SetEffectsOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Formatting/SetEffectsOperationTests.cs.
 
 ### S10.17 — AI operations: set3D, setBackground and copyFormat
 
@@ -1229,31 +1229,31 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.16.05, T10.04.02
+- Depends on: T10.16.05, T10.04.02, T38.16.01
 - Spec: FR-FMT-413, TR-FMT-012
-- Files: src/PowerSharp/Agents/Operations/Formatting/Set3DOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Formatting/Set3DOperation.cs
 - Done when: Scene and shape 3D are set or cleared with preset validation (`PSA1010`) and ranges (`PSA1007`).
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Formatting/Set3DOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Formatting/Set3DOperationTests.cs.
 
 #### T10.17.02 — setBackground
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.16.02, T10.06.05
+- Depends on: T10.16.02, T10.06.05, T38.16.01
 - Spec: FR-FMT-414, TR-FMT-012
-- Files: src/PowerSharp/Agents/Operations/Formatting/SetBackgroundOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Formatting/SetBackgroundOperation.cs
 - Done when: Backgrounds of every slide-like scope are set from fills or theme styles or cleared, with `PSA1011` and `PSA1012`.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Formatting/SetBackgroundOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Formatting/SetBackgroundOperationTests.cs.
 
 #### T10.17.03 — copyFormat
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.06.06
+- Depends on: T10.06.06, T38.16.01
 - Spec: FR-FMT-416, TR-FMT-012
-- Files: src/PowerSharp/Agents/Operations/Formatting/CopyFormatOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Formatting/CopyFormatOperation.cs
 - Done when: Selected parts copy from source to targets, with `PSA1015` for incompatible kinds.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Formatting/CopyFormatOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Formatting/CopyFormatOperationTests.cs.
 
 #### T10.17.04 — Quick effect presets
 
@@ -1281,21 +1281,21 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.16.01
+- Depends on: T10.16.01, T38.16.01
 - Spec: FR-FMT-415
-- Files: src/PowerSharp/Agents/Operations/Values/ImageEffectSpecJson.cs
+- Files: src/PowerSharp/Agent/Operations/Values/ImageEffectSpecJson.cs
 - Done when: All 16 editable image-effect types parse with their parameters; container modulation is rejected with `PSA1009`.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/ImageEffectSpecJsonTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/ImageEffectSpecJsonTests.cs.
 
 #### T10.18.02 — setImageEffects
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.18.01, T10.12.01
+- Depends on: T10.18.01, T10.12.01, T38.16.01
 - Spec: FR-FMT-415, TR-FMT-012
-- Files: src/PowerSharp/Agents/Operations/Formatting/SetImageEffectsOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Formatting/SetImageEffectsOperation.cs
 - Done when: Effect chains are replaced or appended, recolor presets applied, and pictures with artistic effects return `PSA1009` when an edit would require re-baking them.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Formatting/SetImageEffectsOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Formatting/SetImageEffectsOperationTests.cs.
 
 #### T10.18.03 — Preset catalogs in schemas
 
@@ -1303,9 +1303,9 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: XS
 - Depends on: T10.17.04, T10.12.01
 - Spec: FR-FMT-417
-- Files: src/PowerSharp/Agents/Schemas/formatting-presets.json
+- Files: src/PowerSharp/Agent/Schemas/formatting-presets.json
 - Done when: Quick effect and recolor preset names are published with the operation schemas in a catalog that the quick 3D presets (T10.15.05) extend at M4.
-- Tests: tests/PowerSharp.Tests/Agents/Schemas/FormattingPresetCatalogTests.cs validates the resource against the preset tables.
+- Tests: tests/PowerSharp.Tests/Agent/Schemas/FormattingPresetCatalogTests.cs validates the resource against the preset tables.
 
 ### S10.19 — DeckView formatting fields
 
@@ -1324,9 +1324,9 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: S
 - Depends on: S38.02, T10.05.07
 - Spec: FR-FMT-420, TR-FMT-013
-- Files: src/PowerSharp/Agents/DeckView/Formatting/FormattingDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Formatting/FormattingDescriber.cs
 - Done when: Fill, line, effects, 3D and background summaries of chapter 10 §12.1 are emitted at `Style`.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/FormattingDescriberTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/FormattingDescriberTests.cs.
 
 #### T10.19.02 — Color summaries
 
@@ -1334,9 +1334,9 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: XS
 - Depends on: T10.19.01
 - Spec: IR-FMT-007, FR-FMT-422
-- Files: src/PowerSharp/Agents/DeckView/Formatting/ColorSummary.cs
+- Files: src/PowerSharp/Agent/DeckView/Formatting/ColorSummary.cs
 - Done when: Every color appears as slot name (when any), hex and alpha.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/ColorSummaryTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/ColorSummaryTests.cs.
 
 #### T10.19.03 — Full-level fields
 
@@ -1344,9 +1344,9 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Estimate: XS
 - Depends on: T10.19.01
 - Spec: FR-FMT-421, TR-FMT-013
-- Files: src/PowerSharp/Agents/DeckView/Formatting/FormattingDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Formatting/FormattingDescriber.cs
 - Done when: Source levels, effect-DAG flags, hidden formatting, image-layer and SVG flags and image-effect lists are emitted at `Full`.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/FormattingFullTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/FormattingFullTests.cs.
 
 ### S10.20 — Formatting lint rules
 
@@ -1677,3 +1677,35 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Files: docs/agents/operations/formatting.md
 - Done when: Every formatting operation, value type, error code and lint rule is documented for agents with examples and included in `llms-full.txt`.
 - Tests: The docs build checks that every operation schema has a documentation section.
+
+### S10.26 — Formatting members and their file mapping
+
+- Status: in-progress
+- Milestone: M1
+- Priority: P0
+- Depends on: S10.01
+- Spec: IR-FMT-002, IR-FMT-003, FR-FMT-003
+- Story: As a developer or agent, I want lines, effects and 3D as members of the format of a shape, so that all formatting of a file can be read and changed.
+- Acceptance criteria:
+  1. `ShapeFormat` and `GroupFormat` have the members of chapter 10 §3.3.
+  2. Formatting of shapes, connectors, pictures and groups is written in schema order.
+
+#### T10.26.01 — Line, effect and 3D members of the formatting owners
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: S
+- Depends on: T10.01.07, T10.02.01, T10.03.01, T10.04.02
+- Spec: IR-FMT-002, IR-FMT-003
+- Files: src/PowerSharp/Formatting/ShapeFormat.cs, src/PowerSharp/Formatting/GroupFormat.cs
+- Done when: The declared members of chapter 10 §3.3 exist as journaled and cloned slots. Effective values and copying stay with T10.05.07 and T10.06.06.
+- Tests: tests/PowerSharp.Tests/Formatting/ShapeFormatMembersTests.cs.
+
+#### T10.26.02 — Formatting content of p:spPr and p:grpSpPr
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: M
+- Depends on: T10.26.01, T09.05.04, T10.02.03, T10.03.02
+- Spec: FR-FMT-003, SR-FMT-110, SR-FMT-111
+- Files: src/PowerSharp/Formats/Pptx/DrawingML/ShapeFormatReader.cs, src/PowerSharp/Formats/Pptx/DrawingML/ShapeFormatWriter.cs, src/PowerSharp/Formats/Pptx/Pictures/PicWriter.cs
+- Done when: Fill, line, effects, scene and shape 3D of shapes, connectors, pictures and groups map both ways in schema order through the seams of chapter 09.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/DrawingML/ShapeFormatMappingTests.cs.

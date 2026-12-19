@@ -357,7 +357,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.01.01, S11.01
+- Depends on: T13.01.01, S11.01, T13.19.01
 - Spec: FR-TBL-101, FR-TBL-108, FR-TBL-047
 - Files: src/PowerSharp/Tables/Table.Text.cs
 - Done when: `SetText(row, column, text)` keeps the first run's formatting, `ApplyTextFormat` applies run, paragraph and body properties to a range, and transparency helpers set cell fill transparency as an alpha transform on the fill color.
@@ -687,61 +687,61 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 - Status: todo
 - Estimate: S
-- Depends on: T10.16.02, T10.16.03
+- Depends on: T10.16.02, T10.16.03, T38.16.01
 - Spec: FR-TBL-401
-- Files: src/PowerSharp/Agents/Operations/Values/CellValueJson.cs, src/PowerSharp/Agents/Operations/Values/CellFormatSpecJson.cs
+- Files: src/PowerSharp/Agent/Operations/Values/CellValueJson.cs, src/PowerSharp/Agent/Operations/Values/CellFormatSpecJson.cs
 - Done when: Both value types parse every form of chapter 13 §12.3 through source-generated converters.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/CellValueJsonTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/CellValueJsonTests.cs.
 
 #### T13.10.02 — Table error catalog
 
 - Status: todo
 - Estimate: XS
-- Depends on: S38.03
+- Depends on: S38.03, T38.16.01
 - Spec: FR-TBL-402
-- Files: src/PowerSharp/Agents/Operations/Tables/TableOperationErrors.cs, docs/agents/codes/PSA13xx.md
+- Files: src/PowerSharp/Agent/Operations/Tables/TableOperationErrors.cs, docs/agents/codes/PSA13xx.md
 - Done when: `PSA1301`–`PSA1311` exist with hints and catalog entries.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/TableErrorCatalogTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/TableErrorCatalogTests.cs.
 
 #### T13.10.03 — addTable
 
 - Status: todo
 - Estimate: M
-- Depends on: T13.10.01, T13.05.01
+- Depends on: T13.10.01, T13.05.01, T38.16.01
 - Spec: FR-TBL-410, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/AddTableOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/AddTableOperation.cs
 - Done when: Tables are created from counts or headers and data with style, options, widths and fit (reporting `PSA1311` without layout services).
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/AddTableOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/AddTableOperationTests.cs.
 
 #### T13.10.04 — setCells
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.10.01, T13.05.02
+- Depends on: T13.10.01, T13.05.02, T38.16.01
 - Spec: FR-TBL-411, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/SetCellsOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/SetCellsOperation.cs
 - Done when: Rectangular blocks write text, paragraphs and formats with `expectText` guards and optional growth.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/SetCellsOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/SetCellsOperationTests.cs.
 
 #### T13.10.05 — insertRows and insertColumns
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.05.03
+- Depends on: T13.05.03, T38.16.01
 - Spec: FR-TBL-412, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/InsertRowsOperation.cs, src/PowerSharp/Agents/Operations/Tables/InsertColumnsOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/InsertRowsOperation.cs, src/PowerSharp/Agent/Operations/Tables/InsertColumnsOperation.cs
 - Done when: Inserts with format sources, widths, keep-width and initial values work with validation.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/InsertOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/InsertOperationTests.cs.
 
 #### T13.10.06 — deleteRows and deleteColumns
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.05.04
+- Depends on: T13.05.04, T38.16.01
 - Spec: FR-TBL-413, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/DeleteRowsOperation.cs, src/PowerSharp/Agents/Operations/Tables/DeleteColumnsOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/DeleteRowsOperation.cs, src/PowerSharp/Agent/Operations/Tables/DeleteColumnsOperation.cs
 - Done when: Deletes with `wholeMergeAreas` work and deleting everything returns `PSA1304`.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/DeleteOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/DeleteOperationTests.cs.
 
 ### S13.11 — AI operations: merge, style and format
 
@@ -758,61 +758,61 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.06.02
+- Depends on: T13.06.02, T38.16.01
 - Spec: FR-TBL-414, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/MergeCellsOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/MergeCellsOperation.cs
 - Done when: Ranges or from/to refs merge with `allowSplitting` and text modes, returning the origin ref.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/MergeCellsOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/MergeCellsOperationTests.cs.
 
 #### T13.11.02 — splitCell
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.06.03
+- Depends on: T13.06.03, T38.16.01
 - Spec: FR-TBL-415, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/SplitCellOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/SplitCellOperation.cs
 - Done when: Cells split by counts and return new refs, with `PSA1306` and `PSA1307`.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/SplitCellOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/SplitCellOperationTests.cs.
 
 #### T13.11.03 — setTableStyle
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.05.06, T13.03.01
+- Depends on: T13.05.06, T13.03.01, T38.16.01
 - Spec: FR-TBL-416, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/SetTableStyleOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/SetTableStyleOperation.cs
 - Done when: Styles set by name or GUID with any option subset; unknown names return `PSA1305` with nearest built-in names.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/SetTableStyleOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/SetTableStyleOperationTests.cs.
 
 #### T13.11.04 — setCellFormat
 
 - Status: todo
 - Estimate: M
-- Depends on: T13.10.01, T13.06.05
+- Depends on: T13.10.01, T13.06.05, T38.16.01
 - Spec: FR-TBL-417, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/SetCellFormatOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/SetCellFormatOperation.cs
 - Done when: Formats apply to cells and ranges with `outer`, `all` and inside borders expanded to the right edges.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/SetCellFormatOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/SetCellFormatOperationTests.cs.
 
 #### T13.11.05 — setColumnWidth and setRowHeight
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.05.05
+- Depends on: T13.05.05, T38.16.01
 - Spec: FR-TBL-418, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/SetColumnWidthOperation.cs, src/PowerSharp/Agents/Operations/Tables/SetRowHeightOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/SetColumnWidthOperation.cs, src/PowerSharp/Agent/Operations/Tables/SetRowHeightOperation.cs
 - Done when: Sizes set or equalize for indexes, ranges or `"all"` with range validation.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/SizeOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/SizeOperationTests.cs.
 
 #### T13.11.06 — setTableBackground
 
 - Status: todo
 - Estimate: XS
-- Depends on: T10.16.02, T10.16.04
+- Depends on: T10.16.02, T10.16.04, T38.16.01
 - Spec: FR-TBL-419, TR-TBL-008
-- Files: src/PowerSharp/Agents/Operations/Tables/SetTableBackgroundOperation.cs
+- Files: src/PowerSharp/Agent/Operations/Tables/SetTableBackgroundOperation.cs
 - Done when: The table-level fill and effects are set or cleared.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/Tables/SetTableBackgroundOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/Tables/SetTableBackgroundOperationTests.cs.
 
 ### S13.12 — DeckView table fields
 
@@ -829,11 +829,11 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.02
+- Depends on: S38.02, T13.19.01
 - Spec: FR-TBL-430, FR-TBL-303, TR-TBL-009
-- Files: src/PowerSharp/Agents/DeckView/Tables/TableDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Tables/TableDescriber.cs
 - Done when: Tables emit row arrays of escaped cell text with `null` continuations and merge lists, with cell refs resolvable.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/TableDescriberTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/TableDescriberTests.cs.
 
 #### T13.12.02 — Layout, Style and Full fields
 
@@ -841,9 +841,9 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Estimate: S
 - Depends on: T13.12.01, T13.04.07
 - Spec: FR-TBL-431, TR-TBL-009
-- Files: src/PowerSharp/Agents/DeckView/Tables/TableDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Tables/TableDescriber.cs
 - Done when: Sizes, overflow flags, style summaries and full-level details are emitted per chapter 13 §12.1.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/TableDescriberLevelsTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/TableDescriberLevelsTests.cs.
 
 #### T13.12.03 — Truncation by rows
 
@@ -851,9 +851,9 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Estimate: XS
 - Depends on: T13.12.01
 - Spec: FR-TBL-432
-- Files: src/PowerSharp/Agents/DeckView/Tables/TableDescriber.cs
+- Files: src/PowerSharp/Agent/DeckView/Tables/TableDescriber.cs
 - Done when: Budgeted descriptions cut tables by whole rows and mark them truncated.
-- Tests: tests/PowerSharp.Tests/Agents/DeckView/TableTruncationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/DeckView/TableTruncationTests.cs.
 
 ### S13.13 — Table lint and auto-fit operation
 
@@ -1145,3 +1145,24 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 - Files: docs/agents/operations/tables.md
 - Done when: Every table operation, value type, error code and lint rule is documented for agents with examples and included in `llms-full.txt`.
 - Tests: The docs build checks that every operation schema has a documentation section.
+
+### S13.19 — Text of table cells
+
+- Status: todo
+- Milestone: M1
+- Priority: P0
+- Depends on: S13.01, S11.01
+- Spec: FR-TXT-009, FR-TBL-101
+- Story: As a developer or agent, I want the text of a cell as a member of the cell, so that tables can be read and edited like other text.
+- Acceptance criteria:
+  1. The text of a loaded table is in the model, not in preserved XML.
+
+#### T13.19.01 — Text body of table cells
+
+- Status: todo
+- Estimate: S
+- Depends on: T13.01.04, T13.01.06, T11.01.08, T09.28.02
+- Spec: FR-TXT-009, FR-TBL-101, FR-TBL-430
+- Files: src/PowerSharp/Tables/TableCell.TextBody.cs, src/PowerSharp/Formats/Pptx/Tables/TableReader.cs, src/PowerSharp/Formats/Pptx/Tables/TableWriter.cs, src/PowerSharp/Agent/Refs/CoreStepResolvers.cs
+- Done when: `TextBody` and `EnsureTextBody` exist with undo and clone, `a:txBody` maps both ways, and the ref step to the text of a cell resolves.
+- Tests: tests/PowerSharp.Tests/Tables/TableCellTextBodyTests.cs.

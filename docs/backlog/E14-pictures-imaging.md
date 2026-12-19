@@ -1627,7 +1627,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 - Status: todo
 - Estimate: S
-- Depends on: T14.23.01
+- Depends on: T14.23.01, T38.16.01
 - Spec: FR-IMG-668..669
 - Files: src/PowerSharp/Agent/Operations/Pictures/ImageSourceResolver.cs, src/PowerSharp/Agent/Operations/Pictures/PictureLockGuard.cs
 - Done when: Sources accept exactly one of `image`, `dataUri` (≤ `MaxImageDataUriBytes`, PSA1411 when malformed), `path` (session resolver and sandbox only, PSA1402) or `svg` (≤ 8 MiB), reuse existing images by hash, check headers (PSA1401) and limits (PSA1403), and lock checks report PSA1409 with the lock name unless `overrideLocks`.
@@ -1637,7 +1637,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 - Status: todo
 - Estimate: M
-- Depends on: T14.23.03
+- Depends on: T14.23.03, T38.16.01
 - Spec: FR-IMG-660, FR-IMG-668
 - Files: src/PowerSharp/Agent/Operations/Pictures/AddPictureOperation.cs
 - Done when: `addPicture` implements the parameters and validation of spec §12.3 (target or placeholder, fit modes, focal point, alt text, title, decorative, name, SVG fallback, link, lock aspect, z-index, orientation) using the typed APIs of S14.09, returning created picture and image refs.
@@ -1647,7 +1647,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 - Status: todo
 - Estimate: M
-- Depends on: T14.23.03
+- Depends on: T14.23.03, T38.16.01
 - Spec: FR-IMG-661..662
 - Files: src/PowerSharp/Agent/Operations/Pictures/ReplaceImageOperation.cs, src/PowerSharp/Agent/Operations/Pictures/CropImageOperation.cs
 - Done when: `replaceImage` targets pictures, picture-filled shapes, background owners or an `image:` ref (all usages) with the fit options; `cropImage` accepts exactly one of `crop`, `mode` or `aspectRatio` plus optional `shape`, validates sums (PSA1405), forms (PSA1407) and aspect ranges (PSA1415), and rejects `deleteCroppedAreas` without the service (PSA1413).
@@ -1657,7 +1657,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 - Status: todo
 - Estimate: M
-- Depends on: T14.23.03
+- Depends on: T14.23.03, T38.16.01
 - Spec: FR-IMG-663, FR-IMG-665
 - Files: src/PowerSharp/Agent/Operations/Pictures/ScalePictureOperation.cs, src/PowerSharp/Agent/Operations/Pictures/SetPictureLocksOperation.cs, src/PowerSharp/Agent/Operations/Pictures/LinkOperations.cs
 - Done when: `scalePicture` (scale 1–10,000% or reset modes), `setPictureLocks` (unknown names PSA3805), `embedLinkedImages` (per-image PSA1402 results), `setImageLink` (allowed schemes, PSA1414) and `removeUnusedImages` behave per spec §12.3.
@@ -1667,7 +1667,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 - Status: todo
 - Estimate: S
-- Depends on: T14.23.04, T14.23.05, T14.23.06
+- Depends on: T14.23.04, T14.23.05, T14.23.06, T38.16.01
 - Spec: FR-IMG-670, FR-IMG-021
 - Files: src/PowerSharp/Agent/Operations/Pictures/PictureOperationContracts.cs, src/PowerSharp/Pictures/PictureFrame.Operations.cs
 - Done when: Source-generated JSON contracts and schemas exist for every picture operation, and typed convenience APIs that mirror them call the shared operations engine (FR-ARC-090), while plain editing methods keep ignoring locks.

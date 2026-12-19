@@ -970,9 +970,9 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Estimate: S
 - Depends on: S38.02, T21.03.08, T21.01.08
 - Spec: FR-PPTX-300
-- Files: src/PowerSharp/Agents/View/DeckViewPackage.cs
+- Files: src/PowerSharp/Agent/View/DeckViewPackage.cs
 - Done when: Outline and Full fields of chapter 21 §12.1 are emitted deterministically.
-- Tests: tests/PowerSharp.Tests/Agents/DeckViewPackageTests.cs snapshot-compares a repaired deck and a deck with preserved content.
+- Tests: tests/PowerSharp.Tests/Agent/DeckViewPackageTests.cs snapshot-compares a repaired deck and a deck with preserved content.
 
 #### T21.15.02 — Save-request schema
 
@@ -980,19 +980,19 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Estimate: S
 - Depends on: T21.09.02
 - Spec: FR-PPTX-301
-- Files: src/PowerSharp/Agents/Contracts/PptxSaveRequest.cs
+- Files: src/PowerSharp/Agent/Contracts/PptxSaveRequest.cs
 - Done when: `PptxSaveRequest` maps one to one onto `PptxSaveOptions` and `DocumentFormat`, has a generated schema, and validates PSA2101 and PSA2102.
-- Tests: tests/PowerSharp.Tests/Agents/PptxSaveRequestTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/PptxSaveRequestTests.cs.
 
 #### T21.15.03 — removePreservedContent
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.03, T21.03.08
+- Depends on: S38.03, T21.03.08, T38.16.01
 - Spec: FR-PPTX-302
-- Files: src/PowerSharp/Agents/Operations/Package/RemovePreservedContentOp.cs
+- Files: src/PowerSharp/Agent/Operations/Package/RemovePreservedContentOp.cs
 - Done when: The operation removes preserved items by scope, kind and owner (PSA2103 for unknown kinds) and lists every removal.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/RemovePreservedContentTests.cs covers dry run and rollback.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/RemovePreservedContentTests.cs covers dry run and rollback.
 
 #### T21.15.04 — Lint rules
 
@@ -1000,9 +1000,9 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 - Estimate: M
 - Depends on: S38.04, T21.05.03, T21.07.03
 - Spec: FR-PPTX-303
-- Files: src/PowerSharp/Agents/Lint/Rules/MacroFormatRule.cs, src/PowerSharp/Agents/Lint/Rules/PreservedContentLossRule.cs, src/PowerSharp/Agents/Lint/Rules/LoadRepairsRule.cs, src/PowerSharp/Agents/Lint/Rules/StrictCompatibilityRule.cs, src/PowerSharp/Agents/Lint/Rules/ExternalRelationshipsRule.cs
+- Files: src/PowerSharp/Agent/Lint/Rules/MacroFormatRule.cs, src/PowerSharp/Agent/Lint/Rules/PreservedContentLossRule.cs, src/PowerSharp/Agent/Lint/Rules/LoadRepairsRule.cs, src/PowerSharp/Agent/Lint/Rules/StrictCompatibilityRule.cs, src/PowerSharp/Agent/Lint/Rules/ExternalRelationshipsRule.cs
 - Done when: PSL2101–PSL2105 report findings with the suggested save requests.
-- Tests: tests/PowerSharp.Tests/Agents/Lint/PackageRulesTests.cs with positive and negative fixtures.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/PackageRulesTests.cs with positive and negative fixtures.
 
 #### T21.15.05 — Catalog entries
 
@@ -1360,8 +1360,40 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 - Status: todo
 - Estimate: S
-- Depends on: T21.22.02, T09.28.01, T09.28.02
+- Depends on: T21.22.02, T09.28.01, T09.28.02, T10.26.02
 - Spec: FR-PPTX-021, FR-PPTX-026
 - Files: src/PowerSharp/Formats/Pptx/PptxElementHandlers.cs
 - Done when: One static table registers the finished geometry, transform, fill, line, 3D, picture, table, text, math and ink mappers for loading and saving; an architecture test fails when a mapper in `Formats/Pptx` is neither registered nor listed with the task that will register it.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/AreaMapperRegistrationTests.cs loads and saves one deck per area.
+
+### S21.23 — Page content that mappers leave out
+
+- Status: todo
+- Milestone: M1
+- Priority: P0
+- Depends on: S21.04
+- Spec: FR-PPTX-106, SR-DOM-013
+- Story: As a user, I want edits of any shape and guide to be saved, so that nothing I change is lost.
+- Acceptance criteria:
+  1. An edit inside an alternate content block changes the file.
+  2. Guides of every page kind survive and can be changed.
+
+#### T21.23.01 — Canonical node writer for alternate content
+
+- Status: todo
+- Estimate: M
+- Depends on: T21.22.03, T10.26.02
+- Spec: FR-PPTX-106, SR-PPTX-041, SR-SHP-071, SR-SHP-072
+- Files: src/PowerSharp/Formats/Pptx/Preservation/CanonicalNodeWriter.cs, src/PowerSharp/Formats/Pptx/Parts/CommonSlideDataMapper.cs
+- Done when: Any modelled edit of a shape read from alternate content regenerates the block and reports a stale fallback; an unedited block stays as it was.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Preservation/CanonicalNodeWriterTests.cs has one edit for each group of members.
+
+#### T21.23.02 — Page guide lists
+
+- Status: todo
+- Estimate: XS
+- Depends on: T21.04.07
+- Spec: SR-DOM-013, SR-DOM-027, SR-DOM-028
+- Files: src/PowerSharp/Formats/Pptx/Mapping/GuideListMapper.cs, src/PowerSharp/Formats/Pptx/Preservation/PptxExtensionTable.cs
+- Done when: The guide extensions of layouts, slide masters, notes masters and handout masters are read and written with one mapper.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Mapping/GuideListMapperTests.cs.

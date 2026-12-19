@@ -1118,7 +1118,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: M
-- Depends on: T11.10.01, T11.12.02
+- Depends on: T11.10.01, T11.12.02, T38.16.01
 - Spec: FR-TXT-420
 - Files: src/PowerSharp/Agent/Operations/Text/SetTextOperation.cs
 - Done when: `setText` accepts exactly one of `text`, `paragraphs` and `markdown` on shapes, bodies, cells and paragraphs, validates characters, levels, sizes and colours, and applies through the typed API.
@@ -1128,7 +1128,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: S
-- Depends on: T11.10.03, T11.10.04
+- Depends on: T11.10.03, T11.10.04, T38.16.01
 - Spec: FR-TXT-421
 - Files: src/PowerSharp/Agent/Operations/Text/InsertTextOperation.cs, src/PowerSharp/Agent/Operations/Text/DeleteTextOperation.cs
 - Done when: Both operations accept range refs with `expectText` and implement FR-TXT-233 and FR-TXT-234.
@@ -1138,7 +1138,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: M
-- Depends on: T11.10.05
+- Depends on: T11.10.05, T38.16.01
 - Spec: FR-TXT-425
 - Files: src/PowerSharp/Agent/Operations/Text/ParagraphOperations.cs
 - Done when: `insertParagraph`, `deleteParagraph`, `moveParagraph`, `splitParagraph` and `mergeParagraphs` implement their parameters and the last-paragraph rule with a warning.
@@ -1148,7 +1148,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: S
-- Depends on: T11.05.04
+- Depends on: T11.05.04, T38.16.01
 - Spec: FR-TXT-429
 - Files: src/PowerSharp/Agent/Operations/Text/InsertFieldOperation.cs
 - Done when: `insertField` creates slide-number, date-time (format 1–13), header, footer or raw-token fields and rejects other types with PSA1112.
@@ -1180,7 +1180,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: M
-- Depends on: T11.11.01, T11.13.02
+- Depends on: T11.11.01, T11.13.02, T38.16.01
 - Spec: FR-TXT-423
 - Files: src/PowerSharp/Agent/Operations/Text/FormatTextOperation.cs, src/PowerSharp/Agent/Operations/Text/RunFormatJson.cs
 - Done when: `formatText` maps `RunFormat` JSON (with superscript and subscript shortcuts, per-slot fonts, `clear`) to patches on 1–1,000 targets and normalizes runs by default.
@@ -1190,7 +1190,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: M
-- Depends on: T11.11.01
+- Depends on: T11.11.01, T38.16.01
 - Spec: FR-TXT-424, FR-TXT-426
 - Files: src/PowerSharp/Agent/Operations/Text/ParagraphFormatOperation.cs, src/PowerSharp/Agent/Operations/Text/SetBulletsOperation.cs
 - Done when: Paragraph patches (with length strings and tab stops) and bullet specifications (kinds, follows-text members, schemes by ECMA token, start values, pictures) are validated (PSA1107, PSA1108) and applied.
@@ -1200,7 +1200,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: S
-- Depends on: T11.01.04
+- Depends on: T11.01.04, T38.16.01
 - Spec: FR-TXT-427, FR-TXT-428
 - Files: src/PowerSharp/Agent/Operations/Text/TextBodyFormatOperation.cs, src/PowerSharp/Agent/Operations/Text/SetAutofitOperation.cs
 - Done when: Body properties are set from JSON; `setAutofit` sets the choice and calls `ITextFitService` when `recompute` is set and the service is registered, else warns PSA1110.
@@ -1210,7 +1210,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: S
-- Depends on: T11.09.02, T11.01.07
+- Depends on: T11.09.02, T11.01.07, T38.16.01
 - Spec: FR-TXT-432, FR-TXT-433
 - Files: src/PowerSharp/Agent/Operations/Text/SetLanguageOperation.cs, src/PowerSharp/Agent/Operations/Text/SetTextStyleOperation.cs
 - Done when: `setLanguage` validates tags (PSA1106) over all target kinds; `setTextStyle` patches a level of a master style, the notes style, the default style or a shape list style and rejects mismatched targets with PSA1109.
@@ -1220,7 +1220,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: S
-- Depends on: T11.11.03, T11.11.04, T11.11.05, T11.08.01
+- Depends on: T11.11.03, T11.11.04, T11.11.05, T11.08.01, T38.16.01
 - Spec: FR-TXT-434, FR-TXT-436
 - Files: src/PowerSharp/Agent/Operations/Text/FormattingMaintenanceOperations.cs, src/PowerSharp/Agent/Operations/Text/TextHyperlinkTargets.cs
 - Done when: The three operations exist, and `setHyperlink` accepts text, paragraph, run and range targets with run splitting.
@@ -1252,7 +1252,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: S
-- Depends on: T11.15.01, T11.15.04
+- Depends on: T11.15.01, T11.15.04, T38.16.01
 - Spec: FR-TXT-422, FR-TXT-430
 - Files: src/PowerSharp/Agent/Operations/Text/ReplaceTextOperation.cs, src/PowerSharp/Agent/Operations/Text/HighlightTextOperation.cs
 - Done when: Both operations map their parameters to `TextSearchOptions`, apply atomically and return replaced, highlighted and skipped refs, with PSA1104, PSA1105 and PSA1111.
@@ -1262,7 +1262,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: XS
-- Depends on: T11.13.02
+- Depends on: T11.13.02, T38.16.01
 - Spec: FR-TXT-431
 - Files: src/PowerSharp/Agent/Operations/Text/NormalizeRunsOperation.cs
 - Done when: `normalizeRuns` applies to scope refs with an optional ignored-property list and returns counts.
@@ -1386,7 +1386,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 - Status: todo
 - Estimate: S
-- Depends on: T11.22.01, T11.22.02
+- Depends on: T11.22.01, T11.22.02, T38.16.01
 - Spec: FR-TXT-435
 - Files: src/PowerSharp/Agent/Operations/Text/EnhancementOperations.cs
 - Done when: Both operations exist with schemas and validation and apply through the typed APIs.
@@ -1694,3 +1694,24 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Files: tests/PowerSharp.Conformance/Text/TextFormattingRoundTripTests.cs
 - Done when: Corpus decks with text fills, outlines, effects and 3D text produce byte-identical parts whether those elements are preserved (before this story) or modelled (after).
 - Tests: tests/PowerSharp.Conformance/Text/TextFormattingRoundTripTests.cs compares written parts over the text corpus manifest.
+
+### S11.29 — Picture bullets and text warp
+
+- Status: todo
+- Milestone: M1
+- Priority: P0
+- Depends on: S11.01
+- Spec: SR-IMG-041, FR-TXT-027
+- Story: As a developer, I want picture bullets and the guides of warped text in the model, so that text formatting is complete.
+- Acceptance criteria:
+  1. A paragraph is never written with two bullets.
+
+#### T11.29.01 — Picture bullets and text warp guides
+
+- Status: todo
+- Estimate: S
+- Depends on: T14.01.02, T09.03.06, T11.02.03
+- Spec: SR-IMG-041, FR-TXT-027
+- Files: src/PowerSharp/RichText/BulletValues.cs, src/PowerSharp/RichText/TextBodyProperties.cs, src/PowerSharp/RichText/TextWarp.cs
+- Done when: Both members exist and map both ways, a picture bullet counts as a use of its image, and setting a bullet replaces a kept one.
+- Tests: tests/PowerSharp.Tests/RichText/PictureBulletTests.cs and TextWarpTests.cs.

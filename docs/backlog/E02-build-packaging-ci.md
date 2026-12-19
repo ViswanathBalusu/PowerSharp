@@ -320,7 +320,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 - Status: todo
 - Milestone: M1
 - Estimate: M
-- Depends on: T02.04.02, S21.04, S11.02, S13.01, S14.01
+- Depends on: T02.04.02, S21.04, S11.02, S13.01, S14.01, T07.29.01, T13.19.01
 - Spec: FR-PLT-060, FR-PLT-021
 - Files: tests/PowerSharp.Smoke.Scenarios/Steps/DocumentSteps.cs, tests/PowerSharp.Smoke.Scenarios/Assets/smoke.pptx, tests/PowerSharp.Smoke.Scenarios/Assets/smoke.png, tests/PowerSharp.Smoke.Scenarios/Assets/LICENSE.md
 - Done when: Step `load` opens the embedded team-authored `smoke.pptx` (license recorded as team-authored MIT); `edit` adds a slide from the second layout with a title, two body paragraphs, a 2×2 table and the embedded PNG; `save` writes PPTX to a memory stream; `reload` loads the saved bytes and verifies slide count, title text, table cell text and the picture's blob SHA-256.
@@ -331,7 +331,7 @@ Out of scope: project creation and layering rules (E01), test harnesses and corp
 - Status: todo
 - Milestone: M1
 - Estimate: S
-- Depends on: T02.04.03, S38.02, S38.03, S38.04, S38.10
+- Depends on: T02.04.03, S38.02, S38.03, S38.04, S38.10, T38.16.01
 - Spec: FR-PLT-062, NFR-AIX-003
 - Files: tests/PowerSharp.Smoke.Scenarios/Steps/AgentSteps.cs
 - Done when: Step `describe` produces `DeckView` JSON at `Content` level and checks that every slide node has a `ref`; `apply` applies a two-operation batch (`setText`, `addShape`) and checks `ApplyResult.status == applied` and the created ref; `lint` runs structural lint and checks the finding count of the edited deck; `schemas` exports the `DeckOperation` JSON schema and checks its `$id`.

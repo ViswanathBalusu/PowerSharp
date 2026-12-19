@@ -483,57 +483,57 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Estimate: S
 - Depends on: S38.02, T08.02.04
 - Spec: FR-THM-200
-- Files: src/PowerSharp/Agents/View/DeckViewThemes.cs
+- Files: src/PowerSharp/Agent/View/DeckViewThemes.cs
 - Done when: Outline, Style and Full fields are emitted, including slot names for effective element colors.
-- Tests: tests/PowerSharp.Tests/Agents/DeckViewThemeTests.cs snapshot-compares three decks.
+- Tests: tests/PowerSharp.Tests/Agent/DeckViewThemeTests.cs snapshot-compares three decks.
 
 #### T08.08.02 — Theme and design operations
 
 - Status: todo
 - Estimate: M
-- Depends on: S38.03, T08.06.05
+- Depends on: S38.03, T08.06.05, T38.16.01
 - Spec: FR-THM-201
-- Files: src/PowerSharp/Agents/Operations/Themes/ApplyThemeOp.cs, src/PowerSharp/Agents/Operations/Themes/ApplyDesignOp.cs, src/PowerSharp/Agents/Operations/Themes/ApplyColorVariantOp.cs, src/PowerSharp/Agents/Operations/Themes/RenameThemeOp.cs
+- Files: src/PowerSharp/Agent/Operations/Themes/ApplyThemeOp.cs, src/PowerSharp/Agent/Operations/Themes/ApplyDesignOp.cs, src/PowerSharp/Agent/Operations/Themes/ApplyColorVariantOp.cs, src/PowerSharp/Agent/Operations/Themes/RenameThemeOp.cs
 - Done when: The four operations validate (PSA0801, PSA0802, PSA0806) and apply.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/ThemeOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/ThemeOperationTests.cs.
 
 #### T08.08.03 — Theme color, font and format operations
 
 - Status: todo
 - Estimate: M
-- Depends on: S38.03, T08.04.05
+- Depends on: S38.03, T08.04.05, T38.16.01
 - Spec: FR-THM-201
-- Files: src/PowerSharp/Agents/Operations/Themes/SetThemeColorsOp.cs, src/PowerSharp/Agents/Operations/Themes/SetThemeFontsOp.cs, src/PowerSharp/Agents/Operations/Themes/SetThemeFormatStyleOp.cs
+- Files: src/PowerSharp/Agent/Operations/Themes/SetThemeColorsOp.cs, src/PowerSharp/Agent/Operations/Themes/SetThemeFontsOp.cs, src/PowerSharp/Agent/Operations/Themes/SetThemeFormatStyleOp.cs
 - Done when: The operations validate (PSA0803–PSA0805) and apply to one or all masters.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/ThemeComponentOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/ThemeComponentOperationTests.cs.
 
 #### T08.08.04 — Color map and override operations
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.03, T08.02.03
+- Depends on: S38.03, T08.02.03, T38.16.01
 - Spec: FR-THM-201
-- Files: src/PowerSharp/Agents/Operations/Themes/SetColorMapOp.cs, src/PowerSharp/Agents/Operations/Themes/ThemeOverrideOps.cs
+- Files: src/PowerSharp/Agent/Operations/Themes/SetColorMapOp.cs, src/PowerSharp/Agent/Operations/Themes/ThemeOverrideOps.cs
 - Done when: `setColorMap`, `setThemeOverride` and `clearThemeOverride` validate (PSA0807, PSA0808) and apply.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/ColorMapOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/ColorMapOperationTests.cs.
 
 #### T08.08.05 — setShapeStyle
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.03, T08.03.03
+- Depends on: S38.03, T08.03.03, T38.16.01
 - Spec: FR-THM-201
-- Files: src/PowerSharp/Agents/Operations/Themes/SetShapeStyleOp.cs
+- Files: src/PowerSharp/Agent/Operations/Themes/SetShapeStyleOp.cs
 - Done when: Style references are set or removed with PSA0809 and PSA0810 validation and list sizes in hints.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/SetShapeStyleOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/SetShapeStyleOperationTests.cs.
 
 #### T08.08.06 — convertColorsToTheme
 
 - Status: todo
 - Estimate: M
-- Depends on: T08.08.05, T08.02.04
+- Depends on: T08.08.05, T08.02.04, T38.16.01
 - Spec: FR-THM-203
-- Files: src/PowerSharp/Themes/ThemeColorConverter.cs, src/PowerSharp/Agents/Operations/Themes/ConvertColorsToThemeOp.cs
+- Files: src/PowerSharp/Themes/ThemeColorConverter.cs, src/PowerSharp/Agent/Operations/Themes/ConvertColorsToThemeOp.cs
 - Done when: Literal colors within `maxDeltaE` of a theme color become scheme references with transforms reproducing the literal within 0.5 CIEDE2000, in fills, lines, effects and text of the scope.
 - Tests: tests/PowerSharp.Tests/Themes/ThemeColorConverterTests.cs checks round-trip color accuracy and untouched colors outside the threshold.
 
@@ -555,9 +555,9 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Estimate: S
 - Depends on: S38.04, T08.07.04
 - Spec: FR-THM-202
-- Files: src/PowerSharp/Agents/Lint/Rules/ThemeContrastRule.cs, src/PowerSharp/Agents/Lint/Rules/AccentDistinctnessRule.cs
+- Files: src/PowerSharp/Agent/Lint/Rules/ThemeContrastRule.cs, src/PowerSharp/Agent/Lint/Rules/AccentDistinctnessRule.cs
 - Done when: PSL0801 and PSL0802 report measured ratios and distances; PSL0801 suggests adjusted colors.
-- Tests: tests/PowerSharp.Tests/Agents/Lint/ThemeContrastRulesTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/ThemeContrastRulesTests.cs.
 
 #### T08.09.02 — Missing script font rule
 
@@ -565,9 +565,9 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Estimate: S
 - Depends on: S38.04, T08.03.04
 - Spec: FR-THM-202
-- Files: src/PowerSharp/Agents/Lint/Rules/MissingScriptFontRule.cs
+- Files: src/PowerSharp/Agent/Lint/Rules/MissingScriptFontRule.cs
 - Done when: PSL0803 detects scripts in text with the chapter 11 UCD tables and reports empty theme slots without script entries.
-- Tests: tests/PowerSharp.Tests/Agents/Lint/MissingScriptFontRuleTests.cs uses Japanese, Arabic and Thai fixtures.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/MissingScriptFontRuleTests.cs uses Japanese, Arabic and Thai fixtures.
 
 #### T08.09.03 — Off-theme literal colors rule
 
@@ -575,9 +575,9 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Estimate: S
 - Depends on: S38.04, T08.08.06
 - Spec: FR-THM-202
-- Files: src/PowerSharp/Agents/Lint/Rules/LiteralThemeColorRule.cs
+- Files: src/PowerSharp/Agent/Lint/Rules/LiteralThemeColorRule.cs
 - Done when: PSL0804 reports literal colors within the threshold and suggests `convertColorsToTheme`.
-- Tests: tests/PowerSharp.Tests/Agents/Lint/LiteralThemeColorRuleTests.cs applies the fix and re-runs the rule.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/LiteralThemeColorRuleTests.cs applies the fix and re-runs the rule.
 
 #### T08.09.04 — Multiple themes and override rules
 
@@ -585,9 +585,9 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Estimate: XS
 - Depends on: S38.04
 - Spec: FR-THM-202
-- Files: src/PowerSharp/Agents/Lint/Rules/MultipleThemesRule.cs, src/PowerSharp/Agents/Lint/Rules/ThemeOverrideRule.cs
+- Files: src/PowerSharp/Agent/Lint/Rules/MultipleThemesRule.cs, src/PowerSharp/Agent/Lint/Rules/ThemeOverrideRule.cs
 - Done when: PSL0805 and PSL0806 report findings with suggested operations.
-- Tests: tests/PowerSharp.Tests/Agents/Lint/ThemeStructureRulesTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/ThemeStructureRulesTests.cs.
 
 #### T08.09.05 — Catalog entries
 
@@ -823,9 +823,9 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Estimate: S
 - Depends on: S38.07, T08.08.01
 - Spec: FR-THM-204
-- Files: src/PowerSharp/Agents/View/TemplateViewThemes.cs
+- Files: src/PowerSharp/Agent/View/TemplateViewThemes.cs
 - Done when: Colors and fonts per master are emitted with deterministic ordering.
-- Tests: tests/PowerSharp.Tests/Agents/TemplateViewThemeTests.cs snapshot-compares the default template and a corpus template.
+- Tests: tests/PowerSharp.Tests/Agent/TemplateViewThemeTests.cs snapshot-compares the default template and a corpus template.
 
 #### T08.14.02 — Variant listing
 
@@ -833,9 +833,9 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Estimate: XS
 - Depends on: T08.14.01
 - Spec: FR-THM-204
-- Files: src/PowerSharp/Agents/View/TemplateViewThemes.cs
+- Files: src/PowerSharp/Agent/View/TemplateViewThemes.cs
 - Done when: Extra color schemes are listed by name with their slot colors so agents can pick `applyColorVariant` arguments.
-- Tests: tests/PowerSharp.Tests/Agents/TemplateViewThemeTests.cs covers the default theme's dark variant.
+- Tests: tests/PowerSharp.Tests/Agent/TemplateViewThemeTests.cs covers the default theme's dark variant.
 
 #### T08.14.03 — Agent theme guide
 

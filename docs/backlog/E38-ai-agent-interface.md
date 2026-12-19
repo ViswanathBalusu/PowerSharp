@@ -917,7 +917,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 - Status: todo
 - Estimate: S
-- Depends on: T38.03.07, S21.02, S36.03
+- Depends on: T38.03.07, S21.02, S36.03, T38.16.02
 - Spec: FR-AIX-036
 - Files: tests/PowerSharp.Conformance/Agent/ApplyDeterminismTests.cs
 - Done when: Applying recorded batches to corpus decks yields byte-identical saves across runs and Tier 1 RIDs.
@@ -1141,3 +1141,34 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Done when: Scenarios apply suggested operations for every rule that has them and assert the findings clear.
 - Tests: The scenarios in CI.
 
+### S38.16 — Operations reachable and repeatable
+
+- Status: in-progress
+- Milestone: M1
+- Priority: P0
+- Depends on: S38.03
+- Spec: FR-AIX-030, FR-AIX-034, FR-AIX-036, FR-AIX-130
+- Story: As an agent developer, I want every built-in operation in one registry and dry runs that predict the real run, so that I can apply operations to a presentation without setting anything up.
+- Acceptance criteria:
+  1. `Presentation.Apply` runs every built-in operation without a registry of the caller.
+  2. A dry run and the real run that follows return the same refs.
+
+#### T38.16.01 — Core operation modules and Presentation.Apply
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: S
+- Depends on: T38.03.07, T38.10.02
+- Spec: FR-AIX-030, FR-AIX-130
+- Files: src/PowerSharp/Agent/Operations/CoreOperationModules.cs, src/PowerSharp/Agent/Operations/OperationRegistry.cs, src/PowerSharp/Agent/Operations/PresentationOperations.cs, tools/PowerSharp.SchemaGen/SchemaGen.cs
+- Done when: One static list holds a module per area; `OperationRegistry.Core`, the builder, the `Apply` extension of spec 38 §6.2 and the schema export use it; an architecture test fails when an operation of the core assembly is in no module.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/CoreOperationModulesTests.cs and the schema drift test.
+
+#### T38.16.02 — Journaled ID allocators
+
+- Status: in-progress (claude, 2026-12-18)
+- Estimate: S
+- Depends on: T38.03.07, T01.04.02
+- Spec: FR-AIX-034, FR-AIX-036
+- Files: src/PowerSharp/Agent/Transactions/AllocatorJournal.cs
+- Done when: Rollback, a dry run and a failed batch restore every ID allocator, so that the next run gives the same IDs and refs.
+- Tests: tests/PowerSharp.Tests/Agent/Transactions/AllocatorRollbackTests.cs covers shapes, slides and sections.

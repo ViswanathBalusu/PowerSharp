@@ -1197,9 +1197,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: S
 - Depends on: S38.01, T07.03.01, T07.04.02
 - Spec: FR-DOM-401
-- Files: src/PowerSharp/Agents/Refs/DocumentModelRefResolver.cs
+- Files: src/PowerSharp/Agent/Refs/DocumentModelRefResolver.cs
 - Done when: `slide:`, `layout:`, `master:`, `notes:`, `notesMaster`, `handoutMaster`, `section:` and `comment:` resolve to model nodes, failures return `RefError` with the nearest ancestor, and output refs are canonical.
-- Tests: tests/PowerSharp.Tests/Agents/DocumentModelRefTests.cs covers each scope, missing notes, deleted comments and aliases from chapter 38.
+- Tests: tests/PowerSharp.Tests/Agent/DocumentModelRefTests.cs covers each scope, missing notes, deleted comments and aliases from chapter 38.
 
 #### T07.18.02 — Outline-level fields
 
@@ -1207,9 +1207,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: S
 - Depends on: T07.18.01
 - Spec: FR-DOM-400
-- Files: src/PowerSharp/Agents/View/DeckViewDocumentModel.cs
+- Files: src/PowerSharp/Agent/View/DeckViewDocumentModel.cs
 - Done when: Deck title, slide size, counts, sections and per-slide outline fields are emitted.
-- Tests: tests/PowerSharp.Tests/Agents/DeckViewOutlineTests.cs snapshot-compares three corpus decks.
+- Tests: tests/PowerSharp.Tests/Agent/DeckViewOutlineTests.cs snapshot-compares three corpus decks.
 
 #### T07.18.03 — Content-level fields
 
@@ -1217,9 +1217,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: M
 - Depends on: T07.18.02
 - Spec: FR-DOM-400
-- Files: src/PowerSharp/Agents/View/DeckViewDocumentModel.cs
+- Files: src/PowerSharp/Agent/View/DeckViewDocumentModel.cs
 - Done when: Notes, comments with replies, hyperlinks and properties are emitted in data fields with the chapter 38 escaping.
-- Tests: tests/PowerSharp.Tests/Agents/DeckViewContentTests.cs includes comments containing instructions and bidi overrides and asserts escaping.
+- Tests: tests/PowerSharp.Tests/Agent/DeckViewContentTests.cs includes comments containing instructions and bidi overrides and asserts escaping.
 
 #### T07.18.04 — Layout-level and full-level fields
 
@@ -1227,9 +1227,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: M
 - Depends on: T07.18.02
 - Spec: FR-DOM-400
-- Files: src/PowerSharp/Agents/View/DeckViewDocumentModel.cs
+- Files: src/PowerSharp/Agent/View/DeckViewDocumentModel.cs
 - Done when: Placeholder bindings, header/footer state and the master/layout tree (layout level) and tags, custom data, authors, settings and custom shows (full level) are emitted.
-- Tests: tests/PowerSharp.Tests/Agents/DeckViewLayoutFullTests.cs snapshot-compares the levels for the placeholder fixture deck.
+- Tests: tests/PowerSharp.Tests/Agent/DeckViewLayoutFullTests.cs snapshot-compares the levels for the placeholder fixture deck.
 
 #### T07.18.05 — DeckView snapshot corpus
 
@@ -1237,7 +1237,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: S
 - Depends on: T07.18.03, T07.18.04
 - Spec: FR-DOM-400
-- Files: tests/PowerSharp.Tests/Agents/Snapshots/DocumentModel/, tests/PowerSharp.Tests/Agents/DeckViewDocumentModelSnapshotTests.cs
+- Files: tests/PowerSharp.Tests/Agent/Snapshots/DocumentModel/, tests/PowerSharp.Tests/Agent/DeckViewDocumentModelSnapshotTests.cs
 - Done when: Golden JSON and prompt-text snapshots exist for every detail level of five corpus decks and are stable across runs and platforms.
 - Tests: The snapshot test compares output byte for byte with the golden files.
 
@@ -1257,61 +1257,61 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 - Status: todo
 - Estimate: M
-- Depends on: S38.03, T07.05.03, T07.13.03
+- Depends on: S38.03, T07.05.03, T07.13.03, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agents/Operations/Deck/SetPropertiesOp.cs, src/PowerSharp/Agents/Operations/Deck/SetSlideSizeOp.cs, src/PowerSharp/Agents/Operations/Deck/SetFirstSlideNumberOp.cs, src/PowerSharp/Agents/Operations/Deck/SetPresentationSettingsOp.cs
+- Files: src/PowerSharp/Agent/Operations/Deck/SetPropertiesOp.cs, src/PowerSharp/Agent/Operations/Deck/SetSlideSizeOp.cs, src/PowerSharp/Agent/Operations/Deck/SetFirstSlideNumberOp.cs, src/PowerSharp/Agent/Operations/Deck/SetPresentationSettingsOp.cs
 - Done when: `setProperties`, `setSlideSize`, `setFirstSlideNumber` and `setPresentationSettings` validate with PSA0701–PSA0704 and PSA3806 and apply through the typed API.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/DeckOperationTests.cs covers valid applies, each error, dry run and rollback.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/DeckOperationTests.cs covers valid applies, each error, dry run and rollback.
 
 #### T07.19.02 — Slide operations
 
 - Status: todo
 - Estimate: L
-- Depends on: S38.03, T07.09.04
+- Depends on: S38.03, T07.09.04, T38.16.01
 - Spec: FR-DOM-402, FR-DOM-403
-- Files: src/PowerSharp/Agents/Operations/Slides/AddSlideOp.cs, src/PowerSharp/Agents/Operations/Slides/DuplicateSlideOp.cs, src/PowerSharp/Agents/Operations/Slides/DeleteSlideOp.cs, src/PowerSharp/Agents/Operations/Slides/MoveSlideOp.cs, src/PowerSharp/Agents/Operations/Slides/SetSlideHiddenOp.cs, src/PowerSharp/Agents/Operations/Slides/ResetSlideOp.cs, src/PowerSharp/Agents/Operations/Slides/SetSlideNameOp.cs
+- Files: src/PowerSharp/Agent/Operations/Slides/AddSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/DuplicateSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/DeleteSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/MoveSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/SetSlideHiddenOp.cs, src/PowerSharp/Agent/Operations/Slides/ResetSlideOp.cs, src/PowerSharp/Agent/Operations/Slides/SetSlideNameOp.cs
 - Done when: The seven operations validate (PSA0712, PSA0713, PSA3806) and apply, and `addSlide` maps placeholder roles per FR-DOM-403.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/SlideOperationTests.cs covers roles, missing layouts with hints, counts and positions.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/SlideOperationTests.cs covers roles, missing layouts with hints, counts and positions.
 
 #### T07.19.03 — Layout and notes operations
 
 - Status: todo
 - Estimate: S
-- Depends on: T07.19.02, T07.11.02
+- Depends on: T07.19.02, T07.11.02, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agents/Operations/Slides/ApplyLayoutOp.cs, src/PowerSharp/Agents/Operations/Slides/SetNotesOp.cs, src/PowerSharp/Agents/Operations/Slides/DeleteNotesOp.cs
+- Files: src/PowerSharp/Agent/Operations/Slides/ApplyLayoutOp.cs, src/PowerSharp/Agent/Operations/Slides/SetNotesOp.cs, src/PowerSharp/Agent/Operations/Slides/DeleteNotesOp.cs
 - Done when: `applyLayout`, `setNotes` (replace and append) and `deleteNotes` validate and apply.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/LayoutNotesOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/LayoutNotesOperationTests.cs.
 
 #### T07.19.04 — Section operations
 
 - Status: todo
 - Estimate: M
-- Depends on: S38.03, T07.03.02
+- Depends on: S38.03, T07.03.02, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agents/Operations/Sections/AddSectionOp.cs, src/PowerSharp/Agents/Operations/Sections/RenameSectionOp.cs, src/PowerSharp/Agents/Operations/Sections/DeleteSectionOp.cs, src/PowerSharp/Agents/Operations/Sections/MoveSectionOp.cs, src/PowerSharp/Agents/Operations/Sections/MoveSlidesToSectionOp.cs
+- Files: src/PowerSharp/Agent/Operations/Sections/AddSectionOp.cs, src/PowerSharp/Agent/Operations/Sections/RenameSectionOp.cs, src/PowerSharp/Agent/Operations/Sections/DeleteSectionOp.cs, src/PowerSharp/Agent/Operations/Sections/MoveSectionOp.cs, src/PowerSharp/Agent/Operations/Sections/MoveSlidesToSectionOp.cs
 - Done when: The five operations validate (PSA0716, PSA3806) and apply with section refs.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/SectionOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/SectionOperationTests.cs.
 
 #### T07.19.05 — importSlides
 
 - Status: todo
 - Estimate: M
-- Depends on: S38.03, T07.14.06
+- Depends on: S38.03, T07.14.06, T38.16.01
 - Spec: FR-DOM-404
-- Files: src/PowerSharp/Agents/Operations/Slides/ImportSlidesOp.cs
+- Files: src/PowerSharp/Agent/Operations/Slides/ImportSlidesOp.cs
 - Done when: Sources are resolved by session handle or blob, refs are validated against the source (PSA0714, PSA0715), and the import is part of the batch transaction.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/ImportSlidesOperationTests.cs covers both source kinds and rollback within a failing batch.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/ImportSlidesOperationTests.cs covers both source kinds and rollback within a failing batch.
 
 #### T07.19.06 — Affected-refs warnings
 
 - Status: todo
 - Estimate: S
-- Depends on: T07.19.02, T07.19.04
+- Depends on: T07.19.02, T07.19.04, T38.16.01
 - Spec: FR-DOM-407
-- Files: src/PowerSharp/Agents/Operations/DocumentModelWarnings.cs
+- Files: src/PowerSharp/Agent/Operations/DocumentModelWarnings.cs
 - Done when: Deleting slides, shapes or sections returns warnings listing hyperlinks reset, comments retargeted and section changes, each with refs.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/AffectedRefsTests.cs asserts the warnings for a deck with cross-slide links.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/AffectedRefsTests.cs asserts the warnings for a deck with cross-slide links.
 
 ### S07.20 — AI surface: comment, header/footer, settings, custom data, layout and hyperlink operations
 
@@ -1329,61 +1329,61 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 - Status: todo
 - Estimate: M
-- Depends on: S38.03, T07.04.06
+- Depends on: S38.03, T07.04.06, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agents/Operations/Comments/AddCommentOp.cs, src/PowerSharp/Agents/Operations/Comments/ReplyToCommentOp.cs, src/PowerSharp/Agents/Operations/Comments/ResolveCommentOp.cs, src/PowerSharp/Agents/Operations/Comments/EditCommentOp.cs, src/PowerSharp/Agents/Operations/Comments/DeleteCommentOp.cs, src/PowerSharp/Agents/Operations/Comments/ConvertCommentsOp.cs
+- Files: src/PowerSharp/Agent/Operations/Comments/AddCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/ReplyToCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/ResolveCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/EditCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/DeleteCommentOp.cs, src/PowerSharp/Agent/Operations/Comments/ConvertCommentsOp.cs
 - Done when: The six operations validate (PSA0720–PSA0722) and apply; anchors accept shape and text-range refs on the comment's slide.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/CommentOperationTests.cs covers anchors, legacy status rejection with the hint, and conversion warnings.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/CommentOperationTests.cs covers anchors, legacy status rejection with the hint, and conversion warnings.
 
 #### T07.20.02 — setHeaderFooter
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.03, T07.06.04
+- Depends on: S38.03, T07.06.04, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agents/Operations/Deck/SetHeaderFooterOp.cs
+- Files: src/PowerSharp/Agent/Operations/Deck/SetHeaderFooterOp.cs
 - Done when: Scopes, explicit slide lists, date modes and title exclusion map onto `HeaderFooterSettings`; header items on slides fail with PSA0705.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/SetHeaderFooterOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/SetHeaderFooterOperationTests.cs.
 
 #### T07.20.03 — Show settings and custom show operations
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.03, T07.08.04
+- Depends on: S38.03, T07.08.04, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agents/Operations/Deck/SetSlideShowSettingsOp.cs, src/PowerSharp/Agents/Operations/Deck/CustomShowOps.cs
+- Files: src/PowerSharp/Agent/Operations/Deck/SetSlideShowSettingsOp.cs, src/PowerSharp/Agent/Operations/Deck/CustomShowOps.cs
 - Done when: `setSlideShowSettings`, `addCustomShow`, `updateCustomShow` and `deleteCustomShow` validate (PSA0706–PSA0708) and apply.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/SlideShowOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/SlideShowOperationTests.cs.
 
 #### T07.20.04 — Tags, custom XML and view-property operations
 
 - Status: todo
 - Estimate: S
-- Depends on: S38.03, T07.05.07, T07.08.02
+- Depends on: S38.03, T07.05.07, T07.08.02, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agents/Operations/Deck/SetTagsOp.cs, src/PowerSharp/Agents/Operations/Deck/CustomXmlOps.cs, src/PowerSharp/Agents/Operations/Deck/SetViewPropertiesOp.cs
+- Files: src/PowerSharp/Agent/Operations/Deck/SetTagsOp.cs, src/PowerSharp/Agent/Operations/Deck/CustomXmlOps.cs, src/PowerSharp/Agent/Operations/Deck/SetViewPropertiesOp.cs
 - Done when: `setTags`, `addCustomXmlPart`, `deleteCustomXmlPart` and `setViewProperties` validate (PSA0709–PSA0711, PSA3806) and apply.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/CustomDataOperationTests.cs includes malformed XML and DTD payloads.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/CustomDataOperationTests.cs includes malformed XML and DTD payloads.
 
 #### T07.20.05 — Layout and master operations
 
 - Status: todo
 - Estimate: M
-- Depends on: S38.03, T07.10.05
+- Depends on: S38.03, T07.10.05, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agents/Operations/Layouts/AddLayoutOp.cs, src/PowerSharp/Agents/Operations/Layouts/DeleteLayoutOp.cs, src/PowerSharp/Agents/Operations/Layouts/RenameLayoutOp.cs, src/PowerSharp/Agents/Operations/Layouts/AddPlaceholderOp.cs, src/PowerSharp/Agents/Operations/Layouts/RemoveUnusedOps.cs, src/PowerSharp/Agents/Operations/Layouts/DeleteMasterOp.cs
+- Files: src/PowerSharp/Agent/Operations/Layouts/AddLayoutOp.cs, src/PowerSharp/Agent/Operations/Layouts/DeleteLayoutOp.cs, src/PowerSharp/Agent/Operations/Layouts/RenameLayoutOp.cs, src/PowerSharp/Agent/Operations/Layouts/AddPlaceholderOp.cs, src/PowerSharp/Agent/Operations/Layouts/RemoveUnusedOps.cs, src/PowerSharp/Agent/Operations/Layouts/DeleteMasterOp.cs
 - Done when: The operations validate (PSA0717–PSA0719) and apply, including reassignment.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/LayoutOperationTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/LayoutOperationTests.cs.
 
 #### T07.20.06 — setHyperlink and removeHyperlinks
 
 - Status: todo
 - Estimate: M
-- Depends on: S38.03, T07.07.04
+- Depends on: S38.03, T07.07.04, T38.16.01
 - Spec: FR-DOM-402
-- Files: src/PowerSharp/Agents/Operations/Hyperlinks/HyperlinkSpec.cs, src/PowerSharp/Agents/Operations/Hyperlinks/SetHyperlinkOp.cs, src/PowerSharp/Agents/Operations/Hyperlinks/RemoveHyperlinksOp.cs
+- Files: src/PowerSharp/Agent/Operations/Hyperlinks/HyperlinkSpec.cs, src/PowerSharp/Agent/Operations/Hyperlinks/SetHyperlinkOp.cs, src/PowerSharp/Agent/Operations/Hyperlinks/RemoveHyperlinksOp.cs
 - Done when: `HyperlinkSpec` maps to `Hyperlink` for every action, text-range targets split runs through the chapter 11 API, and errors PSA0723–PSA0725 are reported.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/HyperlinkOperationTests.cs round-trips every action through JSON and applies to shapes and text ranges.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/HyperlinkOperationTests.cs round-trips every action through JSON and applies to shapes and text ranges.
 
 ### S07.21 — AI surface: lint rules
 
@@ -1403,9 +1403,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: S
 - Depends on: S38.04, T07.10.03
 - Spec: FR-DOM-405
-- Files: src/PowerSharp/Agents/Lint/Rules/UnusedLayoutsRule.cs, src/PowerSharp/Agents/Lint/Rules/UnusedMastersRule.cs, src/PowerSharp/Agents/Lint/Rules/EmptySectionRule.cs
+- Files: src/PowerSharp/Agent/Lint/Rules/UnusedLayoutsRule.cs, src/PowerSharp/Agent/Lint/Rules/UnusedMastersRule.cs, src/PowerSharp/Agent/Lint/Rules/EmptySectionRule.cs
 - Done when: PSL0701–PSL0703 report counts and refs with suggested operations.
-- Tests: tests/PowerSharp.Tests/Agents/Lint/StructureRulesTests.cs has positive and negative fixtures and applies the fixes.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/StructureRulesTests.cs has positive and negative fixtures and applies the fixes.
 
 #### T07.21.02 — Title, sections, footers and layout-name rules
 
@@ -1413,9 +1413,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: S
 - Depends on: S38.04
 - Spec: FR-DOM-405
-- Files: src/PowerSharp/Agents/Lint/Rules/DeckTitleRule.cs, src/PowerSharp/Agents/Lint/Rules/MissingSectionsRule.cs, src/PowerSharp/Agents/Lint/Rules/InconsistentFootersRule.cs, src/PowerSharp/Agents/Lint/Rules/DuplicateLayoutNamesRule.cs
+- Files: src/PowerSharp/Agent/Lint/Rules/DeckTitleRule.cs, src/PowerSharp/Agent/Lint/Rules/MissingSectionsRule.cs, src/PowerSharp/Agent/Lint/Rules/InconsistentFootersRule.cs, src/PowerSharp/Agent/Lint/Rules/DuplicateLayoutNamesRule.cs
 - Done when: PSL0704, PSL0707, PSL0708 and PSL0709 report findings with thresholds from `LintOptions` and suggested operations.
-- Tests: tests/PowerSharp.Tests/Agents/Lint/DeckHygieneRulesTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/DeckHygieneRulesTests.cs.
 
 #### T07.21.03 — Comment, hyperlink and hidden-slide rules
 
@@ -1423,9 +1423,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: S
 - Depends on: S38.04, T07.07.03
 - Spec: FR-DOM-405
-- Files: src/PowerSharp/Agents/Lint/Rules/UnresolvedCommentsRule.cs, src/PowerSharp/Agents/Lint/Rules/BrokenInternalLinkRule.cs, src/PowerSharp/Agents/Lint/Rules/UnsafeHyperlinkRule.cs, src/PowerSharp/Agents/Lint/Rules/HiddenSlidesRule.cs
+- Files: src/PowerSharp/Agent/Lint/Rules/UnresolvedCommentsRule.cs, src/PowerSharp/Agent/Lint/Rules/BrokenInternalLinkRule.cs, src/PowerSharp/Agent/Lint/Rules/UnsafeHyperlinkRule.cs, src/PowerSharp/Agent/Lint/Rules/HiddenSlidesRule.cs
 - Done when: PSL0705, PSL0706, PSL0710 and PSL0712 report findings; PSL0710 uses `Hyperlink.Classify`.
-- Tests: tests/PowerSharp.Tests/Agents/Lint/LinkCommentRulesTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/LinkCommentRulesTests.cs.
 
 #### T07.21.04 — Personal data rule
 
@@ -1433,9 +1433,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: XS
 - Depends on: S38.04, T07.05.04
 - Spec: FR-DOM-405
-- Files: src/PowerSharp/Agents/Lint/Rules/PersonalDataRule.cs
+- Files: src/PowerSharp/Agent/Lint/Rules/PersonalDataRule.cs
 - Done when: PSL0711 reports creator, last-modified-by and comment-author identities while `removePersonalInfoOnSave` is false and suggests `setPresentationSettings`.
-- Tests: tests/PowerSharp.Tests/Agents/Lint/PersonalDataRuleTests.cs.
+- Tests: tests/PowerSharp.Tests/Agent/Lint/PersonalDataRuleTests.cs.
 
 #### T07.21.05 — Lint catalog entries
 
@@ -1765,17 +1765,38 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Estimate: S
 - Depends on: S38.07, T07.18.04
 - Spec: FR-DOM-406
-- Files: src/PowerSharp/Agents/View/TemplateViewDocumentModel.cs
+- Files: src/PowerSharp/Agent/View/TemplateViewDocumentModel.cs
 - Done when: Layout names, types, placeholders (role, index, bounds, prompt) and usage hints per chapter 07 §12.1 are emitted.
-- Tests: tests/PowerSharp.Tests/Agents/TemplateViewDocumentModelTests.cs snapshot-compares the default template and two corpus templates.
+- Tests: tests/PowerSharp.Tests/Agent/TemplateViewDocumentModelTests.cs snapshot-compares the default template and two corpus templates.
 
 #### T07.28.02 — Hint-based layout selection in addSlide
 
 - Status: todo
 - Estimate: S
-- Depends on: T07.28.01, T07.19.02
+- Depends on: T07.28.01, T07.19.02, T38.16.01
 - Spec: FR-DOM-408
-- Files: src/PowerSharp/Agents/Operations/Slides/AddSlideOp.cs
+- Files: src/PowerSharp/Agent/Operations/Slides/AddSlideOp.cs
 - Done when: `layout: {hint}` uses the chapter 38 scoring with deterministic tie-breaking by layout order.
-- Tests: tests/PowerSharp.Tests/Agents/Operations/AddSlideHintTests.cs covers each hint against the default template.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/AddSlideHintTests.cs covers each hint against the default template.
 
+### S07.29 — Load options and detection in the entry points
+
+- Status: todo
+- Milestone: M1
+- Priority: P0
+- Depends on: S07.15
+- Spec: FR-PKG-401, FR-DOM-300, FR-DIA-290
+- Story: As a developer, I want `Presentation.Load` to find the format itself and to follow my load options, so that streams and wrongly named files open.
+- Acceptance criteria:
+  1. Every load option reaches its consumer.
+  2. A stream loads without a format.
+
+#### T07.29.01 — Wire detection and load options into the entry points
+
+- Status: todo
+- Estimate: M
+- Depends on: T21.22.01, T07.15.03, T05.05.02, T06.06.01
+- Spec: FR-PKG-401, FR-DOM-300, FR-DIA-290, FR-PPTX-001
+- Files: src/PowerSharp/Presentation.EntryPoints.cs, src/PowerSharp/LoadOptions.cs
+- Done when: Loads detect the format from content and a wrong hint is reported; the source is held as `SourceAccess` says and released on disposal; strict repair throws; the load context reaches the reader; warnings of later edits reach the diagnostics of the load.
+- Tests: tests/PowerSharp.Tests/EntryPointDetectionTests.cs covers renamed files, streams without seeking, each access mode, strict repair and unknown input.
