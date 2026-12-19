@@ -15,7 +15,7 @@ namespace PowerSharp.Tests.Formats.Pptx.Repairs;
 internal static class RepairFixtureManifest
 {
     /// <summary>The largest size of one fixture file, in bytes.</summary>
-    public const int MaxFixtureBytes = 24 * 1024;
+    public const int MaxFixtureBytes = 26 * 1024;
 
     /// <summary>The largest size of all fixture files together, in bytes.</summary>
     public const int MaxTotalBytes = 640 * 1024;

@@ -24,7 +24,7 @@ namespace PowerSharp.Conformance.Pptx;
 /// </para>
 /// <para>
 /// The test is in the <see cref="TestCategories.Slow"/> category and runs in the nightly suite. While the presentation-level mapping of E21 has not
-/// landed, loading a PPTX throws <see cref="FeatureNotSupportedException"/>; the test then ends as inconclusive before it writes the 1 GB file.
+/// landed, saving a PPTX throws <see cref="FeatureNotSupportedException"/>; the test then ends as inconclusive before it writes the 1 GB file.
 /// </para>
 /// </remarks>
 [TestClass]
@@ -115,15 +115,15 @@ public sealed class LargeMediaMemoryTests
 
     private static void RequireWiredLoadAndSave()
     {
+        using var presentation = Presentation.Load(MinimalPptx.Transitional(), new LoadOptions { Format = DocumentFormat.Pptx });
         try
         {
-            using var presentation = Presentation.Load(MinimalPptx.Transitional(), new LoadOptions { Format = DocumentFormat.Pptx });
             using var output = new MemoryStream();
             presentation.Save(output, DocumentFormat.Pptx);
         }
         catch (FeatureNotSupportedException exception)
         {
-            Assert.Inconclusive("PPTX load or save is not wired end to end yet (the presentation-level mapping of E21, S21.04 onward): " + exception.Message);
+            Assert.Inconclusive("PPTX saving is not wired end to end yet (T21.22.02): " + exception.Message);
         }
     }
 

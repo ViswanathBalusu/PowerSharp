@@ -100,14 +100,6 @@ internal static class RepairFixtureCatalog
     private static readonly NotExercised[] s_notExercised =
     [
         new(
-            "every fixture, end to end through Presentation.Load",
-            "PptxFormat.Read throws FeatureNotSupportedException (PSA3102) until the whole-package loader of S21.04 exists, so the fixtures cannot be loaded through the public entry "
-                + "point and checked against Presentation.LoadReport. Each fixture is therefore driven through the real stages of the reader in the documented order (RepairLoad.RunFixture); "
-                + "the end-to-end check of the Conformance project ends as inconclusive for each of them until the loader is wired.",
-            "S21.04, T21.19.04",
-            [],
-            []),
-        new(
             "PS2104, second half of the repair column (owners repair referencing elements)",
             "The fixture checks that the relationship is dropped. The elements that refer to a relationship by identifier (pictures, charts, hyperlinks, media) are read by the chapters that own "
                 + "them, and a fixture that checks their repair needs the loader to read a slide with such an element next to a missing target.",

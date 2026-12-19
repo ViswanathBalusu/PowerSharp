@@ -2,8 +2,10 @@
 
 using System;
 using System.IO;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp;
 
@@ -111,6 +113,30 @@ internal sealed class DocumentSource : IDisposable
         ObjectDisposedException.ThrowIf(IsDisposed, this);
         _guard?.Verify();
         return _package.OpenRead();
+    }
+
+    /// <summary>
+    /// Opens the document as a package whose parts can be read from several threads at once. The reads go to the source directly: the check that the original has not
+    /// changed (FR-DIA-293) is made here, once, and by <see cref="Verify"/> when a caller wants it again before it reads parts much later.
+    /// </summary>
+    /// <param name="options">The options of the package layer.</param>
+    /// <param name="scope">The operation that the streams of the package run in.</param>
+    /// <returns>The package. It does not own the source.</returns>
+    /// <exception cref="ObjectDisposedException">The source was disposed.</exception>
+    /// <exception cref="CorruptDocumentException">The document is no package, or the original changed since the source was opened (PS0553).</exception>
+    internal OpcPackage OpenPackage(PackageReadOptions options, OperationScope scope)
+    {
+        Verify();
+        return OpcPackage.Open(_package, options, scope);
+    }
+
+    /// <summary>Checks that the original, when it is still in use, has not changed since the source was opened (FR-DIA-293).</summary>
+    /// <exception cref="ObjectDisposedException">The source was disposed.</exception>
+    /// <exception cref="CorruptDocumentException">The original changed (PS0553).</exception>
+    internal void Verify()
+    {
+        ObjectDisposedException.ThrowIf(IsDisposed, this);
+        _guard?.Verify();
     }
 
     /// <summary>

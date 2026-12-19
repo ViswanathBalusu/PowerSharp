@@ -13,7 +13,7 @@ namespace PowerSharp.Conformance.Formatting;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Status.</b> While <c>PptxFormat.Read</c> throws <see cref="FeatureNotSupportedException"/> (the loader of S21.04), the end-to-end test ends as inconclusive, with the reason; it is
+/// <b>Status.</b> While <c>PptxFormat.Write</c> throws <see cref="FeatureNotSupportedException"/> (the saver of T21.22.02), the end-to-end test ends as inconclusive, with the reason; it is
 /// not a pass. No assembly grants <c>InternalsVisibleTo</c> to this project (FR-TST-010), so the real readers and writers are driven over the same fixtures by
 /// <c>EffectRoundTripTests</c> in <c>tests/PowerSharp.Tests</c>, which compiles the same fixture sources. The semantic comparison is the minimal one of
 /// <c>EffectSemanticComparer</c>, which stands in for the XML semantic diff of S36.03 (T36.03.03) until that exists.
@@ -133,16 +133,16 @@ public sealed class EffectRoundTripTests
 
     private static byte[] LoadAndSaveOrInconclusive(byte[] package)
     {
+        using var presentation = Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx });
         try
         {
-            using var presentation = Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx });
             using var output = new MemoryStream();
             presentation.Save(output, DocumentFormat.Pptx);
             return output.ToArray();
         }
         catch (FeatureNotSupportedException exception)
         {
-            Assert.Inconclusive("Whole-package PPTX loading does not exist yet (PptxFormat.Read throws FeatureNotSupportedException, S21.04), so the end-to-end round trip of the effect fixtures cannot run: " + exception.Message);
+            Assert.Inconclusive("Whole-package PPTX saving does not exist yet (PptxFormat.Write throws FeatureNotSupportedException, T21.22.02), so the end-to-end round trip of the effect fixtures cannot run: " + exception.Message);
             throw;
         }
     }

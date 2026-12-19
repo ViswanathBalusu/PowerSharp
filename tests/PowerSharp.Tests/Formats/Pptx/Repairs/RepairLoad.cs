@@ -13,7 +13,7 @@ using PowerSharp.Testing.Diagnostics;
 namespace PowerSharp.Tests.Formats.Pptx.Repairs;
 
 /// <summary>
-/// One load of a <see cref="RepairDeck"/> through the stages of the reader in the order that a loader calls them (the loader of S21.04 does not exist yet), with the
+/// One load of a <see cref="RepairDeck"/> through the stages of the reader in the order that the loader calls them (<c>PptxPresentationLoader</c>), with the
 /// repairs of T21.11.01 to T21.11.03 in place: package repairs, the presentation part, the structure findings (PS2114, PS2119), the masters (PS2103 for masters), their
 /// themes, the listed layouts (PS2103 for layouts), the slides (PS2103 for slides), the layouts that no master lists (PS2120), the blank layouts (PS2121), the binding
 /// of the slides to their layouts and the notes slides (PS2103 for notes slides).
@@ -128,7 +128,7 @@ internal sealed class RepairLoad : IDisposable
     /// <param name="package">The package bytes.</param>
     /// <param name="policy">The repair policy.</param>
     /// <param name="requested">The format that the caller asked for (<see cref="LoadOptions.Format"/>), which PS2118 compares with the main content type.</param>
-    /// <param name="readThemes">Whether the themes of the masters are read; the minimal themes of the deck are repaired by the theme reader (PS0802), which fails a strict load, so only the theme fixture reads them.</param>
+    /// <param name="readThemes">Whether the themes of the masters are read.</param>
     /// <returns>The load.</returns>
     public static RepairLoad RunFixture(byte[] package, RepairPolicy policy = RepairPolicy.Repair, DocumentFormat requested = DocumentFormat.Pptx, bool readThemes = false)
     {

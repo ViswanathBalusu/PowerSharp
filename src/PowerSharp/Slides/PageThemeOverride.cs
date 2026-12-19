@@ -66,9 +66,7 @@ internal static class PageThemeOverride
         {
             SlideLayout layout when layout.Master is { } master => new InheritedTheme(master.Theme, null),
             NotesSlide notes when notes.HomePresentation.NotesMaster is { } notesMaster => new InheritedTheme(notesMaster.Theme, null),
-
-            // A slide has no layout binding in the model yet (T07.09.01), the same gap as PlaceholderMatcher.FindCounterpart: once it
-            // has one, the case is new InheritedTheme(layout.Master.Theme, layout.ThemeOverride).
+            Slide { Layout: { Master: { } master } layout } => new InheritedTheme(master.Theme, layout.ThemeOverride),
             _ => null,
         };
 

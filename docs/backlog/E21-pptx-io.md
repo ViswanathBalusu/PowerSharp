@@ -1338,7 +1338,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.22.01 — Load a package into a presentation
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.04.08, T21.05.01, T21.09.03
 - Spec: FR-PPTX-001, FR-PPTX-006, FR-PPTX-007, FR-PPTX-020, FR-PPTX-021, FR-PPTX-025, IR-PPTX-002

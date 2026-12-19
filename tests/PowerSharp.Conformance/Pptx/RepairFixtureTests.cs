@@ -22,14 +22,12 @@ namespace PowerSharp.Conformance.Pptx;
 /// <para>
 /// <b>What this class checks.</b> That the catalog of the manifest is the table of the chapter (read from <c>docs/spec/21-pptx-io.md</c>, not from the code), that every row has a fixture
 /// or is on the explicit list of rows without one, that the generated packages are the ones the manifest describes (size and SHA-256) and stay small, that each package holds the damage that its description names (read
-/// with <see cref="ZipArchive"/>, never with the code under test), and, once the loader exists, that <see cref="Presentation.Load(ReadOnlyMemory{byte}, LoadOptions?)"/> reports the repairs
+/// with <see cref="ZipArchive"/>, never with the code under test), and that <see cref="Presentation.Load(ReadOnlyMemory{byte}, LoadOptions?)"/> reports the repairs
 /// and fails under the strict policy as the manifest says.
 /// </para>
 /// <para>
 /// <b>What is checked elsewhere.</b> The stages of the reader are internal, and no assembly grants <c>InternalsVisibleTo</c> to this project (FR-TST-010), so the repairs themselves are
 /// checked by <c>RepairFixtureSuiteTests</c> in <c>tests/PowerSharp.Tests</c>, which drives each of these packages through the real stages in the documented order.
-/// While <c>PptxFormat.Read</c> throws <see cref="FeatureNotSupportedException"/> (the loader of S21.04), the end-to-end test of each fixture here ends as inconclusive, with the reason;
-/// it is not a pass.
 /// </para>
 /// </remarks>
 [TestClass]
@@ -105,7 +103,7 @@ public sealed class RepairFixtureTests
     {
         JsonElement items = s_manifest.Value.RootElement.GetProperty("notExercised");
 
-        Assert.IsGreaterThan(0, items.GetArrayLength(), "The end-to-end load of the fixtures is not exercised until the loader exists, which the list must say.");
+        Assert.IsGreaterThan(0, items.GetArrayLength(), "The list of what the fixtures do not exercise is empty.");
         foreach (JsonElement item in items.EnumerateArray())
         {
             string scope = item.GetProperty("scope").GetString()!;
@@ -322,12 +320,12 @@ public sealed class RepairFixtureTests
 
         if (expected.GetProperty("outcome").GetString() == "fails")
         {
-            CorruptDocumentException thrown = ThrowsOrInconclusive(() => Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx }), id);
+            CorruptDocumentException thrown = Assert.ThrowsExactly<CorruptDocumentException>(() => Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx }), id);
             Assert.AreEqual(expected.GetProperty("code").GetString(), thrown.Code.Value, id);
             return;
         }
 
-        using Presentation presentation = LoadOrInconclusive(package, RepairPolicy.Repair, id);
+        using var presentation = Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx });
         (string Code, string Part, int Occurrences)[] repairs = [.. presentation.LoadReport.Repairs.Select(static r => (r.Code.Value, r.PartName, r.Occurrences))];
         (string Code, string Part, int Occurrences)[] wanted =
         [
@@ -348,57 +346,18 @@ public sealed class RepairFixtureTests
 
         if (expected.GetProperty("outcome").GetString() == "fails")
         {
-            CorruptDocumentException thrown = ThrowsOrInconclusive(() => Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx, Repair = RepairPolicy.Strict }), id);
+            CorruptDocumentException thrown = Assert.ThrowsExactly<CorruptDocumentException>(() => Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx, Repair = RepairPolicy.Strict }), id);
             Assert.AreEqual(expected.GetProperty("code").GetString(), thrown.Code.Value, id);
             return;
         }
 
-        using Presentation presentation = LoadOrInconclusive(package, RepairPolicy.Strict, id);
+        using var presentation = Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx, Repair = RepairPolicy.Strict });
         string[] codes = [.. presentation.LoadReport.Repairs.Select(static r => r.Code.Value)];
         string[] wanted = [.. expected.GetProperty("repairs").EnumerateArray().Select(static r => r.GetProperty("code").GetString()!)];
         CollectionAssert.AreEqual(wanted, codes, id + ": the strict load repairs as the repairing one does.");
     }
 
     // ---- helpers -------------------------------------------------------------------------------------------------------------------------------------------------
-
-    private static Presentation LoadOrInconclusive(byte[] package, RepairPolicy policy, string id)
-    {
-        try
-        {
-            return Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx, Repair = policy });
-        }
-        catch (FeatureNotSupportedException exception)
-        {
-            Assert.Inconclusive(NotWired(id, exception));
-            throw;
-        }
-    }
-
-    private static CorruptDocumentException ThrowsOrInconclusive(Action load, string id)
-    {
-        try
-        {
-            load();
-        }
-        catch (FeatureNotSupportedException exception)
-        {
-            Assert.Inconclusive(NotWired(id, exception));
-        }
-        catch (CorruptDocumentException exception)
-        {
-            return exception;
-        }
-
-        Assert.Fail(id + ": the load was expected to fail with CorruptDocumentException and did not.");
-        throw new InvalidOperationException("Not reached.");
-    }
-
-    private static string NotWired(string id, FeatureNotSupportedException exception)
-    {
-        return string.Create(
-            CultureInfo.InvariantCulture,
-            $"{id}: PPTX load is not wired to the presentation model yet (PptxFormat.Read throws {exception.Code}; the whole-package loader of S21.04). The repairs of this fixture are checked through the real stages by RepairFixtureSuiteTests in tests/PowerSharp.Tests, which is not an end-to-end check. {exception.Message}");
-    }
 
     private static byte[] Package(string id)
     {

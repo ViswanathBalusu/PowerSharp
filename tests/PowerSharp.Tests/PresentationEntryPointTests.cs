@@ -498,6 +498,12 @@ public sealed class PresentationEntryPointTests
         foreach (DocumentFormat format in s_pendingFormats)
         {
             using MemoryStream stream = Utf8("x");
+            if (format is DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm or DocumentFormat.Potx or DocumentFormat.Potm or DocumentFormat.PptxFlatXml)
+            {
+                // The reader of the PPTX family exists (T21.22.01): it finds that the file is no package.
+                _ = Assert.ThrowsExactly<CorruptDocumentException>(() => Presentation.Load(stream, new LoadOptions { Format = format }), format.ToString());
+                continue;
+            }
 
             FeatureNotSupportedException thrown = Assert.ThrowsExactly<FeatureNotSupportedException>(
                 () => Presentation.Load(stream, new LoadOptions { Format = format }), format.ToString());

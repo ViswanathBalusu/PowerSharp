@@ -38,8 +38,8 @@ namespace PowerSharp;
 /// slide.
 /// </para>
 /// <para>
-/// <b>Limits of the current model.</b> A slide has no link to its layout yet (T07.09.01), so <c>SetXxxVisible(true)</c> on a slide throws until it has one, and the slide's
-/// visibility and hiding work. The shape types that carry a text body (<c>TextBody</c> of a text shape, chapter 11) are not yet on <see cref="AutoShape"/>, so a copy of an
+/// <b>Limits of the current model.</b> A slide that was loaded knows its layout; one that the model made has none until the slide factory (T07.09.01), so
+/// <c>SetXxxVisible(true)</c> throws on it, while its visibility and hiding work. The shape types that carry a text body (<c>TextBody</c> of a text shape, chapter 11) are not yet on <see cref="AutoShape"/>, so a copy of an
 /// <see cref="AutoShape"/> placeholder takes no text with it; both limits end with those tasks without a change to this type.
 /// </para>
 /// </remarks>
@@ -181,8 +181,8 @@ public sealed class SlideHeaderFooter
 }
 
 /// <summary>
-/// What <see cref="SlideHeaderFooter"/> needs that the model does not provide yet, as one place to change when it does: the layout of a slide (T07.09.01) and the creation of a
-/// shape like another one (the clone of chapter 09). Tests supply their own.
+/// What <see cref="SlideHeaderFooter"/> needs from elsewhere: the layout of a slide and the creation of a shape like another one, which the clone of chapter 09 replaces. Tests supply
+/// their own.
 /// </summary>
 internal sealed class HeaderFooterSeams
 {
@@ -198,10 +198,9 @@ internal sealed class HeaderFooterSeams
     }
 
     /// <summary>
-    /// Gets the seams of the model. A slide has no layout in the model yet: when T07.09.01 gives <see cref="Slide"/> its layout, return it from <see cref="LayoutOf"/> here, and
-    /// <c>PlaceholderMatcher.FindCounterpart</c> and <c>PageThemeOverride.FindInherited</c>, which wait for the same link, can be changed with it.
+    /// Gets the seams of the model: the layout that a slide is bound to, and a text shape for a text shape.
     /// </summary>
-    internal static HeaderFooterSeams Default { get; } = new(static _ => null, static source => source is AutoShape ? new AutoShape() : null);
+    internal static HeaderFooterSeams Default { get; } = new(static slide => slide.Layout, static source => source is AutoShape ? new AutoShape() : null);
 
     /// <summary>Gets the function that gives the layout of a slide.</summary>
     internal Func<Slide, SlideLayout?> LayoutOf { get; }

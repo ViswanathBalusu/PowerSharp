@@ -4,6 +4,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -98,7 +99,7 @@ internal sealed class DeterministicIds
 
     /// <summary>
     /// Creates the service of a loaded presentation: the seed is <see cref="LoadOptions.IdSeed"/> when given, otherwise
-    /// <see cref="SeedFromMainPart"/> of the bytes of the main part (the presentation part, the <c>content.xml</c> of
+    /// <see cref="SeedFromMainPart(ReadOnlySpan{byte})"/> of the bytes of the main part (the presentation part, the <c>content.xml</c> of
     /// ODP or the PowerPoint Document stream).
     /// </summary>
     /// <param name="options">The options of <c>Load</c>, or <see langword="null"/> for the defaults.</param>
@@ -115,6 +116,17 @@ internal sealed class DeterministicIds
     /// <returns>The seed.</returns>
     internal static Guid SeedFromMainPart(ReadOnlySpan<byte> mainPart)
     {
+        Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
+        SHA256.HashData(mainPart, hash);
+        return new Guid(hash[..16], bigEndian: true);
+    }
+
+    /// <summary>Derives the seed of a loaded file from a stream over its main part, without holding the part in memory.</summary>
+    /// <param name="mainPart">The stream, which is read to its end.</param>
+    /// <returns>The seed, equal to that of <see cref="SeedFromMainPart(ReadOnlySpan{byte})"/> for the same bytes.</returns>
+    internal static Guid SeedFromMainPart(Stream mainPart)
+    {
+        ArgumentNullException.ThrowIfNull(mainPart);
         Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(mainPart, hash);
         return new Guid(hash[..16], bigEndian: true);

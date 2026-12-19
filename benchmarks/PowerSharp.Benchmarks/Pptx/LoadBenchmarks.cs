@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Benchmarks.Pptx;
 
@@ -11,9 +10,7 @@ namespace PowerSharp.Benchmarks.Pptx;
 /// </summary>
 /// <remarks>
 /// The benchmark uses the public API only: <see cref="Presentation.Load(ReadOnlyMemory{byte}, LoadOptions?)"/> on the bytes of the generated deck
-/// (<see cref="PptxBenchmarkSupport.CreateTextHeavyDeck"/>), so the time is the load itself and not the file system. Until the presentation-level
-/// mapping of E21 has landed (S21.04 onward), loading a PPTX throws <see cref="FeatureNotSupportedException"/> and so does <see cref="Measure"/>;
-/// the nightly budget check reports that as a missing measurement, not as a pass.
+/// (<see cref="PptxBenchmarkSupport.CreateTextHeavyDeck"/>), so the time is the load itself and not the file system.
 /// </remarks>
 public static class LoadBenchmarks
 {
@@ -36,7 +33,6 @@ public static class LoadBenchmarks
     /// <summary>Loads <paramref name="deck"/> once and disposes the presentation.</summary>
     /// <param name="deck">The bytes of the deck of <see cref="CreateDeck"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="deck"/> is <see langword="null"/>.</exception>
-    /// <exception cref="FeatureNotSupportedException">The PPTX reader is not wired to the presentation model yet.</exception>
     public static void Load(byte[] deck)
     {
         ArgumentNullException.ThrowIfNull(deck);
@@ -52,7 +48,6 @@ public static class LoadBenchmarks
     /// <param name="iterations">The measured loads; the median of them is the result.</param>
     /// <returns>The median time and allocation of one load, with the budgets.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="warmup"/> is negative or <paramref name="iterations"/> is below 1.</exception>
-    /// <exception cref="FeatureNotSupportedException">The PPTX reader is not wired to the presentation model yet.</exception>
     public static LoadResult Measure(int warmup = 3, int iterations = 15)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(warmup);

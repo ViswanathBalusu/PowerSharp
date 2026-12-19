@@ -50,6 +50,7 @@ internal sealed class PptxReadContext
     public const int CancellationInterval = 4096;
 
     private static readonly SafeXmlReaderOptions s_xmlOptions = SafeXmlReaderOptions.Default;
+    private static readonly SafeXmlReaderOptions s_dtdIgnoringOptions = SafeXmlReaderOptions.Default with { Dtd = XmlDtdPolicy.Ignore };
     private static readonly MceOptions s_defaultMceOptions = Preservation.PptxUnderstoodNamespaces.MceOptions;
 
     private readonly SafeXmlReaderResources _xmlResources;
@@ -121,6 +122,22 @@ internal sealed class PptxReadContext
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(partName);
         return Open(stream, partName, sink, ownsStream, null);
+    }
+
+    /// <summary>
+    /// Opens a stream of XML without the markup-compatibility layer: for a part whose vocabulary no mapper understands, such as a custom XML item, and to check a part before it
+    /// is read. Strict namespaces are translated.
+    /// </summary>
+    /// <param name="stream">The content of the part; the reader does not close it.</param>
+    /// <param name="partName">The part name that diagnostics and limit failures name.</param>
+    /// <param name="ignoreDtd">Whether a document type declaration is passed over instead of being an <see cref="XmlException"/>.</param>
+    /// <returns>The reader, positioned before the first node.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> or <paramref name="partName"/> is <see langword="null"/>.</exception>
+    public XmlReader OpenUninterpreted(Stream stream, string partName, bool ignoreDtd = false)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentNullException.ThrowIfNull(partName);
+        return new NamespaceNormalizingReader(SafeXml.CreateReader(stream, ignoreDtd ? s_dtdIgnoringOptions : s_xmlOptions, Scope, partName));
     }
 
     private PptxPartReader Open(Stream stream, string partName, IMcePreservationSink? sink, bool ownsStream, long? length)

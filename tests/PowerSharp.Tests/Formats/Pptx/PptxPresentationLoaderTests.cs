@@ -1,0 +1,710 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Globalization;
+using System.IO.Compression;
+using System.Text;
+using System.Xml.Linq;
+using PowerSharp.Formats;
+using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Packaging.Opc;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Progress;
+using PowerSharp.Shapes;
+using PowerSharp.Testing;
+using PowerSharp.Testing.Builders;
+using PowerSharp.Testing.Corpus;
+using PowerSharp.Testing.Diagnostics;
+using PowerSharp.Tests.Formats.Pptx.Repairs;
+
+namespace PowerSharp.Tests.Formats.Pptx;
+
+/// <summary>
+/// Tests of the loader of whole packages (T21.22.01; FR-PPTX-001, FR-PPTX-006, FR-PPTX-007, FR-PPTX-020, FR-PPTX-021, FR-PPTX-025, IR-PPTX-002, D-155): the model and its links,
+/// the diagnostics and the load report, the preserved parts, the life of the source, cancellation, progress and limits. What the packages hold is known from the builders or read
+/// again with <see cref="ZipArchive"/> and LINQ to XML, never with the reader under test.
+/// </summary>
+[TestClass]
+[Requirement("FR-PPTX-001")]
+public sealed class PptxPresentationLoaderTests
+{
+    private const string Odr = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
+    private static readonly XNamespace s_r = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    private static readonly XNamespace s_rels = "http://schemas.openxmlformats.org/package/2006/relationships";
+
+    public static IEnumerable<object[]> FixtureIds => RepairFixtureCatalog.Fixtures.Select(static fixture => new object[] { fixture.Id });
+
+    // ---- the model and its links --------------------------------------------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DataRow(MinimalPptxVariant.Transitional, OoxmlConformance.Transitional)]
+    [DataRow(MinimalPptxVariant.Strict, OoxmlConformance.Strict)]
+    public void Load_MinimalDeck_BuildsTheModelWithoutRepairs(MinimalPptxVariant variant, OoxmlConformance conformance)
+    {
+        var sink = new RecordingDiagnosticsSink();
+        using Presentation presentation = Load(MinimalPptx.Build(variant), new LoadOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
+
+        sink.AssertNone(DiagnosticSeverity.Warning);
+        sink.AssertNone(DiagnosticSeverity.Error);
+        Assert.AreEqual(0, presentation.LoadReport.Repairs.Count);
+        Assert.AreEqual(DocumentFormat.Pptx, presentation.SourceFormat);
+        Assert.AreEqual(conformance, presentation.SourceConformance);
+        Assert.AreEqual(1, presentation.Masters.Count);
+        Assert.AreEqual(1, presentation.Masters[0].Layouts.Count);
+        Assert.AreEqual(1, presentation.Slides.Count);
+        Assert.AreSame(presentation.Masters[0].Layouts[0], presentation.Slides[0].Layout);
+        Assert.IsNull(presentation.Slides[0].Notes);
+        Assert.AreEqual("PowerSharp Test Theme", presentation.Masters[0].Theme.Name);
+        Assert.IsNotNull(presentation.EditDiagnostics);
+        // The table styles have no reader yet, so their part is kept as read. The Transitional template relates docProps/app.xml with the Strict spelling "extendedProperties" of the
+        // relationship type (Transitional has "extended-properties", ISO/IEC 29500-1 15.2.12.3), which names no known kind of part, so that part is kept as well.
+        string expected = variant == MinimalPptxVariant.Strict ? MinimalPptx.TableStylesPartName : "/docProps/app.xml " + MinimalPptx.TableStylesPartName;
+        Assert.AreEqual(expected, string.Join(" ", presentation.PreservedContent.Parts.Select(static p => p.PartName)));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_DeckWithNotes_LinksSlidesToLayoutsAndNotes()
+    {
+        using Presentation presentation = Load(new RepairDeck().Build().Build());
+
+        Assert.AreEqual(0, presentation.LoadReport.Repairs.Count);
+        Assert.AreEqual("2147483648 2147483652", string.Join(' ', presentation.Masters.Select(static m => m.Id)));
+        Assert.AreEqual("2147483649 2147483650", string.Join(' ', presentation.Masters[0].Layouts.Select(static l => l.Id)));
+        Assert.AreEqual("256 257", string.Join(' ', presentation.Slides.Select(static s => s.Id)));
+        Assert.AreSame(presentation.Masters[0].Layouts[0], presentation.Slides[0].Layout);
+        Assert.AreSame(presentation.Masters[0].Layouts[1], presentation.Slides[1].Layout);
+        Assert.IsNotNull(presentation.Slides[0].Notes);
+        Assert.AreSame(presentation.Slides[0], presentation.Slides[0].Notes!.Parent);
+        Assert.IsNull(presentation.Slides[1].Notes);
+        Assert.IsNotNull(presentation.NotesMaster);
+        Assert.IsNotNull(presentation.HandoutMaster);
+        Assert.AreEqual("One", presentation.Masters[0].Theme.Name);
+        Assert.AreEqual("Two", presentation.Masters[1].Theme.Name);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_PlaceholderOfASlide_IsBoundToThePlaceholderOfItsLayoutAndMaster()
+    {
+        static string Page(string root, string extra)
+        {
+            return "<p:" + root + " xmlns:p=\"" + RepairDeck.P + "\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/>"
+                + "<p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Title 1\"/><p:cNvSpPr/><p:nvPr><p:ph type=\"title\"/></p:nvPr></p:nvSpPr>"
+                + "<p:spPr/></p:sp></p:spTree></p:cSld>" + extra + "</p:" + root + ">";
+        }
+
+        RepairDeck deck = new RepairDeck().With(RepairDeck.Slide1, Page("sld", string.Empty)).With(RepairDeck.Layout1, Page("sldLayout", string.Empty));
+        using Presentation presentation = Load(deck.Build().Build());
+
+        Shape onSlide = presentation.Slides[0].Shapes.Shapes.Single();
+        Shape onLayout = presentation.Masters[0].Layouts[0].Shapes.Shapes.Single();
+        Assert.AreSame(onLayout, onSlide.GetPlaceholderParent());
+    }
+
+    // ---- repairs ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DynamicData(nameof(FixtureIds))]
+    [Requirement("IR-PPTX-002")]
+    public void Load_RepairFixture_ReportsTheRepairsOfItsRow(string id)
+    {
+        RepairFixture fixture = RepairFixtureCatalog.Fixtures.Single(f => f.Id == id);
+        byte[] package = fixture.Build();
+        if (fixture.RepairFailure is { } failure)
+        {
+            Assert.AreEqual(failure, Assert.ThrowsExactly<CorruptDocumentException>(() => Load(package)).Code.Value);
+            return;
+        }
+
+        var sink = new RecordingDiagnosticsSink();
+        using Presentation presentation = Load(package, new LoadOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
+
+        CollectionAssert.AreEqual(
+            fixture.Repairs.Select(static r => r.Code + " " + r.Part + " " + r.Occurrences.ToString(CultureInfo.InvariantCulture)).ToArray(),
+            presentation.LoadReport.Repairs.Select(static r => r.Code.Value + " " + r.PartName + " " + r.Occurrences.ToString(CultureInfo.InvariantCulture)).ToArray());
+        foreach (Slide slide in presentation.Slides)
+        {
+            Assert.IsNotNull(slide.Layout, "Every slide has a layout after the repairs.");
+            Assert.AreSame(presentation, slide.Layout.HomePresentation);
+            Assert.IsNotNull(slide.Layout.Master);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DynamicData(nameof(FixtureIds))]
+    [Requirement("IR-PPTX-002")]
+    public void Load_RepairFixtureWithTheStrictPolicy_FailsWhereItsRowSaysSo(string id)
+    {
+        RepairFixture fixture = RepairFixtureCatalog.Fixtures.Single(f => f.Id == id);
+        byte[] package = fixture.Build();
+        var options = new LoadOptions { Repair = RepairPolicy.Strict };
+        if (fixture.StrictFailure is { } failure)
+        {
+            Assert.AreEqual(failure, Assert.ThrowsExactly<CorruptDocumentException>(() => Load(package, options)).Code.Value);
+            return;
+        }
+
+        using Presentation presentation = Load(package, options);
+        Assert.AreEqual(fixture.Repairs.Length, presentation.LoadReport.Repairs.Count);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_SlideWhoseLayoutCannotBeRead_IsBoundToTheFirstLayoutOfTheMaster()
+    {
+        using Presentation presentation = Load(new RepairDeck().With(RepairDeck.Layout2, RepairDeck.Broken("sldLayout")).Build().Build());
+
+        Assert.AreEqual(1, presentation.Masters[0].Layouts.Count);
+        Assert.AreSame(presentation.Masters[0].Layouts[0], presentation.Slides[1].Layout);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_PackageCutShortAtAnyPoint_EndsWithAPresentationOrAPowerSharpException()
+    {
+        List<string?> failures = [];
+        byte[] package = new RepairDeck().Build().Build();
+        for (int length = 0; length < package.Length; length += 97)
+        {
+            failures.Add(LoadFailure(package[..length], "cut at " + length.ToString(CultureInfo.InvariantCulture)));
+        }
+
+        Assert.AreEqual(string.Empty, string.Join('\n', failures.OfType<string>()));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_EachPartDamagedInTurn_EndsWithAPresentationOrAPowerSharpException()
+    {
+        List<string?> failures = [];
+        string[] parts = [.. new RepairDeck().Build().Parts.Select(static part => part.PartName)];
+        foreach (string part in parts)
+        {
+            foreach (string damage in new[] { string.Empty, "<", "<a/>", "<p:sld xmlns:p=\"" + RepairDeck.P + "\"><p:cSld>", "\u0001", "<!DOCTYPE a [<!ENTITY b \"c\">]><a>&b;</a>" })
+            {
+                failures.Add(LoadFailure(new RepairDeck().With(part, damage).Build().Build(), part + " as '" + damage + "'"));
+            }
+        }
+
+        Assert.AreEqual(string.Empty, string.Join('\n', failures.OfType<string>()));
+    }
+
+    // ---- what is not read is kept -------------------------------------------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-PPTX-020")]
+    public void Load_PartsOfUnknownKinds_ArePreservedWithTheirRelationships()
+    {
+        OpcBuilder builder = MinimalPptx.CreateBuilder();
+        Testing.Builders.OpcPart slide = builder.Parts.Single(static part => part.PartName == MinimalPptx.SlidePartName);
+        _ = slide.AddRelationship("http://example.com/unknown", "../custom/thing1.bin", id: "rId77");
+        byte[] content = [1, 2, 3, 4, 5];
+        _ = builder.AddPart("/ppt/custom/thing1.bin", "application/x-example", content);
+
+        using Presentation presentation = Load(builder.Build());
+
+        Assert.IsTrue(presentation.PreservedContent.Parts.Any(static p => p.PartName == "/ppt/custom/thing1.bin"));
+        Assert.AreEqual(presentation.PreservedContent.Parts.Count, presentation.LoadReport.GetPreservedCount(PreservedContentKind.Part));
+        PreservedPart part = PreservedPartOf(presentation, "/ppt/custom/thing1.bin");
+        Assert.AreEqual("rId77", part.Via.Relationship.Id);
+        CollectionAssert.AreEqual(content, ReadAll(part.OpenRead), "The part is read from the source after the load (D-155).");
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DataRow("ps2103-other-part", "/ppt/tags/tag1.xml")]
+    [DataRow("ps2108-unexpected-root-element", "/ppt/tags/tag1.xml")]
+    [DataRow("ps2119-slide-not-listed", "/ppt/slides/slide3.xml")]
+    [Requirement("FR-PPTX-021")]
+    public void Load_PartThatARepairSetsAside_IsPreserved(string id, string part)
+    {
+        using Presentation presentation = Load(RepairFixturePackages.Build(id));
+
+        Assert.IsTrue(presentation.PreservedContent.Parts.Any(p => p.PartName == part));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_LeavesNoPartDirty_AndAnEditMarksOnlyItsPart()
+    {
+        using Presentation presentation = Load(new RepairDeck().Build().Build());
+        SourcePartTracker tracker = presentation.SourcePackage!.Content.Tracker!;
+
+        Assert.IsFalse(tracker.IsEverythingDirty);
+        Assert.AreEqual(0, tracker.DirtyParts.Length);
+
+        presentation.Slides[1].Name = "changed";
+        CollectionAssert.AreEqual(new[] { RepairDeck.Slide2 }, tracker.DirtyParts.Select(static p => p.Value).ToArray());
+
+        presentation.Slides[0].Notes!.Name = "changed";
+        CollectionAssert.AreEquivalent(new[] { RepairDeck.Slide2, RepairDeck.Notes1 }, tracker.DirtyParts.Select(static p => p.Value).ToArray());
+    }
+
+    // T21.22.04 connects these parts for the save. What the save needs of the load is tested here: the model has the content, no part counts as changed, and the bytes of the source
+    // can be read after the load, so that an unedited part can be copied.
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_CommentsAndCustomXml_AreReadAndTheirSourceBytesStayAvailable()
+    {
+        const string Authors = "<p:cmAuthorLst xmlns:p=\"" + RepairDeck.P + "\"><p:cmAuthor id=\"0\" name=\"Reviewer\" initials=\"R\" lastIdx=\"1\" clrIdx=\"0\"/></p:cmAuthorLst>";
+        const string Comments = "<p:cmLst xmlns:p=\"" + RepairDeck.P + "\"><p:cm authorId=\"0\" dt=\"2024-01-02T03:04:05\" idx=\"1\"><p:pos x=\"10\" y=\"20\"/><p:text>Check this</p:text></p:cm></p:cmLst>";
+        const string Item = "<data xmlns=\"http://example.com/data\"><value>1</value></data>";
+        OpcBuilder builder = MinimalPptx.CreateBuilder();
+        _ = builder.Parts.Single(static part => part.PartName == MinimalPptx.SlidePartName).AddRelationship(Odr + "comments", "../comments/comment1.xml", id: "rId71");
+        Testing.Builders.OpcPart main = builder.Parts.Single(static part => part.PartName == "/ppt/presentation.xml");
+        _ = main.AddRelationship(Odr + "commentAuthors", "commentAuthors.xml", id: "rId72");
+        _ = main.AddRelationship(Odr + "customXml", "../customXml/item1.xml", id: "rId73");
+        (string Name, byte[] Content)[] parts =
+        [
+            ("/ppt/commentAuthors.xml", Encoding.UTF8.GetBytes(Authors)),
+            ("/ppt/comments/comment1.xml", Encoding.UTF8.GetBytes(Comments)),
+            ("/customXml/item1.xml", Encoding.UTF8.GetBytes(Item)),
+        ];
+        _ = builder.AddPart(parts[0].Name, "application/vnd.openxmlformats-officedocument.presentationml.commentAuthors+xml", parts[0].Content);
+        _ = builder.AddPart(parts[1].Name, "application/vnd.openxmlformats-officedocument.presentationml.comments+xml", parts[1].Content);
+        _ = builder.AddPart(parts[2].Name, "application/xml", parts[2].Content);
+
+        using Presentation presentation = Load(builder.Build());
+
+        Assert.AreEqual(0, presentation.LoadReport.Repairs.Count);
+        Assert.AreEqual("Check this", presentation.Slides[0].Comments.Single().Text);
+        Assert.AreEqual("Reviewer", presentation.CommentAuthors.Single().Name);
+        Assert.HasCount(1, presentation.CustomXmlParts);
+        Assert.AreEqual(0, presentation.SourcePackage!.Content.Tracker!.DirtyParts.Length);
+        foreach ((string name, byte[] content) in parts)
+        {
+            CollectionAssert.AreEqual(content, ReadAll(presentation.SourcePackage.Package.GetPart(PartName.Parse(name))!.OpenRead), name);
+        }
+    }
+
+    // ---- the life of the source ---------------------------------------------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DataRow(SourceAccess.KeepOpen)]
+    [DataRow(SourceAccess.CopyToTemp)]
+    [DataRow(SourceAccess.LoadIntoMemory)]
+    public void Load_Stream_IsNeverDisposedByThePresentation(SourceAccess access)
+    {
+        using var stream = new MemoryStream(MinimalPptx.Transitional());
+        Presentation presentation = PptxPresentationLoader.Load(stream, DocumentFormat.Pptx, new LoadOptions { SourceAccess = access });
+        presentation.Dispose();
+        presentation.Dispose();
+
+        Assert.IsTrue(stream.CanRead);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DataRow(SourceAccess.CopyToTemp, true)]
+    [DataRow(SourceAccess.LoadIntoMemory, true)]
+    [DataRow(SourceAccess.KeepOpen, false)]
+    public void Load_SourceIndependentOfTheStream_IsReadAfterTheStreamWasClosed(SourceAccess access, bool seekable)
+    {
+        OpcBuilder builder = MinimalPptx.CreateBuilder();
+        _ = builder.Parts.Single(static part => part.PartName == MinimalPptx.SlidePartName).AddRelationship("http://example.com/unknown", "../custom/thing1.bin", id: "rId77");
+        byte[] content = [.. Enumerable.Range(0, 5000).Select(static i => (byte)(i * 7))];
+        _ = builder.AddPart("/ppt/custom/thing1.bin", "application/x-example", content);
+        Stream stream = new MemoryStream(builder.Build());
+        stream = seekable ? stream : TestStreams.NonSeekable(stream);
+        using Presentation presentation = PptxPresentationLoader.Load(stream, DocumentFormat.Pptx, new LoadOptions { SourceAccess = access });
+        stream.Dispose();
+
+        CollectionAssert.AreEqual(content, ReadAll(PreservedPartOf(presentation, "/ppt/custom/thing1.bin").OpenRead));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Integration)]
+    public void Load_Path_HoldsTheFileUntilThePresentationIsDisposed()
+    {
+        using var directory = new TestTempDirectory();
+        string path = directory.WriteAllBytes("deck.pptx", MinimalPptx.Transitional());
+        var presentation = Presentation.Load(path);
+        Assert.AreEqual(1, presentation.Slides.Count);
+        using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            // Others may read the file meanwhile.
+        }
+
+        presentation.Dispose();
+        File.Delete(path);
+        Assert.IsFalse(File.Exists(path));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Integration)]
+    [DataRow(SourceAccess.CopyToTemp)]
+    [DataRow(SourceAccess.LoadIntoMemory)]
+    public void Load_PathThatIsCopied_ReleasesTheFileAtOnce(SourceAccess access)
+    {
+        using var directory = new TestTempDirectory();
+        string path = directory.WriteAllBytes("deck.pptx", MinimalPptx.Transitional());
+        using var presentation = Presentation.Load(path, new LoadOptions { SourceAccess = access });
+
+        File.Delete(path);
+        Assert.IsFalse(File.Exists(path));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Integration)]
+    public void Load_PathOfADamagedFile_ReleasesTheFile()
+    {
+        using var directory = new TestTempDirectory();
+        string path = directory.WriteAllBytes("deck.pptx", RepairFixturePackages.Build("ps2108-main-part-not-a-presentation"));
+
+        _ = Assert.ThrowsExactly<CorruptDocumentException>(() => Presentation.Load(path));
+
+        File.Delete(path);
+        Assert.IsFalse(File.Exists(path));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Integration)]
+    public void Save_OverTheLoadedFile_KeepsTheOldContentReadable()
+    {
+        using var directory = new TestTempDirectory();
+        OpcBuilder builder = MinimalPptx.CreateBuilder();
+        _ = builder.Parts.Single(static part => part.PartName == MinimalPptx.SlidePartName).AddRelationship("http://example.com/unknown", "../custom/thing1.bin", id: "rId77");
+        byte[] content = [.. Enumerable.Range(0, 5000).Select(static i => (byte)(i * 11))];
+        _ = builder.AddPart("/ppt/custom/thing1.bin", "application/x-example", content);
+        string path = directory.WriteAllBytes("deck.pptx", builder.Build());
+        using var presentation = Presentation.Load(path);
+        PreservedPart part = PreservedPartOf(presentation, "/ppt/custom/thing1.bin");
+        var formats = new FormatTable([], [new PartWriter(part)]);
+
+        // Twice: the second save finds a file that is no longer read from.
+        presentation.Save(path, null, formats);
+        presentation.Save(path, null, formats);
+
+        CollectionAssert.AreEqual(content, File.ReadAllBytes(path), "The writer read the part from the old file while it wrote the new one.");
+        CollectionAssert.AreEqual(content, ReadAll(part.OpenRead), "The part is still there after the file was replaced.");
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public async Task LoadAsync_NonSeekableStream_LoadsTheDeck()
+    {
+        await using Stream stream = TestStreams.NonSeekable(new MemoryStream(new RepairDeck().Build().Build()));
+        await using Presentation presentation = await Presentation.LoadAsync(stream, new LoadOptions { Format = DocumentFormat.Pptx });
+
+        Assert.AreEqual(2, presentation.Slides.Count);
+        Assert.IsNotNull(presentation.Slides[0].Notes);
+    }
+
+    // ---- cancellation, progress, limits -------------------------------------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-PPTX-007")]
+    public void Load_TokenCancelledDuringTheLoad_ThrowsForThatTokenAndReleasesTheSource()
+    {
+        byte[] package = new RepairDeck().Build().Build();
+        int parts = 0;
+        using (PptxPresentationLoader.Load(new MemoryStream(package), DocumentFormat.Pptx, new LoadOptions(), new Reports(_ => parts++)))
+        {
+        }
+
+        // The load is cancelled at each progress report in turn, so it stops in every one of its stages.
+        for (int at = 1; at < parts; at++)
+        {
+            using var cancellation = new CancellationTokenSource();
+            using var stream = new MemoryStream(package);
+            int seen = 0;
+            int stop = at;
+            var progress = new Reports(_ =>
+            {
+                if (++seen == stop)
+                {
+                    cancellation.Cancel();
+                }
+            });
+            try
+            {
+                using Presentation finished = PptxPresentationLoader.Load(stream, DocumentFormat.Pptx, new LoadOptions(), progress, cancellation.Token);
+                Assert.IsGreaterThanOrEqualTo(parts - 8, at, "A load that is cancelled early does not finish.");
+            }
+            catch (OperationCanceledException exception)
+            {
+                Assert.AreEqual(cancellation.Token, exception.CancellationToken);
+            }
+
+            Assert.IsTrue(stream.CanRead);
+        }
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-PPTX-007")]
+    public async Task LoadAsync_CancelledToken_Throws()
+    {
+        using var cancellation = new CancellationTokenSource();
+        await cancellation.CancelAsync();
+        using var stream = new MemoryStream(MinimalPptx.Transitional());
+
+        _ = await Assert.ThrowsAsync<OperationCanceledException>(async () => await Presentation.LoadAsync(stream, new LoadOptions { Format = DocumentFormat.Pptx }, cancellation.Token));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_TokenCancelledAfterTheLoad_DoesNotAffectLaterReads()
+    {
+        using var cancellation = new CancellationTokenSource();
+        using Presentation presentation = PptxPresentationLoader.Load(
+            new MemoryStream(RepairFixturePackages.Build("ps2119-slide-not-listed")), DocumentFormat.Pptx, new LoadOptions(), cancellationToken: cancellation.Token);
+        cancellation.Cancel();
+
+        Assert.IsGreaterThan(0, ReadAll(PreservedPartOf(presentation, RepairDeck.Slide3).OpenRead).Length);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-PPTX-006")]
+    public void Load_Progress_CountsEveryPartOnceAndEndsComplete()
+    {
+        var reports = new List<ProgressInfo>();
+        OpcBuilder builder = new RepairDeck().Build();
+        using Presentation presentation = PptxPresentationLoader.Load(new MemoryStream(builder.Build()), DocumentFormat.Pptx, new LoadOptions(), new Reports(reports.Add));
+
+        Assert.IsGreaterThan(1, reports.Count);
+        Assert.IsTrue(reports.All(static r => r.Phase == ProgressPhase.Reading && r.Unit == ProgressUnit.Parts));
+        Assert.AreEqual(builder.Parts.Count, reports[^1].Total);
+        Assert.AreEqual(builder.Parts.Count, reports[^1].Completed);
+        Assert.AreEqual(1.0, reports[^1].Fraction, 1e-9);
+        for (int i = 1; i < reports.Count; i++)
+        {
+            Assert.IsGreaterThanOrEqualTo(reports[i - 1].Fraction, reports[i].Fraction, "Progress never goes back.");
+        }
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_LimitExceeded_FailsTheLoadAndReleasesTheFile()
+    {
+        using var directory = new TestTempDirectory();
+        string path = directory.WriteAllBytes("deck.pptx", new RepairDeck().Build().Build());
+
+        ResourceLimitExceededException thrown = Assert.ThrowsExactly<ResourceLimitExceededException>(
+            () => Presentation.Load(path, new LoadOptions { Limits = ResourceLimits.Server with { MaxSlides = 1 } }));
+
+        Assert.AreEqual(LimitIds.MaxSlides, thrown.LimitId);
+        File.Delete(path);
+        Assert.IsFalse(File.Exists(path));
+    }
+
+    // ---- real decks ---------------------------------------------------------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    [TestCategory(TestCategories.Integration)]
+    public void Load_TeamAuthoredDecks_HaveTheSlidesLayoutsAndNotesOfTheirPackagesAndNeedNoRepair()
+    {
+        CorpusFile[] decks = [.. Corpus.Query("format:pptx and not malformed").Where(static file => file.Id.StartsWith("team-authored/", StringComparison.Ordinal) && file.IsCached)];
+        if (decks.Length == 0)
+        {
+            Assert.Inconclusive("No team-authored PPTX deck is in corpus/.cache. Fill it with: " + Corpus.FetchCommand);
+        }
+
+        foreach (CorpusFile deck in decks)
+        {
+            byte[] package = deck.ReadAllBytes();
+            var sink = new RecordingDiagnosticsSink();
+            using Presentation presentation = Load(package, new LoadOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
+            (string Layout, bool HasNotes)[] expected = ReadSlides(package);
+
+            // ImageSettingsMapping reads the p14 extensions of presProps.xml through the processed view, which reports their namespace although they are understood; nothing else may be reported.
+            Assert.AreEqual(
+                string.Empty,
+                string.Join("; ", sink.Diagnostics.Where(static d => d.Severity >= DiagnosticSeverity.Warning && !(d.Code.Value == "PS0653" && d.Location?.PartName == "/ppt/presProps.xml")).Select(static d => d.ToString())),
+                deck.Id);
+
+            Assert.AreEqual(expected.Length, presentation.Slides.Count, deck.Id);
+            PptxSourcePackage source = presentation.SourcePackage!;
+            for (int i = 0; i < expected.Length; i++)
+            {
+                Slide slide = presentation.Slides[i];
+                Assert.IsNotNull(slide.Layout, deck.Id);
+                Assert.AreEqual(expected[i].Layout, source.Pages[slide.Layout].Part.Name.Value, deck.Id);
+                Assert.AreEqual(expected[i].HasNotes, slide.Notes is not null, deck.Id);
+            }
+
+            Assert.AreEqual(string.Empty, string.Join("; ", presentation.LoadReport.Repairs.Select(static r => r.Code.Value + " " + r.PartName)), deck.Id);
+            Assert.IsFalse(source.Content.Tracker!.IsEverythingDirty, deck.Id);
+            Assert.AreEqual(0, source.Content.Tracker.DirtyParts.Length, deck.Id);
+        }
+    }
+
+    // The mapper of transforms is registered by T21.22.03. Until then the test gives the title of the layout the frame that the layout part holds; what is tested here is that the title
+    // of a slide of a real deck, which has no a:xfrm, finds that frame through the link to the layout.
+    [TestMethod]
+    [TestCategory(TestCategories.Integration)]
+    public void Load_TitleWithoutATransformInARealDeck_HasTheFrameOfItsLayout()
+    {
+        CorpusFile[] decks = [.. Corpus.Query("format:pptx and not malformed").Where(static file => file.Id.StartsWith("team-authored/", StringComparison.Ordinal) && file.IsCached)];
+        if (decks.Length == 0)
+        {
+            Assert.Inconclusive("No team-authored PPTX deck is in corpus/.cache. Fill it with: " + Corpus.FetchCommand);
+        }
+
+        int titles = 0;
+        foreach (CorpusFile deck in decks)
+        {
+            byte[] package = deck.ReadAllBytes();
+            using Presentation presentation = Load(package);
+            using var zip = new ZipArchive(new MemoryStream(package), ZipArchiveMode.Read);
+            foreach (Slide slide in presentation.Slides)
+            {
+                XElement? inSlide = TitleOf(zip, presentation.SourcePackage!.Pages[slide].Part.Name.Value);
+                XElement? onLayout = TitleOf(zip, presentation.SourcePackage.Pages[slide.Layout!].Part.Name.Value);
+                if (inSlide is null || FrameOf(inSlide) is not null || onLayout is null || FrameOf(onLayout) is not { } frame)
+                {
+                    continue;
+                }
+
+                TitleShape(slide.Layout!).Transform = new DeclaredTransform(frame.Offset, frame.Extent, null, null, null);
+                ShapeFrame effective = TitleShape(slide).GetEffectiveFrame().Value;
+
+                Assert.IsNull(TitleShape(slide).Transform, deck.Id);
+                Assert.AreEqual(frame.Offset, effective.Offset, deck.Id);
+                Assert.AreEqual(frame.Extent, effective.Extent, deck.Id);
+                titles++;
+            }
+        }
+
+        Assert.IsGreaterThan(0, titles);
+
+        static Shape TitleShape(SlideBase page)
+        {
+            return page.Shapes.Shapes.Single(static shape => shape.Placeholder?.Type is PlaceholderType.Title or PlaceholderType.CenteredTitle);
+        }
+
+        static XElement? TitleOf(ZipArchive zip, string part)
+        {
+            using var reader = new StreamReader(zip.GetEntry(part.TrimStart('/'))!.Open(), Encoding.UTF8);
+            XNamespace p = RepairDeck.P;
+            XElement[] titles =
+            [
+                .. XDocument.Parse(reader.ReadToEnd()).Descendants(p + "spTree").Elements(p + "sp")
+                    .Where(sp => sp.Elements(p + "nvSpPr").Elements(p + "nvPr").Elements(p + "ph").Any(static ph => ph.Attribute("type")?.Value is "title" or "ctrTitle")),
+            ];
+            return titles.Length == 1 ? titles[0] : null;
+        }
+
+        static (Point2D Offset, Size2D Extent)? FrameOf(XElement shape)
+        {
+            XNamespace p = RepairDeck.P;
+            XNamespace a = RepairDeck.A;
+            if (shape.Elements(p + "spPr").Elements(a + "xfrm").SingleOrDefault() is not { } transform)
+            {
+                return null;
+            }
+
+            XElement offset = transform.Element(a + "off")!;
+            XElement extent = transform.Element(a + "ext")!;
+            return (new Point2D(Emu(offset, "x"), Emu(offset, "y")), new Size2D(Emu(extent, "cx"), Emu(extent, "cy")));
+        }
+
+        static Length Emu(XElement element, string name)
+        {
+            return new Length(long.Parse(element.Attribute(name)!.Value, CultureInfo.InvariantCulture));
+        }
+    }
+
+    // ---- helpers ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    private static Presentation Load(byte[] package, LoadOptions? options = null)
+    {
+        return PptxPresentationLoader.Load(new MemoryStream(package, writable: false), DocumentFormat.Pptx, options ?? new LoadOptions());
+    }
+
+    // Null when the load ends in one of the two ways, otherwise the description of the exception.
+    private static string? LoadFailure(byte[] package, string what)
+    {
+        try
+        {
+            using Presentation presentation = Load(package);
+            _ = presentation.PreservedContent.TotalBytes;
+            return null;
+        }
+        catch (PowerSharpException)
+        {
+            // What a damaged file may end with.
+            return null;
+        }
+        catch (Exception exception)
+        {
+            return what + ": " + exception;
+        }
+    }
+
+    private static PreservedPart PreservedPartOf(Presentation presentation, string part)
+    {
+        return presentation.SourcePackage!.Content.Preserved!.Parts.Single(p => p.Name.Value == part);
+    }
+
+    private static byte[] ReadAll(Func<Stream> open)
+    {
+        using Stream stream = open();
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        return copy.ToArray();
+    }
+
+    // The layout part of each slide in the order of the slide list, and whether it has notes, read without the library.
+    private static (string Layout, bool HasNotes)[] ReadSlides(byte[] package)
+    {
+        using var zip = new ZipArchive(new MemoryStream(package), ZipArchiveMode.Read);
+        XNamespace p = RepairDeck.P;
+        XElement main = Xml("ppt/presentation.xml");
+        XElement relationships = Xml("ppt/_rels/presentation.xml.rels");
+        return
+        [
+            .. main.Elements(p + "sldIdLst").Elements(p + "sldId").Select(slide =>
+            {
+                string id = slide.Attribute(s_r + "id")!.Value;
+                string target = relationships.Elements(s_rels + "Relationship").Single(r => r.Attribute("Id")!.Value == id).Attribute("Target")!.Value;
+                XElement own = Xml("ppt/slides/_rels/" + target[(target.LastIndexOf('/') + 1)..] + ".rels");
+                string layout = own.Elements(s_rels + "Relationship").Single(static r => r.Attribute("Type")!.Value == Odr + "slideLayout").Attribute("Target")!.Value;
+                return (layout.Replace("..", "/ppt", StringComparison.Ordinal), own.Elements(s_rels + "Relationship").Any(static r => r.Attribute("Type")!.Value == Odr + "notesSlide"));
+            }),
+        ];
+
+        XElement Xml(string name)
+        {
+            using var reader = new StreamReader(zip.GetEntry(name)!.Open(), Encoding.UTF8);
+            return XDocument.Parse(reader.ReadToEnd()).Root!;
+        }
+    }
+
+    private sealed class Reports(Action<ProgressInfo> report) : IProgress<ProgressInfo>
+    {
+        public void Report(ProgressInfo value)
+        {
+            report(value);
+        }
+    }
+
+    /// <summary>A writer that saves the bytes of one preserved part, which it reads from the source package while it writes.</summary>
+    private sealed class PartWriter(PreservedPart part) : IPresentationWriter
+    {
+        public IReadOnlyList<DocumentFormat> Formats => [DocumentFormat.Pptx];
+
+        public void Write(Presentation presentation, Stream stream, DocumentFormat format, SaveOptions options)
+        {
+            part.CopyTo(stream);
+        }
+
+        public ValueTask WriteAsync(Presentation presentation, Stream stream, DocumentFormat format, SaveOptions options, CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
+    }
+}

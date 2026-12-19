@@ -4,10 +4,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.IO;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Formats.Pptx.Repairs;
 
@@ -15,7 +17,14 @@ namespace PowerSharp.Formats.Pptx.Repairs;
 /// <param name="Part">The part, as a node of the part graph.</param>
 /// <param name="Location">Where the XML reader stopped: the part, and the line and position when the reader knows them.</param>
 /// <param name="Cause">The failure of the XML reader.</param>
-internal sealed record UnreadablePart(PartGraphNode Part, DiagnosticLocation Location, XmlException Cause);
+internal sealed record UnreadablePart(PartGraphNode Part, DiagnosticLocation Location, XmlException Cause)
+{
+    /// <summary>
+    /// Gets a value indicating whether the XML of the part is sound but its root element is another than its kind has. That was reported as PS2108 already, and the part is kept
+    /// as an unknown part (spec 21 section 6.10); only the page that it should have been leaves the model, the way it does for a part that is not well-formed.
+    /// </summary>
+    public bool HasUnexpectedRoot { get; init; }
+}
 
 /// <summary>
 /// The repair PS2103 of the repair catalog of spec 21 section 6.10 (FR-PPTX-240): what a load does with a part that is not well-formed XML, by the kind of the part.
@@ -124,6 +133,54 @@ internal sealed class UnreadablePartRepairs
     }
 
     /// <summary>
+    /// Reads a part to its end without interpreting it, not even its markup compatibility, and finds its root element; nothing is reported. A part is scanned before a mapper
+    /// fills the model from it, and a part that no mapper reads is only scanned, whatever its vocabulary.
+    /// </summary>
+    /// <param name="part">The part, which must hold XML.</param>
+    /// <param name="ignoreDtd">Whether a document type declaration is passed over, as the reader of the core properties does, instead of making the part malformed.</param>
+    /// <param name="root">The namespace (Strict names translated) and the local name of the root element, and where it is.</param>
+    /// <param name="failure">Where and why the part is not well-formed, or <see langword="null"/>.</param>
+    /// <returns><see langword="true"/> when the part is well-formed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="part"/> is <see langword="null"/>.</exception>
+    public bool TryScan(
+        PartGraphNode part,
+        bool ignoreDtd,
+        out (string Namespace, string LocalName, DiagnosticLocation Location) root,
+        [NotNullWhen(false)] out UnreadablePart? failure)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        root = (string.Empty, string.Empty, new DiagnosticLocation(PartName: part.Name.Value));
+        try
+        {
+            using Stream content = part.Part.OpenRead();
+            using XmlReader reader = _context.OpenUninterpreted(content, part.Name.Value, ignoreDtd);
+            CancellationCheckpoint checkpoint = _context.Scope.CreateCheckpoint(PptxReadContext.CancellationInterval);
+            while (reader.Read())
+            {
+                checkpoint.Tick();
+                if (root.LocalName.Length == 0 && reader.NodeType == XmlNodeType.Element)
+                {
+                    DiagnosticLocation location = root.Location;
+                    if (reader is IXmlLineInfo info && info.HasLineInfo())
+                    {
+                        location = location with { Line = info.LineNumber, Column = info.LinePosition };
+                    }
+
+                    root = (reader.NamespaceURI, reader.LocalName, location);
+                }
+            }
+
+            failure = null;
+            return true;
+        }
+        catch (XmlException exception)
+        {
+            failure = new UnreadablePart(part, Locate(part, exception), exception);
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Drops a slide whose part is not well-formed, with PS2103: the slide leaves <see cref="Presentation.Slides"/>, and its part, its notes-slide part and its comment
     /// parts (legacy and modern) join <see cref="DroppedParts"/>.
     /// </summary>
@@ -139,6 +196,12 @@ internal sealed class UnreadablePartRepairs
         _ = slide.HomePresentation.Slides.DetachItem(slide);
         PartGraphNode part = failure.Part;
         Drop(part);
+        if (failure.HasUnexpectedRoot)
+        {
+            // The part is kept with its relationships, so what they lead to is kept too.
+            return;
+        }
+
         foreach (PartGraphEdge edge in part.Outgoing)
         {
             if (PresentationPartReader.IsKind(edge, PartKind.NotesSlide)
@@ -358,6 +421,11 @@ internal sealed class UnreadablePartRepairs
     // repair that the policy refuses has asked the operation to abort; it stops here, before the model changes.
     private void Report(UnreadablePart failure)
     {
+        if (failure.HasUnexpectedRoot)
+        {
+            return;
+        }
+
         string name = failure.Part.Name.Value;
         DiagnosticsReporter diagnostics = _context.Scope.Diagnostics;
         if (_report is not null)
@@ -382,8 +450,8 @@ internal sealed class UnreadablePartRepairs
         PptxReader.ThrowCorrupt(
             _context.Scope.Diagnostics,
             _format,
-            DiagnosticDescriptors.PartUnreadable.Code,
-            "The master part " + MessageText.Sanitize(failure.Part.Name.Value) + " is not well-formed XML" + where + " and cannot be dropped: " + why + ".",
+            failure.HasUnexpectedRoot ? DiagnosticDescriptors.UnexpectedRootElement.Code : DiagnosticDescriptors.PartUnreadable.Code,
+            "The master part " + MessageText.Sanitize(failure.Part.Name.Value) + (failure.HasUnexpectedRoot ? " has another root element than a master" : " is not well-formed XML") + where + " and cannot be dropped: " + why + ".",
             failure.Location,
             failure.Cause);
     }

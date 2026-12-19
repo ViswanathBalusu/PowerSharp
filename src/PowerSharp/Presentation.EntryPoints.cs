@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Formats;
 using PowerSharp.OutOfScope;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp;
@@ -86,9 +87,14 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
 #pragma warning disable RS0026
 
     /// <summary>Loads the presentation stored in the file at <paramref name="path"/>.</summary>
-    /// <param name="path">The path of the file. The file is opened for reading and closed before the method returns.</param>
+    /// <param name="path">The path of the file. The file is opened for reading.</param>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
     /// <returns>The loaded presentation.</returns>
+    /// <remarks>
+    /// With <see cref="SourceAccess.KeepOpen"/>, the default of <see cref="LoadOptions.SourceAccess"/>, a PPTX file stays open until the presentation is disposed, because
+    /// parts that the model does not hold are read from it when they are needed; others can read it meanwhile. Saving to the same path with <c>Save</c> is
+    /// supported. With <see cref="SourceAccess.CopyToTemp"/> and <see cref="SourceAccess.LoadIntoMemory"/> the file is closed before the method returns.
+    /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or <paramref name="options"/> is invalid.</exception>
     /// <exception cref="UnsupportedFormatException">
@@ -103,7 +109,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     }
 
     /// <summary>Loads the presentation stored in <paramref name="stream"/>.</summary>
-    /// <param name="stream">The readable stream, positioned at the start of the document. It is not closed.</param>
+    /// <param name="stream">
+    /// The readable stream, positioned at the start of the document. It is never closed. With <see cref="SourceAccess.KeepOpen"/>, the default of
+    /// <see cref="LoadOptions.SourceAccess"/>, a seekable stream must stay open and unchanged until the presentation is disposed, because parts that the model does not
+    /// hold are read from it when they are needed; a stream that cannot seek is copied first (PS0551).
+    /// </param>
     /// <param name="options">
     /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is required until content
     /// detection (spec 06 FR-PKG-401) is in place.
@@ -122,7 +132,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     }
 
     /// <summary>Loads the presentation stored in <paramref name="data"/>.</summary>
-    /// <param name="data">The bytes of the document. They are read, not copied, when they are backed by an array.</param>
+    /// <param name="data">The bytes of the document. They are read, not copied, when they are backed by an array, and must not change until the presentation is disposed unless <see cref="LoadOptions.SourceAccess"/> asks for a copy.</param>
     /// <param name="options">
     /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is required until content
     /// detection (spec 06 FR-PKG-401) is in place.
@@ -140,7 +150,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     }
 
     /// <summary>Loads the presentation stored in <paramref name="stream"/> asynchronously.</summary>
-    /// <param name="stream">The readable stream, positioned at the start of the document. It is not closed.</param>
+    /// <param name="stream">
+    /// The readable stream, positioned at the start of the document. It is never closed. With <see cref="SourceAccess.KeepOpen"/>, the default of
+    /// <see cref="LoadOptions.SourceAccess"/>, a seekable stream must stay open and unchanged until the presentation is disposed, because parts that the model does not
+    /// hold are read from it when they are needed; a stream that cannot seek is copied first (PS0551).
+    /// </param>
     /// <param name="options">
     /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is required until content
     /// detection (spec 06 FR-PKG-401) is in place.
@@ -305,11 +319,11 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// </summary>
     public void Dispose()
     {
-        // The source stream and the temporary files of the blob store are released here once the blob store of
-        // spec 01 section 6.5 holds them; today a loaded presentation keeps no source open.
+        // The source package and the file under it go before the blob store, which can hold the copy that the package is read from (spec 01 section 6.5).
         _disposed = true;
         _vbaProjectReader?.Dispose();
         _security?.Release();
+        DisposeSource();
         DisposeBlobs();
     }
 
@@ -333,8 +347,20 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         LoadOptions effective = Resolve(options);
         DocumentFormat format = effective.Format ?? FormatFromPath(path, "load");
         IPresentationReader reader = formats.GetReader(format);
-        using FileStream stream = OpenRead(path);
-        return WithHistory(reader.Read(stream, format, effective), effective);
+        var stream = SourceFileStream.Open(path);
+        Presentation presentation;
+        try
+        {
+            presentation = reader.Read(stream, format, effective);
+        }
+        catch
+        {
+            stream.Dispose();
+            throw;
+        }
+
+        presentation.AdoptSourceStream(stream);
+        return WithHistory(presentation, effective);
     }
 
     /// <summary>Loads <paramref name="stream"/> with the readers of <paramref name="formats"/>.</summary>
@@ -358,7 +384,8 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// <returns>The loaded presentation.</returns>
     internal static Presentation Load(ReadOnlyMemory<byte> data, LoadOptions? options, FormatTable formats)
     {
-        using MemoryStream stream = MemoryMarshal.TryGetArray(data, out ArraySegment<byte> segment) && segment.Array is not null
+        // The stream is not disposed: a loaded presentation can read from it later, and it holds nothing but a reference to the bytes.
+        MemoryStream stream = MemoryMarshal.TryGetArray(data, out ArraySegment<byte> segment) && segment.Array is not null
             ? new MemoryStream(segment.Array, segment.Offset, segment.Count, writable: false)
             : new MemoryStream(data.ToArray(), writable: false);
         return Load(stream, options, formats);
@@ -431,6 +458,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
                 stream.Flush(flushToDisk: true);
             }
 
+            ReleaseSourceFile(target);
             File.Move(temporary, target, overwrite: true);
         }
         catch
@@ -602,11 +630,6 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             operation == "save" ? FormatErrorCodes.Write : FormatErrorCodes.Read,
             FormattableString.Invariant(
             $"Cannot {operation} a stream without a format: detecting the format from the content (spec 06 FR-PKG-401) is not implemented yet. {remedy}"));
-    }
-
-    private static FileStream OpenRead(string path)
-    {
-        return new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
     }
 
     private static void RequireReadable(Stream stream)

@@ -104,13 +104,12 @@ public sealed class FormatTableTests
     [DataRow(DocumentFormat.Potx)]
     [DataRow(DocumentFormat.Potm)]
     [DataRow(DocumentFormat.PptxFlatXml)]
-    public void ReadingAndWritingThroughTheEntryPointsReportThatTheStagesHaveNotLanded(DocumentFormat format)
+    public void ReadingAFileThatIsNoPackageFails_AndWritingReportsThatTheStagesHaveNotLanded(DocumentFormat format)
     {
         using var input = new MemoryStream([0x00]);
-        FeatureNotSupportedException read = Assert.ThrowsExactly<FeatureNotSupportedException>(
+        CorruptDocumentException read = Assert.ThrowsExactly<CorruptDocumentException>(
             () => Presentation.Load(input, new LoadOptions { Format = format }));
-        StringAssert.Contains(read.Message, format.ToString(), StringComparison.Ordinal);
-        StringAssert.Contains(read.Message, "E21", StringComparison.Ordinal);
+        Assert.AreEqual(format, PptxReader.GetFormat(read));
 
         using var presentation = Presentation.Create();
         using var output = new MemoryStream();
@@ -120,7 +119,7 @@ public sealed class FormatTableTests
     }
 
     [TestMethod]
-    public async Task TheAsynchronousEntryPointsFailWithTheSameExceptionAndHonourCancellation()
+    public async Task TheAsynchronousEntryPointsFailWithTheSameExceptionsAndHonourCancellation()
     {
         IPresentationReader reader = FormatTable.BuiltIn.GetReader(DocumentFormat.Potx);
         IPresentationWriter writer = FormatTable.BuiltIn.GetWriter(DocumentFormat.Potx);
@@ -128,7 +127,7 @@ public sealed class FormatTableTests
         using var output = new MemoryStream();
         using var presentation = Presentation.Create();
 
-        await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(
+        await Assert.ThrowsExactlyAsync<CorruptDocumentException>(
             async () => await reader.ReadAsync(input, DocumentFormat.Potx, new LoadOptions(), CancellationToken.None));
         await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(
             async () => await writer.WriteAsync(presentation, output, DocumentFormat.Potx, new SaveOptions(), CancellationToken.None));

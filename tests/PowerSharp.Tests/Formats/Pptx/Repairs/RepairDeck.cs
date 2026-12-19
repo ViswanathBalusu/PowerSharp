@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using BuilderPart = PowerSharp.Testing.Builders.OpcPart;
 using OpcBuilder = PowerSharp.Testing.Builders.OpcBuilder;
 
@@ -49,6 +50,14 @@ internal sealed class RepairDeck
     private const string Tree = "<p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree>";
     private const string ClrMap = "<p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/>";
 
+    // A complete theme, as small as the schema allows, so that nothing in it needs a repair: twelve colors, two fonts and three styles of each kind.
+    private static readonly string s_themeElements = "<a:themeElements><a:clrScheme name=\"C\">"
+        + string.Concat(new[] { "dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink" }.Select(
+            static (slot, i) => "<a:" + slot + "><a:srgbClr val=\"" + (slot == "lt1" ? "FFFFFF" : "1020" + (i * 16).ToString("X2", CultureInfo.InvariantCulture)) + "\"/></a:" + slot + ">"))
+        + "</a:clrScheme><a:fontScheme name=\"F\">" + Font("majorFont") + Font("minorFont") + "</a:fontScheme><a:fmtScheme name=\"S\"><a:fillStyleLst>" + Three("<a:noFill/>") + "</a:fillStyleLst><a:lnStyleLst>"
+        + Three("<a:ln/>") + "</a:lnStyleLst><a:effectStyleLst>" + Three("<a:effectStyle><a:effectLst/></a:effectStyle>") + "</a:effectStyleLst><a:bgFillStyleLst>" + Three("<a:noFill/>")
+        + "</a:bgFillStyleLst></a:fmtScheme></a:themeElements>";
+
     private readonly Dictionary<string, string> _xml = new(StringComparer.Ordinal);
 
     /// <summary>Gets or sets a value indicating whether the presentation relates to the three settings parts.</summary>
@@ -75,8 +84,7 @@ internal sealed class RepairDeck
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the load reads the themes of the masters. The themes of the deck are minimal, so the theme reader repairs them (PS0802),
-    /// which fails a strict load; only the theme test reads them.
+    /// Gets or sets a value indicating whether the stage tests read the themes of the masters, which are complete; only the theme test does. The loader always reads them.
     /// </summary>
     public bool ReadThemes { get; set; }
 
@@ -168,7 +176,7 @@ internal sealed class RepairDeck
         builder.AddPart(Part(Tags1, Pml + "tags+xml", "<p:tagLst xmlns:p=\"" + P + "\"/>"));
         foreach ((string name, string themeName) in new[] { (Theme1, "One"), (Theme2, "Two"), (Theme3, "Three"), (Theme4, "Four") })
         {
-            builder.AddPart(Part(name, ThemeType, "<a:theme xmlns:a=\"" + A + "\" name=\"" + themeName + "\"/>"));
+            builder.AddPart(Part(name, ThemeType, "<a:theme xmlns:a=\"" + A + "\" name=\"" + themeName + "\">" + s_themeElements + "</a:theme>"));
         }
 
         return builder;
@@ -191,5 +199,15 @@ internal sealed class RepairDeck
         }
 
         return part;
+    }
+
+    private static string Font(string name)
+    {
+        return "<a:" + name + "><a:latin typeface=\"Arial\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:" + name + ">";
+    }
+
+    private static string Three(string element)
+    {
+        return element + element + element;
     }
 }

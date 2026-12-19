@@ -14,7 +14,7 @@ namespace PowerSharp.Tests.Formats.Pptx.Repairs;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The whole-package loader of S21.04 does not exist yet (<c>PptxFormat.Read</c> throws <see cref="FeatureNotSupportedException"/>), so each generated package is driven through the
+/// These tests look at the single stages; <c>PptxPresentationLoaderTests</c> loads the same packages with the whole loader. Each generated package is driven through the
 /// stages in the order of the reader (<see cref="RepairLoad.RunFixture"/>: variant of the main part, package repairs, the main part, the structure findings, the masters, the layouts,
 /// the slides, the layouts that no master lists, the blank layouts, the notes slides, the other parts). The packages are not committed (FR-TST-040, as for <c>corpus/damaged</c> and
 /// <c>corpus/bombs</c>): the tests build them and check their size and SHA-256 against the committed manifest. The Conformance project cannot see these internals (FR-TST-010), so the

@@ -10,9 +10,9 @@ namespace PowerSharp.Tests.HeaderFooter;
 
 /// <summary>
 /// Tests of <see cref="SlideHeaderFooter"/> (T07.06.02, FR-DOM-121, FR-DOM-122, FR-DOM-126, spec 07 section 6.2): visibility is the presence of a placeholder of the item's type; showing
-/// copies the placeholder of the layout, the master or the notes master with the same index; hiding deletes it; header items work on notes slides only. A slide has no layout link yet
-/// (T07.09.01), so the tests that show an item on a slide supply the layout through the <see cref="HeaderFooterSeams"/> of the view, and the tests of the public path check what it does
-/// today. The expected IDs, names and texts are worked out by hand from the rules of the class (the ID of a new shape is the next free ID of its tree, the name takes the new ID less one).
+/// copies the placeholder of the layout, the master or the notes master with the same index; hiding deletes it; header items work on notes slides only. The deck does not bind
+/// its slide to the layout, so the tests that show an item on a slide supply the layout through the <see cref="HeaderFooterSeams"/> of the view, and the tests of the public path check the
+/// slide without a layout and with one. The expected IDs, names and texts are worked out by hand from the rules of the class (the ID of a new shape is the next free ID of its tree, the name takes the new ID less one).
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -205,9 +205,23 @@ public sealed class SlideHeaderFooterTests
     }
 
     [TestMethod]
-    public void Slide_ShowItemThroughThePublicApi_NeedsALayoutThatTheModelDoesNotHaveYet()
+    public void Slide_ShowItemThroughThePublicApi_CopiesThePlaceholderOfTheLayoutTheSlideIsBoundTo()
     {
-        // T07.09.01 gives a slide its layout. Until then nothing is reachable, so showing an item reports that, while reading and hiding work.
+        var deck = new Deck();
+        _ = Deck.AddPlaceholder(deck.Layout, PlaceholderType.Footer, 11);
+        _ = Deck.AddPlaceholder(deck.Master, PlaceholderType.Footer, 3);
+        deck.Slide.Layout = deck.Layout;
+
+        deck.Slide.HeaderFooter.SetFooterVisible(true);
+
+        Assert.IsTrue(deck.Slide.HeaderFooter.IsFooterVisible);
+        Assert.AreEqual(11u, deck.Slide.Shapes.Shapes.Single().Placeholder?.Index);
+    }
+
+    [TestMethod]
+    public void Slide_ShowItemThroughThePublicApi_NeedsALayout()
+    {
+        // Without a layout nothing is reachable, so showing an item reports that, while reading and hiding work.
         var deck = new Deck();
         _ = Deck.AddPlaceholder(deck.Layout, PlaceholderType.Footer, 11);
         _ = Deck.AddPlaceholder(deck.Master, PlaceholderType.Footer, 3);
@@ -527,7 +541,7 @@ public sealed class SlideHeaderFooterTests
 
     // ---- the deck of the tests ---------------------------------------------------------------------------------------------------------------------------
 
-    /// <summary>A presentation with one master, one layout and one slide; the layout is not linked to the slide because the model has no such link yet.</summary>
+    /// <summary>A presentation with one master, one layout and one slide; the slide is not bound to the layout.</summary>
     private sealed class Deck
     {
         public Deck()
@@ -574,7 +588,7 @@ public sealed class SlideHeaderFooterTests
                 page.Shapes.Shapes.Select(static s => s.Id.ToString(CultureInfo.InvariantCulture) + "|" + s.Name + "|" + s.Placeholder?.Type + ":" + s.Placeholder?.Index));
         }
 
-        // The view of the slide with its layout supplied: the model cannot reach it yet.
+        // The view of the slide with its layout supplied.
         public SlideHeaderFooter View(Func<Shape, Shape?>? createCopy = null)
         {
             var seams = new HeaderFooterSeams(_ => Layout, createCopy ?? HeaderFooterSeams.Default.CreateCopy);

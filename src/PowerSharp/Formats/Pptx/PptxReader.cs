@@ -24,7 +24,7 @@ namespace PowerSharp.Formats.Pptx;
 /// load with a <see cref="CorruptDocumentException"/> that carries the part, the line or the byte offset, the reason and the registered code of the failure:
 /// </para>
 /// <list type="number">
-/// <item><description><b>Broken ZIP structure</b>: the package layer's own failure, for example PS0610 for end records that cannot be read. <see cref="OpenPackage"/> lets it
+/// <item><description><b>Broken ZIP structure</b>: the package layer's own failure, for example PS0610 for end records that cannot be read. <see cref="OpenPackage(Stream, PackageReadOptions, OperationScope, DocumentFormat)"/> lets it
 /// through with the format on it.</description></item>
 /// <item><description><b>No content types and no way to infer them</b>: PS0626 of the package layer, passed through in the same way.</description></item>
 /// <item><description><b>No main part</b>: the package has no <c>officeDocument</c> relationship, the relationship is external, or its target is not a part of the package
@@ -131,6 +131,29 @@ internal static class PptxReader
         try
         {
             return OpcPackage.Open(source, options, scope);
+        }
+        catch (PowerSharpException exception) when (Tag(exception, format))
+        {
+            throw;
+        }
+    }
+
+    /// <summary>Opens the package of a loaded document; exceptions name the format. See <see cref="DocumentSource.OpenPackage"/>.</summary>
+    /// <param name="source">The document.</param>
+    /// <param name="options">The options of the package layer.</param>
+    /// <param name="scope">The operation that the streams of the package run in.</param>
+    /// <param name="format">The format that is being read.</param>
+    /// <returns>The package, which the caller disposes.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="CorruptDocumentException">The document is no package or is damaged beyond recovery.</exception>
+    internal static OpcPackage OpenPackage(DocumentSource source, PackageReadOptions options, OperationScope scope, DocumentFormat format = DocumentFormat.Pptx)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(scope);
+        try
+        {
+            return source.OpenPackage(options, scope);
         }
         catch (PowerSharpException exception) when (Tag(exception, format))
         {

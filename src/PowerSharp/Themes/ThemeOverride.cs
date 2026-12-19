@@ -105,8 +105,8 @@ public sealed class ThemeOverride : ModelNode
     /// <param name="components">The components to copy; <see cref="ThemeComponents.None"/> changes nothing.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="components"/> has a bit that is not a member of <see cref="ThemeComponents"/>.</exception>
     /// <exception cref="InvalidOperationException">
-    /// The override is not the theme override of a page, or the page has nothing to inherit from: a slide, whose layout binding is not part of
-    /// the model yet (T07.09.01), or a notes slide in a presentation without a notes master. Nothing changes.
+    /// The override is not the theme override of a page, or the page has nothing to inherit from: a slide that is not based on a
+    /// layout, or a notes slide in a presentation without a notes master. Nothing changes.
     /// </exception>
     public void InitializeFromInherited(ThemeComponents components)
     {

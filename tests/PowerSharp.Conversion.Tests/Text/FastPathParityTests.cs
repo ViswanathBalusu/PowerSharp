@@ -240,7 +240,7 @@ public sealed class FastPathParityTests
 
     // ---- Through the public entry points ----
 
-    // No format reader is registered yet (E21), so a load fails with FeatureNotSupportedException or CorruptDocumentException: the tests
+    // The input is no package, so a load fails with CorruptDocumentException (or FeatureNotSupportedException for a format without a reader): the tests
     // use that failure as the proof that the model path ran, and look at what was reported before it.
     private static readonly byte[] s_notADeck = [0x50, 0x4B, 0x03, 0x04, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 

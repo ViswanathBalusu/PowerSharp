@@ -103,14 +103,13 @@ internal static class PlaceholderMatcher
     }
 
     /// <summary>
-    /// Returns the page that the placeholders of the page of <paramref name="shape"/> are matched against: the master of a layout
-    /// and the notes master of a notes slide.
+    /// Returns the page that the placeholders of the page of <paramref name="shape"/> are matched against: the layout of a slide, the master of a
+    /// layout and the notes master of a notes slide.
     /// </summary>
     /// <param name="shape">The shape.</param>
     /// <returns>
     /// The layout, master or notes master; <see langword="null"/> for a shape that is not attached to a page, for the shapes of
-    /// masters (which have no parent) and for pages whose counterpart does not exist. A slide has no layout binding yet: it is
-    /// added with the slide factory (T07.09.01), which makes this return the slide's layout.
+    /// masters (which have no parent) and for pages whose counterpart does not exist.
     /// </returns>
     /// <exception cref="ArgumentNullException"><paramref name="shape"/> is <see langword="null"/>.</exception>
     internal static SlideBase? FindCounterpart(Shape shape)
@@ -118,6 +117,7 @@ internal static class PlaceholderMatcher
         ArgumentNullException.ThrowIfNull(shape);
         return shape.FindAncestor<SlideBase>() switch
         {
+            Slide slide => slide.Layout,
             SlideLayout layout => layout.Master,
             NotesSlide notes => notes.HomePresentation.NotesMaster,
             _ => null,
