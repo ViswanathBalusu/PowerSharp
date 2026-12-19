@@ -29,5 +29,6 @@ internal sealed class CoreLintModule : ILintRuleModule
     public IReadOnlyList<ILintRule> Rules { get; } =
     [
         .. TitleRules.All,
+        .. ReadingOrderRule.All,
     ];
 }
