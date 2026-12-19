@@ -361,7 +361,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.04.06 — Findings contract and ordering
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T38.04.01
 - Spec: FR-AIX-162
@@ -371,7 +371,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.04.07 — Rendering rule-module contract
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T38.04.01
 - Spec: FR-AIX-051, FR-AIX-160

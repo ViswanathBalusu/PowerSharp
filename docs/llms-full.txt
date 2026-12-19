@@ -474,6 +474,24 @@ Registry { get; } -> LintRuleRegistry
 Resolver { get; } -> PowerSharp.AgentInterface.RefResolver
 ```
 
+#### ElementMeasurement
+
+```text
+ElementMeasurement(PowerSharp.AgentInterface.ElementRef element, PowerSharp.Primitives.Geometry.RectangleF geometryBounds, PowerSharp.Primitives.Geometry.RectangleF visualBounds, double offPageFraction, TextMeasurement? text = null, PictureMeasurement? picture = null) -> void
+GeometryBounds { get; } -> PowerSharp.Primitives.Geometry.RectangleF
+OffPageFraction { get; } -> double
+Picture { get; } -> PictureMeasurement?
+Ref { get; } -> PowerSharp.AgentInterface.ElementRef
+Text { get; } -> TextMeasurement?
+VisualBounds { get; } -> PowerSharp.Primitives.Geometry.RectangleF
+```
+
+#### ILayoutMeasurement
+
+```text
+MeasureSlide(PowerSharp.Slide slide, System.Threading.CancellationToken cancellationToken) -> SlideMeasurement
+```
+
 #### ILintRule
 
 ```text
@@ -510,6 +528,7 @@ RuleId { get; } -> string
 Severity { get; } -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
 SuggestedOps { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation>
 Thresholds { get; } -> System.Collections.Generic.IReadOnlyList<LintValue>
+ToJson(PowerSharp.AgentInterface.Operations.OperationRegistry registry) -> string
 Values { get; } -> System.Collections.Generic.IReadOnlyList<LintValue>
 override ToString() -> string
 ```
@@ -559,6 +578,7 @@ static Default { get; } -> LintOptions
 Findings { get; } -> System.Collections.Generic.IReadOnlyList<LintFinding>
 IsLayoutAvailable { get; } -> bool
 Notes { get; } -> System.Collections.Generic.IReadOnlyList<LintNote>
+ToJson(PowerSharp.AgentInterface.Operations.OperationRegistry registry) -> string
 Version { get; } -> long
 ```
 
@@ -632,6 +652,48 @@ Name { get; } -> string
 Number { get; } -> double?
 Text { get; } -> string?
 override ToString() -> string
+```
+
+#### PictureMeasurement
+
+```text
+Destination { get; } -> PowerSharp.Primitives.Geometry.SizeF
+PictureMeasurement(PowerSharp.Primitives.Geometry.SizeF destination, int sourcePixelWidth, int sourcePixelHeight) -> void
+SourcePixelHeight { get; } -> int
+SourcePixelWidth { get; } -> int
+```
+
+#### SlideMeasurement
+
+```text
+Elements { get; } -> System.Collections.Generic.IReadOnlyList<ElementMeasurement>
+PageSize { get; } -> PowerSharp.Primitives.Geometry.SizeF
+SlideMeasurement(PowerSharp.Primitives.Geometry.SizeF pageSize, System.Collections.Generic.IReadOnlyList<ElementMeasurement>? elements = null) -> void
+TryFind(PowerSharp.AgentInterface.ElementRef element, out ElementMeasurement? measurement) -> bool
+```
+
+#### TextMeasurement
+
+```text
+AvailableBounds { get; } -> PowerSharp.Primitives.Geometry.RectangleF
+ContentBounds { get; } -> PowerSharp.Primitives.Geometry.RectangleF
+FontScaleApplied { get; } -> double
+LineCount { get; } -> int
+OverflowLines { get; } -> int
+OverflowPoints { get; } -> double
+Runs { get; } -> System.Collections.Generic.IReadOnlyList<TextRunMeasurement>
+TextMeasurement(PowerSharp.Primitives.Geometry.RectangleF contentBounds, PowerSharp.Primitives.Geometry.RectangleF availableBounds, double overflowPoints, int overflowLines, int lineCount, double fontScaleApplied = 1, System.Collections.Generic.IReadOnlyList<TextRunMeasurement>? runs = null) -> void
+```
+
+#### TextRunMeasurement
+
+```text
+Backgrounds { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorF>
+Color { get; } -> PowerSharp.Primitives.Colors.ColorF
+FontSizePoints { get; } -> double
+IsBold { get; } -> bool
+Ref { get; } -> PowerSharp.AgentInterface.ElementRef
+TextRunMeasurement(PowerSharp.AgentInterface.ElementRef element, double fontSizePoints, bool isBold, PowerSharp.Primitives.Colors.ColorF color, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorF> backgrounds) -> void
 ```
 
 ### PowerSharp.AgentInterface.Operations
@@ -1257,6 +1319,19 @@ Style = 3 -> DetailLevel
 Contribute(object node, DeckViewNodeBuilder builder) -> void
 Fields { get; } -> System.Collections.Generic.IReadOnlyList<DeckViewField>
 NodeType { get; } -> System.Type
+```
+
+### PowerSharp.Rendering.Lint
+
+#### RenderingLintModule
+
+```text
+Measurement { get; } -> PowerSharp.AgentInterface.Lint.ILayoutMeasurement?
+Name { get; } -> string
+ProvidesLayout { get; } -> bool
+RenderingLintModule(PowerSharp.AgentInterface.Lint.ILayoutMeasurement? measurement = null) -> void
+Rules { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRule>
+const ModuleName = "PowerSharp.Rendering" -> string
 ```
 
 ## Operation errors (PSA)

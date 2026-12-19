@@ -10936,3 +10936,41 @@ PowerSharp.SlideHeaderFooter.SetDateTimeVisible(bool visible) -> void
 PowerSharp.SlideHeaderFooter.SetFooterVisible(bool visible) -> void
 PowerSharp.SlideHeaderFooter.SetHeaderVisible(bool visible) -> void
 PowerSharp.SlideHeaderFooter.SetSlideNumberVisible(bool visible) -> void
+PowerSharp.AgentInterface.Lint.ElementMeasurement
+PowerSharp.AgentInterface.Lint.ElementMeasurement.ElementMeasurement(PowerSharp.AgentInterface.ElementRef! element, PowerSharp.Primitives.Geometry.RectangleF geometryBounds, PowerSharp.Primitives.Geometry.RectangleF visualBounds, double offPageFraction, PowerSharp.AgentInterface.Lint.TextMeasurement? text = null, PowerSharp.AgentInterface.Lint.PictureMeasurement? picture = null) -> void
+PowerSharp.AgentInterface.Lint.ElementMeasurement.GeometryBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.AgentInterface.Lint.ElementMeasurement.OffPageFraction.get -> double
+PowerSharp.AgentInterface.Lint.ElementMeasurement.Picture.get -> PowerSharp.AgentInterface.Lint.PictureMeasurement?
+PowerSharp.AgentInterface.Lint.ElementMeasurement.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Lint.ElementMeasurement.Text.get -> PowerSharp.AgentInterface.Lint.TextMeasurement?
+PowerSharp.AgentInterface.Lint.ElementMeasurement.VisualBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.AgentInterface.Lint.ILayoutMeasurement
+PowerSharp.AgentInterface.Lint.ILayoutMeasurement.MeasureSlide(PowerSharp.Slide! slide, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Lint.SlideMeasurement!
+PowerSharp.AgentInterface.Lint.LintFinding.ToJson(PowerSharp.AgentInterface.Operations.OperationRegistry! registry) -> string!
+PowerSharp.AgentInterface.Lint.LintReport.ToJson(PowerSharp.AgentInterface.Operations.OperationRegistry! registry) -> string!
+PowerSharp.AgentInterface.Lint.PictureMeasurement
+PowerSharp.AgentInterface.Lint.PictureMeasurement.Destination.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.AgentInterface.Lint.PictureMeasurement.PictureMeasurement(PowerSharp.Primitives.Geometry.SizeF destination, int sourcePixelWidth, int sourcePixelHeight) -> void
+PowerSharp.AgentInterface.Lint.PictureMeasurement.SourcePixelHeight.get -> int
+PowerSharp.AgentInterface.Lint.PictureMeasurement.SourcePixelWidth.get -> int
+PowerSharp.AgentInterface.Lint.SlideMeasurement
+PowerSharp.AgentInterface.Lint.SlideMeasurement.Elements.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ElementMeasurement!>!
+PowerSharp.AgentInterface.Lint.SlideMeasurement.PageSize.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.AgentInterface.Lint.SlideMeasurement.SlideMeasurement(PowerSharp.Primitives.Geometry.SizeF pageSize, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ElementMeasurement!>? elements = null) -> void
+PowerSharp.AgentInterface.Lint.SlideMeasurement.TryFind(PowerSharp.AgentInterface.ElementRef! element, out PowerSharp.AgentInterface.Lint.ElementMeasurement? measurement) -> bool
+PowerSharp.AgentInterface.Lint.TextMeasurement
+PowerSharp.AgentInterface.Lint.TextMeasurement.AvailableBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.AgentInterface.Lint.TextMeasurement.ContentBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.AgentInterface.Lint.TextMeasurement.FontScaleApplied.get -> double
+PowerSharp.AgentInterface.Lint.TextMeasurement.LineCount.get -> int
+PowerSharp.AgentInterface.Lint.TextMeasurement.OverflowLines.get -> int
+PowerSharp.AgentInterface.Lint.TextMeasurement.OverflowPoints.get -> double
+PowerSharp.AgentInterface.Lint.TextMeasurement.Runs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.TextRunMeasurement!>!
+PowerSharp.AgentInterface.Lint.TextMeasurement.TextMeasurement(PowerSharp.Primitives.Geometry.RectangleF contentBounds, PowerSharp.Primitives.Geometry.RectangleF availableBounds, double overflowPoints, int overflowLines, int lineCount, double fontScaleApplied = 1, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.TextRunMeasurement!>? runs = null) -> void
+PowerSharp.AgentInterface.Lint.TextRunMeasurement
+PowerSharp.AgentInterface.Lint.TextRunMeasurement.Backgrounds.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorF>!
+PowerSharp.AgentInterface.Lint.TextRunMeasurement.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.AgentInterface.Lint.TextRunMeasurement.FontSizePoints.get -> double
+PowerSharp.AgentInterface.Lint.TextRunMeasurement.IsBold.get -> bool
+PowerSharp.AgentInterface.Lint.TextRunMeasurement.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Lint.TextRunMeasurement.TextRunMeasurement(PowerSharp.AgentInterface.ElementRef! element, double fontSizePoints, bool isBold, PowerSharp.Primitives.Colors.ColorF color, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorF>! backgrounds) -> void

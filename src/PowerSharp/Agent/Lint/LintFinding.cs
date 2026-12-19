@@ -55,6 +55,29 @@ public sealed class LintFinding
     /// <summary>Gets the operations that fix the problem when they are applied as one batch in this order; empty when there is no mechanical fix.</summary>
     public IReadOnlyList<DeckOperation> SuggestedOps { get; }
 
+    /// <summary>
+    /// Returns the finding as compact JSON through the source-generated <c>LintJsonContext</c> (FR-AIX-162): <c>ruleId</c>, <c>severity</c>,
+    /// <c>ref</c>, <c>message</c>, <c>values</c>, <c>thresholds</c> and <c>suggestedOps</c>, always in this order. The same finding always gives
+    /// the same text, independent of culture and platform.
+    /// </summary>
+    /// <param name="registry">
+    /// The registry of the operations that the host knows. The suggested operations are written as a request would carry them, with their
+    /// <c>op</c> name, so that an agent can send them back as they are.
+    /// </param>
+    /// <returns>The JSON text.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="registry"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">A suggested operation has a type that <paramref name="registry"/> does not know.</exception>
+    /// <remarks>
+    /// Numbers use the invariant culture. Text is escaped as in <see cref="Views.DeckView.ToJson"/>: letters of every script stay readable,
+    /// control characters, bidirectional formatting characters, supplementary-plane characters and the HTML-sensitive characters are written as
+    /// <c>\u</c> escapes. Findings are written, not read.
+    /// </remarks>
+    public string ToJson(OperationRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        return LintJsonWriter.Write(this, registry);
+    }
+
     /// <summary>Returns the finding as one line, for example <c>PSL3801 Warning slide:257: Slide has no title.</c></summary>
     /// <returns>The line.</returns>
     public override string ToString()

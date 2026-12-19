@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.AgentInterface.Operations;
 
 namespace PowerSharp.AgentInterface.Lint;
 
@@ -92,4 +93,20 @@ public sealed class LintReport
 
     /// <summary>Gets what was not checked or left out, by kind, rule code and ref.</summary>
     public IReadOnlyList<LintNote> Notes { get; }
+
+    /// <summary>
+    /// Returns the report as compact JSON through the source-generated <c>LintJsonContext</c> (FR-AIX-162): <c>layout</c>
+    /// (<c>available</c> or <c>unavailable</c>), <c>findings</c> in the order of <see cref="Findings"/>, <c>notes</c> and, last,
+    /// <c>version</c>. Each finding has the members of <see cref="LintFinding.ToJson"/>. The same report always gives the same text,
+    /// independent of culture and platform; the exceptions of failed rules are not part of it.
+    /// </summary>
+    /// <param name="registry">The registry of the operations that the host knows; see <see cref="LintFinding.ToJson"/>.</param>
+    /// <returns>The JSON text.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="registry"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">A suggested operation has a type that <paramref name="registry"/> does not know.</exception>
+    public string ToJson(OperationRegistry registry)
+    {
+        ArgumentNullException.ThrowIfNull(registry);
+        return LintJsonWriter.Write(this, registry);
+    }
 }

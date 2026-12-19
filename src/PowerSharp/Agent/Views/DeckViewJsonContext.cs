@@ -47,6 +47,9 @@ internal sealed partial class DeckViewJsonContext : JsonSerializerContext
 
     private static readonly JsonEncodedText s_ref = JsonEncodedText.Encode("ref");
 
+    /// <summary>Gets the encoder of the agent interface: the lint findings (<c>LintJsonContext</c>) write text with the same escaping as views.</summary>
+    internal static JavaScriptEncoder Encoder => s_encoder;
+
     /// <summary>Creates the type information that <see cref="DeckView.ToJson"/> writes with: the generated metadata, with the view encoder.</summary>
     /// <returns>The type information.</returns>
     internal static JsonTypeInfo<DeckView> CreateOutputTypeInfo()

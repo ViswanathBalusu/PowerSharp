@@ -214,3 +214,10 @@ static PowerSharp.Rendering.Raster.Islands.IslandGrid.operator !=(PowerSharp.Ren
 static PowerSharp.Rendering.Raster.Islands.IslandGrid.operator ==(PowerSharp.Rendering.Raster.Islands.IslandGrid left, PowerSharp.Rendering.Raster.Islands.IslandGrid right) -> bool
 ~override PowerSharp.Rendering.Raster.Islands.IslandGrid.Equals(object obj) -> bool
 ~override PowerSharp.Rendering.Raster.Islands.IslandGrid.ToString() -> string
+PowerSharp.Rendering.Lint.RenderingLintModule
+PowerSharp.Rendering.Lint.RenderingLintModule.Measurement.get -> PowerSharp.AgentInterface.Lint.ILayoutMeasurement?
+PowerSharp.Rendering.Lint.RenderingLintModule.Name.get -> string!
+PowerSharp.Rendering.Lint.RenderingLintModule.ProvidesLayout.get -> bool
+PowerSharp.Rendering.Lint.RenderingLintModule.RenderingLintModule(PowerSharp.AgentInterface.Lint.ILayoutMeasurement? measurement = null) -> void
+PowerSharp.Rendering.Lint.RenderingLintModule.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRule!>!
+const PowerSharp.Rendering.Lint.RenderingLintModule.ModuleName = "PowerSharp.Rendering" -> string!

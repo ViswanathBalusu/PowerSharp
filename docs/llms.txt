@@ -38,7 +38,7 @@ HistoryCheckpoint, HistoryOptions, OperationLogEntry, OperationLogOptions, Prese
 
 ### PowerSharp.AgentInterface.Lint
 
-DeckLinter, ILintRule, ILintRuleModule, LintContext, LintFinding, LintNote, LintNoteKind, LintOptions, LintReport, LintRuleDescriptor, LintRuleRegistry, LintRuleRegistryBuilder, LintRuleSettings, LintRuleTarget, LintThreshold, LintValue
+DeckLinter, ElementMeasurement, ILayoutMeasurement, ILintRule, ILintRuleModule, LintContext, LintFinding, LintNote, LintNoteKind, LintOptions, LintReport, LintRuleDescriptor, LintRuleRegistry, LintRuleRegistryBuilder, LintRuleSettings, LintRuleTarget, LintThreshold, LintValue, PictureMeasurement, SlideMeasurement, TextMeasurement, TextRunMeasurement
 
 ### PowerSharp.AgentInterface.Operations
 
@@ -47,6 +47,10 @@ ApplyContext, ApplyOptions, ApplyRequest, ApplyResult, ApplyStatus, BatchAliases
 ### PowerSharp.AgentInterface.Views
 
 DeckView, DeckViewContributor<TNode>, DeckViewContributors, DeckViewField, DeckViewFieldKind, DeckViewNode, DeckViewNodeBuilder, DeckViewObject, DeckViewValue, DeckViewValueKind, DescribeOptions, Describer, DetailLevel, IDeckViewContributor
+
+### PowerSharp.Rendering.Lint
+
+RenderingLintModule
 
 ## Optional
 
