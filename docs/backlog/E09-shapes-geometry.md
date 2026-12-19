@@ -1542,7 +1542,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.02 — SVG arcs and viewBox scaling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T09.22.01
 - Spec: FR-SHP-165
