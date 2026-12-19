@@ -362,7 +362,7 @@ internal static class XliffWriter
     }
 
     // A character that XML 1.0 does not allow, without the surrogates (the callers pair them first).
-    private static bool IsForbidden(char c)
+    internal static bool IsForbidden(char c)
     {
         return (c < ' ' && c is not ('\t' or '\n' or '\r')) || c is '\uFFFE' or '\uFFFF' || char.IsSurrogate(c);
     }

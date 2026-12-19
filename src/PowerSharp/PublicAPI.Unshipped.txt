@@ -10339,3 +10339,42 @@ static PowerSharp.Formatting.RigLight.operator ==(PowerSharp.Formatting.RigLight
 ~override PowerSharp.Formatting.LightIntensity.ToString() -> string
 ~override PowerSharp.Formatting.RigLight.Equals(object obj) -> bool
 ~override PowerSharp.Formatting.RigLight.ToString() -> string
+PowerSharp.Localization.XliffImportIssue
+PowerSharp.Localization.XliffImportIssue.Code.get -> PowerSharp.Primitives.Diagnostics.DiagnosticCode
+PowerSharp.Localization.XliffImportIssue.Kind.get -> PowerSharp.Localization.XliffImportIssueKind
+PowerSharp.Localization.XliffImportIssue.Message.get -> string!
+PowerSharp.Localization.XliffImportIssue.Node.get -> PowerSharp.ModelNode?
+PowerSharp.Localization.XliffImportIssue.UnitId.get -> string!
+PowerSharp.Localization.XliffImportIssueKind
+PowerSharp.Localization.XliffImportIssueKind.DuplicateUnit = 3 -> PowerSharp.Localization.XliffImportIssueKind
+PowerSharp.Localization.XliffImportIssueKind.MalformedUnit = 5 -> PowerSharp.Localization.XliffImportIssueKind
+PowerSharp.Localization.XliffImportIssueKind.MissingTarget = 0 -> PowerSharp.Localization.XliffImportIssueKind
+PowerSharp.Localization.XliffImportIssueKind.NotTranslatable = 6 -> PowerSharp.Localization.XliffImportIssueKind
+PowerSharp.Localization.XliffImportIssueKind.SourceChanged = 4 -> PowerSharp.Localization.XliffImportIssueKind
+PowerSharp.Localization.XliffImportIssueKind.UnitNotInDeck = 1 -> PowerSharp.Localization.XliffImportIssueKind
+PowerSharp.Localization.XliffImportIssueKind.UnitNotInDocument = 2 -> PowerSharp.Localization.XliffImportIssueKind
+PowerSharp.Localization.XliffImportOptions
+PowerSharp.Localization.XliffImportOptions.<Clone>$() -> PowerSharp.Localization.XliffImportOptions!
+PowerSharp.Localization.XliffImportOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Localization.XliffImportOptions.Diagnostics.init -> void
+PowerSharp.Localization.XliffImportOptions.Equals(PowerSharp.Localization.XliffImportOptions? other) -> bool
+PowerSharp.Localization.XliffImportOptions.Limits.get -> PowerSharp.Enhancements.EnhancementLimits!
+PowerSharp.Localization.XliffImportOptions.Limits.init -> void
+PowerSharp.Localization.XliffImportOptions.ResourceLimits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Localization.XliffImportOptions.ResourceLimits.init -> void
+PowerSharp.Localization.XliffImportOptions.SetRtlDirection.get -> bool
+PowerSharp.Localization.XliffImportOptions.SetRtlDirection.init -> void
+PowerSharp.Localization.XliffImportOptions.XliffImportOptions() -> void
+PowerSharp.Localization.XliffImportResult
+PowerSharp.Localization.XliffImportResult.Issues.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Localization.XliffImportIssue!>!
+PowerSharp.Localization.XliffImportResult.TargetLanguage.get -> string?
+PowerSharp.Localization.XliffImportResult.UnchangedUnitCount.get -> int
+PowerSharp.Localization.XliffImportResult.UnitCount.get -> int
+PowerSharp.Localization.XliffImportResult.UpdatedUnitCount.get -> int
+override PowerSharp.Localization.XliffImportOptions.Equals(object? obj) -> bool
+override PowerSharp.Localization.XliffImportOptions.GetHashCode() -> int
+override PowerSharp.Localization.XliffImportOptions.ToString() -> string!
+static PowerSharp.Localization.XliffExtensions.ImportXliff(this PowerSharp.Presentation! presentation, System.IO.Stream! xliff, PowerSharp.Localization.XliffImportOptions? options = null) -> PowerSharp.Localization.XliffImportResult!
+static PowerSharp.Localization.XliffImportOptions.Default.get -> PowerSharp.Localization.XliffImportOptions!
+static PowerSharp.Localization.XliffImportOptions.operator !=(PowerSharp.Localization.XliffImportOptions? left, PowerSharp.Localization.XliffImportOptions? right) -> bool
+static PowerSharp.Localization.XliffImportOptions.operator ==(PowerSharp.Localization.XliffImportOptions? left, PowerSharp.Localization.XliffImportOptions? right) -> bool

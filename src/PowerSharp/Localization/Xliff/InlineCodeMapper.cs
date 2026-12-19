@@ -80,7 +80,8 @@ internal sealed class InlineCode : InlineNode
         bool canReorder,
         string? equivalentText,
         string? display,
-        InlineNode[]? children)
+        InlineNode[]? children,
+        InlineItem? item = null)
     {
         Id = id;
         Kind = kind;
@@ -94,6 +95,7 @@ internal sealed class InlineCode : InlineNode
         EquivalentText = equivalentText;
         Display = display;
         Children = new ReadOnlyCollection<InlineNode>(children ?? s_noChildren);
+        Item = item;
     }
 
     /// <summary>Gets the code ID: a decimal number, unique among the codes of the unit (<c>id</c>).</summary>
@@ -134,6 +136,13 @@ internal sealed class InlineCode : InlineNode
 
     /// <summary>Gets the content of a paired code; empty for a placeholder.</summary>
     internal IReadOnlyList<InlineNode> Children { get; }
+
+    /// <summary>
+    /// Gets the item of the paragraph that the code stands for, from which the import restores the content: the field, break, equation or
+    /// preserved item of a placeholder, the first run of a formatted span, the first item of a hyperlink; <see langword="null"/> for the
+    /// break between two paragraphs.
+    /// </summary>
+    internal InlineItem? Item { get; }
 }
 
 /// <summary>One entry of the <c>originalData</c> of a unit: what the codes that point at it stand for (<c>data</c>).</summary>
@@ -622,7 +631,8 @@ internal static class InlineCodeMapper
             bool canReorder,
             string? equivalentText,
             string? display,
-            InlineNode[]? children)
+            InlineNode[]? children,
+            InlineItem? item = null)
         {
             CodeCount++;
             return new InlineCode(
@@ -637,7 +647,8 @@ internal static class InlineCodeMapper
                 canReorder,
                 equivalentText,
                 display,
-                children);
+                children,
+                item);
         }
 
         internal void AddParagraph(List<InlineNode> output, Paragraph paragraph, int paragraphIndex)
@@ -695,7 +706,8 @@ internal static class InlineCodeMapper
                 true,
                 null,
                 null,
-                [.. children]));
+                [.. children],
+                items[start]));
         }
 
         private void AddItems(List<InlineNode> output, IReadOnlyList<InlineItem> items, int start, int end, string? baseline, int paragraphIndex)
@@ -718,11 +730,11 @@ internal static class InlineCodeMapper
                         k++;
                         break;
                     case MathItem:
-                        output.Add(MakeOpaque(InlineCodeKind.Math, MathData, "ps:math", "equation", paragraphIndex, k));
+                        output.Add(MakeOpaque(InlineCodeKind.Math, MathData, "ps:math", "equation", item, paragraphIndex, k));
                         k++;
                         break;
                     default:
-                        output.Add(MakeOpaque(InlineCodeKind.Preserved, PreservedData, "ps:preserved", "preserved content", paragraphIndex, k));
+                        output.Add(MakeOpaque(InlineCodeKind.Preserved, PreservedData, "ps:preserved", "preserved content", item, paragraphIndex, k));
                         k++;
                         break;
                 }
@@ -768,16 +780,16 @@ internal static class InlineCodeMapper
             }
             else
             {
-                output.Add(MakeSpan(key, text.ToString()));
+                output.Add(MakeSpan(key, text.ToString(), first));
             }
 
             return next;
         }
 
-        private InlineCode MakeSpan(string key, string text)
+        private InlineCode MakeSpan(string key, string text, Run first)
         {
             string dataRef = DataRef(FormatData + (key.Length > 0 ? ";" + key : string.Empty));
-            return NewCode(InlineCodeKind.Format, false, FormatType, SubTypeOfFormat(key), dataRef, true, true, true, null, null, [new InlineText(text)]);
+            return NewCode(InlineCodeKind.Format, false, FormatType, SubTypeOfFormat(key), dataRef, true, true, true, null, null, [new InlineText(text)], first);
         }
 
         private InlineCode MakeField(TextField field, int paragraphIndex, int itemIndex)
@@ -806,22 +818,23 @@ internal static class InlineCodeMapper
                 true,
                 field.CachedText.Length > 0 ? field.CachedText : null,
                 FieldDisplay(kind),
-                null);
+                null,
+                field);
         }
 
         private InlineCode MakeLineBreak(LineBreak lineBreak)
         {
             string formatting = FormatKey(lineBreak.Properties);
             string? dataRef = formatting.Length > 0 ? DataRef(BreakData + ";" + formatting) : null;
-            return NewCode(InlineCodeKind.LineBreak, true, FormatType, "xlf:lb", dataRef, false, true, true, null, "line break", null);
+            return NewCode(InlineCodeKind.LineBreak, true, FormatType, "xlf:lb", dataRef, false, true, true, null, "line break", null, lineBreak);
         }
 
-        private InlineCode MakeOpaque(InlineCodeKind kind, string dataKind, string subType, string display, int paragraphIndex, int itemIndex)
+        private InlineCode MakeOpaque(InlineCodeKind kind, string dataKind, string subType, string display, InlineItem item, int paragraphIndex, int itemIndex)
         {
             var writer = new PairWriter();
             writer.Add("para", paragraphIndex);
             writer.Add("item", itemIndex);
-            return NewCode(kind, true, OtherType, subType, DataRef(dataKind + ";" + writer), false, false, true, null, display, null);
+            return NewCode(kind, true, OtherType, subType, DataRef(dataKind + ";" + writer), false, false, true, null, display, null, item);
         }
 
         private string DataRef(string value)

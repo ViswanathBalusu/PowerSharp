@@ -206,6 +206,12 @@ internal sealed class XliffReadContent
     /// <summary>Gets the <c>xml:lang</c> of the element, or <see langword="null"/> when it has none.</summary>
     internal string? Language { get; }
 
+    /// <summary>
+    /// Gets <c>order</c> of a target: the one-based place of the target among the targets of the unit when a translator moved whole
+    /// segments, or <see langword="null"/> for the place of its segment.
+    /// </summary>
+    internal int? Order { get; init; }
+
     /// <summary>Gets the top-level nodes in order. Adjacent text is one <see cref="XliffReadText"/>.</summary>
     internal IReadOnlyList<XliffReadNode> Nodes { get; }
 

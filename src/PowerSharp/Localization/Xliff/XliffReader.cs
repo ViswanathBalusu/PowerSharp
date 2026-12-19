@@ -114,9 +114,16 @@ internal static class XliffReader
         }
     }
 
-    /// <summary>Reports PSA4008 and throws it as a <see cref="CorruptDocumentException"/>. It is the only place that creates the exception.</summary>
+    /// <summary>
+    /// Reports PSA4008 and throws it as a <see cref="CorruptDocumentException"/>. It is the only place that creates the exception; the import
+    /// calls it for a document that is well-formed but that it cannot apply.
+    /// </summary>
+    /// <param name="diagnostics">The diagnostics of the operation.</param>
+    /// <param name="reason">What is wrong, in words that hold no document text that is not sanitized.</param>
+    /// <param name="location">The position, or <see langword="null"/>.</param>
+    /// <param name="inner">The exception that caused the failure, or <see langword="null"/>.</param>
     [DoesNotReturn]
-    private static void Throw(DiagnosticsReporter diagnostics, string reason, DiagnosticLocation? location, Exception? inner)
+    internal static void Throw(DiagnosticsReporter diagnostics, string reason, DiagnosticLocation? location, Exception? inner)
     {
         string text = location is { Line: { } line, Column: { } column }
             ? string.Create(CultureInfo.InvariantCulture, $"{reason} (line {line}, column {column})")
@@ -414,6 +421,12 @@ internal static class XliffReader
             }
 
             int depth = _xml.Depth;
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (XliffReadData known in data)
+            {
+                _ = ids.Add(known.Id);
+            }
+
             while (NextChildElement(depth))
             {
                 if (!IsCoreNamespace())
@@ -428,12 +441,9 @@ internal static class XliffReader
                 }
 
                 string id = Required("id", "data");
-                foreach (XliffReadData known in data)
+                if (!ids.Add(id))
                 {
-                    if (string.Equals(known.Id, id, StringComparison.Ordinal))
-                    {
-                        Fail("The data id " + MessageText.Sanitize(id) + " occurs twice in a unit.");
-                    }
+                    Fail("The data id " + MessageText.Sanitize(id) + " occurs twice in a unit.");
                 }
 
                 data.Add(new XliffReadData(id, ReadDataText()));
@@ -542,7 +552,25 @@ internal static class XliffReader
         private XliffReadContent ReadContent()
         {
             string? language = _xml.GetAttribute("lang", XmlNamespace);
-            return new XliffReadContent(language, ReadNodes(0));
+            int? order = _xml.LocalName == "target" ? ReadOrder() : null;
+            return new XliffReadContent(language, ReadNodes(0)) { Order = order };
+        }
+
+        // The order attribute of a target: a whole number from 1.
+        private int? ReadOrder()
+        {
+            string? value = _xml.GetAttribute("order");
+            if (value is null)
+            {
+                return null;
+            }
+
+            if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int order) || order < 1)
+            {
+                Fail("The attribute order of a target is " + MessageText.Sanitize(value) + ", not a whole number from 1.");
+            }
+
+            return order;
         }
 
         // ------------------------------------------------------------------ inline content

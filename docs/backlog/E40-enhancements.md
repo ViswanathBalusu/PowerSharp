@@ -1323,7 +1323,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.19.05 — Mapping translations back
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T40.19.04
 - Spec: FR-ENH-141
