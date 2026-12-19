@@ -87,7 +87,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.01.06 — Table writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: M
 - Depends on: T13.01.04, T13.01.05, T09.02.07
 - Spec: SR-TBL-009, SR-TBL-010, SR-TBL-040
@@ -97,7 +97,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.01.07 — Grid and merge repair
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-18)
 - Estimate: S
 - Depends on: T13.01.04, T05.01.01
 - Spec: FR-TBL-022
