@@ -323,7 +323,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 - Status: in-progress (claude, 2026-12-18)
 - Estimate: S
-- Depends on: T38.04.01, S07.02
+- Depends on: T38.04.01, S07.02, T09.13.05
 - Spec: FR-AIX-050, FR-AIX-052
 - Files: src/PowerSharp/Agent/Lint/Rules/TitleRules.cs
 - Done when: Missing titles, empty placeholders (with a delete or fill suggestion) and duplicate titles are reported.

@@ -169,6 +169,6 @@ public sealed class LintRuleRegistryBuilder
 /// </summary>
 internal static class CoreLintModules
 {
-    /// <summary>Gets the modules; the generic rules of spec 38 section 7 (T38.04.02 to T38.04.05) are the first to come.</summary>
-    internal static ILintRuleModule[] All { get; } = [];
+    /// <summary>Gets the modules: <see cref="Rules.CoreLintModule"/>, which lists the core rules, and the modules of core chapters that bring their own.</summary>
+    internal static ILintRuleModule[] All { get; } = [Rules.CoreLintModule.Instance];
 }
