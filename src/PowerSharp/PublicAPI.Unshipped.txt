@@ -11293,3 +11293,57 @@ PowerSharp.Themes.ThemeColorExplanation.Resolution.get -> PowerSharp.Primitives.
 PowerSharp.Themes.ThemeColorExplanation.Slot.get -> PowerSharp.Themes.ThemeColorSlot?
 static PowerSharp.Themes.ColorMap.Default.get -> PowerSharp.Themes.ColorMap!
 static PowerSharp.Themes.ColorMap.Inverted.get -> PowerSharp.Themes.ColorMap!
+const PowerSharp.AgentInterface.Operations.PositionalGuards.MaxFoundLength = 1000 -> int
+override PowerSharp.AgentInterface.Operations.GuardValue.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.GuardValue.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.GuardValue.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.GuardValueJsonConverter.HandleNull.get -> bool
+override PowerSharp.AgentInterface.Operations.GuardValueJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.AgentInterface.Operations.GuardValue!
+override PowerSharp.AgentInterface.Operations.GuardValueJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.AgentInterface.Operations.GuardValue! value, System.Text.Json.JsonSerializerOptions! options) -> void
+override PowerSharp.AgentInterface.Operations.OperationDiagnostic.ToString() -> string!
+PowerSharp.AgentInterface.Lint.LintNoteKind.RunFailed = 5 -> PowerSharp.AgentInterface.Lint.LintNoteKind
+PowerSharp.AgentInterface.Operations.ApplyContext.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OperationDiagnostic!>!
+PowerSharp.AgentInterface.Operations.ApplyContext.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+PowerSharp.AgentInterface.Operations.ApplyContext.ReportWarning(string! code, string! relativePointer, string! message, string? target = null, System.Collections.Generic.IReadOnlyList<string!>? expected = null, string? found = null, string? hint = null) -> void
+PowerSharp.AgentInterface.Operations.ApplyContext.Scope.get -> PowerSharp.Primitives.Operations.OperationScope!
+PowerSharp.AgentInterface.Operations.ApplyOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+PowerSharp.AgentInterface.Operations.ApplyOptions.Progress.init -> void
+PowerSharp.AgentInterface.Operations.ApplyResult.Lint.get -> PowerSharp.AgentInterface.Lint.LintReport?
+PowerSharp.AgentInterface.Operations.GuardValue
+PowerSharp.AgentInterface.Operations.GuardValue.<Clone>$() -> PowerSharp.AgentInterface.Operations.GuardValue!
+PowerSharp.AgentInterface.Operations.GuardValue.Equals(PowerSharp.AgentInterface.Operations.GuardValue? other) -> bool
+PowerSharp.AgentInterface.Operations.GuardValue.Kind.get -> System.Text.Json.JsonValueKind
+PowerSharp.AgentInterface.Operations.GuardValue.Number.get -> double?
+PowerSharp.AgentInterface.Operations.GuardValue.Text.get -> string?
+PowerSharp.AgentInterface.Operations.GuardValueJsonConverter
+PowerSharp.AgentInterface.Operations.GuardValueJsonConverter.GuardValueJsonConverter() -> void
+PowerSharp.AgentInterface.Operations.OperationDiagnostic
+PowerSharp.AgentInterface.Operations.OperationDiagnostic.Code.get -> string!
+PowerSharp.AgentInterface.Operations.OperationDiagnostic.Expected.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.OperationDiagnostic.Found.get -> string?
+PowerSharp.AgentInterface.Operations.OperationDiagnostic.Hint.get -> string?
+PowerSharp.AgentInterface.Operations.OperationDiagnostic.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Operations.OperationDiagnostic.Message.get -> string!
+PowerSharp.AgentInterface.Operations.OperationDiagnostic.Ref.get -> string?
+PowerSharp.AgentInterface.Operations.OperationDiagnostic.Severity.get -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+PowerSharp.AgentInterface.Operations.OperationEngine.Apply(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Operations.ApplyRequest! request, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.Apply(PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>! operations, PowerSharp.AgentInterface.Operations.ApplyOptions? options, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.ApplyJson(PowerSharp.Presentation! presentation, string! json, PowerSharp.AgentInterface.Operations.RequestLimits? limits, string? actor, System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>? progress, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.ApplyJson(PowerSharp.Presentation! presentation, System.ReadOnlyMemory<byte> utf8Json, PowerSharp.AgentInterface.Operations.RequestLimits? limits, string? actor, System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>? progress, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+PowerSharp.AgentInterface.Operations.OperationEngine.Linter.get -> PowerSharp.AgentInterface.Lint.DeckLinter!
+PowerSharp.AgentInterface.Operations.OperationEngine.OperationEngine(PowerSharp.AgentInterface.Operations.OperationRegistry! registry, PowerSharp.AgentInterface.RefResolver? resolver, PowerSharp.AgentInterface.Lint.DeckLinter? linter) -> void
+PowerSharp.AgentInterface.Operations.OperationResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OperationDiagnostic!>!
+PowerSharp.AgentInterface.Operations.OperationResult.HasMoreDiagnostics.get -> bool
+PowerSharp.AgentInterface.Operations.PositionalGuards
+PowerSharp.AgentInterface.Operations.ValidationContext.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OperationDiagnostic!>!
+PowerSharp.AgentInterface.Operations.ValidationContext.ReportWarning(string! code, string! relativePointer, string! message, string? target = null, System.Collections.Generic.IReadOnlyList<string!>? expected = null, string? found = null, string? hint = null) -> void
+PowerSharp.AgentInterface.Operations.ValidationContext.Scope.get -> PowerSharp.Primitives.Operations.OperationScope!
+static PowerSharp.AgentInterface.Operations.GuardValue.FromBoolean(bool? value) -> PowerSharp.AgentInterface.Operations.GuardValue!
+static PowerSharp.AgentInterface.Operations.GuardValue.FromNumber(double? value) -> PowerSharp.AgentInterface.Operations.GuardValue!
+static PowerSharp.AgentInterface.Operations.GuardValue.FromText(string? value) -> PowerSharp.AgentInterface.Operations.GuardValue!
+static PowerSharp.AgentInterface.Operations.GuardValue.Null.get -> PowerSharp.AgentInterface.Operations.GuardValue!
+static PowerSharp.AgentInterface.Operations.GuardValue.operator !=(PowerSharp.AgentInterface.Operations.GuardValue? left, PowerSharp.AgentInterface.Operations.GuardValue? right) -> bool
+static PowerSharp.AgentInterface.Operations.GuardValue.operator ==(PowerSharp.AgentInterface.Operations.GuardValue? left, PowerSharp.AgentInterface.Operations.GuardValue? right) -> bool
+static PowerSharp.AgentInterface.Operations.PositionalGuards.CheckExpectText(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? expectText, PowerSharp.AgentInterface.TextRefTarget! actual, string! relativePointer, string? target) -> bool
+static PowerSharp.AgentInterface.Operations.PositionalGuards.CheckExpectText(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? expectText, string! actual, string! relativePointer, string? target) -> bool
+static PowerSharp.AgentInterface.Operations.PositionalGuards.CheckExpectValue(this PowerSharp.AgentInterface.Operations.ValidationContext! context, PowerSharp.AgentInterface.Operations.GuardValue? expectValue, PowerSharp.AgentInterface.Operations.GuardValue! actual, string! relativePointer, string? target) -> bool

@@ -503,7 +503,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.07.01 — Diagnostics in operation results
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T05.01.03, T38.03.07
 - Spec: FR-DIA-310

@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -22,12 +24,28 @@ namespace PowerSharp.AgentInterface.Operations;
 /// Each list keeps the order of the first report and ignores a ref that it already holds. Refs are canonical (<see cref="ElementRef.Of(object)"/>
 /// gives the ref of a node), so that a result never contains a positional alias or document text.
 /// </para>
+/// <para>
+/// <b>Diagnostics and warnings</b> (FR-DIA-310). Every diagnostic that the model raises while the applier runs lands in
+/// <see cref="OperationResult.Diagnostics"/> by itself; code that takes a reporter gets <c>Scope.Diagnostics</c>. A warning of the operation
+/// that is only known while it is applied, such as content that could not be kept, is reported with <see cref="ReportWarning"/>.
+/// </para>
+/// <para>
+/// <b>Long operations</b> (FR-AIX-143), such as an import, honour cancellation and report progress. Pass
+/// <c>Scope.Cancellation</c> and <see cref="Progress"/> to the library call that does the work, or call <c>Tick</c> on a checkpoint of
+/// <see cref="OperationScope.CreateCheckpoint"/> in a loop and report through the phases of <c>Scope.Progress</c>; use one of the two ways
+/// to report. The fractions 0 to 1 that the operation reports are mapped to its share of the batch. Let the
+/// <see cref="OperationCanceledException"/> out of the applier: the engine rolls the batch back and reports <c>PSA0502</c>. The engine ends the
+/// scope after the applier returned; a resource registered with it is released then.
+/// </para>
 /// </remarks>
 public sealed class ApplyContext
 {
     private readonly RefList _created = new();
     private readonly RefList _changed = new();
     private readonly RefList _deleted = new();
+
+    // Made on first use for a context outside the engine, which has none of its own.
+    private OperationDiagnostics? _diagnostics;
 
     /// <summary>Creates the context of one operation.</summary>
     /// <param name="presentation">The presentation to change.</param>
@@ -44,9 +62,17 @@ public sealed class ApplyContext
     /// <param name="operationIndex">The zero-based position of the operation in the batch.</param>
     /// <param name="aliases">The aliases of the batch, or <see langword="null"/> for an empty set.</param>
     /// <param name="resolver">The resolver of refs, or <see langword="null"/> for <see cref="RefResolver.Default"/>.</param>
+    /// <param name="diagnostics">The diagnostics and scope of the operation, shared with its validation context, or <see langword="null"/> for its own.</param>
+    /// <param name="progress">What receives the progress of a long operation, or <see langword="null"/> when nobody listens.</param>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="operationIndex"/> is negative.</exception>
-    internal ApplyContext(Presentation presentation, int operationIndex, BatchAliases? aliases, RefResolver? resolver)
+    internal ApplyContext(
+        Presentation presentation,
+        int operationIndex,
+        BatchAliases? aliases,
+        RefResolver? resolver,
+        OperationDiagnostics? diagnostics = null,
+        IProgress<ProgressInfo>? progress = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentOutOfRangeException.ThrowIfNegative(operationIndex);
@@ -54,6 +80,8 @@ public sealed class ApplyContext
         OperationIndex = operationIndex;
         Aliases = aliases ?? new BatchAliases();
         Resolver = resolver ?? RefResolver.Default;
+        _diagnostics = diagnostics;
+        Progress = progress;
     }
 
     /// <summary>Gets the presentation to change.</summary>
@@ -67,6 +95,21 @@ public sealed class ApplyContext
 
     /// <summary>Gets the resolver that turns refs into model nodes, the same one the validator used.</summary>
     public RefResolver Resolver { get; }
+
+    /// <summary>
+    /// Gets the scope the operation runs in, which the engine ends: its <see cref="OperationScope.Cancellation"/>,
+    /// <see cref="OperationScope.CreateCheckpoint"/>, <see cref="OperationScope.Progress"/> and <see cref="OperationScope.Diagnostics"/>.
+    /// </summary>
+    public OperationScope Scope => (_diagnostics ??= new OperationDiagnostics(Progress)).Scope;
+
+    /// <summary>
+    /// Gets the handler to pass as the progress option of a library call that does the work of the operation, or <see langword="null"/> when
+    /// nobody listens, which such an option accepts.
+    /// </summary>
+    public IProgress<ProgressInfo>? Progress { get; }
+
+    /// <summary>Gets the diagnostics and warnings of the operation so far, its validation included, in the order they were raised; a copy.</summary>
+    public IReadOnlyList<OperationDiagnostic> Diagnostics => (_diagnostics ??= new OperationDiagnostics(Progress)).ToList();
 
     /// <summary>Gets the refs of the elements the operation created, in the order of their first report.</summary>
     public IReadOnlyList<ElementRef> Created => _created.View;
@@ -129,6 +172,35 @@ public sealed class ApplyContext
     public void ReportDeleted(ElementRef reference)
     {
         _deleted.Add(reference);
+    }
+
+    /// <summary>
+    /// Reports a warning: something the caller should know that does not stop the operation. It lands in
+    /// <see cref="OperationResult.Diagnostics"/>; a repeat of a warning already reported, also by the validator, is dropped. An applier cannot
+    /// report an error: what can fail is checked by the validator.
+    /// </summary>
+    /// <param name="code">A registered <c>PSA</c> code, such as <c>PSA0907</c>.</param>
+    /// <param name="relativePointer">The pointer of the member it is about relative to the operation, such as <c>/target</c>; empty for the operation as a whole.</param>
+    /// <param name="message">The message, written for a model to act on; quote document text only sanitized and truncated.</param>
+    /// <param name="target">The canonical text of the ref the warning is about, or <see langword="null"/>.</param>
+    /// <param name="expected">What was expected, or <see langword="null"/>.</param>
+    /// <param name="found">What was found, or <see langword="null"/>.</param>
+    /// <param name="hint">What to do about it, or <see langword="null"/> for the default hint of the code.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="code"/>, <paramref name="relativePointer"/> or <paramref name="message"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="code"/> is not a registered <c>PSA</c> code, <paramref name="relativePointer"/> is neither empty nor starts with <c>/</c>, or
+    /// <paramref name="message"/> is empty.
+    /// </exception>
+    public void ReportWarning(
+        string code,
+        string relativePointer,
+        string message,
+        string? target = null,
+        IReadOnlyList<string>? expected = null,
+        string? found = null,
+        string? hint = null)
+    {
+        (_diagnostics ??= new OperationDiagnostics(Progress)).Warn(OperationIndex, code, relativePointer, message, target, expected, found, hint);
     }
 
     // An insertion-ordered set of refs with a read-only view.

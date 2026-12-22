@@ -40,9 +40,10 @@ internal readonly record struct AdjustmentRange(string Name, long Default, long 
 /// general remediation text that the catalog page <c>docs/agents/codes/PSA09xx.md</c> repeats.
 /// </para>
 /// <para>
-/// An operation validator makes the problem with a builder and reports it with <see cref="Report"/>, with the pointer of the member that is wrong.
-/// The four warnings (<see cref="ShapeProblem.IsWarning"/>) are returned to the operation, which attaches them to its result; <see cref="Report"/>
-/// does not turn a warning into an error.
+/// An operation validator makes the problem with a builder and reports it with
+/// <see cref="Report(ValidationContext, string, ShapeProblem, string?)"/>, with the pointer of the member that is wrong. The four warnings
+/// (<see cref="ShapeProblem.IsWarning"/>) do not reject the operation: they land in <see cref="OperationResult.Diagnostics"/>. A warning that is
+/// only known while the operation is applied goes through <see cref="Report(ApplyContext, string, ShapeProblem, string?)"/>.
 /// </para>
 /// <para>All members are safe to use from any thread, and independent of the current culture.</para>
 /// </remarks>
@@ -126,12 +127,15 @@ internal static class ShapeOperationErrors
         return code is UngroupDroppedFormattingCode or DecorativeWithAltTextCode or DuplicateShapeNameCode or SmartRoutingFellBackCode;
     }
 
-    /// <summary>Reports an error of the catalog on the validation context of the operation.</summary>
+    /// <summary>
+    /// Reports a problem of the catalog on the validation context of the operation: an error rejects the operation, a warning lands in the
+    /// diagnostics of its result (<see cref="ValidationContext.ReportWarning"/>).
+    /// </summary>
     /// <param name="context">The validation context.</param>
     /// <param name="relativePointer">The pointer of the member that is wrong, relative to the operation, such as <c>/preset</c>.</param>
     /// <param name="problem">The problem made by one of the builders.</param>
     /// <param name="target">The canonical text of the target ref the problem is about, or <see langword="null"/>.</param>
-    /// <returns><see langword="true"/> when an error was reported; <see langword="false"/> for a warning, which is not an error and is left to the caller.</returns>
+    /// <returns><see langword="true"/> when an error was reported; <see langword="false"/> when a warning was reported, which lets the operation go on.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="relativePointer"/> or <paramref name="problem"/> is <see langword="null"/>.</exception>
     public static bool Report(ValidationContext context, string relativePointer, ShapeProblem problem, string? target = null)
     {
@@ -140,11 +144,32 @@ internal static class ShapeOperationErrors
         ArgumentNullException.ThrowIfNull(problem);
         if (problem.IsWarning)
         {
+            context.ReportWarning(problem.Code, relativePointer, problem.Message, target, problem.Expected, problem.Found, problem.Hint);
             return false;
         }
 
         context.Report(problem.Code, relativePointer, problem.Message, target, problem.Expected, problem.Found, problem.Hint);
         return true;
+    }
+
+    /// <summary>Reports a warning of the catalog that is only known while the operation is applied (<c>PSA0907</c>, <c>PSA0918</c>).</summary>
+    /// <param name="context">The context of the applier.</param>
+    /// <param name="relativePointer">The pointer of the member it is about, relative to the operation, such as <c>/target</c>.</param>
+    /// <param name="problem">The warning made by one of the builders.</param>
+    /// <param name="target">The canonical text of the target ref the warning is about, or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="relativePointer"/> or <paramref name="problem"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="problem"/> is an error, which the validator must report.</exception>
+    public static void Report(ApplyContext context, string relativePointer, ShapeProblem problem, string? target = null)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(relativePointer);
+        ArgumentNullException.ThrowIfNull(problem);
+        if (!problem.IsWarning)
+        {
+            throw new ArgumentException("The problem " + problem.Code + " is an error; an applier can only report warnings, and the validator must report this one.", nameof(problem));
+        }
+
+        context.ReportWarning(problem.Code, relativePointer, problem.Message, target, problem.Expected, problem.Found, problem.Hint);
     }
 
     /// <summary><c>PSA0901</c>: the preset geometry name is not an <c>ST_ShapeType</c> token.</summary>

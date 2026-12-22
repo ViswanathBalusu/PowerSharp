@@ -30,6 +30,10 @@ namespace PowerSharp.AgentInterface.Operations;
 /// Each registered operation type gets a check after reading and before writing that the record's <see cref="DeckOperation.Op"/> is the
 /// descriptor's name, so that a record that passes another name to its base constructor cannot pass for the operation it is registered as.
 /// </description></item>
+/// <item><description>
+/// A member of type <see cref="GuardValue"/> of an operation is not written when it is <see langword="null"/>, because JSON <c>null</c> is a guard
+/// of its own: written, the operation log would replay an operation without a guard as one that expects no value.
+/// </description></item>
 /// </list>
 /// </remarks>
 internal static class PolymorphicOperationResolver
@@ -101,6 +105,14 @@ internal static class PolymorphicOperationResolver
             if (!_names.TryGetValue(typeInfo.Type, out string? name))
             {
                 return;
+            }
+
+            foreach (JsonPropertyInfo property in typeInfo.Properties)
+            {
+                if (property.PropertyType == typeof(GuardValue))
+                {
+                    property.ShouldSerialize = static (_, value) => value is not null;
+                }
             }
 
             Action<object>? deserialized = typeInfo.OnDeserialized;

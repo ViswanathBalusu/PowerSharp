@@ -24,6 +24,9 @@ public enum LintNoteKind
 
     /// <summary>A rule reported more than <see cref="LintOptions.MaxFindingsPerRule"/> findings; the first ones it reported, slide by slide, are kept.</summary>
     FindingsTruncated = 4,
+
+    /// <summary>The lint of an applied batch could not be finished, so nothing was checked; the batch itself is not affected (<see cref="ApplyResult.Lint"/>).</summary>
+    RunFailed = 5,
 }
 
 /// <summary>Something that a lint run did not check or left out: a deck without findings is clean only when no note says otherwise.</summary>
@@ -41,7 +44,7 @@ public sealed class LintNote
     /// <summary>Gets the kind of the note.</summary>
     public LintNoteKind Kind { get; }
 
-    /// <summary>Gets the code of the rule the note is about, or <see langword="null"/> for <see cref="LintNoteKind.ScopeNotFound"/>.</summary>
+    /// <summary>Gets the code of the rule the note is about, or <see langword="null"/> for <see cref="LintNoteKind.ScopeNotFound"/> and <see cref="LintNoteKind.RunFailed"/>.</summary>
     public string? RuleId { get; }
 
     /// <summary>Gets the scope ref that was not found, or the deck or first slide a rule failed on; otherwise <see langword="null"/>.</summary>
@@ -51,7 +54,7 @@ public sealed class LintNote
     public string Message { get; }
 
     /// <summary>
-    /// Gets the first exception of a rule that failed, for the log of the host, or <see langword="null"/>. Its message can hold document text,
+    /// Gets the first exception of a rule that failed, or the exception that ended the run (<see cref="LintNoteKind.RunFailed"/>), for the log of the host, or <see langword="null"/>. Its message can hold document text,
     /// so <see cref="Message"/> names only its type.
     /// </summary>
     public Exception? Exception { get; }
@@ -108,5 +111,13 @@ public sealed class LintReport
     {
         ArgumentNullException.ThrowIfNull(registry);
         return LintJsonWriter.Write(this, registry);
+    }
+
+    /// <summary>Returns this report with another version, for the result of a batch, which names the version that the caller sees.</summary>
+    /// <param name="version">The version.</param>
+    /// <returns>The report.</returns>
+    internal LintReport WithVersion(long version)
+    {
+        return new LintReport(version, IsLayoutAvailable, [.. Findings], [.. Notes]);
     }
 }

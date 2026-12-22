@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -26,6 +27,11 @@ namespace PowerSharp.AgentInterface.Operations;
 /// operation. At most <see cref="MaxErrors"/> errors are kept per operation; <see cref="HasMoreErrors"/> says when there were more.
 /// </para>
 /// <para>
+/// <b>Warnings.</b> A problem that does not stop the operation is reported with <see cref="ReportWarning"/>: it lands in
+/// <see cref="OperationResult.Diagnostics"/> of the operation, next to the diagnostics that the model raised while the operation ran
+/// (FR-DIA-310), and the operation goes on. <see cref="Report"/> rejects the operation.
+/// </para>
+/// <para>
 /// Pointers a validator passes are relative to the operation and start with <c>/</c>, such as <c>/target</c> or <c>/bounds/width</c>
 /// (RFC 6901, member names with <c>~</c> or <c>/</c> escaped as <c>~0</c> and <c>~1</c>); the context prefixes <c>/ops/{index}</c>.
 /// </para>
@@ -36,6 +42,9 @@ public sealed class ValidationContext
     public const int MaxErrors = 100;
 
     private readonly List<ValidationError> _errors = [];
+
+    // Made on first use for a context outside the engine, which has none of its own.
+    private OperationDiagnostics? _diagnostics;
 
     /// <summary>Creates the context of one operation, without aliases and with the core ref resolver.</summary>
     /// <param name="presentation">The presentation, in the state left by the preceding operations of the batch.</param>
@@ -52,9 +61,10 @@ public sealed class ValidationContext
     /// <param name="operationIndex">The zero-based position of the operation in the batch.</param>
     /// <param name="aliases">The aliases of the batch, or <see langword="null"/> for an empty set.</param>
     /// <param name="resolver">The resolver of refs, with the area step resolvers, or <see langword="null"/> for <see cref="RefResolver.Default"/>.</param>
+    /// <param name="diagnostics">The diagnostics and scope of the operation, shared with its apply context, or <see langword="null"/> for its own.</param>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="operationIndex"/> is negative.</exception>
-    internal ValidationContext(Presentation presentation, int operationIndex, BatchAliases? aliases, RefResolver? resolver)
+    internal ValidationContext(Presentation presentation, int operationIndex, BatchAliases? aliases, RefResolver? resolver, OperationDiagnostics? diagnostics = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentOutOfRangeException.ThrowIfNegative(operationIndex);
@@ -63,6 +73,7 @@ public sealed class ValidationContext
         Aliases = aliases ?? new BatchAliases();
         Resolver = resolver ?? RefResolver.Default;
         Errors = new ReadOnlyCollection<ValidationError>(_errors);
+        _diagnostics = diagnostics;
     }
 
     /// <summary>Gets the presentation, in the state left by the preceding operations of the batch (FR-AIX-136).</summary>
@@ -86,6 +97,19 @@ public sealed class ValidationContext
     /// <summary>Gets a value indicating whether more than <see cref="MaxErrors"/> errors were reported, so that <see cref="Errors"/> is not complete.</summary>
     public bool HasMoreErrors { get; private set; }
 
+    /// <summary>
+    /// Gets the diagnostics and warnings of the operation so far, in the order they were raised; a copy. The engine puts them into
+    /// <see cref="OperationResult.Diagnostics"/>.
+    /// </summary>
+    public IReadOnlyList<OperationDiagnostic> Diagnostics => (_diagnostics ??= new OperationDiagnostics()).ToList();
+
+    /// <summary>
+    /// Gets the scope the operation runs in, which the engine ends: its <see cref="OperationScope.Cancellation"/> and
+    /// <see cref="OperationScope.CreateCheckpoint"/> for a validator that does long work, and its <see cref="OperationScope.Diagnostics"/> for code
+    /// that takes a reporter.
+    /// </summary>
+    public OperationScope Scope => (_diagnostics ??= new OperationDiagnostics()).Scope;
+
     /// <summary>Returns the JSON Pointer into the request of a member of the operation.</summary>
     /// <param name="relativePointer">The pointer relative to the operation: empty for the operation itself, otherwise it starts with <c>/</c>, as in <c>/bounds/width</c>.</param>
     /// <returns>The pointer, such as <c>/ops/3/bounds/width</c>.</returns>
@@ -93,13 +117,7 @@ public sealed class ValidationContext
     /// <exception cref="ArgumentException"><paramref name="relativePointer"/> is not empty and does not start with <c>/</c>.</exception>
     public string JsonPointerFor(string relativePointer)
     {
-        ArgumentNullException.ThrowIfNull(relativePointer);
-        if (relativePointer.Length > 0 && relativePointer[0] != '/')
-        {
-            throw new ArgumentException("A relative JSON Pointer is empty or starts with '/', as in /bounds/width.", nameof(relativePointer));
-        }
-
-        return "/ops/" + OperationIndex.ToString(CultureInfo.InvariantCulture) + relativePointer;
+        return PointerFor(OperationIndex, relativePointer);
     }
 
     /// <summary>Reports an error of the operation.</summary>
@@ -137,6 +155,49 @@ public sealed class ValidationContext
         }
 
         Add(new ValidationError(code, OperationIndex, JsonPointerFor(relativePointer), message, target, expected, found, hint));
+    }
+
+    /// <summary>
+    /// Reports a warning: something the caller should know that does not stop the operation. It lands in
+    /// <see cref="OperationResult.Diagnostics"/>; a repeat of a warning already reported, also by the applier, is dropped.
+    /// </summary>
+    /// <param name="code">A registered <c>PSA</c> code, such as <c>PSA0912</c>.</param>
+    /// <param name="relativePointer">The pointer of the member it is about relative to the operation, such as <c>/name</c>; see <see cref="JsonPointerFor"/>.</param>
+    /// <param name="message">The message, written for a model to act on; quote document text only sanitized and truncated.</param>
+    /// <param name="target">The canonical text of the ref the warning is about, or <see langword="null"/>.</param>
+    /// <param name="expected">What was expected, or <see langword="null"/>.</param>
+    /// <param name="found">What was found, or <see langword="null"/>.</param>
+    /// <param name="hint">What to do about it, or <see langword="null"/> for the default hint of the code.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="code"/>, <paramref name="relativePointer"/> or <paramref name="message"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="code"/> is not a registered <c>PSA</c> code, <paramref name="relativePointer"/> is not a relative pointer, or
+    /// <paramref name="message"/> is empty.
+    /// </exception>
+    public void ReportWarning(
+        string code,
+        string relativePointer,
+        string message,
+        string? target = null,
+        IReadOnlyList<string>? expected = null,
+        string? found = null,
+        string? hint = null)
+    {
+        (_diagnostics ??= new OperationDiagnostics()).Warn(OperationIndex, code, relativePointer, message, target, expected, found, hint);
+    }
+
+    /// <summary>Returns the JSON Pointer into the request of a member of an operation; see <see cref="JsonPointerFor"/>.</summary>
+    /// <param name="operationIndex">The index of the operation.</param>
+    /// <param name="relativePointer">The pointer relative to the operation.</param>
+    /// <returns>The pointer.</returns>
+    internal static string PointerFor(int operationIndex, string relativePointer)
+    {
+        ArgumentNullException.ThrowIfNull(relativePointer);
+        if (relativePointer.Length > 0 && relativePointer[0] != '/')
+        {
+            throw new ArgumentException("A relative JSON Pointer is empty or starts with '/', as in /bounds/width.", nameof(relativePointer));
+        }
+
+        return "/ops/" + operationIndex.ToString(CultureInfo.InvariantCulture) + relativePointer;
     }
 
     /// <summary>Adds an error made elsewhere, for example by <see cref="BatchAliases"/>.</summary>

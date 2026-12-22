@@ -248,6 +248,15 @@ public sealed class SchemaConstraints
                 }
                 """),
             .. OperationValueSchemas.Definitions,
+            new(
+                "guardValue",
+                typeof(GuardValue),
+                """
+                {
+                  "type": [ "number", "string", "boolean", "null" ],
+                  "description": "The value the target is expected to hold, as the deck view shows it; null expects that it holds none. A different actual value rejects the operation with PSA3802 and is reported in found (spec 38 section 6.4)."
+                }
+                """),
         ];
 
         SchemaConstraint[] constraints =

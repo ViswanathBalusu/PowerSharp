@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.AgentInterface.History;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -14,7 +15,7 @@ namespace PowerSharp.AgentInterface.Operations;
 /// <param name="DryRun">Whether the batch is validated and simulated only, leaving the deck unchanged.</param>
 /// <param name="IfMatchVersion">The deck version the batch was made against, or <see langword="null"/>; another version rejects the batch (<c>PSA3801</c>).</param>
 /// <param name="ReturnDiff">Whether the result carries a compact DeckView diff of the changed refs.</param>
-/// <param name="Lint">Whether structural lint runs on the changed slides.</param>
+/// <param name="Lint">Whether structural lint runs on the changed slides and <see cref="ApplyResult.Lint"/> holds its findings.</param>
 public sealed record ApplyOptions(
     bool Atomic = true,
     bool DryRun = false,
@@ -44,4 +45,16 @@ public sealed record ApplyOptions(
             _actor = value;
         }
     }
+
+    /// <summary>
+    /// Gets the handler that receives the progress of the batch (FR-AIX-143, FR-DIA-210), or <see langword="null"/> (the default) for none. It is
+    /// called on the thread that applies the batch: with fraction 0 when the operations start, after each operation and from inside long
+    /// operations, throttled as FR-DIA-212 says, and with fraction 1 just before a batch that succeeded is committed. A batch that is rejected or
+    /// cancelled never reports 1. An exception of the handler ends the batch: it is rolled back and the exception propagates out of
+    /// <c>Apply</c>. Like <see cref="Actor"/>, it is not a member of the JSON request envelope. The handler must not change the presentation.
+    /// </summary>
+    public IProgress<ProgressInfo>? Progress { get; init; }
+
+    /// <summary>Gets the clock of the progress throttle, for tests; <see langword="null"/> means the system clock.</summary>
+    internal TimeProvider? TimeProvider { get; init; }
 }

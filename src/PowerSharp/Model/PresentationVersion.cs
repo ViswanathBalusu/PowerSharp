@@ -287,6 +287,17 @@ internal sealed class PresentationVersion
         Volatile.Write(ref _current, version);
     }
 
+    /// <summary>
+    /// Moves to a version of its own when an agent batch begins, before it read or changed anything, so that the batch finds no effective value cached
+    /// for the version it began at: computing one can report diagnostics, and a dry run and the real run after it must report the same (spec 38
+    /// FR-AIX-032). The observers are not told, because the model did not change. A batch that changes nothing or is rolled back exactly goes
+    /// back with <see cref="RestoreAfterExactRollback"/>.
+    /// </summary>
+    internal void EnterBatchVersion()
+    {
+        Volatile.Write(ref _current, Math.Max(_current, _highest) + 1);
+    }
+
     /// <summary>Opens a change batch: until <see cref="EndBatch(ModelNode)"/>, mutations of this presentation change the model but are not recorded one by one.</summary>
     internal void BeginBatch()
     {

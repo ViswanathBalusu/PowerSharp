@@ -25,7 +25,7 @@ public sealed class SchemaConstraintsTests
 
     private static readonly string[] s_treeReferences = ["tag", "tree"];
 
-    private static readonly string[] s_coreNames = ["elementRef", "deckViewValue", "deckViewObject", "deckViewNode", "lengthValue", "pointValue", "boundsValue", "colorValue"];
+    private static readonly string[] s_coreNames = ["elementRef", "deckViewValue", "deckViewObject", "deckViewNode", "lengthValue", "pointValue", "boundsValue", "colorValue", "guardValue"];
 
     [TestMethod]
     public void Core_HoldsTheDefinitionsOfTheChapterAndTheDeckViewConstraints()
@@ -141,7 +141,7 @@ public sealed class SchemaConstraintsTests
         ArgumentException duplicate = Assert.Throws<ArgumentException>(
             () => joined.Combine(SchemaConstraints.Create([new SharedSchemaDefinition("lengthToo", typeof(Marker), Simple)], null)));
 
-        Assert.HasCount(9, joined.Definitions);
+        Assert.HasCount(10, joined.Definitions);
         Assert.IsTrue(joined.TryGetDefinition(typeof(Marker), out SharedSchemaDefinition? found));
         Assert.AreEqual("length", found.Name);
         Assert.Contains("The type Marker has two shared definitions, 'length' and 'lengthToo'", duplicate.Message);

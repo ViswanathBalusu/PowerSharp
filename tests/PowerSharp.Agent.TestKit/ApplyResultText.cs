@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Text;
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
 
 namespace PowerSharp.Agent.TestKit;
@@ -30,7 +31,15 @@ internal static class ApplyResultText
                 .Append(' ').Append(operation.Status)
                 .Append(" created=").Append(Refs(operation.Created))
                 .Append(" changed=").Append(Refs(operation.Changed))
-                .Append(" deleted=").Append(Refs(operation.Deleted)).Append('\n');
+                .Append(" deleted=").Append(Refs(operation.Deleted)).Append(" moreDiagnostics=").Append(operation.HasMoreDiagnostics).Append('\n');
+            foreach (OperationDiagnostic diagnostic in operation.Diagnostics)
+            {
+                builder.Append("  diagnostic ").Append(diagnostic).Append(" severity=").Append(diagnostic.Severity)
+                    .Append(" ref=").Append(diagnostic.Ref ?? "(none)")
+                    .Append(" expected=[").Append(string.Join(", ", diagnostic.Expected)).Append(']')
+                    .Append(" found=").Append(diagnostic.Found ?? "(none)")
+                    .Append(" hint=").Append(diagnostic.Hint ?? "(none)").Append('\n');
+            }
         }
 
         foreach (OpError error in result.Errors)
@@ -45,6 +54,20 @@ internal static class ApplyResultText
                 .Append(" hint=").Append(error.Hint ?? "(none)")
                 .Append(" correlation=").Append(error.CorrelationId is null ? "(none)" : "(set)")
                 .Append(" message=").Append(Mask(error)).Append('\n');
+        }
+
+        if (result.Lint is { } lint)
+        {
+            // Without the version of the report, which is the version after the batch.
+            foreach (LintFinding finding in lint.Findings)
+            {
+                builder.Append("lint ").Append(finding.RuleId).Append(' ').Append(finding.Ref).Append(": ").Append(finding.Message).Append('\n');
+            }
+
+            foreach (LintNote note in lint.Notes)
+            {
+                builder.Append("lint note ").Append(note).Append('\n');
+            }
         }
 
         return builder.ToString();
@@ -62,6 +85,10 @@ internal static class ApplyResultText
         {
             builder.Append(Environment.NewLine).Append("  ").Append(operation)
                 .Append(" created=").Append(Refs(operation.Created)).Append(" changed=").Append(Refs(operation.Changed)).Append(" deleted=").Append(Refs(operation.Deleted));
+            foreach (OperationDiagnostic diagnostic in operation.Diagnostics)
+            {
+                builder.Append(Environment.NewLine).Append("    ").Append(diagnostic);
+            }
         }
 
         foreach (OpError error in result.Errors)

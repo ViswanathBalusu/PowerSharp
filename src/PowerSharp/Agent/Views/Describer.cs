@@ -1,8 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Globalization;
-using System.Security.Cryptography;
+using PowerSharp.AgentInterface.Operations;
 
 namespace PowerSharp.AgentInterface.Views;
 
@@ -30,9 +29,6 @@ namespace PowerSharp.AgentInterface.Views;
 /// </remarks>
 public static class Describer
 {
-    // The domain-separation prefix of the identity hash.
-    private static ReadOnlySpan<byte> IdentityPrefix => "PowerSharp/DeckView/identity"u8;
-
     /// <summary>Describes a presentation at the detail level and with the filters of the options.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="options">The options, or <see langword="null"/> for <see cref="DescribeOptions.Default"/>.</param>
@@ -55,21 +51,7 @@ public static class Describer
         long version = presentation.Version;
         DeckViewContributors contributors = options.Contributors ?? DeckViewContributors.Default;
         DeckViewNode deck = contributors.Describe(presentation, ElementRef.Deck, detail, RefResolver.Default, filter.Includes, options);
-        return new DeckView(detail, isLayoutAvailable: false, deck, version, ETagOf(presentation, version));
-    }
-
-    /// <summary>Returns the entity tag of a presentation at a version (see the remarks of <see cref="Describer"/>).</summary>
-    /// <param name="presentation">The presentation.</param>
-    /// <param name="version">The version.</param>
-    /// <returns>The entity tag.</returns>
-    internal static string ETagOf(Presentation presentation, long version)
-    {
-        Span<byte> input = stackalloc byte[IdentityPrefix.Length + 16];
-        IdentityPrefix.CopyTo(input);
-        _ = presentation.Ids.Seed.TryWriteBytes(input[IdentityPrefix.Length..], bigEndian: true, out _);
-        Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
-        _ = SHA256.HashData(input, hash);
-        return Convert.ToHexStringLower(hash[..8]) + "-" + version.ToString(CultureInfo.InvariantCulture);
+        return new DeckView(detail, isLayoutAvailable: false, deck, version, VersionGuard.ETagOf(presentation, version));
     }
 
     /// <summary>The scope, notes and hidden filters of one describe call (FR-AIX-111).</summary>

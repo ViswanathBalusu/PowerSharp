@@ -551,6 +551,7 @@ FindingsTruncated = 4 -> LintNoteKind
 LayoutUnavailable = 0 -> LintNoteKind
 RuleFailed = 2 -> LintNoteKind
 RuleNotRegistered = 1 -> LintNoteKind
+RunFailed = 5 -> LintNoteKind
 ScopeNotFound = 3 -> LintNoteKind
 ```
 
@@ -705,13 +706,17 @@ Aliases { get; } -> BatchAliases
 Changed { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
 Created { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
 Deleted { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
+Diagnostics { get; } -> System.Collections.Generic.IReadOnlyList<OperationDiagnostic>
 OperationIndex { get; } -> int
 Presentation { get; } -> PowerSharp.Presentation
+Progress { get; } -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
 ReportChanged(PowerSharp.AgentInterface.ElementRef reference) -> void
 ReportCreated(PowerSharp.AgentInterface.ElementRef reference) -> void
 ReportDeleted(PowerSharp.AgentInterface.ElementRef reference) -> void
+ReportWarning(string code, string relativePointer, string message, string? target = null, System.Collections.Generic.IReadOnlyList<string>? expected = null, string? found = null, string? hint = null) -> void
 ResolveTarget<TNode>(string target) -> TNode
 Resolver { get; } -> PowerSharp.AgentInterface.RefResolver
+Scope { get; } -> PowerSharp.Primitives.Operations.OperationScope
 ```
 
 #### ApplyOptions
@@ -723,6 +728,7 @@ Atomic { get; init; } -> bool
 DryRun { get; init; } -> bool
 IfMatchVersion { get; init; } -> long?
 Lint { get; init; } -> bool
+Progress { get; init; } -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
 ReturnDiff { get; init; } -> bool
 override ToString() -> string
 static Default { get; } -> ApplyOptions
@@ -742,6 +748,7 @@ Options { get; } -> ApplyOptions
 Errors { get; } -> System.Collections.Generic.IReadOnlyList<OpError>
 HasMoreErrors { get; } -> bool
 IsDryRun { get; } -> bool
+Lint { get; } -> PowerSharp.AgentInterface.Lint.LintReport?
 Operations { get; } -> System.Collections.Generic.IReadOnlyList<OperationResult>
 Status { get; } -> ApplyStatus
 Succeeded { get; } -> bool
@@ -828,6 +835,28 @@ DeckOperation(string op) -> void
 Id { get; init; } -> string?
 Op { get; } -> string
 override ToString() -> string
+```
+
+#### GuardValue
+
+```text
+Kind { get; } -> System.Text.Json.JsonValueKind
+Number { get; } -> double?
+Text { get; } -> string?
+override ToString() -> string
+static FromBoolean(bool? value) -> GuardValue
+static FromNumber(double? value) -> GuardValue
+static FromText(string? value) -> GuardValue
+static Null { get; } -> GuardValue
+```
+
+#### GuardValueJsonConverter
+
+```text
+GuardValueJsonConverter() -> void
+override HandleNull { get; } -> bool
+override Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options) -> GuardValue
+override Write(System.Text.Json.Utf8JsonWriter writer, GuardValue value, System.Text.Json.JsonSerializerOptions options) -> void
 ```
 
 #### IOperationModule
@@ -961,20 +990,40 @@ override Apply(DeckOperation operation, ApplyContext context) -> void
 override Validate(DeckOperation operation, ValidationContext context) -> void
 ```
 
+#### OperationDiagnostic
+
+```text
+Code { get; } -> string
+Expected { get; } -> System.Collections.Generic.IReadOnlyList<string>
+Found { get; } -> string?
+Hint { get; } -> string?
+JsonPointer { get; } -> string?
+Message { get; } -> string
+Ref { get; } -> string?
+Severity { get; } -> PowerSharp.Primitives.Diagnostics.DiagnosticSeverity
+override ToString() -> string
+```
+
 #### OperationEngine
 
 ```text
 Apply(PowerSharp.Presentation presentation, ApplyRequest request) -> ApplyResult
+Apply(PowerSharp.Presentation presentation, ApplyRequest request, System.Threading.CancellationToken cancellationToken) -> ApplyResult
 Apply(PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> operations) -> ApplyResult
 Apply(PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> operations, ApplyOptions? options) -> ApplyResult
+Apply(PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> operations, ApplyOptions? options, System.Threading.CancellationToken cancellationToken) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, System.ReadOnlyMemory<byte> utf8Json) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, System.ReadOnlyMemory<byte> utf8Json, RequestLimits? limits) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, System.ReadOnlyMemory<byte> utf8Json, RequestLimits? limits, string? actor) -> ApplyResult
+ApplyJson(PowerSharp.Presentation presentation, System.ReadOnlyMemory<byte> utf8Json, RequestLimits? limits, string? actor, System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>? progress, System.Threading.CancellationToken cancellationToken) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, string json) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, string json, RequestLimits? limits) -> ApplyResult
 ApplyJson(PowerSharp.Presentation presentation, string json, RequestLimits? limits, string? actor) -> ApplyResult
+ApplyJson(PowerSharp.Presentation presentation, string json, RequestLimits? limits, string? actor, System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>? progress, System.Threading.CancellationToken cancellationToken) -> ApplyResult
+Linter { get; } -> PowerSharp.AgentInterface.Lint.DeckLinter
 OperationEngine(OperationRegistry registry) -> void
 OperationEngine(OperationRegistry registry, PowerSharp.AgentInterface.RefResolver? resolver) -> void
+OperationEngine(OperationRegistry registry, PowerSharp.AgentInterface.RefResolver? resolver, PowerSharp.AgentInterface.Lint.DeckLinter? linter) -> void
 Registry { get; } -> OperationRegistry
 Resolver { get; } -> PowerSharp.AgentInterface.RefResolver
 const MaxErrors = 100 -> int
@@ -1020,6 +1069,8 @@ OperationRegistryBuilder() -> void
 Changed { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
 Created { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
 Deleted { get; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
+Diagnostics { get; } -> System.Collections.Generic.IReadOnlyList<OperationDiagnostic>
+HasMoreDiagnostics { get; } -> bool
 Id { get; } -> string?
 Index { get; } -> int
 Op { get; } -> string
@@ -1064,10 +1115,20 @@ override ToString() -> string
 static Create(LengthJson x, LengthJson y) -> PointJson
 ```
 
+#### PositionalGuards
+
+```text
+const MaxFoundLength = 1000 -> int
+static CheckExpectText(this ValidationContext context, string? expectText, PowerSharp.AgentInterface.TextRefTarget actual, string relativePointer, string? target) -> bool
+static CheckExpectText(this ValidationContext context, string? expectText, string actual, string relativePointer, string? target) -> bool
+static CheckExpectValue(this ValidationContext context, GuardValue? expectValue, GuardValue actual, string relativePointer, string? target) -> bool
+```
+
 #### PresentationOperations
 
 ```text
 static Apply(this PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> ops, ApplyOptions? options = null) -> ApplyResult
+static Apply(this PowerSharp.Presentation presentation, System.Collections.Generic.IReadOnlyList<DeckOperation> ops, ApplyOptions? options, System.Threading.CancellationToken cancellationToken) -> ApplyResult
 ```
 
 #### PsaCodes
@@ -1199,6 +1260,7 @@ override ToString() -> string
 
 ```text
 Aliases { get; } -> BatchAliases
+Diagnostics { get; } -> System.Collections.Generic.IReadOnlyList<OperationDiagnostic>
 Errors { get; } -> System.Collections.Generic.IReadOnlyList<ValidationError>
 HasErrors { get; } -> bool
 HasMoreErrors { get; } -> bool
@@ -1206,7 +1268,9 @@ JsonPointerFor(string relativePointer) -> string
 OperationIndex { get; } -> int
 Presentation { get; } -> PowerSharp.Presentation
 Report(string code, string relativePointer, string message, string? target = null, System.Collections.Generic.IReadOnlyList<string>? expected = null, string? found = null, string? hint = null) -> void
+ReportWarning(string code, string relativePointer, string message, string? target = null, System.Collections.Generic.IReadOnlyList<string>? expected = null, string? found = null, string? hint = null) -> void
 Resolver { get; } -> PowerSharp.AgentInterface.RefResolver
+Scope { get; } -> PowerSharp.Primitives.Operations.OperationScope
 const MaxErrors = 100 -> int
 ```
 

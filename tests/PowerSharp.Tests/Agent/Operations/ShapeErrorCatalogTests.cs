@@ -93,7 +93,7 @@ public sealed class ShapeErrorCatalogTests
     }
 
     [TestMethod]
-    public void Report_PutsAnErrorOnTheContextAndLeavesWarningsToTheCaller()
+    public void Report_PutsErrorsOnTheContextAndWarningsInItsDiagnostics()
     {
         var context = new ValidationContext(new Presentation(), 4, null, null);
 
@@ -106,6 +106,10 @@ public sealed class ShapeErrorCatalogTests
 
         Assert.HasCount(14, context.Errors);
         Assert.IsFalse(context.Errors.Any(static e => s_warnings.Contains(e.Code)));
+        Assert.AreEqual(
+            "PSA0907,PSA0911,PSA0912,PSA0918",
+            string.Join(",", context.Diagnostics.Select(static d => d.Code).Order(StringComparer.Ordinal)));
+        Assert.IsTrue(context.Diagnostics.All(static d => d.JsonPointer == "/ops/4/preset" && d.Ref == "slide:257/shape:4" && d.Hint is not null));
         ValidationError first = context.Errors[0];
         Assert.AreEqual("PSA0901", first.Code);
         Assert.AreEqual("/ops/4/preset", first.JsonPointer);
