@@ -61,7 +61,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.01.03 — Shape matching within matched slides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T40.01.02, S09.06
 - Spec: FR-ENH-002

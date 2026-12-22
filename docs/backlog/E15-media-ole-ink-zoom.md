@@ -798,7 +798,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.13.01 — GLB validator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: none
 - Spec: FR-MED-201

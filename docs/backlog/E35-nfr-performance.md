@@ -895,7 +895,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.14.01 — Culture matrix
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: S36.03
 - Spec: NFR-NFR-230, TR-NFR-005
@@ -905,7 +905,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.14.02 — Culture analyzers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T01.02.02
 - Spec: NFR-NFR-231
@@ -945,7 +945,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.14.06 — Message and code policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T05.01.01
 - Spec: NFR-NFR-234
