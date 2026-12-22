@@ -2,3 +2,158 @@
 PowerSharp.Export.Xps.XpsVariant
 PowerSharp.Export.Xps.XpsVariant.MsXps = 0 -> PowerSharp.Export.Xps.XpsVariant
 PowerSharp.Export.Xps.XpsVariant.OpenXps = 1 -> PowerSharp.Export.Xps.XpsVariant
+override PowerSharp.Export.Xps.XpsExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Xps.XpsExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Xps.XpsExportOptions.ToString() -> string!
+override PowerSharp.Export.Xps.XpsExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Xps.XpsExportResult.GetHashCode() -> int
+override PowerSharp.Export.Xps.XpsExportResult.ToString() -> string!
+override PowerSharp.Export.Xps.XpsExportStatistics.Equals(object? obj) -> bool
+override PowerSharp.Export.Xps.XpsExportStatistics.GetHashCode() -> int
+override PowerSharp.Export.Xps.XpsExportStatistics.ToString() -> string!
+override PowerSharp.Export.Xps.XpsFontOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Xps.XpsFontOptions.GetHashCode() -> int
+override PowerSharp.Export.Xps.XpsFontOptions.ToString() -> string!
+override PowerSharp.Export.Xps.XpsImageOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Xps.XpsImageOptions.GetHashCode() -> int
+override PowerSharp.Export.Xps.XpsImageOptions.ToString() -> string!
+override PowerSharp.Export.Xps.XpsThumbnailOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Xps.XpsThumbnailOptions.GetHashCode() -> int
+override PowerSharp.Export.Xps.XpsThumbnailOptions.ToString() -> string!
+PowerSharp.Export.Xps.ThumbnailFormat
+PowerSharp.Export.Xps.ThumbnailFormat.Jpeg = 1 -> PowerSharp.Export.Xps.ThumbnailFormat
+PowerSharp.Export.Xps.ThumbnailFormat.Png = 0 -> PowerSharp.Export.Xps.ThumbnailFormat
+PowerSharp.Export.Xps.XpsExport
+PowerSharp.Export.Xps.XpsExportException
+PowerSharp.Export.Xps.XpsExportException.XpsExportException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.Primitives.Diagnostics.DiagnosticLocation? location = null, System.Exception? innerException = null) -> void
+PowerSharp.Export.Xps.XpsExportOptions
+PowerSharp.Export.Xps.XpsExportOptions.<Clone>$() -> PowerSharp.Export.Xps.XpsExportOptions!
+PowerSharp.Export.Xps.XpsExportOptions.CoreProperties.get -> bool
+PowerSharp.Export.Xps.XpsExportOptions.CoreProperties.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.DocumentOutline.get -> bool
+PowerSharp.Export.Xps.XpsExportOptions.DocumentOutline.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.Equals(PowerSharp.Export.Xps.XpsExportOptions? other) -> bool
+PowerSharp.Export.Xps.XpsExportOptions.Fonts.get -> PowerSharp.Export.Xps.XpsFontOptions!
+PowerSharp.Export.Xps.XpsExportOptions.Fonts.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.Images.get -> PowerSharp.Export.Xps.XpsImageOptions!
+PowerSharp.Export.Xps.XpsExportOptions.Images.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.Layout.get -> PowerSharp.Rendering.PageLayoutOptions!
+PowerSharp.Export.Xps.XpsExportOptions.Layout.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Export.Xps.XpsExportOptions.Pages.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Export.Xps.XpsExportOptions.Rendering.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.ReuseSharedContent.get -> bool
+PowerSharp.Export.Xps.XpsExportOptions.ReuseSharedContent.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Xps.XpsExportOptions.Runtime.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.SlideFrame.get -> PowerSharp.Rendering.Export.SlideFrameStyle?
+PowerSharp.Export.Xps.XpsExportOptions.SlideFrame.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.Thumbnail.get -> PowerSharp.Export.Xps.XpsThumbnailOptions?
+PowerSharp.Export.Xps.XpsExportOptions.Thumbnail.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.Validate() -> void
+PowerSharp.Export.Xps.XpsExportOptions.Variant.get -> PowerSharp.Export.Xps.XpsVariant
+PowerSharp.Export.Xps.XpsExportOptions.Variant.init -> void
+PowerSharp.Export.Xps.XpsExportOptions.XpsExportOptions() -> void
+PowerSharp.Export.Xps.XpsExportOptions.ZipCompression.get -> System.IO.Compression.CompressionLevel
+PowerSharp.Export.Xps.XpsExportOptions.ZipCompression.init -> void
+PowerSharp.Export.Xps.XpsExportResult
+PowerSharp.Export.Xps.XpsExportResult.<Clone>$() -> PowerSharp.Export.Xps.XpsExportResult!
+PowerSharp.Export.Xps.XpsExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out PowerSharp.Export.Xps.XpsVariant Variant, out PowerSharp.Export.Xps.XpsExportStatistics! Statistics) -> void
+PowerSharp.Export.Xps.XpsExportResult.Equals(PowerSharp.Export.Xps.XpsExportResult? other) -> bool
+PowerSharp.Export.Xps.XpsExportResult.Statistics.get -> PowerSharp.Export.Xps.XpsExportStatistics!
+PowerSharp.Export.Xps.XpsExportResult.Statistics.init -> void
+PowerSharp.Export.Xps.XpsExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Xps.XpsExportResult.Summary.init -> void
+PowerSharp.Export.Xps.XpsExportResult.Variant.get -> PowerSharp.Export.Xps.XpsVariant
+PowerSharp.Export.Xps.XpsExportResult.Variant.init -> void
+PowerSharp.Export.Xps.XpsExportResult.XpsExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, PowerSharp.Export.Xps.XpsVariant Variant, PowerSharp.Export.Xps.XpsExportStatistics! Statistics) -> void
+PowerSharp.Export.Xps.XpsExportStatistics
+PowerSharp.Export.Xps.XpsExportStatistics.<Clone>$() -> PowerSharp.Export.Xps.XpsExportStatistics!
+PowerSharp.Export.Xps.XpsExportStatistics.Deconstruct(out int FontsEmbedded, out int FontsOutlined, out int Images, out int ImagesPassedThrough, out int RasterIslands, out long RasterIslandPixels, out int LinkElements, out int OutlineEntries, out int ResourceDictionaries) -> void
+PowerSharp.Export.Xps.XpsExportStatistics.Equals(PowerSharp.Export.Xps.XpsExportStatistics? other) -> bool
+PowerSharp.Export.Xps.XpsExportStatistics.FontsEmbedded.get -> int
+PowerSharp.Export.Xps.XpsExportStatistics.FontsEmbedded.init -> void
+PowerSharp.Export.Xps.XpsExportStatistics.FontsOutlined.get -> int
+PowerSharp.Export.Xps.XpsExportStatistics.FontsOutlined.init -> void
+PowerSharp.Export.Xps.XpsExportStatistics.Images.get -> int
+PowerSharp.Export.Xps.XpsExportStatistics.Images.init -> void
+PowerSharp.Export.Xps.XpsExportStatistics.ImagesPassedThrough.get -> int
+PowerSharp.Export.Xps.XpsExportStatistics.ImagesPassedThrough.init -> void
+PowerSharp.Export.Xps.XpsExportStatistics.LinkElements.get -> int
+PowerSharp.Export.Xps.XpsExportStatistics.LinkElements.init -> void
+PowerSharp.Export.Xps.XpsExportStatistics.OutlineEntries.get -> int
+PowerSharp.Export.Xps.XpsExportStatistics.OutlineEntries.init -> void
+PowerSharp.Export.Xps.XpsExportStatistics.RasterIslandPixels.get -> long
+PowerSharp.Export.Xps.XpsExportStatistics.RasterIslandPixels.init -> void
+PowerSharp.Export.Xps.XpsExportStatistics.RasterIslands.get -> int
+PowerSharp.Export.Xps.XpsExportStatistics.RasterIslands.init -> void
+PowerSharp.Export.Xps.XpsExportStatistics.ResourceDictionaries.get -> int
+PowerSharp.Export.Xps.XpsExportStatistics.ResourceDictionaries.init -> void
+PowerSharp.Export.Xps.XpsExportStatistics.XpsExportStatistics(int FontsEmbedded, int FontsOutlined, int Images, int ImagesPassedThrough, int RasterIslands, long RasterIslandPixels, int LinkElements, int OutlineEntries, int ResourceDictionaries) -> void
+PowerSharp.Export.Xps.XpsFontEmbedding
+PowerSharp.Export.Xps.XpsFontEmbedding.Full = 1 -> PowerSharp.Export.Xps.XpsFontEmbedding
+PowerSharp.Export.Xps.XpsFontEmbedding.Subset = 0 -> PowerSharp.Export.Xps.XpsFontEmbedding
+PowerSharp.Export.Xps.XpsFontOptions
+PowerSharp.Export.Xps.XpsFontOptions.<Clone>$() -> PowerSharp.Export.Xps.XpsFontOptions!
+PowerSharp.Export.Xps.XpsFontOptions.Embedding.get -> PowerSharp.Export.Xps.XpsFontEmbedding
+PowerSharp.Export.Xps.XpsFontOptions.Embedding.init -> void
+PowerSharp.Export.Xps.XpsFontOptions.Equals(PowerSharp.Export.Xps.XpsFontOptions? other) -> bool
+PowerSharp.Export.Xps.XpsFontOptions.Obfuscate.get -> bool
+PowerSharp.Export.Xps.XpsFontOptions.Obfuscate.init -> void
+PowerSharp.Export.Xps.XpsFontOptions.Restricted.get -> PowerSharp.Rendering.Export.RestrictedFontHandling
+PowerSharp.Export.Xps.XpsFontOptions.Restricted.init -> void
+PowerSharp.Export.Xps.XpsFontOptions.SyntheticBold.get -> PowerSharp.Export.Xps.XpsSyntheticBold
+PowerSharp.Export.Xps.XpsFontOptions.SyntheticBold.init -> void
+PowerSharp.Export.Xps.XpsFontOptions.Validate() -> void
+PowerSharp.Export.Xps.XpsFontOptions.XpsFontOptions() -> void
+PowerSharp.Export.Xps.XpsImageOptions
+PowerSharp.Export.Xps.XpsImageOptions.<Clone>$() -> PowerSharp.Export.Xps.XpsImageOptions!
+PowerSharp.Export.Xps.XpsImageOptions.Equals(PowerSharp.Export.Xps.XpsImageOptions? other) -> bool
+PowerSharp.Export.Xps.XpsImageOptions.JpegQuality.get -> int
+PowerSharp.Export.Xps.XpsImageOptions.JpegQuality.init -> void
+PowerSharp.Export.Xps.XpsImageOptions.MetafileRasterDpi.get -> float
+PowerSharp.Export.Xps.XpsImageOptions.MetafileRasterDpi.init -> void
+PowerSharp.Export.Xps.XpsImageOptions.MetafilesAsPng.get -> bool
+PowerSharp.Export.Xps.XpsImageOptions.MetafilesAsPng.init -> void
+PowerSharp.Export.Xps.XpsImageOptions.PassThroughJpeg.get -> bool
+PowerSharp.Export.Xps.XpsImageOptions.PassThroughJpeg.init -> void
+PowerSharp.Export.Xps.XpsImageOptions.RasterIslandDpi.get -> float
+PowerSharp.Export.Xps.XpsImageOptions.RasterIslandDpi.init -> void
+PowerSharp.Export.Xps.XpsImageOptions.SufficientResolution.get -> float?
+PowerSharp.Export.Xps.XpsImageOptions.SufficientResolution.init -> void
+PowerSharp.Export.Xps.XpsImageOptions.Validate() -> void
+PowerSharp.Export.Xps.XpsImageOptions.XpsImageOptions() -> void
+PowerSharp.Export.Xps.XpsPageExporter
+PowerSharp.Export.Xps.XpsPageExporter.Export(PowerSharp.Presentation! presentation, System.IO.Stream! output) -> void
+PowerSharp.Export.Xps.XpsPageExporter.ExportAsync(PowerSharp.Presentation! presentation, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Export.Xps.XpsPageExporter.Format.get -> string!
+PowerSharp.Export.Xps.XpsPageExporter.XpsPageExporter(PowerSharp.Export.Xps.XpsExportOptions? options = null) -> void
+PowerSharp.Export.Xps.XpsSyntheticBold
+PowerSharp.Export.Xps.XpsSyntheticBold.GlyphsWithOutlineStroke = 0 -> PowerSharp.Export.Xps.XpsSyntheticBold
+PowerSharp.Export.Xps.XpsSyntheticBold.StyleSimulation = 1 -> PowerSharp.Export.Xps.XpsSyntheticBold
+PowerSharp.Export.Xps.XpsThumbnailOptions
+PowerSharp.Export.Xps.XpsThumbnailOptions.<Clone>$() -> PowerSharp.Export.Xps.XpsThumbnailOptions!
+PowerSharp.Export.Xps.XpsThumbnailOptions.Deconstruct(out int MaxLongEdge, out PowerSharp.Export.Xps.ThumbnailFormat Format) -> void
+PowerSharp.Export.Xps.XpsThumbnailOptions.Equals(PowerSharp.Export.Xps.XpsThumbnailOptions? other) -> bool
+PowerSharp.Export.Xps.XpsThumbnailOptions.Format.get -> PowerSharp.Export.Xps.ThumbnailFormat
+PowerSharp.Export.Xps.XpsThumbnailOptions.Format.init -> void
+PowerSharp.Export.Xps.XpsThumbnailOptions.MaxLongEdge.get -> int
+PowerSharp.Export.Xps.XpsThumbnailOptions.MaxLongEdge.init -> void
+PowerSharp.Export.Xps.XpsThumbnailOptions.Validate() -> void
+PowerSharp.Export.Xps.XpsThumbnailOptions.XpsThumbnailOptions(int MaxLongEdge = 256, PowerSharp.Export.Xps.ThumbnailFormat Format = PowerSharp.Export.Xps.ThumbnailFormat.Png) -> void
+static PowerSharp.Export.Xps.XpsExport.SaveAsXps(this PowerSharp.Presentation! presentation, string! path, PowerSharp.Export.Xps.XpsExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Xps.XpsExportResult!
+static PowerSharp.Export.Xps.XpsExport.SaveAsXps(this PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Export.Xps.XpsExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Xps.XpsExportResult!
+static PowerSharp.Export.Xps.XpsExport.SaveAsXpsAsync(this PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Export.Xps.XpsExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Export.Xps.XpsExportResult!>
+static PowerSharp.Export.Xps.XpsExportOptions.operator !=(PowerSharp.Export.Xps.XpsExportOptions? left, PowerSharp.Export.Xps.XpsExportOptions? right) -> bool
+static PowerSharp.Export.Xps.XpsExportOptions.operator ==(PowerSharp.Export.Xps.XpsExportOptions? left, PowerSharp.Export.Xps.XpsExportOptions? right) -> bool
+static PowerSharp.Export.Xps.XpsExportResult.operator !=(PowerSharp.Export.Xps.XpsExportResult? left, PowerSharp.Export.Xps.XpsExportResult? right) -> bool
+static PowerSharp.Export.Xps.XpsExportResult.operator ==(PowerSharp.Export.Xps.XpsExportResult? left, PowerSharp.Export.Xps.XpsExportResult? right) -> bool
+static PowerSharp.Export.Xps.XpsExportStatistics.operator !=(PowerSharp.Export.Xps.XpsExportStatistics? left, PowerSharp.Export.Xps.XpsExportStatistics? right) -> bool
+static PowerSharp.Export.Xps.XpsExportStatistics.operator ==(PowerSharp.Export.Xps.XpsExportStatistics? left, PowerSharp.Export.Xps.XpsExportStatistics? right) -> bool
+static PowerSharp.Export.Xps.XpsFontOptions.operator !=(PowerSharp.Export.Xps.XpsFontOptions? left, PowerSharp.Export.Xps.XpsFontOptions? right) -> bool
+static PowerSharp.Export.Xps.XpsFontOptions.operator ==(PowerSharp.Export.Xps.XpsFontOptions? left, PowerSharp.Export.Xps.XpsFontOptions? right) -> bool
+static PowerSharp.Export.Xps.XpsImageOptions.operator !=(PowerSharp.Export.Xps.XpsImageOptions? left, PowerSharp.Export.Xps.XpsImageOptions? right) -> bool
+static PowerSharp.Export.Xps.XpsImageOptions.operator ==(PowerSharp.Export.Xps.XpsImageOptions? left, PowerSharp.Export.Xps.XpsImageOptions? right) -> bool
+static PowerSharp.Export.Xps.XpsThumbnailOptions.operator !=(PowerSharp.Export.Xps.XpsThumbnailOptions? left, PowerSharp.Export.Xps.XpsThumbnailOptions? right) -> bool
+static PowerSharp.Export.Xps.XpsThumbnailOptions.operator ==(PowerSharp.Export.Xps.XpsThumbnailOptions? left, PowerSharp.Export.Xps.XpsThumbnailOptions? right) -> bool

@@ -147,6 +147,7 @@ internal sealed class SvgPageEmitter
     private readonly SvgLayerWriter _layers;
     private readonly bool _splitRectGradients;
     private readonly SvgImagePlacementWriter? _imageWriter;
+    private readonly bool _vectorMasks;
     private readonly Dictionary<PatternPaint, string?> _tilePatterns = [];
     private readonly Dictionary<MaskKey, SvgMaskResult> _masks = [];
     private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
@@ -182,6 +183,7 @@ internal sealed class SvgPageEmitter
     /// The part of the space of the sub-list that is seen, for an emitter that writes a sub-list (<see cref="EmitSubList"/>): the tile of a pattern, or the region of a soft mask. The region of a soft mask is this region seen from the layer (FR-SVG-042);
     /// <see cref="EmitPage"/> sets it to the page. <see langword="null"/> when the placement of the content is not known, which makes a soft mask throw <see cref="NotSupportedException"/>.
     /// </param>
+    /// <param name="vectorMasks"><see langword="false"/> (the <c>Simple</c> preset) when soft masks need raster islands.</param>
     /// <exception cref="ArgumentNullException"><paramref name="body"/> or <paramref name="definitions"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="body"/> is sealed or already holds markup.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="hairlineWidth"/> is not positive and finite, or <paramref name="profile"/> is not defined.</exception>
@@ -199,7 +201,8 @@ internal sealed class SvgPageEmitter
         Func<Shape, bool>? hostsText = null,
         bool splitRectGradients = true,
         SvgImagePlacementWriter? imageWriter = null,
-        SvgRegion? visibleRegion = null)
+        SvgRegion? visibleRegion = null,
+        bool vectorMasks = true)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(definitions);
@@ -232,6 +235,7 @@ internal sealed class SvgPageEmitter
         _splitRectGradients = splitRectGradients;
         _imageWriter = imageWriter;
         _visible = visibleRegion;
+        _vectorMasks = vectorMasks;
     }
 
     private enum ScopeKind : byte
@@ -568,7 +572,7 @@ internal sealed class SvgPageEmitter
     private SvgPageBuffer? DefineSubList(DisplayList page, SubListId id, int depth, CancellationToken ct)
     {
         var buffer = new SvgPageBuffer(_body.CoordinateDecimals);
-        var emitter = new SvgPageEmitter(buffer, _definitions, _accessibility, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter);
+        var emitter = new SvgPageEmitter(buffer, _definitions, _accessibility, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, vectorMasks: _vectorMasks);
         _ = buffer.StartElement("g");
         emitter.EmitSubList(page, id, depth, ct);
         return buffer.OperationCount == 1 ? null : buffer.EndElement();
@@ -627,6 +631,11 @@ internal sealed class SvgPageEmitter
     // of its own, which writes into the mask: no accessibility groups, no shape callbacks, a fresh transform stack, and the region as what is visible. Equal masks in equal regions are drawn once.
     private SvgMaskResult DefineMask(SoftMask mask, int depth, CancellationToken ct)
     {
+        if (!_vectorMasks)
+        {
+            throw NotYet("A soft mask under the Simple preset", "raster islands (T29.05.03)");
+        }
+
         if (_visible is not { } visible)
         {
             throw NotYet("A soft mask in content whose placement on the page is not known", "the placement of the shared sub-lists that hold it (FR-SVG-042, FR-SVG-033)");
@@ -653,7 +662,7 @@ internal sealed class SvgPageEmitter
         }
 
         var content = new SvgPageBuffer(_body.CoordinateDecimals);
-        var emitter = new SvgPageEmitter(content, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: region);
+        var emitter = new SvgPageEmitter(content, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: region, vectorMasks: _vectorMasks);
         emitter.EmitSubList(_page!, mask.SubList, depth + 1, ct);
         SvgMaskResult result = SvgMaskWriter.Define(_definitions, _profile, mask, region, content);
         _masks.Add(key, result);
@@ -1125,7 +1134,7 @@ internal sealed class SvgPageEmitter
         var buffer = new SvgPageBuffer(_body.CoordinateDecimals);
         SvgTileGrid grid = SvgPatternWriter.GridOf(paint);
         var tileRegion = new SvgRegion(grid.OriginX, grid.OriginY, grid.OriginX + grid.TileWidth, grid.OriginY + grid.TileHeight);
-        var emitter = new SvgPageEmitter(buffer, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: tileRegion);
+        var emitter = new SvgPageEmitter(buffer, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: tileRegion, vectorMasks: _vectorMasks);
         SvgOpenTilePattern open = SvgPatternWriter.BeginTilePattern(buffer, grid, paint.Transform);
         emitter.EmitSubList(page, tile, depth + 1, ct);
         string? id = SvgPatternWriter.EndTilePattern(_definitions, open);

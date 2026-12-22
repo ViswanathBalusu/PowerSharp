@@ -669,3 +669,7 @@ static PowerSharp.Rendering.RenderingLayoutServices.Default.get -> PowerSharp.Fo
 PowerSharp.Rendering.RenderSession.ImageMaterializer.get -> PowerSharp.Graphics.Images.IImageMaterializer!
 PowerSharp.Rendering.RenderOptions.DisableLineEndCropping.get -> bool
 PowerSharp.Rendering.RenderOptions.DisableLineEndCropping.init -> void
+PowerSharp.Rendering.Export.RestrictedFontHandling
+PowerSharp.Rendering.Export.RestrictedFontHandling.Error = 2 -> PowerSharp.Rendering.Export.RestrictedFontHandling
+PowerSharp.Rendering.Export.RestrictedFontHandling.Outline = 0 -> PowerSharp.Rendering.Export.RestrictedFontHandling
+PowerSharp.Rendering.Export.RestrictedFontHandling.Raster = 1 -> PowerSharp.Rendering.Export.RestrictedFontHandling

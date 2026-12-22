@@ -11,4 +11,9 @@
     <ProjectReference Include="..\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Page building and byte counting that the SVG and XPS exporters share. -->
+    <Compile Include="..\PowerSharp.Export.Svg\Shared\ExportSupport.cs" Link="Shared\ExportSupport.cs" />
+  </ItemGroup>
+
 </Project>

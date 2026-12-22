@@ -152,6 +152,15 @@ internal sealed class SvgXmlWriter : IDisposable
     /// <summary>Gets the number of characters that were removed because XML 1.0 does not allow them.</summary>
     public int RemovedCharacters => _removedCharacters;
 
+    /// <summary>Gets the number of elements started.</summary>
+    public int Elements { get; private set; }
+
+    /// <summary>Gets the number of gradient elements started.</summary>
+    public int Gradients { get; private set; }
+
+    /// <summary>Gets the number of filter elements started.</summary>
+    public int Filters { get; private set; }
+
     /// <summary>Removes the characters that XML 1.0 does not allow (section 2.2, production Char) from a text.</summary>
     /// <param name="text">The text.</param>
     /// <param name="removed">The number of UTF-16 code units that were removed.</param>
@@ -193,6 +202,16 @@ internal sealed class SvgXmlWriter : IDisposable
     public SvgXmlWriter StartElement(string name, string? defaultNamespace = null)
     {
         ArgumentNullException.ThrowIfNull(name);
+        Elements++;
+        if (name is "linearGradient" or "radialGradient")
+        {
+            Gradients++;
+        }
+        else if (name is "filter")
+        {
+            Filters++;
+        }
+
         int colon = name.IndexOf(':', StringComparison.Ordinal);
         if (colon >= 0)
         {

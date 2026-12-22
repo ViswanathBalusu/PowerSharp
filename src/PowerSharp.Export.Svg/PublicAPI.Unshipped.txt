@@ -83,3 +83,238 @@ PowerSharp.Export.Svg.SvgEvent.OnScroll = 14 -> PowerSharp.Export.Svg.SvgEvent
 PowerSharp.Export.Svg.SvgEvent.OnUnload = 10 -> PowerSharp.Export.Svg.SvgEvent
 PowerSharp.Export.Svg.SvgEvent.OnZoom = 15 -> PowerSharp.Export.Svg.SvgEvent
 PowerSharp.Export.Svg.SvgShapeContext.SetEventHandler(PowerSharp.Export.Svg.SvgEvent svgEvent, string! script) -> void
+abstract PowerSharp.Export.Svg.SlideImageFormat.<Clone>$() -> PowerSharp.Export.Svg.SlideImageFormat!
+override PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.<Clone>$() -> PowerSharp.Export.Svg.SlideImageFormat.BitmapImage!
+override PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.GetHashCode() -> int
+override PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.ToString() -> string!
+override PowerSharp.Export.Svg.SlideImageFormat.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SlideImageFormat.GetHashCode() -> int
+override PowerSharp.Export.Svg.SlideImageFormat.SvgImage.<Clone>$() -> PowerSharp.Export.Svg.SlideImageFormat.SvgImage!
+override PowerSharp.Export.Svg.SlideImageFormat.SvgImage.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SlideImageFormat.SvgImage.GetHashCode() -> int
+override PowerSharp.Export.Svg.SlideImageFormat.SvgImage.ToString() -> string!
+override PowerSharp.Export.Svg.SlideImageFormat.ToString() -> string!
+override PowerSharp.Export.Svg.SvgDeckExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgDeckExportResult.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgDeckExportResult.ToString() -> string!
+override PowerSharp.Export.Svg.SvgDeckOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgDeckOptions.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgDeckOptions.ToString() -> string!
+override PowerSharp.Export.Svg.SvgExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgExportOptions.ToString() -> string!
+override PowerSharp.Export.Svg.SvgExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgExportResult.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgExportResult.ToString() -> string!
+override PowerSharp.Export.Svg.SvgExportStatistics.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgExportStatistics.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgExportStatistics.ToString() -> string!
+override PowerSharp.Export.Svg.SvgResource.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgResource.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgResource.ToString() -> string!
+override PowerSharp.Export.Svg.SvgShapeExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Svg.SvgShapeExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Svg.SvgShapeExportOptions.ToString() -> string!
+override sealed PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.Equals(PowerSharp.Export.Svg.SlideImageFormat? other) -> bool
+override sealed PowerSharp.Export.Svg.SlideImageFormat.SvgImage.Equals(PowerSharp.Export.Svg.SlideImageFormat? other) -> bool
+PowerSharp.Export.Svg.SlideImageFormat
+PowerSharp.Export.Svg.SlideImageFormat.BitmapImage
+PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.Equals(PowerSharp.Export.Svg.SlideImageFormat.BitmapImage? other) -> bool
+PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.Format.get -> PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.Scale.get -> float
+PowerSharp.Export.Svg.SlideImageFormat.SlideImageFormat(PowerSharp.Export.Svg.SlideImageFormat! original) -> void
+PowerSharp.Export.Svg.SlideImageFormat.SvgImage
+PowerSharp.Export.Svg.SlideImageFormat.SvgImage.Equals(PowerSharp.Export.Svg.SlideImageFormat.SvgImage? other) -> bool
+PowerSharp.Export.Svg.SlideImageFormat.SvgImage.Options.get -> PowerSharp.Export.Svg.SvgExportOptions!
+PowerSharp.Export.Svg.SvgDeckExportResult
+PowerSharp.Export.Svg.SvgDeckExportResult.<Clone>$() -> PowerSharp.Export.Svg.SvgDeckExportResult!
+PowerSharp.Export.Svg.SvgDeckExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out System.Collections.Generic.IReadOnlyList<string!>! Files) -> void
+PowerSharp.Export.Svg.SvgDeckExportResult.Equals(PowerSharp.Export.Svg.SvgDeckExportResult? other) -> bool
+PowerSharp.Export.Svg.SvgDeckExportResult.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Svg.SvgDeckExportResult.Files.init -> void
+PowerSharp.Export.Svg.SvgDeckExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Svg.SvgDeckExportResult.Summary.init -> void
+PowerSharp.Export.Svg.SvgDeckExportResult.SvgDeckExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, System.Collections.Generic.IReadOnlyList<string!>! Files) -> void
+PowerSharp.Export.Svg.SvgDeckOptions
+PowerSharp.Export.Svg.SvgDeckOptions.<Clone>$() -> PowerSharp.Export.Svg.SvgDeckOptions!
+PowerSharp.Export.Svg.SvgDeckOptions.Equals(PowerSharp.Export.Svg.SvgDeckOptions? other) -> bool
+PowerSharp.Export.Svg.SvgDeckOptions.FileNamePattern.get -> string!
+PowerSharp.Export.Svg.SvgDeckOptions.FileNamePattern.init -> void
+PowerSharp.Export.Svg.SvgDeckOptions.Layout.get -> PowerSharp.Rendering.PageLayoutOptions!
+PowerSharp.Export.Svg.SvgDeckOptions.Layout.init -> void
+PowerSharp.Export.Svg.SvgDeckOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Export.Svg.SvgDeckOptions.Pages.init -> void
+PowerSharp.Export.Svg.SvgDeckOptions.SharedResources.get -> bool
+PowerSharp.Export.Svg.SvgDeckOptions.SharedResources.init -> void
+PowerSharp.Export.Svg.SvgDeckOptions.Svg.get -> PowerSharp.Export.Svg.SvgExportOptions!
+PowerSharp.Export.Svg.SvgDeckOptions.Svg.init -> void
+PowerSharp.Export.Svg.SvgDeckOptions.SvgDeckOptions() -> void
+PowerSharp.Export.Svg.SvgDeckOptions.Validate() -> void
+PowerSharp.Export.Svg.SvgEffectsMode
+PowerSharp.Export.Svg.SvgEffectsMode.Drop = 2 -> PowerSharp.Export.Svg.SvgEffectsMode
+PowerSharp.Export.Svg.SvgEffectsMode.Filters = 0 -> PowerSharp.Export.Svg.SvgEffectsMode
+PowerSharp.Export.Svg.SvgEffectsMode.RasterIslands = 1 -> PowerSharp.Export.Svg.SvgEffectsMode
+PowerSharp.Export.Svg.SvgExport
+PowerSharp.Export.Svg.SvgExportOptions
+PowerSharp.Export.Svg.SvgExportOptions.<Clone>$() -> PowerSharp.Export.Svg.SvgExportOptions!
+PowerSharp.Export.Svg.SvgExportOptions.Accessibility.get -> bool
+PowerSharp.Export.Svg.SvgExportOptions.Accessibility.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.AllowEventAttributes.get -> bool
+PowerSharp.Export.Svg.SvgExportOptions.AllowEventAttributes.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Callbacks.get -> PowerSharp.Export.Svg.SvgCallbacks?
+PowerSharp.Export.Svg.SvgExportOptions.Callbacks.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.CoordinateDecimals.get -> int
+PowerSharp.Export.Svg.SvgExportOptions.CoordinateDecimals.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.DeleteCroppedAreas.get -> bool
+PowerSharp.Export.Svg.SvgExportOptions.DeleteCroppedAreas.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Effects.get -> PowerSharp.Export.Svg.SvgEffectsMode
+PowerSharp.Export.Svg.SvgExportOptions.Effects.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Equals(PowerSharp.Export.Svg.SvgExportOptions? other) -> bool
+PowerSharp.Export.Svg.SvgExportOptions.Fonts.get -> PowerSharp.Export.Svg.SvgFontMode
+PowerSharp.Export.Svg.SvgExportOptions.Fonts.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.IdPrefix.get -> string!
+PowerSharp.Export.Svg.SvgExportOptions.IdPrefix.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Images.get -> PowerSharp.Export.Svg.SvgResourceMode
+PowerSharp.Export.Svg.SvgExportOptions.Images.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.JpegQuality.get -> int
+PowerSharp.Export.Svg.SvgExportOptions.JpegQuality.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.MetafileRasterDpi.get -> float
+PowerSharp.Export.Svg.SvgExportOptions.MetafileRasterDpi.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.MetafilesAsImages.get -> bool
+PowerSharp.Export.Svg.SvgExportOptions.MetafilesAsImages.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Profile.get -> PowerSharp.Export.Svg.SvgProfile
+PowerSharp.Export.Svg.SvgExportOptions.Profile.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.RasterIslandDpi.get -> float
+PowerSharp.Export.Svg.SvgExportOptions.RasterIslandDpi.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Export.Svg.SvgExportOptions.Rendering.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Resources.get -> PowerSharp.Rendering.Export.IExportOutput?
+PowerSharp.Export.Svg.SvgExportOptions.Resources.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.ResourceUrl.get -> System.Func<PowerSharp.Export.Svg.SvgResource!, string!>?
+PowerSharp.Export.Svg.SvgExportOptions.ResourceUrl.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Responsive.get -> bool
+PowerSharp.Export.Svg.SvgExportOptions.Responsive.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Svg.SvgExportOptions.Runtime.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.ShapeExport.get -> PowerSharp.Export.Svg.SvgShapeExportOptions!
+PowerSharp.Export.Svg.SvgExportOptions.ShapeExport.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Size.get -> PowerSharp.Export.Svg.SvgSizing!
+PowerSharp.Export.Svg.SvgExportOptions.Size.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.SplitRectGradients.get -> bool
+PowerSharp.Export.Svg.SvgExportOptions.SplitRectGradients.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.SufficientResolution.get -> float?
+PowerSharp.Export.Svg.SvgExportOptions.SufficientResolution.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.SvgExportOptions() -> void
+PowerSharp.Export.Svg.SvgExportOptions.Text.get -> PowerSharp.Export.Svg.SvgTextMode
+PowerSharp.Export.Svg.SvgExportOptions.Text.init -> void
+PowerSharp.Export.Svg.SvgExportOptions.Validate() -> void
+PowerSharp.Export.Svg.SvgExportResult
+PowerSharp.Export.Svg.SvgExportResult.<Clone>$() -> PowerSharp.Export.Svg.SvgExportResult!
+PowerSharp.Export.Svg.SvgExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out string? Id, out PowerSharp.Export.Svg.SvgExportStatistics! Statistics) -> void
+PowerSharp.Export.Svg.SvgExportResult.Equals(PowerSharp.Export.Svg.SvgExportResult? other) -> bool
+PowerSharp.Export.Svg.SvgExportResult.Id.get -> string?
+PowerSharp.Export.Svg.SvgExportResult.Id.init -> void
+PowerSharp.Export.Svg.SvgExportResult.Statistics.get -> PowerSharp.Export.Svg.SvgExportStatistics!
+PowerSharp.Export.Svg.SvgExportResult.Statistics.init -> void
+PowerSharp.Export.Svg.SvgExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Svg.SvgExportResult.Summary.init -> void
+PowerSharp.Export.Svg.SvgExportResult.SvgExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, string? Id, PowerSharp.Export.Svg.SvgExportStatistics! Statistics) -> void
+PowerSharp.Export.Svg.SvgExportStatistics
+PowerSharp.Export.Svg.SvgExportStatistics.<Clone>$() -> PowerSharp.Export.Svg.SvgExportStatistics!
+PowerSharp.Export.Svg.SvgExportStatistics.Deconstruct(out int Elements, out int Gradients, out int Filters, out int RasterIslands, out int ImagesEmbedded, out int ImagesExternal, out int FontsEmbedded, out int OutlinedRuns, out int EventHandlersWritten, out int EventHandlersDropped) -> void
+PowerSharp.Export.Svg.SvgExportStatistics.Elements.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.Elements.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.Equals(PowerSharp.Export.Svg.SvgExportStatistics? other) -> bool
+PowerSharp.Export.Svg.SvgExportStatistics.EventHandlersDropped.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.EventHandlersDropped.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.EventHandlersWritten.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.EventHandlersWritten.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.Filters.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.Filters.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.FontsEmbedded.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.FontsEmbedded.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.Gradients.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.Gradients.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.ImagesEmbedded.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.ImagesEmbedded.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.ImagesExternal.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.ImagesExternal.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.OutlinedRuns.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.OutlinedRuns.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.RasterIslands.get -> int
+PowerSharp.Export.Svg.SvgExportStatistics.RasterIslands.init -> void
+PowerSharp.Export.Svg.SvgExportStatistics.SvgExportStatistics(int Elements, int Gradients, int Filters, int RasterIslands, int ImagesEmbedded, int ImagesExternal, int FontsEmbedded, int OutlinedRuns, int EventHandlersWritten, int EventHandlersDropped) -> void
+PowerSharp.Export.Svg.SvgFontMode
+PowerSharp.Export.Svg.SvgFontMode.EmbedWoff = 1 -> PowerSharp.Export.Svg.SvgFontMode
+PowerSharp.Export.Svg.SvgFontMode.EmbedWoff2 = 0 -> PowerSharp.Export.Svg.SvgFontMode
+PowerSharp.Export.Svg.SvgFontMode.Link = 2 -> PowerSharp.Export.Svg.SvgFontMode
+PowerSharp.Export.Svg.SvgFontMode.SystemOnly = 3 -> PowerSharp.Export.Svg.SvgFontMode
+PowerSharp.Export.Svg.SvgPageExporter
+PowerSharp.Export.Svg.SvgPageExporter.Export(PowerSharp.Presentation! presentation, System.IO.Stream! output) -> void
+PowerSharp.Export.Svg.SvgPageExporter.ExportAsync(PowerSharp.Presentation! presentation, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Export.Svg.SvgPageExporter.Format.get -> string!
+PowerSharp.Export.Svg.SvgPageExporter.SvgPageExporter(PowerSharp.Export.Svg.SvgExportOptions? options = null, int slidePosition = 1) -> void
+PowerSharp.Export.Svg.SvgResource
+PowerSharp.Export.Svg.SvgResource.<Clone>$() -> PowerSharp.Export.Svg.SvgResource!
+PowerSharp.Export.Svg.SvgResource.Content.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Export.Svg.SvgResource.Content.init -> void
+PowerSharp.Export.Svg.SvgResource.Deconstruct(out PowerSharp.Export.Svg.SvgResourceKind Kind, out string! SuggestedPath, out string! MediaType, out PowerSharp.Primitives.Blobs.BlobId Content) -> void
+PowerSharp.Export.Svg.SvgResource.Equals(PowerSharp.Export.Svg.SvgResource? other) -> bool
+PowerSharp.Export.Svg.SvgResource.Kind.get -> PowerSharp.Export.Svg.SvgResourceKind
+PowerSharp.Export.Svg.SvgResource.Kind.init -> void
+PowerSharp.Export.Svg.SvgResource.MediaType.get -> string!
+PowerSharp.Export.Svg.SvgResource.MediaType.init -> void
+PowerSharp.Export.Svg.SvgResource.SuggestedPath.get -> string!
+PowerSharp.Export.Svg.SvgResource.SuggestedPath.init -> void
+PowerSharp.Export.Svg.SvgResource.SvgResource(PowerSharp.Export.Svg.SvgResourceKind Kind, string! SuggestedPath, string! MediaType, PowerSharp.Primitives.Blobs.BlobId Content) -> void
+PowerSharp.Export.Svg.SvgResourceKind
+PowerSharp.Export.Svg.SvgResourceKind.Font = 1 -> PowerSharp.Export.Svg.SvgResourceKind
+PowerSharp.Export.Svg.SvgResourceKind.Image = 0 -> PowerSharp.Export.Svg.SvgResourceKind
+PowerSharp.Export.Svg.SvgResourceMode
+PowerSharp.Export.Svg.SvgResourceMode.DataUri = 0 -> PowerSharp.Export.Svg.SvgResourceMode
+PowerSharp.Export.Svg.SvgResourceMode.External = 1 -> PowerSharp.Export.Svg.SvgResourceMode
+PowerSharp.Export.Svg.SvgShapeExportOptions
+PowerSharp.Export.Svg.SvgShapeExportOptions.<Clone>$() -> PowerSharp.Export.Svg.SvgShapeExportOptions!
+PowerSharp.Export.Svg.SvgShapeExportOptions.Deconstruct(out bool UseFrameSize, out bool UseFrameRotation) -> void
+PowerSharp.Export.Svg.SvgShapeExportOptions.Equals(PowerSharp.Export.Svg.SvgShapeExportOptions? other) -> bool
+PowerSharp.Export.Svg.SvgShapeExportOptions.SvgShapeExportOptions(bool UseFrameSize = false, bool UseFrameRotation = true) -> void
+PowerSharp.Export.Svg.SvgShapeExportOptions.UseFrameRotation.get -> bool
+PowerSharp.Export.Svg.SvgShapeExportOptions.UseFrameRotation.init -> void
+PowerSharp.Export.Svg.SvgShapeExportOptions.UseFrameSize.get -> bool
+PowerSharp.Export.Svg.SvgShapeExportOptions.UseFrameSize.init -> void
+PowerSharp.Export.Svg.SvgTextMode
+PowerSharp.Export.Svg.SvgTextMode.Outlines = 1 -> PowerSharp.Export.Svg.SvgTextMode
+PowerSharp.Export.Svg.SvgTextMode.Text = 0 -> PowerSharp.Export.Svg.SvgTextMode
+static PowerSharp.Export.Svg.SlideImageFormat.Bitmap(float scale = 1, PowerSharp.Rendering.Raster.RasterFormat format = PowerSharp.Rendering.Raster.RasterFormat.Png) -> PowerSharp.Export.Svg.SlideImageFormat!
+static PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.operator !=(PowerSharp.Export.Svg.SlideImageFormat.BitmapImage? left, PowerSharp.Export.Svg.SlideImageFormat.BitmapImage? right) -> bool
+static PowerSharp.Export.Svg.SlideImageFormat.BitmapImage.operator ==(PowerSharp.Export.Svg.SlideImageFormat.BitmapImage? left, PowerSharp.Export.Svg.SlideImageFormat.BitmapImage? right) -> bool
+static PowerSharp.Export.Svg.SlideImageFormat.operator !=(PowerSharp.Export.Svg.SlideImageFormat? left, PowerSharp.Export.Svg.SlideImageFormat? right) -> bool
+static PowerSharp.Export.Svg.SlideImageFormat.operator ==(PowerSharp.Export.Svg.SlideImageFormat? left, PowerSharp.Export.Svg.SlideImageFormat? right) -> bool
+static PowerSharp.Export.Svg.SlideImageFormat.Svg(PowerSharp.Export.Svg.SvgExportOptions? options = null) -> PowerSharp.Export.Svg.SlideImageFormat!
+static PowerSharp.Export.Svg.SlideImageFormat.SvgImage.operator !=(PowerSharp.Export.Svg.SlideImageFormat.SvgImage? left, PowerSharp.Export.Svg.SlideImageFormat.SvgImage? right) -> bool
+static PowerSharp.Export.Svg.SlideImageFormat.SvgImage.operator ==(PowerSharp.Export.Svg.SlideImageFormat.SvgImage? left, PowerSharp.Export.Svg.SlideImageFormat.SvgImage? right) -> bool
+static PowerSharp.Export.Svg.SvgDeckExportResult.operator !=(PowerSharp.Export.Svg.SvgDeckExportResult? left, PowerSharp.Export.Svg.SvgDeckExportResult? right) -> bool
+static PowerSharp.Export.Svg.SvgDeckExportResult.operator ==(PowerSharp.Export.Svg.SvgDeckExportResult? left, PowerSharp.Export.Svg.SvgDeckExportResult? right) -> bool
+static PowerSharp.Export.Svg.SvgDeckOptions.operator !=(PowerSharp.Export.Svg.SvgDeckOptions? left, PowerSharp.Export.Svg.SvgDeckOptions? right) -> bool
+static PowerSharp.Export.Svg.SvgDeckOptions.operator ==(PowerSharp.Export.Svg.SvgDeckOptions? left, PowerSharp.Export.Svg.SvgDeckOptions? right) -> bool
+static PowerSharp.Export.Svg.SvgExport.SaveAsSvg(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Export.Svg.SvgDeckOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Svg.SvgDeckExportResult!
+static PowerSharp.Export.Svg.SvgExport.SaveAsSvg(this PowerSharp.Shapes.Shape! shape, System.IO.Stream! output, PowerSharp.Export.Svg.SvgExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Svg.SvgExportResult!
+static PowerSharp.Export.Svg.SvgExport.SaveAsSvg(this PowerSharp.Slide! slide, System.IO.Stream! output, PowerSharp.Export.Svg.SvgExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Svg.SvgExportResult!
+static PowerSharp.Export.Svg.SvgExport.ToSvgString(this PowerSharp.Slide! slide, PowerSharp.Export.Svg.SvgExportOptions? options = null) -> string!
+static PowerSharp.Export.Svg.SvgExportOptions.Default.get -> PowerSharp.Export.Svg.SvgExportOptions!
+static PowerSharp.Export.Svg.SvgExportOptions.operator !=(PowerSharp.Export.Svg.SvgExportOptions? left, PowerSharp.Export.Svg.SvgExportOptions? right) -> bool
+static PowerSharp.Export.Svg.SvgExportOptions.operator ==(PowerSharp.Export.Svg.SvgExportOptions? left, PowerSharp.Export.Svg.SvgExportOptions? right) -> bool
+static PowerSharp.Export.Svg.SvgExportOptions.Simple.get -> PowerSharp.Export.Svg.SvgExportOptions!
+static PowerSharp.Export.Svg.SvgExportOptions.Wysiwyg.get -> PowerSharp.Export.Svg.SvgExportOptions!
+static PowerSharp.Export.Svg.SvgExportResult.operator !=(PowerSharp.Export.Svg.SvgExportResult? left, PowerSharp.Export.Svg.SvgExportResult? right) -> bool
+static PowerSharp.Export.Svg.SvgExportResult.operator ==(PowerSharp.Export.Svg.SvgExportResult? left, PowerSharp.Export.Svg.SvgExportResult? right) -> bool
+static PowerSharp.Export.Svg.SvgExportStatistics.operator !=(PowerSharp.Export.Svg.SvgExportStatistics? left, PowerSharp.Export.Svg.SvgExportStatistics? right) -> bool
+static PowerSharp.Export.Svg.SvgExportStatistics.operator ==(PowerSharp.Export.Svg.SvgExportStatistics? left, PowerSharp.Export.Svg.SvgExportStatistics? right) -> bool
+static PowerSharp.Export.Svg.SvgResource.operator !=(PowerSharp.Export.Svg.SvgResource? left, PowerSharp.Export.Svg.SvgResource? right) -> bool
+static PowerSharp.Export.Svg.SvgResource.operator ==(PowerSharp.Export.Svg.SvgResource? left, PowerSharp.Export.Svg.SvgResource? right) -> bool
+static PowerSharp.Export.Svg.SvgShapeExportOptions.operator !=(PowerSharp.Export.Svg.SvgShapeExportOptions? left, PowerSharp.Export.Svg.SvgShapeExportOptions? right) -> bool
+static PowerSharp.Export.Svg.SvgShapeExportOptions.operator ==(PowerSharp.Export.Svg.SvgShapeExportOptions? left, PowerSharp.Export.Svg.SvgShapeExportOptions? right) -> bool
+virtual PowerSharp.Export.Svg.SlideImageFormat.EqualityContract.get -> System.Type!
+virtual PowerSharp.Export.Svg.SlideImageFormat.Equals(PowerSharp.Export.Svg.SlideImageFormat? other) -> bool
+virtual PowerSharp.Export.Svg.SlideImageFormat.PrintMembers(System.Text.StringBuilder! builder) -> bool

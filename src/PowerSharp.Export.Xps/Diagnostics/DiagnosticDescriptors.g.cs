@@ -101,4 +101,13 @@ internal static partial class DiagnosticDescriptors
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Subsetting failed; font embedded in full."),
         "ps2810");
+
+    /// <summary>PS2811 info: The XPS option {option} is not written by this version.</summary>
+    public static readonly DiagnosticDescriptor XpsFeatureNotWritten = new(
+        DiagnosticCode.Parse("PS2811"),
+        "XpsFeatureNotWritten",
+        DiagnosticSeverity.Info,
+        DiagnosticCategory.MinorFormattingLoss,
+        CompositeFormatTemplate.Parse("The XPS option {option} is not written by this version."),
+        "ps2811");
 }

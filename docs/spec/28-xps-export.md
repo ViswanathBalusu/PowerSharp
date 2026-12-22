@@ -371,6 +371,7 @@ Natural size (Wn, Hn) = (pixel width × 96 / DPIx, pixel height × 96 / DPIy). F
 | PS2808 | info | Luminosity mask rasterized |
 | PS2809 | info | Media not embedded; poster frames drawn |
 | PS2810 | warning | Subsetting failed; font embedded in full |
+| PS2811 | info | An option of the XPS export is not written by this version (`DocumentOutline`, `Thumbnail`) |
 
 Limits: pages per export and raster-island pixels follow [05](05-diagnostics-limits-resources.md) (defaults 100,000 pages, 64 megapixels per island); packages above 4 GiB use ZIP64.
 

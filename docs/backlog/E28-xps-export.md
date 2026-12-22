@@ -97,7 +97,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.02.01 — Options and result records
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T28.01.01
 - Spec: IR-XPS-002, IR-XPS-003
@@ -107,7 +107,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.02.02 — Entry points and exporter registration
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T28.02.01, T01.09.01
 - Spec: IR-XPS-001, IR-XPS-004, FR-XPS-002, FR-XPS-003
@@ -117,7 +117,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.02.03 — Page pipeline
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T28.02.02, T27.02.01, T27.02.04
 - Spec: FR-XPS-004..008
@@ -127,7 +127,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.02.04 — Diagnostics codes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T28.02.02, T05.01.01
 - Spec: FR-XPS-004, FR-XPS-056
