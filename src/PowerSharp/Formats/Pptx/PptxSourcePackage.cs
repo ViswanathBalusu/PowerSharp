@@ -43,8 +43,12 @@ internal sealed class SourcePartNode : ModelNode
 /// <summary>What the read of a page part left for the save of the page.</summary>
 /// <param name="Part">The part the page was read from.</param>
 /// <param name="Layout">The gaps, the wrappers and the extension lists of the part as read.</param>
-/// <param name="Shapes">What the readers of the shapes kept beside the model.</param>
-internal sealed record SourcePage(PartGraphNode Part, PagePartLayout Layout, ShapeReadState Shapes);
+/// <param name="Readers">The readers of the shapes of the part, which keep what the model cannot hold; <see cref="PageShapeWriters"/> takes them.</param>
+internal sealed record SourcePage(PartGraphNode Part, PagePartLayout Layout, PageShapeReaders Readers)
+{
+    /// <summary>Gets what the readers of the shapes kept beside the model for the shape-tree writer.</summary>
+    public ShapeReadState Shapes => Readers.State;
+}
 
 /// <summary>
 /// The open package of a loaded presentation and what the load found out about it, which a save needs (spec 21 sections 3.2 and 3.3, FR-PPTX-003, D-155).

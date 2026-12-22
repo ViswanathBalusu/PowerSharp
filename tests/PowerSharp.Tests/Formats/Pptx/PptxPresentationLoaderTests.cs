@@ -542,8 +542,7 @@ public sealed class PptxPresentationLoaderTests
         }
     }
 
-    // The mapper of transforms is registered by T21.22.03. Until then the test gives the title of the layout the frame that the layout part holds; what is tested here is that the title
-    // of a slide of a real deck, which has no a:xfrm, finds that frame through the link to the layout.
+    // The title of a slide of a real deck, which has no a:xfrm, has the frame that the part of its layout holds, through the link to the layout.
     [TestMethod]
     [TestCategory(TestCategories.Integration)]
     public void Load_TitleWithoutATransformInARealDeck_HasTheFrameOfItsLayout()
@@ -569,7 +568,6 @@ public sealed class PptxPresentationLoaderTests
                     continue;
                 }
 
-                TitleShape(slide.Layout!).Transform = new DeclaredTransform(frame.Offset, frame.Extent, null, null, null);
                 ShapeFrame effective = TitleShape(slide).GetEffectiveFrame().Value;
 
                 Assert.IsNull(TitleShape(slide).Transform, deck.Id);

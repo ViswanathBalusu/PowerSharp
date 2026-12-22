@@ -123,8 +123,11 @@ internal sealed class ShapeReadState
     /// </summary>
     public ShapeTransformTable? Transforms { get; init; } = new();
 
-    /// <summary>Gets the geometry of the shapes with what its elements kept (<see cref="PresetGeometryWriter"/>), or <see langword="null"/> when no geometry was read or set.</summary>
-    public ShapeGeometryTable? Geometries { get; init; }
+    /// <summary>
+    /// Gets what the read recorded about the geometry of the shapes (<see cref="PresetGeometryWriter"/>). The geometry itself is on the shapes, so a table without records, the default, still writes it;
+    /// <see langword="null"/> writes <c>rect</c> for every shape that needs geometry.
+    /// </summary>
+    public ShapeGeometryTable? Geometries { get; init; } = new();
 
     /// <summary>Gets the order of the extension lists of the tree, groups and shapes (<see cref="ShapeTreeReadResult.ExtensionLists"/>), or <see langword="null"/> for those of the page layout.</summary>
     public IReadOnlyDictionary<ModelNode, ExtensionListLayout>? ExtensionLists { get; init; }

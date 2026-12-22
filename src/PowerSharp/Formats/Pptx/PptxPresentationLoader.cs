@@ -23,6 +23,7 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Security;
+using PowerSharp.Shapes;
 using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Pptx;
@@ -69,7 +70,7 @@ internal sealed class PptxPresentationLoader
     private readonly UnreadablePartRepairs _unreadable;
     private readonly PageReadOptions _pageOptions;
     private readonly HyperlinkPartBindings _hyperlinks;
-    private readonly Dictionary<PartGraphNode, ShapeReadState> _shapeStates = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<PartGraphNode, PageShapeReaders> _shapeReaders = new(ReferenceEqualityComparer.Instance);
     private readonly PackageContent _content;
     private readonly LoadContext _load;
     private readonly Dictionary<PartGraphNode, SlideLayout> _layoutsByPart = new(ReferenceEqualityComparer.Instance);
@@ -503,8 +504,12 @@ internal sealed class PptxPresentationLoader
         where T : class
     {
         _checkpoint.Check();
-        var shapes = new PageShapeReaders(_images!.CreateHost(part.Part.Relationships), new RelationshipHyperlinkHost(part.Part.Relationships, _hyperlinks));
-        _shapeStates[part] = shapes.State;
+        var shapes = new PageShapeReaders(
+            _images!.CreateHost(part.Part.Relationships),
+            new RelationshipHyperlinkHost(part.Part.Relationships, _hyperlinks),
+            id => FindContentPart(part, id),
+            target => _source.Package.GetPart(PartName.Parse(target.PartName))?.OpenRead());
+        _shapeReaders[part] = shapes;
         PageReadOptions options = _pageOptions with
         {
             ShapeSeams = shapes.Seams,
@@ -556,8 +561,19 @@ internal sealed class PptxPresentationLoader
     }
     private void AddPage(SlideBase page, PartGraphNode part, PagePartLayout layout)
     {
-        _source.AddPage(page, new SourcePage(part, layout, _shapeStates[part]));
+        PageShapeReaders shapes = _shapeReaders[part];
+        shapes.Complete(page);
+        _source.AddPage(page, new SourcePage(part, layout, shapes));
         _content.Tracker!.Register(page, part.Name);
+    }
+
+    // The part that a p:contentPart shows, or null when its relationship does not lead to a part of the package.
+    private PartReference? FindContentPart(PartGraphNode part, string relationshipId)
+    {
+        return part.Part.Relationships.GetById(relationshipId) is { TargetMode: TargetMode.Internal, ResolvedTarget: { } name } relationship
+            && _source.Package.GetPart(name) is { ContentType.Length: > 0 } target
+            ? new PartReference(relationshipId, relationship.Type, name.Value, target.ContentType)
+            : null;
     }
 
     // The sound of a hyperlink, which the model holds in memory: each link has a copy of its own, so every read counts against the memory budget of the load.

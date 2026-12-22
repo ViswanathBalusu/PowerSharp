@@ -1358,7 +1358,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.22.03 — Registration of the area mappers
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T21.22.02, T09.28.01, T09.28.02, T10.26.02
 - Spec: FR-PPTX-021, FR-PPTX-026
