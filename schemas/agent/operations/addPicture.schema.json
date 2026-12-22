@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addPicture/1.0/addPicture.schema.json",
+  "title": "addPicture",
+  "description": "The Pictures operation addPicture: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addPicture",
+      "target": "slide:256",
+      "source": {
+        "path": "photo.jpg"
+      },
+      "bounds": {
+        "x": "10%",
+        "y": "10%",
+        "width": "40%",
+        "height": "40%"
+      },
+      "fit": "cover",
+      "altText": "Team photo"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addPicture",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "placeholder": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "svg": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "bounds": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/boundsValue"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fit": {
+      "enum": [
+        "natural",
+        "contain",
+        "cover",
+        "stretch",
+        null
+      ]
+    },
+    "focalPoint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/focalPoint"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "altText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decorative": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "svgFallback": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "link": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "lockAspect": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "zIndex": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "orientation": {
+      "enum": [
+        "bakeIntoFrame",
+        "reencode",
+        "ignore",
+        null
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "source"
+  ],
+  "$defs": {
+    "boundsValue": {
+      "type": "object",
+      "description": "A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "y": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "width": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "height": {
+          "$ref": "#/$defs/lengthValue"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "focalPoint": {
+      "description": "A point of the image with x and y from 0 to 1, or auto.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "const": "auto"
+        }
+      ]
+    },
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    }
+  }
+}

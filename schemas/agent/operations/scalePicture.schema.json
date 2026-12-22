@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/scalePicture/1.0/scalePicture.schema.json",
+  "title": "scalePicture",
+  "description": "The Pictures operation scalePicture: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "scalePicture",
+      "target": "slide:256/shape:2",
+      "scale": {
+        "width": 50,
+        "height": 50
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "scalePicture",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "scale": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000,
+          "description": "Percent of the size of the visible part of the image."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10000,
+          "description": "Percent of the size of the visible part of the image."
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "reset": {
+      "enum": [
+        "natural",
+        "naturalFitToSlide",
+        "keepWidth",
+        "keepHeight",
+        null
+      ]
+    },
+    "overrideLocks": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

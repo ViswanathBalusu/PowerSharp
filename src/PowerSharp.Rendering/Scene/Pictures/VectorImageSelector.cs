@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Imaging;
+using PowerSharp.Imaging.Metafiles;
 using PowerSharp.Imaging.Svg;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
@@ -17,6 +18,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Shapes.Geometry;
+using DrawnFormat = PowerSharp.Graphics.Images.ImageFormat;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -24,28 +26,37 @@ namespace PowerSharp.Rendering.Scene;
 /// Chooses between the vector image of a blip and its raster image, and draws the first one (FR-SCN-212). A vector image is a sub-list that is
 /// scaled to its place, never pixels (RR-IMG-001).
 /// </summary>
-/// <remarks>Only SVG has an interpreter yet; EMF and WMF pictures have a raster image or the placeholder of missing images.</remarks>
+/// <remarks>PICT has no interpreter: such a picture has a raster image or the placeholder of missing images.</remarks>
 internal static class VectorImageSelector
 {
     /// <summary>
-    /// Gets the vector image to draw, or <see langword="null"/> for the raster image: without <see cref="RenderOptions.PreferSvg"/>, when the SVG cannot be
-    /// interpreted, and for what only pixels can show, which are the effects of images and the tint of a path. An SVG that has no raster image
-    /// is drawn without those.
+    /// Gets the vector image to draw, or <see langword="null"/> for the raster image: without <see cref="RenderOptions.PreferSvg"/>, when the file cannot be
+    /// interpreted, and for what only pixels can show, which are the effects of images and the tint of a path. A vector image that has no raster image
+    /// is drawn without those. An EMF or WMF is drawn when the SVG is not.
     /// </summary>
-    internal static VectorImage? Select(PageBuildState page, Blip blip, PathFillMode mode)
+    /// <param name="page">The page.</param>
+    /// <param name="blip">The picture.</param>
+    /// <param name="mode">The tint of the path that the picture fills.</param>
+    /// <param name="source">The file of the vector image.</param>
+    internal static VectorImage? Select(PageBuildState page, Blip blip, PathFillMode mode, out PresentationImage? source)
     {
         Presentation presentation = page.Snapshot.Presentation;
         bool hasRaster = blip.Link is not null;
         PresentationImage? svg = null;
+        PresentationImage? metafile = null;
         if (blip.Image is { } main && main.TryResolve(presentation, out PresentationImage? image))
         {
             if (image.Format == ImageFormat.Svg)
             {
                 svg = image;
             }
+            else if (image.Format is ImageFormat.Emf or ImageFormat.Wmf)
+            {
+                metafile = image;
+            }
             else
             {
-                hasRaster |= image.Format is not (ImageFormat.Unknown or ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Pict);
+                hasRaster |= image.Format is not (ImageFormat.Unknown or ImageFormat.Pict);
             }
         }
 
@@ -55,16 +66,18 @@ internal static class VectorImageSelector
         }
 
         bool needsPixels = blip.Effects.Count > 0 || PathFillModeColors.GetOverlay(mode) is not null;
-        return svg is null || (hasRaster && (needsPixels || !page.Options.PreferSvg)) ? null : page.Request.Caches.VectorImages.Get(page, svg);
-    }
+        bool hasFallback = hasRaster || metafile is not null;
+        source = svg;
+        VectorImage? vector = svg is null || (hasFallback && !page.Options.PreferSvg) || (hasRaster && needsPixels)
+            ? null
+            : page.Request.Caches.VectorImages.Get(page, svg);
+        if (vector is null && metafile is not null && !(hasRaster && needsPixels))
+        {
+            source = metafile;
+            vector = page.Request.Caches.VectorImages.Get(page, metafile);
+        }
 
-    /// <summary>Gets the file of the vector image that <see cref="Select"/> chose for a blip.</summary>
-    internal static BlobId SourceOf(PageBuildState page, Blip blip)
-    {
-        Presentation presentation = page.Snapshot.Presentation;
-        return (blip.SvgImage is { } extension && extension.TryResolve(presentation, out PresentationImage? image)) || (blip.Image is { } main && main.TryResolve(presentation, out image))
-            ? image.Id
-            : default;
+        return vector;
     }
 
     /// <summary>Draws the part of a vector image that a crop shows.</summary>
@@ -72,8 +85,8 @@ internal static class VectorImageSelector
     /// <param name="image">The image, whose sub-list the page has once.</param>
     /// <param name="source">The part, in fractions of the size.</param>
     /// <param name="toDestination">The matrix from the unit square to the place of the part.</param>
-    /// <param name="blob">The file of the vector image, which names a cropped picture that is an image draw.</param>
-    internal static void Draw(PageBuildState page, VectorImage image, RectangleF source, Matrix3x2 toDestination, BlobId blob)
+    /// <param name="file">The file of the vector image, which names a picture that is an image draw.</param>
+    internal static void Draw(PageBuildState page, VectorImage image, RectangleF source, Matrix3x2 toDestination, PresentationImage file)
     {
         if (!(source.Width > 0 && source.Height > 0))
         {
@@ -82,7 +95,7 @@ internal static class VectorImageSelector
 
         if (!page.VectorImages.TryGetValue(image, out SubListId content))
         {
-            content = page.Builder.ImportSubList(image.Content);
+            content = page.ImportPicture(image.Content);
             page.VectorImages.Add(image, content);
         }
 
@@ -90,7 +103,30 @@ internal static class VectorImageSelector
         SizeF size = image.Size;
         var toUnit = new Matrix3x2(
             1 / (source.Width * size.Width), 0, 0, 1 / (source.Height * size.Height), -source.X / source.Width, -source.Y / source.Height);
+        DrawnFormat format = file.Format switch
+        {
+            ImageFormat.Emf => DrawnFormat.Emf,
+            ImageFormat.Wmf => DrawnFormat.Wmf,
+            _ => DrawnFormat.Svg,
+        };
         bool isWhole = source.X <= 0 && source.Y <= 0 && source.Right >= 1 && source.Bottom >= 1;
+        if (page.Options.MetafilesAsImages && format is not DrawnFormat.Svg)
+        {
+            // A negative crop has to stay a part of the matrix: the crop of an image resource is inside of the image.
+            float left = MathF.Max(source.X, 0);
+            float top = MathF.Max(source.Y, 0);
+            var visible = new RectangleF(left, top, MathF.Min(source.Right, 1) - left, MathF.Min(source.Bottom, 1) - top);
+            if (visible.Width > 0 && visible.Height > 0)
+            {
+                var metafile = Graphics.Images.ImageResource.CreateVector(file.Id, format, content, size, visible);
+                var toSource = new Matrix3x2(
+                    visible.Width / source.Width, 0, 0, visible.Height / source.Height, (visible.X - source.X) / source.Width, (visible.Y - source.Y) / source.Height);
+                builder.DrawImage(builder.AddImage(metafile), toSource * toDestination, new RectangleF(0, 0, 1, 1));
+            }
+
+            return;
+        }
+
         if (isWhole)
         {
             builder.DrawList(content, toUnit * toDestination);
@@ -99,7 +135,7 @@ internal static class VectorImageSelector
 
         if (page.Options.CroppedVectorsAsImages)
         {
-            var cropped = Graphics.Images.ImageResource.CreateVector(blob, Graphics.Images.ImageFormat.Svg, content, size, source);
+            var cropped = Graphics.Images.ImageResource.CreateVector(file.Id, format, content, size, source);
             builder.DrawImage(builder.AddImage(cropped), toDestination, new RectangleF(0, 0, 1, 1));
             return;
         }
@@ -156,6 +192,12 @@ internal sealed class VectorImageCache
 
         try
         {
+            if (image.Format is ImageFormat.Emf or ImageFormat.Wmf)
+            {
+                var options = new MetafileOptions { Fonts = page.Snapshot.Fonts, Blobs = page.Snapshot.Presentation.Blobs, Diagnostics = page.Options.Diagnostics };
+                return MetafileInterpreter.Interpret(image.ReadAllBytes().Span, options, page.CancellationToken);
+            }
+
             var document = SvgDocument.Load(image.ReadAllBytes().Span, new SvgLoadOptions { Diagnostics = page.Options.Diagnostics }, page.CancellationToken);
             return document.Interpret(new SvgInterpretOptions { Fonts = page.Snapshot.Fonts, Diagnostics = page.Options.Diagnostics }, page.CancellationToken);
         }

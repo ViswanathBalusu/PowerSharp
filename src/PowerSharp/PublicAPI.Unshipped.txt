@@ -17350,3 +17350,308 @@ static PowerSharp.SmartArt.SmartArtEffectiveFormat.operator !=(PowerSharp.SmartA
 static PowerSharp.SmartArt.SmartArtEffectiveFormat.operator ==(PowerSharp.SmartArt.SmartArtEffectiveFormat? left, PowerSharp.SmartArt.SmartArtEffectiveFormat? right) -> bool
 static PowerSharp.SmartArt.SmartArtEffectiveText.operator !=(PowerSharp.SmartArt.SmartArtEffectiveText? left, PowerSharp.SmartArt.SmartArtEffectiveText? right) -> bool
 static PowerSharp.SmartArt.SmartArtEffectiveText.operator ==(PowerSharp.SmartArt.SmartArtEffectiveText? left, PowerSharp.SmartArt.SmartArtEffectiveText? right) -> bool
+override PowerSharp.Charts.PictureOptions.Equals(object? obj) -> bool
+override PowerSharp.Charts.PictureOptions.GetHashCode() -> int
+override PowerSharp.Charts.PictureOptions.ToString() -> string!
+PowerSharp.Charts.ChartSeries.PictureOptions.get -> PowerSharp.Charts.PictureOptions?
+PowerSharp.Charts.ChartSeries.PictureOptions.set -> void
+PowerSharp.Charts.ChartSurface.PictureOptions.get -> PowerSharp.Charts.PictureOptions?
+PowerSharp.Charts.ChartSurface.PictureOptions.set -> void
+PowerSharp.Charts.DataPointFormat.PictureOptions.get -> PowerSharp.Charts.PictureOptions?
+PowerSharp.Charts.DataPointFormat.PictureOptions.set -> void
+PowerSharp.Charts.MarkerSymbol.Picture = 6 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.PictureFormat
+PowerSharp.Charts.PictureFormat.Stack = 1 -> PowerSharp.Charts.PictureFormat
+PowerSharp.Charts.PictureFormat.StackScale = 2 -> PowerSharp.Charts.PictureFormat
+PowerSharp.Charts.PictureFormat.Stretch = 0 -> PowerSharp.Charts.PictureFormat
+PowerSharp.Charts.PictureOptions
+PowerSharp.Charts.PictureOptions.<Clone>$() -> PowerSharp.Charts.PictureOptions!
+PowerSharp.Charts.PictureOptions.ApplyToEnd.get -> bool
+PowerSharp.Charts.PictureOptions.ApplyToEnd.init -> void
+PowerSharp.Charts.PictureOptions.ApplyToFront.get -> bool
+PowerSharp.Charts.PictureOptions.ApplyToFront.init -> void
+PowerSharp.Charts.PictureOptions.ApplyToSides.get -> bool
+PowerSharp.Charts.PictureOptions.ApplyToSides.init -> void
+PowerSharp.Charts.PictureOptions.Equals(PowerSharp.Charts.PictureOptions? other) -> bool
+PowerSharp.Charts.PictureOptions.Format.get -> PowerSharp.Charts.PictureFormat
+PowerSharp.Charts.PictureOptions.Format.init -> void
+PowerSharp.Charts.PictureOptions.PictureOptions() -> void
+PowerSharp.Charts.PictureOptions.StackUnit.get -> double
+PowerSharp.Charts.PictureOptions.StackUnit.init -> void
+static PowerSharp.Charts.PictureOptions.operator !=(PowerSharp.Charts.PictureOptions? left, PowerSharp.Charts.PictureOptions? right) -> bool
+static PowerSharp.Charts.PictureOptions.operator ==(PowerSharp.Charts.PictureOptions? left, PowerSharp.Charts.PictureOptions? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoSelect.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoSelect.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoRotation.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoRotation.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoChangeAspect.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoChangeAspect.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoMove.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoMove.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoResize.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoResize.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoEditPoints.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoEditPoints.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoAdjustHandles.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoAdjustHandles.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoChangeArrowheads.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoChangeArrowheads.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoChangeShapeType.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoChangeShapeType.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoCrop.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoCrop.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson!
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.Equals(PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.ImageSourceSpecJson() -> void
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson
+static PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.operator !=(PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson? left, PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.operator ==(PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson? left, PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson? right) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.AddPictureOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation
+static PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation? left, PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation? left, PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Placeholder.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Placeholder.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Source.get -> PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson!
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Fit.get -> PowerSharp.Pictures.PictureFit?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Fit.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.FocalPoint.get -> PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.FocalPoint.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.AltText.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.AltText.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Title.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Title.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.Image.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.Image.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Decorative.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Decorative.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.SvgFallback.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.SvgFallback.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Link.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Link.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.LockAspect.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.LockAspect.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.ZIndex.get -> int?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.ZIndex.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Orientation.get -> PowerSharp.Pictures.ImageOrientationMode?
+PowerSharp.AgentInterface.Operations.Pictures.AddPictureOperation.Orientation.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.ReplaceImageOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation
+static PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation? left, PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation? left, PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.DataUri.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.DataUri.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.Source.get -> PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson!
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.Fit.get -> PowerSharp.Pictures.ReplaceImageFit?
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.Fit.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.FocalPoint.get -> PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson?
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.FocalPoint.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.OverrideLocks.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.ReplaceImageOperation.OverrideLocks.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.CropImageOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation
+static PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation? left, PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation? left, PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Crop.get -> PowerSharp.AgentInterface.Operations.Pictures.CropJson?
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Crop.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Mode.get -> PowerSharp.AgentInterface.Operations.Pictures.CropMode?
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.AspectRatio.get -> PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson?
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.AspectRatio.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Shape.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.Shape.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.Path.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.Path.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.FocalPoint.get -> PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson?
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.FocalPoint.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.DeleteCroppedAreas.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.DeleteCroppedAreas.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.OverrideLocks.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.CropImageOperation.OverrideLocks.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.ScalePictureOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation
+static PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation? left, PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation? left, PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.Scale.get -> PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson?
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.Scale.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.Reset.get -> PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset?
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.Reset.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.OverrideLocks.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureOperation.OverrideLocks.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.SetPictureLocksOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation
+static PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation? left, PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation? left, PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.Svg.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson.Svg.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.Locks.get -> PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson!
+PowerSharp.AgentInterface.Operations.Pictures.SetPictureLocksOperation.Locks.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.EmbedLinkedImagesOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation
+static PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation? left, PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation? left, PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.Scope.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.Scope.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.KeepLink.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.EmbedLinkedImagesOperation.KeepLink.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.SetImageLinkOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation
+static PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation? left, PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation? left, PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.Link.get -> string?
+PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.Link.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.OverrideLocks.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.SetImageLinkOperation.OverrideLocks.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation!
+override PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation.Equals(PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation.RemoveUnusedImagesOperation() -> void
+PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation
+static PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation.operator !=(PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation? left, PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation.operator ==(PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation? left, PowerSharp.AgentInterface.Operations.Pictures.RemoveUnusedImagesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson!
+PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.Equals(PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.FocalPointJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson
+static PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.operator !=(PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson? left, PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.operator ==(PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson? left, PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Pictures.FocalPointJson.Value.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson!
+PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.AspectRatioJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.Equals(PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson
+static PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.operator !=(PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson? left, PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.operator ==(PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson? left, PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Pictures.AspectRatioJson.Value.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.CropJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.CropJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.CropJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.CropJson!
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.CropJson() -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.Equals(PowerSharp.AgentInterface.Operations.Pictures.CropJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.CropJson
+static PowerSharp.AgentInterface.Operations.Pictures.CropJson.operator !=(PowerSharp.AgentInterface.Operations.Pictures.CropJson? left, PowerSharp.AgentInterface.Operations.Pictures.CropJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.CropJson.operator ==(PowerSharp.AgentInterface.Operations.Pictures.CropJson? left, PowerSharp.AgentInterface.Operations.Pictures.CropJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.Left.get -> double
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.Left.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.Top.get -> double
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.Top.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.Right.get -> double
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.Right.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.Bottom.get -> double
+PowerSharp.AgentInterface.Operations.Pictures.CropJson.Bottom.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.CropMode
+PowerSharp.AgentInterface.Operations.Pictures.CropMode.Fill = 0 -> PowerSharp.AgentInterface.Operations.Pictures.CropMode
+PowerSharp.AgentInterface.Operations.Pictures.CropMode.Fit = 1 -> PowerSharp.AgentInterface.Operations.Pictures.CropMode
+PowerSharp.AgentInterface.Operations.Pictures.CropMode.Reset = 2 -> PowerSharp.AgentInterface.Operations.Pictures.CropMode
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset.Natural = 0 -> PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset.NaturalFitToSlide = 1 -> PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset.KeepWidth = 2 -> PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset
+PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset.KeepHeight = 3 -> PowerSharp.AgentInterface.Operations.Pictures.ScalePictureReset
+override PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson!
+PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.Equals(PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.PictureScaleJson() -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson
+static PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.operator !=(PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson? left, PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.operator ==(PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson? left, PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.Width.get -> double
+PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.Width.init -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.Height.get -> double
+PowerSharp.AgentInterface.Operations.Pictures.PictureScaleJson.Height.init -> void
+override PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson!
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.Equals(PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.PictureLocksJson() -> void
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson
+static PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.operator !=(PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson? left, PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.operator ==(PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson? left, PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson? right) -> bool
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoGrouping.get -> bool?
+PowerSharp.AgentInterface.Operations.Pictures.PictureLocksJson.NoGrouping.init -> void
+PowerSharp.Formats.LayoutServices.ImageTranscoder.get -> PowerSharp.Pictures.IImageTranscoder?
+PowerSharp.Formats.LayoutServices.ImageTranscoder.init -> void
+PowerSharp.Pictures.AddImageOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Pictures.AddImageOptions.Diagnostics.init -> void
+PowerSharp.Pictures.AddImageOptions.Transcoder.get -> PowerSharp.Pictures.IImageTranscoder?
+PowerSharp.Pictures.AddImageOptions.Transcoder.init -> void

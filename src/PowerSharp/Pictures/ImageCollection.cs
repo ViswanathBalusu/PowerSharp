@@ -152,6 +152,12 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
         options = Validate(options);
         ImageFormat format = ImageSniffer.DetectFormat(data.Span);
         ThrowIfRejected(format, options);
+        if (NeedsTranscoding(format, options) && Transcode(data, options) is { } converted)
+        {
+            data = converted;
+            format = ImageSniffer.DetectFormat(data.Span);
+        }
+
         return Register(_presentation.Blobs.Add(data.Span), format);
     }
 
@@ -187,6 +193,12 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
                 // Peeking before the bytes are stored keeps rejected data out of the blob store.
                 format = PeekFormat(data);
                 ThrowIfRejected(format.Value, options);
+                if (NeedsTranscoding(format.Value, options))
+                {
+                    using var buffer = new MemoryStream();
+                    data.CopyTo(buffer);
+                    return Add(buffer.ToArray(), options);
+                }
             }
 
             BlobId id = MediaIngestion.Ingest(store, data, options.Access == SourceAccess.KeepOpen ? StreamAccess.KeepOpen : StreamAccess.CopyAndRelease);
@@ -625,6 +637,25 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
         return options;
     }
 
+    // The formats that PowerPoint may not display (FR-IMG-383).
+    private static bool NeedsTranscoding(ImageFormat format, AddImageOptions options)
+    {
+        return options.TranscodeForCompatibility && format is ImageFormat.WebP or ImageFormat.Avif or ImageFormat.JpegXl or ImageFormat.Heic;
+    }
+
+    // Gives the PNG or JPEG form of an image, or null, after which the caller stores the bytes it has.
+    private static ReadOnlyMemory<byte>? Transcode(ReadOnlyMemory<byte> data, AddImageOptions options)
+    {
+        ReadOnlyMemory<byte>? converted = options.Transcoder?.Transcode(data, CancellationToken.None);
+        if (options.Diagnostics is { } sink)
+        {
+            DiagnosticsReporter reporter = (DiagnosticsOptions.Default with { Sink = sink }).CreateReporter();
+            reporter.Report(converted is null ? DiagnosticDescriptors.ImageFormatLimitedSupport : DiagnosticDescriptors.ImageTranscoded);
+        }
+
+        return converted;
+    }
+
     private static void ThrowIfRejected(ImageFormat format, AddImageOptions options)
     {
         if (format == ImageFormat.Unknown && options.ValidateHeader)
@@ -684,6 +715,13 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
             {
                 format = PeekFormat(content);
                 ThrowIfRejected(format, options);
+                if (NeedsTranscoding(format, options))
+                {
+                    using var buffer = new MemoryStream();
+                    content.CopyTo(buffer);
+                    return Add(buffer.ToArray(), options);
+                }
+
                 id = BlobId.Compute(content);
             }
 

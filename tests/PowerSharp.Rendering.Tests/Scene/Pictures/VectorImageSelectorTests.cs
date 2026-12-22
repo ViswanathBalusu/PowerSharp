@@ -114,6 +114,86 @@ public sealed class VectorImageSelectorTests
         Assert.AreEqual(1, page.DisplayList.Resources.SubLists.Count);
     }
 
+    /// <summary>The frame of 200 by 100 points at (20, 30) shows the 72 by 36 points of the metafile.</summary>
+    [TestMethod]
+    [Requirement("FR-SCN-212")]
+    public void Metafile_IsASubListScaledToTheFrame()
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        _ = PictureScene.AddPicture(scene, Metafile(scene));
+
+        ScenePage page = scene.BuildSlide(0);
+
+        Assert.AreEqual("DrawList", PictureScene.Order(page));
+        Command[] commands = page.DisplayList.Commands.ToArray();
+        Matrix3x2 place = commands.Single(static command => command.Opcode == Opcode.PushTransform).AsPushTransform(page.DisplayList.Payloads).Transform;
+        Matrix3x2 matrix = commands.Single(static command => command.Opcode == Opcode.DrawList).AsDrawList(page.DisplayList.Payloads).Transform * place;
+        GradientScene.AssertMatrix(new Matrix3x2(200f / TestMetafile.Width, 0, 0, 100f / TestMetafile.Height, 20, 30), matrix);
+        scene.Sink.AssertNone();
+        using RasterIsland pixels = Render(scene, new RenderOptions());
+        Assert.AreEqual((0, 255, 0), At(pixels, 60, 80));
+        Assert.AreEqual((0, 0, 255), At(pixels, 180, 80));
+    }
+
+    /// <summary>A header that is cut off leaves nothing to draw, so the placeholder is seen: its fill is #F2F2F2.</summary>
+    [TestMethod]
+    [Requirement("FR-SCN-212")]
+    [Requirement("FR-SCN-215")]
+    public void DamagedMetafile_IsThePlaceholder()
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        _ = PictureScene.AddPicture(scene, Metafile(scene, TestMetafile.Create()[..60]));
+
+        Assert.AreEqual("FillPath FillPath StrokePath", string.Join(" ", PictureScene.Order(scene.BuildSlide(0)).Split(' ').Order()));
+    }
+
+    [TestMethod]
+    [Requirement("FR-SCN-212")]
+    [DataRow(true, 255)]
+    [DataRow(false, 0)]
+    public void SvgOfAMetafile_FollowsPreferSvg(bool preferSvg, int red)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        const string Svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"40\"><rect width=\"80\" height=\"40\" fill=\"#FF0000\"/></svg>";
+        ImageReference metafile = scene.Presentation.Images.Add(TestMetafile.Create()).Reference;
+        ImageReference vector = scene.Presentation.Images.Add(Encoding.UTF8.GetBytes(Svg)).Reference;
+        _ = PictureScene.AddPicture(scene, new PictureFill(new Blip(metafile, svgImage: vector), mode: new StretchMode(null)));
+
+        using RasterIsland pixels = Render(scene, new RenderOptions { PreferSvg = preferSvg });
+
+        Assert.AreEqual((red, 255 - red, 0), At(pixels, 60, 80));
+    }
+
+    /// <summary>For exports that draw metafiles as pixels, the picture is an image that names its format and its crop.</summary>
+    [TestMethod]
+    [Requirement("FR-XPS-085")]
+    [DataRow(25, "0.25 0.75")]
+    [DataRow(-100, "0 1")]
+    public void MetafilesAsImages_IsAnImageOfTheVisiblePart(int left, string crop)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        _ = PictureScene.AddPicture(scene, Metafile(scene) with { SourceRect = PictureScene.Percent(left, 0, 0, 0) });
+        var options = new RenderOptions { MetafilesAsImages = true };
+
+        ScenePage page = scene.BuildSlide(0, options);
+
+        Assert.AreEqual("DrawImage", PictureScene.Order(page));
+        var image = (Graphics.Images.ImageResource)page.DisplayList.Resources.Images.AsSpan()[0];
+        Assert.AreEqual(Graphics.Images.ImageFormat.Emf, image.Format);
+        Assert.AreEqual(crop, FormattableString.Invariant($"{image.Crop.X} {image.Crop.Width}"));
+
+        // A quarter cropped: green ends at a third of 200 points. As much added as there is: the picture has the right half.
+        using RasterIsland pixels = Render(scene, options);
+        Assert.AreEqual((0, 255, 0), At(pixels, left > 0 ? 80 : 160, 80));
+        Assert.AreEqual((0, 0, 255), At(pixels, left > 0 ? 94 : 180, 80));
+        Assert.AreEqual(left > 0 ? (0, 255, 0) : (255, 255, 255), At(pixels, 30, 80));
+    }
+
+    private static PictureFill Metafile(TestSceneEnvironment scene, byte[]? data = null)
+    {
+        return new PictureFill(new Blip(scene.Presentation.Images.Add(data ?? TestMetafile.Create()).Reference), mode: new StretchMode(null));
+    }
+
     private static PictureFill Stretched(TestSceneEnvironment scene, string svg)
     {
         ImageReference raster = scene.Presentation.Images.Add(CreateRedPng()).Reference;

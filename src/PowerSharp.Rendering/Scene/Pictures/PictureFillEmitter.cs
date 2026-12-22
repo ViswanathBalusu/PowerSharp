@@ -43,10 +43,10 @@ internal sealed class PictureFillEmitter : IPictureFillEmitter
             return true;
         }
 
-        if (mode is not TileMode && VectorImageSelector.Select(page, fill.Blip, area.Mode) is { } vector)
+        if (mode is not TileMode && VectorImageSelector.Select(page, fill.Blip, area.Mode, out Pictures.PresentationImage? file) is { } vector)
         {
             using BuilderScope clip = ClipTo(page.Builder, placement, frame, area);
-            VectorImageSelector.Draw(page, vector, placement.Source, placement.Transform * frame.Transform, VectorImageSelector.SourceOf(page, fill.Blip));
+            VectorImageSelector.Draw(page, vector, placement.Source, placement.Transform * frame.Transform, file!);
             return true;
         }
 

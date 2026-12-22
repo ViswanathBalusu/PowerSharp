@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setPictureLocks/1.0/setPictureLocks.schema.json",
+  "title": "setPictureLocks",
+  "description": "The Pictures operation setPictureLocks: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setPictureLocks",
+      "target": "slide:256/shape:2",
+      "locks": {
+        "noCrop": true
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setPictureLocks",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "locks": {
+      "type": "object",
+      "properties": {
+        "noGrouping": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noSelect": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noRotation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noChangeAspect": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noMove": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noResize": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noEditPoints": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noAdjustHandles": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noChangeArrowheads": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noChangeShapeType": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "noCrop": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "locks"
+  ]
+}

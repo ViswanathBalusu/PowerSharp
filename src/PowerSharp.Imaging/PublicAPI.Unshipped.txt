@@ -709,3 +709,15 @@ PowerSharp.Imaging.Metafiles.MetafileRecordPreference.EmfPlusWhenPresent = 0 -> 
 static PowerSharp.Imaging.Metafiles.MetafileInterpreter.Interpret(System.ReadOnlySpan<byte> data, PowerSharp.Imaging.Metafiles.MetafileOptions! options, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Imaging.VectorImage!
 static PowerSharp.Imaging.Metafiles.MetafileOptions.operator !=(PowerSharp.Imaging.Metafiles.MetafileOptions? left, PowerSharp.Imaging.Metafiles.MetafileOptions? right) -> bool
 static PowerSharp.Imaging.Metafiles.MetafileOptions.operator ==(PowerSharp.Imaging.Metafiles.MetafileOptions? left, PowerSharp.Imaging.Metafiles.MetafileOptions? right) -> bool
+PowerSharp.Imaging.WebPEncoderOptions.Lossless.get -> bool
+PowerSharp.Imaging.WebPEncoderOptions.Lossless.init -> void
+override PowerSharp.Imaging.WebPEncoderOptions.<Clone>$() -> PowerSharp.Imaging.WebPEncoderOptions!
+override PowerSharp.Imaging.WebPEncoderOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.WebPEncoderOptions.GetHashCode() -> int
+override PowerSharp.Imaging.WebPEncoderOptions.ToString() -> string!
+override sealed PowerSharp.Imaging.WebPEncoderOptions.Equals(PowerSharp.Imaging.EncoderOptions? other) -> bool
+PowerSharp.Imaging.WebPEncoderOptions.Equals(PowerSharp.Imaging.WebPEncoderOptions? other) -> bool
+PowerSharp.Imaging.WebPEncoderOptions.WebPEncoderOptions() -> void
+PowerSharp.Imaging.WebPEncoderOptions
+static PowerSharp.Imaging.WebPEncoderOptions.operator !=(PowerSharp.Imaging.WebPEncoderOptions? left, PowerSharp.Imaging.WebPEncoderOptions? right) -> bool
+static PowerSharp.Imaging.WebPEncoderOptions.operator ==(PowerSharp.Imaging.WebPEncoderOptions? left, PowerSharp.Imaging.WebPEncoderOptions? right) -> bool

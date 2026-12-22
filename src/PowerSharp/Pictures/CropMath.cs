@@ -43,6 +43,12 @@ internal static class CropMath
         return new CropInsets(side, Ratio.Zero, side, Ratio.Zero);
     }
 
+    // Each inset from -1 to under 1, and opposite insets under 1 together.
+    internal static bool IsValid(double left, double top, double right, double bottom)
+    {
+        return left is >= -1 and < 1 && top is >= -1 and < 1 && right is >= -1 and < 1 && bottom is >= -1 and < 1 && left + right < 1 && top + bottom < 1;
+    }
+
     /// <summary>Rounds a fraction to the nearest 1/100,000, halves away from zero.</summary>
     /// <param name="fraction">The fraction.</param>
     /// <returns>The ratio, clamped to its range.</returns>

@@ -16,6 +16,7 @@ internal sealed class PictureEmitter : IElementPart
             return;
         }
 
+        using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(element.Builder, PaintRole.Picture);
         bool isDrawn = false;
         FillOverlayEmitter.Draw(element, () => isDrawn = TryDraw(element, picture), overlay => FillEmitter.Emit(element, overlay, element.Transform, element.Size));
         if (!isDrawn)

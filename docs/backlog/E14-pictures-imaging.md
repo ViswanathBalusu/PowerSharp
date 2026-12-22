@@ -684,7 +684,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.09.01 — Crop math
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-110..112, TR-IMG-015
@@ -694,7 +694,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.09.02 — Aspect crop, crop to shape and reset
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.09.01
 - Spec: FR-IMG-113..115
@@ -704,7 +704,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.09.03 — Relative scale and replace image
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.09.01
 - Spec: FR-IMG-116..117
@@ -714,7 +714,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.09.04 — AddPicture with fit modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.09.02
 - Spec: FR-IMG-118, FR-IMG-121
@@ -724,7 +724,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.09.05 — Placeholder insertion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.09.04
 - Spec: FR-IMG-119, FR-IMG-121
@@ -734,7 +734,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.09.06 — History integration
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T14.09.03, T14.09.05
 - Spec: FR-IMG-121
@@ -1188,7 +1188,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.16.03 — Compatibility transcoding on insertion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.16.01, T14.22.01, T14.22.02
 - Spec: FR-IMG-383
@@ -1544,7 +1544,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.22.01 — WebP lossless (VP8L)
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-IMG-380
@@ -1554,7 +1554,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.22.02 — WebP lossy, alpha and animation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T14.22.01
 - Spec: FR-IMG-380
@@ -1625,7 +1625,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.23.01 — image: ref resolution
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-650
@@ -1635,7 +1635,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.23.02 — DeckView picture fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.23.01
 - Spec: FR-IMG-651..653
@@ -1645,7 +1645,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.23.03 — Operation sources and shared validation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.23.01, T38.16.01
 - Spec: FR-IMG-668..669
@@ -1655,7 +1655,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.23.04 — addPicture
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.23.03, T38.16.01
 - Spec: FR-IMG-660, FR-IMG-668
@@ -1665,7 +1665,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.23.05 — replaceImage and cropImage
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.23.03, T38.16.01
 - Spec: FR-IMG-661..662
@@ -1675,7 +1675,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.23.06 — scalePicture, setPictureLocks and link operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.23.03, T38.16.01
 - Spec: FR-IMG-663, FR-IMG-665

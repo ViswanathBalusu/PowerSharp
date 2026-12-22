@@ -301,7 +301,7 @@ public sealed record GifEncoderOptions(int MaxColors = 256, QuantizerKind Quanti
 public sealed record BmpEncoderOptions(BmpBitsPerPixel BitsPerPixel = BmpBitsPerPixel.Bpp24, double? Dpi = null) : EncoderOptions;
 public sealed record TiffEncoderOptions(TiffCompression Compression = TiffCompression.Lzw, bool HorizontalPredictor = true,
     int StripTargetBytes = 65536, double? Dpi = null) : EncoderOptions;   // init: ReadOnlyMemory<byte> Palette (RGBA)
-public sealed record WebPEncoderOptions(bool Lossless = false, int Quality = 85) : EncoderOptions;   // P2
+public sealed record WebPEncoderOptions : EncoderOptions { public bool Lossless { get; init; } = true; }   // P2; lossy encoding (false) is not implemented yet and is refused
 public enum TiffCompression { None, PackBits, Lzw, Deflate, CcittRle, CcittGroup3, CcittGroup4, Jpeg }
 
 public sealed class TiffWriter : IDisposable                       // multi-page writer used by chapter 25
@@ -438,7 +438,7 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-006 | `RelativeScale` MUST equal frame width ÷ (natural width × (1 − left − right)) and frame height ÷ (natural height × (1 − top − bottom)) using the crop fractions, and MUST be 100% on both axes when the natural size is unknown. | P1 | M1 | U |
 | FR-IMG-007 | `IsCameo` MUST be true exactly for the chapter 15 `CameraFeedFrame` (pictures carrying the PowerPoint camera-feed extension, section 6.2.6), whose extension chapter 15 preserves verbatim. | P2 | M1 | R |
 | FR-IMG-008 | Picture frames MUST support every common shape capability of chapter 09 that PowerPoint allows on pictures: preset or custom geometry (crop to shape), outline, effects, 3D, rotation, flips, hyperlinks, alt text, decorative flag, hidden flag and placeholder reference. | P0 | M1 | U |
-| FR-IMG-009 | A picture frame created through the API MUST get `Locks.NoChangeAspect = true`, `PreferRelativeResize = true`, `rect` preset geometry, stretch mode with zero fill-rectangle insets, and the name "Picture N" (N = shape ID), matching what PowerPoint writes for inserted pictures. | P1 | M1 | U |
+| FR-IMG-009 | A picture frame created through the API MUST get `Locks.NoChangeAspect = true`, `PreferRelativeResize = true`, `rect` preset geometry, stretch mode with zero fill-rectangle insets, and the name "Picture N" (N = shape ID − 1), matching what PowerPoint writes for inserted pictures (observed with PowerPoint 16.0 build 20625). | P1 | M1 | U |
 
 ### 4.2 Picture locks and non-visual properties
 
@@ -688,7 +688,7 @@ public sealed record ImageLimits(                                  // views of t
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-IMG-380 | The WebP decoder MUST decode lossy (VP8), lossless (VP8L) and extended (VP8X with ALPH, ICCP, EXIF) files per RFC 9649, and animated files (ANIM/ANMF) frame by frame with frame 0 for static use. | P1 | M2 | U, F |
+| FR-IMG-380 | The WebP decoder MUST decode lossy (VP8), lossless (VP8L) and extended (VP8X with ALPH, ICCP, EXIF) files per RFC 9649, and animated files (ANIM/ANMF) frame by frame with frame 0 for static use. Lossy pixels convert to RGB with the studio-range matrix of ITU-R BT.601 (the recommendation RFC 9649 names); how chroma is upsampled is left to the decoder. | P1 | M2 | U, F |
 | FR-IMG-381 | The WebP encoder MUST write lossless VP8L, and lossy VP8 with alpha in VP8X/ALPH. | P2 | M6 | U |
 | FR-IMG-382 | AVIF 1.1, JPEG XL (ISO/IEC 18181-1:2024) and HEIC decoders MAY be provided; when present they MUST report HDR content and tone-map it as FR-IMG-220 specifies. | P3 | M7 | U |
 | FR-IMG-383 | When `TranscodeForCompatibility` is true and the image processing service is present, `ImageCollection.Add` MUST store WebP, AVIF, JPEG XL and HEIC inputs as PNG (sources with alpha or lossless coding) or JPEG at quality 92 (opaque lossy sources) and report `PS1422`; with no decoder for the format it MUST store the original bytes and report `PS1417`. | P1 | M2 | U |

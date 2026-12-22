@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Pictures;
 
@@ -31,6 +32,15 @@ public sealed record AddImageOptions(
     string? FileNameHint = null,
     bool TranscodeForCompatibility = true)
 {
+    /// <summary>
+    /// Gets the service that transcodes formats PowerPoint may not display, which <c>PowerSharp.Rendering</c> supplies as
+    /// <c>LayoutServices.ImageTranscoder</c>, or <see langword="null"/> (the default) to store every image unchanged (FR-IMG-383).
+    /// </summary>
+    public IImageTranscoder? Transcoder { get; init; }
+
+    /// <summary>Gets the receiver of the diagnostics of an insertion (PS1417, PS1422), or <see langword="null"/>.</summary>
+    public IDiagnosticsSink? Diagnostics { get; init; }
+
     /// <summary>Gets the options that a call without options uses: validate the header, load into memory, no file-name hint, transcode for compatibility.</summary>
     internal static AddImageOptions Default { get; } = new();
 }
