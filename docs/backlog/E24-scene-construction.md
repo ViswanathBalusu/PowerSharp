@@ -417,7 +417,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.05.05 — Missing images and linked images
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.05.02
 - Spec: FR-SCN-215, FR-SCN-217, FR-SCN-365
@@ -427,7 +427,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.05.06 — Picture flips and rotation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.05.01, T24.02.01
 - Spec: FR-SCN-216
@@ -556,7 +556,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.07.02 — Dispatch by graphic data URI
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.07.01
 - Spec: FR-SCN-230, FR-SCN-237
@@ -566,7 +566,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.07.03 — Fallback chain and contributor isolation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.07.02, T24.04.04
 - Spec: FR-SCN-231, FR-SCN-512, SR-SCN-016, FR-SCN-184
@@ -576,7 +576,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.07.04 — OLE previews, media posters and the audio icon
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.07.02, T24.05.01, T24.05.05
 - Spec: FR-SCN-232, FR-SCN-233
@@ -891,7 +891,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.12.02 — Font options wiring
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.12.01, T24.03.02
 - Spec: FR-SCN-361, FR-SCN-001
@@ -901,7 +901,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.12.03 — Ligature switch
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T24.12.02
 - Spec: FR-SCN-149
@@ -933,7 +933,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.12.06 — Line-end cropping switch
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T24.12.01, T24.02.08
 - Spec: FR-SCN-367
@@ -969,7 +969,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.13.01 — bwMode mapping conformance
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: SR-SCN-001, SR-SCN-002
