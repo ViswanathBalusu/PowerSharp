@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Immutable;
 using System.IO;
+using PowerSharp.Defaults;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Packaging.Opc;
@@ -110,13 +111,9 @@ internal static class NotesMasterPartMapper
     /// <summary>
     /// Gives a presentation that has notes slides but no notes master the default notes master, with PS0711 (spec 07 section 8.1), through the reporter of the
     /// operation, as the other repairs of the document model: a load under <see cref="RepairPolicy.Strict"/> fails with it, and the repair log of the load, which
-    /// takes the codes of spec 21 section 6.10 only, does not see it. The notes master owns the default theme and has no part, so the save writes a new one.
+    /// takes the codes of spec 21 section 6.10 only, does not see it. The notes master has no part, so the save writes a new one.
     /// </summary>
-    /// <remarks>
-    /// The default content of spec 07 section 6.12 (the slide-image, body, header, date, footer and slide-number placeholders) belongs to the notes master lifecycle
-    /// (<c>EnsureNotesMaster</c>, T07.11.03), which stores it as an embedded resource (FR-DOM-321); until it exists the notes master this method creates has an empty
-    /// shape tree. <see cref="CreateDefault"/> is the one place to change.
-    /// </remarks>
+    /// <remarks>The default notes master is that of <see cref="DefaultTemplate.EnsureNotesMaster"/>.</remarks>
     /// <param name="context">The read context of the load.</param>
     /// <param name="presentation">The presentation.</param>
     /// <param name="hasNotesSlides">Whether the load found notes slides (notes parts that a slide relates to).</param>
@@ -134,9 +131,7 @@ internal static class NotesMasterPartMapper
 
         string name = partName ?? PptxNames.NotesMaster;
         context.Scope.Diagnostics.Report(DiagnosticDescriptors.NotesMasterCreated, new DiagnosticLocation(PartName: name), default, name);
-        NotesMaster master = CreateDefault(presentation);
-        _ = presentation.SetNotesMaster(master);
-        return master;
+        return DefaultTemplate.EnsureNotesMaster(presentation);
     }
 
     /// <summary>Drops the theme relationships to other targets and ensures the one to the theme; shared by the notes-master and handout-master mappers.</summary>
@@ -149,10 +144,5 @@ internal static class NotesMasterPartMapper
     {
         ImmutableArray<Relationship> kept = SlideMasterPartMapper.DropStale(relationships, PartKind.Theme, target => target == themePart);
         return CustomerDataMapper.EnsureRelationship(kept, s_themeRelationshipType, masterPart, themePart, out _);
-    }
-
-    private static NotesMaster CreateDefault(Presentation presentation)
-    {
-        return new NotesMaster(presentation);
     }
 }

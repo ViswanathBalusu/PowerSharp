@@ -26,7 +26,7 @@ internal static class DefaultTextStyles
 
     private const string ResourceName = "PowerSharp.Defaults.TextStyles.xml";
 
-    private static readonly Lazy<(ListStyle Default, MasterTextStyles Master)> s_styles = new(Read, LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly Lazy<(ListStyle Default, MasterTextStyles Master, ListStyle Notes)> s_styles = new(Read, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>Gets the left margin of a bulleted paragraph on a level: a quarter of an inch and half an inch more for each level (FR-TXT-071).</summary>
     /// <param name="level">The level, from 0 to 8.</param>
@@ -58,7 +58,16 @@ internal static class DefaultTextStyles
         master.OtherStyle.CopyFrom(styles.Other, null);
     }
 
-    private static (ListStyle Default, MasterTextStyles Master) Read()
+    /// <summary>Gives a new notes master the built-in notes style. Call it before the master is added to its presentation.</summary>
+    /// <param name="master">The notes master.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="master"/> is <see langword="null"/>.</exception>
+    internal static void ApplyTo(NotesMaster master)
+    {
+        ArgumentNullException.ThrowIfNull(master);
+        master.NotesStyle.CopyFrom(s_styles.Value.Notes, null);
+    }
+
+    private static (ListStyle Default, MasterTextStyles Master, ListStyle Notes) Read()
     {
         using Stream stream = typeof(DefaultTextStyles).Assembly.GetManifestResourceStream(ResourceName)
             ?? throw new InvalidOperationException("The embedded resource " + ResourceName + " is missing.");
@@ -67,6 +76,7 @@ internal static class DefaultTextStyles
         using PptxPartReader reader = context.OpenStream(stream, ResourceName);
         var style = new ListStyle();
         var master = new MasterTextStyles();
+        var notes = new ListStyle();
         var recorder = new PreservedXmlRecorder(reader, style, scope);
         while (reader.Read())
         {
@@ -83,12 +93,15 @@ internal static class DefaultTextStyles
                 case PptxNames.TxStyles:
                     MasterTextStylesMapper.Read(context, reader, master, recorder);
                     break;
+                case PptxNames.NotesStyle:
+                    ListStyleMapper.Read(context, reader, notes, recorder);
+                    break;
                 default:
                     break;
             }
         }
 
         recorder.Complete();
-        return (style, master);
+        return (style, master, notes);
     }
 }

@@ -800,7 +800,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.12.03 — Placeholder templates for all layout types
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T07.12.01
 - Spec: FR-DOM-043
@@ -810,7 +810,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.12.04 — Default notes and handout masters
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T07.12.01
 - Spec: FR-DOM-065

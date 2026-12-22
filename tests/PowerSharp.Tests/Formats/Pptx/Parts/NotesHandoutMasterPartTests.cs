@@ -225,7 +225,7 @@ public sealed class NotesHandoutMasterPartTests
         Assert.IsNotNull(created);
         Assert.AreSame(created, outcome.Presentation.NotesMaster);
         Assert.AreSame(outcome.Presentation, created.HomePresentation);
-        Assert.AreEqual(0, created.Shapes.Shapes.Count);
+        Assert.AreEqual(6, created.Shapes.Shapes.Count, "The default notes master of spec 07 section 6.12.");
         Diagnostic diagnostic = outcome.Sink.With("PS0711").Single();
         Assert.AreEqual(DiagnosticSeverity.Warning, diagnostic.Severity);
         Assert.AreEqual("/ppt/notesSlides/notesSlide1.xml", diagnostic.Location?.PartName);
@@ -240,7 +240,7 @@ public sealed class NotesHandoutMasterPartTests
         // The master of the model, not a shared one, holds the theme (INV-THM-1).
         Assert.IsNotNull(created.Theme);
         XElement root = WriteNotes(created, null);
-        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMap");
+        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMap", "notesStyle");
         ImmutableArray<Relationship> relationships = NotesMasterPartMapper.PlanRelationships([], PartName.Parse(NotesPart), PartName.Parse(Theme2));
         Assert.AreEqual(1, relationships.Length);
         Assert.AreEqual(1, outcome.Sink.With("PS0711").Count);

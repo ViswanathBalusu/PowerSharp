@@ -9,10 +9,17 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Xml;
+using System.Xml.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Values;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Resources;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -44,6 +51,9 @@ internal static class DefaultTemplate
     private const string RelationshipsNamespace = "http://schemas.openxmlformats.org/package/2006/relationships";
     private const string RelationshipTypePrefix = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
     private const string PresentationMlType = "application/vnd.openxmlformats-officedocument.presentationml.";
+    private const string DrawingNamespace = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    private const long DefaultNotesWidth = 6_858_000;
+    private const long DefaultNotesHeight = 9_144_000;
 
     private static readonly Lazy<byte[]> s_package = new(BuildPackage, LazyThreadSafetyMode.ExecutionAndPublication);
 
@@ -132,18 +142,26 @@ internal static class DefaultTemplate
 
         foreach (SlideLayout layout in master.Layouts)
         {
-            foreach (Shape shape in layout.Shapes.Shapes)
+            ApplyPrompts(layout, prompts);
+        }
+    }
+
+    /// <summary>Replaces the prompts of the placeholders of a layout of the default template (FR-DOM-323).</summary>
+    /// <param name="layout">The layout.</param>
+    /// <param name="prompts">The prompts.</param>
+    internal static void ApplyPrompts(SlideLayout layout, PlaceholderPromptTexts prompts)
+    {
+        foreach (Shape shape in layout.Shapes.Shapes)
+        {
+            SetText(shape, 0, shape.Placeholder?.Type switch
             {
-                SetText(shape, 0, shape.Placeholder?.Type switch
-                {
-                    PlaceholderType.Title or PlaceholderType.CenteredTitle => prompts.Title,
-                    PlaceholderType.Subtitle => prompts.Subtitle,
-                    PlaceholderType.Body => prompts.Text,
-                    PlaceholderType.Object => prompts.Content,
-                    PlaceholderType.Picture => prompts.Picture,
-                    _ => null,
-                });
-            }
+                PlaceholderType.Title or PlaceholderType.CenteredTitle => prompts.Title,
+                PlaceholderType.Subtitle => prompts.Subtitle,
+                PlaceholderType.Body => prompts.Text,
+                PlaceholderType.Object => prompts.Content,
+                PlaceholderType.Picture => prompts.Picture,
+                _ => null,
+            });
         }
     }
 
@@ -153,6 +171,108 @@ internal static class DefaultTemplate
         {
             run.Text = text;
         }
+    }
+
+    // ---- notes and handout masters ------------------------------------------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Gets the notes master of a presentation, giving it the default one when it has none (FR-DOM-065, spec 07 section 6.12): a slide image, the body and the header, date,
+    /// footer and slide-number placeholders, the built-in notes style and a theme of its own. Creating a presentation does not call this.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The notes master of the presentation.</returns>
+    internal static NotesMaster EnsureNotesMaster(Presentation presentation)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        if (presentation.NotesMaster is { } existing)
+        {
+            return existing;
+        }
+
+        var master = new NotesMaster(presentation);
+        ReadNotesPage(presentation, master, PageSchema.NotesMaster, "notesMaster1.xml");
+        DefaultTextStyles.ApplyTo(master);
+        master.Theme = BuiltInThemes.Default;
+        _ = presentation.SetNotesMaster(master);
+        return master;
+    }
+
+    /// <summary>
+    /// Gets the handout master of a presentation, giving it the default one when it has none (FR-DOM-065, spec 07 section 6.12): the header, date, footer and slide-number
+    /// placeholders and a theme of its own. Creating a presentation does not call this.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <returns>The handout master of the presentation.</returns>
+    internal static HandoutMaster EnsureHandoutMaster(Presentation presentation)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        if (presentation.HandoutMaster is { } existing)
+        {
+            return existing;
+        }
+
+        var master = new HandoutMaster(presentation);
+        ReadNotesPage(presentation, master, PageSchema.HandoutMaster, "handoutMaster1.xml");
+        master.Theme = BuiltInThemes.Default;
+        _ = presentation.SetHandoutMaster(master);
+        return master;
+    }
+
+    // The parts are laid out on the default notes page; another notes size of the presentation stretches the frames with it.
+    private static void ReadNotesPage(Presentation presentation, SlideBase page, PageSchema schema, string part)
+    {
+        XDocument document;
+        using (Stream resource = OpenResource(part))
+        using (var reader = XmlReader.Create(resource, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
+        {
+            document = XDocument.Load(reader);
+        }
+
+        Size2D size = presentation.NotesSize;
+        ScaleFrames(document, size.Width.Emu, DefaultNotesWidth, size.Height.Emu, DefaultNotesHeight);
+
+        using var content = new MemoryStream();
+        document.Save(content);
+        content.Position = 0;
+        ReadPage(page, schema, content, part);
+    }
+
+    /// <summary>Stretches the offsets and extents of a page that was laid out on a page of another size.</summary>
+    internal static void ScaleFrames(XDocument document, long width, long designedWidth, long height, long designedHeight)
+    {
+        XNamespace a = DrawingNamespace;
+        foreach (XElement point in document.Descendants(a + "off").Concat(document.Descendants(a + "ext")))
+        {
+            Scale(point, "x", width, designedWidth);
+            Scale(point, "cx", width, designedWidth);
+            Scale(point, "y", height, designedHeight);
+            Scale(point, "cy", height, designedHeight);
+        }
+    }
+
+    private static void Scale(XElement element, string name, long actual, long designed)
+    {
+        if (element.Attribute(name) is { } attribute)
+        {
+            attribute.Value = (long.Parse(attribute.Value, CultureInfo.InvariantCulture) * actual / designed).ToString(CultureInfo.InvariantCulture);
+        }
+    }
+
+    /// <summary>Reads an embedded page into a page of the model that has no shapes yet, with the PPTX reader (FR-DOM-321).</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="schema">The kind of its root.</param>
+    /// <param name="content">The PresentationML of the page.</param>
+    /// <param name="name">The name that a diagnostic would give the part.</param>
+    internal static void ReadPage(SlideBase page, PageSchema schema, Stream content, string name)
+    {
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        var context = new PptxReadContext(scope);
+        using PptxPartReader reader = context.OpenStream(content, name);
+        // Without the readers of a page the shapes keep their preserved XML only. No part here refers to another, so the targets are those of a write.
+        var shapes = PageShapeReaders.CreateForWrite();
+        var options = new PageReadOptions { ShapeSeams = shapes.Seams, BlipHost = shapes.Blips };
+        _ = CommonSlideDataMapper.Read(context, reader, page, schema, static _ => { }, options);
+        shapes.Complete(page);
     }
 
     // ---- the package --------------------------------------------------------------------------------------------------------------------------------------------------
