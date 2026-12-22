@@ -567,7 +567,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.07.01 — Contracts and theme section
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T38.02.01, S08.01
 - Spec: FR-AIX-020, FR-AIX-122
@@ -629,7 +629,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.08.01 — DeckOutline contracts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T38.03.01
 - Spec: FR-AIX-070
@@ -711,7 +711,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.09.01 — Chunk contracts and options
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T38.02.01
 - Spec: FR-AIX-080

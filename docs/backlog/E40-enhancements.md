@@ -964,7 +964,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.14.01 — SanitizeOptions and SanitizeResult
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-082
@@ -1090,7 +1090,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.16.01 — Font and palette rules (PSL4001, PSL4002)
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-102, FR-ENH-910
