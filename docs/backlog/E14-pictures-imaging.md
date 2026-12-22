@@ -926,7 +926,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.05 — WebAssembly path
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T14.12.04
 - Spec: NFR-IMG-015
@@ -999,7 +999,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.13.05 — Determinism checks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T14.13.04
 - Spec: FR-IMG-595
