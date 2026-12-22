@@ -1072,7 +1072,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.16.01 — COLR v0 and CPAL
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.12.06
 - Spec: FR-LYT-334
@@ -1082,7 +1082,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.16.02 — COLR v1 paint graphs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T12.16.01, S03.14
 - Spec: FR-LYT-335, FR-LYT-431
@@ -1092,7 +1092,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.16.03 — SVG glyphs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.16.01
 - Spec: FR-LYT-336, FR-LYT-432
@@ -1102,7 +1102,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.16.04 — Bitmap glyphs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.16.01
 - Spec: FR-LYT-337
@@ -1112,7 +1112,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.16.05 — Colour glyph selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.16.02, T12.16.03, T12.16.04
 - Spec: FR-LYT-338, RR-LYT-009, RR-LYT-010
