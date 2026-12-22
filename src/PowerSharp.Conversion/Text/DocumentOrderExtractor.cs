@@ -59,7 +59,9 @@ internal static class DocumentOrderExtractor
     /// <returns>The record.</returns>
     internal static SlideText ExtractSlide(Slide slide, int index, TextExtractionOptions options, TraversalSources sources)
     {
-        string text = ExtractShapeText(slide, sources);
+        string text = options.Arrangement == TextArrangement.ReadingOrder
+            ? ReadingOrderExtractor.ExtractShapeText(slide, sources)
+            : ExtractShapeText(slide, sources);
         AuxiliaryText auxiliary = AuxiliaryTextExtractor.Extract(slide, options, sources);
         return new SlideText(
             index,
@@ -107,7 +109,7 @@ internal static class DocumentOrderExtractor
     }
 
     /// <summary>Gets the text of a shape's paragraphs joined by LF, or <see langword="null"/> when no paragraph has a character.</summary>
-    private static string? GetShapeText(IReadOnlyList<Paragraph> paragraphs)
+    internal static string? GetShapeText(IReadOnlyList<Paragraph> paragraphs)
     {
         var builder = new StringBuilder();
         bool any = false;

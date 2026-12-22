@@ -580,4 +580,6 @@ The test corpus files below are redistributed under licenses that require attrib
 - `team-authored/numbering-labels`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/numbering-sequences`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/properties`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/theme-components`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/theme-components-libreoffice`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 <!-- corpus-notices:end -->

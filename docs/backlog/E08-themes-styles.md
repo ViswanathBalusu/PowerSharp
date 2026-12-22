@@ -105,7 +105,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.01.08 — Theme round-trip fixtures
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T08.01.07, S21.04, S36.03
 - Spec: FR-THM-004, SR-THM-009

@@ -17,7 +17,8 @@ internal static class TraversalDeck
 
     internal static Presentation NewPresentation()
     {
-        return Presentation.Create();
+        // Without the default master of Presentation.Create, so that the tests see only the pages they add.
+        return Construct<Presentation>();
     }
 
     internal static Slide AddSlide(Presentation presentation, bool hidden = false)

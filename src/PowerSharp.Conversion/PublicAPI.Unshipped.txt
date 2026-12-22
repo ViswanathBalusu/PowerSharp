@@ -207,3 +207,31 @@ override PowerSharp.Conversion.PromptTextOptions.GetHashCode() -> int
 override PowerSharp.Conversion.PromptTextOptions.ToString() -> string!
 static PowerSharp.Conversion.PromptTextOptions.operator !=(PowerSharp.Conversion.PromptTextOptions? left, PowerSharp.Conversion.PromptTextOptions? right) -> bool
 static PowerSharp.Conversion.PromptTextOptions.operator ==(PowerSharp.Conversion.PromptTextOptions? left, PowerSharp.Conversion.PromptTextOptions? right) -> bool
+PowerSharp.Conversion.PresentationQueries
+PowerSharp.Conversion.ShapePathConversions
+PowerSharp.Conversion.TextBodyQuery
+PowerSharp.Conversion.TextBodyQuery.<Clone>$() -> PowerSharp.Conversion.TextBodyQuery!
+PowerSharp.Conversion.TextBodyQuery.Equals(PowerSharp.Conversion.TextBodyQuery? other) -> bool
+PowerSharp.Conversion.TextBodyQuery.IncludeEmptyPlaceholders.get -> bool
+PowerSharp.Conversion.TextBodyQuery.IncludeEmptyPlaceholders.init -> void
+PowerSharp.Conversion.TextBodyQuery.IncludeSmartArtNodes.get -> bool
+PowerSharp.Conversion.TextBodyQuery.IncludeSmartArtNodes.init -> void
+PowerSharp.Conversion.TextBodyQuery.IncludeTableCells.get -> bool
+PowerSharp.Conversion.TextBodyQuery.IncludeTableCells.init -> void
+PowerSharp.Conversion.TextBodyQuery.TextBodyQuery() -> void
+override PowerSharp.Conversion.TextBodyQuery.Equals(object? obj) -> bool
+override PowerSharp.Conversion.TextBodyQuery.GetHashCode() -> int
+override PowerSharp.Conversion.TextBodyQuery.ToString() -> string!
+static PowerSharp.Conversion.PresentationQueries.AlignShapes(this PowerSharp.SlideBase! page, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes, PowerSharp.Shapes.ShapeAlignment alignment, PowerSharp.Shapes.AlignOptions? options = null) -> void
+static PowerSharp.Conversion.PresentationQueries.DistributeShapes(this PowerSharp.SlideBase! page, System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes, PowerSharp.Shapes.DistributeDirection direction, PowerSharp.Shapes.DistributeOptions? options = null) -> void
+static PowerSharp.Conversion.PresentationQueries.FindPlaceholders(this PowerSharp.SlideBase! page, PowerSharp.PlaceholderType type) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>!
+static PowerSharp.Conversion.PresentationQueries.FindShapeByAltText(this PowerSharp.Presentation! presentation, string! altText) -> PowerSharp.Shapes.Shape?
+static PowerSharp.Conversion.PresentationQueries.FindShapeByAltText(this PowerSharp.SlideBase! page, string! altText) -> PowerSharp.Shapes.Shape?
+static PowerSharp.Conversion.PresentationQueries.FindTextBodies(this PowerSharp.SlideBase! page, string! text, bool includePlaceholderPrompts) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextBody!>!
+static PowerSharp.Conversion.PresentationQueries.GetTextBodies(this PowerSharp.Presentation! presentation, bool includeMasters, PowerSharp.Conversion.TextBodyQuery? query = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextBody!>!
+static PowerSharp.Conversion.PresentationQueries.GetTextBodies(this PowerSharp.SlideBase! page, PowerSharp.Conversion.TextBodyQuery? query = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextBody!>!
+static PowerSharp.Conversion.ShapePathConversions.FromPathGeometry(PowerSharp.Graphics.Paths.Path! geometry, PowerSharp.Primitives.Geometry.Rect2D frame) -> PowerSharp.Shapes.Geometry.GeometryPath!
+static PowerSharp.Conversion.ShapePathConversions.ToPathGeometry(PowerSharp.Shapes.Geometry.CustomGeometry! geometry, int pathIndex, PowerSharp.Primitives.Geometry.Rect2D frame) -> PowerSharp.Graphics.Paths.Path!
+static PowerSharp.Conversion.ShapePathConversions.ToPathGeometry(PowerSharp.Shapes.Geometry.GeometryPath! path, PowerSharp.Primitives.Geometry.Rect2D frame) -> PowerSharp.Graphics.Paths.Path!
+static PowerSharp.Conversion.TextBodyQuery.operator !=(PowerSharp.Conversion.TextBodyQuery? left, PowerSharp.Conversion.TextBodyQuery? right) -> bool
+static PowerSharp.Conversion.TextBodyQuery.operator ==(PowerSharp.Conversion.TextBodyQuery? left, PowerSharp.Conversion.TextBodyQuery? right) -> bool

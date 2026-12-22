@@ -457,8 +457,11 @@ internal sealed record TraversalSources(Func<Slide, NotesSlide?> NotesOf, Func<S
     internal Func<Slide, SlideLayout?> LayoutOf { get; init; } = static _ => null;
 
     /// <summary>
-    /// Gets the sources over the public model. Until <c>Slide.Notes</c> (T07.11.01) and the text body members of the shapes
-    /// (E09, E13) exist they report no notes slide and no text body. Each of those tasks changes exactly one lambda here.
+    /// Gets the sources over the public model: the text body of an auto shape and the layout of a slide. Until
+    /// <c>Slide.Notes</c> (T07.11.01) exists they report no notes slide; table cells are not reported as paragraphs of their table.
     /// </summary>
-    internal static TraversalSources Default { get; } = new(static _ => null, static _ => null);
+    internal static TraversalSources Default { get; } = new(static _ => null, static shape => (shape as AutoShape)?.TextBody?.Paragraphs)
+    {
+        LayoutOf = static slide => slide.Layout,
+    };
 }
