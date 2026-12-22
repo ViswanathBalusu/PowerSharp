@@ -286,7 +286,7 @@ public static class TableLayoutEngine { public static TableLayout Layout(Table t
 | FR-TBL-083 | Effective borders MUST resolve by section 6.4 for outer edges, inside edges, diagonals and shared edges between neighbours. | P0 | M1 | U |
 | FR-TBL-084 | Effective margins, anchor, anchor centring, vertical text and overflow MUST resolve from the cell, then built-in defaults (table styles do not define them). | P0 | M1 | U |
 | FR-TBL-085 | The table-style text contribution (bold, italic, font, color from `a:tcTxStyle`) MUST be provided to the text chain of [11](11-text-model.md) as one level, positioned by section 6.5. | P0 | M1 | U |
-| FR-TBL-086 | Merge areas MUST use the origin cell's regions for fill and text style. | P0 | M1 | U |
+| FR-TBL-086 | Merge areas MUST resolve style fill, borders and text from one set of regions: the bands of the origin, and every first or last row, column and corner that the area reaches. Direct fill and box properties come from the origin. | P0 | M1 | U |
 | FR-TBL-087 | `GetEffectiveRegionFormat` MUST return the resolved format of a region (for example the first row or the second column band), covering the inventoried row, column and table format effective data. | P1 | M1 | U |
 | FR-TBL-088 | Effective table formatting MUST be cached with the presentation version and invalidated by any change to the table, its style or the theme. | P0 | M1 | U |
 | FR-TBL-089 | Right-to-left tables MUST classify first and last columns by logical index (column 0 is the first column and is drawn on the right). | P1 | M2 | U |
@@ -383,7 +383,7 @@ PPTX mapping only; PPT and ODP tables are mapped in [22](22-ppt-binary-io.md) an
 
 ### 6.2 Region classification
 
-For cell (r, c) of an R × C table with options O (merge areas use their origin):
+For cell (r, c) of an R × C table with options O (a merge area is classified as one box: bands by its origin; `FirstRow`, `LastRow`, `FirstColumn`, `LastColumn` and the corner cells apply when the area reaches that side or corner):
 
 - `WholeTable` always.
 - Row bands when `O.BandedRows`: k = r − (`O.FirstRow` ? 1 : 0); when k ≥ 0 and the row is not the last row under `O.LastRow`: `Band1Horizontal` for even k, `Band2Horizontal` for odd k.
@@ -399,12 +399,12 @@ From lowest to highest; each property (fill, each border edge, bold, italic, fon
 1. `WholeTable`
 2. `Band1Vertical`, `Band2Vertical`
 3. `Band1Horizontal`, `Band2Horizontal`
-4. `FirstColumn`, then `LastColumn`
-5. `FirstRow`, then `LastRow`
-6. `NorthWestCell`, `NorthEastCell`, `SouthWestCell`, `SouthEastCell`
+4. `LastColumn`, then `FirstColumn`
+5. `LastRow`, then `FirstRow`
+6. `SouthEastCell`, then `SouthWestCell`, then `NorthEastCell`, then `NorthWestCell`
 7. Direct cell formatting (`a:tcPr`)
 
-TR-TBL-002 verifies this order against PowerPoint for all 74 built-in styles (section 13).
+This order was measured in PowerPoint 16.0; TR-TBL-002 checks it for all 74 built-in styles.
 
 ### 6.4 Borders
 
@@ -414,7 +414,7 @@ TR-TBL-002 verifies this order against PowerPoint for all 74 built-in styles (se
   2. Otherwise resolve A's style border for its bottom or right edge and B's for its top or left edge by section 6.3, and take the one from the higher-precedence level, or B's on a tie.
   3. A resolved line without fill means no border on that edge.
 - Outer table edges take the cell's own direct value, else its style value.
-- Merge areas: each boundary segment uses the grid cell (origin or continuation) along that segment as A or B against the outside neighbour; interior edges of the area are not drawn; diagonals come from the origin and span the whole area.
+- Merge areas are one box with one set of regions (6.2). A side of the area takes a part's outer line when that side lies on the region's boundary (the table's side for `WholeTable`; top and bottom, or the table's side, for row regions; left and right, or the table's side, for column regions; always for corners), else its inside line. Each boundary segment takes direct values from the grid cell along it. Interior edges are not drawn; diagonals come from the origin and span the area.
 
 ### 6.5 Table-style text contribution
 
@@ -660,7 +660,7 @@ The generic rule PSL3812 (table without a header row, [38](38-ai-agent-interface
 
 ## 13. Open questions
 
-1. Region precedence (section 6.3), in particular row bands versus column bands and first column versus first row. Proposed: as written. Decides: E13 with TR-TBL-002.
+1. Region precedence: answered by PowerPoint 16.0 (section 6.3): rows over columns over bands, row bands over column bands, first over last. Still open: with a style that has no `firstRow` or `lastRow` part, PowerPoint bands the header and total rows and does not offset the bands. Section 6.2 and the code follow the option flags alone. Decides: E13 with TR-TBL-002.
 2. Whether the last row takes part in row banding under `lastRow` (section 6.2). Proposed: excluded. Decides: E13 by test.
 3. Shared-edge conflict rule and corner extension (section 6.4, RR-TBL-006). Proposed: as written. Decides: E13 with reference renders.
 4. Drawing order of borders, diagonals and text (RR-TBL-002). Proposed: borders before text. Decides: E13.
@@ -676,4 +676,5 @@ The generic rule PSL3812 (table without a header row, [38](38-ai-agent-interface
 14. Text of cells, found by T13.19.01. TextBody of a cell can be null, as for shapes, although FR-TBL-007 gives every cell a body: cells read from a file have one, and cells made in code get one from EnsureTextBody until the tasks that add tables and rows create them. The chapter does not say how the hidden text of a covered cell is addressed: it has no ref, and the ref of the origin stands for the area. Statistics, slide matching and XLIFF skip covered cells; hyperlinks include them. The PPT loss planner does not walk into tables yet (T22.22.05).
 15. Table editing, found by T13.01.08, T13.04 and T13.05. Three built-in styles have no identifier in the code, because ADR-0006 allows no source that was found for them: Light Style 1, Medium Style 2 - Accent 2 and Medium Style 2 - Accent 6. Decks that use them keep the identifier as an unlisted style, and T13.01.08 stays open until a file written by PowerPoint gives it. A cell made by the Table constructor has no text body yet; AddTable (T13.05.01) has to create it for FR-TBL-007. The limit of cells is the registered default of 100,000, while section 8 says 200,000, and MaxTableRows and MaxTableColumns are not registered (T13.14.01). FormatSource exists here and in chapter 11, so code that uses both namespaces needs an alias. A new column that copies no neighbor has the average width.
 16. Table styles, found by T13.02.01 to T13.02.04. A picture fill cannot be assigned to a style yet, and a background effect can only be an effect list; an effect graph survives while the background is unedited. Copying the definition of a built-in style waits for the catalog (FR-TBL-060).
+17. Table formatting, found by T13.04.02 to T13.05.06. Style values report ListStyle as their source level together with SourceRegion; there is no TableStyle level (IR-TBL-006). The background of a table is the fill of tblPr when it paints, else tblBg; StyleBackground gives the second layer. GetEffectiveRegionFormat looks at the style only and checks the range of its index. Built-in styles without a definition in the deck give no style and PS1303 until the catalog of S13.03 exists. All measurements were read through the object model of PowerPoint, not from pictures.
 

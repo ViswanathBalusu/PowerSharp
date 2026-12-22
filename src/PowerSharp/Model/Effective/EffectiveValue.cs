@@ -27,11 +27,13 @@ public readonly struct EffectiveValue<T> : IEquatable<EffectiveValue<T>>
     /// <param name="value">The value.</param>
     /// <param name="source">The level that supplied the value.</param>
     /// <param name="sourceNode">The node that declared the value, or <see langword="null"/> when no node did.</param>
-    internal EffectiveValue(T value, SourceLevel source, ModelNode? sourceNode)
+    /// <param name="sourceRegion">The region of the table style that declares it, or null.</param>
+    internal EffectiveValue(T value, SourceLevel source, ModelNode? sourceNode, Tables.TableRegion? sourceRegion = null)
     {
         Value = value;
         Source = source;
         SourceNode = sourceNode;
+        SourceRegion = sourceRegion;
     }
 
     /// <summary>Gets the effective value.</summary>
@@ -46,6 +48,9 @@ public readonly struct EffectiveValue<T> : IEquatable<EffectiveValue<T>>
     /// is not held by a model node.
     /// </summary>
     public ModelNode? SourceNode { get; }
+
+    /// <summary>Gets the region of the table style that declares the value (spec 13 IR-TBL-006); null for every other source.</summary>
+    public Tables.TableRegion? SourceRegion { get; }
 
     /// <summary>Returns whether two effective values have equal values, the same level and the same source node.</summary>
     /// <param name="left">The first value.</param>
@@ -75,6 +80,7 @@ public readonly struct EffectiveValue<T> : IEquatable<EffectiveValue<T>>
     {
         return Source == other.Source
             && ReferenceEquals(SourceNode, other.SourceNode)
+            && SourceRegion == other.SourceRegion
             && EqualityComparer<T>.Default.Equals(Value, other.Value);
     }
 
@@ -87,7 +93,7 @@ public readonly struct EffectiveValue<T> : IEquatable<EffectiveValue<T>>
     /// <inheritdoc/>
     public override int GetHashCode()
     {
-        return HashCode.Combine(Value, Source, SourceNode);
+        return HashCode.Combine(Value, Source, SourceNode, SourceRegion);
     }
 
     /// <summary>

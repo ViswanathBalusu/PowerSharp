@@ -169,7 +169,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.02.05 — Style resolution and defaults
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.02.01, S08.03
 - Spec: FR-TBL-063, FR-TBL-067, FR-TBL-068
@@ -273,7 +273,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.04.02 — Precedence merge of style parts
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.04.01, T13.02.05
 - Spec: FR-TBL-081
@@ -283,7 +283,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.04.03 — Effective fills and table background
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.04.02, T10.05.02
 - Spec: FR-TBL-082
@@ -293,7 +293,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.04.04 — Border resolution
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T13.04.02
 - Spec: FR-TBL-083, FR-TBL-086
@@ -323,7 +323,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.04.07 — Region format API and caching
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.04.03, T13.04.04, T01.06.02
 - Spec: FR-TBL-087, FR-TBL-088, IR-TBL-006
@@ -395,7 +395,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.05.06 — Style changes and direct-format clearing
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: T13.02.05
 - Spec: FR-TBL-110, FR-TBL-111

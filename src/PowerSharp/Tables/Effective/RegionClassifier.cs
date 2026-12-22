@@ -20,41 +20,44 @@ internal static class RegionClassifier
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(row, table.Rows.Count);
         ArgumentOutOfRangeException.ThrowIfNegative(column);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(column, table.Columns.Count);
-        if (table.GetMergeArea(row, column) is { } area)
-        {
-            (row, column) = (area.Row, area.Column);
-        }
-
-        return Classify(row, column, table.Rows.Count, table.Columns.Count, table.Options);
+        TableRange area = table.GetMergeArea(row, column) ?? new TableRange(row, column, 1, 1);
+        return Classify(area, table.Rows.Count, table.Columns.Count, table.Options);
     }
 
-    /// <summary>Gets the regions of the position of a grid, without looking at merged areas.</summary>
-    /// <returns>The regions from the lowest to the highest precedence of section 6.3.</returns>
     internal static IReadOnlyList<TableRegion> Classify(int row, int column, int rows, int columns, TableOptions options)
     {
-        bool firstRow = options.FirstRow && row == 0;
-        bool lastRow = options.LastRow && row == rows - 1;
-        bool firstColumn = options.FirstColumn && column == 0;
-        bool lastColumn = options.LastColumn && column == columns - 1;
+        return Classify(new TableRange(row, column, 1, 1), rows, columns, options);
+    }
+
+    /// <summary>
+    /// The regions of a cell or merge area, from the lowest to the highest precedence, as PowerPoint 16.0 applies them: the bands of the
+    /// origin, and every first or last row and column, with their corners, that the area reaches.
+    /// </summary>
+    internal static IReadOnlyList<TableRegion> Classify(TableRange area, int rows, int columns, TableOptions options)
+    {
+        bool firstRow = options.FirstRow && area.Row == 0;
+        bool lastRow = options.LastRow && area.LastRow == rows - 1;
+        bool firstColumn = options.FirstColumn && area.Column == 0;
+        bool lastColumn = options.LastColumn && area.LastColumn == columns - 1;
         var regions = new List<TableRegion>(8) { TableRegion.WholeTable };
-        if (options.BandedColumns && Band(column, options.FirstColumn, lastColumn) is { } columnBand)
+        if (options.BandedColumns && Band(area.Column, options.FirstColumn, options.LastColumn && area.Column == columns - 1) is { } columnBand)
         {
             regions.Add(columnBand == 0 ? TableRegion.Band1Vertical : TableRegion.Band2Vertical);
         }
 
-        if (options.BandedRows && Band(row, options.FirstRow, lastRow) is { } rowBand)
+        if (options.BandedRows && Band(area.Row, options.FirstRow, options.LastRow && area.Row == rows - 1) is { } rowBand)
         {
             regions.Add(rowBand == 0 ? TableRegion.Band1Horizontal : TableRegion.Band2Horizontal);
         }
 
-        Add(regions, firstColumn, TableRegion.FirstColumn);
         Add(regions, lastColumn, TableRegion.LastColumn);
-        Add(regions, firstRow, TableRegion.FirstRow);
+        Add(regions, firstColumn, TableRegion.FirstColumn);
         Add(regions, lastRow, TableRegion.LastRow);
-        Add(regions, firstRow && firstColumn, TableRegion.NorthWestCell);
-        Add(regions, firstRow && lastColumn, TableRegion.NorthEastCell);
-        Add(regions, lastRow && firstColumn, TableRegion.SouthWestCell);
+        Add(regions, firstRow, TableRegion.FirstRow);
         Add(regions, lastRow && lastColumn, TableRegion.SouthEastCell);
+        Add(regions, lastRow && firstColumn, TableRegion.SouthWestCell);
+        Add(regions, firstRow && lastColumn, TableRegion.NorthEastCell);
+        Add(regions, firstRow && firstColumn, TableRegion.NorthWestCell);
         return regions;
     }
 

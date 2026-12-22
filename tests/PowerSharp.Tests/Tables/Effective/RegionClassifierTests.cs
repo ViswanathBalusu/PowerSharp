@@ -56,9 +56,9 @@ public sealed class RegionClassifierTests
                     bool right = options.LastColumn && c == 4;
                     (bool Applies, TableRegion Region)[] rest =
                     [
-                        (left, TableRegion.FirstColumn), (right, TableRegion.LastColumn), (top, TableRegion.FirstRow), (bottom, TableRegion.LastRow),
-                        (top && left, TableRegion.NorthWestCell), (top && right, TableRegion.NorthEastCell),
-                        (bottom && left, TableRegion.SouthWestCell), (bottom && right, TableRegion.SouthEastCell),
+                        (right, TableRegion.LastColumn), (left, TableRegion.FirstColumn), (bottom, TableRegion.LastRow), (top, TableRegion.FirstRow),
+                        (bottom && right, TableRegion.SouthEastCell), (bottom && left, TableRegion.SouthWestCell),
+                        (top && right, TableRegion.NorthEastCell), (top && left, TableRegion.NorthWestCell),
                     ];
                     expected.AddRange(rest.Where(static item => item.Applies).Select(static item => item.Region));
 
@@ -69,7 +69,7 @@ public sealed class RegionClassifierTests
     }
 
     [TestMethod]
-    public void MergedCells_HaveTheRegionsOfTheirOrigin()
+    public void MergedCells_ShareTheRegionsOfTheArea()
     {
         using Presentation presentation = NewPresentation();
         Table table = Add(presentation, 3, 3);
@@ -80,6 +80,31 @@ public sealed class RegionClassifierTests
         CollectionAssert.Contains(RegionClassifier.Classify(table, 1, 1).ToArray(), TableRegion.NorthWestCell);
         CollectionAssert.AreEqual(new[] { TableRegion.WholeTable }, RegionClassifier.Classify(table, 2, 2).ToArray());
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => RegionClassifier.Classify(table, 3, 0));
+    }
+
+    // As PowerPoint 16.0 applies them to merge areas.
+    [TestMethod]
+    public void MergeArea_HasEveryFirstAndLastRegionItReaches_AndTheBandsOfItsOrigin()
+    {
+        var options = new TableOptions(true, true, true, true, true, true, false);
+
+        // From (1, 1) to the last row and column of a 5 by 5 table: the last row, the last column and their corner, the bands of (1, 1).
+        CollectionAssert.AreEqual(
+            new[]
+            {
+                TableRegion.WholeTable, TableRegion.Band1Vertical, TableRegion.Band1Horizontal, TableRegion.LastColumn, TableRegion.LastRow,
+                TableRegion.SouthEastCell,
+            },
+            RegionClassifier.Classify(new TableRange(1, 1, 4, 4), 5, 5, options).ToArray());
+
+        // From the first row to the last column only: no band for a header origin, the north east corner.
+        CollectionAssert.AreEqual(
+            new[] { TableRegion.WholeTable, TableRegion.LastColumn, TableRegion.FirstRow, TableRegion.NorthEastCell },
+            RegionClassifier.Classify(new TableRange(0, 2, 1, 3), 5, 5, options with { BandedColumns = false }).ToArray());
+
+        // An area that starts in the second band keeps it, although it covers a first band too.
+        CollectionAssert.Contains(RegionClassifier.Classify(new TableRange(2, 2, 2, 1), 5, 5, options).ToArray(), TableRegion.Band2Horizontal);
+        CollectionAssert.DoesNotContain(RegionClassifier.Classify(new TableRange(2, 2, 2, 1), 5, 5, options).ToArray(), TableRegion.Band1Horizontal);
     }
 
     // The positions of the odd and even bands of five rows or columns, listed by hand for the four header and total combinations.

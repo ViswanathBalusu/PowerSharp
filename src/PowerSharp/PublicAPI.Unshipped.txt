@@ -12278,3 +12278,71 @@ static PowerSharp.RichText.TextExplanationJson.Serialize(PowerSharp.EffectiveExp
 static PowerSharp.RichText.TextOptions.Default.get -> PowerSharp.RichText.TextOptions!
 static PowerSharp.RichText.TextOptions.operator !=(PowerSharp.RichText.TextOptions? left, PowerSharp.RichText.TextOptions? right) -> bool
 static PowerSharp.RichText.TextOptions.operator ==(PowerSharp.RichText.TextOptions? left, PowerSharp.RichText.TextOptions? right) -> bool
+PowerSharp.EffectiveValue<T>.SourceRegion.get -> PowerSharp.Tables.TableRegion?
+PowerSharp.Tables.EffectiveCellFormat
+PowerSharp.Tables.EffectiveCellFormat.<Clone>$() -> PowerSharp.Tables.EffectiveCellFormat!
+PowerSharp.Tables.EffectiveCellFormat.Anchor.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.TextAnchor>
+PowerSharp.Tables.EffectiveCellFormat.AnchorCenter.get -> PowerSharp.EffectiveValue<bool>
+PowerSharp.Tables.EffectiveCellFormat.BorderBottom.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>
+PowerSharp.Tables.EffectiveCellFormat.BorderDiagonalDown.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>
+PowerSharp.Tables.EffectiveCellFormat.BorderDiagonalUp.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>
+PowerSharp.Tables.EffectiveCellFormat.BorderLeft.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>
+PowerSharp.Tables.EffectiveCellFormat.BorderRight.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>
+PowerSharp.Tables.EffectiveCellFormat.BorderTop.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>
+PowerSharp.Tables.EffectiveCellFormat.Cell3D.get -> PowerSharp.EffectiveValue<PowerSharp.Tables.Cell3D?>
+PowerSharp.Tables.EffectiveCellFormat.Equals(PowerSharp.Tables.EffectiveCellFormat? other) -> bool
+PowerSharp.Tables.EffectiveCellFormat.Fill.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!>
+PowerSharp.Tables.EffectiveCellFormat.HorizontalOverflow.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.TextHorizontalOverflow>
+PowerSharp.Tables.EffectiveCellFormat.MarginBottom.get -> PowerSharp.EffectiveValue<PowerSharp.Primitives.Length>
+PowerSharp.Tables.EffectiveCellFormat.MarginLeft.get -> PowerSharp.EffectiveValue<PowerSharp.Primitives.Length>
+PowerSharp.Tables.EffectiveCellFormat.MarginRight.get -> PowerSharp.EffectiveValue<PowerSharp.Primitives.Length>
+PowerSharp.Tables.EffectiveCellFormat.MarginTop.get -> PowerSharp.EffectiveValue<PowerSharp.Primitives.Length>
+PowerSharp.Tables.EffectiveCellFormat.Regions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRegion>!
+PowerSharp.Tables.EffectiveCellFormat.Text.get -> PowerSharp.Tables.EffectiveTableTextStyle!
+PowerSharp.Tables.EffectiveCellFormat.Vertical.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.VerticalTextKind>
+PowerSharp.Tables.EffectiveRegionFormat
+PowerSharp.Tables.EffectiveRegionFormat.<Clone>$() -> PowerSharp.Tables.EffectiveRegionFormat!
+PowerSharp.Tables.EffectiveRegionFormat.Borders.get -> PowerSharp.Tables.TableBorderStyle!
+PowerSharp.Tables.EffectiveRegionFormat.Equals(PowerSharp.Tables.EffectiveRegionFormat? other) -> bool
+PowerSharp.Tables.EffectiveRegionFormat.Fill.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!>
+PowerSharp.Tables.EffectiveRegionFormat.Region.get -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.EffectiveRegionFormat.Text.get -> PowerSharp.Tables.EffectiveTableTextStyle!
+PowerSharp.Tables.EffectiveTableFormat
+PowerSharp.Tables.EffectiveTableFormat.<Clone>$() -> PowerSharp.Tables.EffectiveTableFormat!
+PowerSharp.Tables.EffectiveTableFormat.Background.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!>
+PowerSharp.Tables.EffectiveTableFormat.Effects.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties!>
+PowerSharp.Tables.EffectiveTableFormat.Equals(PowerSharp.Tables.EffectiveTableFormat? other) -> bool
+PowerSharp.Tables.EffectiveTableFormat.StyleBackground.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!>
+PowerSharp.Tables.EffectiveTableTextStyle
+PowerSharp.Tables.EffectiveTableTextStyle.<Clone>$() -> PowerSharp.Tables.EffectiveTableTextStyle!
+PowerSharp.Tables.EffectiveTableTextStyle.Bold.get -> PowerSharp.EffectiveValue<bool?>
+PowerSharp.Tables.EffectiveTableTextStyle.Color.get -> PowerSharp.EffectiveValue<PowerSharp.Primitives.Colors.ColorSpec?>
+PowerSharp.Tables.EffectiveTableTextStyle.ComplexScript.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.TextFont?>
+PowerSharp.Tables.EffectiveTableTextStyle.EastAsian.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.TextFont?>
+PowerSharp.Tables.EffectiveTableTextStyle.Equals(PowerSharp.Tables.EffectiveTableTextStyle? other) -> bool
+PowerSharp.Tables.EffectiveTableTextStyle.Italic.get -> PowerSharp.EffectiveValue<bool?>
+PowerSharp.Tables.EffectiveTableTextStyle.Latin.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.TextFont?>
+PowerSharp.Tables.Table.ClearDirectFormatting(PowerSharp.Tables.TableRange range) -> void
+PowerSharp.Tables.Table.GetEffectiveCellFormat(int row, int column) -> PowerSharp.Tables.EffectiveCellFormat!
+PowerSharp.Tables.Table.GetEffectiveRegionFormat(PowerSharp.Tables.TableRegion region, int index = 0) -> PowerSharp.Tables.EffectiveRegionFormat!
+PowerSharp.Tables.Table.GetEffectiveTableFormat() -> PowerSharp.Tables.EffectiveTableFormat!
+override PowerSharp.Tables.EffectiveCellFormat.Equals(object? obj) -> bool
+override PowerSharp.Tables.EffectiveCellFormat.GetHashCode() -> int
+override PowerSharp.Tables.EffectiveCellFormat.ToString() -> string!
+override PowerSharp.Tables.EffectiveRegionFormat.Equals(object? obj) -> bool
+override PowerSharp.Tables.EffectiveRegionFormat.GetHashCode() -> int
+override PowerSharp.Tables.EffectiveRegionFormat.ToString() -> string!
+override PowerSharp.Tables.EffectiveTableFormat.Equals(object? obj) -> bool
+override PowerSharp.Tables.EffectiveTableFormat.GetHashCode() -> int
+override PowerSharp.Tables.EffectiveTableFormat.ToString() -> string!
+override PowerSharp.Tables.EffectiveTableTextStyle.Equals(object? obj) -> bool
+override PowerSharp.Tables.EffectiveTableTextStyle.GetHashCode() -> int
+override PowerSharp.Tables.EffectiveTableTextStyle.ToString() -> string!
+static PowerSharp.Tables.EffectiveCellFormat.operator !=(PowerSharp.Tables.EffectiveCellFormat? left, PowerSharp.Tables.EffectiveCellFormat? right) -> bool
+static PowerSharp.Tables.EffectiveCellFormat.operator ==(PowerSharp.Tables.EffectiveCellFormat? left, PowerSharp.Tables.EffectiveCellFormat? right) -> bool
+static PowerSharp.Tables.EffectiveRegionFormat.operator !=(PowerSharp.Tables.EffectiveRegionFormat? left, PowerSharp.Tables.EffectiveRegionFormat? right) -> bool
+static PowerSharp.Tables.EffectiveRegionFormat.operator ==(PowerSharp.Tables.EffectiveRegionFormat? left, PowerSharp.Tables.EffectiveRegionFormat? right) -> bool
+static PowerSharp.Tables.EffectiveTableFormat.operator !=(PowerSharp.Tables.EffectiveTableFormat? left, PowerSharp.Tables.EffectiveTableFormat? right) -> bool
+static PowerSharp.Tables.EffectiveTableFormat.operator ==(PowerSharp.Tables.EffectiveTableFormat? left, PowerSharp.Tables.EffectiveTableFormat? right) -> bool
+static PowerSharp.Tables.EffectiveTableTextStyle.operator !=(PowerSharp.Tables.EffectiveTableTextStyle? left, PowerSharp.Tables.EffectiveTableTextStyle? right) -> bool
+static PowerSharp.Tables.EffectiveTableTextStyle.operator ==(PowerSharp.Tables.EffectiveTableTextStyle? left, PowerSharp.Tables.EffectiveTableTextStyle? right) -> bool
