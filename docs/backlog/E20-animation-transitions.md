@@ -395,7 +395,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.01 — Target records
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-090, FR-ANI-091
@@ -405,7 +405,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.02 — Shape and text target resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.06.01
 - Spec: FR-ANI-092, FR-ANI-093
@@ -415,7 +415,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.03 — Chart, SmartArt and OLE chart targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.06.02
 - Spec: FR-ANI-094, FR-ANI-095, FR-ANI-097
@@ -425,7 +425,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.04 — Sound targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.06.01
 - Spec: FR-ANI-096, FR-ANI-811
@@ -435,7 +435,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.05 — Media time nodes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.06.02
 - Spec: FR-ANI-110..113
@@ -445,7 +445,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.06 — Build list entries
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-120..124
@@ -455,7 +455,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.07 — Build list consistency and group IDs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.06.06
 - Spec: FR-ANI-125, FR-ANI-126
@@ -541,7 +541,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.01 — Timing part reader skeleton
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: SR-ANI-001..005
@@ -551,7 +551,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.02 — Containers and common time node attributes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.08.01
 - Spec: SR-ANI-010..019, SR-ANI-014
@@ -561,7 +561,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.03 — Conditions and iteration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.08.02
 - Spec: SR-ANI-040..043, SR-ANI-050
@@ -571,7 +571,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.04 — Behavior readers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.08.02
 - Spec: SR-ANI-060..070
@@ -581,7 +581,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.05 — Targets and media nodes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.08.02
 - Spec: SR-ANI-090..094, SR-ANI-110, SR-ANI-111
@@ -591,7 +591,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.06 — Build list reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.08.01
 - Spec: SR-ANI-120..124
@@ -601,7 +601,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.07 — Read repairs and limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.08.03, T20.08.04, T20.08.05, T20.08.06
 - Spec: FR-ANI-800, FR-ANI-804, FR-ANI-805, FR-ANI-812
@@ -624,7 +624,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.09.01 — Container, time node and condition writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: SR-ANI-010..019, SR-ANI-040..043, SR-ANI-050
@@ -634,7 +634,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.09.02 — Behavior, target and media writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.09.01
 - Spec: SR-ANI-060..070, SR-ANI-090..094, SR-ANI-110
@@ -644,7 +644,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.09.03 — Build list writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.09.01
 - Spec: SR-ANI-120..125
@@ -654,7 +654,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.09.04 — Unchanged-tree fidelity and timing alternate content
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.09.02, T20.09.03
 - Spec: SR-ANI-004, SR-ANI-216, SR-ANI-217, SR-ANI-003
@@ -664,7 +664,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.09.05 — Canonical structure classifier
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-260
@@ -674,7 +674,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.09.06 — Confirm the canonical structure on team-created files
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.09.05
 - Spec: FR-ANI-261, FR-ANI-262, FR-ANI-263, FR-ANI-264
