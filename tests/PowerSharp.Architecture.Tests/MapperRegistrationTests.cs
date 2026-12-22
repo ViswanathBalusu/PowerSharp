@@ -18,17 +18,12 @@ public sealed partial class MapperRegistrationTests
 {
     private const string Folder = "src/PowerSharp/Formats/Pptx";
 
-    /// <summary>The files where the use of a mapper starts; the saver is T21.22.02 and counts once it exists.</summary>
+    /// <summary>The files where the use of a mapper starts.</summary>
     private static readonly string[] s_roots = ["PptxPresentationLoader.cs", "PptxPresentationSaver.cs", "PptxFormat.cs", "PageShapeReaders.cs", "PageShapeWriters.cs"];
 
     /// <summary>The mappers that nothing registers yet, each with the task that will.</summary>
     private static readonly Dictionary<string, string> s_pending = new(StringComparer.Ordinal)
     {
-        ["ImagePartWriter"] = "T21.22.02",
-        ["PptxWriter"] = "T21.22.02",
-        ["PresentationPartWriter"] = "T21.22.02",
-        ["RelationshipPartWriter"] = "T21.22.02",
-        ["VbaPartWriter"] = "T21.22.02",
         ["PicLocksReader"] = "T16.15.01",
     };
 

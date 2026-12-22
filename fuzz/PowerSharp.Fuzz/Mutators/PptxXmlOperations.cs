@@ -651,6 +651,12 @@ internal static class PptxXmlOperations
         EnsureNamespace(root, "mc", PptxCatalog.Mce);
         DeclareRequired(root, "p14 a14");
         List<XmlElementInfo> infos = [.. model.Flatten().Where(static info => info.Element.LocalName != "AlternateContent")];
+        if (infos.Count == 0)
+        {
+            // Earlier mutations left nothing but blocks.
+            return false;
+        }
+
         XmlElement destination = infos[random.Next(infos.Count)].Element;
         XmlElement placed;
         switch (random.Next(5))
