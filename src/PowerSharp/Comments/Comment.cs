@@ -44,6 +44,7 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
     private int? _complete;
     private string? _title;
     private CommentAnchor? _anchor;
+    private bool _isAnchorRetargeted;
 
     /// <summary>Initializes a detached comment.</summary>
     /// <param name="refNumber">The ref number allocated for it.</param>
@@ -381,6 +382,19 @@ public sealed partial class Comment : ModelNode, IAuthoredComment
         _replies.AttachLast(reply);
         author.RegisterComment(reply);
         return reply;
+    }
+
+    /// <summary>
+    /// Gets whether the removal of a shape has moved this comment to its slide. That is recorded as the one change of the removal, on the shape tree, so the part of the comment does not count as
+    /// changed; the saver asks here. An undo of the removal takes it back with the anchor.
+    /// </summary>
+    internal bool IsAnchorRetargeted => _isAnchorRetargeted;
+
+    /// <summary>Notes that the removal of a shape moves this comment to its slide (<see cref="IsAnchorRetargeted"/>).</summary>
+    internal void MarkAnchorRetargeted()
+    {
+        ModelProperty.WillSet(this, ref _isAnchorRetargeted);
+        _isAnchorRetargeted = true;
     }
 
     /// <summary>Stores <paramref name="anchor"/> without checking it; the caller has checked it or knows that its target is gone.</summary>

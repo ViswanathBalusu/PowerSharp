@@ -104,7 +104,7 @@ public sealed class FormatTableTests
     [DataRow(DocumentFormat.Potx)]
     [DataRow(DocumentFormat.Potm)]
     [DataRow(DocumentFormat.PptxFlatXml)]
-    public void ReadingAFileThatIsNoPackageFails_AndWritingReportsThatTheStagesHaveNotLanded(DocumentFormat format)
+    public void ReadingAFileThatIsNoPackageFails_AndAPresentationWithoutAMasterIsNotWritten(DocumentFormat format)
     {
         using var input = new MemoryStream([0x00]);
         CorruptDocumentException read = Assert.ThrowsExactly<CorruptDocumentException>(
@@ -113,8 +113,8 @@ public sealed class FormatTableTests
 
         using var presentation = Presentation.Create();
         using var output = new MemoryStream();
-        FeatureNotSupportedException write = Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(output, format));
-        StringAssert.Contains(write.Message, format.ToString(), StringComparison.Ordinal);
+        InvalidOperationException write = Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(output, format));
+        StringAssert.Contains(write.Message, "INV-DOM-3", StringComparison.Ordinal);
         Assert.AreEqual(0L, output.Length, "Nothing is written before the failure.");
     }
 
@@ -129,7 +129,7 @@ public sealed class FormatTableTests
 
         await Assert.ThrowsExactlyAsync<CorruptDocumentException>(
             async () => await reader.ReadAsync(input, DocumentFormat.Potx, new LoadOptions(), CancellationToken.None));
-        await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(
             async () => await writer.WriteAsync(presentation, output, DocumentFormat.Potx, new SaveOptions(), CancellationToken.None));
 
         using var cancelled = new CancellationTokenSource();

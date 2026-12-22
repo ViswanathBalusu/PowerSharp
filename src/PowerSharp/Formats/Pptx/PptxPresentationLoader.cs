@@ -432,7 +432,7 @@ internal sealed class PptxPresentationLoader
             }
         }
 
-        ThemePartWiring.Read(_context, themes, _content.Themes, _content.Tracker, _report);
+        ThemePartWiring.Read(_context, themes, _content.Themes, _content.Tracker, _report, new ThemeImages(_images!, _presentation));
         foreach (MasterThemeBinding theme in themes)
         {
             Count(theme.ThemePart);
@@ -604,7 +604,7 @@ internal sealed class PptxPresentationLoader
 
     private void ReadThemeOverride(SlideBase page, PartGraphNode part)
     {
-        _ = ThemeOverridePartMapper.ReadForPage(_context, page, part, _content.Themes, _content.Tracker, _report);
+        _ = ThemeOverridePartMapper.ReadForPage(_context, page, part, _content.Themes, _content.Tracker, _report, new ThemeImages(_images!, _presentation));
         Count(CommonSlideDataMapper.FindRelated(part, PartKind.ThemeOverride));
     }
 
@@ -676,21 +676,30 @@ internal sealed class PptxPresentationLoader
         if (settings.PresentationProperties is { } properties
             && ReadWithRecorder(properties, (reader, _, recorder) => PresPropsPartMapper.Read(_context, reader, _presentation, recorder)))
         {
-            _content.Tracker!.Register(_presentation.SlideShow, properties.Name);
-            _content.Tracker.Register(_presentation.Print, properties.Name);
+            _content.ImageSettings = _presentation.ImageSettings;
         }
 
-        if (settings.ViewProperties is { } view
-            && ReadWithRecorder(view, (reader, _, recorder) => ViewPropsPartMapper.Read(_context, reader, _presentation, recorder, SlideOf)))
+        if (settings.PresentationProperties is { } show)
         {
+            // Also when the part could not be read: an edit of the model then replaces it, and nothing else does.
+            _content.Tracker!.Register(_presentation.SlideShow, show.Name);
+            _content.Tracker.Register(_presentation.Print, show.Name);
+        }
+
+        if (settings.ViewProperties is { } view)
+        {
+            _ = ReadWithRecorder(view, (reader, part, recorder) => ViewPropsPartMapper.Read(_context, reader, _presentation, recorder, id => SlideOf(part, id)));
             _content.Tracker!.Register(_presentation.ViewProperties, view.Name);
         }
 
         _content.TableStyles = TableStylesPartMapper.Read(_context, _presentation, settings.TableStyles, report: _report);
 
-        Slide? SlideOf(string relationshipId)
+        // The identifier belongs to the relationships of the part that holds it (ISO/IEC 29500-2); the ones of the main part are the fallback for writers that mix them up.
+        Slide? SlideOf(PartGraphNode part, string relationshipId)
         {
-            return main.FindOutgoing(relationshipId) is { } edge && _slidesByPart.GetValueOrDefault(edge.Target.Name) is { IsAttached: true } slide ? slide : null;
+            return (part.FindOutgoing(relationshipId) ?? main.FindOutgoing(relationshipId)) is { } edge && _slidesByPart.GetValueOrDefault(edge.Target.Name) is { IsAttached: true } slide
+                ? slide
+                : null;
         }
     }
 

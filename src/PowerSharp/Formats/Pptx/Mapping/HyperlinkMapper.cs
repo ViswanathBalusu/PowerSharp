@@ -488,6 +488,7 @@ internal static class HyperlinkMapper
         ArgumentNullException.ThrowIfNull(host);
         string elementName = GetElementName(trigger, owner);
         Hyperlink? link = stored;
+        cleanup ??= container is null ? null : host.MacroCleanup;
         if (cleanup is not null)
         {
             ArgumentNullException.ThrowIfNull(container);

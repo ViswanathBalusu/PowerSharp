@@ -127,6 +127,7 @@ internal static class CommentAnchorTracker
     /// <param name="comment">A modern top-level comment.</param>
     internal static void RetargetToSlide(Comment comment)
     {
+        comment.MarkAnchorRetargeted();
         comment.ReplaceAnchor(new SlideAnchor());
         if (comment.Slide?.HomePresentation.EditDiagnostics is { } reporter)
         {

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Immutable;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 
 namespace PowerSharp.Formats.Pptx.Mapping;
@@ -242,7 +243,7 @@ internal static class CustomerDataMapper
     }
 
     /// <summary>
-    /// Makes sure that <paramref name="relationships"/> holds an internal relationship of a type to a target: one that is there keeps its identifier; otherwise one is appended with
+    /// Makes sure that <paramref name="relationships"/> holds an internal relationship of a type to a target: one that is there, with the type of either conformance class, keeps its identifier; otherwise one is appended with
     /// the next free <c>rId</c>.
     /// </summary>
     /// <param name="relationships">The relationships of the source part, as planned so far.</param>
@@ -271,7 +272,7 @@ internal static class CustomerDataMapper
         {
             if (existing.TargetMode == TargetMode.Internal
                 && existing.ResolvedTarget == target
-                && (string.Equals(existing.Type, type, StringComparison.Ordinal) || string.Equals(existing.OriginalType, type, StringComparison.Ordinal)))
+                && (string.Equals(OoxmlNamespaces.ToTransitionalRelationshipType(existing.Type), type, StringComparison.Ordinal) || string.Equals(existing.OriginalType, type, StringComparison.Ordinal)))
             {
                 id = existing.Id;
                 return relationships;

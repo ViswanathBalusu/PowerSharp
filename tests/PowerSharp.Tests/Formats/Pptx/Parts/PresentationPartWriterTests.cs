@@ -60,7 +60,7 @@ public sealed class PresentationPartWriterTests
         string xml = WriteNew(presentation, OoxmlConformance.Transitional, out PresentationPartRelationships plan);
 
         Assert.AreEqual(
-            Declaration + "<p:presentation xmlns:p=\"" + P + "\"><p:sldMasterIdLst /><p:notesMasterIdLst /><p:sldIdLst />"
+            Declaration + "<p:presentation xmlns:p=\"" + P + "\"><p:sldMasterIdLst /><p:sldIdLst />"
             + "<p:sldSz cx=\"12192000\" cy=\"6858000\" /><p:notesSz cx=\"6858000\" cy=\"9144000\" /></p:presentation>",
             xml);
         Assert.AreEqual(0, plan.Relationships.Length);
@@ -361,7 +361,7 @@ public sealed class PresentationPartWriterTests
 
         AssertSequence(
             ChildNames(trip.Xml),
-            "sldMasterIdLst", "notesMasterIdLst", "sldIdLst", "sldSz", "notesSz", "smartTags", "embeddedFontLst", "defaultTextStyle", "modifyVerifier");
+            "sldMasterIdLst", "sldIdLst", "sldSz", "notesSz", "smartTags", "embeddedFontLst", "defaultTextStyle", "modifyVerifier");
         StringAssert.Contains(WithoutInnerDeclarations(trip.Xml), "<p:smartTags r:id=\"rId11\" />");
         StringAssert.Contains(WithoutInnerDeclarations(trip.Xml), "<p:regular r:id=\"rId13\" />");
         AssertSequence(
@@ -381,7 +381,7 @@ public sealed class PresentationPartWriterTests
     {
         using var trip = RoundTrip.Run(IsoVerifier + "<p:defaultTextStyle><a:lvl1pPr/></p:defaultTextStyle>");
 
-        AssertSequence(ChildNames(trip.Xml), "sldMasterIdLst", "notesMasterIdLst", "sldIdLst", "sldSz", "notesSz", "defaultTextStyle", "modifyVerifier");
+        AssertSequence(ChildNames(trip.Xml), "sldMasterIdLst", "sldIdLst", "sldSz", "notesSz", "defaultTextStyle", "modifyVerifier");
         StringAssert.Contains(
             trip.Xml,
             "<p:modifyVerifier algorithmName=\"SHA-512\" hashValue=\"wNAuRbIdSDNLhCbW7uE/PLaypktRKvUY/27s0XomTbKfBMIX2UVwONFNV5N8uC3QbhGLxnVLXk8OCU7pmihJkg==\" "
@@ -403,7 +403,7 @@ public sealed class PresentationPartWriterTests
 
         string xml = WriteNew(presentation, OoxmlConformance.Transitional, out _);
 
-        AssertSequence(ChildNames(xml), "sldMasterIdLst", "notesMasterIdLst", "sldIdLst", "sldSz", "notesSz", "modifyVerifier");
+        AssertSequence(ChildNames(xml), "sldMasterIdLst", "sldIdLst", "sldSz", "notesSz", "modifyVerifier");
         XElement verifier = XElement.Parse(xml[Declaration.Length..]).Elements().Last();
         AssertSequence(verifier.Attributes().Select(static a => a.Name.LocalName).ToArray(), "algorithmName", "hashValue", "saltValue", "spinValue");
         Assert.AreEqual("SHA-512", (string?)verifier.Attribute("algorithmName"));
@@ -424,7 +424,7 @@ public sealed class PresentationPartWriterTests
         trip.First.Presentation.Security.SetWriteProtection(password, new WriteProtectionSettings { SpinCount = 9 });
         string xml = Write(trip.First.Presentation, trip.Plan, OoxmlConformance.Transitional, trip.First.Result.ExtensionLists);
 
-        AssertSequence(ChildNames(xml), "sldMasterIdLst", "notesMasterIdLst", "sldIdLst", "sldSz", "notesSz", "modifyVerifier");
+        AssertSequence(ChildNames(xml), "sldMasterIdLst", "sldIdLst", "sldSz", "notesSz", "modifyVerifier");
         Assert.IsFalse(xml.Contains("cryptProviderType", StringComparison.Ordinal), "The legacy attributes are gone.");
         Assert.IsTrue(xml.Contains("algorithmName=\"SHA-512\"", StringComparison.Ordinal));
         Assert.AreEqual(1, Regex.Count(xml, "<p:modifyVerifier "));
@@ -463,7 +463,7 @@ public sealed class PresentationPartWriterTests
 
         AssertSequence(
             ChildNames(trip.Xml),
-            "first", "sldMasterIdLst", "notesMasterIdLst", "sldIdLst", "sldSz", "second", "notesSz", "unknownChild", "last");
+            "first", "sldMasterIdLst", "sldIdLst", "sldSz", "second", "notesSz", "unknownChild", "last");
 
         // The empty extension list is not written, so x:last now follows p:unknownChild directly; a second save writes the same part.
         string again = WriteAgain(trip);
@@ -488,7 +488,7 @@ public sealed class PresentationPartWriterTests
     {
         using var trip = RoundTrip.Run("<p:kinsoku invalStChars=\"\" invalEndChars=\"\"/><p:custDataLst><p:tags r:id=\"rId14\"/></p:custDataLst>");
 
-        AssertSequence(ChildNames(trip.Xml), "sldMasterIdLst", "notesMasterIdLst", "sldIdLst", "sldSz", "notesSz", "custDataLst", "kinsoku");
+        AssertSequence(ChildNames(trip.Xml), "sldMasterIdLst", "sldIdLst", "sldSz", "notesSz", "custDataLst", "kinsoku");
         Assert.IsTrue(trip.Plan.Relationships.Any(static r => r.Id == "rId14"));
         PreservedPayload payload = trip.Again.Presentation.Settings.Preserved.Single();
         Assert.AreEqual("Element p:custDataLst BeforeChild(10)", Describe(payload));
@@ -521,7 +521,7 @@ public sealed class PresentationPartWriterTests
         string xml = Write(read.Presentation, plan, OoxmlConformance.Transitional, read.Result.ExtensionLists, table);
 
         Assert.AreEqual(
-            Declaration + "<p:presentation xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\"><p:sldMasterIdLst /><p:notesMasterIdLst /><p:sldIdLst />"
+            Declaration + "<p:presentation xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\"><p:sldMasterIdLst /><p:sldIdLst />"
             + "<p:sldSz cx=\"12192000\" cy=\"6858000\" /><p:notesSz cx=\"6858000\" cy=\"9144000\" /><p:defaultTextStyle><a:lvl1pPr /></p:defaultTextStyle></p:presentation>",
             xml);
         Assert.AreEqual(1, owners.Count);

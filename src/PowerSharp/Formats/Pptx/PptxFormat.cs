@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -25,12 +24,14 @@ namespace PowerSharp.Formats.Pptx;
 /// a web request, is read with its asynchronous reads, because some of them refuse the others; it is copied before it is parsed (PS0551).
 /// </para>
 /// <para>
-/// <b>Writing.</b> The package-level stage exists and is tested on its own: <see cref="PptxWriter"/> writes the archive of a <see cref="PartPlan"/>. The presentation-level
-/// writer is T21.22.02; until it lands, the entry points throw <see cref="FeatureNotSupportedException"/> naming the format.
+/// <b>Writing.</b> <see cref="PptxPresentationSaver"/> plans the parts and writes them. <c>WriteAsync</c> runs the same save on the thread pool; a stream that cannot seek, such as the
+/// body of a web response, gets asynchronous writes only. What a failed or cancelled save wrote to a stream is incomplete; a save to a path replaces the target only when it succeeds.
 /// </para>
 /// </remarks>
 internal sealed class PptxFormat : IPresentationReader, IPresentationWriter
 {
+    private const int WriteBufferSize = 81920;
+
     private static readonly DocumentFormat[] s_formats =
     [
         DocumentFormat.Pptx, DocumentFormat.Pptm, DocumentFormat.Ppsx, DocumentFormat.Ppsm,
@@ -63,7 +64,7 @@ internal sealed class PptxFormat : IPresentationReader, IPresentationWriter
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
-        Stream source = stream.CanSeek ? stream : new AsyncReadStream(stream, cancellationToken);
+        Stream source = stream.CanSeek ? stream : new AsyncStream(stream, cancellationToken);
         return new ValueTask<Presentation>(Task.Run(() => PptxPresentationLoader.Load(source, format, options, cancellationToken: cancellationToken), cancellationToken));
     }
 
@@ -74,7 +75,7 @@ internal sealed class PptxFormat : IPresentationReader, IPresentationWriter
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
-        throw NotYet("Writing", format, FormatErrorCodes.Write);
+        PptxPresentationSaver.Save(presentation, stream, format, options);
     }
 
     /// <inheritdoc/>
@@ -85,7 +86,7 @@ internal sealed class PptxFormat : IPresentationReader, IPresentationWriter
         ArgumentNullException.ThrowIfNull(options);
         RequireMember(format);
         cancellationToken.ThrowIfCancellationRequested();
-        return ValueTask.FromException(NotYet("Writing", format, FormatErrorCodes.Write));
+        return new ValueTask(Task.Run(() => Write(presentation, stream, format, options, cancellationToken), cancellationToken));
     }
 
     private static void RequireMember(DocumentFormat format)
@@ -98,31 +99,38 @@ internal sealed class PptxFormat : IPresentationReader, IPresentationWriter
         }
     }
 
-    private static FeatureNotSupportedException NotYet(string operation, DocumentFormat format, DiagnosticCode code)
+    private static void Write(Presentation presentation, Stream stream, DocumentFormat format, SaveOptions options, CancellationToken cancellationToken)
     {
-        return new FeatureNotSupportedException(
-            code,
-            FormattableString.Invariant($"{operation} the format {format} is not implemented yet; the presentation-level writer of E21 (spec 21, T21.22.02) has not landed."));
+        if (stream.CanSeek)
+        {
+            PptxPresentationSaver.Save(presentation, stream, format, options, cancellationToken);
+            return;
+        }
+
+        // The writer makes many small writes; the target gets them in larger pieces. Nothing is disposed, because that would flush a failed save and hide its exception.
+        var output = new BufferedStream(new AsyncStream(stream, cancellationToken), WriteBufferSize);
+        PptxPresentationSaver.Save(presentation, output, format, options, cancellationToken);
+        output.Flush();
     }
 
-    // A forward-only stream whose reads are the asynchronous reads of another stream, waited for. It is used on a thread of the pool only, where waiting cannot block the
-    // continuation that it waits for.
-    private sealed class AsyncReadStream : Stream
+    // A forward-only stream whose reads and writes are the asynchronous ones of another stream, waited for. It is used on a thread of the pool only, where waiting cannot block the
+    // continuation that it waits for. Disposing it leaves the other stream open.
+    private sealed class AsyncStream : Stream
     {
         private readonly Stream _inner;
         private readonly CancellationToken _cancellation;
 
-        public AsyncReadStream(Stream inner, CancellationToken cancellation)
+        public AsyncStream(Stream inner, CancellationToken cancellation)
         {
             _inner = inner;
             _cancellation = cancellation;
         }
 
-        public override bool CanRead => true;
+        public override bool CanRead => _inner.CanRead;
 
         public override bool CanSeek => false;
 
-        public override bool CanWrite => false;
+        public override bool CanWrite => _inner.CanWrite;
 
         public override long Length => throw new NotSupportedException();
 
@@ -139,6 +147,7 @@ internal sealed class PptxFormat : IPresentationReader, IPresentationWriter
 
         public override void Flush()
         {
+            _inner.FlushAsync(_cancellation).GetAwaiter().GetResult();
         }
 
         public override long Seek(long offset, SeekOrigin origin)
@@ -153,7 +162,7 @@ internal sealed class PptxFormat : IPresentationReader, IPresentationWriter
 
         public override void Write(byte[] buffer, int offset, int count)
         {
-            throw new NotSupportedException();
+            _inner.WriteAsync(buffer.AsMemory(offset, count), _cancellation).AsTask().GetAwaiter().GetResult();
         }
     }
 }

@@ -73,8 +73,9 @@ internal static class PropertyUpdatePolicy
 
         if (removePersonalInfo)
         {
-            core.Creator = null;
-            core.LastModifiedBy = null;
+            // An empty value holds nothing personal. It stays, so that the part of an unedited presentation is saved as it is (FR-PKG-205).
+            core.Creator = string.IsNullOrEmpty(core.Creator) ? core.Creator : null;
+            core.LastModifiedBy = string.IsNullOrEmpty(core.LastModifiedBy) ? core.LastModifiedBy : null;
         }
     }
 

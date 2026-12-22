@@ -23,8 +23,7 @@ namespace PowerSharp.Conformance.Pptx;
 /// figure includes garbage that has not been collected yet, so it is an upper bound of the live heap.
 /// </para>
 /// <para>
-/// The test is in the <see cref="TestCategories.Slow"/> category and runs in the nightly suite. While the presentation-level mapping of E21 has not
-/// landed, saving a PPTX throws <see cref="FeatureNotSupportedException"/>; the test then ends as inconclusive before it writes the 1 GB file.
+/// The test is in the <see cref="TestCategories.Slow"/> category and runs in the nightly suite.
 /// </para>
 /// </remarks>
 [TestClass]
@@ -48,7 +47,6 @@ public sealed class LargeMediaMemoryTests
     [Timeout(TestTimeouts.Slow)]
     public void LoadAndSave_GeneratedOneGigabyteMediaDeck_KeepsManagedHeapUnder150Megabytes()
     {
-        RequireWiredLoadAndSave();
         using var directory = new TestTempDirectory();
         long required = (2 * MediaPartCount * MediaPartBytes) + (64L * 1024 * 1024);
         long free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(directory.Path))!).AvailableFreeSpace;
@@ -111,20 +109,6 @@ public sealed class LargeMediaMemoryTests
         Assert.IsNotNull(archive.GetEntry("ppt/presentation.xml"));
         using var contentTypes = new StreamReader(archive.GetEntry("[Content_Types].xml")!.Open());
         Assert.Contains("video/mp4", contentTypes.ReadToEnd());
-    }
-
-    private static void RequireWiredLoadAndSave()
-    {
-        using var presentation = Presentation.Load(MinimalPptx.Transitional(), new LoadOptions { Format = DocumentFormat.Pptx });
-        try
-        {
-            using var output = new MemoryStream();
-            presentation.Save(output, DocumentFormat.Pptx);
-        }
-        catch (FeatureNotSupportedException exception)
-        {
-            Assert.Inconclusive("PPTX saving is not wired end to end yet (T21.22.02): " + exception.Message);
-        }
     }
 
     private static string MediaEntryName(int number)

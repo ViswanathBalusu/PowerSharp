@@ -415,7 +415,7 @@ public sealed class SlideSubsetTests
         string xml = Write(presentation, relationships, plan);
 
         Assert.AreEqual(
-            Declaration + "<p:presentation xmlns:p=\"" + P + "\" xmlns:r=\"" + R + "\"><p:sldMasterIdLst /><p:notesMasterIdLst /><p:sldIdLst><p:sldId id=\"" + Id(slides[0])
+            Declaration + "<p:presentation xmlns:p=\"" + P + "\" xmlns:r=\"" + R + "\"><p:sldMasterIdLst /><p:sldIdLst><p:sldId id=\"" + Id(slides[0])
             + "\" r:id=\"rId1\" /></p:sldIdLst><p:sldSz cx=\"12192000\" cy=\"6858000\" /><p:notesSz cx=\"6858000\" cy=\"9144000\" /></p:presentation>",
             xml);
     }

@@ -1348,7 +1348,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.22.02 — Save a presentation to a package
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T21.22.01, T21.05.02
 - Spec: FR-PPTX-002, FR-PPTX-003, FR-PPTX-005, FR-PPTX-006, FR-PPTX-007

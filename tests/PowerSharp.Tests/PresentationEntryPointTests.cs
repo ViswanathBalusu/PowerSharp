@@ -432,8 +432,8 @@ public sealed class PresentationEntryPointTests
         string path = directory.WriteAllText("deck.pptx", "original");
         using var presentation = Presentation.Create();
 
-        // The built-in PPTX entry is a stub until E21 registers the real writer.
-        Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(path));
+        // The PPTX writer refuses a presentation without a slide master (INV-DOM-3), which Presentation.Create does not make yet (E07).
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(path));
 
         Assert.AreEqual("original", File.ReadAllText(path));
         Assert.HasCount(1, Directory.GetFiles(directory.Path));
@@ -528,6 +528,14 @@ public sealed class PresentationEntryPointTests
         foreach (DocumentFormat format in s_pendingFormats)
         {
             using var stream = new MemoryStream();
+            if (format is DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm or DocumentFormat.Potx or DocumentFormat.Potm or DocumentFormat.PptxFlatXml)
+            {
+                // The writer of the PPTX family exists (T21.22.02): it refuses a presentation without a slide master, which Presentation.Create does not make yet (E07).
+                _ = Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(stream, format), format.ToString());
+                _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => await presentation.SaveAsync(stream, format), format.ToString());
+                Assert.AreEqual(0L, stream.Length);
+                continue;
+            }
 
             Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(stream, format), format.ToString());
             await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(async () => await presentation.SaveAsync(stream, format), format.ToString());

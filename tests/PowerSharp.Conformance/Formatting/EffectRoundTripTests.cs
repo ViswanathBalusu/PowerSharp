@@ -13,8 +13,7 @@ namespace PowerSharp.Conformance.Formatting;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Status.</b> While <c>PptxFormat.Write</c> throws <see cref="FeatureNotSupportedException"/> (the saver of T21.22.02), the end-to-end test ends as inconclusive, with the reason; it is
-/// not a pass. No assembly grants <c>InternalsVisibleTo</c> to this project (FR-TST-010), so the real readers and writers are driven over the same fixtures by
+/// No assembly grants <c>InternalsVisibleTo</c> to this project (FR-TST-010), so the real readers and writers are driven over the same fixtures by
 /// <c>EffectRoundTripTests</c> in <c>tests/PowerSharp.Tests</c>, which compiles the same fixture sources. The semantic comparison is
 /// <c>XmlSemanticDiff</c>, through <c>EffectSemanticComparer</c>.
 /// </para>
@@ -93,7 +92,7 @@ public sealed class EffectRoundTripTests
     public void LoadAndSave_KeepsEveryEffectEffectGraphAndImageLayer_WithNoSemanticDifference()
     {
         byte[] input = EffectFixturePackage.Build();
-        byte[] first = LoadAndSaveOrInconclusive(input);
+        byte[] first = LoadAndSave(input);
 
         EffectPackageSlide before = EffectFixturePackage.ReadFirstSlide(input);
         EffectPackageSlide after = EffectFixturePackage.ReadFirstSlide(first);
@@ -124,26 +123,18 @@ public sealed class EffectRoundTripTests
     public void LoadSaveLoadSave_GivesTheSameBytesTwice()
     {
         // FR-TST-093: the second save, of the first save's output, is byte-identical to the first.
-        byte[] first = LoadAndSaveOrInconclusive(EffectFixturePackage.Build());
-        byte[] second = LoadAndSaveOrInconclusive(first);
+        byte[] first = LoadAndSave(EffectFixturePackage.Build());
+        byte[] second = LoadAndSave(first);
         CollectionAssert.AreEqual(first, second);
     }
 
     // ---- helpers -------------------------------------------------------------------------------------------------------------------------
 
-    private static byte[] LoadAndSaveOrInconclusive(byte[] package)
+    private static byte[] LoadAndSave(byte[] package)
     {
         using var presentation = Presentation.Load(package, new LoadOptions { Format = DocumentFormat.Pptx });
-        try
-        {
-            using var output = new MemoryStream();
-            presentation.Save(output, DocumentFormat.Pptx);
-            return output.ToArray();
-        }
-        catch (FeatureNotSupportedException exception)
-        {
-            Assert.Inconclusive("Whole-package PPTX saving does not exist yet (PptxFormat.Write throws FeatureNotSupportedException, T21.22.02), so the end-to-end round trip of the effect fixtures cannot run: " + exception.Message);
-            throw;
-        }
+        using var output = new MemoryStream();
+        presentation.Save(output, DocumentFormat.Pptx);
+        return output.ToArray();
     }
 }

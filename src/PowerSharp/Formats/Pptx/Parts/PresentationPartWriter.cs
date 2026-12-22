@@ -90,8 +90,9 @@ internal sealed class PresentationPartRelationships
 /// was given is kept as it is, so that preserved content such as <c>p:smartTags</c> keeps its target.
 /// </para>
 /// <para>
-/// <b>Children.</b> The children are written in the order of SR-PPTX-020. <c>p:sldMasterIdLst</c>, <c>p:notesMasterIdLst</c> and <c>p:sldIdLst</c> are always
-/// written, empty when the presentation has no such page (SR-PPTX-021); <c>p:handoutMasterIdLst</c> only with a handout master. <c>p:sldSz</c> and
+/// <b>Children.</b> The children are written in the order of SR-PPTX-020. <c>p:sldMasterIdLst</c> and <c>p:sldIdLst</c> are always
+/// written, empty when the presentation has no such page (SR-PPTX-021); <c>p:notesMasterIdLst</c> and <c>p:handoutMasterIdLst</c> only with such a master, because
+/// PowerPoint does not open a file with an empty <c>p:notesMasterIdLst</c>, which SR-PPTX-021 asks for. <c>p:sldSz</c> and
 /// <c>p:notesSz</c> are always written; <c>p:sldSz@type</c> is the token of the preset, left out for <see cref="SlideSizePreset.Widescreen"/> and
 /// <see cref="SlideSizePreset.Custom"/> (SR-DOM-005), except that a custom size with the sides of Widescreen writes <c>custom</c>, which is the schema default,
 /// so that it does not read back as Widescreen. The custom shows, the photo album and the kinsoku settings are written when the presentation has them, the
@@ -633,7 +634,10 @@ internal sealed class PresentationPartWriter
                 WriteIdList(writer, "sldMasterIdLst", "sldMasterId", _presentation.Masters, withId: true);
                 break;
             case SlotNotesMasters:
-                WriteIdList(writer, "notesMasterIdLst", "notesMasterId", OneOrNone(_presentation.NotesMaster), withId: false);
+                if (_presentation.NotesMaster is { } notes)
+                {
+                    WriteIdList(writer, "notesMasterIdLst", "notesMasterId", OneOrNone(notes), withId: false);
+                }
                 break;
             case SlotHandoutMasters:
                 if (_presentation.HandoutMaster is { } handout)

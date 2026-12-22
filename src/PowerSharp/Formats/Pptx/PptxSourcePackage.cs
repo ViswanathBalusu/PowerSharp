@@ -13,6 +13,7 @@ using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -85,6 +86,9 @@ internal sealed class PptxSourcePackage : IDisposable
     /// <summary>Gets the document: the caller's stream, the temporary copy or the bytes in memory.</summary>
     public DocumentSource Document { get; }
 
+    /// <summary>Gets the stream of the caller while the document is still read from it, or <see langword="null"/> when the document was copied.</summary>
+    public Stream? OriginalStream { get; private init; }
+
     /// <summary>Gets the open package.</summary>
     public OpcPackage Package { get; }
 
@@ -128,7 +132,7 @@ internal sealed class PptxSourcePackage : IDisposable
                 cancellation: cancellation.Token);
             using CancellationTokenRegistration link = load.Cancellation.Register(static state => ((CancellationTokenSource)state!).Cancel(), cancellation);
             OpcPackage package = PptxReader.OpenPackage(document, new PackageReadOptions { Blobs = options.Blobs }, scope, format);
-            return new PptxSourcePackage(document, package, scope, cancellation);
+            return new PptxSourcePackage(document, package, scope, cancellation) { OriginalStream = document.Access == SourceAccess.KeepOpen ? stream : null };
         }
         catch
         {
@@ -218,6 +222,9 @@ internal sealed class PackageContent
 
     /// <summary>Gets or sets the settings parts.</summary>
     public SettingsPartsFound Settings { get; set; }
+
+    /// <summary>Gets or sets the image settings of the presentation as they were read, because some of them are in the presentation properties part and belong to no node of their own.</summary>
+    public ImageSettings? ImageSettings { get; set; }
 
     /// <summary>Gets or sets what happened to the table-styles part.</summary>
     public TableStylesPartReadResult? TableStyles { get; set; }

@@ -1,0 +1,1413 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using PowerSharp.Charts;
+using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Parts;
+using PowerSharp.Formats.Pptx.Pictures;
+using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Themes;
+using PowerSharp.Packaging.FlatOpc;
+using PowerSharp.Packaging.Opc;
+using PowerSharp.Packaging.Zip;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Progress;
+using PowerSharp.Security;
+using PowerSharp.Vba;
+
+namespace PowerSharp.Formats.Pptx;
+
+/// <summary>
+/// Writes a <see cref="Presentation"/> as a PPTX-family package (spec 21 sections 3.3 and 6.6, FR-PPTX-002, FR-PPTX-003, FR-PPTX-005, FR-PPTX-006, FR-PPTX-007, IR-PPTX-002): it decides
+/// for every part whether the bytes of the source are still right, has the mapper of the part write the others, and hands the result to <see cref="PptxWriter"/>.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Fidelity.</b> A save of a loaded presentation starts with the parts of the source package and replaces only those that an edit concerns, so an unedited presentation saves every part
+/// byte for byte, and the parts that no mapper writes (charts, SmartArt, media, preserved parts) are copied whatever is edited around them. A part is written from the model when the
+/// <see cref="SourcePartTracker"/> calls it dirty, when it is new, when a relationship that its XML names has changed, or when <see cref="PptxSaveOptions.ForceRewrite"/> asks for it. A part
+/// whose relationships alone have changed keeps its XML. Parts without a mapper, and parts that were kept as read because they are damaged, are always copied.
+/// </para>
+/// <para>
+/// <b>Relationships.</b> The content that the model keeps but does not interpret names relationships by identifier. Relationships of the source therefore keep their identifiers, and one is
+/// dropped only when the XML of the source named it and the XML that is written does not. An internal relationship that leads nowhere is dropped when nothing names it; otherwise it
+/// becomes an external relationship to <c>NULL</c>, as PowerPoint writes for a picture it lost, so that the XML stays valid.
+/// </para>
+/// <para>
+/// <b>Order.</b> The pages and the presentation part are serialized first, into a blob store of the save, because their writers add relationships while they run and the part plan needs all
+/// of them; every other part is written when the archive reaches it.
+/// </para>
+/// <para>
+/// <b>Not implemented.</b> An option that the writer does not carry out fails with <see cref="FeatureNotSupportedException"/> before anything is written: a part of the slides and
+/// <see cref="PartNamingPolicy.Normalize"/> (T21.22.05), another conformance class than that of the source and an edit of a Strict document (T21.07.01), a thumbnail service (T21.10.02),
+/// chart options other than the defaults (E16), and encryption (E32).
+/// </para>
+/// <para>
+/// <b>The model.</b> A save reads the model. It changes it in two documented ways: <see cref="SaveOptions.LinkedResources"/> can embed linked pictures, and comments get the keys and the
+/// storage that their parts need. The presentation must not be edited while it is saved.
+/// </para>
+/// </remarks>
+internal sealed class PptxPresentationSaver
+{
+    private const string LostTarget = "NULL";
+    private const string ImageDataRelationshipType = "http://schemas.microsoft.com/office/2007/relationships/hdphoto";
+    private const string DiagramDataSuffix = "/diagramData";
+    private const string DiagramDrawingRelationshipType = "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing";
+    private const string WaveContentType = "audio/x-wav";
+    private const string UnknownContentType = "application/octet-stream";
+
+    private static readonly LoadedParts s_nothing = new(null);
+
+    private readonly Presentation _presentation;
+    private readonly DocumentFormat _format;
+    private readonly SaveOptions _options;
+    private readonly OperationScope _scope;
+    private readonly LoadedParts _loaded;
+    private readonly PptxReadContext _xml;
+    private readonly BlobStore _blobs;
+    private readonly PptxVariant _variant;
+    private readonly OoxmlConformance _conformance;
+    private readonly CancellationCheckpoint _checkpoint;
+    private readonly PartNameAllocator _names = new();
+    private readonly Dictionary<PartName, PartDraft> _drafts = [];
+    private readonly Dictionary<SlideBase, PartName> _pageNames = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<SlideBase, PartName> _themes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<HyperlinkSound, PartName> _sounds = [];
+    private readonly HashSet<PartName> _removedPages = [];
+    private readonly HashSet<SlideBase> _macroPages = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<Slide> _commentedSlides = new(ReferenceEqualityComparer.Instance);
+    private PptxSaveSettings _settings = null!;
+    private ImagePartWriter _images = null!;
+    private HyperlinkPartBindings _links = null!;
+    private CustomXmlPlan _customXml = null!;
+    private CommentPartsPlan? _comments;
+    private MacroPolicyResult? _macros;
+    private ImmutableArray<Relationship> _package = [];
+    private bool _viewChanged;
+
+    private PptxPresentationSaver(Presentation presentation, DocumentFormat format, SaveOptions options, OperationScope scope)
+    {
+        _presentation = presentation;
+        _format = format;
+        _options = options;
+        _scope = scope;
+        _loaded = presentation.SourcePackage is { Content.Tracker: not null } source ? new LoadedParts(source) : s_nothing;
+        _xml = new PptxReadContext(scope);
+        _blobs = scope.Register(new BlobStore(presentation.Blobs.Options, scope.Diagnostics));
+        _variant = PptxWriter.ResolveVariant(format, presentation.SourceFormat ?? DocumentFormat.Unknown);
+        _conformance = options.Pptx.Conformance == OoxmlConformance.AsLoaded ? _loaded.Conformance : options.Pptx.Conformance;
+        _checkpoint = scope.CreateCheckpoint(1);
+    }
+
+    private bool IsNew => _loaded.Source is null;
+
+    private bool Force => _options.Pptx.ForceRewrite;
+
+    /// <summary>Saves a presentation.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="output">The writable stream that receives the document, from its current position. It is neither sought nor closed.</param>
+    /// <param name="format">The format, a member of the PPTX family.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">A token that cancels the save. What was written to <paramref name="output"/> until then is incomplete.</param>
+    /// <exception cref="ArgumentException">
+    /// The options are invalid, a slide of <see cref="SaveOptions.Slides"/> is not one of the presentation, or <paramref name="output"/> is the stream that the presentation is still read from.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The presentation has no slide master with a layout, or it asks for a thumbnail that nothing can draw.</exception>
+    /// <exception cref="FeatureNotSupportedException">An option asks for something that the writer cannot do yet; nothing was written.</exception>
+    /// <exception cref="PowerSharpException">A limit was exceeded, the source changed or is damaged, or the macro policy refuses the save.</exception>
+    /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
+    public static void Save(Presentation presentation, Stream output, DocumentFormat format, SaveOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(options);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (presentation.SourcePackage is { OriginalStream: { } original } && ReferenceEquals(original, output))
+        {
+            throw new ArgumentException(
+                "The presentation is still read from this stream, so it cannot be saved to it. Save to another stream, or load with SourceAccess.CopyToTemp or SourceAccess.LoadIntoMemory.",
+                nameof(output));
+        }
+
+        using OperationScope scope = PptxWriter.CreateScope(options, cancellationToken);
+        try
+        {
+            scope.Run(save =>
+            {
+                new PptxPresentationSaver(presentation, format, options, save).Run(output);
+                save.Diagnostics.ThrowIfAborted();
+            });
+        }
+        finally
+        {
+            presentation.SourcePackage?.ReleaseCharges();
+        }
+    }
+
+    // ---- the steps ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+    private void Run(Stream output)
+    {
+        RequireSupportedOptions();
+        _loaded.Source?.Document.Verify();
+        _ = LinkedResourceEmbedder.Embed(_presentation, _options, _scope);
+        _settings = PptxSaveSettings.Create(_presentation, _options);
+        if (!_settings.SavesAllSlides && _settings.SelectedSlides.Length != _presentation.Slides.Count)
+        {
+            ThrowNotSupported("Saving a selection of the slides (SaveOptions.Slides)", "T21.22.05");
+        }
+
+        SeedDrafts();
+        NamePages();
+        ApplyMacroPolicy();
+        _images = ImagePartWriter.Create(_presentation, _names, _settings, _scope);
+        PlanImages();
+        _links = new HyperlinkPartBindings
+        {
+            PartOfSlide = slide => _pageNames.TryGetValue(slide, out PartName part) ? part : null,
+            AddAudio = AddSound,
+            MacroCleanup = _macros?.Hyperlinks,
+        };
+        PlanThemes();
+        _customXml = CustomXmlMapper.Plan(_presentation, _names, _loaded.Content?.CustomXml);
+        foreach (CustomDataPartContent part in _customXml.Parts)
+        {
+            Overlay(part);
+        }
+
+        PlanComments();
+        foreach (SlideBase page in EnumeratePages())
+        {
+            _checkpoint.Check();
+            PlanPage(page);
+        }
+
+        PartName main = PlanMain();
+        PlanPackage(main);
+        RedirectImages();
+        ResolveLostTargets();
+        WriteArchive(output);
+    }
+
+    private void RequireSupportedOptions()
+    {
+        PptxSaveOptions pptx = _options.Pptx;
+        if (pptx.PartNaming == PartNamingPolicy.Normalize)
+        {
+            ThrowNotSupported("PartNamingPolicy.Normalize", "T21.22.05");
+        }
+
+        if (_options.Charts != ChartSaveOptions.Default)
+        {
+            ThrowNotSupported("ChartSaveOptions other than the defaults", "E16");
+        }
+
+        if (pptx.Thumbnail is ThumbnailPolicy.Regenerate or ThumbnailPolicy.RegenerateWhenAvailable)
+        {
+            if (_options.Layout.Thumbnail is not null)
+            {
+                ThrowNotSupported("Drawing a thumbnail", "T21.10.02");
+            }
+
+            if (pptx.Thumbnail == ThumbnailPolicy.Regenerate)
+            {
+                throw new InvalidOperationException("ThumbnailPolicy.Regenerate needs a thumbnail service in SaveOptions.Layout (FR-PPTX-210).");
+            }
+        }
+
+        if (_presentation.ExistingSecurity is { HasPassword: true })
+        {
+            ThrowNotSupported("Encrypting a PPTX-family document", "E32");
+        }
+
+        // The first edition is a subset of Transitional, so a document of it can be saved as Transitional; every other change of class needs the translation of T21.07.01.
+        bool keepsClass = _conformance == _loaded.Conformance || (_conformance == OoxmlConformance.Transitional && _loaded.Conformance == OoxmlConformance.Ecma376First);
+        if (!keepsClass || (_conformance == OoxmlConformance.Strict && Force))
+        {
+            ThrowNotSupported(FormattableString.Invariant($"Writing the conformance class {_conformance}"), "T21.07.01");
+        }
+    }
+
+    // Every reachable part of the source, as it is. What the model no longer holds loses its relationships in the course of the plan and falls out, because nothing leads to it.
+    private void SeedDrafts()
+    {
+        if (_loaded.Content is not { } content)
+        {
+            return;
+        }
+
+        foreach (SourcePart part in content.Tracker!.Parts)
+        {
+            _ = _names.Reserve(part.Name);
+            if (!part.IsReachable)
+            {
+                continue;
+            }
+
+            PartKind kind = content.KeptRaw.Contains(part.Name) ? PartKind.Unknown : _loaded.KindOf(part.Name);
+            _drafts.Add(part.Name, new PartDraft(part.Name, kind, _loaded.ContentTypeOf(part.Name), part.Relationships) { Source = part.Name });
+        }
+
+        foreach (PartGraphNode dropped in content.Dropped)
+        {
+            _ = _drafts.Remove(dropped.Name);
+        }
+    }
+
+    private IEnumerable<SlideBase> EnumeratePages()
+    {
+        foreach (SlideMaster master in _presentation.Masters)
+        {
+            yield return master;
+            foreach (SlideLayout layout in master.Layouts)
+            {
+                yield return layout;
+            }
+        }
+
+        if (_presentation.NotesMaster is { } notesMaster)
+        {
+            yield return notesMaster;
+        }
+
+        if (_presentation.HandoutMaster is { } handoutMaster)
+        {
+            yield return handoutMaster;
+        }
+
+        foreach (Slide slide in _presentation.Slides)
+        {
+            yield return slide;
+            if (slide.Notes is { } notes)
+            {
+                yield return notes;
+            }
+        }
+    }
+
+    // Loaded pages keep the names of their parts, and new ones get the next free names once every kept name is known.
+    private void NamePages()
+    {
+        var added = new List<SlideBase>();
+        foreach (SlideBase page in EnumeratePages())
+        {
+            if (_loaded.FindPage(page) is { } source)
+            {
+                _pageNames.Add(page, source.Part.Name);
+            }
+            else
+            {
+                added.Add(page);
+            }
+        }
+
+        foreach (SlideBase page in added)
+        {
+            _pageNames.Add(page, _names.Allocate(KindOf(page)));
+        }
+
+        if (_loaded.Source is not { } package)
+        {
+            return;
+        }
+
+        foreach (KeyValuePair<SlideBase, SourcePage> page in package.Pages)
+        {
+            if (!_pageNames.ContainsKey(page.Key))
+            {
+                _ = _removedPages.Add(page.Value.Part.Name);
+                _ = _drafts.Remove(page.Value.Part.Name);
+            }
+        }
+    }
+
+    // The decision comes before the pages are written, because a save that drops the project also drops the links that run its macros.
+    private void ApplyMacroPolicy()
+    {
+        PartName main = _loaded.MainName ?? PartName.Parse(PptxPartTable.Get(PartKind.Presentation).NamePattern!);
+        PartName? source = _loaded.FindRelated(main, PartKind.VbaProject);
+        bool untouched = _presentation.IsVbaProjectUntouched;
+        if (untouched && _variant.IsMacroEnabled)
+        {
+            return;
+        }
+
+        // A project that is dropped is not parsed for it: a damaged one must not stop a save that leaves it out.
+        VbaProject? project = untouched ? new VbaProject() : _presentation.VbaProject;
+        if (project is null && source is null)
+        {
+            return;
+        }
+
+        var candidate = new PartPlanEntry(new PlannedPart(main, _variant.MainContentType, []), PartKind.Presentation);
+        ImmutableArray<Relationship> signatures = _loaded.RelationshipsOf(source);
+        _macros = MacroPolicyApplier.Apply([candidate], _variant, project, _options, _scope, _presentation, source, signatures);
+        if (source is { } stale && _macros.Vba.Entry?.Part.Source != stale)
+        {
+            _ = _drafts.Remove(stale);
+        }
+
+        if (_macros.Vba.Entry is { } entry && entry.Part.Source is null)
+        {
+            _drafts[entry.Name] = new PartDraft(entry.Name, entry.Kind, entry.Part.ContentType, entry.Part.Relationships) { Blob = _macros.Content };
+        }
+
+        foreach (HyperlinkUse use in _macros.Hyperlinks?.Links ?? [])
+        {
+            for (ModelNode? node = use.Container; node is not null; node = node.Parent)
+            {
+                if (node is SlideBase page)
+                {
+                    _ = _macroPages.Add(page);
+                    break;
+                }
+            }
+        }
+    }
+
+    // ---- images -------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    private void PlanImages()
+    {
+        foreach (PartPlanEntry entry in _images.Entries)
+        {
+            if (entry.Part.Source is { } source && source == entry.Name && _drafts.ContainsKey(source))
+            {
+                continue;
+            }
+
+            if (_images.TryGetContent(entry.Name, out IBlobSource? content))
+            {
+                _drafts[entry.Name] = new PartDraft(entry.Name, entry.Kind, entry.Part.ContentType, entry.Part.Relationships) { Blob = content };
+            }
+        }
+    }
+
+    // With other bytes or fewer parts than in the source, every part that shows a loaded image has to lead to the part that the image is in now.
+    private void RedirectImages()
+    {
+        // The pages may have asked for images that nobody had asked for before.
+        PlanImages();
+        if (_options.Pptx.ImageDeduplication != ImageDeduplication.Full && _options.Pptx.PictureCompression is null)
+        {
+            return;
+        }
+
+        var moved = new Dictionary<PartName, PartName>();
+        foreach (PartDraft draft in _drafts.Values)
+        {
+            if (draft.Kind == PartKind.Image && draft.Source is { } loaded && _images.GetWrittenPart(loaded) is { } written && written != loaded)
+            {
+                moved.Add(loaded, written);
+            }
+        }
+
+        PlanImages();
+        if (moved.Count == 0)
+        {
+            return;
+        }
+
+        foreach (PartDraft draft in _drafts.Values)
+        {
+            if (draft.Relationships.Any(relationship => IsMoved(relationship, out _)))
+            {
+                draft.Relationships =
+                [
+                    .. draft.Relationships.Select(relationship => IsMoved(relationship, out PartName target)
+                        ? relationship with { Target = draft.Name.MakeRelative(target), ResolvedTarget = target }
+                        : relationship),
+                ];
+            }
+        }
+
+        bool IsMoved(Relationship relationship, out PartName target)
+        {
+            target = default;
+            return relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } current } && moved.TryGetValue(current, out target);
+        }
+    }
+
+    // ---- themes and the parts beside the pages ------------------------------------------------------------------------------------------------------------------------
+
+    // A theme part is written when its theme changed or when the master has another theme than the one that was read from its part. Masters that share an unchanged part go on sharing it.
+    private void PlanThemes()
+    {
+        var planned = new List<SlideBase>();
+        foreach (SlideBase page in EnumeratePages())
+        {
+            if (!IsMaster(page))
+            {
+                continue;
+            }
+
+            if (!Force
+                && _loaded.Content is { } content
+                && content.Themes.TryGet(page, out LoadedThemePart? loaded)
+                && _drafts.ContainsKey(loaded.Part)
+                && !_loaded.IsDirty(loaded.Part)
+                && content.Tracker!.TryGetSourcePart(ThemePartWiring.GetTheme(page), out PartName read)
+                && read == loaded.Part)
+            {
+                _themes.Add(page, loaded.Part);
+            }
+            else
+            {
+                planned.Add(page);
+            }
+        }
+
+        if (planned.Count == 0)
+        {
+            return;
+        }
+
+        MasterThemePlan plan = ThemePartWiring.Plan(planned, _names, _loaded.Content?.Themes, _images);
+        foreach (CustomDataPartContent part in plan.Parts)
+        {
+            Overlay(part, isChanged: true);
+        }
+
+        foreach (SlideBase master in planned)
+        {
+            _ = plan.TryGetThemePart(master, out PartName part);
+            _themes.Add(master, part);
+        }
+    }
+
+    // Takes a part that a mapper planned, unless the part of the source still has its content.
+    private void Overlay(CustomDataPartContent part, bool isChanged = false)
+    {
+        PlannedPart planned = part.Entry.Part;
+        bool isLoaded = planned.Source == planned.Name && _loaded.HasPart(planned.Name);
+        if (!isChanged && !planned.ContentChanged && !Force && isLoaded && !_loaded.IsDirty(planned.Name) && _drafts.ContainsKey(planned.Name))
+        {
+            return;
+        }
+
+        RequireMapperClass(planned.Name);
+        _drafts[planned.Name] = new PartDraft(planned.Name, part.Entry.Kind, planned.ContentType, planned.Relationships)
+        {
+            Source = isLoaded ? planned.Name : null,
+            Write = output => part.Write(output, _scope, _conformance),
+        };
+    }
+
+    // ---- comments -----------------------------------------------------------------------------------------------------------------------------------------------------
+
+    // The comment parts are planned only when a comment or an author changed, is new, or must change its storage: the plan of the mapper concerns every slide.
+    private void PlanComments()
+    {
+        bool hasNewAuthor = _presentation.CommentAuthors.Any(author => !IsFromPart(author, PartKind.CommentAuthors, PartKind.ModernAuthors));
+        bool hasDirtyAuthors = RelatedParts(_loaded.MainName, PartKind.CommentAuthors, PartKind.ModernAuthors).Any(_loaded.IsDirty);
+        foreach (Slide slide in _presentation.Slides)
+        {
+            if (HasChangedComments(slide))
+            {
+                _ = _commentedSlides.Add(slide);
+            }
+        }
+
+        if (!hasNewAuthor && !hasDirtyAuthors && _commentedSlides.Count == 0)
+        {
+            return;
+        }
+
+        _comments = CommentPartsWiring.Plan(
+            _presentation,
+            [.. _presentation.Slides],
+            _settings.CommentStorage,
+            _names,
+            slide => [.. _loaded.RelationshipsOf(_loaded.FindPage(slide)?.Part.Name).Where(relationship => !IsKeptRaw(relationship))],
+            [.. _loaded.RelationshipsOf(_loaded.MainName).Where(relationship => !IsKeptRaw(relationship))]);
+        bool legacyTouched = false;
+        foreach (SlideCommentParts parts in _comments.Slides)
+        {
+            if (_commentedSlides.Contains(parts.Slide))
+            {
+                legacyTouched |= parts.LegacyPart is not null;
+                AddCommentPart(parts.LegacyPart);
+                AddCommentPart(parts.ModernPart);
+            }
+        }
+
+        // The legacy authors part holds the number of the last comment of each author, so it changes with the comments.
+        if (_comments.AuthorsPart is { } legacy && (legacyTouched || hasNewAuthor || !_drafts.ContainsKey(legacy) || _loaded.IsDirty(legacy)))
+        {
+            AddCommentPart(legacy);
+        }
+
+        if (_comments.ModernAuthorsPart is { } modern && (hasNewAuthor || !_drafts.ContainsKey(modern) || _loaded.IsDirty(modern)))
+        {
+            AddCommentPart(modern);
+        }
+    }
+
+    private bool HasChangedComments(Slide slide)
+    {
+        if (RelatedParts(_loaded.FindPage(slide)?.Part.Name, PartKind.LegacyComments, PartKind.ModernComments).Any(_loaded.IsDirty))
+        {
+            return true;
+        }
+
+        if (slide.CommentsOrNull is not { Count: > 0 } comments)
+        {
+            return false;
+        }
+
+        CommentStorage storage = _settings.CommentStorage;
+        return Force
+            || comments.Any(comment => comment.IsAnchorRetargeted || !IsFromPart(comment, PartKind.LegacyComments, PartKind.ModernComments) || (storage != CommentStorage.AsLoaded && comment.Storage != storage));
+    }
+
+    private bool IsFromPart(ModelNode node, PartKind first, PartKind second)
+    {
+        return _loaded.Content?.Tracker is { } tracker
+            && tracker.TryGetSourcePart(node, out PartName part)
+            && _loaded.KindOf(part) is var kind
+            && (kind == first || kind == second);
+    }
+
+    private IEnumerable<PartName> RelatedParts(PartName? owner, PartKind first, PartKind second)
+    {
+        foreach (Relationship relationship in _loaded.RelationshipsOf(owner))
+        {
+            PartKind kind = CommentPartsWiring.KindOf(relationship);
+            if (relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } && (kind == first || kind == second))
+            {
+                yield return target;
+            }
+        }
+    }
+
+    private bool IsKeptRaw(Relationship relationship)
+    {
+        return relationship.ResolvedTarget is { } target && _loaded.Content is { } content && content.KeptRaw.Contains(target);
+    }
+
+    private void AddCommentPart(PartName? part)
+    {
+        if (part is not { } name)
+        {
+            return;
+        }
+
+        RequireMapperClass(name);
+        CommentPartsPlan plan = _comments!;
+        PartPlanEntry entry = plan.CreateEntries().First(candidate => candidate.Name == name);
+        bool isLoaded = _loaded.HasPart(name);
+        ModelNode? node = _loaded.Source?.PartNodes.GetValueOrDefault(name);
+        _drafts[name] = new PartDraft(name, entry.Kind, isLoaded ? _loaded.ContentTypeOf(name) : entry.Part.ContentType, _loaded.RelationshipsOf(name))
+        {
+            Source = isLoaded ? name : null,
+            Write = output => _ = plan.TryWritePart(name, output, _scope, node, _conformance),
+        };
+    }
+
+    // Returns whether the slide has to be written for its comments: its XML names the relationship to the modern comments.
+    private bool PlanSlideComments(Slide slide, PartName name, ref ImmutableArray<Relationship> relationships)
+    {
+        if (_comments is null || !_commentedSlides.Contains(slide))
+        {
+            CommentPartsWiring.SetCommentRelationship(slide, relationships.FirstOrDefault(static relationship => CommentPartsWiring.KindOf(relationship) == PartKind.ModernComments)?.Id);
+            return false;
+        }
+
+        ImmutableArray<Relationship> planned = _comments.PlanSlideRelationships(slide, name, relationships);
+        bool changed = !SameRelationships(planned, relationships);
+        relationships = planned;
+        return changed;
+    }
+
+    // ---- pages --------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    private void PlanPage(SlideBase page)
+    {
+        PartName name = _pageNames[page];
+        SourcePage? source = _loaded.FindPage(page);
+        ImmutableArray<Relationship> existing = _loaded.RelationshipsOf(source?.Part.Name);
+        bool rewrite = source is null || Force || _loaded.IsDirty(name) || _macroPages.Contains(page) || ShowsChangedImage(existing);
+        SlideMasterPartRelationships? masterRelationships = null;
+        ImmutableArray<Relationship> relationships;
+        switch (page)
+        {
+            case SlideMaster master:
+                masterRelationships = SlideMasterPartMapper.PlanRelationships(master, existing, name, layout => _pageNames[layout], _themes[master]);
+                relationships = masterRelationships.Relationships;
+                break;
+            case SlideLayout layout:
+                relationships = SlideLayoutPartMapper.PlanRelationships(existing, name, _pageNames[layout.Master!]);
+                break;
+            case NotesMaster:
+                relationships = NotesMasterPartMapper.PlanRelationships(existing, name, _themes[page]);
+                break;
+            case HandoutMaster:
+                relationships = HandoutMasterPartMapper.PlanRelationships(existing, name, _themes[page]);
+                break;
+            case NotesSlide notes:
+                relationships = NotesSlidePartMapper.PlanRelationships(existing, name, _pageNames[OwnerOf(notes)], _pageNames[RequireNotesMaster()]);
+                break;
+            default:
+                var slide = (Slide)page;
+                relationships = SlidePartMapper.PlanRelationships(existing, name, _pageNames[RequireLayout(slide)], slide.Notes is { } slideNotes ? _pageNames[slideNotes] : null);
+                rewrite |= PlanSlideComments(slide, name, ref relationships);
+                break;
+        }
+
+        if (!IsMaster(page))
+        {
+            relationships = PlanThemeOverride(page, name, rewrite, relationships);
+        }
+
+        relationships = RestorePreserved(name, relationships, page);
+
+        // The identifiers of the layouts are in the XML of a master; the other links between pages are in the relationships alone.
+        bool changed = !SameRelationships(relationships, existing);
+        if (!rewrite && !(changed && page is SlideMaster) && !relationships.Any(LeadsToRemovedPage))
+        {
+            if (changed)
+            {
+                _drafts[name].Relationships = relationships;
+            }
+
+            return;
+        }
+
+        RequireMapperClass(name);
+        CustomerDataPlan customer = CustomerDataMapper.Plan(page.ExistingCustomData, name, relationships, _customXml, _names, _loaded.Content?.Tags);
+        foreach (CustomDataPartContent part in customer.Parts)
+        {
+            Overlay(part);
+        }
+
+        WritePage(page, name, source, customer, masterRelationships);
+    }
+
+    private void WritePage(SlideBase page, PartName name, SourcePage? source, CustomerDataPlan customer, SlideMasterPartRelationships? masterRelationships)
+    {
+        RelationshipCollection relationships = ToCollection(name, customer.Relationships);
+        RelationshipBlipWriteHost images = _images.CreateHost(relationships);
+        var hyperlinks = new RelationshipHyperlinkHost(relationships, _links);
+        var shapes = new PageShapeWriters(images, hyperlinks, source?.Readers);
+        var options = new PageWriteOptions
+        {
+            Layout = source?.Layout,
+            Conformance = _conformance,
+            CustomerData = customer,
+            BlipHost = images,
+            ShapeTree = shapes.ShapeTree,
+        };
+        using var content = new MemoryStream();
+        switch (page)
+        {
+            case SlideMaster master:
+                SlideMasterPartMapper.Write(master, masterRelationships!, content, _scope, name.Value, options);
+                break;
+            case SlideLayout layout:
+                SlideLayoutPartMapper.Write(layout, content, _scope, name.Value, options);
+                break;
+            case NotesMaster notesMaster:
+                NotesMasterPartMapper.Write(notesMaster, content, _scope, name.Value, options);
+                break;
+            case HandoutMaster handoutMaster:
+                HandoutMasterPartMapper.Write(handoutMaster, content, _scope, name.Value, options);
+                break;
+            case NotesSlide notes:
+                NotesSlidePartMapper.Write(notes, content, _scope, name.Value, options);
+                break;
+            default:
+                SlidePartMapper.Write((Slide)page, content, _scope, name.Value, options);
+                break;
+        }
+
+        AddWritten(name, KindOf(page), source is not null, [.. relationships], content);
+    }
+
+    // Adds a part whose XML is complete, with the relationships that are still in use.
+    private void AddWritten(PartName name, PartKind kind, bool isLoaded, ImmutableArray<Relationship> relationships, MemoryStream content)
+    {
+        ImmutableArray<Relationship> used = isLoaded ? DropUnused(_loaded.FindPart(name)!, relationships, content) : relationships;
+        _ = content.TryGetBuffer(out ArraySegment<byte> bytes);
+        _drafts[name] = new PartDraft(name, kind, isLoaded ? _loaded.ContentTypeOf(name) : PptxPartTable.Get(kind).WriteContentType!, used)
+        {
+            Source = isLoaded ? name : null,
+            Blob = _blobs.Get(_blobs.Add(bytes)),
+        };
+    }
+
+    // A relationship goes when the XML of the source named it and the XML that replaces it does not. One that no XML ever named, such as the one to the layout, is the planner's concern.
+    private ImmutableArray<Relationship> DropUnused(OpcPart original, ImmutableArray<Relationship> relationships, MemoryStream content)
+    {
+        var ids = relationships.Select(static relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
+        HashSet<string> unused;
+        using (Stream source = original.OpenRead())
+        {
+            unused = RelationshipUse.Find(_xml, source, original.Name.Value, ids, anyAttribute: false);
+        }
+
+        _ = content.TryGetBuffer(out ArraySegment<byte> bytes);
+        using (var written = new MemoryStream(bytes.Array!, bytes.Offset, bytes.Count, writable: false))
+        {
+            unused.ExceptWith(RelationshipUse.Find(_xml, written, original.Name.Value, ids, anyAttribute: true));
+        }
+
+        if (unused.Count == 0)
+        {
+            return relationships;
+        }
+
+        // The XML of a page does not name the drawing of a SmartArt; its data part does.
+        ImmutableArray<Relationship> kept = [.. relationships.Where(relationship => !unused.Contains(relationship.Id))];
+        var drawings = relationships.Where(relationship => unused.Contains(relationship.Id)).Select(FindDrawing).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        if (drawings.Count == 0)
+        {
+            return kept;
+        }
+
+        drawings.ExceptWith(kept.Select(FindDrawing).OfType<string>());
+        return [.. kept.Where(relationship => relationship.Type != DiagramDrawingRelationshipType || !drawings.Contains(relationship.Id))];
+    }
+
+    private string? FindDrawing(Relationship relationship)
+    {
+        return relationship.Type.EndsWith(DiagramDataSuffix, StringComparison.Ordinal)
+            && relationship.ResolvedTarget is { } target
+            && _loaded.FindPart(target) is { } data
+            ? RelationshipUse.FindDiagramDrawing(_xml, data)
+            : null;
+    }
+
+    private ImmutableArray<Relationship> PlanThemeOverride(SlideBase page, PartName name, bool rewrite, ImmutableArray<Relationship> relationships)
+    {
+        CustomDataPartContent? part = ThemeOverridePartMapper.Plan(ThemeOverridePartMapper.GetOverride(page), _names, _loaded.Content?.Themes, _images);
+        if (part is not null)
+        {
+            Overlay(part);
+        }
+
+        return part is null && !rewrite ? relationships : ThemeOverridePartMapper.PlanRelationships(relationships, name, part?.Entry.Name, _loaded.Content?.Themes);
+    }
+
+    private bool ShowsChangedImage(ImmutableArray<Relationship> relationships)
+    {
+        return (_settings.DiscardsImageEditingData && relationships.Any(static relationship => relationship.Type == ImageDataRelationshipType))
+            || (_options.Pptx.PictureCompression is not null && relationships.Any(IsChangedImage));
+
+        bool IsChangedImage(Relationship relationship)
+        {
+            return relationship.ResolvedTarget is { } target
+                && _drafts.TryGetValue(target, out PartDraft? image)
+                && image.Kind == PartKind.Image
+                && (!image.IsSourceContent || (_images.GetWrittenPart(target) is { } written && written != target));
+        }
+    }
+
+    private bool LeadsToRemovedPage(Relationship relationship)
+    {
+        return relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } && _removedPages.Contains(target);
+    }
+
+    private Slide OwnerOf(NotesSlide notes)
+    {
+        return _presentation.Slides.First(slide => ReferenceEquals(slide.Notes, notes));
+    }
+
+    private NotesMaster RequireNotesMaster()
+    {
+        return _presentation.NotesMaster ?? throw new InvalidOperationException("Cannot save the presentation: a notes slide needs a notes master.");
+    }
+
+    private SlideLayout RequireLayout(Slide slide)
+    {
+        SlideLayout? layout = slide.Layout is { } own && _pageNames.ContainsKey(own) ? own : _presentation.Masters.SelectMany(static master => master.Layouts).FirstOrDefault();
+        return layout ?? throw new InvalidOperationException("Cannot save the presentation: a slide needs a slide layout (INV-DOM-1).");
+    }
+
+    private PartName AddSound(HyperlinkSound sound)
+    {
+        if (_sounds.TryGetValue(sound, out PartName known))
+        {
+            return known;
+        }
+
+        foreach (PartDraft draft in _drafts.Values)
+        {
+            if (draft.Kind == PartKind.Audio && draft.IsSourceContent && HasContent(draft, sound.Data.Span))
+            {
+                _sounds.Add(sound, draft.Name);
+                return draft.Name;
+            }
+        }
+
+        PartName name = _names.Allocate(PartKind.Audio, "wav");
+        _drafts.Add(name, new PartDraft(name, PartKind.Audio, WaveContentType, []) { Blob = _blobs.Get(_blobs.Add(sound.Data.Span)) });
+        _sounds.Add(sound, name);
+        return name;
+    }
+
+    private bool HasContent(PartDraft draft, ReadOnlySpan<byte> data)
+    {
+        OpcPart part = _loaded.FindPart(draft.Source!.Value)!;
+        if (part.Length is { } length && length != data.Length)
+        {
+            return false;
+        }
+
+        using Stream content = part.OpenRead();
+        byte[] buffer = new byte[81920];
+        int position = 0;
+        for (int read = content.Read(buffer); read > 0; read = content.Read(buffer))
+        {
+            if (read > data.Length - position || !data.Slice(position, read).SequenceEqual(buffer.AsSpan(0, read)))
+            {
+                return false;
+            }
+
+            position += read;
+        }
+
+        return position == data.Length;
+    }
+
+    // ---- the presentation part and its settings -----------------------------------------------------------------------------------------------------------------------
+
+    private PartName PlanMain()
+    {
+        PartName name = _loaded.MainName ?? _names.Allocate(PartKind.Presentation);
+        ImmutableArray<Relationship> existing = _loaded.RelationshipsOf(_loaded.MainName);
+        var targets = new List<PresentationPartTarget>();
+        var missing = new List<PartKind>();
+        foreach (PartKind kind in DefaultSettingsParts.Kinds)
+        {
+            if (_loaded.Content?.Settings.Get(kind) is { } part && _drafts.ContainsKey(part.Name))
+            {
+                targets.Add(new PresentationPartTarget(kind, part.Name));
+                PlanSettings(kind, part.Name);
+            }
+            else
+            {
+                missing.Add(kind);
+            }
+        }
+
+        ImmutableArray<Relationship> current = DropRemovedItems(existing);
+        if (_comments is not null)
+        {
+            current = _comments.PrunePresentationRelationships(current);
+            targets.AddRange(_comments.PresentationTargets);
+        }
+
+        PresentationPartRelationships planned = PresentationPartWriter.PlanRelationships(_presentation, name, current, page => _pageNames[page], targets);
+
+        // The lists of pages are in the XML, the other relationships are not. The guides of the views are saved in this part too (p15:sldGuideLst).
+        bool rewrite = IsNew || Force || _viewChanged || _loaded.IsDirty(name) || !SameRelationships(PagesOf(RestorePreserved(name, planned.Relationships, null)), PagesOf(existing));
+        if (!rewrite)
+        {
+            SetMain(name, RestorePreserved(name, RelateNewItems(name, planned.Relationships), null));
+            return name;
+        }
+
+        RequireMapperClass(name);
+        foreach (PartKind kind in missing)
+        {
+            PartName added = _names.Allocate(kind);
+            targets.Add(new PresentationPartTarget(kind, added));
+            PlanSettings(kind, added);
+        }
+
+        if (_presentation.Masters.Count > 0
+            && !current.Any(relationship => CommentPartsWiring.KindOf(relationship) == PartKind.Theme && relationship.ResolvedTarget is { } theme && _drafts.ContainsKey(theme)))
+        {
+            targets.Add(new PresentationPartTarget(PartKind.Theme, _themes[_presentation.Masters[0]]));
+        }
+
+        planned = PresentationPartWriter.PlanRelationships(
+            _presentation,
+            name,
+            current,
+            page => _pageNames[page],
+            targets,
+            relationships => CustomerDataMapper.Plan(_presentation.ExistingCustomData, name, relationships, _customXml, _names, _loaded.Content?.Tags));
+        foreach (CustomDataPartContent part in planned.CustomerData?.Parts ?? [])
+        {
+            Overlay(part);
+        }
+
+        using var content = new MemoryStream();
+        new PresentationPartWriter(_presentation, planned, _conformance, _loaded.Content?.MainResult?.ExtensionLists, _loaded.Content?.MainMce).Write(content, _scope);
+        AddWritten(name, PartKind.Presentation, !IsNew, RestorePreserved(name, _customXml.RelateAll(name, planned.Relationships), null), content);
+        SetMain(name, _drafts[name].Relationships);
+        return name;
+    }
+
+    // The content type of the variant and the relationship to the project are the last word on the main part.
+    private void SetMain(PartName name, ImmutableArray<Relationship> relationships)
+    {
+        PartDraft main = _drafts[name];
+        main.ContentType = _variant.MainContentType;
+        main.Relationships = relationships;
+        if (_macros is not null)
+        {
+            PartPlanEntry entry = _macros.Vba.ApplyTo(main.ToEntry());
+            main.ContentType = entry.Part.ContentType;
+            main.Relationships = entry.Part.Relationships;
+        }
+    }
+
+    private void PlanSettings(PartKind kind, PartName name)
+    {
+        bool isLoaded = _loaded.HasPart(name);
+        bool isDirty = !isLoaded || _loaded.IsDirty(name) || (Force && !_loaded.Content!.KeptRaw.Contains(name));
+        ImmutableArray<Relationship> existing = _loaded.RelationshipsOf(name);
+        switch (kind)
+        {
+            case PartKind.TableStyles:
+                // No mapper reads the table styles yet (E13), so a part that exists is always copied.
+                if (!isLoaded)
+                {
+                    AddSettings(kind, name, output => TableStylesPartMapper.Write(_presentation, output, _scope, name.Value, null, _conformance));
+                }
+
+                break;
+
+            case PartKind.PresentationProperties:
+                if (isDirty || HasChangedImageSettings())
+                {
+                    ModelNode? node = _loaded.Source?.PartNodes.GetValueOrDefault(name);
+                    AddSettings(kind, name, output => WriteSettings(output, name, (writer, emitter) => PresPropsPartMapper.Write(writer, emitter, _presentation, node)));
+                }
+
+                break;
+
+            default:
+                if (isDirty || existing.Any(LeadsToRemovedPage))
+                {
+                    RequireMapperClass(name);
+                    _viewChanged = isLoaded;
+                    RelationshipCollection relationships = ToCollection(name, existing);
+                    var links = new RelationshipHyperlinkHost(relationships, _links);
+                    using var content = new MemoryStream();
+                    WriteSettings(content, name, (writer, emitter) => ViewPropsPartMapper.Write(writer, emitter, _presentation, links.AddSlideRelationship));
+                    AddWritten(name, kind, isLoaded, [.. relationships], content);
+                }
+
+                break;
+        }
+    }
+
+    private void AddSettings(PartKind kind, PartName name, Action<Stream> write)
+    {
+        RequireMapperClass(name);
+        bool isLoaded = _loaded.HasPart(name);
+        _drafts[name] = new PartDraft(name, kind, isLoaded ? _loaded.ContentTypeOf(name) : PptxPartTable.Get(kind).WriteContentType!, _loaded.RelationshipsOf(name))
+        {
+            Source = isLoaded ? name : null,
+            Write = write,
+        };
+    }
+
+    private void WriteSettings(Stream output, PartName name, Action<PptxXmlWriter, PreservedXmlEmitter> write)
+    {
+        using var writer = new PptxXmlWriter(output, _scope, name.Value, _conformance);
+        write(writer, new PreservedXmlEmitter(_scope, null, name.Value));
+        writer.Complete();
+    }
+
+    private bool HasChangedImageSettings()
+    {
+        return _loaded.Content?.ImageSettings is { } read
+            && (read.DiscardEditingData != _presentation.ImageSettings.DiscardEditingData || read.DefaultTargetPpi != _presentation.ImageSettings.DefaultTargetPpi);
+    }
+
+    // The custom XML items that left the model since the load; nothing else tells the presentation part about them.
+    private ImmutableArray<Relationship> DropRemovedItems(ImmutableArray<Relationship> relationships)
+    {
+        return _loaded.Content?.CustomXml is { Count: > 0 } items
+            ? [.. relationships.Where(relationship => relationship.ResolvedTarget is not { } target || !items.TryGetPart(target, out CustomXmlPart? part) || _customXml.TryGetItemName(part!, out _))]
+            : relationships;
+    }
+
+    private ImmutableArray<Relationship> RelateNewItems(PartName name, ImmutableArray<Relationship> relationships)
+    {
+        return _customXml.Parts.Any(static part => part.Entry.Kind == PartKind.CustomXmlItem && part.Entry.Part.Source is null) ? _customXml.RelateAll(name, relationships) : relationships;
+    }
+
+    private static ImmutableArray<Relationship> PagesOf(ImmutableArray<Relationship> relationships)
+    {
+        return
+        [
+            .. relationships.Where(static relationship => relationship.TargetMode == TargetMode.Internal
+                && CommentPartsWiring.KindOf(relationship) is PartKind.SlideMaster or PartKind.Slide or PartKind.NotesMaster or PartKind.HandoutMaster),
+        ];
+    }
+
+    // ---- the package --------------------------------------------------------------------------------------------------------------------------------------------------
+
+    private void PlanPackage(PartName main)
+    {
+        RelationshipCollection relationships = ToCollection(null, _loaded.Content?.Tracker!.PackageRelationships ?? []);
+        if (IsNew)
+        {
+            _ = relationships.AddInternal(TypeOf(PartKind.Presentation), main);
+        }
+
+        PlanProperties(PartKind.CoreProperties, static (properties, _, output, _) => CorePropertiesMapper.Write(properties.Core, output), relationships);
+        PlanProperties(
+            PartKind.ExtendedProperties,
+            static (properties, saver, output, name) => ExtendedPropertiesMapper.Write(properties.Extended, saver._scope, output, saver._conformance, name),
+            relationships);
+        PlanProperties(
+            PartKind.CustomProperties,
+            static (properties, saver, output, name) => CustomPropertiesMapper.Write(properties, saver._scope, output, saver._conformance, name),
+            relationships);
+
+        ImmutableArray<Relationship> package = [.. relationships];
+        if (_presentation.ExistingSecurity is not null || _loaded.Content?.Labels is not null)
+        {
+            LabelInfoPlan labels = LabelInfoWiring.Plan(_presentation.Security, _names, _loaded.Content?.Labels);
+            if (labels.Part is { } part)
+            {
+                Overlay(part);
+            }
+
+            package = labels.RelatePackage(package);
+        }
+
+        if (_options.Pptx.Thumbnail == ThumbnailPolicy.Remove)
+        {
+            package = [.. package.Where(static relationship => CommentPartsWiring.KindOf(relationship) != PartKind.Thumbnail)];
+        }
+
+        _package = RestorePreserved(null, package, null);
+    }
+
+    // The document properties are compared as they are written, because a save can change a copy of them (the modification time, the revision, the statistics) without an edit.
+    private void PlanProperties(PartKind kind, Action<DocumentProperties, PptxPresentationSaver, Stream, string> write, RelationshipCollection relationships)
+    {
+        PartName? existing = null;
+        foreach (PartGraphEdge edge in _loaded.Content?.Parts!.Graph.PackageEdges ?? [])
+        {
+            if (existing is null && PresentationPartReader.IsKind(edge, kind) && _drafts.ContainsKey(edge.Target.Name))
+            {
+                existing = edge.Target.Name;
+            }
+        }
+
+        string partName = existing?.Value ?? PptxPartTable.Get(kind).NamePattern!;
+        byte[] current = Serialize(_settings.Properties);
+        byte[] inModel = Serialize(_presentation.ExistingProperties ?? new DocumentProperties());
+        if (existing is { } name && !_loaded.Content!.KeptRaw.Contains(name))
+        {
+            if (!Force && !_loaded.IsDirty(name) && current.AsSpan().SequenceEqual(inModel))
+            {
+                return;
+            }
+        }
+        else if (!IsNew || kind == PartKind.CustomProperties)
+        {
+            // The file has no such part, or a damaged one, and the model says no more than that. Only the core properties can get a value from the options of the save alone.
+            byte[] said = kind == PartKind.CoreProperties ? current : inModel;
+            if (said.AsSpan().SequenceEqual(Serialize(new DocumentProperties())))
+            {
+                return;
+            }
+        }
+
+        PartName target = existing ?? _names.Allocate(kind);
+        RequireMapperClass(target);
+        _drafts[target] = new PartDraft(target, kind, existing is null ? PptxPartTable.Get(kind).WriteContentType! : _loaded.ContentTypeOf(target), _loaded.RelationshipsOf(existing))
+        {
+            Source = existing,
+            Blob = _blobs.Get(_blobs.Add(current)),
+        };
+        if (existing is null)
+        {
+            _ = relationships.AddInternal(TypeOf(kind), target);
+        }
+
+        byte[] Serialize(DocumentProperties properties)
+        {
+            using var output = new MemoryStream();
+            write(properties, this, output, partName);
+            return output.ToArray();
+        }
+    }
+
+    // ---- relationships ------------------------------------------------------------------------------------------------------------------------------------------------
+
+    // The planners know the relationships of the model; those that lead to preserved parts are put back, except the one to a damaged theme that the master has a new theme for.
+    private ImmutableArray<Relationship> RestorePreserved(PartName? owner, ImmutableArray<Relationship> relationships, SlideBase? page)
+    {
+        if (_loaded.Content?.Preserved is not { } preserved || (owner is { } name && !_loaded.HasPart(name)))
+        {
+            return relationships;
+        }
+
+        ImmutableArray<Relationship>.Builder? restored = null;
+        foreach (PreservedLink link in preserved.GetLinks(owner))
+        {
+            Relationship relationship = link.Relationship;
+            if (relationship.ResolvedTarget is { } target
+                && _drafts.ContainsKey(target)
+                && !relationships.Any(existing => string.Equals(existing.Id, relationship.Id, StringComparison.Ordinal))
+                && !(page is not null && IsMaster(page) && CommentPartsWiring.KindOf(relationship) == PartKind.Theme))
+            {
+                (restored ??= relationships.ToBuilder()).Add(relationship);
+            }
+        }
+
+        return restored?.ToImmutable() ?? relationships;
+    }
+
+    // An internal relationship to a part that is not saved: the part was missing in the source, or it belongs to a page that was removed.
+    private void ResolveLostTargets()
+    {
+        _package = [.. _package.Where(relationship => !IsLost(relationship))];
+        foreach (PartDraft draft in _drafts.Values)
+        {
+            if (!draft.Relationships.Any(IsLost))
+            {
+                continue;
+            }
+
+            var lost = draft.Relationships.Where(IsLost).Select(static relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
+            HashSet<string> named = [];
+            if (draft.Write is null && PptxPartTable.Get(draft.Kind).Payload == PartPayload.Xml)
+            {
+                using Stream content = draft.Blob?.OpenRead() ?? _loaded.FindPart(draft.Source!.Value)!.OpenRead();
+                named = RelationshipUse.Find(_xml, content, draft.Name.Value, lost, anyAttribute: false);
+            }
+
+            draft.Relationships =
+            [
+                .. draft.Relationships
+                    .Where(relationship => !IsLost(relationship) || named.Contains(relationship.Id))
+                    .Select(relationship => IsLost(relationship) ? relationship with { Target = LostTarget, TargetMode = TargetMode.External, ResolvedTarget = null } : relationship),
+            ];
+        }
+    }
+
+    private bool IsLost(Relationship relationship)
+    {
+        return relationship.TargetMode == TargetMode.Internal && (relationship.ResolvedTarget is not { } target || !_drafts.ContainsKey(target));
+    }
+
+    private static RelationshipCollection ToCollection(PartName? owner, ImmutableArray<Relationship> relationships)
+    {
+        var collection = new RelationshipCollection(owner);
+        foreach (Relationship relationship in relationships)
+        {
+            // A target that is no part name cannot be added as internal; it leads nowhere, so it is written like the other lost targets.
+            if (relationship.TargetMode == TargetMode.Internal && relationship.ResolvedTarget is null)
+            {
+                collection.Add(relationship.Type, LostTarget, TargetMode.External, relationship.Id);
+            }
+            else
+            {
+                collection.Add(relationship.Type, relationship.Target, relationship.TargetMode, relationship.Id);
+            }
+        }
+
+        return collection;
+    }
+
+    private static bool SameRelationships(ImmutableArray<Relationship> left, ImmutableArray<Relationship> right)
+    {
+        return left == right || (left.Length == right.Length && new HashSet<Relationship>(left).SetEquals(right));
+    }
+
+    private static string TypeOf(PartKind kind)
+    {
+        return PptxPartTable.Get(kind).RelationshipTypes[0];
+    }
+
+    private static bool IsMaster(SlideBase page)
+    {
+        return page is SlideMaster or NotesMaster or HandoutMaster;
+    }
+
+    private static PartKind KindOf(SlideBase page)
+    {
+        return page switch
+        {
+            SlideMaster => PartKind.SlideMaster,
+            SlideLayout => PartKind.SlideLayout,
+            NotesMaster => PartKind.NotesMaster,
+            HandoutMaster => PartKind.HandoutMaster,
+            NotesSlide => PartKind.NotesSlide,
+            _ => PartKind.Slide,
+        };
+    }
+
+    // ---- the archive --------------------------------------------------------------------------------------------------------------------------------------------------
+
+    private void WriteArchive(Stream output)
+    {
+        // The class of the source is not stated again: the planner compares it with that of the source, and a document of the first edition is Transitional as it is.
+        var plan = PartPlan.Build(_loaded.Content?.Tracker, [.. _drafts.Values.Select(static draft => draft.ToEntry())], _package, new DirtyPartPlanOptions(OoxmlConformance.AsLoaded, Force));
+        var content = new DraftContent(this);
+        if (_loaded.Source is not { Package.Format: PackageFormat.Zip } source)
+        {
+            WriteTo(output, plan, content, null);
+            return;
+        }
+
+        using Stream raw = source.Document.OpenRead();
+        using var zip = ZipPackageReader.Open(raw, _scope, ZipRecoveryMode.OnFailure);
+        WriteTo(output, plan, content, new ZipRawEntrySource(zip));
+    }
+
+    private void WriteTo(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)
+    {
+        if (_format != DocumentFormat.PptxFlatXml)
+        {
+            _ = PptxWriter.WritePackage(output, plan, content, source, _settings, _scope);
+            return;
+        }
+
+        // The flat document is made from a package, so the archive is written to a temporary file first.
+        using FileStream archive = _scope.TemporaryFiles.Create();
+        _ = PptxWriter.WritePackage(archive, plan, content, source, _settings, _scope);
+        archive.Position = 0;
+
+        // The archive has used up the progress of the save, so the copy into the flat document runs in a scope of its own, which reports none.
+        using OperationScope copy = _scope.BeginNested();
+        using var package = OpcPackage.Open(archive, new PackageReadOptions(), copy);
+        FlatOpcWriter.Write(package, output, new PackageWriteOptions(), [.. plan.Order.Where(static entry => entry.Kind == ZipEntryKind.Part).Select(static entry => entry.Part)], copy);
+        copy.Complete();
+    }
+
+    // The mappers write the Transitional classes only; in a Strict document every part that needs one would mix the namespaces (T21.07.01).
+    private void RequireMapperClass(PartName part)
+    {
+        if (_conformance == OoxmlConformance.Strict)
+        {
+            ThrowNotSupported("Writing the part " + part.Value + " in the Strict conformance class", "T21.07.01");
+        }
+    }
+
+    [DoesNotReturn]
+    private void ThrowNotSupported(string feature, string task)
+    {
+        string message = FormattableString.Invariant($"{feature} is not implemented yet for the format {_format} (spec 21, {task}). Nothing was written.");
+        _scope.Diagnostics.ReportAndThrow(
+            new Diagnostic
+            {
+                Code = FormatErrorCodes.Write,
+                Severity = DiagnosticSeverity.Error,
+                Category = DiagnosticCategory.Compatibility,
+                Message = message,
+            },
+            new FeatureNotSupportedException(FormatErrorCodes.Write, message));
+    }
+
+    // ---- helpers ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    // What the presentation was loaded from, or nothing for a new one, so that the steps ask the same questions of both.
+    private sealed class LoadedParts(PptxSourcePackage? source)
+    {
+        public PptxSourcePackage? Source => source;
+
+        public PackageContent? Content => source?.Content;
+
+        public PartName? MainName => source?.Content.Main?.Name;
+
+        public OoxmlConformance Conformance => source?.Content.Tracker!.Conformance ?? OoxmlConformance.Transitional;
+
+        public SourcePage? FindPage(SlideBase page)
+        {
+            return source?.Pages.GetValueOrDefault(page);
+        }
+
+        public OpcPart? FindPart(PartName name)
+        {
+            return source?.Package.GetPart(name);
+        }
+
+        public bool HasPart(PartName name)
+        {
+            return source is not null && source.Content.Tracker!.TryGetPart(name, out _);
+        }
+
+        public bool IsDirty(PartName name)
+        {
+            return source is not null && source.Content.Tracker!.IsDirty(name);
+        }
+
+        public PartKind KindOf(PartName name)
+        {
+            return source is not null && source.Content.Parts!.TryGetPart(name, out DispatchedPart? part) ? part.Kind : PartKind.Unknown;
+        }
+
+        public string ContentTypeOf(PartName name)
+        {
+            return source is not null && source.Content.Tracker!.TryGetPart(name, out SourcePart? part) && part!.ContentType.Length > 0
+                ? part.ContentType
+                : PptxPartTable.Get(KindOf(name)).WriteContentType ?? UnknownContentType;
+        }
+
+        public ImmutableArray<Relationship> RelationshipsOf(PartName? name)
+        {
+            return name is { } part && source is not null && source.Content.Tracker!.TryGetPart(part, out SourcePart? found) ? found!.Relationships : [];
+        }
+
+        public PartName? FindRelated(PartName owner, PartKind kind)
+        {
+            foreach (Relationship relationship in RelationshipsOf(owner))
+            {
+                if (relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } && CommentPartsWiring.KindOf(relationship) == kind && HasPart(target))
+                {
+                    return target;
+                }
+            }
+
+            return null;
+        }
+    }
+
+    private sealed class DraftContent(PptxPresentationSaver saver) : IPptxPartContent
+    {
+        public void WritePart(PartPlanEntry entry, Stream output)
+        {
+            PartDraft draft = saver._drafts[entry.Name];
+            if (draft.Write is { } write)
+            {
+                write(output);
+                return;
+            }
+
+            using Stream content = draft.Blob?.OpenRead() ?? saver._loaded.FindPart(draft.Source!.Value)!.OpenRead();
+            content.CopyTo(output);
+        }
+
+        public IBlobSource GetBlob(PartPlanEntry entry)
+        {
+            PartDraft draft = saver._drafts[entry.Name];
+            if (draft.Blob is { } blob)
+            {
+                return blob;
+            }
+
+            if (draft.Write is null && saver._loaded.Content!.Binaries!.TryGet(draft.Source!.Value, out RegisteredBinaryPart? registered))
+            {
+                return saver._presentation.Blobs.Get(saver._loaded.Content.Binaries.GetBlobId(registered!));
+            }
+
+            using FileStream copy = saver._scope.TemporaryFiles.Create();
+            WritePart(entry, copy);
+            copy.Position = 0;
+            return saver._blobs.Get(saver._blobs.Add(copy, saver._scope.Cancellation));
+        }
+    }
+}

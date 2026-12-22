@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Pptx.Mapping;
 
@@ -29,6 +30,9 @@ internal sealed class HyperlinkPartBindings
 
     /// <summary>Gets the part that holds the data of a sound, which the function creates when the package has none for it yet.</summary>
     public Func<HyperlinkSound, PartName>? AddAudio { get; init; }
+
+    /// <summary>Gets the cleanup of the macro links of a save that drops the VBA project, or <see langword="null"/> when the save keeps them.</summary>
+    public MacroHyperlinkCleanup? MacroCleanup { get; init; }
 }
 
 /// <summary>
@@ -124,6 +128,9 @@ internal sealed class RelationshipHyperlinkHost : IHyperlinkReadHost, IHyperlink
         ArgumentNullException.ThrowIfNull(show);
         return _bindings.IsCustomShowWritten is { } written && !written(show) ? null : show.Id;
     }
+
+    /// <inheritdoc/>
+    public MacroHyperlinkCleanup? MacroCleanup => _bindings.MacroCleanup;
 
     /// <inheritdoc/>
     public string AddAudioRelationship(HyperlinkSound sound)

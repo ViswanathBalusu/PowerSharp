@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Immutable;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Pptx.Mapping;
 
@@ -78,4 +79,10 @@ internal interface IHyperlinkWriteHost
     /// <param name="sound">The sound.</param>
     /// <returns>The identifier of the relationship.</returns>
     string AddAudioRelationship(HyperlinkSound sound);
+
+    /// <summary>
+    /// Gets the cleanup of the macro links of a save that drops the VBA project (FR-PPTX-120), or <see langword="null"/> when macros are kept. <see cref="HyperlinkMapper.Write"/> uses it when
+    /// its caller gives no cleanup of its own, so that the shape and text writers need not know about macros.
+    /// </summary>
+    MacroHyperlinkCleanup? MacroCleanup => null;
 }

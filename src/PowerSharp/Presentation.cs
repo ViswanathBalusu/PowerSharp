@@ -230,6 +230,11 @@ public sealed partial class Presentation
         _vbaProjectReader = reader;
     }
 
+    /// <summary>
+    /// Gets a value that tells whether the loaded VBA project has not been opened, so that it is as it was in the file. A save then copies its part, or drops it, without parsing it.
+    /// </summary>
+    internal bool IsVbaProjectUntouched => _vbaProjectReader is { ParseCount: 0 };
+
     private void DropVbaProjectReader()
     {
         _vbaProjectReader?.Dispose();
