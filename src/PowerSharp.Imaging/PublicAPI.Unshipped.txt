@@ -429,3 +429,80 @@ static PowerSharp.Imaging.BilevelOptions.operator !=(PowerSharp.Imaging.BilevelO
 static PowerSharp.Imaging.BilevelOptions.operator ==(PowerSharp.Imaging.BilevelOptions? left, PowerSharp.Imaging.BilevelOptions? right) -> bool
 static PowerSharp.Imaging.QuantizeOptions.operator !=(PowerSharp.Imaging.QuantizeOptions? left, PowerSharp.Imaging.QuantizeOptions? right) -> bool
 static PowerSharp.Imaging.QuantizeOptions.operator ==(PowerSharp.Imaging.QuantizeOptions? left, PowerSharp.Imaging.QuantizeOptions? right) -> bool
+~override PowerSharp.Imaging.IccVersion.Equals(object obj) -> bool
+override PowerSharp.Imaging.IccVersion.GetHashCode() -> int
+override PowerSharp.Imaging.IccVersion.ToString() -> string!
+PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccColorSpace.Cmyk = 3 -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccColorSpace.Gray = 1 -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccColorSpace.Lab = 4 -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccColorSpace.NColor = 7 -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccColorSpace.Other = 0 -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccColorSpace.Rgb = 2 -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccColorSpace.Xyz = 5 -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccColorSpace.Ycc = 6 -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccProfile
+PowerSharp.Imaging.IccProfile.Class.get -> PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfile.ColorSpace.get -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccProfile.ComponentCount.get -> int
+PowerSharp.Imaging.IccProfile.ConnectionSpace.get -> PowerSharp.Imaging.IccColorSpace
+PowerSharp.Imaging.IccProfile.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Imaging.IccProfile.DefaultIntent.get -> PowerSharp.Imaging.IccRenderingIntent
+PowerSharp.Imaging.IccProfile.Description.get -> string!
+PowerSharp.Imaging.IccProfile.Id.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Imaging.IccProfile.SupportedIntents.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Imaging.IccRenderingIntent>!
+PowerSharp.Imaging.IccProfile.Version.get -> PowerSharp.Imaging.IccVersion
+PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfileClass.Abstract = 6 -> PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfileClass.ColorSpace = 5 -> PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfileClass.DeviceLink = 4 -> PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfileClass.Display = 2 -> PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfileClass.Input = 1 -> PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfileClass.NamedColor = 7 -> PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfileClass.Other = 0 -> PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfileClass.Output = 3 -> PowerSharp.Imaging.IccProfileClass
+PowerSharp.Imaging.IccProfileException
+PowerSharp.Imaging.IccProfileException.IccProfileException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! reason, System.Exception? innerException = null) -> void
+PowerSharp.Imaging.IccProfileException.Reason.get -> string!
+PowerSharp.Imaging.IccRenderingIntent
+PowerSharp.Imaging.IccRenderingIntent.IccAbsoluteColorimetric = 3 -> PowerSharp.Imaging.IccRenderingIntent
+PowerSharp.Imaging.IccRenderingIntent.MediaRelativeColorimetric = 1 -> PowerSharp.Imaging.IccRenderingIntent
+PowerSharp.Imaging.IccRenderingIntent.Perceptual = 0 -> PowerSharp.Imaging.IccRenderingIntent
+PowerSharp.Imaging.IccRenderingIntent.Saturation = 2 -> PowerSharp.Imaging.IccRenderingIntent
+PowerSharp.Imaging.IccVersion
+PowerSharp.Imaging.IccVersion.BugFix.get -> int
+PowerSharp.Imaging.IccVersion.BugFix.init -> void
+PowerSharp.Imaging.IccVersion.Deconstruct(out int Major, out int Minor, out int BugFix) -> void
+PowerSharp.Imaging.IccVersion.Equals(PowerSharp.Imaging.IccVersion other) -> bool
+PowerSharp.Imaging.IccVersion.IccVersion() -> void
+PowerSharp.Imaging.IccVersion.IccVersion(int Major, int Minor, int BugFix) -> void
+PowerSharp.Imaging.IccVersion.Major.get -> int
+PowerSharp.Imaging.IccVersion.Major.init -> void
+PowerSharp.Imaging.IccVersion.Minor.get -> int
+PowerSharp.Imaging.IccVersion.Minor.init -> void
+static PowerSharp.Imaging.IccProfile.Parse(System.ReadOnlySpan<byte> data) -> PowerSharp.Imaging.IccProfile!
+static PowerSharp.Imaging.IccProfile.TryParse(System.ReadOnlySpan<byte> data, out PowerSharp.Imaging.IccProfile? profile, out string? error) -> bool
+static PowerSharp.Imaging.IccVersion.operator !=(PowerSharp.Imaging.IccVersion left, PowerSharp.Imaging.IccVersion right) -> bool
+static PowerSharp.Imaging.IccVersion.operator ==(PowerSharp.Imaging.IccVersion left, PowerSharp.Imaging.IccVersion right) -> bool
+override PowerSharp.Imaging.ImageMaterializerOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.ImageMaterializerOptions.GetHashCode() -> int
+override PowerSharp.Imaging.ImageMaterializerOptions.ToString() -> string!
+PowerSharp.Imaging.ImageMaterializer
+PowerSharp.Imaging.ImageMaterializer.ImageMaterializer(PowerSharp.Imaging.ImageMaterializerOptions! options) -> void
+PowerSharp.Imaging.ImageMaterializer.Materialize(PowerSharp.Graphics.Images.ImageResource! image, PowerSharp.Graphics.Geometry.Size2I targetPixelSize, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Graphics.Images.MaterializedImage!
+PowerSharp.Imaging.ImageMaterializerOptions
+PowerSharp.Imaging.ImageMaterializerOptions.<Clone>$() -> PowerSharp.Imaging.ImageMaterializerOptions!
+PowerSharp.Imaging.ImageMaterializerOptions.ApplyOrientation.get -> bool
+PowerSharp.Imaging.ImageMaterializerOptions.ApplyOrientation.init -> void
+PowerSharp.Imaging.ImageMaterializerOptions.Blobs.get -> PowerSharp.Primitives.Blobs.BlobStore!
+PowerSharp.Imaging.ImageMaterializerOptions.Blobs.init -> void
+PowerSharp.Imaging.ImageMaterializerOptions.Budget.get -> PowerSharp.Primitives.Limits.ResourceBudget?
+PowerSharp.Imaging.ImageMaterializerOptions.Budget.init -> void
+PowerSharp.Imaging.ImageMaterializerOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Imaging.ImageMaterializerOptions.Diagnostics.init -> void
+PowerSharp.Imaging.ImageMaterializerOptions.Equals(PowerSharp.Imaging.ImageMaterializerOptions? other) -> bool
+PowerSharp.Imaging.ImageMaterializerOptions.ImageMaterializerOptions() -> void
+PowerSharp.Imaging.ImageMaterializerOptions.Limits.get -> PowerSharp.Imaging.ImageLimits!
+PowerSharp.Imaging.ImageMaterializerOptions.Limits.init -> void
+static PowerSharp.Imaging.ImageMaterializerOptions.operator !=(PowerSharp.Imaging.ImageMaterializerOptions? left, PowerSharp.Imaging.ImageMaterializerOptions? right) -> bool
+static PowerSharp.Imaging.ImageMaterializerOptions.operator ==(PowerSharp.Imaging.ImageMaterializerOptions? left, PowerSharp.Imaging.ImageMaterializerOptions? right) -> bool

@@ -969,7 +969,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.13.02 — Fixed palettes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T14.13.01
 - Spec: FR-IMG-591
@@ -979,7 +979,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.13.03 — Error diffusion and ordered dithering
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.13.01
 - Spec: FR-IMG-592..593
@@ -989,7 +989,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.13.04 — Bilevel thresholding and Otsu
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.13.03
 - Spec: FR-IMG-594
@@ -1022,7 +1022,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.14.01 — Profile parser
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-610, FR-IMG-622
@@ -1032,7 +1032,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.14.02 — Curves and matrix/TRC transform
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.14.01
 - Spec: FR-IMG-611..612
