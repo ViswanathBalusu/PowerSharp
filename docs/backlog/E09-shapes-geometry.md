@@ -790,7 +790,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.03 — Elbow topology selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T09.11.01
 - Spec: FR-SHP-183
@@ -800,7 +800,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.04 — Bent connector frames and adjust values
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T09.11.03
 - Spec: FR-SHP-187
@@ -810,7 +810,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.05 — Curved connectors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.11.04
 - Spec: FR-SHP-191
@@ -820,7 +820,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.06 — PowerPoint-compatible rerouting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T09.11.04
 - Spec: FR-SHP-185, IR-SHP-010
@@ -830,7 +830,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.07 — Follow-endpoint updates and detach
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.11.06, T09.08.05
 - Spec: FR-SHP-184, FR-SHP-186
