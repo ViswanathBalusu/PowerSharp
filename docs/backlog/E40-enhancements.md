@@ -1100,7 +1100,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.16.02 — Logo, grid and title rules (PSL4003–PSL4005)
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-102, FR-ENH-910
@@ -1110,7 +1110,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.16.03 — The checkBrandKit tool
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T40.16.01, T40.16.02, S38.03
 - Spec: FR-ENH-102, FR-ENH-900, FR-ENH-906
@@ -1120,7 +1120,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.16.04 — Auto-fix for fonts and colors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M4
 - Priority: P2
 - Estimate: M
@@ -1132,7 +1132,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.16.05 — Auto-fix for grid and titles and the applyBrandKit operation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Milestone: M4
 - Priority: P2
 - Estimate: M
@@ -1144,7 +1144,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.16.06 — Brand fixtures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T40.16.03, T40.15.03
 - Spec: TR-ENH-009
