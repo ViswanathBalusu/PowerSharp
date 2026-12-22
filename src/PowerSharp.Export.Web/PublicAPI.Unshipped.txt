@@ -333,3 +333,247 @@ PowerSharp.Export.Web.Templating.WebValue.TryGetResource(out PowerSharp.Export.W
 PowerSharp.Export.Web.Templating.WebValueKind.Resource = 8 -> PowerSharp.Export.Web.Templating.WebValueKind
 static PowerSharp.Export.Web.Templating.WebOutputSinks.To(PowerSharp.Rendering.Export.IExportOutput! output) -> PowerSharp.Export.Web.Templating.IWebOutputSink!
 static PowerSharp.Export.Web.Templating.WebValue.Resource(PowerSharp.Export.Web.Templating.WebOutputFile! file) -> PowerSharp.Export.Web.Templating.WebValue!
+~override PowerSharp.Export.Web.HtmlResourceDecision.Equals(object obj) -> bool
+~override PowerSharp.Export.Web.HtmlResourceDecision.ToString() -> string
+override PowerSharp.Export.Web.HtmlExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.HtmlExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.HtmlExportOptions.ToString() -> string!
+override PowerSharp.Export.Web.HtmlFontOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.HtmlFontOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.HtmlFontOptions.ToString() -> string!
+override PowerSharp.Export.Web.HtmlHooks.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.HtmlHooks.GetHashCode() -> int
+override PowerSharp.Export.Web.HtmlHooks.ToString() -> string!
+override PowerSharp.Export.Web.HtmlImageOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.HtmlImageOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.HtmlImageOptions.ToString() -> string!
+override PowerSharp.Export.Web.HtmlMediaOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.HtmlMediaOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.HtmlMediaOptions.ToString() -> string!
+override PowerSharp.Export.Web.HtmlNotesOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.HtmlNotesOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.HtmlNotesOptions.ToString() -> string!
+override PowerSharp.Export.Web.HtmlResourceDecision.GetHashCode() -> int
+override PowerSharp.Export.Web.WebExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.WebExportResult.GetHashCode() -> int
+override PowerSharp.Export.Web.WebExportResult.ToString() -> string!
+PowerSharp.Export.Web.FontStyleFlags
+PowerSharp.Export.Web.FontStyleFlags.Bold = 1 -> PowerSharp.Export.Web.FontStyleFlags
+PowerSharp.Export.Web.FontStyleFlags.Italic = 2 -> PowerSharp.Export.Web.FontStyleFlags
+PowerSharp.Export.Web.FontStyleFlags.Regular = 0 -> PowerSharp.Export.Web.FontStyleFlags
+PowerSharp.Export.Web.HtmlExport
+PowerSharp.Export.Web.HtmlExportOptions
+PowerSharp.Export.Web.HtmlExportOptions.<Clone>$() -> PowerSharp.Export.Web.HtmlExportOptions!
+PowerSharp.Export.Web.HtmlExportOptions.Css.get -> string?
+PowerSharp.Export.Web.HtmlExportOptions.Css.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Equals(PowerSharp.Export.Web.HtmlExportOptions? other) -> bool
+PowerSharp.Export.Web.HtmlExportOptions.Fonts.get -> PowerSharp.Export.Web.HtmlFontOptions!
+PowerSharp.Export.Web.HtmlExportOptions.Fonts.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Hooks.get -> PowerSharp.Export.Web.HtmlHooks?
+PowerSharp.Export.Web.HtmlExportOptions.Hooks.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.HtmlExportOptions() -> void
+PowerSharp.Export.Web.HtmlExportOptions.Images.get -> PowerSharp.Export.Web.HtmlImageOptions!
+PowerSharp.Export.Web.HtmlExportOptions.Images.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Language.get -> string!
+PowerSharp.Export.Web.HtmlExportOptions.Language.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Layout.get -> PowerSharp.Export.Web.HtmlLayout
+PowerSharp.Export.Web.HtmlExportOptions.Layout.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Media.get -> PowerSharp.Export.Web.HtmlMediaOptions!
+PowerSharp.Export.Web.HtmlExportOptions.Media.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Notes.get -> PowerSharp.Export.Web.HtmlNotesOptions!
+PowerSharp.Export.Web.HtmlExportOptions.Notes.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.OpenExternalLinksInNewTab.get -> bool
+PowerSharp.Export.Web.HtmlExportOptions.OpenExternalLinksInNewTab.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Export.Web.HtmlExportOptions.Pages.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Export.Web.HtmlExportOptions.Rendering.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.ResourcePolicy.get -> PowerSharp.Export.Web.HtmlResourcePolicy?
+PowerSharp.Export.Web.HtmlExportOptions.ResourcePolicy.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.ResourceUrl.get -> System.Func<PowerSharp.Export.Web.WebResource!, string!, string!>?
+PowerSharp.Export.Web.HtmlExportOptions.ResourceUrl.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Responsive.get -> bool
+PowerSharp.Export.Web.HtmlExportOptions.Responsive.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Web.HtmlExportOptions.Runtime.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.SemanticLayer.get -> PowerSharp.Export.Web.HtmlSemanticLayer
+PowerSharp.Export.Web.HtmlExportOptions.SemanticLayer.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.ShowSlideTitles.get -> bool
+PowerSharp.Export.Web.HtmlExportOptions.ShowSlideTitles.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.SlideEmbedding.get -> PowerSharp.Export.Web.HtmlSlideEmbedding
+PowerSharp.Export.Web.HtmlExportOptions.SlideEmbedding.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.SlideImages.get -> PowerSharp.Export.Svg.SlideImageFormat!
+PowerSharp.Export.Web.HtmlExportOptions.SlideImages.init -> void
+PowerSharp.Export.Web.HtmlExportOptions.Validate() -> void
+PowerSharp.Export.Web.HtmlFontContext
+PowerSharp.Export.Web.HtmlFontContext.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Export.Web.HtmlFontContext.Family.get -> string!
+PowerSharp.Export.Web.HtmlFontContext.MediaType.get -> string!
+PowerSharp.Export.Web.HtmlFontContext.Style.get -> PowerSharp.Export.Web.FontStyleFlags
+PowerSharp.Export.Web.HtmlFontEmbedding
+PowerSharp.Export.Web.HtmlFontEmbedding.Eot = 3 -> PowerSharp.Export.Web.HtmlFontEmbedding
+PowerSharp.Export.Web.HtmlFontEmbedding.Link = 4 -> PowerSharp.Export.Web.HtmlFontEmbedding
+PowerSharp.Export.Web.HtmlFontEmbedding.None = 0 -> PowerSharp.Export.Web.HtmlFontEmbedding
+PowerSharp.Export.Web.HtmlFontEmbedding.Woff = 2 -> PowerSharp.Export.Web.HtmlFontEmbedding
+PowerSharp.Export.Web.HtmlFontEmbedding.Woff2 = 1 -> PowerSharp.Export.Web.HtmlFontEmbedding
+PowerSharp.Export.Web.HtmlFontOptions
+PowerSharp.Export.Web.HtmlFontOptions.<Clone>$() -> PowerSharp.Export.Web.HtmlFontOptions!
+PowerSharp.Export.Web.HtmlFontOptions.Embedding.get -> PowerSharp.Export.Web.HtmlFontEmbedding
+PowerSharp.Export.Web.HtmlFontOptions.Embedding.init -> void
+PowerSharp.Export.Web.HtmlFontOptions.Equals(PowerSharp.Export.Web.HtmlFontOptions? other) -> bool
+PowerSharp.Export.Web.HtmlFontOptions.ExcludedFamilies.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Web.HtmlFontOptions.ExcludedFamilies.init -> void
+PowerSharp.Export.Web.HtmlFontOptions.HtmlFontOptions() -> void
+PowerSharp.Export.Web.HtmlFontOptions.Subset.get -> bool
+PowerSharp.Export.Web.HtmlFontOptions.Subset.init -> void
+PowerSharp.Export.Web.HtmlHooks
+PowerSharp.Export.Web.HtmlHooks.<Clone>$() -> PowerSharp.Export.Web.HtmlHooks!
+PowerSharp.Export.Web.HtmlHooks.Equals(PowerSharp.Export.Web.HtmlHooks? other) -> bool
+PowerSharp.Export.Web.HtmlHooks.Font.get -> System.Func<PowerSharp.Export.Web.HtmlFontContext!, bool>?
+PowerSharp.Export.Web.HtmlHooks.Font.init -> void
+PowerSharp.Export.Web.HtmlImageOptions
+PowerSharp.Export.Web.HtmlImageOptions.<Clone>$() -> PowerSharp.Export.Web.HtmlImageOptions!
+PowerSharp.Export.Web.HtmlImageOptions.Deconstruct(out int JpegQuality, out float? SufficientResolution, out bool DeleteCroppedAreas) -> void
+PowerSharp.Export.Web.HtmlImageOptions.DeleteCroppedAreas.get -> bool
+PowerSharp.Export.Web.HtmlImageOptions.DeleteCroppedAreas.init -> void
+PowerSharp.Export.Web.HtmlImageOptions.Equals(PowerSharp.Export.Web.HtmlImageOptions? other) -> bool
+PowerSharp.Export.Web.HtmlImageOptions.HtmlImageOptions(int JpegQuality = 90, float? SufficientResolution = 150, bool DeleteCroppedAreas = true) -> void
+PowerSharp.Export.Web.HtmlImageOptions.JpegQuality.get -> int
+PowerSharp.Export.Web.HtmlImageOptions.JpegQuality.init -> void
+PowerSharp.Export.Web.HtmlImageOptions.SufficientResolution.get -> float?
+PowerSharp.Export.Web.HtmlImageOptions.SufficientResolution.init -> void
+PowerSharp.Export.Web.HtmlLayout
+PowerSharp.Export.Web.HtmlLayout.Document = 0 -> PowerSharp.Export.Web.HtmlLayout
+PowerSharp.Export.Web.HtmlLayout.SlidePerFile = 2 -> PowerSharp.Export.Web.HtmlLayout
+PowerSharp.Export.Web.HtmlLayout.SlideShow = 1 -> PowerSharp.Export.Web.HtmlLayout
+PowerSharp.Export.Web.HtmlMediaMode
+PowerSharp.Export.Web.HtmlMediaMode.Omit = 2 -> PowerSharp.Export.Web.HtmlMediaMode
+PowerSharp.Export.Web.HtmlMediaMode.Players = 0 -> PowerSharp.Export.Web.HtmlMediaMode
+PowerSharp.Export.Web.HtmlMediaMode.Posters = 1 -> PowerSharp.Export.Web.HtmlMediaMode
+PowerSharp.Export.Web.HtmlMediaOptions
+PowerSharp.Export.Web.HtmlMediaOptions.<Clone>$() -> PowerSharp.Export.Web.HtmlMediaOptions!
+PowerSharp.Export.Web.HtmlMediaOptions.BaseUri.get -> string?
+PowerSharp.Export.Web.HtmlMediaOptions.BaseUri.init -> void
+PowerSharp.Export.Web.HtmlMediaOptions.Captions.get -> bool
+PowerSharp.Export.Web.HtmlMediaOptions.Captions.init -> void
+PowerSharp.Export.Web.HtmlMediaOptions.Equals(PowerSharp.Export.Web.HtmlMediaOptions? other) -> bool
+PowerSharp.Export.Web.HtmlMediaOptions.Files.get -> PowerSharp.Export.Web.HtmlResourceMode
+PowerSharp.Export.Web.HtmlMediaOptions.Files.init -> void
+PowerSharp.Export.Web.HtmlMediaOptions.HtmlMediaOptions() -> void
+PowerSharp.Export.Web.HtmlMediaOptions.MaxEmbeddedBytes.get -> long
+PowerSharp.Export.Web.HtmlMediaOptions.MaxEmbeddedBytes.init -> void
+PowerSharp.Export.Web.HtmlMediaOptions.Mode.get -> PowerSharp.Export.Web.HtmlMediaMode
+PowerSharp.Export.Web.HtmlMediaOptions.Mode.init -> void
+PowerSharp.Export.Web.HtmlNotesOptions
+PowerSharp.Export.Web.HtmlNotesOptions.<Clone>$() -> PowerSharp.Export.Web.HtmlNotesOptions!
+PowerSharp.Export.Web.HtmlNotesOptions.Comments.get -> PowerSharp.Export.Web.HtmlSidePlacement
+PowerSharp.Export.Web.HtmlNotesOptions.Comments.init -> void
+PowerSharp.Export.Web.HtmlNotesOptions.CommentsWithoutAuthor.get -> bool
+PowerSharp.Export.Web.HtmlNotesOptions.CommentsWithoutAuthor.init -> void
+PowerSharp.Export.Web.HtmlNotesOptions.Deconstruct(out PowerSharp.Export.Web.HtmlSidePlacement Notes, out PowerSharp.Export.Web.HtmlSidePlacement Comments, out bool CommentsWithoutAuthor) -> void
+PowerSharp.Export.Web.HtmlNotesOptions.Equals(PowerSharp.Export.Web.HtmlNotesOptions? other) -> bool
+PowerSharp.Export.Web.HtmlNotesOptions.HtmlNotesOptions(PowerSharp.Export.Web.HtmlSidePlacement Notes = PowerSharp.Export.Web.HtmlSidePlacement.None, PowerSharp.Export.Web.HtmlSidePlacement Comments = PowerSharp.Export.Web.HtmlSidePlacement.None, bool CommentsWithoutAuthor = true) -> void
+PowerSharp.Export.Web.HtmlNotesOptions.Notes.get -> PowerSharp.Export.Web.HtmlSidePlacement
+PowerSharp.Export.Web.HtmlNotesOptions.Notes.init -> void
+PowerSharp.Export.Web.HtmlPageExporter
+PowerSharp.Export.Web.HtmlPageExporter.Export(PowerSharp.Presentation! presentation, System.IO.Stream! output) -> void
+PowerSharp.Export.Web.HtmlPageExporter.ExportAsync(PowerSharp.Presentation! presentation, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Export.Web.HtmlPageExporter.Format.get -> string!
+PowerSharp.Export.Web.HtmlPageExporter.HtmlPageExporter(PowerSharp.Export.Web.HtmlExportOptions? options = null) -> void
+PowerSharp.Export.Web.HtmlResourceDecision
+PowerSharp.Export.Web.HtmlResourceDecision.Deconstruct(out PowerSharp.Export.Web.HtmlResourceDecisionKind Kind, out string? Url) -> void
+PowerSharp.Export.Web.HtmlResourceDecision.Equals(PowerSharp.Export.Web.HtmlResourceDecision other) -> bool
+PowerSharp.Export.Web.HtmlResourceDecision.HtmlResourceDecision() -> void
+PowerSharp.Export.Web.HtmlResourceDecision.HtmlResourceDecision(PowerSharp.Export.Web.HtmlResourceDecisionKind Kind, string? Url = null) -> void
+PowerSharp.Export.Web.HtmlResourceDecision.Kind.get -> PowerSharp.Export.Web.HtmlResourceDecisionKind
+PowerSharp.Export.Web.HtmlResourceDecision.Kind.init -> void
+PowerSharp.Export.Web.HtmlResourceDecision.Url.get -> string?
+PowerSharp.Export.Web.HtmlResourceDecision.Url.init -> void
+PowerSharp.Export.Web.HtmlResourceDecisionKind
+PowerSharp.Export.Web.HtmlResourceDecisionKind.Default = 0 -> PowerSharp.Export.Web.HtmlResourceDecisionKind
+PowerSharp.Export.Web.HtmlResourceDecisionKind.Embed = 2 -> PowerSharp.Export.Web.HtmlResourceDecisionKind
+PowerSharp.Export.Web.HtmlResourceDecisionKind.Ignore = 3 -> PowerSharp.Export.Web.HtmlResourceDecisionKind
+PowerSharp.Export.Web.HtmlResourceDecisionKind.Link = 1 -> PowerSharp.Export.Web.HtmlResourceDecisionKind
+PowerSharp.Export.Web.HtmlResourceMode
+PowerSharp.Export.Web.HtmlResourceMode.Embed = 1 -> PowerSharp.Export.Web.HtmlResourceMode
+PowerSharp.Export.Web.HtmlResourceMode.Link = 0 -> PowerSharp.Export.Web.HtmlResourceMode
+PowerSharp.Export.Web.HtmlResourcePolicy
+PowerSharp.Export.Web.HtmlSemanticLayer
+PowerSharp.Export.Web.HtmlSemanticLayer.None = 2 -> PowerSharp.Export.Web.HtmlSemanticLayer
+PowerSharp.Export.Web.HtmlSemanticLayer.Visible = 1 -> PowerSharp.Export.Web.HtmlSemanticLayer
+PowerSharp.Export.Web.HtmlSemanticLayer.VisuallyHidden = 0 -> PowerSharp.Export.Web.HtmlSemanticLayer
+PowerSharp.Export.Web.HtmlSidePlacement
+PowerSharp.Export.Web.HtmlSidePlacement.Aside = 2 -> PowerSharp.Export.Web.HtmlSidePlacement
+PowerSharp.Export.Web.HtmlSidePlacement.Below = 1 -> PowerSharp.Export.Web.HtmlSidePlacement
+PowerSharp.Export.Web.HtmlSidePlacement.None = 0 -> PowerSharp.Export.Web.HtmlSidePlacement
+PowerSharp.Export.Web.HtmlSlideEmbedding
+PowerSharp.Export.Web.HtmlSlideEmbedding.External = 1 -> PowerSharp.Export.Web.HtmlSlideEmbedding
+PowerSharp.Export.Web.HtmlSlideEmbedding.Inline = 0 -> PowerSharp.Export.Web.HtmlSlideEmbedding
+PowerSharp.Export.Web.WebExportException
+PowerSharp.Export.Web.WebExportException.Ref.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Export.Web.WebExportException.WebExportException(PowerSharp.Primitives.Diagnostics.DiagnosticCode code, string! message, PowerSharp.AgentInterface.ElementRef? reference = null, System.Exception? innerException = null) -> void
+PowerSharp.Export.Web.WebExportResult
+PowerSharp.Export.Web.WebExportResult.<Clone>$() -> PowerSharp.Export.Web.WebExportResult!
+PowerSharp.Export.Web.WebExportResult.ContentSecurityPolicy.get -> string!
+PowerSharp.Export.Web.WebExportResult.ContentSecurityPolicy.init -> void
+PowerSharp.Export.Web.WebExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out System.Collections.Generic.IReadOnlyList<string!>! Files, out string! ContentSecurityPolicy) -> void
+PowerSharp.Export.Web.WebExportResult.Equals(PowerSharp.Export.Web.WebExportResult? other) -> bool
+PowerSharp.Export.Web.WebExportResult.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Web.WebExportResult.Files.init -> void
+PowerSharp.Export.Web.WebExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Web.WebExportResult.Summary.init -> void
+PowerSharp.Export.Web.WebExportResult.WebExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, System.Collections.Generic.IReadOnlyList<string!>! Files, string! ContentSecurityPolicy) -> void
+static PowerSharp.Export.Web.HtmlExport.SaveAsHtml(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Export.IExportOutput! output, PowerSharp.Export.Web.HtmlExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.WebExportResult!
+static PowerSharp.Export.Web.HtmlExport.SaveAsHtml(this PowerSharp.Presentation! presentation, System.IO.Stream! singleFile, PowerSharp.Export.Web.HtmlExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Web.WebExportResult!
+static PowerSharp.Export.Web.HtmlExport.ToHtml(this PowerSharp.Slide! slide, PowerSharp.Export.Web.HtmlExportOptions? options = null) -> string!
+static PowerSharp.Export.Web.HtmlExportOptions.operator !=(PowerSharp.Export.Web.HtmlExportOptions? left, PowerSharp.Export.Web.HtmlExportOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlExportOptions.operator ==(PowerSharp.Export.Web.HtmlExportOptions? left, PowerSharp.Export.Web.HtmlExportOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlFontOptions.operator !=(PowerSharp.Export.Web.HtmlFontOptions? left, PowerSharp.Export.Web.HtmlFontOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlFontOptions.operator ==(PowerSharp.Export.Web.HtmlFontOptions? left, PowerSharp.Export.Web.HtmlFontOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlHooks.operator !=(PowerSharp.Export.Web.HtmlHooks? left, PowerSharp.Export.Web.HtmlHooks? right) -> bool
+static PowerSharp.Export.Web.HtmlHooks.operator ==(PowerSharp.Export.Web.HtmlHooks? left, PowerSharp.Export.Web.HtmlHooks? right) -> bool
+static PowerSharp.Export.Web.HtmlImageOptions.operator !=(PowerSharp.Export.Web.HtmlImageOptions? left, PowerSharp.Export.Web.HtmlImageOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlImageOptions.operator ==(PowerSharp.Export.Web.HtmlImageOptions? left, PowerSharp.Export.Web.HtmlImageOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlMediaOptions.operator !=(PowerSharp.Export.Web.HtmlMediaOptions? left, PowerSharp.Export.Web.HtmlMediaOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlMediaOptions.operator ==(PowerSharp.Export.Web.HtmlMediaOptions? left, PowerSharp.Export.Web.HtmlMediaOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlNotesOptions.operator !=(PowerSharp.Export.Web.HtmlNotesOptions? left, PowerSharp.Export.Web.HtmlNotesOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlNotesOptions.operator ==(PowerSharp.Export.Web.HtmlNotesOptions? left, PowerSharp.Export.Web.HtmlNotesOptions? right) -> bool
+static PowerSharp.Export.Web.HtmlResourceDecision.operator !=(PowerSharp.Export.Web.HtmlResourceDecision left, PowerSharp.Export.Web.HtmlResourceDecision right) -> bool
+static PowerSharp.Export.Web.HtmlResourceDecision.operator ==(PowerSharp.Export.Web.HtmlResourceDecision left, PowerSharp.Export.Web.HtmlResourceDecision right) -> bool
+static PowerSharp.Export.Web.WebExportResult.operator !=(PowerSharp.Export.Web.WebExportResult? left, PowerSharp.Export.Web.WebExportResult? right) -> bool
+static PowerSharp.Export.Web.WebExportResult.operator ==(PowerSharp.Export.Web.WebExportResult? left, PowerSharp.Export.Web.WebExportResult? right) -> bool
+virtual PowerSharp.Export.Web.HtmlResourcePolicy.Invoke(PowerSharp.Export.Web.WebResource! resource) -> PowerSharp.Export.Web.HtmlResourceDecision
+PowerSharp.Export.Web.HtmlHookContext
+PowerSharp.Export.Web.HtmlHookContext.NextSlideIndex.get -> int
+PowerSharp.Export.Web.HtmlHookContext.Presentation.get -> PowerSharp.Presentation!
+PowerSharp.Export.Web.HtmlHookContext.PreviousSlideIndex.get -> int
+PowerSharp.Export.Web.HtmlHookContext.Ref.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Export.Web.HtmlHookContext.Shape.get -> PowerSharp.Shapes.Shape?
+PowerSharp.Export.Web.HtmlHookContext.Slide.get -> PowerSharp.Slide?
+PowerSharp.Export.Web.HtmlHookContext.SlideImageSize.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Export.Web.HtmlHookContext.SlideImageUnit.get -> PowerSharp.Export.Svg.SvgUnit
+PowerSharp.Export.Web.HtmlHookContext.SlideImageUnitCode.get -> string!
+PowerSharp.Export.Web.HtmlHookContext.SlideIndex.get -> int
+PowerSharp.Export.Web.HtmlHooks.Deconstruct(out System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? DocumentStart, out System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? DocumentEnd, out System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? SlideStart, out System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? SlideEnd, out System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? ShapeStart, out System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? ShapeEnd, out System.Func<PowerSharp.Export.Web.HtmlFontContext!, bool>? Font) -> void
+PowerSharp.Export.Web.HtmlHooks.DocumentEnd.get -> System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>?
+PowerSharp.Export.Web.HtmlHooks.DocumentEnd.init -> void
+PowerSharp.Export.Web.HtmlHooks.DocumentStart.get -> System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>?
+PowerSharp.Export.Web.HtmlHooks.DocumentStart.init -> void
+PowerSharp.Export.Web.HtmlHooks.HtmlHooks(System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? DocumentStart = null, System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? DocumentEnd = null, System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? SlideStart = null, System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? SlideEnd = null, System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? ShapeStart = null, System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>? ShapeEnd = null, System.Func<PowerSharp.Export.Web.HtmlFontContext!, bool>? Font = null) -> void
+PowerSharp.Export.Web.HtmlHooks.ShapeEnd.get -> System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>?
+PowerSharp.Export.Web.HtmlHooks.ShapeEnd.init -> void
+PowerSharp.Export.Web.HtmlHooks.ShapeStart.get -> System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>?
+PowerSharp.Export.Web.HtmlHooks.ShapeStart.init -> void
+PowerSharp.Export.Web.HtmlHooks.SlideEnd.get -> System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>?
+PowerSharp.Export.Web.HtmlHooks.SlideEnd.init -> void
+PowerSharp.Export.Web.HtmlHooks.SlideStart.get -> System.Action<PowerSharp.Export.Web.HtmlHookContext!, PowerSharp.Export.Web.IHtmlBuilder!>?
+PowerSharp.Export.Web.HtmlHooks.SlideStart.init -> void
+PowerSharp.Export.Web.IHtmlBuilder
+PowerSharp.Export.Web.IHtmlBuilder.Attribute(string! name, string! value) -> PowerSharp.Export.Web.IHtmlBuilder!
+PowerSharp.Export.Web.IHtmlBuilder.EndElement() -> PowerSharp.Export.Web.IHtmlBuilder!
+PowerSharp.Export.Web.IHtmlBuilder.StartElement(string! name) -> PowerSharp.Export.Web.IHtmlBuilder!
+PowerSharp.Export.Web.IHtmlBuilder.Text(string! text) -> PowerSharp.Export.Web.IHtmlBuilder!
+PowerSharp.Export.Web.IHtmlBuilder.TrustedHtml(string! html) -> PowerSharp.Export.Web.IHtmlBuilder!
+PowerSharp.Export.Web.WebExportResult.TrustedHtmlFragments.get -> int
+PowerSharp.Export.Web.WebExportResult.TrustedHtmlFragments.init -> void
+static PowerSharp.Export.Web.HtmlNotesOptions.FromPageLayout(PowerSharp.Rendering.PageLayoutOptions! layout) -> PowerSharp.Export.Web.HtmlNotesOptions!

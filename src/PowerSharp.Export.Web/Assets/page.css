@@ -1,0 +1,43 @@
+/* PowerSharp: the page around the slides. */
+:root{color-scheme:light dark;--ps-text:#1b1b1f;--ps-background:#fff;--ps-surface:#f1f1f6;--ps-line:#767680;--ps-accent:#0b4fc0;--ps-focus:#0b57d0}
+@media (prefers-color-scheme:dark){:root{--ps-text:#e8e8ed;--ps-background:#17171a;--ps-surface:#26262b;--ps-line:#8f8f99;--ps-accent:#a8c7fa;--ps-focus:#a8c7fa}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ps-text);background:var(--ps-background);font:1rem/1.5 var(--ps-font,sans-serif)}
+a{color:var(--ps-accent)}
+:focus-visible{outline:3px solid var(--ps-focus);outline-offset:2px}
+main:focus{outline:0}
+.ps-skip{position:absolute;left:.5rem;top:-6rem;z-index:2;padding:.75rem 1rem;color:var(--ps-text);background:var(--ps-background)}
+.ps-skip:focus{top:.5rem}
+.ps-header,.ps-nav,.ps-steps,main{padding:0 1rem}
+h1,h2,h3{font-family:var(--ps-heading-font,sans-serif);line-height:1.25;overflow-wrap:break-word}
+h1{margin:1rem 0;font-size:1.75rem}
+h2{font-size:1.375rem}
+h3{font-size:1.125rem}
+.ps-nav ol{max-height:12rem;margin:0;padding:.5rem .5rem .5rem 3rem;overflow:auto;background:var(--ps-surface);border:1px solid var(--ps-line);border-radius:.25rem}
+.ps-nav a,.ps-steps a{display:inline-block;min-width:1.5rem;min-height:1.5rem;overflow-wrap:anywhere}
+.ps-index .ps-nav{padding:0}
+.ps-index .ps-nav ol{max-height:none}
+.ps-steps ul{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin:0;padding:0;list-style:none}
+.ps-slide{margin:0 0 2.5rem}
+.ps-slide>h2:not(.ps-hidden),.ps-slide>h3:not(.ps-hidden){margin:1.5rem 0 .5rem}
+.ps-slide-box{border:1px solid var(--ps-line)}
+.ps-controls{display:flex;align-items:center;gap:1rem;margin:.5rem 0}
+.ps-controls[hidden]{display:none}
+.ps-controls button{min-width:2.75rem;min-height:2.75rem;font-size:1.5rem;line-height:1;color:var(--ps-text);background:var(--ps-surface);border:1px solid var(--ps-line);border-radius:.25rem;cursor:pointer}
+.ps-controls button[aria-disabled=true]{opacity:.6;cursor:default}
+.ps-script .ps-slide:not(.ps-current),.ps-script .ps-section:not(:has(.ps-current)){display:none}
+@media (min-width:64rem){
+.ps-document,.ps-slideshow{display:grid;grid-template-columns:17rem minmax(0,1fr);max-width:100rem;margin:0 auto}
+.ps-document .ps-header,.ps-slideshow .ps-header{grid-column:1/-1}
+.ps-document .ps-nav,.ps-slideshow .ps-nav{padding-right:0}
+.ps-document .ps-nav ol,.ps-slideshow .ps-nav ol{position:sticky;top:1rem;max-height:calc(100vh - 2rem)}
+.ps-index main,.ps-single .ps-header,.ps-single .ps-steps,.ps-single main{max-width:82rem;margin-left:auto;margin-right:auto}
+}
+@media print{
+:root{--ps-text:#000;--ps-background:#fff;--ps-accent:#000}
+.ps-skip,.ps-header,.ps-nav,.ps-steps,.ps-controls{display:none}
+.ps-document,.ps-slideshow{display:block}
+.ps-script .ps-slide:not(.ps-current),.ps-script .ps-section:not(:has(.ps-current)){display:block}
+.ps-slide{break-after:page;break-inside:avoid;margin:0}
+.ps-slide-box{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

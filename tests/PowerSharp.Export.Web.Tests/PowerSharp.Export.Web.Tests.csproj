@@ -10,4 +10,9 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The synthetic font of the PDF tests: these tests use no font of the machine. -->
+    <Compile Include="..\PowerSharp.Export.Pdf.Tests\Fonts\SyntheticTrueTypeFont.cs" Link="Fonts\Shared\SyntheticTrueTypeFont.cs" />
+  </ItemGroup>
+
 </Project>

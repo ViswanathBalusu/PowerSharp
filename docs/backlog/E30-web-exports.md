@@ -127,7 +127,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.02.04 — Per-slide-file layout
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.02.02
 - Spec: FR-WEB-022, FR-WEB-037
@@ -149,7 +149,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.03.01 — Text structure and list nesting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.01.02
 - Spec: FR-WEB-026, SR-WEB-002, SR-WEB-008
@@ -159,7 +159,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.03.02 — Tables
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.03.01
 - Spec: FR-WEB-026, SR-WEB-003
@@ -179,7 +179,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.03.04 — Slide traversal, refs and visibility modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.03.01, T30.03.02, T30.03.03
 - Spec: FR-WEB-025, FR-WEB-028, SR-WEB-001
@@ -211,7 +211,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.04.02 — Bitmap slides
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.02.01
 - Spec: FR-WEB-052
@@ -243,7 +243,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.05.01 — Page font collector and WOFF2 embedding
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.04.01
 - Spec: FR-WEB-070, FR-WEB-072, FR-WEB-073
@@ -253,7 +253,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.05.02 — WOFF, EOT and linked fonts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.05.01
 - Spec: FR-WEB-071
@@ -263,7 +263,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.05.03 — Font hook and transcript fonts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T30.05.01
 - Spec: FR-WEB-074, FR-WEB-075
@@ -295,7 +295,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.06.02 — Comments and markers
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.06.01
 - Spec: FR-WEB-081, FR-WEB-082, SR-WEB-006
@@ -327,7 +327,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.07.02 — Media files, embedding and base URI
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.07.01, T30.01.04
 - Spec: FR-WEB-091, FR-WEB-092, FR-WEB-094, FR-WEB-096
@@ -337,7 +337,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.07.03 — Caption tracks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.07.01
 - Spec: FR-WEB-093
@@ -359,7 +359,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.08.01 — Hook invocation and context
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.02.02
 - Spec: FR-WEB-100, FR-WEB-104, FR-WEB-105
@@ -379,7 +379,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.08.03 — Custom stylesheet sanitizer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.01.02
 - Spec: FR-WEB-034
@@ -401,7 +401,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.09.01 — Resource policy
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.01.04
 - Spec: FR-WEB-110..113
@@ -411,7 +411,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.09.02 — Pictures for pages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.09.01
 - Spec: FR-WEB-120..122

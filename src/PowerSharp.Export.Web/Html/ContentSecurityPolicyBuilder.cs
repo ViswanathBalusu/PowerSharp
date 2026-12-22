@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -73,6 +75,8 @@ internal sealed class ContentSecurityPolicyBuilder
     private readonly bool[] _self = new bool[DirectiveCount];
 
     private readonly bool[] _data = new bool[DirectiveCount];
+
+    private readonly SortedSet<string>[] _origins = [.. Enumerable.Range(0, DirectiveCount).Select(static _ => new SortedSet<string>(StringComparer.Ordinal))];
 
     private readonly SortedSet<string> _scriptHashes = new(StringComparer.Ordinal);
 
@@ -154,6 +158,32 @@ internal sealed class ContentSecurityPolicyBuilder
             default:
                 throw new ArgumentOutOfRangeException(nameof(source));
         }
+    }
+
+    /// <summary>Allows what an address that passed the URL policy needs: <c>data:</c>, the origin of an absolute address, or <c>'self'</c>.</summary>
+    /// <param name="directive">The directive.</param>
+    /// <param name="url">The address.</param>
+    public void AllowUrl(CspDirective directive, string url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        string text = url.Trim();
+        if (text.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+        {
+            Allow(directive, CspSource.Data);
+            return;
+        }
+
+        // An address without a scheme uses that of the page, and so does a source without one.
+        bool isNetworkPath = text.StartsWith("//", StringComparison.Ordinal) || text.StartsWith("\\\\", StringComparison.Ordinal);
+        if (!Uri.TryCreate(isNetworkPath ? "https:" + text : text, UriKind.Absolute, out Uri? uri) || uri.IsFile || uri.Host.Length == 0)
+        {
+            Allow(directive, CspSource.Self);
+            return;
+        }
+
+        string host = uri.HostNameType == UriHostNameType.Dns ? uri.IdnHost : uri.Host;
+        string port = uri.IsDefaultPort ? string.Empty : ":" + uri.Port.ToString(CultureInfo.InvariantCulture);
+        _ = _origins[(int)directive].Add((isNetworkPath ? string.Empty : uri.Scheme + "://") + host + port);
     }
 
     /// <summary>Adds the hash of an inline script to <c>script-src</c>.</summary>
@@ -238,6 +268,7 @@ internal sealed class ContentSecurityPolicyBuilder
         {
             _self[i] |= other._self[i];
             _data[i] |= other._data[i];
+            _origins[i].UnionWith(other._origins[i]);
         }
 
         foreach (string hash in other._scriptHashes)
@@ -269,7 +300,7 @@ internal sealed class ContentSecurityPolicyBuilder
             bool script = i == (int)CspDirective.Script;
             bool style = i == (int)CspDirective.Style;
             SortedSet<string>? hashes = script ? _scriptHashes : style ? _styleHashes : null;
-            if (!_self[i] && !_data[i] && (hashes is null || hashes.Count == 0))
+            if (!_self[i] && !_data[i] && _origins[i].Count == 0 && (hashes is null || hashes.Count == 0))
             {
                 continue;
             }
@@ -283,6 +314,11 @@ internal sealed class ContentSecurityPolicyBuilder
             if (_data[i])
             {
                 _ = sb.Append(" data:");
+            }
+
+            foreach (string origin in _origins[i])
+            {
+                _ = sb.Append(' ').Append(origin);
             }
 
             if (style && _unsafeHashes)

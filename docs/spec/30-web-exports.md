@@ -104,7 +104,10 @@ public enum HtmlSlideEmbedding { Inline, External }
 public enum HtmlSemanticLayer { VisuallyHidden, Visible, None }
 
 public sealed record HtmlNotesOptions(HtmlSidePlacement Notes = HtmlSidePlacement.None, HtmlSidePlacement Comments = HtmlSidePlacement.None,
-    bool CommentsWithoutAuthor = true);
+    bool CommentsWithoutAuthor = true)
+{
+    public static HtmlNotesOptions FromPageLayout(PageLayoutOptions layout);     // FR-WEB-084
+}
 public enum HtmlSidePlacement { None, Below, Aside }
 
 public sealed record HtmlFontOptions
@@ -160,7 +163,10 @@ public interface IHtmlBuilder                                                   
     IHtmlBuilder TrustedHtml(string html);                                        // raw markup from the caller's own code, never from document content
 }
 
-public sealed record WebExportResult(ExportSummary Summary, IReadOnlyList<string> Files, string ContentSecurityPolicy);
+public sealed record WebExportResult(ExportSummary Summary, IReadOnlyList<string> Files, string ContentSecurityPolicy)
+{
+    public int TrustedHtmlFragments { get; init; }                               // uses of IHtmlBuilder.TrustedHtml
+}
 ```
 
 ### 3.4 Text-to-HTML API sketch
@@ -470,7 +476,7 @@ public sealed class SlideAnimationPlayer                                        
 | FR-WEB-031 | Responsive pages MUST reflow at 320 CSS px width without horizontal page scrolling, scaling slides to the width (WCAG 1.4.10). | P1 | M6 | V |
 | FR-WEB-032 | Chrome PowerSharp draws (navigation, buttons, panels) MUST meet 4.5:1 text contrast and 3:1 non-text contrast in light and dark color schemes. | P1 | M6 | V |
 | FR-WEB-033 | The default stylesheet MUST be team-authored, versioned and themeable through CSS custom properties, written inline in single-file exports and as `assets/powersharp-<version>.css` otherwise. | P1 | M6 | U |
-| FR-WEB-034 | `Css` MUST be appended after the default stylesheet with `</style` sequences escaped, and with `@import` rules and `url()` references other than relative paths and `data:` URLs removed with `PS3003` (warning), so pages never fetch remote resources. | P1 | M6 | U |
+| FR-WEB-034 | `Css` MUST be appended after the default stylesheet when it is safe. A stylesheet with `@import`, `url()`, another function that loads something, an escape, `</` or a legacy script construct MUST be left out as a whole with `PS3003` (warning) and never repaired, so pages never fetch remote resources. | P1 | M6 | U |
 | FR-WEB-035 | `<title>` MUST be the deck title property, else the output file name, else `Presentation`; `<meta name="description">` MUST be the deck subject or description when present. | P2 | M6 | U |
 | FR-WEB-036 | The default stylesheet MUST include a print style that puts one slide per page and hides navigation. | P2 | M6 | V |
 | FR-WEB-037 | The `Document` and `SlidePerFile` layouts MUST work without script. | P1 | M6 | U |
@@ -514,7 +520,7 @@ public sealed class SlideAnimationPlayer                                        
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-WEB-090 | With `Players`, video frames MUST become `<video controls preload="metadata">` with `poster`, `<source src type>` and the frame's alternate text as accessible name, and audio frames `<audio controls preload="metadata">`, positioned over the frame region in slide percentages. | P1 | M6 | U, V |
-| FR-WEB-091 | Media files MUST be linked as `media/<hash>.<ext>` by default; with `Embed` they MUST be data URIs up to `MaxEmbeddedBytes` and linked above it with `PS3009` (info); media that the deck links externally MUST keep their URL (scheme-filtered, never fetched). | P1 | M6 | U |
+| FR-WEB-091 | Media files MUST be linked as `media/<hash>.<ext>` by default; with `Embed` they MUST be data URIs up to `MaxEmbeddedBytes` and linked above it with `PS3009` (info); media that the deck links externally MUST keep their URL (scheme-filtered, never fetched) as a link of the poster, so that opening a page asks no foreign site; they MUST get a player with that URL only when `ResourcePolicy` returns `Link` for them (`Content` is null and `SuggestedPath` is the URL). Media in formats that browsers do not play MUST be a link too. | P1 | M6 | U |
 | FR-WEB-092 | With `BaseUri`, media URLs MUST be the base joined with the relative path. | P2 | M6 | U |
 | FR-WEB-093 | With `Captions`, caption tracks ([15](15-media-ole-ink-zoom.md)) MUST become `<track kind="captions" srclang label src>` WebVTT files. | P1 | M6 | U |
 | FR-WEB-094 | `Posters` MUST show only the poster with a link to the media file; `Omit` MUST leave the poster in the visual layer and write no media element. | P2 | M6 | U |
@@ -525,10 +531,10 @@ public sealed class SlideAnimationPlayer                                        
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-WEB-100 | Hooks MUST be invoked once per event in document order: document start (after the skip link) and end (before `</body>`), slide start and end (inside the slide section, around its content), and shape start and end (around each shape's semantic-layer element). | P1 | M6 | U |
-| FR-WEB-101 | `IHtmlBuilder` MUST validate element names (`^[a-z][a-z0-9-]*$`) and attribute names (`^[a-z][a-z0-9_.:-]*$`), MUST reject `on*` attributes and the elements `script`, `iframe`, `object`, `embed`, `base`, `form` and `meta` with `ArgumentException`, MUST escape text and attribute values, MUST scheme-check URL attributes (`href`, `src`, `srcset`, `poster`, `cite`, `action`, `formaction`, `data`) per FR-WEB-005, and MUST sanitize `style` values per FR-WEB-034. | P1 | M6 | U |
+| FR-WEB-100 | Hooks MUST be invoked once per event in document order, the document hooks once for each page: document start (after the skip link) and end (before `</body>`), slide start and end (inside the slide section, around its content), and shape start and end (around each shape's semantic-layer element). | P1 | M6 | U |
+| FR-WEB-101 | `IHtmlBuilder` MUST validate element names (`^[a-z][a-z0-9-]*$`) and attribute names (`^[a-z][a-z0-9_.:-]*$`), MUST reject `on*` attributes and the elements `script`, `iframe`, `object`, `embed`, `base`, `form` and `meta` with `ArgumentException`, MUST escape text and attribute values, MUST scheme-check URL attributes (`href`, `src`, `srcset`, `poster`, `cite`, `action`, `formaction`, `data`) per FR-WEB-005, MUST check `style` values per FR-WEB-034, and MUST refuse `srcdoc`. The content security policy of the result MUST allow the styles, pictures and media that a hook writes with the builder. | P1 | M6 | U |
 | FR-WEB-102 | Elements a hook leaves open MUST be closed automatically at the end of the hook with `PS3004` (warning); closing more elements than were opened MUST throw `InvalidOperationException`. | P1 | M6 | U |
-| FR-WEB-103 | `TrustedHtml` MUST write its argument verbatim and count it in the statistics; PowerSharp MUST NOT pass document content to it, and its documentation MUST state that the caller is responsible for its safety. | P1 | M6 | U |
+| FR-WEB-103 | `TrustedHtml` MUST write its argument verbatim and count it in `WebExportResult.TrustedHtmlFragments`; PowerSharp MUST NOT pass document content to it, and its documentation MUST state that the caller is responsible for its safety. | P1 | M6 | U |
 | FR-WEB-104 | The hook context MUST provide the slide index, previous and next indices (−1 at the ends), the slide image size in `SvgUnit` units and the unit code (`px`, `pt`, `in`, …). | P1 | M6 | U |
 | FR-WEB-105 | An exception thrown by a hook MUST abort the export as `WebExportException` with `PS3005` and the current element ref. | P1 | M6 | U |
 
@@ -536,7 +542,7 @@ public sealed class SlideAnimationPlayer                                        
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-WEB-110 | When `ResourcePolicy` is set, every resource MUST pass through it: `Default` applies the exporter's default (embed in single-file exports, link otherwise); `Link` writes the file, or with a `Url` writes no file and uses that URL; `Embed` writes a data URI (or inline SVG, CSS or script); `Ignore` writes nothing and omits the referring element, with `PS3006` (info) once per resource kind. | P1 | M6 | U |
+| FR-WEB-110 | When `ResourcePolicy` is set, every resource MUST pass through it: `Default` applies the exporter's default (embed in single-file exports, link otherwise); `Link` writes the file, or with a `Url` writes no file and uses that URL; `Embed` writes a data URI (or inline SVG, CSS or script); `Ignore` writes nothing and omits the referring element, with `PS3006` (info) once per resource kind. Pictures inside a slide visual are part of the visual and are not asked for. | P1 | M6 | U |
 | FR-WEB-111 | Resource IDs MUST be sequential per export in first-use order; `SemanticName` MUST be the picture or shape name, font family or media name; `SuggestedPath` MUST follow FR-WEB-013. | P1 | M6 | U |
 | FR-WEB-112 | URLs returned by the policy MUST be validated per FR-WEB-005. | P1 | M6 | U |
 | FR-WEB-113 | A single-file export MUST fail with `PS3010` when a resource exceeds 64 MiB (media: `MaxEmbeddedBytes`) and the policy neither links it with a URL nor ignores it. | P1 | M6 | U |
@@ -712,7 +718,7 @@ public sealed class SlideAnimationPlayer                                        
 | SR-WEB-001 | A slide MUST map to `<section id="slide-<n>" aria-labelledby="slide-<n>-title">`; its title to `<h2 id="slide-<n>-title">` (or `<h3>` under deck sections); the deck title to `<h1>`; a deck section to `<section>` with `<h2>`. | P1 | M6 | U |
 | SR-WEB-002 | Body paragraphs MUST map to `<p>`; bulleted paragraphs to `<ul><li>`; numbered paragraphs to `<ol type start><li>`; line breaks to `<br>`; runs with formatting to `<strong>` (bold), `<em>` (italic), `<s>` (strikethrough), `<u>` (underline), `<sup>`/`<sub>` (baseline offsets) and `<code>` (monospace) in the semantic layer. | P1 | M6 | U |
 | SR-WEB-003 | Tables MUST map to `<table>` with `<caption>` (table name or alternate text), `<thead>` for header rows, `<tbody>`, `<tr>`, `<th scope="col">` and `<th scope="row">` for header cells, `<td>` for others, and `rowspan`/`colspan` for merged cells; cell text follows SR-WEB-002. | P1 | M6 | U |
-| SR-WEB-004 | Pictures MUST map to `<figure><img src alt width height></figure>` with `<figcaption>` when the deck has caption text; charts to a `<figure>` with the image and a data `<table>`; SmartArt to a `<figure>` with the image and nested `<ul>`; formulas to `<math>` (MathML Core). | P1 | M6 | U |
+| SR-WEB-004 | Figures that are one picture MUST map to `<figure><img src alt width height></figure>` with `<figcaption>` when the deck has caption text; drawings to a `<figure>` with an element that has `role="img"` and the alternate text; charts to a `<figure>` with the image and a data `<table>`; SmartArt to a `<figure>` with the image and nested `<ul>`; formulas to `<math>` (MathML Core). | P1 | M6 | U |
 | SR-WEB-005 | Hyperlinks MUST map to `<a href title>`; slide jumps to `#slide-<n>` (single page) or `slide-<n>.html` (per-file layout). | P1 | M6 | U |
 | SR-WEB-006 | Notes MUST map to `<aside aria-label="Speaker notes">`; comments to `<section aria-label="Comments">` with `<article>`, author in `<strong>`, date in `<time datetime="YYYY-MM-DDThh:mm:ssZ">`, replies nested. | P1 | M6 | U |
 | SR-WEB-007 | Video frames MUST map to `<video controls preload="metadata" poster><source src type><track kind="captions" srclang label src></video>` and audio frames to `<audio controls preload="metadata"><source src type></audio>`. | P1 | M6 | U |
@@ -776,7 +782,7 @@ Keep a stack of open lists (kind, numbering scheme, level). For each paragraph: 
 
 ### 6.5 CSS sanitizer
 
-The custom stylesheet is tokenized with the CSS Syntax Level 3 tokenizer; `@import` rules, `url()` tokens whose target is not a relative path or `data:` URL, and legacy `expression(` and `behavior` constructs are removed (`PS3003`); `</` is written as `<\/`. The sanitizer never fetches anything.
+Custom CSS is checked and never rewritten: a repaired stylesheet is hard to prove safe and rarely does what its author meant. A stylesheet, or a `style` value of a hook, that holds one of these texts in any case is refused as a whole (`PS3003`): `@import`, `@namespace`, `url`, `src(`, `image(`, `image-set`, `expression`, `behavior`, `-moz-binding`, `</`, `<!--`, `-->` or a backslash, which could hide the others. Nothing is fetched.
 
 ### 6.6 Link overlays
 
@@ -788,7 +794,9 @@ The header is written with fixed-width 10-digit offsets, so its length is known 
 
 ### 6.8 Fonts in pages
 
-Font usage is collected from every slide's SVG text; one subset per face is built after the last slide and written once (single-file: data-URI `@font-face` at the end of `<body>`; multi-file: font files referenced from the shared stylesheet). Inline SVG text references the page-level families, so slides do not embed fonts themselves.
+Font usage is collected from every slide's SVG text; one subset per face is built after the last slide and written once (single-file: data-URI `@font-face` at the end of `<body>`; multi-file: font files under `fonts/`, declared by a small `<style>` at the end of `<body>` of each page that lists the faces of that page only; the shared stylesheet is written before the first slide and so cannot name them). The files get their paths at first use and their content after the last slide. Inline SVG text references the page-level families, so slides do not embed fonts themselves.
+
+The `Font` hook is asked when a face is first used, before any text is written with it, because the answer decides whether the text names the family; `HtmlFontContext.Data` is therefore the source font and not the subset. A font whose license forbids embedding is never offered to the hook.
 
 ### 6.9 Template language
 

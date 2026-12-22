@@ -62,6 +62,8 @@ internal sealed class WebResourceRegistry
 
     private readonly Dictionary<(BlobId Content, string MediaType, int Place), Entry> _byContent = [];
 
+    private readonly Dictionary<(string Address, int Place), WebResource> _byAddress = [];
+
     private readonly HashSet<string> _paths = new(StringComparer.Ordinal);
 
     /// <summary>Initializes an empty registry.</summary>
@@ -121,21 +123,88 @@ internal sealed class WebResourceRegistry
             throw new ArgumentOutOfRangeException(nameof(slideNumber), "A slide resource needs the number of its slide, 1 or more.");
         }
 
-        var id = BlobId.Compute(content.Span);
-        int place = PlaceOf(kind);
-        if (_byContent.TryGetValue((id, mediaType, place), out Entry? existing))
+        return RegisterContent(kind, mediaType, BlobId.Compute(content.Span), content.Length, null, content, semanticName, source, slideNumber);
+    }
+
+    /// <summary>Registers a file that is read only when it is written, because it may be large.</summary>
+    /// <param name="kind">What the resource is; not a slide.</param>
+    /// <param name="mediaType">The lowercase media type without parameters.</param>
+    /// <param name="id">The hash of the content.</param>
+    /// <param name="length">Its length in bytes.</param>
+    /// <param name="open">Opens the content.</param>
+    /// <param name="semanticName">The name, or <see langword="null"/>.</param>
+    /// <param name="source">The element of the deck, or <see langword="null"/>.</param>
+    /// <returns>The new resource, or the earlier one with the same content.</returns>
+    public WebResource RegisterFile(WebResourceKind kind, string mediaType, BlobId id, long length, Func<Stream> open, string? semanticName, ElementRef? source)
+    {
+        ArgumentNullException.ThrowIfNull(open);
+        return RegisterContent(kind, mediaType, id, length, open, null, semanticName, source, 0);
+    }
+
+    /// <summary>Registers something that is elsewhere, for the resource policy: its path is its address, and it has no content.</summary>
+    /// <param name="kind">What the resource is.</param>
+    /// <param name="address">The address in the deck.</param>
+    /// <param name="semanticName">The name, or <see langword="null"/>.</param>
+    /// <param name="source">The element of the deck, or <see langword="null"/>.</param>
+    /// <returns>The resource, one for each address.</returns>
+    public WebResource RegisterExternal(WebResourceKind kind, string address, string? semanticName, ElementRef? source)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        if (!_byAddress.TryGetValue((address, PlaceOf(kind)), out WebResource? resource))
         {
-            return existing.Resource;
+            resource = Add(new WebResource(_entries.Count + 1, kind, "application/octet-stream", address, semanticName, null, source), null, 0).Resource;
+            _byAddress.Add((address, PlaceOf(kind)), resource);
         }
 
-        string path = MakeUnique(BuildPath(kind, mediaType, id, semanticName, slideNumber));
-        var resource = new WebResource(_entries.Count + 1, kind, mediaType, path, semanticName, id, source);
-        var entry = new Entry(resource, content);
-        _entries.Add(entry);
-        _resources.Add(resource);
-        _byContent.Add((id, mediaType, place), entry);
-        _ = _paths.Add(path);
         return resource;
+    }
+
+    /// <summary>
+    /// Gives a resource its id and path before its content is known: the subset of a font grows until the last page is written, and a slide is written in the way that
+    /// the resource policy says. Its <see cref="WebResource.Content"/> stays <see langword="null"/>.
+    /// </summary>
+    /// <param name="kind"><see cref="WebResourceKind.Font"/> or a slide kind.</param>
+    /// <param name="mediaType">The lowercase media type without parameters.</param>
+    /// <param name="semanticName">The full name of a face, which its path is made from; <see langword="null"/> for a slide.</param>
+    /// <param name="source">The element of the deck, or <see langword="null"/>.</param>
+    /// <param name="slideNumber">The number of the slide.</param>
+    /// <returns>The resource, whose content <see cref="Complete"/> gives.</returns>
+    /// <exception cref="ArgumentException"><paramref name="mediaType"/> is not a lowercase <c>type/subtype</c> without parameters, or a font has no name.</exception>
+    public WebResource Reserve(WebResourceKind kind, string mediaType, string? semanticName, ElementRef? source = null, int slideNumber = 0)
+    {
+        if (kind == WebResourceKind.Font)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(semanticName);
+        }
+
+        if (!IsValidMediaType(mediaType))
+        {
+            throw new ArgumentException("The media type is not a lowercase type/subtype without parameters.", nameof(mediaType));
+        }
+
+        string path = MakeUnique(BuildPath(kind, mediaType, default, semanticName, slideNumber));
+        _ = _paths.Add(path);
+        return Add(new WebResource(_entries.Count + 1, kind, mediaType, path, semanticName, null, source), null, 0).Resource;
+    }
+
+    /// <summary>Gets the size of a resource in bytes; 0 while it has no content.</summary>
+    /// <param name="resource">A resource of this registry.</param>
+    /// <returns>The size.</returns>
+    public long GetLength(WebResource resource)
+    {
+        return Find(resource).Length;
+    }
+
+    /// <summary>Gives the content of a reserved resource.</summary>
+    /// <param name="resource">A resource of <see cref="Reserve"/>.</param>
+    /// <param name="content">The bytes of the file.</param>
+    /// <exception cref="ArgumentException">The resource is not from this registry.</exception>
+    /// <exception cref="InvalidOperationException">The resource has its content.</exception>
+    public void Complete(WebResource resource, ReadOnlyMemory<byte> content)
+    {
+        Entry entry = Find(resource);
+        entry.Content = entry.Content is null ? content : throw new InvalidOperationException("The resource has its content.");
+        entry.Length = content.Length;
     }
 
     /// <summary>Tells whether the file of a resource was written.</summary>
@@ -169,9 +238,25 @@ internal sealed class WebResourceRegistry
         }
 
         cancellationToken.ThrowIfCancellationRequested();
+        if (entry.Open is { } open)
+        {
+            using Stream source = open();
+            using Stream file = _output.CreateFile(resource.SuggestedPath, resource.MediaType);
+            byte[] buffer = new byte[WriteChunkSize];
+            for (int read = source.Read(buffer); read > 0; read = source.Read(buffer))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                file.Write(buffer.AsSpan(0, read));
+            }
+
+            entry.Written = true;
+            return true;
+        }
+
+        ReadOnlyMemory<byte> content = ContentOf(entry);
         using (Stream stream = _output.CreateFile(resource.SuggestedPath, resource.MediaType))
         {
-            ReadOnlyMemory<byte> remaining = entry.Content;
+            ReadOnlyMemory<byte> remaining = content;
             while (!remaining.IsEmpty)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -192,7 +277,7 @@ internal sealed class WebResourceRegistry
     public string GetDataUri(WebResource resource)
     {
         Entry entry = Find(resource);
-        return "data:" + resource.MediaType + ";base64," + Convert.ToBase64String(entry.Content.Span);
+        return "data:" + resource.MediaType + ";base64," + Convert.ToBase64String(ContentOf(entry).Span);
     }
 
     /// <summary>Gets the URL that a page uses to refer to a resource (FR-WEB-015).</summary>
@@ -250,6 +335,42 @@ internal sealed class WebResourceRegistry
         }
 
         return sb.ToString();
+    }
+
+    private WebResource RegisterContent(WebResourceKind kind, string mediaType, BlobId id, long length, Func<Stream>? open, ReadOnlyMemory<byte>? content, string? semanticName, ElementRef? source, int slideNumber)
+    {
+        int place = PlaceOf(kind);
+        if (_byContent.TryGetValue((id, mediaType, place), out Entry? existing))
+        {
+            return existing.Resource;
+        }
+
+        string path = MakeUnique(BuildPath(kind, mediaType, id, semanticName, slideNumber));
+        _ = _paths.Add(path);
+        Entry entry = Add(new WebResource(_entries.Count + 1, kind, mediaType, path, semanticName, id, source), content, length, open);
+        _byContent.Add((id, mediaType, place), entry);
+        return entry.Resource;
+    }
+
+    private Entry Add(WebResource resource, ReadOnlyMemory<byte>? content, long length, Func<Stream>? open = null)
+    {
+        var entry = new Entry(resource, content) { Length = length, Open = open };
+        _entries.Add(entry);
+        _resources.Add(resource);
+        return entry;
+    }
+
+    private static ReadOnlyMemory<byte> ContentOf(Entry entry)
+    {
+        if (entry.Open is { } open)
+        {
+            using Stream source = open();
+            using var copy = new MemoryStream(checked((int)entry.Length));
+            source.CopyTo(copy);
+            return copy.ToArray();
+        }
+
+        return entry.Content ?? throw new InvalidOperationException("The resource is reserved and has no content yet.");
     }
 
     private static bool IsValidMediaType(string? mediaType)
@@ -322,6 +443,13 @@ internal sealed class WebResourceRegistry
             "audio/wav" or "audio/x-wav" => "wav",
             "audio/webm" => "weba",
             "audio/aac" => "aac",
+            "audio/flac" => "flac",
+            "audio/aiff" => "aiff",
+            "audio/midi" => "mid",
+            "audio/x-ms-wma" => "wma",
+            "video/x-ms-wmv" => "wmv",
+            "video/x-msvideo" => "avi",
+            "video/mpeg" => "mpeg",
             _ => "bin",
         };
     }
@@ -392,7 +520,7 @@ internal sealed class WebResourceRegistry
 
     private sealed class Entry
     {
-        public Entry(WebResource resource, ReadOnlyMemory<byte> content)
+        public Entry(WebResource resource, ReadOnlyMemory<byte>? content)
         {
             Resource = resource;
             Content = content;
@@ -400,7 +528,11 @@ internal sealed class WebResourceRegistry
 
         public WebResource Resource { get; }
 
-        public ReadOnlyMemory<byte> Content { get; }
+        public ReadOnlyMemory<byte>? Content { get; set; }
+
+        public Func<Stream>? Open { get; init; }
+
+        public long Length { get; set; }
 
         public bool Written { get; set; }
     }

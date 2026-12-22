@@ -248,6 +248,18 @@ internal static class WebOptionsValidation
         }
     }
 
+    /// <summary>Checks that a property has a value.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="property">The name of the property that holds it.</param>
+    /// <exception cref="ArgumentException">The value is <see langword="null"/>.</exception>
+    public static void RequireNotNull(object? value, string property)
+    {
+        if (value is null)
+        {
+            throw Invalid(property, "The value must not be null.");
+        }
+    }
+
     /// <summary>Checks that an enumeration value is a member.</summary>
     /// <typeparam name="TEnum">The enumeration.</typeparam>
     /// <param name="value">The value.</param>
