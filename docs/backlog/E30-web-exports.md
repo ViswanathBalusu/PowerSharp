@@ -285,7 +285,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.06.01 — Notes placement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.03.01
 - Spec: FR-WEB-080, FR-WEB-083, FR-WEB-084
@@ -295,7 +295,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.06.02 — Comments and markers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.06.01
 - Spec: FR-WEB-081, FR-WEB-082, SR-WEB-006
@@ -317,7 +317,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.07.01 — Video and audio elements
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.04.03
 - Spec: FR-WEB-090, FR-WEB-095, SR-WEB-007
@@ -327,7 +327,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.07.02 — Media files, embedding and base URI
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.07.01, T30.01.04
 - Spec: FR-WEB-091, FR-WEB-092, FR-WEB-094, FR-WEB-096
@@ -337,7 +337,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.07.03 — Caption tracks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.07.01
 - Spec: FR-WEB-093
@@ -359,7 +359,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.08.01 — Hook invocation and context
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.02.02
 - Spec: FR-WEB-100, FR-WEB-104, FR-WEB-105
@@ -369,7 +369,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.08.02 — Safe HTML builder
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.01.03
 - Spec: FR-WEB-101..103
@@ -379,7 +379,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.08.03 — Custom stylesheet sanitizer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.01.02
 - Spec: FR-WEB-034
@@ -401,7 +401,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.09.01 — Resource policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.01.04
 - Spec: FR-WEB-110..113
@@ -411,7 +411,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.09.02 — Pictures for pages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.09.01
 - Spec: FR-WEB-120..122
