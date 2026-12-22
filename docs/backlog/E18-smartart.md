@@ -834,7 +834,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.06 — Diagram creation with AddSmartArt
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T18.11.03, T18.10.06, T18.09.01
 - Spec: FR-SMA-007, FR-SMA-003
@@ -844,7 +844,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.07 — Changing layout, colors and quick style
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T18.11.06
 - Spec: FR-SMA-054, FR-SMA-055, FR-SMA-056, FR-SMA-057
