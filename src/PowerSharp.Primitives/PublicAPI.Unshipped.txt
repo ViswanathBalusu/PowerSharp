@@ -2938,3 +2938,8 @@ PowerSharp.Primitives.Limits.ResourceLimits.MaxGeometryPaths.init -> void
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGeometryConnectionSites -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGeometryHandles -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxGeometryPaths -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Diagnostics.DiagnosticsJson
+static PowerSharp.Primitives.Diagnostics.DiagnosticsJson.Diagnostic.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Primitives.Diagnostics.Diagnostic!>!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsJson.DiagnosticSummary.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Primitives.Diagnostics.DiagnosticSummary!>!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsJson.ProgressInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Primitives.Progress.ProgressInfo>!
+static PowerSharp.Primitives.Diagnostics.DiagnosticsJson.ResourceRequest.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Primitives.Resources.ResourceRequest!>!

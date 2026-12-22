@@ -602,6 +602,7 @@ Document-model repairs (PS07xx) and theme repairs (PS08xx) run after these.
 | PS2120 | LayoutNotListed | warning |
 | PS2121 | MasterWithoutLayouts | warning |
 | PS2122 | ThumbnailRejected | warning |
+| PS2123 | DuplicateElementDropped | warning |
 
 ### 8.2 Limits
 

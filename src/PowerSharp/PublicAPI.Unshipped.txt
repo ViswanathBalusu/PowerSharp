@@ -12346,3 +12346,7 @@ static PowerSharp.Tables.EffectiveTableFormat.operator !=(PowerSharp.Tables.Effe
 static PowerSharp.Tables.EffectiveTableFormat.operator ==(PowerSharp.Tables.EffectiveTableFormat? left, PowerSharp.Tables.EffectiveTableFormat? right) -> bool
 static PowerSharp.Tables.EffectiveTableTextStyle.operator !=(PowerSharp.Tables.EffectiveTableTextStyle? left, PowerSharp.Tables.EffectiveTableTextStyle? right) -> bool
 static PowerSharp.Tables.EffectiveTableTextStyle.operator ==(PowerSharp.Tables.EffectiveTableTextStyle? left, PowerSharp.Tables.EffectiveTableTextStyle? right) -> bool
+PowerSharp.AgentInterface.Lint.LintOptions.CheckExternalLinks.get -> bool
+PowerSharp.AgentInterface.Lint.LintOptions.CheckExternalLinks.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.Resources.get -> PowerSharp.Primitives.Resources.ResourceResolutionOptions!
+PowerSharp.AgentInterface.Lint.LintOptions.Resources.init -> void

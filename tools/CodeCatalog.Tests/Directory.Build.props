@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    This folder holds the tests of tools/CodeCatalog but lives under tools/, whose folder rule gives the kind
+    "tool". Tests need the kind "test": InvariantGlobalization to prove culture independence, and the same
+    policy as the projects under tests/. This file sets the kind and then imports the root settings, exactly as
+    tests/Directory.Build.props does for its folder.
+  -->
+  <PropertyGroup Condition="'$(PowerSharpProjectKind)' == ''">
+    <PowerSharpProjectKind>test</PowerSharpProjectKind>
+  </PropertyGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+</Project>

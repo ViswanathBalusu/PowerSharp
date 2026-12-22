@@ -1017,6 +1017,13 @@ public sealed class OperationEngine
                     return Outcome.Interrupted;
                 }
 
+                // A limit or the time budget is not a defect: it has its own operation error (FR-DIA-312).
+                if (ResourceOperationErrors.TryMap(exception, k, operation.Id) is { } resourceError)
+                {
+                    AddError(resourceError);
+                    return Outcome.Failed;
+                }
+
                 AddInternal(k, "Operation " + Number(k) + " ('" + operation.Op + "') failed with an unexpected error while it was " + stage + ".", exception);
                 return Outcome.Failed;
             }

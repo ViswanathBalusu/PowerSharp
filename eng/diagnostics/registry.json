@@ -5291,6 +5291,19 @@
       "requirements": []
     },
     {
+      "code": "PS2123",
+      "name": "DuplicateElementDropped",
+      "kind": "diagnostic",
+      "chapter": 21,
+      "severity": "warning",
+      "category": "SourceCorruption",
+      "message": "Duplicate element that the schema allows once; only the first is kept.",
+      "remediation": "Remove the repeated element from the part, or save the file again with the program that wrote it.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": []
+    },
+    {
       "code": "PS2201",
       "name": "CurrentUserMissingOrInvalid",
       "kind": "diagnostic",
@@ -9829,7 +9842,7 @@
       "kind": "operationError",
       "chapter": 5,
       "message": "An operation would exceed a resource limit.",
-      "remediation": "\"Split the work or ask the host to raise the limit\"",
+      "remediation": "Split the work into smaller batches, or ask the host to raise the limit.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9843,7 +9856,7 @@
       "kind": "operationError",
       "chapter": 5,
       "message": "The batch was cancelled and rolled back.",
-      "remediation": "\"Retry the batch\"",
+      "remediation": "The deck is unchanged: retry the batch when it is not going to be cancelled.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9856,7 +9869,7 @@
       "kind": "operationError",
       "chapter": 5,
       "message": "An external resource was denied by the resolver or sandbox.",
-      "remediation": "\"Use an embedded image or a path inside the allowed roots\"",
+      "remediation": "Use an embedded image or a path inside the allowed roots and schemes.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -9867,7 +9880,7 @@
       "kind": "operationError",
       "chapter": 5,
       "message": "An external resource was not found.",
-      "remediation": "\"Check the path\"",
+      "remediation": "Check that the path or URI exists and that the host can reach it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -9878,7 +9891,7 @@
       "kind": "operationError",
       "chapter": 5,
       "message": "An external resource is too large.",
-      "remediation": "\"Use a smaller file\"",
+      "remediation": "Use a smaller file, or ask the host to raise the resource byte limit.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -9889,7 +9902,7 @@
       "kind": "operationError",
       "chapter": 5,
       "message": "An external resource has an unacceptable media type.",
-      "remediation": "\"Use a supported format\"",
+      "remediation": "Use a file in one of the media types that the error lists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -9900,7 +9913,7 @@
       "kind": "operationError",
       "chapter": 5,
       "message": "The operation exceeded its time budget.",
-      "remediation": "\"Split the batch\"",
+      "remediation": "Split the batch into smaller batches, or ask the host for a longer time budget.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13394,7 +13407,7 @@
       "chapter": 5,
       "severity": "warning",
       "message": "A linked picture, media file, OLE object or workbook cannot be resolved by the configured resolver (only with CheckExternalLinks).",
-      "remediation": "chapter 40's inspector can remove or embed links",
+      "remediation": "Fix or restore the linked target, embed the resource, or remove the link.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13409,7 +13422,7 @@
       "chapter": 5,
       "severity": "info",
       "message": "The deck depends on external resources (count and kinds), which limits portability.",
-      "remediation": "",
+      "remediation": "Embed the linked resources when the deck has to work on another machine.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -13421,7 +13434,7 @@
       "chapter": 5,
       "severity": "warning",
       "message": "A linked resource uses a UNC path, a file: URI outside the document folder, or a scheme other than http, https or file.",
-      "remediation": "chapter 40 sanitization",
+      "remediation": "Embed the resource, or replace the link with an http, https or relative one.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [

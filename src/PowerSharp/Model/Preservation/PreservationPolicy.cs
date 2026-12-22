@@ -70,6 +70,20 @@ internal sealed class PreservationPolicy
         return false;
     }
 
+    /// <summary>Drops a part of the source package that the target cannot keep, reporting <c>PS0102</c> once per content type.</summary>
+    /// <param name="contentType">The content type of the part.</param>
+    /// <param name="location">The part, or <see langword="null"/>.</param>
+    internal void DropPart(string contentType, DiagnosticLocation? location = null)
+    {
+        ArgumentNullException.ThrowIfNull(contentType);
+        DroppedCount++;
+        string key = "Part:" + contentType;
+        if (_reported.Add(key) && _reporter.IsEnabled(DiagnosticDescriptors.ContentNotConvertible))
+        {
+            _reporter.Report(DiagnosticDescriptors.ContentNotConvertible, location, default, key);
+        }
+    }
+
     /// <summary>Selects the payloads a writer emits, in their order; the others are dropped and reported.</summary>
     /// <param name="payloads">The payloads of a node, for example the ones at one anchor.</param>
     /// <param name="location">Where the writer is, or <see langword="null"/>.</param>

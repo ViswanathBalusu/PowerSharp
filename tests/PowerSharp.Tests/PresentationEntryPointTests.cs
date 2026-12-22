@@ -107,12 +107,12 @@ public sealed class PresentationEntryPointTests
     }
 
     [TestMethod]
-    public void Load_StreamWithoutFormat_ThrowsFeatureNotSupportedUntilDetectionExists()
+    public void Load_StreamWithoutFormatOfUnknownContent_ThrowsUnsupportedFormat()
     {
         var reader = new FakePresentationReader(DocumentFormat.Pptx);
         using MemoryStream stream = Utf8("x");
 
-        FeatureNotSupportedException thrown = Assert.ThrowsExactly<FeatureNotSupportedException>(() => Presentation.Load(stream, null, Table([reader])));
+        UnsupportedFormatException thrown = Assert.ThrowsExactly<UnsupportedFormatException>(() => Presentation.Load(stream, null, Table([reader])));
 
         StringAssert.Contains(thrown.Message, "LoadOptions.Format", StringComparison.Ordinal);
         Assert.IsEmpty(reader.Calls);
@@ -286,11 +286,11 @@ public sealed class PresentationEntryPointTests
     }
 
     [TestMethod]
-    public async Task LoadAsync_WithoutFormat_ThrowsFeatureNotSupported()
+    public async Task LoadAsync_WithoutFormatOfUnknownContent_ThrowsUnsupportedFormat()
     {
         using MemoryStream stream = Utf8("x");
 
-        await Assert.ThrowsExactlyAsync<FeatureNotSupportedException>(async () => await Presentation.LoadAsync(stream));
+        await Assert.ThrowsExactlyAsync<UnsupportedFormatException>(async () => await Presentation.LoadAsync(stream));
     }
 
     // ---- Save to a stream ----

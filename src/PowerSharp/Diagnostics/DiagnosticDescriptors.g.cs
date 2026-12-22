@@ -1965,6 +1965,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Thumbnail rejected."),
         "ps2122");
 
+    /// <summary>PS2123 warning: Duplicate element that the schema allows once; only the first is kept.</summary>
+    public static readonly DiagnosticDescriptor DuplicateElementDropped = new(
+        DiagnosticCode.Parse("PS2123"),
+        "DuplicateElementDropped",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.SourceCorruption,
+        CompositeFormatTemplate.Parse("Duplicate element that the schema allows once; only the first is kept."),
+        "ps2123");
+
     /// <summary>PS2201 warning: Current User missing or invalid; user edit recovered by scanning.</summary>
     public static readonly DiagnosticDescriptor CurrentUserMissingOrInvalid = new(
         DiagnosticCode.Parse("PS2201"),

@@ -1,0 +1,13 @@
+# Test project: documentation and test-method naming are relaxed, as in tests/.editorconfig.
+# Inherits everything else from the root .editorconfig.
+
+[*.cs]
+# No XML documentation requirements for test code.
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CS1573.severity = none
+
+# Test methods may use Method_Scenario_Expected naming.
+dotnet_diagnostic.CA1707.severity = none
+
+# Constant arrays in assertions are fine in tests that run once.
+dotnet_diagnostic.CA1861.severity = none

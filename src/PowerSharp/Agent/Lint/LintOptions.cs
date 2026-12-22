@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Resources;
 
 namespace PowerSharp.AgentInterface.Lint;
 
@@ -66,6 +67,18 @@ public sealed record LintOptions : OptionsBase
     /// (<see cref="LintNoteKind.FindingsTruncated"/>). The default is <see cref="DefaultMaxFindingsPerRule"/>.
     /// </summary>
     public int MaxFindingsPerRule { get; init; } = DefaultMaxFindingsPerRule;
+
+    /// <summary>
+    /// Gets a value that tells whether PSL0501 asks the resolver of <see cref="Resources"/> for every linked resource. The default is
+    /// <see langword="false"/>: lint calls no resolver (FR-DIA-313).
+    /// </summary>
+    public bool CheckExternalLinks { get; init; }
+
+    /// <summary>
+    /// Gets how linked resources are resolved and against which folder PSL0503 judges relative and <c>file:</c> targets
+    /// (<see cref="ResourceResolutionOptions.BaseUri"/>). The default resolves nothing.
+    /// </summary>
+    public ResourceResolutionOptions Resources { get; init; } = new();
 
     /// <summary>Gets the limits of the run, of which <see cref="ResourceLimits.MaxDuration"/> bounds its time. The default is <see cref="ResourceLimits.Server"/>.</summary>
     public ResourceLimits Limits { get; init; } = ResourceLimits.Server;
@@ -134,6 +147,16 @@ public sealed record LintOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(Limits), "Limits is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Resources, nameof(Resources));
+        try
+        {
+            Resources.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Resources), "Resources is invalid: " + exception.Message);
         }
 
         RequireNotNull(Diagnostics, nameof(Diagnostics));

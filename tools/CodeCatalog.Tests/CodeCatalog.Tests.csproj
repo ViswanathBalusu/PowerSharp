@@ -1,0 +1,16 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!--
+    Completeness tests of the agent code catalog (T38.10.05, FR-AIX-091). MSTest.Sdk is pinned in global.json. The tool is a
+    file-based app, so everything but its entry file is compiled into this project, as tests/PowerSharp.Tools.Tests does.
+  -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.CodeCatalogTool.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\CodeCatalog\CatalogPage.cs" Link="CodeCatalog\CatalogPage.cs" />
+    <Compile Include="..\CodeRegistry\RegistryModel.cs" Link="CodeRegistry\RegistryModel.cs" />
+  </ItemGroup>
+
+</Project>

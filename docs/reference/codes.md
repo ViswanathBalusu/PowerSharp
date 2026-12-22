@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1165 codes in 38 chapters.
+1166 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -27,7 +27,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 18](#chapter-18) | 42 | [spec 18](../spec/18-smartart.md) |
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
 | [Chapter 20](#chapter-20) | 49 | [spec 20](../spec/20-animation-transitions.md) |
-| [Chapter 21](#chapter-21) | 30 | [spec 21](../spec/21-pptx-io.md) |
+| [Chapter 21](#chapter-21) | 31 | [spec 21](../spec/21-pptx-io.md) |
 | [Chapter 22](#chapter-22) | 51 | [spec 22](../spec/22-ppt-binary-io.md) |
 | [Chapter 23](#chapter-23) | 69 | [spec 23](../spec/23-odp-io.md) |
 | [Chapter 24](#chapter-24) | 22 | [spec 24](../spec/24-scene-construction.md) |
@@ -775,7 +775,7 @@ Operation error, since 1.0.0
 
 Message: `An operation would exceed a resource limit.`
 
-Remediation: "Split the work or ask the host to raise the limit"
+Remediation: Split the work into smaller batches, or ask the host to raise the limit.
 
 Requirements: FR-DIA-312, TR-DIA-012
 
@@ -787,7 +787,7 @@ Operation error, since 1.0.0
 
 Message: `The batch was cancelled and rolled back.`
 
-Remediation: "Retry the batch"
+Remediation: The deck is unchanged: retry the batch when it is not going to be cancelled.
 
 Requirements: FR-DIA-196
 
@@ -799,7 +799,7 @@ Operation error, since 1.0.0
 
 Message: `An external resource was denied by the resolver or sandbox.`
 
-Remediation: "Use an embedded image or a path inside the allowed roots"
+Remediation: Use an embedded image or a path inside the allowed roots and schemes.
 
 <a id="psa0504"></a>
 
@@ -809,7 +809,7 @@ Operation error, since 1.0.0
 
 Message: `An external resource was not found.`
 
-Remediation: "Check the path"
+Remediation: Check that the path or URI exists and that the host can reach it.
 
 <a id="psa0505"></a>
 
@@ -819,7 +819,7 @@ Operation error, since 1.0.0
 
 Message: `An external resource is too large.`
 
-Remediation: "Use a smaller file"
+Remediation: Use a smaller file, or ask the host to raise the resource byte limit.
 
 <a id="psa0506"></a>
 
@@ -829,7 +829,7 @@ Operation error, since 1.0.0
 
 Message: `An external resource has an unacceptable media type.`
 
-Remediation: "Use a supported format"
+Remediation: Use a file in one of the media types that the error lists.
 
 <a id="psa0507"></a>
 
@@ -839,7 +839,7 @@ Operation error, since 1.0.0
 
 Message: `The operation exceeded its time budget.`
 
-Remediation: "Split the batch"
+Remediation: Split the batch into smaller batches, or ask the host for a longer time budget.
 
 Requirements: FR-DIA-312, TR-DIA-012
 
@@ -851,7 +851,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `A linked picture, media file, OLE object or workbook cannot be resolved by the configured resolver (only with CheckExternalLinks).`
 
-Remediation: chapter 40's inspector can remove or embed links
+Remediation: Fix or restore the linked target, embed the resource, or remove the link.
 
 Requirements: FR-DIA-313, TR-DIA-012
 
@@ -863,7 +863,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `The deck depends on external resources (count and kinds), which limits portability.`
 
-Remediation: _not written yet_
+Remediation: Embed the linked resources when the deck has to work on another machine.
 
 <a id="psl0503"></a>
 
@@ -873,7 +873,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `A linked resource uses a UNC path, a file: URI outside the document folder, or a scheme other than http, https or file.`
 
-Remediation: chapter 40 sanitization
+Remediation: Embed the resource, or replace the link with an http, https or relative one.
 
 Requirements: FR-DIA-313, TR-DIA-012
 
@@ -7676,6 +7676,16 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 Message: `Thumbnail rejected.`
 
 Remediation: _not written yet_
+
+<a id="ps2123"></a>
+
+### PS2123 DuplicateElementDropped
+
+Diagnostic, severity warning, category SourceCorruption, since 1.0.0
+
+Message: `Duplicate element that the schema allows once; only the first is kept.`
+
+Remediation: Remove the repeated element from the part, or save the file again with the program that wrote it.
 
 <a id="psa2101"></a>
 

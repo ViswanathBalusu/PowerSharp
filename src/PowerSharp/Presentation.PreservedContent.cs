@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp;
 
@@ -39,6 +40,59 @@ public sealed partial class Presentation
 
             return PreservedContentInventory.Create(this, holders, parts);
         }
+    }
+
+    // FR-ARC-021: the save entry points call this before a writer runs. Content preserved from one format family is not emitted into another,
+    // so it is reported here once for each kind, whatever the writer does. The model is not changed: a later save to its own family keeps it.
+    private void ReportPreservedContentDroppedBy(DocumentFormat target, SaveOptions options)
+    {
+        ModelNode[] holders;
+        PreservedPartCopier? parts;
+        lock (_preservedLock)
+        {
+            holders = [.. _preservedHolders];
+            parts = _preservedParts;
+        }
+
+        if (holders.Length == 0 && parts is null)
+        {
+            return;
+        }
+
+        PreservedFormat? family = FamilyOf(target);
+        var policy = new PreservationPolicy(family, options.Diagnostics.CreateReporter());
+        foreach (ModelNode holder in holders)
+        {
+            if (!ReferenceEquals(holder.Presentation, this) || holder.PreservedOrNull is not { } preserved)
+            {
+                continue;
+            }
+
+            foreach (PreservedPayload payload in preserved)
+            {
+                _ = policy.ShouldEmit(payload);
+            }
+        }
+
+        // The parts that are kept as they are come from an OOXML package.
+        if (parts is not null && family != PreservedFormat.Ooxml)
+        {
+            foreach (PreservedPart part in parts.Parts)
+            {
+                policy.DropPart(part.ContentType, new DiagnosticLocation(PartName: part.Name.Value));
+            }
+        }
+    }
+
+    private static PreservedFormat? FamilyOf(DocumentFormat format)
+    {
+        return format switch
+        {
+            _ when PptxVariants.IsPptxFamily(format) => PreservedFormat.Ooxml,
+            DocumentFormat.Odp or DocumentFormat.Otp or DocumentFormat.Fodp => PreservedFormat.Odf,
+            DocumentFormat.Ppt or DocumentFormat.Pps or DocumentFormat.Pot or DocumentFormat.Ppt95 => PreservedFormat.Ppt,
+            _ => null,
+        };
     }
 
     /// <summary>
