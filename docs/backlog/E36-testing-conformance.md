@@ -955,7 +955,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.16.02 — Environment variation
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T36.16.01
 - Spec: FR-TST-281
@@ -965,7 +965,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.16.03 — Cross-RID comparison
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T36.16.01
 - Spec: FR-TST-280

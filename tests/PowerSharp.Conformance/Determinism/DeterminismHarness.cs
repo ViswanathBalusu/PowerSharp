@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
 using System.Text;
+using System.Text.Json.Nodes;
 
 namespace PowerSharp.Conformance.Determinism;
 
@@ -55,7 +56,8 @@ public static class DeterminismSubjects
     /// <summary>Loads a PPTX and saves it.</summary>
     public static byte[] SavePptx(byte[] input)
     {
-        using var presentation = Presentation.Load(new MemoryStream(input, writable: false), new LoadOptions { Format = DocumentFormat.Pptx });
+        var options = new LoadOptions { Format = DocumentFormat.Pptx, MaxDegreeOfParallelism = EnvironmentVariation.CurrentMaxDegreeOfParallelism };
+        using var presentation = Presentation.Load(new MemoryStream(input, writable: false), options);
         using var output = new MemoryStream();
         presentation.Save(output, DocumentFormat.Pptx);
         return output.ToArray();
@@ -63,8 +65,8 @@ public static class DeterminismSubjects
 }
 
 /// <summary>
-/// The determinism runner (T36.16.01; FR-TST-280, FR-TST-282): a subject produces its output twice in this process and once in a child process, and the outputs are compared byte by
-/// byte. The child is this assembly, run with a filter that selects <c>DeterminismChildTests</c>, which finds the job in <see cref="JobVariable"/>.
+/// The determinism runner (T36.16.01; FR-TST-280, FR-TST-282): a subject produces its output twice in this process and once in a child process whose environment differs
+/// (<see cref="EnvironmentVariation"/>), and the outputs are compared byte by byte. The child is this assembly, run with a filter that selects <c>DeterminismChildTests</c>, which finds the job in <see cref="JobVariable"/>.
 /// </summary>
 public static class DeterminismHarness
 {
@@ -94,12 +96,12 @@ public static class DeterminismHarness
             first.Add(one);
         }
 
-        List<byte[]> child = RunInChild(subject, inputs);
+        IReadOnlyList<byte[]> child = RunInChild(subject, inputs, EnvironmentVariation.Altered);
         for (int i = 0; i < inputs.Count; i++)
         {
             if (Describe(first[i], child[i]) is { } difference)
             {
-                return Failure(subject, inputs[i].Name, "the run in a child process", difference);
+                return Failure(subject, inputs[i].Name, "the run under " + EnvironmentVariation.Altered + " in a child process", difference);
             }
         }
 
@@ -129,19 +131,24 @@ public static class DeterminismHarness
         MethodInfo method = type.GetMethod(job[2], BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static, [typeof(byte[])])
             ?? throw new InvalidOperationException("No static method " + job[2] + "(byte[]) in " + job[1] + ".");
         Func<byte[], byte[]> produce = method.CreateDelegate<Func<byte[], byte[]>>();
-        for (int i = 4; i < job.Length; i++)
+        EnvironmentVariation.Parse(job[4]).Apply(job[3]);
+        for (int i = 5; i < job.Length; i++)
         {
-            File.WriteAllBytes(Path.Combine(job[3], (i - 4) + ".out"), produce(File.ReadAllBytes(job[i])));
+            File.WriteAllBytes(Path.Combine(job[3], (i - 5) + ".out"), produce(File.ReadAllBytes(job[i])));
         }
     }
 
-    private static List<byte[]> RunInChild(DeterminismSubject subject, IReadOnlyList<(string Name, byte[] Data)> inputs)
+    /// <summary>Produces the outputs of a subject in one child process that runs under a variation of the environment (FR-TST-281).</summary>
+    public static IReadOnlyList<byte[]> RunInChild(DeterminismSubject subject, IReadOnlyList<(string Name, byte[] Data)> inputs, EnvironmentVariation variation)
     {
+        ArgumentNullException.ThrowIfNull(subject);
+        ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(variation);
         DirectoryInfo work = Directory.CreateTempSubdirectory("powersharp-determinism-");
         try
         {
             MethodInfo method = subject.Produce.Method;
-            List<string> job = [method.DeclaringType!.Assembly.Location, method.DeclaringType.FullName!, method.Name, work.FullName];
+            List<string> job = [method.DeclaringType!.Assembly.Location, method.DeclaringType.FullName!, method.Name, work.FullName, variation.Serialize()];
             for (int i = 0; i < inputs.Count; i++)
             {
                 string input = Path.Combine(work.FullName, i + ".in");
@@ -152,20 +159,42 @@ public static class DeterminismHarness
             string jobFile = Path.Combine(work.FullName, "job.txt");
             File.WriteAllLines(jobFile, job);
 
-            string directory = Path.GetDirectoryName(typeof(DeterminismHarness).Assembly.Location)!;
-            var start = new ProcessStartInfo(Path.Combine(directory, "PowerSharp.Conformance" + (OperatingSystem.IsWindows() ? ".exe" : string.Empty)))
+            // Test projects run with invariant globalization, which is fixed at startup and refuses named cultures: the child gets a copy of the
+            // runtime configuration with it off, which is one more difference between the runs.
+            string assembly = typeof(DeterminismHarness).Assembly.Location;
+            string stem = Path.ChangeExtension(assembly, null);
+            JsonNode configuration = JsonNode.Parse(File.ReadAllText(stem + ".runtimeconfig.json"))!;
+            JsonObject runtime = configuration["runtimeOptions"]!.AsObject();
+            runtime["configProperties"] ??= new JsonObject();
+            runtime["configProperties"]!["System.Globalization.Invariant"] = false;
+            runtime["configProperties"]!["System.Globalization.PredefinedCulturesOnly"] = false;
+            string runtimeConfiguration = Path.Combine(work.FullName, "child.runtimeconfig.json");
+            File.WriteAllText(runtimeConfiguration, configuration.ToJsonString());
+
+            var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") is { Length: > 0 } host ? host : "dotnet")
             {
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
                 WorkingDirectory = work.FullName,
             };
-            foreach (string argument in new[] { "--filter", "FullyQualifiedName~DeterminismChildTests", "--results-directory", Path.Combine(work.FullName, "results") })
+            foreach (string argument in new[]
+            {
+                "exec", "--runtimeconfig", runtimeConfiguration, "--depsfile", stem + ".deps.json", assembly,
+                "--filter", "FullyQualifiedName~DeterminismChildTests", "--results-directory", Path.Combine(work.FullName, "results"),
+            })
             {
                 start.ArgumentList.Add(argument);
             }
 
+            // Under `dotnet test` the parent carries the settings of its crash and hang dumps; a child that takes them over opens the parent's files.
+            foreach (string name in start.Environment.Keys.Where(static key => key.StartsWith("TESTINGPLATFORM_", StringComparison.OrdinalIgnoreCase)).ToArray())
+            {
+                _ = start.Environment.Remove(name);
+            }
+
             start.Environment[JobVariable] = jobFile;
+            start.Environment["TZ"] = variation.TimeZone;
             using Process child = Process.Start(start)!;
             Task<string> output = child.StandardOutput.ReadToEndAsync();
             Task<string> error = child.StandardError.ReadToEndAsync();

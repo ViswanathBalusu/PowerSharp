@@ -13056,3 +13056,4 @@ static PowerSharp.PlaceholderPromptTexts.operator !=(PowerSharp.PlaceholderPromp
 static PowerSharp.PlaceholderPromptTexts.operator ==(PowerSharp.PlaceholderPromptTexts? left, PowerSharp.PlaceholderPromptTexts? right) -> bool
 PowerSharp.CreateOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
 PowerSharp.CreateOptions.Diagnostics.init -> void
+PowerSharp.PresentationInfo.HasSensitivityLabels.get -> bool?

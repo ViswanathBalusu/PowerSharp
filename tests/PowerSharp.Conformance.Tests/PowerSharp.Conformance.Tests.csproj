@@ -5,6 +5,11 @@
     <RootNamespace>PowerSharp.Conformance.Tests</RootNamespace>
   </PropertyGroup>
 
+  <!-- T36.16.03: the comparison of the cross-RID hashes, compiled in from the tool. -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\determinism\HashComparison.cs" Link="Determinism\HashComparison.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Conformance\PowerSharp.Conformance.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

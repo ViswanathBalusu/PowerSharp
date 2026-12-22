@@ -119,6 +119,12 @@ public sealed class PresentationInfo
     /// </summary>
     public bool HasDigitalSignatures => Security.HasSignatures ?? (Facts.HasDigitalSignatures || (Package.HasSignatures && !IsEncryptedPackage));
 
+    /// <summary>
+    /// Gets a value indicating whether the document carries sensitivity labels (spec 32 FR-SEC-188), or <see langword="null"/> when they cannot
+    /// be read without the password or the format is not read for them.
+    /// </summary>
+    public bool? HasSensitivityLabels => Security.HasSensitivityLabels;
+
     /// <summary>Gets the number of slides, or <see langword="null"/> when it cannot be read without the password.</summary>
     public int? SlideCount => Facts.SlideCount;
 

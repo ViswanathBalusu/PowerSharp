@@ -29,12 +29,7 @@ internal sealed class PropertyUpdaterTable
 {
     private static readonly IPropertyUpdater[] s_builtInUpdaters =
     [
-        new PendingUpdater(
-            [
-                DocumentFormat.Pptx, DocumentFormat.Pptm, DocumentFormat.Ppsx, DocumentFormat.Ppsm,
-                DocumentFormat.Potx, DocumentFormat.Potm, DocumentFormat.PptxFlatXml,
-            ],
-            "E21 (spec 21 FR-PPTX-261, task T21.12.02)"),
+        Pptx.PptxPropertyUpdater.Instance,
         new PendingUpdater([DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot], "E22 (spec 22; no task of its own exists yet)"),
         new PendingUpdater([DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp], "E23 (spec 23; no task of its own exists yet)"),
     ];

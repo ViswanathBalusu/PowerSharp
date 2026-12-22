@@ -30,12 +30,7 @@ internal sealed class InspectorTable
 {
     private static readonly IPresentationInspector[] s_builtInInspectors =
     [
-        new PendingInspector(
-            [
-                DocumentFormat.Pptx, DocumentFormat.Pptm, DocumentFormat.Ppsx, DocumentFormat.Ppsm,
-                DocumentFormat.Potx, DocumentFormat.Potm, DocumentFormat.PptxFlatXml,
-            ],
-            "E21 (spec 21 FR-PPTX-260)"),
+        Pptx.PptxInspector.Instance,
         new PendingInspector([DocumentFormat.Ppt, DocumentFormat.Pps, DocumentFormat.Pot], "E22 (spec 22)"),
         new PendingInspector([DocumentFormat.Odp, DocumentFormat.Otp, DocumentFormat.Fodp], "E23 (spec 23)"),
     ];

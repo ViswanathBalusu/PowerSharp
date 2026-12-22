@@ -124,3 +124,85 @@ jobs:
           path: artifacts/browser-smoke/
           if-no-files-found: warn
           retention-days: 30
+
+  # T36.16.03 (FR-TST-280): every Tier 1 leg writes the SHA-256 of each determinism output and uploads it; determinism-compare fails when two
+  # RIDs differ, naming the subject and the pair. The Windows leg also moves the zone of the throwaway runner, the platform setting of
+  # FR-TST-281; on Linux and macOS TZ does that.
+  determinism:
+    name: determinism (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            zone: UTC
+          - rid: linux-x64
+            os: ubuntu-latest
+            zone: America/St_Johns
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+            zone: Asia/Kathmandu
+          - rid: osx-arm64
+            os: macos-latest
+            zone: Australia/Eucla
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Set the time zone of the Windows runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: tzutil /s "India Standard Time"
+      - name: Run the determinism tests and write the hashes
+        env:
+          TZ: ${{ matrix.zone }}
+          RID: ${{ matrix.rid }}
+        run: |
+          mkdir -p artifacts/determinism
+          export POWERSHARP_DETERMINISM_HASHES="$PWD/artifacts/determinism/$RID.tsv"
+          if [ "$RUNNER_OS" = "Windows" ]; then POWERSHARP_DETERMINISM_HASHES=$(cygpath -w "$POWERSHARP_DETERMINISM_HASHES"); fi
+          dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~Determinism"
+      - name: Upload the hashes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: determinism-${{ matrix.rid }}
+          path: artifacts/determinism/
+          if-no-files-found: error
+          retention-days: 30
+
+  determinism-compare:
+    name: determinism (compare RIDs)
+    needs: determinism
+    # A leg that failed still leaves the others to compare; the missing RID is then reported.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Read only: gh run download fetches the hashes of the legs of this run.
+      actions: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Download the hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --pattern 'determinism-*' --dir artifacts/determinism
+      - name: Compare the hashes of the RIDs
+        run: dotnet run tools/determinism/CompareHashes.cs -- artifacts/determinism win-x64 linux-x64 linux-arm64 osx-arm64

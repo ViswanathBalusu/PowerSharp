@@ -74,6 +74,7 @@ internal interface IInspectionSecurity
 /// The format family of the content of a rights-managed document (FR-SEC-201, <see cref="SecurityInspection.InnerFormat"/>), or <see langword="null"/> when
 /// the document is not rights managed or this half does not know.
 /// </param>
+/// <param name="HasSensitivityLabels">Whether the document carries sensitivity labels (FR-SEC-188), or <see langword="null"/> when unknown.</param>
 internal sealed record InspectionSecurityFacts(
     bool IsEncrypted,
     bool IsPasswordProtected,
@@ -83,7 +84,8 @@ internal sealed record InspectionSecurityFacts(
     bool? HasSignatures = null,
     EncryptionInfo? Encryption = null,
     EncryptedContainerInfo? Container = null,
-    DocumentFormat? InnerFormat = null)
+    DocumentFormat? InnerFormat = null,
+    bool? HasSensitivityLabels = null)
 {
     /// <summary>Maps what <see cref="SecurityInspector.Inspect"/> found to the facts of the contract.</summary>
     /// <param name="inspection">The inspection.</param>
@@ -101,7 +103,8 @@ internal sealed record InspectionSecurityFacts(
             inspection.HasSignatures,
             inspection.Encryption?.ToInfo(),
             inspection.Container,
-            inspection.InnerFormat);
+            inspection.InnerFormat,
+            inspection.HasSensitivityLabels);
     }
 
     /// <summary>

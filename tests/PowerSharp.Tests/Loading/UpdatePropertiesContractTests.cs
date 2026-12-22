@@ -458,24 +458,15 @@ public sealed class UpdatePropertiesContractTests
     }
 
     [TestMethod]
-    public void UpdateProperties_BuiltInTables_ThrowFeatureNotSupportedUntilTheEpicsLand()
+    public void UpdateProperties_BuiltInTables_UpdateAPptxPackage()
     {
         using var input = new MemoryStream(MinimalPptx.Transitional(), writable: false);
-        var output = new MemoryStream();
+        using var output = new MemoryStream();
 
-        FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(
-            () => Presentation.UpdateProperties(input, output, static properties => properties.Core.Title = EditedTitle));
+        Presentation.UpdateProperties(input, output, static properties => properties.Core.Title = EditedTitle);
 
-        Assert.Contains("E21", exception.Message);
-        Assert.AreEqual(0, output.Length);
-
-        var table = new InspectorTable([new FakeInspector(s_pptxFamily, [])], InspectorTable.BuiltIn.Security);
-        input.Position = 0;
-        FeatureNotSupportedException pending = Assert.ThrowsExactly<FeatureNotSupportedException>(
-            () => Presentation.UpdateProperties(input, output, static properties => properties.Core.Title = EditedTitle, null, table, PropertyUpdaterTable.BuiltIn));
-        Assert.Contains("E21", pending.Message);
-        Assert.Contains("T21.12.02", pending.Message);
-        Assert.AreEqual(0, output.Length);
+        output.Position = 0;
+        Assert.AreEqual(EditedTitle, Presentation.Inspect(output).ReadProperties().Core.Title);
     }
 
     // ---- signatures (spec 07 section 8.3, PS0722) ----

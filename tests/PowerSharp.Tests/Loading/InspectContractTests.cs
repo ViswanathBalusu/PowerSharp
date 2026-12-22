@@ -387,13 +387,14 @@ public sealed class InspectContractTests
     }
 
     [TestMethod]
-    public void Inspect_BuiltInTable_ThrowsFeatureNotSupportedUntilThePptxInspectorLands()
+    public void Inspect_BuiltInTable_InspectsAPptxPackage()
     {
         using var stream = new MemoryStream(MinimalPptx.Transitional(), writable: false);
 
-        FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(() => Presentation.Inspect(stream));
+        PresentationInfo info = Presentation.Inspect(stream);
 
-        Assert.Contains("E21", exception.Message);
+        Assert.AreEqual(DocumentFormat.Pptx, info.Format);
+        Assert.IsNotNull(info.SlideCount);
     }
 
     // ---- laziness (FR-DOM-305, FR-DOM-306) ----
