@@ -209,7 +209,7 @@ internal sealed class ShapeCloner
             PictureFrame when source.GetType() == typeof(PictureFrame) => new PictureFrame(),
             Table table => new Table(table.GraphicDataUri),
             IDetachedCopy copy => copy.CopyContent(),
-            SmartArtFrame smart => smart.Copy(payload => TextCloning.Remap(payload, _map)),
+            SmartArtFrame smart => smart.Copy(),
             InkShape ink => ink.CloneInk(),
             InkActionsShape actions => new InkActionsShape(MapTarget(actions.Target), TextCloning.Remap(actions.Content, _map)),
             UnknownContentPart part => new UnknownContentPart(MapTarget(part.Target), TextCloning.Remap(part.Element, _map)),
@@ -228,6 +228,11 @@ internal sealed class ShapeCloner
         clone.IsHidden = source.IsHidden;
         clone.DeclaredDecorative = source.DeclaredDecorative;
         clone.IsPhoto = source.IsPhoto;
+        if (source.ExistingCustomData is { IsEmpty: false } customData)
+        {
+            clone.CreateCustomData(null).CopyFrom(customData);
+        }
+
         clone.Locks = source.Locks;
         clone.CopyHyperlinksFrom(source);
         clone.DeclaredGeometry = source.DeclaredGeometry;

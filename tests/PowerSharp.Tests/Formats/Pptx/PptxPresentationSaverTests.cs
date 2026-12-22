@@ -95,20 +95,6 @@ public sealed class PptxPresentationSaverTests
         AssertBox((AutoShape)again.Slides[0].Shapes.Shapes[shapes], "Quarterly results");
     }
 
-    // The mappers write the Transitional class only (T21.07.01); a part that mixes both classes must never be written.
-    [TestMethod]
-    [TestCategory(TestCategories.Unit)]
-    public void Save_EditedStrictDeck_FailsBeforeAnythingIsWritten()
-    {
-        using Presentation presentation = Load(MinimalPptx.Strict());
-        AddBox(presentation.Slides[0], "Strict");
-        using var output = new MemoryStream();
-
-        _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => presentation.Save(output, DocumentFormat.Pptx));
-
-        Assert.AreEqual(0L, output.Length);
-    }
-
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
     public void Save_SlideRemoved_LeavesOutItsPartsAndKeepsTheOthers()
@@ -308,7 +294,6 @@ public sealed class PptxPresentationSaverTests
         SaveOptions[] all =
         [
             new() { Charts = new ChartSaveOptions { RefreshStaleCaches = false } },
-            new() { Pptx = new PptxSaveOptions { Conformance = OoxmlConformance.Strict } },
         ];
         foreach (SaveOptions options in all)
         {
@@ -437,12 +422,6 @@ public sealed class PptxPresentationSaverTests
             string part = presentation.SourcePackage!.Pages[presentation.Slides[0]].Part.Name.Value;
             int[] shapes = [.. presentation.Slides.Select(static slide => slide.Shapes.Descendants().Count())];
             AddBox(presentation.Slides[0], "Edited");
-            if (presentation.SourceConformance == OoxmlConformance.Strict)
-            {
-                // An edited part of a Strict file cannot be written yet (T21.07.01): the save must say so, never write a mixed package.
-                _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => Save(presentation), deck.Id);
-                continue;
-            }
 
             byte[] edited = Save(presentation);
             failures.AddRange(Differences(package, edited, Parts(package).ContainsKey(MinimalPptx.ExtendedPropertiesPartName) ? [part, MinimalPptx.ExtendedPropertiesPartName] : [part]).Select(difference => deck.Id + " edited: " + difference));

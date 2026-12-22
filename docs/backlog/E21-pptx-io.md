@@ -520,7 +520,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.07.01 — Class selection
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: T21.06.02
 - Spec: FR-PPTX-182
@@ -530,7 +530,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.07.02 — Strict writer translation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T21.07.01, T21.06.01
 - Spec: FR-PPTX-183, FR-PPTX-075
@@ -540,7 +540,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.07.03 — Strict constraints
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T21.07.02
 - Spec: FR-PPTX-184
@@ -1430,7 +1430,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.23.03 — Unknown content of elements without a node
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T21.03.01
 - Spec: FR-PPTX-100, FR-PPTX-101, SR-TXT-163, SR-TXT-164

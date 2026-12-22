@@ -10,10 +10,12 @@ using System.Threading;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Fonts;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging.FlatOpc;
 using PowerSharp.Packaging.Opc;
@@ -24,6 +26,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Security;
+using PowerSharp.Shapes;
 using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Pptx;
@@ -49,7 +52,11 @@ namespace PowerSharp.Formats.Pptx;
 /// of them; every other part is written when the archive reaches it.
 /// </para>
 /// <para>
-/// <b>Not implemented.</b> An option that the writer does not carry out fails with <see cref="FeatureNotSupportedException"/> before anything is written: another conformance class than that of the source and an edit of a Strict document (T21.07.01), a thumbnail service (T21.10.02),
+/// <b>Conformance.</b> The mappers write Transitional; <see cref="ConformanceTranslator"/> turns what they wrote into the class of the save. When that is another class than that of the source,
+/// every part is written.
+/// </para>
+/// <para>
+/// <b>Not implemented.</b> An option that the writer does not carry out fails with <see cref="FeatureNotSupportedException"/> before anything is written: a thumbnail service (T21.10.02),
 /// chart options other than the defaults (E16), and encryption (E32).
 /// </para>
 /// <para>
@@ -59,6 +66,9 @@ namespace PowerSharp.Formats.Pptx;
 /// </remarks>
 internal sealed class PptxPresentationSaver
 {
+    // The class that every mapper writes; ConformanceTranslator makes another class of it.
+    private const OoxmlConformance MapperClass = OoxmlConformance.Transitional;
+
     private const string LostTarget = "NULL";
     private const string ImageDataRelationshipType = "http://schemas.microsoft.com/office/2007/relationships/hdphoto";
     private const string DiagramDataSuffix = "/diagramData";
@@ -90,6 +100,7 @@ internal sealed class PptxPresentationSaver
     private ImagePartWriter _images = null!;
     private HyperlinkPartBindings _links = null!;
     private CustomXmlPlan _customXml = null!;
+    private FieldCacheUpdater _fields = null!;
     private CommentPartsPlan? _comments;
     private MacroPolicyResult? _macros;
     private ImmutableArray<Relationship> _package = [];
@@ -195,6 +206,7 @@ internal sealed class PptxPresentationSaver
         }
 
         PlanComments();
+        _fields = new FieldCacheUpdater(_presentation, SavedSlides, _options.TimeProvider, IsNew || _subset is not null || _loaded.IsDirty(_loaded.MainName!.Value));
         foreach (SlideBase page in EnumeratePages())
         {
             _checkpoint.Check();
@@ -210,6 +222,7 @@ internal sealed class PptxPresentationSaver
             NormalizeNames();
         }
 
+        ApplyConformance();
         WriteArchive(output);
     }
 
@@ -238,13 +251,6 @@ internal sealed class PptxPresentationSaver
         {
             ThrowNotSupported("Encrypting a PPTX-family document", "E32");
         }
-
-        // The first edition is a subset of Transitional, so a document of it can be saved as Transitional; every other change of class needs the translation of T21.07.01.
-        bool keepsClass = _conformance == _loaded.Conformance || (_conformance == OoxmlConformance.Transitional && _loaded.Conformance == OoxmlConformance.Ecma376First);
-        if (!keepsClass || (_conformance == OoxmlConformance.Strict && Force))
-        {
-            ThrowNotSupported(FormattableString.Invariant($"Writing the conformance class {_conformance}"), "T21.07.01");
-        }
     }
 
     // Every reachable part of the source, as it is. What the model no longer holds loses its relationships in the course of the plan and falls out, because nothing leads to it.
@@ -264,7 +270,7 @@ internal sealed class PptxPresentationSaver
             }
 
             PartKind kind = content.KeptRaw.Contains(part.Name) ? PartKind.Unknown : _loaded.KindOf(part.Name);
-            _drafts.Add(part.Name, new PartDraft(part.Name, kind, _loaded.ContentTypeOf(part.Name), part.Relationships) { Source = part.Name });
+            _drafts.Add(part.Name, new PartDraft(part.Name, kind, _loaded.ContentTypeOf(part.Name), StrictNameTranslator.TranslateRelationshipTypes(part.Relationships)) { Source = part.Name });
         }
 
         foreach (PartGraphNode dropped in content.Dropped)
@@ -524,11 +530,10 @@ internal sealed class PptxPresentationSaver
             return;
         }
 
-        RequireMapperClass(planned.Name);
         _drafts[planned.Name] = new PartDraft(planned.Name, part.Entry.Kind, planned.ContentType, planned.Relationships)
         {
             Source = isLoaded ? planned.Name : null,
-            Write = output => part.Write(output, _scope, _conformance),
+            Write = output => part.Write(output, _scope, MapperClass),
         };
     }
 
@@ -667,7 +672,6 @@ internal sealed class PptxPresentationSaver
             return;
         }
 
-        RequireMapperClass(name);
         CommentPartsPlan plan = _comments!;
         PartPlanEntry entry = plan.CreateEntries().First(candidate => candidate.Name == name);
         bool isLoaded = _loaded.HasPart(name);
@@ -675,7 +679,7 @@ internal sealed class PptxPresentationSaver
         _drafts[name] = new PartDraft(name, entry.Kind, isLoaded ? _loaded.ContentTypeOf(name) : entry.Part.ContentType, _loaded.RelationshipsOf(name))
         {
             Source = isLoaded ? name : null,
-            Write = output => _ = plan.TryWritePart(name, output, _scope, node, _conformance),
+            Write = output => _ = plan.TryWritePart(name, output, _scope, node, MapperClass),
         };
     }
 
@@ -701,7 +705,7 @@ internal sealed class PptxPresentationSaver
         PartName name = _pageNames[page];
         SourcePage? source = _loaded.FindPage(page);
         ImmutableArray<Relationship> existing = _loaded.RelationshipsOf(source?.Part.Name);
-        bool rewrite = source is null || Force || _loaded.IsDirty(name) || _relinkedPages.Contains(page) || ShowsChangedImage(existing);
+        bool rewrite = source is null || Force || _loaded.IsDirty(name) || _relinkedPages.Contains(page) || ShowsChangedImage(existing) || _fields.IsOutdated(page);
         SlideMasterPartRelationships? masterRelationships = null;
         ImmutableArray<Relationship> relationships;
         switch (page)
@@ -748,27 +752,58 @@ internal sealed class PptxPresentationSaver
             return;
         }
 
-        RequireMapperClass(name);
         CustomerDataPlan customer = CustomerDataMapper.Plan(page.ExistingCustomData, name, relationships, _customXml, _names, _loaded.Content?.Tags);
         foreach (CustomDataPartContent part in customer.Parts)
         {
             Overlay(part);
         }
 
-        WritePage(page, name, source, customer, masterRelationships);
+        // The lists of the shapes use relationships of the same part, after those of the page.
+        var shapes = new Dictionary<Shape, CustomerDataLinks>(ReferenceEqualityComparer.Instance);
+        foreach (Shape shape in page.Shapes.Descendants())
+        {
+            if (shape.ExistingCustomData is not { IsEmpty: false } data)
+            {
+                continue;
+            }
+
+            CustomerDataPlan plan = CustomerDataMapper.Plan(data, name, customer.Relationships, _customXml, _names, _loaded.Content?.Tags);
+            foreach (CustomDataPartContent part in plan.Parts)
+            {
+                Overlay(part);
+            }
+
+            customer = customer with { Relationships = plan.Relationships };
+            if (plan.Links is { } links)
+            {
+                shapes.Add(shape, links);
+            }
+        }
+
+        WritePage(page, name, source, customer, shapes, masterRelationships);
     }
 
-    private void WritePage(SlideBase page, PartName name, SourcePage? source, CustomerDataPlan customer, SlideMasterPartRelationships? masterRelationships)
+    private void WritePage(SlideBase page, PartName name, SourcePage? source, CustomerDataPlan customer, Dictionary<Shape, CustomerDataLinks> shapeCustomerData, SlideMasterPartRelationships? masterRelationships)
     {
         RelationshipCollection relationships = ToCollection(name, customer.Relationships);
         RelationshipBlipWriteHost images = _images.CreateHost(relationships);
         var hyperlinks = new RelationshipHyperlinkHost(relationships, _links);
-        var shapes = new PageShapeWriters(images, hyperlinks, source?.Readers, new ClonedParts(_drafts, _names, ReadDraft));
+        var shapes = new PageShapeWriters(images, hyperlinks, source?.Readers, new ClonedParts(_drafts, _names, ReadDraft)) { FieldText = field => _fields.GetText(page, field) };
+        shapes.Seams.CustomData = (services, shape) =>
+        {
+            if (!shapeCustomerData.TryGetValue(shape, out CustomerDataLinks? links))
+            {
+                return false;
+            }
+
+            CustomerDataMapper.Write(services.Writer, links);
+            return true;
+        };
         using var canonical = CanonicalNodeWriter.ForSave(source?.Readers, _scope);
         var options = new PageWriteOptions
         {
             Layout = source?.Layout,
-            Conformance = _conformance,
+            Conformance = MapperClass,
             CustomerData = customer,
             BlipHost = images,
             HyperlinkHost = hyperlinks,
@@ -990,19 +1025,25 @@ internal sealed class PptxPresentationSaver
         PresentationPartRelationships planned = PresentationPartWriter.PlanRelationships(_presentation, name, current, page => _pageNames[page], targets, subset: _subset);
 
         // The lists of pages are in the XML, the other relationships are not. The guides of the views are saved in this part too (p15:sldGuideLst).
-        bool rewrite = IsNew || Force || _viewChanged || _subset is not null || _loaded.IsDirty(name) || !SameRelationships(PagesOf(RestorePreserved(name, planned.Relationships, null)), PagesOf(existing));
+        bool rewrite = IsNew || Force || _viewChanged || _subset is not null || _loaded.IsDirty(name) || !_presentation.Fonts.IsAsRead || !SameRelationships(PagesOf(RestorePreserved(name, planned.Relationships, null)), PagesOf(existing));
         if (!rewrite)
         {
             SetMain(name, RestorePreserved(name, RelateNewItems(name, planned.Relationships), null));
             return name;
         }
 
-        RequireMapperClass(name);
         foreach (PartKind kind in missing)
         {
             PartName added = _names.Allocate(kind);
             targets.Add(new PresentationPartTarget(kind, added));
             PlanSettings(kind, added);
+        }
+
+        EmbeddedFontListPlan fonts = EmbeddedFontListMapper.Plan(_presentation.Fonts, _names);
+        foreach ((PartName font, IBlobSource data) in fonts.Parts)
+        {
+            _drafts.Add(font, new PartDraft(font, PartKind.EmbeddedFont, PptxPartTable.Get(PartKind.EmbeddedFont).WriteContentType!, []) { Blob = data });
+            targets.Add(new PresentationPartTarget(PartKind.EmbeddedFont, font));
         }
 
         if (_presentation.Masters.Count > 0
@@ -1025,7 +1066,7 @@ internal sealed class PptxPresentationSaver
         }
 
         using var content = new MemoryStream();
-        new PresentationPartWriter(_presentation, planned, _conformance, _loaded.Content?.MainResult?.ExtensionLists, _loaded.Content?.MainMce, subset: _subset).Write(content, _scope);
+        new PresentationPartWriter(_presentation, planned, MapperClass, _loaded.Content?.MainResult?.ExtensionLists, _loaded.Content?.MainMce, subset: _subset, fonts: fonts).Write(content, _scope);
         AddWritten(name, PartKind.Presentation, !IsNew, RestorePreserved(name, _customXml.RelateAll(name, planned.Relationships), null), content);
         SetMain(name, _drafts[name].Relationships);
         return name;
@@ -1058,7 +1099,7 @@ internal sealed class PptxPresentationSaver
                 bool isChanged = !_presentation.TableStyles.IsAsRead;
                 if (!isLoaded || (!isPreserved && (Force || isChanged)))
                 {
-                    AddSettings(kind, name, output => TableStylesPartMapper.Write(_presentation, output, _scope, name.Value, null, _conformance));
+                    AddSettings(kind, name, output => TableStylesPartMapper.Write(_presentation, output, _scope, name.Value, null, MapperClass));
                 }
                 else if (isChanged)
                 {
@@ -1082,7 +1123,6 @@ internal sealed class PptxPresentationSaver
             default:
                 if (isDirty || existing.Any(LeadsToRemovedPage))
                 {
-                    RequireMapperClass(name);
                     _viewChanged = isLoaded;
                     RelationshipCollection relationships = ToCollection(name, existing);
                     var links = new RelationshipHyperlinkHost(relationships, _links);
@@ -1097,7 +1137,6 @@ internal sealed class PptxPresentationSaver
 
     private void AddSettings(PartKind kind, PartName name, Action<Stream> write)
     {
-        RequireMapperClass(name);
         bool isLoaded = _loaded.HasPart(name);
         _drafts[name] = new PartDraft(name, kind, isLoaded ? _loaded.ContentTypeOf(name) : PptxPartTable.Get(kind).WriteContentType!, _loaded.RelationshipsOf(name))
         {
@@ -1108,7 +1147,7 @@ internal sealed class PptxPresentationSaver
 
     private void WriteSettings(Stream output, PartName name, Action<PptxXmlWriter, PreservedXmlEmitter> write)
     {
-        using var writer = new PptxXmlWriter(output, _scope, name.Value, _conformance);
+        using var writer = new PptxXmlWriter(output, _scope, name.Value, MapperClass);
         write(writer, new PreservedXmlEmitter(_scope, null, name.Value));
         writer.Complete();
     }
@@ -1129,7 +1168,15 @@ internal sealed class PptxPresentationSaver
 
     private ImmutableArray<Relationship> RelateNewItems(PartName name, ImmutableArray<Relationship> relationships)
     {
-        return _customXml.Parts.Any(static part => part.Entry.Kind == PartKind.CustomXmlItem && part.Entry.Part.Source is null) ? _customXml.RelateAll(name, relationships) : relationships;
+        PartName[] items = [.. _customXml.Parts.Where(static part => part.Entry.Kind == PartKind.CustomXmlItem).Select(static part => part.Entry.Name)];
+        if (items.Length == 0)
+        {
+            return relationships;
+        }
+
+        // An item whose last reference went from the pages stays in the presentation (FR-DOM-206); an item that something still leads to needs no relationship here that the file did not have.
+        var reached = _drafts.Values.Where(draft => draft.Name != name).SelectMany(static draft => draft.Relationships).Concat(relationships).Select(static relationship => relationship.ResolvedTarget).OfType<PartName>().ToHashSet();
+        return items.All(reached.Contains) ? relationships : _customXml.RelateAll(name, relationships);
     }
 
     private static ImmutableArray<Relationship> PagesOf(ImmutableArray<Relationship> relationships)
@@ -1145,7 +1192,7 @@ internal sealed class PptxPresentationSaver
 
     private void PlanPackage(PartName main)
     {
-        RelationshipCollection relationships = ToCollection(null, _loaded.Content?.Tracker!.PackageRelationships ?? []);
+        RelationshipCollection relationships = ToCollection(null, StrictNameTranslator.TranslateRelationshipTypes(_loaded.Content?.Tracker!.PackageRelationships ?? []));
         if (IsNew)
         {
             _ = relationships.AddInternal(TypeOf(PartKind.Presentation), main);
@@ -1154,11 +1201,11 @@ internal sealed class PptxPresentationSaver
         PlanProperties(PartKind.CoreProperties, static (properties, _, output, _) => CorePropertiesMapper.Write(properties.Core, output), relationships);
         PlanProperties(
             PartKind.ExtendedProperties,
-            static (properties, saver, output, name) => ExtendedPropertiesMapper.Write(properties.Extended, saver._scope, output, saver._conformance, name),
+            static (properties, saver, output, name) => ExtendedPropertiesMapper.Write(properties.Extended, saver._scope, output, MapperClass, name),
             relationships);
         PlanProperties(
             PartKind.CustomProperties,
-            static (properties, saver, output, name) => CustomPropertiesMapper.Write(properties, saver._scope, output, saver._conformance, name),
+            static (properties, saver, output, name) => CustomPropertiesMapper.Write(properties, saver._scope, output, MapperClass, name),
             relationships);
 
         ImmutableArray<Relationship> package = [.. relationships];
@@ -1215,7 +1262,6 @@ internal sealed class PptxPresentationSaver
         }
 
         PartName target = existing ?? _names.Allocate(kind);
-        RequireMapperClass(target);
         _drafts[target] = new PartDraft(target, kind, existing is null ? PptxPartTable.Get(kind).WriteContentType! : _loaded.ContentTypeOf(target), _loaded.RelationshipsOf(existing))
         {
             Source = existing,
@@ -1253,7 +1299,7 @@ internal sealed class PptxPresentationSaver
                 && !relationships.Any(existing => string.Equals(existing.Id, relationship.Id, StringComparison.Ordinal))
                 && !(page is not null && IsMaster(page) && CommentPartsWiring.KindOf(relationship) == PartKind.Theme))
             {
-                (restored ??= relationships.ToBuilder()).Add(relationship);
+                (restored ??= relationships.ToBuilder()).Add(relationship with { Type = StrictNameTranslator.TranslateRelationshipType(relationship.Type) });
             }
         }
 
@@ -1411,8 +1457,7 @@ internal sealed class PptxPresentationSaver
 
     private void WriteArchive(Stream output)
     {
-        // The class of the source is not stated again: the planner compares it with that of the source, and a document of the first edition is Transitional as it is.
-        var plan = PartPlan.Build(_loaded.Content?.Tracker, [.. _drafts.Values.Select(static draft => draft.ToEntry())], _package, new DirtyPartPlanOptions(OoxmlConformance.AsLoaded, Force));
+        var plan = PartPlan.Build(_loaded.Content?.Tracker, [.. _drafts.Values.Select(static draft => draft.ToEntry())], _package, new DirtyPartPlanOptions(PlanClass, Force));
         var content = new DraftContent(this);
         if (_loaded.Source is not { Package.Format: PackageFormat.Zip } source)
         {
@@ -1427,6 +1472,16 @@ internal sealed class PptxPresentationSaver
 
     private void WriteTo(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)
     {
+        if (_format != DocumentFormat.PptxFlatXml && _conformance == OoxmlConformance.Strict && _options.Pptx.StrictContent == StrictContentPolicy.Fail)
+        {
+            // Content that Strict cannot hold is found while the parts are written, and then nothing may have reached the output.
+            using FileStream complete = _scope.TemporaryFiles.Create();
+            _ = PptxWriter.WritePackage(complete, plan, content, source, _settings, _scope);
+            complete.Position = 0;
+            complete.CopyTo(output);
+            return;
+        }
+
         if (_format != DocumentFormat.PptxFlatXml)
         {
             _ = PptxWriter.WritePackage(output, plan, content, source, _settings, _scope);
@@ -1445,14 +1500,98 @@ internal sealed class PptxPresentationSaver
         copy.Complete();
     }
 
-    // The mappers write the Transitional classes only; in a Strict document every part that needs one would mix the namespaces (T21.07.01).
-    private void RequireMapperClass(PartName part)
+    // ---- the conformance class ----------------------------------------------------------------------------------------------------------------------------------------
+
+    // The mappers have written Transitional. What they wrote is translated when the archive reaches it, and so is every Office part of the source when the class of the document changes or the
+    // save rewrites everything; the relationship types follow with the relationships parts.
+    private void ApplyConformance()
     {
+        bool rewritesSource = PlanClass != _loaded.Conformance && PlanClass != OoxmlConformance.AsLoaded;
+        if (_conformance == OoxmlConformance.Transitional && !rewritesSource)
+        {
+            return;
+        }
+
+        rewritesSource |= Force;
+        var translator = new ConformanceTranslator(_scope, _conformance, ReportStrictContent);
+        foreach (PartDraft draft in _drafts.Values.ToList())
+        {
+            if (draft.IsSourceContent && !rewritesSource)
+            {
+                continue;
+            }
+
+            if (_conformance == OoxmlConformance.Strict && StrictConstraints.FindPart(draft.ContentType) is not null)
+            {
+                ReportStrictContent(draft.Name.Value, draft.ContentType);
+                _ = _drafts.Remove(draft.Name);
+            }
+            else if (ConformanceTranslator.IsTranslated(draft.ContentType))
+            {
+                _drafts[draft.Name] = new PartDraft(draft.Name, draft.Kind, draft.ContentType, draft.Relationships)
+                {
+                    Source = draft.Source,
+                    Write = output =>
+                    {
+                        using Stream content = OpenDraft(draft);
+                        translator.Translate(content, output, draft.Name.Value);
+                    },
+                };
+            }
+        }
+
+        // The relationships to the parts that Strict cannot hold go with them; no XML that stays names them.
         if (_conformance == OoxmlConformance.Strict)
         {
-            ThrowNotSupported("Writing the part " + part.Value + " in the Strict conformance class", "T21.07.01");
+            foreach (PartDraft draft in _drafts.Values)
+            {
+                draft.Relationships = [.. draft.Relationships.Where(relationship => relationship.ResolvedTarget is not { } target || _drafts.ContainsKey(target) || !IsStrictOmission(target))];
+            }
         }
     }
+
+    private bool IsStrictOmission(PartName target)
+    {
+        return _loaded.HasPart(target) && StrictConstraints.FindPart(_loaded.ContentTypeOf(target)) is not null;
+    }
+
+    private Stream OpenDraft(PartDraft draft)
+    {
+        if (draft.Write is not { } write)
+        {
+            return draft.Blob?.OpenRead() ?? _loaded.FindPart(draft.Source!.Value)!.OpenRead();
+        }
+
+        var content = new MemoryStream();
+        write(content);
+        content.Position = 0;
+        return content;
+    }
+
+    private void ReportStrictContent(string partName, string construct)
+    {
+        var location = new DiagnosticLocation(PartName: partName);
+        if (_options.Pptx.StrictContent == StrictContentPolicy.DropWithWarning)
+        {
+            _scope.Diagnostics.Report(DiagnosticDescriptors.StrictIncompatibleContent, location, deduplicationKey: partName + "|" + construct);
+            return;
+        }
+
+        string message = "The Strict conformance class cannot hold " + construct + " of the part " + partName + " (StrictContentPolicy.Fail). Nothing was written.";
+        _scope.Diagnostics.ReportAndThrow(
+            new Diagnostic
+            {
+                Code = DiagnosticDescriptors.StrictIncompatibleContent.Code,
+                Severity = DiagnosticSeverity.Error,
+                Category = DiagnosticCategory.Compatibility,
+                Message = message,
+                Location = location,
+            },
+            new FeatureNotSupportedException(DiagnosticDescriptors.StrictIncompatibleContent.Code, message, location));
+    }
+
+    // The class that the part plan compares with that of the source. A document of the first edition is Transitional as it is, so saving it as such changes nothing.
+    private OoxmlConformance PlanClass => _conformance == OoxmlConformance.Transitional && _loaded.Conformance == OoxmlConformance.Ecma376First ? OoxmlConformance.AsLoaded : _conformance;
 
     [DoesNotReturn]
     private void ThrowNotSupported(string feature, string task)
@@ -1514,9 +1653,12 @@ internal sealed class PptxPresentationSaver
                 : PptxPartTable.Get(KindOf(name)).WriteContentType ?? UnknownContentType;
         }
 
+        // With the Transitional types that the mappers know, whatever the class of the source.
         public ImmutableArray<Relationship> RelationshipsOf(PartName? name)
         {
-            return name is { } part && source is not null && source.Content.Tracker!.TryGetPart(part, out SourcePart? found) ? found!.Relationships : [];
+            return name is { } part && source is not null && source.Content.Tracker!.TryGetPart(part, out SourcePart? found)
+                ? StrictNameTranslator.TranslateRelationshipTypes(found!.Relationships)
+                : [];
         }
 
         public PartName? FindRelated(PartName owner, PartKind kind)

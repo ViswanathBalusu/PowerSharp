@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Fonts;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
@@ -58,7 +59,7 @@ namespace PowerSharp.Formats.Pptx;
 /// fails or is cancelled releases everything it opened. The caller's stream is never disposed.
 /// </para>
 /// </remarks>
-internal sealed class PptxPresentationLoader
+internal sealed partial class PptxPresentationLoader
 {
     private const int RootPeekBytes = 1024;
 
@@ -244,6 +245,12 @@ internal sealed class PptxPresentationLoader
         _content.Main = main.Node;
         _content.Tracker = SourcePartTracker.RegisterGraph(parts.Graph, _presentation.SourceConformance ?? OoxmlConformance.Transitional);
         _progress = _scope.Progress.BeginPhase(ProgressPhase.Reading, 1.0, parts.Parts.Count, ProgressUnit.Parts);
+        if (_options.Scope == LoadScope.PropertiesOnly)
+        {
+            RunPropertiesOnly(parts, main.Node);
+            return;
+        }
+
         using (_report.Time(LoadStages.Parse))
         {
             RegisterContentParts(parts);
@@ -307,6 +314,12 @@ internal sealed class PptxPresentationLoader
 
             _content.MainResult = result;
             _content.MainMce = reader.Mce.PartContext;
+            EmbeddedFontListMapper.Read(
+                _context,
+                _presentation,
+                main.Part,
+                part => _content.Binaries!.TryGet(part.Name, out RegisteredBinaryPart? font) ? new BinaryPartSource(font!, _content.Binaries, _presentation.Blobs) : null,
+                _source.Package.GetPart);
             Count(main);
             return result;
         }
@@ -560,8 +573,22 @@ internal sealed class PptxPresentationLoader
             _images!.CreateHost(part.Part.Relationships),
             hyperlinks,
             id => FindContentPart(part, id),
-            target => _source.Package.GetPart(PartName.Parse(target.PartName))?.OpenRead());
+            target => _source.Package.GetPart(PartName.Parse(target.PartName))?.OpenRead(),
+            new Objects.ObjectReadBindings(
+                _presentation,
+                name => _content.Binaries!.TryGet(name, out RegisteredBinaryPart? binary) ? () => _content.Binaries!.GetBlobId(binary!) : null,
+                _source.Package.GetPart),
+            new SmartArt.DiagramPartResolver(
+                part.Part.Relationships,
+                _source.Package.GetPart,
+                new SmartArt.DataPartRelationships(_images.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _hyperlinks))));
         _shapeReaders[part] = shapes;
+        var customerData = new CustomerDataReadScope(part, _content.CustomXml!, _content.Tags);
+        shapes.NonVisual.CustomDataReader = (services, reader, shape) =>
+        {
+            CustomerDataMapper.Read(services.Context, reader, customerData, shape.CreateCustomData(_presentation));
+            return true;
+        };
         using var canonical = CanonicalNodeWriter.ForRead(shapes, _scope);
         PageReadOptions options = _pageOptions with
         {
@@ -569,7 +596,7 @@ internal sealed class PptxPresentationLoader
             BlipHost = shapes.Blips,
             HyperlinkHost = hyperlinks,
             Canonical = canonical.Write,
-            CustomerData = new CustomerDataReadScope(part, _content.CustomXml!, _content.Tags),
+            CustomerData = customerData,
         };
         bool succeeded = _unreadable.TryRead(part, reader => read(reader, options), out result, out failure);
         Count(part);
@@ -618,6 +645,7 @@ internal sealed class PptxPresentationLoader
     {
         PageShapeReaders shapes = _shapeReaders[part];
         shapes.Complete(page);
+        shapes.Controls.Read(_context, page, part.Name.Value);
         _source.AddPage(page, new SourcePage(part, layout, shapes));
         _content.Tracker!.Register(page, part.Name);
     }

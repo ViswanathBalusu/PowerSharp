@@ -13549,3 +13549,17 @@ static PowerSharp.RichText.MarkdownTextOptions.operator !=(PowerSharp.RichText.M
 static PowerSharp.RichText.MarkdownTextOptions.operator ==(PowerSharp.RichText.MarkdownTextOptions? left, PowerSharp.RichText.MarkdownTextOptions? right) -> bool
 PowerSharp.RichText.TextBody.SetMarkdown(string! markdown, PowerSharp.RichText.MarkdownTextOptions? options = null) -> void
 override sealed PowerSharp.RichText.MarkdownTextOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Formats.Pptx.PptxSaveOptions.StrictContent.get -> PowerSharp.Formats.Pptx.StrictContentPolicy
+PowerSharp.Formats.Pptx.PptxSaveOptions.StrictContent.init -> void
+PowerSharp.Formats.Pptx.StrictContentPolicy
+PowerSharp.Formats.Pptx.StrictContentPolicy.DropWithWarning = 0 -> PowerSharp.Formats.Pptx.StrictContentPolicy
+PowerSharp.Formats.Pptx.StrictContentPolicy.Fail = 1 -> PowerSharp.Formats.Pptx.StrictContentPolicy
+PowerSharp.Shapes.Shape.CustomData.get -> PowerSharp.CustomData!
+PowerSharp.Objects.SummaryZoomItem.IsStale.get -> bool
+PowerSharp.Objects.ZoomFrame.IsStale.get -> bool
+PowerSharp.RichText.FieldCacheUpdate
+PowerSharp.RichText.FieldCacheUpdate.None = 0 -> PowerSharp.RichText.FieldCacheUpdate
+PowerSharp.RichText.FieldCacheUpdate.SlideNumbers = 1 -> PowerSharp.RichText.FieldCacheUpdate
+PowerSharp.RichText.FieldCacheUpdate.All = 2 -> PowerSharp.RichText.FieldCacheUpdate
+PowerSharp.RichText.TextOptions.FieldCache.get -> PowerSharp.RichText.FieldCacheUpdate
+PowerSharp.RichText.TextOptions.FieldCache.init -> void

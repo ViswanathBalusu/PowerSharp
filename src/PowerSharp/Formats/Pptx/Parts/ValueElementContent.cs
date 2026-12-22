@@ -83,7 +83,15 @@ internal static class ValueElementContent
 
         PreservedPayload payload = recorder.RecordElement(PreservedAnchor.PartLevel);
         PreservedContent content = recorder.Target.Preserved;
-        _ = content.Remove(payload);
+        if (ReferenceEquals(content[content.Count - 1], payload))
+        {
+            content.RemoveAt(content.Count - 1);
+        }
+        else
+        {
+            _ = content.Remove(payload);
+        }
+
         content.Add(payload.InElement(path, position));
     }
 

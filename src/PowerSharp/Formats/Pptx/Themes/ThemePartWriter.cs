@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Themes;
 
@@ -99,6 +100,9 @@ internal static class ThemePartWriter
         // The payload to write for each payload of the model whose references the map changes.
         private readonly Dictionary<PreservedPayload, PreservedPayload> _remapped = new(ReferenceEqualityComparer.Instance);
 
+        // What each node keeps for the elements inside it that have no node, by the path of the element; filled by Plan.
+        private readonly Dictionary<ModelNode, Dictionary<string, List<PreservedPayload>>> _elements = new(ReferenceEqualityComparer.Instance);
+
         public WriteState(PptxXmlWriter writer, PreservedXmlEmitter emitter, Func<string, string?>? relationshipIds)
         {
             _writer = writer;
@@ -117,6 +121,7 @@ internal static class ThemePartWriter
 
             WriteGaps(theme, ThemePartReader.SlotThemeElements, ThemePartReader.SlotThemeElements + 1);
             _writer.StartElement(PrefixA, "themeElements");
+            WriteElementContent(theme, "themeElements");
             WriteGaps(theme, ThemePartReader.SlotElementsColors, ThemePartReader.SlotElementsColors + 1);
             WriteColorScheme(theme.Colors);
             WriteGaps(theme, ThemePartReader.SlotElementsFonts, ThemePartReader.SlotElementsFonts + 1);
@@ -225,6 +230,7 @@ internal static class ThemePartWriter
             {
                 WriteGaps(scheme, slot, slot + 1);
                 _writer.StartElement(PrefixA, s_colorSlots[slot]);
+                WriteElementContent(scheme, s_colorSlots[slot]);
                 DrawingColorWriter.WriteChoice(_writer, scheme[(ThemeColorSlot)slot], PrefixA);
 
                 // What the slot element held besides its color (further choices, PS0406) goes back inside it, after the color.
@@ -268,13 +274,14 @@ internal static class ThemePartWriter
             _writer.StartElement(PrefixA, localName);
             WriteAttributes(collection);
             WriteGaps(collection, ThemePartReader.SlotLatin, ThemePartReader.SlotLatin + 1);
-            WriteFont("latin", collection.Latin);
+            WriteFont(collection, "latin", collection.Latin);
             WriteGaps(collection, ThemePartReader.SlotEastAsian, ThemePartReader.SlotEastAsian + 1);
-            WriteFont("ea", collection.EastAsian);
+            WriteFont(collection, "ea", collection.EastAsian);
             WriteGaps(collection, ThemePartReader.SlotComplexScript, ThemePartReader.SlotComplexScript + 1);
-            WriteFont("cs", collection.ComplexScript);
+            WriteFont(collection, "cs", collection.ComplexScript);
 
             IReadOnlyList<ScriptFont> scripts = collection.Scripts;
+            Dictionary<string, int>? seen = _elements.ContainsKey(collection) ? new Dictionary<string, int>(StringComparer.Ordinal) : null;
             for (int i = 0; i < scripts.Count; i++)
             {
                 int slot = ThemePartReader.SlotScriptFontsBase + i;
@@ -282,6 +289,11 @@ internal static class ThemePartWriter
                 _writer.StartElement(PrefixA, "font", s_scriptFontOrder);
                 _writer.WriteAttribute("script", scripts[i].Script);
                 _writer.WriteAttribute(TypefaceAttribute, scripts[i].Typeface);
+                if (seen is not null)
+                {
+                    WriteElementContent(collection, ValueElementContent.Key("font", scripts[i].Script, seen));
+                }
+
                 _writer.EndElement();
             }
 
@@ -293,7 +305,7 @@ internal static class ThemePartWriter
         }
 
         // CT_TextFont: the typeface always (the schema requires it), the other attributes when the model has them; xsd:byte values signed.
-        private void WriteFont(string localName, ThemeFont font)
+        private void WriteFont(ThemeFontCollection collection, string localName, ThemeFont font)
         {
             _writer.StartElement(PrefixA, localName, s_fontOrder);
             _writer.WriteAttribute(TypefaceAttribute, font.Typeface);
@@ -312,6 +324,7 @@ internal static class ThemePartWriter
                 _writer.WriteInt32("charset", unchecked((sbyte)charset));
             }
 
+            WriteElementContent(collection, localName);
             _writer.EndElement();
         }
 
@@ -344,6 +357,7 @@ internal static class ThemePartWriter
         {
             WriteGaps(scheme, (int)list, (int)list + 1);
             _writer.StartElement(PrefixA, localName);
+            WriteElementContent(scheme, localName);
             int listBase = ThemePartReader.FormatListBase(list);
             for (int i = 0; i < entries.Count; i++)
             {
@@ -379,6 +393,7 @@ internal static class ThemePartWriter
         private void WriteExtraColorSchemes(Theme theme)
         {
             _writer.StartElement(PrefixA, "extraClrSchemeLst");
+            WriteElementContent(theme, "extraClrSchemeLst");
             int index = 0;
             foreach (ExtraColorScheme variant in theme.ExtraColorSchemes)
             {
@@ -434,6 +449,11 @@ internal static class ThemePartWriter
                     _writer.WriteAttribute(NameAttribute, name);
                 }
 
+                if (_elements.ContainsKey(colors))
+                {
+                    WriteElementContent(colors, ThemePartReader.CustomColorPath(i));
+                }
+
                 DrawingColorWriter.WriteChoice(_writer, color.Color, PrefixA);
                 int content = ThemePartReader.SlotCustomColorContentBase + i;
                 WriteGaps(colors, content, content + 1);
@@ -456,7 +476,22 @@ internal static class ThemePartWriter
 
             foreach (PreservedPayload payload in preserved)
             {
-                if (payload.Anchor.Kind is PreservedAnchorKind.Attributes or PreservedAnchorKind.ExtensionList || payload.Anchor.IsChildRelative)
+                if (payload.Element is { } element)
+                {
+                    if (!_elements.TryGetValue(node, out Dictionary<string, List<PreservedPayload>>? byPath))
+                    {
+                        _elements.Add(node, byPath = new Dictionary<string, List<PreservedPayload>>(StringComparer.Ordinal));
+                    }
+
+                    if (!byPath.TryGetValue(element.Path, out List<PreservedPayload>? payloads))
+                    {
+                        byPath.Add(element.Path, payloads = []);
+                    }
+
+                    payloads.Add(payload);
+                }
+
+                if (payload.Element is not null || payload.Anchor.Kind is PreservedAnchorKind.Attributes or PreservedAnchorKind.ExtensionList || payload.Anchor.IsChildRelative)
                 {
                     _ = _emitter.Plan(Resolve(payload));
                 }
@@ -504,6 +539,31 @@ internal static class ThemePartWriter
             return remapped;
         }
 
+        // What the node keeps for an element without a node whose start tag is open: the attributes first, then the children of a font element.
+        private void WriteElementContent(ModelNode node, string path)
+        {
+            if (!_elements.TryGetValue(node, out Dictionary<string, List<PreservedPayload>>? byPath) || !byPath.TryGetValue(path, out List<PreservedPayload>? payloads))
+            {
+                return;
+            }
+
+            foreach (PreservedPayload payload in payloads)
+            {
+                if (payload.Kind == PreservedKind.Attribute)
+                {
+                    _ = _emitter.WritePayload(_writer.Writer, Resolve(payload));
+                }
+            }
+
+            foreach (PreservedPayload payload in payloads)
+            {
+                if (payload.Kind != PreservedKind.Attribute)
+                {
+                    _ = _emitter.WritePayload(_writer.Writer, Resolve(payload));
+                }
+            }
+        }
+
         // The unknown attributes of the node on the element whose start tag is open.
         private void WriteAttributes(ModelNode node)
         {
@@ -516,18 +576,21 @@ internal static class ThemePartWriter
             bool changed = false;
             foreach (PreservedPayload attribute in attributes)
             {
-                changed |= !ReferenceEquals(Resolve(attribute), attribute);
+                changed |= attribute.Element is null && !ReferenceEquals(Resolve(attribute), attribute);
             }
 
             if (!changed)
             {
-                _ = _emitter.WriteAttributes(_writer.Writer, node);
+                _ = _emitter.WriteAttributes(_writer.Writer, node, static payload => payload.Element is null);
                 return;
             }
 
             foreach (PreservedPayload attribute in attributes)
             {
-                _ = _emitter.WritePayload(_writer.Writer, Resolve(attribute));
+                if (attribute.Element is null)
+                {
+                    _ = _emitter.WritePayload(_writer.Writer, Resolve(attribute));
+                }
             }
         }
 

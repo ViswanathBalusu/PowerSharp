@@ -3,7 +3,10 @@
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using PowerSharp.Packaging.Namespaces;
+using PowerSharp.Packaging.Opc;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -126,6 +129,16 @@ internal static class StrictNameTranslator
     {
         transitional = TranslateRelationshipType(relationshipType);
         return !ReferenceEquals(transitional, relationshipType);
+    }
+
+    /// <summary>Translates the types of relationships as <see cref="TranslateRelationshipType"/> does.</summary>
+    /// <param name="relationships">The relationships as read.</param>
+    /// <returns>The relationships with Transitional types, or <paramref name="relationships"/> itself when none has a Strict type.</returns>
+    public static ImmutableArray<Relationship> TranslateRelationshipTypes(ImmutableArray<Relationship> relationships)
+    {
+        return relationships.Any(static relationship => IsStrictRelationshipType(relationship.Type))
+            ? [.. relationships.Select(static relationship => relationship with { Type = TranslateRelationshipType(relationship.Type) })]
+            : relationships;
     }
 
     private static FrozenDictionary<string, string> BuildKnownTypes()

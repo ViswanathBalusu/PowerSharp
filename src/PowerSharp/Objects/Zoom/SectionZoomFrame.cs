@@ -20,6 +20,8 @@ public sealed class SectionZoomFrame : ZoomFrame, IDetachedCopy
     /// <summary>Gets <see cref="ShapeKind.SectionZoom"/>.</summary>
     public override ShapeKind Kind => ShapeKind.SectionZoom;
 
+    private protected override ModelNode TargetNode => _target;
+
     /// <summary>Gets or sets the target section, held by identity (FR-MED-165). A removed section stays the target.</summary>
     /// <exception cref="ArgumentException">The section is of another presentation.</exception>
     public Section Target

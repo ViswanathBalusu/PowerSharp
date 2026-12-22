@@ -11,6 +11,7 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;
 using PowerSharp.Tests.Model;
@@ -36,6 +37,8 @@ public sealed class ValueElementPreservationTests
     private const string Attribute = " x:a=\"1\" plain=\"2\"";
     private const string Child = "<x:c v=\"3\"><x:d/></x:c>";
     private const string Ratios = "<a:sx n=\"1\" d=\"2\"/><a:sy n=\"3\" d=\"4\"/>";
+    private const string Lists = "<a:ahLst/><a:cxnLst/>";
+    private const string Tail = "<a:rect l=\"l\" t=\"t\" r=\"r\" b=\"b\"/><a:pathLst/>";
     private const string View = "<p:cViewPr><p:scale>" + Ratios + "</p:scale><p:origin x=\"5\" y=\"6\"/></p:cViewPr>";
 
     [TestMethod]
@@ -56,6 +59,47 @@ public sealed class ValueElementPreservationTests
 
         Assert.IsTrue(properties.HasPreserved);
         AssertSame("<a:bodyPr xmlns:a=\"" + A + "\" xmlns:x=\"" + X + "\">" + body + "</a:bodyPr>", SavedBody(presentation));
+    }
+
+    [TestMethod]
+    [DataRow("<a:prstGeom prst=\"roundRect\"><a:avLst><a:gd name=\"adj\" fmla=\"val 1\"@/></a:avLst></a:prstGeom>", DisplayName = "gd of a preset")]
+    [DataRow("<a:prstGeom prst=\"roundRect\"@><a:avLst x:b=\"4\"><a:gd name=\"adj\" fmla=\"val 1\"/><a:gd name=\"adj\" fmla=\"val 2\"@/>#</a:avLst>#</a:prstGeom>", DisplayName = "every level of a preset")]
+    [DataRow("<a:custGeom><a:avLst><a:gd name=\"a\" fmla=\"val 1\"@/></a:avLst><a:gdLst><a:gd name=\"g\" fmla=\"val 1\"/>#<a:gd name=\"h\" fmla=\"val 2\"@/></a:gdLst>" + Lists + Tail + "</a:custGeom>", DisplayName = "gd of the lists")]
+    [DataRow("<a:custGeom><a:avLst/><a:gdLst/><a:ahLst><a:ahXY minX=\"1\"@><a:pos x=\"1\" y=\"2\"/>#</a:ahXY><a:ahPolar minR=\"1\"@>#<a:pos x=\"1\" y=\"2\"@/></a:ahPolar></a:ahLst><a:cxnLst/>" + Tail + "</a:custGeom>", DisplayName = "handles")]
+    [DataRow("<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst><a:cxn ang=\"0\"><a:pos x=\"1\" y=\"2\"/></a:cxn><a:cxn ang=\"5\"@><a:pos x=\"1\" y=\"2\"@/>#</a:cxn></a:cxnLst>" + Tail + "</a:custGeom>", DisplayName = "sites")]
+    [DataRow(
+        "<a:custGeom><a:avLst/><a:gdLst/>" + Lists + "<a:rect l=\"l\" t=\"t\" r=\"r\" b=\"b\"/><a:pathLst><a:path/><a:path@><a:moveTo@><a:pt x=\"1\" y=\"2\"/></a:moveTo>#<a:lnTo>#<a:pt x=\"1\" y=\"2\"@/></a:lnTo><a:arcTo wR=\"1\" hR=\"2\" stAng=\"3\" swAng=\"4\"@/>"
+        + "<a:quadBezTo><a:pt x=\"1\" y=\"2\"/>#<a:pt x=\"3\" y=\"4\"@/></a:quadBezTo><a:cubicBezTo@><a:pt x=\"1\" y=\"2\"/><a:pt x=\"1\" y=\"2\"@/><a:pt x=\"5\" y=\"6\"/>#</a:cubicBezTo><a:close@/></a:path></a:pathLst></a:custGeom>",
+        DisplayName = "commands")]
+    public void Save_UnknownContentOfAnElementOfTheGeometry_IsWrittenBackIntoIt(string template)
+    {
+        string geometry = Fill(template);
+        using Presentation presentation = LoadGeometry(geometry);
+        ShapeCollection shapes = presentation.Slides[0].Shapes.Shapes;
+        shapes.InsertClone(1, shapes[0]).Name = "Clone";
+
+        XElement[] saved = SavedGeometries(presentation);
+
+        string expected = "<x xmlns:a=\"" + A + "\" xmlns:x=\"" + X + "\">" + geometry + "</x>";
+        AssertSame(expected, "<x>" + saved[0] + "</x>");
+        AssertSame(expected, "<x>" + saved[1] + "</x>");
+    }
+
+    [TestMethod]
+    public void Save_GeometryWithAnotherCommandAndAMalformedOne_KeepsTheContentOfTheElementsThatAreStillThere()
+    {
+        const string Path = "<a:path><a:moveTo x:a=\"0\"><a:pt x=\"1\"/></a:moveTo><a:moveTo x:a=\"1\"><a:pt x=\"1\" y=\"2\"/></a:moveTo><a:lnTo x:a=\"2\"><a:pt x=\"3\" y=\"4\"/></a:lnTo></a:path>";
+        using Presentation presentation = LoadGeometry("<a:custGeom><a:avLst/><a:gdLst/>" + Lists + "<a:pathLst>" + Path + "</a:pathLst></a:custGeom>");
+        var shape = (AutoShape)presentation.Slides[0].Shapes.Shapes[0];
+        var read = (CustomGeometry)shape.DeclaredGeometry!;
+        IReadOnlyList<PathCommand> commands = read.Paths[0].Commands;
+        GeometryPath path = new(0, 0, PathFillMode.Normal, true, true, [commands[0], new LineToCommand(new GeometryPoint(GeometryValue.Of(7), GeometryValue.Of(8)))]);
+        shape.DeclaredGeometry = new CustomGeometry(read.AdjustValues, read.Guides, read.Handles, read.ConnectionSites, read.TextRect, [path]);
+
+        XElement saved = SavedGeometries(presentation)[0];
+
+        Assert.AreEqual("1", saved.Descendants(XName.Get("moveTo", A)).Single().Attribute(XName.Get("a", X))?.Value);
+        Assert.IsNull(saved.Descendants(XName.Get("lnTo", A)).Single().Attribute(XName.Get("a", X)));
     }
 
     [TestMethod]
@@ -126,6 +170,22 @@ public sealed class ValueElementPreservationTests
     {
         string attributes = string.Concat(element.Attributes().Where(static a => !a.IsNamespaceDeclaration).Select(static a => " " + a.Name + "=" + a.Value).Order(StringComparer.Ordinal));
         return "<" + element.Name + attributes + ">" + string.Concat(element.Elements().Select(Normalize)) + "</>";
+    }
+
+    private static Presentation LoadGeometry(string geometry)
+    {
+        string shape = "<p:sp xmlns:x=\"" + X + "\"><p:nvSpPr><p:cNvPr id=\"2\" name=\"S\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/></a:xfrm>" + geometry + "</p:spPr></p:sp>";
+        return PptxPresentationLoader.Load(new MemoryStream(AreaDecks.BuildSlide(shape), writable: false), DocumentFormat.Pptx, new LoadOptions());
+    }
+
+    private static XElement[] SavedGeometries(Presentation presentation)
+    {
+        presentation.Slides[0].Shapes.Shapes[0].Name = "Edited";
+        using var stream = new MemoryStream();
+        presentation.Save(stream, DocumentFormat.Pptx);
+        using var archive = new System.IO.Compression.ZipArchive(stream);
+        using Stream part = archive.GetEntry("ppt/slides/slide1.xml")!.Open();
+        return [.. XDocument.Load(part).Descendants().Where(static element => element.Name.LocalName is "prstGeom" or "custGeom")];
     }
 
     private static Presentation LoadSlide(string body)

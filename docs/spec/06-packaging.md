@@ -557,7 +557,7 @@ public static class SafeXml
 | FR-PKG-302 | Relationship types MUST be normalized the same way, from `http://purl.oclc.org/ooxml/officeDocument/relationships/<name>` to `http://schemas.openxmlformats.org/officeDocument/2006/relationships/<name>`; OPC package relationship types are identical in both classes. | P0 | M1 | U |
 | FR-PKG-303 | Readers MUST pass the `OoxmlValueSyntax` of the detected class to the value codecs of chapter 04. | P0 | M1 | U |
 | FR-PKG-304 | Writing Strict MUST map the canonical Transitional namespaces and relationship types back to their Strict forms and use Strict value syntax. | P1 | M1 | R |
-| FR-PKG-305 | Writing Strict MUST omit content that only Transitional allows (VML and other ECMA-376-4 migration features) and report PS0660 once per kind; owning chapters list such content. | P1 | M1 | U |
+| FR-PKG-305 | Writing Strict MUST omit content that only Transitional allows (VML and other ECMA-376-4 migration features) and report it with PS2116 (chapter 21); owning chapters list such content. | P1 | M1 | U |
 | FR-PKG-306 | Content types MUST be the same for both conformance classes. | P0 | M1 | U |
 | FR-PKG-307 | Payloads preserved from a Strict package MUST keep their original namespace URIs and be mapped when written in the other class. | P1 | M1 | R |
 | FR-PKG-308 | ECMA-376 1st-edition (2006) packages MUST be read as Transitional. | P0 | M1 | R |

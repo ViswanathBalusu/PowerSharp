@@ -150,8 +150,19 @@ public sealed class CustomXmlPartCollection : ModelCollection<CustomXmlPart>
         }
 
         using var mutation = MutationScope.Begin(_presentation.VersionStamp);
-        part.ClearReferences();
-        _ = DetachAt(index);
+        PresentationVersion stamp = _presentation.VersionStamp;
+        stamp.BeginBatch();
+        try
+        {
+            part.ClearReferences();
+            _ = DetachAt(index);
+        }
+        finally
+        {
+            // One change, and one undo step, also when lists referred to the part.
+            stamp.EndBatch(ChangeKind.Remove, _presentation, part, index, null);
+        }
+
         return true;
     }
 
@@ -164,12 +175,22 @@ public sealed class CustomXmlPartCollection : ModelCollection<CustomXmlPart>
         }
 
         using var mutation = MutationScope.Begin(_presentation.VersionStamp);
-        foreach (CustomXmlPart part in this)
+        PresentationVersion stamp = _presentation.VersionStamp;
+        CustomXmlPart[] parts = [.. this];
+        stamp.BeginBatch();
+        try
         {
-            part.ClearReferences();
-        }
+            foreach (CustomXmlPart part in parts)
+            {
+                part.ClearReferences();
+            }
 
-        DetachAll();
+            DetachAll();
+        }
+        finally
+        {
+            stamp.EndBatch(ChangeKind.Clear, _presentation, null, -1, parts);
+        }
     }
 
     /// <summary>

@@ -89,12 +89,14 @@ internal static class PresetGeometryWriter
         List<PreservedPayload> kept = ShapeWriteServices.Resolve(shape, entry?.AdjustmentListPreserved);
         services.WriteAttributes(kept);
         var guides = new PreservedChildWriter(services, kept);
+        var content = new GeometryElementContent(services, shape, GeometryElementContent.Preset);
         foreach (GeometryGuide guide in geometry.Adjustments)
         {
             guides.Before(0, counting: true);
             writer.StartElement("a", "gd", s_guideOrder);
             writer.WriteAttribute("name", Encode(guide.Name));
             writer.WriteAttribute("fmla", guide.Formula.Text);
+            content.WriteGuide(GeometryElementContent.Preset + "/avLst", guide.Name);
             writer.EndElement();
             guides.After(counting: true);
         }

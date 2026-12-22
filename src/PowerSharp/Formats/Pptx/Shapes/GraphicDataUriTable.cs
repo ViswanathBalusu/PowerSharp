@@ -111,9 +111,27 @@ internal sealed class GraphicDataUriTable
 
     private readonly Dictionary<GraphicDataKind, GraphicDataHandler> _handlers = [];
 
+    // The compatibility vocabulary exists in Transitional only, so it has no Strict form.
+    internal static string ToStrictUri(string uri)
+    {
+        if (string.Equals(uri, LegacyDiagramUri, StringComparison.Ordinal))
+        {
+            return uri;
+        }
+
+        if (uri.StartsWith(TransitionalDrawingPrefix, StringComparison.Ordinal))
+        {
+            return string.Concat(StrictDrawingPrefix, uri.AsSpan(TransitionalDrawingPrefix.Length));
+        }
+
+        return uri.StartsWith(TransitionalPresentationPrefix, StringComparison.Ordinal)
+            ? string.Concat(StrictPresentationPrefix, uri.AsSpan(TransitionalPresentationPrefix.Length))
+            : OoxmlNamespaces.ToStrict(uri);
+    }
+
     // The Strict form of a graphic-data URI drops the year segment of the Transitional one (.../drawingml/table for .../drawingml/2006/table); a
     // namespace of the shared table maps as it is.
-    private static string ToTransitionalUri(string uri)
+    internal static string ToTransitionalUri(string uri)
     {
         if (uri.StartsWith(StrictDrawingPrefix, StringComparison.Ordinal))
         {

@@ -409,7 +409,7 @@ internal sealed class TableReader
         }
 
         var table = new Table(uri);
-        TakeOver(staging, table);
+        TakeOver(staging, table, _nonVisual, _transforms);
         _frames.Add((staging, table));
         new Walk(this, services, reader, table).ReadGraphicData();
         return table;
@@ -469,7 +469,7 @@ internal sealed class TableReader
     }
 
     // The state of the staging frame: the non-visual properties, bwMode, the transform and the payloads, with what the readers of those keep beside the model.
-    private void TakeOver(UnknownGraphicFrame staging, Table table)
+    internal static void TakeOver(UnknownGraphicFrame staging, GraphicFrame table, NonVisualPropertiesReader? nonVisual, ShapeTransformTable? transforms)
     {
         if (staging.HasId)
         {
@@ -492,12 +492,12 @@ internal sealed class TableReader
             table.SetBlackWhiteModeFromToken(token);
         }
 
-        _nonVisual?.TransferPreservation(staging, table);
-        _transforms?.Transfer(staging, table);
+        nonVisual?.TransferPreservation(staging, table);
+        transforms?.Transfer(staging, table);
         MovePreserved(staging, table);
     }
 
-    private static void MovePreserved(UnknownGraphicFrame staging, Table table)
+    internal static void MovePreserved(UnknownGraphicFrame staging, GraphicFrame table)
     {
         if (staging.PreservedOrNull is not { Count: > 0 } content)
         {

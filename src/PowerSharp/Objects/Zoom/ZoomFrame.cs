@@ -33,6 +33,11 @@ public abstract class ZoomFrame : GraphicFrame, IPreviewImageOwner
     {
     }
 
+    /// <summary>Gets whether the target slide or section was removed, so that the zoom leads nowhere and shows its stored image (FR-MED-164). Set another target, or remove the zoom.</summary>
+    public bool IsStale => ZoomTargetTracker.IsMissing(TargetNode);
+
+    private protected abstract ModelNode TargetNode { get; }
+
     /// <summary>Gets or sets what the zoom shows.</summary>
     public ZoomImageKind ImageKind
     {

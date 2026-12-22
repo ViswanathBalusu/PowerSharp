@@ -115,6 +115,7 @@ internal static class CustomGeometryWriter
         private readonly PptxXmlWriter _writer;
         private readonly Shape _shape;
         private readonly CustomGeometryRead? _read;
+        private readonly GeometryElementContent _content;
 
         public Walk(ShapeWriteServices services, Shape shape, CustomGeometryRead? read)
         {
@@ -122,6 +123,7 @@ internal static class CustomGeometryWriter
             _writer = services.Writer;
             _shape = shape;
             _read = read;
+            _content = new GeometryElementContent(services, shape, GeometryElementContent.Custom);
         }
 
         public void Write(CustomGeometry geometry)
@@ -151,7 +153,8 @@ internal static class CustomGeometryWriter
 
         private void WriteGuideList(PreservedChildWriter parent, string name, CustomGeometryElement element, CustomGeometryChildren child, IReadOnlyList<GeometryGuide> guides)
         {
-            WriteList(parent, name, element, child, guides, WriteGuide);
+            string list = GeometryElementContent.Custom + "/" + name;
+            WriteList(parent, name, element, child, guides, (guide, _) => WriteGuide(list, guide));
         }
 
         // One list of the geometry: written when the schema requires it, when it is not empty, and, if the geometry was made through the API or the file declared it, also when it is empty.
@@ -186,16 +189,24 @@ internal static class CustomGeometryWriter
             parent.After(counting: true);
         }
 
-        private void WriteGuide(GeometryGuide guide, int index)
+        private void WriteGuide(string list, GeometryGuide guide)
         {
             _writer.StartElement("a", "gd", s_guideOrder);
             _writer.WriteAttribute("name", PresetGeometryWriter.Encode(guide.Name));
             _writer.WriteAttribute("fmla", guide.Formula.Text);
+            _content.WriteGuide(list, guide.Name);
             _writer.EndElement();
+        }
+
+        // The path of an element whose content is kept, when it is still the one that was read at its index.
+        private string? PathOf<T>(string list, string element, int index, T item, IReadOnlyList<T>? read)
+        {
+            return !_content.IsEmpty && read is not null && index < read.Count && Equals(read[index], item) ? GeometryElementContent.At(list, element, index) : null;
         }
 
         private void WriteHandle(AdjustHandle handle, int index)
         {
+            string? path = PathOf(CustomGeometryReader.HandleList, handle is XYHandle ? "ahXY" : "ahPolar", index, handle, _read?.Geometry.Handles);
             switch (handle)
             {
                 case XYHandle xy:
@@ -206,7 +217,7 @@ internal static class CustomGeometryWriter
                     WriteName("gdRefY", xy.GuideY);
                     WriteValue("minY", xy.MinY);
                     WriteValue("maxY", xy.MaxY);
-                    WritePoint("pos", xy.Position);
+                    WritePoints(path, "pos", xy.Position);
                     _writer.EndElement();
                     break;
                 case PolarHandle polar:
@@ -217,7 +228,7 @@ internal static class CustomGeometryWriter
                     WriteName("gdRefAng", polar.GuideAngle);
                     WriteValue("minAng", polar.MinAngle);
                     WriteValue("maxAng", polar.MaxAngle);
-                    WritePoint("pos", polar.Position);
+                    WritePoints(path, "pos", polar.Position);
                     _writer.EndElement();
                     break;
                 default:
@@ -229,7 +240,8 @@ internal static class CustomGeometryWriter
         {
             _writer.StartElement("a", "cxn", s_siteOrder);
             _writer.WriteAttribute("ang", site.Angle.ToString());
-            WritePoint("pos", site.Position);
+            string? path = PathOf(CustomGeometryReader.SiteList, "cxn", index, site, _read?.Geometry.ConnectionSites);
+            WritePoints(path, "pos", site.Position);
             _writer.EndElement();
         }
 
@@ -284,10 +296,13 @@ internal static class CustomGeometryWriter
             List<PreservedPayload> kept = Kept(CustomGeometryElement.Path, index);
             _services.WriteAttributes(kept);
             var commands = new PreservedChildWriter(_services, kept);
-            foreach (PathCommand command in path.Commands)
+            string? list = _content.IsEmpty ? null : GeometryElementContent.At(CustomGeometryReader.PathList, "path", index);
+            IReadOnlyList<PathCommand>? declaredCommands = _read is { } known && index < known.Geometry.Paths.Count ? known.Geometry.Paths[index].Commands : null;
+            for (int i = 0; i < path.Commands.Count; i++)
             {
+                PathCommand command = path.Commands[i];
                 commands.Before(0, counting: true);
-                WriteCommand(command);
+                WriteCommand(command, list is null ? null : PathOf(list, NameOf(command), i, command, declaredCommands));
                 commands.After(counting: true);
             }
 
@@ -295,18 +310,31 @@ internal static class CustomGeometryWriter
             _writer.EndElement();
         }
 
-        private void WriteCommand(PathCommand command)
+        private static string NameOf(PathCommand command)
+        {
+            return command switch
+            {
+                MoveToCommand => "moveTo",
+                LineToCommand => "lnTo",
+                ArcToCommand => "arcTo",
+                QuadraticBezierToCommand => "quadBezTo",
+                CubicBezierToCommand => "cubicBezTo",
+                _ => "close",
+            };
+        }
+
+        private void WriteCommand(PathCommand command, string? path)
         {
             switch (command)
             {
                 case MoveToCommand move:
                     _writer.StartElement("a", "moveTo");
-                    WritePoint("pt", move.Point);
+                    WritePoints(path, "pt", move.Point);
                     _writer.EndElement();
                     break;
                 case LineToCommand line:
                     _writer.StartElement("a", "lnTo");
-                    WritePoint("pt", line.Point);
+                    WritePoints(path, "pt", line.Point);
                     _writer.EndElement();
                     break;
                 case ArcToCommand arc:
@@ -315,23 +343,22 @@ internal static class CustomGeometryWriter
                     _writer.WriteAttribute("hR", arc.HeightRadius.ToString());
                     _writer.WriteAttribute("stAng", arc.StartAngle.ToString());
                     _writer.WriteAttribute("swAng", arc.SwingAngle.ToString());
+                    _content.WriteLeaf(path);
                     _writer.EndElement();
                     break;
                 case QuadraticBezierToCommand quad:
                     _writer.StartElement("a", "quadBezTo");
-                    WritePoint("pt", quad.Control);
-                    WritePoint("pt", quad.End);
+                    WritePoints(path, "pt", quad.Control, quad.End);
                     _writer.EndElement();
                     break;
                 case CubicBezierToCommand cubic:
                     _writer.StartElement("a", "cubicBezTo");
-                    WritePoint("pt", cubic.Control1);
-                    WritePoint("pt", cubic.Control2);
-                    WritePoint("pt", cubic.End);
+                    WritePoints(path, "pt", cubic.Control1, cubic.Control2, cubic.End);
                     _writer.EndElement();
                     break;
                 case CloseCommand:
                     _writer.StartElement("a", "close");
+                    _content.WriteLeaf(path);
                     _writer.EndElement();
                     break;
                 default:
@@ -339,12 +366,20 @@ internal static class CustomGeometryWriter
             }
         }
 
-        private void WritePoint(string element, GeometryPoint point)
+        // The points of an element, with what was kept for the element and for each of them.
+        private void WritePoints(string? path, string element, params ReadOnlySpan<GeometryPoint> points)
         {
-            _writer.StartElement("a", element, s_pointOrder);
-            _writer.WriteAttribute("x", point.X.ToString());
-            _writer.WriteAttribute("y", point.Y.ToString());
-            _writer.EndElement();
+            _content.WriteAttributes(path);
+            _content.WriteChildren(path, 0, isLast: false);
+            for (int i = 0; i < points.Length; i++)
+            {
+                _writer.StartElement("a", element, s_pointOrder);
+                _writer.WriteAttribute("x", points[i].X.ToString());
+                _writer.WriteAttribute("y", points[i].Y.ToString());
+                _content.WriteLeaf(path is null ? null : GeometryElementContent.At(path, element, i));
+                _writer.EndElement();
+                _content.WriteChildren(path, i + 1, isLast: i == points.Length - 1);
+            }
         }
 
         private void WriteName(string attribute, string? name)

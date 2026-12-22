@@ -106,6 +106,9 @@ internal sealed class PartPlan
     /// <summary>Gets the main part, the first target of the package relationships that is a presentation part.</summary>
     public PartName MainPart { get; }
 
+    /// <summary>Gets the conformance class of the package, which decides the relationship types in its relationships parts.</summary>
+    public OoxmlConformance Conformance { get; private init; }
+
     /// <summary>Gets the decision for every entry of the archive: copied verbatim from the source or written from the model.</summary>
     public DirtyPartPlan Dirty { get; }
 
@@ -206,7 +209,10 @@ internal sealed class PartPlan
 
         DirtyPartPlan dirty = DirtyPartPlanner.Plan(source, planned, package, options);
         ImmutableArray<ZipEntryPlan> order = ZipEntryOrderer.Order(mainPart, TargetsOf(package), !package.IsEmpty, ordering);
-        return new PartPlan(keptEntries, kept, dropped.ToImmutable(), droppedRelationships.ToImmutable(), package, mainPart, dirty, order);
+        return new PartPlan(keptEntries, kept, dropped.ToImmutable(), droppedRelationships.ToImmutable(), package, mainPart, dirty, order)
+        {
+            Conformance = options.Conformance == OoxmlConformance.AsLoaded ? source?.Conformance ?? OoxmlConformance.Transitional : options.Conformance,
+        };
     }
 
     // Drops the internal relationships that lead to a part that is not a candidate; the relative order of the others is kept.

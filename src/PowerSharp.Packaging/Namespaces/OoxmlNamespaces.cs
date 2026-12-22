@@ -4,6 +4,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using PowerSharp.Packaging.Opc;
 
 namespace PowerSharp.Packaging.Namespaces;
 
@@ -64,6 +65,7 @@ public static class OoxmlNamespaces
     private const string TransitionalExtendedPropertiesName = "extended-properties";
     private const string StrictCustomPropertiesName = "customProperties";
     private const string TransitionalCustomPropertiesName = "custom-properties";
+    private const string MisplacedThumbnailName = "metadata/thumbnail";
 
     private static readonly OoxmlNamespacePair[] s_pairs =
     [
@@ -134,7 +136,8 @@ public static class OoxmlNamespaces
 
     /// <summary>
     /// Maps a Strict relationship type of the Office document vocabulary to its Transitional counterpart (FR-PKG-302): the Strict prefix becomes the
-    /// Transitional prefix and the name is kept, apart from <c>extendedProperties</c> and <c>customProperties</c>.
+    /// Transitional prefix and the name is kept, apart from <c>extendedProperties</c> and <c>customProperties</c>. <c>metadata/thumbnail</c>, which PowerPoint
+    /// writes with the Strict prefix, becomes the OPC type of the thumbnail.
     /// </summary>
     /// <param name="relationshipType">The relationship type.</param>
     /// <returns>The Transitional type, or <paramref name="relationshipType"/> itself (the same instance) when it is not a Strict type of the Office document vocabulary, has no name after the prefix, or is an OPC type.</returns>
@@ -152,6 +155,12 @@ public static class OoxmlNamespaces
         if (name.SequenceEqual(StrictExtendedPropertiesName))
         {
             return TransitionalRelationshipTypePrefix + TransitionalExtendedPropertiesName;
+        }
+
+        // PowerPoint 16.0 writes the thumbnail relationship of a Strict package with the Strict Office prefix; the type itself is one of the OPC.
+        if (name.SequenceEqual(MisplacedThumbnailName))
+        {
+            return PackageThumbnail.RelationshipType;
         }
 
         return name.SequenceEqual(StrictCustomPropertiesName)

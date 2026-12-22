@@ -43,7 +43,6 @@ public sealed class ApplyDeterminismTests
         [
             .. CorpusApi.Query("format:pptx and not malformed and not hostile")
                 .Where(static f => f.IsCached && f.Id.StartsWith("team-authored/", StringComparison.Ordinal))
-                .Where(static f => !f.ManualTags.Contains("conformance-form:strict")) // an edited Strict file cannot be saved yet (T21.07.01)
                 .Select(static f => (f.Id, f.ReadAllBytes())),
         ];
         if (inputs.Length == 0)

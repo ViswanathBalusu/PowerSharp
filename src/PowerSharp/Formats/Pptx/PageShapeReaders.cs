@@ -9,6 +9,7 @@ using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Formats.Pptx.SmartArt;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
@@ -16,6 +17,7 @@ using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 using PowerSharp.Themes;
 
@@ -56,6 +58,9 @@ internal sealed class PageShapeReaders
         static readers => readers.Pictures.Register(readers.Seams),
         static readers => readers.Tables.Register(readers.Seams),
         static readers => readers.Ink.Register(readers.Seams),
+        static readers => readers.Zooms.Register(readers.Seams),
+        static readers => readers.Ole.Register(readers.Seams),
+        static readers => readers.SmartArt.Register(readers.Seams),
     ];
 
     private readonly IHyperlinkReadHost _hyperlinks;
@@ -69,8 +74,16 @@ internal sealed class PageShapeReaders
     /// <param name="hyperlinks">What resolves the hyperlink relationships of the part.</param>
     /// <param name="contentParts">What resolves the relationship of a <c>p:contentPart</c>, or <see langword="null"/> to keep every content part as it is in the file.</param>
     /// <param name="inkParts">What opens an ink part that <paramref name="contentParts"/> found, or <see langword="null"/> to model no ink.</param>
+    /// <param name="objects">The presentation and the parts that zooms, embedded objects and controls refer to, or <see langword="null"/> to keep them as they are in the file.</param>
+    /// <param name="diagrams">The parts of the SmartArt diagrams of the part, or <see langword="null"/> to keep every diagram as it is in the file.</param>
     /// <exception cref="ArgumentNullException"><paramref name="blips"/> or <paramref name="hyperlinks"/> is <see langword="null"/>.</exception>
-    public PageShapeReaders(IBlipReadHost blips, IHyperlinkReadHost hyperlinks, ContentPartResolver? contentParts = null, InkPartOpener? inkParts = null)
+    public PageShapeReaders(
+        IBlipReadHost blips,
+        IHyperlinkReadHost hyperlinks,
+        ContentPartResolver? contentParts = null,
+        InkPartOpener? inkParts = null,
+        ObjectReadBindings? objects = null,
+        DiagramPartResolver? diagrams = null)
     {
         ArgumentNullException.ThrowIfNull(blips);
         ArgumentNullException.ThrowIfNull(hyperlinks);
@@ -81,6 +94,10 @@ internal sealed class PageShapeReaders
         Pictures = new PicReader(NonVisual, blips);
         Tables = new TableReader(blips, NonVisual, Transforms) { TextBodyReader = new CellTextBodyMapping(hyperlinks, listStyleReader: _listStyles, imageReadHost: blips).Read };
         Ink = new InkContentPartMapping(NonVisual, contentParts ?? (static _ => null), inkParts ?? (static _ => null));
+        Zooms = new ZoomMapping(NonVisual, Transforms, blips, objects);
+        Ole = new OleObjectReader(NonVisual, Transforms, blips, objects);
+        Controls = new ActiveXControlMapping(blips, objects);
+        SmartArt = new SmartArtFrameReader(NonVisual, Transforms, diagrams);
         State = new ShapeReadState { NonVisual = NonVisual, Transforms = Transforms, Geometries = Geometries, Carried = new CarriedShapes() };
         foreach (Action<PageShapeReaders> register in s_registrations)
         {
@@ -111,6 +128,18 @@ internal sealed class PageShapeReaders
 
     /// <summary>Gets the mapping of ink, which the writers use too, because it keeps what the model cannot hold of an ink part.</summary>
     public InkContentPartMapping Ink { get; }
+
+    /// <summary>Gets the mapping of slide and section zooms, which the writers use too.</summary>
+    public ZoomMapping Zooms { get; }
+
+    /// <summary>Gets the reader of embedded and linked objects, which the writers use too.</summary>
+    public OleObjectReader Ole { get; }
+
+    /// <summary>Gets the mapping of the controls of the page, which the writers use too.</summary>
+    public ActiveXControlMapping Controls { get; }
+
+    /// <summary>Gets the reader of SmartArt frames, which the writers use too.</summary>
+    public SmartArtFrameReader SmartArt { get; }
 
     /// <summary>Gets what the readers keep beside the model for the save of the part.</summary>
     public ShapeReadState State { get; }
@@ -223,6 +252,9 @@ internal sealed class PageShapeReaders
         Geometries.CopyRead(from, to, target.Geometries);
         Pictures.CopyPreservation(from, to, target.Pictures);
         Ink.CopyPreservation(from, to, target.Ink);
+        Zooms.CopyPreservation(from, to, target.Zooms);
+        Ole.CopyPreservation(from, to, target.Ole);
+        SmartArt.CopyPreservation(from, to, target.SmartArt);
     }
 
     /// <summary>Completes the shapes of a page once its part was read to the end (see the remarks of the class). A second call does nothing new.</summary>
@@ -231,6 +263,9 @@ internal sealed class PageShapeReaders
     {
         ArgumentNullException.ThrowIfNull(page);
         Tables.CompleteFrames();
+        Zooms.CompleteFrames();
+        Ole.CompleteFrames();
+        SmartArt.CompleteFrames();
         Presentation presentation = page.HomePresentation;
         foreach (Shape shape in page.Shapes.Descendants())
         {
@@ -257,6 +292,9 @@ internal sealed class PageShapeReaders
             {
                 case Table table:
                     RegisterHolders(presentation, table);
+                    break;
+                case SmartArtFrame { Diagram: { } diagram }:
+                    RegisterHolders(presentation, diagram);
                     break;
                 case AutoShape { TextBody: { } body }:
                     RegisterHolders(presentation, body);
@@ -299,6 +337,79 @@ internal sealed class PageShapeReaders
                     RegisterHolders(presentation, body);
                 }
             }
+        }
+    }
+
+    private static void RegisterHolders(Presentation presentation, SmartArtDiagram diagram)
+    {
+        SmartArtDataModel data = diagram.Data;
+        Register(presentation, data);
+        Register(presentation, data.PointList);
+        Register(presentation, data.ConnectionList);
+        Register(presentation, data.Background.Area);
+        Register(presentation, data.Background.Whole);
+        foreach (SmartArtPoint point in data.Points)
+        {
+            Register(presentation, point);
+            RegisterHolders(presentation, point.ShapeProperties);
+            if (point.PropertySet is { } set)
+            {
+                Register(presentation, set);
+                if (set.Style is { } style)
+                {
+                    Register(presentation, style);
+                }
+
+                if (set.LayoutVariables is { } variables)
+                {
+                    Register(presentation, variables);
+                    foreach (PointLayoutVariable variable in variables.Variables)
+                    {
+                        Register(presentation, variable);
+                    }
+                }
+            }
+
+            if (point.TextBody is { } text)
+            {
+                RegisterHolders(presentation, text);
+            }
+        }
+
+        foreach (SmartArtConnection connection in data.Connections)
+        {
+            Register(presentation, connection);
+        }
+
+        if (diagram.Drawing is not { } drawing)
+        {
+            return;
+        }
+
+        Register(presentation, drawing);
+        Register(presentation, drawing.GroupPropertiesNode);
+        foreach (SmartArtDrawingShape shape in drawing.Shapes)
+        {
+            Register(presentation, shape);
+            RegisterHolders(presentation, shape.Properties);
+            if (shape.Style is { } style)
+            {
+                Register(presentation, style);
+            }
+
+            if (shape.Text is { } text)
+            {
+                RegisterHolders(presentation, text);
+            }
+        }
+    }
+
+    private static void RegisterHolders(Presentation presentation, SmartArtShapeProperties? properties)
+    {
+        if (properties is not null)
+        {
+            Register(presentation, properties);
+            Register(presentation, properties.Format);
         }
     }
 

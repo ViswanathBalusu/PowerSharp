@@ -488,10 +488,11 @@ internal static class TextBodyWriter
             gaps.ChildWritten();
         }
 
-        if (field.CachedText.Length > 0 || context.Details.WasPresent(field))
+        string text = context.Emitter?.FieldText?.Invoke(field) ?? field.CachedText;
+        if (text.Length > 0 || context.Details.WasPresent(field))
         {
             gaps.BeforeChild();
-            WriteText(context, field.CachedText);
+            WriteText(context, text);
             gaps.ChildWritten();
         }
 

@@ -9,7 +9,9 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
+using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
@@ -205,7 +207,9 @@ internal sealed class CanonicalNodeWriter : IDisposable
         }
 
         OperationScope scope = _scope = new OperationScope(_owner.Limits, new DiagnosticsReporter(DiagnosticsSinks.Null));
-        PageShapeTreeWriter shapes = new PageShapeWriters(ImageHost.Instance, TextBodyWriter.CanonicalHyperlinkHost.Instance, _readers, isCanonical: true).ShapeTree;
+        var writers = new PageShapeWriters(ImageHost.Instance, TextBodyWriter.CanonicalHyperlinkHost.Instance, _readers, isCanonical: true);
+        writers.Seams.CustomData = WriteCustomData;
+        PageShapeTreeWriter shapes = writers.ShapeTree;
         _writer = new PptxXmlWriter(_output, scope, PartName);
         var emitter = new PreservedXmlEmitter(scope, readContext: null, PartName);
         _session = new PageWriteSession(
@@ -222,6 +226,21 @@ internal sealed class CanonicalNodeWriter : IDisposable
         shapes.RegisterNamespaces(namespaces, tree);
         emitter.StartRoot(_writer, PptxNames.SpTree, namespaces);
         return _session;
+    }
+
+    // The items and the tags themselves instead of relationships.
+    private static bool WriteCustomData(ShapeWriteServices services, Shape shape)
+    {
+        if (shape.ExistingCustomData is not { IsEmpty: false } data)
+        {
+            return false;
+        }
+
+        var links = new CustomerDataLinks(
+            [.. data.Parts.Select(static part => part.ItemId.ToString("D"))],
+            data.Tags.Count == 0 ? null : string.Concat(data.Tags.Select(static tag => FormattableString.Invariant($"{tag.Name.Length}:{tag.Name}{tag.Value.Length}:{tag.Value}"))));
+        CustomerDataMapper.Write(services.Writer, links);
+        return true;
     }
 
     // Names each relationship by what it leads to; nothing is added to a part.

@@ -42,6 +42,9 @@ public sealed class SummaryZoomItem : ModelNode, IPreviewImageOwner
         }
     }
 
+    /// <summary>Gets whether the target section was removed (FR-MED-164).</summary>
+    public bool IsStale => ZoomTargetTracker.IsMissing(_target);
+
     /// <summary>Gets or sets the title.</summary>
     public string? Title
     {

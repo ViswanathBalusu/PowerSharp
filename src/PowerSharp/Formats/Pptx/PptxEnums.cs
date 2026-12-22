@@ -64,3 +64,14 @@ public enum MacroPolicy
     /// <summary>Fail the save with an <see cref="System.InvalidOperationException"/> and write nothing.</summary>
     Fail = 1,
 }
+
+/// <summary>What a save as Strict does with content that only the Transitional class can hold (FR-PPTX-184), such as VML drawings. The value of <see cref="PptxSaveOptions.StrictContent"/>.</summary>
+/// <remarks>The names and values are stable.</remarks>
+public enum StrictContentPolicy
+{
+    /// <summary>Drop the content and report <c>PS2116</c> (the default).</summary>
+    DropWithWarning = 0,
+
+    /// <summary>Fail the save with a <see cref="PowerSharp.Primitives.Diagnostics.FeatureNotSupportedException"/> that carries <c>PS2116</c>, and write nothing.</summary>
+    Fail = 1,
+}

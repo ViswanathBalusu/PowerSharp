@@ -1924,7 +1924,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.29.01 — Customer data on shapes
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T07.17.05, T21.22.02
 - Spec: FR-DOM-203, SR-DOM-010, SR-DOM-072

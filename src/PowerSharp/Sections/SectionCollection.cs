@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Diagnostics;
+using PowerSharp.Objects;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -410,6 +411,7 @@ public sealed class SectionCollection : ModelCollection<Section>
         if (!IsUndoing)
         {
             _index.Recompute(0);
+            _ = ZoomTargetTracker.OnTargetRemoved(_presentation, item);
         }
     }
 

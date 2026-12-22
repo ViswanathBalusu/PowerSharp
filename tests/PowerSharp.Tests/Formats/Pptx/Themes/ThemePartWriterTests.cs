@@ -173,6 +173,50 @@ public sealed class ThemePartWriterTests
 
     // ---- round trips of the reader fixtures --------------------------------------------------------------------------------------------
 
+    // Every element of a theme that has no node of its own (T21.23.03).
+    [TestMethod]
+    [DataRow("themeElements")]
+    [DataRow("dk1")]
+    [DataRow("folHlink")]
+    [DataRow("latin")]
+    [DataRow("ea")]
+    [DataRow("cs")]
+    [DataRow("font")]
+    [DataRow("fillStyleLst")]
+    [DataRow("lnStyleLst")]
+    [DataRow("effectStyleLst")]
+    [DataRow("bgFillStyleLst")]
+    [DataRow("extraClrSchemeLst")]
+    [DataRow("custClr")]
+    public void Write_UnknownContentOfAnElementWithoutANode_IsWrittenBackIntoIt(string localName)
+    {
+        const string X = "urn:example:theme-content";
+        XElement root = XDocument.Parse(ThemePartReaderTests.FullTheme).Root!;
+        XElement[] elements = [.. root.Descendants(XName.Get(localName, A)).Where(static element => !element.Ancestors().Any(static parent => parent.Name.LocalName is "extLst" or "objectDefaults" or "ln"))];
+        Assert.IsNotEmpty(elements);
+        for (int i = 0; i < elements.Length; i++)
+        {
+            elements[i].SetAttributeValue(XName.Get("mark", X), i);
+            if (localName is "latin" or "ea" or "cs" or "font")
+            {
+                elements[i].Add(new XElement(XName.Get("child", X), new XAttribute("n", i)));
+            }
+        }
+
+        _ = RoundTrip(root.ToString(System.Xml.Linq.SaveOptions.DisableFormatting));
+    }
+
+    [TestMethod]
+    public void Write_CustomColorsAfterOneWithoutAColor_KeepTheirOwnContent()
+    {
+        const string Kept = "<a:custClr name=\"B\" x:mark=\"2\"><a:srgbClr val=\"010203\"/></a:custClr>";
+        const string Lists = "<a:objectDefaults/><a:extraClrSchemeLst/>";
+
+        _ = RoundTrip(
+            ThemePartReaderTests.MinimalTheme(after: Lists + "<a:custClrLst><a:custClr name=\"A\" x:mark=\"1\"/>" + Kept + "</a:custClrLst>"),
+            ThemePartReaderTests.MinimalTheme(after: Lists + "<a:custClrLst>" + Kept + "</a:custClrLst>"));
+    }
+
     [TestMethod]
     public void Write_FullTheme_RoundTripsAfterCanonicalization()
     {

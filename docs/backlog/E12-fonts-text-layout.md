@@ -1237,7 +1237,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.18.02 — Embedded font list and kinsoku mapping
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.18.01
 - Spec: SR-LYT-001..004, SR-LYT-007, SR-LYT-009..013, SR-LYT-016

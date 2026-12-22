@@ -14,7 +14,7 @@ namespace PowerSharp;
 /// <remarks>
 /// <para>
 /// <see cref="PowerSharp.Presentation.CustomData"/> and <c>SlideBase.CustomData</c> give the customer data of the presentation and of every
-/// page kind; the shapes get theirs from chapter 09. Each owner has exactly one, which it creates when it is first read and keeps
+/// page kind, <see cref="Shapes.Shape.CustomData"/> those of a shape. Each owner has exactly one, which it creates when it is first read and keeps
 /// for its whole life, so reading the customer data of an owner never returns <see langword="null"/> and an owner that nobody asks
 /// costs nothing.
 /// </para>
@@ -37,9 +37,15 @@ public sealed class CustomData : ModelNode, ICustomXmlReferrer
     /// <param name="home">The presentation the owner belongs to, whose custom XML parts the list may refer to.</param>
     /// <exception cref="ArgumentNullException"><paramref name="home"/> is <see langword="null"/>.</exception>
     internal CustomData(Presentation home)
+        : this()
     {
         ArgumentNullException.ThrowIfNull(home);
         HomePresentation = home;
+    }
+
+    /// <summary>Initializes empty customer data of a shape that is in no presentation yet; <see cref="Join"/> names the presentation.</summary>
+    internal CustomData()
+    {
         _partsView = new ReadOnlyCollection<CustomXmlPart>(_parts);
         Tags = Adopt(new TagCollection());
     }
@@ -55,8 +61,8 @@ public sealed class CustomData : ModelNode, ICustomXmlReferrer
     /// </summary>
     public IReadOnlyList<CustomXmlPart> Parts => _partsView;
 
-    /// <summary>Gets the presentation whose custom XML parts this list may refer to.</summary>
-    internal Presentation HomePresentation { get; }
+    /// <summary>Gets the presentation whose custom XML parts this list may refer to, or <see langword="null"/> for a shape that was never in one.</summary>
+    internal Presentation? HomePresentation { get; private set; }
 
     /// <summary>Gets a value indicating whether the customer data hold no part reference and no tag, so that nothing is written (SR-DOM-072).</summary>
     internal bool IsEmpty => _parts.Count == 0 && Tags.Count == 0;
@@ -81,7 +87,7 @@ public sealed class CustomData : ModelNode, ICustomXmlReferrer
     public void AddPart(CustomXmlPart part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        if (!ReferenceEquals(part.Presentation, HomePresentation))
+        if (HomePresentation is null || !ReferenceEquals(part.Presentation, HomePresentation))
         {
             throw new ArgumentException(
                 "The custom XML part is not in the custom XML parts of the presentation that " + OwnerName
@@ -89,11 +95,13 @@ public sealed class CustomData : ModelNode, ICustomXmlReferrer
                 nameof(part));
         }
 
-        if (!part.AddReference(this))
+        if (_parts.Contains(part))
         {
             return;
         }
 
+        _ = part.AddReference(this);
+        ModelJournal.ListChanging(this, _parts);
         _parts.Add(part);
         OnChanged(ChangeKind.Property);
     }
@@ -109,11 +117,13 @@ public sealed class CustomData : ModelNode, ICustomXmlReferrer
     public bool RemovePart(CustomXmlPart part)
     {
         ArgumentNullException.ThrowIfNull(part);
-        if (!part.ReleaseReference(this))
+        if (!_parts.Contains(part))
         {
             return false;
         }
 
+        _ = part.ReleaseReference(this);
+        ModelJournal.ListChanging(this, _parts);
         _ = _parts.Remove(part);
         OnChanged(ChangeKind.Property);
         return true;
@@ -126,9 +136,53 @@ public sealed class CustomData : ModelNode, ICustomXmlReferrer
     /// <param name="part">The removed part.</param>
     void ICustomXmlReferrer.OnCustomXmlPartRemoved(CustomXmlPart part)
     {
-        if (_parts.Remove(part))
+        if (_parts.Contains(part))
         {
+            ModelJournal.ListChanging(this, _parts);
+            _ = _parts.Remove(part);
             OnChanged(ChangeKind.Property);
+        }
+    }
+
+    /// <summary>Takes over the tags and the part references of the customer data of a shape for a copy of it that is in no tree yet; <see cref="Join"/> registers the references.</summary>
+    /// <param name="source">The customer data of the original.</param>
+    internal void CopyFrom(CustomData source)
+    {
+        foreach (Tag tag in source.Tags)
+        {
+            _ = Tags.AddLoaded(tag.Name, tag.Value, null);
+        }
+
+        _parts.AddRange(source._parts);
+        HomePresentation = source.HomePresentation;
+    }
+
+    /// <summary>
+    /// Registers the part references of a shape that joined a presentation, and drops those to parts that the presentation does not hold: it is another one, or they were removed while the shape was out
+    /// of its tree.
+    /// </summary>
+    /// <param name="home">The presentation.</param>
+    internal void Join(Presentation home)
+    {
+        HomePresentation = home;
+        if (_parts.Exists(part => !ReferenceEquals(part.Presentation, home)))
+        {
+            ModelJournal.ListChanging(this, _parts, recorded: false);
+            _ = _parts.RemoveAll(part => !ReferenceEquals(part.Presentation, home));
+        }
+
+        foreach (CustomXmlPart part in _parts)
+        {
+            _ = part.AddReference(this);
+        }
+    }
+
+    /// <summary>Releases the part references of a shape that left its tree (FR-DOM-206). The list stays, so that the shape has it again when it comes back.</summary>
+    internal void Leave()
+    {
+        foreach (CustomXmlPart part in _parts)
+        {
+            _ = part.ReleaseReference(this);
         }
     }
 }

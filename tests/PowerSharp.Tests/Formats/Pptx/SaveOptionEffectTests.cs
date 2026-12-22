@@ -66,7 +66,6 @@ public sealed class SaveOptionEffectTests
     public void Save_SelectedSlides_HoldsNothingOfAnOmittedSlide(bool isLoaded)
     {
         using Presentation presentation = Deck(isLoaded);
-        _ = Save(presentation, new SaveOptions());
         long version = presentation.Version;
 
         byte[] saved = Save(presentation, new SaveOptions { Slides = [presentation.Slides[1], presentation.Slides[2]], Statistics = StatisticsPolicy.Preserve });
@@ -106,6 +105,44 @@ public sealed class SaveOptionEffectTests
         CollectionAssert.Contains(Names(saved), "docProps/thumbnail.jpeg");
         using Presentation again = Load(saved);
         Assert.AreEqual(Secret, TextOf(again.Slides.Single()));
+    }
+
+    [TestMethod]
+    [Requirement("FR-ARC-070")]
+    [DataRow("new")]
+    [DataRow("loaded")]
+    [DataRow("default template")]
+    [DataRow("modern comments and handouts")]
+    public void Save_WithAnyOption_LeavesTheVersionOfThePresentation(string deck)
+    {
+        SaveOptions[] options =
+        [
+            new SaveOptions(),
+            new SaveOptions { Statistics = StatisticsPolicy.Always },
+            new SaveOptions { Statistics = StatisticsPolicy.UpdateIfModified },
+            new SaveOptions { Pptx = new PptxSaveOptions { ForceRewrite = true } },
+            new SaveOptions { Pptx = new PptxSaveOptions { Conformance = OoxmlConformance.Strict } },
+            new SaveOptions { Pptx = new PptxSaveOptions { PartNaming = PartNamingPolicy.Normalize } },
+        ];
+        for (int i = 0; i < options.Length; i++)
+        {
+            using Presentation presentation = deck == "default template" ? Presentation.Create() : Deck(deck == "loaded");
+            if (deck == "modern comments and handouts")
+            {
+                // Converting comments of the other storage is a change that a save has to make (FR-DOM-170).
+                presentation.CommentStorage = CommentStorage.Modern;
+                _ = CommentStorageConverter.Convert(presentation, CommentStorage.Modern);
+                _ = presentation.SetHandoutMaster(new HandoutMaster(presentation));
+            }
+
+            long version = presentation.Version;
+            var changes = new List<string>();
+            presentation.VersionStamp.Changed += change => changes.Add(change + Environment.StackTrace);
+
+            _ = Save(presentation, options[i]);
+
+            Assert.AreEqual(version, presentation.Version, i + ": " + string.Join('\n', changes));
+        }
     }
 
     [TestMethod]

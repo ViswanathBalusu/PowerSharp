@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using PowerSharp.Formats.Pptx.Fonts;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Text;
@@ -189,6 +190,7 @@ internal sealed class PresentationPartWriter
     private readonly PresentationPartRelationships _relationships;
     private readonly OoxmlConformance _conformance;
     private readonly IReadOnlyDictionary<ModelNode, ExtensionListLayout>? _extensionLists;
+    private readonly EmbeddedFontListPlan? _fonts;
     private readonly McePartContext? _readContext;
     private readonly PptxElementHandlerTable _handlers;
     private readonly PptxExtensionTable _extensionTable;
@@ -207,6 +209,7 @@ internal sealed class PresentationPartWriter
     /// <param name="handlers">The element hand-off table; <see cref="PptxElementHandlers.Default"/> when <see langword="null"/>.</param>
     /// <param name="extensions">The extension table; <see cref="PptxExtensions.Default"/> when <see langword="null"/>.</param>
     /// <param name="subset">The plan of a save of selected slides (<see cref="SlideSubsetPlanner.Plan"/>, FR-PPTX-009), or <see langword="null"/> to write every slide; it must be the plan that <see cref="PlanRelationships"/> was given.</param>
+    /// <param name="fonts">The plan of the parts of new embedded fonts, or <see langword="null"/> when there are none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="relationships"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="conformance"/> is <see cref="OoxmlConformance.AsLoaded"/> or not a member.</exception>
     /// <exception cref="ArgumentException"><paramref name="subset"/> is a plan for another presentation.</exception>
@@ -218,7 +221,8 @@ internal sealed class PresentationPartWriter
         McePartContext? readContext = null,
         PptxElementHandlerTable? handlers = null,
         PptxExtensionTable? extensions = null,
-        SlideSubsetPlan? subset = null)
+        SlideSubsetPlan? subset = null,
+        EmbeddedFontListPlan? fonts = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(relationships);
@@ -236,6 +240,7 @@ internal sealed class PresentationPartWriter
         _relationships = relationships;
         _conformance = conformance;
         _extensionLists = extensionLists;
+        _fonts = fonts;
         _readContext = readContext;
         _handlers = handlers ?? PptxElementHandlers.Default;
         _extensionTable = extensions ?? PptxExtensions.Default;
@@ -520,7 +525,7 @@ internal sealed class PresentationPartWriter
     private void UseNamespaces(NamespaceOrder namespaces)
     {
         bool relationships = _presentation.Masters.Count > 0 || _presentation.NotesMaster is not null || _presentation.HandoutMaster is not null
-            || WrittenSlideCount() > 0 || _relationships.CustomerData is { HasContent: true } || HasRowWriter(PptxNames.EmbeddedFontLst);
+            || WrittenSlideCount() > 0 || _relationships.CustomerData is { HasContent: true } || HasRowWriter(PptxNames.EmbeddedFontLst) || !_presentation.Fonts.IsAsRead;
         foreach (PlannedCustomShow planned in _shows)
         {
             relationships |= planned.Slides.Length > 0;
@@ -616,7 +621,8 @@ internal sealed class PresentationPartWriter
         return slot switch
         {
             SlotCustomerData => _relationships.CustomerData is { HasContent: true },
-            SlotEmbeddedFonts or SlotDefaultTextStyle or SlotModifyVerifier => HasRowWriter(ElementOf(slot)),
+            SlotEmbeddedFonts => !_presentation.Fonts.IsAsRead || HasRowWriter(ElementOf(slot)),
+            SlotDefaultTextStyle or SlotModifyVerifier => HasRowWriter(ElementOf(slot)),
             _ => false,
         };
     }
@@ -697,6 +703,10 @@ internal sealed class PresentationPartWriter
                 else if (slot == SlotDefaultTextStyle)
                 {
                     DefaultTextStyleMapper.Write(writer, _presentation, emitter);
+                }
+                else if (slot == SlotEmbeddedFonts)
+                {
+                    EmbeddedFontListMapper.Write(writer, _presentation.Fonts, _relationships, _fonts);
                 }
 
                 break;

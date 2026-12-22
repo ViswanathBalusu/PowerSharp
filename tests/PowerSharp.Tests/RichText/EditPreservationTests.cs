@@ -28,7 +28,7 @@ public sealed class EditPreservationTests
 
     private static readonly string s_rich =
         P("<a:pPr marL=\"381000\" lvl=\"1\"/>", R("Hello ", "b=\"1\""), Unknown, "<a:endParaRPr sz=\"1200\"/>")
-        + P(Linked, R(" x"), "<a:br/>", "<a:fld id=\"{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}\" type=\"slidenum\"><a:rPr/><a:t>7</a:t></a:fld>")
+        + P(Linked, R(" x"), "<a:br/>", "<a:fld id=\"{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}\" type=\"slidenum\"><a:rPr/><a:t>1</a:t></a:fld>")
         + P(R("m ", "b=\"1\""), Alternate, R(" end", "i=\"1\""))
         + P("<a:endParaRPr sz=\"1300\"/>");
 

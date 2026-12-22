@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Xml;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
 
@@ -48,10 +49,11 @@ internal static class RelationshipPartWriter
     /// <param name="relationships">The relationships to write, in any order; they are written in the order of <see cref="Compare"/>.</param>
     /// <param name="source">The part that owns the relationships, or <see langword="null"/> for the package relationships.</param>
     /// <param name="output">The stream that receives the part. The method does not close it.</param>
+    /// <param name="conformance">The conformance class of the package; it decides the form of the Office relationship types (SR-PPTX-004).</param>
     /// <returns><see langword="true"/> when a part was written; <see langword="false"/> when there are no relationships, so the part is not to be written (FR-PKG-161).</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>, or <paramref name="relationships"/> holds <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="output"/> cannot be written, or a value has a character that XML forbids.</exception>
-    public static bool Write(IEnumerable<Relationship> relationships, PartName? source, Stream output)
+    public static bool Write(IEnumerable<Relationship> relationships, PartName? source, Stream output, OoxmlConformance conformance = OoxmlConformance.Transitional)
     {
         ArgumentNullException.ThrowIfNull(relationships);
         ArgumentNullException.ThrowIfNull(output);
@@ -67,7 +69,7 @@ internal static class RelationshipPartWriter
         {
             writer.WriteStartElement("Relationship", RelationshipsReader.Namespace);
             writer.WriteAttributeString("Id", relationship.Id);
-            writer.WriteAttributeString("Type", relationship.Type);
+            writer.WriteAttributeString("Type", conformance == OoxmlConformance.Strict ? OoxmlNamespaces.ToStrictRelationshipType(relationship.Type) : OoxmlNamespaces.ToTransitionalRelationshipType(relationship.Type));
             writer.WriteAttributeString("Target", GetTarget(relationship, source));
             if (relationship.TargetMode == TargetMode.External)
             {

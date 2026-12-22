@@ -486,7 +486,7 @@ internal static class DirtyPartPlanner
             foreach (Relationship relationship in planned)
             {
                 if (!byId.Remove(relationship.Id, out Relationship? before)
-                    || !string.Equals(before.Type, relationship.Type, StringComparison.Ordinal)
+                    || !string.Equals(StrictNameTranslator.TranslateRelationshipType(before.Type), StrictNameTranslator.TranslateRelationshipType(relationship.Type), StringComparison.Ordinal)
                     || before.TargetMode != relationship.TargetMode)
                 {
                     return RewriteReason.RelationshipsChanged;

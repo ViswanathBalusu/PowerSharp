@@ -78,6 +78,9 @@ public sealed record PptxSaveOptions
     /// </summary>
     public MacroPolicy Macros { get; init; } = MacroPolicy.DropWithWarning;
 
+    /// <summary>Gets what a save as <see cref="OoxmlConformance.Strict"/> does with content that Strict cannot hold (FR-PPTX-184). The default is <see cref="StrictContentPolicy.DropWithWarning"/>.</summary>
+    public StrictContentPolicy StrictContent { get; init; } = StrictContentPolicy.DropWithWarning;
+
     /// <summary>
     /// Gets the modification time that every ZIP entry carries (FR-PPTX-066). The default is 1980-01-01 00:00:00, as Office writes, so that saving
     /// the same presentation twice gives the same bytes. The kind is ignored, and the value must lie in the range of an MS-DOS date, 1980 to 2107;
@@ -99,6 +102,7 @@ public sealed record PptxSaveOptions
         RequireDefined(PartNaming, nameof(PartNaming));
         RequireDefined(ImageDeduplication, nameof(ImageDeduplication));
         RequireDefined(Macros, nameof(Macros));
+        RequireDefined(StrictContent, nameof(StrictContent));
         PictureCompression?.Validate();
 
         if (ZipTimestamp < ZipWriteOptions.MinEntryTimestamp || ZipTimestamp >= ZipWriteOptions.MaxEntryTimestamp.AddSeconds(2))

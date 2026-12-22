@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Xml;
@@ -63,7 +64,8 @@ namespace PowerSharp.Formats.Pptx.Themes;
 /// </list>
 /// <para>
 /// A second element where the schema allows one is kept like an unknown child. The unknown attributes of the elements that have a node are kept at its <c>Attributes</c> anchor; those of
-/// elements without a node of their own (<c>a:themeElements</c>, the lists, the color slots, <c>a:latin</c>, <c>a:font</c>, <c>a:custClr</c>) are not schema content and are dropped. The extension
+/// elements without a node of their own (<c>a:themeElements</c>, the lists, the color slots, <c>a:latin</c>, <c>a:font</c>, <c>a:custClr</c>), and the children of the font elements, are kept on the node
+/// around them with the path of the element (<see cref="ValueElementContent"/>). The extension
 /// order of each list is kept for the writer (<see cref="GetExtensionLayout"/>).
 /// </para>
 /// <para>
@@ -212,6 +214,9 @@ internal static class ThemePartReader
     private static readonly ExtensionListHandler s_extensionList = new(s_extensions);
 
     // The element hand-off table without rows: the children are dispatched by the callbacks of the read state.
+    private static readonly string[] s_fontAttributes = [TypefaceAttribute, "panose", "pitchFamily", "charset"];
+    private static readonly string[] s_scriptFontAttributes = ["script", TypefaceAttribute];
+
     private static readonly PptxElementHandlerTable s_noRows = new([]);
 
     // The order of the extensions of each node as read, for the write (FR-PPTX-104): by the node that holds the preserved extensions.
@@ -559,6 +564,7 @@ internal static class ThemePartReader
         // a:themeElements has no node of its own: its children are anchored on the theme, from SlotElementsColors.
         private void ReadThemeElements(Theme theme, SchemesFound found)
         {
+            ReadOwnAttributes("themeElements");
             using (_cursor.Enter(SlotElementsColors))
             {
                 _ = s_noRows.ReadChildren(
@@ -704,6 +710,7 @@ internal static class ThemePartReader
         // The reader is on the start tag of a slot element: its first color choice is the slot color; what else it holds is kept at the content slot of the slot.
         private bool ReadColorSlot(ColorScheme scheme, int slot)
         {
+            ReadOwnAttributes(_reader.LocalName);
             using (_cursor.Enter(SlotColorContentBase + slot))
             {
                 ColorSpec? color = DrawingColorReader.ReadChoice(_reader, _values, _recorder);
@@ -789,6 +796,7 @@ internal static class ThemePartReader
             bool eastAsianSeen = false;
             bool complexSeen = false;
             bool extensionsSeen = false;
+            var scripts = new Dictionary<string, int>(StringComparer.Ordinal);
             using (_recorder.Enter(collection, _cursor.Map))
             using (_cursor.Enter(0))
             {
@@ -812,22 +820,26 @@ internal static class ThemePartReader
                                         latinRead = true;
                                     }
 
+                                    ReadFontContent("latin", s_fontAttributes);
                                     _cursor.Known(SlotLatin);
                                     return;
                                 case "ea" when !eastAsianSeen:
                                     eastAsianSeen = true;
                                     collection.EastAsian = ReadFont(isLatin: false) ?? ThemeFont.Empty;
+                                    ReadFontContent("ea", s_fontAttributes);
                                     _cursor.Known(SlotEastAsian);
                                     return;
                                 case "cs" when !complexSeen:
                                     complexSeen = true;
                                     collection.ComplexScript = ReadFont(isLatin: false) ?? ThemeFont.Empty;
+                                    ReadFontContent("cs", s_fontAttributes);
                                     _cursor.Known(SlotComplexScript);
                                     return;
                                 case "font" when !extensionsSeen:
                                     string script = RequiredString("script");
                                     string typeface = RequiredString(TypefaceAttribute);
                                     collection.AddLoadedScriptFont(script, typeface, _diagnostics);
+                                    ReadFontContent(ValueElementContent.Key("font", script, scripts), s_scriptFontAttributes);
                                     _cursor.Known(SlotScriptFontsBase + collection.Scripts.Count - 1);
                                     return;
                                 case PptxNames.ExtLst when !extensionsSeen:
@@ -934,6 +946,7 @@ internal static class ThemePartReader
         // Reads the entries of one style list, each kept as the XML of its element (FR-THM-064); the frame of the format scheme is current.
         private void ReadStyleList(FormatScheme scheme, FormatStyleList list)
         {
+            ReadOwnAttributes(_reader.LocalName);
             int listBase = FormatListBase(list);
             int count = 0;
             using (_cursor.Enter(listBase))
@@ -1040,6 +1053,7 @@ internal static class ThemePartReader
         // a:extraClrSchemeLst has no node of its own: its children are anchored on the theme, from SlotExtraColorSchemesBase.
         private void ReadExtraColorSchemes(Theme theme)
         {
+            ReadOwnAttributes("extraClrSchemeLst");
             using (_cursor.Enter(SlotExtraColorSchemesBase))
             {
                 _ = s_noRows.ReadChildren(
@@ -1157,6 +1171,8 @@ internal static class ThemePartReader
             ThemeEdits.EnsureRoom(colors, LimitIds.MaxCustomColors, colors.MaxCount, colors.Count, _diagnostics);
             int index = colors.Count;
             string? name = _reader.GetAttribute(NameAttribute);
+            int before = colors.PreservedOrNull?.Count ?? 0;
+            ReadOwnAttributes(CustomColorPath(index), NameAttribute);
             ColorSpec? color;
             using (_cursor.Enter(SlotCustomColorContentBase + index))
             {
@@ -1166,6 +1182,16 @@ internal static class ThemePartReader
             if (color is null)
             {
                 _diagnostics.Report(s_missingColor, _reader.CurrentLocation());
+
+                // The next color takes the path of this one.
+                for (int i = (colors.PreservedOrNull?.Count ?? 0) - 1; i >= before; i--)
+                {
+                    if (colors.Preserved[i].Element is not null)
+                    {
+                        colors.Preserved.RemoveAt(i);
+                    }
+                }
+
                 return;
             }
 
@@ -1174,6 +1200,19 @@ internal static class ThemePartReader
         }
 
         // ---- helpers ---------------------------------------------------------------------------------------------------------------------------------
+
+        // Keeps the unknown attributes of an element without a node on the current node; the reader stays on the start tag.
+        private void ReadOwnAttributes(string path, params string[] known)
+        {
+            ValueElementContent.ReadAttributes(_recorder, path, known);
+            _ = _reader.MoveToElement();
+        }
+
+        // Keeps what a font element has beside its values; the reader ends on the end of the element.
+        private void ReadFontContent(string path, string[] known)
+        {
+            ValueElementContent.ReadLeaf(_recorder, _reader, path, known);
+        }
 
         private void ApplyLimits(FontScheme fonts)
         {
@@ -1188,6 +1227,14 @@ internal static class ThemePartReader
         }
     }
 
+
+    /// <summary>Makes the path of an <c>a:custClr</c> (<see cref="ValueElementContent"/>).</summary>
+    /// <param name="index">The index of the color.</param>
+    /// <returns>The path.</returns>
+    internal static string CustomColorPath(int index)
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"custClr[{index}]");
+    }
 
     // Which schemes a:themeElements held.
     private sealed class SchemesFound

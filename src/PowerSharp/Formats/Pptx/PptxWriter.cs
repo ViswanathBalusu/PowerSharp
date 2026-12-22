@@ -455,12 +455,12 @@ internal static class PptxWriter
                 return;
 
             case ZipEntryKind.PackageRelationships:
-                WriteContent(zip, entry.ItemName, RelationshipsContentType, stream => RelationshipPartWriter.Write(plan.PackageRelationships, null, stream));
+                WriteContent(zip, entry.ItemName, RelationshipsContentType, stream => RelationshipPartWriter.Write(plan.PackageRelationships, null, stream, plan.Conformance));
                 return;
 
             case ZipEntryKind.PartRelationships:
                 PartPlanEntry owner = Planned(plan, entry);
-                WriteContent(zip, entry.ItemName, RelationshipsContentType, stream => RelationshipPartWriter.Write(owner.Part.Relationships, owner.Name, stream));
+                WriteContent(zip, entry.ItemName, RelationshipsContentType, stream => RelationshipPartWriter.Write(owner.Part.Relationships, owner.Name, stream, plan.Conformance));
                 return;
         }
 

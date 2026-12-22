@@ -219,6 +219,7 @@ public sealed class CustomXmlPart : ModelNode
             return false;
         }
 
+        ModelJournal.ListChanging(this, _referrers, recorded: false);
         _referrers.Add(referrer);
         return true;
     }
@@ -239,6 +240,7 @@ public sealed class CustomXmlPart : ModelNode
             return false;
         }
 
+        ModelJournal.ListChanging(this, _referrers, recorded: false);
         _referrers.RemoveAt(index);
         return true;
     }
@@ -255,6 +257,7 @@ public sealed class CustomXmlPart : ModelNode
         }
 
         ICustomXmlReferrer[] snapshot = [.. _referrers];
+        ModelJournal.ListChanging(this, _referrers, recorded: false);
         _referrers.Clear();
         foreach (ICustomXmlReferrer referrer in snapshot)
         {

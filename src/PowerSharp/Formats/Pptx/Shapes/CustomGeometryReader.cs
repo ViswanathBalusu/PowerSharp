@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -173,7 +174,7 @@ internal readonly record struct CustomGeometryRead(
 /// <para>
 /// <b>Preservation.</b> With a recorder, the attributes of each element that no mapper reads and its children that are not modeled (other elements, a second list of a kind, malformed ones, definitions beyond the limit)
 /// go to the current target of the recorder, at <c>BeforeChild(k)</c> where k counts the modeled children of that element before them; <see cref="CustomGeometryRead.Preserved"/> tells which element each belongs to.
-/// What lies inside a guide, a handle, a site or a command (unknown attributes, unknown children) is dropped: they are values of the model, not nodes that hold payloads.
+/// What lies inside a guide, a handle, a site, a command or a point (unknown attributes, unknown children) is on the target too, with the path of the element (<see cref="ValueElementContent"/>), and not in that list.
 /// </para>
 /// <para>
 /// <b>Wiring.</b> The reader of <c>p:spPr</c> (chapter 10) calls <see cref="IsCustomGeometry"/> on each child and <see cref="Read"/> on a match, and puts the result in <see cref="ShapeGeometryTable"/> with
@@ -184,9 +185,26 @@ internal static class CustomGeometryReader
 {
     private const string A = PptxNames.DrawingMl;
 
+    // The paths of the lists whose elements keep their other content (ValueElementContent).
+    internal const string HandleList = GeometryElementContent.Custom + "/ahLst";
+    internal const string SiteList = GeometryElementContent.Custom + "/cxnLst";
+    internal const string PathList = GeometryElementContent.Custom + "/pathLst";
+
     private static readonly PptxElementHandlerTable s_noRows = new([]);
 
     private static readonly object s_owner = new();
+
+    private static readonly string[] s_guideAttributes = ["name", "fmla"];
+
+    private static readonly string[] s_xyAttributes = ["gdRefX", "minX", "maxX", "gdRefY", "minY", "maxY"];
+
+    private static readonly string[] s_polarAttributes = ["gdRefR", "minR", "maxR", "gdRefAng", "minAng", "maxAng"];
+
+    private static readonly string[] s_siteAttributes = ["ang"];
+
+    private static readonly string[] s_arcAttributes = ["wR", "hR", "stAng", "swAng"];
+
+    private static readonly string[] s_pointAttributes = ["x", "y"];
 
     private static readonly Func<string, string, bool> s_isKnownNone = static (_, _) => false;
 
@@ -338,7 +356,9 @@ internal static class CustomGeometryReader
         private int _childIndex;
         private string _childName = string.Empty;
         private int _pathIndex;
+        private readonly Dictionary<string, int> _seen = new(StringComparer.Ordinal);
         private string _pointName = "pt";
+        private string? _pointOwner;
         private int _pointElements;
         private bool _pointsValid;
 
@@ -462,6 +482,12 @@ internal static class CustomGeometryReader
             var lists = new ImmutableArray<PreservedPayload>.Builder?[_scopes.Count];
             for (int i = 0; i < _content.Count - _before; i++)
             {
+                // What a guide, a handle, a site or a command holds is found by the path of that element.
+                if (_content[_before + i].Element is not null)
+                {
+                    continue;
+                }
+
                 int scope = i < _owner.Count && _owner[i] >= 0 ? _owner[i] : 0;
                 (lists[scope] ??= ImmutableArray.CreateBuilder<PreservedPayload>()).Add(_content[_before + i]);
             }
@@ -581,6 +607,12 @@ internal static class CustomGeometryReader
 
             (adjust ? _adjusts : _guides).Add(new GeometryGuide(name, formula));
             _guideCount++;
+            if (_recorder is not null)
+            {
+                string list = adjust ? GeometryElementContent.Custom + "/avLst/gd" : GeometryElementContent.Custom + "/gdLst/gd";
+                ValueElementContent.ReadLeaf(_recorder, _reader, ValueElementContent.Key(list, name, _seen), s_guideAttributes);
+            }
+
             return Outcome.Known;
         }
 
@@ -599,7 +631,7 @@ internal static class CustomGeometryReader
             string? guideY = ReadName("gdRefY");
             GeometryValue? minY = ReadOptionalValue("minY", angle: false);
             GeometryValue? maxY = ReadOptionalValue("maxY", angle: false);
-            if (!TryReadOnePoint("pos", out GeometryPoint position))
+            if (!TryReadOnePoint(ElementPath(HandleList, "ahXY", _handles.Count), s_xyAttributes, out GeometryPoint position))
             {
                 return Outcome.Dropped;
             }
@@ -621,7 +653,7 @@ internal static class CustomGeometryReader
             string? guideAngle = ReadName("gdRefAng");
             GeometryValue? minAngle = ReadOptionalValue("minAng", angle: true);
             GeometryValue? maxAngle = ReadOptionalValue("maxAng", angle: true);
-            if (!TryReadOnePoint("pos", out GeometryPoint position))
+            if (!TryReadOnePoint(ElementPath(HandleList, "ahPolar", _handles.Count), s_polarAttributes, out GeometryPoint position))
             {
                 return Outcome.Dropped;
             }
@@ -644,7 +676,7 @@ internal static class CustomGeometryReader
                 return Outcome.Unknown;
             }
 
-            if (!TryReadOnePoint("pos", out GeometryPoint position))
+            if (!TryReadOnePoint(ElementPath(SiteList, "cxn", _sites.Count), s_siteAttributes, out GeometryPoint position))
             {
                 return Outcome.Dropped;
             }
@@ -759,9 +791,11 @@ internal static class CustomGeometryReader
             }
 
             PathCommand? command;
+            string? path = _recorder is null ? null : ElementPath(GeometryElementContent.At(PathList, "path", _pathIndex), name, _commands.Count);
             switch (name)
             {
                 case "close":
+                    ReadLeaf(path);
                     command = new CloseCommand();
                     break;
                 case "arcTo":
@@ -774,6 +808,7 @@ internal static class CustomGeometryReader
                         return Outcome.Unknown;
                     }
 
+                    ReadLeaf(path, s_arcAttributes);
                     command = new ArcToCommand(wr, hr, start, swing);
                     break;
                 default:
@@ -784,7 +819,7 @@ internal static class CustomGeometryReader
                         _ => 1,
                     };
 
-                    if (!TryReadPoints("pt", need))
+                    if (!TryReadPoints(path, [], "pt", need))
                     {
                         return Outcome.Dropped;
                     }
@@ -806,9 +841,22 @@ internal static class CustomGeometryReader
 
         // ---- points ----
 
-        private bool TryReadOnePoint(string elementName, out GeometryPoint point)
+        private string? ElementPath(string list, string element, int index)
         {
-            if (TryReadPoints(elementName, 1))
+            return _recorder is null ? null : GeometryElementContent.At(list, element, index);
+        }
+
+        private void ReadLeaf(string? path, params string[] known)
+        {
+            if (path is not null)
+            {
+                ValueElementContent.ReadLeaf(_recorder, _reader, path, known);
+            }
+        }
+
+        private bool TryReadOnePoint(string? path, string[] known, out GeometryPoint point)
+        {
+            if (TryReadPoints(path, known, "pos", 1))
             {
                 point = _points[0];
                 return true;
@@ -819,7 +867,34 @@ internal static class CustomGeometryReader
         }
 
         // Reads the children of the current element that are named elementName as points; true when there are exactly `need` and each is valid.
-        private bool TryReadPoints(string elementName, int need)
+        // The other attributes of the element, its other children and what the points hold are kept at its path.
+        private bool TryReadPoints(string? path, string[] known, string elementName, int need)
+        {
+            int before = _content?.Count ?? 0;
+            if (path is not null)
+            {
+                ValueElementContent.ReadAttributes(_recorder, path, known);
+                _ = _reader.MoveToElement();
+            }
+
+            _pointOwner = path;
+            bool ok = ReadPoints(elementName, need);
+            if (!ok && _content is not null)
+            {
+                // The element is not in the model, and the next one takes its path.
+                for (int i = _content.Count - 1; i >= before; i--)
+                {
+                    if (_content[i].Element is not null)
+                    {
+                        _content.RemoveAt(i);
+                    }
+                }
+            }
+
+            return ok;
+        }
+
+        private bool ReadPoints(string elementName, int need)
         {
             _points.Clear();
             _pointName = elementName;
@@ -842,6 +917,11 @@ internal static class CustomGeometryReader
         {
             if (!string.Equals(child.Namespace, A, StringComparison.Ordinal) || !string.Equals(child.LocalName, _pointName, StringComparison.Ordinal))
             {
+                if (_pointOwner is not null)
+                {
+                    ValueElementContent.ReadChild(_recorder, _pointOwner, _pointElements);
+                }
+
                 return;
             }
 
@@ -856,6 +936,11 @@ internal static class CustomGeometryReader
             if (_points.Count < 3)
             {
                 _points.Add(new GeometryPoint(x, y));
+            }
+
+            if (_pointOwner is not null)
+            {
+                ReadLeaf(GeometryElementContent.At(_pointOwner, _pointName, _pointElements - 1), s_pointAttributes);
             }
         }
 

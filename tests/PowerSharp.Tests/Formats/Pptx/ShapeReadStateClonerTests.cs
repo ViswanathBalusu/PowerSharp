@@ -282,6 +282,12 @@ public sealed class ShapeReadStateClonerTests
         var differences = new List<string>();
         for (int i = 0; i < expected.Length; i++)
         {
+            // A slide number is written as the number of its slide (FR-TXT-168, FieldCacheTests).
+            foreach (XElement field in expected[i].Descendants().Concat(actual[i].Descendants()).Where(static e => e.Name.LocalName == "fld" && e.Attribute("type")?.Value == "slidenum"))
+            {
+                field.Elements().Single(static e => e.Name.LocalName == "t").Value = "number";
+            }
+
             XElement left = areClones ? WithoutIdentity(expected[i]) : expected[i];
             XElement right = areClones ? WithoutIdentity(actual[i]) : actual[i];
             differences.AddRange(PageRoundTrip.Compare(left, expectedRelationships, right, actualRelationships));

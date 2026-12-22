@@ -86,6 +86,25 @@ public sealed class EmbeddedFont
     /// <summary>Gets whether a style is stored as a subset. Only an EOT header says so; other formats give <see langword="false"/>.</summary>
     public bool IsSubset => Read().IsSubset;
 
+    /// <summary>Gets the identifiers of the relationships to the data of the styles in the order regular, bold, italic, bold italic, for an entry that was read; empty for a new one.</summary>
+    internal string?[] RelationshipIds { get; init; } = [];
+
+    /// <summary>Returns the data of a style.</summary>
+    /// <param name="style">The style: 0 for regular, 1 for bold, 2 for italic, 3 for bold italic.</param>
+    /// <returns>The data, or <see langword="null"/> when the entry does not embed the style.</returns>
+    internal IBlobSource? GetData(int style)
+    {
+        return style switch { 0 => Regular, 1 => Bold, 2 => Italic, _ => BoldItalic };
+    }
+
+    /// <summary>Returns the identifier of the relationship to the data of a style.</summary>
+    /// <param name="style">The style, as in <see cref="GetData"/>.</param>
+    /// <returns>The identifier, or <see langword="null"/> when the entry was not read or does not embed the style.</returns>
+    internal string? GetRelationshipId(int style)
+    {
+        return style < RelationshipIds.Length ? RelationshipIds[style] : null;
+    }
+
     private Header Read()
     {
         if (_header is { } known)

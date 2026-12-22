@@ -50,6 +50,9 @@ internal sealed class PageShapeWriters
         static writers => writers._read.Ink.RegisterWriter(writers.Seams),
         static writers => writers._pictures.Register(writers.Seams),
         static writers => writers._tables.Register(writers.Seams),
+        static writers => writers._read.Zooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
+        static writers => writers._read.Ole.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
+        static writers => writers._read.SmartArt.RegisterWriter(writers.Seams),
     ];
 
     private readonly IBlipWriteHost _part;
@@ -101,6 +104,9 @@ internal sealed class PageShapeWriters
 
     /// <summary>Gets the writer of <c>p:spTree</c>, for <see cref="PageWriteOptions.ShapeTree"/>.</summary>
     public PageShapeTreeWriter ShapeTree { get; }
+
+    /// <summary>Gets what gives the text that is written for a field of the page, or <see langword="null"/> for the cached text of the model.</summary>
+    public Func<TextField, string>? FieldText { get; init; }
 
     // SR-IMG-008: the frame that a placeholder has without a transform of its own, which is the one of its placeholder on the layout or, without one, on the master.
     private static ShapeFrame? GetInheritedFrame(Shape shape)
@@ -191,9 +197,18 @@ internal sealed class PageShapeWriters
         public override void Plan(PageWriteSession session, ShapeTree tree)
         {
             _owner._blips.Emitter = session.Emitter;
+            session.Emitter.FieldText = _owner.FieldText;
             _owner.CollectReadState(session, tree);
             _tree.Plan(session, tree);
             _owner._tables.Plan(session.Emitter, tree);
+            _owner._read.Zooms.Plan(session.Emitter, tree);
+            _owner._read.Ole.Plan(session.Emitter, tree);
+            _owner._read.SmartArt.Plan(session.Emitter, tree);
+            if (tree.Parent is SlideBase page)
+            {
+                _owner._source?.Controls.Plan(session, page, _owner._blips, _owner._cloned);
+            }
+
             ShapeStyleMapper.Plan(session.Emitter, tree);
             foreach (Shape shape in tree.Descendants())
             {

@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.Shapes;
 
 namespace PowerSharp;
 
@@ -220,6 +221,10 @@ internal sealed class ModelValidator
         foreach (SlideBase page in Pages())
         {
             CheckTags(page.ExistingCustomData, page);
+            foreach (Shape shape in page.Shapes.Descendants())
+            {
+                CheckTags(shape.ExistingCustomData, page);
+            }
         }
 
         void CheckTags(CustomData? data, SlideBase? page)

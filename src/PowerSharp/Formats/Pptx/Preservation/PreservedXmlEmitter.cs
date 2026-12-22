@@ -10,6 +10,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.RichText;
 
 namespace PowerSharp.Formats.Pptx.Preservation;
 
@@ -105,6 +106,9 @@ internal sealed class PreservedXmlEmitter
     private bool _needsMce;
     private bool _rootWritten;
 
+    /// <summary>Gets or sets what gives the text that the part has for a field (FR-TXT-168), or <see langword="null"/> to write the cached text of the model.</summary>
+    public Func<TextField, string>? FieldText { get; set; }
+
     /// <summary>Initializes an emitter for one part.</summary>
     /// <param name="scope">The operation, which gives the diagnostics of the markup-compatibility writer.</param>
     /// <param name="readContext">
@@ -198,6 +202,30 @@ internal sealed class PreservedXmlEmitter
         }
 
         return true;
+    }
+
+    /// <summary>Plans a payload with other text: what the model changed in content that is kept as XML. The holder of the payload writes the text in its place.</summary>
+    /// <param name="payload">The payload.</param>
+    /// <param name="replacement">The payload with the text to write (<see cref="PreservedPayload.WithText"/>).</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The root has been written.</exception>
+    public void Replace(PreservedPayload payload, PreservedPayload replacement)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        ArgumentNullException.ThrowIfNull(replacement);
+        ThrowIfRootWritten();
+        var plan = new PlannedPayload(replacement);
+        Inspect(plan);
+        if (_planned.TryGetValue(payload, out PlannedPayload? before))
+        {
+            _order[_order.IndexOf(before)] = plan;
+        }
+        else
+        {
+            _order.Add(plan);
+        }
+
+        _planned[payload] = plan;
     }
 
     /// <summary>Adds a prefix to the <c>mc:Ignorable</c> of the root for content that the part writer writes itself (FR-PKG-285, SR-PPTX-040).</summary>
@@ -777,7 +805,7 @@ internal sealed class PreservedXmlEmitter
             throw new InvalidOperationException("The payload " + payload + " was not planned before the root was written.");
         }
 
-        return MapRelationship is { } map && RelationshipReferenceRewriter.Remap(payload, map) is var mapped && !ReferenceEquals(mapped, payload) ? plan.With(mapped) : plan;
+        return MapRelationship is { } map && RelationshipReferenceRewriter.Remap(plan.Payload, map) is var mapped && !ReferenceEquals(mapped, plan.Payload) ? plan.With(mapped) : plan;
     }
 
     private void ThrowIfRootWritten()

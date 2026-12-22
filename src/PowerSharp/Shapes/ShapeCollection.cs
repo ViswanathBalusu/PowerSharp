@@ -103,6 +103,19 @@ public sealed partial class ShapeCollection : ModelCollection<Shape>
         GiveIdentity(item);
     }
 
+    /// <inheritdoc/>
+    /// <remarks>Registers the references to custom XML parts of the shape and of every shape inside it (FR-DOM-206).</remarks>
+    private protected override void OnAttached(Shape item)
+    {
+        if (!IsUndoing && OwningTree is { IsIdAssignmentDeferred: false, Parent: SlideBase page })
+        {
+            foreach (Shape shape in ListSubtrees([item]))
+            {
+                shape.ExistingCustomData?.Join(page.HomePresentation);
+            }
+        }
+    }
+
     // Gives a detached shape about to join this collection, and every shape inside it, what the tree decides: the ID (FR-SHP-012); the creation ID of a shape that gets its first ID, which is one that PowerSharp
     // made (FR-SHP-024); and the user-drawn flag of content that is added to a layout or a master (FR-SHP-026), except a placeholder, which PowerPoint does not flag. A shape that a reader attaches keeps what the
     // file says, and so does a shape that comes back to its tree.
@@ -147,13 +160,17 @@ public sealed partial class ShapeCollection : ModelCollection<Shape>
     }
 
     /// <inheritdoc/>
-    /// <remarks>Retargets the comments anchored to the shape or to a shape inside it to their slide (FR-DOM-168).</remarks>
+    /// <remarks>Retargets the comments anchored to the shape or to a shape inside it to their slide (FR-DOM-168), and releases the references of these shapes to custom XML parts (FR-DOM-206).</remarks>
     private protected override void OnDetached(Shape item)
     {
         // A move keeps the anchors, and an undo restores them itself: they are fields that the journal holds.
         if (!_isMovingOut && !IsUndoing)
         {
             CommentAnchorTracker.OnShapeRemoved(OwningTree, item);
+            foreach (Shape shape in ListSubtrees([item]))
+            {
+                shape.ExistingCustomData?.Leave();
+            }
         }
     }
 }

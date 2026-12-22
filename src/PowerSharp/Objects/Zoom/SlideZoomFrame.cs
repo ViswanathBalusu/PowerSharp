@@ -20,6 +20,8 @@ public sealed class SlideZoomFrame : ZoomFrame, IDetachedCopy
     /// <summary>Gets <see cref="ShapeKind.SlideZoom"/>.</summary>
     public override ShapeKind Kind => ShapeKind.SlideZoom;
 
+    private protected override ModelNode TargetNode => _target;
+
     /// <summary>Gets or sets the target slide. A removed slide stays the target (FR-MED-164).</summary>
     /// <exception cref="ArgumentException">The slide is of another presentation.</exception>
     public Slide Target

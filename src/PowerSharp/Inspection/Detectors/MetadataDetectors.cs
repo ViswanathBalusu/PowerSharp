@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Shapes;
@@ -194,7 +195,7 @@ internal static class MetadataDetectors
     /// <summary>
     /// Reports the custom XML parts and the tags. One finding counts the custom XML parts of the presentation, with their total size and the refs
     /// of the deck and of every page whose customer data refers to a part; then one finding for the deck and one for each page that has tags
-    /// counts its tags. Item IDs, schema URIs, names and values are never part of a finding.
+    /// counts its tags, those of its shapes included. Item IDs, schema URIs, names and values are never part of a finding.
     /// </summary>
     /// <param name="presentation">The presentation.</param>
     /// <returns>The findings.</returns>
@@ -213,7 +214,7 @@ internal static class MetadataDetectors
             var refs = new List<ElementRef> { ElementRef.Deck };
             foreach (SlideBase page in Pages(presentation))
             {
-                if (page.ExistingCustomData is { Parts.Count: > 0 })
+                if (page.ExistingCustomData is { Parts.Count: > 0 } || page.Shapes.Descendants().Any(static shape => shape.ExistingCustomData is { Parts.Count: > 0 }))
                 {
                     refs.Add(PageRef(page));
                 }
@@ -234,9 +235,10 @@ internal static class MetadataDetectors
 
         foreach (SlideBase page in Pages(presentation))
         {
-            if (page.ExistingCustomData is { Tags.Count: > 0 } data)
+            int count = (page.ExistingCustomData?.Tags.Count ?? 0) + page.Shapes.Descendants().Sum(static shape => shape.ExistingCustomData?.Tags.Count ?? 0);
+            if (count > 0)
             {
-                yield return TagsFinding(data.Tags.Count, PageRef(page));
+                yield return TagsFinding(count, PageRef(page));
             }
         }
     }

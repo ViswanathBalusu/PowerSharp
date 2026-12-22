@@ -167,6 +167,15 @@ public sealed class StrictMappingTests
         Assert.AreSame(strict, OoxmlNamespaces.ToStrictRelationshipType(strict));
     }
 
+    // Measured: PowerPoint 16.0 writes this type in the package relationships of a Strict presentation.
+    [TestMethod]
+    public void RelationshipTypes_ThumbnailWithTheStrictPrefix_IsTheOpcType()
+    {
+        Assert.AreEqual(
+            "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail",
+            OoxmlNamespaces.ToTransitionalRelationshipType("http://purl.oclc.org/ooxml/officeDocument/relationships/metadata/thumbnail"));
+    }
+
     [TestMethod]
     [DataRow("http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties")]
     [DataRow("http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail")]

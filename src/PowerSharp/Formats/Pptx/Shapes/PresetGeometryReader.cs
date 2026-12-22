@@ -7,6 +7,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
@@ -50,8 +51,8 @@ internal readonly record struct PresetGeometryRead(
 /// <para>
 /// <b>Preservation.</b> With a recorder, the attributes of <c>a:prstGeom</c> and <c>a:avLst</c> that no mapper reads, a second <c>a:avLst</c>, every other child (in any namespace), and what the geometry cannot hold
 /// of <c>a:avLst</c> go to the current target of the recorder, at <c>BeforeChild(k)</c> where k counts the mapped children before them (a frame of the element for <c>a:prstGeom</c>, one of <c>a:avLst</c> for the list).
-/// <see cref="PresetGeometryRead.Preserved"/> and <see cref="PresetGeometryRead.AdjustmentListPreserved"/> tell them apart. Unknown attributes of an <c>a:gd</c> are dropped: a guide is a value of the model, not a
-/// node that can hold payloads.
+/// <see cref="PresetGeometryRead.Preserved"/> and <see cref="PresetGeometryRead.AdjustmentListPreserved"/> tell them apart. What an <c>a:gd</c> has beside its name and formula is on the target too, with the path of
+/// the guide (<see cref="ValueElementContent"/>), and in neither list.
 /// </para>
 /// <para>
 /// <b>Wiring.</b> The reader of <c>p:spPr</c> (<see cref="GeometryMapping"/>) calls <see cref="IsPresetGeometry"/> on each child and <see cref="Read"/> on a match, and stores the result on the shape through the
@@ -65,6 +66,8 @@ internal static class PresetGeometryReader
     private static readonly PptxElementHandlerTable s_noRows = new([]);
 
     private static readonly object s_owner = new();
+
+    private static readonly string[] s_guideAttributes = ["name", "fmla"];
 
     private static readonly Func<string, string, bool> s_isKnownGeometryAttribute = static (namespaceUri, name) => namespaceUri.Length == 0 && name is "prst";
 
@@ -110,6 +113,7 @@ internal static class PresetGeometryReader
         private readonly ShapeChildTracker _tracker = new();
         private readonly ShapeChildTracker _guideTracker = new();
         private readonly List<GeometryGuide> _guides = [];
+        private readonly Dictionary<string, int> _seen = new(StringComparer.Ordinal);
         private readonly long _limit;
         private bool _hasList;
         private bool _limitReported;
@@ -259,6 +263,11 @@ internal static class PresetGeometryReader
 
             ReportNotBuiltIn(name, formula);
             _guides.Add(new GeometryGuide(name, formula));
+            if (_recorder is not null)
+            {
+                ValueElementContent.ReadLeaf(_recorder, _reader, ValueElementContent.Key(GeometryElementContent.Preset + "/avLst/gd", name, _seen), s_guideAttributes);
+            }
+
             return true;
         }
 
@@ -328,7 +337,11 @@ internal static class PresetGeometryReader
             ImmutableArray<PreservedPayload>.Builder list = ImmutableArray.CreateBuilder<PreservedPayload>();
             for (int i = before; i < content.Count; i++)
             {
-                (listStart >= 0 && i >= listStart && i < listEnd ? list : geometry).Add(content[i]);
+                // What a guide holds is found by the path of the guide.
+                if (content[i].Element is null)
+                {
+                    (listStart >= 0 && i >= listStart && i < listEnd ? list : geometry).Add(content[i]);
+                }
             }
 
             return (geometry.ToImmutable(), list.ToImmutable());
