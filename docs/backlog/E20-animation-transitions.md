@@ -395,7 +395,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.01 — Target records
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-090, FR-ANI-091
@@ -405,7 +405,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.02 — Shape and text target resolution
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.06.01
 - Spec: FR-ANI-092, FR-ANI-093
@@ -415,7 +415,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.03 — Chart, SmartArt and OLE chart targets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.06.02
 - Spec: FR-ANI-094, FR-ANI-095, FR-ANI-097
@@ -425,7 +425,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.04 — Sound targets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.06.01
 - Spec: FR-ANI-096, FR-ANI-811
@@ -435,17 +435,17 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.05 — Media time nodes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.06.02
 - Spec: FR-ANI-110..113
-- Files: src/PowerSharp/Animation/MediaTimeNode.cs
-- Done when: Audio and video media nodes expose narration, full-screen, volume, mute, slide count, show-when-stopped and target, and resolve their target to a media frame.
-- Tests: tests/PowerSharp.Tests/Animation/MediaTimeNodeTests.cs.
+- Files: src/PowerSharp/Animation/MediaTimeNode.cs, src/PowerSharp/Animation/MediaPlaybackTiming.cs
+- Done when: Audio and video media nodes expose narration, full-screen, volume, mute, slide count, show-when-stopped and target, and resolve their target to a media frame; the default `IMediaTimingService` reads and writes the playback of media frames through them (FR-ANI-113).
+- Tests: tests/PowerSharp.Tests/Animation/MediaTimeNodeTests.cs, tests/PowerSharp.Tests/Animation/MediaPlaybackTimingTests.cs.
 
 #### T20.06.06 — Build list entries
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-120..124
@@ -455,7 +455,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.06.07 — Build list consistency and group IDs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.06.06
 - Spec: FR-ANI-125, FR-ANI-126
@@ -541,7 +541,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.01 — Timing part reader skeleton
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: SR-ANI-001..005
@@ -551,7 +551,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.02 — Containers and common time node attributes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.08.01
 - Spec: SR-ANI-010..019, SR-ANI-014
@@ -561,7 +561,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.03 — Conditions and iteration
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.08.02
 - Spec: SR-ANI-040..043, SR-ANI-050
@@ -571,7 +571,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.04 — Behavior readers
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.08.02
 - Spec: SR-ANI-060..070
@@ -581,7 +581,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.05 — Targets and media nodes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.08.02
 - Spec: SR-ANI-090..094, SR-ANI-110, SR-ANI-111
@@ -591,7 +591,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.06 — Build list reader
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.08.01
 - Spec: SR-ANI-120..124
@@ -601,11 +601,11 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.08.07 — Read repairs and limits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.08.03, T20.08.04, T20.08.05, T20.08.06
 - Spec: FR-ANI-800, FR-ANI-804, FR-ANI-805, FR-ANI-812
-- Files: src/PowerSharp/Formats/Pptx/Animation/TimingRepair.cs, src/PowerSharp/Formats/Pptx/Animation/TimingLimits.cs
+- Files: src/PowerSharp/Formats/Pptx/Animation/TimingReader.cs, src/PowerSharp/Formats/Pptx/Animation/TimeNodeReader.cs, src/PowerSharp/Formats/Pptx/Animation/TimingReadContext.cs
 - Done when: Duplicate node IDs are renumbered with rebinding (PS2002), invalid values are dropped to preserved raw text (PS2003), accelerate plus decelerate above 100% is scaled (PS2017), limit violations keep the whole timing read-only (PS2008), cancellation is checked between parts, and no malformed timing fails the load.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Animation/TimingRepairTests.cs with one fixture per repair and limit.
 
@@ -624,37 +624,37 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.09.01 — Container, time node and condition writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: SR-ANI-010..019, SR-ANI-040..043, SR-ANI-050
-- Files: src/PowerSharp/Formats/Pptx/Animation/TimeNodeWriter.cs, src/PowerSharp/Formats/Pptx/Animation/ConditionWriter.cs
+- Files: src/PowerSharp/Formats/Pptx/Animation/TimeNodeWriter.cs
 - Done when: Containers, `p:cTn` attributes (declared only, original text for unchanged values), conditions, end sync and iterate are written in schema order in the document's conformance form.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Animation/TimeNodeWriterTests.cs compares output with fixtures.
 
 #### T20.09.02 — Behavior, target and media writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T20.09.01
 - Spec: SR-ANI-060..070, SR-ANI-090..094, SR-ANI-110
-- Files: src/PowerSharp/Formats/Pptx/Animation/BehaviorWriter.cs, src/PowerSharp/Formats/Pptx/Animation/TargetWriter.cs
+- Files: src/PowerSharp/Formats/Pptx/Animation/TimeNodeWriter.cs, src/PowerSharp/Formats/Pptx/Animation/TargetWriter.cs
 - Done when: All behaviors, targets (with current shape IDs) and media nodes are written; sound relationships are created deterministically; numbers use invariant culture and shortest round-trip doubles.
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Animation/BehaviorWriterTests.cs.
 
 #### T20.09.03 — Build list writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.09.01
 - Spec: SR-ANI-120..125
 - Files: src/PowerSharp/Formats/Pptx/Animation/BuildListWriter.cs
-- Done when: Build entries are written with declared attributes only, ordered by first referencing effect in the main sequence, then interactive sequences, then unreferenced entries.
+- Done when: Build entries are written with declared attributes only, in the order of the list; new entries are inserted by shape ID and group ID, as PowerPoint orders them (SR-ANI-125).
 - Tests: tests/PowerSharp.Tests/Formats/Pptx/Animation/BuildListWriterTests.cs.
 
 #### T20.09.04 — Unchanged-tree fidelity and timing alternate content
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.09.02, T20.09.03
 - Spec: SR-ANI-004, SR-ANI-216, SR-ANI-217, SR-ANI-003
@@ -664,7 +664,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.09.05 — Canonical structure classifier
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ANI-260
@@ -674,11 +674,11 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.09.06 — Confirm the canonical structure on team-created files
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T20.09.05
 - Spec: FR-ANI-261, FR-ANI-262, FR-ANI-263, FR-ANI-264
-- Files: corpus/animation/structure/*.pptx, corpus/animation/structure/README.md, docs/spec/20-animation-transitions.md
+- Files: corpus/animation/structure/New-StructureDecks.ps1, corpus/animation/structure/README.md, docs/spec/20-animation-transitions.md (the deck is in the corpus store)
 - Done when: The team creates decks in PowerPoint with click, with-previous and after-previous effects, a first effect starting with the slide, and two interactive triggers; the observed structure (node types, delays, conditions) is recorded and chapter 20 §6.2 corrected where it differs.
 - Tests: tests/PowerSharp.Conformance/Animation/CanonicalStructureObservationTests.cs asserts the classifier accepts every team file.
 

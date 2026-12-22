@@ -112,6 +112,13 @@ public sealed class MediaTimeNode : TimeNode
         set => ModelProperty.Set(this, ref _target, value);
     }
 
+    /// <summary>Finds the sound or video that the node plays, on the page that has the timing (FR-ANI-112).</summary>
+    /// <returns>The frame, or <see langword="null"/> when the target is a sound or names no media frame of the page, and when the node is in the timing of no page.</returns>
+    public PowerSharp.Media.MediaFrame? FindFrame()
+    {
+        return EffectNodes.ShapeOf(Target) is { } id && FindAncestor<SlideBase>() is { } page ? page.Shapes.FindById(id) as PowerSharp.Media.MediaFrame : null;
+    }
+
     private void ThrowIfNot(MediaNodeKind kind, string property, bool? value)
     {
         if (value is not null && Kind != kind)

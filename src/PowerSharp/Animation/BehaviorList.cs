@@ -243,7 +243,7 @@ internal static class BehaviorTargets
     }
 
     // An effect par declares a preset (presetClass) and PowerPoint gives it a node type of the effect kinds (spec 20 section 6.2).
-    private static bool IsEffect(TimeNode node)
+    internal static bool IsEffect(TimeNode node)
     {
         CommonTimeNode timing = node.Timing;
         return timing.PresetClass is not null

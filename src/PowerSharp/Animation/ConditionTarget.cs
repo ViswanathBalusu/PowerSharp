@@ -46,9 +46,8 @@ public sealed record RuntimeNodeReference : ConditionTarget
 /// name of the bookmark (FR-ANI-040, FR-ANI-044, FR-ANI-045).
 /// </summary>
 /// <remarks>
-/// The sound target and the sub-targets of a shape (text ranges, chart and SmartArt elements) belong to the animation target model
-/// of T20.06.01; until it exists, a condition with such a target keeps it as preserved content of its reader and this record covers
-/// the targets that the canonical structure of spec 20 section 6.2 uses.
+/// It covers the targets that the structure of spec 20 section 6.2 uses. A condition of a file with a sound target or with a sub-target of a shape (text ranges, chart and SmartArt elements)
+/// keeps that target in the file, and the model has none for it.
 /// </remarks>
 public sealed record ElementReference : ConditionTarget
 {

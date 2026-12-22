@@ -62,6 +62,7 @@ public sealed class MediaOperationTests
         Assert.AreEqual("PSA1501", Error(presentation, Add(presentation) with { Source = new MediaSourceSpecJson { DataUri = "data:;base64,AQID" } }).Code);
         Assert.AreEqual("PSA1501", Error(presentation, Add(presentation) with { Kind = AddMediaKind.Audio }).Code);
         Assert.AreEqual("PSA1503", Error(presentation, Add(presentation) with { Trim = new MediaTrimJson { Start = -1 } }).Code);
+        presentation.MediaTimingService = null;
         Assert.AreEqual("PSA3806", Error(presentation, Add(presentation) with { Playback = new MediaPlaybackJson { Loop = true } }).Code);
     }
 

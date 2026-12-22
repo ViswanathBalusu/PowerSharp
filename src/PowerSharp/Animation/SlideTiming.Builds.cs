@@ -42,6 +42,18 @@ public sealed partial class SlideTiming
 
     /// <summary>Throws when the timing is read-only.</summary>
     /// <exception cref="InvalidOperationException">The timing is read-only.</exception>
+    // The timing that a page has.
+    internal static SlideTiming? Of(SlideBase page)
+    {
+        return page switch
+        {
+            Slide slide => slide.Timing,
+            SlideLayout layout => layout.Timing,
+            SlideMaster master => master.Timing,
+            _ => null,
+        };
+    }
+
     internal void ThrowIfReadOnly()
     {
         if (IsReadOnly)

@@ -114,6 +114,7 @@ public sealed class SlideTiming : ModelNode                    // p:timing
     public void RemoveInteractiveSequence(InteractiveSequence sequence);
     public IReadOnlyList<ShapeTextBuild> TextBuilds { get; }   // facade over bldP entries
     public bool IsCanonical { get; }                           // structure matches section 6.2; facade editable
+    public CanonicalReport GetCanonicalReport();               // IsCanonical, the first Node that breaks it and the Reason
     public void Normalize();                                   // rewrites into canonical structure (section 6.2)
     public TimeNode? FindNode(uint id);
 }
@@ -269,9 +270,13 @@ public sealed class MediaTimeNode : TimeNode                   // p:audio or p:v
     public Ratio? Volume { get; set; } public bool? Mute { get; set; }
     public uint? NumberOfSlides { get; set; } public bool? ShowWhenStopped { get; set; }
     public AnimationTarget? Target { get; set; }
+    public MediaFrame? FindFrame();                            // the frame that the target names, on the same page
 }
 
-public abstract record AnimationTarget;                        // p:tgtEl
+public abstract record AnimationTarget                         // p:tgtEl
+{
+    public TargetResolution Resolve(SlideBase owner);          // Status, Problem, Shape, Paragraphs, Text, Series, CategoryIndex, Node
+}
 public sealed record SlideTarget : AnimationTarget;                                          // p:sldTgt
 public sealed record SoundTarget(BlobId Sound, string? Name, bool? BuiltIn) : AnimationTarget; // p:sndTgt
 public sealed record InkTarget(uint ShapeId) : AnimationTarget;                              // p:inkTgt
@@ -614,7 +619,7 @@ public static class TransitionComposer
 | FR-ANI-090 | `AnimationTarget` MUST model the four `p:tgtEl` choices: slide, sound, shape and ink. | P0 | M4 | U |
 | FR-ANI-091 | `ShapeTarget` MUST model the whole shape and the sub-targets background, sub-shape, OLE chart element, paragraph range, character range, diagram element and chart element (section 3.5). | P0 | M4 | U |
 | FR-ANI-092 | `AnimationTarget.Resolve(owner)` MUST return the targeted shape (and paragraph, run range, chart series and category, or SmartArt node where applicable) or a `TargetResolution` explaining why it failed. | P0 | M4 | U |
-| FR-ANI-093 | Paragraph and character ranges MUST be inclusive zero-based indices into the shape's text body ([11](11-text-model.md)); paragraph insertion and deletion through the typed API MUST shift or shrink the ranges of affected targets. | P0 | M4 | U |
+| FR-ANI-093 | Paragraph and character ranges MUST be inclusive zero-based indices into the shape's text body ([11](11-text-model.md)); paragraph insertion, deletion and moves through the typed API MUST shift or shrink the ranges of affected targets. An effect whose range is gone MUST be removed with its empty groups and its unused build entry, as PowerPoint does. An inserted paragraph gets no effect of its own; PowerPoint adds one in a build by paragraph, which is left to the build API (S20.12). | P0 | M4 | U |
 | FR-ANI-094 | Chart element targets MUST carry series and category indices (absent meaning "not applicable") and a build step (`Category`, `PointInCategory`, `Series`, `PointInSeries`, `AllPoints`, `GridLegend`); the indices MUST resolve against the chart model ([16](16-charts-model-data.md)). | P1 | M4 | U |
 | FR-ANI-095 | Diagram element targets MUST carry the SmartArt data-model point ID (GUID) and a build step (`Shape`, `Background`), resolving to a SmartArt node ([18](18-smartart.md)). | P1 | M4 | U |
 | FR-ANI-096 | Sound targets MUST reference the embedded audio through a blob reference (01 §6.5) with its relationship, keep `name` and `builtIn`, and never load the audio bytes unless asked (NFR-ARC-002). | P0 | M4 | U |
@@ -754,7 +759,7 @@ public static class TransitionComposer
 | IR-ANI-002 | Time node classes MAY use inheritance (`TimeNode`, `BehaviorNode`) because the domain is hierarchical; every concrete class MUST be sealed and every other model type MUST be a sealed class or record (API3). | P0 | M4 | A |
 | IR-ANI-003 | Times MUST be `TimeSpan` or `TimeValue`, percentages `Ratio`, angles `Angle` and motion coordinates `SlidePoint`; no public member MAY use bare `float` seconds, degrees or points (API5). | P0 | M4 | A |
 | IR-ANI-004 | Collections MUST be `IReadOnlyList<T>` views with explicit `Add…`, `Insert…`, `Remove…` and `Move…` methods (API4); no public setter MAY replace a collection. | P0 | M4 | A |
-| IR-ANI-005 | Enums mirroring `ST_*` types MUST have an `Unknown` member that keeps the raw token (01 §6.2). | P0 | M4 | A |
+| IR-ANI-005 | Enums mirroring `ST_*` types whose value decides what a node, behavior, effect or transition is MUST have an `Unknown` member that keeps the raw token (01 §6.2). The enums of build entries, of sub-targets, `IterationUnit`, `RuntimeNode`, `PreviousAction` and `NextAction` have none: an unknown token of these gives PS2003, no value in the model, and stays in the file. Reason: no caller can act on such a token, the file keeps it either way, and a member without a meaning would have to be handled in every use. | P0 | M4 | A |
 | IR-ANI-006 | Options and value types (`EffectOptions`, `TransitionOptions` family, `FrameEnumerationOptions`, `TimelineOptions`, `TimeCondition`, targets) MUST be immutable records validated on construction (01 §7). | P0 | M4 | A |
 | IR-ANI-007 | No public API in this chapter MAY expose `System.Drawing` types (API12); colors MUST be `ColorSpec` in the model and resolved RGBA values only in engine output. | P0 | M4 | A |
 | IR-ANI-008 | The raw timing tree, the preset template expansion and `TransitionComposer` MUST carry `[EditorBrowsable(EditorBrowsableState.Advanced)]` where they are not needed for common tasks (API11). | P1 | M4 | A |
@@ -878,9 +883,9 @@ PPTX only. PPT and ODP mappings of this model are in [22](22-ppt-binary-io.md) a
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | SR-ANI-210 | Text builds MUST map: `AsOneObject` to an effect on the whole shape with `p:bldP@build` absent or `whole`; `AllParagraphsAtOnce` to `build="allAtOnce"` with one effect per paragraph sharing a group; `ByLevel(n)` to `build="p"` with `bldLvl="n"` and paragraph-range targets. | P0 | M4 | R |
-| SR-ANI-211 | Chart builds MUST map: by series to `a:bldChart bld="series"` with one effect per series targeting `a:chart seriesIdx` and `bldStep="series"`; by category likewise with `categoryIdx`; by element to `seriesEl` or `categoryEl` with both indices; the background step to `bldStep="gridLegend"` when `animBg` is true. | P1 | M4 | R |
+| SR-ANI-211 | Chart builds MUST map: by series to `a:bldChart bld="series"` with one effect per series targeting `a:chart seriesIdx` and `bldStep="series"`; by category likewise with `categoryIdx`; by element to `seriesEl` or `categoryEl` with both indices; the background step to `bldStep="gridLegend"` when `animBg` is true. An index that does not apply is left out. PowerPoint reads this markup and writes it back; its object model cannot make chart builds, so the markup of its dialog is not confirmed. `seriesIdx` is taken as `c:idx` of the series. | P1 | M4 | R |
 | SR-ANI-212 | SmartArt builds MUST map: as one object to `p:bldGraphic/p:bldAsOne`; one by one to `a:bldDgm bld="one"` with one effect per node targeting `a:dgm id`; level at once and level one by one to `lvlAtOnce` and `lvlOne`; the `bg` step to the background effect. | P1 | M4 | R |
-| SR-ANI-213 | `EffectTiming.Repeat` MUST map: `Count(n)` to `repeatCount` n × 1000 on the effect node's `p:cTn` (placement to be confirmed on team-created files); `UntilNextClick` to `repeatCount="indefinite"` with an end condition `onNext` on the slide; `UntilEndOfSlide` to `repeatCount="indefinite"` without end condition. | P0 | M4 | R |
+| SR-ANI-213 | `EffectTiming.Repeat` MUST map: `Count(n)` to `repeatCount` n × 1000 on the effect node's `p:cTn` (confirmed, `corpus/animation/timing/README.md`); `UntilNextClick` to `repeatCount="indefinite"` with an end condition `onNext` on the slide; `UntilEndOfSlide` to `repeatCount="indefinite"` without end condition. PowerPoint reads the last two and writes them back unchanged; its object model cannot set them, so the markup of its dialog is not confirmed. | P0 | M4 | R |
 | SR-ANI-214 | `EffectTiming.Rewind` MUST map to `fill="remove"` on the effect par (true) or `fill="hold"` (false). | P0 | M4 | R |
 | SR-ANI-215 | `AnimationEffect.Delay` MUST map to the effect par's start condition delay; the after-group delay MUST be the end time of the previous group (section 6.2). | P0 | M4 | R |
 | SR-ANI-216 | The writer MUST NOT reorder, merge or renumber nodes of a tree that was not edited; edited trees MUST keep node IDs of unchanged nodes. | P0 | M4 | R |
@@ -907,7 +912,7 @@ PPTX only. PPT and ODP mappings of this model are in [22](22-ppt-binary-io.md) a
 
 ### 6.2 Canonical sequence structure
 
-PowerSharp writes, and the facade can edit, timing trees with this structure (verified against team-created PowerPoint files before the facade is marked done):
+PowerSharp writes, and the facade can edit, timing trees with this structure (verified against the files of PowerPoint 16.0 in `corpus/animation/structure/README.md`):
 
 ```
 p:par            cTn id=1 dur=indefinite restart=never nodeType=tmRoot
@@ -924,7 +929,8 @@ p:par            cTn id=1 dur=indefinite restart=never nodeType=tmRoot
                  stCondLst: cond evt=onClick delay=0 tgtEl/spTgt spid=<trigger>   (or the bookmark condition)
                  endSync: evt=end delay=0 rtn val=all
                  nextCondLst: cond evt=onClick delay=0 tgtEl/spTgt spid=<trigger>
-    p:par        click group with stCondLst cond delay=0, then groups and effects as above
+    p:par        click group with stCondLst cond delay=0 (the first; delay=indefinite for the later ones), then groups and effects as above
+  p:audio|p:video  media nodes after the sequences that play them; a video that starts in the main sequence has its own interactive sequence (togglePause) after its media node
 ```
 
 | ID | Requirement | Pri | MS | Verify |

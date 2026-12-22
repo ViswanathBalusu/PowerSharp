@@ -188,7 +188,7 @@ public sealed partial class SlideTiming : ModelNode
     }
 
     // Lists the nodes of the subtree in document order: a node, its children, then its sub nodes.
-    private static void CollectSubtree(TimeNode start, List<TimeNode> nodes)
+    internal static void CollectSubtree(TimeNode start, List<TimeNode> nodes)
     {
         Stack<TimeNode> pending = new();
         pending.Push(start);

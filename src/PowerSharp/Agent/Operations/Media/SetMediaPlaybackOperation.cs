@@ -90,6 +90,10 @@ internal static class SetMediaPlaybackOperations
         if (MediaTargets.TryFrame(context, operation.Target, out MediaFrame? frame))
         {
             Check(context, operation.ToSettings(), frame.MediaKind, string.Empty);
+            if (frame.FindAncestor<SlideBase>() is { } page && Animation.SlideTiming.Of(page) is { IsReadOnly: true })
+            {
+                MediaOperationErrors.OutOfRange(context, string.Empty, "The timing of the slide is beyond a limit of the library and kept as the file has it, so the playback cannot be changed.", "Leave the playback of this frame as it is.");
+            }
         }
     }
 

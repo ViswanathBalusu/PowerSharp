@@ -64,6 +64,9 @@ internal sealed class TimingReadContext
     /// <summary>Gets what tells whether the page has a shape.</summary>
     public Func<uint, bool>? HasShape { get; init; }
 
+    /// <summary>Gets what tells whether a shape of the page is a sound or a video.</summary>
+    public Func<uint, bool>? IsMediaFrame { get; init; }
+
     /// <summary>Gets what reports a finding.</summary>
     public Action<DiagnosticDescriptor, string>? Report { get; init; }
 
@@ -155,7 +158,19 @@ internal sealed class TimingReadContext
 
     public KeyTime? Key(XElement element, XName name)
     {
-        return Parse(element, name, static (string text, out KeyTime value) => KeyTime.TryParse(text, CultureInfo.InvariantCulture, out value));
+        return Parse<KeyTime>(element, name, TryParseKeyTime);
+    }
+
+    private static bool TryParseKeyTime(string text, out KeyTime value)
+    {
+        if (!text.EndsWith('%'))
+        {
+            return KeyTime.TryParse(text, CultureInfo.InvariantCulture, out value);
+        }
+
+        bool isValid = TryParsePercentage(text, out Ratio ratio) && ratio.Units is >= 0 and <= Ratio.UnitsPerWhole;
+        value = isValid ? KeyTime.FromRatio(ratio) : default;
+        return isValid;
     }
 
     public Angle? Angle(XElement element, XName name)

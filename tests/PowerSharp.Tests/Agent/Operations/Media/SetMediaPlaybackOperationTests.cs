@@ -51,10 +51,32 @@ public sealed class SetMediaPlaybackOperationTests
     public void WithoutATimingService_TheErrorSaysSo()
     {
         using Presentation presentation = Deck();
+        presentation.MediaTimingService = null;
 
         OpError error = Error(presentation, new SetMediaPlaybackOperation { Target = Ref(Film(presentation)), Loop = true });
 
         Assert.AreEqual("PSA3806", error.Code);
         StringAssert.Contains(error.Message, "IMediaTimingService");
+    }
+
+    [TestMethod]
+    public void TheTimingOfTheSlide_HasThePlayback()
+    {
+        using Presentation presentation = Deck();
+
+        _ = Kit.Apply(presentation, new SetMediaPlaybackOperation { Target = Ref(Film(presentation)), Start = MediaStartJson.Automatically, Loop = true, Volume = new MediaVolumeJson(JsonElement.Parse("\"mute\"")) }).Applied();
+
+        MediaPlayback playback = Film(presentation).Playback;
+        Assert.AreEqual((MediaStart.Automatically, true, true), (playback.Start, playback.Loop, playback.Volume.Muted));
+        Assert.IsNotNull(Film(presentation).FindAncestor<Slide>()!.Timing);
+    }
+
+    [TestMethod]
+    public void ATiming_BeyondALimit_IsLeftAlone()
+    {
+        using Presentation presentation = Deck();
+        Film(presentation).FindAncestor<Slide>()!.SetTiming(new PowerSharp.Animation.SlideTiming { IsReadOnly = true });
+
+        Assert.AreEqual("PSA3806", Error(presentation, new SetMediaPlaybackOperation { Target = Ref(Film(presentation)), Loop = true }).Code);
     }
 }

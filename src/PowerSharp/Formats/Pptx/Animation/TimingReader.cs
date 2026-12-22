@@ -50,7 +50,8 @@ internal static class TimingReader
         XElement element = loaded.Element;
         XElement[] roots = [.. element.Element(TimingXml.NodeList)?.Elements() ?? []];
         XElement? rootElement = roots.FirstOrDefault(static node => node.Name == TimingXml.P + "par" && node.Element(TimingXml.CommonNode) is not null);
-        if (roots.Length > (rootElement is null ? 0 : 1))
+        bool isCanonical = roots.Length <= (rootElement is null ? 0 : 1);
+        if (!isCanonical)
         {
             context.Report?.Invoke(DiagnosticDescriptors.TimingTreeIsNotCanonical, "tnLst");
         }
@@ -71,6 +72,11 @@ internal static class TimingReader
         if (rootElement is not null)
         {
             timing.SetRoot((ParallelTimeNode)TimeNodeReader.Read(rootElement, context)!);
+        }
+
+        if (isCanonical && context.Report is not null && !timing.IsCanonical)
+        {
+            context.Report(DiagnosticDescriptors.TimingTreeIsNotCanonical, "tnLst");
         }
 
         foreach (XElement build in element.Element(TimingXml.BuildList)?.Elements() ?? [])
@@ -168,6 +174,10 @@ internal static class TimingReader
             else if (context.HasShape is { } hasShape && TimingXml.NamesShape(element) && IdOf(element, TimingXml.ShapeId) is { } shape && !hasShape(shape))
             {
                 context.Report(DiagnosticDescriptors.TargetNamesShapeIDThatDoes, "spid " + shape.ToString(CultureInfo.InvariantCulture));
+            }
+            else if (context.IsMediaFrame is { } isMediaFrame && element.Name == TimingXml.ShapeTarget && element.Parent?.Parent?.Name == TimingXml.CommonMedia && IdOf(element, TimingXml.ShapeId) is { } frame && !isMediaFrame(frame))
+            {
+                context.Report(DiagnosticDescriptors.TargetNamesShapeIDThatDoes, "media " + frame.ToString(CultureInfo.InvariantCulture));
             }
         }
 

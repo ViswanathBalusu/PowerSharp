@@ -47,6 +47,7 @@ internal static class PageAnimationMapper
                 FindSound = findSound,
                 ReadColor = element => ReadColor(element, context, partName),
                 HasShape = id => (shapes ??= [.. page.Shapes.Descendants().Where(static shape => shape.HasId).Select(static shape => shape.Id)]).Contains(id),
+                IsMediaFrame = id => page.Shapes.FindById(id) is PowerSharp.Media.MediaFrame,
                 Report = Report,
                 Limits = TimingLimits.From(scope.Limits),
             });
@@ -155,13 +156,7 @@ internal static class PageAnimationMapper
     /// <returns>The timing, or <see langword="null"/> when the page declares none or cannot have one.</returns>
     public static SlideTiming? TimingOf(SlideBase page)
     {
-        return page switch
-        {
-            Slide slide => slide.Timing,
-            SlideLayout layout => layout.Timing,
-            SlideMaster master => master.Timing,
-            _ => null,
-        };
+        return SlideTiming.Of(page);
     }
 
     private static void SetTiming(SlideBase page, SlideTiming timing)

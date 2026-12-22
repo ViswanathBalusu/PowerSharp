@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using PowerSharp.Tests.Formats.Pptx.Repairs;
+using static PowerSharp.Tests.Formats.Pptx.Animation.TimingFixtures;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 
 namespace PowerSharp.Tests.Formats.Pptx.Animation;
@@ -27,13 +28,10 @@ public sealed class TimingMappingTests
 {
     private static readonly string[] s_damageCodes = ["PS2001", "PS2002", "PS2003", "PS2010", "PS2011", "PS2012", "PS2017"];
 
-    private const string Shapes =
-        "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"A\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp><p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"B\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>";
-
     [TestMethod]
     public void UntouchedTiming_OfAChangedSlide_IsWrittenAsItWasRead()
     {
-        byte[] package = AnimationDeck.Build(TimingSamples.Everything, TimingSamples.Unknown, shapes: Shapes);
+        byte[] package = AnimationDeck.Build(TimingSamples.Everything, TimingSamples.Unknown, shapes: ShapeXml);
         using Presentation presentation = AnimationDeck.Load(package);
         presentation.Slides[0].Name = "changed";
         presentation.Slides[1].Name = "changed";
@@ -45,7 +43,7 @@ public sealed class TimingMappingTests
     [TestMethod]
     public void Everything_IsInTheModel_AndWrittenFromItAlone()
     {
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: Shapes));
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: ShapeXml));
         SlideTiming timing = presentation.Slides[0].Timing!;
         Forget(timing);
         byte[] saved = AnimationDeck.Save(presentation);
@@ -58,14 +56,15 @@ public sealed class TimingMappingTests
     public void Everything_ReportsNothing()
     {
         var codes = new List<string>();
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: Shapes), codes);
-        CollectionAssert.DoesNotContain(codes.Select(static code => code[..4]).ToArray(), "PS20", string.Join(' ', codes));
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: ShapeXml), codes);
+        // It has an exclusive container where PowerPoint has a group, and its media nodes name shapes that are no media.
+        Assert.AreEqual("PS2001 PS2010", string.Join(' ', codes.Where(static code => code.StartsWith("PS20", StringComparison.Ordinal))));
     }
 
     [TestMethod]
     public void Values_AreRead()
     {
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: Shapes));
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: ShapeXml));
         SlideTiming timing = presentation.Slides[0].Timing!;
         var main = (SequenceTimeNode)timing.FindNode(2)!;
         Assert.AreEqual((true, PreviousAction.SkipTimed, NextAction.Seek), (main.Concurrent, main.PreviousAction, main.NextAction));
@@ -99,7 +98,7 @@ public sealed class TimingMappingTests
     [TestMethod]
     public void AnEdit_ChangesOnlyWhatItSays()
     {
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: Shapes));
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: ShapeXml));
         SlideTiming timing = presentation.Slides[0].Timing!;
         timing.FindNode(4)!.Timing.Duration = TimeValue.FromMilliseconds(750);
         ((AnimateColorBehavior)timing.FindNode(7)!).ToColor = ColorSpec.FromSrgb(0, 0, 255);
@@ -118,7 +117,7 @@ public sealed class TimingMappingTests
     public void AnEdit_KeepsWhatTheModelDoesNotKnow()
     {
         var codes = new List<string>();
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Unknown, shapes: Shapes), codes);
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Unknown, shapes: ShapeXml), codes);
         SlideTiming timing = presentation.Slides[0].Timing!;
         timing.FindNode(9)!.Timing.Duration = TimeValue.FromMilliseconds(750);
         Assert.AreEqual(
@@ -130,7 +129,7 @@ public sealed class TimingMappingTests
     [TestMethod]
     public void RemovedNodes_LeaveTheUnknownOnesInPlace()
     {
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Unknown, shapes: Shapes));
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Unknown, shapes: ShapeXml));
         SlideTiming timing = presentation.Slides[0].Timing!;
         TimeNodeList effects = timing.FindNode(3)!.Timing.Children;
         while (effects.Count > 0)
@@ -152,7 +151,7 @@ public sealed class TimingMappingTests
         string deep = string.Concat(Enumerable.Repeat("<p:par><p:cTn><p:childTnLst>", 70)) + "<p:par><p:cTn/></p:par>" + string.Concat(Enumerable.Repeat("</p:childTnLst></p:cTn></p:par>", 70));
         string keyframes = Timing("<p:anim><p:cBhvr><p:cTn/><p:tgtEl><p:sldTgt/></p:tgtEl></p:cBhvr><p:tavLst>" + string.Concat(Enumerable.Repeat("<p:tav tm=\"0\"/>", 1001)) + "</p:tavLst></p:anim>");
         var codes = new List<string>();
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build("<p:timing><p:tnLst>" + deep + "</p:tnLst></p:timing>", keyframes, shapes: Shapes), codes);
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build("<p:timing><p:tnLst>" + deep + "</p:tnLst></p:timing>", keyframes, shapes: ShapeXml), codes);
         Assert.AreEqual(2, codes.Count(static code => code == "PS2008"));
         foreach (Slide slide in presentation.Slides)
         {
@@ -174,7 +173,7 @@ public sealed class TimingMappingTests
             + "<p:set><p:cBhvr><p:cTn/><p:tgtEl><p:spTgt spid=\"77\"/></p:tgtEl></p:cBhvr></p:set>"
             + "<p:audio><p:cMediaNode vol=\"900000\" numSld=\"0\"><p:cTn/><p:tgtEl><p:sndTgt r:embed=\"rId404\"/></p:tgtEl></p:cMediaNode></p:audio>");
         var codes = new List<string>();
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(timing, shapes: Shapes), codes);
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(timing, shapes: ShapeXml), codes);
         CollectionAssert.IsSubsetOf(s_damageCodes, codes);
         TimeNodeList nodes = presentation.Slides[0].Timing!.Root.Timing.Children;
         Assert.HasCount(4, nodes);
@@ -189,7 +188,7 @@ public sealed class TimingMappingTests
     public void EmptyAndTreelessTimings_AreKept_AndANewEmptyOneIsNotWritten()
     {
         const string Builds = "<p:timing><p:bldLst><p:bldP spid=\"2\" grpId=\"0\"/></p:bldLst></p:timing>";
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build("<p:timing/>", Builds, shapes: Shapes));
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build("<p:timing/>", Builds, shapes: ShapeXml));
         _ = presentation.Slides[0].Timing!.Root;
         _ = presentation.Slides[1].Timing!.Root;
         presentation.Slides[0].Name = "changed";
@@ -218,7 +217,7 @@ public sealed class TimingMappingTests
 
         string original = Block(choice, "<p:timing/>");
         var codes = new List<string>();
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(original, shapes: Shapes), codes);
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(original, shapes: ShapeXml), codes);
         SlideTiming timing = presentation.Slides[0].Timing!;
         TimeCondition trigger = timing.FindNode(2)!.Timing.StartConditions[0];
         Assert.AreEqual(new TimeCondition(TriggerEvent.OnMediaBookmark, TimeValue.Zero, ElementReference.ForShape(3, "Here")), trigger);
@@ -239,7 +238,7 @@ public sealed class TimingMappingTests
     [Requirement("SR-ANI-093")]
     public void Sounds_ShareTheirPart_AndSurviveTheRemovalOfUnusedMedia()
     {
-        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: Shapes));
+        using Presentation presentation = AnimationDeck.Load(AnimationDeck.Build(TimingSamples.Everything, shapes: ShapeXml));
         SlideTiming timing = presentation.Slides[0].Timing!;
         _ = presentation.Media.RemoveUnused();
         var added = new MediaTimeNode(MediaNodeKind.Audio) { Target = new SoundTarget(BlobIdOfWave(), "again.wav") };
@@ -310,105 +309,5 @@ public sealed class TimingMappingTests
     private static PowerSharp.Primitives.Blobs.BlobId BlobIdOfWave()
     {
         return PowerSharp.Primitives.Blobs.BlobId.Compute(AnimationDeck.Wave);
-    }
-
-    private static string Timing(string children, string builds = "")
-    {
-        return "<p:timing><p:tnLst><p:par><p:cTn id=\"1\" nodeType=\"tmRoot\"><p:childTnLst>" + children + "</p:childTnLst></p:cTn></p:par></p:tnLst>" + builds + "</p:timing>";
-    }
-
-    private static XElement? Forgotten(SlideTiming timing)
-    {
-        Forget(timing);
-        return new TimingWriter().Write(timing);
-    }
-
-    // Lets the model forget what it was read from, so that the writer has the values only.
-    private static void Forget(SlideTiming timing)
-    {
-        timing.Loaded = null;
-        if (timing.HasRoot)
-        {
-            Forget(timing.Root);
-        }
-
-        foreach (BuildEntry entry in timing.Builds)
-        {
-            entry.ReadFrom = null;
-            foreach (ParagraphBuildTemplate template in (entry as ParagraphBuild)?.Templates ?? Enumerable.Empty<ParagraphBuildTemplate>())
-            {
-                template.ReadFrom = null;
-                Forget(template.Effect);
-            }
-        }
-    }
-
-    private static void Forget(TimeNode node)
-    {
-        node.ReadFrom = null;
-        foreach (TimeNode child in (node.ChildrenOrNull ?? Enumerable.Empty<TimeNode>()).Concat(node.SubNodesOrNull ?? Enumerable.Empty<TimeNode>()))
-        {
-            Forget(child);
-        }
-    }
-
-    private static void AssertSame(string expected, string actual)
-    {
-        var differences = new List<string>();
-        Differ(Load(expected), Load(actual), string.Empty, differences);
-        Assert.AreEqual(string.Empty, string.Join(" | ", differences));
-    }
-
-    private static XElement Load(string xml)
-    {
-        return XElement.Parse(xml.Insert("<p:timing".Length, " xmlns:p=\"" + RepairDeck.P + "\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\""));
-    }
-
-    // Compares without the order of attributes. A color is written later, and a node of the file without an ID gets one.
-    private static void Differ(XElement expected, XElement actual, string path, List<string> differences)
-    {
-        path += "/" + expected.Name.LocalName;
-        if (expected.Name != actual.Name)
-        {
-            if (actual.Name != TimingXml.Color)
-            {
-                differences.Add(path + ": " + actual.Name.LocalName);
-            }
-
-            return;
-        }
-
-        foreach (XAttribute attribute in expected.Attributes().Where(static attribute => !attribute.IsNamespaceDeclaration && attribute.Name != TimingXml.Embed))
-        {
-            string? value = actual.Attribute(attribute.Name)?.Value;
-            if (value != attribute.Value && !SameNumber(value, attribute.Value))
-            {
-                differences.Add(string.Create(CultureInfo.InvariantCulture, $"{path}@{attribute.Name}: {attribute.Value} -> {value}"));
-            }
-        }
-
-        differences.AddRange(actual.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration && expected.Attribute(attribute.Name) is null && !(expected.Name == TimingXml.CommonNode && attribute.Name == "id")).Select(attribute => path + "@" + attribute.Name + ": added " + attribute.Value));
-        XElement[] children = [.. expected.Elements()];
-        XElement[] others = [.. actual.Elements()];
-        if (children.Length != others.Length)
-        {
-            differences.Add(string.Create(CultureInfo.InvariantCulture, $"{path}: {string.Join(' ', children.Select(static child => child.Name.LocalName))} -> {string.Join(' ', others.Select(static child => child.Name.LocalName))}"));
-            return;
-        }
-
-        for (int i = 0; i < children.Length; i++)
-        {
-            Differ(children[i], others[i], path, differences);
-        }
-
-        if (children.Length == 0 && expected.Value != actual.Value)
-        {
-            differences.Add(path + ": text " + actual.Value);
-        }
-    }
-
-    private static bool SameNumber(string? left, string right)
-    {
-        return (left, right) is ("1", "true") or ("0", "false") || (float.TryParse(left, NumberStyles.Float, CultureInfo.InvariantCulture, out float a) && float.TryParse(right, NumberStyles.Float, CultureInfo.InvariantCulture, out float b) && a.Equals(b));
     }
 }

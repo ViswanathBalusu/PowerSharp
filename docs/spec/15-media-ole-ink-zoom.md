@@ -346,7 +346,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-MED-040 | `MediaFrame.Playback` MUST read and write start mode, volume, loop, rewind, hide-when-not-playing, play-across-slides and full screen through `IMediaTimingService`, which [20](20-animation-transitions.md) implements over the timing tree. | P0 | M4 | U |
-| FR-MED-041 | Without a registered timing service, reading `Playback` MUST return the documented defaults (in click sequence, medium volume, no loop, no rewind, shown, this slide only, windowed) and setting it MUST throw `InvalidOperationException` naming the missing service. | P0 | M4 | U |
+| FR-MED-041 | A presentation MUST have the timing service of chapter 20 from the start; the host can replace it, and `null` turns it off. Without a timing service, and for a frame that the timing does not mention, reading `Playback` MUST return the documented defaults (in click sequence, medium volume, no loop, no rewind, shown, this slide only, windowed). Without a service, setting it MUST throw `InvalidOperationException` naming the missing service. | P0 | M4 | U |
 | FR-MED-042 | `MediaStart` MUST cover the inventoried play modes: in click sequence, automatically, when clicked, across all slides (via `PlayAcrossSlides`), and `Custom` for timing that matches no preset. | P0 | M4 | U |
 | FR-MED-043 | `MediaVolume` MUST map to `p:cMediaNode@vol` and `@mute` and expose the presets mute, low (25%), medium (50%) and loud (100%), classifying other levels to the nearest preset only for display (section 13). | P0 | M4 | U |
 | FR-MED-044 | `FullScreen` MUST apply to video frames only. | P1 | M4 | U |

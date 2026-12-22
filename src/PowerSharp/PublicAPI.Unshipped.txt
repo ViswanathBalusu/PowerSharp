@@ -19933,3 +19933,67 @@ PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.AddSmartArtOp
 PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Name.init -> void
 PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.Degrees.get -> double?
 PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.Degrees.init -> void
+PowerSharp.Animation.AnimationTarget.Resolve(PowerSharp.SlideBase! owner) -> PowerSharp.Animation.TargetResolution!
+PowerSharp.Animation.CanonicalReport
+PowerSharp.Animation.CanonicalReport.IsCanonical.get -> bool
+PowerSharp.Animation.CanonicalReport.Node.get -> PowerSharp.Animation.TimeNode?
+PowerSharp.Animation.CanonicalReport.Reason.get -> string?
+PowerSharp.Animation.MediaTimeNode.FindFrame() -> PowerSharp.Media.MediaFrame?
+PowerSharp.Animation.SlideTiming.GetCanonicalReport() -> PowerSharp.Animation.CanonicalReport!
+PowerSharp.Animation.SlideTiming.IsCanonical.get -> bool
+PowerSharp.Animation.TargetResolution
+PowerSharp.Animation.TargetResolution.CategoryIndex.get -> int?
+PowerSharp.Animation.TargetResolution.IsResolved.get -> bool
+PowerSharp.Animation.TargetResolution.Node.get -> PowerSharp.SmartArt.SmartArtNode?
+PowerSharp.Animation.TargetResolution.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.Paragraph!>!
+PowerSharp.Animation.TargetResolution.Problem.get -> string?
+PowerSharp.Animation.TargetResolution.Series.get -> PowerSharp.Charts.ChartSeries?
+PowerSharp.Animation.TargetResolution.Shape.get -> PowerSharp.Shapes.Shape?
+PowerSharp.Animation.TargetResolution.Status.get -> PowerSharp.Animation.TargetResolutionStatus
+PowerSharp.Animation.TargetResolution.Text.get -> PowerSharp.RichText.TextRange?
+PowerSharp.Animation.TargetResolutionStatus
+PowerSharp.Animation.TargetResolutionStatus.MissingCategory = 5 -> PowerSharp.Animation.TargetResolutionStatus
+PowerSharp.Animation.TargetResolutionStatus.MissingNode = 6 -> PowerSharp.Animation.TargetResolutionStatus
+PowerSharp.Animation.TargetResolutionStatus.MissingSeries = 4 -> PowerSharp.Animation.TargetResolutionStatus
+PowerSharp.Animation.TargetResolutionStatus.MissingShape = 1 -> PowerSharp.Animation.TargetResolutionStatus
+PowerSharp.Animation.TargetResolutionStatus.MissingSubShape = 2 -> PowerSharp.Animation.TargetResolutionStatus
+PowerSharp.Animation.TargetResolutionStatus.MissingText = 3 -> PowerSharp.Animation.TargetResolutionStatus
+PowerSharp.Animation.TargetResolutionStatus.Resolved = 0 -> PowerSharp.Animation.TargetResolutionStatus
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.Target.init -> void
