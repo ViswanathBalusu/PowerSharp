@@ -34,7 +34,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.01.01 — Media assets and the media collection
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T01.07.02, S07.01
 - Spec: FR-MED-001, FR-MED-002, FR-MED-005, FR-MED-007, FR-MED-008, IR-MED-004
@@ -376,7 +376,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.07.01 — OLE object frame model
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.01.08
 - Spec: FR-MED-090, IR-MED-002
@@ -520,7 +520,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.09.01 — Control model
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: S07.01
 - Spec: FR-MED-130, IR-MED-003
@@ -644,7 +644,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.11.01 — Zoom model
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T09.01.08, S07.03
 - Spec: FR-MED-160, FR-MED-161, FR-MED-162, IR-MED-002, IR-MED-003

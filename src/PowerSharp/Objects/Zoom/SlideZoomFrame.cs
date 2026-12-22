@@ -1,0 +1,44 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Shapes;
+
+namespace PowerSharp.Objects;
+
+/// <summary>A zoom to a slide (<c>…/powerpoint/2016/slidezoom</c>, FR-MED-160).</summary>
+public sealed class SlideZoomFrame : ZoomFrame, IDetachedCopy
+{
+    private Slide _target;
+
+    internal SlideZoomFrame(Slide target)
+        : base(GraphicDataUriTable.SlideZoomUri)
+    {
+        _target = target;
+    }
+
+    /// <summary>Gets <see cref="ShapeKind.SlideZoom"/>.</summary>
+    public override ShapeKind Kind => ShapeKind.SlideZoom;
+
+    /// <summary>Gets or sets the target slide. A removed slide stays the target (FR-MED-164).</summary>
+    /// <exception cref="ArgumentException">The slide is of another presentation.</exception>
+    public Slide Target
+    {
+        get => _target;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (Presentation is { } presentation && !ReferenceEquals(value.HomePresentation, presentation))
+            {
+                throw new ArgumentException("The target slide is not in the presentation of the zoom.", nameof(value));
+            }
+
+            ModelProperty.Set(this, ref _target, value);
+        }
+    }
+
+    Shape IDetachedCopy.CopyContent()
+    {
+        return CopyOptionsTo(new SlideZoomFrame(_target));
+    }
+}

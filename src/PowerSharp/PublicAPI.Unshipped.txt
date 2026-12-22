@@ -12675,3 +12675,192 @@ override sealed PowerSharp.RichText.PlainTextOptions.Equals(PowerSharp.Primitive
 static PowerSharp.RichText.PlainTextOptions.Default.get -> PowerSharp.RichText.PlainTextOptions!
 static PowerSharp.RichText.PlainTextOptions.operator !=(PowerSharp.RichText.PlainTextOptions? left, PowerSharp.RichText.PlainTextOptions? right) -> bool
 static PowerSharp.RichText.PlainTextOptions.operator ==(PowerSharp.RichText.PlainTextOptions? left, PowerSharp.RichText.PlainTextOptions? right) -> bool
+abstract PowerSharp.Objects.OleObjectSource.<Clone>$() -> PowerSharp.Objects.OleObjectSource!
+override PowerSharp.Objects.ActiveXProperty.Equals(object? obj) -> bool
+override PowerSharp.Objects.ActiveXProperty.GetHashCode() -> int
+override PowerSharp.Objects.ActiveXProperty.ToString() -> string!
+override PowerSharp.Objects.EmbeddedOle.<Clone>$() -> PowerSharp.Objects.EmbeddedOle!
+override PowerSharp.Objects.EmbeddedOle.Equals(object? obj) -> bool
+override PowerSharp.Objects.EmbeddedOle.GetHashCode() -> int
+override PowerSharp.Objects.EmbeddedOle.ToString() -> string!
+override PowerSharp.Objects.LinkedOle.<Clone>$() -> PowerSharp.Objects.LinkedOle!
+override PowerSharp.Objects.LinkedOle.Equals(object? obj) -> bool
+override PowerSharp.Objects.LinkedOle.GetHashCode() -> int
+override PowerSharp.Objects.LinkedOle.ToString() -> string!
+override PowerSharp.Objects.OleObjectFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Objects.OleObjectSource.Equals(object? obj) -> bool
+override PowerSharp.Objects.OleObjectSource.GetHashCode() -> int
+override PowerSharp.Objects.OleObjectSource.ToString() -> string!
+override PowerSharp.Objects.SectionZoomFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Objects.SlideZoomFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Objects.SummaryZoomFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.SmartArt.SmartArtFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override sealed PowerSharp.Objects.EmbeddedOle.Equals(PowerSharp.Objects.OleObjectSource? other) -> bool
+override sealed PowerSharp.Objects.LinkedOle.Equals(PowerSharp.Objects.OleObjectSource? other) -> bool
+PowerSharp.Media.MediaAsset
+PowerSharp.Media.MediaAsset.ContentType.get -> string!
+PowerSharp.Media.MediaAsset.Data.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Media.MediaAsset.FileExtension.get -> string?
+PowerSharp.Media.MediaAsset.Kind.get -> PowerSharp.Media.MediaKind
+PowerSharp.Media.MediaAsset.Length.get -> long
+PowerSharp.Media.MediaAsset.OpenRead() -> System.IO.Stream!
+PowerSharp.Media.MediaAssetCollection
+PowerSharp.Media.MediaAssetCollection.Add(System.IO.Stream! data, string? contentType = null, string? fileExtension = null) -> PowerSharp.Media.MediaAsset!
+PowerSharp.Media.MediaAssetCollection.Add(System.ReadOnlyMemory<byte> data, string? contentType = null, string? fileExtension = null) -> PowerSharp.Media.MediaAsset!
+PowerSharp.Media.MediaAssetCollection.Count.get -> int
+PowerSharp.Media.MediaAssetCollection.Find(PowerSharp.HyperlinkSound! sound) -> PowerSharp.Media.MediaAsset?
+PowerSharp.Media.MediaAssetCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Media.MediaAsset!>!
+PowerSharp.Media.MediaAssetCollection.RemoveUnused() -> int
+PowerSharp.Media.MediaAssetCollection.this[int index].get -> PowerSharp.Media.MediaAsset!
+PowerSharp.Media.MediaKind
+PowerSharp.Media.MediaKind.Audio = 0 -> PowerSharp.Media.MediaKind
+PowerSharp.Media.MediaKind.Video = 1 -> PowerSharp.Media.MediaKind
+PowerSharp.Objects.ActiveXClassIds
+PowerSharp.Objects.ActiveXControl
+PowerSharp.Objects.ActiveXControl.BinaryData.get -> PowerSharp.Primitives.Blobs.BlobId?
+PowerSharp.Objects.ActiveXControl.ClassId.get -> System.Guid
+PowerSharp.Objects.ActiveXControl.Fallback.get -> PowerSharp.Formatting.PictureFill?
+PowerSharp.Objects.ActiveXControl.Fallback.set -> void
+PowerSharp.Objects.ActiveXControl.Frame.get -> PowerSharp.Shapes.ShapeFrame
+PowerSharp.Objects.ActiveXControl.Frame.set -> void
+PowerSharp.Objects.ActiveXControl.Name.get -> string!
+PowerSharp.Objects.ActiveXControl.Name.set -> void
+PowerSharp.Objects.ActiveXControl.Persistence.get -> PowerSharp.Objects.ActiveXPersistence
+PowerSharp.Objects.ActiveXControl.Properties.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.ActiveXProperty!>!
+PowerSharp.Objects.ActiveXControl.SetProperty(string! name, string? value) -> void
+PowerSharp.Objects.ActiveXControlCollection
+PowerSharp.Objects.ActiveXPersistence
+PowerSharp.Objects.ActiveXPersistence.PropertyBag = 1 -> PowerSharp.Objects.ActiveXPersistence
+PowerSharp.Objects.ActiveXPersistence.Storage = 4 -> PowerSharp.Objects.ActiveXPersistence
+PowerSharp.Objects.ActiveXPersistence.Stream = 2 -> PowerSharp.Objects.ActiveXPersistence
+PowerSharp.Objects.ActiveXPersistence.StreamInit = 3 -> PowerSharp.Objects.ActiveXPersistence
+PowerSharp.Objects.ActiveXPersistence.Unknown = 0 -> PowerSharp.Objects.ActiveXPersistence
+PowerSharp.Objects.ActiveXProperty
+PowerSharp.Objects.ActiveXProperty.<Clone>$() -> PowerSharp.Objects.ActiveXProperty!
+PowerSharp.Objects.ActiveXProperty.ActiveXProperty(string! Name, string? Value, bool IsReadOnly) -> void
+PowerSharp.Objects.ActiveXProperty.Deconstruct(out string! Name, out string? Value, out bool IsReadOnly) -> void
+PowerSharp.Objects.ActiveXProperty.Equals(PowerSharp.Objects.ActiveXProperty? other) -> bool
+PowerSharp.Objects.ActiveXProperty.IsReadOnly.get -> bool
+PowerSharp.Objects.ActiveXProperty.IsReadOnly.init -> void
+PowerSharp.Objects.ActiveXProperty.Name.get -> string!
+PowerSharp.Objects.ActiveXProperty.Name.init -> void
+PowerSharp.Objects.ActiveXProperty.Value.get -> string?
+PowerSharp.Objects.ActiveXProperty.Value.init -> void
+PowerSharp.Objects.EmbeddedOle
+PowerSharp.Objects.EmbeddedOle.Data.get -> PowerSharp.Objects.OleEmbeddedData!
+PowerSharp.Objects.EmbeddedOle.Data.init -> void
+PowerSharp.Objects.EmbeddedOle.Deconstruct(out PowerSharp.Objects.OleEmbeddedData! Data) -> void
+PowerSharp.Objects.EmbeddedOle.EmbeddedOle(PowerSharp.Objects.OleEmbeddedData! Data) -> void
+PowerSharp.Objects.EmbeddedOle.Equals(PowerSharp.Objects.EmbeddedOle? other) -> bool
+PowerSharp.Objects.LinkedOle
+PowerSharp.Objects.LinkedOle.Deconstruct(out System.Uri! Target, out bool UpdateAutomatically) -> void
+PowerSharp.Objects.LinkedOle.Equals(PowerSharp.Objects.LinkedOle? other) -> bool
+PowerSharp.Objects.LinkedOle.LinkedOle(System.Uri! Target, bool UpdateAutomatically) -> void
+PowerSharp.Objects.LinkedOle.Target.get -> System.Uri!
+PowerSharp.Objects.LinkedOle.Target.init -> void
+PowerSharp.Objects.LinkedOle.UpdateAutomatically.get -> bool
+PowerSharp.Objects.LinkedOle.UpdateAutomatically.init -> void
+PowerSharp.Objects.OleColorScheme
+PowerSharp.Objects.OleColorScheme.Full = 1 -> PowerSharp.Objects.OleColorScheme
+PowerSharp.Objects.OleColorScheme.None = 0 -> PowerSharp.Objects.OleColorScheme
+PowerSharp.Objects.OleColorScheme.TextAndBackground = 2 -> PowerSharp.Objects.OleColorScheme
+PowerSharp.Objects.OleDataKind
+PowerSharp.Objects.OleDataKind.CompoundFile = 1 -> PowerSharp.Objects.OleDataKind
+PowerSharp.Objects.OleDataKind.OoxmlPackage = 2 -> PowerSharp.Objects.OleDataKind
+PowerSharp.Objects.OleDataKind.Unknown = 0 -> PowerSharp.Objects.OleDataKind
+PowerSharp.Objects.OleEmbeddedData
+PowerSharp.Objects.OleEmbeddedData.Data.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Objects.OleEmbeddedData.Kind.get -> PowerSharp.Objects.OleDataKind
+PowerSharp.Objects.OleObjectFrame
+PowerSharp.Objects.OleObjectFrame.DisplayAsIcon.get -> bool
+PowerSharp.Objects.OleObjectFrame.DisplayAsIcon.set -> void
+PowerSharp.Objects.OleObjectFrame.FollowColorScheme.get -> PowerSharp.Objects.OleColorScheme
+PowerSharp.Objects.OleObjectFrame.FollowColorScheme.set -> void
+PowerSharp.Objects.OleObjectFrame.ImageSize.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Objects.OleObjectFrame.ImageSize.set -> void
+PowerSharp.Objects.OleObjectFrame.ObjectName.get -> string?
+PowerSharp.Objects.OleObjectFrame.ObjectName.set -> void
+PowerSharp.Objects.OleObjectFrame.Preview.get -> PowerSharp.Formatting.PictureFill?
+PowerSharp.Objects.OleObjectFrame.Preview.set -> void
+PowerSharp.Objects.OleObjectFrame.PreviewTitle.get -> string?
+PowerSharp.Objects.OleObjectFrame.PreviewTitle.set -> void
+PowerSharp.Objects.OleObjectFrame.ProgId.get -> string?
+PowerSharp.Objects.OleObjectFrame.ProgId.set -> void
+PowerSharp.Objects.OleObjectFrame.Source.get -> PowerSharp.Objects.OleObjectSource!
+PowerSharp.Objects.OleObjectSource
+PowerSharp.Objects.OleObjectSource.OleObjectSource(PowerSharp.Objects.OleObjectSource! original) -> void
+PowerSharp.Objects.SectionZoomFrame
+PowerSharp.Objects.SectionZoomFrame.Target.get -> PowerSharp.Section!
+PowerSharp.Objects.SectionZoomFrame.Target.set -> void
+PowerSharp.Objects.SlideZoomFrame
+PowerSharp.Objects.SlideZoomFrame.Target.get -> PowerSharp.Slide!
+PowerSharp.Objects.SlideZoomFrame.Target.set -> void
+PowerSharp.Objects.SummaryZoomFrame
+PowerSharp.Objects.SummaryZoomFrame.AddItem(PowerSharp.Section! section) -> PowerSharp.Objects.SummaryZoomItem!
+PowerSharp.Objects.SummaryZoomFrame.Find(PowerSharp.Section! section) -> PowerSharp.Objects.SummaryZoomItem?
+PowerSharp.Objects.SummaryZoomFrame.Items.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.SummaryZoomItem!>!
+PowerSharp.Objects.SummaryZoomFrame.Layout.get -> PowerSharp.Objects.SummaryZoomLayout
+PowerSharp.Objects.SummaryZoomFrame.Layout.set -> void
+PowerSharp.Objects.SummaryZoomFrame.RemoveItem(PowerSharp.Objects.SummaryZoomItem! item) -> void
+PowerSharp.Objects.SummaryZoomItem
+PowerSharp.Objects.SummaryZoomItem.Bounds.get -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.Objects.SummaryZoomItem.Bounds.set -> void
+PowerSharp.Objects.SummaryZoomItem.Description.get -> string?
+PowerSharp.Objects.SummaryZoomItem.Description.set -> void
+PowerSharp.Objects.SummaryZoomItem.Image.get -> PowerSharp.Formatting.PictureFill?
+PowerSharp.Objects.SummaryZoomItem.Image.set -> void
+PowerSharp.Objects.SummaryZoomItem.ImageKind.get -> PowerSharp.Objects.ZoomImageKind
+PowerSharp.Objects.SummaryZoomItem.ImageKind.set -> void
+PowerSharp.Objects.SummaryZoomItem.ReturnToParent.get -> bool
+PowerSharp.Objects.SummaryZoomItem.ReturnToParent.set -> void
+PowerSharp.Objects.SummaryZoomItem.ShowBackground.get -> bool
+PowerSharp.Objects.SummaryZoomItem.ShowBackground.set -> void
+PowerSharp.Objects.SummaryZoomItem.Target.get -> PowerSharp.Section!
+PowerSharp.Objects.SummaryZoomItem.Target.set -> void
+PowerSharp.Objects.SummaryZoomItem.Title.get -> string?
+PowerSharp.Objects.SummaryZoomItem.Title.set -> void
+PowerSharp.Objects.SummaryZoomItem.TransitionDuration.get -> System.TimeSpan
+PowerSharp.Objects.SummaryZoomItem.TransitionDuration.set -> void
+PowerSharp.Objects.SummaryZoomLayout
+PowerSharp.Objects.SummaryZoomLayout.Fixed = 1 -> PowerSharp.Objects.SummaryZoomLayout
+PowerSharp.Objects.SummaryZoomLayout.Grid = 0 -> PowerSharp.Objects.SummaryZoomLayout
+PowerSharp.Objects.ZoomFrame
+PowerSharp.Objects.ZoomFrame.FrameFormat.get -> PowerSharp.Formatting.ShapeFormat!
+PowerSharp.Objects.ZoomFrame.Image.get -> PowerSharp.Formatting.PictureFill?
+PowerSharp.Objects.ZoomFrame.Image.set -> void
+PowerSharp.Objects.ZoomFrame.ImageKind.get -> PowerSharp.Objects.ZoomImageKind
+PowerSharp.Objects.ZoomFrame.ImageKind.set -> void
+PowerSharp.Objects.ZoomFrame.ReturnToParent.get -> bool
+PowerSharp.Objects.ZoomFrame.ReturnToParent.set -> void
+PowerSharp.Objects.ZoomFrame.ShowBackground.get -> bool
+PowerSharp.Objects.ZoomFrame.ShowBackground.set -> void
+PowerSharp.Objects.ZoomFrame.TransitionDuration.get -> System.TimeSpan
+PowerSharp.Objects.ZoomFrame.TransitionDuration.set -> void
+PowerSharp.Objects.ZoomImageKind
+PowerSharp.Objects.ZoomImageKind.Cover = 1 -> PowerSharp.Objects.ZoomImageKind
+PowerSharp.Objects.ZoomImageKind.Preview = 0 -> PowerSharp.Objects.ZoomImageKind
+PowerSharp.Presentation.Media.get -> PowerSharp.Media.MediaAssetCollection!
+PowerSharp.Shapes.ShapeCollection.AddSectionZoom(PowerSharp.Section! target, PowerSharp.Primitives.Geometry.Rect2D bounds) -> PowerSharp.Objects.SectionZoomFrame!
+PowerSharp.Shapes.ShapeCollection.AddSlideZoom(PowerSharp.Slide! target, PowerSharp.Primitives.Geometry.Rect2D bounds) -> PowerSharp.Objects.SlideZoomFrame!
+PowerSharp.Shapes.ShapeCollection.AddSummaryZoom(System.Collections.Generic.IReadOnlyList<PowerSharp.Section!>! sections, PowerSharp.Primitives.Geometry.Rect2D bounds) -> PowerSharp.Objects.SummaryZoomFrame!
+PowerSharp.Slide.Controls.get -> PowerSharp.Objects.ActiveXControlCollection!
+PowerSharp.SmartArt.SmartArtDiagram
+PowerSharp.SmartArt.SmartArtDiagram.DrawingState.get -> PowerSharp.SmartArt.SmartArtDrawingState
+PowerSharp.SmartArt.SmartArtDrawingState
+PowerSharp.SmartArt.SmartArtDrawingState.Absent = 2 -> PowerSharp.SmartArt.SmartArtDrawingState
+PowerSharp.SmartArt.SmartArtDrawingState.Fresh = 0 -> PowerSharp.SmartArt.SmartArtDrawingState
+PowerSharp.SmartArt.SmartArtDrawingState.Stale = 1 -> PowerSharp.SmartArt.SmartArtDrawingState
+PowerSharp.SmartArt.SmartArtFrame
+PowerSharp.SmartArt.SmartArtFrame.Diagram.get -> PowerSharp.SmartArt.SmartArtDiagram!
+static PowerSharp.Objects.ActiveXClassIds.WindowsMediaPlayer.get -> System.Guid
+static PowerSharp.Objects.ActiveXProperty.operator !=(PowerSharp.Objects.ActiveXProperty? left, PowerSharp.Objects.ActiveXProperty? right) -> bool
+static PowerSharp.Objects.ActiveXProperty.operator ==(PowerSharp.Objects.ActiveXProperty? left, PowerSharp.Objects.ActiveXProperty? right) -> bool
+static PowerSharp.Objects.EmbeddedOle.operator !=(PowerSharp.Objects.EmbeddedOle? left, PowerSharp.Objects.EmbeddedOle? right) -> bool
+static PowerSharp.Objects.EmbeddedOle.operator ==(PowerSharp.Objects.EmbeddedOle? left, PowerSharp.Objects.EmbeddedOle? right) -> bool
+static PowerSharp.Objects.LinkedOle.operator !=(PowerSharp.Objects.LinkedOle? left, PowerSharp.Objects.LinkedOle? right) -> bool
+static PowerSharp.Objects.LinkedOle.operator ==(PowerSharp.Objects.LinkedOle? left, PowerSharp.Objects.LinkedOle? right) -> bool
+static PowerSharp.Objects.OleObjectSource.operator !=(PowerSharp.Objects.OleObjectSource? left, PowerSharp.Objects.OleObjectSource? right) -> bool
+static PowerSharp.Objects.OleObjectSource.operator ==(PowerSharp.Objects.OleObjectSource? left, PowerSharp.Objects.OleObjectSource? right) -> bool
+virtual PowerSharp.Objects.OleObjectSource.EqualityContract.get -> System.Type!
+virtual PowerSharp.Objects.OleObjectSource.Equals(PowerSharp.Objects.OleObjectSource? other) -> bool
+virtual PowerSharp.Objects.OleObjectSource.PrintMembers(System.Text.StringBuilder! builder) -> bool

@@ -1,0 +1,44 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Shapes;
+
+namespace PowerSharp.Objects;
+
+/// <summary>A zoom to a section (<c>…/powerpoint/2016/sectionzoom</c>, FR-MED-161).</summary>
+public sealed class SectionZoomFrame : ZoomFrame, IDetachedCopy
+{
+    private Section _target;
+
+    internal SectionZoomFrame(Section target)
+        : base(GraphicDataUriTable.SectionZoomUri)
+    {
+        _target = target;
+    }
+
+    /// <summary>Gets <see cref="ShapeKind.SectionZoom"/>.</summary>
+    public override ShapeKind Kind => ShapeKind.SectionZoom;
+
+    /// <summary>Gets or sets the target section, held by identity (FR-MED-165). A removed section stays the target.</summary>
+    /// <exception cref="ArgumentException">The section is of another presentation.</exception>
+    public Section Target
+    {
+        get => _target;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (Presentation is { } presentation && !ReferenceEquals(value.HomePresentation, presentation))
+            {
+                throw new ArgumentException("The target section is not in the presentation of the zoom.", nameof(value));
+            }
+
+            ModelProperty.Set(this, ref _target, value);
+        }
+    }
+
+    Shape IDetachedCopy.CopyContent()
+    {
+        return CopyOptionsTo(new SectionZoomFrame(_target));
+    }
+}

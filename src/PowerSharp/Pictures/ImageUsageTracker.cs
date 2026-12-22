@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Formatting;
+using PowerSharp.Objects;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
@@ -249,6 +250,7 @@ internal sealed class ImageUsageTracker
             AutoShape autoShape => autoShape.FormatOrNull?.Fill,
             Connector connector => connector.FormatOrNull?.Fill,
             GroupShape group => group.FormatOrNull?.Fill,
+            ZoomFrame zoom => zoom.FormatOrNull?.Fill,
             _ => null,
         };
     }
@@ -264,6 +266,7 @@ internal sealed class ImageUsageTracker
             AutoShape autoShape => autoShape.FormatOrNull?.Effects,
             Connector connector => connector.FormatOrNull?.Effects,
             GroupShape group => group.FormatOrNull?.Effects,
+            ZoomFrame zoom => zoom.FormatOrNull?.Effects,
             _ => null,
         };
     }
@@ -353,6 +356,7 @@ internal sealed class ImageUsageTracker
                 ImageHandles.Collect(background.Effects, page, ImageUsageKind.Background, uses);
             }
 
+            CollectBullets(page);
             AddPreserved(page);
             AddPreserved(page.BackgroundOrNull);
             AddPreserved(page.Shapes);
@@ -366,6 +370,20 @@ internal sealed class ImageUsageTracker
                 ImageHandles.Collect(GetFormatFill(shape), shape, ImageUsageKind.ShapeFill, uses);
                 ImageHandles.Collect(GetFormatEffects(shape), shape, ImageUsageKind.ShapeFill, uses);
                 CollectBullets(shape);
+                if (shape is IPreviewImageOwner preview)
+                {
+                    ImageHandles.Collect(preview.PreviewImage, shape, ImageUsageKind.Picture, uses);
+                }
+
+                if (shape is SummaryZoomFrame summary)
+                {
+                    foreach (SummaryZoomItem item in summary.Items)
+                    {
+                        ImageHandles.Collect(item.Image, item, ImageUsageKind.Picture, uses);
+                        AddPreserved(item);
+                    }
+                }
+
                 if (shape is Table table)
                 {
                     ImageHandles.Collect(table.Background, table, ImageUsageKind.ShapeFill, uses);
@@ -387,7 +405,18 @@ internal sealed class ImageUsageTracker
                     AddPreserved(shape);
                 }
             }
+
+            if (page is Slide { ControlsOrNull: { } controls })
+            {
+                foreach (ActiveXControl control in controls)
+                {
+                    ImageHandles.Collect(control.Fallback, control, ImageUsageKind.Picture, uses);
+                    AddPreserved(control);
+                }
+            }
         }
+
+        CollectBullets(_presentation.DefaultTextStyle);
 
         // Nodes the walk did not reach, in the order they were recorded; they count while they belong to the presentation.
         foreach (ModelNode owner in preserved.Owners)

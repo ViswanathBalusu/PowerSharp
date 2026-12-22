@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Formatting;
+using PowerSharp.Objects;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -73,8 +75,17 @@ public sealed partial class ImageCollection
                     continue;
                 }
 
+                if (usage.Kind != ImageUsageKind.Preserved || ImageUsageTracker.CanRetarget(usage.Node))
+                {
+                    // The change that is recorded has the presentation as its scope, so the part that holds the use is marked here.
+                    MarkSourceDirty(usage.Node);
+                }
+
                 switch (usage.Kind)
                 {
+                    case ImageUsageKind.Picture when usage.Node is IPreviewImageOwner preview:
+                        preview.PreviewImage = ImageHandles.Replace(preview.PreviewImage!, old, replacement);
+                        break;
                     case ImageUsageKind.Picture:
                         var frame = (PictureFrame)usage.Node;
                         frame.Fill = ImageHandles.Replace(frame.Fill, old, replacement);
@@ -174,6 +185,14 @@ public sealed partial class ImageCollection
         }
     }
 
+    // A part that was read from a file is written from the model on the next save, and not copied.
+    private void MarkSourceDirty(ModelNode node)
+    {
+        if (_presentation.SourcePackage?.Content.Tracker is { } tracker && tracker.TryGetSourcePart(node, out PartName part))
+        {
+            tracker.MarkDirty(part);
+        }
+    }
 
     private void RetargetPreserved(ModelNode owner, ImageReference old, ImageReference replacement)
     {
@@ -196,6 +215,9 @@ public sealed partial class ImageCollection
             case GroupShape group:
                 group.Format.Effects = effects;
                 break;
+            case ZoomFrame zoom:
+                zoom.FrameFormat.Effects = effects;
+                break;
         }
     }
 
@@ -214,6 +236,9 @@ public sealed partial class ImageCollection
                 break;
             case GroupShape group:
                 group.Format.Fill = fill;
+                break;
+            case ZoomFrame zoom:
+                zoom.FrameFormat.Fill = fill;
                 break;
         }
     }

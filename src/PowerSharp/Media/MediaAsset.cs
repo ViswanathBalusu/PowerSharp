@@ -1,0 +1,74 @@
+
+
+using System;
+using System.IO;
+using PowerSharp.Formats.Pptx;
+using PowerSharp.Primitives.Blobs;
+
+namespace PowerSharp.Media;
+
+/// <summary>Whether a media asset is sound or moving pictures.</summary>
+public enum MediaKind
+{
+    /// <summary>Sound (<c>a:audioFile</c>, <c>a:wavAudioFile</c>).</summary>
+    Audio = 0,
+
+    /// <summary>Video (<c>a:videoFile</c>).</summary>
+    Video = 1,
+}
+
+/// <summary>
+/// One embedded audio or video content of a presentation, an item of <see cref="PowerSharp.Presentation.Media"/> (spec 15 section 3.2,
+/// FR-MED-001, FR-MED-005). The bytes stay in the package or the blob store until they are asked for.
+/// </summary>
+public sealed class MediaAsset : ModelNode
+{
+    private readonly Presentation _home;
+    private readonly BinaryPartRegistrar? _registrar;
+    private readonly RegisteredBinaryPart? _part;
+    private readonly BlobId _id;
+
+    internal MediaAsset(Presentation home, BlobId id, long length, string contentType, string? fileExtension)
+    {
+        _home = home;
+        _id = id;
+        Length = length;
+        ContentType = contentType;
+        FileExtension = fileExtension;
+    }
+
+    internal MediaAsset(Presentation home, BinaryPartRegistrar registrar, RegisteredBinaryPart part, long length, string contentType, string? fileExtension)
+        : this(home, default(BlobId), length, contentType, fileExtension)
+    {
+        _registrar = registrar;
+        _part = part;
+    }
+
+    /// <summary>Gets the SHA-256 identity of the bytes. The first read of the identity of an asset of a loaded file reads the part once.</summary>
+    public BlobId Data => _part is null ? _id : _registrar!.GetBlobId(_part);
+
+    /// <summary>Gets the content type of the media part, for example <c>video/mp4</c>.</summary>
+    public string ContentType { get; }
+
+    /// <summary>Gets whether the asset is sound or video, from its content type.</summary>
+    public MediaKind Kind => ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase) ? MediaKind.Video : MediaKind.Audio;
+
+    /// <summary>Gets the number of bytes.</summary>
+    public long Length { get; }
+
+    /// <summary>Gets the file extension without the dot, or <see langword="null"/> when none is known.</summary>
+    public string? FileExtension { get; }
+
+    /// <summary>Gets a value indicating whether the asset is a part of the loaded file.</summary>
+    internal bool IsFromPackage => _part is not null;
+
+    /// <summary>Opens the bytes for reading, without copying them into memory (FR-MED-005).</summary>
+    /// <returns>A stream that the caller disposes.</returns>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    public Stream OpenRead()
+    {
+        // The blob store is asked first so that a disposed presentation is reported for both kinds of asset.
+        BlobStore blobs = _home.Blobs;
+        return _part is { IsResolved: false } ? _part.Part.OpenRead() : blobs.Get(Data).OpenRead();
+    }
+}

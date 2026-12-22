@@ -1,0 +1,53 @@
+
+
+using System;
+using PowerSharp.Primitives.Blobs;
+
+namespace PowerSharp.Objects;
+
+/// <summary>Where the data of an OLE object is: embedded in the file or linked (<c>p:embed</c>, <c>p:link</c>).</summary>
+[ModelHierarchy]
+public abstract record OleObjectSource
+{
+    private protected OleObjectSource()
+    {
+    }
+}
+
+/// <summary>An embedded object (<c>p:oleObj/p:embed</c>).</summary>
+/// <param name="Data">The embedded part.</param>
+public sealed record EmbeddedOle(OleEmbeddedData Data) : OleObjectSource;
+
+/// <summary>A linked object (<c>p:oleObj/p:link</c>).</summary>
+/// <param name="Target">The external target, stored as written; it is not resolved here.</param>
+/// <param name="UpdateAutomatically">The <c>updateAutomatic</c> flag.</param>
+public sealed record LinkedOle(Uri Target, bool UpdateAutomatically) : OleObjectSource;
+
+/// <summary>What the bytes of an embedded object are, by their signature.</summary>
+public enum OleDataKind
+{
+    /// <summary>Not recognized.</summary>
+    Unknown = 0,
+
+    /// <summary>A compound file.</summary>
+    CompoundFile = 1,
+
+    /// <summary>An OOXML package.</summary>
+    OoxmlPackage = 2,
+}
+
+/// <summary>A read-only view of the embedded part of an OLE object.</summary>
+public sealed class OleEmbeddedData
+{
+    internal OleEmbeddedData(BlobId data, OleDataKind kind)
+    {
+        Data = data;
+        Kind = kind;
+    }
+
+    /// <summary>Gets the bytes of the part in the blob store of the presentation.</summary>
+    public BlobId Data { get; }
+
+    /// <summary>Gets what the bytes are.</summary>
+    public OleDataKind Kind { get; }
+}

@@ -175,6 +175,6 @@ public sealed partial class Slide : SlideBase
     internal override int PreservedChildBase(object collection)
     {
         // The comments are stored in parts of their own, not among the children of p:sld, so they take no part in the anchors.
-        return collection is SlideCommentCollection ? -1 : base.PreservedChildBase(collection);
+        return collection is SlideCommentCollection or Objects.ActiveXControlCollection ? -1 : base.PreservedChildBase(collection);
     }
 }
