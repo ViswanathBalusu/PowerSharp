@@ -11148,3 +11148,5 @@ static PowerSharp.AgentInterface.Operations.LengthJson.operator ==(PowerSharp.Ag
 static PowerSharp.AgentInterface.Operations.PointJson.Create(PowerSharp.AgentInterface.Operations.LengthJson! x, PowerSharp.AgentInterface.Operations.LengthJson! y) -> PowerSharp.AgentInterface.Operations.PointJson!
 static PowerSharp.AgentInterface.Operations.PointJson.operator !=(PowerSharp.AgentInterface.Operations.PointJson? left, PowerSharp.AgentInterface.Operations.PointJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.PointJson.operator ==(PowerSharp.AgentInterface.Operations.PointJson? left, PowerSharp.AgentInterface.Operations.PointJson? right) -> bool
+PowerSharp.Tables.TableCell.EnsureTextBody() -> PowerSharp.RichText.TextBody!
+PowerSharp.Tables.TableCell.TextBody.get -> PowerSharp.RichText.TextBody?

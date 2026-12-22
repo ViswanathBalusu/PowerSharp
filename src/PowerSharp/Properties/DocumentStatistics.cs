@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp;
 
@@ -256,6 +257,15 @@ internal sealed class DocumentStatistics
                 if (body is not null)
                 {
                     ReadBody(body);
+                }
+
+                // The text of a table is in its cells; the continuation cells of a merged area show none (FR-TBL-029).
+                if (shape is Table table)
+                {
+                    foreach (TableCell cell in TableText.CellsWithText(table, includeContinuations: false))
+                    {
+                        ReadBody(cell.TextBody!);
+                    }
                 }
             }
 

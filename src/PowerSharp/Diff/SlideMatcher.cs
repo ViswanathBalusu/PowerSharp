@@ -8,6 +8,7 @@ using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Diffing;
 
@@ -348,6 +349,14 @@ internal static class SlideMatcher
                 if (shape is ITextBodyOwner { TextBody: { } body })
                 {
                     builder.AddText(AgentText.GetText(body));
+                }
+                else if (shape is Table table)
+                {
+                    // The text that the table shows: its cells row by row, without the continuation cells of merged areas.
+                    foreach (TableCell cell in TableText.CellsWithText(table, includeContinuations: false))
+                    {
+                        builder.AddText(AgentText.GetText(cell.TextBody!));
+                    }
                 }
 
                 // The shape boxes join the grid here once shapes have frames (S09.02, S09.06).

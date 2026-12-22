@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Localization;
 
@@ -262,9 +263,12 @@ internal static class XliffUnitIds
 /// comment has no ID that a file keeps.
 /// </para>
 /// <para>
-/// <b>Not reachable yet.</b> Table cells (chapter 13) and charts (chapter 16) have no model, and a slide has no link to its notes
-/// page (T07.11.01), so <see cref="Segment"/> reads the notes through a resolver that the caller supplies and the table and chart
-/// text through nothing; <see cref="SegmentBody"/> is what the table walk will call for each cell.
+/// <b>Tables.</b> The cells of a table that show text give units under <see cref="XliffUnitIds.TableCell"/> (<c>s257-sh9-r0c2-p0</c>),
+/// row by row; the continuation cells of merged areas give none (T13.19.01).
+/// </para>
+/// <para>
+/// <b>Not reachable yet.</b> Charts (chapter 16) have no model, and a slide has no link to its notes page (T07.11.01), so
+/// <see cref="Segment"/> reads the notes through a resolver that the caller supplies and the chart text through nothing.
 /// </para>
 /// </remarks>
 internal static class XliffSegmenter
@@ -349,6 +353,15 @@ internal static class XliffSegmenter
             if (shape is ITextBodyOwner { TextBody: { } body })
             {
                 AddBodyUnits(units, body, prefix, shape, XliffUnitKind.ShapeText, options.Granularity, counter);
+            }
+            else if (shape is Table table)
+            {
+                // The cells that show text, row by row; a continuation cell of a merged area is not translated, as the area does not show it.
+                foreach (TableCell cell in TableText.CellsWithText(table, includeContinuations: false))
+                {
+                    string cellPrefix = XliffUnitIds.TableCell(slideId, shape.Id, cell.RowIndex, cell.ColumnIndex);
+                    AddBodyUnits(units, cell.TextBody!, cellPrefix, table, XliffUnitKind.TableCellText, options.Granularity, counter);
+                }
             }
 
             if (options.IncludeAltText && !shape.IsDecorative)

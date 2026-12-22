@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp;
 
@@ -224,6 +225,18 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
                 yield return use;
             }
         }
+
+        // The text of a table is in its cells, the continuation cells of merged areas included: their links are links of the model (FR-DOM-225).
+        if (shape is Table table)
+        {
+            foreach (TableCell cell in TableText.CellsWithText(table, includeContinuations: true))
+            {
+                foreach (HyperlinkUse use in OfTextBody(cell.TextBody!, trigger))
+                {
+                    yield return use;
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -342,13 +355,29 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
 
     private static string? FormatParagraph(Paragraph paragraph)
     {
-        if (paragraph.Body is not { Owner: Shape shape } body || FormatShape(shape) is not { } shapeRef)
+        if (paragraph.Body is not { } body || FormatTextOwner(body.Owner) is not { } ownerRef)
         {
             return null;
         }
 
         int index = IndexOf(body.Paragraphs, paragraph);
-        return index < 0 ? null : shapeRef + "/text/para:" + index.ToString(CultureInfo.InvariantCulture);
+        return index < 0 ? null : ownerRef + "/text/para:" + index.ToString(CultureInfo.InvariantCulture);
+    }
+
+    // The ref of the shape or table cell that holds a text body; a continuation cell of a merged area has none (spec 13 section 12.2).
+    private static string? FormatTextOwner(ModelNode? owner)
+    {
+        switch (owner)
+        {
+            case Shape shape:
+                return FormatShape(shape);
+            case TableCell { Parent.Parent: Table table } cell when ReferenceEquals(cell.MergeOrigin, cell):
+                return FormatShape(table) is { } tableRef
+                    ? tableRef + "/cell:r" + cell.RowIndex.ToString(CultureInfo.InvariantCulture) + "c" + cell.ColumnIndex.ToString(CultureInfo.InvariantCulture)
+                    : null;
+            default:
+                return null;
+        }
     }
 
     // The scope step of a page. A notes slide is addressed by the ID of the slide it belongs to, which the model does not hold yet.

@@ -456,7 +456,6 @@ public sealed class RefResolverTests
 
     [TestMethod]
     [DataRow("/chart/series:0", "chart")]
-    [DataRow("/cell:r0c0", "cell")]
     [DataRow("/control:5", "control")]
     public void AreaStepsWithoutAResolver_AreNotSupported(string steps, string name)
     {
@@ -494,7 +493,7 @@ public sealed class RefResolverTests
         CollectionAssert.AreEqual(
             new[]
             {
-                RefStepKind.Shape, RefStepKind.Text, RefStepKind.Paragraph, RefStepKind.Run, RefStepKind.Math, RefStepKind.Comment,
+                RefStepKind.Shape, RefStepKind.Cell, RefStepKind.Text, RefStepKind.Paragraph, RefStepKind.Run, RefStepKind.Math, RefStepKind.Comment,
                 RefStepKind.Timing, RefStepKind.Node,
             },
             kinds);

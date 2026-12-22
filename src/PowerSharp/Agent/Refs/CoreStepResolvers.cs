@@ -6,12 +6,13 @@ using PowerSharp.Animation;
 using PowerSharp.Equations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.AgentInterface;
 
 /// <summary>
 /// The step resolvers of the core model that <see cref="RefResolver.Default"/> registers (spec 38 section 4.2, FR-AIX-101,
-/// FR-AIX-210): <c>shape</c> (spec 09 section 12.2), <c>text</c>, <c>para</c> and <c>run</c> (spec 11 section 12.2), <c>math</c>
+/// FR-AIX-210): <c>shape</c> (spec 09 section 12.2), <c>cell</c> (spec 13 section 12.2), <c>text</c>, <c>para</c> and <c>run</c> (spec 11 section 12.2), <c>math</c>
 /// (spec 19 section 12.2), <c>comment</c> (spec 07 section 12.2), and <c>timing</c> and <c>node</c> under <c>timing</c> (spec 20
 /// section 12.2).
 /// </summary>
@@ -26,6 +27,7 @@ internal static class CoreStepResolvers
     internal static IRefStepResolver[] All { get; } =
     [
         new ShapeStep(),
+        new CellStep(),
         new TextStep(),
         new ParagraphStep(),
         new RunStep(),
@@ -84,7 +86,48 @@ internal static class CoreStepResolvers
         }
     }
 
-    /// <summary><c>text</c> under a node that can hold a text body (a text shape, later a table cell): the <see cref="TextBody"/>.</summary>
+    /// <summary>
+    /// <c>cell:r&lt;row&gt;c&lt;column&gt;</c> under a table (spec 13 section 12.2): the cell at that zero-based grid position. A continuation cell of a complete merged area resolves
+    /// to the origin of the area, so the canonical ref of a cell is that of its origin and a continuation cell has no ref of its own.
+    /// </summary>
+    private sealed class CellStep : IRefStepResolver
+    {
+        public RefStepKind Kind => RefStepKind.Cell;
+
+        public RefStepResult Resolve(object parent, RefStep refStep)
+        {
+            if (parent is not Table table)
+            {
+                return RefStepResult.NotApplicable;
+            }
+
+            int rows = table.Rows.Count;
+            int columns = table.Columns.Count;
+            if (refStep.Index >= rows)
+            {
+                return RefStepResult.Failed(RefErrorReason.IndexOutOfRange, "The table has " + Count(rows, "row", "rows"));
+            }
+
+            return refStep.Column >= columns
+                ? RefStepResult.Failed(RefErrorReason.IndexOutOfRange, "The table has " + Count(columns, "column", "columns"))
+                : RefStepResult.Found(table[refStep.Index, refStep.Column].MergeOrigin);
+        }
+
+        // A cell that a merged area covers is addressed as its origin, which resolves to the origin: the cell itself has no ref.
+        public bool TryGetStep(object parent, object node, out RefStep refStep)
+        {
+            if (parent is Table table && node is TableCell cell && cell.RowIndex >= 0 && ReferenceEquals(cell.Parent?.Parent, table) && ReferenceEquals(cell.MergeOrigin, cell))
+            {
+                refStep = RefStep.Cell(cell.RowIndex, cell.ColumnIndex);
+                return true;
+            }
+
+            refStep = default;
+            return false;
+        }
+    }
+
+    /// <summary><c>text</c> under a node that can hold a text body (a text shape or a table cell): the <see cref="TextBody"/>.</summary>
     private sealed class TextStep : IRefStepResolver
     {
         public RefStepKind Kind => RefStepKind.Text;

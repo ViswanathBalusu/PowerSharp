@@ -20,11 +20,11 @@ namespace PowerSharp.Tables;
 /// checked answer. A merged area changes these and nothing else of its cells: each cell keeps its own <see cref="Format"/> and text (FR-TBL-029).
 /// </para>
 /// <para>
-/// <c>TextBody</c> is added by chapter 11. Until the text body is attached, the <c>a:txBody</c> element of a cell that was read from a file is kept in
-/// <see cref="ModelNode.Preserved"/> and written back as it was read.
+/// The text of the cell is its <see cref="TextBody"/> (T13.19.01, in <c>TableCell.TextBody.cs</c>). A reader that holds no text-body mapper keeps the <c>a:txBody</c> element of a
+/// cell in <see cref="ModelNode.Preserved"/> instead, and the writer puts it back as it was read.
 /// </para>
 /// </remarks>
-public sealed class TableCell : ModelNode, IGridItem
+public sealed partial class TableCell : ModelNode, IGridItem
 {
     private const string TextBodyElement = "txBody";
     private const string DrawingMl = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -119,7 +119,8 @@ public sealed class TableCell : ModelNode, IGridItem
 
     /// <summary>
     /// Gets or sets the <c>a:txBody</c> element of the cell as read, one of the payloads of <see cref="ModelNode.Preserved"/>, or <see langword="null"/> when
-    /// the cell keeps none. It stands in for the text body until chapter 11 attaches it. Setting it replaces the payload as one change.
+    /// the cell keeps none. It stands in for <see cref="TextBody"/> when no text-body mapper read the element; a cell whose body the model holds has none.
+    /// Setting it replaces the payload as one change.
     /// </summary>
     /// <exception cref="ArgumentException">The payload is not an <c>a:txBody</c> element; nothing changes.</exception>
     internal PreservedPayload? PreservedTextBody

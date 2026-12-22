@@ -225,7 +225,7 @@ internal sealed class TablePreservation
 /// has a place for it (T13.01.08). <c>a:gridCol</c> gives a column with <c>w</c> and <c>a16:colId</c>, <c>a:tr</c> a row with <c>h</c> and <c>a16:rowId</c>, and <c>a:tc</c> a cell
 /// with <c>id</c>, the spans and continuation flags, the text body and, through <see cref="CellPropertiesMapping"/>, the format. The text body goes to <see cref="TextBodyReader"/>;
 /// without one, or when it declines, the element is <see cref="TableCell.PreservedTextBody"/>. A cell without <c>a:txBody</c> gets an empty body with one paragraph, and PS1307 is
-/// reported once for the table.
+/// reported once for the table; the body is a <see cref="TableCell.TextBody"/> when a <see cref="TextBodyReader"/> is registered (<see cref="CellTextBodyMapping"/>), else the preserved payload.
 /// </para>
 /// <para>
 /// <b>Damaged tables.</b> Every row gets one cell for each column, as the model needs (section 6.1 step 1): a shorter row gets empty cells appended, and the <c>a:tc</c> elements beyond
@@ -767,7 +767,7 @@ internal sealed class TableReader
 
             while (row.CellList.Count < columns)
             {
-                row.CellList.AttachLastForRead(new TableCell { PreservedTextBody = EmptyTextBody });
+                row.CellList.AttachLastForRead(NewEmptyCell());
             }
 
             _table.Rows.AttachLastForRead(row);
@@ -822,10 +822,30 @@ internal sealed class TableReader
 
             if (!hasTextBody)
             {
-                cell.PreservedTextBody = EmptyTextBody;
+                GiveEmptyTextBody(cell);
                 _context.Scope.Diagnostics.Report(DiagnosticDescriptors.CellWithoutTextBody, location, default, "PS1307:" + _key);
             }
 
+            return cell;
+        }
+
+        // FR-TBL-007: the body of a cell that has none is one empty paragraph, in the model when a text-body reader is registered, else as the preserved payload.
+        private void GiveEmptyTextBody(TableCell cell)
+        {
+            if (_owner.TextBodyReader is null)
+            {
+                cell.PreservedTextBody = EmptyTextBody;
+            }
+            else
+            {
+                CellTextBodyMapping.CreateEmpty(cell);
+            }
+        }
+
+        private TableCell NewEmptyCell()
+        {
+            var cell = new TableCell();
+            GiveEmptyTextBody(cell);
             return cell;
         }
 
