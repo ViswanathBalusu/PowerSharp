@@ -925,7 +925,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S09.08, S09.05, S38.01, S38.03
+- Depends on: T09.08.05, S09.05, S38.01, S38.03
 - Spec: FR-SHP-090, FR-SHP-400..402, FR-SHP-410..413, FR-SHP-420, FR-SHP-421, FR-SHP-451, TR-SHP-012
 - Story: As an AI agent, I want to create, duplicate, delete and reshape shapes through validated operations with helpful errors, so that I can build slides without guessing preset names.
 - Acceptance criteria:
@@ -964,7 +964,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.04 — Preset catalog and suggestions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T09.03.01
 - Spec: FR-SHP-090, FR-SHP-411, FR-SHP-451, TR-SHP-012
@@ -974,7 +974,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.05 — deleteElement for shapes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.08.05, T38.16.01
 - Spec: FR-SHP-412, TR-SHP-012
@@ -994,7 +994,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.07 — setGeometry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.03.06, T38.16.01
 - Spec: FR-SHP-420, TR-SHP-012
@@ -1004,7 +1004,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.08 — setCustomGeometry with command arrays
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.04.04, T38.16.01
 - Spec: FR-SHP-421, TR-SHP-012
@@ -1017,7 +1017,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S09.13, S09.09, S09.10, S09.11, S09.12
+- Depends on: T09.13.01, T09.13.02
 - Spec: FR-SHP-414..419, FR-SHP-422..425, TR-SHP-012
 - Story: As an AI agent, I want to move, rotate, layer, group, connect and align shapes through operations, so that I can fix layouts found by lint or vision checks.
 - Acceptance criteria:
@@ -1026,7 +1026,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.14.01 — setBounds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T09.13.01, T09.11.07, T38.16.01
 - Spec: FR-SHP-414, TR-SHP-012
@@ -1066,7 +1066,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.14.05 — connectShapes and rerouteConnector
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.11.06, T38.16.01
 - Spec: FR-SHP-422, FR-SHP-423, TR-SHP-012
@@ -1924,7 +1924,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.29.01 — Customer data on shapes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T07.17.05, T21.22.02
 - Spec: FR-DOM-203, SR-DOM-010, SR-DOM-072
