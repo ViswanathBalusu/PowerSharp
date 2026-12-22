@@ -6,6 +6,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;
+using PowerSharp.Security.Signatures;
 
 namespace PowerSharp;
 
@@ -29,6 +30,7 @@ public sealed partial class Presentation
     {
         var settings = new SecuritySettings();
         settings.Signatures.Source = () => SourcePackage;
+        settings.Signatures.Signer = PackageSigner.Instance;
         return settings;
     }
 
@@ -41,7 +43,32 @@ public sealed partial class Presentation
             return;
         }
 
-        string message = FormattableString.Invariant($"Encrypting a document is not implemented yet for the format {format} (spec 32). Nothing was written. Call Security.RemovePassword to write a plain document.");
+        Refuse(options, FormattableString.Invariant($"Encrypting a document is not implemented yet for the format {format} (spec 32). Nothing was written. Call Security.RemovePassword to write a plain document."));
+    }
+
+    // The same guard for queued signatures: only a writer that declares that it signs gets a presentation with a request, so that no document that
+    // was to be signed is written unsigned (FR-SEC-140).
+    private void RequireSigning(IPresentationWriter writer, DocumentFormat format, SaveOptions options)
+    {
+        if (ExistingSecurity is not { Signatures.Queued.Count: > 0 } || writer is ISigningPresentationWriter)
+        {
+            return;
+        }
+
+        Refuse(options, FormattableString.Invariant($"Signing a document is not implemented for the format {format} (spec 32). Nothing was written. Save a PPTX-family format to sign."));
+    }
+
+    // OPC signatures sign the parts of an OOXML package: a save to another format leaves them out and says so (FR-SEC-163).
+    private void ReportSignaturesDroppedBy(IPresentationWriter writer, SaveOptions options)
+    {
+        if (writer is not ISigningPresentationWriter && SourcePackage is { } source && SignatureSaveStage.IsSigned(source.Package))
+        {
+            options.Diagnostics.CreateReporter().Report(DiagnosticDescriptors.SignaturesRemovedOrKeptInvalidBecause);
+        }
+    }
+
+    private static void Refuse(SaveOptions options, string message)
+    {
         options.Diagnostics.CreateReporter().ReportAndThrow(
             new Diagnostic
             {

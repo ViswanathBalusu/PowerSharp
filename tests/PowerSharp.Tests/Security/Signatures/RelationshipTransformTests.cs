@@ -6,6 +6,7 @@ using System.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Security;
 using PowerSharp.Security.Signatures;
 using PowerSharp.Testing;
 
@@ -132,6 +133,38 @@ public sealed class RelationshipTransformTests
     }
 
     [TestMethod]
+    public void Apply_SelectorsMatchWithoutRegardToAsciiCase()
+    {
+        // ECMA-376 Part 2 clause 10.6: "Matching is ASCII case-insensitive"; A to Z only (clause 3.3.11), so U+00C4 does not match U+00E4.
+        const string Xml =
+            "<Relationships xmlns=\"" + RelationshipsNamespace + "\">"
+            + "<Relationship Id=\"RID1\" Type=\"T\" Target=\"a.xml\"/>"
+            + "<Relationship Id=\"r2\" Type=\"URN:Kind\" Target=\"b.xml\"/>"
+            + "<Relationship Id=\"\u00C4\" Type=\"U\" Target=\"c.xml\"/>"
+            + "</Relationships>";
+
+        string canonical = Transform(Xml, ["rid1", "\u00E4"], ["urn:kind"]);
+
+        Assert.AreEqual(CanonicalRoot + Element("RID1", "a.xml", "Internal", "T") + Element("r2", "b.xml", "Internal", "URN:Kind") + "</Relationships>", canonical);
+    }
+
+    [TestMethod]
+    [DataRow("Target=\"https://example.com/", "Target=\"https://example.org/")]
+    [DataRow("</Relationships>", "<Relationship Id=\"RID7\" Type=\"T\" Target=\"evil\" TargetMode=\"External\"/></Relationships>")]
+    public void ATamperedSignedRelationship_IsDetected(string from, string to)
+    {
+        const string Item = "ppt/slides/_rels/slide1.xml.rels";
+        byte[] signed = SigningTestPackage.Sign(SigningTestPackage.Unsigned(), new SignatureRequest(TestSignatureBuilder.RsaCertificate));
+        Assert.AreEqual(SignatureValidity.Valid, Assert.ContainsSingle(SigningTestPackage.Verify(signed, TestSignatureBuilder.RsaCertificate)).Validity);
+        string xml = SigningTestPackage.Read(signed, Item)!;
+        Assert.Contains(from, xml);
+
+        byte[] tampered = SigningTestPackage.Replace(signed, Item, xml.Replace(from, to, StringComparison.Ordinal));
+
+        Assert.AreEqual(SignatureValidity.Invalid, Assert.ContainsSingle(SigningTestPackage.Verify(tampered, TestSignatureBuilder.RsaCertificate)).Validity);
+    }
+
+    [TestMethod]
     public void Apply_IdsSortInAscendingOrdinalOrder()
     {
         const string Xml =
@@ -155,15 +188,15 @@ public sealed class RelationshipTransformTests
     }
 
     [TestMethod]
-    public void Apply_ValuesCompareCaseSensitivelyAndAsWritten()
+    public void Apply_AStrictType_DoesNotSelectByTheTransitionalOne()
     {
-        // Neither an Id nor a type in another case selects anything, and a Strict type is not the Transitional type it corresponds to.
+        // A Strict type is not the Transitional type it corresponds to; neither is an Id that differs in more than case.
         const string Xml =
             "<Relationships xmlns=\"" + RelationshipsNamespace + "\">"
             + "<Relationship Id=\"rId1\" Type=\"http://purl.oclc.org/ooxml/officeDocument/relationships/officeDocument\" Target=\"ppt/presentation.xml\"/>"
             + "</Relationships>";
 
-        string canonical = Transform(Xml, ["RID1", "rid1"], [OfficeDocument, "HTTP://PURL.OCLC.ORG/ooxml/officeDocument/relationships/officeDocument"]);
+        string canonical = Transform(Xml, ["rId10", "rId"], [OfficeDocument]);
 
         Assert.AreEqual(CanonicalRoot + "</Relationships>", canonical);
     }

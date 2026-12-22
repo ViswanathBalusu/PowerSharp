@@ -637,9 +637,19 @@ internal static class ManifestReferenceVerifier
         return ManifestReferenceStatus.Valid;
     }
 
-    // Opens the part once and hashes its content: the bytes as they are, or the canonical form of the document (after the Relationships Transform
-    // for a relationships part). Returns null when the content is not the XML that a canonicalization needs.
-    private static byte[]? ComputeDigest(
+    /// <summary>
+    /// Opens the part once and hashes its content: the bytes as they are, or the canonical form of the document (after the Relationships Transform
+    /// for a relationships part). <see cref="PackageObjectBuilder"/> computes the digests of new signatures with it.
+    /// </summary>
+    /// <param name="resolver">The resolver of the package.</param>
+    /// <param name="reference">The part.</param>
+    /// <param name="digest">The digest algorithm.</param>
+    /// <param name="selection">The selection of the Relationships Transform, or <see langword="null"/> without one.</param>
+    /// <param name="canonicalization">The canonicalization, or <see langword="null"/> for the bytes of the part.</param>
+    /// <param name="prefixList">The prefix list of exclusive canonicalization, or <see langword="null"/>.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The digest, or <see langword="null"/> when the content is not the XML that a canonicalization needs.</returns>
+    internal static byte[]? ComputeDigest(
         PackagePartResolver resolver,
         PackageReference reference,
         DigestAlgorithm digest,

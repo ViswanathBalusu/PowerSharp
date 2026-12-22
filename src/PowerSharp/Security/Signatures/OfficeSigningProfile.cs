@@ -41,16 +41,7 @@ internal static class OfficeSigningProfile
             }
         }
 
-        // What need not be covered: the signature structure and the core properties.
-        var excluded = new HashSet<PartName>(structure);
-        foreach (Relationship relationship in package.Relationships)
-        {
-            if (relationship.Type.EndsWith("/metadata/core-properties", StringComparison.Ordinal) && relationship.ResolvedTarget is { } core)
-            {
-                excluded.Add(core);
-            }
-        }
-
+        HashSet<PartName> excluded = ExcludedParts(package, structure);
         if (!RelationshipsCovered("/_rels/.rels", package.Relationships, excluded, verified))
         {
             return false;
@@ -75,6 +66,37 @@ internal static class OfficeSigningProfile
         return true;
     }
 
+    /// <summary>Gets the parts that need not be covered: the signature structure and the core properties.</summary>
+    /// <param name="package">The package.</param>
+    /// <param name="structure">The parts of the signature structure.</param>
+    /// <returns>The parts.</returns>
+    internal static HashSet<PartName> ExcludedParts(OpcPackage package, HashSet<PartName> structure)
+    {
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(structure);
+        var excluded = new HashSet<PartName>(structure);
+        foreach (Relationship relationship in package.Relationships)
+        {
+            if (relationship.Type.EndsWith("/metadata/core-properties", StringComparison.Ordinal) && relationship.ResolvedTarget is { } core)
+            {
+                excluded.Add(core);
+            }
+        }
+
+        return excluded;
+    }
+
+    /// <summary>Tells whether a relationship must be covered: every one but those that lead to an excluded part.</summary>
+    /// <param name="relationship">The relationship.</param>
+    /// <param name="excluded">The parts of <see cref="ExcludedParts"/>.</param>
+    /// <returns><see langword="true"/> when a signature of the document selects it.</returns>
+    internal static bool MustCover(Relationship relationship, HashSet<PartName> excluded)
+    {
+        ArgumentNullException.ThrowIfNull(relationship);
+        ArgumentNullException.ThrowIfNull(excluded);
+        return relationship.TargetMode != TargetMode.Internal || relationship.ResolvedTarget is not { } target || !excluded.Contains(target);
+    }
+
     private static bool RelationshipsCovered(
         string relationshipsPart,
         RelationshipCollection relationships,
@@ -84,7 +106,7 @@ internal static class OfficeSigningProfile
         bool referenced = verified.TryGetValue(relationshipsPart, out RelationshipSelection? selection);
         foreach (Relationship relationship in relationships)
         {
-            if (relationship.TargetMode == TargetMode.Internal && relationship.ResolvedTarget is { } target && excluded.Contains(target))
+            if (!MustCover(relationship, excluded))
             {
                 continue;
             }

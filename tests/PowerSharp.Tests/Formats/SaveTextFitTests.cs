@@ -38,7 +38,7 @@ public sealed class SaveTextFitTests
 
     private sealed class Signer(List<string> log) : ISignatureSigner
     {
-        public void Sign(Stream package, IReadOnlyList<SignatureRequest> requests, Stream output, OperationScope scope)
+        public void Sign(Stream package, IReadOnlyList<SignatureRequest> requests, PowerSharp.Packaging.Zip.ZipWriteOptions options, Stream output, OperationScope scope)
         {
             log.Add("sign");
             package.CopyTo(output);

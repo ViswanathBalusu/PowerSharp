@@ -14908,3 +14908,20 @@ static PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperat
 override PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.ToString() -> string!
 PowerSharp.PresentationFonts.RemoveEmbeddedFont(string! typeface) -> bool
 PowerSharp.Equations.MathItem.ApplyFormat(PowerSharp.RichText.RunFormatPatch! patch) -> void
+PowerSharp.SaveOptions.Security.get -> PowerSharp.Security.SecuritySaveOptions!
+PowerSharp.SaveOptions.Security.init -> void
+PowerSharp.Security.SecuritySaveOptions
+PowerSharp.Security.SecuritySaveOptions.SecuritySaveOptions() -> void
+PowerSharp.Security.SecuritySaveOptions.Signatures.get -> PowerSharp.Security.SignatureSavePolicy
+PowerSharp.Security.SecuritySaveOptions.Signatures.init -> void
+PowerSharp.Security.SignatureSavePolicy
+PowerSharp.Security.SignatureSavePolicy.Fail = 2 -> PowerSharp.Security.SignatureSavePolicy
+PowerSharp.Security.SignatureSavePolicy.KeepInvalid = 1 -> PowerSharp.Security.SignatureSavePolicy
+PowerSharp.Security.SignatureSavePolicy.RemoveInvalidated = 0 -> PowerSharp.Security.SignatureSavePolicy
+override PowerSharp.Security.SecuritySaveOptions.ToString() -> string!
+static PowerSharp.Security.SecuritySaveOptions.operator !=(PowerSharp.Security.SecuritySaveOptions? left, PowerSharp.Security.SecuritySaveOptions? right) -> bool
+static PowerSharp.Security.SecuritySaveOptions.operator ==(PowerSharp.Security.SecuritySaveOptions? left, PowerSharp.Security.SecuritySaveOptions? right) -> bool
+override PowerSharp.Security.SecuritySaveOptions.GetHashCode() -> int
+override PowerSharp.Security.SecuritySaveOptions.Equals(object? obj) -> bool
+PowerSharp.Security.SecuritySaveOptions.Equals(PowerSharp.Security.SecuritySaveOptions? other) -> bool
+PowerSharp.Security.SecuritySaveOptions.<Clone>$() -> PowerSharp.Security.SecuritySaveOptions!

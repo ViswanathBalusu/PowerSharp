@@ -944,7 +944,11 @@ internal static class SignatureVerifier
         return uncovered;
     }
 
-    private static HashSet<PartName> StructureParts(OpcPackage package, LocatedSignatures located)
+    /// <summary>Gets the parts of the signature structure: the origin, the signatures and their certificates.</summary>
+    /// <param name="package">The package.</param>
+    /// <param name="located">The signatures that were located in it.</param>
+    /// <returns>The parts.</returns>
+    internal static HashSet<PartName> StructureParts(OpcPackage package, LocatedSignatures located)
     {
         var structure = new HashSet<PartName>(package.Signatures.StructureParts);
         if (located.OriginPart is { } origin)

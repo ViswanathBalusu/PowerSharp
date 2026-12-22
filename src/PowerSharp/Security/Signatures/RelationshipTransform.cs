@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Xml;
@@ -30,8 +31,8 @@ internal sealed class RelationshipSelection
         ArgumentNullException.ThrowIfNull(sourceTypes);
         SourceIds = sourceIds;
         SourceTypes = sourceTypes;
-        _ids = new HashSet<string>(sourceIds, StringComparer.Ordinal);
-        _types = new HashSet<string>(sourceTypes, StringComparer.Ordinal);
+        _ids = new HashSet<string>(sourceIds.Select(AsciiLower), StringComparer.Ordinal);
+        _types = new HashSet<string>(sourceTypes.Select(AsciiLower), StringComparer.Ordinal);
     }
 
     /// <summary>Gets the <c>SourceId</c> values, in the order of the transform; a value can repeat.</summary>
@@ -49,7 +50,19 @@ internal sealed class RelationshipSelection
     /// <returns><see langword="true"/> when the relationship is selected.</returns>
     internal bool Selects(string? id, string? type)
     {
-        return (id is not null && _ids.Contains(id)) || (type is not null && _types.Contains(type));
+        return (id is not null && _ids.Contains(AsciiLower(id))) || (type is not null && _types.Contains(AsciiLower(type)));
+    }
+
+    // ECMA-376 Part 2 clause 10.6 step 2: the selectors match without regard to ASCII case (clause 3.3.11 folds A to Z only).
+    private static string AsciiLower(string value)
+    {
+        return string.Create(value.Length, value, static (span, source) =>
+        {
+            for (int i = 0; i < span.Length; i++)
+            {
+                span[i] = char.IsAsciiLetterUpper(source[i]) ? (char)(source[i] | 0x20) : source[i];
+            }
+        });
     }
 }
 

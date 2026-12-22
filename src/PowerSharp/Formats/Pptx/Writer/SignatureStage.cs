@@ -5,8 +5,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using PowerSharp.Packaging.Zip;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
+using PowerSharp.Security.Signatures;
 
 namespace PowerSharp.Formats.Pptx.Writer;
 
@@ -16,9 +18,10 @@ internal interface ISignatureSigner
     /// <summary>Writes the signed package.</summary>
     /// <param name="package">The finished package, readable and seekable, at its start.</param>
     /// <param name="requests">The signatures to add, in order.</param>
+    /// <param name="options">The options of the archive.</param>
     /// <param name="output">Receives the signed package.</param>
     /// <param name="scope">The operation of the save.</param>
-    void Sign(Stream package, IReadOnlyList<SignatureRequest> requests, Stream output, OperationScope scope);
+    void Sign(Stream package, IReadOnlyList<SignatureRequest> requests, ZipWriteOptions options, Stream output, OperationScope scope);
 }
 
 /// <summary>
@@ -27,9 +30,12 @@ internal interface ISignatureSigner
 /// </summary>
 internal static class SignatureStage
 {
-    /// <summary>Checks, before anything is written, that every certificate has a private key that can sign.</summary>
+    /// <summary>
+    /// Checks, before anything is written, that every certificate has a private key that can sign with the algorithm asked for, and that the texts of
+    /// the request can be written.
+    /// </summary>
     /// <param name="requests">The requests.</param>
-    /// <exception cref="ArgumentException">A certificate has no accessible RSA or ECDSA private key; the message names it.</exception>
+    /// <exception cref="ArgumentException">A certificate has no accessible RSA or ECDSA private key, or a request cannot be carried out; the message names the certificate.</exception>
     internal static void RequireSignable(IReadOnlyList<SignatureRequest> requests)
     {
         foreach (SignatureRequest request in requests)
@@ -52,6 +58,15 @@ internal static class SignatureStage
                 throw new ArgumentException(FormattableString.Invariant(
                     $"The certificate '{certificate.Subject}' (thumbprint {certificate.Thumbprint}) has no accessible private key that can sign. Nothing was written."));
             }
+
+            if (request.Level != XadesLevel.BaselineB && request.TimestampClient is null)
+            {
+                throw SignatureAlgorithmSelector.Refused(certificate, "is to sign with a time-stamp, and the request has no TimestampClient");
+            }
+
+            _ = SignatureAlgorithmSelector.Select(certificate, request.Algorithm, request.Hash);
+            OfficeObjectBuilder.Validate(request);
+            XadesBuilder.Validate(request);
         }
     }
 
@@ -59,13 +74,14 @@ internal static class SignatureStage
     /// <param name="signer">The signer.</param>
     /// <param name="requests">The requests.</param>
     /// <param name="writePackage">Writes the complete unsigned package.</param>
+    /// <param name="options">The options of the archive.</param>
     /// <param name="output">The output of the save.</param>
     /// <param name="scope">The operation of the save.</param>
-    internal static void Run(ISignatureSigner signer, IReadOnlyList<SignatureRequest> requests, Action<Stream> writePackage, Stream output, OperationScope scope)
+    internal static void Run(ISignatureSigner signer, IReadOnlyList<SignatureRequest> requests, Action<Stream> writePackage, ZipWriteOptions options, Stream output, OperationScope scope)
     {
         using FileStream complete = scope.TemporaryFiles.Create();
         writePackage(complete);
         complete.Position = 0;
-        signer.Sign(complete, requests, output, scope);
+        signer.Sign(complete, requests, options, output, scope);
     }
 }

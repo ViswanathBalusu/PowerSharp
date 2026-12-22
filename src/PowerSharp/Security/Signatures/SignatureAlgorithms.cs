@@ -408,9 +408,12 @@ internal static class SignatureAlgorithms
     private const int MaxSignatureValueBytes = 2048;
     private const int MaxPssParameterChars = 16;
 
-    private const string RsaOid = "1.2.840.113549.1.1.1";
-    private const string RsaPssOid = "1.2.840.113549.1.1.10";
-    private const string EcPublicKeyOid = "1.2.840.10045.2.1";
+    /// <summary>The object identifier of an RSA key (RFC 8017).</summary>
+    internal const string RsaOid = "1.2.840.113549.1.1.1";
+    /// <summary>The object identifier of a key that is restricted to RSASSA-PSS (RFC 8017).</summary>
+    internal const string RsaPssOid = "1.2.840.113549.1.1.10";
+    /// <summary>The object identifier of an elliptic-curve key (RFC 5480).</summary>
+    internal const string EcPublicKeyOid = "1.2.840.10045.2.1";
     private const string P256Oid = "1.2.840.10045.3.1.7";
     private const string P384Oid = "1.3.132.0.34";
     private const string P521Oid = "1.3.132.0.35";
@@ -754,8 +757,13 @@ internal static class SignatureAlgorithms
             or Sha1RsaMgf1 or Sha256RsaMgf1 or Sha384RsaMgf1 or Sha512RsaMgf1;
     }
 
-    // The parameters of an id-ecPublicKey are the OID of a named curve (RFC 5480); only P-256, P-384 and P-521 are supported (FR-SEC-114).
-    private static bool IsSupportedCurve(byte[] parameters)
+    /// <summary>
+    /// Tells whether the parameters of an elliptic-curve key, the object identifier of a named curve (RFC 5480), name P-256, P-384 or P-521, the
+    /// curves that are supported (FR-SEC-114).
+    /// </summary>
+    /// <param name="parameters">The DER parameters.</param>
+    /// <returns><see langword="true"/> for a supported curve.</returns>
+    internal static bool IsSupportedCurve(byte[] parameters)
     {
         try
         {

@@ -446,7 +446,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.02 — Signing algorithms
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T32.06.01
 - Spec: FR-SEC-141
@@ -456,17 +456,17 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.03 — Package object manifest
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T32.06.01, T32.05.06
 - Spec: FR-SEC-142
 - Files: src/PowerSharp/Security/Signatures/PackageObjectBuilder.cs
 - Done when: The manifest references every part and relationship part of the Office profile with content-type queries and Relationships Transforms listing each relationship by `SourceId`.
-- Tests: tests/PowerSharp.Tests/Security/Signatures/PackageObjectBuilderTests.cs verifies built signatures with S32.05 and compares reference sets with a PowerPoint-signed equivalent.
+- Tests: tests/PowerSharp.Tests/Security/Signatures/PackageObjectBuilderTests.cs verifies built signatures with S32.05; the comparison of reference sets with a PowerPoint-signed equivalent is part of T32.06.07.
 
 #### T32.06.04 — Office object and XAdES B-B
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T32.06.03
 - Spec: FR-SEC-143, FR-SEC-144, SR-SEC-010
@@ -476,7 +476,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.05 — Signature parts, relationships and co-signing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T32.06.04
 - Spec: FR-SEC-147, SR-SEC-009
@@ -486,7 +486,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.06 — RFC 3161 timestamps
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T32.06.04
 - Spec: FR-SEC-145
@@ -501,7 +501,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 - Depends on: T32.06.05
 - Spec: FR-SEC-148, TR-SEC-004
 - Files: tests/PowerSharp.Interop/SignatureInteropTests.cs, eng/interop/verify-signature-in-powerpoint.ps1
-- Done when: The interop job opens PowerSharp-signed files in PowerPoint and records the signature status for each algorithm and level.
+- Done when: The interop job opens PowerSharp-signed files in PowerPoint and records the signature status for each algorithm and level. The reference sets of a PowerPoint-signed deck equal those `PackageObjectBuilder` makes for it.
 - Tests: The interop job.
 
 ### S32.07 — Signature lifecycle on save
@@ -518,7 +518,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.07.01 — Change tracking for signed parts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T32.05.06
 - Spec: FR-SEC-161
@@ -528,7 +528,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.07.02 — Save policy and warnings
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T32.07.01
 - Spec: FR-SEC-160, FR-SEC-163

@@ -32,7 +32,7 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     /// <summary>Gets the VBA project signatures that the VBA half reports (FR-SEC-174).</summary>
     internal Func<IReadOnlyList<VbaSignatureResult>>? VbaSignatures { get; set; }
 
-    /// <summary>Gets what computes the queued signatures; a save with requests and no signer is refused.</summary>
+    /// <summary>Gets what computes the queued signatures; a save with requests and no signer is refused. The presentation sets <see cref="PackageSigner"/>.</summary>
     internal ISignatureSigner? Signer { get; set; }
 
     /// <summary>Gets the requests of the next save, in the order they were added.</summary>
