@@ -122,12 +122,12 @@ public sealed class TimeConditionTests
     }
 
     [TestMethod]
-    public void Event_MediaBookmark_HasNoTokenOfItsOwn()
+    public void Event_MediaBookmark_HasTheTokenOfPowerPoint()
     {
         var condition = new TimeCondition(TriggerEvent.OnMediaBookmark, TimeValue.Zero, ElementReference.ForShape(4, "chapter 2"));
 
         Assert.AreEqual(TriggerEvent.OnMediaBookmark, condition.Event);
-        Assert.IsNull(condition.EventToken, "The markup is confirmed by a later task (FR-ANI-045).");
+        Assert.AreEqual("onMediaBookmark", condition.EventToken);
         Assert.AreEqual("chapter 2", ((ElementReference)condition.Target!).BookmarkName);
     }
 

@@ -2,10 +2,17 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 using System.Xml.Linq;
+using PowerSharp.Animation;
+using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Transitions;
@@ -13,7 +20,7 @@ using PowerSharp.Transitions;
 namespace PowerSharp.Formats.Pptx.Animation;
 
 /// <summary>
-/// Maps the <c>p:transition</c> of a page part (spec 20 sections 5.7 and 5.8). The page keeps the markup as a preserved payload, as the file has it, and the model is read from it. The save writes the payload
+/// Maps the <c>p:transition</c> and the <c>p:timing</c> of a page part (spec 20 section 5). The page keeps the markup as a preserved payload, as the file has it, and the model is read from it. The save writes the payload
 /// again while the model has the values that were read, and markup of the model in its place when it has others.
 /// </summary>
 internal static class PageAnimationMapper
@@ -22,13 +29,31 @@ internal static class PageAnimationMapper
     /// <param name="page">The page.</param>
     /// <param name="schema">The schema of its root.</param>
     /// <param name="findSound">Gives the audio that a relationship of the part leads to, or <see langword="null"/>.</param>
-    /// <param name="scope">The operation.</param>
+    /// <param name="context">The read context of the part.</param>
     /// <param name="partName">The part that diagnostics name.</param>
-    public static void Read(SlideBase page, PageSchema schema, Func<string, BlobId?>? findSound, OperationScope scope, string? partName)
+    public static void Read(SlideBase page, PageSchema schema, Func<string, BlobId?>? findSound, PptxReadContext context, string? partName)
     {
+        OperationScope scope = context.Scope;
         if (schema.GapOf(PptxNames.Transition) >= 0 && TransitionReader.Read(page, findSound, Report) is { } transition)
         {
             SetTransition(page, transition);
+        }
+
+        if (schema.GapOf(PptxNames.Timing) >= 0)
+        {
+            HashSet<uint>? shapes = null;
+            SlideTiming? timing = TimingReader.Read(page, new TimingReadContext
+            {
+                FindSound = findSound,
+                ReadColor = element => ReadColor(element, context, partName),
+                HasShape = id => (shapes ??= [.. page.Shapes.Descendants().Where(static shape => shape.HasId).Select(static shape => shape.Id)]).Contains(id),
+                Report = Report,
+                Limits = TimingLimits.From(scope.Limits),
+            });
+            if (timing is not null)
+            {
+                SetTiming(page, timing);
+            }
         }
 
         void Report(DiagnosticDescriptor descriptor, string what)
@@ -41,9 +66,10 @@ internal static class PageAnimationMapper
     /// <param name="page">The page.</param>
     /// <param name="schema">The schema of its root.</param>
     /// <param name="save">The payloads of the save.</param>
+    /// <param name="writer">The writer of the part.</param>
     /// <param name="addSound">Gives the relationship of an audio.</param>
     /// <returns>The markup to write in place of the children of the root, by local name.</returns>
-    public static IReadOnlyDictionary<string, XElement> Plan(SlideBase page, PageSchema schema, AlternateContentSave save, Func<BlobId, string>? addSound)
+    public static IReadOnlyDictionary<string, XElement> Plan(SlideBase page, PageSchema schema, AlternateContentSave save, PptxXmlWriter writer, Func<BlobId, string>? addSound)
     {
         var written = new Dictionary<string, XElement>(StringComparer.Ordinal);
         if (schema.GapOf(PptxNames.Transition) >= 0)
@@ -65,7 +91,41 @@ internal static class PageAnimationMapper
             }
         }
 
+        if (schema.GapOf(PptxNames.Timing) >= 0 && TimingOf(page) is { } timing && WriteTiming(page, timing, save, writer, addSound) is { } timingElement)
+        {
+            written.Add(PptxNames.Timing, timingElement);
+        }
+
         return written;
+    }
+
+    private static XElement? WriteTiming(SlideBase page, SlideTiming timing, AlternateContentSave save, PptxXmlWriter writer, Func<BlobId, string>? addSound)
+    {
+        PreservedPayload? payload = AnimationXml.Find(page, PptxNames.Timing)?.Payload;
+        if (payload is not null && timing.Loaded is { Payload: { } read } loaded && read.IsSameEntryAs(payload) && TimingWriter.IsUnchanged(timing, loaded))
+        {
+            return null;
+        }
+
+        XElement? element = timing.IsReadOnly ? timing.Loaded is null ? null : new XElement(timing.Loaded.Element) : new TimingWriter().Write(timing);
+        if (element is not null)
+        {
+            TimingWriter.Finish(element, writer, addSound);
+            AnimationXml.TrimDeclarations(element, forPage: true);
+            element = TimingAlternateContent.Apply(element, timing.Loaded?.Requires ?? string.Empty);
+        }
+
+        if (payload is not null)
+        {
+            save.Skip(payload);
+            if (payload.Kind == PreservedKind.AlternateContent)
+            {
+                DiagnosticDescriptor descriptor = DiagnosticDescriptors.StaleMcAlternateContentAroundEditedP;
+                writer.Scope.Diagnostics.Report(descriptor, new DiagnosticLocation(PartName: writer.PartName), default, descriptor.Code + ":" + writer.PartName);
+            }
+        }
+
+        return element;
     }
 
     /// <summary>Gives the copy of a page the animation of its original.</summary>
@@ -80,6 +140,59 @@ internal static class PageAnimationMapper
             SetTransition(copy, created);
             created.CopyFrom(transition);
         }
+
+        if (TimingOf(source) is { } timing && (timing.IsReadOnly ? timing.Loaded!.Element : new TimingWriter().Write(timing)) is { } element)
+        {
+            // The markup carries the audio and the colors, so the copy reads itself from it, and is written from its model.
+            RemovePayload(copy, PptxNames.Timing);
+            var loaded = new LoadedTiming(null, timing.IsReadOnly ? TimingXml.Copy(element) : element, timing.Loaded?.Requires ?? string.Empty);
+            SetTiming(copy, timing.IsReadOnly ? new SlideTiming { IsReadOnly = true, Loaded = loaded } : TimingReader.ReadElement(loaded, TimingReadContext.Again));
+        }
+    }
+
+    /// <summary>Gets the timing that a page declares.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The timing, or <see langword="null"/> when the page declares none or cannot have one.</returns>
+    public static SlideTiming? TimingOf(SlideBase page)
+    {
+        return page switch
+        {
+            Slide slide => slide.Timing,
+            SlideLayout layout => layout.Timing,
+            SlideMaster master => master.Timing,
+            _ => null,
+        };
+    }
+
+    private static void SetTiming(SlideBase page, SlideTiming timing)
+    {
+        switch (page)
+        {
+            case Slide slide:
+                slide.SetTiming(timing);
+                break;
+            case SlideLayout layout:
+                layout.SetTiming(timing);
+                break;
+            case SlideMaster master:
+                master.SetTiming(timing);
+                break;
+            default:
+                break;
+        }
+    }
+
+    // The readers of colors read parts, so the element is read as one.
+    private static ColorSpec? ReadColor(XElement element, PptxReadContext context, string? partName)
+    {
+        if (element.Name.Namespace != TimingXml.A)
+        {
+            return null;
+        }
+
+        using PptxPartReader reader = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(element.ToString(System.Xml.Linq.SaveOptions.DisableFormatting))), partName ?? string.Empty, ownsStream: true);
+        _ = reader.MoveToContent();
+        return DrawingColorReader.IsColorModel(reader) ? DrawingColorReader.ReadColorElement(reader, new PptxValueReader(context, reader)) : null;
     }
 
     /// <summary>Gets the transition that a page declares.</summary>

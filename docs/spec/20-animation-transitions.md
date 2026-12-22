@@ -273,7 +273,7 @@ public sealed class MediaTimeNode : TimeNode                   // p:audio or p:v
 
 public abstract record AnimationTarget;                        // p:tgtEl
 public sealed record SlideTarget : AnimationTarget;                                          // p:sldTgt
-public sealed record SoundTarget(BlobReference Sound, string? Name, bool? BuiltIn) : AnimationTarget; // p:sndTgt
+public sealed record SoundTarget(BlobId Sound, string? Name, bool? BuiltIn) : AnimationTarget; // p:sndTgt
 public sealed record InkTarget(uint ShapeId) : AnimationTarget;                              // p:inkTgt
 public sealed record ShapeTarget(uint ShapeId, ShapeSubTarget? Sub = null) : AnimationTarget; // p:spTgt
 public abstract record ShapeSubTarget;
@@ -402,7 +402,7 @@ public sealed class SlideTransition : ModelNode                // p:transition
     public EffectiveTransition GetEffective();                 // defaults, duration from speed, source level
 }
 public abstract record TransitionSound;
-public sealed record StartTransitionSound(BlobReference Audio, string Name, bool BuiltIn, bool Loop) : TransitionSound; // p:stSnd
+public sealed record StartTransitionSound(BlobId Audio, string Name, bool BuiltIn, bool Loop) : TransitionSound; // p:stSnd
 public sealed record StopPreviousSound : TransitionSound;                                                           // p:endSnd
 
 public abstract record TransitionOptions;
@@ -428,7 +428,7 @@ public sealed record UnknownTransitionOptions(string ElementName, string Namespa
 
 ### 3.8 Transition kinds
 
-Defaults are the schema defaults of the attribute (ECMA-376 or [MS-PPTX]); "family" names the options record.
+Defaults are the schema defaults of the attribute (ECMA-376 or [MS-PPTX]), confirmed with files made in PowerPoint (`corpus/animation/transitions/README.md`); "family" names the options record. PowerPoint does not open a file in which `p14:switch`, `p14:flip`, `p14:ferris`, `p14:gallery` or `p14:conveyor` has no `dir`, `p15:prstTrans` no `prst` or `p159:morph` no `option`, so the writer always writes these.
 
 | Kind | Element | Family and default |
 |---|---|---|
@@ -441,17 +441,17 @@ Defaults are the schema defaults of the attribute (ECMA-376 or [MS-PPTX]); "fami
 | Split | `p:split` (`orient`, `dir`) | `SplitOptions(Horizontal, Out)` |
 | Strips | `p:strips` (`dir` `ST_TransitionCornerDirectionType`) | `CornerDirectionOptions(LeftUp)` |
 | Wheel | `p:wheel` (`spokes`) | `WheelOptions(4)` |
-| Zoom | `p:zoom` (`dir`) | `InOutOptions(In)` |
+| Zoom | `p:zoom` (`dir`) | `InOutOptions(Out)` |
 | Vortex | `p14:vortex` (`dir`) | `SideDirectionOptions(Left)` |
 | Switch, Flip | `p14:switch`, `p14:flip` (`dir`) | `LeftRightOptions(Right)` |
 | Ripple | `p14:ripple` (`dir`) | `RippleOptions(Center)` |
 | Honeycomb, Flash | `p14:honeycomb`, `p14:flash` | `NoTransitionOptions` |
-| Cube, Box, Rotate, Orbit | `p14:prism` with (`isContent`, `isInverted`) = Cube (false, false), Box (false, true), Rotate (true, false), Orbit (true, true), pending verification (section 13) | `SideDirectionOptions(Left)` |
-| Doors, Window | `p14:doors`, `p14:window` (`dir` `ST_Direction`) | `OrientationOptions(Vertical)` |
+| Cube, Box, Rotate, Orbit | `p14:prism` with (`isContent`, `isInverted`) = Cube (false, false), Box (false, true), Rotate (true, false), Orbit (true, true) | `SideDirectionOptions(Left)` |
+| Doors, Window | `p14:doors`, `p14:window` (`dir` `ST_Direction`) | `OrientationOptions(Horizontal)` |
 | Ferris, Gallery, Conveyor | `p14:ferris`, `p14:gallery`, `p14:conveyor` (`dir`) | `LeftRightOptions(Left)` |
-| Pan | `p14:pan` (`dir`) | `SideDirectionOptions(Down)` |
+| Pan | `p14:pan` (`dir`) | `SideDirectionOptions(Left)` |
 | Glitter | `p14:glitter` (`dir`, `pattern`) | `GlitterOptions(Left, Diamond)` |
-| Warp | `p14:warp` (`dir`) | `InOutOptions(In)` |
+| Warp | `p14:warp` (`dir`) | `InOutOptions(Out)` |
 | Flythrough | `p14:flythrough` (`dir`, `hasBounce`) | `FlyThroughOptions(In, false)` |
 | Shred | `p14:shred` (`pattern`, `dir`) | `ShredOptions(In, Strip)` |
 | Reveal | `p14:reveal` (`thruBlk`, `dir`) | `RevealOptions(Left, false)` |
@@ -583,7 +583,7 @@ public static class TransitionComposer
 | FR-ANI-042 | Sequence `PreviousConditions` and `NextConditions` MUST be condition lists mapped to `p:prevCondLst` and `p:nextCondLst`. | P0 | M4 | U |
 | FR-ANI-043 | A condition that references a time node ID MUST be resolvable through `SlideTiming.FindNode`; a reference to a missing node MUST be kept and reported (PS2011). | P0 | M4 | U |
 | FR-ANI-044 | Interactive triggers MUST be modelled as an `OnClick` start condition whose element target is the trigger shape; the facade MUST expose it as `InteractiveSequence.TriggerShape`. | P0 | M4 | U |
-| FR-ANI-045 | Media bookmark triggers MUST be modelled as an `OnMediaBookmark` start condition naming the media shape and the bookmark; their [MS-PPTX] markup MUST be confirmed by a task that inspects files the team creates in PowerPoint (section 13). | P1 | M4 | R |
+| FR-ANI-045 | Media bookmark triggers MUST be modelled as an `OnMediaBookmark` start condition naming the media shape and the bookmark; the markup is `p:cond` with `evt="onMediaBookmark"` and `p14:bmkTgt` (`spid`, `bmkName`) in `p:tgtEl`, and the whole `p:timing` is in `mc:AlternateContent` with a choice that requires `p14` (`corpus/animation/timing/README.md`). | P1 | M4 | R |
 | FR-ANI-046 | `TextIteration` MUST expose `Unit` (`Element`, `Word`, `Letter`), `Backwards` and exactly one interval, either a fraction of the duration (`p:tmPct`) or an absolute time (`p:tmAbs`); constructing one with both or neither MUST throw. | P0 | M4 | U |
 | FR-ANI-047 | The default iteration interval of an iterate without interval MUST be 10% of the duration (`ST_PositivePercentage` default of `p:tmPct`). | P1 | M4 | U |
 
@@ -737,10 +737,10 @@ public static class TransitionComposer
 | FR-ANI-302 | `Set(kind)` without options MUST apply the family's default options of section 3.8. | P0 | M4 | U |
 | FR-ANI-303 | `WheelOptions.Spokes` MUST accept 1 to 32 and reject other values; PowerPoint's UI offers 1, 2, 3, 4 and 8, which the AI surface lists as suggestions. | P1 | M4 | U |
 | FR-ANI-304 | `Speed` MUST be `Slow`, `Medium` or `Fast` (null meaning fast); `Duration` MUST accept 0 to 59.99 s in milliseconds and take precedence over speed when set. | P0 | M4 | U |
-| FR-ANI-305 | The default duration when only speed is known MUST be slow 1.0 s, medium 0.75 s and fast 0.5 s, pending verification against PowerPoint (section 13). | P1 | M4 | U |
+| FR-ANI-305 | The default duration when only speed is known MUST be slow 1.0 s, medium 0.75 s and fast 0.5 s, as measured in PowerPoint for every kind (`corpus/animation/transitions/README.md`). | P1 | M4 | U |
 | FR-ANI-306 | `AdvanceOnClick` (null meaning true) and `AdvanceAfter` (0 to 86,399.99 s) MUST be exposed; both MAY be set, in which case the slide advances on whichever comes first. | P0 | M4 | U |
 | FR-ANI-307 | `Sound` MUST be null, `StartTransitionSound` (audio blob, name, built-in flag, loop) or `StopPreviousSound`. | P1 | M4 | U |
-| FR-ANI-308 | `GetEffective()` MUST resolve the slide's transition, otherwise the layout's, otherwise the master's (to be verified against PowerPoint, section 13), and report the source level, the effective duration and the effective options. | P1 | M4 | U |
+| FR-ANI-308 | `GetEffective()` MUST resolve the slide's transition, otherwise the layout's, otherwise the master's, as PowerPoint does, and report the source level, the effective duration and the effective options. | P1 | M4 | U |
 | FR-ANI-309 | `Presentation.ApplyTransitionToAll(source)` MUST copy kind, options, speed, duration, advance settings and sound to every slide, replacing existing transitions. | P1 | M4 | U |
 | FR-ANI-310 | An unknown transition child element (unknown namespace or name inside a supported `mc:Choice` or in plain markup) MUST be preserved verbatim, exposed as `TransitionKind.Unknown` with `UnknownTransitionOptions`, and written back unchanged. | P0 | M4 | R |
 | FR-ANI-311 | Setting `Kind` to `Morph` MUST NOT modify shapes; `MorphOptions.Granularity` MUST default to `ByObject`. | P1 | M4 | U |
@@ -770,7 +770,7 @@ PPTX only. PPT and ODP mappings of this model are in [22](22-ppt-binary-io.md) a
 | SR-ANI-001 | `p:timing` (child of `p:sld`, `p:sldLayout` and `p:sldMaster`, after `p:transition`) MUST map to `SlideTiming`, its `p:tnLst` to `Root`, its `p:bldLst` to `Builds` and its `p:extLst` to preserved content. | P0 | M4 | R |
 | SR-ANI-002 | `p:tnLst` MUST contain exactly one time node on write (the root `p:par`); extra root nodes read from a file MUST be preserved in order and reported (PS2010). | P0 | M4 | R |
 | SR-ANI-003 | An empty `p:timing` (no `p:tnLst` and no `p:bldLst`) MUST round-trip as written, and a timing created by PowerSharp and left empty MUST NOT be written. | P1 | M4 | R |
-| SR-ANI-004 | `p:timing` inside `mc:AlternateContent` MUST be read from the first supported choice ([06](06-packaging.md) MCE rules) and written back with the same choice and fallback when the timing is unchanged since load; when changed, the writer MUST emit the plain `p:timing` and drop the stale alternate content with diagnostic PS2015. | P1 | M4 | R |
+| SR-ANI-004 | `p:timing` inside `mc:AlternateContent` MUST be read from the first supported choice ([06](06-packaging.md) MCE rules) and written back with the same choice and fallback when the timing is unchanged since load; when changed, the writer MUST drop the stale alternate content with diagnostic PS2015 and emit the plain `p:timing`, or, when the timing uses `p14` markup, a new `mc:AlternateContent` with a choice that requires `p14` and a fallback without that markup. | P1 | M4 | R |
 | SR-ANI-005 | Readers MUST NOT require `p:timing` to be present for slides that have `p:bldLst` entries in legacy files; such entries without a timing tree MUST be kept. | P2 | M4 | R |
 
 ### 5.2 Time containers and the common time node
@@ -835,7 +835,7 @@ PPTX only. PPT and ODP mappings of this model are in [22](22-ppt-binary-io.md) a
 | SR-ANI-122 | `p:bldGraphic` MUST map child `p:bldAsOne` or `p:bldSub`; `p:bldSub` MUST map `a:bldChart@bld` (`allAtOnce`, `series`, `category`, `seriesEl`, `categoryEl`) and `@animBg` (default true), or `a:bldDgm@bld` (`allAtOnce`, `one`, `lvlOne`, `lvlAtOnce`) and `@rev` (default false). | P1 | M4 | R |
 | SR-ANI-123 | `p:bldOleChart` MUST map `@bld` (`allAtOnce`, `series`, `category`, `seriesEl`, `categoryEl`) and `@animBg` (default true). | P2 | M4 | R |
 | SR-ANI-124 | `p:bldDgm` MUST map `@bld` with the 17 `ST_TLDiagramBuildType` values (FR-ANI-124). | P2 | M4 | R |
-| SR-ANI-125 | On write, build entries MUST follow the order of the effects that first reference them in the main sequence, then interactive sequences, then unreferenced entries in their read order, which is the order PowerPoint writes (to be confirmed on team-created files). | P1 | M4 | R |
+| SR-ANI-125 | On write, build entries MUST keep the order of the model's list. PowerPoint writes them in ascending order of the shape ID (`corpus/animation/timing/README.md`), and reads any order; the effect API (S20.03) inserts new entries in that order. | P1 | M4 | R |
 
 ### 5.7 Slide transitions
 
@@ -847,18 +847,18 @@ PPTX only. PPT and ODP mappings of this model are in [22](22-ppt-binary-io.md) a
 | SR-ANI-143 | `p:push` and `p:wipe` with `@dir` (`l`, `u`, `r`, `d`; default `l`) MUST map to `SideDirectionOptions`. | P0 | M4 | R |
 | SR-ANI-144 | `p:cut` and `p:fade` with `@thruBlk` (default false) MUST map to `ThroughBlackOptions`. | P0 | M4 | R |
 | SR-ANI-145 | `p:split` with `@orient` (`horz`, `vert`; default `horz`) and `@dir` (`in`, `out`; default `out`) MUST map to `SplitOptions`. | P0 | M4 | R |
-| SR-ANI-146 | `p:strips` with `@dir` (`lu`, `ru`, `ld`, `rd`; default `lu`) MUST map to `CornerDirectionOptions`; `p:wheel@spokes` (default 4) to `WheelOptions`; `p:zoom@dir` (`in`, `out`; default `in`) to `InOutOptions`. | P0 | M4 | R |
+| SR-ANI-146 | `p:strips` with `@dir` (`lu`, `ru`, `ld`, `rd`; default `lu`) MUST map to `CornerDirectionOptions`; `p:wheel@spokes` (default 4) to `WheelOptions`; `p:zoom@dir` (`in`, `out`; default `out`) to `InOutOptions`. | P0 | M4 | R |
 | SR-ANI-147 | `p:circle`, `p:diamond`, `p:dissolve`, `p:newsflash`, `p:plus`, `p:random` and `p:wedge` MUST map to their kinds with `NoTransitionOptions`. | P0 | M4 | R |
 | SR-ANI-148 | A `p:transition` with no transition child MUST map to kind `None` while keeping its speed, advance and sound attributes; on write `None` with no other declared attribute MUST omit the element. | P0 | M4 | R |
-| SR-ANI-160 | `p14:vortex` (`@dir` side, default `l`), `p14:pan` (`@dir` side, default `d`) and `p14:prism` (`@dir` side, default `l`; `@isContent`, `@isInverted`, default false) MUST map to Vortex, Pan and the prism kinds of section 3.8. | P1 | M4 | R |
+| SR-ANI-160 | `p14:vortex` (`@dir` side, default `l`), `p14:pan` (`@dir` side, default `l`) and `p14:prism` (`@dir` side, default `l`; `@isContent`, `@isInverted`, default false) MUST map to Vortex, Pan and the prism kinds of section 3.8. | P1 | M4 | R |
 | SR-ANI-161 | `p14:switch` and `p14:flip` (`@dir` `l`, `r`; default `r`) and `p14:ferris`, `p14:gallery`, `p14:conveyor` (`@dir` `l`, `r`; default `l`) MUST map to `LeftRightOptions`. | P1 | M4 | R |
-| SR-ANI-162 | `p14:ripple@dir` (`center`, `lu`, `ru`, `ld`, `rd`; default `center`) MUST map to `RippleOptions`; `p14:doors@dir` and `p14:window@dir` (`horz`, `vert`; default `vert`) to `OrientationOptions`. | P1 | M4 | R |
+| SR-ANI-162 | `p14:ripple@dir` (`center`, `lu`, `ru`, `ld`, `rd`; default `center`) MUST map to `RippleOptions`; `p14:doors@dir` and `p14:window@dir` (`horz`, `vert`; default `horz`) to `OrientationOptions`. | P1 | M4 | R |
 | SR-ANI-163 | `p14:glitter` (`@dir` side, default `l`; `@pattern` `diamond`, `hexagon`, default `diamond`) MUST map to `GlitterOptions`; `p14:shred` (`@pattern` `strip`, `rectangle`, default `strip`; `@dir` in or out, default `in`) to `ShredOptions`. | P1 | M4 | R |
-| SR-ANI-164 | `p14:warp@dir` (default `in`) MUST map to `InOutOptions`; `p14:flythrough` (`@dir` default `in`, `@hasBounce` default false) to `FlyThroughOptions`; `p14:reveal` (`@thruBlk` default false, `@dir` `l`, `r`, default `l`) to `RevealOptions`. | P1 | M4 | R |
+| SR-ANI-164 | `p14:warp@dir` (default `out`) MUST map to `InOutOptions`; `p14:flythrough` (`@dir` default `in`, `@hasBounce` default false) to `FlyThroughOptions`; `p14:reveal` (`@thruBlk` default false, `@dir` `l`, `r`, default `l`) to `RevealOptions`. | P1 | M4 | R |
 | SR-ANI-165 | `p14:honeycomb` and `p14:flash` MUST map with `NoTransitionOptions`; `p14:wheelReverse@spokes` (default 4) to `WheelOptions`. | P1 | M4 | R |
 | SR-ANI-166 | `p:transition@p14:dur` (milliseconds) MUST map to `Duration`. | P0 | M4 | R |
-| SR-ANI-180 | `p15:prstTrans` MUST map `@prst` (the 12 names of section 3.8; absent meaning `fallOver`, to be verified) and `@invX`, `@invY` (default false) to the p15 kinds and `PresetTransitionOptions`; an unknown `prst` value MUST be kept as `Unknown`. | P1 | M4 | R |
-| SR-ANI-181 | `p159:morph@option` (`byObject`, `byWord`, `byChar`; default `byObject`) MUST map to `Morph` with `MorphOptions`; newer Morph markup written by current PowerPoint (other option values, attributes or extension elements) MUST be kept and re-emitted verbatim. | P1 | M4 | R |
+| SR-ANI-180 | `p15:prstTrans` MUST map `@prst` (the 12 names of section 3.8; required: PowerPoint does not open a file without it, and an absent one is read as `fallOver`) and `@invX`, `@invY` (default false) to the p15 kinds and `PresetTransitionOptions`; an unknown `prst` value MUST be kept as `Unknown`. | P1 | M4 | R |
+| SR-ANI-181 | `p159:morph@option` (`byObject`, `byWord`, `byChar`; required by PowerPoint, an absent one is read as `byObject`) MUST map to `Morph` with `MorphOptions`; newer Morph markup written by current PowerPoint (other option values, attributes or extension elements) MUST be kept and re-emitted verbatim. | P1 | M4 | R |
 
 ### 5.8 Alternate content, fallbacks and sounds
 
@@ -1213,7 +1213,7 @@ Static rendering (thumbnails, PDF, XPS, SVG, raster export) shows every shape in
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-ANI-800 | Readers MUST enforce per-slide limits from [05](05-diagnostics-limits-resources.md) with these defaults: 20,000 time nodes, nesting depth 64, 1,000 keyframes per behavior, 10,000 motion-path points, 4,096 characters per formula, 2,000 build entries; exceeding one MUST produce PS2008 and keep the timing as preserved content. | P0 | M4 | F |
+| FR-ANI-800 | Readers MUST enforce per-slide limits from [05](05-diagnostics-limits-resources.md) with these values: `ResourceLimits.MaxTimingNodes` time nodes (default 100,000), and the fixed nesting depth 64, 1,000 keyframes per behavior, 10,000 motion-path points, 4,096 characters per formula, 2,000 build entries; exceeding one MUST produce PS2008 and keep the timing as preserved content. | P0 | M4 | F |
 | FR-ANI-801 | Formula evaluation MUST be iterative or depth-bounded (expression depth 256) and MUST NOT allocate per evaluation after compilation. | P0 | M4 | U |
 | FR-ANI-802 | Iterate expansion MUST be bounded by 100,000 instances per slide; beyond it the engine MUST evaluate the node as a whole (no iteration) with PS2016. | P0 | M4 | U |
 | FR-ANI-803 | `EnumerateFrames` MUST stop at `MaxDuration` and at the frame limit of [05](05-diagnostics-limits-resources.md) (default 100,000 frames per call), raising `ResourceLimitExceededException` only when the caller asked for exact completion. | P0 | M4 | U |
@@ -1483,11 +1483,11 @@ Animation intents (Enhancement, FR-ANI-940, FR-ANI-941). Defaults below; `preset
 
 ## 13. Open questions
 
-1. **Prism variants.** Cube, Box, Rotate and Orbit are assumed to be `p14:prism` with (`isContent`, `isInverted`) = (false, false), (false, true), (true, false), (true, true). Proposed default: use this mapping and confirm by inspecting files the team creates in PowerPoint (task in E20). Decides: E20.
+1. **Prism variants.** Cube, Box, Rotate and Orbit are assumed to be `p14:prism` with (`isContent`, `isInverted`) = (false, false), (false, true), (true, false), (true, true). Proposed default: use this mapping and confirm by inspecting files the team creates in PowerPoint (task in E20). Decides: E20. Resolved (T20.02.08, 2026-12-22): confirmed.
 2. **Repeat count units.** `repeatCount` is assumed to be in thousandths of a repetition and to sit on the effect node. Proposed default: as assumed; confirm on team files. Decides: E20.
-3. **Default transition durations by speed.** Slow 1.0 s, medium 0.75 s, fast 0.5 s are assumed for kinds without `p14:dur`. Proposed default: as assumed, with a per-kind override table if PowerPoint uses kind-specific defaults. Decides: E20.
-4. **Transition inheritance.** Whether PowerPoint applies a layout's or master's `p:transition` to slides without one. Proposed default: resolve slide → layout → master in `GetEffective()` (FR-ANI-308) and change it if observation disagrees. Decides: E20.
-5. **Media bookmark markup.** The exact [MS-PPTX] representation of bookmark triggers. Proposed default: model as in FR-ANI-045 and confirm the markup from team files and [MS-PPTX] before writing it. Decides: E20 with E15.
+3. **Default transition durations by speed.** Slow 1.0 s, medium 0.75 s, fast 0.5 s are assumed for kinds without `p14:dur`. Proposed default: as assumed, with a per-kind override table if PowerPoint uses kind-specific defaults. Decides: E20. Resolved (T20.02.08, 2026-12-22): confirmed, the same for every kind.
+4. **Transition inheritance.** Whether PowerPoint applies a layout's or master's `p:transition` to slides without one. Proposed default: resolve slide → layout → master in `GetEffective()` (FR-ANI-308) and change it if observation disagrees. Decides: E20. Resolved (T20.02.08, 2026-12-22): confirmed.
+5. **Media bookmark markup.** The exact [MS-PPTX] representation of bookmark triggers. Proposed default: model as in FR-ANI-045 and confirm the markup from team files and [MS-PPTX] before writing it. Decides: E20 with E15. Resolved (T20.01.01, 2026-12-22): the markup is in FR-ANI-045.
 6. **Master and layout animations at show time.** Whether layout and master timing trees play on slides (FR-ANI-427, P3). Proposed default: preserve only, do not evaluate, until observation shows PowerPoint plays them. Decides: E20.
 7. **Chapter 38 changes.** Adopt the ref steps of section 12.2, list `removeAnimation`, `moveAnimation`, `clearAnimations`, `setAnimationTiming`, `setTextBuild`, `setMotionPath`, `setEffectBehaviors`, `normalizeTiming`, `removeTransition` and `applyTransitionToAll` in the operation groups, and add `transition` and `effectCount` to the `Outline` level. Proposed default: adopt all three. Decides: owner of chapter 38 (API review). Tracked as D-048. Resolved (lead, 2026-11-07): the steps are in [38](38-ai-agent-interface.md) §4.1 (FR-AIX-210), and the operations stay in this chapter's §12, which joins the catalog of [38] §6.6.
 8. **Morph name matching.** Whether `!!` names match case-insensitively and whether `a16:creationId` takes precedence over names. Proposed default: FR-ANI-570 order. Decides: E20 after observation.

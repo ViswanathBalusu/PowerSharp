@@ -2,11 +2,7 @@
 
 namespace PowerSharp.Animation;
 
-/// <summary>
-/// What a behavior or a media node animates (<c>p:tgtEl</c>, spec 20 section 3.5, FR-ANI-090, FR-ANI-091, SR-ANI-080): the slide, a
-/// shape, an ink shape or a sound. The kinds are the choices of the schema, so only the model of this library derives from this type.
-/// </summary>
-/// <remarks>The kinds and the sub-targets of a shape are added by T20.06.01; until then no value of this type can be created.</remarks>
+/// <summary>What an effect, a behavior or a media node acts on (<c>p:tgtEl</c>, FR-ANI-090). Targets are immutable values; assign another one to change it.</summary>
 [ModelHierarchy]
 public abstract record AnimationTarget
 {
@@ -14,3 +10,15 @@ public abstract record AnimationTarget
     {
     }
 }
+
+/// <summary>The slide itself (<c>p:sldTgt</c>).</summary>
+public sealed record SlideTarget : AnimationTarget;
+
+/// <summary>An ink shape (<c>p:inkTgt</c>).</summary>
+/// <param name="ShapeId">The shape ID (<see cref="Shapes.Shape.Id"/>) of the ink on the same page.</param>
+public sealed record InkTarget(uint ShapeId) : AnimationTarget;
+
+/// <summary>A shape, or a part of it (<c>p:spTgt</c>, FR-ANI-091).</summary>
+/// <param name="ShapeId">The shape ID (<see cref="Shapes.Shape.Id"/>) of the shape on the same page.</param>
+/// <param name="Sub">The part of the shape, or <see langword="null"/> for the whole shape.</param>
+public sealed record ShapeTarget(uint ShapeId, ShapeSubTarget? Sub = null) : AnimationTarget;

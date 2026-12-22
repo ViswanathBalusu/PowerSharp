@@ -129,6 +129,15 @@ public sealed class AttributeNameList : ModelNode, IReadOnlyList<AnimatedAttribu
         return GetEnumerator();
     }
 
+    /// <summary>Adds a name that a file has. It may be empty: PowerPoint writes an empty one into the effect "Random Effects".</summary>
+    /// <param name="name">The text of the name.</param>
+    internal void AddRead(string name)
+    {
+        ModelJournal.ListChanging(this, _items);
+        _items.Add(name.Length == 0 ? default : new AnimatedAttribute(name));
+        OnChanged(ChangeKind.Property);
+    }
+
     private static void ThrowIfDefault(AnimatedAttribute attribute)
     {
         if (attribute.Name.Length == 0)

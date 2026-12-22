@@ -51,6 +51,9 @@ public abstract class TimeNode : ModelNode
     /// </summary>
     internal bool IsContainer { get; }
 
+    /// <summary>Gets or sets the element that the node was read from, or <see langword="null"/>. It is never changed: the writer takes the text of unchanged values and the content that the model does not know from it.</summary>
+    internal System.Xml.Linq.XElement? ReadFrom { get; set; }
+
     /// <summary>
     /// Gets the ordered child nodes (<c>p:childTnLst</c>). The list of a leaf node is always empty and throws
     /// <see cref="System.InvalidOperationException"/> when a node is added (FR-ANI-004, FR-ANI-005).

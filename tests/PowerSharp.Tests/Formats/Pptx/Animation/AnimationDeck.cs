@@ -114,7 +114,7 @@ internal static class AnimationDeck
         // A kept payload declares its prefixes again, which changes nothing.
         string text = Text(package, part).Replace(" />", "/>", StringComparison.Ordinal);
         int start = text.IndexOf("</p:cSld>", StringComparison.Ordinal) + "</p:cSld>".Length;
-        string tail = text[start..text.LastIndexOf("</p:", StringComparison.Ordinal)].Replace(" xmlns:p=\"" + RepairDeck.P + "\"", string.Empty, StringComparison.Ordinal).Replace(" xmlns:r=\"" + RepairDeck.R + "\"", string.Empty, StringComparison.Ordinal);
+        string tail = text[start..text.LastIndexOf("</p:", StringComparison.Ordinal)].Replace(" xmlns:p=\"" + RepairDeck.P + "\"", string.Empty, StringComparison.Ordinal).Replace(" xmlns:r=\"" + RepairDeck.R + "\"", string.Empty, StringComparison.Ordinal).Replace(" xmlns:a=\"" + RepairDeck.A + "\"", string.Empty, StringComparison.Ordinal);
         int map = tail.IndexOf("</p:clrMapOvr>", StringComparison.Ordinal);
         return map < 0 ? tail : tail[(map + "</p:clrMapOvr>".Length)..];
     }

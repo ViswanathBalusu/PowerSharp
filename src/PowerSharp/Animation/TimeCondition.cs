@@ -87,7 +87,7 @@ public sealed record TimeCondition
 
     /// <summary>
     /// Gets the <c>evt</c> token that is written: the schema token, or the raw token of an unknown event; <see langword="null"/> when
-    /// the event is absent or has no token of its own (<see cref="TriggerEvent.OnMediaBookmark"/>).
+    /// the event is absent.
     /// </summary>
     public string? EventToken => _unknownEventToken ?? (_event is { } member ? ConditionTokens.EventToken(member) : null);
 

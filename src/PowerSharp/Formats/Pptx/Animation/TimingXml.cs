@@ -1,0 +1,167 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Xml.Linq;
+using PowerSharp.Animation;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives;
+
+namespace PowerSharp.Formats.Pptx.Animation;
+
+/// <summary>What the reader noted on an element of the timing tree, so that the writer need not resolve it again: a <see cref="ColorSpec"/>, or the <c>BlobId</c> of a sound.</summary>
+/// <param name="Value">The value.</param>
+internal sealed record TimingValue(object Value);
+
+/// <summary>Marks an element of a list that the model has an item for; all other elements of the list are kept.</summary>
+internal sealed class TimingItem
+{
+    public static readonly TimingItem Instance = new();
+
+    private TimingItem()
+    {
+    }
+}
+
+/// <summary>The names, the tokens and the texts of the timing tree (spec 20 sections 5.1 to 5.6).</summary>
+internal static class TimingXml
+{
+    public static readonly XNamespace P = AnimationXml.P;
+    public static readonly XNamespace A = AnimationXml.A;
+    public static readonly XName CommonNode = P + "cTn";
+    public static readonly XName CommonBehavior = P + "cBhvr";
+    public static readonly XName CommonMedia = P + "cMediaNode";
+    public static readonly XName NodeList = P + "tnLst";
+    public static readonly XName ChildList = P + "childTnLst";
+    public static readonly XName SubNodeList = P + "subTnLst";
+    public static readonly XName BuildList = P + "bldLst";
+    public static readonly XName TemplateList = P + "tmplLst";
+    public static readonly XName KeyframeList = P + "tavLst";
+    public static readonly XName AttributeNameList = P + "attrNameLst";
+    public static readonly XName Target = P + "tgtEl";
+    public static readonly XName ShapeTarget = P + "spTgt";
+    public static readonly XName InkTarget = P + "inkTgt";
+    public static readonly XName SoundTarget = P + "sndTgt";
+    public static readonly XName BookmarkTarget = AnimationXml.P14 + "bmkTgt";
+    public static readonly XName ShapeId = "spid";
+    public static readonly XName Embed = AnimationXml.R + "embed";
+
+    /// <summary>The element that stands for a color until the part is written; its annotation has the color.</summary>
+    public static readonly XName Color = XName.Get("color", "urn:powersharp:timing");
+
+    public static readonly string[] IterationUnits = ["el", "wd", "lt"];
+    public static readonly string[] OleChartElements = ["gridLegend", "series", "category", "ptInSeries", "ptInCategory"];
+    public static readonly string[] DiagramSteps = ["sp", "bg"];
+    public static readonly string[] ChartSteps = ["category", "ptInCategory", "series", "ptInSeries", "allPts", "gridLegend"];
+    public static readonly string[] ParagraphBuilds = ["whole", "allAtOnce", "p", "cust"];
+    public static readonly string[] ChartBuilds = ["allAtOnce", "series", "category", "seriesEl", "categoryEl"];
+    public static readonly string[] DiagramBuilds = ["allAtOnce", "one", "lvlOne", "lvlAtOnce"];
+    public static readonly string[] LegacyDiagramBuilds =
+    [
+        "whole", "depthByNode", "depthByBranch", "breadthByNode", "breadthByLvl", "cw", "cwIn", "cwOut", "ccw", "ccwIn", "ccwOut", "inByRing", "outByRing", "up", "down", "allAtOnce", "cust",
+    ];
+
+    /// <summary>Notes that the model has an item for an element.</summary>
+    /// <param name="element">The element.</param>
+    public static void MarkItem(XElement element)
+    {
+        if (!IsItem(element))
+        {
+            element.AddAnnotation(TimingItem.Instance);
+        }
+    }
+
+    /// <summary>Tells whether the model has an item for an element.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns><see langword="true"/> when it has.</returns>
+    public static bool IsItem(XElement element)
+    {
+        return element.Annotation<TimingItem>() is not null;
+    }
+
+    /// <summary>Copies an element with what the reader noted on it.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The copy.</returns>
+    public static XElement Copy(XElement element)
+    {
+        var copy = new XElement(element);
+        using IEnumerator<XElement> copies = copy.DescendantsAndSelf().GetEnumerator();
+        foreach (XElement original in element.DescendantsAndSelf())
+        {
+            _ = copies.MoveNext();
+            if (original.Annotation<TimingValue>() is { } value)
+            {
+                copies.Current.AddAnnotation(value);
+            }
+        }
+
+        return copy;
+    }
+
+    /// <summary>Makes the element that stands for a color.</summary>
+    /// <param name="color">The color.</param>
+    /// <param name="number">A number that equal colors share.</param>
+    /// <returns>The element.</returns>
+    public static XElement ColorPlaceholder(ColorSpec color, int number)
+    {
+        var element = new XElement(Color, new XAttribute("n", number.ToString(CultureInfo.InvariantCulture)));
+        element.AddAnnotation(new TimingValue(color));
+        return element;
+    }
+
+    /// <summary>Tells whether an element is a time node of the schema.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns><see langword="true"/> when it is.</returns>
+    public static bool IsTimeNode(XElement element)
+    {
+        return element.Name.Namespace == P
+            && element.Name.LocalName is "par" or "seq" or "excl" or "anim" or "animClr" or "animEffect" or "animMotion" or "animRot" or "animScale" or "cmd" or "set" or "audio" or "video";
+    }
+
+    /// <summary>Makes an attribute, or nothing for a value that is not declared.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>The attribute.</returns>
+    public static XAttribute? Attribute(XName name, object? value)
+    {
+        string? text = value switch
+        {
+            null => null,
+            string token => token,
+            bool flag => flag ? "1" : "0",
+            Ratio ratio => ratio.Units.ToString(CultureInfo.InvariantCulture),
+            Angle angle => angle.Units.ToString(CultureInfo.InvariantCulture),
+            float number => number.ToString("R", CultureInfo.InvariantCulture),
+            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+            _ => throw new ArgumentException("There is no attribute text for a value of the type " + value.GetType().Name + ".", nameof(value)),
+        };
+        return text is null ? null : new XAttribute(name, text);
+    }
+
+    /// <summary>Makes an element of the timing tree; parts that are <see langword="null"/> are left out.</summary>
+    /// <param name="name">The local name in the namespace of PresentationML.</param>
+    /// <param name="content">The attributes and children.</param>
+    /// <returns>The element.</returns>
+    public static XElement Element(string name, params object?[] content)
+    {
+        return new XElement(P + name, content);
+    }
+
+    /// <summary>Gets the shape that a target or a build entry names.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns><see langword="true"/> for an element that names a shape by <c>spid</c>.</returns>
+    public static bool NamesShape(XElement element)
+    {
+        return element.Name == ShapeTarget || element.Name == InkTarget || element.Name == BookmarkTarget || element.Parent?.Name == BuildList;
+    }
+
+    /// <summary>Gets the namespaces that a <see cref="AnimationXml.RequirementsOf"/> text names.</summary>
+    /// <param name="requires">The text.</param>
+    /// <returns>The prefixes and their namespaces.</returns>
+    public static IEnumerable<(string Prefix, string Uri)> ParseRequirements(string requires)
+    {
+        return requires.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(static pair => (pair[..pair.IndexOf('=', StringComparison.Ordinal)], pair[(pair.IndexOf('=', StringComparison.Ordinal) + 1)..]));
+    }
+}

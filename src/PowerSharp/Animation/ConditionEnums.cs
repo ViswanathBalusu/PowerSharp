@@ -47,8 +47,7 @@ public enum TriggerEvent
     OnStopAudio,
 
     /// <summary>
-    /// A media bookmark of the target is reached. The markup of this trigger is not in the base schema and is confirmed by a later task
-    /// (FR-ANI-045), so it has no token of its own here: <see cref="TimeCondition.EventToken"/> is <see langword="null"/> for it.
+    /// A media bookmark of the target is reached (<c>onMediaBookmark</c>, FR-ANI-045). The base schema does not have it; its target is a <c>p14:bmkTgt</c>.
     /// </summary>
     OnMediaBookmark,
 
@@ -101,17 +100,17 @@ public enum ConditionResolutionStatus
 /// <summary>The schema tokens of the condition enumerations (SR-ANI-040, SR-ANI-041).</summary>
 internal static class ConditionTokens
 {
-    // Indexed by the value of TriggerEvent; OnMediaBookmark and Unknown have no token.
+    // Indexed by the value of TriggerEvent; Unknown has no token. onMediaBookmark is what PowerPoint writes for a bookmark trigger (FR-ANI-045).
     private static readonly string?[] s_events =
     [
-        "onBegin", "onEnd", "begin", "end", "onClick", "onDblClick", "onMouseOver", "onMouseOut", "onNext", "onPrev", "onStopAudio", null,
+        "onBegin", "onEnd", "begin", "end", "onClick", "onDblClick", "onMouseOver", "onMouseOut", "onNext", "onPrev", "onStopAudio", "onMediaBookmark",
     ];
 
     private static readonly string[] s_runtimeNodes = ["first", "last", "all"];
 
     /// <summary>Gets the schema token of a trigger event.</summary>
     /// <param name="value">The event.</param>
-    /// <returns>The token, or <see langword="null"/> for <see cref="TriggerEvent.OnMediaBookmark"/>, <see cref="TriggerEvent.Unknown"/> and values that are not members.</returns>
+    /// <returns>The token, or <see langword="null"/> for <see cref="TriggerEvent.Unknown"/> and values that are not members.</returns>
     internal static string? EventToken(TriggerEvent value)
     {
         int index = (int)value;

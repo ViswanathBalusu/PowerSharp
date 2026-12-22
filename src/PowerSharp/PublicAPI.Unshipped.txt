@@ -19215,3 +19215,304 @@ static PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.operat
 static PowerSharp.AgentInterface.Views.CapacityEstimator.Heuristic.get -> PowerSharp.AgentInterface.Views.IPlaceholderCapacityEstimator!
 static PowerSharp.AgentInterface.Views.PlaceholderCapacity.operator !=(PowerSharp.AgentInterface.Views.PlaceholderCapacity left, PowerSharp.AgentInterface.Views.PlaceholderCapacity right) -> bool
 static PowerSharp.AgentInterface.Views.PlaceholderCapacity.operator ==(PowerSharp.AgentInterface.Views.PlaceholderCapacity left, PowerSharp.AgentInterface.Views.PlaceholderCapacity right) -> bool
+abstract PowerSharp.Animation.ShapeSubTarget.<Clone>$() -> PowerSharp.Animation.ShapeSubTarget!
+override PowerSharp.Animation.BackgroundSubTarget.<Clone>$() -> PowerSharp.Animation.BackgroundSubTarget!
+override PowerSharp.Animation.BackgroundSubTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.BackgroundSubTarget.GetHashCode() -> int
+override PowerSharp.Animation.BackgroundSubTarget.ToString() -> string!
+override PowerSharp.Animation.CharacterRangeSubTarget.<Clone>$() -> PowerSharp.Animation.CharacterRangeSubTarget!
+override PowerSharp.Animation.CharacterRangeSubTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.CharacterRangeSubTarget.GetHashCode() -> int
+override PowerSharp.Animation.CharacterRangeSubTarget.ToString() -> string!
+override PowerSharp.Animation.ChartBuildProperties.Equals(object? obj) -> bool
+override PowerSharp.Animation.ChartBuildProperties.GetHashCode() -> int
+override PowerSharp.Animation.ChartBuildProperties.ToString() -> string!
+override PowerSharp.Animation.ChartElementSubTarget.<Clone>$() -> PowerSharp.Animation.ChartElementSubTarget!
+override PowerSharp.Animation.ChartElementSubTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.ChartElementSubTarget.GetHashCode() -> int
+override PowerSharp.Animation.ChartElementSubTarget.ToString() -> string!
+override PowerSharp.Animation.DiagramBuildProperties.Equals(object? obj) -> bool
+override PowerSharp.Animation.DiagramBuildProperties.GetHashCode() -> int
+override PowerSharp.Animation.DiagramBuildProperties.ToString() -> string!
+override PowerSharp.Animation.DiagramElementSubTarget.<Clone>$() -> PowerSharp.Animation.DiagramElementSubTarget!
+override PowerSharp.Animation.DiagramElementSubTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.DiagramElementSubTarget.GetHashCode() -> int
+override PowerSharp.Animation.DiagramElementSubTarget.ToString() -> string!
+override PowerSharp.Animation.InkTarget.<Clone>$() -> PowerSharp.Animation.InkTarget!
+override PowerSharp.Animation.InkTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.InkTarget.GetHashCode() -> int
+override PowerSharp.Animation.InkTarget.ToString() -> string!
+override PowerSharp.Animation.OleChartSubTarget.<Clone>$() -> PowerSharp.Animation.OleChartSubTarget!
+override PowerSharp.Animation.OleChartSubTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.OleChartSubTarget.GetHashCode() -> int
+override PowerSharp.Animation.OleChartSubTarget.ToString() -> string!
+override PowerSharp.Animation.ParagraphRangeSubTarget.<Clone>$() -> PowerSharp.Animation.ParagraphRangeSubTarget!
+override PowerSharp.Animation.ParagraphRangeSubTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.ParagraphRangeSubTarget.GetHashCode() -> int
+override PowerSharp.Animation.ParagraphRangeSubTarget.ToString() -> string!
+override PowerSharp.Animation.ShapeSubTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.ShapeSubTarget.GetHashCode() -> int
+override PowerSharp.Animation.ShapeSubTarget.ToString() -> string!
+override PowerSharp.Animation.ShapeTarget.<Clone>$() -> PowerSharp.Animation.ShapeTarget!
+override PowerSharp.Animation.ShapeTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.ShapeTarget.GetHashCode() -> int
+override PowerSharp.Animation.ShapeTarget.ToString() -> string!
+override PowerSharp.Animation.SlideTarget.<Clone>$() -> PowerSharp.Animation.SlideTarget!
+override PowerSharp.Animation.SlideTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.SlideTarget.GetHashCode() -> int
+override PowerSharp.Animation.SlideTarget.ToString() -> string!
+override PowerSharp.Animation.SoundTarget.<Clone>$() -> PowerSharp.Animation.SoundTarget!
+override PowerSharp.Animation.SoundTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.SoundTarget.GetHashCode() -> int
+override PowerSharp.Animation.SoundTarget.ToString() -> string!
+override PowerSharp.Animation.SubShapeSubTarget.<Clone>$() -> PowerSharp.Animation.SubShapeSubTarget!
+override PowerSharp.Animation.SubShapeSubTarget.Equals(object? obj) -> bool
+override PowerSharp.Animation.SubShapeSubTarget.GetHashCode() -> int
+override PowerSharp.Animation.SubShapeSubTarget.ToString() -> string!
+override sealed PowerSharp.Animation.BackgroundSubTarget.Equals(PowerSharp.Animation.ShapeSubTarget? other) -> bool
+override sealed PowerSharp.Animation.CharacterRangeSubTarget.Equals(PowerSharp.Animation.ShapeSubTarget? other) -> bool
+override sealed PowerSharp.Animation.ChartElementSubTarget.Equals(PowerSharp.Animation.ShapeSubTarget? other) -> bool
+override sealed PowerSharp.Animation.DiagramElementSubTarget.Equals(PowerSharp.Animation.ShapeSubTarget? other) -> bool
+override sealed PowerSharp.Animation.InkTarget.Equals(PowerSharp.Animation.AnimationTarget? other) -> bool
+override sealed PowerSharp.Animation.OleChartSubTarget.Equals(PowerSharp.Animation.ShapeSubTarget? other) -> bool
+override sealed PowerSharp.Animation.ParagraphRangeSubTarget.Equals(PowerSharp.Animation.ShapeSubTarget? other) -> bool
+override sealed PowerSharp.Animation.ShapeTarget.Equals(PowerSharp.Animation.AnimationTarget? other) -> bool
+override sealed PowerSharp.Animation.SlideTarget.Equals(PowerSharp.Animation.AnimationTarget? other) -> bool
+override sealed PowerSharp.Animation.SoundTarget.Equals(PowerSharp.Animation.AnimationTarget? other) -> bool
+override sealed PowerSharp.Animation.SubShapeSubTarget.Equals(PowerSharp.Animation.ShapeSubTarget? other) -> bool
+PowerSharp.Animation.BackgroundSubTarget
+PowerSharp.Animation.BackgroundSubTarget.BackgroundSubTarget() -> void
+PowerSharp.Animation.BackgroundSubTarget.Equals(PowerSharp.Animation.BackgroundSubTarget? other) -> bool
+PowerSharp.Animation.BuildEntry
+PowerSharp.Animation.BuildEntry.GroupId.get -> uint
+PowerSharp.Animation.BuildEntry.ShapeId.get -> uint
+PowerSharp.Animation.BuildEntry.UiExpand.get -> bool?
+PowerSharp.Animation.BuildEntry.UiExpand.set -> void
+PowerSharp.Animation.BuildList
+PowerSharp.Animation.BuildList.Add(PowerSharp.Animation.BuildEntry! entry) -> void
+PowerSharp.Animation.BuildList.Find(uint shapeId, uint groupId) -> PowerSharp.Animation.BuildEntry?
+PowerSharp.Animation.BuildList.Insert(int index, PowerSharp.Animation.BuildEntry! entry) -> void
+PowerSharp.Animation.BuildList.Move(int fromIndex, int toIndex) -> void
+PowerSharp.Animation.BuildList.Remove(PowerSharp.Animation.BuildEntry! entry) -> bool
+PowerSharp.Animation.CharacterRangeSubTarget
+PowerSharp.Animation.CharacterRangeSubTarget.CharacterRangeSubTarget(uint start, uint end) -> void
+PowerSharp.Animation.CharacterRangeSubTarget.End.get -> uint
+PowerSharp.Animation.CharacterRangeSubTarget.Equals(PowerSharp.Animation.CharacterRangeSubTarget? other) -> bool
+PowerSharp.Animation.CharacterRangeSubTarget.Start.get -> uint
+PowerSharp.Animation.ChartBuildKind
+PowerSharp.Animation.ChartBuildKind.AllAtOnce = 0 -> PowerSharp.Animation.ChartBuildKind
+PowerSharp.Animation.ChartBuildKind.Category = 2 -> PowerSharp.Animation.ChartBuildKind
+PowerSharp.Animation.ChartBuildKind.CategoryElement = 4 -> PowerSharp.Animation.ChartBuildKind
+PowerSharp.Animation.ChartBuildKind.Series = 1 -> PowerSharp.Animation.ChartBuildKind
+PowerSharp.Animation.ChartBuildKind.SeriesElement = 3 -> PowerSharp.Animation.ChartBuildKind
+PowerSharp.Animation.ChartBuildProperties
+PowerSharp.Animation.ChartBuildProperties.<Clone>$() -> PowerSharp.Animation.ChartBuildProperties!
+PowerSharp.Animation.ChartBuildProperties.AnimateBackground.get -> bool?
+PowerSharp.Animation.ChartBuildProperties.Build.get -> PowerSharp.Animation.ChartBuildKind?
+PowerSharp.Animation.ChartBuildProperties.ChartBuildProperties(PowerSharp.Animation.ChartBuildKind? build = null, bool? animateBackground = null) -> void
+PowerSharp.Animation.ChartBuildProperties.Equals(PowerSharp.Animation.ChartBuildProperties? other) -> bool
+PowerSharp.Animation.ChartBuildStep
+PowerSharp.Animation.ChartBuildStep.AllPoints = 4 -> PowerSharp.Animation.ChartBuildStep
+PowerSharp.Animation.ChartBuildStep.Category = 0 -> PowerSharp.Animation.ChartBuildStep
+PowerSharp.Animation.ChartBuildStep.GridLegend = 5 -> PowerSharp.Animation.ChartBuildStep
+PowerSharp.Animation.ChartBuildStep.PointInCategory = 1 -> PowerSharp.Animation.ChartBuildStep
+PowerSharp.Animation.ChartBuildStep.PointInSeries = 3 -> PowerSharp.Animation.ChartBuildStep
+PowerSharp.Animation.ChartBuildStep.Series = 2 -> PowerSharp.Animation.ChartBuildStep
+PowerSharp.Animation.ChartElementSubTarget
+PowerSharp.Animation.ChartElementSubTarget.CategoryIndex.get -> int?
+PowerSharp.Animation.ChartElementSubTarget.ChartElementSubTarget(int? seriesIndex, int? categoryIndex, PowerSharp.Animation.ChartBuildStep? step = null) -> void
+PowerSharp.Animation.ChartElementSubTarget.Equals(PowerSharp.Animation.ChartElementSubTarget? other) -> bool
+PowerSharp.Animation.ChartElementSubTarget.SeriesIndex.get -> int?
+PowerSharp.Animation.ChartElementSubTarget.Step.get -> PowerSharp.Animation.ChartBuildStep?
+PowerSharp.Animation.DiagramBuildKind
+PowerSharp.Animation.DiagramBuildKind.AllAtOnce = 0 -> PowerSharp.Animation.DiagramBuildKind
+PowerSharp.Animation.DiagramBuildKind.LevelAtOnce = 3 -> PowerSharp.Animation.DiagramBuildKind
+PowerSharp.Animation.DiagramBuildKind.LevelOne = 2 -> PowerSharp.Animation.DiagramBuildKind
+PowerSharp.Animation.DiagramBuildKind.One = 1 -> PowerSharp.Animation.DiagramBuildKind
+PowerSharp.Animation.DiagramBuildProperties
+PowerSharp.Animation.DiagramBuildProperties.<Clone>$() -> PowerSharp.Animation.DiagramBuildProperties!
+PowerSharp.Animation.DiagramBuildProperties.Build.get -> PowerSharp.Animation.DiagramBuildKind?
+PowerSharp.Animation.DiagramBuildProperties.DiagramBuildProperties(PowerSharp.Animation.DiagramBuildKind? build = null, bool? reverse = null) -> void
+PowerSharp.Animation.DiagramBuildProperties.Equals(PowerSharp.Animation.DiagramBuildProperties? other) -> bool
+PowerSharp.Animation.DiagramBuildProperties.Reverse.get -> bool?
+PowerSharp.Animation.DiagramBuildStep
+PowerSharp.Animation.DiagramBuildStep.Background = 1 -> PowerSharp.Animation.DiagramBuildStep
+PowerSharp.Animation.DiagramBuildStep.Shape = 0 -> PowerSharp.Animation.DiagramBuildStep
+PowerSharp.Animation.DiagramElementSubTarget
+PowerSharp.Animation.DiagramElementSubTarget.DiagramElementSubTarget(System.Guid modelId, PowerSharp.Animation.DiagramBuildStep? step = null) -> void
+PowerSharp.Animation.DiagramElementSubTarget.Equals(PowerSharp.Animation.DiagramElementSubTarget? other) -> bool
+PowerSharp.Animation.DiagramElementSubTarget.ModelId.get -> System.Guid
+PowerSharp.Animation.DiagramElementSubTarget.Step.get -> PowerSharp.Animation.DiagramBuildStep?
+PowerSharp.Animation.GraphicBuild
+PowerSharp.Animation.GraphicBuild.Chart.get -> PowerSharp.Animation.ChartBuildProperties?
+PowerSharp.Animation.GraphicBuild.Chart.set -> void
+PowerSharp.Animation.GraphicBuild.Diagram.get -> PowerSharp.Animation.DiagramBuildProperties?
+PowerSharp.Animation.GraphicBuild.Diagram.set -> void
+PowerSharp.Animation.GraphicBuild.GraphicBuild(uint shapeId, uint groupId = 0) -> void
+PowerSharp.Animation.GraphicBuild.Mode.get -> PowerSharp.Animation.GraphicBuildMode
+PowerSharp.Animation.GraphicBuild.SetAsOne() -> void
+PowerSharp.Animation.GraphicBuildMode
+PowerSharp.Animation.GraphicBuildMode.AsOne = 0 -> PowerSharp.Animation.GraphicBuildMode
+PowerSharp.Animation.GraphicBuildMode.Sub = 1 -> PowerSharp.Animation.GraphicBuildMode
+PowerSharp.Animation.InkTarget
+PowerSharp.Animation.InkTarget.Deconstruct(out uint ShapeId) -> void
+PowerSharp.Animation.InkTarget.Equals(PowerSharp.Animation.InkTarget? other) -> bool
+PowerSharp.Animation.InkTarget.InkTarget(uint ShapeId) -> void
+PowerSharp.Animation.InkTarget.ShapeId.get -> uint
+PowerSharp.Animation.InkTarget.ShapeId.init -> void
+PowerSharp.Animation.LegacyDiagramBuild
+PowerSharp.Animation.LegacyDiagramBuild.Build.get -> PowerSharp.Animation.LegacyDiagramBuildKind?
+PowerSharp.Animation.LegacyDiagramBuild.Build.set -> void
+PowerSharp.Animation.LegacyDiagramBuild.LegacyDiagramBuild(uint shapeId, uint groupId = 0) -> void
+PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.AllAtOnce = 15 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.BreadthByLevel = 4 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.BreadthByNode = 3 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.Clockwise = 5 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.ClockwiseIn = 6 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.ClockwiseOut = 7 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.CounterClockwise = 8 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.CounterClockwiseIn = 9 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.CounterClockwiseOut = 10 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.Custom = 16 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.DepthByBranch = 2 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.DepthByNode = 1 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.Down = 14 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.InByRing = 11 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.OutByRing = 12 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.Up = 13 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.LegacyDiagramBuildKind.Whole = 0 -> PowerSharp.Animation.LegacyDiagramBuildKind
+PowerSharp.Animation.MediaNodeKind
+PowerSharp.Animation.MediaNodeKind.Audio = 0 -> PowerSharp.Animation.MediaNodeKind
+PowerSharp.Animation.MediaNodeKind.Video = 1 -> PowerSharp.Animation.MediaNodeKind
+PowerSharp.Animation.MediaTimeNode
+PowerSharp.Animation.MediaTimeNode.FullScreen.get -> bool?
+PowerSharp.Animation.MediaTimeNode.FullScreen.set -> void
+PowerSharp.Animation.MediaTimeNode.IsNarration.get -> bool?
+PowerSharp.Animation.MediaTimeNode.IsNarration.set -> void
+PowerSharp.Animation.MediaTimeNode.Kind.get -> PowerSharp.Animation.MediaNodeKind
+PowerSharp.Animation.MediaTimeNode.MediaTimeNode(PowerSharp.Animation.MediaNodeKind kind) -> void
+PowerSharp.Animation.MediaTimeNode.Mute.get -> bool?
+PowerSharp.Animation.MediaTimeNode.Mute.set -> void
+PowerSharp.Animation.MediaTimeNode.NumberOfSlides.get -> uint?
+PowerSharp.Animation.MediaTimeNode.NumberOfSlides.set -> void
+PowerSharp.Animation.MediaTimeNode.ShowWhenStopped.get -> bool?
+PowerSharp.Animation.MediaTimeNode.ShowWhenStopped.set -> void
+PowerSharp.Animation.MediaTimeNode.Target.get -> PowerSharp.Animation.AnimationTarget?
+PowerSharp.Animation.MediaTimeNode.Target.set -> void
+PowerSharp.Animation.MediaTimeNode.Volume.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Animation.MediaTimeNode.Volume.set -> void
+PowerSharp.Animation.OleChartBuild
+PowerSharp.Animation.OleChartBuild.AnimateBackground.get -> bool?
+PowerSharp.Animation.OleChartBuild.AnimateBackground.set -> void
+PowerSharp.Animation.OleChartBuild.Build.get -> PowerSharp.Animation.OleChartBuildKind?
+PowerSharp.Animation.OleChartBuild.Build.set -> void
+PowerSharp.Animation.OleChartBuild.OleChartBuild(uint shapeId, uint groupId = 0) -> void
+PowerSharp.Animation.OleChartBuildKind
+PowerSharp.Animation.OleChartBuildKind.AllAtOnce = 0 -> PowerSharp.Animation.OleChartBuildKind
+PowerSharp.Animation.OleChartBuildKind.Category = 2 -> PowerSharp.Animation.OleChartBuildKind
+PowerSharp.Animation.OleChartBuildKind.CategoryElement = 4 -> PowerSharp.Animation.OleChartBuildKind
+PowerSharp.Animation.OleChartBuildKind.Series = 1 -> PowerSharp.Animation.OleChartBuildKind
+PowerSharp.Animation.OleChartBuildKind.SeriesElement = 3 -> PowerSharp.Animation.OleChartBuildKind
+PowerSharp.Animation.OleChartElementKind
+PowerSharp.Animation.OleChartElementKind.Category = 2 -> PowerSharp.Animation.OleChartElementKind
+PowerSharp.Animation.OleChartElementKind.GridLegend = 0 -> PowerSharp.Animation.OleChartElementKind
+PowerSharp.Animation.OleChartElementKind.PointInCategory = 4 -> PowerSharp.Animation.OleChartElementKind
+PowerSharp.Animation.OleChartElementKind.PointInSeries = 3 -> PowerSharp.Animation.OleChartElementKind
+PowerSharp.Animation.OleChartElementKind.Series = 1 -> PowerSharp.Animation.OleChartElementKind
+PowerSharp.Animation.OleChartSubTarget
+PowerSharp.Animation.OleChartSubTarget.Equals(PowerSharp.Animation.OleChartSubTarget? other) -> bool
+PowerSharp.Animation.OleChartSubTarget.Kind.get -> PowerSharp.Animation.OleChartElementKind
+PowerSharp.Animation.OleChartSubTarget.Level.get -> uint?
+PowerSharp.Animation.OleChartSubTarget.OleChartSubTarget(PowerSharp.Animation.OleChartElementKind kind, uint? level = null) -> void
+PowerSharp.Animation.ParagraphBuild
+PowerSharp.Animation.ParagraphBuild.AnimateBackground.get -> bool?
+PowerSharp.Animation.ParagraphBuild.AnimateBackground.set -> void
+PowerSharp.Animation.ParagraphBuild.AutoAdvance.get -> PowerSharp.Animation.TimeValue?
+PowerSharp.Animation.ParagraphBuild.AutoAdvance.set -> void
+PowerSharp.Animation.ParagraphBuild.AutoUpdateBackground.get -> bool?
+PowerSharp.Animation.ParagraphBuild.AutoUpdateBackground.set -> void
+PowerSharp.Animation.ParagraphBuild.Build.get -> PowerSharp.Animation.ParagraphBuildKind?
+PowerSharp.Animation.ParagraphBuild.Build.set -> void
+PowerSharp.Animation.ParagraphBuild.Level.get -> uint?
+PowerSharp.Animation.ParagraphBuild.Level.set -> void
+PowerSharp.Animation.ParagraphBuild.ParagraphBuild(uint shapeId, uint groupId = 0) -> void
+PowerSharp.Animation.ParagraphBuild.Reverse.get -> bool?
+PowerSharp.Animation.ParagraphBuild.Reverse.set -> void
+PowerSharp.Animation.ParagraphBuild.Templates.get -> PowerSharp.Animation.ParagraphBuildTemplateList!
+PowerSharp.Animation.ParagraphBuildKind
+PowerSharp.Animation.ParagraphBuildKind.AllAtOnce = 1 -> PowerSharp.Animation.ParagraphBuildKind
+PowerSharp.Animation.ParagraphBuildKind.Custom = 3 -> PowerSharp.Animation.ParagraphBuildKind
+PowerSharp.Animation.ParagraphBuildKind.Paragraph = 2 -> PowerSharp.Animation.ParagraphBuildKind
+PowerSharp.Animation.ParagraphBuildKind.Whole = 0 -> PowerSharp.Animation.ParagraphBuildKind
+PowerSharp.Animation.ParagraphBuildTemplate
+PowerSharp.Animation.ParagraphBuildTemplate.Effect.get -> PowerSharp.Animation.TimeNode!
+PowerSharp.Animation.ParagraphBuildTemplate.Level.get -> uint?
+PowerSharp.Animation.ParagraphBuildTemplate.Level.set -> void
+PowerSharp.Animation.ParagraphBuildTemplate.ParagraphBuildTemplate(PowerSharp.Animation.TimeNode! effect, uint? level = null) -> void
+PowerSharp.Animation.ParagraphBuildTemplateList
+PowerSharp.Animation.ParagraphBuildTemplateList.Add(PowerSharp.Animation.ParagraphBuildTemplate! template) -> void
+PowerSharp.Animation.ParagraphBuildTemplateList.Remove(PowerSharp.Animation.ParagraphBuildTemplate! template) -> bool
+PowerSharp.Animation.ParagraphRangeSubTarget
+PowerSharp.Animation.ParagraphRangeSubTarget.End.get -> uint
+PowerSharp.Animation.ParagraphRangeSubTarget.Equals(PowerSharp.Animation.ParagraphRangeSubTarget? other) -> bool
+PowerSharp.Animation.ParagraphRangeSubTarget.ParagraphRangeSubTarget(uint start, uint end) -> void
+PowerSharp.Animation.ParagraphRangeSubTarget.Start.get -> uint
+PowerSharp.Animation.ShapeSubTarget
+PowerSharp.Animation.ShapeSubTarget.ShapeSubTarget(PowerSharp.Animation.ShapeSubTarget! original) -> void
+PowerSharp.Animation.ShapeTarget
+PowerSharp.Animation.ShapeTarget.Deconstruct(out uint ShapeId, out PowerSharp.Animation.ShapeSubTarget? Sub) -> void
+PowerSharp.Animation.ShapeTarget.Equals(PowerSharp.Animation.ShapeTarget? other) -> bool
+PowerSharp.Animation.ShapeTarget.ShapeId.get -> uint
+PowerSharp.Animation.ShapeTarget.ShapeId.init -> void
+PowerSharp.Animation.ShapeTarget.ShapeTarget(uint ShapeId, PowerSharp.Animation.ShapeSubTarget? Sub = null) -> void
+PowerSharp.Animation.ShapeTarget.Sub.get -> PowerSharp.Animation.ShapeSubTarget?
+PowerSharp.Animation.ShapeTarget.Sub.init -> void
+PowerSharp.Animation.SlideTarget
+PowerSharp.Animation.SlideTarget.Equals(PowerSharp.Animation.SlideTarget? other) -> bool
+PowerSharp.Animation.SlideTarget.SlideTarget() -> void
+PowerSharp.Animation.SlideTiming.Builds.get -> PowerSharp.Animation.BuildList!
+PowerSharp.Animation.SlideTiming.IsReadOnly.get -> bool
+PowerSharp.Animation.SoundTarget
+PowerSharp.Animation.SoundTarget.BuiltIn.get -> bool?
+PowerSharp.Animation.SoundTarget.Equals(PowerSharp.Animation.SoundTarget? other) -> bool
+PowerSharp.Animation.SoundTarget.Name.get -> string?
+PowerSharp.Animation.SoundTarget.Sound.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Animation.SoundTarget.SoundTarget(PowerSharp.Primitives.Blobs.BlobId sound, string? name = null, bool? builtIn = null) -> void
+PowerSharp.Animation.SubShapeSubTarget
+PowerSharp.Animation.SubShapeSubTarget.Deconstruct(out uint SubShapeId) -> void
+PowerSharp.Animation.SubShapeSubTarget.Equals(PowerSharp.Animation.SubShapeSubTarget? other) -> bool
+PowerSharp.Animation.SubShapeSubTarget.SubShapeId.get -> uint
+PowerSharp.Animation.SubShapeSubTarget.SubShapeId.init -> void
+PowerSharp.Animation.SubShapeSubTarget.SubShapeSubTarget(uint SubShapeId) -> void
+static PowerSharp.Animation.BackgroundSubTarget.operator !=(PowerSharp.Animation.BackgroundSubTarget? left, PowerSharp.Animation.BackgroundSubTarget? right) -> bool
+static PowerSharp.Animation.BackgroundSubTarget.operator ==(PowerSharp.Animation.BackgroundSubTarget? left, PowerSharp.Animation.BackgroundSubTarget? right) -> bool
+static PowerSharp.Animation.CharacterRangeSubTarget.operator !=(PowerSharp.Animation.CharacterRangeSubTarget? left, PowerSharp.Animation.CharacterRangeSubTarget? right) -> bool
+static PowerSharp.Animation.CharacterRangeSubTarget.operator ==(PowerSharp.Animation.CharacterRangeSubTarget? left, PowerSharp.Animation.CharacterRangeSubTarget? right) -> bool
+static PowerSharp.Animation.ChartBuildProperties.operator !=(PowerSharp.Animation.ChartBuildProperties? left, PowerSharp.Animation.ChartBuildProperties? right) -> bool
+static PowerSharp.Animation.ChartBuildProperties.operator ==(PowerSharp.Animation.ChartBuildProperties? left, PowerSharp.Animation.ChartBuildProperties? right) -> bool
+static PowerSharp.Animation.ChartElementSubTarget.operator !=(PowerSharp.Animation.ChartElementSubTarget? left, PowerSharp.Animation.ChartElementSubTarget? right) -> bool
+static PowerSharp.Animation.ChartElementSubTarget.operator ==(PowerSharp.Animation.ChartElementSubTarget? left, PowerSharp.Animation.ChartElementSubTarget? right) -> bool
+static PowerSharp.Animation.DiagramBuildProperties.operator !=(PowerSharp.Animation.DiagramBuildProperties? left, PowerSharp.Animation.DiagramBuildProperties? right) -> bool
+static PowerSharp.Animation.DiagramBuildProperties.operator ==(PowerSharp.Animation.DiagramBuildProperties? left, PowerSharp.Animation.DiagramBuildProperties? right) -> bool
+static PowerSharp.Animation.DiagramElementSubTarget.operator !=(PowerSharp.Animation.DiagramElementSubTarget? left, PowerSharp.Animation.DiagramElementSubTarget? right) -> bool
+static PowerSharp.Animation.DiagramElementSubTarget.operator ==(PowerSharp.Animation.DiagramElementSubTarget? left, PowerSharp.Animation.DiagramElementSubTarget? right) -> bool
+static PowerSharp.Animation.InkTarget.operator !=(PowerSharp.Animation.InkTarget? left, PowerSharp.Animation.InkTarget? right) -> bool
+static PowerSharp.Animation.InkTarget.operator ==(PowerSharp.Animation.InkTarget? left, PowerSharp.Animation.InkTarget? right) -> bool
+static PowerSharp.Animation.OleChartSubTarget.operator !=(PowerSharp.Animation.OleChartSubTarget? left, PowerSharp.Animation.OleChartSubTarget? right) -> bool
+static PowerSharp.Animation.OleChartSubTarget.operator ==(PowerSharp.Animation.OleChartSubTarget? left, PowerSharp.Animation.OleChartSubTarget? right) -> bool
+static PowerSharp.Animation.ParagraphRangeSubTarget.operator !=(PowerSharp.Animation.ParagraphRangeSubTarget? left, PowerSharp.Animation.ParagraphRangeSubTarget? right) -> bool
+static PowerSharp.Animation.ParagraphRangeSubTarget.operator ==(PowerSharp.Animation.ParagraphRangeSubTarget? left, PowerSharp.Animation.ParagraphRangeSubTarget? right) -> bool
+static PowerSharp.Animation.ShapeSubTarget.operator !=(PowerSharp.Animation.ShapeSubTarget? left, PowerSharp.Animation.ShapeSubTarget? right) -> bool
+static PowerSharp.Animation.ShapeSubTarget.operator ==(PowerSharp.Animation.ShapeSubTarget? left, PowerSharp.Animation.ShapeSubTarget? right) -> bool
+static PowerSharp.Animation.ShapeTarget.operator !=(PowerSharp.Animation.ShapeTarget? left, PowerSharp.Animation.ShapeTarget? right) -> bool
+static PowerSharp.Animation.ShapeTarget.operator ==(PowerSharp.Animation.ShapeTarget? left, PowerSharp.Animation.ShapeTarget? right) -> bool
+static PowerSharp.Animation.SlideTarget.operator !=(PowerSharp.Animation.SlideTarget? left, PowerSharp.Animation.SlideTarget? right) -> bool
+static PowerSharp.Animation.SlideTarget.operator ==(PowerSharp.Animation.SlideTarget? left, PowerSharp.Animation.SlideTarget? right) -> bool
+static PowerSharp.Animation.SoundTarget.operator !=(PowerSharp.Animation.SoundTarget? left, PowerSharp.Animation.SoundTarget? right) -> bool
+static PowerSharp.Animation.SoundTarget.operator ==(PowerSharp.Animation.SoundTarget? left, PowerSharp.Animation.SoundTarget? right) -> bool
+static PowerSharp.Animation.SubShapeSubTarget.operator !=(PowerSharp.Animation.SubShapeSubTarget? left, PowerSharp.Animation.SubShapeSubTarget? right) -> bool
+static PowerSharp.Animation.SubShapeSubTarget.operator ==(PowerSharp.Animation.SubShapeSubTarget? left, PowerSharp.Animation.SubShapeSubTarget? right) -> bool
+virtual PowerSharp.Animation.ShapeSubTarget.EqualityContract.get -> System.Type!
+virtual PowerSharp.Animation.ShapeSubTarget.Equals(PowerSharp.Animation.ShapeSubTarget? other) -> bool
+virtual PowerSharp.Animation.ShapeSubTarget.PrintMembers(System.Text.StringBuilder! builder) -> bool

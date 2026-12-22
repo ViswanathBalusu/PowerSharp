@@ -31,6 +31,7 @@ public sealed partial class SlideTiming
     /// declares without <c>nodeType</c> is kept as read and is the root all the same.
     /// </para>
     /// </remarks>
+    /// <exception cref="InvalidOperationException">The timing is read-only (<see cref="IsReadOnly"/>).</exception>
     public ParallelTimeNode Root => Volatile.Read(ref _root) ?? CreateRoot();
 
     /// <summary>Gets a value indicating whether the timing has a root container; <see langword="false"/> only for a timing read from a file without one that no edit has asked for yet.</summary>
@@ -81,6 +82,7 @@ public sealed partial class SlideTiming
     // not observably different, and it only ever creates what the schema requires.
     private ParallelTimeNode CreateRoot()
     {
+        ThrowIfReadOnly();
         lock (_rootGate)
         {
             if (_root is { } existing)
