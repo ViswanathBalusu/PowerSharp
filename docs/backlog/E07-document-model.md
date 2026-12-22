@@ -676,7 +676,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.10.02 — Add, insert and move layouts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T07.12.03, T07.10.01
 - Spec: FR-DOM-043, FR-DOM-049, FR-DOM-050
@@ -706,7 +706,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.10.05 — Layout placeholders and moving layouts between masters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T07.10.02
 - Spec: FR-DOM-051, FR-DOM-052
@@ -716,7 +716,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.10.06 — Clone layouts and masters within a presentation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T07.10.02, T07.01.06
 - Spec: FR-DOM-053, FR-DOM-054
@@ -738,7 +738,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.11.01 — Notes slide creation and removal
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T07.12.04, T07.06.02, T07.30.01
 - Spec: FR-DOM-060, FR-DOM-061, FR-DOM-063
@@ -748,7 +748,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.11.02 — Notes text accessors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T07.11.01
 - Spec: FR-DOM-062
@@ -758,7 +758,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.11.03 — Notes and handout master lifecycle
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T07.12.04
 - Spec: FR-DOM-064..066
