@@ -1,17 +1,19 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System;
-using System.Collections.Frozen;
-using System.Collections.Generic;
-using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Values;
 using PowerSharp.RichText;
 using PowerSharp.Shapes.Geometry;
+using System;
+using System.Collections.Frozen;
+using System.Collections.Generic;
+using System.Xml;
 
 namespace PowerSharp.Formats.Pptx.Text;
 
@@ -36,7 +38,7 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// </para>
 /// <para>
 /// <b>Children.</b> The autofit choice (<c>a:noAutofit</c>, <c>a:normAutofit</c> or <c>a:spAutoFit</c>) and the warp (<c>a:prstTxWarp</c>) are read; a second autofit choice or a second warp is
-/// dropped with PS1103, the first stays (SR-TXT-024). <c>a:scene3d</c>, <c>a:sp3d</c>, <c>a:flatTx</c> and every other child, in any namespace, are kept as raw XML at the
+/// dropped with PS1103, the first stays (SR-TXT-024). Every other child, in any namespace, is kept as raw XML at the
 /// position among the mapped children where they stood (FR-TXT-029, SR-TXT-164) until T11.28.04 maps the 3D elements; <c>a:extLst</c> is read by the extension list handler, which keeps
 /// every extension at the extension-list anchor (SR-TXT-028). Unknown attributes, in any namespace, are kept at the attributes anchor (SR-TXT-163). Both need a recorder; without
 /// one they are dropped.
@@ -51,6 +53,7 @@ namespace PowerSharp.Formats.Pptx.Text;
 internal static class BodyPropertiesReader
 {
     private const string BodyPr = "bodyPr";
+    internal const string FlatText = "flatTx";
     private const string PercentageFontScale = "ST_TextFontScalePercentOrPercentString";
     private const string PercentageSpacing = "ST_TextSpacingPercentOrPercentString";
 
@@ -125,6 +128,8 @@ internal static class BodyPropertiesReader
 
         bool hasAutofit = false;
         bool hasWarp = false;
+        bool hasScene = false;
+        bool hasText3D = false;
         int index = 0;
         while (reader.Read())
         {
@@ -168,6 +173,34 @@ internal static class BodyPropertiesReader
                     tracker.Add(index);
                 }
             }
+            else if (ThreeDReader.IsScene3D(reader))
+            {
+                if (hasScene)
+                {
+                    TextReadSupport.ReportInvalidElement(context, reader, "duplicate");
+                }
+                else
+                {
+                    hasScene = true;
+                    (Scene3D scene, ThreeDReadDetails details) = ThreeDReader.ReadScene(context, reader);
+                    target.Scene3D = scene;
+                    target.SetThreeDDetails(details, target.ShapeDetails);
+                    tracker.Add(index);
+                }
+            }
+            else if (ThreeDReader.IsShape3D(reader) || TextReadSupport.IsDrawingMl(reader, FlatText))
+            {
+                if (hasText3D)
+                {
+                    TextReadSupport.ReportInvalidElement(context, reader, "duplicate");
+                }
+                else
+                {
+                    hasText3D = true;
+                    ReadText3D(context, reader, values, target, recorder);
+                    tracker.Add(index);
+                }
+            }
             else if (recorder is not null && TextReadSupport.IsDrawingMl(reader, PptxNames.ExtLst))
             {
                 _ = ExtensionListHandler.Default.Read(context, reader, recorder, parent.Namespace, parent.LocalName, target);
@@ -180,6 +213,22 @@ internal static class BodyPropertiesReader
             TextReadSupport.FinishChild(reader, childDepth);
             index++;
         }
+    }
+
+    // The reader is on a:sp3d or a:flatTx.
+    private static void ReadText3D(PptxReadContext context, PptxPartReader reader, PptxValueReader values, TextBodyProperties target, PreservedXmlRecorder? recorder)
+    {
+        if (ThreeDReader.IsShape3D(reader))
+        {
+            (Shape3D shape, ThreeDReadDetails details) = ThreeDReader.ReadShape(context, reader);
+            target.Text3D = new Text3DSpec.Extruded(shape);
+            target.SetThreeDDetails(target.SceneDetails, details);
+            return;
+        }
+
+        Length? z = values.TryReadCoordinate("z", CoordinateType.Coordinate, out Length position) ? position : null;
+        target.Text3D = new Text3DSpec.Flat(z);
+        ValueElementContent.ReadLeaf(recorder, reader, FlatText, "z");
     }
 
     private static bool IsAutofit(PptxPartReader reader)

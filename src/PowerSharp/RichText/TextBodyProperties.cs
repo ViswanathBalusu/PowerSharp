@@ -5,9 +5,6 @@ using PowerSharp.Primitives;
 
 namespace PowerSharp.RichText;
 
-// Owed to later tasks (the spec 11 section 3.3 members that this class cannot have yet):
-//   - Scene3D and Text3D are added by T11.28.04 once the 3D models of chapter 10 exist.
-
 /// <summary>
 /// The body properties of a text body (<c>a:bodyPr</c>, <c>CT_TextBodyProperties</c>; spec 11 section 3.3, FR-TXT-020 to
 /// FR-TXT-028, FR-TXT-030, SR-TXT-001 to SR-TXT-028). Every member is a nullable declared value: <see langword="null"/> means
@@ -26,7 +23,7 @@ namespace PowerSharp.RichText;
 /// already holds changes nothing.
 /// </para>
 /// </remarks>
-public sealed class TextBodyProperties : ModelNode
+public sealed partial class TextBodyProperties : ModelNode
 {
     // The largest ST_Coordinate32 / ST_PositiveCoordinate32 value, in EMU.
     private const long MaxCoordinate32Emu = int.MaxValue;

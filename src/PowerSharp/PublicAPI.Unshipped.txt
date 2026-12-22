@@ -14458,3 +14458,4 @@ PowerSharp.Security.SignatureRequest.TimestampClient.get -> PowerSharp.Security.
 PowerSharp.Security.SignatureRequest.TimestampClient.init -> void
 static PowerSharp.Security.SignatureRequest.operator !=(PowerSharp.Security.SignatureRequest? left, PowerSharp.Security.SignatureRequest? right) -> bool
 static PowerSharp.Security.SignatureRequest.operator ==(PowerSharp.Security.SignatureRequest? left, PowerSharp.Security.SignatureRequest? right) -> bool
+PowerSharp.SlideBase.GetEffectiveBackground() -> PowerSharp.Formatting.EffectiveBackground!

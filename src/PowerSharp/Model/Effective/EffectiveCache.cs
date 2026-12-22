@@ -182,6 +182,19 @@ internal static class EffectiveCache
         return s_nodes.TryGetValue(node, out _);
     }
 
+    /// <summary>Drops the entries of every node of a presentation, for changes that keep its version (<see cref="DerivedUpdate"/>).</summary>
+    /// <param name="stamp">The version stamp of the presentation.</param>
+    internal static void Forget(PresentationVersion stamp)
+    {
+        foreach ((ModelNode node, NodeEntries _) in s_nodes)
+        {
+            if (ReferenceEquals(PresentationVersion.Find(node), stamp))
+            {
+                _ = s_nodes.Remove(node);
+            }
+        }
+    }
+
     // Reading first keeps the common case (nothing to drop) lock-free; Remove takes the table's lock.
     private static void Forget(ModelNode node)
     {

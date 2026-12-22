@@ -454,7 +454,9 @@ public sealed class BodyPropertiesWriteTests
             "<a:bodyPr foo=\"1\" anchor=\"b\"><x:first/><a:noAutofit/><a:scene3d><a:camera prst=\"orthographicFront\"/></a:scene3d>" + ExtLst + "</a:bodyPr>");
         Assert.IsTrue(source.HasPreserved);
 
-        Assert.AreEqual("<a:bodyPr anchor=\"b\"><a:noAutofit /></a:bodyPr>", Write(source, withEmitter: false));
+        Assert.AreEqual(
+            "<a:bodyPr anchor=\"b\"><a:noAutofit /><a:scene3d><a:camera prst=\"orthographicFront\" /></a:scene3d></a:bodyPr>",
+            Write(source, withEmitter: false));
     }
 
     // ---- round trips of the reader fixtures (T11.02.01) ----------------------------------------------------------------------------------

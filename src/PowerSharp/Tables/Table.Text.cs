@@ -327,5 +327,7 @@ public sealed partial class Table
         to.CompatibleLineSpacing = from.CompatibleLineSpacing ?? to.CompatibleLineSpacing;
         to.Warp = from.Warp ?? to.Warp;
         to.Autofit = from.Autofit ?? to.Autofit;
+        to.Scene3D = from.Scene3D ?? to.Scene3D;
+        to.Text3D = from.Text3D ?? to.Text3D;
     }
 }

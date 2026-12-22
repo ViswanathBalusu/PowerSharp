@@ -53,4 +53,10 @@ public enum SourceLevel
 
     /// <summary>No level declares the value; it is the built-in default of the owning chapter.</summary>
     BuiltInDefault = 9,
+
+    /// <summary>A group of the shape supplies the value through a group fill (spec 10, FR-FMT-207).</summary>
+    Group = 10,
+
+    /// <summary>The background of the page supplies the value (spec 10, FR-FMT-207).</summary>
+    Background = 11,
 }

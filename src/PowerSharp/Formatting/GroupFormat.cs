@@ -23,7 +23,7 @@ namespace PowerSharp.Formatting;
 /// it, is kept in <see cref="ModelNode.Preserved"/> in the order of the file (SR-FMT-111).
 /// </para>
 /// </remarks>
-public sealed class GroupFormat : ModelNode
+public sealed partial class GroupFormat : ModelNode
 {
     private Fill? _fill;
     private EffectProperties? _effects;
@@ -102,6 +102,15 @@ public sealed class GroupFormat : ModelNode
         _ = ModelProperty.Set(this, ref _scene3D, source._scene3D);
         _ = ModelProperty.Set(this, ref _details, source._details);
         ShapeFormat.CopyPreserved(source, this);
+    }
+
+    /// <summary>Gives the detached copy of a formatting the images of another presentation; see <see cref="ShapeFormat.MapImages"/>.</summary>
+    /// <param name="mapFill">Gives the fill with the images of the other presentation.</param>
+    /// <param name="mapEffects">Gives the effects with the images of the other presentation.</param>
+    internal void MapImages(Func<Fill, Fill> mapFill, Func<EffectProperties?, EffectProperties?> mapEffects)
+    {
+        _fill = _fill is null ? null : mapFill(_fill);
+        _effects = mapEffects(_effects);
     }
 
     /// <summary>

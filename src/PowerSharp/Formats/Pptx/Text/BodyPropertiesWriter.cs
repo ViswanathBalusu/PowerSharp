@@ -1,14 +1,16 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System;
-using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Values;
 using PowerSharp.RichText;
 using PowerSharp.Shapes.Geometry;
+using System;
+using System.Collections.Generic;
 
 namespace PowerSharp.Formats.Pptx.Text;
 
@@ -31,7 +33,7 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// <para>
 /// <b>Children.</b> In the order of SR-TXT-020: the warp (<c>a:prstTxWarp</c>, with an <c>a:avLst</c> that holds the adjustments of <see cref="TextBodyProperties.Warp"/> in the order they were given, empty when there are none, as
 /// PowerPoint writes it), the autofit choice (<c>a:normAutofit</c> with <c>fontScale</c> and <c>lnSpcReduction</c> only when declared), then the preserved content that sits there
-/// (<c>a:scene3d</c>, <c>a:sp3d</c>, <c>a:flatTx</c>, unknown children; SR-TXT-164) and the extension list last (SR-TXT-028). The preset of an unknown token is written back as the raw token that was read (SR-TXT-025).
+/// (<c>a:scene3d</c>, then <c>a:sp3d</c> or <c>a:flatTx</c>, then unknown children; SR-TXT-164) and the extension list last (SR-TXT-028). The preset of an unknown token is written back as the raw token that was read (SR-TXT-025).
 /// </para>
 /// <para>
 /// <b>Preserved content.</b> It needs an emitter that has planned the payloads of <c>source</c> and written the root of the part; without one it is dropped, as the reader drops it
@@ -86,9 +88,45 @@ internal static class BodyPropertiesWriter
             gaps.ChildWritten();
         }
 
+        if (source.Scene3D is not null)
+        {
+            gaps.BeforeChild();
+            _ = ThreeDWriter.WriteScene(writer, source.Scene3D, source.SceneDetails, prefix);
+            gaps.ChildWritten();
+        }
+
+        if (WriteText3D(writer, prefix, source, gaps, emitter))
+        {
+            gaps.ChildWritten();
+        }
+
         gaps.Finish();
         TextWriteSupport.WriteExtensions(writer, prefix, BodyPr, source, emitter, extensionLayout);
         writer.EndElement();
+    }
+
+    private static bool WriteText3D(PptxXmlWriter writer, string prefix, TextBodyProperties source, TextWriteSupport.ChildGaps gaps, PreservedXmlEmitter? emitter)
+    {
+        switch (source.Text3D)
+        {
+            case Text3DSpec.Extruded extruded:
+                gaps.BeforeChild();
+                _ = ThreeDWriter.WriteShape(writer, extruded.Shape, source.ShapeDetails, prefix);
+                return true;
+            case Text3DSpec.Flat flat:
+                gaps.BeforeChild();
+                writer.StartElement(prefix, BodyPropertiesReader.FlatText);
+                if (flat.Z is { } z)
+                {
+                    writer.WriteCoordinate("z", z, CoordinateType.Coordinate);
+                }
+
+                ValueElementContent.WriteLeaf(writer, emitter, source, BodyPropertiesReader.FlatText);
+                writer.EndElement();
+                return true;
+            default:
+                return false;
+        }
     }
 
     private static void WriteAttributes(PptxXmlWriter writer, TextBodyProperties source)

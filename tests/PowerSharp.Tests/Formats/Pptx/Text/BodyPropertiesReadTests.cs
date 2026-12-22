@@ -2,6 +2,7 @@
 
 using System.Xml;
 using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Formatting;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -525,7 +526,7 @@ public sealed class BodyPropertiesReadTests
     // ---- preservation -----------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
-    public void ThreeDElements_AreKeptInPlaceAsRawXml()
+    public void ThreeDElements_AreMappedToTheModel()
     {
         const string Content =
             "<a:bodyPr><a:prstTxWarp prst=\"textPlain\"/><a:normAutofit/>"
@@ -538,15 +539,14 @@ public sealed class BodyPropertiesReadTests
         BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
 
-        // The warp and the autofit are the two mapped children in front of both 3D elements.
-        Assert.AreEqual("Element a:scene3d BeforeChild(2)|Element a:sp3d BeforeChild(2)", string.Join("|", TextReadHarness.Describe(target.Preserved)));
-        Assert.Contains("orthographicFront", target.Preserved[0].Text!);
-        Assert.Contains("extrusionH=\"12700\"", target.Preserved[1].Text!);
+        Assert.AreEqual(PresetCamera.OrthographicFront, target.Scene3D!.Camera.Preset);
+        Assert.AreEqual(new Length(12700), ((Text3DSpec.Extruded)target.Text3D!).Shape.ExtrusionHeight);
+        Assert.IsEmpty(target.Preserved);
         harness.Sink.AssertNone();
     }
 
     [TestMethod]
-    public void FlatTx_IsKeptInPlaceAsRawXml()
+    public void FlatTx_IsMappedToTheModel()
     {
         using TextReadHarness harness = new("<a:bodyPr><a:flatTx z=\"635\"/></a:bodyPr>");
         var target = new TextBodyProperties();
@@ -554,9 +554,8 @@ public sealed class BodyPropertiesReadTests
         BodyPropertiesReader.Read(harness.Context, harness.Reader, target, harness.Recorder);
         harness.Finish();
 
-        PreservedPayload payload = target.Preserved.Single();
-        Assert.AreEqual("Element a:flatTx BeforeChild(0)", TextReadHarness.Describe(payload));
-        Assert.Contains("z=\"635\"", payload.Text!);
+        Assert.AreEqual(new Text3DSpec.Flat(new Length(635)), target.Text3D);
+        Assert.IsEmpty(target.Preserved);
     }
 
     [TestMethod]

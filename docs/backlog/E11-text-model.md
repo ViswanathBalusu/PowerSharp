@@ -1697,7 +1697,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.28.04 — 3D text slots and mapping
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T11.01.04, T11.02.02
 - Spec: FR-TXT-029, SR-TXT-027

@@ -282,7 +282,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.03.08 — Effects round-trip tests
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T10.03.03, T10.03.06, T21.22.03
 - Spec: TR-FMT-001
@@ -324,7 +324,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.03 — 3D reader and writer
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T10.04.02, T10.01.05, T21.22.03
 - Spec: SR-FMT-100, SR-FMT-101, SR-FMT-102, SR-FMT-103, SR-FMT-104, SR-FMT-105
@@ -354,7 +354,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.06 — 3D round-trip tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.04.03
 - Spec: TR-FMT-001, TR-FMT-010, FR-FMT-188
@@ -376,7 +376,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.01 — Resolution levels and source reporting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T01.06.01
 - Spec: FR-FMT-200, FR-FMT-207, IR-FMT-009
@@ -386,7 +386,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.02 — Fill chain
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.05.01
 - Spec: FR-FMT-201
@@ -396,7 +396,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.03 — Line chain
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.05.01, T10.02.06, T10.26.01
 - Spec: FR-FMT-202
@@ -406,7 +406,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.04 — Effects and 3D chains
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.05.01, S10.03, T10.04.03
 - Spec: FR-FMT-203, FR-FMT-204
@@ -416,7 +416,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.05 — Style references and phClr
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T10.05.02, S08.03, S08.04
 - Spec: FR-FMT-205, FR-FMT-206, FR-FMT-210
@@ -426,7 +426,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.06 — Group fill and background resolution
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T10.05.02, T10.01.08
 - Spec: FR-FMT-070, FR-FMT-071, FR-FMT-073, FR-FMT-209

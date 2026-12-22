@@ -123,7 +123,7 @@ public sealed record BackgroundStyleReference
 /// color) is kept beside the records for the writer.
 /// </para>
 /// </remarks>
-public sealed class SlideBackground : ModelNode
+public sealed partial class SlideBackground : ModelNode
 {
     private BackgroundProperties? _properties;
     private BackgroundStyleReference? _styleReference;

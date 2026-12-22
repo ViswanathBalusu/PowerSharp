@@ -31,7 +31,7 @@ namespace PowerSharp.Formatting;
 /// <see cref="Hidden"/> (FR-FMT-004, SR-FMT-110).
 /// </para>
 /// </remarks>
-public sealed class ShapeFormat : ModelNode
+public sealed partial class ShapeFormat : ModelNode
 {
     private Fill? _fill;
     private LineProperties? _line;
@@ -159,6 +159,16 @@ public sealed class ShapeFormat : ModelNode
         _ = ModelProperty.Set(this, ref _shape3D, source._shape3D);
         _ = ModelProperty.Set(this, ref _details, source._details);
         CopyPreserved(source, this);
+    }
+
+    /// <summary>Gives the detached copy of a formatting the images of another presentation. The images are the same, so what the read kept beside the records stays.</summary>
+    /// <param name="mapFill">Gives the fill with the images of the other presentation.</param>
+    /// <param name="mapEffects">Gives the effects with the images of the other presentation.</param>
+    internal void MapImages(Func<Fill, Fill> mapFill, Func<EffectProperties?, EffectProperties?> mapEffects)
+    {
+        // Not through the setters: a fill with the same image of another presentation equals the old one.
+        _fill = _fill is null ? null : mapFill(_fill);
+        _effects = mapEffects(_effects);
     }
 
     /// <summary>Makes the preserved content of a node that of another one.</summary>
