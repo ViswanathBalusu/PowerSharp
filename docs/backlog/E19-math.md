@@ -181,7 +181,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.03.01 — Structure writers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T19.02.05
 - Spec: SR-MTH-010, SR-MTH-020..038
@@ -191,7 +191,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.03.02 — Runs and control properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.03.01
 - Spec: SR-MTH-050, SR-MTH-052, SR-MTH-054
@@ -201,7 +201,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.03.03 — Strict output and determinism
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.03.02
 - Spec: SR-MTH-057, SR-MTH-058
@@ -211,7 +211,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.03.04 — Element round-trip fixtures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T19.03.03
 - Spec: SR-MTH-020..038
@@ -233,7 +233,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.04.01 — Reading wrapped shapes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T19.02.01
 - Spec: SR-MTH-004, SR-MTH-008
@@ -243,7 +243,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.04.02 — Writing the wrapper and picture fallback structure
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T19.04.01, T19.03.03
 - Spec: SR-MTH-005, SR-MTH-006
@@ -253,7 +253,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.04.03 — Linear-text and no fallback modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.04.02, T19.11.01
 - Spec: SR-MTH-007, FR-MTH-213
@@ -273,7 +273,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.04.05 — Math in tables and notes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.04.02
 - Spec: SR-MTH-004, SR-MTH-005
@@ -430,7 +430,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.07.01 — Canonical LaTeX writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-MTH-122
@@ -440,7 +440,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.07.02 — Letters and symbols
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.07.01
 - Spec: FR-MTH-122, FR-MTH-053
@@ -450,7 +450,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.07.03 — Conversion report
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.07.01
 - Spec: FR-MTH-124
@@ -460,7 +460,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.07.04 — Round-trip properties and agent text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T19.07.02
 - Spec: FR-MTH-011, FR-MTH-123
@@ -544,7 +544,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.09.03 — Full profile and annotation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.09.01, T19.07.01
 - Spec: FR-MTH-141, FR-MTH-142
@@ -554,7 +554,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.09.04 — MathML goldens and validation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.09.02, T19.09.03
 - Spec: TR-MTH-005
@@ -576,7 +576,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.10.01 — Secure MathML parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-MTH-144, FR-MTH-232
@@ -586,7 +586,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.10.02 — MathML to OMML mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T19.10.01
 - Spec: FR-MTH-144
@@ -596,7 +596,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.10.03 — Content MathML handling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.10.02
 - Spec: FR-MTH-145
@@ -606,7 +606,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.10.04 — UnicodeMath import
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: none
 - Spec: FR-MTH-161
@@ -638,7 +638,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.11.02 — Plain text and accessible text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T19.11.01, T19.07.01
 - Spec: FR-MTH-162, FR-MTH-163
@@ -1190,7 +1190,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.22.01 — Math limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-MTH-230
@@ -1200,7 +1200,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.22.02 — OMML fuzzing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T19.22.01
 - Spec: FR-MTH-233, TR-MTH-009
