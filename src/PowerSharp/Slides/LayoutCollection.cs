@@ -69,6 +69,37 @@ public sealed class LayoutCollection : ModelCollection<SlideLayout>
         return layout;
     }
 
+    /// <summary>
+    /// Adds a deep copy of a layout of the presentation after the last layout of the master (FR-DOM-053): shapes, background, settings and content that was kept from a
+    /// file, with a new ID and creation ID. The call is one change.
+    /// </summary>
+    /// <param name="source">A layout of this presentation.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="source"/> is of another presentation, or holds content that cannot be copied yet.</exception>
+    public SlideLayout AddClone(SlideLayout source)
+    {
+        return InsertClone(Count, source);
+    }
+
+    /// <summary>Adds a copy like <see cref="AddClone"/>, at a position among the layouts of the master.</summary>
+    /// <param name="index">The position, from 0 to <c>Count</c>.</param>
+    /// <param name="source">A layout of this presentation.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is out of range.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="source"/> is of another presentation, or holds content that cannot be copied yet.</exception>
+    public SlideLayout InsertClone(int index, SlideLayout source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        source.ThrowIfFromAnotherPresentation(_master.HomePresentation);
+        SlideLayout copy = PageCloner.Clone(source);
+        AttachAt(index, copy);
+        return copy;
+    }
+
     /// <summary>Moves a layout of the master to another position among its layouts; the call is one change.</summary>
     /// <param name="layout">A layout of this master.</param>
     /// <param name="newIndex">The position it ends at, from 0 to <c>Count - 1</c>.</param>

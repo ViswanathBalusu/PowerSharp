@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 
 namespace PowerSharp;
@@ -26,6 +27,37 @@ public sealed class MasterCollection : ModelCollection<SlideMaster>
     }
 
     /// <inheritdoc/>
+    /// <summary>
+    /// Adds a deep copy of a master of the presentation, with all its layouts and its theme, after the last master (FR-DOM-053, FR-DOM-054). The copy and its layouts
+    /// have new IDs and creation IDs; slides stay on the originals. The call is one change.
+    /// </summary>
+    /// <param name="source">A master of this presentation.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="source"/> is of another presentation, or holds content that cannot be copied yet.</exception>
+    public SlideMaster AddClone(SlideMaster source)
+    {
+        return InsertClone(Count, source);
+    }
+
+    /// <summary>Adds a copy like <see cref="AddClone"/>, at a position among the masters.</summary>
+    /// <param name="index">The position, from 0 to <c>Count</c>.</param>
+    /// <param name="source">A master of this presentation.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is out of range.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="source"/> is of another presentation, or holds content that cannot be copied yet.</exception>
+    public SlideMaster InsertClone(int index, SlideMaster source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        source.ThrowIfFromAnotherPresentation(_presentation);
+        SlideMaster copy = PageCloner.Clone(source);
+        AttachAt(index, copy);
+        return copy;
+    }
+
     private protected override void OnAttaching(SlideMaster item)
     {
         item.ThrowIfFromAnotherPresentation(_presentation);

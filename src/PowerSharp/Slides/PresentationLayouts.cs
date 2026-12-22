@@ -108,6 +108,25 @@ public sealed class PresentationLayouts : IReadOnlyList<SlideLayout>
         return master.Layouts.Add(type, name);
     }
 
+    /// <summary>Adds a deep copy of a layout to a master (FR-DOM-050, FR-DOM-053), as <see cref="LayoutCollection.AddClone"/> of that master does.</summary>
+    /// <param name="source">A layout of this presentation.</param>
+    /// <param name="targetMaster">A master of the presentation, or <see langword="null"/> for the master of <paramref name="source"/>.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The master is not one of the masters of the presentation, or none is given and the layout is on none.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="source"/> is of another presentation, or holds content that cannot be copied yet.</exception>
+    public SlideLayout AddClone(SlideLayout source, SlideMaster? targetMaster = null)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        SlideMaster? master = targetMaster ?? source.Master;
+        if (master is null || !_masters.Contains(master))
+        {
+            throw new ArgumentException("The master is not one of the masters of the presentation.", nameof(targetMaster));
+        }
+
+        return master.Layouts.AddClone(source);
+    }
+
     /// <summary>Returns the layouts of all masters in master order, then layout order.</summary>
     /// <returns>The enumerator.</returns>
     public IEnumerator<SlideLayout> GetEnumerator()

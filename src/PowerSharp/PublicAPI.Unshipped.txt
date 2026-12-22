@@ -14518,3 +14518,10 @@ static PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.opera
 static PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation? left, PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson? left, PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson? left, PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson? right) -> bool
+PowerSharp.SlideLayout.AddPlaceholder(PowerSharp.PlaceholderKind kind, PowerSharp.Primitives.Geometry.Rect2D bounds, string? customPrompt = null) -> PowerSharp.Shapes.Shape!
+PowerSharp.SlideLayout.MoveToMaster(PowerSharp.SlideMaster! target) -> void
+PowerSharp.LayoutCollection.AddClone(PowerSharp.SlideLayout! source) -> PowerSharp.SlideLayout!
+PowerSharp.LayoutCollection.InsertClone(int index, PowerSharp.SlideLayout! source) -> PowerSharp.SlideLayout!
+PowerSharp.PresentationLayouts.AddClone(PowerSharp.SlideLayout! source, PowerSharp.SlideMaster? targetMaster = null) -> PowerSharp.SlideLayout!
+PowerSharp.MasterCollection.AddClone(PowerSharp.SlideMaster! source) -> PowerSharp.SlideMaster!
+PowerSharp.MasterCollection.InsertClone(int index, PowerSharp.SlideMaster! source) -> PowerSharp.SlideMaster!
