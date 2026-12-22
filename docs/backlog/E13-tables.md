@@ -313,7 +313,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.04.06 — Table-style text contribution
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.04.02, S11.03
 - Spec: FR-TBL-085

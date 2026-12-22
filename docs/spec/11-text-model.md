@@ -516,8 +516,8 @@ public sealed record TextOptions                               // on LoadOptions
 | FR-TXT-130 | `Run.GetEffective()`, `Paragraph.GetEffective()`, `GetEffectiveBullet()` and `TextBody.GetEffective()` MUST resolve every property through the chains of section 6.1 and MUST return immutable snapshots without null members except those typed as optional. | P0 | M1 | U |
 | FR-TXT-131 | Run properties MUST resolve in this order: run, paragraph `a:pPr/a:defRPr`, shape list style, layout placeholder list style, master placeholder list style, shape-style font reference, master text style chosen by placeholder type, presentation default text style, theme font resolution, built-in default (section 6.1.2). | P0 | M1 | U |
 | FR-TXT-132 | Paragraph properties MUST resolve in this order: paragraph, shape list style, layout placeholder list style, master placeholder list style, master text style, presentation default text style, built-in default (section 6.1.3). | P0 | M1 | U |
-| FR-TXT-133 | At each list style of a chain the resolver MUST consult the paragraph's level (`a:lvl{n+1}pPr`) and then that list style's default level (`a:defPPr`) before moving to the next list style. | P0 | M1 | U |
-| FR-TXT-134 | The master text style MUST be chosen by placeholder type as in section 6.1.6: title style for `title` and `ctrTitle`; body style for `body`, `subTitle`, `obj` and the content placeholder types; other style for `dt`, `ftr`, `sldNum`, `hdr` and for shapes that are not placeholders; the notes style for every text body on notes slides and the notes master. | P0 | M1 | U |
+| FR-TXT-133 | At each list style of a chain the resolver MUST consult only the paragraph's level (`a:lvl{n+1}pPr`). `a:defPPr` MUST be kept and written back but MUST NOT contribute to effective values; `Explain` MUST report it as ignored. | P0 | M1 | U |
+| FR-TXT-134 | Exactly one presentation-wide text style MUST apply, chosen as in section 6.1.6: title style for `title` and `ctrTitle`; body style for `body`, `subTitle`, `obj` and the content placeholder types; other style for table cells only; notes style for title and content placeholders on notes slides and the notes master; the presentation default text style for `dt`, `ftr`, `sldNum`, `hdr` and shapes that are not placeholders. | P0 | M1 | U |
 | FR-TXT-135 | Placeholder levels MUST follow the placeholder chain of [07] (slide placeholder, matching layout placeholder, matching master placeholder); a missing link MUST skip that level without error. | P0 | M1 | U |
 | FR-TXT-136 | A shape with `p:style` MUST contribute the font collection (major or minor) and colour of its `a:fontRef` at the shape-style level of the run chain ([08]). | P0 | M1 | U, V |
 | FR-TXT-137 | Table-cell text bodies MUST insert the table-style text level supplied by [13] between the cell's own list style and the master text style. | P0 | M1 | U |
@@ -702,7 +702,7 @@ PPTX mapping only; PPT and ODP mappings of the same model members are in [22](22
 | SR-TXT-046 | `@eaLnBrk` MUST map to `EastAsianLineBreak`; default true. | P0 | M1 | R |
 | SR-TXT-047 | `@fontAlgn` tokens `auto`, `t`, `ctr`, `base`, `b` MUST map to `FontAlignment`; default `auto`. | P1 | M1 | R |
 | SR-TXT-048 | `@latinLnBrk` MUST map to `LatinLineBreak`; default false. | P0 | M1 | R |
-| SR-TXT-049 | `@hangingPunct` MUST map to `HangingPunctuation`; default false. | P1 | M1 | R |
+| SR-TXT-049 | `@hangingPunct` MUST map to `HangingPunctuation`; default true, as in Office ([MS-OI29500] 2.1.1406(d)). | P1 | M1 | R |
 | SR-TXT-050 | `a:lnSpc`, `a:spcBef` and `a:spcAft` (`CT_TextSpacing`) MUST map to `LineSpacing`, `SpaceBefore` and `SpaceAfter`, with `a:spcPct@val` (`ST_TextSpacingPercentOrPercentString`) as a percentage and `a:spcPts@val` (`ST_TextSpacingPoint`, 0–158400) as points; defaults 100 %, 0 pt and 0 pt. | P0 | M1 | R |
 | SR-TXT-051 | Writers MUST order paragraph-property children as `a:lnSpc`, `a:spcBef`, `a:spcAft`, bullet colour, bullet size, bullet typeface, bullet kind, `a:tabLst`, `a:defRPr`, `a:extLst`. | P0 | M1 | C |
 | SR-TXT-052 | `a:tabLst/a:tab` (`@pos` `ST_Coordinate32`, `@algn` `l`, `ctr`, `r`, `dec`) MUST map to `TabStops`; an absent `@pos` MUST read as 0 and an absent `@algn` as `l`; writers MUST write both attributes. | P0 | M1 | R |
@@ -800,13 +800,13 @@ The resolver (01 §6.3, S01.06) walks these levels, strongest first. A level tha
 |---|---|---|---|
 | 1 | Run, break or field `a:rPr`; end-of-paragraph `a:endParaRPr` | `Declared` | Run properties |
 | 2 | Paragraph `a:pPr` (paragraph properties) and `a:pPr/a:defRPr` (run properties) | `Declared` | All paragraphs |
-| 3 | Shape's own `a:lstStyle`: `a:lvl{n+1}pPr`, then `a:defPPr` | `ListStyle` | All text bodies |
+| 3 | Shape's own `a:lstStyle`: `a:lvl{n+1}pPr` (`a:defPPr` is kept but does not count, FR-TXT-133) | `ListStyle` | All text bodies |
 | 4 | Table-style text level ([13]) | `ListStyle` | Table cells |
 | 5 | Layout placeholder `a:lstStyle` (same level rule) | `Layout` | Slide placeholders with a matching layout placeholder |
 | 6 | Master placeholder `a:lstStyle` (same level rule) | `Master` | Slide and layout placeholders with a matching master placeholder |
 | 7 | Shape style `p:style/a:fontRef` (font collection and colour) | `Theme` (detail `fontRef`) | Shapes with `p:style`; run properties only |
-| 8 | Master text style chosen by section 6.1.6 (same level rule) | `MasterTextStyle` | Text on slides, layouts, masters, notes |
-| 9 | Presentation `p:defaultTextStyle` (same level rule) | `PresentationDefault` | All text |
+| 8 | Master text style chosen by section 6.1.6 (same level rule) | `MasterTextStyle` | Text for which section 6.1.6 chooses one |
+| 9 | Presentation `p:defaultTextStyle` (same level rule) | `PresentationDefault` | Text for which section 6.1.6 chooses the default text style |
 | 10 | Theme font resolution of `+mj-*`/`+mn-*` typefaces ([08]) | `Theme` | Typeface properties |
 | 11 | Built-in defaults (section 6.1.7) | `BuiltInDefault` | All properties |
 
@@ -818,11 +818,11 @@ For each run property *p* (size, bold, italic, underline, strike, caps, spacing,
 
 1. Return the run's declared value if present.
 2. Else the paragraph's `a:pPr/a:defRPr` value.
-3. Else walk levels 3–9; at each list style take `a:lvl{n+1}pPr/a:defRPr`, then `a:defPPr/a:defRPr`. At level 7 only the font slots (Latin, East Asian, complex script take `+mj-*` or `+mn-*` from `a:fontRef@idx`) and the fill (solid colour of the `a:fontRef` colour child) apply.
+3. Else walk levels 3–9; at each list style take `a:lvl{n+1}pPr/a:defRPr`. At level 7 only the font slots (Latin, East Asian, complex script take `+mj-*` or `+mn-*` from `a:fontRef@idx`) and the fill (solid colour of the `a:fontRef` colour child) apply.
 4. Else the built-in default.
 5. If the result is a typeface reference (`+mj-lt` and so on), resolve it at level 10 against the theme of the element's master ([08]) and keep both the declared reference and the resolved typeface in `ResolvedTextFont`.
 
-Fill, outline and effects are resolved as whole groups: a level that declares any fill choice supplies the complete fill. Colours stay unresolved (`ColorSpec`); scheme colours are mapped through the slide's colour map at render time ([08]). Hyperlinks are not inherited: only levels 1 and 2 can supply them.
+Fill, outline and effects are resolved as whole groups: a level that declares any fill choice supplies the complete fill. Colours stay unresolved (`ColorSpec`); scheme colours are mapped through the slide's colour map at render time ([08]). Hyperlinks are not inherited: only level 1 can supply them.
 
 #### 6.1.3 Paragraph and bullet properties
 
@@ -846,12 +846,13 @@ The autofit choice is one property: the first level of section 6.1.4 that contai
 |---|---|
 | Placeholder `title`, `ctrTitle` | `p:titleStyle` |
 | Placeholder `body`, `subTitle`, `obj`, `chart`, `tbl`, `clipArt`, `dgm`, `media`, `pic`, and `p:ph` without `type` (which means `obj`) | `p:bodyStyle` |
-| Placeholder `dt`, `ftr`, `sldNum`, `hdr` | `p:otherStyle` |
-| Shapes that are not placeholders, on slides, layouts and masters | `p:otherStyle` |
-| Every text body on a notes slide or the notes master | `p:notesStyle` |
+| Placeholder `dt`, `ftr`, `sldNum`, `hdr` | none: `p:defaultTextStyle` (level 9) |
+| Shapes that are not placeholders, on slides, layouts and masters | none: `p:defaultTextStyle` (level 9) |
+| Table cells | `p:otherStyle` |
+| Title and content placeholders on a notes slide or the notes master | `p:notesStyle` |
 | Text on the handout master | none (go to level 9) |
 
-The master is the one the slide's layout uses; for layouts and masters it is the master itself.
+The master is the one the slide's layout uses; for layouts and masters it is the master itself. Exactly one presentation-wide style applies: a value that the chosen style does not declare comes from the built-in defaults, not from `p:defaultTextStyle` (measured in PowerPoint 2019, D-160).
 
 #### 6.1.7 Built-in defaults
 
@@ -869,10 +870,10 @@ The master is the one the slide's layout uses; for layouts and masters it is the
 | Underline line and fill | follow text |
 | Level | 0 |
 | Margins, indent | 0 |
-| Alignment | left |
+| Alignment | left, or right when the paragraph runs right to left |
 | Default tab size | 914400 EMU (1 inch) |
-| East Asian line break | true |
-| Latin line break, hanging punctuation, right-to-left | false |
+| East Asian line break, hanging punctuation | true |
+| Latin line break, right-to-left | false |
 | Font alignment | auto |
 | Line spacing | 100 % |
 | Space before, space after | 0 pt |
@@ -1049,24 +1050,24 @@ The register lists where PowerPoint behaviour and ECMA-376 text differ or ECMA-3
 
 | # | Element or behaviour | ECMA-376 | PowerPoint | PowerSharp | Status |
 |---|---|---|---|---|---|
-| 1 | `a:rPr@kern` | Absent means kerning at all sizes | `kern="0"` turns kerning off; text without `kern` at any level is not kerned | Follow Office | to verify |
-| 2 | Bullets on empty paragraphs | Silent | No bullet drawn | Follow Office (FR-TXT-066) | to verify |
-| 3 | Hyperlinked run colour and underline | Silent | Theme `hlink` colour and underline, unless the colour source is `tx` | Follow Office (section 6.10) | to verify |
-| 4 | `a:pPr/a:defRPr` on slide paragraphs | Defines paragraph defaults | Assumed honoured | Apply (level 2) | to verify |
-| 5 | `a:defPPr` inside list styles | Defines defaults | Assumed honoured after the level | Apply (FR-TXT-133) | to verify |
-| 6 | `p:style/a:fontRef` position in the chain | Silent | Overrides master text styles, overridden by list styles | Level 7 | to verify |
-| 7 | `algn` in right-to-left paragraphs | "Left margin" | Assumed absolute (`l` is the left edge) | Absolute | to verify |
-| 8 | `datetime` and `datetimeFigureOut` | Rendering application default | Formats like `datetime1` | Follow Office | to verify |
-| 9 | Unknown field types | Silent | Show cached text | Follow Office | to verify |
-| 10 | `bodyPr@spcFirstLastPara` absent | Space before the first and after the last paragraph ignored | To be measured | Decided in [12] | to verify |
-| 11 | More than 32 tab stops | Schema allows 32 | To be measured | Keep, write 32 (SR-TXT-054) | to verify |
+| 1 | `a:rPr@kern` | Absent means kerning at all sizes | `kern="0"` turns kerning off; text without `kern` at any level is not kerned | Follow Office | verified, PowerPoint 2019 |
+| 2 | Bullets on empty paragraphs | Silent | No bullet drawn | Follow Office (FR-TXT-066) | verified, PowerPoint 2019 |
+| 3 | Hyperlinked run colour and underline | Silent | Theme `hlink` colour unless the colour source is `tx`; always a single underline, whatever `u` declares | Follow Office (section 6.10) | verified, PowerPoint 2019 |
+| 4 | `a:pPr/a:defRPr` on slide paragraphs | Defines paragraph defaults | Honoured, between the run and the shape's list style | Apply (level 2) | verified, PowerPoint 2019 |
+| 5 | `a:defPPr` inside list styles | Defines defaults | Ignored in every list style and text style ([MS-OI29500] 2.1.1383(a), 2.1.1387(a)) | Follow Office: keep, do not apply (FR-TXT-133) | verified, PowerPoint 2019 |
+| 6 | `p:style/a:fontRef` position in the chain | Silent | Overrides master text styles, overridden by list styles | Level 7 | verified, PowerPoint 2019 |
+| 7 | `algn` in right-to-left paragraphs | "Left margin" | A declared value is absolute (`l` is the left edge); without one at any level the text aligns right | Follow Office | verified, PowerPoint 2019 |
+| 8 | `datetime` and `datetimeFigureOut` | Rendering application default | Formats like `datetime1` | Follow Office | verified, PowerPoint 2019 |
+| 9 | Unknown field types | Silent | Show cached text | Follow Office | verified, PowerPoint 2019 |
+| 10 | `bodyPr@spcFirstLastPara` | Space before the first and after the last paragraph ignored when absent | Absent or 0 drops the space before the first paragraph, 1 draws it; the space after the last was not measured | Follow Office; drawing in [12] | verified, PowerPoint 2019 (first paragraph) |
+| 11 | More than 32 tab stops | Schema allows 32 | Refuses the file | Keep, write 32 (SR-TXT-054) | verified, PowerPoint 2019 |
 
 ### 6.10 Hyperlink text appearance
 
 When a run (or field) has an effective click hyperlink:
 
 - Fill: the theme `hlink` scheme colour, unless the hyperlink colour source ([07], `ahyp:hlinkClr@val="tx"`) says "use text colour", in which case the run's own effective fill applies. Visited state is not tracked; static outputs use `hlink`.
-- Underline: single, unless the run's own `u` is declared at level 1 or 2 (open question 5).
+- Underline: always single, whatever `u` declares (register row 3).
 - Hover hyperlinks alone do not change appearance.
 
 ### 6.11 Script-to-language map (Enhancement)
@@ -1356,10 +1357,10 @@ Operation error codes:
 ## 13. Open questions
 
 1. Namespace for the text model: `PowerSharp.RichText` is proposed because `PowerSharp.Text` belongs to the `PowerSharp.Text` assembly. Decides: E01 API review with D-006.
-2. Does PowerPoint apply `a:pPr/a:defRPr` on slide paragraphs and `a:defPPr` inside list styles (register rows 4 and 5)? Proposed default: yes for both. Decides: E11 (T11.03.05) with reference renders.
+2. Answered by T11.03.05 in PowerPoint 2019: it applies `a:pPr/a:defRPr` and ignores `a:defPPr` (register rows 4 and 5, D-160).
 3. Do empty numbered paragraphs consume a number? Proposed default: no (section 6.2). Decides: E11 (T11.06.03) with reference renders.
 4. Non-Gregorian calendars and native digits in date fields (`th-TH`, `ar-SA`, `fa-IR`, `he-IL`). Proposed default: Gregorian with ASCII digits until reference files show otherwise. Decides: E11.
-5. Hyperlink underline when the run declares `u="none"`. Proposed default: no underline (the explicit declaration wins). Decides: E11 with reference renders.
+5. Answered by T11.03.05 in PowerPoint 2019: linked text always has a single underline (register row 3).
 6. Default of `TextOptions.FieldCache`: `SlideNumbers` keeps output deterministic; `All` keeps caches fresh for other readers. Proposed default: `SlideNumbers`. Decides: owner (new decision for `docs/decisions.md`). Tracked as D-030.
 7. Should the Markdown subset map headings to larger sizes instead of literal text? Proposed default: literal text with PS1112. Decides: API review.
 8. Agent text for math switches from U+FFFC to `$…$` when E19 lands, shifting offsets in paragraphs with math. Proposed default: accept it as a documented DeckView schema version change. Decides: E38.
@@ -1374,4 +1375,5 @@ Operation error codes:
 17. Value forms and preservation, found by T11.02.08. With no edit tracking, unedited means still holding the clamped value, so a value set to exactly its clamp keeps the original token. AlternateContent edits are detected by fingerprint, so a hyperlink resolved after reading rewrites an unedited block. Writing a whole part in Strict waits for T21.07.02; Strict output here depends on the caller binding a to the Strict namespace. spc written with a unit such as 2pt is written back in hundredths of a point.
 18. Text body fuzzing, found by T11.25.03. mc:AlternateContent outside the items of a paragraph, in body or run properties, a dropped duplicate a:pPr, another block's branch or a branch without elements, grows on every write and re-read, so the target does not judge it; fixing it needs a redesign of text preservation under SR-TXT-165. Spec 06 §8.2 has no code for XML that cannot be written back, so PS0610 is used. The framework exception may still escape where XML is read without PptxPartReader, as in the custom-properties and shared-strings readers.
 19. Picture bullets, found by T11.29.01. The blip of a bullet is kept as XML beside its image, so its effects and extensions are written back but are not in the model. List styles get picture bullets only when their mapper passes the image host (T11.04.01 and the master text styles). ImageUsageTracker does not count bullet images yet; BulletImages finds and replaces them. TextWarpPreset and PresetTextWarp of chapter 09 list the same 41 presets and nothing maps one to the other.
+20. Effective text, found by T11.03.05. When no level declares a color or a font, PowerPoint 2019 draws black and reports an empty font name; the code gives tx1 and +mn-lt (section 6.1.7). Assumed and not measured: the style of hdr, of title placeholders and table cells on notes, of the handout master, and of shapes on layouts and masters. Only [MS-OI29500] supports the defaults of line breaks, noProof, cap, anchorCtr, forceAA, fromWordArt and rtlCol. The renderer has to apply the look of linked text and the rule for kerning from OfficeDeviations.
 

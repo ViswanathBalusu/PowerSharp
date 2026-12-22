@@ -267,7 +267,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.03.05 — [MS-OI29500] deviation register audit
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T11.03.01
 - Spec: FR-TXT-145
