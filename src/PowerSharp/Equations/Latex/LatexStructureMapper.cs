@@ -597,6 +597,18 @@ internal sealed class LatexStructureMapper
         return names.ToFrozenSet(StringComparer.Ordinal);
     }
 
+    /// <summary>Whether a command of this name is read as a function (FR-MTH-094 and the limit names of section 6.3).</summary>
+    internal static bool IsFunctionName(string name)
+    {
+        return s_functionNames.Contains(name) && LatexCommands.TryGet(name, out _);
+    }
+
+    /// <summary>Whether a subscript of the function is read as a limit below it.</summary>
+    internal static bool TakesLimits(string name)
+    {
+        return s_limitNames.Contains(name);
+    }
+
     private static bool IsFunction(LatexCommand command)
     {
         return command.Name == "operatorname" || s_functionNames.Contains(command.Name);

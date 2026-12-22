@@ -609,19 +609,20 @@ UnicodeMath follows UTN #28: fractions `a/b` (parenthesized operands when not si
 | Context | Child style |
 |---|---|
 | Display zone / inline zone | display / text |
-| Fraction (`bar`, `noBar`) numerator and denominator | one step smaller (display → text → script → script-script); denominator cramped |
+| Fraction (`bar`, `noBar`) numerator and denominator | one step smaller (display → text → script → script-script); denominator cramped. PowerPoint keeps the parts of a `bar` fraction that is itself part of a display fraction at full size (`DisplayFractionsKeepSize`) |
 | Linear and skewed fraction parts | same style (skewed: script, calibration `SkewedFractionStyle`) |
 | Radical base / degree | same style cramped / script-script |
-| Subscripts, superscripts, pre-scripts, n-ary limits, lower and upper limits | script level + 1 (script, then script-script); subscripts cramped |
+| Subscripts, superscripts, pre-scripts, n-ary limits, lower and upper limits | script level + 1 (script, then script-script); PowerPoint does not cramp subscripts (`SubscriptsAreCramped`) |
 | Accent and bar bases | same style, cramped |
-| Matrix and equation-array cells | text style when the parent is display, else the same |
-| Delimiter, function, box, phantom and border-box arguments, n-ary bodies | same style |
+| Matrix and equation-array cells | same style: PowerPoint keeps display style |
+| Arguments of a delimiter with separators | text style when the parent is display, else the same (`SeparatedArgumentsAreInline`) |
+| Delimiter with one argument, function, box, phantom and border-box arguments, n-ary bodies | same style |
 
-`m:argSz` *k* changes the script level by −*k* (clamped to −2…2). Size at level *L*: base × (`ScriptPercentScaleDown` / 100) for *L* = 1, × (`ScriptScriptPercentScaleDown` / 100) for *L* = 2, × (100 / `ScriptPercentScaleDown`)^|*L*| for negative *L*.
+`m:argSz` *k* changes the script level by −*k* (clamped to −2…2); in PowerPoint a positive *k* undoes script levels and never makes an argument larger than the text. Size at level *L*: base × (`ScriptPercentScaleDown` / 100) for *L* = 1, × (`ScriptScriptPercentScaleDown` / 100) for *L* = 2, × (100 / `ScriptPercentScaleDown`)^|*L*| for negative *L*.
 
 #### 6.6.2 Atom classes and spacing
 
-Classes come from Unicode MathClass: N and A → Ord; B → Bin; R → Rel; O → Open; C → Close; P → Punct; L → Op; V → Bin; U, D, S, G, X → Ord; F → Open or Close by position. Fractions, delimiters and matrices are Inner; n-ary operators and function names are Op; scripted nodes take their base's class. A Bin is re-classed as Ord when it starts a zone or follows Bin, Op, Rel, Open or Punct, or precedes Rel, Close or Punct.
+Classes come from Unicode MathClass: N and A → Ord; B → Bin; R → Rel; O → Open; C → Close; P → Punct; L → Op; V → Bin; U, D, S, G, X → Ord; F → Open or Close by position. Fractions are Inner; so are delimiters and matrices in the `Standard` calibration, while in PowerPoint a delimiter opens on its left and closes on its right, and a matrix or equation array is Ord; n-ary operators and function names are Op, and the whole n-ary or function structure ends as Inner; scripted nodes take their base's class. The gap between an n-ary operator and its body is thin, but 0 before an opening delimiter, and before a letter when the limits stand beside a display operator. The hyphen-minus is drawn as U+2212 and is a Bin. A Bin is re-classed as Ord when it starts a zone or follows Bin, Op, Rel, Open or Punct, or precedes Rel, Close or Punct.
 
 Space inserted between adjacent atoms (rows: left atom; columns: right atom), in mu = em / 18: thin = 3, medium = 4, thick = 5; values in parentheses only in display and text styles; `—` cannot occur after re-classing.
 
@@ -640,24 +641,26 @@ The table is calibrated against PowerPoint renders in S19.21 (constant `MathSpac
 
 #### 6.6.3 Letter styles
 
-When `m:sty` is absent, Latin letters and lower-case Greek letters render in math italic and upper-case Greek upright (`MathItalicConvention.TeX`, calibration in S19.21; `Iso` makes upper-case Greek italic too); digits, operators and multi-letter runs in `m:fName` render upright. `m:sty` and `m:scr` select the Mathematical Alphanumeric Symbols forms (bold, italic, bold italic, script, bold script, fraktur, bold fraktur, double-struck, sans-serif and its bold, italic and bold italic forms, monospace), using the Letterlike Symbols code points where the block has holes (for example italic h → U+210E, script B → U+212C, fraktur C → U+212D, double-struck R → U+211D). Text already in these forms renders unchanged. `m:nor` runs render in the run's font with ordinary text rules.
+When `m:sty` is absent, Latin letters and lower-case Greek letters render in math italic, and so does upper-case Greek, as in PowerPoint (`MathItalicConvention.Iso`, the convention of the `PowerPoint` calibration; `TeX` keeps upper-case Greek upright); digits, operators and multi-letter runs in `m:fName` render upright. `m:sty` and `m:scr` select the Mathematical Alphanumeric Symbols forms (bold, italic, bold italic, script, bold script, fraktur, bold fraktur, double-struck, sans-serif and its bold, italic and bold italic forms, monospace), using the Letterlike Symbols code points where the block has holes (for example italic h → U+210E, script B → U+212C, fraktur C → U+212D, double-struck R → U+211D). Text already in these forms renders unchanged. `m:nor` runs render in the run's font with ordinary text rules.
 
 #### 6.6.4 Structures
 
+The rules below and in sections 6.6.5 to 6.6.7 were compared with PowerPoint 16.0 build 20625 on 226 equations and 162 delimiters in Cambria Math at 24 pt. `MathLayoutCalibration` has a switch for each difference and two presets: `PowerPoint`, the default, and `Standard`, which follows MathML Core and the `MATH` table.
+
 | Structure | Algorithm | `MATH` constants |
 |---|---|---|
-| Fraction `bar` | MathML Core `mfrac` | FractionNumerator(DisplayStyle)ShiftUp, FractionDenominator(DisplayStyle)ShiftDown, FractionNum(DisplayStyle)GapMin, FractionDenom(DisplayStyle)GapMin, FractionRuleThickness, AxisHeight |
+| Fraction `bar` | MathML Core `mfrac`. PowerPoint widens the rule over or under a part that is only another `bar` fraction by 0.05 em at each side and lets it start 0.1 em further left | FractionNumerator(DisplayStyle)ShiftUp, FractionDenominator(DisplayStyle)ShiftDown, FractionNum(DisplayStyle)GapMin, FractionDenom(DisplayStyle)GapMin, FractionRuleThickness, AxisHeight |
 | Fraction `noBar` | `mfrac` with zero line thickness | StackTopShiftUp, StackTopDisplayStyleShiftUp, StackBottomShiftDown, StackBottomDisplayStyleShiftDown, StackGapMin, StackDisplayStyleGapMin |
 | Fraction `skw` | OpenType skewed fraction: numerator raised, denominator lowered, separated by the slash | SkewedFractionHorizontalGap, SkewedFractionVerticalGap |
-| Fraction `lin` | Inline numerator, U+2215, denominator | none |
+| Fraction `lin` | Inline numerator, slash, denominator; the slash is the first of U+2044, U+2215 and `/` in the font whose ink stays within its advance | none |
 | Radical | `msqrt` and `mroot` with a stretched U+221A and an overbar rule | Radical(DisplayStyle)VerticalGap, RadicalRuleThickness, RadicalExtraAscender, RadicalKernBeforeDegree, RadicalKernAfterDegree, RadicalDegreeBottomRaisePercent |
-| Sub-, super-, sub-super- and pre-scripts | `msub`, `msup`, `msubsup`, `mmultiscripts` | SubscriptShiftDown, SubscriptTopMax, SubscriptBaselineDropMin, SuperscriptShiftUp, SuperscriptShiftUpCramped, SuperscriptBottomMin, SuperscriptBaselineDropMax, SubSuperscriptGapMin, SuperscriptBottomMaxWithSubscript, SpaceAfterScript; italic correction and math kerning |
-| N-ary, `undOvr` | `munderover` on a large operator (display size per DisplayOperatorMinHeight; with grow, stretched to the body height) | UpperLimitGapMin, UpperLimitBaselineRiseMin, LowerLimitGapMin, LowerLimitBaselineDropMin |
+| Sub-, super-, sub-super- and pre-scripts | `msub`, `msup`, `msubsup`, `mmultiscripts` | SubscriptShiftDown, SubscriptTopMax, SubscriptBaselineDropMin, SuperscriptShiftUp, SuperscriptShiftUpCramped, SuperscriptBottomMin, SuperscriptBaselineDropMax, SubSuperscriptGapMin, SuperscriptBottomMaxWithSubscript, SpaceAfterScript; italic correction and math kerning. When the gap is too small, PowerPoint moves the subscript down by half of what is missing and the superscript up by the rest, which is at most what SuperscriptBottomMaxWithSubscript allows |
+| N-ary, `undOvr` | `munderover` on a large operator (display size per DisplayOperatorMinHeight, and at least 1.3 times the text form; with grow, stretched to the body height). In an inline zone the limits always stand beside the operator | UpperLimitGapMin, UpperLimitBaselineRiseMin, LowerLimitGapMin, LowerLimitBaselineDropMin |
 | N-ary, `subSup` | `msubsup` on a large operator, superscript shifted by the italic correction | Script constants |
 | Delimiter | `mrow` with stretchy fences and separators (section 6.6.6) | AxisHeight, DelimitedSubFormulaMinHeight |
 | Accent | `mover` with `accent="true"` | AccentBaseHeight, FlattenedAccentBaseHeight, top-accent attachments |
 | Bar | Over or under rule | OverbarVerticalGap, OverbarRuleThickness, OverbarExtraAscender, UnderbarVerticalGap, UnderbarRuleThickness, UnderbarExtraDescender |
-| Group character | `munder`/`mover` with a horizontally stretched operator; `vertJc` selects whether the base or the character keeps the baseline | StretchStackTopShiftUp, StretchStackBottomShiftDown, StretchStackGapAboveMin, StretchStackGapBelowMin |
+| Group character | `munder`/`mover` with a horizontally stretched operator; `vertJc` selects whether the base or the character keeps the baseline; when it is the character, the base has script size | StretchStackTopShiftUp, StretchStackBottomShiftDown, StretchStackGapAboveMin, StretchStackGapBelowMin |
 | Lower and upper limit | `munder`/`mover` (StretchStack constants when the base is a stretched construction) | LowerLimit and UpperLimit constants |
 | Matrix, equation array | Table layout (section 6.6.5) | MathLeading |
 | Function | Name, function application (thin space unless the argument starts with Open), argument | Spacing table |
@@ -665,8 +668,9 @@ When `m:sty` is absent, Latin letters and lower-case Greek letters render in mat
 
 #### 6.6.5 Tables, boxes, phantoms and borders
 
+- PowerPoint ignores the spacing rules (`rSpRule`, `rSp`, `cGpRule`, `cGp`, `cSp`) and `mcJc`: columns are centred, the column gap is 1 em, and rows have the line height of the font as baseline distance with a gap of at least StackDisplayStyleGapMin. The `PowerPoint` calibration does the same; the next two items describe the `Standard` calibration.
 - Rows: a math line is MathLeading + ascent + descent at the current size. Row-spacing rules give a baseline distance of at least 1, 1.5 or 2 lines (rules 0–2), exactly `rSp` twips (rule 3), or `rSp` half-lines (rule 4); rows never overlap (gap at least MathLeading).
-- Columns: the column gap is 1, 1.5 or 2 em (`cGpRule` 0–2), exactly `cGp` twips (3) or `cGp` half-ems (4); every column is at least `cSp` twips wide; cells align by their column's `mcJc`. Equation-array rows align their alignment points on one x position. `baseJc` puts the array's baseline at the first row, the axis-centred middle, or the last row.
+- Columns: the column gap is 1, 1.5 or 2 em (`cGpRule` 0–2), exactly `cGp` twips (3) or `cGp` half-ems (4); every column is at least `cSp` twips wide; cells align by their column's `mcJc`. Equation-array rows align their alignment points (`&` in the text) on one x position; PowerPoint ignores `m:aln` there. `baseJc` puts the array's baseline at the first row, the axis-centred middle, or the last row.
 - Boxes draw nothing; `opEmu` makes the box an Op atom for spacing; `noBreak` forbids breaks inside; `diff` inserts a thin space before the box when it follows an Ord; `brk` forces a break before the box (P2); `aln` is an alignment point.
 - Phantoms with `show` off draw nothing but keep their metrics; `zeroWid`, `zeroAsc` and `zeroDesc` set the corresponding metric to zero; `transp` makes the phantom transparent for spacing (P2).
 - Border boxes draw rules of OverbarRuleThickness on the unhidden sides with 3 mu padding; horizontal and vertical strikes pass through the centre, diagonal strikes join the corners.
@@ -675,16 +679,23 @@ When `m:sty` is absent, Latin letters and lower-case Greek letters render in mat
 
 1. Compute the target: vertical size = height + depth of the content, symmetric around the axis for `centered` delimiters (2 × max(height − axis, depth + axis)), exact for `match`; horizontal size = the base width.
 2. Use the base glyph or the first `MathGlyphVariantRecord` whose advance reaches the target.
-3. Otherwise build the `GlyphAssembly`: choose the smallest number of extender repetitions whose assembled size, with connector overlaps between `MinConnectorOverlap` and the parts' connector lengths, reaches the target, and spread the overlap evenly.
+3. Otherwise build the `GlyphAssembly`: choose the smallest number of extender repetitions whose assembled size, with connector overlaps between `MinConnectorOverlap` and the parts' connector lengths, reaches the target, and spread the overlap evenly. There are at most 1,000 repetitions; a larger target gets the largest assembly within that limit.
 4. Otherwise use the largest variant; in the degraded layout, synthesize the shape (section 6.7).
+
+PowerPoint chooses delimiters differently; the `PowerPoint` calibration follows what was measured with letters of 24 to 90 pt in delimiters of 24 pt (em is that of the delimiter):
+
+- When the height symmetric around the axis is at most 1.85 em (measured between 1.76 and 1.90), a glyph must reach that height less 0.155 em, and stands symmetric around the axis.
+- Higher content only needs its own height + depth less 0.155 em, and the axis divides the glyph in the proportion in which it divides the content.
+- A delimiter without a partner, such as the brace of cases, around more than plain letters needs 0.1 em more than the height + depth of the content.
+- An assembly is 0.1 em lower than the content and symmetric around the axis.
 
 #### 6.6.7 Display math and breaking
 
-A display zone is laid out at the available width of its paragraph and placed by its justification; `centerGroup` aligns the zones of one math paragraph at their left edges and centres the group. Inline zones are inline objects of [12]. Long display equations (P2) break before top-level Bin and Rel atoms with a greedy fit; continuation lines are indented by the wrap indent; manual breaks come from boxes with `brk` and from runs with `m:brk`, whose `alnAt` selects the alignment.
+A display zone is laid out at the available width of its paragraph and placed by its justification; `centerGroup` aligns the zones of one math paragraph at their left edges and centres the group. Inline zones are inline objects of [12]. Long display equations (P2) break before top-level Bin and Rel atoms with a greedy fit that prefers the last Rel on the line; as in PowerPoint, continuation lines start with the operator at the left edge and have the line spacing of text; manual breaks come from boxes with `brk` and from runs with `m:brk`, whose `alnAt` selects the alignment.
 
 ### 6.7 Fallback math fonts and degraded layout
 
-`FontOptions.MathFallbackFonts` defaults to: Cambria Math, STIX Two Math, Latin Modern Math, XITS Math, Libertinus Math, TeX Gyre Termes Math, TeX Gyre Pagella Math, Fira Math, Noto Sans Math, Asana Math. When none is available, the degraded layout uses the run's text font and these constants (em fractions, from the default TeX font parameters; θ is the font's underline thickness or 0.04 em; x is the x-height):
+`FontOptions.MathFallbackFonts` defaults to: Cambria Math, STIX Two Math, Latin Modern Math, XITS Math, Libertinus Math, TeX Gyre Termes Math, TeX Gyre Pagella Math, Fira Math, Noto Sans Math, Asana Math. When none is available, the degraded layout uses the run's text font, or a fallback font for text when that is missing too, and these constants (em fractions, from the default TeX font parameters; θ is the font's underline thickness or 0.04 em; x is the x-height):
 
 | Constant | Value |
 |---|---|
@@ -720,7 +731,7 @@ The rows come from the [MS-OI29500] entries of §22.1, which mostly describe Wor
 | 3 | Shapes with math are wrapped in `mc:AlternateContent`; an edited shape gets a picture fallback | SR-MTH-004 to SR-MTH-008 | confirmed (PowerPoint) |
 | 4 | Without `m:limLoc`, display math puts integral limits beside the operator and other n-ary limits under and over it; the element is not added on save ([MS-OI29500] `naryLim`, `intLim`) | Section 6.1 | confirmed (PowerPoint) |
 | 5 | Long display equations wrap inside the text box, before a binary operator, and continue at the left edge | FR-MTH-190 (P2); the model gets no break | confirmed (PowerPoint) |
-| 6 | Upper-case Greek letters are italic, not upright as first assumed | Kept as stored; the default of section 6.6.3 is decided by S19.21 | corrected (PowerPoint) |
+| 6 | Upper-case Greek letters are italic, not upright as first assumed | Kept as stored; drawn italic (section 6.6.3) | corrected (PowerPoint) |
 | 7 | Inline math puts n-ary limits beside the operator even with `m:limLoc` `undOvr` | Keep the declared value; layout follows PowerPoint | observed (PowerPoint) |
 | 8 | Without `m:pos`, bars and group characters are at the bottom (the standard says top for bars) | Default `bot` | confirmed (PowerPoint, `barPr`, `pos`) |
 | 9 | `m:noBreak` is on when absent; an operator emulator is a binary operator and never breaks | Default on | [MS-OI29500] `noBreak`, `opEmu` |
