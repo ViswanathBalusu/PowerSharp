@@ -40,7 +40,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.01.01 — End-to-end timing round-trip over the corpus
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: SR-ANI-001..005, SR-ANI-010..019, SR-ANI-060..070, TR-ANI-002
@@ -50,7 +50,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.01.02 — Model-built timing saves valid PowerPoint markup
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.01.01
 - Spec: FR-ANI-003, FR-ANI-073, SR-ANI-018, TR-ANI-003
@@ -60,7 +60,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.01.03 — Unknown timing content survives editing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.01.01
 - Spec: FR-ANI-009, SR-ANI-216
@@ -70,7 +70,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.01.04 — Timing model API review
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.01.02
 - Spec: IR-ANI-001..008, FR-ARC-091
@@ -93,7 +93,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.02.01 — Transition model types and option families
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ANI-300..304, FR-ANI-306, FR-ANI-307, FR-ANI-310..312
@@ -103,7 +103,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.02.02 — ECMA transition read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.02.01
 - Spec: SR-ANI-140..148
@@ -113,7 +113,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.02.03 — PowerPoint 2010 transition read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.02.02
 - Spec: SR-ANI-160..166
@@ -123,7 +123,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.02.04 — Preset (p15) and Morph (p159) transitions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.02.02
 - Spec: SR-ANI-180, SR-ANI-181, FR-ANI-311
@@ -133,7 +133,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.02.05 — Alternate content choice and fallback
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T20.02.03, T20.02.04
 - Spec: SR-ANI-190..195, FR-ANI-590, FR-ANI-591
@@ -143,7 +143,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.02.06 — Transition sounds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.02.02
 - Spec: SR-ANI-200, SR-ANI-201, FR-ANI-307
@@ -153,7 +153,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.02.07 — Effective transition and apply to all
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.02.01
 - Spec: FR-ANI-305, FR-ANI-308, FR-ANI-309
@@ -163,7 +163,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.02.08 — Confirm transition assumptions on team-created files
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T20.02.05
 - Spec: FR-ANI-305, FR-ANI-308, SR-ANI-160, SR-ANI-180, FR-ANI-590

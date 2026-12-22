@@ -331,7 +331,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.04.03 — Accessibility: PSL3810, PSL3812, PSL3813, PSL3814
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T38.04.01, S09.01, S13.01, S14.01
 - Spec: FR-AIX-050, FR-AIX-052
@@ -403,7 +403,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.01 — Options, budget fitting and profiles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S25.07
 - Spec: FR-AIX-170, FR-AIX-176
@@ -413,7 +413,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.02 — RenderForVision pipeline
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T38.05.01, S24.01
 - Spec: FR-AIX-060
@@ -423,7 +423,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.03 — Mark selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T38.05.02
 - Spec: FR-AIX-172
@@ -433,7 +433,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.04 — Badge placement and overlay
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T38.05.03, S03.02
 - Spec: FR-AIX-171
@@ -443,7 +443,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.05 — MarkMap
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T38.05.04
 - Spec: FR-AIX-060
@@ -453,7 +453,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.06 — Element crops
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T38.05.05
 - Spec: FR-AIX-173
@@ -463,7 +463,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.07 — Contact sheets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T38.05.02
 - Spec: FR-AIX-061, FR-AIX-174
@@ -473,7 +473,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.08 — Before/after diffs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T38.05.02, T38.06.02
 - Spec: FR-AIX-061, FR-AIX-175
@@ -483,7 +483,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.09 — MarkMap without marks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T38.05.05
 - Spec: FR-AIX-178
@@ -577,7 +577,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.07.02 — Layouts and placeholders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T38.07.01, S07.02
 - Spec: FR-AIX-020
@@ -587,7 +587,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.07.03 — Capacity estimates
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T38.07.02, S12.05
 - Spec: FR-AIX-120
@@ -597,7 +597,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.07.04 — Usage hints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T38.07.02
 - Spec: FR-AIX-121
