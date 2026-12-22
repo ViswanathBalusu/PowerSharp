@@ -1095,7 +1095,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.01 — Materialization pipeline and size buckets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-630, FR-IMG-632, FR-IMG-634, RR-IMG-020
@@ -1105,7 +1105,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.02 — Cache and concurrency
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T14.15.01
 - Spec: FR-IMG-631, FR-IMG-637
@@ -1115,7 +1115,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.03 — Alpha and bi-level effect kernels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T14.15.01
 - Spec: FR-IMG-633
@@ -1125,7 +1125,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.04 — Colour effect kernels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T14.15.01
 - Spec: FR-IMG-633
@@ -1135,7 +1135,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.05 — Blur and fill-overlay kernels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T14.15.01
 - Spec: FR-IMG-633..634
@@ -1145,7 +1145,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.06 — Placeholder, vector and animated images
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T14.15.02
 - Spec: FR-IMG-635..636, RR-IMG-021..023, RR-IMG-040..041, RR-IMG-043
@@ -1168,7 +1168,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.16.01 — ImageProcessingService and validation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: IR-IMG-007, FR-IMG-091
@@ -1178,7 +1178,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.16.02 — SVG fallback rendering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T14.16.01
 - Spec: FR-IMG-091..092, FR-IMG-095
@@ -1198,7 +1198,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.16.04 — Dominant colours
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P1
 - Depends on: T14.16.01
@@ -1222,7 +1222,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.17.01 — Required-size computation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-130..131
@@ -1232,7 +1232,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.17.02 — Deleting cropped areas
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T14.17.01
 - Spec: FR-IMG-133..134
@@ -1242,7 +1242,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.17.03 — Recompression rules and cstate
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T14.17.02
 - Spec: FR-IMG-134..135, FR-IMG-077
@@ -1252,7 +1252,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.17.04 — CompressImages API and save-time path
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T14.17.03
 - Spec: FR-IMG-130, FR-IMG-132, FR-IMG-136
