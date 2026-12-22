@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setSmartArtNodePicture/1.0/setSmartArtNodePicture.schema.json",
+  "title": "setSmartArtNodePicture",
+  "description": "The SmartArt operation setSmartArtNodePicture: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setSmartArtNodePicture",
+      "target": "slide:256/shape:2/node:4",
+      "image": {
+        "path": "person.png"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setSmartArtNodePicture",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "image": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "svg": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "image"
+  ]
+}

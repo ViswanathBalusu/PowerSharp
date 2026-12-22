@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using PowerSharp.Animation;
 using PowerSharp.Formats.Pptx.Animation;
 using PowerSharp.Formatting;
 using PowerSharp.Themes;
@@ -65,10 +64,6 @@ internal static class PageCloner
     private static void CopyPage(SlideBase source, SlideBase copy, DrawingGuideCollection guides, DrawingGuideCollection copyGuides)
     {
         Presentation presentation = source.HomePresentation;
-        if (TimingOf(source) is { HasRoot: true })
-        {
-            throw new InvalidOperationException("Cannot copy " + source.DiagnosticName + ": copying a page with animations is not supported yet.");
-        }
 
         copy.Name = source.Name;
         foreach (DrawingGuide guide in guides)
@@ -156,10 +151,6 @@ internal static class PageCloner
         }
     }
 
-    private static SlideTiming? TimingOf(SlideBase page)
-    {
-        return page is SlideLayout layout ? layout.Timing : (page as SlideMaster)?.Timing;
-    }
 
     // What a part refers to by relationship is carried by whoever knows it, as when a shape moves to another page.
     private static string MapRelationship(SlideBase source, SlideBase copy, string id)

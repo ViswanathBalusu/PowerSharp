@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Tables;
@@ -219,6 +220,10 @@ internal sealed class ShapeImporter
                     model.SetImported(Target.Blobs.Add(content), model.Poster is { } poster ? (PictureFill)Images.Map(poster) : null);
                 }
 
+                break;
+            case ChartFrame { ChartIfRead: { } chart }:
+                // The parts of the source belong to its package; the copy has its own beside the kept graphic data.
+                chart.Parts = null;
                 break;
             case SmartArtFrame { Diagram: { } diagram }:
                 MapDiagram(diagram);

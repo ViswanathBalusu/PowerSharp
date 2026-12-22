@@ -98,7 +98,7 @@ internal static class CycleAlgorithm
             placed[i] = placed[i].Move(moveX, moveY);
         }
 
-        ConnectorAlgorithm.Add(pass, item, placed, isRing: Math.Abs(span) >= 360);
+        ConnectorAlgorithm.Add(pass, item, placed, isRing: true, (moveX, moveY));
         return new LayoutBlock(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed) { Fits = fits };
     }
 

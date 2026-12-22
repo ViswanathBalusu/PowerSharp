@@ -51,7 +51,7 @@ public sealed class ChartSpaceModelTests
     public void Frame_ReadsItsChartOnceAndWithoutAChange()
     {
         int reads = 0;
-        var frame = new ChartFrame("u", ChartKind.Classic, () =>
+        var frame = new ChartFrame("u", ChartKind.Classic, _ =>
         {
             reads++;
             return new Chart();

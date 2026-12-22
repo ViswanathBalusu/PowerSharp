@@ -67,6 +67,7 @@ internal sealed class PageShapeWriters
         static writers => writers._read.Ole.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.Models.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical, writers._cloned),
         static writers => writers._read.SmartArt.RegisterWriter(writers.Seams, writers._isCanonical),
+        static writers => writers._read.Charts.RegisterWriter(writers.Seams, writers._isCanonical),
     ];
 
     private readonly IBlipWriteHost _part;
@@ -131,8 +132,14 @@ internal sealed class PageShapeWriters
     /// <summary>Gets what gives the text that is written for a field of the page, or <see langword="null"/> for the cached text of the model.</summary>
     public Func<TextField, string>? FieldText { get; init; }
 
+    /// <summary>Gets the writer of the fallbacks of extended charts, which the save options configure.</summary>
+    public Charts.ChartExFallbackWriter ChartFallbacks => _read.Charts.Writer!.Fallback;
+
     // What writes the parts of the diagrams, or null for a write that has no parts.
     public SmartArtPartTracker.Page? Diagrams { get; init; }
+
+    // What writes the parts of the charts, or null for a write that has no parts.
+    public Charts.ChartPartSaver.Page? Charts { get; init; }
 
     // SR-IMG-008: the frame that a placeholder has without a transform of its own, which is the one of its placeholder on the layout or, without one, on the master.
     private static ShapeFrame? GetInheritedFrame(Shape shape)
@@ -197,6 +204,7 @@ internal sealed class PageShapeWriters
             InkShape ink => WriteInkPart(ink, home, tree, map),
             OleObjectFrame ole => WriteOlePart(ole, home, map),
             SmartArtFrame diagram => WriteDiagramParts(diagram, home, map),
+            PowerSharp.Charts.ChartFrame chart when Charts is not null => Charts.Write(chart, home?.Charts, _read.Charts, map),
             MediaFrame media => WriteMedia(media, home, map),
             _ => map,
         };
@@ -391,6 +399,7 @@ internal sealed class PageShapeWriters
             _owner._read.Ole.Plan(session.Emitter, tree);
             _owner._read.Models.Plan(session.Emitter, tree);
             _owner._read.SmartArt.Plan(session.Emitter, tree);
+            _owner._read.Charts.Plan(session.Emitter, tree);
             if (_owner is { _source: { } source, _cloned: { } cloned })
             {
                 source.Ole.PlanVmlForms(session.Writer.Scope, tree, cloned, source.IsClone);

@@ -164,6 +164,11 @@ namespace PowerSharp.Media
                     _ = used.Add(start.Audio);
                 }
 
+                if (Formats.Pptx.Animation.PageAnimationMapper.TimingOf(page) is { } timing)
+                {
+                    used.UnionWith(Formats.Pptx.Animation.TimingReader.SoundsOf(timing));
+                }
+
                 foreach (Shape shape in page.Shapes.Descendants())
                 {
                     if (shape is IMediaUser user)

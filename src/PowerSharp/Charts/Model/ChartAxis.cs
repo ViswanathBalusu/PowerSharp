@@ -48,7 +48,7 @@ public sealed class ChartAxis : ChartElement
     }
 
     /// <summary>Gets the ID, which is unique in the chart (<c>c:axId</c>).</summary>
-    public uint Id { get; }
+    public uint Id { get; private set; }
 
     /// <summary>Gets the kind; <see cref="SetCategoryKind"/> changes it between categories and dates.</summary>
     public AxisKind Kind => _kind;
@@ -146,13 +146,13 @@ public sealed class ChartAxis : ChartElement
     public ChartElementFormat Format => Part(ref _format, static () => new ChartElementFormat());
 
     /// <summary>Gets the text format of the labels.</summary>
-    public ChartTextFormat TextFormat => Part(ref _textFormat, static () => new ChartTextFormat());
+    public ChartTextFormat TextFormat => Part(ref _textFormat, ChartTextFormat.ForAxis);
 
     /// <summary>Gets or sets the rotation of the labels, from -90 to 90 degrees, or <see langword="null"/> when it is automatic.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The angle is out of range.</exception>
     public Angle? TickLabelRotation
     {
-        get => TextFormat.Body.Rotation;
+        get => TextFormat.Body.Rotation is { } rotation && rotation != ChartTextFormat.AutomaticRotation ? rotation : null;
         set
         {
             if (value is { } angle && (angle < Angle.FromDegrees(-90) || angle > Angle.FromDegrees(90)))
@@ -160,7 +160,11 @@ public sealed class ChartAxis : ChartElement
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The rotation of tick labels must be from -90 to 90 degrees.");
             }
 
-            TextFormat.Body.Rotation = value;
+            // An automatic rotation keeps the form that it has: none, or the value that Office writes for it.
+            if (value != TickLabelRotation)
+            {
+                TextFormat.Body.Rotation = value ?? ChartTextFormat.AutomaticRotation;
+            }
         }
     }
 
@@ -387,6 +391,13 @@ public sealed class ChartAxis : ChartElement
         }
 
         _ = ModelProperty.Set(this, ref _kind, kind);
+    }
+
+    /// <summary>Sets the ID while the axis is read.</summary>
+    /// <param name="id">The ID.</param>
+    internal void LoadId(uint id)
+    {
+        Id = id;
     }
 
     internal void LoadGridlines(ChartLines? major, ChartLines? minor)

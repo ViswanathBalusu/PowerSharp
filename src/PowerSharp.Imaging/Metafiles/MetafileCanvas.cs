@@ -23,8 +23,10 @@ internal sealed class MetafileCanvas
     private readonly int _baseDepth;
     private ClipRegion _open = ClipRegion.Unbounded;
 
-    internal MetafileCanvas(MetafileSession session, DisplayListBuilder builder, in Matrix3x2 deviceToUser, MetafileImages? images = null)
+    internal MetafileCanvas(MetafileSession session, DisplayListBuilder builder, in Matrix3x2 deviceToUser, Vector2 pixel, MetafileImages? images = null)
     {
+        Vector2 cell = pixel / new Vector2(MathF.Sqrt((deviceToUser.M11 * deviceToUser.M11) + (deviceToUser.M12 * deviceToUser.M12)), MathF.Sqrt((deviceToUser.M21 * deviceToUser.M21) + (deviceToUser.M22 * deviceToUser.M22)));
+        PixelCell = cell.X > 0 && cell.Y > 0 && float.IsFinite(cell.X) && float.IsFinite(cell.Y) ? cell : Vector2.One;
         Session = session;
         Builder = builder;
         Images = images ?? new MetafileImages(session, builder);
@@ -38,6 +40,15 @@ internal sealed class MetafileCanvas
     internal DisplayListBuilder Builder { get; }
 
     internal MetafileImages Images { get; }
+
+    /// <summary>Gets or sets a value that tells whether the file is drawn as GDI does (<see cref="DrawingStyle"/>).</summary>
+    internal bool DrawsLikeGdi { get; set; }
+
+    /// <summary>Gets the size of a pixel of the output in device units (<see cref="MetafileOptions.PixelSize"/>).</summary>
+    internal Vector2 PixelCell { get; }
+
+    /// <summary>Gets the mean size of a pixel of the output in device units, for the dashes of lines that are one pixel wide.</summary>
+    internal float PixelLength => MathF.Sqrt(PixelCell.X * PixelCell.Y);
 
     /// <summary>Gets a color as an opaque or translucent paint color from 0xBBGGRR.</summary>
     internal static ColorF ToColor(uint colorRef, float alpha = 1f)

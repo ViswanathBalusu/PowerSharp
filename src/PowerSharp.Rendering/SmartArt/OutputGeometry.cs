@@ -11,9 +11,6 @@ namespace PowerSharp.Rendering.SmartArt;
 /// <summary>Gets the geometry of an output shape from <c>dgm:shape</c> (FR-SMA-181).</summary>
 internal static class OutputGeometry
 {
-    // The proportions of the arrow that PowerPoint draws for a connector with an area.
-    private static readonly double[] s_arrow = [0.6, 0.5];
-
     private const double AdjustUnits = 100_000;
 
     /// <summary>Gets the geometry, or <see langword="null"/> for an item without a shape.</summary>
@@ -28,9 +25,8 @@ internal static class OutputGeometry
 
         if (shape.Type == "conn")
         {
-            LayoutItem connector = item.Algorithm == AlgorithmType.Connector || item.Parent is null ? item : item.Parent;
-            bool isLine = connector.Parameters.GetEnum(ParameterId.ConnectorDimension, DiagramConnectorDimension.TwoDimensional) == DiagramConnectorDimension.OneDimensional;
-            return isLine ? PresetGeometry.Create(PresetShape.Line) : Adjust(PresetGeometry.Create(PresetShape.RightArrow), s_arrow);
+            // A connector gets its geometry from its route; another item with this type has none.
+            return PresetGeometry.Create(PresetShape.Rectangle);
         }
 
         PresetGeometry geometry = PresetShapeTokens.TryParse(shape.Type, out PresetShape preset) ? PresetGeometry.Create(preset) : PresetGeometry.Create(PresetShape.Rectangle);
@@ -57,7 +53,8 @@ internal static class OutputGeometry
         return shape.Type is "none" or "conn" || PresetShapeTokens.TryParse(shape.Type, out _);
     }
 
-    private static PresetGeometry Adjust(PresetGeometry geometry, IReadOnlyList<double> values)
+    /// <summary>Sets the first adjustments, which are fractions.</summary>
+    internal static PresetGeometry Adjust(PresetGeometry geometry, IReadOnlyList<double> values)
     {
         IReadOnlyList<AdjustmentInfo> known = geometry.DescribeAdjustments();
         for (int i = 0; i < values.Count && i < known.Count; i++)

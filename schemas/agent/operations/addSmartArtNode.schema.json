@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addSmartArtNode/1.0/addSmartArtNode.schema.json",
+  "title": "addSmartArtNode",
+  "description": "The SmartArt operation addSmartArtNode: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addSmartArtNode",
+      "target": "slide:256/shape:2",
+      "text": "Review"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addSmartArtNode",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "position": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "isAssistant": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "children": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "isAssistant": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "children": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/properties/children/items"
+            }
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

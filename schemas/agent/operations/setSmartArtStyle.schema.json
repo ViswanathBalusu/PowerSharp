@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setSmartArtStyle/1.0/setSmartArtStyle.schema.json",
+  "title": "setSmartArtStyle",
+  "description": "The SmartArt operation setSmartArtStyle: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setSmartArtStyle",
+      "target": "slide:256/shape:2",
+      "colorStyle": "DarkFill"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setSmartArtStyle",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "colorStyle": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "quickStyle": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

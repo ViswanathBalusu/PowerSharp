@@ -3,25 +3,38 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.Rendering.SmartArt.Algorithms;
 
+/// <summary>A shape that a connector can end at.</summary>
+/// <param name="Box">Its place.</param>
+/// <param name="Item">The item, whose shape decides where its outline is.</param>
+internal readonly record struct ConnectorTarget(BlockBounds Box, LayoutItem Item);
+
 /// <summary>
-/// The straight connectors of <c>conn</c>: an arrow or a line between two neighbors, with the paddings of its constraints. Bends, curves and arrowheads
-/// (FR-SMA-177) follow with T18.21.01; until then every connector is straight.
+/// The algorithm <c>conn</c> (FR-SMA-177): a line, an arrow or another shape between two neighbors. It finds the shapes and the points at them;
+/// <see cref="ConnectorRouting"/> draws the way between the points.
 /// </summary>
 internal static class ConnectorAlgorithm
 {
-    // PowerPoint draws a connector without a height this thick, in millimeters.
-    private const double LeastThickness = 0.1;
+    // Parts of the height that an arrow has without constraints of its own.
+    private const double DefaultStem = 0.6;
+    private const double DefaultHeadWidth = 0.5;
+
+    private const double DefaultBendDistance = 0.5;
+
+    // Boxes that overlap by less, in millimeters, still count as side by side.
+    private const double SmallOverlap = 2.54;
 
     /// <summary>Adds the connectors of a container whose other children are placed.</summary>
     /// <param name="pass">The layout.</param>
     /// <param name="item">The container.</param>
     /// <param name="placed">The other children; the connectors are added in the order of the presentation tree.</param>
     /// <param name="isRing">Whether the last child is a neighbor of the first.</param>
-    internal static void Add(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing)
+    /// <param name="center">The center of the circle that the children are on.</param>
+    internal static void Add(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing, (double X, double Y)? center = null)
     {
         if (!item.Children.Any(static child => child.Algorithm == AlgorithmType.Connector))
         {
@@ -38,81 +51,197 @@ internal static class ConnectorAlgorithm
             }
             else if (child.Algorithm == AlgorithmType.Connector)
             {
-                double width = pass.Solver.Get(child, ConstraintType.Width);
-                placed.Add(new PlacedBlock(pass.Arrange(child, new LayoutSlot(width, HeightOf(pass, child, width), width, 0, Probe: true)), 0, 0));
+                placed.Add(Nothing(child));
             }
         }
 
-        Connect(pass, item, placed, isRing);
+        Connect(pass, item, placed, isRing, center);
     }
 
-    /// <summary>Puts the connectors, which only have their size so far, between their neighbors.</summary>
-    internal static void Connect(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing)
+    /// <summary>Puts the connectors, which have the places that a shape there would have, between their neighbors.</summary>
+    internal static void Connect(LayoutPass pass, LayoutItem item, List<PlacedBlock> placed, bool isRing, (double X, double Y)? center = null)
     {
-        for (int i = 0; i < placed.Count; i++)
+        PlacedBlock[] before = [.. placed];
+
+        // PowerPoint connects what shows data and has a shape; connectors count themselves.
+        int[] stops = [.. Enumerable.Range(0, before.Length).Where(i => before[i].Block.Item.Instance is { HasShape: true, PresentationOf.Count: > 0 })];
+        for (int i = 0; i < before.Length; i++)
         {
-            LayoutItem connector = placed[i].Block.Item;
+            LayoutItem connector = before[i].Block.Item;
             if (connector.Algorithm != AlgorithmType.Connector)
             {
                 continue;
             }
 
-            PlacedBlock? from = Neighbor(placed, i, -1, isRing);
-            PlacedBlock? to = Neighbor(placed, i, 1, isRing);
-            placed[i] = from is null || to is null || from == to
-                ? new PlacedBlock(new LayoutBlock(connector, 0, 0, 0, 0), from?.CenterX ?? 0, from?.CenterY ?? 0)
-                : Connect(pass, connector, placed[i].Block.Height, Locate(from, Name(connector, ParameterId.SourceNode)), Locate(to, Name(connector, ParameterId.DestinationNode)));
+            int at = Array.IndexOf(stops, i);
+            if (at < 0)
+            {
+                placed[i] = Nothing(connector);
+                continue;
+            }
+
+            ConnectorTarget from = Target(before[stops[at > 0 ? at - 1 : isRing ? stops.Length - 1 : 0]]);
+            ConnectorTarget to = Target(before[stops[at + 1 < stops.Length ? at + 1 : 0]]);
+            if (FindParentAndChild(item, before, connector) is { } family)
+            {
+                (from, to) = family;
+            }
+
+            from = FindNamed(connector, ParameterId.SourceNode, before, i, -1, isRing) ?? from;
+            to = FindNamed(connector, ParameterId.DestinationNode, before, i, 1, isRing) ?? to;
+            // Heights that follow the width of the connector follow the width that the container left it.
+            (double width, double height) = (connector.GivenWidth, connector.GivenHeight);
+            pass.Solver.Give(connector, before[i].Block.Width > 0 ? before[i].Block.Width : width, height);
+            placed[i] = Connect(pass, connector, from, to, center: center);
+            pass.Solver.Give(connector, width, height);
         }
     }
 
-    private static PlacedBlock Connect(LayoutPass pass, LayoutItem connector, double height, BlockBounds from, BlockBounds to)
+    // A connector for the transition from a parent goes from the shape of the parent to that of the child.
+    private static (ConnectorTarget From, ConnectorTarget To)? FindParentAndChild(LayoutItem item, PlacedBlock[] placed, LayoutItem connector)
     {
-        (double x1, double y1) = Site(connector, ParameterId.BeginPoints, from, to);
-        (double x2, double y2) = Site(connector, ParameterId.EndPoints, to, from);
-        double distance = Math.Sqrt(((x2 - x1) * (x2 - x1)) + ((y2 - y1) * (y2 - y1)));
-        double angle = double.Atan2Pi(y2 - y1, x2 - x1) * 180;
+        if (connector.Instance.PresentationOf[0] is not { Type: PointType.ParentTransition, OwningConnection.Destination: { } child } || Find(child.ModelId) is not { } to)
+        {
+            return null;
+        }
+
+        // A child of the document has no such shape; PowerPoint starts at the container.
+        ConnectorTarget? from = child.IsNode && child.Node.ParentNode is { } parent ? Find(parent.ModelId) : null;
+        return (from ?? new ConnectorTarget(new BlockBounds(0, 0, item.GivenWidth, item.GivenHeight), item), to);
+
+        ConnectorTarget? Find(string modelId)
+        {
+            foreach (PlacedBlock block in placed)
+            {
+                if (block.Block.Item is { Algorithm: not AlgorithmType.Connector, Instance: { HasShape: true, PresentationOf: [var first, ..] } } && first.ModelId == modelId)
+                {
+                    return Target(block);
+                }
+            }
+
+            return null;
+        }
+    }
+
+    private static ConnectorTarget? FindNamed(LayoutItem connector, ParameterId id, PlacedBlock[] placed, int index, int step, bool isRing)
+    {
+        return Name(connector, id) is { } name && Neighbor(placed, index, step, isRing) is { } neighbor ? Find(neighbor, name) : null;
+    }
+
+    private static ConnectorTarget Target(PlacedBlock block)
+    {
+        return new ConnectorTarget(BlockBounds.Of([block]), block.Block.Item);
+    }
+    /// <summary>Puts one connector between two shapes.</summary>
+    /// <param name="pass">The layout.</param>
+    /// <param name="connector">The connector.</param>
+    /// <param name="from">The shape at its begin.</param>
+    /// <param name="to">The shape at its end.</param>
+    /// <param name="scale">How much a hierarchy shrank; only constraints with <c>op="equ"</c> shrink with it.</param>
+    /// <param name="center">The center of the circle that the shapes are on.</param>
+    internal static PlacedBlock Connect(LayoutPass pass, LayoutItem connector, ConnectorTarget from, ConnectorTarget to, double scale = 1, (double X, double Y)? center = null)
+    {
+        (ConnectorPoint begin, ConnectorPoint end) = FindPoints(connector, from, to, center);
+        double distance = ConnectorRouting.Distance(begin, end);
         pass.Solver.Connection = (connector, distance);
         pass.Solver.Store.Forget();
-        double begin = pass.Solver.Get(connector, ConstraintType.BeginPadding);
-        double end = pass.Solver.Get(connector, ConstraintType.EndPadding);
+        double beginPadding = Get(ConstraintType.BeginPadding);
+        double endPadding = Get(ConstraintType.EndPadding);
+        double height = Math.Max(0, Get(ConstraintType.Height));
+        double bend = Get(ConstraintType.BendDistance, distance * DefaultBendDistance);
+        ShapeElement? shape = connector.Instance.Shape;
+        var look = new ConnectorLook(
+            connector.Parameters.GetEnum(ParameterId.ConnectorRouting, DiagramConnectorRouting.Straight),
+            connector.Parameters.GetEnum(ParameterId.ConnectorDimension, DiagramConnectorDimension.TwoDimensional),
+            shape is not null && PresetShapeTokens.TryParse(shape.Type, out PresetShape preset) ? preset : null,
+            HasArrow(connector, ParameterId.BeginArrowheadStyle),
+            HasArrow(connector, ParameterId.EndArrowheadStyle),
+            height,
+            Get(ConstraintType.StemThickness, height * DefaultStem),
+            Get(ConstraintType.ArrowheadWidth, height * DefaultHeadWidth),
+            Get(ConstraintType.ArrowheadHeight, height),
+            connector.Parameters.GetEnum(ParameterId.BendPoint, DiagramBendPoint.Default),
+            bend);
         pass.Solver.Connection = null;
         pass.Solver.Store.Forget();
-        double length = Math.Max(0, distance - begin - end);
-        double part = distance > 0 ? (begin + (length / 2)) / distance : 0;
-        double centerX = x1 + ((x2 - x1) * part);
-        double centerY = y1 + ((y2 - y1) * part);
-        bool isLine = connector.Parameters.GetEnum(ParameterId.ConnectorDimension, DiagramConnectorDimension.TwoDimensional) == DiagramConnectorDimension.OneDimensional;
-        double thickness = isLine ? 0 : Math.Max(LeastThickness, height);
-        var block = new LayoutBlock(connector, 0, 0, length, thickness, pass.ArrangeInside(connector, length, thickness));
-        return new PlacedBlock(block, centerX - (length / 2), centerY - (thickness / 2)) { Rotation = angle < 0 ? angle + 360 : angle };
+        ConnectorRoute route = ConnectorRouting.Route(look, begin, end, beginPadding, endPadding);
+        var block = new LayoutBlock(connector, 0, 0, route.Width, route.Height, pass.ArrangeInside(connector, route.Width, route.Height)) { Geometry = route.Geometry };
+        return new PlacedBlock(block, route.CenterX - (route.Width / 2), route.CenterY - (route.Height / 2)) { Rotation = route.Rotation };
+
+        double Get(ConstraintType type, double? otherwise = null)
+        {
+            if (otherwise is { } value && !pass.Solver.IsSet(connector, type))
+            {
+                return value;
+            }
+
+            double own = pass.Solver.Get(connector, type);
+            return scale != 1 && pass.Solver.Store.FindAssignment(connector, type)?.Constraint.Operator == BoolOperator.Equal ? own * scale : own;
+        }
     }
 
-    private static double HeightOf(LayoutPass pass, LayoutItem connector, double width)
+    /// <summary>Whether a line has an arrowhead at an end; without the parameter it has one at its end only.</summary>
+    internal static bool HasArrow(LayoutItem connector, ParameterId end)
     {
-        pass.Solver.Give(connector, width, double.NaN);
-        double height = pass.Solver.Get(connector, ConstraintType.Height);
-        pass.Solver.Give(connector, double.NaN, double.NaN);
-        return height;
+        return connector.Parameters.GetEnum(end, DiagramArrowheadStyle.Automatic) switch
+        {
+            DiagramArrowheadStyle.Arrow => true,
+            DiagramArrowheadStyle.NoArrow => false,
+            _ => end == ParameterId.EndArrowheadStyle,
+        };
     }
 
-    private static string? Name(LayoutItem connector, ParameterId id)
+    /// <summary>Makes a connector without a size, as one that connects nothing.</summary>
+    internal static PlacedBlock Nothing(LayoutItem connector, double x = 0, double y = 0)
+    {
+        return new PlacedBlock(new LayoutBlock(connector, 0, 0, 0, 0), x, y);
+    }
+
+    internal static string? Name(LayoutItem connector, ParameterId id)
     {
         return connector.Parameters.TryGetValue(id, out string? name) ? name : null;
     }
 
-    private static PlacedBlock? Neighbor(List<PlacedBlock> placed, int index, int step, bool isRing)
+    /// <summary>Finds the item with a name in a placed block.</summary>
+    internal static ConnectorTarget? Find(PlacedBlock neighbor, string? name)
     {
-        for (int i = 1; i < placed.Count; i++)
+        if (string.IsNullOrEmpty(name))
+        {
+            return null;
+        }
+
+        var pending = new Stack<(PlacedBlock Block, double X, double Y)>();
+        pending.Push((neighbor, 0, 0));
+        while (pending.TryPop(out (PlacedBlock Block, double X, double Y) next))
+        {
+            PlacedBlock block = next.Block.Move(next.X, next.Y);
+            if (string.Equals(block.Block.Item.Name, name, StringComparison.Ordinal))
+            {
+                return new ConnectorTarget(BlockBounds.Of([block]), block.Block.Item);
+            }
+
+            for (int i = block.Block.Children.Count - 1; i >= 0; i--)
+            {
+                pending.Push((block.Block.Children[i], block.X, block.Y));
+            }
+        }
+
+        return null;
+    }
+
+    private static PlacedBlock? Neighbor(PlacedBlock[] placed, int index, int step, bool isRing)
+    {
+        for (int i = 1; i < placed.Length; i++)
         {
             int at = index + (i * step);
-            if (at < 0 || at >= placed.Count)
+            if (at < 0 || at >= placed.Length)
             {
                 if (!isRing)
                 {
                     return null;
                 }
 
-                at = ((at % placed.Count) + placed.Count) % placed.Count;
+                at = ((at % placed.Length) + placed.Length) % placed.Length;
             }
 
             if (!SpaceAlgorithm.IsGap(placed[at].Block.Item))
@@ -124,63 +253,139 @@ internal static class ConnectorAlgorithm
         return null;
     }
 
-    // The place of the named item in a neighbor, or of the neighbor itself.
-    private static BlockBounds Locate(PlacedBlock neighbor, string? name)
+    // Of the points that the parameters list, the two that are nearest to each other.
+    private static (ConnectorPoint Begin, ConnectorPoint End) FindPoints(LayoutItem connector, ConnectorTarget from, ConnectorTarget to, (double X, double Y)? center)
     {
-        if (!string.IsNullOrEmpty(name))
+        (ConnectorPoint, ConnectorPoint) nearest = default;
+        double least = double.PositiveInfinity;
+        foreach (ConnectorPoint begin in Points(connector, ParameterId.BeginPoints, from, to, center))
         {
-            var pending = new Stack<(PlacedBlock Block, double X, double Y)>();
-            pending.Push((neighbor, 0, 0));
-            while (pending.TryPop(out (PlacedBlock Block, double X, double Y) next))
+            foreach (ConnectorPoint end in Points(connector, ParameterId.EndPoints, to, from, center))
             {
-                PlacedBlock block = next.Block.Move(next.X, next.Y);
-                if (string.Equals(block.Block.Item.Name, name, StringComparison.Ordinal))
+                double distance = ConnectorRouting.Distance(begin, end);
+                if (distance < least - LayoutPass.Tolerance)
                 {
-                    return BlockBounds.Of([block]);
-                }
-
-                for (int i = block.Block.Children.Count - 1; i >= 0; i--)
-                {
-                    pending.Push((block.Block.Children[i], block.X, block.Y));
+                    (nearest, least) = ((begin, end), distance);
                 }
             }
         }
 
-        return BlockBounds.Of([neighbor]);
+        return nearest;
     }
 
-    private static (double X, double Y) Site(LayoutItem connector, ParameterId id, BlockBounds from, BlockBounds to)
+    private static IEnumerable<ConnectorPoint> Points(LayoutItem connector, ParameterId id, ConnectorTarget from, ConnectorTarget to, (double X, double Y)? center)
     {
-        double centerX = (from.Left + from.Right) / 2;
-        double centerY = (from.Top + from.Bottom) / 2;
         IReadOnlyList<DiagramConnectorPoint> points = connector.Parameters.GetConnectorPoints(id);
-        switch (points.Count == 0 ? DiagramConnectorPoint.Automatic : points[0])
+        if (points.Count == 0)
         {
-            case DiagramConnectorPoint.Center:
-                return (centerX, centerY);
-            case DiagramConnectorPoint.BottomCenter:
-                return (centerX, from.Bottom);
-            case DiagramConnectorPoint.TopCenter:
-                return (centerX, from.Top);
-            case DiagramConnectorPoint.MiddleLeft:
-                return (from.Left, centerY);
-            case DiagramConnectorPoint.MiddleRight:
-                return (from.Right, centerY);
-            case DiagramConnectorPoint.BottomLeft:
-                return (from.Left, from.Bottom);
-            case DiagramConnectorPoint.BottomRight:
-                return (from.Right, from.Bottom);
-            case DiagramConnectorPoint.TopLeft:
-                return (from.Left, from.Top);
-            case DiagramConnectorPoint.TopRight:
-                return (from.Right, from.Top);
+            yield return id == ParameterId.BeginPoints ? Facing(from.Box, to.Box).Begin : Facing(to.Box, from.Box).End;
         }
 
-        // Where the line between the centers leaves the box.
-        double x = ((to.Left + to.Right) / 2) - centerX;
-        double y = ((to.Top + to.Bottom) / 2) - centerY;
-        double part = Math.Min(x == 0 ? 1 : from.Width / 2 / Math.Abs(x), y == 0 ? 1 : from.Height / 2 / Math.Abs(y));
-        part = Math.Min(1, part);
-        return (centerX + (x * part), centerY + (y * part));
+        BlockBounds box = from.Box;
+        double centerX = (box.Left + box.Right) / 2;
+        double centerY = (box.Top + box.Bottom) / 2;
+        foreach (DiagramConnectorPoint point in points)
+        {
+            yield return point switch
+            {
+                DiagramConnectorPoint.Center => new ConnectorPoint(centerX, centerY),
+                DiagramConnectorPoint.BottomCenter => new ConnectorPoint(centerX, box.Bottom, ConnectorSide.Bottom),
+                DiagramConnectorPoint.TopCenter => new ConnectorPoint(centerX, box.Top, ConnectorSide.Top),
+                DiagramConnectorPoint.MiddleLeft => new ConnectorPoint(box.Left, centerY, ConnectorSide.Left),
+                DiagramConnectorPoint.MiddleRight => new ConnectorPoint(box.Right, centerY, ConnectorSide.Right),
+                DiagramConnectorPoint.BottomLeft => new ConnectorPoint(box.Left, box.Bottom),
+                DiagramConnectorPoint.BottomRight => new ConnectorPoint(box.Right, box.Bottom),
+                DiagramConnectorPoint.TopLeft => new ConnectorPoint(box.Left, box.Top),
+                DiagramConnectorPoint.TopRight => new ConnectorPoint(box.Right, box.Top),
+                DiagramConnectorPoint.Radial when center is { } middle => OnCircle(from, to, middle),
+                _ => Outline(from, ((to.Box.Left + to.Box.Right) / 2) - centerX, ((to.Box.Top + to.Box.Bottom) / 2) - centerY),
+            };
+        }
+    }
+
+    // What PowerPoint takes without parameters: left and right when the boxes stand side by side; else the side of one and the top or bottom of the other when
+    // one middle is beyond the edge of the other box; else top and bottom.
+    private static (ConnectorPoint Begin, ConnectorPoint End) Facing(BlockBounds from, BlockBounds to)
+    {
+        (double fromX, double fromY) = ((from.Left + from.Right) / 2, (from.Top + from.Bottom) / 2);
+        (double toX, double toY) = ((to.Left + to.Right) / 2, (to.Top + to.Bottom) / 2);
+        bool isRight = toX >= fromX;
+        bool isBelow = toY >= fromY;
+        ConnectorPoint fromSide = isRight ? new(from.Right, fromY, ConnectorSide.Right) : new(from.Left, fromY, ConnectorSide.Left);
+        ConnectorPoint toSide = isRight ? new(to.Left, toY, ConnectorSide.Left) : new(to.Right, toY, ConnectorSide.Right);
+        ConnectorPoint fromEdge = isBelow ? new(fromX, from.Bottom, ConnectorSide.Bottom) : new(fromX, from.Top, ConnectorSide.Top);
+        ConnectorPoint toEdge = isBelow ? new(toX, to.Top, ConnectorSide.Top) : new(toX, to.Bottom, ConnectorSide.Bottom);
+        if (from == to)
+        {
+            return (new(fromX, from.Bottom), new(fromX, from.Bottom));
+        }
+
+        if (from.Left <= to.Left && from.Right >= to.Right && from.Top <= to.Top && from.Bottom >= to.Bottom)
+        {
+            return (new(to.Left, toY), new(to.Left, toY));
+        }
+
+        double overlap = isRight ? from.Right - to.Left : to.Right - from.Left;
+        if (overlap < SmallOverlap)
+        {
+            return (fromSide, toSide);
+        }
+
+        // Boxes that overlap have no top and bottom that face each other.
+        double least = (isBelow ? to.Top - from.Bottom : from.Top - to.Bottom) < 0 ? -LayoutPass.Tolerance : LayoutPass.Tolerance;
+        bool endsAtSide = isRight ? to.Left > fromX + least : to.Right < fromX - least;
+        bool beginsAtSide = isRight ? from.Right < toX - LayoutPass.Tolerance : from.Left > toX + LayoutPass.Tolerance;
+        if (endsAtSide && beginsAtSide)
+        {
+            double difference = ConnectorRouting.Distance(fromEdge, toSide) - ConnectorRouting.Distance(fromSide, toEdge);
+            beginsAtSide = difference > LayoutPass.Tolerance || (difference >= -LayoutPass.Tolerance && !isBelow);
+            endsAtSide = !beginsAtSide;
+        }
+
+        return beginsAtSide ? (fromSide, toEdge) : endsAtSide ? (fromEdge, toSide) : (fromEdge, toEdge);
+    }
+
+    // Where the circle through the shapes leaves a circle as wide as the shape, toward the other one.
+    private static ConnectorPoint OnCircle(ConnectorTarget target, ConnectorTarget other, (double X, double Y) center)
+    {
+        (double x, double y) = Middle(target.Box);
+        (double otherX, double otherY) = Middle(other.Box);
+        (double fromX, double fromY) = (x - center.X, y - center.Y);
+        double radius = Math.Sqrt((fromX * fromX) + (fromY * fromY));
+        if (radius <= 0)
+        {
+            return new ConnectorPoint(x, y);
+        }
+
+        double turn = 2 * Math.Asin(Math.Min(1, target.Box.Width / 4 / radius));
+        bool isClockwise = (fromX * (otherY - center.Y)) - (fromY * (otherX - center.X)) >= 0;
+        (double sine, double cosine) = Math.SinCos(isClockwise ? turn : -turn);
+        return new ConnectorPoint(center.X + (fromX * cosine) - (fromY * sine), center.Y + (fromX * sine) + (fromY * cosine));
+
+        static (double X, double Y) Middle(BlockBounds box)
+        {
+            return ((box.Left + box.Right) / 2, (box.Top + box.Bottom) / 2);
+        }
+    }
+
+    // Where a ray from the center leaves the shape. PowerPoint follows the outline of an ellipse; other shapes count as their box.
+    private static ConnectorPoint Outline(ConnectorTarget target, double x, double y)
+    {
+        BlockBounds box = target.Box;
+        double centerX = (box.Left + box.Right) / 2;
+        double centerY = (box.Top + box.Bottom) / 2;
+        double halfWidth = box.Width / 2;
+        double halfHeight = box.Height / 2;
+        if ((x == 0 && y == 0) || halfWidth <= 0 || halfHeight <= 0)
+        {
+            return new ConnectorPoint(centerX, centerY);
+        }
+
+        double across = Math.Abs(x) / halfWidth;
+        double down = Math.Abs(y) / halfHeight;
+        bool isEllipse = target.Item.Instance.Shape?.Type == "ellipse";
+        double part = 1 / (isEllipse ? Math.Sqrt((across * across) + (down * down)) : Math.Max(across, down));
+        ConnectorSide side = isEllipse ? ConnectorSide.None : across > down ? (x > 0 ? ConnectorSide.Right : ConnectorSide.Left) : y > 0 ? ConnectorSide.Bottom : ConnectorSide.Top;
+        return new ConnectorPoint(centerX + (x * part), centerY + (y * part), side);
     }
 }

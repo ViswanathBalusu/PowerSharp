@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Charts;
+using PowerSharp.Formats.Pptx.Charts;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Media;
@@ -32,7 +34,7 @@ namespace PowerSharp.Formats.Pptx;
 /// <para>
 /// <b>Registration.</b> The table below has one line for each mapper, and an architecture test fails when a mapper of <c>Formats/Pptx</c> is neither reached from it nor listed with the task that will
 /// register it. The non-visual properties come first: the name, the identifier and the placeholder of a shape are the base that the links between pages, the comments and the other mappers build on.
-/// An element without a reader is preserved as it was read: the graphic data of charts, SmartArt, OLE objects, media and zooms, whose chapters register it later.
+/// An element without a reader is preserved as it was read: graphic data that no chapter knows, for example.
 /// </para>
 /// <para>
 /// <b>Formatting.</b> <see cref="ShapeFormatReader"/> reads the whole <c>p:spPr</c> and <c>p:grpSpPr</c>: the transform, the geometry, the fill, the line, the effects and 3D. A connector needs no line
@@ -66,6 +68,7 @@ internal sealed class PageShapeReaders
         static readers => readers.Ole.Register(readers.Seams),
         static readers => readers.Models.Register(readers.Seams),
         static readers => readers.SmartArt.Register(readers.Seams),
+        static readers => readers.Charts.Register(readers.Seams),
     ];
 
     private readonly IHyperlinkReadHost _hyperlinks;
@@ -81,6 +84,7 @@ internal sealed class PageShapeReaders
     /// <param name="inkParts">What opens an ink part that <paramref name="contentParts"/> found, or <see langword="null"/> to model no ink.</param>
     /// <param name="objects">The presentation and the parts that zooms, embedded objects and controls refer to, or <see langword="null"/> to keep them as they are in the file.</param>
     /// <param name="diagrams">The parts of the SmartArt diagrams of the part, or <see langword="null"/> to keep every diagram as it is in the file.</param>
+    /// <param name="charts">The chart parts of the part, or <see langword="null"/> to keep every chart as it is in the file.</param>
     /// <exception cref="ArgumentNullException"><paramref name="blips"/> or <paramref name="hyperlinks"/> is <see langword="null"/>.</exception>
     public PageShapeReaders(
         IBlipReadHost blips,
@@ -88,7 +92,8 @@ internal sealed class PageShapeReaders
         ContentPartResolver? contentParts = null,
         InkPartOpener? inkParts = null,
         ObjectReadBindings? objects = null,
-        DiagramPartResolver? diagrams = null)
+        DiagramPartResolver? diagrams = null,
+        ChartPartResolver? charts = null)
     {
         ArgumentNullException.ThrowIfNull(blips);
         ArgumentNullException.ThrowIfNull(hyperlinks);
@@ -107,6 +112,7 @@ internal sealed class PageShapeReaders
         Models = new Model3DMapping(NonVisual, Transforms, blips, objects);
         Controls = new ActiveXControlMapping(blips, objects);
         SmartArt = new SmartArtFrameReader(NonVisual, Transforms, diagrams);
+        Charts = new ChartFrameReader(NonVisual, Transforms, charts);
         State = new ShapeReadState { NonVisual = NonVisual, Transforms = Transforms, Geometries = Geometries, Carried = new CarriedShapes() };
         foreach (Action<PageShapeReaders> register in s_registrations)
         {
@@ -161,6 +167,9 @@ internal sealed class PageShapeReaders
 
     /// <summary>Gets the reader of SmartArt frames, which the writers use too.</summary>
     public SmartArtFrameReader SmartArt { get; }
+
+    /// <summary>Gets the reader of chart frames, which the writers use too.</summary>
+    public ChartFrameReader Charts { get; }
 
     /// <summary>Gets what the readers keep beside the model for the save of the part.</summary>
     public ShapeReadState State { get; }
@@ -291,6 +300,7 @@ internal sealed class PageShapeReaders
         Ole.CopyPreservation(from, to, target.Ole);
         Models.CopyPreservation(from, to, target.Models);
         SmartArt.CopyPreservation(from, to, target.SmartArt);
+        Charts.CopyPreservation(from, to, target.Charts);
     }
 
     /// <summary>Completes the shapes of a page once its part was read to the end (see the remarks of the class). A second call does nothing new.</summary>
@@ -305,6 +315,7 @@ internal sealed class PageShapeReaders
         Ole.CompleteFrames();
         Models.CompleteFrames();
         SmartArt.CompleteFrames();
+        Charts.CompleteFrames();
         Presentation presentation = page.HomePresentation;
         foreach (Shape shape in page.Shapes.Descendants())
         {
@@ -334,6 +345,9 @@ internal sealed class PageShapeReaders
                     break;
                 case SmartArtFrame { Diagram: { } diagram }:
                     RegisterHolders(presentation, diagram);
+                    break;
+                case ChartFrame { ChartIfRead: { } chart }:
+                    ChartFrameReader.RegisterHolders(presentation, chart);
                     break;
                 case AutoShape { TextBody: { } body }:
                     RegisterHolders(presentation, body);

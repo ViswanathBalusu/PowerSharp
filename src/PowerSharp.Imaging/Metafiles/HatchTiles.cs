@@ -40,10 +40,24 @@ internal static class HatchTiles
         0xFF888888_FF888888, 0x99666699_99666699, 0xF0F0F0F0_0F0F0F0F, 0x82442810_28448201, 0x10387CFE_7C381000,
     ];
 
-    /// <summary>Gets the mask of a hatch of GDI, or <see langword="null"/> for an unknown one.</summary>
-    internal static ulong? Gdi(uint hatch)
+    // The cells beside the lines of the three diagonal hatches, and how much of the color the lines and these cells have. PowerPoint draws them
+    // as it does the pattern fills of the same names (spec 10 section 6.8).
+    private const float SmoothLine = 234 / 255f;
+    private const float SmoothEdge = 64 / 255f;
+
+    /// <summary>
+    /// Gets the mask of a hatch of GDI, or <see langword="null"/> for an unknown one. In files that are not drawn as GDI does, PowerPoint uses
+    /// the first six hatches of GDI+, which have the same names in the same order (measured).
+    /// </summary>
+    internal static ulong? Gdi(uint hatch, bool likeGdi)
     {
-        return hatch < (uint)s_gdi.Length ? s_gdi[hatch] : null;
+        return hatch >= (uint)s_gdi.Length ? null : likeGdi ? s_gdi[hatch] : s_emfPlus[hatch];
+    }
+
+    /// <summary>Gets the mask of the cells beside the lines of a hatch of GDI, which is zero for those without diagonals.</summary>
+    internal static ulong GdiEdge(uint hatch)
+    {
+        return hatch switch { 2 => 0x41A05028_140A0582, 3 => 0x82050A14_2850A041, 5 => 0x42A55A24_245AA542, _ => 0 };
     }
 
     /// <summary>Gets the mask of a hatch style of EMF+, or <see langword="null"/> for an unknown one.</summary>
@@ -52,9 +66,19 @@ internal static class HatchTiles
         return style < (uint)s_emfPlus.Length ? s_emfPlus[style] : null;
     }
 
-    /// <summary>Creates the paint of a mask: a tile of 8 by 8 units of the user space whose corner is at the origin.</summary>
-    internal static PatternPaint CreatePaint(DisplayListBuilder builder, ulong mask, ColorF foreground, ColorF? background, Vector2 origin)
+    /// <summary>
+    /// Gets the matrix from the pixels of a tile to device space. PowerPoint draws them as pixels of the output at every size of the picture
+    /// (measured), so they do not grow with it.
+    /// </summary>
+    internal static Matrix3x2 Place(MetafileCanvas canvas, Vector2 origin)
     {
+        return Matrix3x2.CreateScale(canvas.PixelCell) * Matrix3x2.CreateTranslation(origin);
+    }
+
+    /// <summary>Creates the paint of a mask: a tile of 8 by 8 pixels of the output whose corner is at the origin.</summary>
+    internal static PatternPaint CreatePaint(MetafileCanvas canvas, ulong mask, ColorF foreground, ColorF? background, Vector2 origin, ulong edge = 0)
+    {
+        DisplayListBuilder builder = canvas.Builder;
         var tileBounds = new RectangleF(0, 0, 8, 8);
         DisplayListBuilder tile = builder.BeginSubList();
         if (background is { } color && color.A > 0)
@@ -62,6 +86,14 @@ internal static class HatchTiles
             tile.FillPath(tile.AddPath(ClipRegion.BuildPath([tileBounds])), tile.AddPaint(new SolidPaint(color)));
         }
 
+        AddCells(tile, edge, foreground with { A = foreground.A * SmoothEdge });
+        AddCells(tile, mask, edge != 0 ? foreground with { A = foreground.A * SmoothLine } : foreground);
+        SubListId id = tile.EndSubList();
+        return PatternPaint.FromSubList(id, tileBounds, Place(canvas, origin));
+    }
+
+    private static void AddCells(DisplayListBuilder tile, ulong mask, ColorF color)
+    {
         // One rectangle per run of pixels.
         Span<RectangleF> runs = stackalloc RectangleF[32];
         int count = 0;
@@ -85,10 +117,7 @@ internal static class HatchTiles
 
         if (count > 0)
         {
-            tile.FillPath(tile.AddPath(ClipRegion.BuildPath(runs[..count])), tile.AddPaint(new SolidPaint(foreground)));
+            tile.FillPath(tile.AddPath(ClipRegion.BuildPath(runs[..count])), tile.AddPaint(new SolidPaint(color)));
         }
-
-        SubListId id = tile.EndSubList();
-        return PatternPaint.FromSubList(id, tileBounds, Matrix3x2.CreateTranslation(origin));
     }
 }

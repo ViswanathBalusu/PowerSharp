@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.SmartArt.Algorithms;
 using PowerSharp.Rendering.SmartArt.TextFit;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.SmartArt;
@@ -18,13 +19,18 @@ namespace PowerSharp.Rendering.SmartArt;
 /// <param name="Rotation">The rotation around the center.</param>
 /// <param name="Geometry">The geometry.</param>
 /// <param name="Text">The paragraphs that it shows.</param>
-internal sealed record OutputShape(LayoutItem Item, LayoutBlock Block, Rect2D Bounds, Angle Rotation, PresetGeometry Geometry, IReadOnlyList<ShownParagraph> Text)
+internal sealed record OutputShape(LayoutItem Item, LayoutBlock Block, Rect2D Bounds, Angle Rotation, ShapeGeometry Geometry, IReadOnlyList<ShownParagraph> Text)
 {
     /// <summary>Gets a value indicating whether the user mirrored the shape from left to right.</summary>
     internal bool FlipHorizontal => Item.Custom?.FlipHorizontal == true;
 
     /// <summary>Gets a value indicating whether the user mirrored the shape from top to bottom.</summary>
     internal bool FlipVertical => Item.Custom?.FlipVertical == true;
+
+    /// <summary>Gets which ends of a connector without an area have an arrowhead. An arrow with an area has its heads in its geometry.</summary>
+    internal (bool Begin, bool End) Arrowheads => Geometry is CustomGeometry && Item.Algorithm == AlgorithmType.Connector
+        ? (ConnectorAlgorithm.HasArrow(Item, ParameterId.BeginArrowheadStyle), ConnectorAlgorithm.HasArrow(Item, ParameterId.EndArrowheadStyle))
+        : default;
 
     /// <summary>Gets a value indicating whether only the text of the shape shows (<c>hideGeom</c>).</summary>
     internal bool HidesGeometry => Item.Instance.Shape!.HideGeometry;
@@ -85,13 +91,19 @@ internal static class OutputShapeBuilder
     private static OutputShape? Create(LayoutBlock block, double left, double top, double turn, TextMeasurer text)
     {
         LayoutItem item = block.Item;
-        if (!item.Instance.HasShape || OutputGeometry.Get(item, block.Adjustments) is not { } geometry)
+        if (!item.Instance.HasShape || (block.Geometry ?? OutputGeometry.Get(item, block.Adjustments)) is not { } geometry)
         {
             return null;
         }
 
         // A line is a shape too; a point is none.
         if (block.Width < 0 || block.Height < 0 || (block.Width == 0 && block.Height == 0) || (item.Instance.Shape!.HideGeometry && !ShowsNode(item) && !text.HasText(item)))
+        {
+            return null;
+        }
+
+        // PowerPoint draws only connectors of a transition of their own.
+        if (item.Algorithm == AlgorithmType.Connector && !(item.Instance.Context.IsTransition && item.Instance.PresentationOf.Contains(item.Instance.Context)))
         {
             return null;
         }

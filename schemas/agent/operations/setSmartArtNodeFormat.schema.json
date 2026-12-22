@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setSmartArtNodeFormat/1.0/setSmartArtNodeFormat.schema.json",
+  "title": "setSmartArtNodeFormat",
+  "description": "The SmartArt operation setSmartArtNodeFormat: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setSmartArtNodeFormat",
+      "target": "slide:256/shape:2/node:4",
+      "geometry": "ellipse"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setSmartArtNodeFormat",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "shape": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "geometry": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "placement": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "sizeX": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sizeY": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "scaleX": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "scaleY": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "linearFactorX": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "linearFactorY": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "neighborFactorX": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "neighborFactorY": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "radialScale": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "radialIncrement": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "angle": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "flipHorizontal": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "flipVertical": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "customText": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "reset": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

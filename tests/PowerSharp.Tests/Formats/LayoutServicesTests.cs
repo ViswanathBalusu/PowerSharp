@@ -323,6 +323,10 @@ public sealed class LayoutServicesTests
 
     private sealed class FakeChartService : IChartSnapshotService
     {
+        public ReadOnlyMemory<byte> RenderPicture(PowerSharp.Charts.ChartFrame frame, int dotsPerInch, CancellationToken cancellationToken)
+        {
+            return default;
+        }
     }
 
     private sealed class FakeMathService : IMathSnapshotService

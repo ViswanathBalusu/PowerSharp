@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setSmartArtReversed/1.0/setSmartArtReversed.schema.json",
+  "title": "setSmartArtReversed",
+  "description": "The SmartArt operation setSmartArtReversed: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setSmartArtReversed",
+      "target": "slide:256/shape:2",
+      "reversed": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setSmartArtReversed",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "reversed": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "reversed"
+  ]
+}

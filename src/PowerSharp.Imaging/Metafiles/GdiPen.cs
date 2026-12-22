@@ -74,23 +74,35 @@ internal sealed class GdiPen
     /// <param name="scale">How many device pixels one logical unit is, on average.</param>
     /// <param name="unit">The length of a logical unit in the space of the stroke of a geometric pen.</param>
     /// <param name="miterLimit">The miter limit of the device context.</param>
+    /// <param name="pixel">The size of a pixel of the output in device units, which measures the dashes of thin lines.</param>
+    /// <param name="likeGdi">Tells whether the file is drawn as GDI does (<see cref="GdiPlayer.DrawsLikeGdi"/>).</param>
     /// <param name="isGeometric">Tells whether the pen has a shape of its own; it is one device pixel wide otherwise.</param>
-    internal StrokeStyle CreateStroke(float scale, float unit, float miterLimit, out bool isGeometric)
+    internal StrokeStyle CreateStroke(float scale, float unit, float miterLimit, float pixel, bool likeGdi, out bool isGeometric)
     {
         isGeometric = IsGeometric && Width * scale > 1f;
         float limit = Math.Max(1f, miterLimit);
         if (!isGeometric)
         {
-            ReadOnlySpan<float> pattern = Style switch
+            if (Style == PenLineStyle.User)
             {
-                PenLineStyle.Dash => [18, 6],
-                PenLineStyle.Dot => [3, 3],
-                PenLineStyle.DashDot => [9, 6, 3, 6],
-                PenLineStyle.DashDotDot => [9, 3, 3, 3, 3, 3],
+                return new StrokeStyle(0f, StrokeCap.Flat, StrokeJoin.Miter, limit, UserDashes(IsGeometric ? scale : pixel, 0f));
+            }
+
+            ReadOnlySpan<float> pixels = Style switch
+            {
+                PenLineStyle.Dash => likeGdi ? [18, 6] : [3, 1],
+                PenLineStyle.Dot => likeGdi ? [3, 3] : [1, 1],
+                PenLineStyle.DashDot => likeGdi ? [9, 6, 3, 6] : [3, 1, 1, 1],
+                PenLineStyle.DashDotDot => likeGdi ? [9, 3, 3, 3, 3, 3] : [3, 1, 1, 1, 1, 1],
                 PenLineStyle.Alternate => [1, 1],
-                PenLineStyle.User => UserDashes(IsGeometric ? scale : 1f, 0f),
                 _ => [],
             };
+            float[] pattern = new float[pixels.Length];
+            for (int i = 0; i < pattern.Length; i++)
+            {
+                pattern[i] = pixels[i] * pixel;
+            }
+
             return new StrokeStyle(0f, StrokeCap.Flat, StrokeJoin.Miter, limit, pattern);
         }
 
@@ -120,7 +132,7 @@ internal sealed class GdiPen
             dashes = UserDashes(unit, caps);
         }
 
-        return new StrokeStyle(width, Cap, Join, limit, dashes);
+        return new StrokeStyle(width, Cap, IsExtended || likeGdi ? Join : StrokeJoin.Miter, limit, dashes);
     }
 
     /// <summary>Gets the mean scale of a matrix: the square root of the area that a unit square covers.</summary>

@@ -235,6 +235,7 @@ internal sealed class ConstraintSolver
             ConstraintType.SecondaryFontSize => Get(item, ConstraintType.PrimaryFontSize) * SecondaryFontFactor,
             ConstraintType.LeftMargin or ConstraintType.TopMargin or ConstraintType.RightMargin or ConstraintType.BottomMargin
                 => Get(item, ConstraintType.PrimaryFontSize) * DefaultMarginFactor,
+            ConstraintType.Height when item is { Algorithm: AlgorithmType.Connector, Parent: { Algorithm: AlgorithmType.Composite } container } => Get(container, type),
             ConstraintType.Width or ConstraintType.Height => item.Algorithm is AlgorithmType.Space or AlgorithmType.Connector ? 0
                 : item.Parent is { Algorithm: AlgorithmType.Composite or AlgorithmType.Unknown } parent ? Get(parent, type) : DefaultSize,
             ConstraintType.Right => Get(item, ConstraintType.Left) + Get(item, ConstraintType.Width),

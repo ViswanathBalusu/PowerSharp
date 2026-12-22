@@ -21,14 +21,14 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     internal const double FitTolerance = 0.01;
 
     // PowerPoint ends its search for a scale when no more than this is left, in millimeters.
-    private const double EnoughSlack = 0.3;
+    internal const double EnoughSlack = 0.3;
     private const int ScaleSteps = 12;
 
     // Text that shares a size can change the heights that another group shares, and the other way round.
     private const int SharingRounds = 4;
 
     // What is nested deeper takes its box as it is.
-    private const int MaxDepth = 120;
+    internal const int MaxDepth = 120;
 
     private int _relayouts;
 
@@ -265,12 +265,8 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
                 return CycleAlgorithm.Arrange(this, item, slot);
             case AlgorithmType.Pyramid:
                 return PyramidAlgorithm.Arrange(this, item, slot);
-            case AlgorithmType.HierarchyChild:
-                Approximated = true;
-                return LinearAlgorithm.Arrange(this, item, slot);
-            case AlgorithmType.HierarchyRoot:
-                Approximated = true;
-                return LinearAlgorithm.Arrange(this, item, slot, DiagramLinearDirection.FromTop);
+            case AlgorithmType.HierarchyChild or AlgorithmType.HierarchyRoot:
+                return HierarchyChildAlgorithm.Arrange(this, item, slot);
             case AlgorithmType.Unknown:
                 Approximated = true;
                 return CompositeAlgorithm.Arrange(this, item, slot);

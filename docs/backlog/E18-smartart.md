@@ -1839,7 +1839,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: in-progress (claude, 2026-12-22)
 - Estimate: M
-- Depends on: none
+- Depends on: T10.16.06, T10.16.07, T10.16.08, T18.20.04, T18.22.04, T18.22.06
 - Spec: FR-SMA-310, FR-SMA-320
 - Files: src/PowerSharp/Agent/Operations/SmartArt/SmartArtOperationContracts.cs, src/PowerSharp/Agent/Operations/SmartArt/SmartArtJsonContext.cs, src/PowerSharp/Agent/Operations/SmartArt/SmartArtErrors.cs
 - Done when: Source-generated JSON contracts and schemas exist for the 18 operations and `NodeSpec`; PSA1801 to PSA1815 are defined with messages, expected and found values and hints.
@@ -1859,7 +1859,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: in-progress (claude, 2026-12-22)
 - Estimate: S
-- Depends on: T18.25.01
+- Depends on: T18.25.01, T10.16.06, T10.16.07, T10.16.08
 - Spec: FR-SMA-313
 - Files: src/PowerSharp/Agent/Operations/SmartArt/SetSmartArtStyleOperation.cs, src/PowerSharp/Agent/Operations/SmartArt/SetSmartArtLayoutOperation.cs, src/PowerSharp/Agent/Operations/SmartArt/SetSmartArtReversedOperation.cs, src/PowerSharp/Agent/Operations/SmartArt/SetSmartArtBackgroundOperation.cs
 - Done when: The four operations wrap their typed methods; `setSmartArtLayout` reports nodes made hidden as result warnings.
@@ -1879,7 +1879,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: in-progress (claude, 2026-12-22)
 - Estimate: M
-- Depends on: T18.25.01
+- Depends on: T18.25.01, T10.16.06, T10.16.07, T10.16.08, T11.18.01
 - Spec: FR-SMA-315, FR-SMA-316, FR-SMA-317
 - Files: src/PowerSharp/Agent/Operations/SmartArt/SetSmartArtNodeTextOperation.cs, src/PowerSharp/Agent/Operations/SmartArt/SetSmartArtNodeFormatOperation.cs, src/PowerSharp/Agent/Operations/SmartArt/SetSmartArtNodePictureOperation.cs
 - Done when: Text honours `expectText`; format applies `reset` then fill, line, effects, geometry and placement to the selected shapes (PSA1812, PSA1814); picture accepts the [38] image sources and rejects nodes without picture shapes (PSA1815); generic text operations on node text refs work.
@@ -1889,7 +1889,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: in-progress (claude, 2026-12-22)
 - Estimate: S
-- Depends on: T18.25.01
+- Depends on: T18.25.01, T18.20.04, T18.22.04, T18.22.06
 - Spec: FR-SMA-318, FR-SMA-319
 - Files: src/PowerSharp/Agent/Operations/SmartArt/SetOrgChartBranchOperation.cs, src/PowerSharp/Agent/Operations/SmartArt/ConvertSmartArtToShapesOperation.cs, src/PowerSharp/Agent/Operations/SmartArt/RefreshSmartArtDrawingOperation.cs
 - Done when: `setOrgChartBranch` rejects layouts that ignore `hierBranch` (PSA1810); conversion and refresh use the layout service when present and fail with PSA1811 when it is needed and missing.
@@ -1931,7 +1931,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: in-progress (claude, 2026-12-22)
 - Estimate: M
-- Depends on: none
+- Depends on: T18.20.04
 - Spec: FR-SMA-330
 - Files: src/PowerSharp/Agent/Lint/SmartArt/SmartArtContentRules.cs
 - Done when: PSL1806, PSL1807 (default 15 words), PSL1808, PSL1809 (overrides on more than half of the nodes) and PSL1810 run in the core package with configurable thresholds.
@@ -1941,7 +1941,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: in-progress (claude, 2026-12-22)
 - Estimate: S
-- Depends on: none
+- Depends on: T18.21.07
 - Spec: FR-SMA-330, FR-SMA-332
 - Files: src/PowerSharp.Rendering/Agent/Lint/SmartArt/SmartArtFitRules.cs
 - Done when: PSL1804 (fitted size below 10 pt by default) and PSL1805 (overflow at the rule floor, in points) read the engine's fit reports, the same ones rendering uses.
@@ -1951,7 +1951,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: in-progress (claude, 2026-12-22)
 - Estimate: M
-- Depends on: T18.26.01, T18.26.02, T18.26.03
+- Depends on: T18.26.01, T18.26.02, T18.26.03, T18.25.06
 - Spec: FR-SMA-331
 - Files: src/PowerSharp/Agent/Lint/SmartArt/SmartArtFixSuggestions.cs
 - Done when: Findings carry the suggested operations of spec section 12.4 (layout alternatives chosen from identity-table metadata), and applying them in a test clears or reduces each finding.
@@ -1961,7 +1961,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: in-progress (claude, 2026-12-22)
 - Estimate: S
-- Depends on: T18.26.04
+- Depends on: T18.26.04, T18.26.03, T38.12.04, T38.12.05
 - Spec: FR-SMA-333, FR-SMA-334
 - Files: src/PowerSharp/Agent/Lint/AltTextRule.SmartArt.cs, src/PowerSharp.Rendering/Agent/Lint/ContrastRule.SmartArt.cs, docs/agents/catalog/smartart.md
 - Done when: PSL3810 and PSL3823 evaluate SmartArt frames and output shapes, PSL3824 skips text covered by PSL1804, and every PS18xx, PSA18xx and PSL18xx code has a catalog entry with remediation text.

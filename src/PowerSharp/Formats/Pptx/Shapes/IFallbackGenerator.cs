@@ -28,6 +28,30 @@ internal interface IFallbackGenerator
     /// <see langword="true"/> when the generator wrote the fallback; <see langword="false"/>, before anything was written, to keep the old fallback (which then counts as stale).
     /// </returns>
     bool WriteFallback(ShapeWriteServices services, Shape shape);
+
+    /// <summary>Returns whether the fallback is written although the shape did not change, for example because a save option asks for another one.</summary>
+    /// <param name="services">The services of the write.</param>
+    /// <param name="shape">The modeled shape.</param>
+    /// <returns><see langword="true"/> to write the block.</returns>
+    bool MustWrite(ShapeWriteServices services, Shape shape)
+    {
+        return false;
+    }
+
+    /// <summary>Writes the content of the fallback of a block that has none.</summary>
+    /// <param name="services">The services of the write, inside the open <c>mc:Fallback</c> element.</param>
+    /// <param name="shape">The modeled shape.</param>
+    void WriteMissingFallback(ShapeWriteServices services, Shape shape)
+    {
+    }
+
+    /// <summary>Returns whether a block without a fallback gets one (<see cref="WriteMissingFallback"/>).</summary>
+    /// <param name="shape">The modeled shape.</param>
+    /// <returns><see langword="true"/> when it does.</returns>
+    bool NeedsFallback(Shape shape)
+    {
+        return false;
+    }
 }
 
 /// <summary>The fallback generators of the shape-tree writer, one per shape kind (SR-SHP-071). Nothing is registered at first.</summary>

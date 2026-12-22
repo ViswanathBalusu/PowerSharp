@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using PowerSharp.Primitives.Values;
 using PowerSharp.Themes;
@@ -215,6 +216,9 @@ public sealed partial class Chart : ChartElement
 
     /// <summary>Gets or sets the parts of the file that the chart was read from, or <see langword="null"/>.</summary>
     internal Formats.Pptx.Charts.ChartPartSet? Parts { get; set; }
+
+    /// <summary>Gets or sets the nodes that hold preserved content since the read, for the inventory of the presentation.</summary>
+    internal ImmutableArray<ModelNode> PreservedHolders { get; set; } = [];
 
     /// <summary>Gets the style value of the file that is out of range, for the writer, or <see langword="null"/>.</summary>
     internal string? StyleToken => _styleToken;

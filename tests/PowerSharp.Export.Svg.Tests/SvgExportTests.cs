@@ -8,6 +8,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Xml.Linq;
+using PowerSharp.Pictures;
 using PowerSharp.Rendering.Export;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -44,6 +45,24 @@ public sealed class SvgExportTests
         Assert.AreEqual((1, (long)bytes.Length, "svg"), (result.Summary.PageCount, result.Summary.BytesWritten, result.Summary.Format));
         Assert.AreEqual(root.DescendantsAndSelf().Count(), result.Statistics.Elements);
         Assert.AreEqual(version, presentation.Version);
+    }
+
+    /// <summary>An EMF of a slide is drawn with paths, or as an image.</summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void SaveAsSvg_MetafileOfASlide_IsVectorsOrPixels(bool asImages)
+    {
+        using Presentation presentation = ExportDecks.Shapes(1);
+        ImageReference picture = presentation.Images.Add(TestMetafile.Create()).Reference;
+        _ = presentation.Slides[0].Shapes.Shapes.AddPicture(picture, ExportDecks.Box(20, 30, 100, 50), PictureFit.Stretch);
+        using var output = new MemoryStream();
+
+        _ = presentation.Slides[0].SaveAsSvg(output, new SvgExportOptions { MetafilesAsImages = asImages });
+
+        XElement root = XDocument.Load(new MemoryStream(output.ToArray())).Root!;
+        Assert.AreEqual(asImages ? 1 : 0, root.Descendants(s_svg + "image").Count());
+        Assert.AreEqual(!asImages, root.ToString().Contains("#00FF00", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Two runs that look the same are one word of the layout; each has a span and a call of its own.</summary>

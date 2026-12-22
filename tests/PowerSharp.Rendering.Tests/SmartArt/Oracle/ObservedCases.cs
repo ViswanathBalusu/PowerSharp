@@ -15,13 +15,21 @@ namespace PowerSharp.Rendering.Tests.SmartArt.Oracle;
 /// </summary>
 internal static class ObservedCases
 {
-    public static IEnumerable<object[]> Names(string file)
+    /// <summary>Gets the names of the cases of a file, those that start with a prefix or all.</summary>
+    public static IEnumerable<object[]> Names(string file, string prefix = "")
     {
         using JsonDocument document = Open(file);
-        return [.. document.RootElement.GetProperty("cases").EnumerateArray().Select(static test => new object[] { test.GetProperty("name").GetString()! })];
+        return [.. document.RootElement.GetProperty("cases").EnumerateArray().Select(static test => test.GetProperty("name").GetString()!)
+            .Where(name => name.StartsWith(prefix, StringComparison.Ordinal)).Select(static name => new object[] { name })];
     }
 
     public static void Check(string file, string name)
+    {
+        OracleReport report = Compare(file, name);
+        Assert.IsTrue(report.Passes, name + ": " + report);
+    }
+
+    public static OracleReport Compare(string file, string name)
     {
         using JsonDocument document = Open(file);
         JsonElement test = document.RootElement.GetProperty("cases").EnumerateArray().Single(test => test.GetProperty("name").GetString() == name);
@@ -46,15 +54,20 @@ internal static class ObservedCases
 
         double[] size = [.. test.GetProperty("size").EnumerateArray().Select(static value => value.GetDouble() / LayoutUnits.EmuPerMillimeter)];
         OracleShape[] actual = LayoutOracle.Read(diagram.Run(size[0], size[1], SharedFonts.Provider));
-        OracleReport report = LayoutOracle.Compare(expected, actual, size.Max() * LayoutUnits.EmuPerMillimeter);
-        Assert.IsTrue(report.Passes, name + ": " + report);
+        return LayoutOracle.Compare(expected, actual, size.Max() * LayoutUnits.EmuPerMillimeter);
     }
 
     private static OracleShape Shape(JsonElement shape)
     {
         double[] box = [.. shape.GetProperty("box").EnumerateArray().Select(static value => value.GetDouble())];
         return new OracleShape(
-            "observed", shape.GetProperty("geometry").GetString()!, box[0], box[1], box[2], box[3], Number(shape, "rotation") ?? 0, Number(shape, "font"), Number(shape, "bulletFont"));
+            "observed", shape.GetProperty("geometry").GetString()!, box[0], box[1], box[2], box[3], Number(shape, "rotation") ?? 0, Number(shape, "font"), Number(shape, "bulletFont"))
+        {
+            Adjustments = shape.TryGetProperty("adjust", out JsonElement adjust) ? [.. adjust.EnumerateArray().Select(static value => value.GetDouble())] : null,
+            Path = shape.TryGetProperty("path", out JsonElement path) ? path.GetString()![(path.GetString()!.IndexOf(':') + 1)..].Trim() : null,
+            Ends = !shape.TryGetProperty("ends", out JsonElement ends) ? null
+                : (ends.GetString()!.Contains("headEnd", StringComparison.Ordinal) ? "head" : string.Empty) + (ends.GetString()!.Contains("tailEnd", StringComparison.Ordinal) ? "tail" : string.Empty),
+        };
 
         static double? Number(JsonElement shape, string name)
         {

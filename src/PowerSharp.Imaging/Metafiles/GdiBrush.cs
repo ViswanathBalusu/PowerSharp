@@ -79,7 +79,7 @@ internal sealed class GdiBrush
                     ? canvas.Images.Get(source, palette, PixelTreatment.Monochrome, 0, palette.Resolve(dc.TextColor), palette.Resolve(dc.BackgroundColor))
                     : canvas.Images.Get(source, palette, PixelTreatment.None, 0);
                 return image is { } tile
-                    ? PatternPaint.FromImage(tile.Id, new RectangleF(0, 0, tile.Width, tile.Height), Matrix3x2.CreateTranslation(dc.BrushOrigin))
+                    ? PatternPaint.FromImage(tile.Id, new RectangleF(0, 0, tile.Width, tile.Height), HatchTiles.Place(canvas, dc.BrushOrigin))
                     : null;
             default:
                 return MetafileCanvas.Solid(palette.Resolve(Color));
@@ -97,7 +97,7 @@ internal sealed class GdiBrush
         LogicalPalette palette = dc.Palette;
 
         // The styles from 6 on name a solid color: that of the brush, of the text or of the background.
-        if (HatchTiles.Gdi(Hatch) is not { } mask)
+        if (HatchTiles.Gdi(Hatch, canvas.DrawsLikeGdi) is not { } mask)
         {
             uint solid = Hatch switch
             {
@@ -109,6 +109,7 @@ internal sealed class GdiBrush
         }
 
         ColorF? background = dc.IsOpaque ? MetafileCanvas.ToColor(palette.Resolve(dc.BackgroundColor)) : null;
-        return HatchTiles.CreatePaint(canvas.Builder, mask, MetafileCanvas.ToColor(palette.Resolve(Color)), background, dc.BrushOrigin);
+        ulong edge = canvas.DrawsLikeGdi ? 0 : HatchTiles.GdiEdge(Hatch);
+        return HatchTiles.CreatePaint(canvas, mask, MetafileCanvas.ToColor(palette.Resolve(Color)), background, dc.BrushOrigin, edge);
     }
 }

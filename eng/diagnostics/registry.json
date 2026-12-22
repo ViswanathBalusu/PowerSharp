@@ -4187,6 +4187,21 @@
       ]
     },
     {
+      "code": "PS1625",
+      "name": "ChartLimitExceeded",
+      "kind": "diagnostic",
+      "chapter": 16,
+      "severity": "warning",
+      "category": "Limits",
+      "message": "The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept.",
+      "remediation": "Raise the limit in `ResourceLimits` when the source is trusted.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-CHM-900"
+      ]
+    },
+    {
       "code": "PS1701",
       "name": "InnerPlotAreaIterationDid",
       "kind": "diagnostic",
@@ -8382,7 +8397,7 @@
       "chapter": 30,
       "severity": "warning",
       "category": "DataLoss",
-      "message": "Custom CSS sanitized (imports or remote URLs removed).",
+      "message": "Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element.",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",
@@ -11972,6 +11987,19 @@
       "since": "1.0.0",
       "requirements": [
         "FR-SMA-320"
+      ]
+    },
+    {
+      "code": "PSA1818",
+      "name": "SmartArtNodesNotShown",
+      "kind": "operationError",
+      "chapter": 18,
+      "message": "The layout does not show every node (warning).",
+      "remediation": "Choose a layout that shows them with setSmartArtLayout, or promote or delete the hidden nodes",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-SMA-321"
       ]
     },
     {

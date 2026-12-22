@@ -606,6 +606,15 @@ internal sealed partial class PptxPresentationLoader
                 part.Name)
             {
                 IdSeed = _presentation.Ids.Seed,
+            },
+            new Charts.ChartPartResolver(
+                part.Part.Relationships,
+                _source.Package.GetPart,
+                _images.CreateHost,
+                relationships => new RelationshipHyperlinkHost(relationships, _hyperlinks),
+                _lateDiagramReads)
+            {
+                IsOffice2007 = () => _presentation.Properties.Extended.AppVersion?.StartsWith("12.", StringComparison.Ordinal) == true,
             });
         _shapeReaders[part] = shapes;
         var customerData = new CustomerDataReadScope(part, _content.CustomXml!, _content.Tags);

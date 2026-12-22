@@ -216,11 +216,12 @@ public sealed class EmfDrawingTests
             [11, 11, 49, 49], [51, 51, 9, 9]);
     }
 
+    /// <summary>GDI takes the pen of the start of the path, not the one that is selected later (measured).</summary>
     [TestMethod]
     public void WidenPath_FillsTheOutlineOfThePen()
     {
         AssertPoints(
-            new EmfBuilder().Brush(1, Red).Pen(2, 0, 20, Blue).Record(59).Record(27, 20, 50).Record(54, 80, 50).Record(60).Record(66).NoPen().Bounded(62),
+            new EmfBuilder().Brush(1, Red).Pen(2, 0, 20, Blue).Record(59).Record(27, 20, 50).Record(54, 80, 50).Pen(3, 0, 40, Blue).Record(60).Record(66).NoPen().Bounded(62),
             [50, 41, 50, 59, 11, 50], [50, 39, 9, 50]);
     }
 

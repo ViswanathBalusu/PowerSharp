@@ -32,10 +32,19 @@ internal sealed class MetafileSampler : IDisposable
     private readonly ImageMaterializer _materializer;
     private readonly Dictionary<ImageId, MaterializedImage> _images = [];
 
-    internal MetafileSampler(byte[] data, MetafileRecordPreference preference = default, ImageLimits? limits = null, bool withFonts = false)
+    internal MetafileSampler(byte[] data, MetafileRecordPreference preference = default, ImageLimits? limits = null, bool withFonts = false, SizeF? pixelSize = null)
     {
         _materializer = new ImageMaterializer(new ImageMaterializerOptions { Blobs = _blobs });
-        var options = new MetafileOptions { Blobs = _blobs, Diagnostics = Sink, Preference = preference, Fonts = withFonts ? TestFonts.Provider : null };
+        var options = new MetafileOptions
+        {
+            Blobs = _blobs,
+            Diagnostics = Sink,
+            Preference = preference,
+            Fonts = withFonts ? TestFonts.Provider : null,
+
+            // A pixel of the output is one of the reference device, unless a test sets another size.
+            PixelSize = pixelSize ?? new SizeF(EmfBuilder.PointsPerPixel, EmfBuilder.PointsPerPixel),
+        };
         Image = MetafileInterpreter.Interpret(data, limits is null ? options : options with { Limits = limits }, CancellationToken.None);
     }
 

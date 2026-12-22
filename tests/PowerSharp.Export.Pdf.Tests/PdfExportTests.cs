@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Export.Pdf.Writer;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
@@ -15,6 +16,7 @@ using PowerSharp.RichText;
 using PowerSharp.Security;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests;
 
@@ -41,6 +43,21 @@ public sealed class PdfExportTests
         Assert.AreEqual(output.Length, result.Summary.BytesWritten);
         Assert.AreEqual(PdfCompliance.Pdf17, result.Compliance);
         Assert.AreEqual(16, result.FileId.Length);
+    }
+
+    /// <summary>An EMF of a slide is drawn with paths, or as an image of 100 x 50 points at 144 DPI.</summary>
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void SaveAsPdf_MetafileOfASlide_IsVectorsOrPixels(bool asPixels)
+    {
+        using Presentation deck = TestDeck.Create(1);
+        ImageReference picture = deck.Images.Add(TestMetafile.Create()).Reference;
+        _ = deck.Slides[0].Shapes.Shapes.AddPicture(picture, TestDeck.Box(20, 30, 100, 50), PictureFit.Stretch);
+
+        (byte[] file, _) = TestDeck.Export(deck, TestDeck.Plain with { Images = new PdfImageOptions { MetafilesAsPng = asPixels, MetafileRasterDpi = 144f } });
+
+        Assert.AreEqual(asPixels, TestDeck.ExportedPdfText(file).Contains("/Subtype/Image/Width 200/Height 100", StringComparison.Ordinal));
     }
 
     [TestMethod]

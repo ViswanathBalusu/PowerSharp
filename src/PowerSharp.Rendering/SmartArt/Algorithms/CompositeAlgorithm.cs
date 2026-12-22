@@ -29,17 +29,19 @@ internal static class CompositeAlgorithm
         var placed = new List<PlacedBlock>(item.Children.Count);
         foreach (LayoutItem child in item.Children)
         {
-            if (child.Algorithm == AlgorithmType.Connector)
-            {
-                continue;
-            }
-
             (double x, double width) = Solve(
                 pass, child, box.Width, ConstraintType.Left, ConstraintType.Right, ConstraintType.CenterX, ConstraintType.Width,
                 ConstraintType.LeftOffset, ConstraintType.CenterXOffset, ConstraintType.WidthOffset);
             (double y, double height) = Solve(
                 pass, child, box.Height, ConstraintType.Top, ConstraintType.Bottom, ConstraintType.CenterY, ConstraintType.Height,
                 ConstraintType.TopOffset, ConstraintType.CenterYOffset, ConstraintType.HeightOffset);
+            if (child.Algorithm == AlgorithmType.Connector)
+            {
+                // It takes room as if it were a shape there, until it goes to its neighbors.
+                placed.Add(new PlacedBlock(new LayoutBlock(child, 0, 0, width, height), x, y));
+                continue;
+            }
+
             (double customWidth, double customHeight) = CustomPlacementApplier.Resize(child, width, height, 1, 1);
             x -= (customWidth - width) / 2;
             y -= (customHeight - height) / 2;
@@ -80,7 +82,7 @@ internal static class CompositeAlgorithm
             placed[i] = placed[i].Move(moveX, moveY);
         }
 
-        ConnectorAlgorithm.Add(pass, item, placed, isRing: false);
+        ConnectorAlgorithm.Connect(pass, item, placed, isRing: false);
         return new LayoutBlock(item, bounds.Left + moveX, bounds.Top + moveY, bounds.Width, bounds.Height, placed) { Fits = fits, Slack = 0 };
     }
 

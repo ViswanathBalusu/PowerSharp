@@ -509,7 +509,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-CHR-160 | `ChartSnapshotService` MUST implement `IChartSnapshotService` and be provided by `RenderingLayoutServices.Default` for writers that need chart pictures. | P0 | M4 | U |
+| FR-CHR-160 | `ChartSnapshotService` MUST implement `IChartSnapshotService`, whose member `RenderPicture(ChartFrame frame, int dotsPerInch, CancellationToken cancellationToken)` gives the PNG bytes that the PPTX writer needs (empty when the chart cannot be drawn, and 192 dpi in a save) without the core library knowing the types of this chapter, and be provided by `RenderingLayoutServices.Default` for writers that need chart pictures. | P0 | M4 | U |
 | FR-CHR-161 | Snapshots MUST be rendered through the chart layout engine and a display-list backend: PNG through [25], EMF and SVG through [29]. | P0 | M4 | U |
 | FR-CHR-162 | Snapshot pixel size MUST be the frame extents times `Dpi` / 72 per point, rounded to whole pixels, with a transparent background only when requested. | P0 | M4 | U |
 | FR-CHR-163 | Snapshot bytes MUST be identical for identical model version, request and fonts. | P0 | M4 | R |

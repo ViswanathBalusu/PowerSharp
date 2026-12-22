@@ -42,7 +42,7 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 internal static class PptxUnderstoodNamespaces
 {
     /// <summary>Gets the understood-namespace set of the PPTX reader, generated from the shipped tables.</summary>
-    public static UnderstoodNamespaces Default { get; } = Generate(UnderstoodNamespaces.Default, PptxElementHandlers.Default, PptxExtensions.Default).With([.. Objects.InkContentPartMapping.Namespaces, .. Objects.ZoomMapping.Namespaces, .. Objects.ActiveXControlMapping.Namespaces, .. Media.Model3DMapping.Namespaces, .. SmartArt.DiagramContentReader.Namespaces, .. Animation.AnimationXml.Namespaces, MathItem.ElementNamespace, Omml.MathReader.MathNamespace, Omml.MathReader.StrictMathNamespace]);
+    public static UnderstoodNamespaces Default { get; } = Generate(UnderstoodNamespaces.Default, PptxElementHandlers.Default, PptxExtensions.Default).With([.. Objects.InkContentPartMapping.Namespaces, .. Objects.ZoomMapping.Namespaces, .. Objects.ActiveXControlMapping.Namespaces, .. Media.Model3DMapping.Namespaces, .. SmartArt.DiagramContentReader.Namespaces, .. Charts.ChartExNamespaces.Understood, .. Animation.AnimationXml.Namespaces, MathItem.ElementNamespace, Omml.MathReader.MathNamespace, Omml.MathReader.StrictMathNamespace]);
 
     /// <summary>Gets the markup-compatibility options of the PPTX reader: <see cref="Default"/> as the understood set, the other options at their defaults.</summary>
     public static MceOptions MceOptions { get; } = new() { Understood = Default, ExtensionListsAreApplicationDefined = true };

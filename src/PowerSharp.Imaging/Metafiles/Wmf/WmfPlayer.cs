@@ -37,6 +37,7 @@ internal sealed class WmfPlayer
             return;
         }
 
+        canvas.DrawsLikeGdi = DrawingStyle.IsLikeGdi(session, data, file.Start);
         var player = new GdiPlayer(canvas, DeviceResolution.Default, new ObjectTable(int.MaxValue, session.Limits.MaxMetafileObjects)) { ArcsFollowDevice = true };
         DeviceContext dc = player.Dc;
         dc.MapMode = file.Mode;

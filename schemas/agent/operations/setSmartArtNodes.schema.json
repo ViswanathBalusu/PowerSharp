@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setSmartArtNodes/1.0/setSmartArtNodes.schema.json",
+  "title": "setSmartArtNodes",
+  "description": "The SmartArt operation setSmartArtNodes: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setSmartArtNodes",
+      "target": "slide:256/shape:2",
+      "nodes": [
+        {
+          "text": "Plan",
+          "id": 4
+        },
+        {
+          "text": "Ship"
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setSmartArtNodes",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "isAssistant": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "id": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "children": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/properties/nodes/items"
+            }
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "nodes"
+  ]
+}

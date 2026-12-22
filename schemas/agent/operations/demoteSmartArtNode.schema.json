@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/demoteSmartArtNode/1.0/demoteSmartArtNode.schema.json",
+  "title": "demoteSmartArtNode",
+  "description": "The SmartArt operation demoteSmartArtNode: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "demoteSmartArtNode",
+      "target": "slide:256/shape:2/node:4"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "demoteSmartArtNode",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

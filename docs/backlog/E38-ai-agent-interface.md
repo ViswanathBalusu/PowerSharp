@@ -331,7 +331,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.04.03 — Accessibility: PSL3810, PSL3812, PSL3813, PSL3814
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.04.01, S09.01, S13.01, S14.01
 - Spec: FR-AIX-050, FR-AIX-052
@@ -639,7 +639,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.08.02 — Markdown subset parser
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.08.01, S11.01
 - Spec: FR-AIX-180
@@ -649,7 +649,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.08.03 — Layout selection and scoring
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.08.01, T38.07.03
 - Spec: FR-AIX-181
@@ -659,7 +659,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.08.04 — Placeholder filling through the engine
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.08.02, T38.08.03, T38.03.07
 - Spec: FR-AIX-070, FR-AIX-182
@@ -669,7 +669,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.08.05 — Overflow policy
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.08.04, S12.05
 - Spec: FR-AIX-070
@@ -679,7 +679,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.08.06 — Pictures and tables
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.08.04, S13.01, S14.01
 - Spec: FR-AIX-183
@@ -689,7 +689,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.08.07 — BuildReport and determinism
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.08.05, T38.08.06
 - Spec: FR-AIX-070, FR-AIX-071
@@ -721,7 +721,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.09.02 — Chunk text assembly
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.09.01, T38.02.03
 - Spec: FR-AIX-190
@@ -731,7 +731,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.09.03 — Strategies
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.09.02
 - Spec: FR-AIX-080
@@ -751,7 +751,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.09.05 — Stable chunk IDs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.09.03
 - Spec: FR-AIX-080

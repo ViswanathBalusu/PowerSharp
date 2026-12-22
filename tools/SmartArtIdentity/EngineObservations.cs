@@ -108,7 +108,10 @@ static ProbeNode Node(JsonElement node)
         : new ProbeNode(
             node.GetProperty("text").GetString()!,
             node.TryGetProperty("nodes", out JsonElement children) ? [.. children.EnumerateArray().Select(Node)] : [],
-            node.TryGetProperty("assistant", out JsonElement assistant) && assistant.GetBoolean());
+            node.TryGetProperty("assistant", out JsonElement assistant) && assistant.GetBoolean(),
+            node.TryGetProperty("font", out JsonElement font) ? font.GetString() : null,
+            node.TryGetProperty("size", out JsonElement size) ? size.GetDouble() : null,
+            node.TryGetProperty("rightToLeft", out JsonElement direction) && direction.GetBoolean());
 }
 
 static string Customize(XDocument data, JsonElement test)

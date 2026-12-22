@@ -19516,3 +19516,420 @@ static PowerSharp.Animation.SubShapeSubTarget.operator ==(PowerSharp.Animation.S
 virtual PowerSharp.Animation.ShapeSubTarget.EqualityContract.get -> System.Type!
 virtual PowerSharp.Animation.ShapeSubTarget.Equals(PowerSharp.Animation.ShapeSubTarget? other) -> bool
 virtual PowerSharp.Animation.ShapeSubTarget.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Slide.Reset() -> void
+PowerSharp.Slide.ApplyLayout(PowerSharp.SlideLayout! layout, PowerSharp.ApplyLayoutOptions? options = null) -> void
+PowerSharp.Formats.IChartSnapshotService.RenderPicture(PowerSharp.Charts.ChartFrame! frame, int dotsPerInch, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>
+PowerSharp.SmartArt.SmartArtNode.BranchStyle.get -> PowerSharp.SmartArt.OrgChartBranchStyle?
+PowerSharp.SmartArt.SmartArtNode.GetEffectiveBranchStyle() -> PowerSharp.SmartArt.OrgChartBranchStyle
+PowerSharp.SmartArt.SmartArtNode.SetBranchStyle(PowerSharp.SmartArt.OrgChartBranchStyle? style) -> void
+PowerSharp.AgentInterface.Builder.DeckBuildResult
+PowerSharp.AgentInterface.Builder.BuildReport
+override PowerSharp.AgentInterface.Builder.BuildReport.ToString() -> string!
+static PowerSharp.AgentInterface.Builder.BuildReport.operator !=(PowerSharp.AgentInterface.Builder.BuildReport? left, PowerSharp.AgentInterface.Builder.BuildReport? right) -> bool
+PowerSharp.AgentInterface.Builder.SlideBuildReport
+static PowerSharp.AgentInterface.Builder.BuildReport.operator ==(PowerSharp.AgentInterface.Builder.BuildReport? left, PowerSharp.AgentInterface.Builder.BuildReport? right) -> bool
+override PowerSharp.AgentInterface.Builder.SlideBuildReport.ToString() -> string!
+PowerSharp.AgentInterface.Builder.BuiltSlide
+override PowerSharp.AgentInterface.Builder.BuildReport.GetHashCode() -> int
+static PowerSharp.AgentInterface.Builder.SlideBuildReport.operator !=(PowerSharp.AgentInterface.Builder.SlideBuildReport? left, PowerSharp.AgentInterface.Builder.SlideBuildReport? right) -> bool
+PowerSharp.AgentInterface.Builder.BuiltElement.Item.get -> string!
+PowerSharp.AgentInterface.Builder.BuiltElement.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+override PowerSharp.AgentInterface.Builder.BuildReport.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Builder.BuiltElement
+override PowerSharp.AgentInterface.Builder.BuiltSlide.ToString() -> string!
+static PowerSharp.AgentInterface.Builder.SlideBuildReport.operator ==(PowerSharp.AgentInterface.Builder.SlideBuildReport? left, PowerSharp.AgentInterface.Builder.SlideBuildReport? right) -> bool
+PowerSharp.AgentInterface.Builder.BuiltElement.Item.init -> void
+PowerSharp.AgentInterface.Builder.BuiltElement.Ref.init -> void
+override PowerSharp.AgentInterface.Builder.BuiltElement.ToString() -> string!
+PowerSharp.AgentInterface.Builder.BuildReport.Equals(PowerSharp.AgentInterface.Builder.BuildReport? other) -> bool
+static PowerSharp.AgentInterface.Builder.BuiltSlide.operator !=(PowerSharp.AgentInterface.Builder.BuiltSlide? left, PowerSharp.AgentInterface.Builder.BuiltSlide? right) -> bool
+override PowerSharp.AgentInterface.Builder.SlideBuildReport.GetHashCode() -> int
+PowerSharp.AgentInterface.Builder.BuildReport.<Clone>$() -> PowerSharp.AgentInterface.Builder.BuildReport!
+static PowerSharp.AgentInterface.Builder.BuiltElement.operator !=(PowerSharp.AgentInterface.Builder.BuiltElement? left, PowerSharp.AgentInterface.Builder.BuiltElement? right) -> bool
+static PowerSharp.AgentInterface.Builder.BuiltSlide.operator ==(PowerSharp.AgentInterface.Builder.BuiltSlide? left, PowerSharp.AgentInterface.Builder.BuiltSlide? right) -> bool
+override PowerSharp.AgentInterface.Builder.SlideBuildReport.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Builder.BuildReport.BuildReport() -> void
+override PowerSharp.AgentInterface.Builder.BuiltSlide.GetHashCode() -> int
+PowerSharp.AgentInterface.Builder.SlideBuildReport.Equals(PowerSharp.AgentInterface.Builder.SlideBuildReport? other) -> bool
+static PowerSharp.AgentInterface.Builder.BuiltElement.operator ==(PowerSharp.AgentInterface.Builder.BuiltElement? left, PowerSharp.AgentInterface.Builder.BuiltElement? right) -> bool
+PowerSharp.AgentInterface.Builder.OverflowAction
+override PowerSharp.AgentInterface.Builder.BuiltSlide.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Builder.SlideBuildReport.<Clone>$() -> PowerSharp.AgentInterface.Builder.SlideBuildReport!
+override PowerSharp.AgentInterface.Builder.BuiltElement.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OverflowAction.ToString() -> string!
+PowerSharp.AgentInterface.Builder.SlideBuildReport.SlideBuildReport() -> void
+override PowerSharp.AgentInterface.Builder.BuiltElement.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Builder.BuiltSlide.Equals(PowerSharp.AgentInterface.Builder.BuiltSlide? other) -> bool
+PowerSharp.AgentInterface.Builder.DeckBuilder
+PowerSharp.AgentInterface.Builder.BuiltElement.Equals(PowerSharp.AgentInterface.Builder.BuiltElement? other) -> bool
+PowerSharp.AgentInterface.Builder.LayoutScore
+static PowerSharp.AgentInterface.Builder.OverflowAction.operator !=(PowerSharp.AgentInterface.Builder.OverflowAction? left, PowerSharp.AgentInterface.Builder.OverflowAction? right) -> bool
+PowerSharp.AgentInterface.Builder.BuiltSlide.<Clone>$() -> PowerSharp.AgentInterface.Builder.BuiltSlide!
+PowerSharp.AgentInterface.Builder.BuiltElement.<Clone>$() -> PowerSharp.AgentInterface.Builder.BuiltElement!
+PowerSharp.AgentInterface.Builder.BuiltElement.Deconstruct(out string! Item, out PowerSharp.AgentInterface.ElementRef! Ref) -> void
+PowerSharp.AgentInterface.Builder.BuiltSlide.BuiltSlide() -> void
+override PowerSharp.AgentInterface.Builder.LayoutScore.ToString() -> string!
+static PowerSharp.AgentInterface.Builder.OverflowAction.operator ==(PowerSharp.AgentInterface.Builder.OverflowAction? left, PowerSharp.AgentInterface.Builder.OverflowAction? right) -> bool
+static PowerSharp.AgentInterface.Builder.LayoutScore.operator !=(PowerSharp.AgentInterface.Builder.LayoutScore? left, PowerSharp.AgentInterface.Builder.LayoutScore? right) -> bool
+override PowerSharp.AgentInterface.Builder.OverflowAction.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OverflowAction.Equals(object? obj) -> bool
+static PowerSharp.AgentInterface.Builder.LayoutScore.operator ==(PowerSharp.AgentInterface.Builder.LayoutScore? left, PowerSharp.AgentInterface.Builder.LayoutScore? right) -> bool
+PowerSharp.AgentInterface.Builder.OverflowAction.Equals(PowerSharp.AgentInterface.Builder.OverflowAction? other) -> bool
+PowerSharp.AgentInterface.Builder.OverflowAction.<Clone>$() -> PowerSharp.AgentInterface.Builder.OverflowAction!
+override PowerSharp.AgentInterface.Builder.LayoutScore.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.LayoutScore.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Builder.OverflowAction.OverflowAction() -> void
+PowerSharp.AgentInterface.Builder.LayoutScore.Equals(PowerSharp.AgentInterface.Builder.LayoutScore? other) -> bool
+PowerSharp.AgentInterface.Builder.LayoutScore.<Clone>$() -> PowerSharp.AgentInterface.Builder.LayoutScore!
+PowerSharp.AgentInterface.Builder.LayoutScore.LayoutScore() -> void
+PowerSharp.AgentInterface.Builder.OverflowAction.Step.get -> PowerSharp.AgentInterface.Builder.OverflowStep?
+PowerSharp.AgentInterface.Builder.OverflowAction.Step.init -> void
+PowerSharp.AgentInterface.Builder.OverflowAction.Item.init -> void
+PowerSharp.AgentInterface.Builder.OverflowAction.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Builder.OverflowAction.Ref.init -> void
+PowerSharp.AgentInterface.Builder.OverflowAction.FontSizePoints.get -> double?
+PowerSharp.AgentInterface.Builder.LayoutScore.Layout.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Builder.LayoutScore.Layout.init -> void
+PowerSharp.AgentInterface.Builder.OverflowAction.FontSizePoints.init -> void
+PowerSharp.AgentInterface.Builder.LayoutScore.Name.get -> string!
+PowerSharp.AgentInterface.Builder.LayoutScore.Name.init -> void
+PowerSharp.AgentInterface.Builder.LayoutScore.HintMatch.get -> bool
+PowerSharp.AgentInterface.Builder.LayoutScore.HintMatch.init -> void
+PowerSharp.AgentInterface.Builder.LayoutScore.Coverage.get -> double
+PowerSharp.AgentInterface.Builder.LayoutScore.Coverage.init -> void
+PowerSharp.AgentInterface.Builder.LayoutScore.CapacityFit.init -> void
+PowerSharp.AgentInterface.Builder.BuiltElement.BuiltElement(string! Item, PowerSharp.AgentInterface.ElementRef! Ref) -> void
+PowerSharp.AgentInterface.Builder.BuiltSlide.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Builder.BuiltSlide.Ref.init -> void
+PowerSharp.AgentInterface.Builder.BuiltSlide.Layouts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.LayoutScore!>!
+PowerSharp.AgentInterface.Builder.SlideBuildReport.Item.get -> string!
+PowerSharp.AgentInterface.Builder.SlideBuildReport.Item.init -> void
+PowerSharp.AgentInterface.Builder.SlideBuildReport.Kind.get -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.OverflowAction.Item.get -> string!
+PowerSharp.AgentInterface.Builder.SlideBuildReport.Slides.init -> void
+PowerSharp.AgentInterface.Builder.BuildReport.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.SlideBuildReport!>!
+PowerSharp.AgentInterface.Builder.BuildReport.Slides.init -> void
+PowerSharp.AgentInterface.Builder.BuiltSlide.Elements.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.BuiltElement!>!
+PowerSharp.AgentInterface.Builder.BuiltSlide.Layouts.init -> void
+PowerSharp.AgentInterface.Builder.DeckBuildResult.Presentation.get -> PowerSharp.Presentation?
+PowerSharp.AgentInterface.Builder.SlideBuildReport.Kind.init -> void
+PowerSharp.AgentInterface.Builder.DeckBuildResult.Report.get -> PowerSharp.AgentInterface.Builder.BuildReport!
+PowerSharp.AgentInterface.Builder.LayoutScore.CapacityFit.get -> double
+PowerSharp.AgentInterface.Builder.BuiltSlide.Overflow.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.OverflowAction!>!
+PowerSharp.AgentInterface.Builder.BuiltSlide.Overflow.init -> void
+PowerSharp.AgentInterface.Builder.BuildOptions.Layout.get -> PowerSharp.Formats.LayoutServices!
+PowerSharp.AgentInterface.Builder.BuiltSlide.Elements.init -> void
+PowerSharp.AgentInterface.Builder.BuildOptions.Layout.init -> void
+PowerSharp.AgentInterface.Builder.BuildReport.Errors.init -> void
+PowerSharp.AgentInterface.Builder.BuildReport.Warnings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>!
+PowerSharp.AgentInterface.Builder.BuildReport.Warnings.init -> void
+PowerSharp.AgentInterface.Builder.BuildReport.Lint.get -> PowerSharp.AgentInterface.Lint.LintReport?
+PowerSharp.AgentInterface.Builder.BuildReport.Errors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>!
+PowerSharp.AgentInterface.Builder.SlideBuildReport.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.BuiltSlide!>!
+PowerSharp.AgentInterface.Builder.BuildReport.Lint.init -> void
+PowerSharp.AgentInterface.Builder.BuildReport.ToJson() -> string!
+PowerSharp.AgentInterface.Builder.BuildOptions.Capacity.get -> PowerSharp.AgentInterface.Views.IPlaceholderCapacityEstimator!
+PowerSharp.AgentInterface.Builder.BuildOptions.Capacity.init -> void
+PowerSharp.AgentInterface.Builder.BuildOptions.Linter.init -> void
+static PowerSharp.AgentInterface.Builder.DeckBuilder.Build(PowerSharp.AgentInterface.Builder.DeckOutline! outline, PowerSharp.AgentInterface.Builder.BuildOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Builder.DeckBuildResult!
+PowerSharp.AgentInterface.Builder.BuildOptions.Linter.get -> PowerSharp.AgentInterface.Lint.DeckLinter!
+PowerSharp.AgentInterface.Chunking.DeckChunker
+static PowerSharp.AgentInterface.Chunking.DeckChunker.Chunk(PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Chunking.ChunkOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Chunking.DeckChunk!>!
+PowerSharp.AgentInterface.Chunking.ChunkOptions.DeckId.get -> string?
+PowerSharp.AgentInterface.Chunking.ChunkOptions.DeckId.init -> void
+override PowerSharp.ApplyLayoutOptions.Equals(object? obj) -> bool
+PowerSharp.ApplyLayoutOptions.Equals(PowerSharp.ApplyLayoutOptions? other) -> bool
+PowerSharp.ApplyLayoutOptions
+override PowerSharp.ApplyLayoutOptions.GetHashCode() -> int
+override PowerSharp.ApplyLayoutOptions.ToString() -> string!
+PowerSharp.ApplyLayoutOptions.<Clone>$() -> PowerSharp.ApplyLayoutOptions!
+PowerSharp.ApplyLayoutOptions.ApplyLayoutOptions() -> void
+PowerSharp.ApplyLayoutOptions.RemoveEmptyUnmatched.get -> bool
+PowerSharp.ApplyLayoutOptions.RemoveEmptyUnmatched.init -> void
+PowerSharp.ApplyLayoutOptions.ResetPositions.get -> bool
+PowerSharp.ApplyLayoutOptions.ResetPositions.init -> void
+static PowerSharp.ApplyLayoutOptions.operator !=(PowerSharp.ApplyLayoutOptions? left, PowerSharp.ApplyLayoutOptions? right) -> bool
+static PowerSharp.ApplyLayoutOptions.operator ==(PowerSharp.ApplyLayoutOptions? left, PowerSharp.ApplyLayoutOptions? right) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson
+override PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson? left, PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson? right) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation
+static PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson? left, PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.GetHashCode() -> int
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.GetHashCode() -> int
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation? right) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation!
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation!
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson!
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.SmartArtNodeSpecJson() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation!
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtDeleteMode
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtDeleteMode.PromoteChildren = 1 -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtDeleteMode
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtDeleteMode.Subtree = 0 -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtDeleteMode
+PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation!
+static PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation!
+static PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson? left, PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson? left, PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson!
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.SmartArtPlacementJson() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Equals(object? obj) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation? right) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation!
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.SetSmartArtNodePictureOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.Image.get -> PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodePictureOperation.Image.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Geometry.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Geometry.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.SetSmartArtNodeFormatOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Placement.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.SizeX.get -> long?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Reset.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.SizeX.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Reset.get -> bool?
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.ScaleX.get -> double?
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.SizeY.get -> long?
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.SizeY.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Shape.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.ScaleX.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.ScaleY.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Text.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.LinearFactorX.get -> double?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.LinearFactorY.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.LinearFactorY.get -> double?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.RadialScale.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Shape.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.NeighborFactorX.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.RadialScale.get -> double?
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.ScaleY.get -> double?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.NeighborFactorY.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.RadialIncrement.get -> double?
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.RadialIncrement.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.FlipVertical.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.FlipHorizontal.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.FlipHorizontal.get -> bool?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.FlipVertical.get -> bool?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeTextOperation.SetSmartArtNodeTextOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.CustomText.get -> bool?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeFormatOperation.Placement.get -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.SetSmartArtNodeAssistantOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.IsAssistant.get -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.IsAssistant.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.CustomText.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodeAssistantOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.LinearFactorX.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.MoveSmartArtNodeOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.Parent.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.Parent.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.NeighborFactorX.get -> double?
+PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.MoveSmartArtNodeOperation.Position.get -> int
+PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.DeleteSmartArtNodeOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.AddSmartArtNodeOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.NeighborFactorY.get -> double?
+PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Position.get -> int?
+PowerSharp.AgentInterface.Operations.SmartArt.PromoteSmartArtNodeOperation.PromoteSmartArtNodeOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.Mode.get -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtDeleteMode?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Text.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Children.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.IsAssistant.get -> bool?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.SetSmartArtReversedOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Position.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson!>?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.Reversed.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtReversedOperation.Reversed.get -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.SetSmartArtLayoutOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.SetSmartArtStyleOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.ColorStyle.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.ColorStyle.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.SetSmartArtNodesOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.Layout.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.QuickStyle.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Nodes.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.KeepNodeFormatting.get -> bool?
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtStyleOperation.QuickStyle.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtLayoutOperation.KeepNodeFormatting.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.DeleteSmartArtNodeOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.Text.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.IsAssistant.get -> bool?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.Id.get -> long?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.Id.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Layout.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtNodeOperation.IsAssistant.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.Text.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.DemoteSmartArtNodeOperation.DemoteSmartArtNodeOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson!
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson!>?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.Children.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Nodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson!>?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Nodes.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.QuickStyle.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.QuickStyle.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Reversed.get -> bool?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.ColorStyle.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Reversed.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.ColorStyle.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.AltText.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.AltText.get -> string?
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson.IsAssistant.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetSmartArtNodesOperation.Nodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.SmartArt.SmartArtNodeSpecJson!>!
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.AddSmartArtOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.AddSmartArtOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.Degrees.get -> double?
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtPlacementJson.Degrees.init -> void

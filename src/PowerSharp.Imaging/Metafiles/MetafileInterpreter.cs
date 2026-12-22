@@ -49,7 +49,7 @@ public static class MetafileInterpreter
 
         SizeF size = header?.Size ?? file!.Size;
         var builder = new DisplayListBuilder(size, diagnostics: reporter);
-        var canvas = new MetafileCanvas(session, builder, header?.DeviceToPoints ?? file!.DeviceToPoints);
+        var canvas = new MetafileCanvas(session, builder, header?.DeviceToPoints ?? file!.DeviceToPoints, new Vector2(options.PixelSize.Width, options.PixelSize.Height));
         Play(canvas, header, file, data);
         return new VectorImage(builder.Build(), size, new RectangleF(0, 0, size.Width, size.Height));
     }
@@ -83,7 +83,7 @@ public static class MetafileInterpreter
         }
 
         session.Nesting++;
-        Play(new MetafileCanvas(session, outer.Builder, toUser, outer.Images), header, file, data);
+        Play(new MetafileCanvas(session, outer.Builder, toUser, outer.PixelCell, outer.Images), header, file, data);
         session.Nesting--;
         return true;
     }

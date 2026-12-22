@@ -199,13 +199,6 @@ public sealed class ShapeKindExportTests
                         {
                             Shape shape = shapes[index];
                             string kind = shape.GetType().Name;
-                            // Not compared: the page of a SmartArt shape moves its drawing by the offset of the frame twice, so that most of it is cut off. The raster
-                            // picture of the shape shows the same: a defect of the shape pages of scene construction (ShapePageTransforms), not of this export.
-                            if (kind == "SmartArtFrame")
-                            {
-                                continue;
-                            }
-
                             if (shape.IsHidden || scores.ContainsKey(kind))
                             {
                                 continue;

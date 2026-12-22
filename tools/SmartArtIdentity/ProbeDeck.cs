@@ -5,8 +5,8 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 
-/// <summary>A node of a probe diagram.</summary>
-internal sealed record ProbeNode(string Text, IReadOnlyList<ProbeNode> Nodes, bool Assistant = false);
+/// <summary>A node of a probe diagram. Its text can have a font, a size in points and the direction from right to left; each line of it is a paragraph.</summary>
+internal sealed record ProbeNode(string Text, IReadOnlyList<ProbeNode> Nodes, bool Assistant = false, string? Font = null, double? Size = null, bool RightToLeft = false);
 
 /// <summary>One slide with one diagram. A definition that is null is left out of the file, and PowerPoint then uses its own one with the identifier of the data model.</summary>
 internal sealed record ProbeSlide(string Name, string Data, string? Layout, string? QuickStyle, string? Colors, int[] Frame);
@@ -50,8 +50,12 @@ internal static class ProbeDeck
                 count++;
                 string[] ids = [.. Enumerable.Range(1, 4).Select(kind => string.Create(CultureInfo.InvariantCulture, $"{{{kind:X8}-0000-4000-8000-{count:X12}}}"))];
                 string type = children[i].Assistant ? " type=\"asst\"" : string.Empty;
-                string text = new XText(children[i].Text).ToString();
-                _ = points.Append(CultureInfo.InvariantCulture, $"<dgm:pt modelId=\"{ids[0]}\"{type}><dgm:prSet/><dgm:spPr/><dgm:t><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang=\"en-US\"/><a:t>{text}</a:t></a:r></a:p></dgm:t></dgm:pt>");
+                string size = children[i].Size is { } value ? string.Create(CultureInfo.InvariantCulture, $" sz=\"{value * 100:0}\"") : string.Empty;
+                string font = children[i].Font is { } name ? $"<a:latin typeface=\"{name}\"/><a:cs typeface=\"{name}\"/>" : string.Empty;
+                string direction = children[i].RightToLeft ? "<a:pPr rtl=\"1\"/>" : string.Empty;
+                string custom = children[i].Size is null ? "<dgm:prSet/>" : "<dgm:prSet custT=\"1\"/>";
+                string text = string.Concat(children[i].Text.Split('\n').Select(line => $"<a:p>{direction}<a:r><a:rPr lang=\"en-US\"{size}>{font}</a:rPr><a:t>{new XText(line)}</a:t></a:r></a:p>"));
+                _ = points.Append(CultureInfo.InvariantCulture, $"<dgm:pt modelId=\"{ids[0]}\"{type}>{custom}<dgm:spPr/><dgm:t><a:bodyPr/><a:lstStyle/>{text}</dgm:t></dgm:pt>");
                 _ = points.Append(CultureInfo.InvariantCulture, $"<dgm:pt modelId=\"{ids[1]}\" type=\"parTrans\" cxnId=\"{ids[3]}\"><dgm:prSet/><dgm:spPr/>{EmptyText}</dgm:pt><dgm:pt modelId=\"{ids[2]}\" type=\"sibTrans\" cxnId=\"{ids[3]}\"><dgm:prSet/><dgm:spPr/>{EmptyText}</dgm:pt>");
                 _ = connections.Append(CultureInfo.InvariantCulture, $"<dgm:cxn modelId=\"{ids[3]}\" srcId=\"{parent}\" destId=\"{ids[0]}\" srcOrd=\"{i}\" destOrd=\"0\" parTransId=\"{ids[1]}\" sibTransId=\"{ids[2]}\"/>");
                 Add(ids[0], children[i].Nodes);

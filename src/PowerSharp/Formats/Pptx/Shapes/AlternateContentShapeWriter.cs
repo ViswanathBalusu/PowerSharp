@@ -396,7 +396,8 @@ internal static class AlternateContentShapeWriter
 
         BranchEdits edits = FindEdits(services, shape, selected.Elements().FirstOrDefault());
         bool otherEdits = action == AlternateContentAction.Regenerate && (edits == BranchEdits.None || HasContentEdits(services, block, shape));
-        return edits == BranchEdits.None && !otherEdits ? null : new Decision(shape, element, edits, otherEdits);
+        bool isForced = block.SelectedChoice >= 0 && services.Seams.FallbackGenerators.TryGet(shape.Kind, out IFallbackGenerator? generator) && generator.MustWrite(services, shape);
+        return edits == BranchEdits.None && !otherEdits && !isForced ? null : new Decision(shape, element, edits, otherEdits);
     }
 
     // Whether the shape differs from the one that the block was read into in more than the edits that every branch gets, so that the branches that are kept are stale.
@@ -536,6 +537,12 @@ internal static class AlternateContentShapeWriter
         {
             xml.WriteStartElement(decision.Element.GetPrefixOfNamespace(decision.Element.Name.Namespace), "Fallback", decision.Element.Name.NamespaceName);
             math!.WriteFallback(services, shape);
+            xml.WriteEndElement();
+        }
+        else if (!fallbackSeen && generator?.NeedsFallback(shape) == true)
+        {
+            xml.WriteStartElement(decision.Element.GetPrefixOfNamespace(decision.Element.Name.Namespace), "Fallback", decision.Element.Name.NamespaceName);
+            generator.WriteMissingFallback(services, shape);
             xml.WriteEndElement();
         }
 

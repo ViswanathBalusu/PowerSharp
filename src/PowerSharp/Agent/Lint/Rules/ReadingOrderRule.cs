@@ -66,6 +66,12 @@ internal sealed class ReadingOrderRule : ILintRule
     /// <summary>The name of the threshold for the vertical overlap that puts shapes into one row, in percent.</summary>
     internal const string RowOverlapPercent = "rowOverlapPercent";
 
+    /// <summary>The default of <see cref="MaxMisorderedPercent"/>.</summary>
+    internal const double DefaultMaxMisorderedPercent = 10;
+
+    /// <summary>The default of <see cref="RowOverlapPercent"/>.</summary>
+    internal const double DefaultRowOverlapPercent = 50;
+
     private const int CancellationInterval = 1024;
 
     private static readonly LintRuleDescriptor s_descriptor = new(
@@ -74,13 +80,13 @@ internal sealed class ReadingOrderRule : ILintRule
         [
             new LintThreshold(
                 MaxMisorderedPercent,
-                10,
+                DefaultMaxMisorderedPercent,
                 0,
                 100,
                 "The largest share of pairs of shapes, in percent, whose reading order differs from their visual order, that is not reported."),
             new LintThreshold(
                 RowOverlapPercent,
-                50,
+                DefaultRowOverlapPercent,
                 1,
                 100,
                 "How much of the smaller of two shapes must lie within the vertical extent of the first shape of a row, in percent, for the two to be in one row."),

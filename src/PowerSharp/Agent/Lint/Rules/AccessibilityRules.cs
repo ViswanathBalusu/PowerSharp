@@ -23,9 +23,9 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// <para>
 /// <b>PSL3810</b> looks at pictures, media, charts, SmartArt, embedded objects, zooms, 3D models, ink and graphics of unknown kinds. Tables and shapes with text are read
 /// as text, and other shapes are mostly decoration, so they are not reported. Alternative text of white space is none. Members of a group that has alternative
-/// text or is decorative are covered by it. The rule cannot know what a graphic shows. When the title of the alternative text is filled, <c>setAltText</c> with it is
-/// suggested, and otherwise <c>setDecorative</c>, which is right only for a graphic that carries no meaning; the message says so.
-/// <c>applyChartSummary</c> (chapter 16) is not an operation yet.
+/// text or is decorative are covered by it. When the title of the alternative text is filled, <c>setAltText</c> with it is suggested.
+/// Otherwise nothing is: only the picture tells what it shows, and agents apply suggested operations without looking, so <c>setDecorative</c> would hide
+/// informative pictures from blind readers. The message says to look at the picture first. <c>applyChartSummary</c> (chapter 16) is not an operation yet.
 /// </para>
 /// <para><b>PSL3812</b> leaves out tables of one row, which have nothing below a header. No operation sets the header row yet.</para>
 /// <para>
@@ -126,14 +126,22 @@ internal static class AccessibilityRules
                 }
                 else if (NeedsAltText(shape.Kind) && ElementRef.TryOf(shape, out ElementRef? reference))
                 {
-                    DeckOperation fix = string.IsNullOrWhiteSpace(shape.AltTextTitle)
-                        ? new SetDecorativeOperation { Target = reference.ToString(), Decorative = true }
-                        : new SetAltTextOperation { Target = reference.ToString(), AltText = shape.AltTextTitle };
-                    context.Report(
-                        reference,
-                        "The {kind} has none. Say what it shows with setAltText; use setDecorative only when it carries no meaning.",
-                        [new LintValue("kind", ContentContributor.KindToken(shape.Kind))],
-                        [fix]);
+                    LintValue[] values = [new LintValue("kind", ContentContributor.KindToken(shape.Kind))];
+                    if (string.IsNullOrWhiteSpace(shape.AltTextTitle))
+                    {
+                        context.Report(
+                            reference,
+                            "The {kind} has none. Look at it first (RenderForVision with Crop), then write what it shows with setAltText; use setDecorative only when it carries no information.",
+                            values);
+                    }
+                    else
+                    {
+                        context.Report(
+                            reference,
+                            "The {kind} has only a title for it. The suggested fix uses the title; look at the {kind} (RenderForVision with Crop) to write a better text.",
+                            values,
+                            [new SetAltTextOperation { Target = reference.ToString(), AltText = shape.AltTextTitle }]);
+                    }
                 }
             }
         }

@@ -133,7 +133,7 @@ internal sealed class ShapeReadStateCloner : IShapeCloneListener
 
     private void StartText(TextBody source, TextBody clone)
     {
-        if (source.Parent is TableCell)
+        if (source.Parent is TableCell or PowerSharp.Charts.ChartElement)
         {
             _readText = CellTextBodyMapping.GetDetails(source);
             _clonedText = _readText is null ? null : TextBodyReadResult.Create();

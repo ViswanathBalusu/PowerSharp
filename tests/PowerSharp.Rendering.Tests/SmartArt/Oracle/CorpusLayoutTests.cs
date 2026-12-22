@@ -25,7 +25,7 @@ public sealed class CorpusLayoutTests
     private static readonly string[] s_known =
     [
         "r6-base", "r7-rootrev", "r7-itemvars", "r7-newvar", "r7-dropvar",
-        "pictures", "r4-lbl1", "r4-lbl2", "r8-asst",
+        "r4-lbl1", "r8-asst",
         "r6-sty1",
         "r9-org",
     ];

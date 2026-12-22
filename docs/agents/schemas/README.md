@@ -20,6 +20,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/addOleObject` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addOleObject/1.0/addOleObject.schema.json` |
 | `operations/addPicture` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addPicture/1.0/addPicture.schema.json` |
 | `operations/addShape` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json` |
+| `operations/addSmartArt` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addSmartArt/1.0/addSmartArt.schema.json` |
+| `operations/addSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addSmartArtNode/1.0/addSmartArtNode.schema.json` |
 | `operations/addZoom` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addZoom/1.0/addZoom.schema.json` |
 | `operations/alignShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json` |
 | `operations/applyBrandKit` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json` |
@@ -29,6 +31,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/deleteColumns` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteColumns/1.0/deleteColumns.schema.json` |
 | `operations/deleteElement` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json` |
 | `operations/deleteRows` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteRows/1.0/deleteRows.schema.json` |
+| `operations/deleteSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteSmartArtNode/1.0/deleteSmartArtNode.schema.json` |
+| `operations/demoteSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/demoteSmartArtNode/1.0/demoteSmartArtNode.schema.json` |
 | `operations/distributeShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json` |
 | `operations/duplicateShape` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json` |
 | `operations/embedLinkedImages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/embedLinkedImages/1.0/embedLinkedImages.schema.json` |
@@ -36,6 +40,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/insertColumns` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json` |
 | `operations/insertRows` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/insertRows/1.0/insertRows.schema.json` |
 | `operations/mergeCells` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json` |
+| `operations/moveSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/moveSmartArtNode/1.0/moveSmartArtNode.schema.json` |
+| `operations/promoteSmartArtNode` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json` |
 | `operations/removeCaptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeCaptions/1.0/removeCaptions.schema.json` |
 | `operations/removePreservedContent` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json` |
 | `operations/removeUnusedImages` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/removeUnusedImages/1.0/removeUnusedImages.schema.json` |
@@ -61,6 +67,14 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/setPosterFrame` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json` |
 | `operations/setRotation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json` |
 | `operations/setRowHeight` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setRowHeight/1.0/setRowHeight.schema.json` |
+| `operations/setSmartArtLayout` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtLayout/1.0/setSmartArtLayout.schema.json` |
+| `operations/setSmartArtNodeAssistant` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtNodeAssistant/1.0/setSmartArtNodeAssistant.schema.json` |
+| `operations/setSmartArtNodeFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtNodeFormat/1.0/setSmartArtNodeFormat.schema.json` |
+| `operations/setSmartArtNodePicture` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtNodePicture/1.0/setSmartArtNodePicture.schema.json` |
+| `operations/setSmartArtNodeText` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtNodeText/1.0/setSmartArtNodeText.schema.json` |
+| `operations/setSmartArtNodes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtNodes/1.0/setSmartArtNodes.schema.json` |
+| `operations/setSmartArtReversed` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtReversed/1.0/setSmartArtReversed.schema.json` |
+| `operations/setSmartArtStyle` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSmartArtStyle/1.0/setSmartArtStyle.schema.json` |
 | `operations/setSummaryZoomSections` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setSummaryZoomSections/1.0/setSummaryZoomSections.schema.json` |
 | `operations/setZOrder` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json` |
 | `operations/setZoomOptions` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setZoomOptions/1.0/setZoomOptions.schema.json` |
@@ -81,6 +95,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/addOleObject`: The Objects operation addOleObject: it changes the presentation and is not idempotent.
 - `operations/addPicture`: The Pictures operation addPicture: it changes the presentation and is not idempotent.
 - `operations/addShape`: The Shapes operation addShape: it changes the presentation and is not idempotent.
+- `operations/addSmartArt`: The SmartArt operation addSmartArt: it changes the presentation and is not idempotent.
+- `operations/addSmartArtNode`: The SmartArt operation addSmartArtNode: it changes the presentation and is not idempotent.
 - `operations/addZoom`: The Objects operation addZoom: it changes the presentation and is not idempotent.
 - `operations/alignShapes`: The Shapes operation alignShapes: idempotent.
 - `operations/applyBrandKit`: The Deck operation applyBrandKit: destructive, idempotent.
@@ -90,6 +106,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/deleteColumns`: The Tables operation deleteColumns: destructive.
 - `operations/deleteElement`: The Shapes operation deleteElement: destructive.
 - `operations/deleteRows`: The Tables operation deleteRows: destructive.
+- `operations/deleteSmartArtNode`: The SmartArt operation deleteSmartArtNode: destructive.
+- `operations/demoteSmartArtNode`: The SmartArt operation demoteSmartArtNode: it changes the presentation and is not idempotent.
 - `operations/distributeShapes`: The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
 - `operations/duplicateShape`: The Shapes operation duplicateShape: it changes the presentation and is not idempotent.
 - `operations/embedLinkedImages`: The Pictures operation embedLinkedImages: idempotent.
@@ -97,6 +115,8 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/insertColumns`: The Tables operation insertColumns: it changes the presentation and is not idempotent.
 - `operations/insertRows`: The Tables operation insertRows: it changes the presentation and is not idempotent.
 - `operations/mergeCells`: The Tables operation mergeCells: it changes the presentation and is not idempotent.
+- `operations/moveSmartArtNode`: The SmartArt operation moveSmartArtNode: it changes the presentation and is not idempotent.
+- `operations/promoteSmartArtNode`: The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
 - `operations/removeCaptions`: The Media operation removeCaptions: destructive.
 - `operations/removePreservedContent`: The Deck operation removePreservedContent: destructive.
 - `operations/removeUnusedImages`: The Pictures operation removeUnusedImages: destructive, idempotent.
@@ -122,6 +142,14 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/setPosterFrame`: The Media operation setPosterFrame: idempotent.
 - `operations/setRotation`: The Shapes operation setRotation: it changes the presentation and is not idempotent.
 - `operations/setRowHeight`: The Tables operation setRowHeight: idempotent.
+- `operations/setSmartArtLayout`: The SmartArt operation setSmartArtLayout: idempotent.
+- `operations/setSmartArtNodeAssistant`: The SmartArt operation setSmartArtNodeAssistant: idempotent.
+- `operations/setSmartArtNodeFormat`: The SmartArt operation setSmartArtNodeFormat: idempotent.
+- `operations/setSmartArtNodePicture`: The SmartArt operation setSmartArtNodePicture: idempotent.
+- `operations/setSmartArtNodeText`: The SmartArt operation setSmartArtNodeText: idempotent.
+- `operations/setSmartArtNodes`: The SmartArt operation setSmartArtNodes: destructive.
+- `operations/setSmartArtReversed`: The SmartArt operation setSmartArtReversed: idempotent.
+- `operations/setSmartArtStyle`: The SmartArt operation setSmartArtStyle: idempotent.
 - `operations/setSummaryZoomSections`: The Objects operation setSummaryZoomSections: idempotent.
 - `operations/setZOrder`: The Shapes operation setZOrder: it changes the presentation and is not idempotent.
 - `operations/setZoomOptions`: The Objects operation setZoomOptions: idempotent.

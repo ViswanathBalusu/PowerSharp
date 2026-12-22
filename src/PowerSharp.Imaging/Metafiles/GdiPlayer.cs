@@ -21,6 +21,7 @@ internal sealed class GdiPlayer
 {
     private readonly Stack<DeviceContext> _saved = [];
     private readonly MetafileText? _text;
+    private GdiPen? _bracketPen;
     private ClipRegion? _clipSource;
     private ClipRegion? _metaSource;
     private ClipRegion _effectiveClip = ClipRegion.Unbounded;
@@ -60,6 +61,9 @@ internal sealed class GdiPlayer
     /// <summary>Gets a value that tells whether arcs turn as the device shows them and not as logical space does.</summary>
     /// <remarks>GDI plays enhanced metafiles in the advanced graphics mode, where arcs mirror with the transform, and Windows metafiles in the other one.</remarks>
     internal bool ArcsFollowDevice { get; init; }
+
+    /// <summary>Gets a value that tells whether the file is drawn as GDI does and not as its smooth successor (<see cref="DrawingStyle"/>).</summary>
+    internal bool DrawsLikeGdi => Canvas.DrawsLikeGdi;
 
     private bool IsMirrored => ArcsFollowDevice && LogicalToDevice.GetDeterminant() < 0;
 
@@ -315,6 +319,7 @@ internal sealed class GdiPlayer
 
     internal void BeginPath()
     {
+        _bracketPen = Dc.Pen;
         Bracket.Begin();
     }
 
@@ -330,10 +335,10 @@ internal sealed class GdiPlayer
         Bracket.Replace(PathBracket.Flatten);
     }
 
-    /// <summary>Replaces the path by the outline of its stroke with the current pen.</summary>
+    /// <summary>Replaces the path by the outline of its stroke with the pen that was selected when the path was begun (measured with GDI).</summary>
     internal void WidenBracket()
     {
-        StrokeStyle style = CreateStroke(out bool isGeometric, out bool isUniform);
+        StrokeStyle style = CreateStroke(_bracketPen ?? Dc.Pen, out bool isGeometric, out bool isUniform);
         if (!isGeometric)
         {
             style = new StrokeStyle(1f, StrokeCap.Flat, StrokeJoin.Miter, style.MiterLimit, style.DashArray);
@@ -556,10 +561,10 @@ internal sealed class GdiPlayer
         return builder.ToPath();
     }
 
-    // The outline of a pen of the inside-frame style lies inside the shape.
+    // The outline of a pen of the inside-frame style lies inside the shape. PowerPoint does that only where it draws as GDI does (measured).
     private GdiBox InsideFrame(GdiBox box)
     {
-        return Dc.Pen is { Style: PenLineStyle.InsideFrame, IsGeometric: true } pen ? box.Inset(pen.Width / 2f) : box;
+        return DrawsLikeGdi && Dc.Pen is { Style: PenLineStyle.InsideFrame, IsGeometric: true } pen ? box.Inset(pen.Width / 2f) : box;
     }
 
     private ClipRegion LogicalRegion(RectangleF[] rectangles)
@@ -606,7 +611,7 @@ internal sealed class GdiPlayer
         Canvas.Builder.CloseScopesTo(depth);
     }
 
-    private StrokeStyle CreateStroke(out bool isGeometric, out bool isUniform)
+    private StrokeStyle CreateStroke(GdiPen pen, out bool isGeometric, out bool isUniform)
     {
         Matrix3x2 m = LogicalToDevice;
         float scale = GdiPen.MeanScale(m);
@@ -614,7 +619,7 @@ internal sealed class GdiPlayer
         float y = MathF.Sqrt((m.M21 * m.M21) + (m.M22 * m.M22));
         float skew = MathF.Abs((m.M11 * m.M21) + (m.M12 * m.M22));
         isUniform = MathF.Abs(x - y) <= 1e-4f * Math.Max(x, y) && skew <= 1e-4f * x * y;
-        return Dc.Pen.CreateStroke(scale, isUniform ? scale : 1f, Dc.MiterLimit, out isGeometric);
+        return pen.CreateStroke(scale, isUniform ? scale : 1f, Dc.MiterLimit, Canvas.PixelLength, DrawsLikeGdi, out isGeometric);
     }
 
     // Paints figures in device space with the current brush and pen under the binary raster operation.
@@ -673,7 +678,7 @@ internal sealed class GdiPlayer
     private void Stroke(Path device, Paint? replacement, bool hasMiters)
     {
         GdiPen pen = Dc.Pen;
-        StrokeStyle style = CreateStroke(out bool isGeometric, out bool isUniform);
+        StrokeStyle style = CreateStroke(pen, out bool isGeometric, out bool isUniform);
         style = hasMiters && isGeometric ? new StrokeStyle(style.Width) : style;
         Paint paint = replacement ?? pen.Brush?.CreatePaint(Canvas, Dc) ?? MetafileCanvas.Solid(Dc.Palette.Resolve(pen.Color));
         if (!isGeometric)

@@ -225,7 +225,7 @@ internal sealed class ShapeHomeImport
             _ = Carry(Source.Readers.Ink.GetRelationshipId(ink));
         }
 
-        if ((Source.Readers.SmartArt.GetKept(shape) ?? Source.Readers.Ole.GetKept(shape) ?? Source.Readers.Models.GetKept(shape)) is { Text: { } graphicData })
+        if ((Source.Readers.SmartArt.GetKept(shape) ?? Source.Readers.Ole.GetKept(shape) ?? Source.Readers.Models.GetKept(shape) ?? Source.Readers.Charts.GetKept(shape)) is { Text: { } graphicData })
         {
             // The images of the preview are recorded for the frame already.
             CarryXml(graphicData, []);

@@ -432,7 +432,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.05.05 — Text records through the layout engine
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T14.05.01
 - Spec: FR-IMG-401, RR-IMG-004
@@ -1685,7 +1685,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.23.07 — Schemas and typed-API routing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.23.04, T14.23.05, T14.23.06, T38.16.01
 - Spec: FR-IMG-670, FR-IMG-021

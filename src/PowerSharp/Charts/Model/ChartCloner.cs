@@ -10,7 +10,8 @@ namespace PowerSharp.Charts;
 /// <summary>Makes a deep copy of a chart or of a part of one (FR-CHM-415): every value, every child and the preserved content, whose relationship IDs and images the maps translate.</summary>
 /// <param name="text">What text and preserved content translate, or <see langword="null"/> to keep all as it is.</param>
 /// <param name="mapImages">Translates the images of a format, or <see langword="null"/> to keep them.</param>
-internal sealed class ChartCloner(TextCloneMap? text = null, Action<ShapeFormat>? mapImages = null)
+/// <param name="onTextCloned">Gets each text body with its copy, or <see langword="null"/>.</param>
+internal sealed class ChartCloner(TextCloneMap? text = null, Action<ShapeFormat>? mapImages = null, Action<TextBody, TextBody>? onTextCloned = null)
 {
     /// <summary>Gets what text and preserved content translate.</summary>
     public TextCloneMap? Text => text;
@@ -34,6 +35,7 @@ internal sealed class ChartCloner(TextCloneMap? text = null, Action<ShapeFormat>
     {
         var copy = (T)source.Copy(this);
         copy.ReadChildren = source.ReadChildren;
+        copy.CopyKeptChildren(source, this);
         TextCloning.CopyPreserved(source, copy, text);
         return copy;
     }
@@ -74,5 +76,15 @@ internal sealed class ChartCloner(TextCloneMap? text = null, Action<ShapeFormat>
     public void MapImages(ShapeFormat format)
     {
         mapImages?.Invoke(format);
+    }
+
+    /// <summary>Copies a text body, and tells the caller, which keeps what the read has beside it.</summary>
+    /// <param name="source">The body.</param>
+    /// <returns>The detached copy.</returns>
+    public TextBody Clone(TextBody source)
+    {
+        TextBody copy = source.Clone(text);
+        onTextCloned?.Invoke(source, copy);
+        return copy;
     }
 }

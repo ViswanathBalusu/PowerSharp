@@ -60,7 +60,7 @@ internal static class SlideFactory
         return slide;
     }
 
-    private static void AddPlaceholder(Slide slide, Shape source, Placeholder marker)
+    internal static AutoShape AddPlaceholder(Slide slide, Shape source, Placeholder marker)
     {
         var shape = new AutoShape { Placeholder = marker with { HasCustomPrompt = false } };
         shape.Locks = (source.Locks & shape.SupportedLocks) | ShapeLockFlags.Grouping;
@@ -70,6 +70,8 @@ internal static class SlideFactory
         {
             _ = TextBodyOwner.Ensure(shape);
         }
+
+        return shape;
     }
 
     // The layout has the item, so it is copied from there; showing it later also looks on the master (spec 07 section 6.2).

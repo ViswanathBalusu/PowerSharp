@@ -29,7 +29,7 @@ internal readonly struct TextEditReadState
     {
         return new TextEditReadState(body?.Parent switch
         {
-            TableCell => CellTextBodyMapping.GetDetails(body),
+            TableCell or PowerSharp.Charts.ChartElement => CellTextBodyMapping.GetDetails(body),
             SmartArtPoint point => point.TextDetails,
             Shape shape when shape.Presentation is { } presentation => PageShapeReaders.FindHome(presentation, shape)?.Readers.GetTextDetails(shape),
             _ => null,

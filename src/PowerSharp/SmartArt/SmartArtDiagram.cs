@@ -115,7 +115,7 @@ public sealed partial class SmartArtDiagram : ModelNode
             return;
         }
 
-        if (reason is SmartArtStaleReason.NodeTree or SmartArtStaleReason.Text or SmartArtStaleReason.NodeFormatting or SmartArtStaleReason.Definition or SmartArtStaleReason.Reversal)
+        if (reason is SmartArtStaleReason.NodeTree or SmartArtStaleReason.Text or SmartArtStaleReason.NodeFormatting or SmartArtStaleReason.Definition or SmartArtStaleReason.Reversal or SmartArtStaleReason.BranchStyle)
         {
             MarkPresentationStale();
         }

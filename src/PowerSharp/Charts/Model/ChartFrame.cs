@@ -2,6 +2,7 @@
 
 using System;
 using System.Threading;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Charts;
@@ -11,14 +12,14 @@ namespace PowerSharp.Charts;
 public sealed class ChartFrame : GraphicFrame
 {
     private readonly Lock _gate = new();
-    private Func<Chart>? _read;
+    private Func<ChartFrame, Chart>? _read;
     private Chart? _chart;
 
     /// <summary>Initializes a frame whose chart is read later.</summary>
     /// <param name="graphicDataUri">The <c>a:graphicData@uri</c>.</param>
     /// <param name="kind">The kind of the chart.</param>
-    /// <param name="read">Gives the detached chart.</param>
-    internal ChartFrame(string graphicDataUri, ChartKind kind, Func<Chart> read)
+    /// <param name="read">Gives the detached chart. It can run once for each clone of the frame.</param>
+    internal ChartFrame(string graphicDataUri, ChartKind kind, Func<ChartFrame, Chart> read)
         : base(graphicDataUri)
     {
         ChartKind = kind;
@@ -55,7 +56,7 @@ public sealed class ChartFrame : GraphicFrame
             {
                 if (_chart is null)
                 {
-                    Volatile.Write(ref _chart, Adopt(_read!()));
+                    Volatile.Write(ref _chart, Adopt(_read!(this)));
                     _read = null;
                 }
 
@@ -66,4 +67,24 @@ public sealed class ChartFrame : GraphicFrame
 
     /// <summary>Gets the chart when it was read, without reading it.</summary>
     internal Chart? ChartIfRead => Volatile.Read(ref _chart);
+
+    /// <summary>Copies the frame with its chart. A chart that was not read yet is read by each copy on its own.</summary>
+    /// <param name="cloner">What the copy of the chart translates, or <see langword="null"/> for a copy in the same presentation.</param>
+    /// <param name="onTextCloned">Gets each text of the chart with its copy.</param>
+    /// <returns>The detached copy.</returns>
+    internal ChartFrame CopyFrame(ChartCloner? cloner, Action<TextBody, TextBody> onTextCloned)
+    {
+        if (cloner is null)
+        {
+            lock (_gate)
+            {
+                if (_chart is null)
+                {
+                    return new ChartFrame(GraphicDataUri, ChartKind, _read!);
+                }
+            }
+        }
+
+        return new ChartFrame(GraphicDataUri, (cloner ?? new ChartCloner(onTextCloned: onTextCloned)).Clone(Chart));
+    }
 }

@@ -86,7 +86,7 @@ internal sealed class EmfPlusPaints
                 return new SolidPaint(ToColor(brush.Color));
             case EmfPlusBrushKind.Hatch:
                 return HatchTiles.EmfPlus(brush.Hatch) is { } mask
-                    ? HatchTiles.CreatePaint(_canvas.Builder, mask, ToColor(brush.Color), ToColor(brush.Second), origin)
+                    ? HatchTiles.CreatePaint(_canvas, mask, ToColor(brush.Color), ToColor(brush.Second), origin)
                     : new SolidPaint(ToColor(brush.Color));
             case EmfPlusBrushKind.Texture:
                 return CreateTexture(brush, transform);

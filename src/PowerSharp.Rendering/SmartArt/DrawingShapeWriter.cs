@@ -33,6 +33,11 @@ internal static class DrawingShapeWriter
             properties.Format.Line = new LineProperties(fill: Fill.None);
         }
 
+        else if (shape.Arrowheads is { } ends && (ends.Begin || ends.End))
+        {
+            properties.Format.Line = new LineProperties { Head = ends.Begin ? new LineEnd(LineEndType.Arrow) : null, Tail = ends.End ? new LineEnd(LineEndType.Arrow) : null };
+        }
+
         PresentationInstance instance = shape.Item.Instance;
         return new SmartArtDrawingShape(instance.Existing?.ModelId ?? FormattableString.Invariant($"{shape.Item.Index}"), shape.Item.Name, properties);
     }

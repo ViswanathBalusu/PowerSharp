@@ -775,12 +775,19 @@ public sealed class BandFormat : ChartElement, ISparseChartElement
     }
 
     /// <summary>Gets the index of the band from the lowest value.</summary>
-    public int Index { get; }
+    public int Index { get; private set; }
 
     /// <summary>Gets the format.</summary>
     public ChartElementFormat Format => Part(ref _format, static () => new ChartElementFormat());
 
     long ISparseChartElement.Key => Index;
+
+    /// <summary>Sets the index while the band is read, before it is in its group.</summary>
+    /// <param name="index">The index.</param>
+    internal void LoadIndex(int index)
+    {
+        Index = index;
+    }
 
     bool ISparseChartElement.IsDeclared => HasPreserved || _format is { IsDeclared: true };
 

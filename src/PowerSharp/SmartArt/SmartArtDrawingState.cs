@@ -23,6 +23,7 @@ internal enum SmartArtStaleReason
     NodeFormatting,
     Definition,
     Reversal,
+    BranchStyle,
     DiagramFormatting,
     FrameSize,
     ThemeFonts,

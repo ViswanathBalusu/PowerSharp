@@ -182,7 +182,7 @@ public sealed class LegendEntry : ChartElement, ISparseChartElement
     }
 
     /// <summary>Gets the position of the entry in <see cref="Legend.GetEntries"/>.</summary>
-    public int Index { get; }
+    public int Index { get; private set; }
 
     /// <summary>Gets or sets a value indicating whether the entry is not drawn.</summary>
     public bool IsDeleted
@@ -193,6 +193,13 @@ public sealed class LegendEntry : ChartElement, ISparseChartElement
 
     /// <summary>Gets the text format, or <see langword="null"/> when that of the legend applies.</summary>
     public ChartTextFormat? TextFormat => _textFormat;
+
+    /// <summary>Takes the position of the file.</summary>
+    /// <param name="index">The position.</param>
+    internal void LoadIndex(int index)
+    {
+        Index = index;
+    }
 
     long ISparseChartElement.Key => Index;
 

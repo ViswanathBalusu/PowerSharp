@@ -14,7 +14,7 @@ namespace PowerSharp.Tests.Agent.Operations.Shapes;
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-SHP-430")]
-public sealed class AltTextOperationsTests
+public sealed class AccessibilityOperationTests
 {
     [TestMethod]
     public void SetAltText_SetsAndRemoves()

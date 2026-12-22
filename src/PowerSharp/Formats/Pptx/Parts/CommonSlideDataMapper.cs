@@ -654,7 +654,7 @@ internal static class CommonSlideDataMapper
         var session = new PageWriteSession(writer, emitter, save, extensions, layout, shapeTree) { HasContentEdits = options.HasContentEdits };
 
         // Every payload of the part is planned before the root is written, as the root declares what the payloads need.
-        IReadOnlyDictionary<string, XElement> animation = PageAnimationMapper.Plan(page, schema, save, options.AddSound);
+        IReadOnlyDictionary<string, XElement> animation = PageAnimationMapper.Plan(page, schema, save, writer, options.AddSound);
         _ = save.Plan(emitter, page);
         shapeTree.Plan(session, page.Shapes);
         BackgroundWriter.Plan(session, page.BackgroundOrNull);
@@ -722,7 +722,7 @@ internal static class CommonSlideDataMapper
             }
             else if (animation.TryGetValue(child, out XElement? changed))
             {
-                // SR-ANI-140: the transition where the model has other values than the file.
+                // SR-ANI-001 and SR-ANI-140: the transition and the timing where the model has other values than the file.
                 changed.WriteTo(writer.Writer);
             }
             else if (writeRootChild is null || !writeRootChild(writer, child))
@@ -1060,7 +1060,7 @@ internal static class CommonSlideDataMapper
             AlternateContentLayout blocks = _preserver.Complete(Canonical);
             _ = AlternateContentShapeReader.Apply(blocks, _context.Scope, _reader.PartName);
             _ = MathShapeWrapperReader.ReportUnwrapped(_page.Shapes, _context.Scope, _reader.PartName);
-            PageAnimationMapper.Read(_page, _schema, _options.FindSound, _context.Scope, _reader.PartName);
+            PageAnimationMapper.Read(_page, _schema, _options.FindSound, _context, _reader.PartName);
             RegisterHolders();
             return new PagePartLayout(
                 _reader.Mce.PartContext,

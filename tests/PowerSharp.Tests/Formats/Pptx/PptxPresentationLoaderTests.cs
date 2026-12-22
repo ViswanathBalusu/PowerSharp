@@ -639,6 +639,7 @@ public sealed class PptxPresentationLoaderTests
     // The title of a slide of a real deck, which has no a:xfrm, has the frame that the part of its layout holds, through the link to the layout.
     [TestMethod]
     [TestCategory(TestCategories.Integration)]
+    [Timeout(TestTimeouts.Slow)] // It reads every deck of the corpus, so it grows with it.
     public void Load_TitleWithoutATransformInARealDeck_HasTheFrameOfItsLayout()
     {
         CorpusFile[] decks = [.. Corpus.Query("format:pptx and not malformed").Where(static file => file.Id.StartsWith("team-authored/", StringComparison.Ordinal) && file.IsCached)];

@@ -38,10 +38,10 @@ public sealed class DisplayUnits : ChartElement
     }
 
     /// <summary>Gets the built-in unit, or <see langword="null"/> for one of its own.</summary>
-    public BuiltInDisplayUnit? BuiltIn { get; }
+    public BuiltInDisplayUnit? BuiltIn { get; private set; }
 
     /// <summary>Gets the divisor of a unit of its own, or <see langword="null"/>.</summary>
-    public double? Custom { get; }
+    public double? Custom { get; private set; }
 
     /// <summary>Gets the label, or <see langword="null"/> when the axis does not name the unit. A label without a text shows the name of the unit.</summary>
     public ChartTitle? Label => _label;
@@ -57,6 +57,17 @@ public sealed class DisplayUnits : ChartElement
                 SetPart(ref _label, value ? new ChartTitle() : null);
             }
         }
+    }
+
+    /// <summary>Takes the content of the file.</summary>
+    /// <param name="builtIn">The unit, or <see langword="null"/>.</param>
+    /// <param name="custom">The divisor, or <see langword="null"/>.</param>
+    /// <param name="label">The detached label, or <see langword="null"/>.</param>
+    internal void Load(BuiltInDisplayUnit? builtIn, double? custom, ChartTitle? label)
+    {
+        BuiltIn = builtIn;
+        Custom = custom;
+        SetPart(ref _label, label);
     }
 
     internal override ChartElement Copy(ChartCloner cloner)

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formatting;
@@ -239,6 +240,7 @@ internal sealed class ShapeCloner
             IDetachedCopy copy => copy.CopyContent(),
             // The relationships inside the diagram belong to its own parts, which are copied with them.
             SmartArtFrame smart => smart.Copy(_importer is null ? null : new TextCloneMap(null, _map.Target, _map.Image)),
+            ChartFrame chart => chart.CopyFrame(_importer is null ? null : new ChartCloner(new TextCloneMap(null, _map.Target, _map.Image), format => format.MapImages(_importer.Images.Map, _importer.Images.Map), AddText), AddText),
             InkShape ink => ink.CloneInk(),
             InkActionsShape actions => new InkActionsShape(MapTarget(actions.Target), TextCloning.Remap(actions.Content, _map)),
             UnknownContentPart part => new UnknownContentPart(MapTarget(part.Target), TextCloning.Remap(part.Element, _map)),

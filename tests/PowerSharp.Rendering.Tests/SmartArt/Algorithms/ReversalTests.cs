@@ -2,6 +2,7 @@
 
 using PowerSharp.Rendering.SmartArt;
 using PowerSharp.Rendering.Tests.SmartArt.Oracle;
+using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.SmartArt.Algorithms;
@@ -44,6 +45,26 @@ public sealed class ReversalTests
         {
             Assert.AreEqual(before[i], after[i], 0.001);
         }
+    }
+
+    // The definition mirrors the alignment and the direction; the root goes from the left of its reports to the right.
+    [TestMethod]
+    public void ReversedHierarchy_IsMirrored()
+    {
+        using var diagram = new TestDiagram(
+            """
+            <layoutNode name="chart"><varLst><dir/></varLst><alg type="hierChild"/>
+            <constrLst><constr type="w" for="des" forName="box" val="20"/><constr type="h" for="des" forName="box" val="10"/><constr type="sibSp" for="des" forName="kids" val="4"/><constr type="sp" for="des" forName="unit" val="6"/></constrLst>
+            <forEach name="tops" axis="ch" ptType="node"><forEach name="rep" axis="self"><layoutNode name="unit">
+            <choose><if func="var" arg="dir" op="equ" val="norm"><alg type="hierRoot"><param type="hierAlign" val="tL"/></alg></if><else><alg type="hierRoot"><param type="hierAlign" val="tR"/></alg></else></choose>
+            <layoutNode name="box"><alg type="tx"/><shape type="rect"/></layoutNode>
+            <layoutNode name="kids"><choose><if func="var" arg="dir" op="equ" val="norm"><alg type="hierChild"/></if><else><alg type="hierChild"><param type="linDir" val="fromR"/></alg></else></choose>
+            <forEach name="each" axis="ch" ptType="node"><forEach name="next" ref="rep"/></forEach></layoutNode></layoutNode></forEach></forEach></layoutNode>
+            """,
+            [new SmartArtNodeSpec("A", [.. TestDiagram.Nodes(3)])]);
+        Assert.AreEqual("box 46 37 20 10|box 46 53 20 10|box 70 53 20 10|box 94 53 20 10", string.Join('|', diagram.Lay()));
+        diagram.Diagram.SetReversed(true);
+        Assert.AreEqual("box 94 37 20 10|box 94 53 20 10|box 70 53 20 10|box 46 53 20 10", string.Join('|', diagram.Lay()));
     }
 
     [TestMethod]

@@ -37,6 +37,7 @@ public sealed class ChartDiagnosticsTests
     [DataRow("PS1617", "InvalidLabelPositionForKind", DiagnosticSeverity.Warning, "c:dLblPos is not allowed for the group kind.")]
     [DataRow("PS1618", "StyleOutOfRange", DiagnosticSeverity.Warning, "c:style or c14:style is outside its range.")]
     [DataRow("PS1624", "LegendEntryIndexOutOfRange", DiagnosticSeverity.Warning, "A c:legendEntry@idx lies beyond the entry enumeration.")]
+    [DataRow("PS1625", "ChartLimitExceeded", DiagnosticSeverity.Warning, "The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept.")]
     public void Codes_OfTheChartModel_AreRegisteredOnceWithTheNameSeverityAndMessageOfSection81(string code, string name, DiagnosticSeverity severity, string message)
     {
         var parsed = DiagnosticCode.Parse(code);
@@ -59,14 +60,14 @@ public sealed class ChartDiagnosticsTests
 
     [TestMethod]
     [Requirement("FR-CHM-907")]
-    public void Descriptors_AreTheSixteenCodesOfTheTaskInNumberOrder()
+    public void Descriptors_AreTheSeventeenCodesOfTheChartModelInNumberOrder()
     {
         string[] codes = [.. ChartDiagnostics.Descriptors.Select(static d => d.Code.Value)];
 
         string[] expected =
         [
             "PS1601", "PS1602", "PS1603", "PS1604", "PS1605", "PS1606", "PS1607", "PS1608", "PS1609",
-            "PS1612", "PS1613", "PS1615", "PS1616", "PS1617", "PS1618", "PS1624",
+            "PS1612", "PS1613", "PS1615", "PS1616", "PS1617", "PS1618", "PS1624", "PS1625",
         ];
         CollectionAssert.AreEqual(expected, codes);
 
@@ -86,6 +87,7 @@ public sealed class ChartDiagnosticsTests
         Assert.AreSame(ChartDiagnostics.InvalidLabelPositionForKind, ChartDiagnostics.Descriptors[13]);
         Assert.AreSame(ChartDiagnostics.StyleOutOfRange, ChartDiagnostics.Descriptors[14]);
         Assert.AreSame(ChartDiagnostics.LegendEntryIndexOutOfRange, ChartDiagnostics.Descriptors[15]);
+        Assert.AreSame(ChartDiagnostics.ChartLimitExceeded, ChartDiagnostics.Descriptors[16]);
     }
 
     [TestMethod]
@@ -97,10 +99,10 @@ public sealed class ChartDiagnosticsTests
 
         Assert.AreEqual(0, chart.Intersect(workbook).Count());
 
-        // Together they are the 22 codes of the table of section 8.1 (PS1619 and PS1621 are reserved, not registered).
+        // Together they are the 23 codes of the table of section 8.1 (PS1619 and PS1621 are reserved, not registered).
         string[] all = [.. chart.Concat(workbook).Order()];
-        Assert.AreEqual(22, all.Length);
-        Assert.AreEqual(22, all.Distinct().Count());
+        Assert.AreEqual(23, all.Length);
+        Assert.AreEqual(23, all.Distinct().Count());
         Assert.IsTrue(all.All(static code => CodeCatalog.TryGet(DiagnosticCode.Parse(code), out _)));
     }
 
@@ -155,7 +157,7 @@ public sealed class ChartDiagnosticsTests
             ChartDiagnostics.Report(reporter, descriptor, PartName, ElementPath + "/" + descriptor.Code.Value);
         }
 
-        Assert.HasCount(16, sink.Diagnostics);
+        Assert.HasCount(17, sink.Diagnostics);
         for (int i = 0; i < sink.Diagnostics.Count; i++)
         {
             Assert.AreEqual(ChartDiagnostics.Descriptors[i].Code, sink.Diagnostics[i].Code);

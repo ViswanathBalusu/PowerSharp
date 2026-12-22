@@ -721,3 +721,5 @@ PowerSharp.Imaging.WebPEncoderOptions.WebPEncoderOptions() -> void
 PowerSharp.Imaging.WebPEncoderOptions
 static PowerSharp.Imaging.WebPEncoderOptions.operator !=(PowerSharp.Imaging.WebPEncoderOptions? left, PowerSharp.Imaging.WebPEncoderOptions? right) -> bool
 static PowerSharp.Imaging.WebPEncoderOptions.operator ==(PowerSharp.Imaging.WebPEncoderOptions? left, PowerSharp.Imaging.WebPEncoderOptions? right) -> bool
+PowerSharp.Imaging.Metafiles.MetafileOptions.PixelSize.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Imaging.Metafiles.MetafileOptions.PixelSize.init -> void

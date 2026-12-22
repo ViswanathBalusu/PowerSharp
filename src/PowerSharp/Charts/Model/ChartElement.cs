@@ -16,6 +16,10 @@ namespace PowerSharp.Charts;
 [ModelHierarchy]
 public abstract class ChartElement : ModelNode
 {
+    private static readonly Dictionary<string, KeptChartContent> s_noKeptChildren = [];
+
+    private Dictionary<string, KeptChartContent>? _keptChildren;
+
     private protected ChartElement()
     {
     }
@@ -51,13 +55,16 @@ public abstract class ChartElement : ModelNode
     /// </summary>
     internal ImmutableArray<string> ReadChildren { get; set; } = [];
 
+    /// <summary>Gets what the file keeps beside the values that this element took from children without a node of their own, by the local name of the child. Most elements have none.</summary>
+    internal IReadOnlyDictionary<string, KeptChartContent> KeptChildren => _keptChildren ?? s_noKeptChildren;
+
     /// <summary>Copies the element with everything below it, detached. <see cref="ChartCloner"/> calls it and copies the preserved content.</summary>
     /// <param name="cloner">The copy that is under way.</param>
     /// <returns>The copy.</returns>
     internal abstract ChartElement Copy(ChartCloner cloner);
 
     /// <summary>Tells the chart that something in it was edited, so that a save does not copy the chart part (SR-CHM-136).</summary>
-    internal void MarkChanged()
+    internal virtual void MarkChanged()
     {
         ChartOrNull?.SetChanged();
     }
@@ -82,6 +89,26 @@ public abstract class ChartElement : ModelNode
     internal bool WasRead(string localName)
     {
         return ReadChildren.Contains(localName);
+    }
+
+    /// <summary>Keeps what the file has beside the values of a child without a node of its own.</summary>
+    /// <param name="localName">The local name of the child.</param>
+    /// <param name="content">The detached node with the kept content.</param>
+    internal void KeepChild(string localName, KeptChartContent content)
+    {
+        content.AttachTo(this);
+        (_keptChildren ??= new Dictionary<string, KeptChartContent>(StringComparer.Ordinal))[localName] = content;
+    }
+
+    /// <summary>Copies the kept content of the children of the element that this one is a copy of.</summary>
+    /// <param name="source">The element.</param>
+    /// <param name="cloner">The copy that is under way.</param>
+    internal void CopyKeptChildren(ChartElement source, ChartCloner cloner)
+    {
+        foreach ((string name, KeptChartContent content) in source.KeptChildren)
+        {
+            KeepChild(name, cloner.Clone(content));
+        }
     }
 
     internal override void BeforeChangeRecorded()
@@ -174,6 +201,18 @@ public abstract class ChartElement : ModelNode
         {
             throw new ArgumentOutOfRangeException(nameof(value), value, "The value must be a finite number.");
         }
+    }
+}
+
+/// <summary>
+/// What a file has in an element that the model holds as values of the owner: unknown attributes, children and extensions of <c>c:overlap</c>, for example, and everything of <c>c:chart</c>, whose values are on
+/// <see cref="Chart"/> beside those of <c>c:chartSpace</c>.
+/// </summary>
+internal sealed class KeptChartContent : ChartElement
+{
+    internal override ChartElement Copy(ChartCloner cloner)
+    {
+        return new KeptChartContent();
     }
 }
 

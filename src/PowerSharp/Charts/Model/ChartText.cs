@@ -46,6 +46,9 @@ public sealed class ChartText : ChartElement
     /// <summary>Gets a value indicating whether the reference has a cached text.</summary>
     internal bool HasCache => _plain.Text is not null;
 
+    /// <summary>Gets the reference with its cache as the file has them, or <see langword="null"/> for a text that was not read or was replaced since.</summary>
+    internal ChartValueContent? ReadContent => _plain.Content;
+
     /// <summary>Puts a literal in the place of the text.</summary>
     /// <param name="text">The text.</param>
     internal void SetLiteral(string text)
@@ -60,6 +63,22 @@ public sealed class ChartText : ChartElement
     {
         ArgumentNullException.ThrowIfNull(formula);
         Set(new Plain(ChartTextKind.Reference, formula, cachedText));
+    }
+
+    /// <summary>Takes the reference of the file.</summary>
+    /// <param name="content">The reference. The texts of several cells are joined with a space.</param>
+    internal void LoadReference(ChartValueContent content)
+    {
+        string? text = null;
+        for (int index = 0; content.LevelCount > 0 && index < content.Levels[0].Length; index++)
+        {
+            if (content.Levels[0][index] is { } part)
+            {
+                text = text is null ? part : text + " " + part;
+            }
+        }
+
+        Set(new Plain(ChartTextKind.Reference, content.Formula, text, content));
     }
 
     /// <summary>Puts rich text in the place of the text.</summary>
@@ -98,7 +117,7 @@ public sealed class ChartText : ChartElement
         var copy = new ChartText { _plain = _plain };
         if (_rich is not null)
         {
-            copy._rich = copy.Adopt(_rich.Clone(cloner.Text));
+            copy._rich = copy.Adopt(cloner.Clone(_rich));
         }
 
         return copy;
@@ -111,5 +130,5 @@ public sealed class ChartText : ChartElement
         _ = ModelProperty.Set(this, ref _plain, plain);
     }
 
-    private readonly record struct Plain(ChartTextKind Kind, string? Formula, string? Text);
+    private readonly record struct Plain(ChartTextKind Kind, string? Formula, string? Text, ChartValueContent? Content = null);
 }

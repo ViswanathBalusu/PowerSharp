@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setSmartArtLayout/1.0/setSmartArtLayout.schema.json",
+  "title": "setSmartArtLayout",
+  "description": "The SmartArt operation setSmartArtLayout: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setSmartArtLayout",
+      "target": "slide:256/shape:2",
+      "layout": "VerticalBulletList"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setSmartArtLayout",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "layout": {
+      "type": "string"
+    },
+    "keepNodeFormatting": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "layout"
+  ]
+}

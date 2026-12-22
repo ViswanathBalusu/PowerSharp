@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Threading;
 
@@ -101,6 +102,12 @@ public sealed partial class ChartValues : ChartElement
     /// <summary>Gets the content.</summary>
     internal ChartValueContent Content => _content;
 
+    /// <summary>
+    /// Gets the content as the file had it, or <see langword="null"/>. What the file keeps in the elements of the reference and its cache (<see cref="ChartElement.KeptChildren"/>), such as the full reference of filtered
+    /// data, is only valid while it is still <see cref="Content"/>.
+    /// </summary>
+    internal ChartValueContent? ReadContent { get; private set; }
+
     /// <inheritdoc/>
     internal override string DiagnosticName => Dimension.ToString();
 
@@ -149,6 +156,14 @@ public sealed partial class ChartValues : ChartElement
         OnChanged(ChangeKind.Property);
     }
 
+    /// <summary>Takes the content of the file.</summary>
+    /// <param name="content">The content.</param>
+    internal void LoadContent(ChartValueContent content)
+    {
+        SetContent(content);
+        ReadContent = content;
+    }
+
     /// <summary>Marks the cache as older than the cells. That is no change of the presentation.</summary>
     internal void MarkCacheStale()
     {
@@ -160,7 +175,7 @@ public sealed partial class ChartValues : ChartElement
 
     internal override ChartElement Copy(ChartCloner cloner)
     {
-        return new ChartValues(Dimension) { _content = _content, _isCacheStale = _isCacheStale };
+        return new ChartValues(Dimension) { _content = _content, _isCacheStale = _isCacheStale, ReadContent = ReadContent };
     }
 
     private void SetCacheStaleCore(bool isStale)
@@ -196,6 +211,28 @@ public sealed partial class ChartValues : ChartElement
     }
 }
 
+/// <summary>The element of a data source that a content was read from.</summary>
+internal enum ChartSourceElement
+{
+    /// <summary>The content was not read: the writer chooses (SR-CHM-042).</summary>
+    None,
+
+    /// <summary><c>c:strRef</c>.</summary>
+    StringReference,
+
+    /// <summary><c>c:numRef</c>.</summary>
+    NumberReference,
+
+    /// <summary><c>c:multiLvlStrRef</c>.</summary>
+    MultiLevelReference,
+
+    /// <summary><c>c:strLit</c>.</summary>
+    StringLiteral,
+
+    /// <summary><c>c:numLit</c>.</summary>
+    NumberLiteral,
+}
+
 /// <summary>The source and the values of a dimension. It does not change, so a chart and its copy share it.</summary>
 internal sealed class ChartValueContent
 {
@@ -229,6 +266,12 @@ internal sealed class ChartValueContent
 
     public int LevelCount => Numbers is not null ? 1 : Levels.Length;
 
+    /// <summary>Gets the element that the content was read from.</summary>
+    public ChartSourceElement Element { get; private init; }
+
+    /// <summary>Gets the texts of a dimension of numbers that are no numbers, by point, or <see langword="null"/>. Their points are blank, and the writer puts the texts back (SR-CHM-041, SR-CHM-043).</summary>
+    public IReadOnlyDictionary<int, string>? NonNumericTexts { get; private init; }
+
     /// <summary>Makes the content of a dimension of numbers.</summary>
     /// <param name="formula">The reference, or <see langword="null"/> for literals.</param>
     /// <param name="formatCode">The number format, or <see langword="null"/>.</param>
@@ -248,6 +291,15 @@ internal sealed class ChartValueContent
     public static ChartValueContent OfTexts(string? formula, int pointCount, params ReadOnlySpan<string?[]> levels)
     {
         return new ChartValueContent(formula is null ? ChartValueSource.StringLiterals : ChartValueSource.Reference, formula, null, pointCount, null, [.. levels]);
+    }
+
+    /// <summary>Makes a copy that knows where it was read.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="nonNumericTexts">The texts of points of numbers that are none, or <see langword="null"/>.</param>
+    /// <returns>The copy.</returns>
+    public ChartValueContent With(ChartSourceElement element, IReadOnlyDictionary<int, string>? nonNumericTexts)
+    {
+        return new ChartValueContent(Source, Formula, FormatCode, PointCount, Numbers, Levels) { Element = element, NonNumericTexts = nonNumericTexts };
     }
 
     public ChartValue Get(int index, int level)

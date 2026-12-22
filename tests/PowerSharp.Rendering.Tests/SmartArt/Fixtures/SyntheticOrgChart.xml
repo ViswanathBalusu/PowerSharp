@@ -1,0 +1,33 @@
+<!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. A chart that reads hierBranch, written for the tests from ECMA-376 part 1 clause 21.4. -->
+<layoutNode name="chart">
+  <varLst><orgChart val="1"/><dir/><hierBranch/></varLst>
+  <alg type="hierChild"/>
+  <constrLst>
+    <constr type="w" for="des" forName="box" val="20"/>
+    <constr type="h" for="des" forName="box" val="10"/>
+    <constr type="sibSp" for="des" forName="kids" val="4"/>
+    <constr type="secSibSp" for="des" forName="kids" val="4"/>
+    <constr type="sp" for="des" forName="unit" val="6"/>
+  </constrLst>
+  <forEach name="tops" axis="ch" ptType="node">
+    <forEach name="rep" axis="self">
+      <layoutNode name="unit">
+        <choose name="align">
+          <if name="alignLeft" func="var" arg="hierBranch" op="equ" val="l"><alg type="hierRoot"><param type="hierAlign" val="tR"/></alg><constrLst><constr type="alignOff" val="0.5"/></constrLst></if>
+          <if name="alignRight" func="var" arg="hierBranch" op="equ" val="r"><alg type="hierRoot"><param type="hierAlign" val="tL"/></alg><constrLst><constr type="alignOff" val="0.5"/></constrLst></if>
+          <else name="alignMiddle"><alg type="hierRoot"/></else>
+        </choose>
+        <layoutNode name="box"><alg type="tx"/><shape type="rect"/><presOf axis="self"/></layoutNode>
+        <layoutNode name="kids">
+          <choose name="flow">
+            <if name="flowLeft" func="var" arg="hierBranch" op="equ" val="l"><alg type="hierChild"><param type="linDir" val="fromT"/><param type="chAlign" val="r"/></alg></if>
+            <if name="flowRight" func="var" arg="hierBranch" op="equ" val="r"><alg type="hierChild"><param type="linDir" val="fromT"/><param type="chAlign" val="l"/></alg></if>
+            <if name="flowHang" func="var" arg="hierBranch" op="equ" val="hang"><alg type="hierChild"><param type="linDir" val="fromL"/><param type="secLinDir" val="fromT"/><param type="secChAlign" val="t"/></alg></if>
+            <else name="flowRow"><alg type="hierChild"/></else>
+          </choose>
+          <forEach name="each" axis="ch" ptType="node"><forEach name="next" ref="rep"/></forEach>
+        </layoutNode>
+      </layoutNode>
+    </forEach>
+  </forEach>
+</layoutNode>

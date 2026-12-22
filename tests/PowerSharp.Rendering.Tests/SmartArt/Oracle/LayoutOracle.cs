@@ -16,7 +16,17 @@ namespace PowerSharp.Rendering.Tests.SmartArt.Oracle;
 /// <param name="BulletSize">The size of its first bulleted text, or <see langword="null"/>.</param>
 /// <param name="Fill">The color of a solid fill, or <see langword="null"/> when the drawing does not say it.</param>
 internal sealed record OracleShape(
-    string Name, string Geometry, double X, double Y, double Width, double Height, double Rotation = 0, double? FirstSize = null, double? BulletSize = null, Rgb24? Fill = null);
+    string Name, string Geometry, double X, double Y, double Width, double Height, double Rotation = 0, double? FirstSize = null, double? BulletSize = null, Rgb24? Fill = null)
+{
+    /// <summary>Gets the adjustments of a preset, or <see langword="null"/> when the drawing does not say them.</summary>
+    public double[]? Adjustments { get; init; }
+
+    /// <summary>Gets the path of a geometry of its own, or <see langword="null"/>: M, L and A with their numbers.</summary>
+    public string? Path { get; init; }
+
+    /// <summary>Gets the ends of the line with an arrowhead: head, tail or both.</summary>
+    public string? Ends { get; init; }
+}
 
 /// <summary>
 /// Compares a diagram that PowerSharp laid out with the drawing that PowerPoint saved for it, within the tolerances of TR-SMA-005: the same number of shapes
@@ -67,6 +77,23 @@ internal static class LayoutOracle
                 report.CheckFont(name, "font size of bullets", one.BulletSize, other.BulletSize);
             }
 
+            if (one.Adjustments is { } adjustments)
+            {
+                CheckNumbers(report, name, "adjustment", adjustments, other.Adjustments ?? [], one.Geometry, frameSize);
+            }
+
+            if (one.Path is { } path)
+            {
+                if (Letters(path) != Letters(other.Path ?? string.Empty) || (one.Ends ?? string.Empty) != other.Ends)
+                {
+                    report.Add(name, "path", path + " " + one.Ends, other.Path + " " + other.Ends);
+                }
+                else
+                {
+                    CheckNumbers(report, name, "path", Numbers(path), Numbers(other.Path!), path.Contains('A', StringComparison.Ordinal) ? "arc" : "custom", frameSize);
+                }
+            }
+
             if (one.Fill is { } fill && other.Fill is { } color && ColorMetrics.DeltaE2000(fill, color) > ColorTolerance)
             {
                 report.Add(name, "fill", fill, color);
@@ -109,13 +136,65 @@ internal static class LayoutOracle
     {
         return [.. shapes.Select(static shape => new OracleShape(
             shape.Item.Name,
-            PresetShapeTokens.ToToken(shape.Geometry.Preset),
+            shape.Geometry is PresetGeometry preset ? PresetShapeTokens.ToToken(preset.Preset) : "custom",
             shape.Bounds.X.Emu,
             shape.Bounds.Y.Emu,
             shape.Bounds.Width.Emu,
             shape.Bounds.Height.Emu,
             shape.Rotation.Degrees,
             shape.Block.PrimaryPt > 0 && shape.Text.Any(static text => !text.HasBullet && text.Source.Inlines.Count > 0) ? shape.Block.PrimaryPt : null,
-            shape.Block.PrimaryPt > 0 && shape.Text.Any(static text => text.HasBullet && text.Source.Inlines.Count > 0) ? shape.Block.SecondaryPt : null))];
+            shape.Block.PrimaryPt > 0 && shape.Text.Any(static text => text.HasBullet && text.Source.Inlines.Count > 0) ? shape.Block.SecondaryPt : null)
+        {
+            Adjustments = shape.Geometry is PresetGeometry adjusted ? [.. adjusted.DescribeAdjustments().Select(static adjustment => (double)adjustment.Value)] : null,
+            Path = shape.Geometry is CustomGeometry custom ? Describe(custom) : null,
+            Ends = (shape.Arrowheads.Begin ? "head" : string.Empty) + (shape.Arrowheads.End ? "tail" : string.Empty),
+        })];
+    }
+
+    private static string Describe(CustomGeometry geometry)
+    {
+        return string.Join(' ', geometry.Paths.Single().Commands.Select(static command => command switch
+        {
+            MoveToCommand move => FormattableString.Invariant($"M{move.Point.X.Literal},{move.Point.Y.Literal}"),
+            LineToCommand line => FormattableString.Invariant($"L{line.Point.X.Literal},{line.Point.Y.Literal}"),
+            ArcToCommand arc => FormattableString.Invariant($"A{arc.WidthRadius.Literal},{arc.HeightRadius.Literal},{arc.StartAngle.Literal},{arc.SwingAngle.Literal}"),
+            _ => "?",
+        }));
+    }
+
+    private static string Letters(string path)
+    {
+        return string.Concat(path.Where(char.IsAsciiLetterUpper));
+    }
+
+    private static double[] Numbers(string path)
+    {
+        return [.. path.Split(['M', 'L', 'A', ' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(static number => double.Parse(number, CultureInfo.InvariantCulture))];
+    }
+
+    // Angles are 1/60000 of a degree, also when they are adjustments; other adjustments are 1/100000.
+    private static void CheckNumbers(OracleReport report, string name, string what, double[] expected, double[] actual, string geometry, double frameSize)
+    {
+        for (int i = 0; i < Math.Max(expected.Length, actual.Length); i++)
+        {
+            bool isAngle = geometry switch
+            {
+                "arc" => i >= expected.Length - 2,
+                "blockArc" => i < 2,
+                "circularArrow" or "leftCircularArrow" or "leftRightCircularArrow" => i is 1 or 2 or 3,
+                _ => false,
+            };
+            double tolerance = isAngle ? RotationTolerance * 60_000 : what == "path" ? BoundsTolerance * frameSize : 1000;
+            double difference = i < expected.Length && i < actual.Length ? Math.Abs(expected[i] - actual[i]) : double.PositiveInfinity;
+            if (isAngle)
+            {
+                difference = Math.Min(difference, Math.Abs(360 * 60_000 - difference));
+            }
+
+            if (!(difference <= tolerance))
+            {
+                report.Add(name, FormattableString.Invariant($"{what} {i + 1}"), i < expected.Length ? expected[i] : null, i < actual.Length ? actual[i] : null);
+            }
+        }
     }
 }

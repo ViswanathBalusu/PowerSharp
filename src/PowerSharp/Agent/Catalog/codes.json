@@ -2931,6 +2931,18 @@
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1624"
     },
     {
+      "code": "PS1625",
+      "name": "ChartLimitExceeded",
+      "kind": "diagnostic",
+      "chapter": 16,
+      "severity": "warning",
+      "category": "Limits",
+      "message": "The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept.",
+      "remediation": "Raise the limit in `ResourceLimits` when the source is trusted.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1625"
+    },
+    {
       "code": "PS1701",
       "name": "InnerPlotAreaIterationDid",
       "kind": "diagnostic",
@@ -6309,7 +6321,7 @@
       "chapter": 30,
       "severity": "warning",
       "category": "DataLoss",
-      "message": "Custom CSS sanitized (imports or remote URLs removed).",
+      "message": "Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps3003"
@@ -9709,6 +9721,18 @@
       "remediation": "Add text first with setText",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1817"
+    },
+    {
+      "code": "PSA1818",
+      "name": "SmartArtNodesNotShown",
+      "kind": "operationError",
+      "chapter": 18,
+      "severity": null,
+      "category": null,
+      "message": "The layout does not show every node (warning).",
+      "remediation": "Choose a layout that shows them with setSmartArtLayout, or promote or delete the hidden nodes",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa1818"
     },
     {
       "code": "PSA1901",

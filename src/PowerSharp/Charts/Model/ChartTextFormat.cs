@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Primitives;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Charts;
@@ -11,25 +12,42 @@ namespace PowerSharp.Charts;
 /// </summary>
 public sealed class ChartTextFormat : ChartElement
 {
-    private ParagraphProperties? _paragraph;
+    /// <summary>The rotation -60000000 that Office writes for an automatic one (SR-CHM-063).</summary>
+    internal static readonly Angle AutomaticRotation = new(-60_000_000);
+
+    // The element is a text body of which only the properties are used. The body keeps the rest of it: the list style, the end of the paragraph, runs and more paragraphs.
+    private TextBody? _text;
 
     internal ChartTextFormat()
     {
-        Body = Adopt(new TextBodyProperties());
-        _paragraph = Adopt(new ParagraphProperties());
+        _text = Adopt(new TextBody());
     }
 
     /// <summary>Gets the body properties (<c>a:bodyPr</c>): rotation, vertical text, anchor, wrapping, insets and autofit.</summary>
-    public TextBodyProperties Body { get; }
+    /// <remarks>A <see cref="TextBodyProperties.Rotation"/> of -1000 degrees (<c>rot="-60000000"</c>) stands for an automatic rotation; <see cref="ChartAxis.TickLabelRotation"/> gives <see langword="null"/> for it.</remarks>
+    public TextBodyProperties Body => _text!.Properties;
 
     /// <summary>Gets the paragraph properties (<c>a:pPr</c> of the first paragraph).</summary>
-    public ParagraphProperties Paragraph => _paragraph!;
+    public ParagraphProperties Paragraph => _text!.Paragraphs[0].Properties;
 
     /// <summary>Gets the run properties (<c>a:defRPr</c>): font, size, color, bold, italic, underline and language.</summary>
     public RunProperties DefaultRun => Paragraph.DefaultRunProperties;
 
-    /// <summary>Gets or sets a value indicating whether the file has the element, for the writer.</summary>
-    internal bool IsPresent { get; set; }
+    /// <summary>Gets a value indicating whether the writer writes the element: the file has it, or a member was set.</summary>
+    internal bool IsPresent { get; private set; }
+
+    /// <summary>Gets the element as a text body, for the writer.</summary>
+    internal TextBody Text => _text!;
+
+    /// <summary>Creates the format of the labels of an axis, whose rotation is automatic unless the file says something else (SR-CHM-063).</summary>
+    /// <returns>The format.</returns>
+    internal static ChartTextFormat ForAxis()
+    {
+        var format = new ChartTextFormat();
+        format.Body.Rotation = AutomaticRotation;
+        format.IsPresent = false;
+        return format;
+    }
 
     /// <summary>Takes the paragraph properties of the first paragraph of a text body, with its default run properties (FR-CHM-193). The body properties stay.</summary>
     /// <param name="source">The text body.</param>
@@ -37,7 +55,11 @@ public sealed class ChartTextFormat : ChartElement
     public void CopyFrom(TextBody source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        SetPart(ref _paragraph, source.Paragraphs[0].Properties.Clone());
+        var paragraph = new Paragraph();
+        RichText.Paragraph.CopyFormatting(source.Paragraphs[0], paragraph);
+        using var batch = ChangeBatch.Begin(this);
+        _ = _text!.InsertParagraph(0, paragraph);
+        _text.RemoveParagraphAt(1);
     }
 
     /// <summary>Gives the paragraph properties, with the default run properties, to the first paragraph of a text body (FR-CHM-193). Its body properties, its text and its other paragraphs stay.</summary>
@@ -52,19 +74,26 @@ public sealed class ChartTextFormat : ChartElement
         TextRange.CopyRunFormat(DefaultRun, properties.DefaultRunProperties, samePart: false, image: null);
     }
 
-    /// <summary>Takes the paragraph properties of the file.</summary>
-    /// <param name="paragraph">The detached properties.</param>
-    internal void LoadParagraph(ParagraphProperties paragraph)
+    /// <summary>Takes the element of the file.</summary>
+    /// <param name="text">The detached text body.</param>
+    internal void Load(TextBody text)
     {
-        SetPart(ref _paragraph, paragraph);
+        SetPart(ref _text, text);
+        IsPresent = true;
+    }
+
+    internal override void MarkChanged()
+    {
+        IsPresent = true;
+        base.MarkChanged();
     }
 
     internal override ChartElement Copy(ChartCloner cloner)
     {
-        var copy = new ChartTextFormat { IsPresent = IsPresent };
-        TextBodyPropertiesCloning.Copy(Body, copy.Body, cloner.Text);
-        copy._paragraph!.Detach();
-        copy._paragraph = copy.Adopt(TextCloning.CloneParagraphProperties(Paragraph, cloner.Text));
+        var copy = new ChartTextFormat();
+        copy._text!.Detach();
+        copy._text = copy.Adopt(cloner.Clone(_text!));
+        copy.IsPresent = IsPresent;
         return copy;
     }
 }

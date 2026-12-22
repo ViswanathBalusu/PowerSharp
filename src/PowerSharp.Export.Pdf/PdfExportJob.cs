@@ -93,6 +93,7 @@ internal sealed class PdfExportJob : IDisposable
                 Diagnostics = _sink,
                 Structure = _options.Accessibility.Tagged ? StructureMode.Tagged : StructureMode.None,
                 ColorGlyphs = _options.Fonts.ColorGlyphs ? _options.Rendering.ColorGlyphs : ColorGlyphMode.Never,
+                MetafilesAsImages = _options.Images.MetafilesAsPng,
             },
             _options.Layout);
         _session = _scene.Session;

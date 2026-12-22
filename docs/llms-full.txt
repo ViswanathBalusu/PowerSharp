@@ -119,6 +119,26 @@ The Shapes operation addShape: it changes the presentation and is not idempotent
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json","title":"addShape","description":"The Shapes operation addShape: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"addShape","parent":"slide:256","kind":"autoShape","preset":"roundRect","bounds":{"x":"1in","y":"1in","width":"3in","height":"1in"},"text":"Revenue"}],"properties":{"op":{"type":"string","const":"addShape","description":"The operation name."},"parent":{"type":"string"},"kind":{"enum":["autoShape","textBox","line","connector"]},"preset":{"type":["string","null"],"description":"An ST_ShapeType token; rect by default. For connectors: straightConnector1, bentConnector2 to 5 or curvedConnector2 to 5."},"bounds":{"anyOf":[{"$ref":"#/$defs/boundsValue"},{"type":"null"}]},"from":{"anyOf":[{"$ref":"#/$defs/pointValue"},{"type":"null"}]},"to":{"anyOf":[{"$ref":"#/$defs/pointValue"},{"type":"null"}]},"start":{"type":["object","null"],"properties":{"shape":{"type":["string","null"]},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."},"x":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"y":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"end":{"type":["object","null"],"properties":{"shape":{"type":["string","null"]},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."},"x":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"y":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"routing":{"enum":["straight","elbow","curved","smart",null]},"adjustments":{"type":["object","null"],"additionalProperties":{"type":"integer"}},"rotation":{"type":["number","null"],"minimum":-3600,"maximum":3600,"description":"Clockwise degrees."},"flipH":{"type":["boolean","null"]},"flipV":{"type":["boolean","null"]},"name":{"type":["string","null"]},"altText":{"type":["string","null"]},"altTitle":{"type":["string","null"]},"decorative":{"type":["boolean","null"]},"text":{"anyOf":[{"$ref":"#/$defs/textContent"},{"type":"null"}]},"zIndex":{"type":["integer","null"],"minimum":0,"description":"The position among the shapes of the parent; 0 is the back and the default is the front."},"snap":{"type":["object","null"],"properties":{"enabled":{"type":["boolean","null"]},"tolerance":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","parent","kind"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."},"pointValue":{"type":"object","description":"A position on the slide: x is the horizontal and y the vertical position. A percent in x is a percent of the slide width and in y of the slide height.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"}},"required":["x","y"],"additionalProperties":false},"textContent":{"description":"A string (\\n starts a paragraph, \\v breaks a line) or a list of 1 to 10000 paragraphs.","anyOf":[{"type":"string"},{"type":"array","minItems":1,"maxItems":10000,"items":{"type":"object","description":"Exactly one of text and runs.","additionalProperties":false,"properties":{"text":{"type":"string"},"runs":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string"},"bold":{"type":"boolean"},"italic":{"type":"boolean"},"underline":{"type":"boolean"},"strike":{"type":"boolean"},"size":{"type":"number","minimum":1,"maximum":4000},"font":{"type":"string"},"link":{"type":"object","description":"Exactly one of url, slide and action.","additionalProperties":false,"properties":{"url":{"type":"string"},"slide":{"type":"string"},"action":{"enum":["nextSlide","previousSlide","firstSlide","lastSlide","lastViewed","endShow"]},"tooltip":{"type":"string"}}}}}},"level":{"type":"integer","minimum":0,"maximum":8},"bullet":{"type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"enum":["none","character","number"]},"char":{"type":"string","minLength":1,"maxLength":8},"scheme":{"type":"string"},"startAt":{"type":"integer","minimum":1,"maximum":32767}}},"alignment":{"enum":["left","center","right","justify","justifyLow","distributed","thaiDistributed"]}}}}]}}}
 ```
 
+### operations/addSmartArt 1.0
+
+`https://schemas.powersharp.dev/agent/operations/addSmartArt/1.0/addSmartArt.schema.json`
+
+The SmartArt operation addSmartArt: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addSmartArt/1.0/addSmartArt.schema.json","title":"addSmartArt","description":"The SmartArt operation addSmartArt: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"addSmartArt","target":"slide:256","layout":"BasicProcess","bounds":{"x":"10%","y":"20%","width":"80%","height":"60%"},"nodes":[{"text":"Plan"},{"text":"Build"}]}],"properties":{"op":{"type":"string","const":"addSmartArt","description":"The operation name."},"target":{"type":"string"},"layout":{"type":["string","null"]},"bounds":{"$ref":"#/$defs/boundsValue"},"nodes":{"type":["array","null"],"items":{"type":"object","properties":{"text":{"type":"string"},"isAssistant":{"type":["boolean","null"]},"id":{"type":["integer","null"]},"children":{"type":["array","null"],"items":{"$ref":"#/properties/nodes/items"}}},"required":["text"],"additionalProperties":false}},"colorStyle":{"type":["string","null"]},"quickStyle":{"type":["string","null"]},"reversed":{"type":["boolean","null"]},"name":{"type":["string","null"]},"altText":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","bounds"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
+### operations/addSmartArtNode 1.0
+
+`https://schemas.powersharp.dev/agent/operations/addSmartArtNode/1.0/addSmartArtNode.schema.json`
+
+The SmartArt operation addSmartArtNode: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addSmartArtNode/1.0/addSmartArtNode.schema.json","title":"addSmartArtNode","description":"The SmartArt operation addSmartArtNode: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"addSmartArtNode","target":"slide:256/shape:2","text":"Review"}],"properties":{"op":{"type":"string","const":"addSmartArtNode","description":"The operation name."},"target":{"type":"string"},"position":{"type":["integer","null"]},"text":{"type":["string","null"]},"isAssistant":{"type":["boolean","null"]},"children":{"type":["array","null"],"items":{"type":"object","properties":{"text":{"type":"string"},"isAssistant":{"type":["boolean","null"]},"id":{"type":["integer","null"]},"children":{"type":["array","null"],"items":{"$ref":"#/properties/children/items"}}},"required":["text"],"additionalProperties":false}},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
 ### operations/addZoom 1.0
 
 `https://schemas.powersharp.dev/agent/operations/addZoom/1.0/addZoom.schema.json`
@@ -209,6 +229,26 @@ The Tables operation deleteRows: destructive.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/deleteRows/1.0/deleteRows.schema.json","title":"deleteRows","description":"The Tables operation deleteRows: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"deleteRows","target":"slide:256/shape:4","index":2}],"properties":{"op":{"type":"string","const":"deleteRows","description":"The operation name."},"target":{"type":"string"},"index":{"type":"integer"},"count":{"type":["integer","null"],"minimum":1},"wholeMergeAreas":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","index"]}
 ```
 
+### operations/deleteSmartArtNode 1.0
+
+`https://schemas.powersharp.dev/agent/operations/deleteSmartArtNode/1.0/deleteSmartArtNode.schema.json`
+
+The SmartArt operation deleteSmartArtNode: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/deleteSmartArtNode/1.0/deleteSmartArtNode.schema.json","title":"deleteSmartArtNode","description":"The SmartArt operation deleteSmartArtNode: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"deleteSmartArtNode","target":"slide:256/shape:2/node:4","mode":"promoteChildren"}],"properties":{"op":{"type":"string","const":"deleteSmartArtNode","description":"The operation name."},"target":{"type":"string"},"mode":{"enum":["subtree","promoteChildren",null]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/demoteSmartArtNode 1.0
+
+`https://schemas.powersharp.dev/agent/operations/demoteSmartArtNode/1.0/demoteSmartArtNode.schema.json`
+
+The SmartArt operation demoteSmartArtNode: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/demoteSmartArtNode/1.0/demoteSmartArtNode.schema.json","title":"demoteSmartArtNode","description":"The SmartArt operation demoteSmartArtNode: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"demoteSmartArtNode","target":"slide:256/shape:2/node:4"}],"properties":{"op":{"type":"string","const":"demoteSmartArtNode","description":"The operation name."},"target":{"type":"string"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
 ### operations/distributeShapes 1.0
 
 `https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json`
@@ -277,6 +317,26 @@ The Tables operation mergeCells: it changes the presentation and is not idempote
 
 ```json
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json","title":"mergeCells","description":"The Tables operation mergeCells: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"mergeCells","target":"slide:256/shape:4","range":{"row":0,"column":0,"columnSpan":3}}],"properties":{"op":{"type":"string","const":"mergeCells","description":"The operation name."},"target":{"type":"string"},"range":{"type":["object","null"],"properties":{"row":{"type":"integer"},"column":{"type":"integer"},"rowSpan":{"type":["integer","null"]},"columnSpan":{"type":["integer","null"]}},"required":["row","column"],"additionalProperties":false},"from":{"type":["string","null"]},"to":{"type":["string","null"]},"allowSplitting":{"type":"boolean"},"text":{"enum":["concatenate","keepOrigin"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/moveSmartArtNode 1.0
+
+`https://schemas.powersharp.dev/agent/operations/moveSmartArtNode/1.0/moveSmartArtNode.schema.json`
+
+The SmartArt operation moveSmartArtNode: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/moveSmartArtNode/1.0/moveSmartArtNode.schema.json","title":"moveSmartArtNode","description":"The SmartArt operation moveSmartArtNode: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"moveSmartArtNode","target":"slide:256/shape:2/node:4","parent":"slide:256/shape:2","position":0}],"properties":{"op":{"type":"string","const":"moveSmartArtNode","description":"The operation name."},"target":{"type":"string"},"parent":{"type":"string"},"position":{"type":"integer"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","parent","position"]}
+```
+
+### operations/promoteSmartArtNode 1.0
+
+`https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json`
+
+The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json","title":"promoteSmartArtNode","description":"The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"promoteSmartArtNode","target":"slide:256/shape:2/node:4"}],"properties":{"op":{"type":"string","const":"promoteSmartArtNode","description":"The operation name."},"target":{"type":"string"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
 ### operations/removeCaptions 1.0
@@ -529,6 +589,86 @@ The Tables operation setRowHeight: idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setRowHeight/1.0/setRowHeight.schema.json","title":"setRowHeight","description":"The Tables operation setRowHeight: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setRowHeight","target":"slide:256/shape:4","rows":"all","equal":true}],"properties":{"op":{"type":"string","const":"setRowHeight","description":"The operation name."},"target":{"type":"string"},"rows":{"$ref":"#/$defs/indexSelection"},"height":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"equal":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","rows"],"$defs":{"indexSelection":{"description":"An index from 0, a range with both ends included, or all.","anyOf":[{"type":"integer","minimum":0},{"const":"all"},{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"type":"integer","minimum":0},"to":{"type":"integer","minimum":0}}}]},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
 ```
 
+### operations/setSmartArtLayout 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setSmartArtLayout/1.0/setSmartArtLayout.schema.json`
+
+The SmartArt operation setSmartArtLayout: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setSmartArtLayout/1.0/setSmartArtLayout.schema.json","title":"setSmartArtLayout","description":"The SmartArt operation setSmartArtLayout: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setSmartArtLayout","target":"slide:256/shape:2","layout":"VerticalBulletList"}],"properties":{"op":{"type":"string","const":"setSmartArtLayout","description":"The operation name."},"target":{"type":"string"},"layout":{"type":"string"},"keepNodeFormatting":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","layout"]}
+```
+
+### operations/setSmartArtNodeAssistant 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setSmartArtNodeAssistant/1.0/setSmartArtNodeAssistant.schema.json`
+
+The SmartArt operation setSmartArtNodeAssistant: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setSmartArtNodeAssistant/1.0/setSmartArtNodeAssistant.schema.json","title":"setSmartArtNodeAssistant","description":"The SmartArt operation setSmartArtNodeAssistant: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setSmartArtNodeAssistant","target":"slide:256/shape:2/node:4","isAssistant":true}],"properties":{"op":{"type":"string","const":"setSmartArtNodeAssistant","description":"The operation name."},"target":{"type":"string"},"isAssistant":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","isAssistant"]}
+```
+
+### operations/setSmartArtNodeFormat 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setSmartArtNodeFormat/1.0/setSmartArtNodeFormat.schema.json`
+
+The SmartArt operation setSmartArtNodeFormat: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setSmartArtNodeFormat/1.0/setSmartArtNodeFormat.schema.json","title":"setSmartArtNodeFormat","description":"The SmartArt operation setSmartArtNodeFormat: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setSmartArtNodeFormat","target":"slide:256/shape:2/node:4","geometry":"ellipse"}],"properties":{"op":{"type":"string","const":"setSmartArtNodeFormat","description":"The operation name."},"target":{"type":"string"},"shape":{"type":["string","null"]},"geometry":{"type":["string","null"]},"placement":{"type":["object","null"],"properties":{"sizeX":{"type":["integer","null"]},"sizeY":{"type":["integer","null"]},"scaleX":{"type":["number","null"]},"scaleY":{"type":["number","null"]},"linearFactorX":{"type":["number","null"]},"linearFactorY":{"type":["number","null"]},"neighborFactorX":{"type":["number","null"]},"neighborFactorY":{"type":["number","null"]},"radialScale":{"type":["number","null"]},"radialIncrement":{"type":["number","null"]},"angle":{"type":["number","null"]},"flipHorizontal":{"type":["boolean","null"]},"flipVertical":{"type":["boolean","null"]},"customText":{"type":["boolean","null"]}},"additionalProperties":false},"reset":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/setSmartArtNodePicture 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setSmartArtNodePicture/1.0/setSmartArtNodePicture.schema.json`
+
+The SmartArt operation setSmartArtNodePicture: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setSmartArtNodePicture/1.0/setSmartArtNodePicture.schema.json","title":"setSmartArtNodePicture","description":"The SmartArt operation setSmartArtNodePicture: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setSmartArtNodePicture","target":"slide:256/shape:2/node:4","image":{"path":"person.png"}}],"properties":{"op":{"type":"string","const":"setSmartArtNodePicture","description":"The operation name."},"target":{"type":"string"},"image":{"type":"object","properties":{"image":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"svg":{"type":["string","null"]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","image"]}
+```
+
+### operations/setSmartArtNodeText 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setSmartArtNodeText/1.0/setSmartArtNodeText.schema.json`
+
+The SmartArt operation setSmartArtNodeText: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setSmartArtNodeText/1.0/setSmartArtNodeText.schema.json","title":"setSmartArtNodeText","description":"The SmartArt operation setSmartArtNodeText: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setSmartArtNodeText","target":"slide:256/shape:2/node:4","text":"Design"}],"properties":{"op":{"type":"string","const":"setSmartArtNodeText","description":"The operation name."},"target":{"type":"string"},"text":{"type":"string"},"expectText":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","text"]}
+```
+
+### operations/setSmartArtNodes 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setSmartArtNodes/1.0/setSmartArtNodes.schema.json`
+
+The SmartArt operation setSmartArtNodes: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setSmartArtNodes/1.0/setSmartArtNodes.schema.json","title":"setSmartArtNodes","description":"The SmartArt operation setSmartArtNodes: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"setSmartArtNodes","target":"slide:256/shape:2","nodes":[{"text":"Plan","id":4},{"text":"Ship"}]}],"properties":{"op":{"type":"string","const":"setSmartArtNodes","description":"The operation name."},"target":{"type":"string"},"nodes":{"type":"array","items":{"type":"object","properties":{"text":{"type":"string"},"isAssistant":{"type":["boolean","null"]},"id":{"type":["integer","null"]},"children":{"type":["array","null"],"items":{"$ref":"#/properties/nodes/items"}}},"required":["text"],"additionalProperties":false}},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","nodes"]}
+```
+
+### operations/setSmartArtReversed 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setSmartArtReversed/1.0/setSmartArtReversed.schema.json`
+
+The SmartArt operation setSmartArtReversed: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setSmartArtReversed/1.0/setSmartArtReversed.schema.json","title":"setSmartArtReversed","description":"The SmartArt operation setSmartArtReversed: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setSmartArtReversed","target":"slide:256/shape:2","reversed":true}],"properties":{"op":{"type":"string","const":"setSmartArtReversed","description":"The operation name."},"target":{"type":"string"},"reversed":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","reversed"]}
+```
+
+### operations/setSmartArtStyle 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setSmartArtStyle/1.0/setSmartArtStyle.schema.json`
+
+The SmartArt operation setSmartArtStyle: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setSmartArtStyle/1.0/setSmartArtStyle.schema.json","title":"setSmartArtStyle","description":"The SmartArt operation setSmartArtStyle: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setSmartArtStyle","target":"slide:256/shape:2","colorStyle":"DarkFill"}],"properties":{"op":{"type":"string","const":"setSmartArtStyle","description":"The operation name."},"target":{"type":"string"},"colorStyle":{"type":["string","null"]},"quickStyle":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
 ### operations/setSummaryZoomSections 1.0
 
 `https://schemas.powersharp.dev/agent/operations/setSummaryZoomSections/1.0/setSummaryZoomSections.schema.json`
@@ -609,6 +749,8 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [addOleObject](https://schemas.powersharp.dev/agent/operations/addOleObject/1.0/addOleObject.schema.json): The Objects operation addOleObject: it changes the presentation and is not idempotent.
 - [addPicture](https://schemas.powersharp.dev/agent/operations/addPicture/1.0/addPicture.schema.json): The Pictures operation addPicture: it changes the presentation and is not idempotent.
 - [addShape](https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json): The Shapes operation addShape: it changes the presentation and is not idempotent.
+- [addSmartArt](https://schemas.powersharp.dev/agent/operations/addSmartArt/1.0/addSmartArt.schema.json): The SmartArt operation addSmartArt: it changes the presentation and is not idempotent.
+- [addSmartArtNode](https://schemas.powersharp.dev/agent/operations/addSmartArtNode/1.0/addSmartArtNode.schema.json): The SmartArt operation addSmartArtNode: it changes the presentation and is not idempotent.
 - [addZoom](https://schemas.powersharp.dev/agent/operations/addZoom/1.0/addZoom.schema.json): The Objects operation addZoom: it changes the presentation and is not idempotent.
 - [alignShapes](https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json): The Shapes operation alignShapes: idempotent.
 - [applyBrandKit](https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json): The Deck operation applyBrandKit: destructive, idempotent.
@@ -618,6 +760,8 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [deleteColumns](https://schemas.powersharp.dev/agent/operations/deleteColumns/1.0/deleteColumns.schema.json): The Tables operation deleteColumns: destructive.
 - [deleteElement](https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json): The Shapes operation deleteElement: destructive.
 - [deleteRows](https://schemas.powersharp.dev/agent/operations/deleteRows/1.0/deleteRows.schema.json): The Tables operation deleteRows: destructive.
+- [deleteSmartArtNode](https://schemas.powersharp.dev/agent/operations/deleteSmartArtNode/1.0/deleteSmartArtNode.schema.json): The SmartArt operation deleteSmartArtNode: destructive.
+- [demoteSmartArtNode](https://schemas.powersharp.dev/agent/operations/demoteSmartArtNode/1.0/demoteSmartArtNode.schema.json): The SmartArt operation demoteSmartArtNode: it changes the presentation and is not idempotent.
 - [distributeShapes](https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json): The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
 - [duplicateShape](https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json): The Shapes operation duplicateShape: it changes the presentation and is not idempotent.
 - [embedLinkedImages](https://schemas.powersharp.dev/agent/operations/embedLinkedImages/1.0/embedLinkedImages.schema.json): The Pictures operation embedLinkedImages: idempotent.
@@ -625,6 +769,8 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [insertColumns](https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json): The Tables operation insertColumns: it changes the presentation and is not idempotent.
 - [insertRows](https://schemas.powersharp.dev/agent/operations/insertRows/1.0/insertRows.schema.json): The Tables operation insertRows: it changes the presentation and is not idempotent.
 - [mergeCells](https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json): The Tables operation mergeCells: it changes the presentation and is not idempotent.
+- [moveSmartArtNode](https://schemas.powersharp.dev/agent/operations/moveSmartArtNode/1.0/moveSmartArtNode.schema.json): The SmartArt operation moveSmartArtNode: it changes the presentation and is not idempotent.
+- [promoteSmartArtNode](https://schemas.powersharp.dev/agent/operations/promoteSmartArtNode/1.0/promoteSmartArtNode.schema.json): The SmartArt operation promoteSmartArtNode: it changes the presentation and is not idempotent.
 - [removeCaptions](https://schemas.powersharp.dev/agent/operations/removeCaptions/1.0/removeCaptions.schema.json): The Media operation removeCaptions: destructive.
 - [removePreservedContent](https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json): The Deck operation removePreservedContent: destructive.
 - [removeUnusedImages](https://schemas.powersharp.dev/agent/operations/removeUnusedImages/1.0/removeUnusedImages.schema.json): The Pictures operation removeUnusedImages: destructive, idempotent.
@@ -650,6 +796,14 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [setPosterFrame](https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json): The Media operation setPosterFrame: idempotent.
 - [setRotation](https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json): The Shapes operation setRotation: it changes the presentation and is not idempotent.
 - [setRowHeight](https://schemas.powersharp.dev/agent/operations/setRowHeight/1.0/setRowHeight.schema.json): The Tables operation setRowHeight: idempotent.
+- [setSmartArtLayout](https://schemas.powersharp.dev/agent/operations/setSmartArtLayout/1.0/setSmartArtLayout.schema.json): The SmartArt operation setSmartArtLayout: idempotent.
+- [setSmartArtNodeAssistant](https://schemas.powersharp.dev/agent/operations/setSmartArtNodeAssistant/1.0/setSmartArtNodeAssistant.schema.json): The SmartArt operation setSmartArtNodeAssistant: idempotent.
+- [setSmartArtNodeFormat](https://schemas.powersharp.dev/agent/operations/setSmartArtNodeFormat/1.0/setSmartArtNodeFormat.schema.json): The SmartArt operation setSmartArtNodeFormat: idempotent.
+- [setSmartArtNodePicture](https://schemas.powersharp.dev/agent/operations/setSmartArtNodePicture/1.0/setSmartArtNodePicture.schema.json): The SmartArt operation setSmartArtNodePicture: idempotent.
+- [setSmartArtNodeText](https://schemas.powersharp.dev/agent/operations/setSmartArtNodeText/1.0/setSmartArtNodeText.schema.json): The SmartArt operation setSmartArtNodeText: idempotent.
+- [setSmartArtNodes](https://schemas.powersharp.dev/agent/operations/setSmartArtNodes/1.0/setSmartArtNodes.schema.json): The SmartArt operation setSmartArtNodes: destructive.
+- [setSmartArtReversed](https://schemas.powersharp.dev/agent/operations/setSmartArtReversed/1.0/setSmartArtReversed.schema.json): The SmartArt operation setSmartArtReversed: idempotent.
+- [setSmartArtStyle](https://schemas.powersharp.dev/agent/operations/setSmartArtStyle/1.0/setSmartArtStyle.schema.json): The SmartArt operation setSmartArtStyle: idempotent.
 - [setSummaryZoomSections](https://schemas.powersharp.dev/agent/operations/setSummaryZoomSections/1.0/setSummaryZoomSections.schema.json): The Objects operation setSummaryZoomSections: idempotent.
 - [setZOrder](https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json): The Shapes operation setZOrder: it changes the presentation and is not idempotent.
 - [setZoomOptions](https://schemas.powersharp.dev/agent/operations/setZoomOptions/1.0/setZoomOptions.schema.json): The Objects operation setZoomOptions: idempotent.
@@ -1012,11 +1166,59 @@ override ToString() -> string
 
 ```text
 BuildOptions() -> void
+Capacity { get; init; } -> PowerSharp.AgentInterface.Views.IPlaceholderCapacityEstimator
+Layout { get; init; } -> PowerSharp.Formats.LayoutServices
+Linter { get; init; } -> PowerSharp.AgentInterface.Lint.DeckLinter
 Overflow { get; init; } -> OverflowPolicy
 ResolveImage { get; init; } -> System.Func<string, System.ReadOnlyMemory<byte>?>?
 ResolveTemplate { get; init; } -> System.Func<string, PowerSharp.Presentation?>?
 Template { get; init; } -> PowerSharp.Presentation?
 override ToString() -> string
+```
+
+#### BuildReport
+
+```text
+BuildReport() -> void
+Errors { get; init; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError>
+Lint { get; init; } -> PowerSharp.AgentInterface.Lint.LintReport?
+Slides { get; init; } -> System.Collections.Generic.IReadOnlyList<SlideBuildReport>
+ToJson() -> string
+Warnings { get; init; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError>
+override ToString() -> string
+```
+
+#### BuiltElement
+
+```text
+BuiltElement(string Item, PowerSharp.AgentInterface.ElementRef Ref) -> void
+Item { get; init; } -> string
+Ref { get; init; } -> PowerSharp.AgentInterface.ElementRef
+override ToString() -> string
+```
+
+#### BuiltSlide
+
+```text
+BuiltSlide() -> void
+Elements { get; init; } -> System.Collections.Generic.IReadOnlyList<BuiltElement>
+Layouts { get; init; } -> System.Collections.Generic.IReadOnlyList<LayoutScore>
+Overflow { get; init; } -> System.Collections.Generic.IReadOnlyList<OverflowAction>
+Ref { get; init; } -> PowerSharp.AgentInterface.ElementRef
+override ToString() -> string
+```
+
+#### DeckBuildResult
+
+```text
+Presentation { get; } -> PowerSharp.Presentation?
+Report { get; } -> BuildReport
+```
+
+#### DeckBuilder
+
+```text
+static Build(DeckOutline outline, BuildOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> DeckBuildResult
 ```
 
 #### DeckOutline
@@ -1031,6 +1233,18 @@ Title { get; init; } -> string?
 ToJson() -> string
 override ToString() -> string
 static FromJson(string json) -> DeckOutline
+```
+
+#### LayoutScore
+
+```text
+CapacityFit { get; init; } -> double
+Coverage { get; init; } -> double
+HintMatch { get; init; } -> bool
+Layout { get; init; } -> PowerSharp.AgentInterface.ElementRef
+LayoutScore() -> void
+Name { get; init; } -> string
+override ToString() -> string
 ```
 
 #### OutlineBullet
@@ -1129,6 +1343,17 @@ Rows { get; init; } -> System.Collections.Generic.IReadOnlyList<System.Collectio
 override ToString() -> string
 ```
 
+#### OverflowAction
+
+```text
+FontSizePoints { get; init; } -> double?
+Item { get; init; } -> string
+OverflowAction() -> void
+Ref { get; init; } -> PowerSharp.AgentInterface.ElementRef
+Step { get; init; } -> OverflowStep?
+override ToString() -> string
+```
+
 #### OverflowPolicy
 
 ```text
@@ -1153,6 +1378,16 @@ Split = 2 -> OverflowStep
 ```text
 Contain = 1 -> PictureFit
 Cover = 0 -> PictureFit
+```
+
+#### SlideBuildReport
+
+```text
+Item { get; init; } -> string
+Kind { get; init; } -> SlideKind
+SlideBuildReport() -> void
+Slides { get; init; } -> System.Collections.Generic.IReadOnlyList<BuiltSlide>
+override ToString() -> string
 ```
 
 #### SlideKind
@@ -1190,6 +1425,7 @@ override ToString() -> string
 
 ```text
 ChunkOptions() -> void
+DeckId { get; init; } -> string?
 IncludeHidden { get; init; } -> bool
 IncludeNotes { get; init; } -> bool
 MaxTokens { get; init; } -> int?
@@ -1216,6 +1452,12 @@ Text { get; init; } -> string
 ToJson() -> string
 override ToString() -> string
 static FromJson(string json) -> DeckChunk
+```
+
+#### DeckChunker
+
+```text
+static Chunk(PowerSharp.Presentation presentation, ChunkOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<DeckChunk>
 ```
 
 ### PowerSharp.AgentInterface.Contracts
@@ -3053,6 +3295,188 @@ SendBackward = 3 -> ZOrderAction
 SendToBack = 1 -> ZOrderAction
 ```
 
+### PowerSharp.AgentInterface.Operations.SmartArt
+
+#### AddSmartArtNodeOperation
+
+```text
+AddSmartArtNodeOperation() -> void
+Children { get; init; } -> System.Collections.Generic.IReadOnlyList<SmartArtNodeSpecJson>?
+IsAssistant { get; init; } -> bool?
+Position { get; init; } -> int?
+Target { get; init; } -> string
+Text { get; init; } -> string?
+override ToString() -> string
+```
+
+#### AddSmartArtOperation
+
+```text
+AddSmartArtOperation() -> void
+AltText { get; init; } -> string?
+Bounds { get; init; } -> PowerSharp.AgentInterface.Operations.BoundsJson
+ColorStyle { get; init; } -> string?
+Layout { get; init; } -> string?
+Name { get; init; } -> string?
+Nodes { get; init; } -> System.Collections.Generic.IReadOnlyList<SmartArtNodeSpecJson>?
+QuickStyle { get; init; } -> string?
+Reversed { get; init; } -> bool?
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### DeleteSmartArtNodeOperation
+
+```text
+DeleteSmartArtNodeOperation() -> void
+Mode { get; init; } -> SmartArtDeleteMode?
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### DemoteSmartArtNodeOperation
+
+```text
+DemoteSmartArtNodeOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### MoveSmartArtNodeOperation
+
+```text
+MoveSmartArtNodeOperation() -> void
+Parent { get; init; } -> string
+Position { get; init; } -> int
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### PromoteSmartArtNodeOperation
+
+```text
+PromoteSmartArtNodeOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetSmartArtLayoutOperation
+
+```text
+KeepNodeFormatting { get; init; } -> bool?
+Layout { get; init; } -> string
+SetSmartArtLayoutOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetSmartArtNodeAssistantOperation
+
+```text
+IsAssistant { get; init; } -> bool
+SetSmartArtNodeAssistantOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetSmartArtNodeFormatOperation
+
+```text
+Geometry { get; init; } -> string?
+Placement { get; init; } -> SmartArtPlacementJson?
+Reset { get; init; } -> bool?
+SetSmartArtNodeFormatOperation() -> void
+Shape { get; init; } -> string?
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetSmartArtNodePictureOperation
+
+```text
+Image { get; init; } -> PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson
+SetSmartArtNodePictureOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetSmartArtNodeTextOperation
+
+```text
+ExpectText { get; init; } -> string?
+SetSmartArtNodeTextOperation() -> void
+Target { get; init; } -> string
+Text { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetSmartArtNodesOperation
+
+```text
+Nodes { get; init; } -> System.Collections.Generic.IReadOnlyList<SmartArtNodeSpecJson>
+SetSmartArtNodesOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetSmartArtReversedOperation
+
+```text
+Reversed { get; init; } -> bool
+SetSmartArtReversedOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetSmartArtStyleOperation
+
+```text
+ColorStyle { get; init; } -> string?
+QuickStyle { get; init; } -> string?
+SetSmartArtStyleOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SmartArtDeleteMode
+
+```text
+PromoteChildren = 1 -> SmartArtDeleteMode
+Subtree = 0 -> SmartArtDeleteMode
+```
+
+#### SmartArtNodeSpecJson
+
+```text
+Children { get; init; } -> System.Collections.Generic.IReadOnlyList<SmartArtNodeSpecJson>?
+Id { get; init; } -> long?
+IsAssistant { get; init; } -> bool?
+SmartArtNodeSpecJson() -> void
+Text { get; init; } -> string
+override ToString() -> string
+```
+
+#### SmartArtPlacementJson
+
+```text
+CustomText { get; init; } -> bool?
+Degrees { get; init; } -> double?
+FlipHorizontal { get; init; } -> bool?
+FlipVertical { get; init; } -> bool?
+LinearFactorX { get; init; } -> double?
+LinearFactorY { get; init; } -> double?
+NeighborFactorX { get; init; } -> double?
+NeighborFactorY { get; init; } -> double?
+RadialIncrement { get; init; } -> double?
+RadialScale { get; init; } -> double?
+ScaleX { get; init; } -> double?
+ScaleY { get; init; } -> double?
+SizeX { get; init; } -> long?
+SizeY { get; init; } -> long?
+SmartArtPlacementJson() -> void
+override ToString() -> string
+```
+
 ### PowerSharp.AgentInterface.Operations.Tables
 
 #### AutoFitTableOperation
@@ -4149,6 +4573,8 @@ An operation error comes back in the result of an apply with its code, a JSON Po
   Remediation: found gives the line number; indent each level by one unit
 - `PSA1817` ShapeHasNoNonEmptyParagraphs: The shape has no non-empty paragraphs to convert.
   Remediation: Add text first with setText
+- `PSA1818` SmartArtNodesNotShown: The layout does not show every node (warning).
+  Remediation: Choose a layout that shows them with setSmartArtLayout, or promote or delete the hidden nodes
 - `PSA1901` LaTeXSyntaxError: LaTeX syntax error.
   Remediation: Position, the token found and what was expected
 - `PSA1902` UnsupportedLaTeXCommandOrMacroDefinition: Unsupported LaTeX command or macro definition.

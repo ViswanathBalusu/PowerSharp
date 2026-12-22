@@ -63,9 +63,9 @@ public sealed class AddPictureTests
     [DataRow((byte)2, 0.0, true, false)]
     [DataRow((byte)3, 180.0, false, false)]
     [DataRow((byte)4, 0.0, false, true)]
-    [DataRow((byte)5, 270.0, true, false)]
+    [DataRow((byte)5, 90.0, false, true)]
     [DataRow((byte)6, 90.0, false, false)]
-    [DataRow((byte)7, 90.0, true, false)]
+    [DataRow((byte)7, 270.0, false, true)]
     [DataRow((byte)8, 270.0, false, false)]
     public void AddPicture_AnOrientedJpeg_IsTurnedByTheFrame(byte orientation, double degrees, bool flipH, bool flipV)
     {

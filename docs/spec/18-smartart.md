@@ -113,9 +113,9 @@ public sealed class SmartArtFrame : GraphicFrame              // registered by [
 
 public static class SmartArtShapeCollectionExtensions        // factory listed by [09]
 {
-    public static SmartArtFrame AddSmartArt(this ShapeCollection shapes, LengthRect bounds,
+    public static SmartArtFrame AddSmartArt(this ShapeCollection shapes, Rect2D bounds,
         SmartArtLayout layout = SmartArtLayout.BasicBlockList, SmartArtCreateOptions? options = null);
-    public static SmartArtFrame AddSmartArt(this ShapeCollection shapes, LengthRect bounds,
+    public static SmartArtFrame AddSmartArt(this ShapeCollection shapes, Rect2D bounds,
         LayoutDefinition layout, SmartArtCreateOptions? options = null);
 }
 
@@ -1354,6 +1354,7 @@ All operations follow the [38] envelope, validation pipeline and results. Common
 | PSA1815 | The node has no picture shape in this layout | Choose a picture layout with `setSmartArtLayout` |
 | PSA1816 | Outline text has inconsistent indentation | `found` gives the line number; indent each level by one unit |
 | PSA1817 | The shape has no non-empty paragraphs to convert | Add text first with `setText` |
+| PSA1818 | The layout does not show every node (warning) | The result names it when an operation hides nodes; choose a layout that shows them with `setSmartArtLayout` |
 
 ### 12.4 Lint rules
 

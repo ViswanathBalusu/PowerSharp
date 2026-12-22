@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Reflection;
+using PowerSharp.AgentInterface.Builder;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Agent.Refs.RefFixtures;
@@ -117,7 +118,8 @@ public sealed class CoreOperationModulesTests
     [TestMethod]
     public void EveryOperationTypeOfTheCoreAssembly_IsInACoreModule()
     {
-        Type[] missing = FindOperationsInNoModule(typeof(DeckOperation).Assembly, CoreOperationModules.All);
+        // The operations of the deck builder are internal and in a registry of their own.
+        Type[] missing = FindOperationsInNoModule(typeof(DeckOperation).Assembly, [.. CoreOperationModules.All, new BuilderOperationModule()]);
 
         Assert.AreEqual(
             0,

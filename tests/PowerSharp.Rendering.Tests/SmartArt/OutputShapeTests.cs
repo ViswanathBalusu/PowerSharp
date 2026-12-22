@@ -34,7 +34,7 @@ public sealed class OutputShapeTests
     [TestMethod]
     public void Preset_TakesItsAdjustments()
     {
-        PresetGeometry geometry = One("<shape type=\"roundRect\"><adjLst><adj idx=\"1\" val=\"0.1\"/><adj idx=\"9\" val=\"1\"/></adjLst></shape>").Geometry;
+        PresetGeometry geometry = One("<shape type=\"roundRect\"><adjLst><adj idx=\"1\" val=\"0.1\"/><adj idx=\"9\" val=\"1\"/></adjLst></shape>").Geometry as PresetGeometry ?? throw new AssertFailedException();
         Assert.AreEqual(PresetShape.RoundRectangle, geometry.Preset);
         Assert.AreEqual(10_000, geometry.DescribeAdjustments().Single().Value);
     }
@@ -74,7 +74,7 @@ public sealed class OutputShapeTests
     public void UnknownValues_AreReportedAndReplaced(string algorithm, string shape, string codes)
     {
         using var diagram = new TestDiagram(Layout(shape).Replace("<alg type=\"lin\"/>", algorithm, StringComparison.Ordinal), TestDiagram.Nodes(1));
-        Assert.AreEqual(PresetShape.Rectangle, diagram.Run().Single().Geometry.Preset);
+        Assert.AreEqual(PresetGeometry.Create(PresetShape.Rectangle), diagram.Run().Single().Geometry);
         Assert.AreEqual(codes, diagram.Codes);
     }
 

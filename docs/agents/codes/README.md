@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1174 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1176 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -254,10 +254,11 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1622](../../reference/codes.md#ps1622) | info | A data edit resized a table part. | _not written yet_ |
 | [PS1623](../../reference/codes.md#ps1623) | warning | The workbook requests iterative calculation. | _not written yet_ |
 | [PS1624](../../reference/codes.md#ps1624) | warning | A c:legendEntry@idx lies beyond the entry enumeration. | _not written yet_ |
+| [PS1625](../../reference/codes.md#ps1625) | warning | The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept. | Raise the limit in `ResourceLimits` when the source is trusted. |
 | [PS1701](../../reference/codes.md#ps1701) | info | Inner plot-area iteration did not converge within MaxLayoutIterations. | _not written yet_ |
-| [PS1702](../../reference/codes.md#ps1702) | warning | Non-positive values on a logarithmic axis were not plotted (count reported). | _not written yet_ |
+| [PS1702](../../reference/codes.md#ps1702) | warning | {count} non-positive values on a logarithmic axis were not plotted. | _not written yet_ |
 | [PS1703](../../reference/codes.md#ps1703) | warning | A trendline could not be computed (non-positive data for its type, too few distinct x values, singular fit). | _not written yet_ |
-| [PS1704](../../reference/codes.md#ps1704) | info | An invalid layout input was normalized: manual rectangle clamped or ignored, data-label position replaced, fixed axis bounds inconsistent. | _not written yet_ |
+| [PS1704](../../reference/codes.md#ps1704) | info | An invalid layout input of the chart was normalized: {reason}. | _not written yet_ |
 | [PS1705](../../reference/codes.md#ps1705) | warning | Unknown chart group or chartEx layout ID; skipped or replaced by its fallback picture. | _not written yet_ |
 | [PS1706](../../reference/codes.md#ps1706) | warning | Region-map geometry unavailable; fallback picture or placeholder drawn. | _not written yet_ |
 | [PS1707](../../reference/codes.md#ps1707) | warning | A rendering limit of section 8.2 truncated the chart (limit name and value reported). | _not written yet_ |
@@ -535,7 +536,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2915](../../reference/codes.md#ps2915) | error | Output exceeded ResourceLimits.MaxExportBytes (default 256 MiB per file). | _not written yet_ |
 | [PS3001](../../reference/codes.md#ps3001) | error | The presentation changed during export. | _not written yet_ |
 | [PS3002](../../reference/codes.md#ps3002) | warning | URL with a forbidden scheme dropped. | _not written yet_ |
-| [PS3003](../../reference/codes.md#ps3003) | warning | Custom CSS sanitized (imports or remote URLs removed). | _not written yet_ |
+| [PS3003](../../reference/codes.md#ps3003) | warning | Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element. | _not written yet_ |
 | [PS3004](../../reference/codes.md#ps3004) | warning | A hook left elements open; they were closed. | _not written yet_ |
 | [PS3005](../../reference/codes.md#ps3005) | error | A hook threw. | _not written yet_ |
 | [PS3006](../../reference/codes.md#ps3006) | info | A resource was ignored by the resource policy. | _not written yet_ |
@@ -824,6 +825,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1815](../../reference/codes.md#psa1815) | operation error | The node has no picture shape in this layout. | Choose a picture layout with setSmartArtLayout |
 | [PSA1816](../../reference/codes.md#psa1816) | operation error | Outline text has inconsistent indentation. | found gives the line number; indent each level by one unit |
 | [PSA1817](../../reference/codes.md#psa1817) | operation error | The shape has no non-empty paragraphs to convert. | Add text first with setText |
+| [PSA1818](../../reference/codes.md#psa1818) | operation error | The layout does not show every node (warning). | Choose a layout that shows them with setSmartArtLayout, or promote or delete the hidden nodes |
 | [PSA1901](../../reference/codes.md#psa1901) | operation error | LaTeX syntax error. | Position, the token found and what was expected |
 | [PSA1902](../../reference/codes.md#psa1902) | operation error | Unsupported LaTeX command or macro definition. | Up to three similar supported commands |
 | [PSA1903](../../reference/codes.md#psa1903) | operation error | Invalid MathML. | Parser message and position |

@@ -61,7 +61,7 @@ namespace PowerSharp.Formats.Pptx;
 /// </para>
 /// <para>
 /// <b>Not implemented.</b> An option that the writer does not carry out fails with <see cref="FeatureNotSupportedException"/> before anything is written: a thumbnail service (T21.10.02),
-/// chart options other than the defaults (E16), and encryption (E32).
+/// what a new or edited chart has without a writer yet (E16), and encryption (E32).
 /// </para>
 /// <para>
 /// <b>The model.</b> A save reads the model. It changes it in two documented ways: <see cref="SaveOptions.LinkedResources"/> can embed linked pictures, and comments get the keys and the
@@ -107,6 +107,7 @@ internal sealed class PptxPresentationSaver
     private FieldCacheUpdater _fields = null!;
     private ClonedParts _shapeParts = null!;
     private SmartArt.SmartArtPartTracker _diagrams = null!;
+    private Charts.ChartPartSaver _charts = null!;
     private CommentPartsPlan? _comments;
     private MacroPolicyResult? _macros;
     private ImmutableArray<Relationship> _package = [];
@@ -235,6 +236,12 @@ internal sealed class PptxPresentationSaver
         };
         _shapeParts = new ClonedParts(_drafts, _names, ReadDraft);
         _diagrams = new SmartArt.SmartArtPartTracker(_scope, _xml, _images.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _links));
+        _charts = new Charts.ChartPartSaver(
+            _scope,
+            _xml,
+            _images.CreateHost,
+            relationships => new RelationshipHyperlinkHost(relationships, _links),
+            new Lazy<Charts.ChartPartSharing>(() => new Charts.ChartPartSharing(_presentation, EnumeratePages())));
         PlanThemes();
         _customXml = CustomXmlMapper.Plan(_presentation, _names, _loaded.Content?.CustomXml);
         foreach (CustomDataPartContent part in _customXml.Parts)
@@ -267,9 +274,9 @@ internal sealed class PptxPresentationSaver
     private void RequireSupportedOptions()
     {
         PptxSaveOptions pptx = _options.Pptx;
-        if (_options.Charts != ChartSaveOptions.Default)
+        if (_options.Charts with { ExtendedFallback = ChartSaveOptions.Default.ExtendedFallback } != ChartSaveOptions.Default)
         {
-            ThrowNotSupported("ChartSaveOptions other than the defaults", "E16");
+            ThrowNotSupported("ChartSaveOptions about caches and style parts", "S16.06");
         }
 
         ThumbnailPlanner.RequireService(pptx.Thumbnail, _options.Layout.Thumbnail);
@@ -294,6 +301,14 @@ internal sealed class PptxPresentationSaver
                 ThrowNotSupported("Signing above the XAdES level B-T", "E32");
             }
         }
+    }
+
+    // An option asks for other fallbacks than those of the file, so the page is written although nothing on it changed.
+    private bool ReplacesChartFallback(SlideBase page)
+    {
+        ExtendedChartFallback policy = _options.Charts.ExtendedFallback;
+        return policy is ExtendedChartFallback.Snapshot or ExtendedChartFallback.Placeholder
+            && page.Shapes.Descendants().Any(shape => shape is ChartFrame frame && Charts.ChartExFallbackWriter.Replaces(frame, policy));
     }
 
     // Every reachable part of the source, as it is. What the model no longer holds loses its relationships in the course of the plan and falls out, because nothing leads to it.
@@ -756,7 +771,7 @@ internal sealed class PptxPresentationSaver
         PartName name = _pageNames[page];
         SourcePage? source = _loaded.FindPage(page);
         ImmutableArray<Relationship> existing = _loaded.RelationshipsOf(source?.Part.Name);
-        bool rewrite = source is null || Force || _loaded.IsDirty(name) || _relinkedPages.Contains(page) || ShowsChangedImage(existing) || _fields.IsOutdated(page);
+        bool rewrite = source is null || Force || _loaded.IsDirty(name) || _relinkedPages.Contains(page) || ShowsChangedImage(existing) || _fields.IsOutdated(page) || ReplacesChartFallback(page) || Charts.ChartDirtyTracker.HasChangedChart(page);
         SlideMasterPartRelationships? masterRelationships = null;
         ImmutableArray<Relationship> relationships;
         switch (page)
@@ -848,6 +863,15 @@ internal sealed class PptxPresentationSaver
         }
     }
 
+    private Func<ChartFrame, string?>? CreateChartPictures(RelationshipCollection relationships)
+    {
+        return _options.Layout.ChartSnapshot is not { } service ? null : frame =>
+        {
+            ReadOnlyMemory<byte> png = service.RenderPicture(frame, Charts.ChartExFallbackWriter.PictureDotsPerInch, _scope.Cancellation);
+            return png.IsEmpty ? null : relationships.AddInternal(RelationshipBlipWriteHost.ImageRelationshipType, _images.AddGenerated(png)).Id;
+        };
+    }
+
     private void WritePage(SlideBase page, PartName name, SourcePage? source, CustomerDataPlan customer, Dictionary<Shape, CustomerDataLinks> shapeCustomerData, SlideMasterPartRelationships? masterRelationships)
     {
         RelationshipCollection relationships = ToCollection(name, customer.Relationships);
@@ -857,8 +881,11 @@ internal sealed class PptxPresentationSaver
         {
             FieldText = field => _fields.GetText(page, field),
             Diagrams = _diagrams.ForPage(relationships, _shapeParts),
+            Charts = _charts.ForPage(relationships, _shapeParts),
             Math = CreateMathWriter(relationships),
         };
+        shapes.ChartFallbacks.Policy = _options.Charts.ExtendedFallback;
+        shapes.ChartFallbacks.AddPicture = CreateChartPictures(relationships);
         shapes.Seams.CustomData = (services, shape) =>
         {
             if (!shapeCustomerData.TryGetValue(shape, out CustomerDataLinks? links))

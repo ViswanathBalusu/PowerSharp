@@ -2,6 +2,8 @@
 
 using PowerSharp.Graphics.Debug;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Imaging.Metafiles;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Metafiles;
@@ -44,23 +46,85 @@ public sealed class PenBrushTests
         return new EmfBuilder().Record(95, 1, 0, 0, 0, 0, style, width, 0, Red, 0, pattern.Length, pattern).Select(1);
     }
 
+    private static EmfBuilder InvertRegion(EmfBuilder builder)
+    {
+        byte[] region = EmfBuilder.Region(90, 90, 95, 95);
+        return builder.Record(73, 0, 0, 0, 0, region.Length, region);
+    }
+
     private static string Numbers(ReadOnlySpan<float> values)
     {
         return string.Join(' ', values.ToArray().Select(v => MathF.Round(v, 2).ToString(System.Globalization.CultureInfo.InvariantCulture)));
     }
 
     [TestMethod]
-    [DataRow(0, "")]
-    [DataRow(1, "18 6")]
-    [DataRow(2, "3 3")]
-    [DataRow(3, "9 6 3 6")]
-    [DataRow(4, "9 3 3 3 3 3")]
-    public void CosmeticPen_IsAHairlineWithDashesInPixels(int style, string dashes)
+    [DataRow(0, "", "")]
+    [DataRow(1, "3 1", "18 6")]
+    [DataRow(2, "1 1", "3 3")]
+    [DataRow(3, "3 1 1 1", "9 6 3 6")]
+    [DataRow(4, "3 1 1 1 1 1", "9 3 3 3 3 3")]
+    public void CosmeticPen_IsAHairlineWithDashesInPixels(int style, string dashes, string likeGdi)
     {
-        using var image = new MetafileSampler(new EmfBuilder().Record(18, 1).Pen(1, style, 0, Red).Record(27, 0, 50).Record(54, 100, 50).ToArray());
-        StrokeStyle stroke = StrokeOf(image);
-        Assert.IsTrue(stroke.IsHairline);
-        Assert.AreEqual(dashes, Numbers(stroke.DashArray));
+        // An inverted region makes PowerPoint draw the file as GDI does.
+        using var smooth = new MetafileSampler(new EmfBuilder().Record(18, 1).Pen(1, style, 0, Red).Record(27, 0, 50).Record(54, 100, 50).ToArray());
+        using var other = new MetafileSampler(InvertRegion(new EmfBuilder().Record(18, 1).Pen(1, style, 0, Red).Record(27, 0, 50).Record(54, 100, 50)).ToArray());
+        Assert.IsTrue(StrokeOf(smooth).IsHairline);
+        Assert.AreEqual(dashes, Numbers(StrokeOf(smooth).DashArray));
+        Assert.AreEqual(likeGdi, Numbers(StrokeOf(other).DashArray));
+    }
+
+    /// <summary>Hatches and thin dashes keep the size that the caller gives; wide lines are part of the picture.</summary>
+    [TestMethod]
+    public void PixelSize_IsThatOfCellsAndThinDashes()
+    {
+        byte[] data = new EmfBuilder().Record(18, 1).Pen(1, 1, 0, Red).Record(27, 0, 90).Record(54, 100, 90).NoPen().Brush(2, Red, 2, 0).Rectangle(0, 0, 100, 80).ToArray();
+        using var image = new MetafileSampler(data, pixelSize: new SizeF(EmfBuilder.PointsPerPixel * 2, EmfBuilder.PointsPerPixel * 2));
+        Assert.AreEqual("6 2", Numbers(StrokeOf(image).DashArray));
+
+        // The line is the first row of the tile, here from 0 to 2, and comes back after 16.
+        Assert.AreEqual("FF0000 FF0000 FFFFFF FFFFFF FF0000", $"{image.At(4, 0.5f)} {image.At(4, 1.5f)} {image.At(4, 2.5f)} {image.At(4, 15.5f)} {image.At(4, 16.5f)}");
+    }
+
+    [TestMethod]
+    [DataRow(0f)]
+    [DataRow(-1f)]
+    [DataRow(float.NaN)]
+    [DataRow(float.PositiveInfinity)]
+    public void PixelSize_HasToBeAPositiveNumber(float width)
+    {
+        _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new MetafileOptions { PixelSize = new SizeF(width, 1) });
+    }
+
+    /// <summary>Measured in PowerPoint: these records change how it draws the whole file, the others leave the joins of simple pens mitered.</summary>
+    [TestMethod]
+    [Requirement("TR-IMG-010")]
+    [DataRow("none", StrokeJoin.Miter)]
+    [DataRow("copied bitmap", StrokeJoin.Miter)]
+    [DataRow("inverted pattern", StrokeJoin.Miter)]
+    [DataRow("copy pen", StrokeJoin.Miter)]
+    [DataRow("text", StrokeJoin.Round)]
+    [DataRow("combined bitmap", StrokeJoin.Round)]
+    [DataRow("raster operation", StrokeJoin.Round)]
+    [DataRow("inverted region", StrokeJoin.Round)]
+    public void JoinsOfSimplePens_FollowTheOtherRecords(string record, StrokeJoin expected)
+    {
+        int[] place = [0, 0, 2, 2];
+        byte[] header = EmfBuilder.Header(2, 2, 32);
+        byte[] bits = EmfBuilder.Bytes(EmfBuilder.Pixels(2, 1, 2, 3, 4));
+        EmfBuilder builder = new EmfBuilder().Pen(1, 0, 10, Red).Bounded(3, 4, 20, 20, 80, 20, 80, 80, 20, 80);
+        builder = record switch
+        {
+            "copied bitmap" => builder.StretchDibits(place, place, header, bits),
+            "combined bitmap" => builder.StretchDibits(place, place, header, bits, 0x008800C6),
+            "inverted pattern" => builder.Blt(76, place, 0x005A0049, place, null, null),
+            "copy pen" => builder.Record(20, 13),
+            "raster operation" => builder.Record(20, 7),
+            "text" => builder.Text(5, 5, "a"),
+            "inverted region" => InvertRegion(builder),
+            _ => builder,
+        };
+        using var image = new MetafileSampler(builder.ToArray());
+        Assert.AreEqual(expected, StrokeOf(image).Join);
     }
 
     [TestMethod]
@@ -123,9 +187,13 @@ public sealed class PenBrushTests
     }
 
     [TestMethod]
-    public void InsideFramePen_StaysInTheBox()
+    public void InsideFramePen_StaysInTheBoxWhereGdiDraws()
     {
-        using var image = new MetafileSampler(new EmfBuilder().Pen(1, 6, 10, Red).Rectangle(20, 20, 80, 80).ToArray());
+        using var smooth = new MetafileSampler(new EmfBuilder().Pen(1, 6, 10, Red).Rectangle(20, 20, 80, 80).ToArray());
+        Assert.AreEqual("FF0000", smooth.At(15.5f, 50));
+        Assert.AreEqual("FFFFFF", smooth.At(25.5f, 50));
+
+        using var image = new MetafileSampler(InvertRegion(new EmfBuilder().Pen(1, 6, 10, Red).Rectangle(20, 20, 80, 80)).ToArray());
         Assert.AreEqual("FFFFFF", image.At(19.5f, 50));
         Assert.AreEqual("FF0000", image.At(20.5f, 50));
         Assert.AreEqual("FF0000", image.At(29.5f, 50));
@@ -140,9 +208,9 @@ public sealed class PenBrushTests
         Assert.AreEqual(StrokeJoin.Miter, StrokeOf(simple).Join);
         Assert.AreEqual("FF0000", simple.At(15.5f, 15.5f));
 
-        // The other joins of the same pen are round, and so are those of an extended pen.
+        // Where GDI draws, the other joins of the same pen are round, and so are those of an extended pen.
         using var polygon = new MetafileSampler(
-            new EmfBuilder().Pen(1, 0, 10, Red).Bounded(3, 4, 20, 20, 80, 20, 80, 80, 20, 80).ToArray());
+            InvertRegion(new EmfBuilder().Pen(1, 0, 10, Red).Bounded(3, 4, 20, 20, 80, 20, 80, 80, 20, 80)).ToArray());
         Assert.AreEqual(StrokeJoin.Round, StrokeOf(polygon).Join);
         using var extended = new MetafileSampler(ExtendedPen(Geometric, 10).Rectangle(20, 20, 80, 80).ToArray());
         Assert.AreEqual(StrokeJoin.Round, StrokeOf(extended).Join);
@@ -160,7 +228,7 @@ public sealed class PenBrushTests
     {
         foreach (bool opaque in new[] { true, false })
         {
-            byte[] data = new EmfBuilder().Record(18, opaque ? 2 : 1).Record(25, Blue).NoPen().Brush(1, Red, 2, hatch).Rectangle(0, 0, 100, 100).ToArray();
+            byte[] data = InvertRegion(new EmfBuilder().Record(18, opaque ? 2 : 1).Record(25, Blue).NoPen().Brush(1, Red, 2, hatch).Rectangle(0, 0, 100, 100)).ToArray();
             using var image = new MetafileSampler(data);
             for (int i = 0; i < 64; i++)
             {
@@ -170,13 +238,32 @@ public sealed class PenBrushTests
         }
     }
 
+    /// <summary>Measured in PowerPoint: without a record that needs GDI, the line is the first row or column, and diagonals are soft.</summary>
+    [TestMethod]
+    public void Hatches_OfSmoothFilesAreThoseOfGdiPlus()
+    {
+        static MetafileSampler Hatch(int hatch)
+        {
+            return new MetafileSampler(new EmfBuilder().Record(18, 1).NoPen().Brush(1, Red, 2, hatch).Rectangle(0, 0, 100, 100).ToArray());
+        }
+
+        using MetafileSampler horizontal = Hatch(0);
+        Assert.AreEqual("FF0000 FFFFFF", $"{horizontal.At(20.5f, 16.5f)} {horizontal.At(20.5f, 19.5f)}");
+        using MetafileSampler vertical = Hatch(1);
+        Assert.AreEqual("FF0000 FFFFFF", $"{vertical.At(16.5f, 20.5f)} {vertical.At(20.5f, 20.5f)}");
+
+        // 234 / 255 of red over white on the line, 64 / 255 beside it: 255 - 234 = 0x15 and 255 - 64 = 0xBF.
+        using MetafileSampler diagonal = Hatch(2);
+        Assert.AreEqual("FF1515 FFBFBF FFFFFF", $"{diagonal.At(18.5f, 18.5f)} {diagonal.At(19.5f, 18.5f)} {diagonal.At(20.5f, 18.5f)}");
+    }
+
     [TestMethod]
     public void HatchedBrush_StartsAtTheBrushOrigin()
     {
-        // The horizontal line of the tile is its fourth row, here moved by 2.
+        // The horizontal line of the tile is its first row, here moved by 2.
         using var image = new MetafileSampler(new EmfBuilder().Record(18, 1).NoPen().Brush(1, Red, 2, 0).Record(13, 0, 2).Rectangle(0, 0, 100, 100).ToArray());
-        Assert.AreEqual("FF0000", image.At(4, 5.5f));
-        Assert.AreEqual("FFFFFF", image.At(4, 3.5f));
+        Assert.AreEqual("FF0000", image.At(4, 2.5f));
+        Assert.AreEqual("FFFFFF", image.At(4, 0.5f));
     }
 
     [TestMethod]

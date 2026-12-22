@@ -1,0 +1,528 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Xml;
+using PowerSharp.Charts;
+using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Formats.Pptx.Tables;
+using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.RichText;
+
+namespace PowerSharp.Formats.Pptx.Charts;
+
+/// <summary>
+/// What the readers of the elements of a chart part share: the walk over the children of an element, the leaves with a <c>val</c> attribute, and the diagnostics. Whatever a reader does not take is kept on the node of the
+/// element at its place (FR-CHM-410): a chart that is mapped in part loses nothing.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Adding a mapper.</b> A child that has no reader yet is kept as a payload of its owner. To map it, add a case with its local name to the switch of its parent, and return <see langword="true"/>. The anchors
+/// <see cref="PreservedAnchor.BeforeChild"/> of the payloads count the children that were read, whose names are <see cref="ChartElement.ReadChildren"/>.
+/// </para>
+/// <para>
+/// <b>Blocks.</b> <c>mc:AlternateContent</c> is resolved below the walk: the children of the selected branch arrive as children of the element, and the block with all of its branches is a payload of the node (FR-CHM-413).
+/// </para>
+/// </remarks>
+internal sealed class ChartReadContext
+{
+    private static readonly PptxElementHandlerTable s_noRows = new([]);
+
+    // The children that an element can have more than once. A second one of the others is no valid content, and is kept.
+    private static readonly HashSet<string> s_repeatable = new(StringComparer.Ordinal)
+    {
+        "pt", "lvl", "ser", "axId", "bandFmt", "secondPiePt", "valAx", "catAx", "dateAx", "serAx", "dPt", "trendline", "errBars", "legendEntry", "dLbl",
+        "barChart", "bar3DChart", "lineChart", "line3DChart", "stockChart", "areaChart", "area3DChart", "pieChart", "pie3DChart", "doughnutChart", "ofPieChart", "radarChart", "scatterChart",
+        "surfaceChart", "surface3DChart", "bubbleChart",
+    };
+
+    private readonly List<ModelNode> _nodes = [];
+    private readonly ChartShapePropertiesReader _formats;
+    private readonly ListStyleElementReader _listStyles;
+    private long _pointsLeft;
+
+    /// <summary>Initializes the context of one part.</summary>
+    /// <param name="context">The read context.</param>
+    /// <param name="reader">The reader of the part.</param>
+    /// <param name="parts">The part and its related parts.</param>
+    /// <param name="images">The images of the part.</param>
+    /// <param name="hyperlinks">The hyperlinks of the part.</param>
+    /// <param name="absentBoolean">What a <c>CT_Boolean</c> without a value means (SR-CHM-130).</param>
+    public ChartReadContext(PptxReadContext context, PptxPartReader reader, ChartPartSet parts, IBlipReadHost images, IHyperlinkReadHost hyperlinks, bool absentBoolean = true)
+    {
+        Context = context;
+        Reader = reader;
+        Parts = parts;
+        Images = images;
+        Hyperlinks = hyperlinks;
+        AbsentBoolean = absentBoolean;
+        Recorder = new PreservedXmlRecorder(reader, new KeptChartContent(), context.Scope);
+        _formats = new ChartShapePropertiesReader(this);
+        _listStyles = ListStyleMapper.CreateReader(hyperlinks, images);
+        _pointsLeft = context.Scope.Limits.MaxChartDataPoints;
+    }
+
+    /// <summary>Reads a child element in the chart namespace.</summary>
+    /// <param name="name">The local name, which for a child in the <c>c14</c> namespace starts with <c>c14:</c>.</param>
+    /// <returns><see langword="false"/> when nothing read it, so that it is kept as it is.</returns>
+    public delegate bool ChildReader(string name);
+
+    public PptxReadContext Context { get; }
+
+    public PptxPartReader Reader { get; }
+
+    public ChartPartSet Parts { get; }
+
+    public IBlipReadHost Images { get; }
+
+    public IHyperlinkReadHost Hyperlinks { get; }
+
+    public PreservedXmlRecorder Recorder { get; }
+
+    /// <summary>Gets what a <c>CT_Boolean</c> without a value means.</summary>
+    public bool AbsentBoolean { get; }
+
+    /// <summary>Gets a value indicating whether the chart has more points than <see cref="ResourceLimits.MaxChartDataPoints"/>. What was read is incomplete then, so the caller keeps the part and drops the model.</summary>
+    public bool IsLimitExceeded { get; private set; }
+
+    /// <summary>Gets the nodes that were read and hold preserved content.</summary>
+    public ImmutableArray<ModelNode> PreservedHolders => [.. _nodes.FindAll(static node => node.HasPreserved)];
+
+    /// <summary>Reads the element that the reader is on, with its children; what nobody reads stays on the node.</summary>
+    /// <param name="node">The node of the element.</param>
+    /// <param name="readChild">Reads a child element.</param>
+    /// <param name="isKnownAttribute">Tells the attributes that were read, or <see langword="null"/> when there are none.</param>
+    public void ReadElement(ChartElement node, ChildReader readChild, Func<string, string, bool>? isKnownAttribute = null)
+    {
+        isKnownAttribute ??= static (_, _) => false;
+        if (Reader.IsEmptyElement && Recorder.HasNothingToKeep(isKnownAttribute))
+        {
+            return;
+        }
+
+        string parent = Reader.LocalName;
+        var names = new List<string>();
+        ReadChildren(node, isKnownAttribute, (namespaceUri, name) =>
+        {
+            if (namespaceUri == ChartExNamespaces.C14)
+            {
+                name = "c14:" + name;
+            }
+            else if (namespaceUri != ChartExNamespaces.C)
+            {
+                return ChildResult.Unread;
+            }
+
+            if (name == PptxNames.ExtLst)
+            {
+                ReadExtensions(node, parent);
+                return ChildResult.Uncounted;
+            }
+
+            if ((!s_repeatable.Contains(name) && names.Contains(name)) || !readChild(name))
+            {
+                return ChildResult.Unread;
+            }
+
+            names.Add(name);
+            return ChildResult.Read;
+        });
+        node.ReadChildren = [.. names];
+    }
+
+    /// <summary>Reads the children of an element of any vocabulary.</summary>
+    /// <param name="node">The node that keeps what is not read.</param>
+    /// <param name="isKnownAttribute">Tells the attributes that were read.</param>
+    /// <param name="readChild">Reads a child element.</param>
+    public void ReadChildren(ModelNode node, Func<string, string, bool> isKnownAttribute, Func<string, string, ChildResult> readChild)
+    {
+        _nodes.Add(node);
+        var tracker = new ShapeChildTracker();
+        using (Recorder.Enter(node, tracker.KnownBefore))
+        {
+            _ = Recorder.RecordUnknownAttributes(isKnownAttribute);
+            _ = s_noRows.ReadChildren(Context, Reader, PartKind.Unknown, node, (in child, reader) =>
+            {
+                ChildResult result = readChild(child.Namespace, child.LocalName);
+                if (result == ChildResult.Unread)
+                {
+                    Recorder.OnUnhandledChild(in child, reader);
+                }
+
+                tracker.Add(result == ChildResult.Read);
+            });
+        }
+    }
+
+    /// <summary>Reads an element whose values belong to its owner. What else it has is kept there (<see cref="ChartElement.KeptChildren"/>).</summary>
+    /// <param name="owner">The node of the parent element.</param>
+    /// <param name="readChild">Reads a child element, or <see langword="null"/> when the model has none.</param>
+    /// <param name="isKnownAttribute">Tells the attributes that were read, or <see langword="null"/> when there are none.</param>
+    /// <param name="isAlwaysKept">Whether the owner needs the names of the children of the element.</param>
+    /// <param name="key">The name that the rest is kept by, or <see langword="null"/> for the local name of the element.</param>
+    public void ReadInto(ChartElement owner, ChildReader? readChild = null, Func<string, string, bool>? isKnownAttribute = null, bool isAlwaysKept = false, string? key = null)
+    {
+        string name = key ?? Reader.LocalName;
+        if (!isAlwaysKept && Reader.IsEmptyElement && Recorder.HasNothingToKeep(isKnownAttribute ?? (static (_, _) => false)))
+        {
+            return;
+        }
+
+        var kept = new KeptChartContent();
+        ReadElement(kept, readChild ?? (static _ => false), isKnownAttribute);
+        if (isAlwaysKept || kept.HasPreserved || kept.KeptChildren.Count > 0)
+        {
+            owner.KeepChild(name, kept);
+        }
+    }
+
+    /// <summary>Reads a <c>CT_Boolean</c>.</summary>
+    /// <param name="owner">The node of the parent element.</param>
+    /// <returns>The value.</returns>
+    public bool ReadBoolean(ChartElement owner)
+    {
+        bool value = AbsentBoolean;
+        if (GetValue() is { } text)
+        {
+            if (ChartSimpleTypes.ParseBoolean(text) is { } parsed)
+            {
+                value = parsed;
+            }
+            else
+            {
+                Report(ChartDiagnostics.InvalidChartValue);
+            }
+        }
+
+        ReadLeaf(owner);
+        return value;
+    }
+
+    /// <summary>Reads a leaf with an integer.</summary>
+    /// <param name="owner">The node of the parent element.</param>
+    /// <param name="absent">The value without <c>val</c>, and for text that is no number.</param>
+    /// <param name="minimum">The lowest value; a lower one is replaced by it with PS1602.</param>
+    /// <param name="maximum">The highest value; a higher one is replaced by it with PS1602.</param>
+    /// <param name="allowsPercent">Whether the percentage form is allowed (SR-CHM-032).</param>
+    /// <returns>The value.</returns>
+    public int ReadInteger(ChartElement owner, int absent, int minimum, int maximum, bool allowsPercent = false)
+    {
+        int value = absent;
+        if (GetValue() is { } text)
+        {
+            long? parsed = ChartSimpleTypes.ParseInteger(text, allowsPercent);
+            if (parsed is not { } number || number < minimum || number > maximum)
+            {
+                Report(ChartDiagnostics.InvalidChartValue);
+            }
+
+            value = parsed is null ? absent : (int)Math.Clamp(parsed.Value, minimum, maximum);
+        }
+
+        ReadLeaf(owner);
+        return value;
+    }
+
+    /// <summary>Reads a leaf with an <c>xsd:unsignedInt</c>.</summary>
+    /// <param name="owner">The node of the parent element.</param>
+    /// <returns>The value, or <see langword="null"/> when it is missing or no such number, which is reported.</returns>
+    public uint? ReadUnsigned(ChartElement owner)
+    {
+        uint? value = GetValue() is { } text && ChartSimpleTypes.ParseInteger(text) is >= 0 and <= uint.MaxValue and { } number ? (uint)number : null;
+        if (value is null)
+        {
+            Report(ChartDiagnostics.InvalidChartValue);
+        }
+
+        ReadLeaf(owner);
+        return value;
+    }
+
+    /// <summary>Reads a leaf with an index: an <c>xsd:unsignedInt</c> that fits the model.</summary>
+    /// <param name="owner">The node of the parent element.</param>
+    /// <returns>The value, or <see langword="null"/> when it is missing or no such number, which is reported.</returns>
+    public int? ReadIndex(ChartElement owner)
+    {
+        int? value = GetValue() is { } text && ChartSimpleTypes.ParseInteger(text) is >= 0 and <= int.MaxValue and { } number ? (int)number : null;
+        if (value is null)
+        {
+            Report(ChartDiagnostics.InvalidChartValue);
+        }
+
+        ReadLeaf(owner);
+        return value;
+    }
+
+    /// <summary>Reads a leaf with a finite number.</summary>
+    /// <param name="owner">The node of the parent element.</param>
+    /// <returns>The value, or <see langword="null"/> when it is missing or no such number, which is reported.</returns>
+    public double? ReadDouble(ChartElement owner)
+    {
+        double? value = GetValue() is { } text ? ChartSimpleTypes.ParseDouble(text) : null;
+        if (value is null)
+        {
+            Report(ChartDiagnostics.InvalidChartValue);
+        }
+
+        ReadLeaf(owner);
+        return value;
+    }
+
+    /// <summary>Reads a leaf with a token.</summary>
+    /// <typeparam name="T">The type of the enumeration.</typeparam>
+    /// <param name="owner">The node of the parent element.</param>
+    /// <param name="tokens">The tokens.</param>
+    /// <param name="absent">The value without <c>val</c>, and for an unknown token, which is reported.</param>
+    /// <returns>The value.</returns>
+    public T ReadToken<T>(ChartElement owner, ImmutableArray<(string Token, T Value)> tokens, T absent)
+        where T : struct, Enum
+    {
+        T value = absent;
+        if (GetValue() is { } text)
+        {
+            if (ChartSimpleTypes.ParseToken(text, tokens) is { } found)
+            {
+                value = found;
+            }
+            else
+            {
+                Report(ChartDiagnostics.InvalidChartValue);
+            }
+        }
+
+        ReadLeaf(owner);
+        return value;
+    }
+
+    /// <summary>Reads a leaf with text.</summary>
+    /// <param name="owner">The node of the parent element.</param>
+    /// <returns>The value as written, or <see langword="null"/>.</returns>
+    public string? ReadText(ChartElement owner)
+    {
+        string? value = GetValue();
+        ReadLeaf(owner);
+        return value;
+    }
+
+    /// <summary>Reads the content of an element that has only text.</summary>
+    /// <param name="owner">The node that keeps what else the element has.</param>
+    /// <returns>The text with all of its white space.</returns>
+    public string ReadString(ChartElement owner)
+    {
+        if (Recorder.HasNothingToKeep(static (_, _) => false))
+        {
+            return DocPropertiesXml.ReadText(Reader);
+        }
+
+        string name = Reader.LocalName;
+        var kept = new KeptChartContent();
+        _nodes.Add(kept);
+        owner.KeepChild(name, kept);
+        using (Recorder.Enter(kept))
+        {
+            _ = Recorder.RecordUnknownAttributes(static (_, _) => false);
+            return DocPropertiesXml.ReadText(Reader);
+        }
+    }
+
+    /// <summary>Reads a <c>c:pt</c>. A chart can have very many, so one costs no node unless it has something that the model does not take.</summary>
+    /// <param name="owner">The node that keeps what else the point has, by the name that <see cref="GetPointKey"/> gives.</param>
+    /// <param name="level">The level of the point.</param>
+    /// <returns>The point. Its index is <see langword="null"/> when the file has none that the model can hold, and its text when it has no <c>c:v</c>.</returns>
+    public CachePoint ReadPoint(ChartElement owner, int level = 0)
+    {
+        int? index = Reader.GetAttribute("idx") is { } text && ChartSimpleTypes.ParseInteger(text) is >= 0 and < int.MaxValue and { } number ? (int)number : null;
+        string? formatCode = Reader.GetAttribute("formatCode");
+        string? value = null;
+        KeptChartContent? kept = null;
+        if (!Recorder.HasNothingToKeep(IsPointAttribute))
+        {
+            kept = new KeptChartContent();
+            ReadChildren(kept, IsPointAttribute, (namespaceUri, name) =>
+            {
+                if (value is not null || !IsValue(namespaceUri, name))
+                {
+                    return ChildResult.Unread;
+                }
+
+                value = DocPropertiesXml.ReadText(Reader);
+                return ChildResult.Read;
+            });
+        }
+        else
+        {
+            int valueIndex = int.MaxValue;
+            _ = s_noRows.ReadChildren(Context, Reader, PartKind.Unknown, owner, (in child, reader) =>
+            {
+                if (value is null && IsValue(child.Namespace, child.LocalName))
+                {
+                    valueIndex = child.ChildIndex;
+                    value = DocPropertiesXml.ReadText(reader);
+                    return;
+                }
+
+                if (kept is null)
+                {
+                    kept = new KeptChartContent();
+                    _nodes.Add(kept);
+                }
+
+                using (Recorder.Enter(kept, childIndex => childIndex > valueIndex ? 1 : 0, isForParent: true))
+                {
+                    Recorder.OnUnhandledChild(in child, reader);
+                }
+            });
+        }
+
+        if (kept is { HasPreserved: true } && index is { } position)
+        {
+            kept.ReadChildren = value is null ? [] : ["v"];
+            owner.KeepChild(GetPointKey(position, level), kept);
+        }
+
+        return new CachePoint(index, formatCode, value);
+
+        static bool IsValue(string namespaceUri, string name)
+        {
+            return name == "v" && namespaceUri == ChartExNamespaces.C;
+        }
+
+        static bool IsPointAttribute(string namespaceUri, string name)
+        {
+            return namespaceUri.Length == 0 && name is ("idx" or "formatCode");
+        }
+    }
+
+    /// <summary>Gets the name that <see cref="ChartElement.KeptChildren"/> has the rest of a point by.</summary>
+    /// <param name="index">The index of the point.</param>
+    /// <param name="level">The level of the point.</param>
+    /// <returns>The name.</returns>
+    public static string GetPointKey(int index, int level)
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"pt:{level}:{index}");
+    }
+
+    /// <summary>Checks that the points of a cache fit into what the series before it left of <see cref="ResourceLimits.MaxChartDataPoints"/>. Call it before there is memory for them.</summary>
+    /// <param name="count">The number of points of all levels.</param>
+    /// <returns><see langword="false"/> when they do not, which ends the reading of the values of the chart and is reported once.</returns>
+    public bool CheckPoints(long count)
+    {
+        if (count > _pointsLeft && !IsLimitExceeded)
+        {
+            IsLimitExceeded = true;
+            Reader.Report(
+                ChartDiagnostics.ChartLimitExceeded,
+                [
+                    new KeyValuePair<string, string>("limit", nameof(ResourceLimits.MaxChartDataPoints)),
+                    new KeyValuePair<string, string>("value", Context.Scope.Limits.MaxChartDataPoints.ToString(CultureInfo.InvariantCulture)),
+                ],
+                "limit:" + Parts.Chart.Name.Value);
+        }
+
+        return !IsLimitExceeded;
+    }
+
+    /// <summary>Counts the points of a series: those of its longest dimension.</summary>
+    /// <param name="count">The number of points of all levels.</param>
+    public void UsePoints(long count)
+    {
+        if (CheckPoints(count))
+        {
+            _pointsLeft -= count;
+        }
+    }
+
+    /// <summary>Reads the number of the current element without leaving its start tag, for a reader that keeps an element whose value it cannot take.</summary>
+    /// <returns>The number, or <see langword="null"/> when there is no finite one.</returns>
+    public double? PeekDouble()
+    {
+        return GetValue() is { } text ? ChartSimpleTypes.ParseDouble(text) : null;
+    }
+
+    /// <summary>Reads an element of the type <c>a:CT_TextBody</c>.</summary>
+    /// <returns>The body. What its read kept beside it is in <see cref="CellTextBodyMapping"/>, for the writer.</returns>
+    public TextBody ReadBody()
+    {
+        TextBody text = TextBodyReader.Read(Context, Reader, Hyperlinks, out TextBodyReadResult details, Recorder, _listStyles, Images);
+        CellTextBodyMapping.SetDetails(text, details);
+        return text;
+    }
+
+    /// <summary>Reads <c>c:spPr</c>.</summary>
+    /// <param name="format">The format.</param>
+    /// <returns><see langword="true"/>, for the switch of a child reader.</returns>
+    public bool ReadFormat(ChartElementFormat format)
+    {
+        _formats.Read(format);
+        return true;
+    }
+
+    /// <summary>Reads a <c>CT_ChartLines</c>.</summary>
+    /// <returns>The lines.</returns>
+    public ChartLines ReadLines()
+    {
+        var lines = new ChartLines();
+        ReadElement(lines, name => name == "spPr" && ReadFormat(lines.Format));
+        return lines;
+    }
+
+    /// <summary>Reports a problem of the element that the reader is on, once for each element.</summary>
+    /// <param name="descriptor">The diagnostic.</param>
+    public void Report(DiagnosticDescriptor descriptor)
+    {
+        Reader.Report(descriptor, deduplicationKey: Reader.Path.ToString());
+    }
+
+    /// <summary>Reports a problem that the read finds behind the element.</summary>
+    /// <param name="descriptor">The diagnostic.</param>
+    /// <param name="path">The path of the element below the chart space.</param>
+    public void Report(DiagnosticDescriptor descriptor, string path)
+    {
+        ChartDiagnostics.Report(Context.Scope.Diagnostics, descriptor, Parts.Chart.Name.Value, path);
+    }
+
+    /// <summary>Keeps the extension list that the reader is on, on the node being read.</summary>
+    /// <param name="owner">The node.</param>
+    /// <param name="parent">The local name of its element.</param>
+    private void ReadExtensions(ModelNode owner, string parent)
+    {
+        _ = ExtensionListHandler.Default.Read(Context, Reader, Recorder, ChartExNamespaces.C, parent, owner);
+    }
+
+    private void ReadLeaf(ChartElement owner)
+    {
+        ReadInto(owner, isKnownAttribute: static (namespaceUri, name) => namespaceUri.Length == 0 && name == "val");
+    }
+
+    private string? GetValue()
+    {
+        return Reader.GetAttribute("val");
+    }
+}
+
+/// <summary>A point of a cache as the file has it.</summary>
+/// <param name="Index">The index, or <see langword="null"/>.</param>
+/// <param name="FormatCode">The number format, or <see langword="null"/>.</param>
+/// <param name="Text">The text of <c>c:v</c>, or <see langword="null"/>.</param>
+internal readonly record struct CachePoint(int? Index, string? FormatCode, string? Text);
+
+/// <summary>What became of a child element.</summary>
+internal enum ChildResult
+{
+    /// <summary>Nothing read it, so it is kept as it is.</summary>
+    Unread,
+
+    /// <summary>It was read, and the anchors of kept content count it.</summary>
+    Read,
+
+    /// <summary>It was read, and the anchors of kept content do not count it.</summary>
+    Uncounted,
+}

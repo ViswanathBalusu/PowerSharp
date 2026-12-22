@@ -17,5 +17,6 @@ public sealed class OrgChartLayoutTests
     public void OrganizationChart_HasTheShapesOfPowerPoint(string name)
     {
         LayoutOracle.Check("orgchart", SmartArtLayout.OrganizationChart, name);
+        LayoutOracle.AssertPositions("orgchart", SmartArtLayout.OrganizationChart, name);
     }
 }

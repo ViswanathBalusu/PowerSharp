@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1174 codes in 38 chapters.
+1176 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -22,9 +22,9 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 13](#chapter-13) | 27 | [spec 13](../spec/13-tables.md) |
 | [Chapter 14](#chapter-14) | 46 | [spec 14](../spec/14-pictures-imaging.md) |
 | [Chapter 15](#chapter-15) | 39 | [spec 15](../spec/15-media-ole-ink-zoom.md) |
-| [Chapter 16](#chapter-16) | 57 | [spec 16](../spec/16-charts-model-data.md) |
+| [Chapter 16](#chapter-16) | 58 | [spec 16](../spec/16-charts-model-data.md) |
 | [Chapter 17](#chapter-17) | 27 | [spec 17](../spec/17-charts-rendering.md) |
-| [Chapter 18](#chapter-18) | 44 | [spec 18](../spec/18-smartart.md) |
+| [Chapter 18](#chapter-18) | 45 | [spec 18](../spec/18-smartart.md) |
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
 | [Chapter 20](#chapter-20) | 49 | [spec 20](../spec/20-animation-transitions.md) |
 | [Chapter 21](#chapter-21) | 32 | [spec 21](../spec/21-pptx-io.md) |
@@ -5551,6 +5551,20 @@ Remediation: _not written yet_
 
 Requirements: SR-CHM-071
 
+<a id="ps1625"></a>
+
+### PS1625 ChartLimitExceeded
+
+Diagnostic, severity warning, category Limits, since 1.0.0
+
+Message: `The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept.`
+
+Arguments: `limit`, `value`
+
+Remediation: Raise the limit in `ResourceLimits` when the source is trusted.
+
+Requirements: FR-CHM-900
+
 <a id="psa1601"></a>
 
 ### PSA1601 UnknownChartType
@@ -6620,6 +6634,18 @@ Message: `The shape has no non-empty paragraphs to convert.`
 Remediation: Add text first with setText
 
 Requirements: FR-SMA-320
+
+<a id="psa1818"></a>
+
+### PSA1818 SmartArtNodesNotShown
+
+Operation error, since 1.0.0
+
+Message: `The layout does not show every node (warning).`
+
+Remediation: Choose a layout that shows them with setSmartArtLayout, or promote or delete the hidden nodes
+
+Requirements: FR-SMA-321
 
 <a id="psl1801"></a>
 
@@ -10909,7 +10935,7 @@ Requirements: FR-WEB-005
 
 Diagnostic, severity warning, category DataLoss, since 1.0.0
 
-Message: `Custom CSS sanitized (imports or remote URLs removed).`
+Message: `Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element.`
 
 Remediation: _not written yet_
 

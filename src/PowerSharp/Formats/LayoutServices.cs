@@ -258,13 +258,18 @@ public interface IFontEmbeddingService
 /// </summary>
 /// <remarks>
 /// <para>
-/// The interface is empty on purpose: chapter 17 (E17) adds its members as the chapter sketches them and records
-/// each addition in <c>PublicAPI.Unshipped.txt</c>. <c>PowerSharp.Rendering</c> implements it.
+/// <c>PowerSharp.Rendering</c> implements the interface. The save asks for a picture when the fallback of an extended chart needs a new one (<see cref="PowerSharp.Charts.ChartSaveOptions.ExtendedFallback"/>).
 /// </para>
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IChartSnapshotService
 {
+    /// <summary>Renders a chart as the picture that programs show that do not know the chart (spec 16 SR-CHM-013).</summary>
+    /// <param name="frame">The frame of the chart, as it is saved. The service must not change it.</param>
+    /// <param name="dotsPerInch">The resolution; a save asks for 192.</param>
+    /// <param name="cancellationToken">Cancels the rendering.</param>
+    /// <returns>The bytes of a PNG picture of the bounds of the frame, or an empty memory when the chart cannot be rendered; the save then keeps the fallback that was read, or writes a placeholder.</returns>
+    ReadOnlyMemory<byte> RenderPicture(PowerSharp.Charts.ChartFrame frame, int dotsPerInch, CancellationToken cancellationToken);
 }
 
 /// <summary>

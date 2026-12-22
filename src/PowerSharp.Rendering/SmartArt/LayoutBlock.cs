@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Rendering.SmartArt;
 
@@ -89,6 +90,9 @@ internal sealed class LayoutBlock
 
     /// <summary>Gets the values of the first adjustments of the geometry that the layout decides, as fractions, or <see langword="null"/>.</summary>
     internal IReadOnlyList<double>? Adjustments { get; init; }
+
+    /// <summary>Gets the geometry when the layout decides all of it, as for connectors, or <see langword="null"/>.</summary>
+    internal ShapeGeometry? Geometry { get; init; }
 
     /// <summary>Enumerates the block and those in it.</summary>
     internal IEnumerable<LayoutBlock> SelfAndDescendants()

@@ -7,6 +7,7 @@ using PowerSharp.AgentInterface;
 using PowerSharp.Graphics;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering;
@@ -147,6 +148,38 @@ public static class RenderingExtensions
         raster.Validate();
         using var dispatch = new RasterDispatch(presentation, raster, render ?? new RenderOptions());
         return dispatch.Render(dispatch.Session.BuildShapePage(reference, new ShapePageOptions(used.Bounds, used.IncludeBackground), cancellationToken), cancellationToken);
+    }
+
+    /// <summary>Renders one paragraph of a text to an image, which is transparent around the text (FR-SCN-386).</summary>
+    /// <param name="paragraph">The paragraph, in the text of a shape or of a table cell on a slide, layout or master of a presentation.</param>
+    /// <param name="options">The size, colors and backend of the image, or <see langword="null"/> for the defaults: 96 dots per inch.</param>
+    /// <param name="render">How the page is built, or <see langword="null"/> for the defaults.</param>
+    /// <param name="cancellationToken">A token that cancels the rendering.</param>
+    /// <returns>The image. The caller disposes it.</returns>
+    /// <remarks>
+    /// The image shows the lines of the paragraph as on the slide, with its bullet, highlights and underlines. It is as large as the boxes of its lines, and the lines are
+    /// level also when the shape or its text is turned.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="paragraph"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="paragraph"/> is not in the text of a shape or table cell of a presentation, or an option is invalid.</exception>
+    /// <exception cref="ObjectDisposedException">The presentation was disposed.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    /// <example>
+    /// <code>using RenderedImage image = shape.TextBody!.Paragraphs[1].RenderToImage(new RasterOptions { Dpi = 192 });
+    /// image.Save("paragraph.png");</code>
+    /// </example>
+    public static RenderedImage RenderToImage(this Paragraph paragraph, RasterOptions? options = null, RenderOptions? render = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(paragraph);
+        Shape shape = ParagraphImageBuilder.FindShape(paragraph)
+            ?? throw new ArgumentException("The paragraph is not in the text of a shape or table cell.", nameof(paragraph));
+        (Presentation presentation, ElementRef reference) = SlidePages.Find(shape);
+        RasterOptions raster = options ?? new RasterOptions();
+        raster.Validate();
+
+        // An image has no logical structure.
+        using var dispatch = new RasterDispatch(presentation, raster, (render ?? new RenderOptions()) with { Structure = StructureMode.None });
+        return dispatch.Render(dispatch.Session.BuildParagraphPage(reference, paragraph, cancellationToken), cancellationToken);
     }
 
     /// <summary>

@@ -107,7 +107,7 @@ public sealed partial class ShapeCollection
         return (presentation, picture, orientation);
     }
 
-    // The rotation and flips that show stored pixels as the orientation asks; DrawingML flips before it rotates.
+    // The rotation and flips that show stored pixels as the orientation asks, in the form PowerPoint writes them; DrawingML flips before it rotates.
     private static (Angle Rotation, bool FlipHorizontal, bool FlipVertical) Turn(ExifOrientation orientation)
     {
         return (int)orientation switch
@@ -115,9 +115,9 @@ public sealed partial class ShapeCollection
             2 => (Angle.Zero, true, false),
             3 => (Angle.FromDegrees(180), false, false),
             4 => (Angle.Zero, false, true),
-            5 => (Angle.FromDegrees(270), true, false),
+            5 => (Angle.FromDegrees(90), false, true),
             6 => (Angle.FromDegrees(90), false, false),
-            7 => (Angle.FromDegrees(90), true, false),
+            7 => (Angle.FromDegrees(270), false, true),
             8 => (Angle.FromDegrees(270), false, false),
             _ => (Angle.Zero, false, false),
         };

@@ -29,7 +29,7 @@ public sealed class AccessibilityRulesTests
     [TestMethod]
     [Requirement("FR-AIX-052")]
     [Requirement("FR-AIX-163")]
-    public void APictureWithoutAltText_IsReportedAndTheFixClearsIt()
+    public void APictureWithoutAltText_IsReportedAndOnlyATitleGivesAFix()
     {
         var kit = new LintTestKit(new DeckLinter(), new OperationEngine(OperationRegistry.Core));
         kit.Verify(new LintFixture
@@ -37,7 +37,7 @@ public sealed class AccessibilityRulesTests
             RuleId = "PSL3810",
             Positive = static () => NewDeck(static shapes => _ = AddPicture(shapes)),
             Negative = static () => NewDeck(static shapes => AddPicture(shapes).AltText = "A red dot"),
-            SuggestsFix = true,
+            SuggestsFix = false,
         });
         kit.Verify(new LintFixture
         {
@@ -62,7 +62,8 @@ public sealed class AccessibilityRulesTests
 
         Assert.HasCount(2, findings);
         Assert.AreEqual("A red dot", ((SetAltTextOperation)findings[0].SuggestedOps.Single()).AltText);
-        Assert.IsTrue(((SetDecorativeOperation)findings[1].SuggestedOps.Single()).Decorative);
+        Assert.IsEmpty(findings[1].SuggestedOps);
+        Assert.Contains("RenderForVision", findings[1].Message);
         Assert.Contains("picture", findings[0].Message);
     }
 

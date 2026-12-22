@@ -5,7 +5,9 @@ using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp;
 
@@ -34,8 +36,11 @@ public sealed partial class Presentation
     /// <see cref="SlideSizeScaling.Maximize"/> the larger one. A declared offset (x, y) of a top-level shape becomes (x·s + (W′ − W·s)/2, y·s + (H′ − H·s)/2) and a
     /// declared extent is multiplied by s, each rounded to the nearest EMU, ties away from zero (spec 07 section 6.4). The children of a group follow the group,
     /// whose child space stays; the children of a group without a transform are treated as top-level shapes. A component that a shape does not declare, as in an
-    /// inheriting placeholder, stays inherited. Glued connectors are scaled like other shapes and are not routed again. Line widths do not change; font sizes,
-    /// column widths and row heights are not scaled yet (T07.13.03).
+    /// inheriting placeholder, stays inherited. Glued connectors are scaled like other shapes and are not routed again. Line widths do not change.
+    /// </para>
+    /// <para>
+    /// Declared font sizes of runs, list styles and master text styles are multiplied by s, rounded to 1/100 pt and kept from 1 pt to 4000 pt; so are the column widths and
+    /// row heights of tables, rounded to the nearest EMU. Inherited sizes follow what they inherit from.
     /// </para>
     /// <para>The call is one change that undo takes back as a whole.</para>
     /// </remarks>
@@ -70,6 +75,8 @@ public sealed partial class Presentation
                 {
                     scale.Apply(shape);
                 }
+
+                scale.ApplyToText(page);
             }
 
             SlideSize = size;
@@ -102,6 +109,8 @@ public sealed partial class Presentation
     // The scale of step 3 of spec 07 section 6.4 as a fraction, so that the results are exact and the same on every platform.
     private readonly record struct SlideScale(long Numerator, long Denominator, long ShiftX, long ShiftY)
     {
+        private const long EmuPerHundredthPoint = 127;
+
         public static SlideScale Between(SlideSize from, SlideSize to, SlideSizeScaling scaling)
         {
             // sx < sy, compared without division.
@@ -143,6 +152,63 @@ public sealed partial class Presentation
             else
             {
                 shape.DeclaredTransform = scaled;
+            }
+        }
+
+        // The declared font sizes and the tables of a page, at any depth: a group does not scale its text.
+        public void ApplyToText(SlideBase page)
+        {
+            foreach (Table table in page.Shapes.Descendants().OfType<Table>())
+            {
+                foreach (TableColumn column in table.Columns)
+                {
+                    column.Width = Extent(column.Width);
+                }
+
+                foreach (TableRow row in table.Rows)
+                {
+                    row.Height = Extent(row.Height);
+                }
+            }
+
+            foreach (TextBody body in TextScopeWalker.Bodies(page.Shapes.Shapes))
+            {
+                ApplyTo(body.ListStyle);
+                foreach (Paragraph paragraph in body.Paragraphs)
+                {
+                    ApplyTo(paragraph.Properties.DefaultRunPropertiesOrNull);
+                    foreach (InlineItem item in paragraph.Items)
+                    {
+                        ApplyTo(RunSplitter.PropertiesOf(item));
+                    }
+
+                    ApplyTo(paragraph.EndProperties);
+                }
+            }
+
+            if (page is SlideMaster { TextStyles: { } styles })
+            {
+                ApplyTo(styles.Title);
+                ApplyTo(styles.Body);
+                ApplyTo(styles.Other);
+            }
+        }
+
+        private void ApplyTo(ListStyle style)
+        {
+            ApplyTo(style.DefaultLevel?.DefaultRunPropertiesOrNull);
+            for (int level = 0; level < ListStyle.LevelCount; level++)
+            {
+                ApplyTo(style.GetLevel(level)?.DefaultRunPropertiesOrNull);
+            }
+        }
+
+        private void ApplyTo(RunProperties? properties)
+        {
+            if (properties?.Size is { } size)
+            {
+                long hundredths = Divide((Int128)size.Emu * Numerator, (Int128)Denominator * EmuPerHundredthPoint);
+                properties.Size = new Length(long.Clamp(hundredths, 100, 400_000) * EmuPerHundredthPoint);
             }
         }
 

@@ -285,7 +285,8 @@ public sealed class GeometryGoldenTests
         Stroke(builder, Line(from, to), new StrokeStyle(width));
         byte[] pixels = Golden($"thin-{(int)(width * 100)}", builder);
 
-        AreClose(width * Vector2.Distance(from, to), Total(pixels), 0.02, "weight");
+        // Drawn as wide as one pixel.
+        AreClose(Vector2.Distance(from, to), Total(pixels), 0.02, "weight");
     }
 
     // ------------------------------------------------------------------ dashes

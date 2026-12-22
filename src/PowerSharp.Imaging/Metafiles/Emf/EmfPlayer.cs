@@ -29,6 +29,7 @@ internal sealed class EmfPlayer
     internal static void Play(MetafileCanvas canvas, EmfHeader header, ReadOnlySpan<byte> data)
     {
         MetafileSession session = canvas.Session;
+        canvas.DrawsLikeGdi = DrawingStyle.IsLikeGdi(session, data);
         var player = new GdiPlayer(canvas, header.Resolution, new ObjectTable(header.Handles, session.Limits.MaxMetafileObjects)) { Frame = header.Frame };
         EmfPlusPlayer? plus = EmfComments.StartEmfPlus(player, data, out bool hasDrawing);
         new EmfPlayer(player, plus, hasDrawing).Play(data);

@@ -25,6 +25,19 @@ internal static class Reversal
             direction is DiagramLinearDirection.FromRight or DiagramLinearDirection.FromBottom);
     }
 
+    /// <summary>Gets the direction of the lines of <c>hierChild</c> (<c>secLinDir</c>), or <see langword="null"/> without one.</summary>
+    internal static FlowDirection? OfSecondary(LayoutItem item)
+    {
+        return item.Parameters.GetEnum(ParameterId.SecondaryLinearDirection, DiagramSecondaryLinearDirection.None) switch
+        {
+            DiagramSecondaryLinearDirection.FromLeft => new FlowDirection(IsRow: true, IsReversed: false),
+            DiagramSecondaryLinearDirection.FromRight => new FlowDirection(IsRow: true, IsReversed: true),
+            DiagramSecondaryLinearDirection.FromTop => new FlowDirection(IsRow: false, IsReversed: false),
+            DiagramSecondaryLinearDirection.FromBottom => new FlowDirection(IsRow: false, IsReversed: true),
+            _ => null,
+        };
+    }
+
     /// <summary>Gets whether <c>snake</c> starts at the right and at the bottom.</summary>
     internal static (bool FromRight, bool FromBottom) OfSnake(LayoutItem item)
     {

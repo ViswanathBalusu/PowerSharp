@@ -2,6 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.AgentInterface.Lint;
+using PowerSharp.AgentInterface.Views;
+using PowerSharp.Formats;
 
 namespace PowerSharp.AgentInterface.Builder;
 
@@ -51,4 +54,16 @@ public sealed record BuildOptions
 
     /// <summary>Gets the overflow policy.</summary>
     public OverflowPolicy Overflow { get => field ?? new(); init; }
+
+    /// <summary>
+    /// Gets the layout services, whose <see cref="LayoutServices.TextFit"/> measures the text. Without it the builder estimates from the number of characters;
+    /// the package PowerSharp.Rendering has one (<c>RenderingLayoutServices.Default</c>).
+    /// </summary>
+    public LayoutServices Layout { get => field ?? LayoutServices.None; init; }
+
+    /// <summary>Gets what estimates how much text the placeholders hold when layouts are compared; <see cref="CapacityEstimator.Heuristic"/> unless given.</summary>
+    public IPlaceholderCapacityEstimator Capacity { get => field ?? CapacityEstimator.Heuristic; init; }
+
+    /// <summary>Gets the linter that checks the deck for the report; the structural rules unless given.</summary>
+    public DeckLinter Linter { get => field ?? new(); init; }
 }

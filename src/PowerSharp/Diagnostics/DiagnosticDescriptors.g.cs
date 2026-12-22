@@ -1389,6 +1389,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("A c:legendEntry@idx lies beyond the entry enumeration."),
         "ps1624");
 
+    /// <summary>PS1625 warning: The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept.</summary>
+    public static readonly DiagnosticDescriptor ChartLimitExceeded = new(
+        DiagnosticCode.Parse("PS1625"),
+        "ChartLimitExceeded",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.Limits,
+        CompositeFormatTemplate.Parse("The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept."),
+        "ps1625");
+
     /// <summary>PS1801 warning: A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved.</summary>
     public static readonly DiagnosticDescriptor DiagramPartIsMissingUnreadable = new(
         DiagnosticCode.Parse("PS1801"),
