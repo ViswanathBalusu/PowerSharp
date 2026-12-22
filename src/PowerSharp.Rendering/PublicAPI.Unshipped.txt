@@ -892,3 +892,9 @@ PowerSharp.Rendering.Raster.TiffOptions.WritePageNames.get -> bool
 PowerSharp.Rendering.Raster.TiffOptions.WritePageNames.init -> void
 static PowerSharp.Rendering.Raster.RasterExportExtensions.SaveAsTiff(this PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Rendering.Raster.TiffOptions? options = null, PowerSharp.Rendering.PageSelection? pages = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> void
 static PowerSharp.Rendering.RenderingExtensions.RenderThumbnail(this PowerSharp.Slide! slide, int maxLongEdge = 256, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!
+PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.ColorGlyphMode.Always = 1 -> PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.ColorGlyphMode.Never = 2 -> PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.ColorGlyphMode.PowerPoint = 0 -> PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.RenderOptions.ColorGlyphs.get -> PowerSharp.Rendering.ColorGlyphMode
+PowerSharp.Rendering.RenderOptions.ColorGlyphs.init -> void

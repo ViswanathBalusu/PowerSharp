@@ -536,7 +536,7 @@ public sealed record PdfExportStatistics(
 | FR-PDF-199 | Synthetic oblique MUST be written as a skew in the run's text matrix (`1 0 tan(angle) 1` in text space). | P0 | M3 | V |
 | FR-PDF-200 | When `EmbedCommonFontsForAscii` is false and the profile allows non-embedded fonts, a run whose characters are all in 0x20–0x7E, whose glyphs map one-to-one through `cmap` and whose family is in the common set (section 6.9) MUST use a non-embedded simple font (`/Subtype /TrueType`, or the standard Type 1 name for base-14 families) with `/WinAnsiEncoding` and `/Widths` for codes 32–126; other runs of that family MUST still be embedded. | P1 | M3 | U |
 | FR-PDF-201 | PDF/A, PDF/UA and WTPDF output MUST embed every font, including fonts used only with rendering mode 3, and MUST override `EmbedCommonFontsForAscii = false` with `PS2702`. | P0 | M3 | C |
-| FR-PDF-202 | When `ColorGlyphs` is true, color glyphs (COLR/CPAL, CBDT/CBLC, sbix) MUST be drawn as vector paths in their palette colors or as images, with ActualText from the run; when false, the monochrome outlines MUST be shown with text operators. | P1 | M3 | V |
+| FR-PDF-202 | When `ColorGlyphs` is true, color glyphs (COLR/CPAL, CBDT/CBLC, sbix) MUST be drawn as vector paths in their palette colors or as images, with the text of the run as invisible text (section 6.10); when false, the monochrome outlines MUST be shown with text operators. | P1 | M3 | V |
 | FR-PDF-203 | `TJ` adjustments MUST be computed against absolute target positions (section 6.8), so rounding error never exceeds 0.001 em at any glyph of a run. | P0 | M3 | U |
 | FR-PDF-204 | A run with per-glyph vertical offsets MUST end the current `TJ` array and set a new `Tm` at each change of vertical offset. | P0 | M3 | U |
 | FR-PDF-205 | `SyntheticStyles = Outlines` MUST draw synthetic bold and oblique runs as outline paths with ActualText; `Raster` MUST draw them as raster islands with invisible text. | P2 | M3 | U |
@@ -970,11 +970,12 @@ CIDSet (FR-PDF-209): under PDF/A-1 the descriptor of a CIDFont subset carries `/
 
 ### 6.10 Color glyphs
 
-- COLR version 0: each layer (glyph ID, palette index) is drawn in order as a filled outline in its CPAL color (palette 0); index 0xFFFF uses the run's fill paint.
+- The scene decides which glyphs have colors ([12 §6.17](12-fonts-text-layout.md)) and draws them as sub-lists; `PdfFontOptions.ColorGlyphs = false` sets `RenderOptions.ColorGlyphs` to `Never`.
+- COLR version 0: each layer (glyph ID, palette index) is drawn in order as a filled outline in its CPAL color (palette 0); index 0xFFFF uses the color of the run's fill, opaque.
 - COLR version 1: the paint graph is converted to display-list paints by [12](12-fonts-text-layout.md) and written with the paint rules of section 6.5.
 - CBDT/CBLC and sbix: the bitmap (PNG) is drawn as an image scaled to the glyph's metrics box.
 - OpenType SVG glyphs: drawn through the SVG interpreter of [14](14-pictures-imaging.md) as a sub-list (P2).
-- Every color-glyph sequence is wrapped in a `/Span` with ActualText from the run, and the run's structure tag is kept.
+- Every color-glyph sequence is followed by its text in rendering mode 3 (invisible) from the embedded font, with `/Span` ActualText where ToUnicode is not enough, and the run's structure tag is kept.
 
 ### 6.11 Structure tree construction
 

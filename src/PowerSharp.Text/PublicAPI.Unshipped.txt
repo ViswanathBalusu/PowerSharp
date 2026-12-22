@@ -1578,3 +1578,16 @@ PowerSharp.Text.Fonts.FontFace.TryGetFlattenedAccentGlyph(ushort glyphId, out us
 PowerSharp.Text.Fonts.FontFace.TryGetMathScriptGlyph(ushort glyphId, int scriptLevel, out ushort variant) -> bool
 PowerSharp.Text.Layout.TextLayoutOptions.BreakWords.get -> bool
 PowerSharp.Text.Layout.TextLayoutOptions.BreakWords.init -> void
+PowerSharp.Text.Fonts.Color.ColorGlyph
+PowerSharp.Text.Fonts.Color.ColorGlyph.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Text.Fonts.Color.ColorGlyph.Content.get -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Text.Fonts.Color.ColorGlyph.Format.get -> PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.FontFace.GetColorGlyph(ushort glyphId, PowerSharp.Primitives.Colors.ColorF textColor, in PowerSharp.Text.Fonts.VariationCoordinates coordinates = default(PowerSharp.Text.Fonts.VariationCoordinates), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Text.Fonts.Color.ColorGlyph?
+PowerSharp.Text.Fonts.Color.ColorGlyphBitmap
+PowerSharp.Text.Fonts.Color.ColorGlyphBitmap.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Text.Fonts.Color.ColorGlyphBitmap.Format.get -> PowerSharp.Text.Fonts.ColorGlyphFormats
+PowerSharp.Text.Fonts.Color.ColorGlyphBitmap.Origin.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Text.Fonts.Color.ColorGlyphBitmap.PixelsPerEm.get -> int
+PowerSharp.Text.Fonts.Color.ColorGlyphBitmap.Size.get -> PowerSharp.Primitives.Geometry.SizeF?
+PowerSharp.Text.Fonts.FontFace.GetBitmapGlyph(ushort glyphId, float pixelsPerEm) -> PowerSharp.Text.Fonts.Color.ColorGlyphBitmap?
+PowerSharp.Text.Fonts.FontFace.GetColorPalette() -> System.ReadOnlyMemory<PowerSharp.Primitives.Colors.ColorF>

@@ -273,7 +273,6 @@ public sealed record TextLayoutOptions
     public bool BreakWords { get; init; } = true;               // false measures the widest word (13 section 6.10)
     // Added by their tasks:
     public LineBreakingMode LineBreaking { get; init; } = LineBreakingMode.Greedy;              // Optimal is an Enhancement
-    public bool ColorGlyphs { get; init; } = true;
     public bool RecomputeDirtyAutofit { get; init; } = true;
     public CjkTypography CjkTypography { get; init; } = CjkTypography.PowerPointCompatible;     // Enhancement: Jlreq, Clreq, Klreq
 }
@@ -427,7 +426,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-066 | `DefaultRegularFont`, `DefaultEastAsianFont` and `DefaultSymbolFont` MUST be used when a slot has no typeface and when every substitution fails. | P0 | M2 | U |
 | FR-LYT-067 | Per-cluster fallback MUST send a grapheme cluster that the resolved face cannot render completely (ignoring default-ignorable code points and variation selectors whose base is covered) through: caller fallback rules by code-point range, the built-in script chains of section 6.7, any indexed face covering the cluster in family-name order, then the primary face's `.notdef`. | P0 | M2 | U |
 | FR-LYT-068 | A fallback face MUST be the style of the fallback family closest to the requested weight and slope (section 6.5). | P0 | M2 | U |
-| FR-LYT-069 | Emoji sequences with emoji presentation (UTS #51) MUST prefer colour emoji families unless the sequence ends with U+FE0E. | P0 | M2 | U |
+| FR-LYT-069 | Emoji sequences with emoji presentation (UTS #51) MUST prefer colour emoji families unless the sequence ends with U+FE0E. For text presentation, a face that has the characters in colours only (no outlines) MUST come after every other face that covers them, so symbols such as bullets keep the colour of the text. | P0 | M2 | U |
 | FR-LYT-070 | Runs resolved to a symbol font MUST apply FR-LYT-011, and the symbol slot (`a:sym`) MUST be used for characters in U+F000–U+F0FF. | P0 | M2 | U |
 | FR-LYT-071 | Bullet characters MUST be resolved through the same pipeline with the effective bullet typeface ([11]). | P0 | M2 | U |
 | FR-LYT-072 | Enhancement: when a symbol font such as Wingdings, Webdings or Symbol is missing, characters in U+F020–U+F0FF MUST be remapped to their Unicode equivalents from a team-authored table built from Unicode's published Wingdings and Webdings mappings before fallback, so common bullets keep their shape. | P1 | M2 | U, V |
@@ -595,7 +594,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-335 | `COLR` version 1 paint graphs MUST be supported: layer lists, solid, linear, radial and sweep gradients (with variable forms), glyph and colour-glyph paints, every transform paint and every composite mode, with clip boxes. | P1 | M3 | V |
 | FR-LYT-336 | `SVG ` table glyphs MUST render through the SVG interpreter of [14] in the glyph's em coordinate system, with `context-fill` and `context-stroke`. | P1 | M3 | V |
 | FR-LYT-337 | `sbix` and `CBDT`/`CBLC` bitmap glyphs MUST use the strike with the smallest ppem at or above the target (else the largest), decoded by [14]. | P1 | M3 | V |
-| FR-LYT-338 | Colour glyphs MUST be chosen in the order `COLR` v1, `COLR` v0, `SVG `, bitmap, outline; `ColorGlyphs = false` or a backend without colour support MUST use the monochrome outline. | P1 | M3 | V |
+| FR-LYT-338 | Colour glyphs MUST be chosen in the order `COLR` v1, `COLR` v0, `SVG `, bitmap, outline; `RenderOptions.ColorGlyphs` ([24 §3.3](24-scene-construction.md)) says when they are drawn: `PowerPoint` (default) by the rule of section 6.17, `Always`, or `Never`, which MUST use the monochrome outline and report PS1211. | P1 | M3 | V |
 
 ### 4.14 Embedding formats and subsetting
 
@@ -1079,8 +1078,10 @@ The explanation is deterministic and, with a token budget, keeps the summary fie
 
 ### 6.17 Colour and variable fonts in the display list
 
-- `COLR` v0 layers become glyph runs of the layer glyphs with solid paints, in layer order.
-- `COLR` v1 paint graphs become display-list sub-lists: `PaintGlyph` clips by the glyph outline (`PushClip`), solid and linear paints map to `SolidPaint` and `LinearGradientPaint`, two-circle radial gradients to `RadialGradientPaint`, transforms to `PushTransform`, and the W3C blend modes to layers with `BlendMode`. Sweep gradients and Porter-Duff composite modes, which [03] does not define, are rendered as raster islands at the backend's resolution until [03] adds them.
+- `COLR` v0 layers become filled outlines of the layer glyphs with solid paints, in layer order.
+- `COLR` v1 paint graphs become display-list sub-lists: `PaintGlyph` clips by the glyph outline (`PushClip`), solid and linear paints map to `SolidPaint` and `LinearGradientPaint`, two-circle radial gradients to `RadialGradientPaint`, transforms to `PushTransform`, and the W3C blend modes to layers with `BlendMode`. Sweep gradients map to `SweepGradientPaint` and the composite modes to layers with the operators of FR-DLS-047 and FR-DLS-048, except `SRC_IN` and `DEST_IN` with a side of one alpha (group opacity, a solid glyph), which are a clip and a layer opacity; a backend without them draws raster islands. A paint that is cyclic, too deep or damaged is left out (PS1202). A glyph without a clip box whose paint has no bounds is not used, and the next format of FR-LYT-338 is.
+- Every colour glyph is one sub-list per page, drawn once per occurrence. An invisible glyph run (no fill, no stroke) with the characters of the run follows, so the text stays searchable in every output. A run with colour and ordinary glyphs is cut between clusters.
+- When colour is used (`ColorGlyphMode.PowerPoint`; measured in PowerPoint 16.0 build 20625 on 2026-12-22): text with a solid fill and no outline has colour glyphs, whatever the colour and transparency of the fill, and they stay opaque, also with shadow, glow, reflection, rotation, vertical text, bold and italic. Text with no fill, a gradient, pattern, texture or picture fill, an outline or a warp, and every keycap sequence, shows the monochrome outlines with the paint of the text. Difference from PowerPoint: a glyph that has no monochrome outline, as all of Noto Color Emoji, keeps its colours there instead of leaving a gap, except for text without a fill and warped text.
 - Variation instances are resolved before shaping; the glyph run references the face and instance coordinates so exporters can instantiate the font (FR-LYT-364).
 
 ### 6.18 Embedding formats and subsetting
@@ -1250,11 +1251,12 @@ Registered with [05](05-diagnostics-limits-resources.md):
 | `Shaping.MaxBufferFactor` | 32 glyphs per input character |
 | `Layout.MaxLinesPerBody` | 100,000 |
 | `Layout.MaxColorGlyphDepth` | 32 nested paints |
+| `Layout.MaxColorGlyphPaints` | 16,384 paints per glyph, each counted as often as the graph reaches it |
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-LYT-430 | Font parsers and decoders MUST enforce the limits of section 8.2; a violation MUST make only that face unusable (PS1201), never fail the presentation. | P0 | M2 | U, F |
-| FR-LYT-431 | `COLR` v1 paint graphs MUST be checked for cycles and limited to `Layout.MaxColorGlyphDepth`. | P0 | M3 | U, F |
+| FR-LYT-431 | `COLR` v1 paint graphs MUST be checked for cycles and limited to `Layout.MaxColorGlyphDepth` and `Layout.MaxColorGlyphPaints`. | P0 | M3 | U, F |
 | FR-LYT-432 | `SVG ` glyph documents MUST be interpreted with the secure settings of [14] (no external references, no scripts, no animation). | P0 | M3 | U |
 | FR-LYT-433 | Fonts MUST never execute code: no hinting interpreter, no installation into the operating system, no loading through platform font APIs. | P0 | M2 | A |
 | FR-LYT-434 | Font discovery MUST detect directory cycles and stop at `Font.MaxDirectoryDepth`. | P0 | M2 | U |

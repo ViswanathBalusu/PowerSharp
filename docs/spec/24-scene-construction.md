@@ -101,6 +101,7 @@ public sealed record RenderOptions
     public InkRenderOptions Ink { get; init; } = InkRenderOptions.Default;
     public ChartRenderOptions Charts { get; init; } = ChartRenderOptions.Default; // chapter 17 (IR-CHR-006): colour-vision-safe, label collisions, accessibility
     public OutputColorMode ColorMode { get; init; } = OutputColorMode.Color;
+    public ColorGlyphMode ColorGlyphs { get; init; } = ColorGlyphMode.PowerPoint; // emoji and other colour glyphs, 12 section 6.17
     public bool IncludeHiddenSlides { get; init; }
     public bool RenderHiddenShapes { get; init; }
     public bool RenderEmptyPlaceholders { get; init; }                  // edit-view look: fills, outlines and prompt text
@@ -158,6 +159,7 @@ public enum NotesPlacement { None, BelowFull, BelowTruncated }
 public enum CommentsPlacement { None, Bottom, Right }
 public enum HandoutKind { One, Two, Three, FourHorizontal, FourVertical, SixHorizontal, SixVertical, NineHorizontal, NineVertical }
 public enum OutputColorMode { Color, Grayscale, BlackAndWhite }
+public enum ColorGlyphMode { PowerPoint, Always, Never }
 public enum BlackWhiteConversion { Auto, Threshold25, Threshold50, Threshold75, Otsu, OrderedDither, FloydSteinberg } // 1-bit outputs, chapter 25
 public enum ShapeImageBounds { Slide, Shape, Appearance, Frame }       // Frame: a:xfrm rectangle, content clipped (FR-SCN-388)
 public enum ElementMarkerLevel { Shape, Paragraph, Run, Word, Letter } // each level includes the coarser ones (FR-SCN-501)
