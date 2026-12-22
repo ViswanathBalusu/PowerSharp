@@ -561,6 +561,41 @@ public sealed partial class InPlaceAlternateContentTests
     [TestMethod]
     [DataRow(true, DisplayName = "a choice is selected")]
     [DataRow(false, DisplayName = "the fallback is selected")]
+    public void Text_UneditedInAnEquation_IsWrittenOnce(bool choice)
+    {
+        // The item keeps the markup of the equation, and its model is read from that; ECMA-376 Part 1 section 22.1.2 has the elements.
+        const string A14 = "http://schemas.microsoft.com/office/drawing/2010/main";
+        const string M = "http://schemas.openxmlformats.org/officeDocument/2006/math";
+        const string MathRun = "<m:r><m:t>x</m:t></m:r>";
+        const string Fraction = "<m:f><m:num>" + MathRun + "</m:num><m:den>" + MathRun + "</m:den></m:f>";
+        string Block(string content)
+        {
+            return choice ? Chosen(content, "<x:other/>") : FellBack(content, "<x:other/>");
+        }
+
+        string[] equations =
+        [
+            "<m:oMath>" + Block(MathRun) + MathRun + "</m:oMath>",
+            "<m:oMath>" + Block(Fraction) + "</m:oMath>",
+            "<m:oMath><m:f>" + Block("<m:num>" + MathRun + "</m:num>") + "<m:den>" + MathRun + "</m:den></m:f></m:oMath>",
+            "<m:oMathPara>" + Block("<m:oMath>" + MathRun + "</m:oMath>") + "</m:oMathPara>",
+            Block("<m:oMath>" + MathRun + "</m:oMath>"),
+        ];
+        foreach (string equation in equations)
+        {
+            string body = "<a:bodyPr/><a:lstStyle/><a:p>" + Run + "<a14:m xmlns:a14=\"" + A14 + "\" xmlns:m=\"" + M + "\">" + equation + "</a14:m></a:p>";
+
+            string written = RoundTripText(TextPart(body), out _);
+
+            Assert.AreEqual(1, Regex.Count(written, "<mc:AlternateContent"), equation);
+            Assert.AreEqual(Regex.Count(equation, "<m:t>"), Regex.Count(written, "<m:t>"), equation);
+            Assert.AreEqual(written, RoundTripText(written, out _), equation);
+        }
+    }
+
+    [TestMethod]
+    [DataRow(true, DisplayName = "a choice is selected")]
+    [DataRow(false, DisplayName = "the fallback is selected")]
     public void Text_EditedInAnyElement_IsWrittenOnceWithTheEdit(bool choice)
     {
         const string FieldStart = "<a:fld id=\"{00000000-0000-0000-0000-000000000001}\" type=\"slidenum\">";
@@ -663,7 +698,7 @@ public sealed partial class InPlaceAlternateContentTests
         string written = RoundTripSlide(Slide("<p:sp>" + NonVisual("1") + NonVisual("2") + NonVisual("3") + "<p:spPr/></p:sp>"), out _);
 
         XElement properties = XDocument.Parse(written).Descendants(XName.Get("sp", P)).Single().Descendants(XName.Get("cNvPr", P)).Single();
-        Assert.AreEqual("3", (string?)properties.Attribute("na"), "The shape has the properties of the last element, whose ID and name the model has.");
+        Assert.AreEqual("1", (string?)properties.Attribute("na"), "The shape has the properties of the first element.");
         Assert.AreEqual(written, RoundTripSlide(written, out _));
     }
 
@@ -678,7 +713,7 @@ public sealed partial class InPlaceAlternateContentTests
         string written = RoundTripSlide(Slide("<p:sp>" + NonVisual("y", "1") + NonVisual("z", "2") + NonVisual("y", "3") + "<p:spPr/></p:sp>"), out _);
 
         XElement properties = XDocument.Parse(written).Descendants(XName.Get("sp", P)).Single().Descendants(XName.Get("cNvPr", P)).Single();
-        Assert.AreEqual("3", (string?)properties.Attribute(XName.Get("na", "urn:test:y")));
+        Assert.AreEqual("1", (string?)properties.Attribute(XName.Get("na", "urn:test:y")));
         Assert.AreEqual(Content(written, "spTree"), Content(RoundTripSlide(written, out _), "spTree"));
     }
 }

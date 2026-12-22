@@ -155,10 +155,14 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     /// <paramref name="target"/>, for the anchors of unknown children and of what markup compatibility leaves out; <see langword="null"/> to count the
     /// children that the recorder did not take.
     /// </param>
+    /// <param name="isForParent">
+    /// <see langword="true"/> when the node stands for the parent of the element the reader is on, which a mapper reads child by child: the writer hands the payloads over in the content of that parent, so
+    /// their places (<see cref="PreservedPlacement.Path"/>) start there.
+    /// </param>
     /// <returns>The frame; dispose it to make the previous frame current again.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The recorder is complete.</exception>
-    public FrameScope Enter(ModelNode target, Func<int, int>? childIndexMap = null)
+    public FrameScope Enter(ModelNode target, Func<int, int>? childIndexMap = null, bool isForParent = false)
     {
         ArgumentNullException.ThrowIfNull(target);
         ThrowIfCompleted();
@@ -170,7 +174,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             FlushPending();
         }
 
-        var frame = new Frame(target, childIndexMap, Math.Max(1, _reader.Path.Depth));
+        var frame = new Frame(target, childIndexMap, Math.Max(1, isForParent ? _reader.Path.Depth - 1 : _reader.Path.Depth));
         _frames.Add(frame);
         _adapter.SetTarget(target, frame.MapDelivery);
         if (forNewTarget)

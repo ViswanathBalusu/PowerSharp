@@ -29,8 +29,9 @@ namespace PowerSharp.Formats.Pptx.DrawingML;
 /// <see cref="GeometryMapping"/> keeps it at its place around the transform and the geometry.
 /// </para>
 /// <para>
-/// <b>Markup compatibility inside a child.</b> Content in an ignored namespace that stands inside a child this reader takes is kept on the formatting and written back in <c>p:spPr</c> beside that child; an
-/// <c>mc:AlternateContent</c> block inside such a child is read as the branch that was selected, and the block is not kept, because the records hold the content of the branch and the writer would write it twice.
+/// <b>Markup compatibility inside a child.</b> An element in an ignored namespace inside a child this reader takes is kept on the formatting with its place and written back there; an ignored attribute of a child goes to <c>p:spPr</c>. An
+/// <c>mc:AlternateContent</c> block inside such a child is read as the branch that was selected and kept on the formatting with its place (<see cref="PreservedPlacement"/>): the emitter writes it there instead of the
+/// content of the branch while the two are the same, and the content of the model once it was edited (<see cref="BranchTrackingXmlWriter"/>, spec 21 section 6.3).
 /// </para>
 /// <para>
 /// <b>Images.</b> A picture fill, also one in a fill overlay, resolves its images through the <see cref="IBlipReadHost"/> of the part. Without one, the relationships lead nowhere (PS1003) and the identifiers are kept as read.
@@ -124,8 +125,7 @@ internal sealed class ShapeFormatReader
             return true;
         }
 
-        int before = format.Preserved.Count;
-        using (services.Recorder.Enter(format, _ => index))
+        using (services.Recorder.Enter(format, _ => index, isForParent: true))
         {
             details = part switch
             {
@@ -138,7 +138,6 @@ internal sealed class ShapeFormatReader
             };
         }
 
-        DropNestedBlocks(format, before);
         format.SetReadDetails(details with { Parts = details.Parts | part });
         return true;
     }
@@ -251,18 +250,6 @@ internal sealed class ShapeFormatReader
         }
     }
 
-    // Takes off the mc:AlternateContent blocks that stood inside a child that was read: the records hold the content of the selected branch.
-    private static void DropNestedBlocks(ModelNode node, int before)
-    {
-        for (int i = node.Preserved.Count - 1; i >= before; i--)
-        {
-            if (node.Preserved[i].Kind == PreservedKind.AlternateContent)
-            {
-                node.Preserved.RemoveAt(i);
-            }
-        }
-    }
-
     // The blip host of a read that has no part: no relationship leads anywhere.
     private sealed class NoImagesHost : IBlipReadHost
     {
@@ -339,7 +326,6 @@ internal sealed class ShapeFormatReader
                 return;
             }
 
-            int before = _format.Preserved.Count;
             switch (part)
             {
                 case ShapeFormatParts.Transform:
@@ -359,7 +345,6 @@ internal sealed class ShapeFormatReader
                     break;
             }
 
-            DropNestedBlocks(_format, before);
             _details = _details with { Parts = _details.Parts | part };
             _tracker.Add(known: true);
         }

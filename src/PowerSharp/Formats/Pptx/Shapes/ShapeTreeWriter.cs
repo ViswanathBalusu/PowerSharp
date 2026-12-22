@@ -575,6 +575,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         writer.StartElement("p", PptxNames.SpTree);
         List<PreservedPayload> own = ShapeWriteServices.Resolve(tree, tree.PreservedOrNull);
         services.WriteAttributes(own);
+        WriteAhead(services, own);
         foreach (PreservedPayload payload in tree.RootProperties)
         {
             _ = session.Emitter.WritePayload(writer.Writer, payload);
@@ -817,6 +818,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         List<PreservedPayload> own = GetOwnPayloads(services, group);
         writer.StartElement("p", PptxNames.GrpSp);
         services.WriteAttributes(own);
+        WriteAhead(services, own);
         var children = new PreservedChildWriter(services, own, s_grpSpSlots);
 
         // The header children of a group are not known children of the read: only its shapes are.
@@ -835,6 +837,40 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         WriteShapes(services, group.Shapes, children, s_grpSpSlots.Length);
         _ = services.WriteExtensions("p", P, PptxNames.GrpSp, group, own, services.GetExtensionLayout(group));
         writer.EndElement();
+    }
+
+    // The header children of a group have no position among the known children, so what markup compatibility kept in front of the first shape can stand around or between them. It is handed over before
+    // they are written, and taken off the list; the emitter writes each at its place (spec 21 section 6.3). A block that holds shapes stays with the walk over the shapes.
+    private static void WriteAhead(ShapeWriteServices services, List<PreservedPayload> own)
+    {
+        PreservedXmlEmitter emitter = services.Emitter;
+        emitter.IsAhead = true;
+        try
+        {
+            for (int i = 0; i < own.Count;)
+            {
+                if (own[i].Anchor == PreservedAnchor.BeforeChild(0) && IsAhead(services, own[i]))
+                {
+                    services.WritePayload(own[i]);
+                    own.RemoveAt(i);
+                }
+                else
+                {
+                    i++;
+                }
+            }
+        }
+        finally
+        {
+            emitter.IsAhead = false;
+        }
+    }
+
+    private static bool IsAhead(ShapeWriteServices services, PreservedPayload payload)
+    {
+        return payload.Kind == PreservedKind.AlternateContent
+            ? !services.Session.Layout.AlternateContent.TryGetBlock(payload, out AlternateContentBlock? block) || services.Session.Save.GetAction(block!) == AlternateContentAction.WriteInPlace
+            : payload.Mce?.Placement is { IsIgnored: true };
     }
 
     // p:grpSpPr: bwMode, the group transform, and the content of chapter 10.

@@ -8,6 +8,7 @@ using System.IO;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
@@ -829,6 +830,7 @@ internal sealed class ShapeTreeReader
         private readonly ShapeElementKind _kind;
         private readonly Shape _shape;
         private readonly ShapeChildTracker _tracker;
+        private bool _nonVisualSeen;
 
         public ShapeWalk(ShapeTreeReader owner, ShapeElementKind kind, Shape shape, ShapeChildTracker tracker)
         {
@@ -840,7 +842,7 @@ internal sealed class ShapeTreeReader
 
         public void OnChild(in PptxUnhandledChild child, PptxPartReader reader)
         {
-            _tracker.Add(_owner.ReadShapeChild(_kind, _shape, in child, reader));
+            _tracker.Add(_owner.ReadShapeChild(_kind, _shape, in child, reader, ref _nonVisualSeen));
         }
     }
 
@@ -851,6 +853,7 @@ internal sealed class ShapeTreeReader
         private readonly UnknownGraphicFrame _staging;
         private readonly ShapeChildTracker _tracker;
         private bool _graphicSeen;
+        private bool _nonVisualSeen;
 
         public GraphicFrameWalk(ShapeTreeReader owner, UnknownGraphicFrame staging, ShapeChildTracker tracker)
         {
@@ -874,7 +877,7 @@ internal sealed class ShapeTreeReader
                 return;
             }
 
-            _tracker.Add(_owner.ReadShapeChild(ShapeElementKind.GraphicFrame, _staging, in child, reader));
+            _tracker.Add(_owner.ReadShapeChild(ShapeElementKind.GraphicFrame, _staging, in child, reader, ref _nonVisualSeen));
         }
     }
 
@@ -906,8 +909,9 @@ internal sealed class ShapeTreeReader
         }
     }
 
-    // One child of a shape element: its extension list, a child that a registered reader takes (known), or one that is kept verbatim.
-    private bool ReadShapeChild(ShapeElementKind kind, Shape shape, in PptxUnhandledChild child, PptxPartReader reader)
+    // One child of a shape element: its extension list, a child that a registered reader takes (known), or one that is kept verbatim. The first non-visual properties are those of the shape; the schema has no
+    // place for more of them, so others are dropped with PS1103, as other duplicates are: kept, they would stand in for the first ones on save.
+    private bool ReadShapeChild(ShapeElementKind kind, Shape shape, in PptxUnhandledChild child, PptxPartReader reader, ref bool nonVisualSeen)
     {
         if (string.Equals(child.Namespace, PptxNames.PresentationMl, StringComparison.Ordinal))
         {
@@ -917,8 +921,17 @@ internal sealed class ShapeTreeReader
                 return false;
             }
 
+            bool isNonVisual = child.LocalName is "nvSpPr" or "nvCxnSpPr" or "nvGraphicFramePr";
+            if (isNonVisual && nonVisualSeen)
+            {
+                TextReadSupport.ReportInvalidElement(_context, reader, "duplicate");
+                _ = reader.ReadRawElement(out _);
+                return false;
+            }
+
             if (_seams.TryGetChild(kind, child.LocalName, out ShapeChildReader? read) && read(_services, reader, shape))
             {
+                nonVisualSeen |= isNonVisual;
                 return true;
             }
         }

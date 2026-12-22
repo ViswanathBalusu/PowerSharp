@@ -483,7 +483,7 @@ public sealed class ShapeFormatMappingTests
     [TestMethod]
     public void RoundTrip_IgnorableContentInsideChildren_StaysInTheProperties()
     {
-        // Two children with the same ignorable attribute: p:spPr can carry it once.
+        // Two children with the same ignorable attribute: p:spPr can carry it once. The element stays where it was.
         Reading reading = Read(
             Element("sp", Geometry + "<a:solidFill x:mark=\"1\"><a:srgbClr val=\"FF0000\"/></a:solidFill><a:ln x:mark=\"2\"><x:note/><a:noFill/></a:ln>"),
             " mc:Ignorable=\"x\"");
@@ -491,7 +491,7 @@ public sealed class ShapeFormatMappingTests
         {
             XElement tree = Write(reading);
 
-            AssertProperties(Geometry + SolidRed + "<x:note/><a:ln><a:noFill/></a:ln>", Properties(tree), "ignorable content", attributes: " x:mark=\"1\"");
+            AssertProperties(Geometry + SolidRed + "<a:ln><x:note/><a:noFill/></a:ln>", Properties(tree), "ignorable content", attributes: " x:mark=\"1\"");
         }
     }
 
@@ -504,7 +504,10 @@ public sealed class ShapeFormatMappingTests
         using (reading.Presentation)
         {
             Assert.AreEqual(Fill.Solid(ColorSpec.FromSrgb(0, 0, 0xFF)), FormatOf(reading.Shape).Line!.Fill);
-            AssertProperties(Geometry + "<a:ln w=\"100\"><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill></a:ln>", Properties(Write(reading)), "The fill is written once");
+            AssertProperties(
+                Geometry + "<a:ln w=\"100\"><mc:AlternateContent><mc:Choice Requires=\"x\"><a:noFill/></mc:Choice><mc:Fallback><a:solidFill><a:srgbClr val=\"0000FF\"/></a:solidFill></mc:Fallback></mc:AlternateContent></a:ln>",
+                Properties(Write(reading)),
+                "The fill is written once, in its block");
         }
     }
 

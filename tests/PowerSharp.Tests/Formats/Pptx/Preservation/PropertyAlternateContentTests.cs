@@ -24,6 +24,7 @@ using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
+using PowerSharp.Themes;
 using PowerSharp.Testing.Diagnostics;
 using BuilderPart = PowerSharp.Testing.Builders.OpcPart;
 using OpcBuilder = PowerSharp.Testing.Builders.OpcBuilder;
@@ -59,14 +60,14 @@ public sealed partial class PropertyAlternateContentTests
 
     private const string Prefixes = " xmlns:a=\"" + A + "\" xmlns:p=\"" + P + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:a16=\"" + A16 + "\" xmlns:ma=\"" + MacDrawing + "\" xmlns:x=\"urn:test:x\"";
     private const string TreeHeader = "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>";
-    private const string EmptyTree = "<p:spTree>" + TreeHeader + "</p:spTree>";
+    internal const string EmptyTree = "<p:spTree>" + TreeHeader + "</p:spTree>";
     private const string ShapeNames = "<p:nvSpPr><p:cNvPr id=\"2\" name=\"S\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>";
     private const string PictureNames = "<p:nvPicPr><p:cNvPr id=\"2\" name=\"P\"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>";
     private const string GroupNames = "<p:nvGrpSpPr><p:cNvPr id=\"2\" name=\"G\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>";
 
-    private const string Xfrm = "<a:xfrm><a:off x=\"100\" y=\"200\"/><a:ext cx=\"3000\" cy=\"4000\"/></a:xfrm>";
-    private const string GroupXfrm = "<a:xfrm><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/><a:chOff x=\"5\" y=\"6\"/><a:chExt cx=\"7\" cy=\"8\"/></a:xfrm>";
-    private const string Rect = "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>";
+    internal const string Xfrm = "<a:xfrm><a:off x=\"100\" y=\"200\"/><a:ext cx=\"3000\" cy=\"4000\"/></a:xfrm>";
+    internal const string GroupXfrm = "<a:xfrm><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/><a:chOff x=\"5\" y=\"6\"/><a:chExt cx=\"7\" cy=\"8\"/></a:xfrm>";
+    internal const string Rect = "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom>";
     private const string Red = "<a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill>";
     private const string Green = "<a:solidFill><a:srgbClr val=\"008000\"/></a:solidFill>";
     private const string ThinLine = "<a:ln w=\"12700\"><a:noFill/></a:ln>";
@@ -76,7 +77,7 @@ public sealed partial class PropertyAlternateContentTests
     private const string Bevel = "<a:sp3d extrusionH=\"76200\"><a:bevelT w=\"63500\" h=\"25400\"/></a:sp3d>";
     private const string Extensions = "<a:extLst><a:ext uri=\"{AAAAAAAA-0000-0000-0000-000000000001}\"><a16:thing v=\"1\"/></a:ext></a:extLst>";
 
-    private const string Png = "<p:blipFill><a:blip r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>";
+    internal const string Png = "<p:blipFill><a:blip r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>";
     private const string RotatedPng = "<p:blipFill rotWithShape=\"1\"><a:blip r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>";
     private const string Pdf = "<p:blipFill><a:blip r:embed=\"rId2\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>";
 
@@ -88,7 +89,7 @@ public sealed partial class PropertyAlternateContentTests
     // ---- markup ----
 
     // A block that the reader takes the content from: from the choice (a16 is understood) or from the fallback (x is not).
-    private static string Block(string kind, string content)
+    internal static string Block(string kind, string content)
     {
         return kind == "choice"
             ? "<mc:AlternateContent><mc:Choice Requires=\"a16\">" + content + "</mc:Choice><mc:Fallback><x:other/></mc:Fallback></mc:AlternateContent>"
@@ -96,12 +97,12 @@ public sealed partial class PropertyAlternateContentTests
     }
 
     // What an edited block is written as: a choice is kept with the new content, the content of a fallback goes without a block (spec 21 section 6.3 step 6).
-    private static string Edited(string kind, string content)
+    internal static string Edited(string kind, string content)
     {
         return kind == "choice" ? "<mc:AlternateContent><mc:Choice Requires=\"a16\">" + content + "</mc:Choice></mc:AlternateContent>" : content;
     }
 
-    private static string Page(string common, string after = "", string root = "sld", string attributes = "")
+    internal static string Page(string common, string after = "", string root = "sld", string attributes = "")
     {
         return "<p:" + root + Prefixes + attributes + "><p:cSld>" + common + "</p:cSld>" + after + "</p:" + root + ">";
     }
@@ -116,17 +117,17 @@ public sealed partial class PropertyAlternateContentTests
         return Shapes("<p:sp>" + ShapeNames + content + "</p:sp>");
     }
 
-    private static string SpPr(string properties)
+    internal static string SpPr(string properties)
     {
         return Sp("<p:spPr>" + properties + "</p:spPr>");
     }
 
-    private static string Pic(string content)
+    internal static string Pic(string content)
     {
         return Shapes("<p:pic>" + PictureNames + content + "</p:pic>");
     }
 
-    private static string GrpSpPr(string properties)
+    internal static string GrpSpPr(string properties)
     {
         return Shapes("<p:grpSp>" + GroupNames + "<p:grpSpPr>" + properties + "</p:grpSpPr></p:grpSp>");
     }
@@ -144,7 +145,7 @@ public sealed partial class PropertyAlternateContentTests
     // ---- reading and writing ----
 
     // A page part with the relationships of its package: rId1 a PNG image, rId2 a PDF image, rId3 a custom XML item.
-    private sealed class Deck : IDisposable
+    internal sealed class Deck : IDisposable
     {
         private readonly MemoryStream _source;
         private readonly OpcPackage _package;
@@ -330,7 +331,7 @@ public sealed partial class PropertyAlternateContentTests
         }
     }
 
-    private static Deck Read(string part)
+    internal static Deck Read(string part)
     {
         return new Deck(part, PageSchema.Slide, static presentation => new Slide(presentation), mapStyles: true);
     }
@@ -358,7 +359,7 @@ public sealed partial class PropertyAlternateContentTests
         return deck.Write(out codes);
     }
 
-    private static void AssertKept(string part, string message, Func<string, Deck>? read = null)
+    internal static void AssertKept(string part, string message, Func<string, Deck>? read = null)
     {
         read ??= Read;
         string first = Write(part, read, out string[] codes);
@@ -368,7 +369,7 @@ public sealed partial class PropertyAlternateContentTests
     }
 
     // An edited part: the root can still declare a prefix that only the block that is gone needed, so the bytes are stable from the second write on.
-    private static void AssertEdited(string part, Action<Deck> edit, string expected, string message, bool blockIsKept = false, Func<string, Deck>? read = null)
+    internal static void AssertEdited(string part, Action<Deck> edit, string expected, string message, bool blockIsKept = false, Func<string, Deck>? read = null)
     {
         read ??= Read;
         using Deck deck = read(part);
@@ -427,6 +428,8 @@ public sealed partial class PropertyAlternateContentTests
         }
     }
 
+    private const string ColorMapXml = "<p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/>";
+
     [TestMethod]
     public void HeaderFooterFlags_InABlock_AreWrittenOnce()
     {
@@ -439,6 +442,8 @@ public sealed partial class PropertyAlternateContentTests
         ];
         foreach ((string root, PageSchema schema, Func<Presentation, SlideBase> create) in pages)
         {
+            // A master is always written with its color map.
+            string map = root == "sldLayout" ? string.Empty : ColorMapXml;
             Deck ReadPage(string text)
             {
                 return new Deck(text, schema, create, mapStyles: true);
@@ -446,18 +451,32 @@ public sealed partial class PropertyAlternateContentTests
 
             foreach (string kind in s_kinds)
             {
-                string part = Page(EmptyTree, Block(kind, "<p:hf hdr=\"0\"/>"), root);
+                string part = Page(EmptyTree, map + Block(kind, "<p:hf hdr=\"0\"/>"), root);
                 AssertKept(part, root + " " + kind, ReadPage);
                 AssertEdited(
                     part,
                     static deck => HeaderFooterMapper.SetFlags(deck.Content, new HeaderFooterFlags(Header: false, DateTime: false)),
-                    Page(EmptyTree, Edited(kind, "<p:hf hdr=\"0\" dt=\"0\"/>"), root),
+                    Page(EmptyTree, map + Edited(kind, "<p:hf hdr=\"0\" dt=\"0\"/>"), root),
                     root + " " + kind,
                     read: ReadPage);
             }
         }
     }
 
+    [TestMethod]
+    [Requirement("SR-THM-031")]
+    public void ColorMapOverride_InABlock_IsWrittenOnce()
+    {
+        const string Rest = "accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/></p:clrMapOvr>";
+        const string Before = "<p:clrMapOvr><a:overrideClrMapping bg1=\"dk1\" tx1=\"lt1\" bg2=\"dk2\" tx2=\"lt2\" " + Rest;
+        const string After = "<p:clrMapOvr><a:overrideClrMapping bg1=\"dk2\" tx1=\"lt1\" bg2=\"dk2\" tx2=\"lt2\" " + Rest;
+        foreach (string kind in s_kinds)
+        {
+            string part = Page(EmptyTree, Block(kind, Before));
+            AssertKept(part, kind);
+            AssertEdited(part, static deck => ((Slide)deck.Content).ColorMapOverride!.Background1 = ThemeColorSlot.Dark2, Page(EmptyTree, Edited(kind, After)), kind);
+        }
+    }
     [TestMethod]
     public void CustomerData_InABlock_AreWrittenOnce()
     {
@@ -601,12 +620,17 @@ public sealed partial class PropertyAlternateContentTests
             AssertEdited(part, static deck => deck.GroupFormat.Fill = GreenFill(), GrpSpPr(GroupXfrm + Edited(kind, Green) + Effects), kind);
             AssertEdited(part, static deck => deck.GroupFormat.Fill = null, GrpSpPr(GroupXfrm + Effects), kind + ", removed");
 
-            // The header of a group has no position of its own in the read, so the writer of the shapes hands a block around it over too late: the content is kept, without the block.
+            string properties = "<p:grpSpPr>" + GroupXfrm + Red + "</p:grpSpPr>";
+            const string Child = "<p:sp><p:nvSpPr><p:cNvPr id=\"3\" name=\"S\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>";
+            AssertKept(Shapes("<p:grpSp>" + GroupNames + Block(kind, properties) + "</p:grpSp>"), "Around p:grpSpPr, " + kind);
+            AssertKept(Shapes("<p:grpSp>" + Block(kind, GroupNames) + properties + Block(kind, Child) + "</p:grpSp>"), "Around p:nvGrpSpPr and a shape, " + kind);
+            AssertKept(Shapes("<p:grpSp>" + Block(kind, GroupNames + properties + Child) + "</p:grpSp>"), "Around all children, " + kind);
+            AssertKept(Page("<p:spTree>" + TreeHeader.Replace("<p:grpSpPr/>", Block(kind, "<p:grpSpPr/>"), StringComparison.Ordinal) + Child + "</p:spTree>"), "Around p:grpSpPr of the tree, " + kind);
             AssertEdited(
-                Shapes("<p:grpSp>" + GroupNames + Block(kind, "<p:grpSpPr>" + GroupXfrm + Red + "</p:grpSpPr>") + "</p:grpSp>"),
-                static _ => { },
-                GrpSpPr(GroupXfrm + Red),
-                "Around p:grpSpPr, " + kind);
+                Shapes("<p:grpSp>" + GroupNames + Block(kind, properties) + Child + "</p:grpSp>"),
+                static deck => deck.GroupFormat.Fill = GreenFill(),
+                Shapes("<p:grpSp>" + GroupNames + Edited(kind, "<p:grpSpPr>" + GroupXfrm + Green + "</p:grpSpPr>") + Child + "</p:grpSp>"),
+                "Edited, around p:grpSpPr, " + kind);
         }
     }
 
