@@ -3,6 +3,7 @@
 using System;
 using System.Numerics;
 using PowerSharp.Formatting;
+using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
@@ -93,7 +94,7 @@ internal readonly record struct EffectScope(PageBuildState Page, EffectPlacement
         {
             SolidFill solid => SolidPaintMapper.Map(solid.Color, colors),
             GradientFill gradient => MapGradient(gradient, colors),
-            PatternFill pattern => PatternPaintMapper.Map(pattern, Page, colors, Matrix3x2.Identity),
+            PatternFill pattern => PatternPaintMapper.Map(pattern, Page, colors, Matrix3x2.Identity, role: PaintRole.Effect),
             _ => null,
         };
         return paint is null ? null : Page.Builder.AddPaint(paint);

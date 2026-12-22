@@ -12,6 +12,7 @@ using PowerSharp.Primitives.Values;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.Tables;
 using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Scene;
@@ -45,6 +46,7 @@ internal sealed class TextStructureTagger
     private readonly Stack<OpenList> _lists = [];
     private string _language = string.Empty;
     private int? _blockDepth;
+    private int? _readingIndex;
 
     private TextStructureTagger(ElementContext element, SceneText text)
     {
@@ -52,6 +54,9 @@ internal sealed class TextStructureTagger
         _body = text.Body;
         _defaultLanguage = _builder.Info.Language ?? string.Empty;
         _hasBlocks = element.Structure == ElementStructure.Blocks;
+
+        // The paragraphs in cells are ordered in their cell.
+        _readingIndex = element.Shape is Table ? null : element.ReadingIndex;
         if (!_hasBlocks)
         {
             return;
@@ -97,17 +102,17 @@ internal sealed class TextStructureTagger
         string? language = GetLanguage(body, element.Builder.Info.Language);
         if (element.Shape.Placeholder is { Type: PlaceholderType.Title or PlaceholderType.CenteredTitle })
         {
-            return new StructureTag(StructureRole.H1 + element.Page.Options.TitleHeadingLevel - 1, language: language);
+            return new StructureTag(StructureRole.H1 + element.Page.Options.TitleHeadingLevel - 1, language: language, readingOrder: element.ReadingIndex);
         }
 
         if (body.GetEffective().Warp is { Preset: not (TextWarpPreset.NoShape or TextWarpPreset.Unknown) })
         {
             // The outlines of bent text come before its searchable glyphs.
-            return new StructureTag(StructureRole.P, actualText: AgentText.GetText(body), language: language);
+            return new StructureTag(StructureRole.P, actualText: AgentText.GetText(body), language: language, readingOrder: element.ReadingIndex);
         }
 
         Paragraph[] visible = [.. body.Paragraphs.Where(IsVisible).Take(2)];
-        return visible.Length == 1 && !visible[0].GetEffective().Bullet.IsVisible ? new StructureTag(StructureRole.P, language: language) : null;
+        return visible.Length == 1 && !visible[0].GetEffective().Bullet.IsVisible ? new StructureTag(StructureRole.P, language: language, readingOrder: element.ReadingIndex) : null;
     }
 
     /// <summary>Closes the elements that end before a paragraph and opens its own.</summary>
@@ -137,12 +142,12 @@ internal sealed class TextStructureTagger
             }
 
             _blockDepth = _builder.ScopeDepth;
-            Begin(StructureRole.P, _language);
+            Begin(new StructureTag(StructureRole.P, language: OrNull(_language), readingOrder: _readingIndex++));
             return;
         }
 
         EffectiveParagraphProperties values = source.GetEffective();
-        EnterItem(values.Level, values.Bullet.Scheme is not null);
+        EnterItem(paragraph, values.Level, values.Bullet.Scheme is not null);
         AwaitsLabel = true;
     }
 
@@ -165,7 +170,7 @@ internal sealed class TextStructureTagger
         Begin(StructureRole.LBody, _language);
     }
 
-    private void EnterItem(int level, bool isNumbered)
+    private void EnterItem(int paragraph, int level, bool isNumbered)
     {
         while (_lists.TryPeek(out OpenList? inner) && (inner.Level > level || (inner.Level == level && inner.IsNumbered != isNumbered)))
         {
@@ -179,8 +184,10 @@ internal sealed class TextStructureTagger
         }
         else
         {
+            // A list in the item of another one is ordered there.
+            int? index = _lists.Count == 0 ? _readingIndex++ : null;
             _lists.Push(new OpenList(level, isNumbered, _builder.ScopeDepth));
-            Begin(StructureRole.L);
+            Begin(new StructureTag(StructureRole.L, readingOrder: index, listNumbering: ListNumberings.Of(_body, paragraph, _labeled, _visible)));
         }
 
         Begin(StructureRole.LI);
@@ -197,7 +204,17 @@ internal sealed class TextStructureTagger
 
     private void Begin(StructureRole role, string? language = null)
     {
-        _builder.BeginTag(_builder.AddTag(new StructureTag(role, language: string.IsNullOrEmpty(language) ? null : language)));
+        Begin(new StructureTag(role, language: OrNull(language)));
+    }
+
+    private void Begin(StructureTag tag)
+    {
+        _builder.BeginTag(_builder.AddTag(tag));
+    }
+
+    private static string? OrNull(string? text)
+    {
+        return string.IsNullOrEmpty(text) ? null : text;
     }
 
     /// <summary>Gets the language of the first visible text of a body.</summary>

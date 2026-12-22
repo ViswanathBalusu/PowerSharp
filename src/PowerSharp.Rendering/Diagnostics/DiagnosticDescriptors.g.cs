@@ -21,13 +21,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Inner plot-area iteration did not converge within MaxLayoutIterations."),
         "ps1701");
 
-    /// <summary>PS1702 warning: Non-positive values on a logarithmic axis were not plotted (count reported).</summary>
+    /// <summary>PS1702 warning: {count} non-positive values on a logarithmic axis were not plotted.</summary>
     public static readonly DiagnosticDescriptor NonPositiveValuesOnLogarithmicAxis = new(
         DiagnosticCode.Parse("PS1702"),
         "NonPositiveValuesOnLogarithmicAxis",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
-        CompositeFormatTemplate.Parse("Non-positive values on a logarithmic axis were not plotted (count reported)."),
+        CompositeFormatTemplate.Parse("{count} non-positive values on a logarithmic axis were not plotted."),
         "ps1702");
 
     /// <summary>PS1703 warning: A trendline could not be computed (non-positive data for its type, too few distinct x values, singular fit).</summary>
@@ -39,13 +39,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("A trendline could not be computed (non-positive data for its type, too few distinct x values, singular fit)."),
         "ps1703");
 
-    /// <summary>PS1704 info: An invalid layout input was normalized: manual rectangle clamped or ignored, data-label position replaced, fixed axis bounds inconsistent.</summary>
+    /// <summary>PS1704 info: An invalid layout input of the chart was normalized: {reason}.</summary>
     public static readonly DiagnosticDescriptor InvalidLayoutInputWasNormalized = new(
         DiagnosticCode.Parse("PS1704"),
         "InvalidLayoutInputWasNormalized",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("An invalid layout input was normalized: manual rectangle clamped or ignored, data-label position replaced, fixed axis bounds inconsistent."),
+        CompositeFormatTemplate.Parse("An invalid layout input of the chart was normalized: {reason}."),
         "ps1704");
 
     /// <summary>PS1705 warning: Unknown chart group or chartEx layout ID; skipped or replaced by its fallback picture.</summary>
@@ -263,6 +263,15 @@ internal static partial class DiagnosticDescriptors
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Edits to the SmartArt diagram {frame} could not be written: {reason}."),
         "ps1816");
+
+    /// <summary>PS1817 error: The SmartArt library entry {entry} has no definition in this build.</summary>
+    public static readonly DiagnosticDescriptor SmartArtLibraryEntryUnavailable = new(
+        DiagnosticCode.Parse("PS1817"),
+        "SmartArtLibraryEntryUnavailable",
+        DiagnosticSeverity.Error,
+        DiagnosticCategory.Compatibility,
+        CompositeFormatTemplate.Parse("The SmartArt library entry {entry} has no definition in this build."),
+        "ps1817");
 
     /// <summary>PS1901 warning: Unknown OMML element or attribute preserved.</summary>
     public static readonly DiagnosticDescriptor UnknownOMMLElementOrAttributePreserved = new(

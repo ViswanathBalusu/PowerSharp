@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
 using PowerSharp.Defaults;
@@ -21,53 +22,69 @@ namespace PowerSharp.Rendering.Tests.Scene.Handouts;
 [TestCategory(TestCategories.Unit)]
 public sealed class HandoutGridTests
 {
-    private static readonly SizeF s_letter = new(612, 792);
-
     /// <summary>
-    /// The first and the last place on 612 × 792 points: 540 points are between the margins across, and 720 down or 648 with both bands.
+    /// The first and the last slide as PowerPoint 16.0 build 20625 places them on pages of 540 × 720 and 720 × 540 points, measured in exported PDF files.
     /// </summary>
     [TestMethod]
     [Requirement("FR-SCN-321")]
-    [DataRow(HandoutKind.One, false, "36 36 540 720", "36 36 540 720")]
-    [DataRow(HandoutKind.One, true, "36 72 540 648", "36 72 540 648")]
-    [DataRow(HandoutKind.Two, false, "36 36 540 351", "36 405 540 351")]
-    [DataRow(HandoutKind.Two, true, "36 72 540 315", "36 405 540 315")]
-    [DataRow(HandoutKind.Three, false, "36 36 270 228", "36 528 270 228")]
-    [DataRow(HandoutKind.Three, true, "36 72 270 204", "36 516 270 204")]
-    [DataRow(HandoutKind.FourHorizontal, false, "36 36 261 351", "315 405 261 351")]
-    [DataRow(HandoutKind.FourVertical, true, "36 72 261 315", "315 405 261 315")]
-    [DataRow(HandoutKind.SixHorizontal, false, "36 36 261 228", "315 528 261 228")]
-    [DataRow(HandoutKind.SixVertical, true, "36 72 261 204", "315 516 261 204")]
-    [DataRow(HandoutKind.NineHorizontal, false, "36 36 168 228", "408 528 168 228")]
-    [DataRow(HandoutKind.NineVertical, true, "36 72 168 204", "408 516 168 204")]
-    public void Places_FillThePage(HandoutKind kind, bool bands, string first, string last)
+    [DataRow(HandoutKind.One, "540 720", "960 540", "30 225 480 270", "30 225 480 270")]
+    [DataRow(HandoutKind.Two, "540 720", "960 540", "30 68.4 480 270", "30 381.5 480 270")]
+    [DataRow(HandoutKind.FourHorizontal, "540 720", "960 540", "37.8 141.1 221.4 124.5", "280.8 454.2 221.4 124.5")]
+    [DataRow(HandoutKind.SixHorizontal, "540 720", "960 540", "37.8 88.9 221.4 124.5", "280.8 506.4 221.4 124.5")]
+    [DataRow(HandoutKind.NineVertical, "540 720", "960 540", "37.8 111.7 140.4 78.9", "361.8 529.2 140.4 78.9")]
+    [DataRow(HandoutKind.One, "540 720", "720 540", "37.8 185.8 464.4 348.3", "37.8 185.8 464.4 348.3")]
+    [DataRow(HandoutKind.Two, "540 720", "720 540", "90 68.4 360 270", "90 381.5 360 270")]
+    [DataRow(HandoutKind.SixVertical, "540 720", "720 540", "42.8 72 211.1 158.4", "285.8 489.6 211.1 158.4")]
+    [DataRow(HandoutKind.One, "720 540", "960 540", "50.4 95.9 619.2 348.3", "50.4 95.9 619.2 348.3")]
+    [DataRow(HandoutKind.FourHorizontal, "720 540", "960 540", "50.4 69.5 295.2 166.1", "374.4 304.4 295.2 166.1")]
+    [DataRow(HandoutKind.SixHorizontal, "720 540", "960 540", "50.4 99.9 187.2 105.3", "482.4 334.8 187.2 105.3")]
+    public void Slides_AreWherePowerPointPlacesThem(HandoutKind kind, string page, string slide, string first, string last)
     {
-        RectangleF[] places = HandoutGrid.GetPlaces(s_letter, kind, bands, bands);
+        SizeF pageSize = ParseSize(page);
+        RectangleF[] cells = HandoutGrid.GetCells(pageSize, kind);
 
-        Assert.HasCount(HandoutPageBuilder.SlotsPerPage(kind), places);
-        Assert.AreEqual(first, Describe(places[0]));
-        Assert.AreEqual(last, Describe(places[^1]));
+        Assert.HasCount(HandoutPageBuilder.SlotsPerPage(kind), cells);
+        AssertNear(first, HandoutGrid.GetSlidePlace(ParseSize(slide), cells[0], pageSize));
+        AssertNear(last, HandoutGrid.GetSlidePlace(ParseSize(slide), cells[^1], pageSize));
     }
 
+    /// <summary>Three slides are in the left column of a portrait page and in the upper row of a landscape page, with their lines beside or below them.</summary>
+    [TestMethod]
+    [Requirement("FR-SCN-323")]
+    [DataRow("540 720", "27,46.8 27,255.6 27,464.4", "243 0")]
+    [DataRow("720 540", "36,35.1 252,35.1 468,35.1", "0 234.9")]
+    public void Three_LeavesHalfOfThePageForLines(string page, string cells, string lines)
+    {
+        SizeF pageSize = ParseSize(page);
+
+        Assert.AreEqual(cells, string.Join(' ', HandoutGrid.GetCells(pageSize, HandoutKind.Three).Select(static cell => FormattableString.Invariant($"{cell.X:0.#},{cell.Y:0.#}"))));
+        Vector2 offset = HandoutGrid.GetLinesOffset(pageSize, HandoutKind.Three)!.Value;
+        Assert.AreEqual(lines, FormattableString.Invariant($"{offset.X:0.#} {offset.Y:0.#}"));
+        Assert.IsNull(HandoutGrid.GetLinesOffset(pageSize, HandoutKind.Two));
+    }
+
+    /// <summary>The cells of a page of 100 × 100 points are 45 × 43.5 points large from (5, 6.5) on.</summary>
     [TestMethod]
     [Requirement("FR-SCN-321")]
-    [DataRow(HandoutKind.FourHorizontal, "36,36 315,36 36,405 315,405")]
-    [DataRow(HandoutKind.FourVertical, "36,36 36,405 315,36 315,405")]
+    [DataRow(HandoutKind.FourHorizontal, "5,6.5 50,6.5 5,50 50,50")]
+    [DataRow(HandoutKind.FourVertical, "5,6.5 5,50 50,6.5 50,50")]
     public void Order_IsByRowOrByColumn(HandoutKind kind, string expected)
     {
-        Assert.AreEqual(expected, string.Join(' ', HandoutGrid.GetPlaces(s_letter, kind, false, false).Select(static place => $"{place.X},{place.Y}")));
+        Assert.AreEqual(
+            expected,
+            string.Join(' ', HandoutGrid.GetCells(new SizeF(100, 100), kind).Select(static cell => FormattableString.Invariant($"{cell.X:0.#},{cell.Y:0.#}"))));
     }
 
     [TestMethod]
-    [Requirement("FR-SCN-321")]
-    public void OneBand_MovesOneEdge()
+    [Requirement("FR-SCN-322")]
+    public void ASlideWithoutRoom_HasNoPlace()
     {
-        Assert.AreEqual("36 72 540 684", Describe(HandoutGrid.GetPlaces(s_letter, HandoutKind.One, true, false)[0]));
-        Assert.AreEqual("36 36 540 684", Describe(HandoutGrid.GetPlaces(s_letter, HandoutKind.One, false, true)[0]));
-        Assert.AreEqual("36 36 0 0", Describe(HandoutGrid.GetPlaces(new SizeF(50, 50), HandoutKind.One, false, false)[0]));
+        var page = new SizeF(100, 100);
+        Assert.IsNull(HandoutGrid.GetSlidePlace(new SizeF(960, 540), new RectangleF(0, 0, 4, 90), page));
+        Assert.IsNull(HandoutGrid.GetSlidePlace(new SizeF(960, 540), new RectangleF(0, 0, 90, 23), page, captionHeight: 12));
     }
 
-    /// <summary>A slide of 720 × 540 in 540 × 720 points is 540 × 405 points large.</summary>
+    /// <summary>A slide of 720 × 540 on 612 × 792 points: 550.8 − 24.48 = 526.32 points are free across, which is 73.1% of the slide.</summary>
     [TestMethod]
     [Requirement("FR-SCN-322")]
     public void ASlide_IsFittedAndCentered()
@@ -78,25 +95,31 @@ public sealed class HandoutGridTests
         ScenePage page = Build(scene, new HandoutPageLayout { Kind = HandoutKind.One, PageSize = new Size2D(Length.FromPoints(612), Length.FromPoints(792)) });
 
         Matrix3x2 drawn = page.Commands(Opcode.DrawList).Single().AsDrawList(page.DisplayList.Payloads).Transform;
-        Assert.AreEqual(new Vector2(36, 193.5f), Vector2.Transform(Vector2.Zero, drawn));
-        Assert.AreEqual(new Vector2(576, 598.5f), Vector2.Transform(new Vector2(720, 540), drawn));
+        var corner = Vector2.Transform(Vector2.Zero, drawn);
+        var opposite = Vector2.Transform(new Vector2(720, 540), drawn);
+        Assert.AreEqual(42.84f, corner.X, 0.01f);
+        Assert.AreEqual(396 - (526.32f * 0.375f), corner.Y, 0.01f);
+        Assert.AreEqual(569.16f, opposite.X, 0.01f);
+        Assert.AreEqual(396 + (526.32f * 0.375f), opposite.Y, 0.01f);
     }
 
+    /// <summary>Measured in PowerPoint: the header and the footer of the master do not move the slides.</summary>
     [TestMethod]
     [Requirement("FR-SCN-321")]
-    public void Bands_AreThoseThatTheMasterEnables()
+    public void HeaderAndFooter_DoNotMoveSlides()
     {
         using var scene = new TestSceneEnvironment(slides: 1);
-        HandoutMaster master = DefaultTemplate.EnsureHandoutMaster(scene.Presentation);
-        master.HeaderFooter = new HeaderFooterFlags(SlideNumber: false, Footer: false);
+        var layout = new HandoutPageLayout { Kind = HandoutKind.One };
+        Matrix3x2 without = Matrix(Build(scene, layout));
+        DefaultTemplate.EnsureHandoutMaster(scene.Presentation).HeaderFooter = new HeaderFooterFlags(SlideNumber: false, Footer: false);
 
-        ScenePage page = Build(scene, new HandoutPageLayout { Kind = HandoutKind.One, PageSize = new Size2D(Length.FromPoints(612), Length.FromPoints(792)) });
+        Assert.AreEqual(without, Matrix(Build(scene, layout)));
 
-        // 540 × 303.75 points in the middle of 684 from 72 on.
-        Matrix3x2 drawn = page.Commands(Opcode.DrawList).Single().AsDrawList(page.DisplayList.Payloads).Transform;
-        Assert.AreEqual(262.125f, drawn.M32, 0.01f);
+        static Matrix3x2 Matrix(ScenePage page)
+        {
+            return page.Commands(Opcode.DrawList).Single().AsDrawList(page.DisplayList.Payloads).Transform;
+        }
     }
-
     /// <summary>Slides are red, green, blue and hidden: the pages show those of the selection in its order.</summary>
     [TestMethod]
     [Requirement("FR-SCN-321")]
@@ -113,7 +136,7 @@ public sealed class HandoutGridTests
             scene.Presentation.Slides[i].Background.Properties = new BackgroundProperties(Fill.Solid(colors[i]));
         }
 
-        using RenderSession session = scene.NewSession(new RenderOptions { PageLayout = new HandoutPageLayout { Kind = HandoutKind.Two } });
+        using RenderSession session = scene.NewSession(new RenderOptions { PageLayout = new HandoutPageLayout { Kind = HandoutKind.Two, FrameSlides = false } });
         IReadOnlyList<PageRef> pages = session.GetPages(selection is null ? PageSelection.AllSlides : PageSelection.Slides([.. selection.Split(' ').Select(int.Parse)]));
 
         Assert.AreEqual(
@@ -159,8 +182,24 @@ public sealed class HandoutGridTests
         return session.BuildPage(session.GetPages(PageSelection.AllSlides)[0]);
     }
 
-    private static string Describe(RectangleF place)
+    private static SizeF ParseSize(string size)
     {
-        return FormattableString.Invariant($"{place.X} {place.Y} {place.Width} {place.Height}");
+        float[] sides = Parse(size);
+        return new SizeF(sides[0], sides[1]);
+    }
+
+    private static void AssertNear(string expected, RectangleF? actual)
+    {
+        float[] sides = Parse(expected);
+        RectangleF place = actual!.Value;
+        Assert.AreEqual(sides[0], place.X, 0.15f);
+        Assert.AreEqual(sides[1], place.Y, 0.15f);
+        Assert.AreEqual(sides[2], place.Width, 0.15f);
+        Assert.AreEqual(sides[3], place.Height, 0.15f);
+    }
+
+    private static float[] Parse(string numbers)
+    {
+        return [.. numbers.Split(' ').Select(static number => float.Parse(number, CultureInfo.InvariantCulture))];
     }
 }

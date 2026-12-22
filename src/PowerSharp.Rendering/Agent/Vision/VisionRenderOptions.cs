@@ -1,0 +1,110 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using PowerSharp.AgentInterface;
+
+namespace PowerSharp.Rendering.Vision;
+
+/// <summary>The formats of images for vision models.</summary>
+public enum VisionImageFormat
+{
+    /// <summary>PNG: exact pixels, which <see cref="VisionExtensions.RenderDiff(VisionImage, VisionImage, VisionDiffOptions?)"/> compares best.</summary>
+    Png = 0,
+
+    /// <summary>JPEG: smaller for slides with photos.</summary>
+    Jpeg = 1,
+}
+
+/// <summary>Which elements of a slide a <see cref="MarkMap"/> lists (FR-AIX-172). Elements of the layout and the master never are in it.</summary>
+public enum MarkScope
+{
+    /// <summary>The shapes of the slide; a group counts as one.</summary>
+    TopLevelShapes = 0,
+
+    /// <summary>All shapes: groups and their members at every depth.</summary>
+    AllShapes = 1,
+
+    /// <summary>The shapes that show text of their own, at every depth. Tables, charts and SmartArt are not in it.</summary>
+    TextShapes = 2,
+
+    /// <summary>Pictures, media, tables, charts, SmartArt, embedded objects, zooms and 3D models, at every depth.</summary>
+    PicturesAndFrames = 3,
+}
+
+/// <summary>How a slide is rendered for a vision model (spec 38 section 8).</summary>
+public sealed record VisionRenderOptions
+{
+    /// <summary>Gets the most pixels of the longer side: 1,568 unless given.</summary>
+    public int MaxLongEdge { get; init; } = VisionProfiles.Standard.MaxLongEdge;
+
+    /// <summary>Gets the most pixels of the image: 1,150,000 unless given.</summary>
+    public long MaxPixels { get; init; } = VisionProfiles.Standard.MaxPixels;
+
+    /// <summary>Gets the format of the image.</summary>
+    public VisionImageFormat Format { get; init; } = VisionImageFormat.Png;
+
+    /// <summary>Gets the quality of a JPEG image, from 1 to 100.</summary>
+    public int JpegQuality { get; init; } = 85;
+
+    /// <summary>Gets whether numbered badges are drawn. Without them the image shows the plain slide, and the <see cref="MarkMap"/> is still there (FR-AIX-178).</summary>
+    public bool Marks { get; init; } = true;
+
+    /// <summary>Gets whether a marked element gets an outline in the color of its badge.</summary>
+    public bool MarkOutlines { get; init; } = true;
+
+    /// <summary>Gets which elements the <see cref="MarkMap"/> lists.</summary>
+    public MarkScope MarkScope { get; init; } = MarkScope.TopLevelShapes;
+
+    /// <summary>
+    /// Gets the element to show instead of the whole slide, or <see langword="null"/>. A ref to a part that has no bounds, such as a paragraph, shows
+    /// the element that holds it.
+    /// </summary>
+    public ElementRef? Crop { get; init; }
+
+    /// <summary>Gets how many pixels around the element of <see cref="Crop"/> are shown at least, where the slide has them.</summary>
+    public int CropPaddingPx { get; init; } = 16;
+
+    /// <summary>Gets how the slide is drawn. An overlay of these options is drawn below the marks.</summary>
+    public RenderOptions Render { get; init; } = new();
+
+    /// <summary>Gets options with the budget of a named profile (FR-AIX-176).</summary>
+    /// <param name="name">One of <see cref="VisionProfiles.Names"/>.</param>
+    /// <returns>The options.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">No profile has the name.</exception>
+    public static VisionRenderOptions ForProfile(string name)
+    {
+        (int maxLongEdge, long maxPixels) = VisionProfiles.Get(name);
+        return new VisionRenderOptions { MaxLongEdge = maxLongEdge, MaxPixels = maxPixels };
+    }
+
+    internal void Validate()
+    {
+        new VisionBudget(MaxLongEdge, MaxPixels).Validate();
+        VisionChecks.Format(Format, JpegQuality);
+        VisionChecks.Defined(MarkScope, nameof(MarkScope));
+        ArgumentOutOfRangeException.ThrowIfNegative(CropPaddingPx);
+        ArgumentNullException.ThrowIfNull(Render);
+    }
+}
+
+internal static class VisionChecks
+{
+    internal static void Format(VisionImageFormat format, int jpegQuality)
+    {
+        Defined(format, nameof(format));
+        if (jpegQuality is < 1 or > 100)
+        {
+            throw new ArgumentOutOfRangeException(nameof(jpegQuality), jpegQuality, "The quality must be from 1 to 100.");
+        }
+    }
+
+    internal static void Defined<T>(T value, string name)
+        where T : struct, Enum
+    {
+        if (!Enum.IsDefined(value))
+        {
+            throw new ArgumentOutOfRangeException(name, value, "The value is not defined.");
+        }
+    }
+}

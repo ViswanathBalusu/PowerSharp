@@ -97,7 +97,7 @@ internal static class RunPaintMapper
             NoFill => null,
             SolidFill solid => SolidPaintMapper.Map(solid.Color, colors),
             GradientFill gradient => MapGradient(gradient, colors, line),
-            PatternFill pattern => PatternPaintMapper.Map(pattern, page, colors, line.SpaceToPage),
+            PatternFill pattern => PatternPaintMapper.Map(pattern, page, colors, line.SpaceToPage, role: PaintRole.Text),
             _ => SolidPaintMapper.Map(ColorSpec.FromScheme(SchemeColor.Text1), colors),
         };
         return paint is null ? null : page.Builder.AddPaint(paint);

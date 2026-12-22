@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Threading;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Rendering.Scene;
@@ -23,11 +24,24 @@ internal sealed record PageBuildRequest(SessionSnapshot Snapshot, SessionCaches 
         init;
     }
 
+    /// <summary>Gets the size of a page that is as large as its content needs, in points, or <see langword="null"/> for the pages of a fixed size.</summary>
+    internal SizeF? OwnSize { get; init; }
+
     /// <summary>Gets the one shape of <see cref="Source"/> that the page shows, or <see langword="null"/> for a page with all of its content.</summary>
     internal ShapePageContent? Shape { get; init; }
 
+    /// <summary>Gets the pages that links lead to: those of the output, or all that the session lists.</summary>
+    internal OutputPages Output
+    {
+        get => field ?? Caches.GetAllPages(Snapshot);
+        init;
+    }
+
     /// <summary>Gets the slides that a handout page shows, in the order of its places.</summary>
     internal IReadOnlyList<Slide> Slides { get; init; } = [];
+
+    /// <summary>Gets the comments that a page after those with the slides of a handout shows, or <see langword="null"/> for the other pages.</summary>
+    internal IReadOnlyList<HandoutCommentBlock>? HandoutComments { get; init; }
 
     /// <summary>
     /// Gets what the text fields of the page show. Content of the layout and master has the values of the page it is drawn on; the number of a

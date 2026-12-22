@@ -23,6 +23,7 @@ public sealed partial class DisplayListBuilder
         _limits = parent._limits;
         _resources = parent._resources;
         _isSubList = true;
+        ColorFilter = parent.ColorFilter;
     }
 
     /// <summary>

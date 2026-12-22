@@ -100,7 +100,7 @@ internal static class ColorGlyphSceneBuilder
             {
                 if (!page.ColorGlyphs.TryGetValue(glyph, out SubListId content))
                 {
-                    content = builder.ImportSubList(glyph.Content);
+                    content = page.ImportPicture(glyph.Content);
                     page.ColorGlyphs.Add(glyph, content);
                 }
 

@@ -41,7 +41,7 @@ internal static class XpsExportPipeline
         var collector = new CollectingDiagnosticsSink();
         IDiagnosticsSink sink = ExportSupport.Sink(collector, options.Runtime.Diagnostics, options.Rendering.Diagnostics);
         var reporter = new DiagnosticsReporter(sink);
-        using var scene = new ExportPageSource(presentation, options.Rendering with { Diagnostics = sink }, options.Layout);
+        using var scene = new ExportPageSource(presentation, options.Rendering with { Diagnostics = sink, MetafilesAsImages = options.Images.MetafilesAsPng }, options.Layout);
         RenderSession session = scene.Session;
         IReadOnlyList<PageRef> pages = scene.GetPages(options.Pages);
         if (pages.Count == 0)

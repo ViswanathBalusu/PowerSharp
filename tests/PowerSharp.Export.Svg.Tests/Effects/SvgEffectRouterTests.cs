@@ -18,7 +18,7 @@ public sealed class SvgEffectRouterTests
     private static readonly ColorF s_black = new(0f, 0f, 0f, 1f);
 
     private static readonly Effect s_shadow = new OuterShadowEffect(s_black, 4f, 3f, 0f);
-    private static readonly Effect s_glow = new GlowEffect(s_black, 5f);
+    private static readonly Effect s_glow = new GlowEffect(s_black, SvgEffectParameters.SmallestFilteredGlow);
 
     private static SvgEffectRoute Route(Effect effect, SvgEffectsMode mode = SvgEffectsMode.Filters, SvgProfile profile = SvgProfile.Svg11, Matrix3x2? toPage = null, Paint? paint = null)
     {

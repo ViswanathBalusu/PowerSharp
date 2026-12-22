@@ -2,7 +2,9 @@
 
 using System;
 using System.Threading;
+using PowerSharp.Graphics;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Output;
@@ -64,5 +66,23 @@ internal sealed class RasterDispatch : IDisposable
     internal RenderedImage Render(ScenePage page, CancellationToken ct)
     {
         return RasterPipeline.Render(page.DisplayList, _raster, _engine, _backend, Session.PresentationVersion, ct);
+    }
+
+    /// <summary>Renders a part of a page to an image of a size.</summary>
+    /// <param name="page">The page, built by <see cref="Session"/>.</param>
+    /// <param name="region">The part in points.</param>
+    /// <param name="width">The width of the image in pixels.</param>
+    /// <param name="height">The height of the image in pixels.</param>
+    /// <param name="ct">A token that cancels the rendering.</param>
+    internal RenderedImage Render(ScenePage page, RectangleF region, int width, int height, CancellationToken ct)
+    {
+        RasterOptions sized = _raster with { Width = width, Height = height, PreserveAspectRatio = false, Region = region };
+        return RasterPipeline.Render(page.DisplayList, sized, _engine, _backend, Session.PresentationVersion, ct);
+    }
+
+    /// <summary>Renders a display list that is no page of the presentation, one pixel for each point.</summary>
+    internal RenderedImage RenderList(DisplayList list, CancellationToken ct)
+    {
+        return RasterPipeline.Render(list, _raster with { Scale = 1 }, _engine, _backend, Session.PresentationVersion, ct);
     }
 }

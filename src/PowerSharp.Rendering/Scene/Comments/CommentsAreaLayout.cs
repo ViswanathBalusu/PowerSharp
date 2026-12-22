@@ -32,9 +32,9 @@ internal sealed record CommentsAreaLayout(RectangleF Bounds, IReadOnlyList<Comme
 
     private const float DefaultWidth = 180f;
     private const float DefaultHeightShare = 0.3f;
-    private const float BadgeGap = 4f;
-    private const float ReplyIndent = 12f;
-    private const float EntryGap = 6f;
+    internal const float BadgeGap = 4f;
+    internal const float ReplyIndent = 12f;
+    internal const float EntryGap = 6f;
 
     // "1/15/2024 10:30 AM" in English: the date and the time without seconds.
     private const int DateAndTime = 8;
@@ -83,7 +83,7 @@ internal sealed record CommentsAreaLayout(RectangleF Bounds, IReadOnlyList<Comme
             (Comment comment, int? number) = comments[shown];
             float x = number is null ? left + ReplyIndent : left;
             TextLayout text = page.Request.Caches.TextLayouts.GetOrLayout(
-                Describe(comment, page, styles, right - x), page.Snapshot.Fonts, SessionFonts.LayoutOptions(page.Options), page.CancellationToken);
+                Describe(comment, page.Options, styles, right - x), page.Snapshot.Fonts, SessionFonts.LayoutOptions(page.Options), page.CancellationToken);
             float height = HeightOf(text);
 
             // Unless it is the last one, the line about the others has to fit below it.
@@ -159,11 +159,12 @@ internal sealed record CommentsAreaLayout(RectangleF Bounds, IReadOnlyList<Comme
         return text.Lines.Count == 0 ? 0 : text.Lines[^1].Bounds.Bottom;
     }
 
-    private static TextLayoutInput Describe(Comment comment, PageBuildState page, CommentTextStyles styles, float width)
+    /// <summary>Describes a comment for the layout: its author and date on a line, and then its text.</summary>
+    internal static TextLayoutInput Describe(Comment comment, RenderOptions options, CommentTextStyles styles, float width)
     {
         string author = comment.Author.Name;
         string date = comment.Created is { } created
-            ? DateTimeFieldFormatter.Format(FieldType.DateTimeFormat(DateAndTime), TimeZoneInfo.ConvertTime(created, page.Options.Time.LocalTimeZone).DateTime, styles.Language)
+            ? DateTimeFieldFormatter.Format(FieldType.DateTimeFormat(DateAndTime), TimeZoneInfo.ConvertTime(created, options.Time.LocalTimeZone).DateTime, styles.Language)
             : string.Empty;
         var paragraphs = new List<LayoutParagraph>
         {
@@ -193,13 +194,18 @@ internal sealed record CommentTextStyles(string Language, LayoutRunStyle Author,
 
     internal static CommentTextStyles Create(PageBuildState page)
     {
-        ThemeFontCollection minor = page.Colors.Theme.Fonts.Minor;
+        return Create(page.Snapshot.Presentation, page.Colors.Theme);
+    }
+
+    internal static CommentTextStyles Create(Presentation presentation, EffectiveTheme theme)
+    {
+        ThemeFontCollection minor = theme.Fonts.Minor;
         var scripts = new ThemeScriptMap(minor.Scripts.Select(static font => new KeyValuePair<string, string>(font.Script, font.Typeface)));
         var fonts = new FontSlotRequests(
             new FontSlotRequest(minor.Latin.Typeface, scripts),
             new FontSlotRequest(minor.EastAsian.Typeface, scripts),
             new FontSlotRequest(minor.ComplexScript.Typeface, scripts));
-        string language = PageGeometry.GetDefaultLanguage(page.Snapshot.Presentation);
+        string language = PageGeometry.GetDefaultLanguage(presentation);
         LayoutRunStyle Style(float size, bool bold, int key)
         {
             return new LayoutRunStyle { Fonts = fonts, SizePt = size, Bold = bold, Language = language, StyleKey = key };

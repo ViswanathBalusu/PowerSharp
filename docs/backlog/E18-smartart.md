@@ -1257,7 +1257,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.17.01 — Color list application
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.03.05
 - Spec: FR-SMA-111, FR-SMA-112, TR-SMA-010
@@ -1267,17 +1267,17 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.17.02 — Shape property resolution chain
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.17.01, T18.10.06
 - Spec: FR-SMA-110, FR-SMA-113, FR-SMA-116, FR-SMA-117
 - Files: src/PowerSharp/SmartArt/Styles/SmartArtShapeStyleResolver.cs
-- Done when: Fill, line and effects resolve through overrides, the colors label, the quick-style label through the [08] style matrix with color replacement, then defaults, using the hosting part's theme and color map; missing labels fall back to the family's index-0 label with PS1810.
+- Done when: Fill, line and effects resolve through overrides, the colors label, the quick-style label through the [08] style matrix with color replacement, then defaults, using the hosting part's theme and color map; missing labels fall back to the family's index-0 label with PS1810, and a shape whose label neither definition has is painted black as PowerPoint paints it (FR-SMA-117).
 - Tests: tests/PowerSharp.Tests/SmartArt/Styles/ShapeStyleResolverTests.cs (each level wins in turn, label fallback, color map remapping).
 
 #### T18.17.03 — Coherent 3D scenes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.17.02
 - Spec: FR-SMA-114
@@ -1287,7 +1287,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.17.04 — Text property resolution chain
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.17.02
 - Spec: FR-SMA-115
@@ -1297,7 +1297,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.17.05 — Per-node override model
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.10.06
 - Spec: FR-SMA-060, FR-SMA-061, FR-SMA-062, FR-SMA-063, FR-SMA-065
@@ -1307,7 +1307,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.17.06 — Effective values with explanations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.17.02, T18.17.04, T18.17.05
 - Spec: FR-SMA-066, FR-SMA-118, FR-SMA-005
@@ -1774,7 +1774,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.24.01 — Node ref steps
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-305, FR-SMA-306
@@ -1784,7 +1784,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.24.02 — DeckView content and layout levels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.24.01
 - Spec: FR-SMA-300, FR-SMA-301
@@ -1794,7 +1794,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.24.03 — DeckView style and full levels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.24.02
 - Spec: FR-SMA-300, FR-SMA-301

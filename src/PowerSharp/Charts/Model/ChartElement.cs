@@ -1,0 +1,320 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Threading;
+using PowerSharp.AgentInterface;
+
+namespace PowerSharp.Charts;
+
+/// <summary>The base of every element of a chart (spec 16 section 3.2, IR-CHM-001): a node of the document model that knows its chart and its ref.</summary>
+/// <remarks>
+/// A member that is <see langword="null"/> is not declared: PowerPoint chooses the value, and the model never invents one (spec 16 section 3.21). Every setter is one
+/// change of the presentation (<see cref="Presentation.Version"/>); setting an equal value changes nothing.
+/// </remarks>
+[ModelHierarchy]
+public abstract class ChartElement : ModelNode
+{
+    private protected ChartElement()
+    {
+    }
+
+    /// <summary>Gets the chart that contains the element.</summary>
+    /// <exception cref="InvalidOperationException">The element was removed from its chart.</exception>
+    public Chart Chart => ChartOrNull ?? throw new InvalidOperationException("The " + DiagnosticName + " is not part of a chart.");
+
+    /// <summary>Gets the ref of the element for the agent interface (spec 38 section 4).</summary>
+    /// <exception cref="ArgumentException">The element has no ref: it is not in a page of a presentation, or no step of the ref grammar leads to it.</exception>
+    public ElementRef Ref => ElementRef.Of(this);
+
+    /// <summary>Gets the chart that contains the element, or <see langword="null"/> while it is detached.</summary>
+    internal Chart? ChartOrNull
+    {
+        get
+        {
+            for (ModelNode? node = this; node is not null; node = node.Parent)
+            {
+                if (node is Chart chart)
+                {
+                    return chart;
+                }
+            }
+
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the local names of the child elements that the file had, in file order, which the writer needs for the elements that are only written when they were read (SR-CHM-132). It is empty for an element
+    /// that was not read. Children that no mapper reads yet are in <see cref="ModelNode.Preserved"/> as well.
+    /// </summary>
+    internal ImmutableArray<string> ReadChildren { get; set; } = [];
+
+    /// <summary>Copies the element with everything below it, detached. <see cref="ChartCloner"/> calls it and copies the preserved content.</summary>
+    /// <param name="cloner">The copy that is under way.</param>
+    /// <returns>The copy.</returns>
+    internal abstract ChartElement Copy(ChartCloner cloner);
+
+    /// <summary>Tells the chart that something in it was edited, so that a save does not copy the chart part (SR-CHM-136).</summary>
+    internal void MarkChanged()
+    {
+        ChartOrNull?.SetChanged();
+    }
+
+    /// <summary>Tells the chart around a node of another area, such as a fill or a text run, that the node was edited.</summary>
+    /// <param name="node">The node.</param>
+    internal static void MarkChangedAround(ModelNode node)
+    {
+        for (ModelNode? current = node.Parent; current is not null; current = current.Parent)
+        {
+            if (current is ChartElement element)
+            {
+                element.MarkChanged();
+                return;
+            }
+        }
+    }
+
+    /// <summary>Gets a value indicating whether the file had a child element.</summary>
+    /// <param name="localName">The local name.</param>
+    /// <returns><see langword="true"/> when the child was read.</returns>
+    internal bool WasRead(string localName)
+    {
+        return ReadChildren.Contains(localName);
+    }
+
+    internal override void BeforeChangeRecorded()
+    {
+        MarkChanged();
+    }
+
+    // The anchors of preserved content count the children of the element in the file, which the collections of the model are only a part of; the writer places payloads by schema order.
+    internal override int PreservedChildBase(object collection)
+    {
+        return -1;
+    }
+
+    /// <summary>Gives a part that the element holds for its whole life, creating it the first time. That is no change of the chart.</summary>
+    private protected T Part<T>(ref T? slot, Func<T> create)
+        where T : ChartElement
+    {
+        T? existing = Volatile.Read(ref slot);
+        if (existing is not null)
+        {
+            return existing;
+        }
+
+        T created = create();
+        created.AttachTo(this);
+        return Interlocked.CompareExchange(ref slot, created, null) ?? created;
+    }
+
+    /// <summary>Replaces an optional part as one change.</summary>
+    private protected void SetPart<T>(ref T? field, T? value)
+        where T : ModelNode
+    {
+        if (!ReferenceEquals(field, value))
+        {
+            value?.ThrowIfCannotAttachTo(this);
+            MarkChanged();
+            _ = SetChild(ref field, value);
+        }
+    }
+
+    private protected void SetInRange(ref int field, int value, int minimum, int maximum)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, minimum);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(value, maximum);
+        _ = ModelProperty.Set(this, ref field, value);
+    }
+
+    private protected void SetInRange(ref int? field, int? value, int minimum, int maximum)
+    {
+        if (value is { } number)
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThan(number, minimum, nameof(value));
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(number, maximum, nameof(value));
+        }
+
+        _ = ModelProperty.Set(this, ref field, value);
+    }
+
+    private protected void SetEnum<TEnum>(ref TEnum field, TEnum value)
+        where TEnum : struct, Enum
+    {
+        ModelProperty.ThrowIfUndefined(value, nameof(value));
+        _ = ModelProperty.Set(this, ref field, value);
+    }
+
+    private protected void SetEnum<TEnum>(ref TEnum? field, TEnum? value)
+        where TEnum : struct, Enum
+    {
+        if (value is { } member)
+        {
+            ModelProperty.ThrowIfUndefined(member, nameof(value));
+        }
+
+        _ = ModelProperty.Set(this, ref field, value);
+    }
+
+    /// <summary>Refuses a number that is not finite or not above zero.</summary>
+    private protected static void ThrowIfNotPositive(double? value)
+    {
+        if (value is { } number && !(number > 0 && double.IsFinite(number)))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), value, "The value must be a finite number greater than zero.");
+        }
+    }
+
+    /// <summary>Refuses NaN and infinities, which no chart part can hold (SR-CHM-133).</summary>
+    private protected static void ThrowIfNotFinite(double? value)
+    {
+        if (value is { } number && !double.IsFinite(number))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), value, "The value must be a finite number.");
+        }
+    }
+}
+
+/// <summary>An owned list of chart elements.</summary>
+/// <typeparam name="T">The type of the elements.</typeparam>
+internal sealed class ChartElementList<T> : ModelCollection<T>
+    where T : ChartElement
+{
+    private readonly ChartElement _owner;
+
+    public ChartElementList(ChartElement owner)
+        : base(owner)
+    {
+        _owner = owner;
+    }
+
+    private protected override void OnAttached(T item)
+    {
+        _owner.MarkChanged();
+    }
+
+    private protected override void OnDetached(T item)
+    {
+        _owner.MarkChanged();
+    }
+
+    private protected override void OnMoved(int fromIndex, int toIndex, T item)
+    {
+        _owner.MarkChanged();
+    }
+}
+
+/// <summary>An override that exists only while it declares something (spec 16 section 3.21, invariant 4).</summary>
+internal interface ISparseChartElement
+{
+    /// <summary>Gets the position that the override is for.</summary>
+    long Key { get; }
+
+    /// <summary>Gets a value indicating whether the override declares something.</summary>
+    bool IsDeclared { get; }
+}
+
+/// <summary>
+/// The overrides of an element by position. An override that was asked for stays the same object after its last property was cleared, but the public list shows it only while it declares something, and the writer skips it.
+/// </summary>
+/// <typeparam name="T">The type of the overrides.</typeparam>
+/// <param name="owner">The element that owns them.</param>
+internal sealed class SparseChartElements<T>(ChartElement owner)
+    where T : ChartElement, ISparseChartElement
+{
+    // In the order of the keys.
+    private readonly ChartElementList<T> _items = new(owner);
+
+    /// <summary>Gets every override that was read or asked for, in the order of the positions.</summary>
+    public IReadOnlyList<T> All => _items;
+
+    public T? Find(long key)
+    {
+        int index = IndexOf(key);
+        return index >= 0 && _items[index].IsDeclared ? _items[index] : null;
+    }
+
+    public T GetOrAdd(long key, Func<T> create)
+    {
+        int index = IndexOf(key);
+        if (index >= 0)
+        {
+            return _items[index];
+        }
+
+        T item = create();
+        _items.AttachAt(~index, item);
+        return item;
+    }
+
+    /// <summary>Adds an override that was read. A reader adds them in ascending order, which costs nothing per item.</summary>
+    /// <param name="item">The override.</param>
+    /// <returns><see langword="false"/> when the position has one.</returns>
+    public bool Add(T item)
+    {
+        int index = _items.Count > 0 && _items[^1].Key < item.Key ? ~_items.Count : IndexOf(item.Key);
+        if (index >= 0)
+        {
+            return false;
+        }
+
+        _items.AttachAt(~index, item);
+        return true;
+    }
+
+    public void Remove(long key)
+    {
+        int index = IndexOf(key);
+        if (index >= 0)
+        {
+            _ = _items.DetachAt(index);
+        }
+    }
+
+    public IReadOnlyList<T> ToList()
+    {
+        List<T> declared = [];
+        foreach (T item in _items)
+        {
+            if (item.IsDeclared)
+            {
+                declared.Add(item);
+            }
+        }
+
+        return declared.AsReadOnly();
+    }
+
+    public void CopyTo(SparseChartElements<T> target, ChartCloner cloner)
+    {
+        cloner.Copy(_items, target._items);
+    }
+
+    private int IndexOf(long key)
+    {
+        int low = 0;
+        int high = _items.Count - 1;
+        while (low <= high)
+        {
+            int middle = low + ((high - low) >> 1);
+            long found = _items[middle].Key;
+            if (found == key)
+            {
+                return middle;
+            }
+
+            if (found < key)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle - 1;
+            }
+        }
+
+        return ~low;
+    }
+}

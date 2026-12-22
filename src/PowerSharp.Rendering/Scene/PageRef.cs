@@ -14,7 +14,7 @@ public readonly record struct PageRef(ScenePageKind Kind, int Index, ElementRef 
 {
     /// <summary>
     /// Gets the slides of a handout page, or <see langword="null"/> when they are those that it has without a selection: the slides that are not hidden, in the order
-    /// of the presentation.
+    /// of the presentation. A page with their comments has all slides of the handout.
     /// </summary>
     internal HandoutSlides? Slides { get; init; }
 }

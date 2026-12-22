@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Raster;
 
@@ -89,6 +90,9 @@ public sealed record RasterOptions
     /// </summary>
     [JsonIgnore]
     public RasterBackendOptions? BackendOptions { get; init; }
+
+    // The part of the page to render, in points; null is the whole page. Crops for vision models use it (FR-AIX-173).
+    internal RectangleF? Region { get; init; }
 
     /// <summary>Gets a value that tells whether <see cref="Format"/> was assigned, here or in the options that this is a copy of.</summary>
     internal bool IsFormatSet { get; private init; }

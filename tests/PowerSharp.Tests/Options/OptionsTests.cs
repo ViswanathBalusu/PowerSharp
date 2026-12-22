@@ -124,7 +124,8 @@ public sealed class OptionsTests
         Assert.IsNotEmpty(optionsTypes);
         foreach (Type type in optionsTypes)
         {
-            Assert.IsTrue(type.IsSealed, type.FullName + " must be sealed.");
+            // The options of a transition are a closed family: an abstract record with a sealed one for each kind of transition (spec 20 section 3.7).
+            Assert.IsTrue(type.IsSealed || type == typeof(PowerSharp.Transitions.TransitionOptions), type.FullName + " must be sealed.");
             Assert.IsNotNull(type.GetMethod("<Clone>$", BindingFlags.Public | BindingFlags.Instance), type.FullName + " must be a record.");
             foreach (PropertyInfo property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             {

@@ -621,6 +621,7 @@ internal sealed partial class PptxPresentationLoader
             BlipHost = shapes.Blips,
             HyperlinkHost = hyperlinks,
             Canonical = canonical.Write,
+            FindSound = id => FindSound(part, id),
             CustomerData = customerData,
         };
         bool succeeded = _unreadable.TryRead(part, reader => read(reader, options), out result, out failure);
@@ -682,6 +683,25 @@ internal sealed partial class PptxPresentationLoader
             && _source.Package.GetPart(name) is { ContentType.Length: > 0 } target
             ? new PartReference(relationshipId, relationship.Type, name.Value, target.ContentType)
             : null;
+    }
+
+    // The audio of a transition or an animation. The bytes stay in the package; only their identity is read. A damaged part counts as missing, because the package layer has reported it.
+    private BlobId? FindSound(PartGraphNode part, string relationshipId)
+    {
+        if (part.Part.Relationships.GetById(relationshipId) is not { TargetMode: TargetMode.Internal, ResolvedTarget: { } name }
+            || !_content.Binaries!.TryGet(name, out RegisteredBinaryPart? binary))
+        {
+            return null;
+        }
+
+        try
+        {
+            return _content.Binaries.GetBlobId(binary!);
+        }
+        catch (CorruptDocumentException)
+        {
+            return null;
+        }
     }
 
     // The sound of a hyperlink, which the model holds in memory: each link has a copy of its own, so every read counts against the memory budget of the load.

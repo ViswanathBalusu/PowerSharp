@@ -296,7 +296,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.06.03 — Effect parameter tuning against the raster backend
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T29.06.01
 - Spec: RR-SVG-003
@@ -455,7 +455,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.10.02 — Slide jumps in deck exports
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T29.10.01, T29.02.04
 - Spec: FR-SVG-082
@@ -549,7 +549,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.12.01 — Shape page bounds and options
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T29.02.03
 - Spec: FR-SVG-100, FR-SVG-101

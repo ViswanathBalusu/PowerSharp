@@ -51,6 +51,7 @@ internal sealed class LineEmitter : IElementPart
     /// <param name="cropsEnds">Whether the line is shortened under its arrowheads.</param>
     internal static void Draw(DisplayListBuilder builder, LineProperties line, StrokeStyle style, Paint source, List<Path> paths, bool cropsEnds)
     {
+        using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(builder, PaintRole.Line);
         ArrowheadShape? head = ArrowheadShape.Of(line.Head, style);
         ArrowheadShape? tail = ArrowheadShape.Of(line.Tail, style);
 

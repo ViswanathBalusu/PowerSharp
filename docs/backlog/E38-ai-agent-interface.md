@@ -336,7 +336,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Depends on: T38.04.01, S09.01, S13.01, S14.01
 - Spec: FR-AIX-050, FR-AIX-052
 - Files: src/PowerSharp/Agent/Lint/Rules/AccessibilityRules.cs
-- Done when: Missing alt text on non-decorative graphics (with `setAltText` or `setDecorative` suggestions), tables without header rows, non-descriptive link text and missing language tags in mixed-language decks are reported with WCAG references.
+- Done when: Missing alt text on non-decorative graphics (with a `setAltText` suggestion when there is an alternative-text title, and otherwise a message to look at the graphic first; `setDecorative` is never suggested, because it would hide informative pictures from blind readers), tables without header rows, non-descriptive link text and missing language tags in mixed-language decks are reported with WCAG references.
 - Tests: tests/PowerSharp.Tests/Agent/Lint/AccessibilityRulesTests.cs.
 
 #### T38.04.04 — Reading order: PSL3811
@@ -403,7 +403,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.01 — Options, budget fitting and profiles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S25.07
 - Spec: FR-AIX-170, FR-AIX-176
@@ -413,7 +413,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.02 — RenderForVision pipeline
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.05.01, S24.01
 - Spec: FR-AIX-060
@@ -423,7 +423,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.03 — Mark selection
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.05.02
 - Spec: FR-AIX-172
@@ -433,7 +433,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.04 — Badge placement and overlay
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.05.03, S03.02
 - Spec: FR-AIX-171
@@ -443,7 +443,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.05 — MarkMap
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.05.04
 - Spec: FR-AIX-060
@@ -453,7 +453,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.06 — Element crops
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.05.05
 - Spec: FR-AIX-173
@@ -463,7 +463,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.07 — Contact sheets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.05.02
 - Spec: FR-AIX-061, FR-AIX-174
@@ -473,7 +473,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.08 — Before/after diffs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.05.02, T38.06.02
 - Spec: FR-AIX-061, FR-AIX-175
@@ -483,7 +483,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.05.09 — MarkMap without marks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.05.05
 - Spec: FR-AIX-178
@@ -577,7 +577,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.07.02 — Layouts and placeholders
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.07.01, S07.02
 - Spec: FR-AIX-020
@@ -587,7 +587,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.07.03 — Capacity estimates
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T38.07.02, S12.05
 - Spec: FR-AIX-120
@@ -597,7 +597,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.07.04 — Usage hints
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.07.02
 - Spec: FR-AIX-121

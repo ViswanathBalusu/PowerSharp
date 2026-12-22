@@ -14,6 +14,8 @@
     <!-- The HTML export lays the links of a slide over its picture (T30.04.03). -->
     <InternalsVisibleTo Include="PowerSharp.Export.Web" />
     <InternalsVisibleTo Include="PowerSharp.Export.Xps" />
+    <!-- tools/PowerSharp.SchemaGen exports the schema of the internal contract of the mark map (T38.05.05). -->
+    <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
   </ItemGroup>
 
   <ItemGroup>

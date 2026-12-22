@@ -66,12 +66,28 @@ public sealed class ShapeStyleResolverTests
     }
 
     [TestMethod]
-    public void MissingLabel_WithoutAFamily_ContributesNothing()
+    public void LabelThatNeitherDefinitionHas_IsPaintedBlack_AsPowerPointDoes()
     {
         ColorsDefinition colors = ColorStyle("asst0", Colors(ColorApplicationMethod.Repeat, Scheme(SchemeColor.Accent2)));
         using var styled = new StyledDiagram(quickStyle: QuickStyle(), colors: colors);
 
-        Assert.AreEqual(Fill.None, styled.Shape().GetEffective().Shape.Fill.Value);
+        SmartArtEffectiveFormat values = styled.Shape().GetEffective();
+
+        // The values are those of the drawing that PowerPoint saves: black inside, the second line style of the theme in black, and text in lt1.
+        var black = new SolidFill(ColorSpec.FromSrgb(0, 0, 0));
+        Assert.AreEqual(black, values.Shape.Fill.Value);
+        Assert.AreEqual(black, values.Shape.Line.Fill.Value);
+        Assert.AreEqual(styled.Deck.Slides[0].GetEffectiveTheme().Formats.LineStyles[1].Width, values.Shape.Line.Width.Value);
+        Assert.AreEqual(new SolidFill(Scheme(SchemeColor.Light1)), values.Text.Fill.Value);
+    }
+
+    [TestMethod]
+    public void LabelThatOnlyOneDefinitionLacks_AddsNothingOfThatDefinition()
+    {
+        ColorsDefinition colors = ColorStyle("asst0", Colors(ColorApplicationMethod.Repeat, Scheme(SchemeColor.Accent2)));
+        using var styled = new StyledDiagram(quickStyle: QuickStyle(new QuickStyleLabel("node1", Style: Reference())), colors: colors);
+
+        Assert.AreNotEqual(new SolidFill(ColorSpec.FromSrgb(0, 0, 0)), styled.Shape(1).GetEffective().Shape.Fill.Value);
     }
 
     /// <summary>The offsets of a span are those of the colors that the color map of the slide gives: tx1 to bg1 goes up in lightness, and down when the map is inverted.</summary>

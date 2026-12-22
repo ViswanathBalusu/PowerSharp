@@ -20,7 +20,7 @@ internal sealed record SceneComponents
     internal static SceneComponents Default { get; } = new()
     {
         Structure = StructureTagger.Instance,
-        Links = new ShapeLinkPart(),
+        Links = new LinkRegionEmitter(),
         PageStructure = StructureTagger.Instance,
         Background = new BackgroundEmitter(),
         BackgroundEffects = new BackgroundEffects(),

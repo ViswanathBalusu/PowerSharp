@@ -207,6 +207,12 @@ internal sealed class BuilderResources
         return _paintDepths[id.Index];
     }
 
+    /// <summary>Gets the image that an ID refers to; the ID must have been checked.</summary>
+    internal PendingImage ImageAt(ImageId id)
+    {
+        return _images[id.Index];
+    }
+
     /// <summary>Gets the paint that an ID refers to; the ID must have been checked.</summary>
     internal PendingPaint PaintAt(PaintId id)
     {

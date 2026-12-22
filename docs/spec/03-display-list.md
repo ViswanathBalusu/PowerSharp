@@ -143,7 +143,7 @@ Backends that embed fonts (PDF, XPS, SVG with font embedding) use the font progr
 
 ### 4.8 Links and structure
 
-`LinkTarget`: `Uri`, `Page(index)`, `NamedAction` (NextPage, PreviousPage, FirstPage, LastPage, EndShow), `Email(address, subject)`. `StructureTag` roles: Document, Part, Sect, H1–H6, P, Span, L, LI, Lbl, LBody, Table, TR, TH, TD, Figure, Caption, Formula, Note, Link, Annot; attributes: alternate text, actual text, language, title, bounding box, an optional reading-order index (FR-DLS-104), and associated content (zero or more payloads of media type and bytes, for example the MathML of a `Formula`, which PDF 2.0 writes as an associated file and HTML inlines; FR-DLS-101).
+`LinkTarget`: `Uri`, `Page(index)`, `NamedAction` (NextPage, PreviousPage, FirstPage, LastPage, EndShow), `Email(address, subject)`. `StructureTag` roles: Document, Part, Sect, H1–H6, P, Span, L, LI, Lbl, LBody, Table, TR, TH, TD, Figure, Caption, Formula, Note, Link, Annot; attributes: alternate text, actual text, language, title, bounding box, the scope of a header cell (row, column or both), the row and column spans of a cell, the numbering of a list, an optional reading-order index (FR-DLS-104), and associated content (zero or more payloads of media type and bytes, for example the MathML of a `Formula`, which PDF 2.0 writes as an associated file and HTML inlines; FR-DLS-101).
 
 ## 5. Backends
 

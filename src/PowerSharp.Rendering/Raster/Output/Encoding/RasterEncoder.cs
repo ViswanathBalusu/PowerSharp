@@ -46,7 +46,7 @@ internal static class RasterEncoder
     /// <exception cref="FeatureNotSupportedException">The format cannot be written.</exception>
     internal static void RequireSupported(RasterFormat format, DiagnosticsReporter diagnostics)
     {
-        if (format != RasterFormat.WebP)
+        if (Enum.IsDefined(format))
         {
             return;
         }
@@ -103,6 +103,9 @@ internal static class RasterEncoder
                 break;
             case RasterFormat.Tiff:
                 TiffPageEncoder.Write(pixels, stored, dpi, options, output);
+                break;
+            case RasterFormat.WebP:
+                pixels.Image.Encode(output, new WebPEncoderOptions());
                 break;
             case RasterFormat.Gif:
                 GifOutput.Write(pixels, stored, output);

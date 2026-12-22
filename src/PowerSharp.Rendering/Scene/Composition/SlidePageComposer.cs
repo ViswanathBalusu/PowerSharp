@@ -23,6 +23,18 @@ internal sealed class SlidePageComposer
     internal void Compose(PageBuildState page)
     {
         SlideBase source = page.Request.Source;
+        if (SlideWithNotesComposer.Find(page.Request) is { } below && page.Request.Slide is { } shown)
+        {
+            SlideWithNotesComposer.Compose(page, shown, below.Notes);
+            return;
+        }
+
+        if (page.Request.Page is { Kind: ScenePageKind.NotesPage, SubPage: > 0 })
+        {
+            NotesContinuation.Compose(page, EmitInherited, _walker);
+            return;
+        }
+
         switch (source)
         {
             case Slide slide:
@@ -51,7 +63,14 @@ internal sealed class SlidePageComposer
         _walker.Walk(source.Shapes.Shapes, page, skipPlaceholders: false);
         if (page.Request.Page.Kind == ScenePageKind.HandoutPage)
         {
-            HandoutGrid.Emit(page);
+            if (page.Request.HandoutComments is { } comments)
+            {
+                HandoutCommentPages.Emit(page, comments);
+            }
+            else
+            {
+                HandoutGrid.Emit(page);
+            }
         }
     }
 
@@ -100,7 +119,7 @@ internal sealed class SlidePageComposer
             {
                 Shape[] shapes = [.. run];
                 run.Clear();
-                if (!SubListReplayer.TryReplay(cache.Get(key, part++, () => SubListReplayer.Build(shapes, page, Walk)), page))
+                if (!SubListReplayer.TryReplay(cache.Get(key, page.Request.Output, part++, () => SubListReplayer.Build(shapes, page, Walk)), page))
                 {
                     Walk(shapes, page);
                 }

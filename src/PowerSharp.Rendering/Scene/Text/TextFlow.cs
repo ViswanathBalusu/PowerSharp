@@ -2,7 +2,6 @@
 
 using System;
 using PowerSharp.Graphics.Building;
-using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -12,7 +11,6 @@ namespace PowerSharp.Rendering.Scene;
 /// </summary>
 internal sealed class TextFlow : IDisposable
 {
-    private readonly ElementContext _element;
     private readonly DisplayListBuilder _builder;
     private readonly TextElementMarkers? _markers;
     private readonly TextStructureTagger? _tags;
@@ -22,12 +20,14 @@ internal sealed class TextFlow : IDisposable
 
     internal TextFlow(ElementContext element, SceneText text)
     {
-        _element = element;
         _builder = element.Builder;
         _markers = TextElementMarkers.Of(text.Body, element.Page.Options);
         _tags = TextStructureTagger.Of(element, text);
         _depth = _builder.ScopeDepth;
     }
+
+    /// <summary>Gets the markers when a line is drawn run by run or in finer parts, or <see langword="null"/>.</summary>
+    internal TextElementMarkers? UnitMarkers => _markers is { Units: not null } ? _markers : null;
 
     private bool AwaitsLabel => _tags is { AwaitsLabel: true };
 
@@ -82,34 +82,6 @@ internal sealed class TextFlow : IDisposable
             _tags!.OpenBody();
             OpenMarker();
         }
-    }
-
-    /// <summary>Draws glyphs in the marker of their run.</summary>
-    internal void EmitGlyphs(PositionedGlyphRun run, in TextLineFrame line)
-    {
-        if (_markers is not { MarksRuns: true })
-        {
-            GlyphRunEmitter.Emit(run, line);
-            return;
-        }
-
-        foreach ((PositionedGlyphRun piece, int unit) in _markers.Split(run))
-        {
-            using var scope = EmissionScope.OpenElement(_builder, _markers.GetRun(run.ParagraphIndex, unit));
-            GlyphRunEmitter.Emit(piece, line);
-        }
-    }
-
-    /// <summary>Draws an inline object in its marker.</summary>
-    internal void EmitObject(PositionedInlineObject placed, in TextLineFrame line)
-    {
-        using var scope = EmissionScope.Open(_builder);
-        if (_markers is { MarksRuns: true } && TextElementMarkers.GetEquation(_element.Page.TextInputs.ObjectSources[placed.ObjectId].Item) is { } reference)
-        {
-            _builder.BeginElement(reference);
-        }
-
-        InlineMathEmitter.Emit(placed, line);
     }
 
     /// <inheritdoc/>

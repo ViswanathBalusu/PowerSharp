@@ -296,7 +296,7 @@ public sealed record EmfDeckExportResult(ExportSummary Summary, IReadOnlyList<st
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-SVG-080 | A `Link` command MUST become an `<a>` element (`xlink:href` or `href`) wrapping a copy of the region path with `fill="#000"`, `fill-opacity="0"` and `pointer-events="all"`. | P1 | M3 | U |
+| FR-SVG-080 | A `Link` command MUST become an `<a>` element (`xlink:href` or `href`) wrapping a copy of the region path with `fill="#000"`, `fill-opacity="0"` and `pointer-events="all"`. The SVG export writes the links of a page above its drawing, in the order of the display list; a page inside another export's document has none. | P1 | M3 | U |
 | FR-SVG-081 | `javascript:`, `vbscript:` and `data:` targets MUST be dropped with `PS2907` (warning) in every configuration; e-mail targets MUST become `mailto:` URIs; other URIs MUST be written percent-encoded. | P1 | M3 | U |
 | FR-SVG-082 | In deck exports, slide targets and the named actions NextPage, PreviousPage, FirstPage and LastPage MUST resolve statically to the target page's file name (relative, or through `ResourceUrl`); in single-slide exports, slide targets, those actions and EndShow MUST be dropped with `PS2908` (info). | P1 | M3 | U |
 | FR-SVG-083 | Enhancement: with `Accessibility`, the root MUST carry `role="graphics-document"`, `aria-roledescription="slide"` and `aria-labelledby` pointing at a `<title>` holding the slide title (or the fallback title of [27](27-pdf-export.md) FR-PDF-250). | P1 | M3 | U |
@@ -468,7 +468,7 @@ The factors are those of the raster backend ([25](25-raster-rendering.md) §6.7)
 |---|---|---|---|---|
 | RR-SVG-001 | SVG pages of the visual corpus rendered at 150 DPI in Chromium, Firefox and WebKit MUST reach SSIM ≥ 0.97 (median) and ≥ 0.93 (p05) in Text mode and ≥ 0.98 (median) in Outlines mode against the managed rasterizer. | P1 | M3 | V |
 | RR-SVG-002 | Gradients MUST match display-list colors within 2/255 per channel, and inserted-stop approximations within 1/255 of linear-light interpolation. | P1 | M3 | V |
-| RR-SVG-003 | Each filter-based effect kind MUST reach SSIM ≥ 0.97 over the effect region against the raster backend in every browser of the set; an effect kind that does not MUST be routed to raster islands. | P1 | M3 | V |
+| RR-SVG-003 | Each filter-based effect kind MUST reach SSIM ≥ 0.97 over the effect region against the raster backend in every browser of the set; an effect kind that does not MUST be routed to raster islands. A glow with a radius below 9 pt MUST be a raster island: browsers round the radius of `feMorphology` to pixels (measured at two pixels and at 4/3 pixels per point, Chrome, Edge and Firefox). | P1 | M3 | V |
 | RR-SVG-004 | Alpha and luminosity masks MUST match the display-list mask values within 2/255. | P1 | M3 | V |
 | RR-SVG-005 | In Text mode, glyph origins MUST lie within 0.5 px at 96 DPI of the display-list positions in every browser of the set. | P1 | M3 | V |
 | RR-SVG-006 | Hairlines MUST render one CSS pixel wide at any zoom (except in the `Simple` preset). | P1 | M3 | V |

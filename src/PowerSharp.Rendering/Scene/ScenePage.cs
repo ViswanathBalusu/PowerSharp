@@ -23,8 +23,8 @@ public sealed class ScenePage
     /// <summary>Gets the drawing commands of the page, in points.</summary>
     public DisplayList DisplayList { get; }
 
-    // The click regions of the page, which the display list does not carry yet.
-    internal IReadOnlyList<SceneLinkArea> Links { get; init; } = [];
+    // The hyperlinks that the display list has no link for, which an export reports in its own way.
+    internal IReadOnlyList<DroppedLink> DroppedLinks { get; init; } = [];
 
     /// <summary>Gets where the elements of the page are.</summary>
     public SceneMetrics Metrics { get; }

@@ -983,7 +983,7 @@ public sealed class OperationEngine
             string stage = "validated";
             try
             {
-                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources, Layout = _options.Layout };
+                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources, Layout = _options.Layout, IsAtomic = _options.Atomic };
                 if (operation.As is { } alias && aliases.Declare(alias, k) is { } aliasError)
                 {
                     validation.Add(aliasError);
@@ -1009,7 +1009,7 @@ public sealed class OperationEngine
                 }
 
                 stage = "applied";
-                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress) { Recorder = _recorder, IsDryRun = _options.DryRun, Layout = _options.Layout };
+                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress) { Recorder = _recorder, IsDryRun = _options.DryRun, Layout = _options.Layout, Resources = _options.Resources };
                 descriptor.Apply(operation, applied);
 
                 // The scope ends here: what it still holds is released, and the final report of the operation is the one of the batch.

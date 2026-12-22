@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1173 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1174 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -205,7 +205,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1406](../../reference/codes.md#ps1406) | warning | Image could not be decoded at render time; placeholder drawn. | _not written yet_ |
 | [PS1407](../../reference/codes.md#ps1407) | info | ICC profile invalid or unsupported; treated as sRGB. | _not written yet_ |
 | [PS1408](../../reference/codes.md#ps1408) | warning | Malformed metafile record skipped. | _not written yet_ |
-| [PS1409](../../reference/codes.md#ps1409) | info | Unsupported metafile feature approximated or skipped (ROP, flood fill, compositing mode, effects). | _not written yet_ |
+| [PS1409](../../reference/codes.md#ps1409) | info | Unsupported metafile feature approximated or skipped: {feature}. | _not written yet_ |
 | [PS1410](../../reference/codes.md#ps1410) | info | Unsupported SVG feature ignored (filter primitive, foreignObject, missing namespace, SVG 2 feature). | _not written yet_ |
 | [PS1411](../../reference/codes.md#ps1411) | warning | SVG reference cycle or self-reference. | _not written yet_ |
 | [PS1412](../../reference/codes.md#ps1412) | info | External resource blocked (no resolver, policy denial, linked ICC profile). | _not written yet_ |
@@ -282,6 +282,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1814](../../reference/codes.md#ps1814) | warning | Animation targets of deleted or converted diagram elements were removed. | _not written yet_ |
 | [PS1815](../../reference/codes.md#ps1815) | info | A diagram part shared by several frames was split into per-frame copies. | _not written yet_ |
 | [PS1816](../../reference/codes.md#ps1816) | warning | Edits to the SmartArt diagram {frame} could not be written: {reason}. | Change the points of the data model (nodes, text, formats) instead of the shapes of the cached drawing, which a save leaves out after the data model was edited. The placeholder frame names the slide and the shape of the diagram; reason says what was not written. Reported once per diagram. |
+| [PS1817](../../reference/codes.md#ps1817) | error | The SmartArt library entry {entry} has no definition in this build. | Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own. |
 | [PS1901](../../reference/codes.md#ps1901) | warning | Unknown OMML element or attribute preserved. | _not written yet_ |
 | [PS1902](../../reference/codes.md#ps1902) | info | a14:m read without the shape-level mc:AlternateContent; the wrapper is added on save. | _not written yet_ |
 | [PS1903](../../reference/codes.md#ps1903) | info | Fallback picture regenerated because the math changed. | _not written yet_ |

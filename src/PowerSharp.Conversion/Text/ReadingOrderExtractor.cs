@@ -17,7 +17,7 @@ internal static class ReadingOrderExtractor
     // Row bands are floor(top / (0.02 × height)), computed exactly as floor(top × 50 / height).
     private const long BandsPerHeight = 50;
 
-    internal static string ExtractShapeText(Slide slide, TraversalSources sources)
+    internal static string ExtractShapeText(Slide slide, TextExtractionOptions options, TraversalSources sources)
     {
         Presentation presentation = slide.Presentation!;
         long height = presentation.SlideSize.Height.Emu;
@@ -25,7 +25,7 @@ internal static class ReadingOrderExtractor
         var items = new List<Item>();
         foreach (ShapeItem item in PresentationTraversal.Shapes(slide))
         {
-            if (sources.ParagraphsOf(item.Shape) is not { } paragraphs || DocumentOrderExtractor.GetShapeText(paragraphs) is not { } text)
+            if (DocumentOrderExtractor.GetShapeText(item.Shape, options, sources) is not { } text)
             {
                 continue;
             }

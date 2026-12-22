@@ -52,6 +52,9 @@ internal sealed class ElementContext
     /// <summary>Gets or sets what the parts of the element do for the structure of the page; the structure tagger sets it.</summary>
     internal ElementStructure Structure { get; set; }
 
+    /// <summary>Gets the place of the first structure element of the shape in the reading order, or <see langword="null"/> for the drawing order.</summary>
+    internal int? ReadingIndex => Page.ReadingOrder.Find(Shape);
+
     /// <summary>Gets the text that the shape shows: its own, or the prompt text of an empty placeholder (FR-SCN-044).</summary>
     internal TextBody? TextBody => PlaceholderFilter.GetShownText(Shape, Page);
 

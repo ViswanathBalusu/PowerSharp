@@ -13,6 +13,8 @@ namespace PowerSharp.Rendering.Scene;
 /// <remarks>The model is not copied. A page is valid only while <see cref="IsStale"/> is <see langword="false"/>, and code that builds pages only reads the model (FR-SCN-007).</remarks>
 internal sealed class SessionSnapshot
 {
+    private readonly bool _isForSlideImages;
+
     internal SessionSnapshot(Presentation presentation, RenderOptions options, IFontProvider fonts)
     {
         Presentation = presentation;
@@ -29,6 +31,7 @@ internal sealed class SessionSnapshot
         Options = options;
         Fonts = session.Fonts;
         Reporter = session.Reporter;
+        _isForSlideImages = true;
     }
 
     internal Presentation Presentation { get; }
@@ -40,6 +43,12 @@ internal sealed class SessionSnapshot
     internal SessionSnapshot ForSlideImages => field ??= new SessionSnapshot(
         this,
         Options with { PageLayout = SlidePageLayout.Default, Overlay = null, Structure = StructureMode.None });
+
+    /// <summary>
+    /// Gets a value indicating whether the page of a slide is kept for the notes pages and handouts of the session, because it is what they show. A session whose pages
+    /// are slides does not need it twice.
+    /// </summary>
+    internal bool KeepsSlides => _isForSlideImages || Options is { PageLayout: not SlidePageLayout, Overlay: null, Structure: StructureMode.None };
 
     /// <summary>Gets the version that was captured.</summary>
     internal long Version { get; }

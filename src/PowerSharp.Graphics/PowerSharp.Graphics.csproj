@@ -15,6 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- T24.13.03: the scene changes the colors of what it records. -->
+    <InternalsVisibleTo Include="PowerSharp.Rendering" />
     <!-- T25.21.01, T25.21.02: the raster tests compare with the reference evaluators of S03.14. -->
     <InternalsVisibleTo Include="PowerSharp.Rendering.Tests" />
     <!-- The image paints of the PDF export place their tiles as the reference evaluators do. -->

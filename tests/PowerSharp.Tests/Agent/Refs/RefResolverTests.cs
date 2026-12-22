@@ -188,7 +188,6 @@ public sealed class RefResolverTests
 
     [TestMethod]
     [DataRow("section:3")]
-    [DataRow("image:1a2b3c4d")]
     [DataRow("theme:Office")]
     public void ScopesWithoutAModel_AreNotSupported(string text)
     {
@@ -494,7 +493,7 @@ public sealed class RefResolverTests
             new[]
             {
                 RefStepKind.Shape, RefStepKind.Cell, RefStepKind.Text, RefStepKind.Paragraph, RefStepKind.Run, RefStepKind.Math, RefStepKind.Comment,
-                RefStepKind.Timing, RefStepKind.Node,
+                RefStepKind.Timing, RefStepKind.Node, RefStepKind.Node, RefStepKind.Text,
             },
             kinds);
     }

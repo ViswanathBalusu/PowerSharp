@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/cropImage/1.0/cropImage.schema.json",
+  "title": "cropImage",
+  "description": "The Pictures operation cropImage: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "cropImage",
+      "target": "slide:256/shape:2",
+      "aspectRatio": "1:1",
+      "shape": "ellipse"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "cropImage",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "crop": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "left": {
+          "type": "number",
+          "description": "A fraction of the image, from -1 to under 1."
+        },
+        "top": {
+          "type": "number",
+          "description": "A fraction of the image, from -1 to under 1."
+        },
+        "right": {
+          "type": "number",
+          "description": "A fraction of the image, from -1 to under 1."
+        },
+        "bottom": {
+          "type": "number",
+          "description": "A fraction of the image, from -1 to under 1."
+        }
+      },
+      "additionalProperties": false
+    },
+    "mode": {
+      "enum": [
+        "fill",
+        "fit",
+        "reset",
+        null
+      ]
+    },
+    "aspectRatio": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/aspectRatio"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "shape": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "focalPoint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/focalPoint"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deleteCroppedAreas": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "overrideLocks": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ],
+  "$defs": {
+    "aspectRatio": {
+      "description": "Width over height from 0.05 to 20, as a number or W:H.",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "focalPoint": {
+      "description": "A point of the image with x and y from 0 to 1, or auto.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "const": "auto"
+        }
+      ]
+    }
+  }
+}

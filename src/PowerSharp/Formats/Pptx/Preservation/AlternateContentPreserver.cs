@@ -1058,6 +1058,21 @@ internal sealed class AlternateContentSave
         return Contains(_coveredPayloads, payload);
     }
 
+    /// <summary>Leaves a payload out of the save, with everything in its block: its owner writes other markup in its place. It comes before <see cref="Plan"/>.</summary>
+    /// <param name="payload">The payload.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="payload"/> is <see langword="null"/>.</exception>
+    public void Skip(PreservedPayload payload)
+    {
+        ArgumentNullException.ThrowIfNull(payload);
+        _insideRecorded.Add(payload);
+        _coveredPayloads.Add(payload);
+        if (_layout.TryGetBlock(payload, out AlternateContentBlock? block))
+        {
+            Cover(block!, _insideRecorded, nodes: null);
+            Cover(block!, _coveredPayloads, nodes: null);
+        }
+    }
+
     /// <summary>
     /// Plans with the payload emitter the payloads of a node that the save writes: not those inside a block written as recorded, whose text holds them, and
     /// not the payload of a block that is regenerated, written by its owner or dropped.

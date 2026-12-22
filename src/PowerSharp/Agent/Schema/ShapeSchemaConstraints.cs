@@ -140,6 +140,11 @@ internal static class ShapeSchemaConstraints
             new(typeof(ConnectorEndJson), "site", """{ "type": [ "integer", "string", "null" ], "pattern": "^auto$", "minimum": 0, "description": "A connection site index, or auto." }"""),
             Example(typeof(RerouteConnectorOperation), """{ "op": "rerouteConnector", "targets": [ "slide:256/shape:4" ] }"""),
             new(typeof(RerouteConnectorOperation), "targets", """{ "minItems": 1, "description": "Refs of connectors." }"""),
+            Example(typeof(SetAltTextOperation), """{ "op": "setAltText", "target": "slide:256/shape:2", "altText": "Line chart: revenue grew from 2 to 5 million euros in 2026." }"""),
+            new(typeof(SetAltTextOperation), "altText", """{ "maxLength": 4000, "description": "What the shape shows, for people who cannot see it; null removes the text." }"""),
+            new(typeof(SetAltTextOperation), "title", """{ "maxLength": 255, "description": "A title of the text; an empty one removes it." }"""),
+            Example(typeof(SetDecorativeOperation), """{ "op": "setDecorative", "target": "slide:256/shape:2", "decorative": true }"""),
+            new(typeof(SetDecorativeOperation), "clearAltText", """{ "description": "Whether decorative true removes the alternative text; true by default." }"""),
         ];
 
         return SchemaConstraints.Create([.. core.Definitions, .. definitions], [.. core.Constraints, .. constraints]);

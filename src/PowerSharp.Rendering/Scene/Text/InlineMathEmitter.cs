@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Equations;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Equations.Layout;
@@ -59,7 +60,7 @@ internal static class InlineMathEmitter
             return known;
         }
 
-        bool tagged = MathStructureTags.Begin(element, item);
+        bool tagged = MathStructureTags.Begin(element, item, PathTransform.Transform(LinkRegionEmitter.GetPath([placed.Bounds]), line.ToPage).Bounds);
         using (element.Builder.Transform(local))
         {
             SceneContext.Render(element, renderer, item, new MathSceneInput(box, frame, placed, source.Style, Resolve));

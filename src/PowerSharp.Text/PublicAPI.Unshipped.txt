@@ -1594,3 +1594,22 @@ PowerSharp.Text.Fonts.FontFace.GetColorPalette() -> System.ReadOnlyMemory<PowerS
 override PowerSharp.Text.Fonts.ThemeScriptMap.Equals(object? obj) -> bool
 override PowerSharp.Text.Fonts.ThemeScriptMap.GetHashCode() -> int
 PowerSharp.Text.Fonts.FontFace.GetSvgGlyphDocument(ushort glyphId) -> System.ReadOnlyMemory<byte>?
+PowerSharp.Text.Layout.TextClusterBox
+PowerSharp.Text.Layout.TextClusterBox.TextClusterBox() -> void
+PowerSharp.Text.Layout.TextClusterBox.TextClusterBox(int Start, int Length, float Left, float Right) -> void
+PowerSharp.Text.Layout.TextClusterBox.Deconstruct(out int Start, out int Length, out float Left, out float Right) -> void
+PowerSharp.Text.Layout.TextClusterBox.Equals(PowerSharp.Text.Layout.TextClusterBox other) -> bool
+PowerSharp.Text.Layout.TextClusterBox.Start.get -> int
+PowerSharp.Text.Layout.TextClusterBox.Start.init -> void
+PowerSharp.Text.Layout.TextClusterBox.Length.get -> int
+PowerSharp.Text.Layout.TextClusterBox.Length.init -> void
+PowerSharp.Text.Layout.TextClusterBox.Left.get -> float
+PowerSharp.Text.Layout.TextClusterBox.Left.init -> void
+PowerSharp.Text.Layout.TextClusterBox.Right.get -> float
+PowerSharp.Text.Layout.TextClusterBox.Right.init -> void
+~override PowerSharp.Text.Layout.TextClusterBox.Equals(object obj) -> bool
+override PowerSharp.Text.Layout.TextClusterBox.GetHashCode() -> int
+~override PowerSharp.Text.Layout.TextClusterBox.ToString() -> string
+static PowerSharp.Text.Layout.TextClusterBox.operator !=(PowerSharp.Text.Layout.TextClusterBox left, PowerSharp.Text.Layout.TextClusterBox right) -> bool
+static PowerSharp.Text.Layout.TextClusterBox.operator ==(PowerSharp.Text.Layout.TextClusterBox left, PowerSharp.Text.Layout.TextClusterBox right) -> bool
+PowerSharp.Text.Layout.TextLayout.GetClusterBoxes(int line) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.TextClusterBox>!

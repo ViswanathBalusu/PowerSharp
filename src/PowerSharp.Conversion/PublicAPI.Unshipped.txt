@@ -235,3 +235,5 @@ static PowerSharp.Conversion.ShapePathConversions.ToPathGeometry(PowerSharp.Shap
 static PowerSharp.Conversion.ShapePathConversions.ToPathGeometry(PowerSharp.Shapes.Geometry.GeometryPath! path, PowerSharp.Primitives.Geometry.Rect2D frame) -> PowerSharp.Graphics.Paths.Path!
 static PowerSharp.Conversion.TextBodyQuery.operator !=(PowerSharp.Conversion.TextBodyQuery? left, PowerSharp.Conversion.TextBodyQuery? right) -> bool
 static PowerSharp.Conversion.TextBodyQuery.operator ==(PowerSharp.Conversion.TextBodyQuery? left, PowerSharp.Conversion.TextBodyQuery? right) -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeHiddenSmartArtNodes.get -> bool
+PowerSharp.Conversion.TextExtractionOptions.IncludeHiddenSmartArtNodes.init -> void

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
+using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Imaging;
@@ -22,6 +23,8 @@ internal sealed record PageReport(DiagnosticDescriptor Descriptor, string Subjec
 internal sealed class PageBuildState
 {
     private readonly HashSet<(DiagnosticDescriptor Descriptor, string Subject)> _reported = [];
+    private readonly Dictionary<ColorTone, Dictionary<VectorImage, SubListId>> _vectorImages = [];
+    private readonly Dictionary<ColorTone, Dictionary<ColorGlyphContent, SubListId>> _colorGlyphs = [];
 
     internal PageBuildState(PageBuildRequest request, SceneComponents components, DisplayListBuilder builder, CancellationToken ct)
     {
@@ -30,6 +33,11 @@ internal sealed class PageBuildState
         Builder = builder;
         CancellationToken = ct;
         PageElement = request.Page.Source.ToString();
+        if (Options.ColorMode != OutputColorMode.Color)
+        {
+            builder.ColorFilter = new ColorModeFilter(Options.ColorMode);
+        }
+
         Budget = new SceneBudget(this, request.Snapshot.Options.Limits);
     }
 
@@ -61,10 +69,30 @@ internal sealed class PageBuildState
     internal Dictionary<PatternTileKey, SubListId> PatternTiles { get; } = [];
 
     /// <summary>Gets the vector images that the display list of the page has.</summary>
-    internal Dictionary<VectorImage, SubListId> VectorImages { get; } = new(ReferenceEqualityComparer.Instance);
+    internal Dictionary<VectorImage, SubListId> VectorImages => ForTone(_vectorImages);
+
+    /// <summary>Imports a picture made of drawing commands, in the colors that the current shape has pictures in.</summary>
+    internal SubListId ImportPicture(DisplayList content)
+    {
+        return Builder.ImportRecolored(content, ToneFilter.Of(ColorModeFilter.Of(Builder)?.PictureTone));
+    }
+
+    // The same content can be on a page in several tones.
+    private Dictionary<T, SubListId> ForTone<T>(Dictionary<ColorTone, Dictionary<T, SubListId>> tones)
+        where T : class
+    {
+        ColorTone tone = ColorModeFilter.Of(Builder)?.PictureTone ?? ColorTone.Color;
+        if (!tones.TryGetValue(tone, out Dictionary<T, SubListId>? images))
+        {
+            tones.Add(tone, images = new Dictionary<T, SubListId>(ReferenceEqualityComparer.Instance));
+        }
+
+        return images;
+    }
 
     /// <summary>Gets the color glyphs that the display list of the page has.</summary>
-    internal Dictionary<ColorGlyphContent, SubListId> ColorGlyphs { get; } = new(ReferenceEqualityComparer.Instance);
+    internal Dictionary<ColorGlyphContent, SubListId> ColorGlyphs => ForTone(_colorGlyphs);
+
 
     /// <summary>Gets what makes the input of text layout; its fields show the values of this page.</summary>
     internal TextLayoutInputBuilder TextInputs => field ??= new TextLayoutInputBuilder(Fields, MathLayouts);
@@ -75,11 +103,14 @@ internal sealed class PageBuildState
     /// <summary>Gets the texts that were drawn, in drawing order.</summary>
     internal List<SceneText> Texts { get; } = [];
 
-    /// <summary>Gets the click regions, in drawing order.</summary>
-    internal List<SceneLinkArea> LinkAreas { get; } = [];
+    /// <summary>Gets the hyperlinks that are no links of the page.</summary>
+    internal List<DroppedLink> DroppedLinks { get; } = [];
+
+    /// <summary>Gets the reading order of the structure of the page.</summary>
+    internal ReadingOrder ReadingOrder => field ??= ReadingOrder.Of(this);
 
     /// <summary>Gets where the elements of the page are; asked for when all content is drawn.</summary>
-    internal SceneMetrics Metrics => field ??= new SceneMetrics(Elements.Elements);
+    internal SceneMetrics Metrics => field ??= new SceneMetrics(Elements.Elements, Request.Page.Kind == ScenePageKind.ShapeImage ? Builder.PageSize : PageGeometry.GetSize(Request));
 
     /// <summary>
     /// Gets or sets the matrix from the slide of a notes page to the page, set when the slide is drawn (FR-SCN-280); <see langword="null"/> without a picture of the slide.

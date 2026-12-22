@@ -161,7 +161,7 @@ public sealed class NotesPageTests
     }
 
     // The commands with their resources instead of the numbers that these have in the list.
-    private static string ContentOf(DisplayList list, ReadOnlySpan<Command> commands, CommandPayloads payloads)
+    internal static string ContentOf(DisplayList list, ReadOnlySpan<Command> commands, CommandPayloads payloads)
     {
         var content = new System.Text.StringBuilder();
         foreach (Command command in commands)

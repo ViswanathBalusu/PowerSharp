@@ -289,7 +289,9 @@ public sealed class TextLayout
     public AutofitResult? Autofit { get; }                      // chosen font scale and line-spacing reduction or shape size
     public TextHitTestResult HitTest(PointF point);
     public IReadOnlyList<RectangleF> GetRangeRectangles(int paragraph, int start, int length);
+    public IReadOnlyList<TextClusterBox> GetClusterBoxes(int line);   // the places of ligatures and letters with their accents, for word and letter markers (24 §6.20)
 }
+public readonly record struct TextClusterBox(int Start, int Length, float Left, float Right);
 public sealed record LayoutColumn(int FirstLine, int LineCount, RectangleF Bounds);
 public sealed record OverflowInfo(bool Fits, float ExcessHeightPt, float ExcessWidthPt, int HiddenLineCount, int FirstHiddenParagraph, int FirstHiddenOffset, RectangleF? ClipRectangle);
 public sealed record AutofitResult(LayoutAutofitKind Kind, float FontScale, float LineSpacingReduction)

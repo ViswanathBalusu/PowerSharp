@@ -1,10 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Rendering.Raster.Output;
@@ -37,7 +39,8 @@ internal static class RasterPipeline
         try
         {
             var location = new DiagnosticLocation(PageIndex: page.Info.Index);
-            RasterSize size = RasterSizing.Resolve(page.PageSize, options, backend.Limits, budget, location);
+            RectangleF region = options.Region ?? new RectangleF(0, 0, page.PageSize.Width, page.PageSize.Height);
+            RasterSize size = RasterSizing.Resolve(region.Size, options, backend.Limits, budget, location);
             if (TiffPageEncoder.NeedsBilevel(options.Format, options.PixelFormat, options.TiffCompression))
             {
                 options = options with { PixelFormat = RasterPixelFormat.Indexed1 };
@@ -58,7 +61,7 @@ internal static class RasterPipeline
                     new RasterDrawParameters
                     {
                         Budget = budget,
-                        DeviceTransform = size.DeviceTransform,
+                        DeviceTransform = Matrix3x2.CreateTranslation(-region.X, -region.Y) * size.DeviceTransform,
                         Antialias = options.Antialias,
                         InterpolationOverride = options.InterpolationOverride,
                         SkipBackgroundArtifacts = policy.SkipBackgroundArtifacts,

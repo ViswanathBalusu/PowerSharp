@@ -6,6 +6,8 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using System.Xml.Linq;
+using PowerSharp.Formats.Pptx.Animation;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Omml;
@@ -15,6 +17,7 @@ using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging.Mce;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
@@ -304,6 +307,9 @@ internal sealed record PageReadOptions
     /// <see langword="null"/> for <see cref="CommonSlideDataMapper.DefaultCanonical"/>. The save must use the same writer.
     /// </summary>
     public PptxNodeContentWriter? Canonical { get; init; }
+
+    /// <summary>Gets what gives the audio that a relationship of the part leads to, for the sounds of the transition and the timing, or <see langword="null"/> when the caller has none.</summary>
+    public Func<string, BlobId?>? FindSound { get; init; }
 }
 
 /// <summary>What the write of a page part uses besides the page itself; every member is optional.</summary>
@@ -346,6 +352,9 @@ internal sealed record PageWriteOptions
     /// Gets what tells whether a shape differs from the shape that a block was read into (<see cref="CanonicalNodeWriter.HasContentEdits"/>), or <see langword="null"/> when the caller cannot tell.
     /// </summary>
     public Func<Shape, Shape, bool>? HasContentEdits { get; init; }
+
+    /// <summary>Gets what creates the relationship of an audio, for the sounds of the transition and the timing, or <see langword="null"/>: a new sound then cannot be written.</summary>
+    public Func<BlobId, string>? AddSound { get; init; }
 
     /// <summary>Gets the writer of <c>p:spTree</c>, or <see langword="null"/> for <see cref="ShapeTreeWriter.Default"/>.</summary>
     public PageShapeTreeWriter? ShapeTree { get; init; }
@@ -645,6 +654,7 @@ internal static class CommonSlideDataMapper
         var session = new PageWriteSession(writer, emitter, save, extensions, layout, shapeTree) { HasContentEdits = options.HasContentEdits };
 
         // Every payload of the part is planned before the root is written, as the root declares what the payloads need.
+        IReadOnlyDictionary<string, XElement> animation = PageAnimationMapper.Plan(page, schema, save, options.AddSound);
         _ = save.Plan(emitter, page);
         shapeTree.Plan(session, page.Shapes);
         BackgroundWriter.Plan(session, page.BackgroundOrNull);
@@ -709,6 +719,11 @@ internal static class CommonSlideDataMapper
             {
                 // SR-TXT-141 and SR-TXT-142: the text styles are mapped here unless a table registers another writer for them, as for the color map.
                 PageTextStyleMapper.Write(session, page, options);
+            }
+            else if (animation.TryGetValue(child, out XElement? changed))
+            {
+                // SR-ANI-140: the transition where the model has other values than the file.
+                changed.WriteTo(writer.Writer);
             }
             else if (writeRootChild is null || !writeRootChild(writer, child))
             {
@@ -1045,6 +1060,7 @@ internal static class CommonSlideDataMapper
             AlternateContentLayout blocks = _preserver.Complete(Canonical);
             _ = AlternateContentShapeReader.Apply(blocks, _context.Scope, _reader.PartName);
             _ = MathShapeWrapperReader.ReportUnwrapped(_page.Shapes, _context.Scope, _reader.PartName);
+            PageAnimationMapper.Read(_page, _schema, _options.FindSound, _context.Scope, _reader.PartName);
             RegisterHolders();
             return new PagePartLayout(
                 _reader.Mce.PartContext,

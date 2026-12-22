@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Animation;
+using PowerSharp.Formats.Pptx.Animation;
 using PowerSharp.Formatting;
 using PowerSharp.Themes;
 using PowerSharp.RichText;
@@ -98,6 +99,7 @@ internal static class PageCloner
         // The payloads of a page are anchored among its shapes, so they come after them.
         var map = new TextCloneMap(id => MapRelationship(source, copy, id));
         TextCloning.CopyPreserved(source, copy, map);
+        PageAnimationMapper.Copy(source, copy);
         if (source.BackgroundOrNull is { } sourceBackground)
         {
             TextCloning.CopyPreserved(sourceBackground, copy.Background, map);

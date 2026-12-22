@@ -40,7 +40,14 @@ internal sealed class SceneBuilder : ISceneBuilder
             return ShapeImagePageBuilder.Build(request, shape, _components, ct);
         }
 
-        DisplayListBuilder builder = CreateBuilder(request, PageGeometry.GetPageSize(request.Snapshot, request.Page), GetPageColor(_components, request));
+        return request is { Page.Kind: ScenePageKind.Slide, Slide: { } slide } && request.Snapshot.KeepsSlides
+            ? request.Caches.SharedSubLists.GetSlide(slide, request.Output, () => BuildPage(request, ct))
+            : BuildPage(request, ct);
+    }
+
+    private ScenePage BuildPage(PageBuildRequest request, CancellationToken ct)
+    {
+        DisplayListBuilder builder = CreateBuilder(request, PageGeometry.GetPageSize(request), GetPageColor(_components, request));
         var page = new PageBuildState(request, _components, builder, ct);
         _components.PageStructure?.Open(page);
         RunStage(_components.Background, static (stage, page) => stage.Emit(page), DiagnosticDescriptors.ElementEmissionFailed, "background", page);
@@ -72,7 +79,7 @@ internal sealed class SceneBuilder : ISceneBuilder
         RunStage(page.Components.Overlay, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ContributorFallback, "overlay", page);
         _ = page.Budget.IsCommandBudgetSpent();
         page.Builder.CloseScopesTo(0);
-        return new ScenePage(page.Request.Page, page.Builder.Build(), page.Metrics) { Links = page.LinkAreas };
+        return new ScenePage(page.Request.Page, page.Builder.Build(), page.Metrics) { DroppedLinks = page.DroppedLinks };
     }
 
     internal static void RunStage<T>(T? stage, Action<T, PageBuildState> run, DiagnosticDescriptor onFailure, string name, PageBuildState page)

@@ -94,6 +94,9 @@ public sealed class ApplyContext
     // An operation whose effect is outside the presentation, such as a call of a service of the host, leaves it out of a dry run.
     internal bool IsDryRun { get; init; }
 
+    // Reads what an operation takes from outside, such as the linked images.
+    internal PowerSharp.Primitives.Resources.IResourceResolver? Resources { get; init; }
+
     /// <summary>Gets the aliases that earlier operations of the batch declared and bound (FR-AIX-137), the same set the validator saw.</summary>
     public BatchAliases Aliases { get; }
 

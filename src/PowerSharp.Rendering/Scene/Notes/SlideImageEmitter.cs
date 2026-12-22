@@ -52,8 +52,10 @@ internal sealed class SlideImageEmitter : IElementPart
             return null;
         }
 
-        var request = new PageBuildRequest(page.Snapshot.ForSlideImages, page.Request.Caches, slidePage, slide);
-        DisplayList list = new SceneBuilder(page.Components).Build(request, page.CancellationToken).DisplayList;
+        var request = new PageBuildRequest(page.Snapshot.ForSlideImages, page.Request.Caches, slidePage, slide) { Output = page.Request.Output };
+        ScenePage image = new SceneBuilder(page.Components).Build(request, page.CancellationToken);
+        page.DroppedLinks.AddRange(image.DroppedLinks);
+        DisplayList list = image.DisplayList;
         DisplayListBuilder builder = page.Builder;
         PathId outline = builder.AddPath(new PathBuilder()
             .MoveTo(Vector2.Transform(Vector2.Zero, matrix))

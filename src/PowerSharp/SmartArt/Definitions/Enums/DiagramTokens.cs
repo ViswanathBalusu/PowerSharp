@@ -101,6 +101,12 @@ internal static class DiagramTokens
         return Array.AsReadOnly(Table<TEnum>.Tokens);
     }
 
+    /// <summary>Returns whether an enumeration has a token.</summary>
+    internal static bool IsKnown(Type enumeration, string token)
+    {
+        return ModelProperty.IndexOfToken(TableOf(enumeration), token) >= 0;
+    }
+
     /// <summary>Splits an <c>xsd:list</c> value at XML white space.</summary>
     internal static string[] Split(string value)
     {

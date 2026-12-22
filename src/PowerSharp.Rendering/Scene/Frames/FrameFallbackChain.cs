@@ -194,6 +194,7 @@ internal static class FrameFallbackChain
         SceneComponents components = page.Components;
         Matrix3x2 own = components.Transforms.GetShapeTransform(shape, out Primitives.Geometry.SizeF size);
         var element = new ElementContext(page, shape, frame.Ref, own * frame.Transform, size);
+        using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
         using var layer = EmissionScope.Open(page.Builder);
         if (fillAndLine)
         {

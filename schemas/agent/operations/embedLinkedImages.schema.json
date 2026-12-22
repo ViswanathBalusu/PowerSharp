@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/embedLinkedImages/1.0/embedLinkedImages.schema.json",
+  "title": "embedLinkedImages",
+  "description": "The Pictures operation embedLinkedImages: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "embedLinkedImages"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "embedLinkedImages",
+      "description": "The operation name."
+    },
+    "scope": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "keepLink": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

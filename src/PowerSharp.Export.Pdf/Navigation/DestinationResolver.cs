@@ -2,7 +2,7 @@
 
 using System.Collections.Generic;
 using PowerSharp.Export.Pdf.Writer;
-using PowerSharp.Rendering.Scene;
+using PowerSharp.Graphics.Tags;
 
 namespace PowerSharp.Export.Pdf.Navigation;
 
@@ -33,14 +33,14 @@ internal sealed class DestinationResolver
     }
 
     /// <summary>Gets the name of the PDF named action of a slide-show action, or <see langword="null"/> for the end of the show.</summary>
-    public static string? NamedAction(LinkAction action)
+    public static string? GetNamedAction(NamedAction action)
     {
         return action switch
         {
-            LinkAction.NextPage => "NextPage",
-            LinkAction.PreviousPage => "PrevPage",
-            LinkAction.FirstPage => "FirstPage",
-            LinkAction.LastPage => "LastPage",
+            NamedAction.NextPage => "NextPage",
+            NamedAction.PreviousPage => "PrevPage",
+            NamedAction.FirstPage => "FirstPage",
+            NamedAction.LastPage => "LastPage",
             _ => null,
         };
     }

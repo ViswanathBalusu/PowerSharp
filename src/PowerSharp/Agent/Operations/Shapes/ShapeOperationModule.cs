@@ -61,6 +61,12 @@ internal sealed class ShapeOperationModule : IOperationModule
         new OperationDescriptor<RerouteConnectorOperation>(
             "rerouteConnector", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.RerouteConnectorOperation,
             static () => Schema("rerouteConnector"), RerouteConnectorOperations.Validate, RerouteConnectorOperations.Apply),
+        new OperationDescriptor<SetAltTextOperation>(
+            "setAltText", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetAltTextOperation,
+            static () => Schema("setAltText"), AltTextOperations.Validate, AltTextOperations.Apply),
+        new OperationDescriptor<SetDecorativeOperation>(
+            "setDecorative", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetDecorativeOperation,
+            static () => Schema("setDecorative"), DecorativeOperations.Validate, DecorativeOperations.Apply),
     ];
 
     private static JsonElement Schema(string name)
@@ -191,4 +197,6 @@ internal sealed class DistributeDirectionConverter() : JsonStringEnumConverter<D
 [JsonSerializable(typeof(SetCustomGeometryOperation))]
 [JsonSerializable(typeof(ConnectShapesOperation))]
 [JsonSerializable(typeof(RerouteConnectorOperation))]
+[JsonSerializable(typeof(SetAltTextOperation))]
+[JsonSerializable(typeof(SetDecorativeOperation))]
 internal sealed partial class ShapeOperationJsonContext : JsonSerializerContext;

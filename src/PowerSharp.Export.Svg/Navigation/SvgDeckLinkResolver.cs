@@ -4,19 +4,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Export.Svg.Diagnostics;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Export.Svg.Navigation;
-
-/// <summary>The jumps of a slide show that a link can name.</summary>
-internal enum SvgJump
-{
-    NextPage,
-    PreviousPage,
-    FirstPage,
-    LastPage,
-    EndShow,
-}
 
 /// <summary>
 /// Gives the <c>href</c> of a link that stays inside the presentation (spec 29 FR-SVG-082): in a deck export the file of the target page, relative to the file of the page that holds the link; in a
@@ -61,15 +52,15 @@ internal sealed class SvgDeckLinkResolver
     /// <param name="current">The page that holds the link, from 0.</param>
     /// <param name="elementRef">The ref of the element that holds the link, or <see langword="null"/>.</param>
     /// <returns>The relative reference, or <see langword="null"/> for no link.</returns>
-    public string? ResolveJump(SvgJump jump, int current, string? elementRef = null)
+    public string? ResolveJump(NamedAction jump, int current, string? elementRef = null)
     {
         int target = jump switch
         {
-            SvgJump.NextPage => current + 1,
-            SvgJump.PreviousPage => current - 1,
-            SvgJump.FirstPage => 0,
-            SvgJump.LastPage => (_files?.Count ?? 0) - 1,
-            SvgJump.EndShow => -1,
+            NamedAction.NextPage => current + 1,
+            NamedAction.PreviousPage => current - 1,
+            NamedAction.FirstPage => 0,
+            NamedAction.LastPage => (_files?.Count ?? 0) - 1,
+            NamedAction.EndShow => -1,
             _ => throw new ArgumentOutOfRangeException(nameof(jump), jump, "The jump is not defined."),
         };
         return ResolvePage(target, current, elementRef);

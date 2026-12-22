@@ -12,7 +12,7 @@ using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Tests.Scene.Notes;
 
-/// <summary>Notes that are longer than their placeholder (T24.09.04, FR-SCN-283).</summary>
+/// <summary>Notes that are longer than their placeholder and are cut off there (T24.09.04, FR-SCN-283).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 public sealed class NotesOverflowTests
@@ -55,7 +55,7 @@ public sealed class NotesOverflowTests
 
         // The body of the default notes master shrinks its text.
         notes.Shapes.Shapes.OfType<AutoShape>().Single(static shape => shape.Placeholder?.Type == PlaceholderType.Body).EnsureTextBody().Properties.Autofit = new Autofit.None();
-        ScenePage page = NotesPageTests.Build(scene);
+        ScenePage page = NotesPageTests.Build(scene, options: new RenderOptions { PageLayout = new NotesPageLayout { ContinueLongNotes = false } });
         return (page, overflow, scene.Sink.Diagnostics.Count(static diagnostic => diagnostic.Code.ToString() == "PS2411"));
     }
 }

@@ -1330,9 +1330,9 @@ For non-pie families with `ResolveLabelCollisions`: process drawn labels in draw
 | Code | Severity | When |
 |---|---|---|
 | PS1701 | info | Inner plot-area iteration did not converge within `MaxLayoutIterations` |
-| PS1702 | warning | Non-positive values on a logarithmic axis were not plotted (count reported) |
+| PS1702 | warning | Non-positive values on a logarithmic axis were not plotted (`count`) |
 | PS1703 | warning | A trendline could not be computed (non-positive data for its type, too few distinct x values, singular fit) |
-| PS1704 | info | An invalid layout input was normalized: manual rectangle clamped or ignored, data-label position replaced, fixed axis bounds inconsistent |
+| PS1704 | info | An invalid layout input was normalized (`reason`): manual rectangle clamped or ignored, data-label position replaced, fixed axis bounds inconsistent |
 | PS1705 | warning | Unknown chart group or chartEx layout ID; skipped or replaced by its fallback picture |
 | PS1706 | warning | Region-map geometry unavailable; fallback picture or placeholder drawn |
 | PS1707 | warning | A rendering limit of section 8.2 truncated the chart (limit name and value reported) |

@@ -345,7 +345,7 @@ public sealed class RenderSessionTests
             _ = request.Caches.MathLayouts.GetOrCreate(
                 new MathLayoutCacheKey(request.Snapshot, 1, 12, request.Snapshot.Fonts.Version),
                 static () => new MathLayoutBox(1, 1, 0));
-            return new ScenePage(request.Page, builder.Build(), new SceneMetrics([]));
+            return new ScenePage(request.Page, builder.Build(), new SceneMetrics([], default));
         }
     }
 }

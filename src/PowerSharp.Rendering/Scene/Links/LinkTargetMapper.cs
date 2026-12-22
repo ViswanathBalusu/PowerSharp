@@ -3,59 +3,40 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using PowerSharp.AgentInterface;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Scene;
 
-/// <summary>What a link does in an output (spec 03 section 4.8).</summary>
-internal abstract record SceneLinkTarget;
-
-/// <summary>Opens a URI, kept as the document has it.</summary>
-internal sealed record UriLinkTarget(string Uri) : SceneLinkTarget;
-
-/// <summary>Jumps to a page of the output, counted from zero.</summary>
-internal sealed record PageLinkTarget(int Index) : SceneLinkTarget;
-
-/// <summary>A jump of a slide show.</summary>
-internal enum LinkAction
-{
-    NextPage,
-    PreviousPage,
-    FirstPage,
-    LastPage,
-    EndShow,
-}
-
-internal sealed record NamedLinkTarget(LinkAction Action) : SceneLinkTarget;
-
-internal sealed record EmailLinkTarget(string Address, string? Subject) : SceneLinkTarget;
-
 /// <summary>The result of mapping a hyperlink: a target, or nothing, with the diagnostic to report if something was dropped.</summary>
-internal readonly record struct LinkMapping(SceneLinkTarget? Target, DiagnosticDescriptor? Dropped = null);
+internal readonly record struct MappedLink(LinkTarget? Target, DiagnosticDescriptor? Dropped = null);
+
+/// <summary>A hyperlink of a page that has no region in the display list, with the diagnostic that says why.</summary>
+internal sealed record DroppedLink(Hyperlink Hyperlink, DiagnosticDescriptor Reason);
 
 /// <summary>
 /// Maps click hyperlinks of the model to link targets (spec 24 section 6.16, FR-SCN-400 to FR-SCN-402). Hover hyperlinks are never mapped;
-/// tooltips and sounds do not change a target.
+/// sounds do not change a target, and a tooltip becomes its screen tip.
 /// </summary>
 internal static class LinkTargetMapper
 {
     private const string MailScheme = "mailto:";
 
     /// <summary>Maps the click hyperlink of a shape.</summary>
-    internal static LinkMapping MapClick(Shape shape, IReadOnlyList<PageRef> pages, bool allowScriptLinks)
+    internal static MappedLink MapClick(Shape shape, OutputPages pages, bool allowScriptLinks)
     {
-        return shape.ClickAction is { } link ? Map(link, pages, allowScriptLinks) : default;
+        return shape.ClickAction is { } link ? MapLink(link, pages, allowScriptLinks) : default;
     }
 
     /// <summary>Maps the click hyperlink of a shape or run and reports what is dropped (PS2406, PS2407).</summary>
-    internal static SceneLinkTarget? Resolve(Hyperlink link, IReadOnlyList<PageRef> pages, PageBuildState page, string elementRef)
+    internal static LinkTarget? Resolve(Hyperlink link, PageBuildState page, string elementRef)
     {
-        LinkMapping mapping = Map(link, pages, page.Options.AllowScriptLinks);
+        MappedLink mapping = MapLink(link, page.Request.Output, page.Options.AllowScriptLinks);
         if (mapping.Dropped is { } descriptor)
         {
+            page.DroppedLinks.Add(new DroppedLink(link, descriptor));
             page.ReportOnce(descriptor, elementRef, elementRef);
         }
 
@@ -64,57 +45,49 @@ internal static class LinkTargetMapper
 
     /// <summary>Maps a hyperlink.</summary>
     /// <param name="link">The hyperlink.</param>
-    /// <param name="pages">The pages of the output, in output order.</param>
+    /// <param name="pages">The pages of the output.</param>
     /// <param name="allowScriptLinks">Whether <c>javascript:</c> URIs are kept.</param>
-    internal static LinkMapping Map(Hyperlink link, IReadOnlyList<PageRef> pages, bool allowScriptLinks)
+    internal static MappedLink MapLink(Hyperlink link, OutputPages pages, bool allowScriptLinks)
     {
         ArgumentNullException.ThrowIfNull(link);
         ArgumentNullException.ThrowIfNull(pages);
+        string? tip = link.Tooltip;
         return link.ActionType switch
         {
-            HyperlinkActionType.Url => MapUrl(link.Url, allowScriptLinks),
-            HyperlinkActionType.OpenFile or HyperlinkActionType.OpenPresentation => MapUrl(link.Path, allowScriptLinks),
-            HyperlinkActionType.Slide => MapSlide(link.TargetSlide, pages),
-            HyperlinkActionType.NextSlide => Named(LinkAction.NextPage),
-            HyperlinkActionType.PreviousSlide or HyperlinkActionType.LastViewedSlide => Named(LinkAction.PreviousPage),
-            HyperlinkActionType.FirstSlide => Named(LinkAction.FirstPage),
-            HyperlinkActionType.LastSlide => Named(LinkAction.LastPage),
-            HyperlinkActionType.EndShow => Named(LinkAction.EndShow),
+            HyperlinkActionType.Url => MapUrl(link.Url, tip, allowScriptLinks),
+            HyperlinkActionType.OpenFile or HyperlinkActionType.OpenPresentation => MapUrl(link.Path, tip, allowScriptLinks),
+            HyperlinkActionType.Slide => MapSlide(link.TargetSlide, tip, pages),
+            HyperlinkActionType.NextSlide => Named(NamedAction.NextPage, tip),
+            HyperlinkActionType.PreviousSlide or HyperlinkActionType.LastViewedSlide => Named(NamedAction.PreviousPage, tip),
+            HyperlinkActionType.FirstSlide => Named(NamedAction.FirstPage, tip),
+            HyperlinkActionType.LastSlide => Named(NamedAction.LastPage, tip),
+            HyperlinkActionType.EndShow => Named(NamedAction.EndShow, tip),
             HyperlinkActionType.Program or HyperlinkActionType.Macro or HyperlinkActionType.OleVerb => Unsafe(),
 
             // An action that is not known is never run; without an action the target of the relationship is an ordinary one.
-            HyperlinkActionType.Unknown => link.RawAction is null ? MapUrl(link.RawTarget, allowScriptLinks) : Unsafe(),
+            HyperlinkActionType.Unknown => link.RawAction is null ? MapUrl(link.RawTarget, tip, allowScriptLinks) : Unsafe(),
             _ => default,
         };
     }
 
-    private static LinkMapping Named(LinkAction action)
+    private static MappedLink Named(NamedAction action, string? tip)
     {
-        return new LinkMapping(new NamedLinkTarget(action));
+        return new MappedLink(LinkTarget.ToAction(action, tip));
     }
 
-    private static LinkMapping Unsafe()
+    private static MappedLink Unsafe()
     {
-        return new LinkMapping(null, DiagnosticDescriptors.UnsafeLinkDropped);
+        return new MappedLink(null, DiagnosticDescriptors.UnsafeLinkDropped);
     }
 
-    private static LinkMapping MapSlide(Slide? slide, IReadOnlyList<PageRef> pages)
+    private static MappedLink MapSlide(Slide? slide, string? tip, OutputPages pages)
     {
-        if (slide is not null && ElementRef.TryOf(slide, out ElementRef? reference))
-        {
-            for (int i = 0; i < pages.Count; i++)
-            {
-                if (pages[i].Kind == ScenePageKind.Slide && reference.Equals(pages[i].Source))
-                {
-                    return new LinkMapping(new PageLinkTarget(i));
-                }
-            }
-        }
-
-        return new LinkMapping(null, DiagnosticDescriptors.LinkTargetExcluded);
+        return slide is not null && pages.TryFind(slide, out int page)
+            ? new MappedLink(LinkTarget.ToPage(page, tip))
+            : new MappedLink(null, DiagnosticDescriptors.LinkTargetExcluded);
     }
 
-    private static LinkMapping MapUrl(string? url, bool allowScriptLinks)
+    private static MappedLink MapUrl(string? url, string? tip, bool allowScriptLinks)
     {
         if (string.IsNullOrEmpty(url))
         {
@@ -123,12 +96,12 @@ internal static class LinkTargetMapper
 
         if (HyperlinkUrl.HasUnsafeScheme(url))
         {
-            return allowScriptLinks && IsScript(url) ? new LinkMapping(new UriLinkTarget(url)) : Unsafe();
+            return allowScriptLinks && IsScript(url) ? new MappedLink(LinkTarget.ToUri(url, tip)) : Unsafe();
         }
 
         if (!url.StartsWith(MailScheme, StringComparison.OrdinalIgnoreCase))
         {
-            return new LinkMapping(new UriLinkTarget(url));
+            return new MappedLink(LinkTarget.ToUri(url, tip));
         }
 
         string rest = url[MailScheme.Length..];
@@ -140,7 +113,7 @@ internal static class LinkTargetMapper
                 .Where(static part => part.StartsWith("subject=", StringComparison.OrdinalIgnoreCase))
                 .Select(static part => System.Uri.UnescapeDataString(part["subject=".Length..]))
                 .FirstOrDefault();
-        return new LinkMapping(new EmailLinkTarget(address, subject));
+        return new MappedLink(LinkTarget.ToEmail(address, subject, tip));
     }
 
     // Only javascript: can be allowed; the other unsafe schemes are always dropped. Browsers skip blanks and controls inside a scheme.

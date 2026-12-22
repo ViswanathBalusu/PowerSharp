@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <!-- The mark map of images for vision models is a contract of the rendering project (T38.05.05). -->
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
   </ItemGroup>
 
   <ItemGroup>

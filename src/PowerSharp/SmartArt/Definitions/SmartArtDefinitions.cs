@@ -34,6 +34,45 @@ internal sealed class SmartArtDefinitions(Func<LayoutDefinition?> readLayout, Fu
 
     /// <summary>Reads what was not read yet, for a copy, which can outlive the package of the original.</summary>
     /// <returns>This object, which the copy shares.</returns>
+    // Which definitions were given by a change, so that a save writes their parts again.
+    public bool IsLayoutReplaced { get; private init; }
+
+    public bool IsQuickStyleReplaced { get; private init; }
+
+    public bool IsColorsReplaced { get; private init; }
+
+    public static SmartArtDefinitions None { get; } = new(static () => null, static () => null, static () => null);
+
+    public SmartArtDefinitions WithLayout(LayoutDefinition layout)
+    {
+        return new SmartArtDefinitions(() => layout, () => QuickStyle, () => Colors)
+        {
+            IsLayoutReplaced = true,
+            IsQuickStyleReplaced = IsQuickStyleReplaced,
+            IsColorsReplaced = IsColorsReplaced,
+        };
+    }
+
+    public SmartArtDefinitions WithQuickStyle(QuickStyleDefinition quickStyle)
+    {
+        return new SmartArtDefinitions(() => Layout, () => quickStyle, () => Colors)
+        {
+            IsLayoutReplaced = IsLayoutReplaced,
+            IsQuickStyleReplaced = true,
+            IsColorsReplaced = IsColorsReplaced,
+        };
+    }
+
+    public SmartArtDefinitions WithColors(ColorsDefinition colors)
+    {
+        return new SmartArtDefinitions(() => Layout, () => QuickStyle, () => colors)
+        {
+            IsLayoutReplaced = IsLayoutReplaced,
+            IsQuickStyleReplaced = IsQuickStyleReplaced,
+            IsColorsReplaced = true,
+        };
+    }
+
     public SmartArtDefinitions Detach()
     {
         _ = _layout.Value;

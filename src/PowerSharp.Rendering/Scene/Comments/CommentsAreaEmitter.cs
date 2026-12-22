@@ -24,7 +24,7 @@ internal sealed class CommentsAreaEmitter : IPageStage
             return;
         }
 
-        RectangleF bounds = CommentsAreaLayout.GetBounds(PageGeometry.GetSize(page.Snapshot, page.Request.Page), area.Placement, area.Options);
+        RectangleF bounds = CommentsAreaLayout.GetBounds(PageGeometry.GetSize(page.Request), area.Placement, area.Options);
         var layout = CommentsAreaLayout.Create(page, bounds, CommentCollector.Collect(slide, area.Options));
         DisplayListBuilder builder = page.Builder;
         using BuilderScope artifact = builder.Artifact(ArtifactKind.Layout);
@@ -73,14 +73,14 @@ internal sealed class CommentTextPainter
         _styles = CommentTextStyles.Create(page);
     }
 
-    /// <summary>Draws the first lines of a text whose rectangle starts at a point.</summary>
-    internal void DrawText(TextLayout text, Vector2 position, int lineCount)
+    /// <summary>Draws lines of a text whose rectangle starts at a point.</summary>
+    internal void DrawText(TextLayout text, Vector2 position, int lineCount, int firstLine = 0)
     {
         DisplayListBuilder builder = _page.Builder;
         using BuilderScope transform = builder.Transform(text.FrameTransform * Matrix3x2.CreateTranslation(position));
         foreach (PositionedGlyphRun run in text.GlyphRuns)
         {
-            if (run.LineIndex < lineCount && run.Run.GlyphCount > 0)
+            if (run.LineIndex >= firstLine && run.LineIndex < firstLine + lineCount && run.Run.GlyphCount > 0)
             {
                 builder.DrawGlyphRun(builder.AddGlyphRun(run.Run), builder.AddPaint(s_paints[run.Style.StyleKey]));
             }

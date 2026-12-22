@@ -2,7 +2,7 @@
 
 SVG export of slides and presentations (chapter 29 of the PowerSharp specification).
 
-> **Status: pre-release.** The API may still change. Not available yet: links between slides and the EMF writer.
+> **Status: pre-release.** The API may still change. Not available yet: the EMF writer. In a single-slide export, links to other slides are dropped.
 
 ## Install
 

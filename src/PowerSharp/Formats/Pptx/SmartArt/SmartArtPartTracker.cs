@@ -107,7 +107,10 @@ internal sealed class SmartArtPartTracker(
 
             SmartArtDrawing? drawing = diagram.DrawingIfRead;
             bool drawingChanged = drawing is not null && !loaded.ShapeHashes.Value.SequenceEqual(DrawingPartWriter.GetShapeHashes(drawing, _scope.Limits));
-            if (map is null && !dataChanged && !drawingChanged)
+            // Definitions that a change gave are written into their parts; the cached drawing no longer fits them.
+            SmartArtDefinitions? definitions = diagram.Definitions;
+            bool replaced = definitions is { IsLayoutReplaced: true } or { IsQuickStyleReplaced: true } or { IsColorsReplaced: true };
+            if (map is null && !dataChanged && !drawingChanged && !replaced)
             {
                 return;
             }
@@ -127,7 +130,12 @@ internal sealed class SmartArtPartTracker(
             PartName? drawingPart = drawingId is not null && page.GetById(drawingId) is { } relationship && relationship.Type == s_drawingType && relationship.ResolvedTarget is { } found && parts.Contains(found)
                 ? found
                 : null;
-            if (dataChanged && diagram.DrawingState != SmartArtDrawingState.Fresh)
+            if (replaced)
+            {
+                WriteDefinitions(frame, definitions!, loaded, Map);
+            }
+
+            if ((dataChanged || replaced) && diagram.DrawingState != SmartArtDrawingState.Fresh)
             {
                 owner._omitted++;
                 if (drawingChanged)
@@ -191,6 +199,35 @@ internal sealed class SmartArtPartTracker(
                 target.SetWritten(frame, ids);
                 owner._omitted += hasDrawing ? 0 : 1;
             }
+        }
+
+        private void WriteDefinitions(SmartArtFrame frame, SmartArtDefinitions definitions, LoadedDiagram loaded, Func<string, string> map)
+        {
+            if (definitions is { IsLayoutReplaced: true, Layout: { } layout })
+            {
+                WriteDefinition(frame, map(loaded.Ids.Layout!), writer => LayoutDefinitionWriter.Write(writer, layout));
+            }
+
+            if (definitions is { IsQuickStyleReplaced: true, QuickStyle: { } quickStyle })
+            {
+                WriteDefinition(frame, map(loaded.Ids.QuickStyle!), writer => QuickStyleDefinitionWriter.Write(writer, quickStyle));
+            }
+
+            if (definitions is { IsColorsReplaced: true, Colors: { } colors })
+            {
+                WriteDefinition(frame, map(loaded.Ids.Colors!), writer => ColorsDefinitionWriter.Write(writer, colors));
+            }
+        }
+
+        private void WriteDefinition(SmartArtFrame frame, string relationshipId, Action<PptxXmlWriter> write)
+        {
+            if (page.GetById(relationshipId) is not { TargetMode: TargetMode.Internal, ResolvedTarget: { } part } || !parts.Contains(part))
+            {
+                ReportNotWritten(_scope, page.Source?.Value ?? string.Empty, frame, "a definition part is not in the package any more");
+                return;
+            }
+
+            parts.Rewrite(owner.Xml, part, (output, _) => SmartArtFrameWriter.WritePart(_scope, part, output, write));
         }
 
         // The page has no other diagram with this drawing: a frame that shares it has a copy (SR-SMA-006).

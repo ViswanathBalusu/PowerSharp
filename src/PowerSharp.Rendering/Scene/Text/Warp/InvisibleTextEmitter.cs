@@ -22,21 +22,20 @@ internal static class InvisibleTextEmitter
                 continue;
             }
 
-            RectangleF from = GlyphRunGeometry.GetOutline(positioned.Run).Bounds;
+            RectangleF from = piece.Blank ?? GlyphRunGeometry.GetOutline(positioned.Run).Bounds;
             RectangleF to = piece.Outline.Bounds;
             float x = GetScale(from.Width, to.Width);
             float y = GetScale(from.Height, to.Height);
             using BuilderScope scope = builder.Transform(new Matrix3x2(x, 0, 0, y, to.X - (from.X * x), to.Y - (from.Y * y)));
-            if (markers is not { MarksRuns: true })
+            if (markers is not null)
             {
-                builder.DrawGlyphRun(builder.AddGlyphRun(positioned.Run));
-                continue;
+                builder.BeginElement(markers.GetParagraph(piece.Paragraph));
             }
 
-            foreach ((PositionedGlyphRun part, int unit) in markers.Split(positioned))
+            builder.DrawGlyphRun(builder.AddGlyphRun(positioned.Run));
+            if (markers is not null)
             {
-                using BuilderScope marker = builder.Element(markers.GetRun(part.ParagraphIndex, unit));
-                builder.DrawGlyphRun(builder.AddGlyphRun(part.Run));
+                builder.EndElement();
             }
         }
     }

@@ -47,6 +47,17 @@ internal static class ElementRefFactory
             return true;
         }
 
+        // A SmartArt node is a view of its data point, which is the node of the model.
+
+        if (node is PowerSharp.SmartArt.SmartArtNode smartArtNode)
+
+        {
+
+            node = smartArtNode.Point;
+
+        }
+
+
         if (node is not ModelNode start)
         {
             problem = "A " + node.GetType().Name + " is not a node of the document model, so it has no ref.";

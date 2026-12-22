@@ -880,6 +880,7 @@ internal sealed class PptxPresentationSaver
             ShapeTree = shapes.ShapeTree,
             Canonical = canonical.Write,
             HasContentEdits = canonical.HasContentEdits,
+            AddSound = audio => Animation.TransitionSoundMapping.AddRelationship(_presentation, relationships, _shapeParts, audio),
         };
         using var content = new MemoryStream();
         switch (page)

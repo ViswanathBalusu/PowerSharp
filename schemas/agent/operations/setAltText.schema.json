@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setAltText/1.0/setAltText.schema.json",
+  "title": "setAltText",
+  "description": "The Shapes operation setAltText: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setAltText",
+      "target": "slide:256/shape:2",
+      "altText": "Line chart: revenue grew from 2 to 5 million euros in 2026."
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setAltText",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "altText": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000,
+      "description": "What the shape shows, for people who cannot see it; null removes the text."
+    },
+    "title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 255,
+      "description": "A title of the text; an empty one removes it."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "altText"
+  ]
+}

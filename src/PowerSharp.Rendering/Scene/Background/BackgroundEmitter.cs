@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -29,7 +30,10 @@ internal sealed class BackgroundEmitter : IBackgroundEmitter
 
     public ColorF? GetPageColor(PageBuildRequest request)
     {
-        return GetOpaqueColor(request.Source.GetEffectiveBackground(), request.Colors) ?? s_white;
+        EffectiveBackground background = request.Source.GetEffectiveBackground();
+        return GetOpaqueColor(background, request.Colors) is { } color
+            ? ColorModeFilter.MapBackground(color, GetMode(background), request.Snapshot.Options.ColorMode)
+            : s_white;
     }
 
     public void Emit(PageBuildState page)
@@ -50,6 +54,13 @@ internal sealed class BackgroundEmitter : IBackgroundEmitter
             .LineTo(new Vector2(0, size.Height))
             .Close()
             .ToPath();
+        using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenBackground(builder, GetMode(background));
+        if (ColorModeFilter.Of(builder) is { FillsWhite: true })
+        {
+            // White over the white page.
+            return;
+        }
+
         using var scope = EmissionScope.Open(builder);
         builder.BeginArtifact(ArtifactKind.Background);
         if (HasEffects(background))
@@ -80,6 +91,11 @@ internal sealed class BackgroundEmitter : IBackgroundEmitter
 
         ColorF color = colors.Resolve(solid.Color);
         return color.A >= 1f ? color : null;
+    }
+
+    private static BlackWhiteMode? GetMode(EffectiveBackground background)
+    {
+        return background.Source.BackgroundOrNull?.BlackWhiteMode;
     }
 
     private static bool HasEffects(EffectiveBackground background)

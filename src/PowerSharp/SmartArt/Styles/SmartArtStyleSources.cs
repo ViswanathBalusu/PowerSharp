@@ -5,6 +5,8 @@ using PowerSharp.Primitives.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.Formatting;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Themes;
 
 namespace PowerSharp.SmartArt;
@@ -64,12 +66,50 @@ internal sealed class SmartArtStyleSources
 
     internal QuickStyleLabel? GetQuickStyleLabel(string? name)
     {
-        return QuickStyle is { } definition && name is not null ? Find(definition.GetLabel, name, "quick style " + definition.UniqueId) : null;
+        if (QuickStyle is not { } definition || name is null)
+        {
+            return null;
+        }
+
+        return Find(definition.GetLabel, name, "quick style " + definition.UniqueId) ?? (IsInNeither(name) ? MissingQuickStyleLabel() : null);
     }
 
     internal ColorStyleLabel? GetColorLabel(string? name)
     {
-        return Colors is { } definition && name is not null ? Find(definition.GetLabel, name, "colors " + definition.UniqueId) : null;
+        if (Colors is not { } definition || name is null)
+        {
+            return null;
+        }
+
+        return Find(definition.GetLabel, name, "colors " + definition.UniqueId) ?? (IsInNeither(name) ? s_missingColors : null);
+    }
+
+    // Whether neither definition has the label or label 0 of its family.
+    private bool IsInNeither(string name)
+    {
+        string fallback = name.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9') + "0";
+        return QuickStyle is { } quick && Colors is { } colors
+            && quick.GetLabel(name) is null && quick.GetLabel(fallback) is null
+            && colors.GetLabel(name) is null && colors.GetLabel(fallback) is null;
+    }
+
+    // What PowerPoint paints a shape whose label neither definition has (FR-SMA-117, measured in the drawings that it saved): inside and line solid black, the line and
+    // text of the references lnRef 2, fillRef 1 and the minor font in lt1. These two members are the place to change to paint such a shape otherwise.
+    private static readonly ColorStyleLabel s_missingColors = new()
+    {
+        Fill = new ColorList(ColorApplicationMethod.Repeat, HueDirection.Clockwise, [ColorSpec.FromSrgb(0, 0, 0)]),
+        Line = new ColorList(ColorApplicationMethod.Repeat, HueDirection.Clockwise, [ColorSpec.FromSrgb(0, 0, 0)]),
+    };
+
+    private static QuickStyleLabel MissingQuickStyleLabel()
+    {
+        return new QuickStyleLabel(string.Empty, Style: new ShapeStyleReference
+        {
+            Line = new StyleMatrixReference(2, null),
+            Fill = new StyleMatrixReference(1, null),
+            Effect = new StyleMatrixReference(0, null),
+            Font = new FontReference(ThemeFontCollectionIndex.Minor, ColorSpec.FromScheme(SchemeColor.Light1)),
+        });
     }
 
     // A missing label is read as the label of its family with index 0 (node3 as node0); without that one it contributes nothing. Reported once per label (FR-SMA-117).

@@ -17,5 +17,5 @@ public sealed partial class SmartArtDiagram
     public SmartArtQuickStyle? QuickStyle => SmartArtLibrary.BuiltIn.IdentifyQuickStyle(Definitions?.QuickStyle?.UniqueId ?? DocumentProperties?.QuickStyleTypeId ?? string.Empty);
 
     // PowerPoint uses the identifiers of the document point when a definition part is missing.
-    private PointPropertySet? DocumentProperties => Data.Points.FirstOrDefault(static point => point.Type == PointType.Document)?.PropertySet;
+    internal PointPropertySet? DocumentProperties => Data.Points.FirstOrDefault(static point => point.Type == PointType.Document)?.PropertySet;
 }

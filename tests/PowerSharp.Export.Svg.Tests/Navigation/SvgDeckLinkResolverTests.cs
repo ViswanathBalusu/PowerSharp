@@ -2,6 +2,7 @@
 
 using System.Linq;
 using PowerSharp.Export.Svg.Navigation;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 
@@ -19,13 +20,13 @@ public sealed class SvgDeckLinkResolverTests
         var resolver = new SvgDeckLinkResolver(s_files);
 
         Assert.AreEqual("slide-3.svg", resolver.ResolvePage(2, 0));
-        Assert.AreEqual("slide-3.svg", resolver.ResolveJump(SvgJump.NextPage, 1));
-        Assert.AreEqual("slide-1.svg", resolver.ResolveJump(SvgJump.PreviousPage, 1));
-        Assert.AreEqual("slide-1.svg", resolver.ResolveJump(SvgJump.FirstPage, 2));
-        Assert.AreEqual("slide-3.svg", resolver.ResolveJump(SvgJump.LastPage, 0));
-        Assert.IsNull(resolver.ResolveJump(SvgJump.NextPage, 2));
-        Assert.IsNull(resolver.ResolveJump(SvgJump.PreviousPage, 0));
-        Assert.IsNull(resolver.ResolveJump(SvgJump.EndShow, 0));
+        Assert.AreEqual("slide-3.svg", resolver.ResolveJump(NamedAction.NextPage, 1));
+        Assert.AreEqual("slide-1.svg", resolver.ResolveJump(NamedAction.PreviousPage, 1));
+        Assert.AreEqual("slide-1.svg", resolver.ResolveJump(NamedAction.FirstPage, 2));
+        Assert.AreEqual("slide-3.svg", resolver.ResolveJump(NamedAction.LastPage, 0));
+        Assert.IsNull(resolver.ResolveJump(NamedAction.NextPage, 2));
+        Assert.IsNull(resolver.ResolveJump(NamedAction.PreviousPage, 0));
+        Assert.IsNull(resolver.ResolveJump(NamedAction.EndShow, 0));
         Assert.IsNull(resolver.ResolvePage(3, 0));
     }
 
@@ -49,7 +50,7 @@ public sealed class SvgDeckLinkResolverTests
         var resolver = new SvgDeckLinkResolver(null, reporter);
 
         Assert.IsNull(resolver.ResolvePage(0, 0, "slide:256/shape:2"));
-        foreach (SvgJump jump in new[] { SvgJump.NextPage, SvgJump.PreviousPage, SvgJump.FirstPage, SvgJump.LastPage, SvgJump.EndShow })
+        foreach (NamedAction jump in new[] { NamedAction.NextPage, NamedAction.PreviousPage, NamedAction.FirstPage, NamedAction.LastPage, NamedAction.EndShow })
         {
             Assert.IsNull(resolver.ResolveJump(jump, 0, "slide:256/shape:3"));
         }

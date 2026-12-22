@@ -36,6 +36,7 @@ public sealed class DeckStateDump
     {
         "PresentationVersion",
         "MutationGuard",
+        "ImageUses", // the uses of the images, recomputed from the version
 
     };
 
@@ -210,6 +211,11 @@ public sealed class DeckStateDump
         builder.Append(' ').Append(type.Name).Append(" {");
         foreach (FieldInfo field in FieldsOf(type))
         {
+            // What the image collection keeps from a read of the document: its snapshot and how often it walked.
+            if ((type.Name == "ImageCollection" && field.Name == "_snapshot") || (type.Name == "ImageUsageTracker" && field.Name == "_walks"))
+            {
+                continue;
+            }
 
             builder.Append('\n').Append(' ', indent + 2).Append(field.Name).Append(" = ");
             Write(builder, field.GetValue(value), expanded, indent + 2);

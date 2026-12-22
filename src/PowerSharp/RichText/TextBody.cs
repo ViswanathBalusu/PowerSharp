@@ -307,6 +307,14 @@ public sealed partial class TextBody : ModelNode
             if (current is TextBody body)
             {
                 body.MarkEdited();
+                (body.Parent as Charts.ChartElement)?.MarkChanged();
+                return;
+            }
+
+            // The text format of a chart holds property sets without a body.
+            if (current is Charts.ChartElement element)
+            {
+                element.MarkChanged();
                 return;
             }
 

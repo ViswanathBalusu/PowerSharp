@@ -1,0 +1,50 @@
+psdl-text 1
+page NotesPage 0 "1" lang "en-US" ref "slide:256"
+size 960 810
+background rgba(1 1 1 1)
+path1 = M 0 0 L 960 0 L 960 540 L 0 540 Z
+paint1 = Solid rgba(1 1 1 1)
+FillPath path1 paint1 NonZero
+PushClip path1 NonZero antialias
+  sub1 = {
+    BeginElement "slide:256/shape:4"
+      PushTransform [1 0 0 1 20 20]
+        path2 = M 0 0 L 100 0 L 100 50 L 0 50 Z
+        paint2 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path2 paint2 EvenOdd
+      PopTransform
+      PushTransform [1 0 0 1 20 20]
+        stroke1 = width 1.25 join Round miterLimit 8
+        paint3 = Solid rgba(0.05 0.1318 0.283 1)
+        StrokePath path2 stroke1 paint3
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+PopClip
+BeginElement "slide:256"
+  PushTransform [1 0 0 1 48 556.2]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 12
+      origin (0 15)
+      lang "en-US"
+      text "n1"
+      glyph 81 7.416 (0 0) 0 1
+      glyph 20 6.864 (0 0) 1 1
+    }
+    paint4 = Solid rgba(0.1099 0.1333 0.1882 1)
+    DrawGlyphRun run1 fill paint4
+    run2 = GlyphRun {
+      face face1
+      em 12
+      origin (0 35)
+      lang "en-US"
+      text "n2"
+      glyph 81 7.416 (0 0) 0 1
+      glyph 21 6.864 (0 0) 1 1
+    }
+    DrawGlyphRun run2 fill paint4
+  PopTransform
+EndElement

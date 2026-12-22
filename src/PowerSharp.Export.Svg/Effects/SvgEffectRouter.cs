@@ -98,7 +98,10 @@ internal sealed class SvgEffectRouter
         return effect switch
         {
             OuterShadowEffect shadow => shadow is { ScaleX: 1f, ScaleY: 1f, SkewX: 0f, SkewY: 0f },
-            InnerShadowEffect or GlowEffect or SoftEdgeEffect => true,
+            InnerShadowEffect or SoftEdgeEffect => true,
+
+            // RR-SVG-003: browsers round the radius of feMorphology to pixels, which a small glow does not survive (T29.06.03).
+            GlowEffect glow => glow.Radius >= SvgEffectParameters.SmallestFilteredGlow,
             BlurEffect blur => blur.GrowBounds,
             FillOverlayEffect overlay => paint(overlay.Paint) is SolidPaint && SupportsBlend(overlay.Blend),
             _ => false,

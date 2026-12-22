@@ -35,7 +35,8 @@ internal static class FigureTagger
     internal static StructureTag GetTag(ElementContext element, StructureRole role = StructureRole.Figure)
     {
         Shape shape = element.Shape;
-        return new StructureTag(role, alternateText: OrNull(shape.AltText), title: OrNull(shape.AltTextTitle), boundingBox: GetBounds(element));
+        string? alternate = SlideImageEmitter.IsSlideImage(element) && element.Page.Request.Slide is { } slide ? PageStructureTagger.Describe(slide) : OrNull(shape.AltText);
+        return new StructureTag(role, alternateText: alternate, title: OrNull(shape.AltTextTitle), boundingBox: GetBounds(element), readingOrder: element.ReadingIndex);
     }
 
     // A shape that cannot be measured is drawn, or reported, by its part.

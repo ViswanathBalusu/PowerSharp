@@ -145,6 +145,9 @@ public sealed record RenderOptions
     // The SVG export with DeleteCroppedAreas: a cropped vector picture is an image draw that names its crop, not a clipped sub-list (FR-SVG-054).
     internal bool CroppedVectorsAsImages { get; init; }
 
+    // The exports that can draw metafiles as pixels: an EMF or WMF picture is an image draw that names its format, not a sub-list (FR-XPS-085).
+    internal bool MetafilesAsImages { get; init; }
+
     /// <summary>
     /// Gets how fine the element markers of the pages are (FR-SCN-501). Markers draw nothing; exports find the parts of a page with them. The default is
     /// <see cref="ElementMarkerLevel.Shape"/>.
@@ -155,7 +158,7 @@ public sealed record RenderOptions
         get;
         init
         {
-            if (value is not (ElementMarkerLevel.Shape or ElementMarkerLevel.Paragraph or ElementMarkerLevel.Run))
+            if (value is not (ElementMarkerLevel.Shape or ElementMarkerLevel.Paragraph or ElementMarkerLevel.Run or ElementMarkerLevel.Word or ElementMarkerLevel.Letter))
             {
                 throw new ArgumentOutOfRangeException(nameof(ElementMarkers), value, "The level of element markers is not defined.");
             }

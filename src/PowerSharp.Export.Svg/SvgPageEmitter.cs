@@ -125,9 +125,8 @@ namespace PowerSharp.Export.Svg;
 /// own, so that only it is rendered; and a sub-list as a whole when one of its layers needs an island, because the commands of a sub-list have no bounds and are not rendered in part.
 /// </para>
 /// <para>
-/// <b>What is not written yet.</b> A link writes nothing
-/// until <c>LinkTarget</c> exists in the display list (spec 03 section 4.8): the <c>&lt;a&gt;</c> writer is <c>SvgLinkWriter</c> (T29.10.01), and the wiring waits for the
-/// target type. A blend mode under Svg11 that no layer isolates is a picture with its backdrop; a composite operator that no layer isolates throws <see cref="NotSupportedException"/>, so that the
+/// <b>What is not written yet.</b> A link draws nothing here; the document writer lays the <c>&lt;a&gt;</c> elements of the page over its drawing (<c>SvgLinkWriter</c>).
+/// A blend mode under Svg11 that no layer isolates is a picture with its backdrop; a composite operator that no layer isolates throws <see cref="NotSupportedException"/>, so that the
 /// output is never silently different from the display list (as the PDF emitter does), and so does content whose writer is not among the <c>services</c>.
 /// </para>
 /// <para>An instance writes one page and is not thread-safe.</para>
@@ -484,7 +483,7 @@ internal sealed class SvgPageEmitter
                     CloseGroup(ScopeKind.Tag, command, index, floor);
                     break;
                 case Opcode.Link:
-                    // FR-SVG-080: a link becomes an <a> (SvgLinkWriter) once the display list can name the target (LinkTarget, spec 03 section 4.8); until then it draws nothing.
+                    // FR-SVG-080: a link draws nothing here; the document writer lays the links of the page over its drawing.
                     break;
                 case Opcode.PushTransform:
                     // FR-SVG-022: nothing is written until something is drawn inside, so that transforms that follow each other fold into one group.

@@ -44,6 +44,12 @@ internal static class MediaOps
             _ = asset.Probe;
         }
 
+        foreach (PowerSharp.Pictures.PresentationImage image in presentation.Images)
+        {
+            _ = image.Info;
+            _ = image.NaturalSize;
+        }
+
         return presentation;
     }
 

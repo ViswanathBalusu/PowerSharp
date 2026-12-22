@@ -176,7 +176,7 @@ internal sealed class IterationSelector
         }
     }
 
-    private static bool Passes(SmartArtPoint point, ElementTypeFilter filter)
+    internal static bool Passes(SmartArtPoint point, ElementTypeFilter filter)
     {
         PointType type = point.Type;
         return filter switch

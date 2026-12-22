@@ -71,17 +71,17 @@ internal static class PageGeometry
     internal static SizeF GetSize(PageBuildRequest request)
     {
         PageRef page = request.Page;
-        return GetSize(
+        return request.OwnSize ?? GetSize(
             request.Snapshot,
             page.Kind != ScenePageKind.ShapeImage ? page
                 : page with { Kind = request.Source is Slide or SlideLayout or SlideMaster ? ScenePageKind.Slide : ScenePageKind.NotesMaster });
     }
 
     /// <summary>Gets the size of a page in points with its comments area, which makes it wider or higher (FR-SCN-300).</summary>
-    internal static SizeF GetPageSize(SessionSnapshot snapshot, PageRef page)
+    internal static SizeF GetPageSize(PageBuildRequest request)
     {
-        SizeF size = GetSize(snapshot, page);
-        if (CommentsAreaLayout.Find(snapshot, page) is not { } area)
+        SizeF size = GetSize(request);
+        if (CommentsAreaLayout.Find(request.Snapshot, request.Page) is not { } area)
         {
             return size;
         }

@@ -36,7 +36,7 @@ internal static class LinePaintMapper
         {
             SolidFill solid => SolidPaintMapper.Map(solid.Color, colors),
             GradientFill gradient => MapGradient(gradient, colors, page, elementRef, toPage, getBounds, getBoundary),
-            PatternFill pattern => PatternPaintMapper.Map(pattern, page, colors, toPage),
+            PatternFill pattern => PatternPaintMapper.Map(pattern, page, colors, toPage, role: PaintRole.Line),
             _ => null,
         };
     }

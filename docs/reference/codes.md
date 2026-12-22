@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1173 codes in 38 chapters.
+1174 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -24,7 +24,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 15](#chapter-15) | 39 | [spec 15](../spec/15-media-ole-ink-zoom.md) |
 | [Chapter 16](#chapter-16) | 57 | [spec 16](../spec/16-charts-model-data.md) |
 | [Chapter 17](#chapter-17) | 27 | [spec 17](../spec/17-charts-rendering.md) |
-| [Chapter 18](#chapter-18) | 43 | [spec 18](../spec/18-smartart.md) |
+| [Chapter 18](#chapter-18) | 44 | [spec 18](../spec/18-smartart.md) |
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
 | [Chapter 20](#chapter-20) | 49 | [spec 20](../spec/20-animation-transitions.md) |
 | [Chapter 21](#chapter-21) | 32 | [spec 21](../spec/21-pptx-io.md) |
@@ -5929,7 +5929,9 @@ Requirements: FR-CHR-019
 
 Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
-Message: `Non-positive values on a logarithmic axis were not plotted (count reported).`
+Message: `{count} non-positive values on a logarithmic axis were not plotted.`
+
+Arguments: `count`
 
 Remediation: _not written yet_
 
@@ -5953,7 +5955,9 @@ Requirements: FR-CHR-103, FR-CHR-104
 
 Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
-Message: `An invalid layout input was normalized: manual rectangle clamped or ignored, data-label position replaced, fixed axis bounds inconsistent.`
+Message: `An invalid layout input of the chart was normalized: {reason}.`
+
+Arguments: `reason`
 
 Remediation: _not written yet_
 
@@ -6422,6 +6426,20 @@ Arguments: `frame`, `reason`
 Remediation: Change the points of the data model (nodes, text, formats) instead of the shapes of the cached drawing, which a save leaves out after the data model was edited. The placeholder frame names the slide and the shape of the diagram; reason says what was not written. Reported once per diagram.
 
 Requirements: FR-SMA-204
+
+<a id="ps1817"></a>
+
+### PS1817 SmartArtLibraryEntryUnavailable
+
+Diagnostic, severity error, category Compatibility, since 1.0.0
+
+Message: `The SmartArt library entry {entry} has no definition in this build.`
+
+Arguments: `entry`
+
+Remediation: Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own.
+
+Requirements: FR-SMA-007
 
 <a id="psa1801"></a>
 

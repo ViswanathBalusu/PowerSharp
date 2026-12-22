@@ -24,15 +24,17 @@ public sealed class ScenePathTests
     private static readonly HashSet<string> s_allowed = new(StringComparer.Ordinal)
     {
         "PowerSharp.Rendering.Scene.ExportPageSource",
-        "PowerSharp.Rendering.Scene.SceneLinkArea",
-        "PowerSharp.Rendering.Scene.LinkAction",
-        "PowerSharp.Rendering.Scene.LinkMapping",
+        "PowerSharp.Rendering.Scene.LinkRegions",
+        "PowerSharp.Rendering.Scene.LinkRegion",
+        "PowerSharp.Rendering.Scene.LinkQuad",
+        "PowerSharp.Rendering.Scene.DroppedLink",
+        "PowerSharp.Rendering.Scene.MappedLink",
+        "PowerSharp.Rendering.Scene.OutputPages",
         "PowerSharp.Rendering.Scene.LinkTargetMapper",
-        "PowerSharp.Rendering.Scene.SceneLinkTarget",
-        "PowerSharp.Rendering.Scene.EmailLinkTarget",
-        "PowerSharp.Rendering.Scene.NamedLinkTarget",
-        "PowerSharp.Rendering.Scene.PageLinkTarget",
-        "PowerSharp.Rendering.Scene.UriLinkTarget",
+
+        // The order and the numbers of the comments, which web pages list as text.
+        "PowerSharp.Rendering.Scene.CommentCollector",
+        "PowerSharp.Rendering.Scene.CommentEntry",
     };
 
     [TestMethod]

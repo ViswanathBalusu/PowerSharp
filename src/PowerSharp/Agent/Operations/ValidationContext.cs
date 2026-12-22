@@ -84,6 +84,9 @@ public sealed class ValidationContext
 
     internal PowerSharp.Primitives.Resources.IResourceResolver? Resources { get; init; }
 
+    // Whether the first operation that fails ends the batch.
+    internal bool IsAtomic { get; init; }
+
     /// <summary>Gets the aliases that earlier operations of the batch declared and bound (FR-AIX-137).</summary>
     public BatchAliases Aliases { get; }
 

@@ -128,6 +128,12 @@ public sealed class ColorMap : ModelNode
 
     internal override string DiagnosticName => "ColorMap";
 
+    /// <inheritdoc/>
+    internal override void BeforeChangeRecorded()
+    {
+        (Parent as Charts.ChartElement)?.MarkChanged();
+    }
+
     /// <summary>Returns the slot that a scheme color name stands for. <c>dk1</c>, <c>lt1</c>, <c>dk2</c> and <c>lt2</c> are slots already.</summary>
     /// <param name="mapped">The name.</param>
     /// <returns>The slot.</returns>

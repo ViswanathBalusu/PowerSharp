@@ -8,17 +8,28 @@ namespace PowerSharp.Rendering.Scene;
 /// <summary>What the structure of a page is decided from (spec 24 section 6.17).</summary>
 internal static class StructureContext
 {
-    /// <summary>Gets the title of the structure element of a page: the slide title on one line, else "Slide N" (FR-SCN-403).</summary>
+    /// <summary>Gets the title of the structure element of a page: the slide title on one line, else "Slide N" (FR-SCN-403); that of a handout page is "Handout N".</summary>
     internal static string PageTitle(PageBuildRequest request)
     {
-        SlideBase source = request.Slide ?? request.Source;
-        if (source.GetTitle() is { } title && !string.IsNullOrWhiteSpace(title))
+        if (request.Page.Kind == ScenePageKind.HandoutPage)
         {
-            return title.ReplaceLineEndings(" ").Replace('\v', ' ');
+            return FormattableString.Invariant($"Handout {request.Page.Index + 1}");
+        }
+
+        SlideBase source = request.Slide ?? request.Source;
+        if (GetTitle(source) is { } title)
+        {
+            return title;
         }
 
         int number = source is Slide slide ? slide.Number : request.Page.Index + 1;
         return FormattableString.Invariant($"Slide {number}");
+    }
+
+    /// <summary>Gets the title of a slide on one line, or <see langword="null"/>.</summary>
+    internal static string? GetTitle(SlideBase source)
+    {
+        return source.GetTitle() is { } title && !string.IsNullOrWhiteSpace(title) ? title.ReplaceLineEndings(" ").Replace('\v', ' ') : null;
     }
 
     /// <summary>

@@ -110,7 +110,7 @@ public sealed class ShapePageTests
 
         Assert.AreEqual(StructureDump.Of(slide.DisplayList, text: true), StructureDump.Of(page.DisplayList, text: true));
         Assert.AreEqual(Elements(slide), Elements(page));
-        SceneLinkArea link = page.Links.Single();
+        LinkQuad link = LinkRegions.Of(page.DisplayList).Single().GetQuads().Single();
         Assert.AreEqual((Vector2.Zero, new Vector2(100, 50)), (link.TopLeft, link.BottomRight));
     }
 

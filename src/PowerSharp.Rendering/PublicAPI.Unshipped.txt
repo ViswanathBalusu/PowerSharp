@@ -928,8 +928,6 @@ PowerSharp.Rendering.ElementKind.Unknown = 14 -> PowerSharp.Rendering.ElementKin
 PowerSharp.Rendering.ElementKind.Zoom = 10 -> PowerSharp.Rendering.ElementKind
 PowerSharp.Rendering.ElementMetrics
 PowerSharp.Rendering.ElementMetrics.<Clone>$() -> PowerSharp.Rendering.ElementMetrics!
-PowerSharp.Rendering.ElementMetrics.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Rendering.ElementKind Kind, out int ZIndex, out PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, out PowerSharp.Primitives.Geometry.RectangleF VisualBounds, out PowerSharp.Graphics.Paths.Path? Outline) -> void
-PowerSharp.Rendering.ElementMetrics.ElementMetrics(PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Rendering.ElementKind Kind, int ZIndex, PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, PowerSharp.Primitives.Geometry.RectangleF VisualBounds, PowerSharp.Graphics.Paths.Path? Outline) -> void
 PowerSharp.Rendering.ElementMetrics.Equals(PowerSharp.Rendering.ElementMetrics? other) -> bool
 PowerSharp.Rendering.ElementMetrics.GeometryBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
 PowerSharp.Rendering.ElementMetrics.GeometryBounds.init -> void
@@ -996,3 +994,220 @@ static PowerSharp.Rendering.ShapeImageOptions.operator !=(PowerSharp.Rendering.S
 static PowerSharp.Rendering.ShapeImageOptions.operator ==(PowerSharp.Rendering.ShapeImageOptions? left, PowerSharp.Rendering.ShapeImageOptions? right) -> bool
 static PowerSharp.Rendering.ShapePageOptions.operator !=(PowerSharp.Rendering.ShapePageOptions? left, PowerSharp.Rendering.ShapePageOptions? right) -> bool
 static PowerSharp.Rendering.ShapePageOptions.operator ==(PowerSharp.Rendering.ShapePageOptions? left, PowerSharp.Rendering.ShapePageOptions? right) -> bool
+PowerSharp.Rendering.ElementMetrics.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Rendering.ElementKind Kind, out int ZIndex, out PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, out PowerSharp.Primitives.Geometry.RectangleF VisualBounds, out PowerSharp.Graphics.Paths.Path? Outline, out bool IsOpaque, out float OffPageFraction, out PowerSharp.Rendering.TextMetrics? Text) -> void
+PowerSharp.Rendering.ElementMetrics.ElementMetrics(PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Rendering.ElementKind Kind, int ZIndex, PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, PowerSharp.Primitives.Geometry.RectangleF VisualBounds, PowerSharp.Graphics.Paths.Path? Outline, bool IsOpaque, float OffPageFraction, PowerSharp.Rendering.TextMetrics? Text) -> void
+~override PowerSharp.Rendering.Vision.PixelBounds.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Vision.PixelBounds.ToString() -> string
+~override PowerSharp.Rendering.Vision.VisionBudget.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Vision.VisionBudget.ToString() -> string
+const PowerSharp.Rendering.Vision.ContactSheet.MinSlideWidth = 48 -> int
+const PowerSharp.Rendering.Vision.VisionProfiles.StandardName = "standard" -> string!
+override PowerSharp.Rendering.Vision.ContactSheetCell.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Vision.ContactSheetCell.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.ContactSheetCell.ToString() -> string!
+override PowerSharp.Rendering.Vision.ContactSheetOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Vision.ContactSheetOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.ContactSheetOptions.ToString() -> string!
+override PowerSharp.Rendering.Vision.MarkMapEntry.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Vision.MarkMapEntry.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.MarkMapEntry.ToString() -> string!
+override PowerSharp.Rendering.Vision.PixelBounds.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.VisionBudget.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.VisionDiffOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Vision.VisionDiffOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.VisionDiffOptions.ToString() -> string!
+override PowerSharp.Rendering.Vision.VisionRenderOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Vision.VisionRenderOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.VisionRenderOptions.ToString() -> string!
+PowerSharp.Rendering.Vision.ContactSheet
+PowerSharp.Rendering.Vision.ContactSheet.Cells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Vision.ContactSheetCell!>!
+PowerSharp.Rendering.Vision.ContactSheet.Image.get -> PowerSharp.Rendering.Vision.VisionImage!
+PowerSharp.Rendering.Vision.ContactSheetCell
+PowerSharp.Rendering.Vision.ContactSheetCell.<Clone>$() -> PowerSharp.Rendering.Vision.ContactSheetCell!
+PowerSharp.Rendering.Vision.ContactSheetCell.Bounds.get -> PowerSharp.Rendering.Vision.PixelBounds
+PowerSharp.Rendering.Vision.ContactSheetCell.Bounds.init -> void
+PowerSharp.Rendering.Vision.ContactSheetCell.ContactSheetCell(PowerSharp.AgentInterface.ElementRef! Slide, int Index, PowerSharp.Rendering.Vision.PixelBounds Bounds) -> void
+PowerSharp.Rendering.Vision.ContactSheetCell.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Slide, out int Index, out PowerSharp.Rendering.Vision.PixelBounds Bounds) -> void
+PowerSharp.Rendering.Vision.ContactSheetCell.Equals(PowerSharp.Rendering.Vision.ContactSheetCell? other) -> bool
+PowerSharp.Rendering.Vision.ContactSheetCell.Index.get -> int
+PowerSharp.Rendering.Vision.ContactSheetCell.Index.init -> void
+PowerSharp.Rendering.Vision.ContactSheetCell.Slide.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Rendering.Vision.ContactSheetCell.Slide.init -> void
+PowerSharp.Rendering.Vision.ContactSheetOptions
+PowerSharp.Rendering.Vision.ContactSheetOptions.<Clone>$() -> PowerSharp.Rendering.Vision.ContactSheetOptions!
+PowerSharp.Rendering.Vision.ContactSheetOptions.Columns.get -> int?
+PowerSharp.Rendering.Vision.ContactSheetOptions.Columns.init -> void
+PowerSharp.Rendering.Vision.ContactSheetOptions.ContactSheetOptions() -> void
+PowerSharp.Rendering.Vision.ContactSheetOptions.Equals(PowerSharp.Rendering.Vision.ContactSheetOptions? other) -> bool
+PowerSharp.Rendering.Vision.ContactSheetOptions.Format.get -> PowerSharp.Rendering.Vision.VisionImageFormat
+PowerSharp.Rendering.Vision.ContactSheetOptions.Format.init -> void
+PowerSharp.Rendering.Vision.ContactSheetOptions.JpegQuality.get -> int
+PowerSharp.Rendering.Vision.ContactSheetOptions.JpegQuality.init -> void
+PowerSharp.Rendering.Vision.ContactSheetOptions.MaxLongEdge.get -> int
+PowerSharp.Rendering.Vision.ContactSheetOptions.MaxLongEdge.init -> void
+PowerSharp.Rendering.Vision.ContactSheetOptions.MaxPixels.get -> long
+PowerSharp.Rendering.Vision.ContactSheetOptions.MaxPixels.init -> void
+PowerSharp.Rendering.Vision.ContactSheetOptions.Render.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Rendering.Vision.ContactSheetOptions.Render.init -> void
+PowerSharp.Rendering.Vision.ContactSheetOptions.Slides.get -> PowerSharp.Rendering.PageSelection!
+PowerSharp.Rendering.Vision.ContactSheetOptions.Slides.init -> void
+PowerSharp.Rendering.Vision.MarkMap
+PowerSharp.Rendering.Vision.MarkMap.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Vision.MarkMapEntry!>!
+PowerSharp.Rendering.Vision.MarkMap.Height.get -> int
+PowerSharp.Rendering.Vision.MarkMap.Scope.get -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.Vision.MarkMap.ToJson() -> string!
+PowerSharp.Rendering.Vision.MarkMap.Width.get -> int
+PowerSharp.Rendering.Vision.MarkMapEntry
+PowerSharp.Rendering.Vision.MarkMapEntry.<Clone>$() -> PowerSharp.Rendering.Vision.MarkMapEntry!
+PowerSharp.Rendering.Vision.MarkMapEntry.Badge.get -> PowerSharp.Rendering.Vision.PixelBounds?
+PowerSharp.Rendering.Vision.MarkMapEntry.Badge.init -> void
+PowerSharp.Rendering.Vision.MarkMapEntry.Bounds.get -> PowerSharp.Rendering.Vision.PixelBounds
+PowerSharp.Rendering.Vision.MarkMapEntry.Bounds.init -> void
+PowerSharp.Rendering.Vision.MarkMapEntry.Deconstruct(out int Mark, out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Shapes.ShapeKind Kind, out PowerSharp.Rendering.Vision.PixelBounds Bounds, out PowerSharp.Rendering.Vision.PixelBounds? Badge) -> void
+PowerSharp.Rendering.Vision.MarkMapEntry.Equals(PowerSharp.Rendering.Vision.MarkMapEntry? other) -> bool
+PowerSharp.Rendering.Vision.MarkMapEntry.Kind.get -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Rendering.Vision.MarkMapEntry.Kind.init -> void
+PowerSharp.Rendering.Vision.MarkMapEntry.Mark.get -> int
+PowerSharp.Rendering.Vision.MarkMapEntry.Mark.init -> void
+PowerSharp.Rendering.Vision.MarkMapEntry.MarkMapEntry(int Mark, PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Shapes.ShapeKind Kind, PowerSharp.Rendering.Vision.PixelBounds Bounds, PowerSharp.Rendering.Vision.PixelBounds? Badge) -> void
+PowerSharp.Rendering.Vision.MarkMapEntry.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Rendering.Vision.MarkMapEntry.Ref.init -> void
+PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.Vision.MarkScope.AllShapes = 1 -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.Vision.MarkScope.PicturesAndFrames = 3 -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.Vision.MarkScope.TextShapes = 2 -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.Vision.MarkScope.TopLevelShapes = 0 -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.Vision.PixelBounds
+PowerSharp.Rendering.Vision.PixelBounds.Deconstruct(out int X, out int Y, out int Width, out int Height) -> void
+PowerSharp.Rendering.Vision.PixelBounds.Equals(PowerSharp.Rendering.Vision.PixelBounds other) -> bool
+PowerSharp.Rendering.Vision.PixelBounds.Height.get -> int
+PowerSharp.Rendering.Vision.PixelBounds.Height.init -> void
+PowerSharp.Rendering.Vision.PixelBounds.PixelBounds() -> void
+PowerSharp.Rendering.Vision.PixelBounds.PixelBounds(int X, int Y, int Width, int Height) -> void
+PowerSharp.Rendering.Vision.PixelBounds.Width.get -> int
+PowerSharp.Rendering.Vision.PixelBounds.Width.init -> void
+PowerSharp.Rendering.Vision.PixelBounds.X.get -> int
+PowerSharp.Rendering.Vision.PixelBounds.X.init -> void
+PowerSharp.Rendering.Vision.PixelBounds.Y.get -> int
+PowerSharp.Rendering.Vision.PixelBounds.Y.init -> void
+PowerSharp.Rendering.Vision.VisionBudget
+PowerSharp.Rendering.Vision.VisionBudget.Deconstruct(out int MaxLongEdge, out long MaxPixels) -> void
+PowerSharp.Rendering.Vision.VisionBudget.Equals(PowerSharp.Rendering.Vision.VisionBudget other) -> bool
+PowerSharp.Rendering.Vision.VisionBudget.MaxLongEdge.get -> int
+PowerSharp.Rendering.Vision.VisionBudget.MaxLongEdge.init -> void
+PowerSharp.Rendering.Vision.VisionBudget.MaxPixels.get -> long
+PowerSharp.Rendering.Vision.VisionBudget.MaxPixels.init -> void
+PowerSharp.Rendering.Vision.VisionBudget.VisionBudget() -> void
+PowerSharp.Rendering.Vision.VisionBudget.VisionBudget(int MaxLongEdge, long MaxPixels) -> void
+PowerSharp.Rendering.Vision.VisionDiff
+PowerSharp.Rendering.Vision.VisionDiff.ChangedPixels.get -> long
+PowerSharp.Rendering.Vision.VisionDiff.ChangedRefs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Rendering.Vision.VisionDiff.Image.get -> PowerSharp.Rendering.Vision.VisionImage!
+PowerSharp.Rendering.Vision.VisionDiff.Regions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Vision.PixelBounds>!
+PowerSharp.Rendering.Vision.VisionDiffOptions
+PowerSharp.Rendering.Vision.VisionDiffOptions.<Clone>$() -> PowerSharp.Rendering.Vision.VisionDiffOptions!
+PowerSharp.Rendering.Vision.VisionDiffOptions.Equals(PowerSharp.Rendering.Vision.VisionDiffOptions? other) -> bool
+PowerSharp.Rendering.Vision.VisionDiffOptions.Tolerance.get -> int
+PowerSharp.Rendering.Vision.VisionDiffOptions.Tolerance.init -> void
+PowerSharp.Rendering.Vision.VisionDiffOptions.VisionDiffOptions() -> void
+PowerSharp.Rendering.Vision.VisionExtensions
+PowerSharp.Rendering.Vision.VisionImage
+PowerSharp.Rendering.Vision.VisionImage.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Rendering.Vision.VisionImage.DeckVersion.get -> long
+PowerSharp.Rendering.Vision.VisionImage.Format.get -> PowerSharp.Rendering.Vision.VisionImageFormat
+PowerSharp.Rendering.Vision.VisionImage.Height.get -> int
+PowerSharp.Rendering.Vision.VisionImage.Marks.get -> PowerSharp.Rendering.Vision.MarkMap!
+PowerSharp.Rendering.Vision.VisionImage.MediaType.get -> string!
+PowerSharp.Rendering.Vision.VisionImage.Region.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Rendering.Vision.VisionImage.Scale.get -> float
+PowerSharp.Rendering.Vision.VisionImage.Slide.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Rendering.Vision.VisionImage.Width.get -> int
+PowerSharp.Rendering.Vision.VisionImageFormat
+PowerSharp.Rendering.Vision.VisionImageFormat.Jpeg = 1 -> PowerSharp.Rendering.Vision.VisionImageFormat
+PowerSharp.Rendering.Vision.VisionImageFormat.Png = 0 -> PowerSharp.Rendering.Vision.VisionImageFormat
+PowerSharp.Rendering.Vision.VisionProfiles
+PowerSharp.Rendering.Vision.VisionRenderOptions
+PowerSharp.Rendering.Vision.VisionRenderOptions.<Clone>$() -> PowerSharp.Rendering.Vision.VisionRenderOptions!
+PowerSharp.Rendering.Vision.VisionRenderOptions.Crop.get -> PowerSharp.AgentInterface.ElementRef?
+PowerSharp.Rendering.Vision.VisionRenderOptions.Crop.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.CropPaddingPx.get -> int
+PowerSharp.Rendering.Vision.VisionRenderOptions.CropPaddingPx.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.Equals(PowerSharp.Rendering.Vision.VisionRenderOptions? other) -> bool
+PowerSharp.Rendering.Vision.VisionRenderOptions.Format.get -> PowerSharp.Rendering.Vision.VisionImageFormat
+PowerSharp.Rendering.Vision.VisionRenderOptions.Format.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.JpegQuality.get -> int
+PowerSharp.Rendering.Vision.VisionRenderOptions.JpegQuality.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.MarkOutlines.get -> bool
+PowerSharp.Rendering.Vision.VisionRenderOptions.MarkOutlines.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.Marks.get -> bool
+PowerSharp.Rendering.Vision.VisionRenderOptions.Marks.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.MarkScope.get -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.Vision.VisionRenderOptions.MarkScope.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.MaxLongEdge.get -> int
+PowerSharp.Rendering.Vision.VisionRenderOptions.MaxLongEdge.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.MaxPixels.get -> long
+PowerSharp.Rendering.Vision.VisionRenderOptions.MaxPixels.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.Render.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Rendering.Vision.VisionRenderOptions.Render.init -> void
+PowerSharp.Rendering.Vision.VisionRenderOptions.VisionRenderOptions() -> void
+static PowerSharp.Rendering.Vision.ContactSheetCell.operator !=(PowerSharp.Rendering.Vision.ContactSheetCell? left, PowerSharp.Rendering.Vision.ContactSheetCell? right) -> bool
+static PowerSharp.Rendering.Vision.ContactSheetCell.operator ==(PowerSharp.Rendering.Vision.ContactSheetCell? left, PowerSharp.Rendering.Vision.ContactSheetCell? right) -> bool
+static PowerSharp.Rendering.Vision.ContactSheetOptions.operator !=(PowerSharp.Rendering.Vision.ContactSheetOptions? left, PowerSharp.Rendering.Vision.ContactSheetOptions? right) -> bool
+static PowerSharp.Rendering.Vision.ContactSheetOptions.operator ==(PowerSharp.Rendering.Vision.ContactSheetOptions? left, PowerSharp.Rendering.Vision.ContactSheetOptions? right) -> bool
+static PowerSharp.Rendering.Vision.MarkMapEntry.operator !=(PowerSharp.Rendering.Vision.MarkMapEntry? left, PowerSharp.Rendering.Vision.MarkMapEntry? right) -> bool
+static PowerSharp.Rendering.Vision.MarkMapEntry.operator ==(PowerSharp.Rendering.Vision.MarkMapEntry? left, PowerSharp.Rendering.Vision.MarkMapEntry? right) -> bool
+static PowerSharp.Rendering.Vision.PixelBounds.operator !=(PowerSharp.Rendering.Vision.PixelBounds left, PowerSharp.Rendering.Vision.PixelBounds right) -> bool
+static PowerSharp.Rendering.Vision.PixelBounds.operator ==(PowerSharp.Rendering.Vision.PixelBounds left, PowerSharp.Rendering.Vision.PixelBounds right) -> bool
+static PowerSharp.Rendering.Vision.VisionBudget.operator !=(PowerSharp.Rendering.Vision.VisionBudget left, PowerSharp.Rendering.Vision.VisionBudget right) -> bool
+static PowerSharp.Rendering.Vision.VisionBudget.operator ==(PowerSharp.Rendering.Vision.VisionBudget left, PowerSharp.Rendering.Vision.VisionBudget right) -> bool
+static PowerSharp.Rendering.Vision.VisionDiffOptions.operator !=(PowerSharp.Rendering.Vision.VisionDiffOptions? left, PowerSharp.Rendering.Vision.VisionDiffOptions? right) -> bool
+static PowerSharp.Rendering.Vision.VisionDiffOptions.operator ==(PowerSharp.Rendering.Vision.VisionDiffOptions? left, PowerSharp.Rendering.Vision.VisionDiffOptions? right) -> bool
+static PowerSharp.Rendering.Vision.VisionExtensions.RenderContactSheet(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.Vision.ContactSheetOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Vision.ContactSheet!
+static PowerSharp.Rendering.Vision.VisionExtensions.RenderDiff(this PowerSharp.Rendering.Vision.VisionImage! before, PowerSharp.Rendering.Vision.VisionImage! after, PowerSharp.Rendering.Vision.VisionDiffOptions? options = null) -> PowerSharp.Rendering.Vision.VisionDiff!
+static PowerSharp.Rendering.Vision.VisionExtensions.RenderForVision(this PowerSharp.Slide! slide, PowerSharp.Rendering.Vision.VisionRenderOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Vision.VisionImage!
+static PowerSharp.Rendering.Vision.VisionProfiles.Get(string! name) -> PowerSharp.Rendering.Vision.VisionBudget
+static PowerSharp.Rendering.Vision.VisionProfiles.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static PowerSharp.Rendering.Vision.VisionProfiles.Standard.get -> PowerSharp.Rendering.Vision.VisionBudget
+static PowerSharp.Rendering.Vision.VisionRenderOptions.ForProfile(string! name) -> PowerSharp.Rendering.Vision.VisionRenderOptions!
+static PowerSharp.Rendering.Vision.VisionRenderOptions.operator !=(PowerSharp.Rendering.Vision.VisionRenderOptions? left, PowerSharp.Rendering.Vision.VisionRenderOptions? right) -> bool
+static PowerSharp.Rendering.Vision.VisionRenderOptions.operator ==(PowerSharp.Rendering.Vision.VisionRenderOptions? left, PowerSharp.Rendering.Vision.VisionRenderOptions? right) -> bool
+PowerSharp.Rendering.NotesPageLayout.ContinueLongNotes.get -> bool
+PowerSharp.Rendering.NotesPageLayout.ContinueLongNotes.init -> void
+PowerSharp.Rendering.ElementMetrics.IsOpaque.get -> bool
+PowerSharp.Rendering.ElementMetrics.IsOpaque.init -> void
+PowerSharp.Rendering.ElementMetrics.OffPageFraction.get -> float
+PowerSharp.Rendering.ElementMetrics.OffPageFraction.init -> void
+PowerSharp.Rendering.ElementMetrics.Text.get -> PowerSharp.Rendering.TextMetrics?
+PowerSharp.Rendering.ElementMetrics.Text.init -> void
+PowerSharp.Rendering.TextMetrics
+PowerSharp.Rendering.TextMetrics.<Clone>$() -> PowerSharp.Rendering.TextMetrics!
+PowerSharp.Rendering.TextMetrics.Deconstruct(out PowerSharp.Primitives.Geometry.RectangleF ContentBounds, out PowerSharp.Primitives.Geometry.RectangleF AvailableBounds, out float OverflowPoints, out int OverflowLines, out int LineCount, out float MinFontSize, out float FontScaleApplied) -> void
+PowerSharp.Rendering.TextMetrics.TextMetrics(PowerSharp.Primitives.Geometry.RectangleF ContentBounds, PowerSharp.Primitives.Geometry.RectangleF AvailableBounds, float OverflowPoints, int OverflowLines, int LineCount, float MinFontSize, float FontScaleApplied) -> void
+PowerSharp.Rendering.TextMetrics.Equals(PowerSharp.Rendering.TextMetrics? other) -> bool
+PowerSharp.Rendering.TextMetrics.ContentBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Rendering.TextMetrics.ContentBounds.init -> void
+PowerSharp.Rendering.TextMetrics.AvailableBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Rendering.TextMetrics.AvailableBounds.init -> void
+PowerSharp.Rendering.TextMetrics.OverflowPoints.get -> float
+PowerSharp.Rendering.TextMetrics.OverflowPoints.init -> void
+PowerSharp.Rendering.TextMetrics.OverflowLines.get -> int
+PowerSharp.Rendering.TextMetrics.OverflowLines.init -> void
+PowerSharp.Rendering.TextMetrics.LineCount.get -> int
+PowerSharp.Rendering.TextMetrics.LineCount.init -> void
+PowerSharp.Rendering.TextMetrics.MinFontSize.get -> float
+PowerSharp.Rendering.TextMetrics.MinFontSize.init -> void
+PowerSharp.Rendering.TextMetrics.FontScaleApplied.get -> float
+PowerSharp.Rendering.TextMetrics.FontScaleApplied.init -> void
+override PowerSharp.Rendering.TextMetrics.Equals(object? obj) -> bool
+override PowerSharp.Rendering.TextMetrics.GetHashCode() -> int
+override PowerSharp.Rendering.TextMetrics.ToString() -> string!
+static PowerSharp.Rendering.TextMetrics.operator !=(PowerSharp.Rendering.TextMetrics? left, PowerSharp.Rendering.TextMetrics? right) -> bool
+static PowerSharp.Rendering.TextMetrics.operator ==(PowerSharp.Rendering.TextMetrics? left, PowerSharp.Rendering.TextMetrics? right) -> bool
+const PowerSharp.Rendering.Text.LayoutCapacityEstimator.DefaultSampleText = "Our teams plan the next quarter with clear goals and share results every week. " -> string!
+PowerSharp.Rendering.Text.LayoutCapacityEstimator
+PowerSharp.Rendering.Text.LayoutCapacityEstimator.Estimate(PowerSharp.Shapes.Shape! placeholder, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Views.PlaceholderCapacity?
+PowerSharp.Rendering.Text.LayoutCapacityEstimator.LayoutCapacityEstimator(PowerSharp.Rendering.Text.MeasureOptions? options = null) -> void
+PowerSharp.Rendering.Text.LayoutCapacityEstimator.SampleText.get -> string!
+PowerSharp.Rendering.Text.LayoutCapacityEstimator.SampleText.init -> void
+PowerSharp.Rendering.ElementMarkerLevel.Word = 3 -> PowerSharp.Rendering.ElementMarkerLevel
+PowerSharp.Rendering.ElementMarkerLevel.Letter = 4 -> PowerSharp.Rendering.ElementMarkerLevel

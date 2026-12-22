@@ -33,7 +33,6 @@ public static class PdfExport
     /// <returns>What was written.</returns>
     /// <exception cref="ArgumentException">The stream is not writable, an option is out of range, or the selection names a slide that does not exist.</exception>
     /// <exception cref="PdfExportException">The options contradict each other (<c>PS2701</c>), a page is too large or too small for the version (<c>PS2703</c>), or there is no page (<c>PS2704</c>).</exception>
-    /// <exception cref="NotSupportedException">The layout is a <c>NotesPageLayout</c> with the source <c>SlideWithNotes</c>, whose pages cannot be drawn yet.</exception>
     /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
     public static PdfExportResult SaveAsPdf(this Presentation presentation, Stream output, PdfExportOptions? options = null, CancellationToken ct = default)
     {

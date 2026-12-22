@@ -322,6 +322,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        parameters = Filter(parameters);
         Command command = _payloads.PushLayer(parameters);
         _scopes.Push(command.Opcode, _commands.Count, default);
         _commands.Add(command);
@@ -601,6 +602,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        paint = Filter(paint, PaintRole.Fill);
         if (!BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(paint), _currentTransform, nameof(FillPath)))
         {
             return;
@@ -641,6 +643,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        paint = Filter(paint, PaintRole.Line);
         if (!BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(paint), _currentTransform, nameof(StrokePath)))
         {
             return;
@@ -693,6 +696,7 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        image = Filter(image, PaintRole.Picture);
         _commands.Add(_payloads.DrawImage(image, transform, sourceRect, interpolation, opacity));
         _bounds.Paint(BoundsTracker.OfImage(transform, _currentTransform));
     }
@@ -744,6 +748,8 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
+        fillPaint = fillPaint is { } filled ? Filter(filled, PaintRole.Text) : null;
+        strokePaint = strokePaint is { } stroked ? Filter(stroked, PaintRole.Text) : null;
         bool fillUsable = fillPaint is not { } f
             || BuilderValidation.RequireInvertiblePaintSpace(Diagnostics, Info, _resources.PaintAt(f), _currentTransform, nameof(DrawGlyphRun));
         bool strokeUsable = strokePaint is not { } s

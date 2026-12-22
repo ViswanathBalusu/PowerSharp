@@ -163,6 +163,24 @@ public static class AlgorithmParameterExtensions
         return false;
     }
 
+    /// <summary>Returns whether a parameter and its value are of the standard; a getter returns its default otherwise (FR-SMA-184).</summary>
+    internal static bool IsUnderstood(this AlgorithmParameter parameter)
+    {
+        if (EnumerationOf(parameter.Id) is { } enumeration)
+        {
+            return DiagramTokens.IsKnown(enumeration, parameter.Value);
+        }
+
+        return parameter.Id != ParameterId.Unknown && parameter.Id.GetValueKind() switch
+        {
+            ParameterValueKind.Number => DiagramTokens.TryParseDouble(parameter.Value, out _),
+            ParameterValueKind.WholeNumber => DiagramTokens.TryParseInteger(parameter.Value, out _),
+            ParameterValueKind.Boolean => DiagramTokens.TryParseBoolean(parameter.Value, out _),
+            ParameterValueKind.ConnectorPointList => Array.IndexOf(DiagramTokens.ParseList<DiagramConnectorPoint>(parameter.Value), DiagramConnectorPoint.Unknown) < 0,
+            _ => true,
+        };
+    }
+
     private static Type? EnumerationOf(ParameterId id)
     {
         return id switch

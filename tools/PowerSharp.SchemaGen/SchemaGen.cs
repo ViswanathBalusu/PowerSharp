@@ -9,8 +9,10 @@ using PowerSharp.AgentInterface.Contracts;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Brand;
 using PowerSharp.AgentInterface.Operations.Media;
+using PowerSharp.AgentInterface.Operations.Pictures;
 using PowerSharp.AgentInterface.Operations.Package;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Rendering.Vision;
 
 namespace PowerSharp.SchemaGen;
 
@@ -547,11 +549,18 @@ internal static class SchemaSources
         "A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.",
         PptxSaveRequestJsonContext.Default.PptxSaveRequest);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.Rendering.Vision.MarkMap"/> (T38.05.05).</summary>
+    public static SchemaContract MarkMap { get; } = new(
+        "mark-map",
+        "MarkMap",
+        "The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).",
+        MarkMapJsonContext.Default.MarkMapContract);
+
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult, PptxSaveRequest],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))),
+        Constraints = PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))),
         HandWritten = ["presentation-text.schema.json"],
     };
 }

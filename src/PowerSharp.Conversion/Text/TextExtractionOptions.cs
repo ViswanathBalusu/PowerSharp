@@ -23,7 +23,7 @@ public enum TextArrangement
 /// <see cref="Arrangement"/> (document order), <see cref="IncludeHidden"/> and the four auxiliary texts (<see cref="IncludeNotes"/>,
 /// <see cref="IncludeComments"/>, <see cref="IncludeMasterText"/> and <see cref="IncludeLayoutText"/>, T34.07.03) and
 /// <see cref="NormalizeToNfc"/> (T34.07.05) take effect today. The other members are part of the contract from the start so that
-/// callers and the scanner benchmark need not change when the tasks that implement them land: tables, SmartArt, chart text and
+/// callers and the scanner benchmark need not change when the tasks that implement them land: tables, chart text and
 /// alternative text (T34.07.04) and the fast path (T34.07.06).
 /// </remarks>
 /// <param name="Arrangement">The order of the text of a slide's shapes. The default is <see cref="TextArrangement.DocumentOrder"/>.</param>
@@ -56,4 +56,11 @@ public sealed record TextExtractionOptions(
     bool IncludeChartText = false,
     bool IncludeAltText = false,
     bool NormalizeToNfc = false,
-    bool AllowFastPath = true);
+    bool AllowFastPath = true)
+{
+    /// <summary>
+    /// Gets a value indicating whether nodes that a diagram's layout does not show have lines too (spec 18 FR-SMA-240). The default is
+    /// <see langword="false"/>; it has no effect when <see cref="IncludeSmartArt"/> is <see langword="false"/>.
+    /// </summary>
+    public bool IncludeHiddenSmartArtNodes { get; init; }
+}

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Text;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
@@ -16,7 +17,8 @@ internal static class StructureDump
     /// <summary>Writes the tree.</summary>
     /// <param name="list">The display list.</param>
     /// <param name="text">Whether the text of the glyph runs follows its element on the same line.</param>
-    public static string Of(DisplayList list, bool text = false)
+    /// <param name="attributes">Whether the attributes of lists and cells are written.</param>
+    public static string Of(DisplayList list, bool text = false, bool attributes = false)
     {
         var result = new StringBuilder();
         int depth = 0;
@@ -34,6 +36,14 @@ internal static class StructureDump
                     Append(result, "alt", tag.AlternateText);
                     Append(result, "actual", tag.ActualText);
                     Append(result, "lang", tag.Language);
+                    if (attributes)
+                    {
+                        Append(result, "scope", tag.HeaderScope?.ToString());
+                        Append(result, "rows", tag.RowSpan?.ToString(CultureInfo.InvariantCulture));
+                        Append(result, "columns", tag.ColumnSpan?.ToString(CultureInfo.InvariantCulture));
+                        Append(result, "numbering", tag.ListNumbering?.ToString());
+                    }
+
                     _ = result.Append('\n');
                     break;
                 case Opcode.BeginArtifact:

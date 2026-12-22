@@ -3,6 +3,7 @@
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Export.Pdf.Navigation;
+using PowerSharp.Rendering;
 using PowerSharp.Testing;
 namespace PowerSharp.Export.Pdf.Tests.Navigation;
 
@@ -37,5 +38,20 @@ public sealed class PageLabelBuilderTests
         string text = TestDeck.ExportedPdfText(file);
         Assert.Contains("/PageLabels ", text);
         Assert.Contains("<</S/D/St 10>>", text);
+    }
+
+    /// <summary>Long notes take several pages of a slide.</summary>
+    [TestMethod]
+    [Requirement("FR-PDF-260")]
+    public void FurtherNotesPages_HaveTheNumberOfTheirSlide()
+    {
+        using Presentation deck = TestDeck.Create(3);
+        deck.Slides[1].EnsureNotes().Text = string.Join('\n', System.Linq.Enumerable.Repeat("Long", 200));
+
+        (byte[] file, _) = TestDeck.Export(deck, TestDeck.Plain with { Layout = new NotesPageLayout() });
+
+        string text = TestDeck.ExportedPdfText(file);
+        Assert.IsGreaterThan(3, TestDeck.CountPages(file));
+        Assert.Contains("0<</S/D/St 1>>2<</S/D/St 2>>", text);
     }
 }

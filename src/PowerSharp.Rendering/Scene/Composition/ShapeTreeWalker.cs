@@ -84,7 +84,7 @@ internal sealed class ShapeTreeWalker
         {
             using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
             _components.Structure?.Open(element);
-            page.Elements.AddElement(element);
+            page.Elements.AddGroup(element);
             OpenLayer(element, group);
             _components.Links?.Emit(element);
             ReportZeroChildExtent(element, group);
@@ -120,6 +120,7 @@ internal sealed class ShapeTreeWalker
             return;
         }
 
+        using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
         DisplayListBuilder builder = element.Builder;
         int depth = builder.ScopeDepth;
         _components.Effects?.Open(element);

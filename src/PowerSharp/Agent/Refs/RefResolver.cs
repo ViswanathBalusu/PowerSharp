@@ -262,8 +262,7 @@ public sealed class RefResolver
                 return null;
 
             case RefScopeKind.Image:
-                error = RefError.ForScope(reference, RefErrorReason.NotSupported, "This build does not model presentation images yet.");
-                return null;
+                return ImageScopeResolver.Resolve(presentation, reference, out error);
 
             default:
                 error = RefError.ForScope(reference, RefErrorReason.NotSupported, "This build does not model named themes yet.");

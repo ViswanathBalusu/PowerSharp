@@ -4,6 +4,7 @@ using System.Text;
 using PowerSharp.Equations;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Tags;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Testing;
@@ -52,6 +53,15 @@ public sealed class MathStructureTagTests
 
         StructureTag tag = Assert.ContainsSingle(Formulas(page));
         Assert.AreEqual("x", tag.AlternateText);
+
+        // The equation is all that its line has.
+        RectangleF line = page.Metrics.Elements.Single(static element => element.Text is not null).Text!.ContentBounds;
+        RectangleF box = tag.BoundingBox!.Value;
+        Assert.IsGreaterThan(0, box.Width);
+        Assert.AreEqual(line.X, box.X, 0.01f);
+        Assert.AreEqual(line.Width, box.Width, 0.01f);
+        Assert.IsTrue(box.Top >= line.Top - 0.01f && box.Bottom <= line.Bottom + 0.01f, box.ToString());
+
         AssociatedContent mathml = Assert.ContainsSingle(tag.AssociatedContent.ToArray());
         Assert.AreEqual("application/mathml+xml", mathml.MediaType);
         string text = Encoding.UTF8.GetString(mathml.Bytes.Span);

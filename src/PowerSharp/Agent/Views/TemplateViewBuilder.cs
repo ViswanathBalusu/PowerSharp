@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Themes;
 
@@ -12,11 +13,18 @@ namespace PowerSharp.AgentInterface.Views;
 public static class TemplateViewBuilder
 {
     /// <summary>Describes what a presentation offers for generation. It reads the model and does not change it.</summary>
+    /// <remarks>A layout has a hint for the kind of slide it is good for, from its type, or from its placeholders when it has none.</remarks>
     /// <param name="presentation">The presentation or template.</param>
+    /// <param name="capacity">
+    /// What estimates how much text a placeholder holds, or <see langword="null"/> for <see cref="CapacityEstimator.Heuristic"/>. Pass the estimator of the
+    /// package PowerSharp.Rendering for numbers that come from text layout.
+    /// </param>
+    /// <param name="cancellationToken">A token that cancels the description.</param>
     /// <returns>The view.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException"><paramref name="presentation"/> was disposed.</exception>
-    public static TemplateView DescribeTemplate(this Presentation presentation)
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public static TemplateView DescribeTemplate(this Presentation presentation, IPlaceholderCapacityEstimator? capacity = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
@@ -35,6 +43,7 @@ public static class TemplateViewBuilder
                 OutlineContributor.PresetToken(size.Preset),
                 size.Width.Emu >= size.Height.Emu ? "landscape" : "portrait"),
             Themes = themes,
+            Layouts = TemplateLayouts.Describe(presentation, capacity ?? CapacityEstimator.Heuristic, cancellationToken),
         };
     }
 

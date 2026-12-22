@@ -1533,6 +1533,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Edits to the SmartArt diagram {frame} could not be written: {reason}."),
         "ps1816");
 
+    /// <summary>PS1817 error: The SmartArt library entry {entry} has no definition in this build.</summary>
+    public static readonly DiagnosticDescriptor SmartArtLibraryEntryUnavailable = new(
+        DiagnosticCode.Parse("PS1817"),
+        "SmartArtLibraryEntryUnavailable",
+        DiagnosticSeverity.Error,
+        DiagnosticCategory.Compatibility,
+        CompositeFormatTemplate.Parse("The SmartArt library entry {entry} has no definition in this build."),
+        "ps1817");
+
     /// <summary>PS1901 warning: Unknown OMML element or attribute preserved.</summary>
     public static readonly DiagnosticDescriptor UnknownOMMLElementOrAttributePreserved = new(
         DiagnosticCode.Parse("PS1901"),

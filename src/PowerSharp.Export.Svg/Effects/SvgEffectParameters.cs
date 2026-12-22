@@ -25,6 +25,9 @@ internal static class SvgEffectParameters
     /// <summary>The standard deviation of a soft edge, as a fraction of its radius.</summary>
     public const double SoftEdgeDeviation = 1d / 3d;
 
+    /// <summary>The radius in points of the smallest glow that is a filter; a smaller one is a raster island (RR-SVG-003).</summary>
+    public const float SmallestFilteredGlow = 9f;
+
     // The half sides of the rectangles whose union stands for a disc of radius 1: they touch it on the axes and at the corners of a regular polygon.
     private static readonly (double X, double Y)[] s_disc = [(1d, 0.199), (0.847, 0.566), (0.566, 0.847), (0.199, 1d)];
 

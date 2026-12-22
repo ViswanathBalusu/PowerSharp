@@ -9,10 +9,13 @@ using PowerSharp.Export.Shared;
 using PowerSharp.Export.Svg.Diagnostics;
 using PowerSharp.Export.Svg.Effects;
 using PowerSharp.Export.Svg.Images;
+using PowerSharp.Export.Svg.Navigation;
 using PowerSharp.Export.Svg.ShapeExport;
 using PowerSharp.Export.Svg.Text;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering;
@@ -21,6 +24,7 @@ using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
+using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Svg;
 
@@ -89,7 +93,7 @@ internal sealed class SvgDocumentWriter : IDisposable
             IReadOnlyList<PageRef> pages = writer.Scene.GetPages(selection with { IncludeHidden = true });
             ScenePage page = writer.Session.BuildPage(pages[0], ct);
             using var document = new MemoryStream();
-            SvgExportStatistics statistics = writer.WritePage(page, document, slide.GetTitle(), slide.Number, declaration, ct);
+            SvgExportStatistics statistics = writer.WritePage(page, document, slide.GetTitle(), slide.Number, declaration, ct, links: new SvgDeckLinkResolver(null, writer.Reporter));
             document.WriteTo(output);
             return new SvgExportResult(writer.Summarize(1, document.Length), null, statistics);
         });
@@ -111,7 +115,7 @@ internal sealed class SvgDocumentWriter : IDisposable
             ScenePage page = writer.Session.BuildShapePage(reference, ShapeExportBounds.PageOptions(options.ShapeExport), ct);
             using var document = new MemoryStream();
             string? title = string.IsNullOrEmpty(shape.AltTextTitle) ? shape.Name : shape.AltTextTitle;
-            SvgExportStatistics statistics = writer.WritePage(page, document, title, 1, declaration: true, ct, roleDescription: "shape");
+            SvgExportStatistics statistics = writer.WritePage(page, document, title, 1, declaration: true, ct, roleDescription: "shape", links: new SvgDeckLinkResolver(null, writer.Reporter));
             document.WriteTo(output);
             return new SvgExportResult(writer.Summarize(1, document.Length), null, statistics);
         });
@@ -157,7 +161,9 @@ internal sealed class SvgDocumentWriter : IDisposable
         CancellationToken ct,
         SvgFontFaces? hostFonts = null,
         string? idPrefix = null,
-        string? roleDescription = null)
+        string? roleDescription = null,
+        SvgDeckLinkResolver? links = null,
+        int pageIndex = 0)
     {
         idPrefix ??= _options.IdPrefix;
         DisplayList list = page.DisplayList;
@@ -221,6 +227,13 @@ internal sealed class SvgDocumentWriter : IDisposable
             vectorMasks: !_options.CompatibilityMode,
             services: services);
         emitter.EmitPage(list, ct);
+
+        // Only the SVG export writes links: a page of another export gets them from it (spec 30), or is shown as a picture.
+        if (links is not null)
+        {
+            WriteLinks(list, body, definitions, links, pageIndex, ct);
+        }
+
         _ = body.Seal();
         ThrowIfChanged();
 
@@ -255,6 +268,31 @@ internal sealed class SvgDocumentWriter : IDisposable
             text.OutlinedRuns,
             _events.HandlersWritten - writtenBefore,
             _events.HandlersDropped - droppedBefore);
+    }
+
+    // FR-SVG-080 to FR-SVG-082: the links lie above the drawing, in the order of the display list, so that those in a raster island or a shared list are written too.
+    private void WriteLinks(DisplayList list, SvgPageBuffer body, SvgDefinitions definitions, SvgDeckLinkResolver resolver, int pageIndex, CancellationToken ct)
+    {
+        IReadOnlyList<LinkRegion> regions = LinkRegions.Of(list);
+        if (regions.Count == 0)
+        {
+            return;
+        }
+
+        var writer = new SvgLinkWriter(body, new SvgGroupWriter(body, definitions), _options.Profile, Reporter);
+        foreach (LinkRegion region in regions)
+        {
+            ct.ThrowIfCancellationRequested();
+            Path area = PathTransform.Transform(region.Region, region.ToPage);
+            LinkTarget target = region.Target;
+            _ = target.Kind switch
+            {
+                LinkTargetKind.Email => writer.WriteEmail(area, target.EmailAddress, target.EmailSubject),
+                LinkTargetKind.Page => writer.WriteUri(area, resolver.ResolvePage(target.PageIndex!.Value, pageIndex, region.ElementRef), region.ElementRef),
+                LinkTargetKind.NamedAction => writer.WriteUri(area, resolver.ResolveJump(target.Action!.Value, pageIndex, region.ElementRef), region.ElementRef),
+                _ => writer.WriteUri(area, target.Uri, region.ElementRef),
+            };
+        }
     }
 
     // The files that the pages of a deck share and that grow until the last page.

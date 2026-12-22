@@ -32,15 +32,20 @@ internal static class PatternPaintMapper
     /// <param name="colors">The theme that resolves the colors.</param>
     /// <param name="commandToPage">The matrix from the space of the drawing commands to the page.</param>
     /// <param name="mode">The mode of the path that is filled.</param>
-    internal static Paint Map(PatternFill fill, PageBuildState page, EffectiveTheme colors, in Matrix3x2 commandToPage, PathFillMode mode = PathFillMode.Normal)
+    /// <param name="role">What the paint is used for.</param>
+    internal static Paint Map(PatternFill fill, PageBuildState page, EffectiveTheme colors, in Matrix3x2 commandToPage, PathFillMode mode = PathFillMode.Normal, PaintRole role = PaintRole.Fill)
     {
+        // The tile is kept for the page, so its colors are changed here and not when it is recorded.
+        DisplayListColorFilter? filter = page.Builder.ColorFilter;
         ColorF background = PathFillModeColors.Apply(fill.Background is { } back ? colors.Resolve(back) : s_white, mode);
+        background = filter?.Map(background, role) ?? background;
         if (PresetPatternMask.Of(fill.Pattern) is not { } mask)
         {
             return new SolidPaint(background);
         }
 
         ColorF foreground = PathFillModeColors.Apply(fill.Foreground is { } front ? colors.Resolve(front) : s_black, mode);
+        foreground = filter?.Map(foreground, role) ?? foreground;
         var key = new PatternTileKey(mask, foreground, background);
         if (!page.PatternTiles.TryGetValue(key, out SubListId tile))
         {
@@ -59,6 +64,7 @@ internal static class PatternPaintMapper
         ColorF line = isSmooth ? Mix(key, PresetPatternMask.SmoothLine) : key.Foreground;
         ulong drawn = key.Mask.Foreground | key.Mask.Edge;
         DisplayListBuilder tile = builder.BeginSubList();
+        tile.ColorFilter = null;
 
         // An opaque pattern lies on a whole background, so that no seam can open between cells. Where a color is transparent, a cell has only
         // its own color, not one above the other.

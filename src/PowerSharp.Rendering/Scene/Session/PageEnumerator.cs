@@ -31,7 +31,7 @@ internal static class PageEnumerator
         }
 
         return layout is HandoutPageLayout handout
-            ? HandoutPageBuilder.GetPages(snapshot, handout, shown)
+            ? HandoutPageBuilder.GetPages(snapshot, caches, handout, shown)
             : pages.AsReadOnly();
 
         void Add(Slide slide, int index)
@@ -45,14 +45,17 @@ internal static class PageEnumerator
 
             var first = new PageRef(ScenePageKind.NotesPage, index, source);
             pages.Add(first);
-            if (notes is { Source: NotesPageSource.SlideWithNotes, Notes: NotesPlacement.BelowFull })
+            int parts = notes switch
             {
-                SizeF slideSize = PageGeometry.GetSize(snapshot, new PageRef(ScenePageKind.Slide, index, source));
-                int parts = NotesPagination.GetParts(snapshot, caches, slide, slideSize, CancellationToken.None).Count;
-                for (int part = 1; part < parts; part++)
-                {
-                    pages.Add(first with { SubPage = part });
-                }
+                { Source: NotesPageSource.SlideWithNotes, Notes: NotesPlacement.BelowFull } => NotesPagination.GetParts(
+                    snapshot, caches, slide, PageGeometry.GetSize(snapshot, new PageRef(ScenePageKind.Slide, index, source)), CancellationToken.None).Count,
+                { Source: NotesPageSource.NotesMaster, ContinueLongNotes: true } => NotesContinuation.CountPages(
+                    new PageBuildRequest(snapshot, caches, first, GeneratedNotesPage.FindSource(slide, snapshot.Presentation)) { Slide = slide }, CancellationToken.None),
+                _ => 1,
+            };
+            for (int part = 1; part < parts; part++)
+            {
+                pages.Add(first with { SubPage = part });
             }
         }
     }

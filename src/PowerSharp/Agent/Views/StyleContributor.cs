@@ -95,7 +95,7 @@ internal static class StyleContributor
         return ((int)Math.Round(Math.Clamp(channel, 0f, 1f) * 255.0, MidpointRounding.AwayFromZero)).ToString("X2", CultureInfo.InvariantCulture);
     }
 
-    private static List<KeyValuePair<string, DeckViewValue>> FillMembers(Fill fill, EffectiveTheme theme)
+    internal static List<KeyValuePair<string, DeckViewValue>> FillMembers(Fill fill, EffectiveTheme theme)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>>(3)
         {

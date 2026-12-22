@@ -49,9 +49,15 @@ public sealed partial class DisplayListBuilder
     /// </exception>
     public SubListId ImportSubList(DisplayList source)
     {
+        return ImportRecolored(source, colors: null);
+    }
+
+    /// <summary>Imports a display list with other colors; <see langword="null"/> keeps them, whatever <see cref="ColorFilter"/> is.</summary>
+    internal SubListId ImportRecolored(DisplayList source, DisplayListColorFilter? colors)
+    {
         ArgumentNullException.ThrowIfNull(source);
         EnsureRecording();
-        SubListId id = new SubListImporter(this, source).Import();
+        SubListId id = new SubListImporter(this, source) { Colors = colors }.Import();
         _resources.AddDropped(source.DroppedCommandCount);
         return id;
     }
@@ -85,10 +91,13 @@ public sealed partial class DisplayListBuilder
             _tags = new int[source.Resources.TagCount];
         }
 
+        internal DisplayListColorFilter? Colors { get; init; }
+
         public SubListId Import()
         {
             CopyResources();
             DisplayListBuilder content = _target.BeginSubList();
+            content.ColorFilter = Colors;
             Replay(content, _source.Commands, _source.Payloads);
             return content.EndSubList();
         }
@@ -272,6 +281,7 @@ public sealed partial class DisplayListBuilder
             {
                 SubList subList = _source.Resources[id];
                 DisplayListBuilder builder = _target.BeginSubList();
+                builder.ColorFilter = Colors;
                 Replay(builder, subList.Commands, subList.Payloads);
                 _subLists[id.Index] = builder.EndSubList().Index + 1;
             }

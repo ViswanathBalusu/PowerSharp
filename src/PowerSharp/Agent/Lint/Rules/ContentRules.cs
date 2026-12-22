@@ -68,7 +68,7 @@ internal static class ContentRules
     }
 
     // The visible content shapes of a slide, in paint order.
-    private static IEnumerable<Shape> Shapes(Slide slide)
+    internal static IEnumerable<Shape> Shapes(Slide slide)
     {
         var pending = new Stack<Shape>();
         Push(pending, slide.Shapes.Shapes);
@@ -99,7 +99,7 @@ internal static class ContentRules
         }
     }
 
-    private static IEnumerable<TextBody> Bodies(Shape shape)
+    internal static IEnumerable<TextBody> Bodies(Shape shape)
     {
         if (shape is ITextBodyOwner { TextBody: { } body })
         {

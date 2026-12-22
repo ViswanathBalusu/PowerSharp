@@ -17,6 +17,9 @@
       "$ref": "#/$defs/operation-addOleObject"
     },
     {
+      "$ref": "#/$defs/operation-addPicture"
+    },
+    {
       "$ref": "#/$defs/operation-addShape"
     },
     {
@@ -35,6 +38,9 @@
       "$ref": "#/$defs/operation-connectShapes"
     },
     {
+      "$ref": "#/$defs/operation-cropImage"
+    },
+    {
       "$ref": "#/$defs/operation-deleteColumns"
     },
     {
@@ -48,6 +54,9 @@
     },
     {
       "$ref": "#/$defs/operation-duplicateShape"
+    },
+    {
+      "$ref": "#/$defs/operation-embedLinkedImages"
     },
     {
       "$ref": "#/$defs/operation-generateCaptions"
@@ -68,6 +77,12 @@
       "$ref": "#/$defs/operation-removePreservedContent"
     },
     {
+      "$ref": "#/$defs/operation-removeUnusedImages"
+    },
+    {
+      "$ref": "#/$defs/operation-replaceImage"
+    },
+    {
       "$ref": "#/$defs/operation-replaceMedia"
     },
     {
@@ -75,6 +90,12 @@
     },
     {
       "$ref": "#/$defs/operation-rerouteConnector"
+    },
+    {
+      "$ref": "#/$defs/operation-scalePicture"
+    },
+    {
+      "$ref": "#/$defs/operation-setAltText"
     },
     {
       "$ref": "#/$defs/operation-setBounds"
@@ -86,10 +107,16 @@
       "$ref": "#/$defs/operation-setCustomGeometry"
     },
     {
+      "$ref": "#/$defs/operation-setDecorative"
+    },
+    {
       "$ref": "#/$defs/operation-setFlip"
     },
     {
       "$ref": "#/$defs/operation-setGeometry"
+    },
+    {
+      "$ref": "#/$defs/operation-setImageLink"
     },
     {
       "$ref": "#/$defs/operation-setInkBrush"
@@ -105,6 +132,9 @@
     },
     {
       "$ref": "#/$defs/operation-setOleDisplay"
+    },
+    {
+      "$ref": "#/$defs/operation-setPictureLocks"
     },
     {
       "$ref": "#/$defs/operation-setPosterFrame"
@@ -132,6 +162,17 @@
     }
   ],
   "$defs": {
+    "aspectRatio": {
+      "description": "Width over height from 0.05 to 20, as a number or W:H.",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
     "boundsValue": {
       "type": "object",
       "description": "A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.",
@@ -659,6 +700,30 @@
             "hsl"
           ],
           "additionalProperties": false
+        }
+      ]
+    },
+    "focalPoint": {
+      "description": "A point of the image with x and y from 0 to 1, or auto.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "const": "auto"
         }
       ]
     },
@@ -1416,6 +1481,179 @@
       "title": "addOleObject",
       "description": "The Objects operation addOleObject: it changes the presentation and is not idempotent."
     },
+    "operation-addPicture": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addPicture",
+          "target": "slide:256",
+          "source": {
+            "path": "photo.jpg"
+          },
+          "bounds": {
+            "x": "10%",
+            "y": "10%",
+            "width": "40%",
+            "height": "40%"
+          },
+          "fit": "cover",
+          "altText": "Team photo"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addPicture",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placeholder": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "svg": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "bounds": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/boundsValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fit": {
+          "enum": [
+            "natural",
+            "contain",
+            "cover",
+            "stretch",
+            null
+          ]
+        },
+        "focalPoint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/focalPoint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "altText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decorative": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "svgFallback": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lockAspect": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "zIndex": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "orientation": {
+          "enum": [
+            "bakeIntoFrame",
+            "reencode",
+            "ignore",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "source"
+      ],
+      "title": "addPicture",
+      "description": "The Pictures operation addPicture: it changes the presentation and is not idempotent."
+    },
     "operation-addShape": {
       "type": "object",
       "additionalProperties": false,
@@ -2139,6 +2377,117 @@
       "title": "connectShapes",
       "description": "The Shapes operation connectShapes: it changes the presentation and is not idempotent."
     },
+    "operation-cropImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "cropImage",
+          "target": "slide:256/shape:2",
+          "aspectRatio": "1:1",
+          "shape": "ellipse"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "cropImage",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "crop": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "left": {
+              "type": "number",
+              "description": "A fraction of the image, from -1 to under 1."
+            },
+            "top": {
+              "type": "number",
+              "description": "A fraction of the image, from -1 to under 1."
+            },
+            "right": {
+              "type": "number",
+              "description": "A fraction of the image, from -1 to under 1."
+            },
+            "bottom": {
+              "type": "number",
+              "description": "A fraction of the image, from -1 to under 1."
+            }
+          },
+          "additionalProperties": false
+        },
+        "mode": {
+          "enum": [
+            "fill",
+            "fit",
+            "reset",
+            null
+          ]
+        },
+        "aspectRatio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/aspectRatio"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shape": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "focalPoint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/focalPoint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deleteCroppedAreas": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "overrideLocks": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "cropImage",
+      "description": "The Pictures operation cropImage: idempotent."
+    },
     "operation-deleteColumns": {
       "type": "object",
       "additionalProperties": false,
@@ -2462,6 +2811,54 @@
       ],
       "title": "duplicateShape",
       "description": "The Shapes operation duplicateShape: it changes the presentation and is not idempotent."
+    },
+    "operation-embedLinkedImages": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "embedLinkedImages"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "embedLinkedImages",
+          "description": "The operation name."
+        },
+        "scope": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "keepLink": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "embedLinkedImages",
+      "description": "The Pictures operation embedLinkedImages: idempotent."
     },
     "operation-generateCaptions": {
       "type": "object",
@@ -2869,6 +3266,136 @@
       "title": "removePreservedContent",
       "description": "The Deck operation removePreservedContent: destructive."
     },
+    "operation-removeUnusedImages": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeUnusedImages"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeUnusedImages",
+          "description": "The operation name."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "removeUnusedImages",
+      "description": "The Pictures operation removeUnusedImages: destructive, idempotent."
+    },
+    "operation-replaceImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "replaceImage",
+          "target": "slide:256/shape:2",
+          "source": {
+            "path": "new.png"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "replaceImage",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "image": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "svg": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "contain",
+            "stretch",
+            "keepCrop",
+            null
+          ]
+        },
+        "focalPoint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/focalPoint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overrideLocks": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "source"
+      ],
+      "title": "replaceImage",
+      "description": "The Pictures operation replaceImage: destructive."
+    },
     "operation-replaceMedia": {
       "type": "object",
       "additionalProperties": false,
@@ -3167,6 +3694,144 @@
       ],
       "title": "rerouteConnector",
       "description": "The Shapes operation rerouteConnector: idempotent."
+    },
+    "operation-scalePicture": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "scalePicture",
+          "target": "slide:256/shape:2",
+          "scale": {
+            "width": 50,
+            "height": 50
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "scalePicture",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "scale": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "width": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000,
+              "description": "Percent of the size of the visible part of the image."
+            },
+            "height": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 10000,
+              "description": "Percent of the size of the visible part of the image."
+            }
+          },
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false
+        },
+        "reset": {
+          "enum": [
+            "natural",
+            "naturalFitToSlide",
+            "keepWidth",
+            "keepHeight",
+            null
+          ]
+        },
+        "overrideLocks": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "scalePicture",
+      "description": "The Pictures operation scalePicture: idempotent."
+    },
+    "operation-setAltText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setAltText",
+          "target": "slide:256/shape:2",
+          "altText": "Line chart: revenue grew from 2 to 5 million euros in 2026."
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setAltText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "altText": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000,
+          "description": "What the shape shows, for people who cannot see it; null removes the text."
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255,
+          "description": "A title of the text; an empty one removes it."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "altText"
+      ],
+      "title": "setAltText",
+      "description": "The Shapes operation setAltText: idempotent."
     },
     "operation-setBounds": {
       "type": "object",
@@ -3543,6 +4208,56 @@
       "title": "setCustomGeometry",
       "description": "The Shapes operation setCustomGeometry: idempotent."
     },
+    "operation-setDecorative": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setDecorative",
+          "target": "slide:256/shape:2",
+          "decorative": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setDecorative",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "decorative": {
+          "type": "boolean"
+        },
+        "clearAltText": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether decorative true removes the alternative text; true by default."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "decorative"
+      ],
+      "title": "setDecorative",
+      "description": "The Shapes operation setDecorative: idempotent."
+    },
     "operation-setFlip": {
       "type": "object",
       "additionalProperties": false,
@@ -3663,6 +4378,58 @@
       ],
       "title": "setGeometry",
       "description": "The Shapes operation setGeometry: idempotent."
+    },
+    "operation-setImageLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setImageLink",
+          "target": "slide:256/shape:2",
+          "link": "images/photo.png"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setImageLink",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "link": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overrideLocks": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "link"
+      ],
+      "title": "setImageLink",
+      "description": "The Pictures operation setImageLink: idempotent."
     },
     "operation-setInkBrush": {
       "type": "object",
@@ -4072,6 +4839,120 @@
       ],
       "title": "setOleDisplay",
       "description": "The Objects operation setOleDisplay: idempotent."
+    },
+    "operation-setPictureLocks": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setPictureLocks",
+          "target": "slide:256/shape:2",
+          "locks": {
+            "noCrop": true
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setPictureLocks",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "locks": {
+          "type": "object",
+          "properties": {
+            "noGrouping": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noSelect": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noRotation": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noChangeAspect": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noMove": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noResize": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noEditPoints": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noAdjustHandles": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noChangeArrowheads": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noChangeShapeType": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noCrop": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "locks"
+      ],
+      "title": "setPictureLocks",
+      "description": "The Pictures operation setPictureLocks: idempotent."
     },
     "operation-setPosterFrame": {
       "type": "object",

@@ -50,9 +50,10 @@ public sealed class IdentityTableTests
             Assert.IsTrue(row.GetProperty("supportedClasses").EnumerateArray().All(value => classes.Contains(value.GetString()) && value.GetString() != Text(row, "primaryClass")), member);
             Assert.AreEqual(row.GetProperty("supportsAssistants").GetBoolean(), Text(row, "primaryClass") == "organization", member);
 
-            // A row has a definition as soon as somebody wrote it.
+            // A row has a definition as soon as somebody wrote it. It is verified when the layout engine passes its cases (docs/smartart/authoring.md).
             bool isAuthored = row.GetProperty("definition").ValueKind == JsonValueKind.String;
-            Assert.AreEqual(isAuthored ? "authored" : "identified", Text(row, "status"), member);
+            string status = Text(row, "status");
+            Assert.IsTrue(isAuthored ? status is "authored" or "verified" : status == "identified", member);
             Assert.IsTrue(!isAuthored || Text(row, "definition") == "Layouts/" + member + ".xml", member);
             Assert.IsTrue(File.Exists(RepositoryFiles.Path(Text(row, "source"))), member);
         }

@@ -17,22 +17,27 @@ namespace PowerSharp.Rendering.Scene;
 /// <param name="SubElements">The parts of them that contributors reported.</param>
 /// <param name="Elements">Their metrics.</param>
 /// <param name="Reports">The diagnostics that every page with them gets.</param>
-/// <param name="LinkAreas">The click regions of the content.</param>
-internal sealed record SharedSubList(DisplayList? Commands, int Shapes, IReadOnlyList<SceneText> Texts, IReadOnlyList<SubElementMetrics> SubElements, IReadOnlyList<ElementMetrics> Elements, IReadOnlyList<PageReport> Reports, IReadOnlyList<SceneLinkArea> LinkAreas);
+/// <param name="DroppedLinks">The hyperlinks that are no links.</param>
+internal sealed record SharedSubList(DisplayList? Commands, int Shapes, IReadOnlyList<SceneText> Texts, IReadOnlyList<SubElementMetrics> SubElements, IReadOnlyList<ElementMetrics> Elements, IReadOnlyList<PageReport> Reports, IReadOnlyList<DroppedLink> DroppedLinks);
 
 /// <summary>The drawn content of masters and layouts that the pages of a session share (FR-SCN-260, FR-SCN-261, RR-SCN-008).</summary>
 internal sealed class SharedSubListCache
 {
     private const int MaxEntries = 256;
 
-    private readonly BoundedCache<(SceneCacheKey Key, int Part), SharedSubList> _lists;
+    // The slides of several handout pages.
+    private const int MaxSlides = 64;
+
+    private readonly BoundedCache<(SceneCacheKey Key, OutputPages Output, int Part), SharedSubList> _lists;
     private readonly BoundedCache<(SlideBase Source, SlideBase? Layout, object? Override), UInt128> _hashes;
+    private readonly BoundedCache<(Slide Slide, OutputPages Output), ScenePage> _slides;
 
     internal SharedSubListCache(CacheSwitch caches)
     {
         IsEnabled = caches == CacheSwitch.Enabled;
         _lists = new(IsEnabled ? MaxEntries : 0);
         _hashes = new(IsEnabled ? MaxEntries : 0);
+        _slides = new(IsEnabled ? MaxSlides : 0);
     }
 
     internal bool IsEnabled { get; }
@@ -44,6 +49,20 @@ internal sealed class SharedSubListCache
     internal long Builds => _lists.Builds;
 
     internal int Count => _lists.Count;
+
+    /// <summary>Gets how many slides were built whose pages are kept.</summary>
+    internal long SlideBuilds => _slides.Builds;
+
+    /// <summary>Gets how often the page of a slide was there.</summary>
+    internal long SlideHits => _slides.Hits;
+
+    /// <summary>
+    /// Gets the page of a slide, or builds it. Its own page, notes pages and handouts of a session show the same commands (FR-SCN-326), so they share one page.
+    /// </summary>
+    internal ScenePage GetSlide(Slide slide, OutputPages output, Func<ScenePage> build)
+    {
+        return _slides.GetOrAdd((slide, output), build);
+    }
 
     /// <summary>Gets the key of a master or layout on a page, or <see langword="null"/> without caching or when the content cannot be hashed.</summary>
     internal SceneCacheKey? GetKey(SlideBase source, PageBuildState page)
@@ -60,7 +79,7 @@ internal sealed class SharedSubListCache
             UInt128 content = _hashes.GetOrAdd(
                 (source, layout, (drawn as Slide)?.ThemeOverride),
                 () => ContentHasher.Hash(source, drawn, page.Colors.Theme, page.Snapshot.Fonts));
-            return SceneCacheKey.Create(page.Snapshot, source, content, page.Colors, PageGeometry.GetSize(page.Snapshot, page.Request.Page), page.Options.Structure != StructureMode.None);
+            return SceneCacheKey.Create(page.Snapshot, source, content, page.Colors, PageGeometry.GetSize(page.Request), page.Options.Structure != StructureMode.None);
         }
         catch (Exception exception) when (page.IsDrawingFailure(exception))
         {
@@ -70,17 +89,19 @@ internal sealed class SharedSubListCache
 
     /// <summary>Gets a list, or builds it.</summary>
     /// <param name="key">The key of the master or layout; without one the list is built and not kept.</param>
+    /// <param name="output">The pages that the links of the list lead to.</param>
     /// <param name="part">The number of the list in it.</param>
     /// <param name="build">Builds the list.</param>
-    internal SharedSubList Get(SceneCacheKey? key, int part, Func<SharedSubList> build)
+    internal SharedSubList Get(SceneCacheKey? key, OutputPages output, int part, Func<SharedSubList> build)
     {
-        return key is { } known ? _lists.GetOrAdd((known, part), build) : build();
+        return key is { } known ? _lists.GetOrAdd((known, output, part), build) : build();
     }
 
     internal void Clear()
     {
         _lists.Clear();
         _hashes.Clear();
+        _slides.Clear();
     }
 
     /// <summary>

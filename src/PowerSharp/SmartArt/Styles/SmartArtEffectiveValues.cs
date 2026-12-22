@@ -65,7 +65,7 @@ internal static class SmartArtEffectiveValues
     }
 
     // The size that PowerPoint or the layout engine wrote into a drawing that is current.
-    private static Length? FittedSize(SmartArtDiagram diagram, SmartArtPoint point)
+    internal static Length? FittedSize(SmartArtDiagram diagram, SmartArtPoint point)
     {
         if (diagram.DrawingState == SmartArtDrawingState.Fresh && diagram.Drawing is { } drawing)
         {

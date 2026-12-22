@@ -64,19 +64,19 @@ internal static class AuxiliaryTextExtractor
         {
             if (options.IncludeLayoutText)
             {
-                layoutText = DocumentOrderExtractor.ExtractShapeText(layout, sources, IsDrawnNonPlaceholder);
+                layoutText = DocumentOrderExtractor.ExtractShapeText(layout, options, sources, IsDrawnNonPlaceholder);
             }
 
             if (options.IncludeMasterText && layout.ShowMasterShapes && layout.Master is { } master)
             {
-                masterText = DocumentOrderExtractor.ExtractShapeText(master, sources, IsDrawnNonPlaceholder);
+                masterText = DocumentOrderExtractor.ExtractShapeText(master, options, sources, IsDrawnNonPlaceholder);
             }
         }
 
         string notesText = string.Empty;
         if (options.IncludeNotes && sources.NotesOf(slide) is { } notes)
         {
-            notesText = DocumentOrderExtractor.ExtractShapeText(notes, sources, IsNotesBody);
+            notesText = DocumentOrderExtractor.ExtractShapeText(notes, options, sources, IsNotesBody);
         }
 
         string commentsText = options.IncludeComments ? ExtractComments(slide) : string.Empty;

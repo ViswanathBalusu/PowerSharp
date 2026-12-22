@@ -86,6 +86,12 @@ public sealed record LayoutServices
     public IImageProcessingService? Images { get; init; }
 
     /// <summary>
+    /// Gets the service that converts pictures to formats that every consumer reads, or <see langword="null"/> when absent (spec 14 section 6.5.8, FR-IMG-383).
+    /// It is <see langword="null"/> when <c>PowerSharp.Rendering</c> is not referenced.
+    /// </summary>
+    public IImageTranscoder? ImageTranscoder { get; init; }
+
+    /// <summary>
     /// Gets which text bodies <see cref="TextFit"/> recomputes at save (spec 12 FR-LYT-265). The default is
     /// <see cref="AutofitRecompute.Dirty"/>. The value has no effect without <see cref="TextFit"/>.
     /// </summary>

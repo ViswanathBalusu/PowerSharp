@@ -124,13 +124,26 @@ public sealed class RenderSession : IDisposable
     /// <returns>The page.</returns>
     /// <exception cref="ArgumentException"><paramref name="page"/> names no page of the presentation, or one of a kind that cannot be built.</exception>
     /// <exception cref="InvalidOperationException">The presentation changed after the session was created; the message names both versions.</exception>
-    /// <exception cref="NotSupportedException"><paramref name="page"/> is a notes page of <see cref="NotesPageSource.SlideWithNotes"/>, which cannot be drawn yet.</exception>
     /// <exception cref="ObjectDisposedException">The session or the presentation was disposed.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.DiagnosticAbortedException">The sink of <see cref="RenderOptions.Diagnostics"/> asked to stop.</exception>
     public ScenePage BuildPage(PageRef page, CancellationToken ct = default)
     {
-        return Build(state => CreateRequest(state, page), ct);
+        return BuildOutputPage(page, output: null, ct);
+    }
+
+    /// <summary>Gets the pages of an output, which links to slides are counted in.</summary>
+    internal OutputPages GetOutput(IReadOnlyList<PageRef> pages)
+    {
+        State? state = Volatile.Read(ref _state);
+        ObjectDisposedException.ThrowIf(state is null, this);
+        return OutputPages.Of(state.Snapshot, pages);
+    }
+
+    /// <summary>Builds one page of an output, or one that stands alone, whose links lead to the pages of all slides.</summary>
+    internal ScenePage BuildOutputPage(PageRef page, OutputPages? output, CancellationToken ct)
+    {
+        return Build(state => output is null ? CreateRequest(state, page, ct) : CreateRequest(state, page, ct) with { Output = output }, ct);
     }
 
     /// <summary>
@@ -188,16 +201,17 @@ public sealed class RenderSession : IDisposable
 
     /// <summary>
     /// Builds pages in the order of a list, each when it is asked for. With a degree above 1, that many pages are built ahead on the thread pool, and no more
-    /// finished pages wait than that.
+    /// finished pages wait than that. The list is the output that links to slides are counted in.
     /// </summary>
     internal IEnumerable<ScenePage> BuildPages(IReadOnlyList<PageRef> pages, int? maxDegreeOfParallelism, CancellationToken ct)
     {
+        OutputPages output = GetOutput(pages);
         int degree = Math.Min(ParallelismPolicy.EffectiveDegree(maxDegreeOfParallelism), pages.Count);
         if (degree <= 1)
         {
             foreach (PageRef page in pages)
             {
-                yield return BuildPage(page, ct);
+                yield return BuildOutputPage(page, output, ct);
             }
 
             yield break;
@@ -212,7 +226,7 @@ public sealed class RenderSession : IDisposable
                 while (next < pages.Count && pending.Count < degree)
                 {
                     PageRef page = pages[next++];
-                    pending.Enqueue(Task.Run(() => BuildPage(page, ct), ct));
+                    pending.Enqueue(Task.Run(() => BuildOutputPage(page, output, ct), ct));
                 }
 
                 yield return pending.Dequeue().GetAwaiter().GetResult();
@@ -245,18 +259,24 @@ public sealed class RenderSession : IDisposable
         }
     }
 
-    private static PageBuildRequest CreateRequest(State state, PageRef page)
+    private static PageBuildRequest CreateRequest(State state, PageRef page, CancellationToken ct)
     {
         SessionSnapshot snapshot = state.Snapshot;
         SlideBase source = FindSource(snapshot, page);
         if (page.Kind is ScenePageKind.NotesPage)
         {
             var slide = (Slide)source;
-            return new PageBuildRequest(snapshot, state.Caches, page, GeneratedNotesPage.FindSource(slide, snapshot.Presentation)) { Slide = slide };
+            var notes = new PageBuildRequest(snapshot, state.Caches, page, GeneratedNotesPage.FindSource(slide, snapshot.Presentation)) { Slide = slide };
+            if (SlideWithNotesComposer.Find(notes) is { } below)
+            {
+                return notes with { OwnSize = SlideWithNotesComposer.GetSize(notes, slide, below.Notes, ct) ?? throw NoPage(page) };
+            }
+
+            return page.SubPage == 0 || page.SubPage < NotesContinuation.CountPages(notes, ct) ? notes : throw NoPage(page);
         }
 
         var request = new PageBuildRequest(snapshot, state.Caches, page, source);
-        return page.Kind is ScenePageKind.HandoutPage ? request with { Slides = HandoutPageBuilder.FindSlides(snapshot, page) } : request;
+        return page.Kind is ScenePageKind.HandoutPage ? HandoutPageBuilder.Complete(request, ct) : request;
     }
 
     private static PageBuildRequest CreateRequest(State state, ElementRef reference, ShapePageOptions options)
@@ -270,6 +290,11 @@ public sealed class RenderSession : IDisposable
         return new PageBuildRequest(state.Snapshot, state.Caches, page, source) { Shape = new ShapePageContent(shape, options) };
     }
 
+    private static ArgumentException NoPage(PageRef page)
+    {
+        return new ArgumentException(FormattableString.Invariant($"There is no page {page.Index}, part {page.SubPage}, of '{page.Source}'."), nameof(page));
+    }
+
     // The slide of a notes page, and of the others the page that they are drawn from.
     private static SlideBase FindSource(SessionSnapshot snapshot, PageRef page)
     {
@@ -279,20 +304,15 @@ public sealed class RenderSession : IDisposable
             throw new ArgumentException("The page has no source.", nameof(page));
         }
 
-        if (page.Kind is ScenePageKind.NotesPage && snapshot.Options.PageLayout is NotesPageLayout { Source: NotesPageSource.SlideWithNotes })
+        // CreateRequest looks for the further pages of notes.
+        if (page.Index < 0 || page.SubPage < 0 || (page.SubPage > 0 && page.Kind is not ScenePageKind.NotesPage))
         {
-            // T24.09.05 draws them.
-            throw new NotSupportedException("Notes pages of the source SlideWithNotes cannot be drawn yet; use NotesPageSource.NotesMaster.");
-        }
-
-        if (page.Index < 0 || page.SubPage != 0)
-        {
-            throw new ArgumentException(FormattableString.Invariant($"There is no page {page.Index}, part {page.SubPage}, of '{page.Source}'."), nameof(page));
+            throw NoPage(page);
         }
 
         if (page.Kind is ScenePageKind.HandoutPage)
         {
-            return HandoutPageBuilder.FindSource(presentation, page);
+            return HandoutPageBuilder.FindSource(presentation, page, HandoutPageBuilder.LayoutOf(snapshot.Options).IncludeCommentPages || page.Slides?.CommentPage is not null);
         }
 
         if (page.Kind is not (ScenePageKind.Slide or ScenePageKind.NotesPage or ScenePageKind.Layout or ScenePageKind.Master or ScenePageKind.NotesMaster or ScenePageKind.HandoutMaster))

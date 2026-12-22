@@ -72,6 +72,11 @@ internal sealed class GifDecoder : IImageDecoder
             screenHeight = frames[0].Height;
         }
 
+        if (screenWidth == 0 || screenHeight == 0)
+        {
+            request.Fail(ImageFormat.Gif, "The logical screen and the first image are empty.", data.Length);
+        }
+
         int target = CodecSupport.SelectFrame(request, ImageFormat.Gif, frames.Count);
         DecodeSize size = request.CheckSize(ImageFormat.Gif, screenWidth, screenHeight, PixelFormat.Rgba32);
         using var context = new DecodeContext(request, ImageFormat.Gif, size, PixelFormat.Rgba32);

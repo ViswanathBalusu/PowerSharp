@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface;
 
 namespace PowerSharp.Rendering.Scene;
@@ -29,36 +30,77 @@ internal static class HandoutPageBuilder
         };
     }
 
-    /// <summary>Lists the ⌈slides ÷ slots⌉ pages that show slides.</summary>
+    /// <summary>Lists the ⌈slides ÷ slots⌉ pages that show slides and, when the layout includes them, the pages with their comments.</summary>
     /// <param name="snapshot">The session.</param>
+    /// <param name="caches">The caches of the session.</param>
     /// <param name="layout">The layout of the pages.</param>
     /// <param name="slides">The indexes of the slides, in the order of the pages.</param>
-    internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, HandoutPageLayout layout, IReadOnlyList<int> slides)
+    internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, SessionCaches caches, HandoutPageLayout layout, IReadOnlyList<int> slides)
     {
         ElementRef source = SourceRefOf(snapshot.Presentation.HandoutMaster);
         int slots = SlotsPerPage(layout.Kind);
         bool isDefault = slides.SequenceEqual(DefaultSlides(snapshot));
-        var pages = new PageRef[(slides.Count + slots - 1) / slots];
-        for (int i = 0; i < pages.Length; i++)
+        int count = (slides.Count + slots - 1) / slots;
+        var pages = new List<PageRef>(count);
+        for (int i = 0; i < count; i++)
         {
-            pages[i] = new PageRef(ScenePageKind.HandoutPage, i, source)
+            pages.Add(new PageRef(ScenePageKind.HandoutPage, i, source)
             {
                 Slides = isDefault ? null : new HandoutSlides([.. slides.Skip(i * slots).Take(slots)]),
-            };
+            });
         }
 
-        return Array.AsReadOnly(pages);
+        if (layout.IncludeCommentPages && count > 0)
+        {
+            var all = new HandoutSlides([.. slides]);
+            var request = new PageBuildRequest(snapshot, caches, new PageRef(ScenePageKind.HandoutPage, 0, source), MasterOf(snapshot.Presentation));
+            int comments = HandoutCommentPages.GetPages(request, all, CancellationToken.None).Count;
+            for (int i = 0; i < comments; i++)
+            {
+                pages.Add(new PageRef(ScenePageKind.HandoutPage, count + i, source) { Slides = isDefault ? null : all.WithComments(i) });
+            }
+        }
+
+        return pages.AsReadOnly();
     }
 
-    /// <summary>Gets the slides that a handout page shows.</summary>
+    /// <summary>Gets the slides that a handout page shows, which are none on a page with comments.</summary>
     internal static IReadOnlyList<Slide> FindSlides(SessionSnapshot snapshot, PageRef page)
     {
         SlideCollection slides = snapshot.Presentation.Slides;
-        int slots = SlotsPerPage(LayoutOf(snapshot.Options).Kind);
-        IEnumerable<int> indexes = page.Slides is { } own ? own.Indexes : DefaultSlides(snapshot).Skip(page.Index * slots).Take(slots);
-        return [.. indexes.Where(index => index < slides.Count).Select(index => slides[index])];
+        HandoutSlides shown = GetShown(snapshot, page);
+        return shown.CommentPage is null ? [.. shown.Indexes.Where(index => index < slides.Count).Select(index => slides[index])] : [];
     }
 
+    /// <summary>Adds what a handout page shows to its request: slides, or the comments of all slides of the handout.</summary>
+    /// <exception cref="ArgumentException">There are fewer pages with comments.</exception>
+    internal static PageBuildRequest Complete(PageBuildRequest request, CancellationToken ct)
+    {
+        HandoutSlides shown = GetShown(request.Snapshot, request.Page);
+        if (shown.CommentPage is not { } number)
+        {
+            return request with { Slides = FindSlides(request.Snapshot, request.Page) };
+        }
+
+        IReadOnlyList<IReadOnlyList<HandoutCommentBlock>> pages = HandoutCommentPages.GetPages(request, new HandoutSlides(shown.Indexes), ct);
+        return number < pages.Count ? request with { HandoutComments = pages[number] } : throw NoPage(request.Page);
+    }
+
+    private static HandoutSlides GetShown(SessionSnapshot snapshot, PageRef page)
+    {
+        if (page.Slides is { } own)
+        {
+            return own;
+        }
+
+        HandoutPageLayout layout = LayoutOf(snapshot.Options);
+        int slots = SlotsPerPage(layout.Kind);
+        int[] all = [.. DefaultSlides(snapshot)];
+        int count = (all.Length + slots - 1) / slots;
+        return layout.IncludeCommentPages && page.Index >= count
+            ? new HandoutSlides(all).WithComments(page.Index - count)
+            : new HandoutSlides([.. all.Skip(page.Index * slots).Take(slots)]);
+    }
     /// <summary>Gets the layout of handout pages; a session with another page layout draws them with the default one.</summary>
     internal static HandoutPageLayout LayoutOf(RenderOptions options)
     {
@@ -76,16 +118,25 @@ internal static class HandoutPageBuilder
     /// A presentation without a handout master gives pages without content: an empty master that is not added to the presentation stands in,
     /// because a session changes nothing.
     /// </remarks>
-    internal static HandoutMaster FindSource(Presentation presentation, PageRef page)
+    internal static HandoutMaster FindSource(Presentation presentation, PageRef page, bool hasCommentPages)
     {
-        // No layout has more pages than there are slides.
-        if (page.Index >= presentation.Slides.Count || !SourceRefOf(presentation.HandoutMaster).Equals(page.Source))
+        // No layout has more pages with slides than there are slides; Complete looks for those with comments.
+        if ((page.Index >= presentation.Slides.Count && !hasCommentPages) || !SourceRefOf(presentation.HandoutMaster).Equals(page.Source))
         {
-            throw new ArgumentException(
-                FormattableString.Invariant($"There is no handout page {page.Index} of '{page.Source}' in the presentation."), nameof(page));
+            throw NoPage(page);
         }
 
+        return MasterOf(presentation);
+    }
+
+    private static HandoutMaster MasterOf(Presentation presentation)
+    {
         return presentation.HandoutMaster ?? new HandoutMaster(presentation);
+    }
+
+    private static ArgumentException NoPage(PageRef page)
+    {
+        return new ArgumentException(FormattableString.Invariant($"There is no handout page {page.Index} of '{page.Source}' in the presentation."), nameof(page));
     }
 
     /// <summary>
@@ -110,14 +161,22 @@ internal static class HandoutPageBuilder
     }
 }
 
-/// <summary>The indexes of the slides of one handout page; two are equal when they have the same slides in the same order.</summary>
+/// <summary>The indexes of the slides of one handout page, or of all slides whose comments pages show; two are equal when they have the same slides in the same order.</summary>
 internal sealed class HandoutSlides(IReadOnlyList<int> indexes) : IEquatable<HandoutSlides>
 {
     internal IReadOnlyList<int> Indexes { get; } = indexes;
 
+    /// <summary>Gets the number of the page among those with the comments of the slides, or <see langword="null"/> for a page with the slides.</summary>
+    internal int? CommentPage { get; private init; }
+
+    internal HandoutSlides WithComments(int page)
+    {
+        return new HandoutSlides(Indexes) { CommentPage = page };
+    }
+
     public bool Equals(HandoutSlides? other)
     {
-        return other is not null && Indexes.SequenceEqual(other.Indexes);
+        return other is not null && CommentPage == other.CommentPage && Indexes.SequenceEqual(other.Indexes);
     }
 
     public override bool Equals(object? obj)
@@ -128,6 +187,7 @@ internal sealed class HandoutSlides(IReadOnlyList<int> indexes) : IEquatable<Han
     public override int GetHashCode()
     {
         var hash = default(HashCode);
+        hash.Add(CommentPage);
         foreach (int index in Indexes)
         {
             hash.Add(index);

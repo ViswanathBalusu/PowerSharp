@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.Conversion;
 
@@ -60,8 +61,8 @@ internal static class DocumentOrderExtractor
     internal static SlideText ExtractSlide(Slide slide, int index, TextExtractionOptions options, TraversalSources sources)
     {
         string text = options.Arrangement == TextArrangement.ReadingOrder
-            ? ReadingOrderExtractor.ExtractShapeText(slide, sources)
-            : ExtractShapeText(slide, sources);
+            ? ReadingOrderExtractor.ExtractShapeText(slide, options, sources)
+            : ExtractShapeText(slide, options, sources);
         AuxiliaryText auxiliary = AuxiliaryTextExtractor.Extract(slide, options, sources);
         return new SlideText(
             index,
@@ -78,10 +79,11 @@ internal static class DocumentOrderExtractor
 
     /// <summary>Gets the document-order text of the shapes of a page: rules 1, 2 and 5 of spec 34 section 6.5.</summary>
     /// <param name="page">The page.</param>
+    /// <param name="options">Whether diagrams are included, and their hidden nodes.</param>
     /// <param name="sources">Where the text bodies of the shapes are read.</param>
     /// <param name="include">Chooses the shapes whose text is taken, or <see langword="null"/> for every shape; a shape that is not chosen is still walked, so its children are visited.</param>
     /// <returns>The text, without a trailing LF; empty when no shape has text.</returns>
-    internal static string ExtractShapeText(SlideBase page, TraversalSources sources, Func<Shape, bool>? include = null)
+    internal static string ExtractShapeText(SlideBase page, TextExtractionOptions options, TraversalSources sources, Func<Shape, bool>? include = null)
     {
         var joiner = new ShapeTextJoiner();
         foreach (ShapeItem item in PresentationTraversal.Shapes(page))
@@ -91,13 +93,7 @@ internal static class DocumentOrderExtractor
                 continue;
             }
 
-            if (sources.ParagraphsOf(item.Shape) is not { } paragraphs)
-            {
-                continue;
-            }
-
-            string? shapeText = GetShapeText(paragraphs);
-            if (shapeText is null)
+            if (GetShapeText(item.Shape, options, sources) is not { } shapeText)
             {
                 continue;
             }
@@ -109,6 +105,23 @@ internal static class DocumentOrderExtractor
     }
 
     /// <summary>Gets the text of a shape's paragraphs joined by LF, or <see langword="null"/> when no paragraph has a character.</summary>
+    // The text a shape contributes, or null when it has none. A diagram gives one indented line per node, in pre-order (FR-SMA-240).
+    internal static string? GetShapeText(Shape shape, TextExtractionOptions options, TraversalSources sources)
+    {
+        if (shape is SmartArtFrame frame)
+        {
+            if (!options.IncludeSmartArt)
+            {
+                return null;
+            }
+
+            string lines = SmartArtTextScope.GetText(frame.Diagram, options.IncludeHiddenSmartArtNodes);
+            return string.IsNullOrWhiteSpace(lines) ? null : lines;
+        }
+
+        return sources.ParagraphsOf(shape) is { } paragraphs ? GetShapeText(paragraphs) : null;
+    }
+
     internal static string? GetShapeText(IReadOnlyList<Paragraph> paragraphs)
     {
         var builder = new StringBuilder();

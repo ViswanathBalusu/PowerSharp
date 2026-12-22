@@ -29,9 +29,11 @@ internal sealed class ElementEmitter
     {
         var element = new ElementContext(page, shape);
         int firstPart = page.SubElements.Count;
+        int firstText = page.Texts.Count;
         try
         {
             using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
+            using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
             _components.Structure?.Open(element);
             EmitParts(element);
             if (_components.Links is { } links)
@@ -39,7 +41,7 @@ internal sealed class ElementEmitter
                 Run(links, element);
             }
 
-            page.Elements.Add(element, firstPart);
+            page.Elements.Add(element, firstPart, firstText);
         }
         catch (Exception exception) when (page.IsDrawingFailure(exception))
         {

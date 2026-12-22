@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setImageLink/1.0/setImageLink.schema.json",
+  "title": "setImageLink",
+  "description": "The Pictures operation setImageLink: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setImageLink",
+      "target": "slide:256/shape:2",
+      "link": "images/photo.png"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setImageLink",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "link": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overrideLocks": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "link"
+  ]
+}

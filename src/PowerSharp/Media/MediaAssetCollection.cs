@@ -144,7 +144,7 @@ namespace PowerSharp.Media
         }
 
         /// <summary>
-        /// Drops the added assets and hyperlink sounds that no frame and no hyperlink refers to (FR-MED-007). Parts of the loaded file stay, because
+        /// Drops the added assets and hyperlink sounds that no frame, no hyperlink and no transition refers to (FR-MED-007). Parts of the loaded file stay, because
         /// content that the model keeps verbatim (timing, transitions, media pictures) can name them.
         /// </summary>
         /// <returns>The number of assets removed.</returns>
@@ -159,6 +159,11 @@ namespace PowerSharp.Media
 
             foreach (SlideBase page in Pictures.ImageUsageTracker.EnumeratePages(_presentation))
             {
+                if (Formats.Pptx.Animation.PageAnimationMapper.TransitionOf(page)?.Sound is Transitions.StartTransitionSound start)
+                {
+                    _ = used.Add(start.Audio);
+                }
+
                 foreach (Shape shape in page.Shapes.Descendants())
                 {
                     if (shape is IMediaUser user)
@@ -208,6 +213,15 @@ namespace PowerSharp.Media
             (BlobId id, string type, string? extension) = Ingest(data, contentType, null);
             CheckKind(type, kind, nameof(data));
             return Register(id, type, extension);
+        }
+
+        /// <summary>Gets the asset with the bytes of a sound, and adds one when the store has the bytes but no asset does.</summary>
+        /// <param name="id">The identity of the bytes.</param>
+        /// <returns>The asset.</returns>
+        internal MediaAsset FindOrAddAudio(BlobId id)
+        {
+            long length = _presentation.Blobs.Get(id).Length;
+            return Array.Find(Snapshot(), asset => asset.Length == length && TryGetId(asset) == id) ?? Register(id, "audio/wav", "wav");
         }
 
         /// <summary>Gets the asset of a part of the loaded file. A part whose content another part has as well gives the one asset of both.</summary>

@@ -44,8 +44,8 @@ internal enum PdfListNumbering
 /// and actual text, and the attribute objects of the Layout, Table and List owners.
 /// </summary>
 /// <remarks>
-/// A <see cref="StructureTag"/> has no field for the scope of a header cell or the numbering of a list, so both follow from the tree: a header
-/// cell in the first row of its table heads a column and any other one a row, and the labels of the items give the numbering.
+/// When a tag does not give the scope of a header cell or the numbering of a list, they follow from the tree: a header cell in the first row of its
+/// table heads a column and any other one a row, and the labels of the items give the numbering.
 /// </remarks>
 /// <param name="writeLayout">Whether figures, formulas and tables have a Layout attribute object with their bounds.</param>
 internal sealed class StructureAttributeWriter(bool writeLayout = true)
@@ -85,13 +85,19 @@ internal sealed class StructureAttributeWriter(bool writeLayout = true)
             case StructureRole.TH:
                 BeginAttributes(values, "Table"u8);
                 values.WriteName("Scope"u8);
-                values.WriteName(HeadsColumn(element) ? "Column"u8 : "Row"u8);
+                values.WriteName((tag.HeaderScope ?? (HeadsColumn(element) ? TableHeaderScope.Column : TableHeaderScope.Row)).ToString());
+                WriteSpans(values, tag);
+                values.EndDictionary();
+                break;
+            case StructureRole.TD when tag.RowSpan > 1 || tag.ColumnSpan > 1:
+                BeginAttributes(values, "Table"u8);
+                WriteSpans(values, tag);
                 values.EndDictionary();
                 break;
             case StructureRole.L:
                 BeginAttributes(values, "List"u8);
                 values.WriteName("ListNumbering"u8);
-                values.WriteName(GetListNumbering(GetLabels(element)).ToString());
+                values.WriteName(tag.ListNumbering?.ToString() ?? GetListNumbering(GetLabels(element)).ToString());
                 values.EndDictionary();
                 break;
             default:
@@ -214,6 +220,22 @@ internal sealed class StructureAttributeWriter(bool writeLayout = true)
         }
 
         return true;
+    }
+
+    // A span of 1 is the default.
+    private static void WriteSpans(PdfValueWriter values, StructureTag tag)
+    {
+        if (tag.RowSpan > 1)
+        {
+            values.WriteName("RowSpan"u8);
+            values.WriteInteger(tag.RowSpan.Value);
+        }
+
+        if (tag.ColumnSpan > 1)
+        {
+            values.WriteName("ColSpan"u8);
+            values.WriteInteger(tag.ColumnSpan.Value);
+        }
     }
 
     // Page space has its origin at the top, default user space at the bottom.

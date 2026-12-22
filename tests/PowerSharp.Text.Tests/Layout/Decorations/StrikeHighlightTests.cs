@@ -19,6 +19,18 @@ public sealed class StrikeHighlightTests
 {
     private static readonly byte[] s_font = Font("Latin", null, ("a", 500), (" ", 250));
 
+    /// <summary>Letters of 50 points around a space of 25.</summary>
+    [TestMethod]
+    [Requirement("FR-SCN-502")]
+    public void ClusterBoxes_AreThePlacesOfTheCharacters()
+    {
+        TextLayout layout = Layout(("a a", Style("Latin", size: 100)));
+
+        TextClusterBox[] expected = [new(0, 1, 0, 50), new(1, 1, 50, 75), new(2, 1, 75, 125)];
+        CollectionAssert.AreEqual(expected, layout.GetClusterBoxes(0).ToArray());
+        _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => layout.GetClusterBoxes(1));
+    }
+
     [TestMethod]
     [Requirement("FR-LYT-292")]
     [DataRow(StrikeStyle.Single, 1, 52f, 47f)]

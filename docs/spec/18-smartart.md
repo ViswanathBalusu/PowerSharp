@@ -221,19 +221,20 @@ public sealed class SmartArtShapeFormat
 {
     public string PresentationName { get; }                        // prSet@presName
     public string? StyleLabel { get; }                             // prSet@presStyleLbl
-    public FillFormat Fill { get; }                                // [10] types; unset members inherit (6.5)
-    public LineFormat Line { get; }
-    public EffectFormat Effects { get; }
-    public ThreeDFormat ThreeD { get; }
-    public ShapeKindOverride? Geometry { get; }                    // a:prstGeom or a:custGeom override
+    public Fill? Fill { get; set; }                                // [10] types; null inherits (6.5)
+    public LineProperties? Line { get; set; }
+    public EffectProperties? Effects { get; set; }
+    public Scene3D? Scene3D { get; set; }
+    public Shape3D? Shape3D { get; set; }
+    public ShapeGeometry? Geometry { get; }                        // a:prstGeom or a:custGeom override
     public void SetGeometry(PresetShape preset);
     public void ClearGeometry();
-    public CustomPlacement Placement { get; }                      // prSet cust* attributes (6.6)
-    public ShapeFormatEffective GetEffective();                    // resolved with source levels (6.5)
+    public CustomPlacement Placement { get; set; }                 // prSet cust* attributes (6.6)
+    public SmartArtEffectiveFormat GetEffective();                 // shape and text, with source levels (6.5)
 }
 
 public sealed record CustomPlacement(
-    Ratio? SizeX, Ratio? SizeY, Ratio? ScaleX, Ratio? ScaleY,       // custSzX/Y (EMU kept raw), custScaleX/Y
+    Length? SizeX, Length? SizeY, Ratio? ScaleX, Ratio? ScaleY,     // custSzX/Y, custScaleX/Y
     Ratio? LinearFactorX, Ratio? LinearFactorY,                     // custLinFactX/Y
     Ratio? NeighborFactorX, Ratio? NeighborFactorY,                 // custLinFactNeighborX/Y
     Ratio? RadialScale, Ratio? RadialIncrement,                     // custRadScaleRad/Inc
@@ -243,7 +244,7 @@ public sealed record CustomPlacement(
 public enum OrgChartBranchStyle { Standard, BothHanging, LeftHanging, RightHanging, Initial }
 ```
 
-`Fill`, `Line`, `Effects` and `ThreeD` are the [10] format objects; a member left unset means "inherit from the style chain" (section 6.5). `SetPicture` and `Picture` use the image types of [14](14-pictures-imaging.md).
+`Fill`, `Line`, `Effects`, `Scene3D` and `Shape3D` are the [10] values; null means "inherit from the style chain" (section 6.5). `SetPicture` and `Picture` use the image types of [14](14-pictures-imaging.md).
 
 ### 3.5 Definition models
 
@@ -650,7 +651,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-114 | Quick-style `dgm:scene3d`, `dgm:sp3d` and `dgm:txPr` MUST apply to the label's shapes, sharing one scene across the diagram unless the shape's presentation point sets `coherent3DOff`. | P1 | M4 | U |
 | FR-SMA-115 | Node text formatting MUST resolve in the order of section 6.5: declared run and paragraph properties, the label's text colors, the quick style's `fontRef`, the fitted size from the layout engine, the theme fonts. | P0 | M4 | U |
 | FR-SMA-116 | Scheme colors MUST resolve through the theme and color map of the part that hosts the frame ([08]). | P0 | M4 | U |
-| FR-SMA-117 | A style label missing from a colors or quick-style definition MUST fall back to the same family's index-0 label (for example `node0`) and otherwise contribute nothing, reporting PS1810 once per label. | P1 | M4 | U |
+| FR-SMA-117 | A style label missing from a colors or quick-style definition MUST fall back to the same family's index-0 label (for example `node0`) and otherwise contribute nothing, reporting PS1810 once per label. A shape whose label, and its family's index-0 label, neither definition has MUST be painted as PowerPoint paints it: fill and line solid black, with the references `lnRef` 2, `fillRef` 1 and the minor font in `lt1` (measured in the drawings that PowerPoint saved: 70 of 127 shapes of 9 team decks, all with the label absent from both definitions, none with a label that is present but empty). | P1 | M4 | U |
 | FR-SMA-118 | Effective values MUST come from the shared resolver (FR-ARC-030 in [01]) with source levels `Declared`, `PresentationPoint`, `ColorsDefinition`, `QuickStyle`, `Theme` and `BuiltInDefault`. | P1 | M4 | U |
 
 ### 4.8 Presentation tree builder
@@ -1184,6 +1185,7 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 | PS1814 | Warning | Animation targets of deleted or converted diagram elements were removed |
 | PS1815 | Info | A diagram part shared by several frames was split into per-frame copies |
 | PS1816 | Warning | Edits to the SmartArt diagram {frame} could not be written: {reason} |
+| PS1817 | Error | The SmartArt library entry {entry} has no definition in this build |
 
 ### 8.2 Repair
 
@@ -1278,7 +1280,7 @@ Corpus (`corpus/smartart/`, licensed per S36.02): team-created PowerPoint files 
 
 ### 12.1 DeckView fields
 
-A SmartArt frame appears in `DeckView` as a shape with `kind: "smartArt"` and a `smartArt` object.
+A SmartArt frame appears in `DeckView` as a shape with `kind: "smartArt"`, a `smartArt` object with the diagram-wide fields and, beside it, the node tree `nodes` (child nodes of a `DeckView` are fields of a node, never members of a value).
 
 | Detail level | Fields |
 |---|---|
@@ -1290,12 +1292,12 @@ A SmartArt frame appears in `DeckView` as a shape with `kind: "smartArt"` and a 
 
 ```json
 { "ref": "slide:257/shape:6", "kind": "smartArt",
-  "smartArt": { "layout": { "member": "BasicProcess" },
+  "smartArt": { "layout": { "member": "BasicProcess" } },
     "nodes": [
       { "ref": "slide:257/shape:6/node:4", "id": 4, "text": "Plan", "level": 1, "isAssistant": false, "children": [] },
       { "ref": "slide:257/shape:6/node:1203994717", "id": 1203994717, "text": "Build", "level": 1, "isAssistant": false,
         "children": [ { "ref": "slide:257/shape:6/node:1871002316", "id": 1871002316, "text": "Tests", "level": 2,
-                        "isAssistant": false, "children": [] } ] } ] } }
+                        "isAssistant": false, "children": [] } ] } ] }
 ```
 
 Budgeting ([38] §5.3) truncates node trees in pre-order at node boundaries; a truncated subtree keeps its root with `"truncated": true`. Node text appears only in `text` fields, and layout titles only in `name` (custom layouts) or from the library (built-ins), never as field names ([38] §5.4). Retrieval chunks ([38] §10) include diagram text as one indented line per visible node.

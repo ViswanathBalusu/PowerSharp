@@ -61,6 +61,12 @@ public sealed record NotesPageLayout : PageLayoutOptions
         init => field = PageLayoutChecks.Defined(value, nameof(Notes));
     } = NotesPlacement.BelowFull;
 
+    /// <summary>
+    /// Gets a value that tells whether notes that are longer than their place on the page continue on further pages when <see cref="Source"/> is
+    /// <see cref="NotesPageSource.NotesMaster"/>, as PowerPoint prints them. Otherwise they are cut off, which is reported (PS2411). The default is <see langword="true"/>.
+    /// </summary>
+    public bool ContinueLongNotes { get; init; } = true;
+
     /// <summary>Gets where comments are shown. The default is <see cref="CommentsPlacement.None"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value set is not a member of the enumeration.</exception>
     public CommentsPlacement Comments
@@ -95,7 +101,7 @@ public sealed record HandoutPageLayout : PageLayoutOptions
     /// <summary>Gets a value that tells whether the number of every slide is printed below it. The default is <see langword="false"/>.</summary>
     public bool PrintSlideNumbers { get; init; }
 
-    /// <summary>Gets a value that tells whether pages with the comments follow. The default is <see langword="false"/>.</summary>
+    /// <summary>Gets a value that tells whether pages with the comments of the slides follow. The default is <see langword="false"/>.</summary>
     public bool IncludeCommentPages { get; init; }
 
     /// <summary>Gets the size of the pages, or <see langword="null"/> (the default) for the notes size of the presentation.</summary>
@@ -169,10 +175,10 @@ public enum HandoutKind
     /// <summary>One slide.</summary>
     One = 0,
 
-    /// <summary>Two slides, one above the other.</summary>
+    /// <summary>Two slides, one above the other or, on a landscape page, side by side.</summary>
     Two = 1,
 
-    /// <summary>Three slides, one above the other, with lines for writing.</summary>
+    /// <summary>Three slides, one above the other with lines for writing beside them or, on a landscape page, side by side with the lines below them.</summary>
     Three = 2,
 
     /// <summary>Four slides, row by row.</summary>

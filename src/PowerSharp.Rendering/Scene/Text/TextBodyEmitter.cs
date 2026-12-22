@@ -41,13 +41,21 @@ internal sealed class TextBodyEmitter : IElementPart
         bool isNotes = NotesBodyEmitter.IsNotesBody(element);
         if (isNotes)
         {
+            if (NotesContinuation.Create(element, input) is { } flow)
+            {
+                Matrix3x2 place = flow.First.FrameTransform * placement.RectangleTransform;
+                var shown = new SceneText(element.Ref, body, flow.First, place, TextMetricsBuilder.GetAvailable(input.TextRectangle, input.Box), GetLinks(body, flow.First)) { Lines = new LineRange(0, flow.FirstLines) };
+                Emit(element, shown, isStacked: false, clip: null);
+                return;
+            }
+
             input = NotesBodyEmitter.CutOverflow(input);
         }
 
         TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken);
         Matrix3x2 transform = layout.FrameTransform * placement.RectangleTransform;
-        Emit(element, new SceneText(element.Ref, body, layout, transform, GetLinks(body, layout)), IsStacked(input.Box.VerticalType), isNotes ? NotesBodyEmitter.GetClip(element, layout) : layout.Overflow.ClipRectangle);
+        Emit(element, new SceneText(element.Ref, body, layout, transform, TextMetricsBuilder.GetAvailable(input.TextRectangle, input.Box), GetLinks(body, layout)), IsStacked(input.Box.VerticalType), isNotes ? NotesBodyEmitter.GetClip(element, layout) : layout.Overflow.ClipRectangle);
     }
 
     /// <summary>Draws text that is laid out.</summary>
@@ -58,11 +66,11 @@ internal sealed class TextBodyEmitter : IElementPart
     internal static void Emit(ElementContext element, SceneText text, bool isStacked, RectangleF? clip)
     {
         element.Page.Texts.Add(text);
-        SceneLinkRecorder.AddText(element.Page, text);
+        using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(element.Builder, PaintRole.Text);
         using BuilderScope scope = element.Builder.Transform(text.Transform);
         using BuilderScope clipping = TextClipEmitter.Push(element.Builder, clip);
         using var flow = new TextFlow(element, text);
-        EmitLines(element, text.Layout, text.Layout.GetDecorations(), text.Transform, isStacked, flow);
+        EmitLines(element, text, isStacked, flow);
     }
 
     /// <summary>Tells whether the characters of a text direction stand one below the other.</summary>
@@ -72,22 +80,32 @@ internal sealed class TextBodyEmitter : IElementPart
     }
 
     /// <summary>
-    /// Draws the lines in their order. Per line that is: highlights, glyph runs in visual order after the bullet, underlines and strikethroughs. A run
-    /// is drawn with its outline.
+    /// Draws the lines in their order. Per line that is: highlights, glyph runs in visual order after the bullet, underlines and strikethroughs, links. A run
+    /// is drawn with its outline. With markers of runs or finer ones each of these parts is drawn with all that belongs to it (<see cref="TextUnitEmitter"/>).
     /// </summary>
-    private static void EmitLines(ElementContext element, TextLayout layout, IReadOnlyList<TextDecoration> decorations, Matrix3x2 toPage, bool isStacked, TextFlow flow)
+    private static void EmitLines(ElementContext element, SceneText text, bool isStacked, TextFlow flow)
     {
+        TextLayout layout = text.Layout;
+        IReadOnlyList<TextDecoration> decorations = layout.GetDecorations();
+        var links = new TextLinkEmitter(element.Page, text);
         int nextDecoration = 0;
         int nextRun = 0;
         int nextObject = 0;
         int nextBullet = 0;
         for (int line = 0; line < layout.Lines.Count; line++)
         {
-            TextLineFrame frame = TextLineFrame.Of(element, layout, line, toPage) with { IsStacked = isStacked };
+            if (text.Lines?.Contains(line) == false)
+            {
+                Skip(line);
+                continue;
+            }
+
+            TextLineFrame frame = TextLineFrame.Of(element, layout, line, text.Transform) with { IsStacked = isStacked };
             flow.Enter(layout.Lines[line].ParagraphIndex);
-            if (IsNext(TextDecorationKind.Highlight, line))
+            if (flow.UnitMarkers is null && IsNext(TextDecorationKind.Highlight, line))
             {
                 using EmissionScope highlights = flow.OpenHighlights();
+                using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(element.Builder, PaintRole.Fill);
                 for (; IsNext(TextDecorationKind.Highlight, line); nextDecoration++)
                 {
                     DecorationEmitter.Emit(decorations[nextDecoration], frame);
@@ -103,14 +121,35 @@ internal sealed class TextBodyEmitter : IElementPart
             }
 
             flow.BeginText();
+            if (flow.UnitMarkers is { } markers)
+            {
+                (int run, int placed, int decoration) = (nextRun, nextObject, nextDecoration);
+                for (; nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex <= line; nextRun++)
+                {
+                }
+
+                for (; nextObject < layout.InlineObjects.Count && layout.InlineObjects[nextObject].LineIndex <= line; nextObject++)
+                {
+                }
+
+                for (; nextDecoration < decorations.Count && decorations[nextDecoration].LineIndex <= line; nextDecoration++)
+                {
+                }
+
+                List<TextSegment> segments = markers.Units!.GetSegments(
+                    layout, line, layout.GlyphRuns.Take(run..nextRun), layout.InlineObjects.Take(placed..nextObject), decorations.Take(decoration..nextDecoration));
+                TextUnitEmitter.Emit(segments, frame, markers, layout.Lines[line].ParagraphIndex, links);
+                continue;
+            }
+
             while (nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex == line)
             {
-                nextRun = EmitRuns(layout, nextRun, frame, flow);
+                nextRun = EmitRuns(layout, nextRun, frame);
             }
 
             for (; nextObject < layout.InlineObjects.Count && layout.InlineObjects[nextObject].LineIndex <= line; nextObject++)
             {
-                flow.EmitObject(layout.InlineObjects[nextObject], frame);
+                InlineMathEmitter.Emit(layout.InlineObjects[nextObject], frame);
             }
 
             for (; IsNext(TextDecorationKind.Underline, line) || IsNext(TextDecorationKind.Strikethrough, line); nextDecoration++)
@@ -119,6 +158,27 @@ internal sealed class TextBodyEmitter : IElementPart
                 EffectiveRunProperties run = element.Page.TextInputs.Paints[decoration.StyleKey].Run;
                 using EmissionScope effects = TextEffectEmitter.Open(TextEffectEmitter.Get(run), DecorationEmitter.GetOutline(decoration.Kind, run), frame);
                 DecorationEmitter.Emit(decorations[nextDecoration], frame);
+            }
+
+            links.Emit(line);
+        }
+
+        void Skip(int line)
+        {
+            for (; nextDecoration < decorations.Count && decorations[nextDecoration].LineIndex <= line; nextDecoration++)
+            {
+            }
+
+            for (; nextBullet < layout.Bullets.Count && layout.Bullets[nextBullet].LineIndex <= line; nextBullet++)
+            {
+            }
+
+            for (; nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex <= line; nextRun++)
+            {
+            }
+
+            for (; nextObject < layout.InlineObjects.Count && layout.InlineObjects[nextObject].LineIndex <= line; nextObject++)
+            {
             }
         }
 
@@ -129,13 +189,13 @@ internal sealed class TextBodyEmitter : IElementPart
     }
 
     /// <summary>Draws the runs of a line from an index on that have the same effects, which are one layer, and gets the index behind them.</summary>
-    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line, TextFlow flow)
+    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line)
     {
         RunEffectGroup group = RunEffectGrouper.GetGroup(layout.GlyphRuns, start, line.Element.Page.TextInputs.Paints);
         using EmissionScope layer = TextEffectEmitter.Open(group.Effects, group.WidestOutline, line);
         for (int i = start; i < group.End; i++)
         {
-            flow.EmitGlyphs(layout.GlyphRuns[i], line);
+            GlyphRunEmitter.Emit(layout.GlyphRuns[i], line);
         }
 
         return group.End;
@@ -159,7 +219,7 @@ internal sealed class TextBodyEmitter : IElementPart
                     IReadOnlyList<RectangleF> rectangles = layout.GetRangeRectangles(i, range.Range.Start - start, range.Range.Length);
                     if (rectangles.Count > 0)
                     {
-                        links.Add(new TextLinkArea(click, rectangles));
+                        links.Add(new TextLinkArea(click, i, range.Range.Start - start, range.Range.Length, rectangles));
                     }
                 }
             }

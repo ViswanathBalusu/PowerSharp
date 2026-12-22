@@ -61,6 +61,7 @@ public sealed class TargetRegistry
             .Register(new PptxReaderTarget())
             .Register(new XliffTarget())
             .Register(new ImageDecodeTarget())
+            .Register(new MetafileTarget())
             .Register(new ImageImportTarget())
             .Register(new ShapeImportTarget())
             .Register(new ThemeLoadTarget())

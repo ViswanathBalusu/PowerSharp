@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading;
 using PowerSharp.Export.Shared;
 using PowerSharp.Export.Svg.Diagnostics;
+using PowerSharp.Export.Svg.Navigation;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Scene;
@@ -35,8 +36,19 @@ internal static class SvgDeckExporter
 
             // A callback may change the model that a build on another thread is reading, so callbacks make the builds sequential.
             int degree = svg.Callbacks is null ? svg.Runtime.MaxDegreeOfParallelism : 1;
-            var files = new List<string>(pages.Count);
+            // The names of all pages come first: a link names the file of a later page (FR-SVG-082).
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            int[] numbers = new int[pages.Count];
+            string[] fileNames = new string[pages.Count];
+            for (int i = 0; i < pages.Count; i++)
+            {
+                // A handout page has a number of its own.
+                numbers[i] = pages[i].Kind == ScenePageKind.HandoutPage ? pages[i].Index + 1 : presentation.Slides[pages[i].Index].Number;
+                fileNames[i] = Unique(names, options.FileName(numbers[i]));
+            }
+
+            var links = new SvgDeckLinkResolver(fileNames, writer.Reporter);
+            var files = new List<string>(pages.Count);
             long bytes = 0;
             using var document = new MemoryStream();
             foreach (ScenePage page in writer.Scene.Build(pages, degree, ct))
@@ -44,12 +56,11 @@ internal static class SvgDeckExporter
                 ct.ThrowIfCancellationRequested();
                 writer.ThrowIfChanged();
 
-                // A handout page has a number of its own.
                 Slide? slide = page.Page.Kind == ScenePageKind.HandoutPage ? null : presentation.Slides[page.Page.Index];
-                int number = slide?.Number ?? page.Page.Index + 1;
+                int number = numbers[files.Count];
                 document.SetLength(0);
-                _ = writer.WritePage(page, document, slide is null ? FormattableString.Invariant($"Page {number}") : slide.GetTitle(), number, declaration: true, ct);
-                string name = Unique(names, options.FileName(number));
+                _ = writer.WritePage(page, document, slide is null ? FormattableString.Invariant($"Page {number}") : slide.GetTitle(), number, declaration: true, ct, links: links, pageIndex: files.Count);
+                string name = fileNames[files.Count];
                 using (Stream file = output.CreateFile(name, MediaType))
                 {
                     document.WriteTo(file);

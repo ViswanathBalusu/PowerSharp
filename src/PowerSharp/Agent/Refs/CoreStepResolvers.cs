@@ -35,6 +35,8 @@ internal static class CoreStepResolvers
         new CommentStep(),
         new TimingStep(),
         new TimeNodeStep(),
+        new SmartArtStepResolvers.NodeStep(),
+        new SmartArtStepResolvers.NodeTextStep(),
     ];
 
     private static string Number(long value)

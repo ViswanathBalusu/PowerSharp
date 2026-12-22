@@ -81,7 +81,7 @@ internal static class ContentContributor
     /// fields to the shape nodes of their model types. A contributor for <c>Table</c> describes a table frame next to the shape
     /// contributor, so it declares only names the shape node does not use. Empty until those model classes exist.
     /// </summary>
-    internal static IDeckViewContributor[] Areas { get; } = [];
+    internal static IDeckViewContributor[] Areas { get; } = [.. PictureViewContributor.All, .. SmartArtViewBuilder.All];
 
     /// <summary>Returns the <c>kind</c> token of a shape: the <see cref="ShapeKind"/> member name in camelCase.</summary>
     /// <param name="kind">The kind.</param>

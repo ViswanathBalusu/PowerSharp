@@ -116,6 +116,18 @@ internal sealed class DecodeRequest : IDisposable
     }
 
     /// <summary>
+    /// Refuses a decode whose buffers do not fit in <c>MemoryBudgetBytes</c> together, before any of them is allocated. A decoder that
+    /// keeps the image at its stated size next to the result calls it, as <see cref="CheckSize"/> counts the result alone.
+    /// </summary>
+    /// <param name="format">The format of the image.</param>
+    /// <param name="bytes">The bytes of all the buffers.</param>
+    /// <exception cref="ResourceLimitExceededException">The bytes are more than the budget.</exception>
+    internal void CheckMemory(ImageFormat format, long bytes)
+    {
+        _budget.Check(LimitIds.MemoryBudgetBytes, bytes, new DiagnosticLocation(PartName: format.ToString()));
+    }
+
+    /// <summary>
     /// Creates the cleared image of a decode, charged to the budget of the request (FR-IMG-195).
     /// </summary>
     /// <param name="size">The size that <see cref="CheckSize"/> returned.</param>

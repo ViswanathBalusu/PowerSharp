@@ -38,6 +38,7 @@ public sealed class LayoutServicesTests
         (typeof(IThumbnailService), "PowerSharp.Formats.Pptx"),
         (typeof(IFontEmbeddingService), "PowerSharp.Formats"),
         (typeof(IImageProcessingService), "PowerSharp.Pictures"),
+        (typeof(IImageTranscoder), "PowerSharp.Pictures"),
     ];
 
     // ---- Writers query for a service ----
@@ -314,6 +315,10 @@ public sealed class LayoutServicesTests
 
     private sealed class FakeSmartArtService : ISmartArtLayoutService
     {
+        public SmartArtLayoutResult Layout(SmartArtFrame frame, SmartArtLayoutRequest request, CancellationToken ct)
+        {
+            return new SmartArtLayoutResult(new SmartArtDrawing([]), [], []);
+        }
     }
 
     private sealed class FakeChartService : IChartSnapshotService

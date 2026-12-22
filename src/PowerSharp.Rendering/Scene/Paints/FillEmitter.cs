@@ -26,6 +26,7 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
             return;
         }
 
+        using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(page.Builder, PaintRole.Fill);
         Matrix3x2 boxToPage = GetBox(fill, element, out SizeF box);
         if (element.Shape is PictureFrame)
         {
@@ -35,6 +36,7 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
         }
 
         FillOverlayEmitter.Draw(element, () => Emit(element, fill.Value, boxToPage, box), overlay => Emit(element, overlay, element.Transform, element.Size));
+        WhiteShapeOutline.Emit(element, fill.Value);
     }
 
     /// <summary>Fills every path of the geometry of an element.</summary>

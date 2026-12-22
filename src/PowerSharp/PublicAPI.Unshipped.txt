@@ -15776,7 +15776,6 @@ static PowerSharp.AgentInterface.Views.TemplateTheme.operator !=(PowerSharp.Agen
 static PowerSharp.AgentInterface.Views.TemplateTheme.operator ==(PowerSharp.AgentInterface.Views.TemplateTheme? left, PowerSharp.AgentInterface.Views.TemplateTheme? right) -> bool
 static PowerSharp.AgentInterface.Views.TemplateView.operator !=(PowerSharp.AgentInterface.Views.TemplateView? left, PowerSharp.AgentInterface.Views.TemplateView? right) -> bool
 static PowerSharp.AgentInterface.Views.TemplateView.operator ==(PowerSharp.AgentInterface.Views.TemplateView? left, PowerSharp.AgentInterface.Views.TemplateView? right) -> bool
-static PowerSharp.AgentInterface.Views.TemplateViewBuilder.DescribeTemplate(this PowerSharp.Presentation! presentation) -> PowerSharp.AgentInterface.Views.TemplateView!
 const PowerSharp.Sanitization.PiiRedactionOptions.DefaultMask = "[redacted]" -> string!
 override PowerSharp.Sanitization.PiiRedactionOptions.<Clone>$() -> PowerSharp.Sanitization.PiiRedactionOptions!
 override PowerSharp.Sanitization.PiiRedactionOptions.Equals(object? obj) -> bool
@@ -17708,3 +17707,1511 @@ static PowerSharp.SmartArt.SmartArtLayoutRequest.operator !=(PowerSharp.SmartArt
 static PowerSharp.SmartArt.SmartArtLayoutRequest.operator ==(PowerSharp.SmartArt.SmartArtLayoutRequest? left, PowerSharp.SmartArt.SmartArtLayoutRequest? right) -> bool
 static PowerSharp.SmartArt.SmartArtLayoutResult.operator !=(PowerSharp.SmartArt.SmartArtLayoutResult? left, PowerSharp.SmartArt.SmartArtLayoutResult? right) -> bool
 static PowerSharp.SmartArt.SmartArtLayoutResult.operator ==(PowerSharp.SmartArt.SmartArtLayoutResult? left, PowerSharp.SmartArt.SmartArtLayoutResult? right) -> bool
+~override PowerSharp.Charts.AxisNumberFormat.Equals(object obj) -> bool
+~override PowerSharp.Charts.AxisNumberFormat.ToString() -> string
+~override PowerSharp.Charts.CategoryGroup.Equals(object obj) -> bool
+~override PowerSharp.Charts.CategoryGroup.ToString() -> string
+~override PowerSharp.Charts.ChartCategory.Equals(object obj) -> bool
+~override PowerSharp.Charts.ChartCategory.ToString() -> string
+~override PowerSharp.Charts.ChartGroupDescriptor.Equals(object obj) -> bool
+~override PowerSharp.Charts.ChartGroupDescriptor.ToString() -> string
+~override PowerSharp.Charts.ChartStyle.Equals(object obj) -> bool
+~override PowerSharp.Charts.ChartValue.Equals(object obj) -> bool
+~override PowerSharp.Charts.LegendItem.Equals(object obj) -> bool
+~override PowerSharp.Charts.LegendItem.ToString() -> string
+override PowerSharp.Charts.AreaChartGroup.Descriptor.get -> PowerSharp.Charts.ChartGroupDescriptor
+override PowerSharp.Charts.AxisNumberFormat.GetHashCode() -> int
+override PowerSharp.Charts.AxisScaling.Equals(object? obj) -> bool
+override PowerSharp.Charts.AxisScaling.GetHashCode() -> int
+override PowerSharp.Charts.AxisScaling.ToString() -> string!
+override PowerSharp.Charts.BarChartGroup.Descriptor.get -> PowerSharp.Charts.ChartGroupDescriptor
+override PowerSharp.Charts.CategoryGroup.GetHashCode() -> int
+override PowerSharp.Charts.ChartCategory.GetHashCode() -> int
+override PowerSharp.Charts.ChartFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Charts.ChartGroupDescriptor.GetHashCode() -> int
+override PowerSharp.Charts.ChartProtection.Equals(object? obj) -> bool
+override PowerSharp.Charts.ChartProtection.GetHashCode() -> int
+override PowerSharp.Charts.ChartProtection.ToString() -> string!
+override PowerSharp.Charts.ChartStyle.GetHashCode() -> int
+override PowerSharp.Charts.ChartStyle.ToString() -> string!
+override PowerSharp.Charts.ChartValue.GetHashCode() -> int
+override PowerSharp.Charts.ChartValue.ToString() -> string!
+override PowerSharp.Charts.LegendItem.GetHashCode() -> int
+override PowerSharp.Charts.LineChartGroup.Descriptor.get -> PowerSharp.Charts.ChartGroupDescriptor
+override PowerSharp.Charts.ManualLayout.Equals(object? obj) -> bool
+override PowerSharp.Charts.ManualLayout.GetHashCode() -> int
+override PowerSharp.Charts.ManualLayout.ToString() -> string!
+PowerSharp.Charts.AreaChartGroup
+PowerSharp.Charts.AreaChartGroup.DropLines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.AreaChartGroup.GapDepth.get -> int
+PowerSharp.Charts.AreaChartGroup.GapDepth.set -> void
+PowerSharp.Charts.AreaChartGroup.Grouping.get -> PowerSharp.Charts.LineGrouping
+PowerSharp.Charts.AreaChartGroup.Grouping.set -> void
+PowerSharp.Charts.AreaChartGroup.HideDropLines() -> void
+PowerSharp.Charts.AreaChartGroup.Is3D.get -> bool
+PowerSharp.Charts.AreaChartGroup.ShowDropLines() -> PowerSharp.Charts.ChartLines!
+PowerSharp.Charts.AxisCrosses
+PowerSharp.Charts.AxisCrosses.AutoZero = 0 -> PowerSharp.Charts.AxisCrosses
+PowerSharp.Charts.AxisCrosses.Maximum = 1 -> PowerSharp.Charts.AxisCrosses
+PowerSharp.Charts.AxisCrosses.Minimum = 2 -> PowerSharp.Charts.AxisCrosses
+PowerSharp.Charts.AxisCrosses.Value = 3 -> PowerSharp.Charts.AxisCrosses
+PowerSharp.Charts.AxisGroup
+PowerSharp.Charts.AxisGroup.Primary = 0 -> PowerSharp.Charts.AxisGroup
+PowerSharp.Charts.AxisGroup.Secondary = 1 -> PowerSharp.Charts.AxisGroup
+PowerSharp.Charts.AxisKind
+PowerSharp.Charts.AxisKind.Category = 0 -> PowerSharp.Charts.AxisKind
+PowerSharp.Charts.AxisKind.Date = 2 -> PowerSharp.Charts.AxisKind
+PowerSharp.Charts.AxisKind.Series = 3 -> PowerSharp.Charts.AxisKind
+PowerSharp.Charts.AxisKind.Value = 1 -> PowerSharp.Charts.AxisKind
+PowerSharp.Charts.AxisNumberFormat
+PowerSharp.Charts.AxisNumberFormat.AxisNumberFormat() -> void
+PowerSharp.Charts.AxisNumberFormat.AxisNumberFormat(string! FormatCode, bool SourceLinked) -> void
+PowerSharp.Charts.AxisNumberFormat.Deconstruct(out string! FormatCode, out bool SourceLinked) -> void
+PowerSharp.Charts.AxisNumberFormat.Equals(PowerSharp.Charts.AxisNumberFormat other) -> bool
+PowerSharp.Charts.AxisNumberFormat.FormatCode.get -> string!
+PowerSharp.Charts.AxisNumberFormat.FormatCode.init -> void
+PowerSharp.Charts.AxisNumberFormat.SourceLinked.get -> bool
+PowerSharp.Charts.AxisNumberFormat.SourceLinked.init -> void
+PowerSharp.Charts.AxisOrientation
+PowerSharp.Charts.AxisOrientation.MaxMin = 1 -> PowerSharp.Charts.AxisOrientation
+PowerSharp.Charts.AxisOrientation.MinMax = 0 -> PowerSharp.Charts.AxisOrientation
+PowerSharp.Charts.AxisPosition
+PowerSharp.Charts.AxisPosition.Bottom = 0 -> PowerSharp.Charts.AxisPosition
+PowerSharp.Charts.AxisPosition.Left = 1 -> PowerSharp.Charts.AxisPosition
+PowerSharp.Charts.AxisPosition.Right = 2 -> PowerSharp.Charts.AxisPosition
+PowerSharp.Charts.AxisPosition.Top = 3 -> PowerSharp.Charts.AxisPosition
+PowerSharp.Charts.AxisRole
+PowerSharp.Charts.AxisRole.PrimaryCategory = 0 -> PowerSharp.Charts.AxisRole
+PowerSharp.Charts.AxisRole.PrimaryValue = 1 -> PowerSharp.Charts.AxisRole
+PowerSharp.Charts.AxisRole.SecondaryCategory = 2 -> PowerSharp.Charts.AxisRole
+PowerSharp.Charts.AxisRole.SecondaryValue = 3 -> PowerSharp.Charts.AxisRole
+PowerSharp.Charts.AxisRole.Series = 4 -> PowerSharp.Charts.AxisRole
+PowerSharp.Charts.AxisScaling
+PowerSharp.Charts.AxisScaling.<Clone>$() -> PowerSharp.Charts.AxisScaling!
+PowerSharp.Charts.AxisScaling.AxisScaling(PowerSharp.Charts.AxisOrientation Orientation = PowerSharp.Charts.AxisOrientation.MinMax, double? Minimum = null, double? Maximum = null, double? LogBase = null) -> void
+PowerSharp.Charts.AxisScaling.Deconstruct(out PowerSharp.Charts.AxisOrientation Orientation, out double? Minimum, out double? Maximum, out double? LogBase) -> void
+PowerSharp.Charts.AxisScaling.Equals(PowerSharp.Charts.AxisScaling? other) -> bool
+PowerSharp.Charts.AxisScaling.LogBase.get -> double?
+PowerSharp.Charts.AxisScaling.LogBase.init -> void
+PowerSharp.Charts.AxisScaling.Maximum.get -> double?
+PowerSharp.Charts.AxisScaling.Maximum.init -> void
+PowerSharp.Charts.AxisScaling.Minimum.get -> double?
+PowerSharp.Charts.AxisScaling.Minimum.init -> void
+PowerSharp.Charts.AxisScaling.Orientation.get -> PowerSharp.Charts.AxisOrientation
+PowerSharp.Charts.AxisScaling.Orientation.init -> void
+PowerSharp.Charts.BandFormat
+PowerSharp.Charts.BandFormat.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.BandFormat.Index.get -> int
+PowerSharp.Charts.BarChartGroup
+PowerSharp.Charts.BarChartGroup.Direction.get -> PowerSharp.Charts.BarDirection
+PowerSharp.Charts.BarChartGroup.Direction.set -> void
+PowerSharp.Charts.BarChartGroup.GapDepth.get -> int
+PowerSharp.Charts.BarChartGroup.GapDepth.set -> void
+PowerSharp.Charts.BarChartGroup.GapWidth.get -> int
+PowerSharp.Charts.BarChartGroup.GapWidth.set -> void
+PowerSharp.Charts.BarChartGroup.Grouping.get -> PowerSharp.Charts.BarGrouping
+PowerSharp.Charts.BarChartGroup.Grouping.set -> void
+PowerSharp.Charts.BarChartGroup.HideSeriesLines() -> void
+PowerSharp.Charts.BarChartGroup.Is3D.get -> bool
+PowerSharp.Charts.BarChartGroup.Overlap.get -> int
+PowerSharp.Charts.BarChartGroup.Overlap.set -> void
+PowerSharp.Charts.BarChartGroup.SeriesLines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.BarChartGroup.Shape.get -> PowerSharp.Charts.BarShape
+PowerSharp.Charts.BarChartGroup.Shape.set -> void
+PowerSharp.Charts.BarChartGroup.ShowSeriesLines() -> PowerSharp.Charts.ChartLines!
+PowerSharp.Charts.BarDirection
+PowerSharp.Charts.BarDirection.Bar = 1 -> PowerSharp.Charts.BarDirection
+PowerSharp.Charts.BarDirection.Column = 0 -> PowerSharp.Charts.BarDirection
+PowerSharp.Charts.BarGrouping
+PowerSharp.Charts.BarGrouping.Clustered = 0 -> PowerSharp.Charts.BarGrouping
+PowerSharp.Charts.BarGrouping.PercentStacked = 2 -> PowerSharp.Charts.BarGrouping
+PowerSharp.Charts.BarGrouping.Stacked = 1 -> PowerSharp.Charts.BarGrouping
+PowerSharp.Charts.BarGrouping.Standard = 3 -> PowerSharp.Charts.BarGrouping
+PowerSharp.Charts.BarShape
+PowerSharp.Charts.BarShape.Box = 0 -> PowerSharp.Charts.BarShape
+PowerSharp.Charts.BarShape.Cone = 2 -> PowerSharp.Charts.BarShape
+PowerSharp.Charts.BarShape.ConeToMax = 3 -> PowerSharp.Charts.BarShape
+PowerSharp.Charts.BarShape.Cylinder = 1 -> PowerSharp.Charts.BarShape
+PowerSharp.Charts.BarShape.Pyramid = 4 -> PowerSharp.Charts.BarShape
+PowerSharp.Charts.BarShape.PyramidToMax = 5 -> PowerSharp.Charts.BarShape
+PowerSharp.Charts.BlanksDisplay
+PowerSharp.Charts.BlanksDisplay.Gap = 0 -> PowerSharp.Charts.BlanksDisplay
+PowerSharp.Charts.BlanksDisplay.Span = 1 -> PowerSharp.Charts.BlanksDisplay
+PowerSharp.Charts.BlanksDisplay.Zero = 2 -> PowerSharp.Charts.BlanksDisplay
+PowerSharp.Charts.BubbleChartGroup
+PowerSharp.Charts.BubbleChartGroup.Bubble3D.get -> bool
+PowerSharp.Charts.BubbleChartGroup.Bubble3D.set -> void
+PowerSharp.Charts.BubbleChartGroup.BubbleScale.get -> int
+PowerSharp.Charts.BubbleChartGroup.BubbleScale.set -> void
+PowerSharp.Charts.BubbleChartGroup.ShowNegativeBubbles.get -> bool
+PowerSharp.Charts.BubbleChartGroup.ShowNegativeBubbles.set -> void
+PowerSharp.Charts.BubbleChartGroup.SizeRepresents.get -> PowerSharp.Charts.BubbleSizeRepresents
+PowerSharp.Charts.BubbleChartGroup.SizeRepresents.set -> void
+PowerSharp.Charts.BubbleSizeRepresents
+PowerSharp.Charts.BubbleSizeRepresents.Area = 0 -> PowerSharp.Charts.BubbleSizeRepresents
+PowerSharp.Charts.BubbleSizeRepresents.Width = 1 -> PowerSharp.Charts.BubbleSizeRepresents
+PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.Billions = 7 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.HundredMillions = 6 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.Hundreds = 0 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.HundredThousands = 3 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.Millions = 4 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.Percentage = 9 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.TenMillions = 5 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.TenThousands = 2 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.Thousands = 1 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.BuiltInDisplayUnit.Trillions = 8 -> PowerSharp.Charts.BuiltInDisplayUnit
+PowerSharp.Charts.CategoryGroup
+PowerSharp.Charts.CategoryGroup.CategoryGroup() -> void
+PowerSharp.Charts.CategoryGroup.CategoryGroup(int Level, int Start, int Count, string? Label) -> void
+PowerSharp.Charts.CategoryGroup.Count.get -> int
+PowerSharp.Charts.CategoryGroup.Count.init -> void
+PowerSharp.Charts.CategoryGroup.Deconstruct(out int Level, out int Start, out int Count, out string? Label) -> void
+PowerSharp.Charts.CategoryGroup.Equals(PowerSharp.Charts.CategoryGroup other) -> bool
+PowerSharp.Charts.CategoryGroup.Label.get -> string?
+PowerSharp.Charts.CategoryGroup.Label.init -> void
+PowerSharp.Charts.CategoryGroup.Level.get -> int
+PowerSharp.Charts.CategoryGroup.Level.init -> void
+PowerSharp.Charts.CategoryGroup.Start.get -> int
+PowerSharp.Charts.CategoryGroup.Start.init -> void
+PowerSharp.Charts.Chart
+PowerSharp.Charts.Chart.AutoTitleDeleted.get -> bool
+PowerSharp.Charts.Chart.AutoTitleDeleted.set -> void
+PowerSharp.Charts.Chart.BackWall.get -> PowerSharp.Charts.ChartSurface!
+PowerSharp.Charts.Chart.ColorMapOverride.get -> PowerSharp.Themes.ColorMap?
+PowerSharp.Charts.Chart.ColorMapOverride.set -> void
+PowerSharp.Charts.Chart.Data.get -> PowerSharp.Charts.ChartData!
+PowerSharp.Charts.Chart.Date1904.get -> bool
+PowerSharp.Charts.Chart.Date1904.set -> void
+PowerSharp.Charts.Chart.DisplayBlanksAs.get -> PowerSharp.Charts.BlanksDisplay
+PowerSharp.Charts.Chart.DisplayBlanksAs.set -> void
+PowerSharp.Charts.Chart.DisplayNotAvailableAsBlank.get -> bool?
+PowerSharp.Charts.Chart.DisplayNotAvailableAsBlank.set -> void
+PowerSharp.Charts.Chart.EditingLanguage.get -> string?
+PowerSharp.Charts.Chart.EditingLanguage.set -> void
+PowerSharp.Charts.Chart.Floor.get -> PowerSharp.Charts.ChartSurface!
+PowerSharp.Charts.Chart.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.Chart.Frame.get -> PowerSharp.Charts.ChartFrame!
+PowerSharp.Charts.Chart.GetEffectiveTitle() -> string?
+PowerSharp.Charts.Chart.HideLegend() -> void
+PowerSharp.Charts.Chart.IsPivotChart.get -> bool
+PowerSharp.Charts.Chart.IsReadable.get -> bool
+PowerSharp.Charts.Chart.Kind.get -> PowerSharp.Charts.ChartKind
+PowerSharp.Charts.Chart.Legend.get -> PowerSharp.Charts.Legend?
+PowerSharp.Charts.Chart.PlotArea.get -> PowerSharp.Charts.PlotArea!
+PowerSharp.Charts.Chart.PlotVisibleOnly.get -> bool
+PowerSharp.Charts.Chart.PlotVisibleOnly.set -> void
+PowerSharp.Charts.Chart.Protection.get -> PowerSharp.Charts.ChartProtection?
+PowerSharp.Charts.Chart.Protection.set -> void
+PowerSharp.Charts.Chart.RemoveTitle() -> void
+PowerSharp.Charts.Chart.RoundedCorners.get -> bool
+PowerSharp.Charts.Chart.RoundedCorners.set -> void
+PowerSharp.Charts.Chart.Series.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartSeries!>!
+PowerSharp.Charts.Chart.SetTitle(string! text) -> PowerSharp.Charts.ChartTitle!
+PowerSharp.Charts.Chart.ShowAutomaticTitle() -> PowerSharp.Charts.ChartTitle!
+PowerSharp.Charts.Chart.ShowDataLabelsOverMaximum.get -> bool
+PowerSharp.Charts.Chart.ShowDataLabelsOverMaximum.set -> void
+PowerSharp.Charts.Chart.ShowLegend(PowerSharp.Charts.LegendPosition position = PowerSharp.Charts.LegendPosition.Right) -> PowerSharp.Charts.Legend!
+PowerSharp.Charts.Chart.SideWall.get -> PowerSharp.Charts.ChartSurface!
+PowerSharp.Charts.Chart.Style.get -> PowerSharp.Charts.ChartStyle
+PowerSharp.Charts.Chart.Style.set -> void
+PowerSharp.Charts.Chart.TextFormat.get -> PowerSharp.Charts.ChartTextFormat!
+PowerSharp.Charts.Chart.ThemeOverride.get -> PowerSharp.Themes.ThemeOverride?
+PowerSharp.Charts.Chart.Title.get -> PowerSharp.Charts.ChartTitle?
+PowerSharp.Charts.Chart.Type.get -> PowerSharp.Charts.ChartType
+PowerSharp.Charts.Chart.View3D.get -> PowerSharp.Charts.View3D!
+PowerSharp.Charts.ChartAxis
+PowerSharp.Charts.ChartAxis.AutoCategoryKind.get -> bool
+PowerSharp.Charts.ChartAxis.AutoCategoryKind.set -> void
+PowerSharp.Charts.ChartAxis.BaseTimeUnit.get -> PowerSharp.Charts.TimeUnit?
+PowerSharp.Charts.ChartAxis.BaseTimeUnit.set -> void
+PowerSharp.Charts.ChartAxis.CategoryGapWidth.get -> int?
+PowerSharp.Charts.ChartAxis.CategoryGapWidth.set -> void
+PowerSharp.Charts.ChartAxis.CrossAxis.get -> PowerSharp.Charts.ChartAxis?
+PowerSharp.Charts.ChartAxis.CrossBetween.get -> PowerSharp.Charts.CrossBetween?
+PowerSharp.Charts.ChartAxis.CrossBetween.set -> void
+PowerSharp.Charts.ChartAxis.Crosses.get -> PowerSharp.Charts.AxisCrosses
+PowerSharp.Charts.ChartAxis.Crosses.set -> void
+PowerSharp.Charts.ChartAxis.CrossesAt.get -> double?
+PowerSharp.Charts.ChartAxis.CrossesAt.set -> void
+PowerSharp.Charts.ChartAxis.DisplayUnits.get -> PowerSharp.Charts.DisplayUnits?
+PowerSharp.Charts.ChartAxis.DisplayUnits.set -> void
+PowerSharp.Charts.ChartAxis.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.ChartAxis.Id.get -> uint
+PowerSharp.Charts.ChartAxis.IsDeleted.get -> bool
+PowerSharp.Charts.ChartAxis.IsDeleted.set -> void
+PowerSharp.Charts.ChartAxis.IsHidden.get -> bool
+PowerSharp.Charts.ChartAxis.IsHidden.set -> void
+PowerSharp.Charts.ChartAxis.Kind.get -> PowerSharp.Charts.AxisKind
+PowerSharp.Charts.ChartAxis.LabelAlignment.get -> PowerSharp.Charts.LabelAlignment
+PowerSharp.Charts.ChartAxis.LabelAlignment.set -> void
+PowerSharp.Charts.ChartAxis.LabelOffset.get -> int
+PowerSharp.Charts.ChartAxis.LabelOffset.set -> void
+PowerSharp.Charts.ChartAxis.MajorGridlines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.ChartAxis.MajorTickMark.get -> PowerSharp.Charts.TickMark
+PowerSharp.Charts.ChartAxis.MajorTickMark.set -> void
+PowerSharp.Charts.ChartAxis.MajorTimeUnit.get -> PowerSharp.Charts.TimeUnit?
+PowerSharp.Charts.ChartAxis.MajorTimeUnit.set -> void
+PowerSharp.Charts.ChartAxis.MajorUnit.get -> double?
+PowerSharp.Charts.ChartAxis.MajorUnit.set -> void
+PowerSharp.Charts.ChartAxis.MinorGridlines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.ChartAxis.MinorTickMark.get -> PowerSharp.Charts.TickMark
+PowerSharp.Charts.ChartAxis.MinorTickMark.set -> void
+PowerSharp.Charts.ChartAxis.MinorTimeUnit.get -> PowerSharp.Charts.TimeUnit?
+PowerSharp.Charts.ChartAxis.MinorTimeUnit.set -> void
+PowerSharp.Charts.ChartAxis.MinorUnit.get -> double?
+PowerSharp.Charts.ChartAxis.MinorUnit.set -> void
+PowerSharp.Charts.ChartAxis.NoMultiLevelLabels.get -> bool
+PowerSharp.Charts.ChartAxis.NoMultiLevelLabels.set -> void
+PowerSharp.Charts.ChartAxis.NumberFormat.get -> PowerSharp.Charts.AxisNumberFormat?
+PowerSharp.Charts.ChartAxis.NumberFormat.set -> void
+PowerSharp.Charts.ChartAxis.Position.get -> PowerSharp.Charts.AxisPosition
+PowerSharp.Charts.ChartAxis.Position.set -> void
+PowerSharp.Charts.ChartAxis.RemoveTitle() -> void
+PowerSharp.Charts.ChartAxis.Role.get -> PowerSharp.Charts.AxisRole
+PowerSharp.Charts.ChartAxis.Scaling.get -> PowerSharp.Charts.AxisScaling!
+PowerSharp.Charts.ChartAxis.Scaling.set -> void
+PowerSharp.Charts.ChartAxis.SetCategoryKind(PowerSharp.Charts.AxisKind kind) -> void
+PowerSharp.Charts.ChartAxis.SetGridlines(bool major, bool minor) -> void
+PowerSharp.Charts.ChartAxis.SetTitle(string! text) -> PowerSharp.Charts.ChartTitle!
+PowerSharp.Charts.ChartAxis.TextFormat.get -> PowerSharp.Charts.ChartTextFormat!
+PowerSharp.Charts.ChartAxis.TickLabelPosition.get -> PowerSharp.Charts.TickLabelPosition
+PowerSharp.Charts.ChartAxis.TickLabelPosition.set -> void
+PowerSharp.Charts.ChartAxis.TickLabelRotation.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Charts.ChartAxis.TickLabelRotation.set -> void
+PowerSharp.Charts.ChartAxis.TickLabelSkip.get -> int?
+PowerSharp.Charts.ChartAxis.TickLabelSkip.set -> void
+PowerSharp.Charts.ChartAxis.TickMarkSkip.get -> int?
+PowerSharp.Charts.ChartAxis.TickMarkSkip.set -> void
+PowerSharp.Charts.ChartAxis.Title.get -> PowerSharp.Charts.ChartTitle?
+PowerSharp.Charts.ChartCategories
+PowerSharp.Charts.ChartCategories.Count.get -> int
+PowerSharp.Charts.ChartCategories.Formula.get -> string?
+PowerSharp.Charts.ChartCategories.GetGroups(int level) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.CategoryGroup>!
+PowerSharp.Charts.ChartCategories.IsReference.get -> bool
+PowerSharp.Charts.ChartCategories.LevelCount.get -> int
+PowerSharp.Charts.ChartCategories.this[int index].get -> PowerSharp.Charts.ChartCategory
+PowerSharp.Charts.ChartCategory
+PowerSharp.Charts.ChartCategory.ChartCategory() -> void
+PowerSharp.Charts.ChartCategory.ChartCategory(int Index, PowerSharp.Charts.ChartValue Value, System.Collections.Generic.IReadOnlyList<string?>! GroupLabels) -> void
+PowerSharp.Charts.ChartCategory.Deconstruct(out int Index, out PowerSharp.Charts.ChartValue Value, out System.Collections.Generic.IReadOnlyList<string?>! GroupLabels) -> void
+PowerSharp.Charts.ChartCategory.Equals(PowerSharp.Charts.ChartCategory other) -> bool
+PowerSharp.Charts.ChartCategory.GroupLabels.get -> System.Collections.Generic.IReadOnlyList<string?>!
+PowerSharp.Charts.ChartCategory.GroupLabels.init -> void
+PowerSharp.Charts.ChartCategory.Index.get -> int
+PowerSharp.Charts.ChartCategory.Index.init -> void
+PowerSharp.Charts.ChartCategory.Value.get -> PowerSharp.Charts.ChartValue
+PowerSharp.Charts.ChartCategory.Value.init -> void
+PowerSharp.Charts.ChartData
+PowerSharp.Charts.ChartData.AutoUpdate.get -> bool
+PowerSharp.Charts.ChartData.AutoUpdate.set -> void
+PowerSharp.Charts.ChartData.Categories.get -> PowerSharp.Charts.ChartCategories!
+PowerSharp.Charts.ChartData.ExternalWorkbook.get -> System.Uri?
+PowerSharp.Charts.ChartData.HasWorkbook.get -> bool
+PowerSharp.Charts.ChartData.PlotBy.get -> PowerSharp.Charts.PlotBy
+PowerSharp.Charts.ChartData.SecondaryCategories.get -> PowerSharp.Charts.ChartCategories?
+PowerSharp.Charts.ChartData.SourceKind.get -> PowerSharp.Charts.ChartDataSourceKind
+PowerSharp.Charts.ChartData.WorkbookFormat.get -> PowerSharp.Spreadsheet.WorkbookFormat?
+PowerSharp.Charts.ChartDataPoint
+PowerSharp.Charts.ChartDataPoint.BubbleSize.get -> PowerSharp.Charts.ChartValue?
+PowerSharp.Charts.ChartDataPoint.Category.get -> PowerSharp.Charts.ChartValue
+PowerSharp.Charts.ChartDataPoint.ErrorMinus(PowerSharp.Charts.ErrorBarDirection direction) -> PowerSharp.Charts.ChartValue?
+PowerSharp.Charts.ChartDataPoint.ErrorPlus(PowerSharp.Charts.ErrorBarDirection direction) -> PowerSharp.Charts.ChartValue?
+PowerSharp.Charts.ChartDataPoint.Format.get -> PowerSharp.Charts.DataPointFormat?
+PowerSharp.Charts.ChartDataPoint.GetOrCreateFormat() -> PowerSharp.Charts.DataPointFormat!
+PowerSharp.Charts.ChartDataPoint.GetOrCreateLabel() -> PowerSharp.Charts.DataLabel!
+PowerSharp.Charts.ChartDataPoint.Index.get -> int
+PowerSharp.Charts.ChartDataPoint.IsSubtotal.get -> bool
+PowerSharp.Charts.ChartDataPoint.IsSubtotal.set -> void
+PowerSharp.Charts.ChartDataPoint.Label.get -> PowerSharp.Charts.DataLabel?
+PowerSharp.Charts.ChartDataPoint.Levels.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.HierarchyLevelFormat!>!
+PowerSharp.Charts.ChartDataPoint.Series.get -> PowerSharp.Charts.ChartSeries!
+PowerSharp.Charts.ChartDataPoint.Size.get -> PowerSharp.Charts.ChartValue?
+PowerSharp.Charts.ChartDataPoint.Value.get -> PowerSharp.Charts.ChartValue
+PowerSharp.Charts.ChartDataSourceKind
+PowerSharp.Charts.ChartDataSourceKind.EmbeddedWorkbook = 1 -> PowerSharp.Charts.ChartDataSourceKind
+PowerSharp.Charts.ChartDataSourceKind.ExternalWorkbook = 2 -> PowerSharp.Charts.ChartDataSourceKind
+PowerSharp.Charts.ChartDataSourceKind.None = 0 -> PowerSharp.Charts.ChartDataSourceKind
+PowerSharp.Charts.ChartDataTable
+PowerSharp.Charts.ChartDataTable.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.ChartDataTable.ShowHorizontalBorder.get -> bool
+PowerSharp.Charts.ChartDataTable.ShowHorizontalBorder.set -> void
+PowerSharp.Charts.ChartDataTable.ShowLegendKeys.get -> bool
+PowerSharp.Charts.ChartDataTable.ShowLegendKeys.set -> void
+PowerSharp.Charts.ChartDataTable.ShowOutline.get -> bool
+PowerSharp.Charts.ChartDataTable.ShowOutline.set -> void
+PowerSharp.Charts.ChartDataTable.ShowVerticalBorder.get -> bool
+PowerSharp.Charts.ChartDataTable.ShowVerticalBorder.set -> void
+PowerSharp.Charts.ChartDataTable.TextFormat.get -> PowerSharp.Charts.ChartTextFormat!
+PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.BubbleSizes = 5 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.Categories = 1 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.ColorValues = 7 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.DataLabelRange = 11 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.EntityIds = 8 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.ErrorMinus = 10 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.ErrorPlus = 9 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.SeriesName = 0 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.Sizes = 6 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.Values = 2 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.XValues = 3 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartDimension.YValues = 4 -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartElement
+PowerSharp.Charts.ChartElement.Chart.get -> PowerSharp.Charts.Chart!
+PowerSharp.Charts.ChartElement.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Charts.ChartElementFormat
+PowerSharp.Charts.ChartElementFormat.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.Charts.ChartElementFormat.Effects.set -> void
+PowerSharp.Charts.ChartElementFormat.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.Charts.ChartElementFormat.Fill.set -> void
+PowerSharp.Charts.ChartElementFormat.IsDeclared.get -> bool
+PowerSharp.Charts.ChartElementFormat.Line.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.Charts.ChartElementFormat.Line.set -> void
+PowerSharp.Charts.ChartElementFormat.Scene3D.get -> PowerSharp.Formatting.Scene3D?
+PowerSharp.Charts.ChartElementFormat.Scene3D.set -> void
+PowerSharp.Charts.ChartElementFormat.Shape3D.get -> PowerSharp.Formatting.Shape3D?
+PowerSharp.Charts.ChartElementFormat.Shape3D.set -> void
+PowerSharp.Charts.ChartFrame
+PowerSharp.Charts.ChartFrame.Chart.get -> PowerSharp.Charts.Chart!
+PowerSharp.Charts.ChartFrame.ChartKind.get -> PowerSharp.Charts.ChartKind
+PowerSharp.Charts.ChartGroup
+PowerSharp.Charts.ChartGroup.Axes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartAxis!>!
+PowerSharp.Charts.ChartGroup.AxisGroup.get -> PowerSharp.Charts.AxisGroup
+PowerSharp.Charts.ChartGroup.DataLabels.get -> PowerSharp.Charts.DataLabelSettings?
+PowerSharp.Charts.ChartGroup.FilteredSeries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartSeries!>!
+PowerSharp.Charts.ChartGroup.GetOrCreateDataLabels() -> PowerSharp.Charts.DataLabelSettings!
+PowerSharp.Charts.ChartGroup.Kind.get -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroup.RemoveDataLabels() -> void
+PowerSharp.Charts.ChartGroup.Series.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartSeries!>!
+PowerSharp.Charts.ChartGroup.VaryColors.get -> bool?
+PowerSharp.Charts.ChartGroup.VaryColors.set -> void
+PowerSharp.Charts.ChartGroupDescriptor
+PowerSharp.Charts.ChartGroupDescriptor.BarGrouping.get -> PowerSharp.Charts.BarGrouping?
+PowerSharp.Charts.ChartGroupDescriptor.BarGrouping.init -> void
+PowerSharp.Charts.ChartGroupDescriptor.ChartGroupDescriptor() -> void
+PowerSharp.Charts.ChartGroupDescriptor.ChartGroupDescriptor(PowerSharp.Charts.ChartGroupKind Kind, PowerSharp.Charts.BarGrouping? BarGrouping, PowerSharp.Charts.LineGrouping? LineGrouping, PowerSharp.Charts.BarDirection? Direction, PowerSharp.Charts.BarShape? Shape) -> void
+PowerSharp.Charts.ChartGroupDescriptor.Deconstruct(out PowerSharp.Charts.ChartGroupKind Kind, out PowerSharp.Charts.BarGrouping? BarGrouping, out PowerSharp.Charts.LineGrouping? LineGrouping, out PowerSharp.Charts.BarDirection? Direction, out PowerSharp.Charts.BarShape? Shape) -> void
+PowerSharp.Charts.ChartGroupDescriptor.Direction.get -> PowerSharp.Charts.BarDirection?
+PowerSharp.Charts.ChartGroupDescriptor.Direction.init -> void
+PowerSharp.Charts.ChartGroupDescriptor.Equals(PowerSharp.Charts.ChartGroupDescriptor other) -> bool
+PowerSharp.Charts.ChartGroupDescriptor.Kind.get -> PowerSharp.Charts.ChartGroupKind
+PowerSharp.Charts.ChartGroupDescriptor.Kind.init -> void
+PowerSharp.Charts.ChartGroupDescriptor.LineGrouping.get -> PowerSharp.Charts.LineGrouping?
+PowerSharp.Charts.ChartGroupDescriptor.LineGrouping.init -> void
+PowerSharp.Charts.ChartGroupDescriptor.Shape.get -> PowerSharp.Charts.BarShape?
+PowerSharp.Charts.ChartGroupDescriptor.Shape.init -> void
+PowerSharp.Charts.ChartKind
+PowerSharp.Charts.ChartKind.Classic = 0 -> PowerSharp.Charts.ChartKind
+PowerSharp.Charts.ChartKind.Extended = 1 -> PowerSharp.Charts.ChartKind
+PowerSharp.Charts.ChartLines
+PowerSharp.Charts.ChartLines.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.ChartProtection
+PowerSharp.Charts.ChartProtection.<Clone>$() -> PowerSharp.Charts.ChartProtection!
+PowerSharp.Charts.ChartProtection.ChartObject.get -> bool
+PowerSharp.Charts.ChartProtection.ChartObject.init -> void
+PowerSharp.Charts.ChartProtection.ChartProtection(bool ChartObject = false, bool Data = false, bool Formatting = false, bool Selection = false, bool UserInterface = false) -> void
+PowerSharp.Charts.ChartProtection.Data.get -> bool
+PowerSharp.Charts.ChartProtection.Data.init -> void
+PowerSharp.Charts.ChartProtection.Deconstruct(out bool ChartObject, out bool Data, out bool Formatting, out bool Selection, out bool UserInterface) -> void
+PowerSharp.Charts.ChartProtection.Equals(PowerSharp.Charts.ChartProtection? other) -> bool
+PowerSharp.Charts.ChartProtection.Formatting.get -> bool
+PowerSharp.Charts.ChartProtection.Formatting.init -> void
+PowerSharp.Charts.ChartProtection.Selection.get -> bool
+PowerSharp.Charts.ChartProtection.Selection.init -> void
+PowerSharp.Charts.ChartProtection.UserInterface.get -> bool
+PowerSharp.Charts.ChartProtection.UserInterface.init -> void
+PowerSharp.Charts.ChartSeries
+PowerSharp.Charts.ChartSeries.AddTrendline(PowerSharp.Charts.TrendlineType type) -> PowerSharp.Charts.Trendline!
+PowerSharp.Charts.ChartSeries.Bubble3D.get -> bool
+PowerSharp.Charts.ChartSeries.Bubble3D.set -> void
+PowerSharp.Charts.ChartSeries.BubbleSizes.get -> PowerSharp.Charts.ChartValues?
+PowerSharp.Charts.ChartSeries.Categories.get -> PowerSharp.Charts.ChartValues!
+PowerSharp.Charts.ChartSeries.ClearPointFormat(int pointIndex) -> void
+PowerSharp.Charts.ChartSeries.ColorValues.get -> PowerSharp.Charts.ChartValues?
+PowerSharp.Charts.ChartSeries.DataLabels.get -> PowerSharp.Charts.DataLabelSettings?
+PowerSharp.Charts.ChartSeries.EntityIds.get -> PowerSharp.Charts.ChartValues?
+PowerSharp.Charts.ChartSeries.ErrorBars.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ErrorBars!>!
+PowerSharp.Charts.ChartSeries.Explosion.get -> int
+PowerSharp.Charts.ChartSeries.Explosion.set -> void
+PowerSharp.Charts.ChartSeries.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.ChartSeries.GetEffectiveName() -> string!
+PowerSharp.Charts.ChartSeries.GetOrCreateDataLabels() -> PowerSharp.Charts.DataLabelSettings!
+PowerSharp.Charts.ChartSeries.GetOrCreateMarker() -> PowerSharp.Charts.Marker!
+PowerSharp.Charts.ChartSeries.GetOrCreatePointFormat(int pointIndex) -> PowerSharp.Charts.DataPointFormat!
+PowerSharp.Charts.ChartSeries.Group.get -> PowerSharp.Charts.ChartGroup!
+PowerSharp.Charts.ChartSeries.Index.get -> int
+PowerSharp.Charts.ChartSeries.InvertedFillColor.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Charts.ChartSeries.InvertedFillColor.set -> void
+PowerSharp.Charts.ChartSeries.InvertIfNegative.get -> bool
+PowerSharp.Charts.ChartSeries.InvertIfNegative.set -> void
+PowerSharp.Charts.ChartSeries.IsFiltered.get -> bool
+PowerSharp.Charts.ChartSeries.Marker.get -> PowerSharp.Charts.Marker?
+PowerSharp.Charts.ChartSeries.Name.get -> PowerSharp.Charts.ChartText!
+PowerSharp.Charts.ChartSeries.Order.get -> int
+PowerSharp.Charts.ChartSeries.Order.set -> void
+PowerSharp.Charts.ChartSeries.PointCount.get -> int
+PowerSharp.Charts.ChartSeries.PointFormats.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.DataPointFormat!>!
+PowerSharp.Charts.ChartSeries.Points.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartDataPoint!>!
+PowerSharp.Charts.ChartSeries.RemoveDataLabels() -> void
+PowerSharp.Charts.ChartSeries.RemoveErrorBars(PowerSharp.Charts.ErrorBarDirection direction) -> void
+PowerSharp.Charts.ChartSeries.RemoveTrendline(PowerSharp.Charts.Trendline! trendline) -> void
+PowerSharp.Charts.ChartSeries.SetErrorBars(PowerSharp.Charts.ErrorBarDirection direction, PowerSharp.Charts.ErrorBarValueType valueType, double value) -> PowerSharp.Charts.ErrorBars!
+PowerSharp.Charts.ChartSeries.Shape.get -> PowerSharp.Charts.BarShape?
+PowerSharp.Charts.ChartSeries.Shape.set -> void
+PowerSharp.Charts.ChartSeries.Sizes.get -> PowerSharp.Charts.ChartValues?
+PowerSharp.Charts.ChartSeries.Smooth.get -> bool
+PowerSharp.Charts.ChartSeries.Smooth.set -> void
+PowerSharp.Charts.ChartSeries.Trendlines.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.Trendline!>!
+PowerSharp.Charts.ChartSeries.Type.get -> PowerSharp.Charts.ChartType
+PowerSharp.Charts.ChartSeries.UniqueId.get -> string?
+PowerSharp.Charts.ChartSeries.Values.get -> PowerSharp.Charts.ChartValues!
+PowerSharp.Charts.ChartSeries.XValues.get -> PowerSharp.Charts.ChartValues!
+PowerSharp.Charts.ChartSeries.YValues.get -> PowerSharp.Charts.ChartValues!
+PowerSharp.Charts.ChartSideAlignment
+PowerSharp.Charts.ChartSideAlignment.Center = 1 -> PowerSharp.Charts.ChartSideAlignment
+PowerSharp.Charts.ChartSideAlignment.Maximum = 2 -> PowerSharp.Charts.ChartSideAlignment
+PowerSharp.Charts.ChartSideAlignment.Minimum = 0 -> PowerSharp.Charts.ChartSideAlignment
+PowerSharp.Charts.ChartSidePosition
+PowerSharp.Charts.ChartSidePosition.Bottom = 3 -> PowerSharp.Charts.ChartSidePosition
+PowerSharp.Charts.ChartSidePosition.Left = 0 -> PowerSharp.Charts.ChartSidePosition
+PowerSharp.Charts.ChartSidePosition.Right = 2 -> PowerSharp.Charts.ChartSidePosition
+PowerSharp.Charts.ChartSidePosition.Top = 1 -> PowerSharp.Charts.ChartSidePosition
+PowerSharp.Charts.ChartStyle
+PowerSharp.Charts.ChartStyle.ChartStyle() -> void
+PowerSharp.Charts.ChartStyle.ChartStyle(int number) -> void
+PowerSharp.Charts.ChartStyle.Equals(PowerSharp.Charts.ChartStyle other) -> bool
+PowerSharp.Charts.ChartStyle.Number.get -> int
+PowerSharp.Charts.ChartSurface
+PowerSharp.Charts.ChartSurface.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.ChartSurface.Thickness.get -> int?
+PowerSharp.Charts.ChartSurface.Thickness.set -> void
+PowerSharp.Charts.ChartText
+PowerSharp.Charts.ChartText.Formula.get -> string?
+PowerSharp.Charts.ChartText.Kind.get -> PowerSharp.Charts.ChartTextKind
+PowerSharp.Charts.ChartText.PlainText.get -> string!
+PowerSharp.Charts.ChartText.Rich.get -> PowerSharp.RichText.TextBody?
+PowerSharp.Charts.ChartTextFormat
+PowerSharp.Charts.ChartTextFormat.Body.get -> PowerSharp.RichText.TextBodyProperties!
+PowerSharp.Charts.ChartTextFormat.CopyFrom(PowerSharp.RichText.TextBody! source) -> void
+PowerSharp.Charts.ChartTextFormat.CopyTo(PowerSharp.RichText.TextBody! target) -> void
+PowerSharp.Charts.ChartTextFormat.DefaultRun.get -> PowerSharp.RichText.RunProperties!
+PowerSharp.Charts.ChartTextFormat.Paragraph.get -> PowerSharp.RichText.ParagraphProperties!
+PowerSharp.Charts.ChartTextKind
+PowerSharp.Charts.ChartTextKind.Literal = 1 -> PowerSharp.Charts.ChartTextKind
+PowerSharp.Charts.ChartTextKind.None = 0 -> PowerSharp.Charts.ChartTextKind
+PowerSharp.Charts.ChartTextKind.Reference = 2 -> PowerSharp.Charts.ChartTextKind
+PowerSharp.Charts.ChartTextKind.Rich = 3 -> PowerSharp.Charts.ChartTextKind
+PowerSharp.Charts.ChartTitle
+PowerSharp.Charts.ChartTitle.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.ChartTitle.GetEffectiveText() -> string!
+PowerSharp.Charts.ChartTitle.Layout.get -> PowerSharp.Charts.ManualLayout?
+PowerSharp.Charts.ChartTitle.Layout.set -> void
+PowerSharp.Charts.ChartTitle.Overlay.get -> bool
+PowerSharp.Charts.ChartTitle.Overlay.set -> void
+PowerSharp.Charts.ChartTitle.SetAutomatic() -> void
+PowerSharp.Charts.ChartTitle.SetText(PowerSharp.RichText.TextBody! rich) -> void
+PowerSharp.Charts.ChartTitle.SetText(string! text) -> void
+PowerSharp.Charts.ChartTitle.SideAlignment.get -> PowerSharp.Charts.ChartSideAlignment?
+PowerSharp.Charts.ChartTitle.SideAlignment.set -> void
+PowerSharp.Charts.ChartTitle.SidePosition.get -> PowerSharp.Charts.ChartSidePosition?
+PowerSharp.Charts.ChartTitle.SidePosition.set -> void
+PowerSharp.Charts.ChartTitle.Text.get -> PowerSharp.Charts.ChartText?
+PowerSharp.Charts.ChartTitle.TextFormat.get -> PowerSharp.Charts.ChartTextFormat!
+PowerSharp.Charts.ChartValue
+PowerSharp.Charts.ChartValue.ChartValue() -> void
+PowerSharp.Charts.ChartValue.ChartValue(PowerSharp.Charts.ChartValueKind Kind, double Number, string? Text, string? FormatCode) -> void
+PowerSharp.Charts.ChartValue.Deconstruct(out PowerSharp.Charts.ChartValueKind Kind, out double Number, out string? Text, out string? FormatCode) -> void
+PowerSharp.Charts.ChartValue.Equals(PowerSharp.Charts.ChartValue other) -> bool
+PowerSharp.Charts.ChartValue.FormatCode.get -> string?
+PowerSharp.Charts.ChartValue.FormatCode.init -> void
+PowerSharp.Charts.ChartValue.Kind.get -> PowerSharp.Charts.ChartValueKind
+PowerSharp.Charts.ChartValue.Kind.init -> void
+PowerSharp.Charts.ChartValue.Number.get -> double
+PowerSharp.Charts.ChartValue.Number.init -> void
+PowerSharp.Charts.ChartValue.Text.get -> string?
+PowerSharp.Charts.ChartValue.Text.init -> void
+PowerSharp.Charts.ChartValueKind
+PowerSharp.Charts.ChartValueKind.Blank = 0 -> PowerSharp.Charts.ChartValueKind
+PowerSharp.Charts.ChartValueKind.Error = 3 -> PowerSharp.Charts.ChartValueKind
+PowerSharp.Charts.ChartValueKind.Number = 1 -> PowerSharp.Charts.ChartValueKind
+PowerSharp.Charts.ChartValueKind.Text = 2 -> PowerSharp.Charts.ChartValueKind
+PowerSharp.Charts.ChartValues
+PowerSharp.Charts.ChartValues.Dimension.get -> PowerSharp.Charts.ChartDimension
+PowerSharp.Charts.ChartValues.Enumerator
+PowerSharp.Charts.ChartValues.Enumerator.Current.get -> PowerSharp.Charts.ChartValue
+PowerSharp.Charts.ChartValues.Enumerator.Enumerator() -> void
+PowerSharp.Charts.ChartValues.Enumerator.MoveNext() -> bool
+PowerSharp.Charts.ChartValues.FormatCode.get -> string?
+PowerSharp.Charts.ChartValues.Formula.get -> string?
+PowerSharp.Charts.ChartValues.GetEnumerator() -> PowerSharp.Charts.ChartValues.Enumerator
+PowerSharp.Charts.ChartValues.GetValue(int index, int level) -> PowerSharp.Charts.ChartValue
+PowerSharp.Charts.ChartValues.IsCacheStale.get -> bool
+PowerSharp.Charts.ChartValues.IsNumeric.get -> bool
+PowerSharp.Charts.ChartValues.LevelCount.get -> int
+PowerSharp.Charts.ChartValues.PointCount.get -> int
+PowerSharp.Charts.ChartValues.Source.get -> PowerSharp.Charts.ChartValueSource
+PowerSharp.Charts.ChartValues.this[int index].get -> PowerSharp.Charts.ChartValue
+PowerSharp.Charts.ChartValueSource
+PowerSharp.Charts.ChartValueSource.None = 0 -> PowerSharp.Charts.ChartValueSource
+PowerSharp.Charts.ChartValueSource.NumberLiterals = 2 -> PowerSharp.Charts.ChartValueSource
+PowerSharp.Charts.ChartValueSource.Reference = 1 -> PowerSharp.Charts.ChartValueSource
+PowerSharp.Charts.ChartValueSource.StringLiterals = 3 -> PowerSharp.Charts.ChartValueSource
+PowerSharp.Charts.CrossBetween
+PowerSharp.Charts.CrossBetween.Between = 0 -> PowerSharp.Charts.CrossBetween
+PowerSharp.Charts.CrossBetween.MidpointOfCategory = 1 -> PowerSharp.Charts.CrossBetween
+PowerSharp.Charts.DataLabel
+PowerSharp.Charts.DataLabel.ClearText() -> void
+PowerSharp.Charts.DataLabel.Index.get -> int
+PowerSharp.Charts.DataLabel.Layout.get -> PowerSharp.Charts.ManualLayout?
+PowerSharp.Charts.DataLabel.Layout.set -> void
+PowerSharp.Charts.DataLabel.SetText(PowerSharp.RichText.TextBody! rich) -> void
+PowerSharp.Charts.DataLabel.Text.get -> PowerSharp.Charts.ChartText?
+PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelPosition.BestFit = 0 -> PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelPosition.Bottom = 1 -> PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelPosition.Center = 2 -> PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelPosition.InsideBase = 3 -> PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelPosition.InsideEnd = 4 -> PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelPosition.Left = 5 -> PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelPosition.OutsideEnd = 6 -> PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelPosition.Right = 7 -> PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelPosition.Top = 8 -> PowerSharp.Charts.DataLabelPosition
+PowerSharp.Charts.DataLabelProperties
+PowerSharp.Charts.DataLabelProperties.CalloutShape.get -> PowerSharp.Shapes.Geometry.PresetShape?
+PowerSharp.Charts.DataLabelProperties.CalloutShape.set -> void
+PowerSharp.Charts.DataLabelProperties.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.DataLabelProperties.IsDeleted.get -> bool
+PowerSharp.Charts.DataLabelProperties.IsDeleted.set -> void
+PowerSharp.Charts.DataLabelProperties.NumberFormat.get -> PowerSharp.Charts.AxisNumberFormat?
+PowerSharp.Charts.DataLabelProperties.NumberFormat.set -> void
+PowerSharp.Charts.DataLabelProperties.Position.get -> PowerSharp.Charts.DataLabelPosition?
+PowerSharp.Charts.DataLabelProperties.Position.set -> void
+PowerSharp.Charts.DataLabelProperties.Separator.get -> string?
+PowerSharp.Charts.DataLabelProperties.Separator.set -> void
+PowerSharp.Charts.DataLabelProperties.ShowBubbleSize.get -> bool?
+PowerSharp.Charts.DataLabelProperties.ShowBubbleSize.set -> void
+PowerSharp.Charts.DataLabelProperties.ShowCategoryName.get -> bool?
+PowerSharp.Charts.DataLabelProperties.ShowCategoryName.set -> void
+PowerSharp.Charts.DataLabelProperties.ShowLegendKey.get -> bool?
+PowerSharp.Charts.DataLabelProperties.ShowLegendKey.set -> void
+PowerSharp.Charts.DataLabelProperties.ShowPercentage.get -> bool?
+PowerSharp.Charts.DataLabelProperties.ShowPercentage.set -> void
+PowerSharp.Charts.DataLabelProperties.ShowSeriesName.get -> bool?
+PowerSharp.Charts.DataLabelProperties.ShowSeriesName.set -> void
+PowerSharp.Charts.DataLabelProperties.ShowValue.get -> bool?
+PowerSharp.Charts.DataLabelProperties.ShowValue.set -> void
+PowerSharp.Charts.DataLabelProperties.ShowValueFromCells.get -> bool?
+PowerSharp.Charts.DataLabelProperties.ShowValueFromCells.set -> void
+PowerSharp.Charts.DataLabelProperties.TextFormat.get -> PowerSharp.Charts.ChartTextFormat!
+PowerSharp.Charts.DataLabelSettings
+PowerSharp.Charts.DataLabelSettings.ClearLabel(int pointIndex) -> void
+PowerSharp.Charts.DataLabelSettings.GetOrCreateLabel(int pointIndex) -> PowerSharp.Charts.DataLabel!
+PowerSharp.Charts.DataLabelSettings.GetOrCreateLeaderLines() -> PowerSharp.Charts.ChartLines!
+PowerSharp.Charts.DataLabelSettings.Labels.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.DataLabel!>!
+PowerSharp.Charts.DataLabelSettings.LeaderLines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.DataLabelSettings.ShowLeaderLines.get -> bool?
+PowerSharp.Charts.DataLabelSettings.ShowLeaderLines.set -> void
+PowerSharp.Charts.DataLabelSettings.ValueFromCellsRange.get -> PowerSharp.Charts.ChartValues?
+PowerSharp.Charts.DataPointFormat
+PowerSharp.Charts.DataPointFormat.Bubble3D.get -> bool?
+PowerSharp.Charts.DataPointFormat.Bubble3D.set -> void
+PowerSharp.Charts.DataPointFormat.ClearMarker() -> void
+PowerSharp.Charts.DataPointFormat.Explosion.get -> int?
+PowerSharp.Charts.DataPointFormat.Explosion.set -> void
+PowerSharp.Charts.DataPointFormat.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.DataPointFormat.GetOrCreateMarker() -> PowerSharp.Charts.Marker!
+PowerSharp.Charts.DataPointFormat.Index.get -> int
+PowerSharp.Charts.DataPointFormat.InvertIfNegative.get -> bool?
+PowerSharp.Charts.DataPointFormat.InvertIfNegative.set -> void
+PowerSharp.Charts.DataPointFormat.Marker.get -> PowerSharp.Charts.Marker?
+PowerSharp.Charts.DisplayUnits
+PowerSharp.Charts.DisplayUnits.BuiltIn.get -> PowerSharp.Charts.BuiltInDisplayUnit?
+PowerSharp.Charts.DisplayUnits.Custom.get -> double?
+PowerSharp.Charts.DisplayUnits.DisplayUnits(double custom, bool showLabel) -> void
+PowerSharp.Charts.DisplayUnits.DisplayUnits(PowerSharp.Charts.BuiltInDisplayUnit builtIn, bool showLabel) -> void
+PowerSharp.Charts.DisplayUnits.Label.get -> PowerSharp.Charts.ChartTitle?
+PowerSharp.Charts.DisplayUnits.ShowLabel.get -> bool
+PowerSharp.Charts.DisplayUnits.ShowLabel.set -> void
+PowerSharp.Charts.DoughnutChartGroup
+PowerSharp.Charts.DoughnutChartGroup.FirstSliceAngle.get -> int
+PowerSharp.Charts.DoughnutChartGroup.FirstSliceAngle.set -> void
+PowerSharp.Charts.DoughnutChartGroup.HoleSize.get -> int
+PowerSharp.Charts.DoughnutChartGroup.HoleSize.set -> void
+PowerSharp.Charts.ErrorBarDirection
+PowerSharp.Charts.ErrorBarDirection.X = 0 -> PowerSharp.Charts.ErrorBarDirection
+PowerSharp.Charts.ErrorBarDirection.Y = 1 -> PowerSharp.Charts.ErrorBarDirection
+PowerSharp.Charts.ErrorBars
+PowerSharp.Charts.ErrorBars.Direction.get -> PowerSharp.Charts.ErrorBarDirection
+PowerSharp.Charts.ErrorBars.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.ErrorBars.Minus.get -> PowerSharp.Charts.ChartValues?
+PowerSharp.Charts.ErrorBars.NoEndCap.get -> bool
+PowerSharp.Charts.ErrorBars.NoEndCap.set -> void
+PowerSharp.Charts.ErrorBars.Plus.get -> PowerSharp.Charts.ChartValues?
+PowerSharp.Charts.ErrorBars.SetCustomValues(System.Collections.Generic.IReadOnlyList<double?>? plus, System.Collections.Generic.IReadOnlyList<double?>? minus) -> void
+PowerSharp.Charts.ErrorBars.Type.get -> PowerSharp.Charts.ErrorBarType
+PowerSharp.Charts.ErrorBars.Type.set -> void
+PowerSharp.Charts.ErrorBars.Value.get -> double
+PowerSharp.Charts.ErrorBars.Value.set -> void
+PowerSharp.Charts.ErrorBars.ValueType.get -> PowerSharp.Charts.ErrorBarValueType
+PowerSharp.Charts.ErrorBars.ValueType.set -> void
+PowerSharp.Charts.ErrorBarType
+PowerSharp.Charts.ErrorBarType.Both = 0 -> PowerSharp.Charts.ErrorBarType
+PowerSharp.Charts.ErrorBarType.Minus = 1 -> PowerSharp.Charts.ErrorBarType
+PowerSharp.Charts.ErrorBarType.Plus = 2 -> PowerSharp.Charts.ErrorBarType
+PowerSharp.Charts.ErrorBarValueType
+PowerSharp.Charts.ErrorBarValueType.Custom = 0 -> PowerSharp.Charts.ErrorBarValueType
+PowerSharp.Charts.ErrorBarValueType.Fixed = 1 -> PowerSharp.Charts.ErrorBarValueType
+PowerSharp.Charts.ErrorBarValueType.Percentage = 2 -> PowerSharp.Charts.ErrorBarValueType
+PowerSharp.Charts.ErrorBarValueType.StandardDeviation = 3 -> PowerSharp.Charts.ErrorBarValueType
+PowerSharp.Charts.ErrorBarValueType.StandardError = 4 -> PowerSharp.Charts.ErrorBarValueType
+PowerSharp.Charts.ExtendedChartGroup
+PowerSharp.Charts.ExtendedChartGroup.Layout.get -> PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.ExtendedChartLayout.BoxWhisker = 4 -> PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.ExtendedChartLayout.Funnel = 6 -> PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.ExtendedChartLayout.Histogram = 2 -> PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.ExtendedChartLayout.Pareto = 3 -> PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.ExtendedChartLayout.RegionMap = 7 -> PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.ExtendedChartLayout.Sunburst = 1 -> PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.ExtendedChartLayout.Treemap = 0 -> PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.ExtendedChartLayout.Waterfall = 5 -> PowerSharp.Charts.ExtendedChartLayout
+PowerSharp.Charts.HierarchyLevelFormat
+PowerSharp.Charts.HierarchyLevelFormat.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.HierarchyLevelFormat.Label.get -> PowerSharp.Charts.DataLabel?
+PowerSharp.Charts.HierarchyLevelFormat.Level.get -> int
+PowerSharp.Charts.LabelAlignment
+PowerSharp.Charts.LabelAlignment.Center = 0 -> PowerSharp.Charts.LabelAlignment
+PowerSharp.Charts.LabelAlignment.Left = 1 -> PowerSharp.Charts.LabelAlignment
+PowerSharp.Charts.LabelAlignment.Right = 2 -> PowerSharp.Charts.LabelAlignment
+PowerSharp.Charts.LayoutMode
+PowerSharp.Charts.LayoutMode.Edge = 0 -> PowerSharp.Charts.LayoutMode
+PowerSharp.Charts.LayoutMode.Factor = 1 -> PowerSharp.Charts.LayoutMode
+PowerSharp.Charts.LayoutTarget
+PowerSharp.Charts.LayoutTarget.Inner = 1 -> PowerSharp.Charts.LayoutTarget
+PowerSharp.Charts.LayoutTarget.Outer = 0 -> PowerSharp.Charts.LayoutTarget
+PowerSharp.Charts.Legend
+PowerSharp.Charts.Legend.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.Legend.GetEntries() -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.LegendItem>!
+PowerSharp.Charts.Legend.GetOrCreateEntry(int entryIndex) -> PowerSharp.Charts.LegendEntry!
+PowerSharp.Charts.Legend.HideEntry(int entryIndex) -> void
+PowerSharp.Charts.Legend.Layout.get -> PowerSharp.Charts.ManualLayout?
+PowerSharp.Charts.Legend.Layout.set -> void
+PowerSharp.Charts.Legend.Overlay.get -> bool
+PowerSharp.Charts.Legend.Overlay.set -> void
+PowerSharp.Charts.Legend.Overrides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.LegendEntry!>!
+PowerSharp.Charts.Legend.Position.get -> PowerSharp.Charts.LegendPosition
+PowerSharp.Charts.Legend.Position.set -> void
+PowerSharp.Charts.Legend.ShowEntry(int entryIndex) -> void
+PowerSharp.Charts.Legend.SideAlignment.get -> PowerSharp.Charts.ChartSideAlignment?
+PowerSharp.Charts.Legend.SideAlignment.set -> void
+PowerSharp.Charts.Legend.TextFormat.get -> PowerSharp.Charts.ChartTextFormat!
+PowerSharp.Charts.LegendEntry
+PowerSharp.Charts.LegendEntry.GetOrCreateTextFormat() -> PowerSharp.Charts.ChartTextFormat!
+PowerSharp.Charts.LegendEntry.Index.get -> int
+PowerSharp.Charts.LegendEntry.IsDeleted.get -> bool
+PowerSharp.Charts.LegendEntry.IsDeleted.set -> void
+PowerSharp.Charts.LegendEntry.TextFormat.get -> PowerSharp.Charts.ChartTextFormat?
+PowerSharp.Charts.LegendItem
+PowerSharp.Charts.LegendItem.Deconstruct(out int EntryIndex, out PowerSharp.Charts.LegendItemSource Source, out int? SeriesIndex, out int? PointIndex, out int? TrendlineIndex, out string! Text, out bool IsDeleted) -> void
+PowerSharp.Charts.LegendItem.EntryIndex.get -> int
+PowerSharp.Charts.LegendItem.EntryIndex.init -> void
+PowerSharp.Charts.LegendItem.Equals(PowerSharp.Charts.LegendItem other) -> bool
+PowerSharp.Charts.LegendItem.IsDeleted.get -> bool
+PowerSharp.Charts.LegendItem.IsDeleted.init -> void
+PowerSharp.Charts.LegendItem.LegendItem() -> void
+PowerSharp.Charts.LegendItem.LegendItem(int EntryIndex, PowerSharp.Charts.LegendItemSource Source, int? SeriesIndex, int? PointIndex, int? TrendlineIndex, string! Text, bool IsDeleted) -> void
+PowerSharp.Charts.LegendItem.PointIndex.get -> int?
+PowerSharp.Charts.LegendItem.PointIndex.init -> void
+PowerSharp.Charts.LegendItem.SeriesIndex.get -> int?
+PowerSharp.Charts.LegendItem.SeriesIndex.init -> void
+PowerSharp.Charts.LegendItem.Source.get -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItem.Source.init -> void
+PowerSharp.Charts.LegendItem.Text.get -> string!
+PowerSharp.Charts.LegendItem.Text.init -> void
+PowerSharp.Charts.LegendItem.TrendlineIndex.get -> int?
+PowerSharp.Charts.LegendItem.TrendlineIndex.init -> void
+PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItemSource.Branch = 7 -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItemSource.ColorScale = 8 -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItemSource.Point = 1 -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItemSource.Series = 0 -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItemSource.SurfaceBand = 3 -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItemSource.Trendline = 2 -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItemSource.WaterfallDecrease = 5 -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItemSource.WaterfallIncrease = 4 -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendItemSource.WaterfallTotal = 6 -> PowerSharp.Charts.LegendItemSource
+PowerSharp.Charts.LegendPosition
+PowerSharp.Charts.LegendPosition.Bottom = 0 -> PowerSharp.Charts.LegendPosition
+PowerSharp.Charts.LegendPosition.Left = 2 -> PowerSharp.Charts.LegendPosition
+PowerSharp.Charts.LegendPosition.Right = 3 -> PowerSharp.Charts.LegendPosition
+PowerSharp.Charts.LegendPosition.Top = 4 -> PowerSharp.Charts.LegendPosition
+PowerSharp.Charts.LegendPosition.TopRight = 1 -> PowerSharp.Charts.LegendPosition
+PowerSharp.Charts.LineChartGroup
+PowerSharp.Charts.LineChartGroup.DropLines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.LineChartGroup.GapDepth.get -> int
+PowerSharp.Charts.LineChartGroup.GapDepth.set -> void
+PowerSharp.Charts.LineChartGroup.Grouping.get -> PowerSharp.Charts.LineGrouping
+PowerSharp.Charts.LineChartGroup.Grouping.set -> void
+PowerSharp.Charts.LineChartGroup.HideDropLines() -> void
+PowerSharp.Charts.LineChartGroup.HideHighLowLines() -> void
+PowerSharp.Charts.LineChartGroup.HideUpDownBars() -> void
+PowerSharp.Charts.LineChartGroup.HighLowLines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.LineChartGroup.Is3D.get -> bool
+PowerSharp.Charts.LineChartGroup.ShowDropLines() -> PowerSharp.Charts.ChartLines!
+PowerSharp.Charts.LineChartGroup.ShowHighLowLines() -> PowerSharp.Charts.ChartLines!
+PowerSharp.Charts.LineChartGroup.ShowMarkers.get -> bool
+PowerSharp.Charts.LineChartGroup.ShowMarkers.set -> void
+PowerSharp.Charts.LineChartGroup.ShowUpDownBars() -> PowerSharp.Charts.UpDownBars!
+PowerSharp.Charts.LineChartGroup.UpDownBars.get -> PowerSharp.Charts.UpDownBars?
+PowerSharp.Charts.LineGrouping
+PowerSharp.Charts.LineGrouping.PercentStacked = 2 -> PowerSharp.Charts.LineGrouping
+PowerSharp.Charts.LineGrouping.Stacked = 1 -> PowerSharp.Charts.LineGrouping
+PowerSharp.Charts.LineGrouping.Standard = 0 -> PowerSharp.Charts.LineGrouping
+PowerSharp.Charts.ManualLayout
+PowerSharp.Charts.ManualLayout.<Clone>$() -> PowerSharp.Charts.ManualLayout!
+PowerSharp.Charts.ManualLayout.Deconstruct(out PowerSharp.Charts.LayoutTarget Target, out PowerSharp.Charts.LayoutMode XMode, out PowerSharp.Charts.LayoutMode YMode, out PowerSharp.Charts.LayoutMode WidthMode, out PowerSharp.Charts.LayoutMode HeightMode, out double? X, out double? Y, out double? Width, out double? Height) -> void
+PowerSharp.Charts.ManualLayout.Equals(PowerSharp.Charts.ManualLayout? other) -> bool
+PowerSharp.Charts.ManualLayout.Height.get -> double?
+PowerSharp.Charts.ManualLayout.Height.init -> void
+PowerSharp.Charts.ManualLayout.HeightMode.get -> PowerSharp.Charts.LayoutMode
+PowerSharp.Charts.ManualLayout.HeightMode.init -> void
+PowerSharp.Charts.ManualLayout.ManualLayout(PowerSharp.Charts.LayoutTarget Target = PowerSharp.Charts.LayoutTarget.Outer, PowerSharp.Charts.LayoutMode XMode = PowerSharp.Charts.LayoutMode.Factor, PowerSharp.Charts.LayoutMode YMode = PowerSharp.Charts.LayoutMode.Factor, PowerSharp.Charts.LayoutMode WidthMode = PowerSharp.Charts.LayoutMode.Factor, PowerSharp.Charts.LayoutMode HeightMode = PowerSharp.Charts.LayoutMode.Factor, double? X = null, double? Y = null, double? Width = null, double? Height = null) -> void
+PowerSharp.Charts.ManualLayout.Target.get -> PowerSharp.Charts.LayoutTarget
+PowerSharp.Charts.ManualLayout.Target.init -> void
+PowerSharp.Charts.ManualLayout.Width.get -> double?
+PowerSharp.Charts.ManualLayout.Width.init -> void
+PowerSharp.Charts.ManualLayout.WidthMode.get -> PowerSharp.Charts.LayoutMode
+PowerSharp.Charts.ManualLayout.WidthMode.init -> void
+PowerSharp.Charts.ManualLayout.X.get -> double?
+PowerSharp.Charts.ManualLayout.X.init -> void
+PowerSharp.Charts.ManualLayout.XMode.get -> PowerSharp.Charts.LayoutMode
+PowerSharp.Charts.ManualLayout.XMode.init -> void
+PowerSharp.Charts.ManualLayout.Y.get -> double?
+PowerSharp.Charts.ManualLayout.Y.init -> void
+PowerSharp.Charts.ManualLayout.YMode.get -> PowerSharp.Charts.LayoutMode
+PowerSharp.Charts.ManualLayout.YMode.init -> void
+PowerSharp.Charts.Marker
+PowerSharp.Charts.Marker.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.Marker.Size.get -> int?
+PowerSharp.Charts.Marker.Size.set -> void
+PowerSharp.Charts.Marker.Symbol.get -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.Marker.Symbol.set -> void
+PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.Auto = 0 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.Circle = 1 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.Dash = 2 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.Diamond = 3 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.Dot = 4 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.None = 5 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.Plus = 7 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.Square = 8 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.Star = 9 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.Triangle = 10 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.MarkerSymbol.X = 11 -> PowerSharp.Charts.MarkerSymbol
+PowerSharp.Charts.OfPieChartGroup
+PowerSharp.Charts.OfPieChartGroup.AddCustomSplitPoint(int pointIndex) -> void
+PowerSharp.Charts.OfPieChartGroup.CustomSplitPoints.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.Charts.OfPieChartGroup.GapWidth.get -> int
+PowerSharp.Charts.OfPieChartGroup.GapWidth.set -> void
+PowerSharp.Charts.OfPieChartGroup.HideSeriesLines() -> void
+PowerSharp.Charts.OfPieChartGroup.OfPieType.get -> PowerSharp.Charts.OfPieType
+PowerSharp.Charts.OfPieChartGroup.OfPieType.set -> void
+PowerSharp.Charts.OfPieChartGroup.RemoveCustomSplitPoint(int pointIndex) -> void
+PowerSharp.Charts.OfPieChartGroup.SecondPieSize.get -> int
+PowerSharp.Charts.OfPieChartGroup.SecondPieSize.set -> void
+PowerSharp.Charts.OfPieChartGroup.SeriesLines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.OfPieChartGroup.ShowSeriesLines() -> PowerSharp.Charts.ChartLines!
+PowerSharp.Charts.OfPieChartGroup.SplitPosition.get -> double?
+PowerSharp.Charts.OfPieChartGroup.SplitPosition.set -> void
+PowerSharp.Charts.OfPieChartGroup.SplitType.get -> PowerSharp.Charts.OfPieSplitType
+PowerSharp.Charts.OfPieChartGroup.SplitType.set -> void
+PowerSharp.Charts.OfPieSplitType
+PowerSharp.Charts.OfPieSplitType.Auto = 0 -> PowerSharp.Charts.OfPieSplitType
+PowerSharp.Charts.OfPieSplitType.Custom = 1 -> PowerSharp.Charts.OfPieSplitType
+PowerSharp.Charts.OfPieSplitType.Percent = 2 -> PowerSharp.Charts.OfPieSplitType
+PowerSharp.Charts.OfPieSplitType.Position = 3 -> PowerSharp.Charts.OfPieSplitType
+PowerSharp.Charts.OfPieSplitType.Value = 4 -> PowerSharp.Charts.OfPieSplitType
+PowerSharp.Charts.OfPieType
+PowerSharp.Charts.OfPieType.Bar = 1 -> PowerSharp.Charts.OfPieType
+PowerSharp.Charts.OfPieType.Pie = 0 -> PowerSharp.Charts.OfPieType
+PowerSharp.Charts.PieChartGroup
+PowerSharp.Charts.PieChartGroup.FirstSliceAngle.get -> int
+PowerSharp.Charts.PieChartGroup.FirstSliceAngle.set -> void
+PowerSharp.Charts.PieChartGroup.Is3D.get -> bool
+PowerSharp.Charts.PlotArea
+PowerSharp.Charts.PlotArea.Axes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartAxis!>!
+PowerSharp.Charts.PlotArea.DataTable.get -> PowerSharp.Charts.ChartDataTable?
+PowerSharp.Charts.PlotArea.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.PlotArea.GetAxis(PowerSharp.Charts.AxisRole role) -> PowerSharp.Charts.ChartAxis?
+PowerSharp.Charts.PlotArea.Groups.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.ChartGroup!>!
+PowerSharp.Charts.PlotArea.HideDataTable() -> void
+PowerSharp.Charts.PlotArea.Layout.get -> PowerSharp.Charts.ManualLayout?
+PowerSharp.Charts.PlotArea.Layout.set -> void
+PowerSharp.Charts.PlotArea.ShowDataTable() -> PowerSharp.Charts.ChartDataTable!
+PowerSharp.Charts.PlotArea.SurfaceFormat.get -> PowerSharp.Charts.ChartElementFormat?
+PowerSharp.Charts.PlotBy
+PowerSharp.Charts.PlotBy.Columns = 0 -> PowerSharp.Charts.PlotBy
+PowerSharp.Charts.PlotBy.Rows = 1 -> PowerSharp.Charts.PlotBy
+PowerSharp.Charts.RadarChartGroup
+PowerSharp.Charts.RadarChartGroup.Style.get -> PowerSharp.Charts.RadarStyle
+PowerSharp.Charts.RadarChartGroup.Style.set -> void
+PowerSharp.Charts.RadarStyle
+PowerSharp.Charts.RadarStyle.Filled = 2 -> PowerSharp.Charts.RadarStyle
+PowerSharp.Charts.RadarStyle.Marker = 1 -> PowerSharp.Charts.RadarStyle
+PowerSharp.Charts.RadarStyle.Standard = 0 -> PowerSharp.Charts.RadarStyle
+PowerSharp.Charts.ScatterChartGroup
+PowerSharp.Charts.ScatterChartGroup.Style.get -> PowerSharp.Charts.ScatterStyle
+PowerSharp.Charts.ScatterChartGroup.Style.set -> void
+PowerSharp.Charts.ScatterStyle
+PowerSharp.Charts.ScatterStyle.Line = 1 -> PowerSharp.Charts.ScatterStyle
+PowerSharp.Charts.ScatterStyle.LineMarker = 2 -> PowerSharp.Charts.ScatterStyle
+PowerSharp.Charts.ScatterStyle.Marker = 3 -> PowerSharp.Charts.ScatterStyle
+PowerSharp.Charts.ScatterStyle.None = 0 -> PowerSharp.Charts.ScatterStyle
+PowerSharp.Charts.ScatterStyle.Smooth = 4 -> PowerSharp.Charts.ScatterStyle
+PowerSharp.Charts.ScatterStyle.SmoothMarker = 5 -> PowerSharp.Charts.ScatterStyle
+PowerSharp.Charts.StockChartGroup
+PowerSharp.Charts.StockChartGroup.DropLines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.StockChartGroup.HideDropLines() -> void
+PowerSharp.Charts.StockChartGroup.HideHighLowLines() -> void
+PowerSharp.Charts.StockChartGroup.HideUpDownBars() -> void
+PowerSharp.Charts.StockChartGroup.HighLowLines.get -> PowerSharp.Charts.ChartLines?
+PowerSharp.Charts.StockChartGroup.ShowDropLines() -> PowerSharp.Charts.ChartLines!
+PowerSharp.Charts.StockChartGroup.ShowHighLowLines() -> PowerSharp.Charts.ChartLines!
+PowerSharp.Charts.StockChartGroup.ShowUpDownBars() -> PowerSharp.Charts.UpDownBars!
+PowerSharp.Charts.StockChartGroup.UpDownBars.get -> PowerSharp.Charts.UpDownBars?
+PowerSharp.Charts.SurfaceChartGroup
+PowerSharp.Charts.SurfaceChartGroup.BandFormats.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Charts.BandFormat!>!
+PowerSharp.Charts.SurfaceChartGroup.GetOrCreateBandFormat(int bandIndex) -> PowerSharp.Charts.BandFormat!
+PowerSharp.Charts.SurfaceChartGroup.Is3D.get -> bool
+PowerSharp.Charts.SurfaceChartGroup.Wireframe.get -> bool
+PowerSharp.Charts.SurfaceChartGroup.Wireframe.set -> void
+PowerSharp.Charts.TickLabelPosition
+PowerSharp.Charts.TickLabelPosition.High = 0 -> PowerSharp.Charts.TickLabelPosition
+PowerSharp.Charts.TickLabelPosition.Low = 1 -> PowerSharp.Charts.TickLabelPosition
+PowerSharp.Charts.TickLabelPosition.NextTo = 2 -> PowerSharp.Charts.TickLabelPosition
+PowerSharp.Charts.TickLabelPosition.None = 3 -> PowerSharp.Charts.TickLabelPosition
+PowerSharp.Charts.TickMark
+PowerSharp.Charts.TickMark.Cross = 0 -> PowerSharp.Charts.TickMark
+PowerSharp.Charts.TickMark.Inside = 1 -> PowerSharp.Charts.TickMark
+PowerSharp.Charts.TickMark.None = 2 -> PowerSharp.Charts.TickMark
+PowerSharp.Charts.TickMark.Outside = 3 -> PowerSharp.Charts.TickMark
+PowerSharp.Charts.TimeUnit
+PowerSharp.Charts.TimeUnit.Days = 0 -> PowerSharp.Charts.TimeUnit
+PowerSharp.Charts.TimeUnit.Months = 1 -> PowerSharp.Charts.TimeUnit
+PowerSharp.Charts.TimeUnit.Years = 2 -> PowerSharp.Charts.TimeUnit
+PowerSharp.Charts.Trendline
+PowerSharp.Charts.Trendline.Backward.get -> double
+PowerSharp.Charts.Trendline.Backward.set -> void
+PowerSharp.Charts.Trendline.DisplayEquation.get -> bool
+PowerSharp.Charts.Trendline.DisplayEquation.set -> void
+PowerSharp.Charts.Trendline.DisplayRSquared.get -> bool
+PowerSharp.Charts.Trendline.DisplayRSquared.set -> void
+PowerSharp.Charts.Trendline.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.Trendline.Forward.get -> double
+PowerSharp.Charts.Trendline.Forward.set -> void
+PowerSharp.Charts.Trendline.GetEffectiveName() -> string!
+PowerSharp.Charts.Trendline.GetOrCreateLabel() -> PowerSharp.Charts.TrendlineLabel!
+PowerSharp.Charts.Trendline.Intercept.get -> double?
+PowerSharp.Charts.Trendline.Intercept.set -> void
+PowerSharp.Charts.Trendline.Label.get -> PowerSharp.Charts.TrendlineLabel?
+PowerSharp.Charts.Trendline.Name.get -> string?
+PowerSharp.Charts.Trendline.Name.set -> void
+PowerSharp.Charts.Trendline.Order.get -> int
+PowerSharp.Charts.Trendline.Order.set -> void
+PowerSharp.Charts.Trendline.Period.get -> int
+PowerSharp.Charts.Trendline.Period.set -> void
+PowerSharp.Charts.Trendline.Type.get -> PowerSharp.Charts.TrendlineType
+PowerSharp.Charts.Trendline.Type.set -> void
+PowerSharp.Charts.TrendlineLabel
+PowerSharp.Charts.TrendlineLabel.Format.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.TrendlineLabel.Layout.get -> PowerSharp.Charts.ManualLayout?
+PowerSharp.Charts.TrendlineLabel.Layout.set -> void
+PowerSharp.Charts.TrendlineLabel.NumberFormat.get -> PowerSharp.Charts.AxisNumberFormat?
+PowerSharp.Charts.TrendlineLabel.NumberFormat.set -> void
+PowerSharp.Charts.TrendlineLabel.Text.get -> PowerSharp.Charts.ChartText?
+PowerSharp.Charts.TrendlineLabel.TextFormat.get -> PowerSharp.Charts.ChartTextFormat!
+PowerSharp.Charts.TrendlineType
+PowerSharp.Charts.TrendlineType.Exponential = 0 -> PowerSharp.Charts.TrendlineType
+PowerSharp.Charts.TrendlineType.Linear = 1 -> PowerSharp.Charts.TrendlineType
+PowerSharp.Charts.TrendlineType.Logarithmic = 2 -> PowerSharp.Charts.TrendlineType
+PowerSharp.Charts.TrendlineType.MovingAverage = 3 -> PowerSharp.Charts.TrendlineType
+PowerSharp.Charts.TrendlineType.Polynomial = 4 -> PowerSharp.Charts.TrendlineType
+PowerSharp.Charts.TrendlineType.Power = 5 -> PowerSharp.Charts.TrendlineType
+PowerSharp.Charts.UpDownBars
+PowerSharp.Charts.UpDownBars.DownBars.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.UpDownBars.GapWidth.get -> int
+PowerSharp.Charts.UpDownBars.GapWidth.set -> void
+PowerSharp.Charts.UpDownBars.UpBars.get -> PowerSharp.Charts.ChartElementFormat!
+PowerSharp.Charts.View3D
+PowerSharp.Charts.View3D.DepthPercent.get -> int?
+PowerSharp.Charts.View3D.DepthPercent.set -> void
+PowerSharp.Charts.View3D.HeightPercent.get -> int?
+PowerSharp.Charts.View3D.HeightPercent.set -> void
+PowerSharp.Charts.View3D.Perspective.get -> int?
+PowerSharp.Charts.View3D.Perspective.set -> void
+PowerSharp.Charts.View3D.RightAngleAxes.get -> bool?
+PowerSharp.Charts.View3D.RightAngleAxes.set -> void
+PowerSharp.Charts.View3D.RotationX.get -> int?
+PowerSharp.Charts.View3D.RotationX.set -> void
+PowerSharp.Charts.View3D.RotationY.get -> int?
+PowerSharp.Charts.View3D.RotationY.set -> void
+static PowerSharp.Charts.AxisNumberFormat.operator !=(PowerSharp.Charts.AxisNumberFormat left, PowerSharp.Charts.AxisNumberFormat right) -> bool
+static PowerSharp.Charts.AxisNumberFormat.operator ==(PowerSharp.Charts.AxisNumberFormat left, PowerSharp.Charts.AxisNumberFormat right) -> bool
+static PowerSharp.Charts.AxisScaling.operator !=(PowerSharp.Charts.AxisScaling? left, PowerSharp.Charts.AxisScaling? right) -> bool
+static PowerSharp.Charts.AxisScaling.operator ==(PowerSharp.Charts.AxisScaling? left, PowerSharp.Charts.AxisScaling? right) -> bool
+static PowerSharp.Charts.CategoryGroup.operator !=(PowerSharp.Charts.CategoryGroup left, PowerSharp.Charts.CategoryGroup right) -> bool
+static PowerSharp.Charts.CategoryGroup.operator ==(PowerSharp.Charts.CategoryGroup left, PowerSharp.Charts.CategoryGroup right) -> bool
+static PowerSharp.Charts.ChartCategory.operator !=(PowerSharp.Charts.ChartCategory left, PowerSharp.Charts.ChartCategory right) -> bool
+static PowerSharp.Charts.ChartCategory.operator ==(PowerSharp.Charts.ChartCategory left, PowerSharp.Charts.ChartCategory right) -> bool
+static PowerSharp.Charts.ChartGroupDescriptor.operator !=(PowerSharp.Charts.ChartGroupDescriptor left, PowerSharp.Charts.ChartGroupDescriptor right) -> bool
+static PowerSharp.Charts.ChartGroupDescriptor.operator ==(PowerSharp.Charts.ChartGroupDescriptor left, PowerSharp.Charts.ChartGroupDescriptor right) -> bool
+static PowerSharp.Charts.ChartProtection.operator !=(PowerSharp.Charts.ChartProtection? left, PowerSharp.Charts.ChartProtection? right) -> bool
+static PowerSharp.Charts.ChartProtection.operator ==(PowerSharp.Charts.ChartProtection? left, PowerSharp.Charts.ChartProtection? right) -> bool
+static PowerSharp.Charts.ChartStyle.Default.get -> PowerSharp.Charts.ChartStyle
+static PowerSharp.Charts.ChartStyle.operator !=(PowerSharp.Charts.ChartStyle left, PowerSharp.Charts.ChartStyle right) -> bool
+static PowerSharp.Charts.ChartStyle.operator ==(PowerSharp.Charts.ChartStyle left, PowerSharp.Charts.ChartStyle right) -> bool
+static PowerSharp.Charts.ChartValue.Blank.get -> PowerSharp.Charts.ChartValue
+static PowerSharp.Charts.ChartValue.FromNumber(double value, string? formatCode = null) -> PowerSharp.Charts.ChartValue
+static PowerSharp.Charts.ChartValue.FromText(string! value) -> PowerSharp.Charts.ChartValue
+static PowerSharp.Charts.ChartValue.operator !=(PowerSharp.Charts.ChartValue left, PowerSharp.Charts.ChartValue right) -> bool
+static PowerSharp.Charts.ChartValue.operator ==(PowerSharp.Charts.ChartValue left, PowerSharp.Charts.ChartValue right) -> bool
+static PowerSharp.Charts.LegendItem.operator !=(PowerSharp.Charts.LegendItem left, PowerSharp.Charts.LegendItem right) -> bool
+static PowerSharp.Charts.LegendItem.operator ==(PowerSharp.Charts.LegendItem left, PowerSharp.Charts.LegendItem right) -> bool
+static PowerSharp.Charts.ManualLayout.operator !=(PowerSharp.Charts.ManualLayout? left, PowerSharp.Charts.ManualLayout? right) -> bool
+static PowerSharp.Charts.ManualLayout.operator ==(PowerSharp.Charts.ManualLayout? left, PowerSharp.Charts.ManualLayout? right) -> bool
+virtual PowerSharp.Charts.ChartGroup.Descriptor.get -> PowerSharp.Charts.ChartGroupDescriptor
+abstract PowerSharp.Transitions.TransitionOptions.<Clone>$() -> PowerSharp.Transitions.TransitionOptions!
+abstract PowerSharp.Transitions.TransitionSound.<Clone>$() -> PowerSharp.Transitions.TransitionSound!
+const PowerSharp.Transitions.WheelOptions.MaxSpokes = 32 -> int
+override PowerSharp.Transitions.CornerDirectionOptions.<Clone>$() -> PowerSharp.Transitions.CornerDirectionOptions!
+override PowerSharp.Transitions.CornerDirectionOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.CornerDirectionOptions.GetHashCode() -> int
+override PowerSharp.Transitions.CornerDirectionOptions.ToString() -> string!
+override PowerSharp.Transitions.EffectiveTransition.Equals(object? obj) -> bool
+override PowerSharp.Transitions.EffectiveTransition.GetHashCode() -> int
+override PowerSharp.Transitions.EffectiveTransition.ToString() -> string!
+override PowerSharp.Transitions.EightDirectionOptions.<Clone>$() -> PowerSharp.Transitions.EightDirectionOptions!
+override PowerSharp.Transitions.EightDirectionOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.EightDirectionOptions.GetHashCode() -> int
+override PowerSharp.Transitions.EightDirectionOptions.ToString() -> string!
+override PowerSharp.Transitions.FlyThroughOptions.<Clone>$() -> PowerSharp.Transitions.FlyThroughOptions!
+override PowerSharp.Transitions.FlyThroughOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.FlyThroughOptions.GetHashCode() -> int
+override PowerSharp.Transitions.FlyThroughOptions.ToString() -> string!
+override PowerSharp.Transitions.GlitterOptions.<Clone>$() -> PowerSharp.Transitions.GlitterOptions!
+override PowerSharp.Transitions.GlitterOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.GlitterOptions.GetHashCode() -> int
+override PowerSharp.Transitions.GlitterOptions.ToString() -> string!
+override PowerSharp.Transitions.InOutOptions.<Clone>$() -> PowerSharp.Transitions.InOutOptions!
+override PowerSharp.Transitions.InOutOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.InOutOptions.GetHashCode() -> int
+override PowerSharp.Transitions.InOutOptions.ToString() -> string!
+override PowerSharp.Transitions.LeftRightOptions.<Clone>$() -> PowerSharp.Transitions.LeftRightOptions!
+override PowerSharp.Transitions.LeftRightOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.LeftRightOptions.GetHashCode() -> int
+override PowerSharp.Transitions.LeftRightOptions.ToString() -> string!
+override PowerSharp.Transitions.MorphOptions.<Clone>$() -> PowerSharp.Transitions.MorphOptions!
+override PowerSharp.Transitions.MorphOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.MorphOptions.GetHashCode() -> int
+override PowerSharp.Transitions.MorphOptions.ToString() -> string!
+override PowerSharp.Transitions.NoTransitionOptions.<Clone>$() -> PowerSharp.Transitions.NoTransitionOptions!
+override PowerSharp.Transitions.NoTransitionOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.NoTransitionOptions.GetHashCode() -> int
+override PowerSharp.Transitions.NoTransitionOptions.ToString() -> string!
+override PowerSharp.Transitions.OrientationOptions.<Clone>$() -> PowerSharp.Transitions.OrientationOptions!
+override PowerSharp.Transitions.OrientationOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.OrientationOptions.GetHashCode() -> int
+override PowerSharp.Transitions.OrientationOptions.ToString() -> string!
+override PowerSharp.Transitions.PresetTransitionOptions.<Clone>$() -> PowerSharp.Transitions.PresetTransitionOptions!
+override PowerSharp.Transitions.PresetTransitionOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.PresetTransitionOptions.GetHashCode() -> int
+override PowerSharp.Transitions.PresetTransitionOptions.ToString() -> string!
+override PowerSharp.Transitions.RevealOptions.<Clone>$() -> PowerSharp.Transitions.RevealOptions!
+override PowerSharp.Transitions.RevealOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.RevealOptions.GetHashCode() -> int
+override PowerSharp.Transitions.RevealOptions.ToString() -> string!
+override PowerSharp.Transitions.RippleOptions.<Clone>$() -> PowerSharp.Transitions.RippleOptions!
+override PowerSharp.Transitions.RippleOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.RippleOptions.GetHashCode() -> int
+override PowerSharp.Transitions.RippleOptions.ToString() -> string!
+override PowerSharp.Transitions.ShredOptions.<Clone>$() -> PowerSharp.Transitions.ShredOptions!
+override PowerSharp.Transitions.ShredOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.ShredOptions.GetHashCode() -> int
+override PowerSharp.Transitions.ShredOptions.ToString() -> string!
+override PowerSharp.Transitions.SideDirectionOptions.<Clone>$() -> PowerSharp.Transitions.SideDirectionOptions!
+override PowerSharp.Transitions.SideDirectionOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.SideDirectionOptions.GetHashCode() -> int
+override PowerSharp.Transitions.SideDirectionOptions.ToString() -> string!
+override PowerSharp.Transitions.SplitOptions.<Clone>$() -> PowerSharp.Transitions.SplitOptions!
+override PowerSharp.Transitions.SplitOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.SplitOptions.GetHashCode() -> int
+override PowerSharp.Transitions.SplitOptions.ToString() -> string!
+override PowerSharp.Transitions.StartTransitionSound.<Clone>$() -> PowerSharp.Transitions.StartTransitionSound!
+override PowerSharp.Transitions.StartTransitionSound.Equals(object? obj) -> bool
+override PowerSharp.Transitions.StartTransitionSound.GetHashCode() -> int
+override PowerSharp.Transitions.StartTransitionSound.ToString() -> string!
+override PowerSharp.Transitions.StopPreviousSound.<Clone>$() -> PowerSharp.Transitions.StopPreviousSound!
+override PowerSharp.Transitions.StopPreviousSound.Equals(object? obj) -> bool
+override PowerSharp.Transitions.StopPreviousSound.GetHashCode() -> int
+override PowerSharp.Transitions.StopPreviousSound.ToString() -> string!
+override PowerSharp.Transitions.ThroughBlackOptions.<Clone>$() -> PowerSharp.Transitions.ThroughBlackOptions!
+override PowerSharp.Transitions.ThroughBlackOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.ThroughBlackOptions.GetHashCode() -> int
+override PowerSharp.Transitions.ThroughBlackOptions.ToString() -> string!
+override PowerSharp.Transitions.TransitionOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.TransitionOptions.GetHashCode() -> int
+override PowerSharp.Transitions.TransitionOptions.ToString() -> string!
+override PowerSharp.Transitions.TransitionSound.Equals(object? obj) -> bool
+override PowerSharp.Transitions.TransitionSound.GetHashCode() -> int
+override PowerSharp.Transitions.TransitionSound.ToString() -> string!
+override PowerSharp.Transitions.UnknownTransitionOptions.<Clone>$() -> PowerSharp.Transitions.UnknownTransitionOptions!
+override PowerSharp.Transitions.UnknownTransitionOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.UnknownTransitionOptions.GetHashCode() -> int
+override PowerSharp.Transitions.UnknownTransitionOptions.ToString() -> string!
+override PowerSharp.Transitions.WheelOptions.<Clone>$() -> PowerSharp.Transitions.WheelOptions!
+override PowerSharp.Transitions.WheelOptions.Equals(object? obj) -> bool
+override PowerSharp.Transitions.WheelOptions.GetHashCode() -> int
+override PowerSharp.Transitions.WheelOptions.ToString() -> string!
+override sealed PowerSharp.Transitions.CornerDirectionOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.EightDirectionOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.FlyThroughOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.GlitterOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.InOutOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.LeftRightOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.MorphOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.NoTransitionOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.OrientationOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.PresetTransitionOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.RevealOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.RippleOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.ShredOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.SideDirectionOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.SplitOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.StartTransitionSound.Equals(PowerSharp.Transitions.TransitionSound? other) -> bool
+override sealed PowerSharp.Transitions.StopPreviousSound.Equals(PowerSharp.Transitions.TransitionSound? other) -> bool
+override sealed PowerSharp.Transitions.ThroughBlackOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.UnknownTransitionOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+override sealed PowerSharp.Transitions.WheelOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+PowerSharp.Presentation.ApplyTransitionToAll(PowerSharp.Transitions.SlideTransition! source) -> void
+PowerSharp.Slide.GetEffectiveTransition() -> PowerSharp.Transitions.EffectiveTransition!
+PowerSharp.Slide.GetOrCreateTransition() -> PowerSharp.Transitions.SlideTransition!
+PowerSharp.Slide.Transition.get -> PowerSharp.Transitions.SlideTransition?
+PowerSharp.SlideLayout.GetOrCreateTransition() -> PowerSharp.Transitions.SlideTransition!
+PowerSharp.SlideLayout.Transition.get -> PowerSharp.Transitions.SlideTransition?
+PowerSharp.SlideMaster.GetOrCreateTransition() -> PowerSharp.Transitions.SlideTransition!
+PowerSharp.SlideMaster.Transition.get -> PowerSharp.Transitions.SlideTransition?
+PowerSharp.Transitions.CornerDirection
+PowerSharp.Transitions.CornerDirection.LeftDown = 2 -> PowerSharp.Transitions.CornerDirection
+PowerSharp.Transitions.CornerDirection.LeftUp = 0 -> PowerSharp.Transitions.CornerDirection
+PowerSharp.Transitions.CornerDirection.RightDown = 3 -> PowerSharp.Transitions.CornerDirection
+PowerSharp.Transitions.CornerDirection.RightUp = 1 -> PowerSharp.Transitions.CornerDirection
+PowerSharp.Transitions.CornerDirectionOptions
+PowerSharp.Transitions.CornerDirectionOptions.CornerDirectionOptions(PowerSharp.Transitions.CornerDirection Direction) -> void
+PowerSharp.Transitions.CornerDirectionOptions.Deconstruct(out PowerSharp.Transitions.CornerDirection Direction) -> void
+PowerSharp.Transitions.CornerDirectionOptions.Direction.get -> PowerSharp.Transitions.CornerDirection
+PowerSharp.Transitions.CornerDirectionOptions.Direction.init -> void
+PowerSharp.Transitions.CornerDirectionOptions.Equals(PowerSharp.Transitions.CornerDirectionOptions? other) -> bool
+PowerSharp.Transitions.EffectiveTransition
+PowerSharp.Transitions.EffectiveTransition.<Clone>$() -> PowerSharp.Transitions.EffectiveTransition!
+PowerSharp.Transitions.EffectiveTransition.AdvanceAfter.get -> System.TimeSpan?
+PowerSharp.Transitions.EffectiveTransition.AdvanceOnClick.get -> bool
+PowerSharp.Transitions.EffectiveTransition.Duration.get -> System.TimeSpan
+PowerSharp.Transitions.EffectiveTransition.Equals(PowerSharp.Transitions.EffectiveTransition? other) -> bool
+PowerSharp.Transitions.EffectiveTransition.Kind.get -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.EffectiveTransition.Options.get -> PowerSharp.Transitions.TransitionOptions!
+PowerSharp.Transitions.EffectiveTransition.Sound.get -> PowerSharp.Transitions.TransitionSound?
+PowerSharp.Transitions.EffectiveTransition.Source.get -> PowerSharp.SourceLevel
+PowerSharp.Transitions.EffectiveTransition.Speed.get -> PowerSharp.Transitions.TransitionSpeed
+PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirection.Down = 3 -> PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirection.Left = 0 -> PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirection.LeftDown = 6 -> PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirection.LeftUp = 4 -> PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirection.Right = 2 -> PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirection.RightDown = 7 -> PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirection.RightUp = 5 -> PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirection.Up = 1 -> PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirectionOptions
+PowerSharp.Transitions.EightDirectionOptions.Deconstruct(out PowerSharp.Transitions.EightDirection Direction) -> void
+PowerSharp.Transitions.EightDirectionOptions.Direction.get -> PowerSharp.Transitions.EightDirection
+PowerSharp.Transitions.EightDirectionOptions.Direction.init -> void
+PowerSharp.Transitions.EightDirectionOptions.EightDirectionOptions(PowerSharp.Transitions.EightDirection Direction) -> void
+PowerSharp.Transitions.EightDirectionOptions.Equals(PowerSharp.Transitions.EightDirectionOptions? other) -> bool
+PowerSharp.Transitions.FlyThroughOptions
+PowerSharp.Transitions.FlyThroughOptions.Bounce.get -> bool
+PowerSharp.Transitions.FlyThroughOptions.Bounce.init -> void
+PowerSharp.Transitions.FlyThroughOptions.Deconstruct(out PowerSharp.Transitions.InOutDirection Direction, out bool Bounce) -> void
+PowerSharp.Transitions.FlyThroughOptions.Direction.get -> PowerSharp.Transitions.InOutDirection
+PowerSharp.Transitions.FlyThroughOptions.Direction.init -> void
+PowerSharp.Transitions.FlyThroughOptions.Equals(PowerSharp.Transitions.FlyThroughOptions? other) -> bool
+PowerSharp.Transitions.FlyThroughOptions.FlyThroughOptions(PowerSharp.Transitions.InOutDirection Direction, bool Bounce) -> void
+PowerSharp.Transitions.GlitterOptions
+PowerSharp.Transitions.GlitterOptions.Deconstruct(out PowerSharp.Transitions.SideDirection Direction, out PowerSharp.Transitions.GlitterPattern Pattern) -> void
+PowerSharp.Transitions.GlitterOptions.Direction.get -> PowerSharp.Transitions.SideDirection
+PowerSharp.Transitions.GlitterOptions.Direction.init -> void
+PowerSharp.Transitions.GlitterOptions.Equals(PowerSharp.Transitions.GlitterOptions? other) -> bool
+PowerSharp.Transitions.GlitterOptions.GlitterOptions(PowerSharp.Transitions.SideDirection Direction, PowerSharp.Transitions.GlitterPattern Pattern) -> void
+PowerSharp.Transitions.GlitterOptions.Pattern.get -> PowerSharp.Transitions.GlitterPattern
+PowerSharp.Transitions.GlitterOptions.Pattern.init -> void
+PowerSharp.Transitions.GlitterPattern
+PowerSharp.Transitions.GlitterPattern.Diamond = 0 -> PowerSharp.Transitions.GlitterPattern
+PowerSharp.Transitions.GlitterPattern.Hexagon = 1 -> PowerSharp.Transitions.GlitterPattern
+PowerSharp.Transitions.InOutDirection
+PowerSharp.Transitions.InOutDirection.In = 0 -> PowerSharp.Transitions.InOutDirection
+PowerSharp.Transitions.InOutDirection.Out = 1 -> PowerSharp.Transitions.InOutDirection
+PowerSharp.Transitions.InOutOptions
+PowerSharp.Transitions.InOutOptions.Deconstruct(out PowerSharp.Transitions.InOutDirection Direction) -> void
+PowerSharp.Transitions.InOutOptions.Direction.get -> PowerSharp.Transitions.InOutDirection
+PowerSharp.Transitions.InOutOptions.Direction.init -> void
+PowerSharp.Transitions.InOutOptions.Equals(PowerSharp.Transitions.InOutOptions? other) -> bool
+PowerSharp.Transitions.InOutOptions.InOutOptions(PowerSharp.Transitions.InOutDirection Direction) -> void
+PowerSharp.Transitions.LeftRightDirection
+PowerSharp.Transitions.LeftRightDirection.Left = 0 -> PowerSharp.Transitions.LeftRightDirection
+PowerSharp.Transitions.LeftRightDirection.Right = 1 -> PowerSharp.Transitions.LeftRightDirection
+PowerSharp.Transitions.LeftRightOptions
+PowerSharp.Transitions.LeftRightOptions.Deconstruct(out PowerSharp.Transitions.LeftRightDirection Direction) -> void
+PowerSharp.Transitions.LeftRightOptions.Direction.get -> PowerSharp.Transitions.LeftRightDirection
+PowerSharp.Transitions.LeftRightOptions.Direction.init -> void
+PowerSharp.Transitions.LeftRightOptions.Equals(PowerSharp.Transitions.LeftRightOptions? other) -> bool
+PowerSharp.Transitions.LeftRightOptions.LeftRightOptions(PowerSharp.Transitions.LeftRightDirection Direction) -> void
+PowerSharp.Transitions.MorphGranularity
+PowerSharp.Transitions.MorphGranularity.ByCharacter = 2 -> PowerSharp.Transitions.MorphGranularity
+PowerSharp.Transitions.MorphGranularity.ByObject = 0 -> PowerSharp.Transitions.MorphGranularity
+PowerSharp.Transitions.MorphGranularity.ByWord = 1 -> PowerSharp.Transitions.MorphGranularity
+PowerSharp.Transitions.MorphOptions
+PowerSharp.Transitions.MorphOptions.Deconstruct(out PowerSharp.Transitions.MorphGranularity Granularity) -> void
+PowerSharp.Transitions.MorphOptions.Equals(PowerSharp.Transitions.MorphOptions? other) -> bool
+PowerSharp.Transitions.MorphOptions.Granularity.get -> PowerSharp.Transitions.MorphGranularity
+PowerSharp.Transitions.MorphOptions.Granularity.init -> void
+PowerSharp.Transitions.MorphOptions.MorphOptions(PowerSharp.Transitions.MorphGranularity Granularity) -> void
+PowerSharp.Transitions.NoTransitionOptions
+PowerSharp.Transitions.NoTransitionOptions.Equals(PowerSharp.Transitions.NoTransitionOptions? other) -> bool
+PowerSharp.Transitions.NoTransitionOptions.NoTransitionOptions() -> void
+PowerSharp.Transitions.OrientationOptions
+PowerSharp.Transitions.OrientationOptions.Deconstruct(out PowerSharp.Transitions.TransitionOrientation Orientation) -> void
+PowerSharp.Transitions.OrientationOptions.Equals(PowerSharp.Transitions.OrientationOptions? other) -> bool
+PowerSharp.Transitions.OrientationOptions.Orientation.get -> PowerSharp.Transitions.TransitionOrientation
+PowerSharp.Transitions.OrientationOptions.Orientation.init -> void
+PowerSharp.Transitions.OrientationOptions.OrientationOptions(PowerSharp.Transitions.TransitionOrientation Orientation) -> void
+PowerSharp.Transitions.PresetTransitionOptions
+PowerSharp.Transitions.PresetTransitionOptions.Deconstruct(out bool InvertX, out bool InvertY) -> void
+PowerSharp.Transitions.PresetTransitionOptions.Equals(PowerSharp.Transitions.PresetTransitionOptions? other) -> bool
+PowerSharp.Transitions.PresetTransitionOptions.InvertX.get -> bool
+PowerSharp.Transitions.PresetTransitionOptions.InvertX.init -> void
+PowerSharp.Transitions.PresetTransitionOptions.InvertY.get -> bool
+PowerSharp.Transitions.PresetTransitionOptions.InvertY.init -> void
+PowerSharp.Transitions.PresetTransitionOptions.PresetTransitionOptions(bool InvertX, bool InvertY) -> void
+PowerSharp.Transitions.RevealOptions
+PowerSharp.Transitions.RevealOptions.Deconstruct(out PowerSharp.Transitions.LeftRightDirection Direction, out bool ThroughBlack) -> void
+PowerSharp.Transitions.RevealOptions.Direction.get -> PowerSharp.Transitions.LeftRightDirection
+PowerSharp.Transitions.RevealOptions.Direction.init -> void
+PowerSharp.Transitions.RevealOptions.Equals(PowerSharp.Transitions.RevealOptions? other) -> bool
+PowerSharp.Transitions.RevealOptions.RevealOptions(PowerSharp.Transitions.LeftRightDirection Direction, bool ThroughBlack) -> void
+PowerSharp.Transitions.RevealOptions.ThroughBlack.get -> bool
+PowerSharp.Transitions.RevealOptions.ThroughBlack.init -> void
+PowerSharp.Transitions.RippleOptions
+PowerSharp.Transitions.RippleOptions.Deconstruct(out PowerSharp.Transitions.RippleOrigin Origin) -> void
+PowerSharp.Transitions.RippleOptions.Equals(PowerSharp.Transitions.RippleOptions? other) -> bool
+PowerSharp.Transitions.RippleOptions.Origin.get -> PowerSharp.Transitions.RippleOrigin
+PowerSharp.Transitions.RippleOptions.Origin.init -> void
+PowerSharp.Transitions.RippleOptions.RippleOptions(PowerSharp.Transitions.RippleOrigin Origin) -> void
+PowerSharp.Transitions.RippleOrigin
+PowerSharp.Transitions.RippleOrigin.Center = 0 -> PowerSharp.Transitions.RippleOrigin
+PowerSharp.Transitions.RippleOrigin.LeftDown = 3 -> PowerSharp.Transitions.RippleOrigin
+PowerSharp.Transitions.RippleOrigin.LeftUp = 1 -> PowerSharp.Transitions.RippleOrigin
+PowerSharp.Transitions.RippleOrigin.RightDown = 4 -> PowerSharp.Transitions.RippleOrigin
+PowerSharp.Transitions.RippleOrigin.RightUp = 2 -> PowerSharp.Transitions.RippleOrigin
+PowerSharp.Transitions.ShredOptions
+PowerSharp.Transitions.ShredOptions.Deconstruct(out PowerSharp.Transitions.InOutDirection Direction, out PowerSharp.Transitions.ShredPattern Pattern) -> void
+PowerSharp.Transitions.ShredOptions.Direction.get -> PowerSharp.Transitions.InOutDirection
+PowerSharp.Transitions.ShredOptions.Direction.init -> void
+PowerSharp.Transitions.ShredOptions.Equals(PowerSharp.Transitions.ShredOptions? other) -> bool
+PowerSharp.Transitions.ShredOptions.Pattern.get -> PowerSharp.Transitions.ShredPattern
+PowerSharp.Transitions.ShredOptions.Pattern.init -> void
+PowerSharp.Transitions.ShredOptions.ShredOptions(PowerSharp.Transitions.InOutDirection Direction, PowerSharp.Transitions.ShredPattern Pattern) -> void
+PowerSharp.Transitions.ShredPattern
+PowerSharp.Transitions.ShredPattern.Rectangle = 1 -> PowerSharp.Transitions.ShredPattern
+PowerSharp.Transitions.ShredPattern.Strip = 0 -> PowerSharp.Transitions.ShredPattern
+PowerSharp.Transitions.SideDirection
+PowerSharp.Transitions.SideDirection.Down = 3 -> PowerSharp.Transitions.SideDirection
+PowerSharp.Transitions.SideDirection.Left = 0 -> PowerSharp.Transitions.SideDirection
+PowerSharp.Transitions.SideDirection.Right = 2 -> PowerSharp.Transitions.SideDirection
+PowerSharp.Transitions.SideDirection.Up = 1 -> PowerSharp.Transitions.SideDirection
+PowerSharp.Transitions.SideDirectionOptions
+PowerSharp.Transitions.SideDirectionOptions.Deconstruct(out PowerSharp.Transitions.SideDirection Direction) -> void
+PowerSharp.Transitions.SideDirectionOptions.Direction.get -> PowerSharp.Transitions.SideDirection
+PowerSharp.Transitions.SideDirectionOptions.Direction.init -> void
+PowerSharp.Transitions.SideDirectionOptions.Equals(PowerSharp.Transitions.SideDirectionOptions? other) -> bool
+PowerSharp.Transitions.SideDirectionOptions.SideDirectionOptions(PowerSharp.Transitions.SideDirection Direction) -> void
+PowerSharp.Transitions.SlideTransition
+PowerSharp.Transitions.SlideTransition.AdvanceAfter.get -> System.TimeSpan?
+PowerSharp.Transitions.SlideTransition.AdvanceAfter.set -> void
+PowerSharp.Transitions.SlideTransition.AdvanceOnClick.get -> bool?
+PowerSharp.Transitions.SlideTransition.AdvanceOnClick.set -> void
+PowerSharp.Transitions.SlideTransition.Duration.get -> System.TimeSpan?
+PowerSharp.Transitions.SlideTransition.Duration.set -> void
+PowerSharp.Transitions.SlideTransition.GetEffective() -> PowerSharp.Transitions.EffectiveTransition!
+PowerSharp.Transitions.SlideTransition.Kind.get -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.SlideTransition.Options.get -> PowerSharp.Transitions.TransitionOptions!
+PowerSharp.Transitions.SlideTransition.Set(PowerSharp.Transitions.TransitionKind kind, PowerSharp.Transitions.TransitionOptions? options = null) -> void
+PowerSharp.Transitions.SlideTransition.Sound.get -> PowerSharp.Transitions.TransitionSound?
+PowerSharp.Transitions.SlideTransition.Sound.set -> void
+PowerSharp.Transitions.SlideTransition.Speed.get -> PowerSharp.Transitions.TransitionSpeed?
+PowerSharp.Transitions.SlideTransition.Speed.set -> void
+PowerSharp.Transitions.SplitOptions
+PowerSharp.Transitions.SplitOptions.Deconstruct(out PowerSharp.Transitions.TransitionOrientation Orientation, out PowerSharp.Transitions.InOutDirection Direction) -> void
+PowerSharp.Transitions.SplitOptions.Direction.get -> PowerSharp.Transitions.InOutDirection
+PowerSharp.Transitions.SplitOptions.Direction.init -> void
+PowerSharp.Transitions.SplitOptions.Equals(PowerSharp.Transitions.SplitOptions? other) -> bool
+PowerSharp.Transitions.SplitOptions.Orientation.get -> PowerSharp.Transitions.TransitionOrientation
+PowerSharp.Transitions.SplitOptions.Orientation.init -> void
+PowerSharp.Transitions.SplitOptions.SplitOptions(PowerSharp.Transitions.TransitionOrientation Orientation, PowerSharp.Transitions.InOutDirection Direction) -> void
+PowerSharp.Transitions.StartTransitionSound
+PowerSharp.Transitions.StartTransitionSound.Audio.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Transitions.StartTransitionSound.Audio.init -> void
+PowerSharp.Transitions.StartTransitionSound.BuiltIn.get -> bool
+PowerSharp.Transitions.StartTransitionSound.BuiltIn.init -> void
+PowerSharp.Transitions.StartTransitionSound.Deconstruct(out PowerSharp.Primitives.Blobs.BlobId Audio, out string! Name, out bool BuiltIn, out bool Loop) -> void
+PowerSharp.Transitions.StartTransitionSound.Equals(PowerSharp.Transitions.StartTransitionSound? other) -> bool
+PowerSharp.Transitions.StartTransitionSound.Loop.get -> bool
+PowerSharp.Transitions.StartTransitionSound.Loop.init -> void
+PowerSharp.Transitions.StartTransitionSound.Name.get -> string!
+PowerSharp.Transitions.StartTransitionSound.Name.init -> void
+PowerSharp.Transitions.StartTransitionSound.StartTransitionSound(PowerSharp.Primitives.Blobs.BlobId Audio, string! Name, bool BuiltIn = false, bool Loop = false) -> void
+PowerSharp.Transitions.StopPreviousSound
+PowerSharp.Transitions.StopPreviousSound.Equals(PowerSharp.Transitions.StopPreviousSound? other) -> bool
+PowerSharp.Transitions.StopPreviousSound.StopPreviousSound() -> void
+PowerSharp.Transitions.ThroughBlackOptions
+PowerSharp.Transitions.ThroughBlackOptions.Deconstruct(out bool ThroughBlack) -> void
+PowerSharp.Transitions.ThroughBlackOptions.Equals(PowerSharp.Transitions.ThroughBlackOptions? other) -> bool
+PowerSharp.Transitions.ThroughBlackOptions.ThroughBlack.get -> bool
+PowerSharp.Transitions.ThroughBlackOptions.ThroughBlack.init -> void
+PowerSharp.Transitions.ThroughBlackOptions.ThroughBlackOptions(bool ThroughBlack) -> void
+PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Airplane = 54 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Blinds = 1 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Box = 29 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Checker = 2 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Circle = 5 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Comb = 3 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Conveyor = 36 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Cover = 12 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Crush = 50 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Cube = 28 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Curtains = 46 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Cut = 14 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Diamond = 6 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Dissolve = 7 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Doors = 32 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Drape = 45 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Fade = 15 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.FallOver = 44 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Ferris = 34 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Flash = 27 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Flip = 24 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Flythrough = 40 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Fracture = 49 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Gallery = 35 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Glitter = 38 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Honeycomb = 26 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Morph = 56 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Newsflash = 8 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.None = 0 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Orbit = 31 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Origami = 55 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.PageCurlDouble = 52 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.PageCurlSingle = 53 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Pan = 37 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.PeelOff = 51 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Plus = 9 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Prestige = 48 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Pull = 13 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Push = 16 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Random = 10 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.RandomBar = 4 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Reveal = 42 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Ripple = 25 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Rotate = 30 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Shred = 41 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Split = 18 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Strips = 19 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Switch = 23 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Unknown = 57 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Vortex = 22 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Warp = 39 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Wedge = 11 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Wheel = 20 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.WheelReverse = 43 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Wind = 47 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Window = 33 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Wipe = 17 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionKind.Zoom = 21 -> PowerSharp.Transitions.TransitionKind
+PowerSharp.Transitions.TransitionOptions
+PowerSharp.Transitions.TransitionOptions.TransitionOptions(PowerSharp.Transitions.TransitionOptions! original) -> void
+PowerSharp.Transitions.TransitionOrientation
+PowerSharp.Transitions.TransitionOrientation.Horizontal = 0 -> PowerSharp.Transitions.TransitionOrientation
+PowerSharp.Transitions.TransitionOrientation.Vertical = 1 -> PowerSharp.Transitions.TransitionOrientation
+PowerSharp.Transitions.TransitionSound
+PowerSharp.Transitions.TransitionSound.TransitionSound(PowerSharp.Transitions.TransitionSound! original) -> void
+PowerSharp.Transitions.TransitionSpeed
+PowerSharp.Transitions.TransitionSpeed.Fast = 2 -> PowerSharp.Transitions.TransitionSpeed
+PowerSharp.Transitions.TransitionSpeed.Medium = 1 -> PowerSharp.Transitions.TransitionSpeed
+PowerSharp.Transitions.TransitionSpeed.Slow = 0 -> PowerSharp.Transitions.TransitionSpeed
+PowerSharp.Transitions.UnknownTransitionOptions
+PowerSharp.Transitions.UnknownTransitionOptions.Deconstruct(out string! ElementName, out string! NamespaceUri) -> void
+PowerSharp.Transitions.UnknownTransitionOptions.ElementName.get -> string!
+PowerSharp.Transitions.UnknownTransitionOptions.ElementName.init -> void
+PowerSharp.Transitions.UnknownTransitionOptions.Equals(PowerSharp.Transitions.UnknownTransitionOptions? other) -> bool
+PowerSharp.Transitions.UnknownTransitionOptions.NamespaceUri.get -> string!
+PowerSharp.Transitions.UnknownTransitionOptions.NamespaceUri.init -> void
+PowerSharp.Transitions.UnknownTransitionOptions.UnknownTransitionOptions(string! ElementName, string! NamespaceUri) -> void
+PowerSharp.Transitions.WheelOptions
+PowerSharp.Transitions.WheelOptions.Equals(PowerSharp.Transitions.WheelOptions? other) -> bool
+PowerSharp.Transitions.WheelOptions.Spokes.get -> int
+PowerSharp.Transitions.WheelOptions.Spokes.init -> void
+PowerSharp.Transitions.WheelOptions.WheelOptions(int spokes) -> void
+static PowerSharp.Transitions.CornerDirectionOptions.operator !=(PowerSharp.Transitions.CornerDirectionOptions? left, PowerSharp.Transitions.CornerDirectionOptions? right) -> bool
+static PowerSharp.Transitions.CornerDirectionOptions.operator ==(PowerSharp.Transitions.CornerDirectionOptions? left, PowerSharp.Transitions.CornerDirectionOptions? right) -> bool
+static PowerSharp.Transitions.EffectiveTransition.operator !=(PowerSharp.Transitions.EffectiveTransition? left, PowerSharp.Transitions.EffectiveTransition? right) -> bool
+static PowerSharp.Transitions.EffectiveTransition.operator ==(PowerSharp.Transitions.EffectiveTransition? left, PowerSharp.Transitions.EffectiveTransition? right) -> bool
+static PowerSharp.Transitions.EightDirectionOptions.operator !=(PowerSharp.Transitions.EightDirectionOptions? left, PowerSharp.Transitions.EightDirectionOptions? right) -> bool
+static PowerSharp.Transitions.EightDirectionOptions.operator ==(PowerSharp.Transitions.EightDirectionOptions? left, PowerSharp.Transitions.EightDirectionOptions? right) -> bool
+static PowerSharp.Transitions.FlyThroughOptions.operator !=(PowerSharp.Transitions.FlyThroughOptions? left, PowerSharp.Transitions.FlyThroughOptions? right) -> bool
+static PowerSharp.Transitions.FlyThroughOptions.operator ==(PowerSharp.Transitions.FlyThroughOptions? left, PowerSharp.Transitions.FlyThroughOptions? right) -> bool
+static PowerSharp.Transitions.GlitterOptions.operator !=(PowerSharp.Transitions.GlitterOptions? left, PowerSharp.Transitions.GlitterOptions? right) -> bool
+static PowerSharp.Transitions.GlitterOptions.operator ==(PowerSharp.Transitions.GlitterOptions? left, PowerSharp.Transitions.GlitterOptions? right) -> bool
+static PowerSharp.Transitions.InOutOptions.operator !=(PowerSharp.Transitions.InOutOptions? left, PowerSharp.Transitions.InOutOptions? right) -> bool
+static PowerSharp.Transitions.InOutOptions.operator ==(PowerSharp.Transitions.InOutOptions? left, PowerSharp.Transitions.InOutOptions? right) -> bool
+static PowerSharp.Transitions.LeftRightOptions.operator !=(PowerSharp.Transitions.LeftRightOptions? left, PowerSharp.Transitions.LeftRightOptions? right) -> bool
+static PowerSharp.Transitions.LeftRightOptions.operator ==(PowerSharp.Transitions.LeftRightOptions? left, PowerSharp.Transitions.LeftRightOptions? right) -> bool
+static PowerSharp.Transitions.MorphOptions.operator !=(PowerSharp.Transitions.MorphOptions? left, PowerSharp.Transitions.MorphOptions? right) -> bool
+static PowerSharp.Transitions.MorphOptions.operator ==(PowerSharp.Transitions.MorphOptions? left, PowerSharp.Transitions.MorphOptions? right) -> bool
+static PowerSharp.Transitions.NoTransitionOptions.operator !=(PowerSharp.Transitions.NoTransitionOptions? left, PowerSharp.Transitions.NoTransitionOptions? right) -> bool
+static PowerSharp.Transitions.NoTransitionOptions.operator ==(PowerSharp.Transitions.NoTransitionOptions? left, PowerSharp.Transitions.NoTransitionOptions? right) -> bool
+static PowerSharp.Transitions.OrientationOptions.operator !=(PowerSharp.Transitions.OrientationOptions? left, PowerSharp.Transitions.OrientationOptions? right) -> bool
+static PowerSharp.Transitions.OrientationOptions.operator ==(PowerSharp.Transitions.OrientationOptions? left, PowerSharp.Transitions.OrientationOptions? right) -> bool
+static PowerSharp.Transitions.PresetTransitionOptions.operator !=(PowerSharp.Transitions.PresetTransitionOptions? left, PowerSharp.Transitions.PresetTransitionOptions? right) -> bool
+static PowerSharp.Transitions.PresetTransitionOptions.operator ==(PowerSharp.Transitions.PresetTransitionOptions? left, PowerSharp.Transitions.PresetTransitionOptions? right) -> bool
+static PowerSharp.Transitions.RevealOptions.operator !=(PowerSharp.Transitions.RevealOptions? left, PowerSharp.Transitions.RevealOptions? right) -> bool
+static PowerSharp.Transitions.RevealOptions.operator ==(PowerSharp.Transitions.RevealOptions? left, PowerSharp.Transitions.RevealOptions? right) -> bool
+static PowerSharp.Transitions.RippleOptions.operator !=(PowerSharp.Transitions.RippleOptions? left, PowerSharp.Transitions.RippleOptions? right) -> bool
+static PowerSharp.Transitions.RippleOptions.operator ==(PowerSharp.Transitions.RippleOptions? left, PowerSharp.Transitions.RippleOptions? right) -> bool
+static PowerSharp.Transitions.ShredOptions.operator !=(PowerSharp.Transitions.ShredOptions? left, PowerSharp.Transitions.ShredOptions? right) -> bool
+static PowerSharp.Transitions.ShredOptions.operator ==(PowerSharp.Transitions.ShredOptions? left, PowerSharp.Transitions.ShredOptions? right) -> bool
+static PowerSharp.Transitions.SideDirectionOptions.operator !=(PowerSharp.Transitions.SideDirectionOptions? left, PowerSharp.Transitions.SideDirectionOptions? right) -> bool
+static PowerSharp.Transitions.SideDirectionOptions.operator ==(PowerSharp.Transitions.SideDirectionOptions? left, PowerSharp.Transitions.SideDirectionOptions? right) -> bool
+static PowerSharp.Transitions.SplitOptions.operator !=(PowerSharp.Transitions.SplitOptions? left, PowerSharp.Transitions.SplitOptions? right) -> bool
+static PowerSharp.Transitions.SplitOptions.operator ==(PowerSharp.Transitions.SplitOptions? left, PowerSharp.Transitions.SplitOptions? right) -> bool
+static PowerSharp.Transitions.StartTransitionSound.operator !=(PowerSharp.Transitions.StartTransitionSound? left, PowerSharp.Transitions.StartTransitionSound? right) -> bool
+static PowerSharp.Transitions.StartTransitionSound.operator ==(PowerSharp.Transitions.StartTransitionSound? left, PowerSharp.Transitions.StartTransitionSound? right) -> bool
+static PowerSharp.Transitions.StopPreviousSound.operator !=(PowerSharp.Transitions.StopPreviousSound? left, PowerSharp.Transitions.StopPreviousSound? right) -> bool
+static PowerSharp.Transitions.StopPreviousSound.operator ==(PowerSharp.Transitions.StopPreviousSound? left, PowerSharp.Transitions.StopPreviousSound? right) -> bool
+static PowerSharp.Transitions.ThroughBlackOptions.operator !=(PowerSharp.Transitions.ThroughBlackOptions? left, PowerSharp.Transitions.ThroughBlackOptions? right) -> bool
+static PowerSharp.Transitions.ThroughBlackOptions.operator ==(PowerSharp.Transitions.ThroughBlackOptions? left, PowerSharp.Transitions.ThroughBlackOptions? right) -> bool
+static PowerSharp.Transitions.TransitionOptions.operator !=(PowerSharp.Transitions.TransitionOptions? left, PowerSharp.Transitions.TransitionOptions? right) -> bool
+static PowerSharp.Transitions.TransitionOptions.operator ==(PowerSharp.Transitions.TransitionOptions? left, PowerSharp.Transitions.TransitionOptions? right) -> bool
+static PowerSharp.Transitions.TransitionSound.operator !=(PowerSharp.Transitions.TransitionSound? left, PowerSharp.Transitions.TransitionSound? right) -> bool
+static PowerSharp.Transitions.TransitionSound.operator ==(PowerSharp.Transitions.TransitionSound? left, PowerSharp.Transitions.TransitionSound? right) -> bool
+static PowerSharp.Transitions.UnknownTransitionOptions.operator !=(PowerSharp.Transitions.UnknownTransitionOptions? left, PowerSharp.Transitions.UnknownTransitionOptions? right) -> bool
+static PowerSharp.Transitions.UnknownTransitionOptions.operator ==(PowerSharp.Transitions.UnknownTransitionOptions? left, PowerSharp.Transitions.UnknownTransitionOptions? right) -> bool
+static PowerSharp.Transitions.WheelOptions.operator !=(PowerSharp.Transitions.WheelOptions? left, PowerSharp.Transitions.WheelOptions? right) -> bool
+static PowerSharp.Transitions.WheelOptions.operator ==(PowerSharp.Transitions.WheelOptions? left, PowerSharp.Transitions.WheelOptions? right) -> bool
+static readonly PowerSharp.Transitions.SlideTransition.MaxAdvanceAfter -> System.TimeSpan
+static readonly PowerSharp.Transitions.SlideTransition.MaxDuration -> System.TimeSpan
+virtual PowerSharp.Transitions.TransitionOptions.EqualityContract.get -> System.Type!
+virtual PowerSharp.Transitions.TransitionOptions.Equals(PowerSharp.Transitions.TransitionOptions? other) -> bool
+virtual PowerSharp.Transitions.TransitionOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Transitions.TransitionSound.EqualityContract.get -> System.Type!
+virtual PowerSharp.Transitions.TransitionSound.Equals(PowerSharp.Transitions.TransitionSound? other) -> bool
+virtual PowerSharp.Transitions.TransitionSound.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.SmartArt.LayoutChangeOptions.KeepNodeFormatting.get -> bool
+PowerSharp.SmartArt.LayoutChangeOptions.Library.get -> PowerSharp.SmartArt.SmartArtLibrary?
+PowerSharp.SmartArt.LayoutChangeOptions.KeepNodeFormatting.init -> void
+PowerSharp.SmartArt.LayoutChangeOptions.Library.init -> void
+PowerSharp.SmartArt.LayoutChangeOptions
+override PowerSharp.SmartArt.LayoutChangeOptions.ToString() -> string!
+static PowerSharp.SmartArt.LayoutChangeOptions.operator !=(PowerSharp.SmartArt.LayoutChangeOptions? left, PowerSharp.SmartArt.LayoutChangeOptions? right) -> bool
+static PowerSharp.SmartArt.LayoutChangeOptions.operator ==(PowerSharp.SmartArt.LayoutChangeOptions? left, PowerSharp.SmartArt.LayoutChangeOptions? right) -> bool
+override PowerSharp.SmartArt.LayoutChangeOptions.GetHashCode() -> int
+override PowerSharp.SmartArt.LayoutChangeOptions.Equals(object? obj) -> bool
+PowerSharp.SmartArt.LayoutChangeOptions.Equals(PowerSharp.SmartArt.LayoutChangeOptions? other) -> bool
+PowerSharp.SmartArt.LayoutChangeOptions.<Clone>$() -> PowerSharp.SmartArt.LayoutChangeOptions!
+PowerSharp.SmartArt.LayoutChangeOptions.Deconstruct(out bool KeepNodeFormatting, out PowerSharp.SmartArt.SmartArtLibrary? Library) -> void
+PowerSharp.SmartArt.SmartArtCreateOptions
+override PowerSharp.SmartArt.SmartArtCreateOptions.ToString() -> string!
+static PowerSharp.SmartArt.SmartArtCreateOptions.operator !=(PowerSharp.SmartArt.SmartArtCreateOptions? left, PowerSharp.SmartArt.SmartArtCreateOptions? right) -> bool
+static PowerSharp.SmartArt.SmartArtCreateOptions.operator ==(PowerSharp.SmartArt.SmartArtCreateOptions? left, PowerSharp.SmartArt.SmartArtCreateOptions? right) -> bool
+override PowerSharp.SmartArt.SmartArtCreateOptions.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtCreateOptions.Equals(object? obj) -> bool
+PowerSharp.SmartArt.SmartArtCreateOptions.Equals(PowerSharp.SmartArt.SmartArtCreateOptions? other) -> bool
+PowerSharp.SmartArt.SmartArtCreateOptions.<Clone>$() -> PowerSharp.SmartArt.SmartArtCreateOptions!
+PowerSharp.SmartArt.SmartArtCreateOptions.SmartArtCreateOptions() -> void
+PowerSharp.SmartArt.SmartArtShapeCollectionExtensions
+static PowerSharp.SmartArt.SmartArtShapeCollectionExtensions.AddSmartArt(this PowerSharp.Shapes.ShapeCollection! shapes, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.SmartArt.LayoutDefinition! layout, PowerSharp.SmartArt.SmartArtCreateOptions? options = null) -> PowerSharp.SmartArt.SmartArtFrame!
+PowerSharp.SmartArt.SmartArtCreateOptions.ColorStyle.get -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtCreateOptions.QuickStyle.init -> void
+PowerSharp.SmartArt.SmartArtCreateOptions.QuickStyle.get -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtCreateOptions.ColorStyle.init -> void
+PowerSharp.SmartArt.SmartArtCreateOptions.Nodes.init -> void
+PowerSharp.SmartArt.SmartArtCreateOptions.Nodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNodeSpec!>?
+PowerSharp.SmartArt.SmartArtCreateOptions.Reversed.init -> void
+PowerSharp.SmartArt.SmartArtCreateOptions.Library.get -> PowerSharp.SmartArt.SmartArtLibrary?
+PowerSharp.SmartArt.SmartArtCreateOptions.Reversed.get -> bool
+PowerSharp.SmartArt.SmartArtCreateOptions.Library.init -> void
+PowerSharp.SmartArt.SmartArtDiagram.SetLayout(PowerSharp.SmartArt.LayoutDefinition! definition, PowerSharp.SmartArt.LayoutChangeOptions? options = null) -> void
+PowerSharp.SmartArt.SmartArtDiagram.SetColorStyle(PowerSharp.SmartArt.SmartArtColorStyle style) -> void
+PowerSharp.SmartArt.SmartArtDiagram.SetColors(PowerSharp.SmartArt.ColorsDefinition! definition) -> void
+PowerSharp.SmartArt.SmartArtDiagram.SetQuickStyle(PowerSharp.SmartArt.SmartArtQuickStyle style) -> void
+PowerSharp.SmartArt.SmartArtDiagram.SetQuickStyle(PowerSharp.SmartArt.QuickStyleDefinition! definition) -> void
+PowerSharp.SmartArt.LayoutChangeOptions.LayoutChangeOptions(bool KeepNodeFormatting = true, PowerSharp.SmartArt.SmartArtLibrary? Library = null) -> void
+static PowerSharp.AgentInterface.Views.TemplateViewBuilder.DescribeTemplate(this PowerSharp.Presentation! presentation, PowerSharp.AgentInterface.Views.IPlaceholderCapacityEstimator? capacity = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Views.TemplateView!
+~override PowerSharp.AgentInterface.Views.PlaceholderCapacity.Equals(object obj) -> bool
+~override PowerSharp.AgentInterface.Views.PlaceholderCapacity.ToString() -> string
+override PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Views.PlaceholderCapacity.GetHashCode() -> int
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.AltText.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.AltText.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.SetAltTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.Title.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.Title.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.ClearAltText.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.ClearAltText.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.Decorative.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.Decorative.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.SetDecorativeOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.Target.init -> void
+PowerSharp.AgentInterface.Views.CapacityEstimator
+PowerSharp.AgentInterface.Views.IPlaceholderCapacityEstimator
+PowerSharp.AgentInterface.Views.IPlaceholderCapacityEstimator.Estimate(PowerSharp.Shapes.Shape! placeholder, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Views.PlaceholderCapacity?
+PowerSharp.AgentInterface.Views.PlaceholderCapacity
+PowerSharp.AgentInterface.Views.PlaceholderCapacity.Characters.get -> int
+PowerSharp.AgentInterface.Views.PlaceholderCapacity.Characters.init -> void
+PowerSharp.AgentInterface.Views.PlaceholderCapacity.Deconstruct(out int Characters, out int Lines) -> void
+PowerSharp.AgentInterface.Views.PlaceholderCapacity.Equals(PowerSharp.AgentInterface.Views.PlaceholderCapacity other) -> bool
+PowerSharp.AgentInterface.Views.PlaceholderCapacity.Lines.get -> int
+PowerSharp.AgentInterface.Views.PlaceholderCapacity.Lines.init -> void
+PowerSharp.AgentInterface.Views.PlaceholderCapacity.PlaceholderCapacity() -> void
+PowerSharp.AgentInterface.Views.PlaceholderCapacity.PlaceholderCapacity(int Characters, int Lines) -> void
+static PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetAltTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetDecorativeOperation? right) -> bool
+static PowerSharp.AgentInterface.Views.CapacityEstimator.Heuristic.get -> PowerSharp.AgentInterface.Views.IPlaceholderCapacityEstimator!
+static PowerSharp.AgentInterface.Views.PlaceholderCapacity.operator !=(PowerSharp.AgentInterface.Views.PlaceholderCapacity left, PowerSharp.AgentInterface.Views.PlaceholderCapacity right) -> bool
+static PowerSharp.AgentInterface.Views.PlaceholderCapacity.operator ==(PowerSharp.AgentInterface.Views.PlaceholderCapacity left, PowerSharp.AgentInterface.Views.PlaceholderCapacity right) -> bool

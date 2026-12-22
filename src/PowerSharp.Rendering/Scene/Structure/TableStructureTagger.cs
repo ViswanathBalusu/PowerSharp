@@ -39,7 +39,18 @@ internal sealed class TableStructureTagger : IDisposable
         _builder.CloseScopesTo(cell.Row == _row ? _depth + 1 : _depth);
         EnterRow(cell.Row);
         TableOptions options = _table.Options;
-        Begin((options.FirstRow && cell.Row == 0) || (options.FirstColumn && cell.Column == 0) ? StructureRole.TH : StructureRole.TD);
+        TableHeaderScope? scope = (options.FirstRow && cell.Row == 0, options.FirstColumn && cell.Column == 0) switch
+        {
+            (true, true) => TableHeaderScope.Both,
+            (true, false) => TableHeaderScope.Column,
+            (false, true) => TableHeaderScope.Row,
+            _ => null,
+        };
+        Begin(new StructureTag(
+            scope is null ? StructureRole.TD : StructureRole.TH,
+            headerScope: scope,
+            rowSpan: cell.RowSpan > 1 ? cell.RowSpan : null,
+            columnSpan: cell.ColumnSpan > 1 ? cell.ColumnSpan : null));
     }
 
     /// <inheritdoc/>
@@ -58,13 +69,13 @@ internal sealed class TableStructureTagger : IDisposable
         while (_row < row)
         {
             _builder.CloseScopesTo(_depth);
-            Begin(StructureRole.TR);
+            Begin(new StructureTag(StructureRole.TR));
             _row++;
         }
     }
 
-    private void Begin(StructureRole role)
+    private void Begin(StructureTag tag)
     {
-        _builder.BeginTag(_builder.AddTag(new StructureTag(role)));
+        _builder.BeginTag(_builder.AddTag(tag));
     }
 }

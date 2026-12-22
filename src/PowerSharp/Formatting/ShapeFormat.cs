@@ -114,6 +114,12 @@ public sealed partial class ShapeFormat : ModelNode
     /// <inheritdoc/>
     internal override string DiagnosticName => Parent is { } owner ? "the formatting of " + owner.DiagnosticName : nameof(ShapeFormat);
 
+    /// <inheritdoc/>
+    internal override void BeforeChangeRecorded()
+    {
+        (Parent as Charts.ChartElement)?.MarkChanged();
+    }
+
     /// <summary>
     /// Changes members of the declared line: <paramref name="update"/> receives the declared line, or a line that declares nothing when the shape has none, and returns the line to declare, for example
     /// <c>format.UpdateLine(line =&gt; line with { Width = Length.FromPoints(2) })</c>.

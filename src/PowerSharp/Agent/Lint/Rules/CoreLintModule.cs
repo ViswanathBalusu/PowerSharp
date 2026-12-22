@@ -32,6 +32,7 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. ReadingOrderRule.All,
         .. ExternalLinkRules.All,
         .. ContentRules.All,
+        .. AccessibilityRules.All,
         new FontFamilyRule(),
         new PaletteRule(),
         new LogoLintRule(),

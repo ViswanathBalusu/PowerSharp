@@ -161,9 +161,10 @@ public sealed class SvgExportSecurityTests
         AutoShape box = slide.Shapes.Shapes.AddAutoShape(PresetShape.Rectangle, frame);
         box.Name = Hostile;
         box.AltText = Hostile;
+        box.ClickAction = Hyperlink.ToUrl("javascript:alert(11)", allowUnsafeScheme: true);
         RelativeRect? crop = cropped ? new RelativeRect(new Ratio(0), new Ratio(0), new Ratio(50_000), new Ratio(0)) : null;
         box.Format.Fill = new PictureFill(new Blip(raster, svgImage: vector), crop, new StretchMode(null));
-        return slide.ToSvgString(options);
+        return slide.ToSvgString(options with { Rendering = options.Rendering with { AllowScriptLinks = true } });
     }
 
     private static byte[] Png()

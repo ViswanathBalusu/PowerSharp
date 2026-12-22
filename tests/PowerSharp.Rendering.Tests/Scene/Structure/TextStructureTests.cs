@@ -137,6 +137,57 @@ public sealed class TextStructureTests
     }
 
     [TestMethod]
+    public void TableCells_HaveScopesAndSpans()
+    {
+        using var deck = new TableTestDeck();
+        Table table = deck.Add([100, 100, 100], [40, 40, 40]);
+        table.Options = table.Options with { FirstRow = true, FirstColumn = true };
+        _ = table.MergeCells(new TableRange(0, 1, 1, 2));
+        _ = table.MergeCells(new TableRange(1, 0, 2, 1));
+
+        string[] cells = [.. StructureDump.Of(TableDrawing.Build(deck, options: s_tagged).DisplayList, attributes: true).Split('\n').Select(static line => line.Trim()).Where(static line => line.StartsWith('T') && line[1] is 'H' or 'D')];
+
+        string[] expected = ["TH scope=\"Both\"", "TH scope=\"Column\" columns=\"2\"", "TH scope=\"Row\" rows=\"2\"", "TD", "TD", "TD", "TD"];
+        CollectionAssert.AreEqual(expected, cells);
+    }
+
+    /// <summary>The numbering is that which the items of one level share.</summary>
+    [TestMethod]
+    [DataRow("\u2022|\u2022", "Disc")]
+    [DataRow("\u25CB", "Circle")]
+    [DataRow("\u25AA", "Square")]
+    [DataRow("\u2022|\u25AA", "None")]
+    [DataRow("-", "None")]
+    [DataRow("\u2022||\u25AA", "None")]
+    [DataRow("#ArabicPeriod|#ArabicParenR", "Decimal")]
+    [DataRow("#RomanUcPeriod", "UpperRoman")]
+    [DataRow("#RomanLcParenBoth", "LowerRoman")]
+    [DataRow("#AlphaUcPeriod", "UpperAlpha")]
+    [DataRow("#AlphaLcParenR", "LowerAlpha")]
+    [DataRow("#ThaiNumPeriod", "None")]
+    public void Lists_HaveTheNumberingOfTheirItems(string marks, string expected)
+    {
+        using TestSceneEnvironment scene = NewScene();
+        AutoShape? shape = null;
+        foreach (string mark in marks.Split('|'))
+        {
+            string text = mark.Length == 0 ? " " : "a";
+            if (shape is null)
+            {
+                shape = AddText(scene, text, 0);
+            }
+            else
+            {
+                AddParagraph(shape, text, 0);
+            }
+
+            shape.TextBody!.Paragraphs[^1].Properties.Bullet = mark is ['#', .. var scheme] ? new Bullet.AutoNumber(Enum.Parse<AutoNumberScheme>(scheme)) : mark.Length == 0 ? new Bullet.None() : new Bullet.Character(mark);
+        }
+
+        Assert.Contains($"L numbering=\"{expected}\"", StructureDump.Of(scene.BuildSlide(0, s_tagged).DisplayList, attributes: true));
+    }
+
+    [TestMethod]
     public void TaggingAndMarkers_ChangeNothingThatIsDrawn()
     {
         using TestSceneEnvironment scene = NewScene();

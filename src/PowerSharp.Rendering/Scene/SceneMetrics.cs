@@ -62,13 +62,14 @@ public sealed class SceneMetrics
 {
     private readonly Dictionary<ElementRef, ElementMetrics> _byRef;
 
-    internal SceneMetrics(IReadOnlyList<ElementMetrics> elements)
+    /// <summary>Numbers the elements and finds how much of them is outside of a page.</summary>
+    internal SceneMetrics(IReadOnlyList<ElementMetrics> elements, SizeF page)
     {
         var numbered = new ElementMetrics[elements.Count];
         _byRef = new Dictionary<ElementRef, ElementMetrics>(elements.Count);
         for (int i = 0; i < numbered.Length; i++)
         {
-            numbered[i] = elements[i] with { ZIndex = i };
+            numbered[i] = elements[i] with { ZIndex = i, OffPageFraction = GetOffPageFraction(elements[i].VisualBounds, page) };
             _ = _byRef.TryAdd(numbered[i].Ref, numbered[i]);
         }
 
@@ -87,6 +88,19 @@ public sealed class SceneMetrics
         ArgumentNullException.ThrowIfNull(element);
         return _byRef.GetValueOrDefault(element);
     }
+
+    private static float GetOffPageFraction(RectangleF bounds, SizeF page)
+    {
+        return (float)Math.Clamp(1 - (GetShare(bounds.Left, bounds.Right, page.Width) * GetShare(bounds.Top, bounds.Bottom, page.Height)), 0, 1);
+    }
+
+    // The share of a side that is on the page; that of a line without a width is all or nothing.
+    private static double GetShare(double start, double end, double length)
+    {
+        return end > start
+            ? Math.Max(0, Math.Min(end, length) - Math.Max(start, 0)) / (end - start)
+            : start >= 0 && start <= length ? 1 : 0;
+    }
 }
 
 /// <summary>Where an element is on its page, in points (spec 24 section 6.18).</summary>
@@ -96,4 +110,8 @@ public sealed class SceneMetrics
 /// <param name="GeometryBounds">The bounds of its outline, without the line around it.</param>
 /// <param name="VisualBounds">The bounds of everything it can draw but its text: the outline with the line, the arrowheads and the effects.</param>
 /// <param name="Outline">Its outline on the page; <see langword="null"/> for groups, tables and parts, which are the rectangle of <paramref name="GeometryBounds"/>.</param>
-public sealed record ElementMetrics(ElementRef Ref, ElementKind Kind, int ZIndex, RectangleF GeometryBounds, RectangleF VisualBounds, Path? Outline);
+/// <param name="IsOpaque">Whether it certainly hides everything behind its outline: it has an opaque solid fill, or a picture without an alpha channel, and no effects (FR-SCN-453).</param>
+/// <param name="OffPageFraction">How much of the area of <paramref name="VisualBounds"/> is outside of the page, from 0 to 1 (FR-SCN-452).</param>
+/// <param name="Text">How its text fits; <see langword="null"/> without text.</param>
+public sealed record ElementMetrics(
+    ElementRef Ref, ElementKind Kind, int ZIndex, RectangleF GeometryBounds, RectangleF VisualBounds, Path? Outline, bool IsOpaque, float OffPageFraction, TextMetrics? Text);

@@ -23,13 +23,11 @@ public sealed class NotesPageEnumerationTests
     public void EverySlide_HasANotesPage()
     {
         using var scene = new TestSceneEnvironment(slides: 3);
-        scene.Presentation.Slides[1].EnsureNotes().Text = string.Join('\n', Enumerable.Repeat("Line", 500));
+        scene.Presentation.Slides[1].EnsureNotes().Text = "Line";
         using RenderSession session = scene.NewSession(new RenderOptions { PageLayout = new NotesPageLayout() });
 
         PageRef[] expected = [.. scene.Presentation.Slides.Select(static slide => new PageRef(ScenePageKind.NotesPage, slide.Index, ElementRef.Of(slide)))];
         CollectionAssert.AreEqual(expected, session.GetPages(PageSelection.AllSlides).ToArray());
-        using RenderSession below = scene.NewSession(s_below);
-        _ = Assert.ThrowsExactly<NotSupportedException>(() => below.BuildPage(expected[0]));
     }
 
     [TestMethod]

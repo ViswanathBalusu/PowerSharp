@@ -58,7 +58,8 @@ internal static class TextWarpEngine
         Matrix3x2 turn = layout.FrameTransform with { M31 = 0, M32 = 0 };
         Matrix3x2 toPage = Matrix3x2.CreateTranslation(-center) * turn * Matrix3x2.CreateTranslation(center) * placement.RectangleTransform;
 
-        List<Piece> pieces = GetPieces(layout, page.TextInputs.Paints);
+        var markers = TextElementMarkers.Of(body, page.Options);
+        List<Piece> pieces = GetPieces(layout, page.TextInputs.Paints, markers?.Units);
         var guides = new WarpGuide[paths.Count];
         for (int i = 0; i < guides.Length; i++)
         {
@@ -68,14 +69,38 @@ internal static class TextWarpEngine
         List<Piece> bent = guides.Length % 2 == 0 ? Stretch(pieces, guides, plain, layout) : Bend(pieces, guides, plain, layout);
         if (GetBounds(bent) is not { } box)
         {
-            page.Texts.Add(new SceneText(element.Ref, body, layout, layout.FrameTransform * placement.RectangleTransform, TextBodyEmitter.GetLinks(body, layout)));
+            page.Texts.Add(new SceneText(element.Ref, body, layout, layout.FrameTransform * placement.RectangleTransform, layout.ContentBounds, TextBodyEmitter.GetLinks(body, layout)));
             return true;
         }
 
-        page.Texts.Add(new SceneText(element.Ref, body, layout, GetBoxTransform(layout.ContentBounds, box) * toPage, TextBodyEmitter.GetLinks(body, layout)));
+        Matrix3x2 toBox = GetBoxTransform(layout.ContentBounds, box);
+        var text = new SceneText(element.Ref, body, layout, toBox * toPage, layout.ContentBounds, TextBodyEmitter.GetLinks(body, layout));
+        page.Texts.Add(text);
+        using ColorModeFilter.ColorModeScope role = ColorModeFilter.OpenRole(element.Builder, PaintRole.Text);
         using BuilderScope scope = element.Builder.Transform(toPage);
-        Emit(bent, new TextLineFrame(element, toPage, box) { Baseline = box.Bottom, KeepsEffectLengths = true });
-        InvisibleTextEmitter.Emit(element.Builder, bent, TextElementMarkers.Of(body, page.Options));
+        var frame = new TextLineFrame(element, toPage, box) { Baseline = box.Bottom, KeepsEffectLengths = true };
+
+        // The lines of the layout stand for the bent ones, as for the metrics.
+        var links = new TextLinkEmitter(page, text);
+        if (markers?.Units is not null)
+        {
+            EmitUnits(bent, frame, markers, links, toBox);
+            return true;
+        }
+
+        Emit(bent, frame, markers);
+        InvisibleTextEmitter.Emit(element.Builder, bent, markers);
+        if (!links.HasLinks)
+        {
+            return true;
+        }
+
+        using BuilderScope boxScope = element.Builder.Transform(toBox);
+        for (int line = 0; line < layout.Lines.Count; line++)
+        {
+            links.Emit(line);
+        }
+
         return true;
     }
 
@@ -88,10 +113,16 @@ internal static class TextWarpEngine
         }
     }
 
-    private static List<Piece> GetPieces(TextLayout layout, IReadOnlyList<TextPaintSource> paints)
+    private static List<Piece> GetPieces(TextLayout layout, IReadOnlyList<TextPaintSource> paints, TextUnits? units)
     {
         var pieces = new List<Piece>();
         IReadOnlyList<TextDecoration> decorations = layout.GetDecorations();
+        if (units is not null)
+        {
+            AddUnits(units);
+            return pieces;
+        }
+
         foreach (TextDecoration decoration in decorations)
         {
             if (decoration.Kind == TextDecorationKind.Highlight)
@@ -131,9 +162,50 @@ internal static class TextWarpEngine
 
         return pieces;
 
-        void AddRun(PositionedGlyphRun run)
+        void AddUnits(TextUnits units)
         {
-            Add(new Piece(run.LineIndex, GlyphRunGeometry.GetOutline(run.Run), paints[run.Style.StyleKey]) { Run = run });
+            ILookup<int, PositionedBullet> bullets = layout.Bullets.ToLookup(static bullet => bullet.LineIndex);
+            ILookup<int, PositionedGlyphRun> runs = layout.GlyphRuns.ToLookup(static run => run.LineIndex);
+            ILookup<int, TextDecoration> parts = decorations.ToLookup(static decoration => decoration.LineIndex);
+            for (int line = 0; line < layout.Lines.Count; line++)
+            {
+                foreach (PositionedGlyphRun run in bullets[line].SelectMany(static bullet => bullet.GlyphRuns))
+                {
+                    AddRun(run);
+                }
+
+                foreach (TextSegment segment in units.GetSegments(layout, line, runs[line], [], parts[line]))
+                {
+                    AddDecorations(segment, isHighlight: true);
+                    foreach (PositionedGlyphRun run in segment.Glyphs)
+                    {
+                        AddRun(run, segment);
+                    }
+
+                    // Spaces of their own have no outline that could be bent; their place on the line is.
+                    if (segment.Right > segment.Left && segment.Glyphs is [{ } space] && GlyphRunGeometry.GetOutline(space.Run).IsEmpty)
+                    {
+                        LayoutLine own = layout.Lines[line];
+                        var box = RectangleF.FromEdges(segment.Left, own.BaselinePt - own.AscentPt, segment.Right, own.BaselinePt);
+                        Add(new Piece(line, LinkRegionEmitter.GetPath([box]), paints[space.Style.StyleKey]) { Run = space, Segment = segment, Blank = box });
+                    }
+
+                    AddDecorations(segment, isHighlight: false);
+                }
+            }
+        }
+
+        void AddDecorations(TextSegment segment, bool isHighlight)
+        {
+            foreach (TextDecoration decoration in segment.Decorations.Where(decoration => decoration.Kind == TextDecorationKind.Highlight == isHighlight))
+            {
+                Add(new Piece(decoration.LineIndex, decoration.Outline, paints[decoration.StyleKey]) { Decoration = decoration, Segment = segment });
+            }
+        }
+
+        void AddRun(PositionedGlyphRun run, TextSegment? segment = null)
+        {
+            Add(new Piece(run.LineIndex, GlyphRunGeometry.GetOutline(run.Run), paints[run.Style.StyleKey]) { Run = run, Segment = segment });
         }
 
         void Add(Piece piece)
@@ -244,7 +316,7 @@ internal static class TextWarpEngine
                 _ => 0,
             };
             float lineLevel = place.Level - place.Height;
-            if (piece.Run is { } run)
+            if (piece is { Run: { } run, Blank: null })
             {
                 bent.Add(BendGlyphs(piece, run.Run, x => guide.GetAt(start + ((x - place.Left) * scale)), lineLevel, scale));
             }
@@ -349,7 +421,44 @@ internal static class TextWarpEngine
         }
     }
 
-    private static void Emit(List<Piece> pieces, in TextLineFrame frame)
+    /// <summary>Draws the runs, words or letters one after the other, each in its marker with its outlines, invisible glyphs and links.</summary>
+    private static void EmitUnits(List<Piece> pieces, in TextLineFrame frame, TextElementMarkers markers, TextLinkEmitter links, in Matrix3x2 toBox)
+    {
+        DisplayListBuilder builder = frame.Element.Builder;
+        for (int next = 0; next < pieces.Count;)
+        {
+            int paragraph = pieces[next].Paragraph;
+            using BuilderScope around = builder.Element(markers.GetParagraph(paragraph));
+            using var scope = new TextUnitScope(builder, markers, paragraph);
+            while (next < pieces.Count && pieces[next].Paragraph == paragraph)
+            {
+                TextSegment? segment = pieces[next].Segment;
+                int end = pieces.FindIndex(next, piece => !ReferenceEquals(piece.Segment, segment));
+                end = end < 0 ? pieces.Count : end;
+                List<Piece> own = pieces.GetRange(next, end - next);
+                if (segment is not null)
+                {
+                    scope.Enter(segment.Unit);
+                }
+
+                if (own.Exists(static piece => piece.Blank is null))
+                {
+                    Emit(own, frame, null);
+                }
+
+                InvisibleTextEmitter.Emit(builder, own, null);
+                if (segment is not null && links.HasLinks)
+                {
+                    using BuilderScope box = builder.Transform(toBox);
+                    links.Emit(segment);
+                }
+
+                next = end;
+            }
+        }
+    }
+
+    private static void Emit(List<Piece> pieces, in TextLineFrame frame, TextElementMarkers? markers)
     {
         int next = 0;
         while (next < pieces.Count)
@@ -366,6 +475,17 @@ internal static class TextWarpEngine
             for (; next < end; next++)
             {
                 Piece piece = pieces[next];
+                if (piece.Blank is not null)
+                {
+                    continue;
+                }
+
+                using var marker = EmissionScope.Open(frame.Element.Builder);
+                if (markers is not null)
+                {
+                    frame.Element.Builder.BeginElement(markers.GetParagraph(piece.Paragraph));
+                }
+
                 if (piece.Decoration is { } decoration)
                 {
                     DecorationEmitter.Emit(decoration, piece.Outline, frame);
@@ -453,15 +573,13 @@ internal static class TextWarpEngine
 
     private static RectangleF? GetBounds(List<Piece> pieces)
     {
-        if (pieces.Count == 0)
-        {
-            return null;
-        }
-
-        RectangleF bounds = pieces[0].Outline.Bounds;
+        RectangleF? bounds = null;
         foreach (Piece piece in pieces)
         {
-            bounds = Unite(bounds, piece.Outline.Bounds);
+            if (piece.Blank is null)
+            {
+                bounds = bounds is { } before ? Unite(before, piece.Outline.Bounds) : piece.Outline.Bounds;
+            }
         }
 
         return bounds;
@@ -497,6 +615,15 @@ internal sealed record Piece(int Line, Path Outline, TextPaintSource Source)
 
     /// <summary>Gets the decoration, or <see langword="null"/>.</summary>
     internal TextDecoration? Decoration { get; init; }
+
+    /// <summary>Gets the run, word or letter that it is a part of, when these are marked.</summary>
+    internal TextSegment? Segment { get; init; }
+
+    /// <summary>Gets the place on the line of spaces, whose outline is this box and is not painted.</summary>
+    internal RectangleF? Blank { get; init; }
+
+    /// <summary>Gets the index of its paragraph.</summary>
+    internal int Paragraph => Run?.ParagraphIndex ?? Decoration?.ParagraphIndex ?? 0;
 
     /// <summary>Gets where it is drawn: highlights first, then line by line glyphs before decorations.</summary>
     internal int Order { get; init; }

@@ -43,10 +43,15 @@ internal static class CellTextPlacer
             bool cuts = isStacked && scene.Table.GetEffectiveCellFormat(place.Row, place.Column).HorizontalOverflow.Value != TextHorizontalOverflow.Overflow;
             TextBodyEmitter.Emit(
                 element,
-                new SceneText(reference, text.Body, text.Layout, transform, TextBodyEmitter.GetLinks(text.Body, text.Layout)),
+                new SceneText(reference, text.Body, text.Layout, transform, GetAvailable(text.Box, TableScene.ToSize(place.Bounds.Width, place.Bounds.Height)), TextBodyEmitter.GetLinks(text.Body, text.Layout)),
                 isStacked,
                 cuts ? GetClip(text, TableScene.ToSize(place.Bounds.Width, place.Bounds.Height)) : null);
         }
+    }
+
+    private static RectangleF GetAvailable(CellBox box, SizeF cell)
+    {
+        return TextMetricsBuilder.GetAvailable(cell, box.ApplyTo(new TextBoxSettings()));
     }
 
     /// <summary>

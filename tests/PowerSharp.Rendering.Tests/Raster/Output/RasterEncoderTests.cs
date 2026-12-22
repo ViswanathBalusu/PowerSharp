@@ -117,13 +117,25 @@ public sealed class RasterEncoderTests
     }
 
     [TestMethod]
-    public void WebP_IsNotSupportedYet()
+    public void WebP_IsWrittenWithoutLoss()
     {
-        var sink = new CollectingDiagnosticsSink();
-        using RenderedImage image = Render(sink: sink);
-        FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(() => image.Encode(RasterFormat.WebP));
-        Assert.Contains("WebP", exception.Message);
-        Assert.AreEqual("PS2509", sink.Diagnostics.Single().Code.ToString());
+        using RenderedImage image = Render();
+
+        using var webp = RasterImage.Decode(image.Encode(RasterFormat.WebP).Span);
+        using var png = RasterImage.Decode(image.Encode(RasterFormat.Png).Span);
+
+        Assert.AreEqual(png.Width, webp.Width);
+        Assert.AreEqual(png.Height, webp.Height);
+        // Each codec keeps the alpha channel only as far as it needs it, so the colors are compared through both layouts.
+        int pngBytes = png.PixelFormat == PixelFormat.Rgb24 ? 3 : 4;
+        int webpBytes = webp.PixelFormat == PixelFormat.Rgb24 ? 3 : 4;
+        for (int y = 0; y < png.Height; y++)
+        {
+            for (int x = 0; x < png.Width; x++)
+            {
+                CollectionAssert.AreEqual(png.GetRowSpan(y).Slice(x * pngBytes, 3).ToArray(), webp.GetRowSpan(y).Slice(x * webpBytes, 3).ToArray());
+            }
+        }
     }
 
     [TestMethod]

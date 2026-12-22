@@ -7,6 +7,7 @@ using System.Numerics;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Export.Pdf.Writer;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Scene;
@@ -43,7 +44,8 @@ internal sealed class PdfNavigation
 
         // Handout pages are filled in order, so the slots of a page follow from the number of pages and slides.
         int perPage = handouts == 0 ? 1 : (slides.Count + handouts - 1) / handouts;
-        _destinations = new DestinationResolver(slides, perPage);
+        // Long notes can take several pages.
+        _destinations = new DestinationResolver(handouts == 0 ? [.. pages.Select(static page => page.Index)] : slides, perPage);
     }
 
     /// <summary>Gets the number of link annotations written.</summary>
@@ -54,43 +56,50 @@ internal sealed class PdfNavigation
 
     /// <summary>Gets the links of a page, which the writer writes with the structure of the page.</summary>
     /// <param name="writer">The document.</param>
-    /// <param name="page">The page: its height, its user unit and its link regions in points, y down.</param>
+    /// <param name="page">The page, with its links in the display list.</param>
     /// <param name="pageIndex">The zero-based index of the page.</param>
     /// <returns>The links.</returns>
     public IReadOnlyList<PdfPageLink> GetLinks(PdfDocumentWriter writer, in PdfSourcePage page, int pageIndex)
     {
-        if (!_options.Links || page.Links is not { Count: > 0 } links)
+        if (!_options.Links)
         {
             return [];
         }
 
-        int slide = _pages[pageIndex].Kind == ScenePageKind.Slide ? _pages[pageIndex].Index : -1;
-        float scale = (float)(1 / page.UserUnit);
-        float height = page.DisplayList.PageSize.Height;
-        var result = new List<PdfPageLink>(links.Count);
-        foreach (SceneLinkArea link in links)
+        int slide = _pages[pageIndex].Kind == ScenePageKind.HandoutPage ? -1 : _pages[pageIndex].Index;
+        foreach (DroppedLink link in page.DroppedLinks ?? [])
         {
-            if (!TryGetAction(writer, link.Hyperlink, slide, out PdfLinkAction action))
+            ReportDropped(link, slide);
+        }
+
+        float height = page.DisplayList.PageSize.Height;
+        var result = new List<PdfPageLink>();
+        foreach (LinkRegion link in LinkRegions.Of(page.DisplayList))
+        {
+            if (!TryGetAction(writer, link.Target, slide, out PdfLinkAction action))
             {
                 continue;
             }
 
-            var quad = new PdfQuad(Map(link.TopLeft), Map(link.TopRight), Map(link.BottomRight), Map(link.BottomLeft));
-            if (!(QuadPointsBuilder.Area(quad) > 1e-6))
+            foreach (LinkQuad place in link.GetQuads())
             {
-                Report(DiagnosticDescriptors.LinkRegionWithZeroAreaDropped, slide);
-                continue;
-            }
+                var quad = new PdfQuad(Map(place.TopLeft), Map(place.TopRight), Map(place.BottomRight), Map(place.BottomLeft));
+                if (!(QuadPointsBuilder.Area(quad) > 1e-6))
+                {
+                    Report(DiagnosticDescriptors.LinkRegionWithZeroAreaDropped, slide);
+                    continue;
+                }
 
-            result.Add(new PdfPageLink(quad, action, link.Hyperlink, link.Hyperlink.Tooltip, action.Uri ?? action.Named ?? GetTitle(link.Hyperlink)));
-            LinkCount++;
+                result.Add(new PdfPageLink(quad, action, link.Target, link.Target.ScreenTip, action.Uri ?? action.Named ?? GetTitle(link.Target.PageIndex!.Value)));
+                LinkCount++;
+            }
         }
 
         return result;
 
         Vector2 Map(Vector2 point)
         {
-            return new Vector2(point.X * scale, height - (point.Y * scale));
+            return new Vector2(point.X, height - point.Y);
         }
     }
 
@@ -112,7 +121,7 @@ internal sealed class PdfNavigation
         if (_options.PageLabels)
         {
             bool isHandout = _pages[0].Kind == ScenePageKind.HandoutPage;
-            int[] numbers = [.. _pages.Select((page, i) => isHandout ? i + 1 : _presentation.FirstSlideNumber + _slides[i])];
+            int[] numbers = [.. _pages.Select((page, i) => isHandout ? i + 1 : _presentation.FirstSlideNumber + page.Index)];
             IReadOnlyList<PageLabelRange> ranges = PageLabelBuilder.Ranges(numbers, isHandout ? HandoutPrefix : null);
             labels = ranges.Count > 0 ? PageLabelBuilder.Write(objects, ranges) : 0;
         }
@@ -138,54 +147,59 @@ internal sealed class PdfNavigation
             catalog with { Outlines = outlines, PageLabels = labels, NamedDestinations = destinations }, mode, first);
     }
 
-    private static string GetTitle(Hyperlink link)
+    // The title of the slide of a page, or its number; a handout page shows several slides.
+    private string GetTitle(int pageIndex)
     {
-        return link.TargetSlide is not { } slide ? ""
-            : slide.GetTitle() is { } title && !string.IsNullOrWhiteSpace(title) ? title : slide.Number.ToString(CultureInfo.InvariantCulture);
-    }
-
-    private bool TryGetAction(PdfDocumentWriter writer, Hyperlink link, int slide, out PdfLinkAction action)
-    {
-        action = default;
-        if (link.ActionType == HyperlinkActionType.Slide)
+        PageRef page = _pages[pageIndex];
+        if (page.Kind == ScenePageKind.HandoutPage)
         {
-            int target = link.TargetSlide is { } to ? _presentation.Slides.IndexOf(to) : -1;
-            if (target >= 0 && _destinations.TryGetPage(target, out int page))
-            {
-                action = new PdfLinkAction(PageObject: writer.GetPageObjectNumber(page));
-                return true;
-            }
-
-            PdfDiagnostics.ReportDroppedSlideLink(slide, target, _reporter);
-            return false;
+            return HandoutPrefix + (pageIndex + 1).ToString(CultureInfo.InvariantCulture);
         }
 
-        // Script links are never written, whatever the options of the scene say.
-        LinkMapping mapping = LinkTargetMapper.Map(link, [], allowScriptLinks: false);
-        switch (mapping.Target)
+        Slide slide = _presentation.Slides[page.Index];
+        return slide.GetTitle() is { } title && !string.IsNullOrWhiteSpace(title) ? title : slide.Number.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private bool TryGetAction(PdfDocumentWriter writer, LinkTarget target, int slide, out PdfLinkAction action)
+    {
+        action = default;
+        switch (target.Kind)
         {
-            case UriLinkTarget uri when UriActionWriter.ToUri(uri.Uri) is { } encoded:
+            case LinkTargetKind.Page:
+                action = new PdfLinkAction(PageObject: writer.GetPageObjectNumber(target.PageIndex!.Value));
+                return true;
+
+            // Script links are never written, whatever the options of the scene say.
+            case LinkTargetKind.Uri when UriActionWriter.ToUri(target.Uri!) is { } encoded:
                 action = new PdfLinkAction(Uri: encoded);
                 return true;
-            case UriLinkTarget:
+            case LinkTargetKind.Uri:
                 Report(DiagnosticDescriptors.LinkWithForbiddenSchemeDropped, slide);
                 return false;
-            case EmailLinkTarget email:
-                action = new PdfLinkAction(Uri: UriActionWriter.ToMailto(email.Address, email.Subject));
+            case LinkTargetKind.Email:
+                action = new PdfLinkAction(Uri: UriActionWriter.ToMailto(target.EmailAddress!, target.EmailSubject));
                 return true;
-            case NamedLinkTarget named when DestinationResolver.NamedAction(named.Action) is { } name:
-                action = new PdfLinkAction(Named: name);
-                return true;
-            case NamedLinkTarget:
-                Report(DiagnosticDescriptors.EndShowActionHasNoPDF, slide);
-                return false;
             default:
-                if (mapping.Dropped is not null)
+                if (DestinationResolver.GetNamedAction(target.Action!.Value) is { } name)
                 {
-                    Report(DiagnosticDescriptors.LinkWithForbiddenSchemeDropped, slide);
+                    action = new PdfLinkAction(Named: name);
+                    return true;
                 }
 
+                Report(DiagnosticDescriptors.EndShowActionHasNoPDF, slide);
                 return false;
+        }
+    }
+
+    private void ReportDropped(DroppedLink link, int slide)
+    {
+        if (link.Hyperlink.ActionType == HyperlinkActionType.Slide)
+        {
+            PdfDiagnostics.ReportDroppedSlideLink(slide, link.Hyperlink.TargetSlide is { } to ? _presentation.Slides.IndexOf(to) : -1, _reporter);
+        }
+        else
+        {
+            Report(DiagnosticDescriptors.LinkWithForbiddenSchemeDropped, slide);
         }
     }
 

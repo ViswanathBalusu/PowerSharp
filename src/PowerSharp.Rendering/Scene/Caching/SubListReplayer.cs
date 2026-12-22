@@ -18,7 +18,7 @@ internal static class SubListReplayer
 
         // Content over a limit is cut where the page is full, which depends on the page.
         bool isWhole = !own.Builder.IsCommandBudgetSpent && !own.Budget.IsFull;
-        return new SharedSubList(isWhole ? own.Builder.Build() : null, own.Budget.Shapes, own.Texts, own.SubElements, own.Elements.Elements, own.Reports!, own.LinkAreas);
+        return new SharedSubList(isWhole ? own.Builder.Build() : null, own.Budget.Shapes, own.Texts, own.SubElements, own.Elements.Elements, own.Reports!, own.DroppedLinks);
     }
 
     /// <summary>Draws a list on a page. <see langword="false"/> means that the page has no room for all of it and has to draw the shapes itself.</summary>
@@ -36,7 +36,7 @@ internal static class SubListReplayer
 
         page.Texts.AddRange(list.Texts);
         page.SubElements.AddRange(list.SubElements);
-        SceneLinkRecorder.Replay(page, list.LinkAreas);
+        page.DroppedLinks.AddRange(list.DroppedLinks);
         page.Elements.AddRange(list.Elements);
         if (list.Commands.CommandCount > 0)
         {

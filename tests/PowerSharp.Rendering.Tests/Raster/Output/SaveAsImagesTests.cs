@@ -110,18 +110,26 @@ public sealed class SaveAsImagesTests
     }
 
     [TestMethod]
-    public void AMissingEncoder_FailsBeforeAnyStreamIsAskedFor()
+    public void WebP_IsWrittenForEverySlide()
     {
-        using var scene = new TestSceneEnvironment(slides: 1);
-        int calls = 0;
-        _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => scene.Presentation.SaveAsImages(
+        using var scene = new TestSceneEnvironment(slides: 2);
+        var files = new List<MemoryStream>();
+
+        scene.Presentation.SaveAsImages(
             _ =>
             {
-                calls++;
-                return new MemoryStream();
+                files.Add(new MemoryStream());
+                return files[^1];
             },
-            new RasterOptions { Format = RasterFormat.WebP }));
-        Assert.AreEqual(0, calls);
+            new RasterOptions { Format = RasterFormat.WebP });
+
+        Assert.HasCount(2, files);
+        foreach (MemoryStream file in files)
+        {
+            CollectionAssert.AreEqual("RIFF"u8.ToArray(), file.ToArray()[..4]);
+            CollectionAssert.AreEqual("WEBP"u8.ToArray(), file.ToArray()[8..12]);
+        }
+
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => scene.Presentation.SaveAsImages(static _ => null!));
     }
 }

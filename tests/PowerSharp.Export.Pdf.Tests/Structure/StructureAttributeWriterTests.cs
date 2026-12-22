@@ -90,6 +90,26 @@ public sealed class StructureAttributeWriterTests
         Assert.DoesNotContain("/A<<", TaggedPdf.Elements(file, "TD")[0]);
     }
 
+    [TestMethod]
+    [Requirement("FR-PDF-337")]
+    [Requirement("FR-PDF-338")]
+    public void TagsWithAttributes_AreFollowed()
+    {
+        byte[] file = TaggedPdf.Export(TaggedPdf.Settings, page =>
+        {
+            TaggedPdf.Tag(page, StructureRole.Table, () => TaggedPdf.Tag(page, StructureRole.TR, () =>
+            {
+                TaggedPdf.Tag(page, new StructureTag(StructureRole.TH, headerScope: TableHeaderScope.Both, columnSpan: 2), () => TaggedPdf.Rect(page, 10));
+                TaggedPdf.Tag(page, new StructureTag(StructureRole.TD, rowSpan: 3, columnSpan: 1), () => TaggedPdf.Rect(page, 20));
+            }));
+            TaggedPdf.Tag(page, new StructureTag(StructureRole.L, listNumbering: ListNumbering.Circle), () => TaggedPdf.Tag(page, StructureRole.LI, () => TaggedPdf.Rect(page, 30)));
+        });
+
+        Assert.Contains("/A<</O/Table/Scope/Both/ColSpan 2>>", TaggedPdf.Elements(file, "TH")[0]);
+        Assert.Contains("/A<</O/Table/RowSpan 3>>", TaggedPdf.Elements(file, "TD")[0]);
+        Assert.Contains("/A<</O/List/ListNumbering/Circle>>", TaggedPdf.Elements(file, "L")[0]);
+    }
+
     // Spec 27 section 6.11 step 6.
     [TestMethod]
     [Requirement("FR-PDF-338")]

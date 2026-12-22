@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Threading;
+using PowerSharp.AgentInterface;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Text;
@@ -26,31 +27,47 @@ internal static class NotesPagination
     /// <summary>The distance of the notes from the left and the right edge, in slide widths.</summary>
     internal const float SideInset = 0.05f;
 
+    // What rounding may add to the height of lines that fill a page.
+    private const float Tolerance = 0.05f;
+
     /// <summary>Gets the parts of the notes of a slide, one for each page; there is always a first one.</summary>
     internal static IReadOnlyList<NotesPart> GetParts(SessionSnapshot snapshot, SessionCaches caches, Slide slide, SizeF slideSize, CancellationToken ct)
     {
-        return Layout(snapshot, caches, slide, slideSize, ct) is { } layout ? Divide(layout.Lines, MaxSlideHeights * slideSize.Height) : [default];
-    }
-
-    /// <summary>Lays out the notes of a slide in the width of the notes area, or gets <see langword="null"/> when there are none.</summary>
-    internal static TextLayout? Layout(SessionSnapshot snapshot, SessionCaches caches, Slide slide, SizeF slideSize, CancellationToken ct)
-    {
-        if (slide.Notes is not { NotesText: { } body } notes || !PlaceholderFilter.HasContent(body))
+        if (slide.Notes is not { } notes)
         {
-            return null;
+            return [default];
         }
 
         var inputs = new TextLayoutInputBuilder(
             FieldContext.For(notes, snapshot.Options.Time),
             new MathInlineObjectProvider(snapshot.Fonts, snapshot.Reporter));
+        var request = new PageBuildRequest(snapshot, caches, new PageRef(ScenePageKind.NotesPage, slide.Index, ElementRef.Of(slide)), notes);
+        return Layout(inputs, request, notes, slideSize, NotesPlacement.BelowFull, ct) is { } layout ? Divide(layout.Lines, MaxSlideHeights * slideSize.Height) : [default];
+    }
+
+    /// <summary>Lays out the notes of a slide in the width of the notes area, or gets <see langword="null"/> when there are none.</summary>
+    internal static TextLayout? Layout(TextLayoutInputBuilder inputs, PageBuildRequest request, NotesSlide notes, SizeF slideSize, NotesPlacement placement, CancellationToken ct)
+    {
+        if (notes.NotesText is not { } body || !PlaceholderFilter.HasContent(body))
+        {
+            return null;
+        }
 
         // The area takes the place of the placeholder: only the styles of the text are kept.
-        var area = new SizeF(slideSize.Width * (1 - (2 * SideInset)), MaxSlideHeights * slideSize.Height);
+        bool isCut = placement == NotesPlacement.BelowTruncated;
+        var area = new SizeF(slideSize.Width * (1 - (2 * SideInset)), (isCut ? SlideWithNotesComposer.TruncatedHeight : MaxSlideHeights) * slideSize.Height);
         TextLayoutInput input = inputs.Build(body, area) with
         {
-            Box = new TextBoxSettings { InsetLeftPt = 0, InsetTopPt = 0, InsetRightPt = 0, InsetBottomPt = 0 },
+            Box = new TextBoxSettings
+            {
+                InsetLeftPt = 0,
+                InsetTopPt = 0,
+                InsetRightPt = 0,
+                InsetBottomPt = 0,
+                VerticalOverflow = isCut ? LayoutVerticalOverflow.Ellipsis : LayoutVerticalOverflow.Overflow,
+            },
         };
-        return caches.TextLayouts.GetOrLayout(input, snapshot.Fonts, SessionFonts.LayoutOptions(snapshot.Options), ct);
+        return request.Caches.TextLayouts.GetOrLayout(input, request.Snapshot.Fonts, SessionFonts.LayoutOptions(request.Snapshot.Options), ct);
     }
 
     /// <summary>Puts as many lines on each page as fit in a height, and at least one.</summary>
@@ -65,7 +82,7 @@ internal static class NotesPagination
         int first = 0;
         for (int i = 1; i <= lines.Count; i++)
         {
-            if (i == lines.Count || lines[i].Bounds.Bottom - lines[first].Bounds.Y > maxHeight)
+            if (i == lines.Count || lines[i].Bounds.Bottom - lines[first].Bounds.Y > maxHeight + Tolerance)
             {
                 parts.Add(new NotesPart(first, i - first, lines[first].Bounds.Y, lines[i - 1].Bounds.Bottom - lines[first].Bounds.Y));
                 first = i;

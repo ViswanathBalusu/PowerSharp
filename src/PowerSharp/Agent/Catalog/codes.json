@@ -2949,7 +2949,7 @@
       "chapter": 17,
       "severity": "warning",
       "category": "MinorFormattingLoss",
-      "message": "Non-positive values on a logarithmic axis were not plotted (count reported).",
+      "message": "{count} non-positive values on a logarithmic axis were not plotted.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1702"
@@ -2973,7 +2973,7 @@
       "chapter": 17,
       "severity": "info",
       "category": "SourceCorruption",
-      "message": "An invalid layout input was normalized: manual rectangle clamped or ignored, data-label position replaced, fixed axis bounds inconsistent.",
+      "message": "An invalid layout input of the chart was normalized: {reason}.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1704"
@@ -3265,6 +3265,18 @@
       "remediation": "Change the points of the data model (nodes, text, formats) instead of the shapes of the cached drawing, which a save leaves out after the data model was edited. The placeholder frame names the slide and the shape of the diagram; reason says what was not written. Reported once per diagram.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1816"
+    },
+    {
+      "code": "PS1817",
+      "name": "SmartArtLibraryEntryUnavailable",
+      "kind": "diagnostic",
+      "chapter": 18,
+      "severity": "error",
+      "category": "Compatibility",
+      "message": "The SmartArt library entry {entry} has no definition in this build.",
+      "remediation": "Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1817"
     },
     {
       "code": "PS1901",

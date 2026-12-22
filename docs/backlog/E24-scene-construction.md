@@ -1120,7 +1120,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.02 — Link regions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.15.01, T24.03.02, S24.03
 - Spec: FR-SCN-147, FR-SCN-400, RR-SCN-015
@@ -1160,7 +1160,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.06 — Actual text and reading order modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.15.04, T24.03.08
 - Spec: FR-SCN-406, FR-SCN-408
@@ -1170,7 +1170,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.07 — Notes and handout page tagging
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.15.05, T24.09.02, T24.11.02
 - Spec: FR-SCN-409
@@ -1216,7 +1216,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.16.02 — Text metrics
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.16.01, T24.03.06
 - Spec: FR-SCN-451
@@ -1226,7 +1226,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.16.03 — Off-page fraction and opacity flag
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.16.01, S14.07
 - Spec: FR-SCN-452, FR-SCN-453
@@ -1236,7 +1236,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.16.04 — Metrics serialization and cache independence
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.16.02, T24.16.03, T24.08.04
 - Spec: FR-SCN-454
@@ -1246,7 +1246,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.16.05 — Paragraph, run, word and letter element markers
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T24.03.04, T24.03.05, T24.03.08, T24.07.01

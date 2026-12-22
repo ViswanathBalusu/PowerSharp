@@ -4208,7 +4208,7 @@
       "chapter": 17,
       "severity": "warning",
       "category": "MinorFormattingLoss",
-      "message": "Non-positive values on a logarithmic axis were not plotted (count reported).",
+      "message": "{count} non-positive values on a logarithmic axis were not plotted.",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",
@@ -4239,7 +4239,7 @@
       "chapter": 17,
       "severity": "info",
       "category": "SourceCorruption",
-      "message": "An invalid layout input was normalized: manual rectangle clamped or ignored, data-label position replaced, fixed axis bounds inconsistent.",
+      "message": "An invalid layout input of the chart was normalized: {reason}.",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",
@@ -4604,6 +4604,21 @@
       "since": "1.0.0",
       "requirements": [
         "FR-SMA-204"
+      ]
+    },
+    {
+      "code": "PS1817",
+      "name": "SmartArtLibraryEntryUnavailable",
+      "kind": "diagnostic",
+      "chapter": 18,
+      "severity": "error",
+      "category": "Compatibility",
+      "message": "The SmartArt library entry {entry} has no definition in this build.",
+      "remediation": "Choose an entry whose IsAvailable is true in SmartArtLibrary (Layouts, ColorStyles, QuickStyles), or pass a definition of your own.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-SMA-007"
       ]
     },
     {

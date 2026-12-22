@@ -72,6 +72,13 @@ public readonly record struct TextHitTestResult(int ParagraphIndex, int LineInde
     public int CaretOffset => IsTrailing ? Start + Length : Start;
 }
 
+/// <summary>The place of characters on a line that belong together, for example a ligature or a letter with its accents.</summary>
+/// <param name="Start">The offset of the first character in the paragraph of the presentation.</param>
+/// <param name="Length">The number of UTF-16 code units.</param>
+/// <param name="Left">The left edge in points in the frame of the layout.</param>
+/// <param name="Right">The right edge.</param>
+public readonly record struct TextClusterBox(int Start, int Length, float Left, float Right);
+
 /// <summary>
 /// The positions of the text of a body (chapter 12 section 3.4). All positions are in points in the frame of the layout: the origin is the corner
 /// of the text area inside the insets where the first line of text at the top starts, x runs along the lines to the right and y from line to
@@ -218,6 +225,28 @@ public sealed class TextLayout
                     result.Add(new RectangleF((float)left, at.Bounds.Top, (float)(right - left), at.Bounds.Height));
                     left = double.NaN;
                 }
+            }
+        }
+
+        return result.AsReadOnly();
+    }
+
+    /// <summary>Gets the places of the characters of a line from left to right, also of spaces, tabs and inline objects.</summary>
+    /// <param name="line">The index of the line in <see cref="Lines"/>.</param>
+    /// <returns>The places. A hyphen that the layout added has none.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="line"/> is not the index of a line.</exception>
+    public IReadOnlyList<TextClusterBox> GetClusterBoxes(int line)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(line);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _content.Length);
+        LineContent content = _content[line];
+        var result = new List<TextClusterBox>(content.Aligned.Clusters.Length);
+        foreach (PlacedCluster cluster in content.Aligned.Clusters)
+        {
+            if (cluster.Index < content.Line.ContentEndCluster)
+            {
+                (int start, int length) = content.GetModelRange(cluster.Index);
+                result.Add(new TextClusterBox(start, length, (float)cluster.LeftPt, (float)(cluster.LeftPt + cluster.AdvancePt)));
             }
         }
 

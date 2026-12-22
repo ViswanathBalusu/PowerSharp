@@ -20,7 +20,7 @@ public sealed record TemplateView
     /// <summary>Gets the theme of each slide master, in master order.</summary>
     public required IReadOnlyList<TemplateTheme> Themes { get; init; }
 
-    /// <summary>Gets the layouts, in master and layout order; empty until the layout task of the view fills them (T38.07.02).</summary>
+    /// <summary>Gets the layouts, in master and layout order.</summary>
     public IReadOnlyList<TemplateLayout> Layouts { get; init; } = [];
 }
 
@@ -76,7 +76,7 @@ public sealed record TemplateLayout
     /// <summary>Gets the placeholders.</summary>
     public required IReadOnlyList<TemplatePlaceholder> Placeholders { get; init; }
 
-    /// <summary>Gets what the layout is good for, or <see langword="null"/> when no rule applies (FR-AIX-121).</summary>
+    /// <summary>Gets what the layout is good for, or <see langword="null"/> when it is not known (FR-AIX-121).</summary>
     public SlideKind? Hint { get; init; }
 }
 
