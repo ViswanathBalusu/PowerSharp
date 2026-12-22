@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Security;
 using System.Text;
@@ -11,6 +10,7 @@ using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Formatting;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
@@ -19,6 +19,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Shapes;
 
@@ -40,7 +41,6 @@ namespace PowerSharp.Shapes;
 internal static class ObjectDefaultReader
 {
     private const string PartName = "object default of a theme";
-    private const string PresentationMlPrefix = "p";
 
     /// <summary>Reads a default into a new shape.</summary>
     /// <param name="payload">The element as the theme holds it.</param>
@@ -48,7 +48,7 @@ internal static class ObjectDefaultReader
     /// <param name="body">The detached text body with the built-in defaults, which the default is laid over, or <see langword="null"/> for a line. It may change even when the method fails.</param>
     /// <param name="style">The <c>p:style</c> element of the shape, or <see langword="null"/> when the default has no style.</param>
     /// <returns><see langword="false"/> when the XML is damaged or exceeds a limit.</returns>
-    internal static bool TryRead(PreservedPayload payload, ShapeFormat format, TextBody? body, out PreservedPayload? style)
+    internal static bool TryRead(PreservedPayload payload, ShapeFormat format, TextBody? body, out ShapeStyleReference? style)
     {
         style = null;
         var read = new ShapeFormat();
@@ -90,7 +90,7 @@ internal static class ObjectDefaultReader
         bool hasRelationships,
         ShapeFormat format,
         TextBody? body,
-        ref PreservedPayload? style)
+        ref ShapeStyleReference? style)
     {
         if (!TextReadSupport.IsDrawingMl(reader))
         {
@@ -109,7 +109,7 @@ internal static class ObjectDefaultReader
                 ReadTextProperties(context, reader, recorder, hasRelationships, body.Paragraphs[0]);
                 break;
             case "style":
-                style = ToShapeStyle(recorder.RecordElement(PreservedAnchor.BeforeChild(0)));
+                style = ShapeStyleMapper.ReadStyle(context, reader, recorder);
                 break;
             default:
                 break;
@@ -219,37 +219,6 @@ internal static class ObjectDefaultReader
                 preserved.RemoveAt(i);
             }
         }
-    }
-
-    // a:style of a default and p:style of a shape are both CT_ShapeStyle; only the name of the element differs.
-    private static PreservedPayload? ToShapeStyle(PreservedPayload source)
-    {
-        string text = source.Text!;
-        string name = string.IsNullOrEmpty(source.Prefix) ? source.LocalName : source.Prefix + ":" + source.LocalName;
-        int end = text.LastIndexOf("</", StringComparison.Ordinal);
-        if (end < 0 || !text.StartsWith("<" + name, StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        var namespaces = new List<PreservedNamespace>(source.Namespaces);
-        string prefix = PresentationMlPrefix;
-        while (namespaces.Exists(declared => string.Equals(declared.Prefix, prefix, StringComparison.Ordinal))
-            || text.Contains("xmlns:" + prefix + "=", StringComparison.Ordinal))
-        {
-            prefix += PresentationMlPrefix;
-        }
-
-        namespaces.Add(new PreservedNamespace(prefix, PptxNames.PresentationMl));
-        return PreservedPayload.CreateXml(
-            PreservedFormat.Ooxml,
-            PreservedKind.Element,
-            PreservedAnchor.BeforeChild(0),
-            PptxNames.PresentationMl,
-            "style",
-            string.Concat("<" + prefix + ":style", text.AsSpan(name.Length + 1, end - name.Length - 1), "</" + prefix + ":style>"),
-            prefix,
-            namespaces);
     }
 
     // The wrapper declares the prefixes that the element takes from outside.

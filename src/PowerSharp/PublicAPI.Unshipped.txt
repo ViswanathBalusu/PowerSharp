@@ -11543,3 +11543,70 @@ override PowerSharp.Pictures.LinkedImageResult.GetHashCode() -> int
 override PowerSharp.Pictures.LinkedImageResult.ToString() -> string!
 static PowerSharp.Pictures.LinkedImageResult.operator !=(PowerSharp.Pictures.LinkedImageResult? left, PowerSharp.Pictures.LinkedImageResult? right) -> bool
 static PowerSharp.Pictures.LinkedImageResult.operator ==(PowerSharp.Pictures.LinkedImageResult? left, PowerSharp.Pictures.LinkedImageResult? right) -> bool
+PowerSharp.Pictures.PictureFrame.Style.get -> PowerSharp.Themes.ShapeStyleReference?
+PowerSharp.Pictures.PictureFrame.Style.set -> void
+PowerSharp.Shapes.AutoShape.Style.get -> PowerSharp.Themes.ShapeStyleReference?
+PowerSharp.Shapes.AutoShape.Style.set -> void
+PowerSharp.Shapes.Connector.Style.get -> PowerSharp.Themes.ShapeStyleReference?
+PowerSharp.Shapes.Connector.Style.set -> void
+PowerSharp.Themes.EffectiveTheme.GetBackgroundStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.StyleMatrixEntry
+PowerSharp.Themes.EffectiveTheme.GetEffectStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.StyleMatrixEntry
+PowerSharp.Themes.EffectiveTheme.GetFillStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.StyleMatrixEntry
+PowerSharp.Themes.EffectiveTheme.GetLineStyle(int index, PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.StyleMatrixEntry
+PowerSharp.Themes.EffectiveTheme.ResolveTypeface(PowerSharp.RichText.ThemeFontRef reference, string? script) -> string?
+PowerSharp.Themes.FontReference
+PowerSharp.Themes.FontReference.Collection.get -> PowerSharp.Themes.ThemeFontCollectionIndex
+PowerSharp.Themes.FontReference.Collection.init -> void
+PowerSharp.Themes.FontReference.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Themes.FontReference.Color.init -> void
+PowerSharp.Themes.FontReference.Deconstruct(out PowerSharp.Themes.ThemeFontCollectionIndex Collection, out PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Themes.FontReference.Equals(PowerSharp.Themes.FontReference other) -> bool
+PowerSharp.Themes.FontReference.FontReference() -> void
+PowerSharp.Themes.FontReference.FontReference(PowerSharp.Themes.ThemeFontCollectionIndex Collection, PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Themes.ShapeStyleReference
+PowerSharp.Themes.ShapeStyleReference.Effect.get -> PowerSharp.Themes.StyleMatrixReference
+PowerSharp.Themes.ShapeStyleReference.Effect.set -> void
+PowerSharp.Themes.ShapeStyleReference.Fill.get -> PowerSharp.Themes.StyleMatrixReference
+PowerSharp.Themes.ShapeStyleReference.Fill.set -> void
+PowerSharp.Themes.ShapeStyleReference.Font.get -> PowerSharp.Themes.FontReference
+PowerSharp.Themes.ShapeStyleReference.Font.set -> void
+PowerSharp.Themes.ShapeStyleReference.Line.get -> PowerSharp.Themes.StyleMatrixReference
+PowerSharp.Themes.ShapeStyleReference.Line.set -> void
+PowerSharp.Themes.ShapeStyleReference.ShapeStyleReference() -> void
+PowerSharp.Themes.StyleMatrixEntry
+PowerSharp.Themes.StyleMatrixEntry.Colors.get -> PowerSharp.Themes.EffectiveTheme!
+PowerSharp.Themes.StyleMatrixEntry.Colors.init -> void
+PowerSharp.Themes.StyleMatrixEntry.Deconstruct(out PowerSharp.PreservedPayload? Style, out PowerSharp.Themes.EffectiveTheme! Colors) -> void
+PowerSharp.Themes.StyleMatrixEntry.Equals(PowerSharp.Themes.StyleMatrixEntry other) -> bool
+PowerSharp.Themes.StyleMatrixEntry.Style.get -> PowerSharp.PreservedPayload?
+PowerSharp.Themes.StyleMatrixEntry.Style.init -> void
+PowerSharp.Themes.StyleMatrixEntry.StyleMatrixEntry() -> void
+PowerSharp.Themes.StyleMatrixEntry.StyleMatrixEntry(PowerSharp.PreservedPayload? Style, PowerSharp.Themes.EffectiveTheme! Colors) -> void
+PowerSharp.Themes.StyleMatrixReference
+PowerSharp.Themes.StyleMatrixReference.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Themes.StyleMatrixReference.Color.init -> void
+PowerSharp.Themes.StyleMatrixReference.Deconstruct(out int Index, out PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Themes.StyleMatrixReference.Equals(PowerSharp.Themes.StyleMatrixReference other) -> bool
+PowerSharp.Themes.StyleMatrixReference.Index.get -> int
+PowerSharp.Themes.StyleMatrixReference.Index.init -> void
+PowerSharp.Themes.StyleMatrixReference.StyleMatrixReference() -> void
+PowerSharp.Themes.StyleMatrixReference.StyleMatrixReference(int Index, PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Themes.ThemeFontCollectionIndex
+PowerSharp.Themes.ThemeFontCollectionIndex.Major = 1 -> PowerSharp.Themes.ThemeFontCollectionIndex
+PowerSharp.Themes.ThemeFontCollectionIndex.Minor = 2 -> PowerSharp.Themes.ThemeFontCollectionIndex
+PowerSharp.Themes.ThemeFontCollectionIndex.None = 0 -> PowerSharp.Themes.ThemeFontCollectionIndex
+override PowerSharp.Themes.FontReference.GetHashCode() -> int
+override PowerSharp.Themes.StyleMatrixEntry.GetHashCode() -> int
+override PowerSharp.Themes.StyleMatrixReference.GetHashCode() -> int
+static PowerSharp.Themes.FontReference.operator !=(PowerSharp.Themes.FontReference left, PowerSharp.Themes.FontReference right) -> bool
+static PowerSharp.Themes.FontReference.operator ==(PowerSharp.Themes.FontReference left, PowerSharp.Themes.FontReference right) -> bool
+static PowerSharp.Themes.StyleMatrixEntry.operator !=(PowerSharp.Themes.StyleMatrixEntry left, PowerSharp.Themes.StyleMatrixEntry right) -> bool
+static PowerSharp.Themes.StyleMatrixEntry.operator ==(PowerSharp.Themes.StyleMatrixEntry left, PowerSharp.Themes.StyleMatrixEntry right) -> bool
+static PowerSharp.Themes.StyleMatrixReference.operator !=(PowerSharp.Themes.StyleMatrixReference left, PowerSharp.Themes.StyleMatrixReference right) -> bool
+static PowerSharp.Themes.StyleMatrixReference.operator ==(PowerSharp.Themes.StyleMatrixReference left, PowerSharp.Themes.StyleMatrixReference right) -> bool
+~override PowerSharp.Themes.FontReference.Equals(object obj) -> bool
+~override PowerSharp.Themes.FontReference.ToString() -> string
+~override PowerSharp.Themes.StyleMatrixEntry.Equals(object obj) -> bool
+~override PowerSharp.Themes.StyleMatrixEntry.ToString() -> string
+~override PowerSharp.Themes.StyleMatrixReference.Equals(object obj) -> bool
+~override PowerSharp.Themes.StyleMatrixReference.ToString() -> string

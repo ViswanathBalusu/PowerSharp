@@ -120,7 +120,7 @@ public sealed class ShapeDefaultsTests
         Assert.AreEqual(new Length(63_500), line.Format.Line!.Width);
         Assert.AreEqual(LineEndType.Triangle, line.Format.Line.Tail!.Type);
         Assert.IsFalse(line.HasPreserved);
-        Assert.IsTrue(shape.HasPreserved, "The theme has no default for shapes, so the shape has the built-in style.");
+        Assert.IsNotNull(shape.Style, "The theme has no default for shapes, so the shape has the built-in style.");
     }
 
     [TestMethod]
@@ -152,7 +152,7 @@ public sealed class ShapeDefaultsTests
 
         Assert.IsNull(shape.Format.Fill);
         Assert.AreEqual(TextAnchor.Center, shape.TextBody!.Properties.Anchor);
-        Assert.IsTrue(shape.HasPreserved);
+        Assert.IsNotNull(shape.Style);
     }
 
     // ---- which theme ----

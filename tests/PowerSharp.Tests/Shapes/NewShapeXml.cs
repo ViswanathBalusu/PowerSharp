@@ -9,6 +9,7 @@ using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -33,6 +34,7 @@ internal static class NewShapeXml
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
         var seams = new ShapeTreeWriteSeams();
         new ShapeFormatWriter(null).Register(seams);
+        ShapeStyleMapper.Register(seams);
         _ = seams.RegisterChild(ShapeElementKind.Sp, "txBody", (services, shape) =>
         {
             if (shape is not AutoShape { TextBody: { } body })

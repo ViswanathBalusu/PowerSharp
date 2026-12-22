@@ -9,9 +9,11 @@ using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -23,7 +25,7 @@ namespace PowerSharp.Formats.Pptx;
 /// <para>
 /// <b>Registration.</b> The table below has one line for each mapper, and an architecture test fails when a mapper of <c>Formats/Pptx</c> is neither reached from it nor listed with the task that will
 /// register it. The non-visual properties come first: the name, the identifier and the placeholder of a shape are the base that the links between pages, the comments and the other mappers build on.
-/// An element without a reader is preserved as it was read: <c>p:style</c> (T08.03.02), and the graphic data of charts, SmartArt, OLE objects, media and zooms, whose chapters register it later.
+/// An element without a reader is preserved as it was read: the graphic data of charts, SmartArt, OLE objects, media and zooms, whose chapters register it later.
 /// </para>
 /// <para>
 /// <b>Formatting.</b> <see cref="ShapeFormatReader"/> reads the whole <c>p:spPr</c> and <c>p:grpSpPr</c>: the transform, the geometry, the fill, the line, the effects and 3D. A connector needs no line
@@ -46,6 +48,7 @@ internal sealed class PageShapeReaders
         static readers => readers.Seams.RegisterChild(ShapeElementKind.GraphicFrame, Xfrm, readers.Transforms.CreateGraphicFrameReader()),
         static readers => readers.Seams.RegisterChild(ShapeElementKind.ContentPart, Xfrm, readers.Transforms.CreateGraphicFrameReader()),
         static readers => readers.Seams.RegisterChild(ShapeElementKind.Sp, PageShapeWriters.TextBodyName, readers.ReadTextBody),
+        static readers => ShapeStyleMapper.Register(readers.Seams),
         static readers => readers.Pictures.Register(readers.Seams),
         static readers => readers.Tables.Register(readers.Seams),
         static readers => readers.Ink.Register(readers.Seams),
@@ -122,6 +125,11 @@ internal sealed class PageShapeReaders
         Presentation presentation = page.HomePresentation;
         foreach (Shape shape in page.Shapes.Descendants())
         {
+            if (ShapeStyleReference.Of(shape) is { } style)
+            {
+                Register(presentation, style);
+            }
+
             switch (shape)
             {
                 case Table table:

@@ -10,6 +10,7 @@ using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -42,6 +43,7 @@ internal sealed class PageShapeWriters
         static writers => writers.Seams.Hyperlinks = writers._hyperlinks,
         static writers => writers.Seams.EffectiveFrames = EffectiveFrameResolver.Default,
         static writers => new ShapeFormatWriter(writers._blips).Register(writers.Seams),
+        static writers => ShapeStyleMapper.Register(writers.Seams),
         static writers => writers.Seams.RegisterChild(ShapeElementKind.Sp, TextBodyName, writers.WriteTextBody),
         static writers => writers._ink.RegisterWriter(writers.Seams),
         static writers => writers._pictures.Register(writers.Seams),
@@ -118,6 +120,7 @@ internal sealed class PageShapeWriters
         {
             _tree.Plan(session, tree);
             _owner._tables.Plan(session.Emitter, tree);
+            ShapeStyleMapper.Plan(session.Emitter, tree);
             foreach (Shape shape in tree.Descendants())
             {
                 if (shape is ITextBodyOwner { TextBody: { } body })

@@ -2,6 +2,8 @@
 
 using System;
 using PowerSharp.Formatting;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
 using PowerSharp.Themes;
 
@@ -18,34 +20,18 @@ namespace PowerSharp.Shapes;
 /// The transform and the geometry of a default are ignored. <see cref="ObjectDefaultReader"/> reads them.
 /// </para>
 /// <para>
-/// <b>Style.</b> A shape has no typed style reference yet (T08.03), so the style is the <c>p:style</c> element in <see cref="ModelNode.Preserved"/>, where the reader of a file keeps it too; the
-/// shape-tree writer puts it behind <c>p:spPr</c>. <see cref="Apply"/> is the one place to change when the typed reference exists.
+/// <b>Style.</b> The built-in style of an auto shape and of a line is a <see cref="ShapeStyleReference"/> of each new shape; that of a theme default is read from the default. A text box
+/// without a default has none.
 /// </para>
 /// </remarks>
 internal static class ShapeDefaults
 {
-    private const string PresentationMl = "http://schemas.openxmlformats.org/presentationml/2006/main";
-    private const string DrawingMl = "http://schemas.openxmlformats.org/drawingml/2006/main";
-
-    // Payloads are immutable, so every new shape shares them.
-    private static readonly PreservedPayload s_autoShapeStyle = CreateStyle(
-        "<a:lnRef idx=\"2\"><a:schemeClr val=\"accent1\"><a:shade val=\"15000\"/></a:schemeClr></a:lnRef>"
-        + "<a:fillRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:fillRef>"
-        + "<a:effectRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:effectRef>"
-        + "<a:fontRef idx=\"minor\"><a:schemeClr val=\"lt1\"/></a:fontRef>");
-
-    private static readonly PreservedPayload s_lineStyle = CreateStyle(
-        "<a:lnRef idx=\"1\"><a:schemeClr val=\"accent1\"/></a:lnRef>"
-        + "<a:fillRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:fillRef>"
-        + "<a:effectRef idx=\"0\"><a:schemeClr val=\"accent1\"/></a:effectRef>"
-        + "<a:fontRef idx=\"minor\"><a:schemeClr val=\"tx1\"/></a:fontRef>");
-
     /// <summary>Gives a detached auto shape that is not a text box its default formatting and an empty, centred text body.</summary>
     /// <param name="shape">The new shape.</param>
     /// <param name="theme">The theme of the page that the shape is made for, or <see langword="null"/>.</param>
     internal static void ApplyToAutoShape(AutoShape shape, Theme? theme)
     {
-        TextBody? body = Apply(shape, shape.Format, theme?.ObjectDefaults.Shape, s_autoShapeStyle, null, CreateAutoShapeBody);
+        TextBody? body = Apply(shape, shape.Format, theme?.ObjectDefaults.Shape, CreateAutoShapeStyle, null, CreateAutoShapeBody);
         ((ITextBodyOwner)shape).SetTextBody(body);
     }
 
@@ -54,7 +40,7 @@ internal static class ShapeDefaults
     /// <param name="theme">The theme of the page that the shape is made for, or <see langword="null"/>.</param>
     internal static void ApplyToTextBox(AutoShape shape, Theme? theme)
     {
-        TextBody? body = Apply(shape, shape.Format, theme?.ObjectDefaults.Text, null, Fill.None, CreateTextBoxBody);
+        TextBody? body = Apply(shape, shape.Format, theme?.ObjectDefaults.Text, static () => null, Fill.None, CreateTextBoxBody);
         ((ITextBodyOwner)shape).SetTextBody(body);
     }
 
@@ -63,7 +49,7 @@ internal static class ShapeDefaults
     /// <param name="theme">The theme of the page that the line is made for, or <see langword="null"/>.</param>
     internal static void ApplyToLine(Connector line, Theme? theme)
     {
-        _ = Apply(line, line.Format, theme?.ObjectDefaults.Line, s_lineStyle, null, static () => null);
+        _ = Apply(line, line.Format, theme?.ObjectDefaults.Line, CreateLineStyle, null, static () => null);
     }
 
     /// <summary>
@@ -91,22 +77,32 @@ internal static class ShapeDefaults
         Shape shape,
         ShapeFormat format,
         PreservedPayload? themeDefault,
-        PreservedPayload? builtInStyle,
+        Func<ShapeStyleReference?> createStyle,
         Fill? builtInFill,
         Func<TextBody?> createBody)
     {
         TextBody? body = createBody();
-        if (themeDefault is null || !ObjectDefaultReader.TryRead(themeDefault, format, body, out PreservedPayload? style))
+        if (themeDefault is null || !ObjectDefaultReader.TryRead(themeDefault, format, body, out ShapeStyleReference? style))
         {
             // A default that cannot be read is no default; the read may have changed the body before it failed.
             body = themeDefault is null ? body : createBody();
-            style = builtInStyle;
+            style = createStyle();
             format.Fill = builtInFill;
         }
 
         if (style is not null)
         {
-            shape.Preserved.Add(style);
+            switch (shape)
+            {
+                case AutoShape auto:
+                    auto.Style = style;
+                    break;
+                case Connector line:
+                    line.Style = style;
+                    break;
+                default:
+                    break;
+            }
         }
 
         return body;
@@ -130,16 +126,27 @@ internal static class ShapeDefaults
         return body;
     }
 
-    private static PreservedPayload CreateStyle(string content)
+    private static ShapeStyleReference CreateAutoShapeStyle()
     {
-        return PreservedPayload.CreateXml(
-            PreservedFormat.Ooxml,
-            PreservedKind.Element,
-            PreservedAnchor.BeforeChild(0),
-            PresentationMl,
-            "style",
-            "<p:style>" + content + "</p:style>",
-            prefix: "p",
-            namespaces: [new PreservedNamespace("p", PresentationMl), new PreservedNamespace("a", DrawingMl)]);
+        var accent = ColorSpec.FromScheme(SchemeColor.Accent1);
+        return new ShapeStyleReference
+        {
+            Line = new StyleMatrixReference(2, accent.AddTransform(ColorTransform.Shade(Ratio.FromPercent(15)))),
+            Fill = new StyleMatrixReference(1, accent),
+            Effect = new StyleMatrixReference(0, accent),
+            Font = new FontReference(ThemeFontCollectionIndex.Minor, ColorSpec.FromScheme(SchemeColor.Light1)),
+        };
+    }
+
+    private static ShapeStyleReference CreateLineStyle()
+    {
+        var accent = ColorSpec.FromScheme(SchemeColor.Accent1);
+        return new ShapeStyleReference
+        {
+            Line = new StyleMatrixReference(1, accent),
+            Fill = new StyleMatrixReference(0, accent),
+            Effect = new StyleMatrixReference(0, accent),
+            Font = new FontReference(ThemeFontCollectionIndex.Minor, ColorSpec.FromScheme(SchemeColor.Text1)),
+        };
     }
 }
