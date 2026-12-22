@@ -741,7 +741,15 @@ internal static class ParagraphPropertiesReader
                 return;
             }
 
-            _defaultRunProperties(_context, _reader, _recorder, _target.DefaultRunProperties);
+            RunProperties run = _target.DefaultRunProperties;
+            _defaultRunProperties(_context, _reader, _recorder, run);
+
+            // An a:defRPr that declares nothing is written back (the reader of a list style has marked it with its hyperlink extensions already).
+            if (!ListStyleMapper.WasRead(run))
+            {
+                ListStyleMapper.MarkRead(run);
+            }
+
             _tracker.Add(index);
         }
     }

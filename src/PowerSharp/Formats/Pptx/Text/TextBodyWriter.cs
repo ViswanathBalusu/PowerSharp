@@ -138,7 +138,7 @@ internal static class TextBodyWriter
         foreach (Paragraph paragraph in source.Paragraphs)
         {
             RegisterPictureBullet(namespaces, paragraph.Properties);
-            RunPropertiesWriter.RegisterNamespaces(namespaces, paragraph.Properties.DefaultRunProperties);
+            RegisterDefaultRunProperties(namespaces, paragraph.Properties);
             RunPropertiesWriter.RegisterNamespaces(namespaces, paragraph.EndProperties);
             foreach (InlineItem item in paragraph.Items)
             {
@@ -155,7 +155,7 @@ internal static class TextBodyWriter
                         if (field.ParagraphProperties is { } properties)
                         {
                             RegisterPictureBullet(namespaces, properties);
-                            RunPropertiesWriter.RegisterNamespaces(namespaces, properties.DefaultRunProperties);
+                            RegisterDefaultRunProperties(namespaces, properties);
                         }
 
                         break;
@@ -255,14 +255,17 @@ internal static class TextBodyWriter
             || source.BulletFont is not null
             || source.Bullet is not null
             || source.TabStops is not null
-            || RunPropertiesWriter.HasContent(source.DefaultRunProperties, emitter)
+            || (source.DefaultRunPropertiesOrNull is { } run && (ListStyleMapper.WasRead(run) || RunPropertiesWriter.HasContent(run, emitter)))
             || (emitter is not null && source.HasPreserved);
     }
 
     private static void PlanParagraphProperties(PreservedXmlEmitter emitter, ParagraphProperties properties)
     {
         _ = emitter.Plan(properties);
-        _ = emitter.Plan(properties.DefaultRunProperties);
+        if (properties.DefaultRunPropertiesOrNull is { } run)
+        {
+            _ = emitter.Plan(run);
+        }
     }
 
     /// <summary>Plans the payloads of a list style and its levels, before the root of the part is written.</summary>
@@ -293,7 +296,7 @@ internal static class TextBodyWriter
         if (listStyle.DefaultLevel is { } defaultLevel)
         {
             RegisterPictureBullet(namespaces, defaultLevel);
-            RunPropertiesWriter.RegisterNamespaces(namespaces, defaultLevel.DefaultRunProperties);
+            RegisterDefaultRunProperties(namespaces, defaultLevel);
         }
 
         for (int level = 0; level < 9; level++)
@@ -301,8 +304,16 @@ internal static class TextBodyWriter
             if (listStyle.GetLevel(level) is { } properties)
             {
                 RegisterPictureBullet(namespaces, properties);
-                RunPropertiesWriter.RegisterNamespaces(namespaces, properties.DefaultRunProperties);
+                RegisterDefaultRunProperties(namespaces, properties);
             }
+        }
+    }
+
+    private static void RegisterDefaultRunProperties(NamespaceOrder namespaces, ParagraphProperties properties)
+    {
+        if (properties.DefaultRunPropertiesOrNull is { } run)
+        {
+            RunPropertiesWriter.RegisterNamespaces(namespaces, run);
         }
     }
 

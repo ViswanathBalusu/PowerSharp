@@ -4,8 +4,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using PowerSharp.Formats.Pptx.SmartArt;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -123,6 +125,73 @@ internal sealed class ClonedParts
 
         _drafts[part] = new PartDraft(part, draft.Kind, draft.ContentType, draft.Relationships) { Source = draft.Source, Write = output => output.Write(content) };
         return true;
+    }
+
+    /// <summary>Adds a part that the presentation does not have yet: the ink of a new shape, a new embedded object or model.</summary>
+    /// <param name="kind">The kind of the part.</param>
+    /// <param name="contentType">The content type.</param>
+    /// <param name="extension">The extension of the name, without a dot.</param>
+    /// <param name="content">The content.</param>
+    /// <param name="stem">The name up to its number, for a kind without a numbered family.</param>
+    /// <returns>The name of the part.</returns>
+    public PartName Add(PartKind kind, string contentType, string extension, IBlobSource content, string? stem = null)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        PartName name = AllocateFor(kind, extension, stem);
+        _drafts.Add(name, new PartDraft(name, kind, contentType, []) { Blob = content });
+        return name;
+    }
+
+    /// <summary>Adds a part with content that is in memory.</summary>
+    /// <inheritdoc cref="Add(PartKind, string, string, IBlobSource, string?)"/>
+    public PartName Add(PartKind kind, string contentType, string extension, ReadOnlyMemory<byte> content, string? stem = null)
+    {
+        PartName name = AllocateFor(kind, extension, stem);
+        _drafts.Add(name, new PartDraft(name, kind, contentType, []) { Write = output => output.Write(content.Span) });
+        return name;
+    }
+
+    private PartName AllocateFor(PartKind kind, string extension, string? stem)
+    {
+        return stem is null ? _names.Allocate(kind, extension) : Name(kind, PartName.Parse(stem + "." + extension));
+    }
+
+    /// <summary>Gets the relationship of the page that a SmartArt data part names as its drawing.</summary>
+    /// <param name="scope">The operation.</param>
+    /// <param name="part">The part.</param>
+    /// <returns>The identifier, or <see langword="null"/> for another part and for one that names none.</returns>
+    public string? GetDrawingLink(OperationScope scope, PartName part)
+    {
+        if (!_drafts.TryGetValue(part, out PartDraft? draft) || draft.Kind != PartKind.DiagramData)
+        {
+            return null;
+        }
+
+        using Stream content = OpenContent(draft);
+        return DiagramDrawingLink.Find(scope, content, part);
+    }
+
+    /// <summary>Makes a SmartArt data part name another drawing.</summary>
+    /// <param name="scope">The operation.</param>
+    /// <param name="part">The part, for which <see cref="GetDrawingLink"/> gave an identifier.</param>
+    /// <param name="relationshipId">The relationship of the page to the drawing.</param>
+    public void SetDrawingLink(OperationScope scope, PartName part, string relationshipId)
+    {
+        using Stream content = OpenContent(_drafts[part]);
+        _ = SetContent(part, DiagramDrawingLink.Replace(scope, content, part, relationshipId));
+    }
+
+    private Stream OpenContent(PartDraft draft)
+    {
+        if (draft.Write is null)
+        {
+            return _read(draft).OpenRead();
+        }
+
+        var content = new MemoryStream();
+        draft.Write(content);
+        content.Position = 0;
+        return content;
     }
 
     private PartName Copy(PartName part, Dictionary<PartName, PartName> done)

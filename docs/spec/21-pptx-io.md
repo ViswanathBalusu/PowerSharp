@@ -479,6 +479,8 @@ Handlers are pairs of static read and write delegates over the streaming reader 
 
 The understood-namespace set is generated from the handler and extension tables: a namespace is understood only when every construct PowerSharp reads from it is modelled.
 
+Extension lists are application-defined extension elements (ECMA-376-1:2016 clause 10, chapter 06 FR-PKG-239): markup compatibility is not applied to them or inside them while a part is read, so foreign namespaces there raise no diagnostic and an `mc:AlternateContent` block there stays as it is. A mapper that understands the content of an extension may invoke markup-compatibility processing on it (ECMA-376-3:2015 clause 8, note).
+
 Read:
 
 1. For each `mc:AlternateContent`, select the first `mc:Choice` whose `Requires` prefixes are all understood; otherwise `mc:Fallback`; otherwise nothing (`PS2111`).
@@ -697,7 +699,7 @@ Chapter 39's `save_presentation` tool and the chapter 34 CLI take a `PptxSaveReq
 
 | Operation | Parameters | Validation and errors |
 |---|---|---|
-| `removePreservedContent` | `scope` (deck or refs); `kinds` (extension, element, attribute, alternateContent, part); `owners?` (namespace URIs or extension URIs) | Unknown kind (PSA2103); removal is reported per item in the result |
+| `removePreservedContent` | `scope` (deck or refs); `kinds` (extension, element, attribute, alternateContent, part); `owners?` (namespace URIs or extension URIs) | Unknown kind (PSA2103); removal is reported per item in the result (PSA2104 warnings, grouped per owner, kind and name) |
 
 ### 12.4 Lint rules
 

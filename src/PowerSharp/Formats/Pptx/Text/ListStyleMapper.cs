@@ -199,6 +199,13 @@ internal static class ListStyleMapper
         s_read.AddOrUpdate(node, new ReadState(hyperlinkExtensions));
     }
 
+    /// <summary>Forgets that the element of a node was in the file, for content that is read to be used elsewhere.</summary>
+    /// <param name="node">The node.</param>
+    internal static void ForgetRead(ModelNode node)
+    {
+        _ = s_read.Remove(node);
+    }
+
     /// <summary>Tells whether the element of a node was in the file.</summary>
     /// <param name="node">The node.</param>
     /// <returns><see langword="true"/> when <see cref="MarkRead"/> was called for it.</returns>

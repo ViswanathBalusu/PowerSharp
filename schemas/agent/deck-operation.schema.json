@@ -23,6 +23,9 @@
       "$ref": "#/$defs/operation-duplicateShape"
     },
     {
+      "$ref": "#/$defs/operation-removePreservedContent"
+    },
+    {
       "$ref": "#/$defs/operation-rerouteConnector"
     },
     {
@@ -773,6 +776,67 @@
       "title": "duplicateShape",
       "description": "The Shapes operation duplicateShape: it changes the presentation and is not idempotent."
     },
+    "operation-removePreservedContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removePreservedContent",
+          "scope": "deck",
+          "kinds": [
+            "extension",
+            "part"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removePreservedContent",
+          "description": "The operation name."
+        },
+        "scope": {
+          "$ref": "#/$defs/preservedScope"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "extension, element, attribute, alternateContent or part."
+        },
+        "owners": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Namespace URIs or extension URIs; a part is matched by its relationship type."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "scope",
+        "kinds"
+      ],
+      "title": "removePreservedContent",
+      "description": "The Deck operation removePreservedContent: destructive."
+    },
     "operation-rerouteConnector": {
       "type": "object",
       "additionalProperties": false,
@@ -1398,6 +1462,21 @@
         "y"
       ],
       "additionalProperties": false
+    },
+    "preservedScope": {
+      "description": "The string deck, or refs; a ref stands for the node and everything under it.",
+      "anyOf": [
+        {
+          "const": "deck"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
     },
     "textContent": {
       "description": "A string (\\n starts a paragraph, \\v breaks a line) or a list of 1 to 10000 paragraphs.",

@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 
 namespace PowerSharp;
@@ -23,16 +25,16 @@ public enum FontEmbeddingScope
 public sealed partial class PresentationFonts
 {
     private readonly Presentation _presentation;
-    private readonly List<EmbeddedFont> _embedded = [];
+    private readonly List<EmbeddedFont> _read = [];
+    private bool _attached;
 
     internal PresentationFonts(Presentation presentation)
     {
         _presentation = presentation;
-        EmbeddedFonts = _embedded.AsReadOnly();
     }
 
     /// <summary>Gets the embedded fonts (<c>p:embeddedFontLst</c>) in document order (FR-LYT-391).</summary>
-    public IReadOnlyList<EmbeddedFont> EmbeddedFonts { get; }
+    public IReadOnlyList<EmbeddedFont> EmbeddedFonts => _presentation.EmbeddedFontList;
 
     /// <summary>
     /// Gets or sets whether the file embeds the fonts it uses: <see cref="PresentationSettings.EmbedTrueTypeFonts"/>, <see langword="false"/> when undeclared.
@@ -58,20 +60,59 @@ public sealed partial class PresentationFonts
     }
 
     /// <summary>Gets whether the embedded fonts are those that were read, so that a save writes the list of the source as it is.</summary>
-    internal bool IsAsRead { get; private set; } = true;
+    internal bool IsAsRead => !_attached && _presentation.EmbeddedFontList.Count == _read.Count;
+
+    /// <summary>Gets the relationship IDs that only removed entries used; a save drops these relationships, and with them the font parts.</summary>
+    internal HashSet<string> RemovedRelationshipIds
+    {
+        get
+        {
+            var removed = _read.Except(_presentation.EmbeddedFontList).SelectMany(static font => font.RelationshipIds).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            removed.ExceptWith(_presentation.EmbeddedFontList.SelectMany(static font => font.RelationshipIds).OfType<string>());
+            return removed;
+        }
+    }
+
+    /// <summary>
+    /// Removes the embedded fonts of a typeface (FR-LYT-392). The next save writes neither their entries nor their parts; the list element goes
+    /// with the last entry. Text that names the typeface is not changed.
+    /// </summary>
+    /// <param name="typeface">The typeface of the entries, compared without regard to case.</param>
+    /// <returns><see langword="true"/> when an entry was removed.</returns>
+    /// <exception cref="ArgumentException">The typeface is <see langword="null"/> or empty.</exception>
+    public bool RemoveEmbeddedFont(string typeface)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(typeface);
+        bool Matches(EmbeddedFont font)
+        {
+            return string.Equals(font.Typeface, typeface, StringComparison.OrdinalIgnoreCase);
+        }
+
+        ImmutableList<EmbeddedFont> current = _presentation.EmbeddedFontList;
+        ImmutableList<EmbeddedFont> kept = current.RemoveAll(Matches);
+        if (kept.Count == current.Count)
+        {
+            return false;
+        }
+
+        _presentation.ChangeFontList(kept);
+        return true;
+    }
 
     // The reader of the embedded font list adds the entries in document order while it builds the model.
     internal void LoadEmbeddedFont(EmbeddedFont font)
     {
         ArgumentNullException.ThrowIfNull(font);
-        _embedded.Add(font);
+        _presentation.LoadFontList(_presentation.EmbeddedFontList.Add(font));
+        _read.Add(font);
     }
 
     // Adds an entry that the source does not have; the list is then written from the model.
     internal void AttachEmbeddedFont(EmbeddedFont font)
     {
-        LoadEmbeddedFont(font);
-        IsAsRead = false;
+        ArgumentNullException.ThrowIfNull(font);
+        _presentation.LoadFontList(_presentation.EmbeddedFontList.Add(font));
+        _attached = true;
     }
 }
 
@@ -87,4 +128,28 @@ public sealed partial class Presentation
     /// <summary>Gets the settings of the presentation that text layout reads (spec 12 section 3.5).</summary>
     public PresentationTextSettings TextSettings =>
         Volatile.Read(ref _textSettings) ?? Interlocked.CompareExchange(ref _textSettings, new PresentationTextSettings(this), null) ?? _textSettings!;
+
+    private ImmutableList<EmbeddedFont> _embeddedFontList = ImmutableList<EmbeddedFont>.Empty;
+
+    internal ImmutableList<EmbeddedFont> EmbeddedFontList => Volatile.Read(ref _embeddedFontList);
+
+    // Fills the list while the presentation is built; that is no change of the document.
+    internal void LoadFontList(ImmutableList<EmbeddedFont> fonts)
+    {
+        Volatile.Write(ref _embeddedFontList, fonts);
+    }
+
+    // Changes the list of embedded fonts as one recorded change that a transaction can undo.
+    internal void ChangeFontList(ImmutableList<EmbeddedFont> fonts)
+    {
+        using var mutation = MutationScope.Begin(_versionStamp);
+        if (_versionStamp.Journal is { } journal)
+        {
+            journal.OnFieldChanging(this, ref _embeddedFontList);
+            _versionStamp.MarkJournaled();
+        }
+
+        Volatile.Write(ref _embeddedFontList, fonts);
+        _versionStamp.Record(ChangeKind.Property, this, null);
+    }
 }

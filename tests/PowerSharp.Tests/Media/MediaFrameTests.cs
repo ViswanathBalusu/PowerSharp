@@ -17,6 +17,7 @@ namespace PowerSharp.Tests.Media;
 public sealed class MediaFrameTests
 {
     private static readonly TimeSpan s_second = TimeSpan.FromSeconds(1);
+    private static readonly LinkedMedia s_link = new(new Uri("film.mp4", UriKind.Relative));
 
     [TestMethod]
     public void Frames_ArePictures_AndSealed()
@@ -25,9 +26,9 @@ public sealed class MediaFrameTests
         Assert.IsTrue(typeof(MediaFrame).IsAbstract);
         Assert.IsTrue(typeof(AudioFrame).IsSealed && typeof(AudioFrame).BaseType == typeof(MediaFrame));
         Assert.IsTrue(typeof(VideoFrame).IsSealed && typeof(VideoFrame).BaseType == typeof(MediaFrame));
-        Assert.AreEqual((ShapeKind.Audio, MediaKind.Audio), (new AudioFrame().Kind, new AudioFrame().MediaKind));
-        Assert.AreEqual((ShapeKind.Video, MediaKind.Video), (new VideoFrame().Kind, new VideoFrame().MediaKind));
-        Assert.IsFalse(new VideoFrame().IsCameo);
+        Assert.AreEqual((ShapeKind.Audio, MediaKind.Audio), (new AudioFrame(s_link).Kind, new AudioFrame(s_link).MediaKind));
+        Assert.AreEqual((ShapeKind.Video, MediaKind.Video), (new VideoFrame(s_link).Kind, new VideoFrame(s_link).MediaKind));
+        Assert.IsFalse(new VideoFrame(s_link).IsCameo);
     }
 
     [TestMethod]
@@ -48,7 +49,7 @@ public sealed class MediaFrameTests
     [TestMethod]
     public void TrimAndFade_RefuseNegativeTimes()
     {
-        var frame = new VideoFrame { Trim = new MediaTrim(s_second, s_second), Fade = new MediaFade(s_second, TimeSpan.Zero) };
+        var frame = new VideoFrame(s_link) { Trim = new MediaTrim(s_second, s_second), Fade = new MediaFade(s_second, TimeSpan.Zero) };
 
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => frame.Trim = new MediaTrim(-s_second, TimeSpan.Zero));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => frame.Trim = new MediaTrim(TimeSpan.Zero, -s_second));
@@ -65,7 +66,7 @@ public sealed class MediaFrameTests
         var presentation = Presentation.Create();
         ShapeCollection shapes = presentation.Slides.Add(presentation.Layouts[0]).Shapes.Shapes;
         var fill = new PictureFill(new Blip(), dpi: 96);
-        var frame = new VideoFrame { Name = "Film", Fill = fill, Trim = new MediaTrim(s_second, TimeSpan.Zero), Fade = new MediaFade(TimeSpan.Zero, s_second) };
+        var frame = new VideoFrame(s_link) { Name = "Film", Fill = fill, Trim = new MediaTrim(s_second, TimeSpan.Zero), Fade = new MediaFade(TimeSpan.Zero, s_second) };
         shapes.AttachLast(frame);
 
         VideoFrame clone = shapes.InsertClone(0, frame);

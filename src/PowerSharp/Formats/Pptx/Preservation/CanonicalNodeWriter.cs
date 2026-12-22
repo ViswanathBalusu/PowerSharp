@@ -255,7 +255,7 @@ internal sealed class CanonicalNodeWriter : IDisposable
     }
 
     // Names each relationship by what it leads to; nothing is added to a part.
-    private sealed class ImageHost : IBlipWriteHost
+    internal sealed class ImageHost : IBlipWriteHost
     {
         public static ImageHost Instance { get; } = new();
 

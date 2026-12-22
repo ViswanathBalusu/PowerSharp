@@ -43,6 +43,12 @@ public sealed record PackageWriteOptions
     /// <summary>Gets whether every part is compressed again, which disables <see cref="CopyUnchangedPartsVerbatim"/> (FR-PKG-186). The default is <see langword="false"/>.</summary>
     public bool ForceRecompress { get; init; }
 
+    /// <summary>
+    /// Gets a value that tells the flat OPC writer to write the relationships of a part before the part, as the PPTX writer orders its entries
+    /// (spec 21 section 6.7), and not after it (FR-PKG-185, the default). Only <see cref="FlatOpc.FlatOpcWriter"/> reads it.
+    /// </summary>
+    public bool RelationshipsBeforeSourcePart { get; init; }
+
     /// <summary>Gets the conformance class to write. The default is <see cref="ConformanceClass.Transitional"/>.</summary>
     public ConformanceClass Conformance { get; init; } = ConformanceClass.Transitional;
 

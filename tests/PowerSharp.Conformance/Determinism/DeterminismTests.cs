@@ -12,6 +12,7 @@ namespace PowerSharp.Conformance.Determinism;
 public sealed class DeterminismChildTests
 {
     [TestMethod]
+    [Timeout(600_000)] // the harness waits as long for its child
     public void Child_DoesTheJobItWasGiven()
     {
         if (Environment.GetEnvironmentVariable(DeterminismHarness.JobVariable) is { Length: > 0 } job)

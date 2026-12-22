@@ -2,9 +2,11 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Xml;
+using System.Xml.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.InkML;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -112,7 +114,7 @@ internal sealed class InkPartPreservation
 /// annotations and <c>annotationXML</c> (the <c>emma</c> and <c>msink</c> markup of Office), elements of other namespaces, attributes of other namespaces and the declarations of the root, each with its
 /// place (FR-MED-186). The mc:AlternateContent block of the shape is bound through <see cref="ShapeReadServices.Enter"/> as for every shape, so that the fallback picture stays with the shape: an
 /// unchanged block is written from its record, and a changed one keeps its old fallback (SR-SHP-071, SR-SHP-072; no fallback generator is registered for ink, because no rendering service exists yet,
-/// SR-MED-074). Unknown children of the element (<c>p14:extLst</c> and the like) and attributes (<c>p14:bwMode</c>) are kept at their anchors.
+/// SR-MED-074). New ink gets a block of its own that requires <c>p14</c>, with an empty fallback. Unknown children of the element (<c>p14:extLst</c> and the like) and attributes (<c>p14:bwMode</c>) are kept at their anchors.
 /// </para>
 /// <para>
 /// <b>Use.</b> <see cref="Register"/> sets the content-part factory of the seams; a mapping serves one part, on one thread. The relationship resolver also serves the dispatcher's own fallback, so that a content
@@ -126,6 +128,7 @@ internal sealed class InkContentPartMapping
 
     private const string P = PptxNames.PresentationMl;
     private const string P14 = "http://schemas.microsoft.com/office/powerpoint/2010/main";
+    private const string MceUri = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     private const string BwMode = "bwMode";
     private const string NvContentPartPr = "nvContentPartPr";
     private const string Xfrm = "xfrm";
@@ -146,7 +149,9 @@ internal sealed class InkContentPartMapping
     private readonly ContentPartResolver _resolver;
     private readonly InkPartOpener _opener;
     private readonly Dictionary<Shape, InkPartPreservation> _preservation = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Shape, string> _written = new(ReferenceEqualityComparer.Instance);
     private ShapeTreeSeams? _seams;
+    private bool _isCanonical;
 
     /// <summary>Initializes the mapping for the content parts of one part.</summary>
     /// <param name="nonVisual">The reader of the non-visual properties of the part's shapes; the same one is registered with the shape-tree seams.</param>
@@ -188,9 +193,10 @@ internal sealed class InkContentPartMapping
 
     /// <summary>Registers this mapping as the writer of ink shapes: the element writer of the seams answers for <see cref="InkShape"/> and <see cref="InkActionsShape"/>.</summary>
     /// <param name="seams">The seams of the shape-tree write.</param>
+    /// <param name="isCanonical">Whether the output is hashed, so that ink is written alone, without a block around it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="seams"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">An element writer is registered already.</exception>
-    public void RegisterWriter(ShapeTreeWriteSeams seams)
+    public void RegisterWriter(ShapeTreeWriteSeams seams, bool isCanonical = false)
     {
         ArgumentNullException.ThrowIfNull(seams);
         if (seams.Element is not null)
@@ -198,7 +204,19 @@ internal sealed class InkContentPartMapping
             throw new InvalidOperationException("A writer for whole shape elements is registered already.");
         }
 
+        _isCanonical = isCanonical;
         seams.Element = TryWrite;
+    }
+
+    /// <summary>Gets the namespaces that the mapping reads.</summary>
+    public static ImmutableArray<string> Namespaces { get; } = [P14];
+
+    /// <summary>Sets the relationship of the part that this save writes for an ink shape.</summary>
+    /// <param name="ink">The ink.</param>
+    /// <param name="relationshipId">The relationship in the part that is written.</param>
+    internal void SetWrittenPart(InkShape ink, string relationshipId)
+    {
+        _written[ink] = relationshipId;
     }
 
     /// <summary>Gets what the read of an ink content part kept besides its values.</summary>
@@ -219,6 +237,14 @@ internal sealed class InkContentPartMapping
     {
         ArgumentNullException.ThrowIfNull(part);
         return (_preservation.GetValueOrDefault(part)?.SharedTarget ?? part.Target).RelationshipId;
+    }
+
+    /// <summary>Gets the part that a clone shows as long as neither it nor another shape of that part is edited.</summary>
+    /// <param name="ink">The clone.</param>
+    /// <returns>The name of the part, or <see langword="null"/> for ink that was not made from ink of a file.</returns>
+    internal string? GetSharedPartName(InkShape ink)
+    {
+        return _preservation.GetValueOrDefault(ink)?.SharedTarget?.PartName;
     }
 
     /// <summary>Copies what was kept for an ink shape to another one, in this mapping or in that of another write.</summary>
@@ -568,7 +594,30 @@ internal sealed class InkContentPartMapping
             return false;
         }
 
-        var part = (ContentPart)shape;
+        bool isNew = !_isCanonical && shape.AlternateContent is null && !_preservation.ContainsKey(shape);
+        if (!isNew)
+        {
+            WriteElement(services, (ContentPart)shape);
+            return true;
+        }
+
+        // SR-MED-074: no rendering service can draw the fallback, so the branch for readers without p14 is empty; it holds no invented picture.
+        XmlWriter xml = services.Writer.Writer;
+        xml.WriteStartElement("mc", "AlternateContent", MceUri);
+        xml.WriteStartElement("mc", "Choice", MceUri);
+        xml.WriteAttributeString("xmlns", "p14", XNamespace.Xmlns.NamespaceName, P14);
+        xml.WriteAttributeString("Requires", "p14");
+        WriteElement(services, (ContentPart)shape);
+        xml.WriteEndElement();
+        xml.WriteStartElement("mc", "Fallback", MceUri);
+        xml.WriteEndElement();
+        xml.WriteEndElement();
+        return true;
+    }
+
+    private void WriteElement(ShapeWriteServices services, ContentPart shape)
+    {
+        ContentPart part = shape;
         _ = _preservation.TryGetValue(shape, out InkPartPreservation? kept);
         PptxXmlWriter writer = services.Writer;
         List<PreservedPayload> own = ShapeTreeWriter.GetOwnPayloads(services, shape);
@@ -586,7 +635,7 @@ internal sealed class InkContentPartMapping
             writer.WriteAttribute(BwMode, token);
         }
 
-        writer.WriteAttribute("r:id", services.MapRelationship((kept?.SharedTarget ?? part.Target).RelationshipId));
+        writer.WriteAttribute("r:id", _written.TryGetValue(shape, out string? written) ? written : services.MapRelationship((kept?.SharedTarget ?? part.Target).RelationshipId));
         services.WriteAttributes(own);
         var children = new PreservedChildWriter(services, own, s_slots);
         if (!children.Contains(0) && !children.Contains(2))
@@ -605,7 +654,6 @@ internal sealed class InkContentPartMapping
 
         children.Finish();
         writer.EndElement();
-        return true;
     }
 
     // p14:xfrm of ink: the declared transform, which followed the strokes when they were edited. Of ink actions: a registered writer of the content part, or the declared transform. A shape without a

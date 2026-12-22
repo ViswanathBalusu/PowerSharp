@@ -99,9 +99,16 @@ internal static class ShapeStyleMapper
             return false;
         }
 
+        WriteStyle(services, "p", style);
+        return true;
+    }
+
+    // Writes a style element, whose content was planned before.
+    public static void WriteStyle(ShapeWriteServices services, string prefix, ShapeStyleReference style)
+    {
         PptxXmlWriter writer = services.Writer;
         List<PreservedPayload> own = [.. style.Preserved];
-        writer.StartElement("p", ElementName);
+        writer.StartElement(prefix, ElementName);
         services.WriteAttributes(own);
         var children = new PreservedChildWriter(services, own, s_slots);
         WriteReference(writer, children, style, 0, "lnRef", style.Line);
@@ -119,7 +126,6 @@ internal static class ShapeStyleMapper
 
         children.Finish();
         writer.EndElement();
-        return true;
     }
 
     // The bit of StyleReferenceParts of a slot is its position.

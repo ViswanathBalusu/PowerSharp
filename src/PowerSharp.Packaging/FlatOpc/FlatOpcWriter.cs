@@ -22,7 +22,7 @@ namespace PowerSharp.Packaging.FlatOpc;
 /// (<c>http://schemas.microsoft.com/office/2006/xmlPackage</c>, prefix <c>pkg</c>). The parts follow in the order of the ZIP writer without
 /// <c>[Content_Types].xml</c> (FR-PKG-185, FR-PKG-384): <c>/_rels/.rels</c> when the package has package relationships, then the parts that the caller
 /// lists, in its order, and the other parts in package order, each part followed at once by its relationships part, which is written only when the
-/// part has relationships (FR-PKG-161). There is no content-types stream; every <c>pkg:part</c> carries its <c>pkg:name</c> and <c>pkg:contentType</c>
+/// part has relationships (FR-PKG-161); <see cref="PackageWriteOptions.RelationshipsBeforeSourcePart"/> puts it in front of its part instead. There is no content-types stream; every <c>pkg:part</c> carries its <c>pkg:name</c> and <c>pkg:contentType</c>
 /// (<see cref="OpcPart.ContentType"/>).
 /// </para>
 /// <para>
@@ -89,6 +89,6 @@ public static class FlatOpcWriter
         options.Validate();
         package.ThrowIfNotSavableTo(output);
         List<OpcPart> order = PackageWriter.PrepareOrder(package, partOrder, scope);
-        new FlatOpcWriteSession(package, order, scope).Write(output);
+        new FlatOpcWriteSession(package, order, options.RelationshipsBeforeSourcePart, scope).Write(output);
     }
 }

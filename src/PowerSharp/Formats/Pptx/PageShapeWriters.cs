@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml;
+using PowerSharp.Formats.InkML;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Objects;
@@ -13,8 +15,10 @@ using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
+using PowerSharp.Objects;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Effective;
@@ -48,7 +52,7 @@ internal sealed class PageShapeWriters
         static writers => new ShapeFormatWriter(writers._blips).Register(writers.Seams),
         static writers => ShapeStyleMapper.Register(writers.Seams),
         static writers => writers.Seams.RegisterChild(ShapeElementKind.Sp, TextBodyName, writers.WriteTextBody),
-        static writers => writers._read.Ink.RegisterWriter(writers.Seams),
+        static writers => writers._read.Ink.RegisterWriter(writers.Seams, writers._isCanonical),
         static writers => writers._pictures.Register(writers.Seams),
         static writers => writers._tables.Register(writers.Seams),
         static writers => writers._read.Zooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
@@ -127,14 +131,18 @@ internal sealed class PageShapeWriters
             }
             else if (_source is not null && (_source.Holds(shape) || package is null))
             {
-                Func<string, string?>? copy = _cloned is not null && _source.IsClone(shape) ? MapCopies(_source.Blips, isElsewhere: false) : null;
-                _source.CopyForWrite(shape, _read, session.Layout, copy);
+                Func<string, string?>? copy = MapOwnParts(session.Writer.Scope, _source, shape, isElsewhere: false);
+                _source.CopyForWrite(shape, _read, session.Layout, WriteInkPart(shape, _source, tree, copy));
             }
             else if (tree.Presentation is { } presentation && PageShapeReaders.FindHome(presentation, shape) is { } home)
             {
                 IBlipReadHost images = home.Readers.Blips;
-                Func<string, string?> map = home.Imported is { } imported ? MapImports(images, imported) : _cloned is not null && home.Readers.IsClone(shape) ? MapCopies(images, isElsewhere: true) : id => RawXmlRelationships.Carry(id, images, _part);
-                home.Readers.CopyForWrite(shape, _read, home.Layout, map);
+                Func<string, string?> map = home.Imported is { } imported ? MapImports(images, imported) : MapOwnParts(session.Writer.Scope, home.Readers, shape, isElsewhere: true) ?? (id => RawXmlRelationships.Carry(id, images, _part));
+                home.Readers.CopyForWrite(shape, _read, home.Layout, WriteInkPart(shape, home.Readers, tree, map));
+            }
+            else
+            {
+                _ = WriteInkPart(shape, home: null, tree, map: null);
             }
         }
     }
@@ -154,25 +162,85 @@ internal sealed class PageShapeWriters
         _read.State.Carried!.Set(shape, new CarriedShape(null, DeclaredBackgroundFill: false, AlternateContentLayout.Empty, id => RawXmlRelationships.Carry(id, home.Blips, _blips)));
     }
 
-    // The relationships of a clone, with a copy of each part that belongs to one shape. A part that the shape names twice, as in two branches, is copied once.
-    private Func<string, string?> MapCopies(IBlipReadHost read, bool isElsewhere)
+    // New ink has a part of its own. Ink that was read keeps its part, with the edits in it, and its clones show that part too; as soon as one of the shapes that share a part was edited, each has its own.
+    private Func<string, string?>? WriteInkPart(Shape shape, PageShapeReaders? home, ShapeTree tree, Func<string, string?>? map)
+    {
+        if (shape is not InkShape ink || _cloned is null)
+        {
+            return map;
+        }
+
+        string? part = ink.IsNewPart ? home?.Ink.GetSharedPartName(ink) : ink.Target.PartName;
+        if (part is not null && !InkMLWriter.IsEdited(ink) && (!ink.IsNewPart || !OthersWith(part, ink, tree.Presentation).Any(InkMLWriter.IsEdited)))
+        {
+            return map;
+        }
+
+        ReadOnlyMemory<byte> content = InkMLWriter.Write(ink, (tree.Parent as SlideBase)?.GetEffectiveTheme());
+        if (!ink.IsNewPart && !OthersWith(part!, ink, tree.Presentation).Any() && _cloned.SetContent(PartName.Parse(part!), content.ToArray()))
+        {
+            return map;
+        }
+
+        PartName name = _cloned.Add(PartKind.Ink, InkContentPartMapping.InkMlContentType, "xml", content);
+        string id = _part.CarryRelationship(new Relationship(string.Empty, ink.Target.RelationshipType, name.Value, TargetMode.Internal) { ResolvedTarget = name })!;
+        _read.Ink.SetWrittenPart(ink, id);
+        string? before = home?.Ink.GetRelationshipId(ink);
+        return before is null ? map : old => string.Equals(old, before, StringComparison.Ordinal) ? id : map is null ? old : map(old);
+    }
+
+    // The other ink on the slides that was read from a part.
+    private static IEnumerable<InkShape> OthersWith(string part, InkShape ink, Presentation? presentation)
+    {
+        return presentation is null
+            ? []
+            : presentation.Slides.SelectMany(static slide => slide.Shapes.Descendants()).OfType<InkShape>()
+                .Where(other => !ReferenceEquals(other, ink) && !other.IsNewPart && string.Equals(other.Target.PartName, part, StringComparison.OrdinalIgnoreCase));
+    }
+
+    // The relationships of a shape that cannot share all its parts, or null for one that can: a clone gets a copy of each part that belongs to one shape, and a SmartArt frame of those
+    // that another frame of the file shows as well (SR-SMA-006).
+    private Func<string, string?>? MapOwnParts(OperationScope scope, PageShapeReaders readers, Shape shape, bool isElsewhere)
+    {
+        IReadOnlySet<PartName>? shared = readers.SmartArt.GetSharedParts(shape);
+        bool isClone = readers.IsClone(shape);
+        return _cloned is not null && (isClone || shared is not null) ? MapCopies(scope, readers.Blips, isElsewhere, isClone ? null : shared) : null;
+    }
+
+    // A part that the shape names twice, as in two branches, is copied once. Only the parts of a set are copied when there is one.
+    private Func<string, string?> MapCopies(OperationScope scope, IBlipReadHost read, bool isElsewhere, IReadOnlySet<PartName>? only)
     {
         var copies = new Dictionary<string, string>(StringComparer.Ordinal);
-        return id =>
+        return Map;
+
+        string Map(string id)
         {
             if (copies.TryGetValue(id, out string? known))
             {
                 return known;
             }
 
-            string mapped = read.GetRelationship(id) is { ResolvedTarget: { } target } relationship && _cloned!.Copy(target) is var copy && copy != target
-                ? _part.CarryRelationship(relationship with { ResolvedTarget = copy, Target = copy.Value }) ?? id
-                : isElsewhere ? RawXmlRelationships.Carry(id, read, _part) : id;
+            string? mapped = null;
+            if (read.GetRelationship(id) is { ResolvedTarget: { } target } relationship)
+            {
+                PartName own = only?.Contains(target) == false ? target : _cloned!.Copy(target);
+                if (own != target)
+                {
+                    mapped = _part.CarryRelationship(relationship with { ResolvedTarget = own, Target = own.Value }) ?? id;
+                }
+
+                // The data part of a SmartArt names its drawing by a relationship of the page.
+                if (_cloned!.GetDrawingLink(scope, own) is { } drawing && read.GetRelationship(drawing) is not null && Map(drawing) is var link && link != drawing)
+                {
+                    _cloned.SetDrawingLink(scope, own, link);
+                }
+            }
+
+            mapped ??= isElsewhere ? RawXmlRelationships.Carry(id, read, _part) : id;
             copies.Add(id, mapped);
             return mapped;
-        };
+        }
     }
-
     // The relationships of a shape that was imported from another presentation, with the parts that came with it.
     private Func<string, string?> MapImports(IBlipReadHost read, ImportedParts parts)
     {

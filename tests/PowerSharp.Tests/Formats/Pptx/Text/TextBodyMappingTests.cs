@@ -467,6 +467,33 @@ public sealed class TextBodyMappingTests
             written);
     }
 
+
+    [TestMethod]
+    public void EmptyDefaultRunProperties_OfAParagraphAndAField_AreWrittenBackAlsoFromAClone()
+    {
+        const string Field = "<a:fld id=\"{11111111-2222-3333-4444-555555555555}\" type=\"slidenum\"><a:pPr><a:defRPr/></a:pPr><a:t>1</a:t></a:fld>";
+        const string Body = "<a:txBody><a:bodyPr/><a:p><a:pPr><a:defRPr/></a:pPr>" + Field + "</a:p></a:txBody>";
+        const string Paragraph = "<a:p><a:pPr><a:defRPr /></a:pPr><a:fld id=\"{11111111-2222-3333-4444-555555555555}\" type=\"slidenum\"><a:pPr><a:defRPr /></a:pPr><a:t>1</a:t></a:fld></a:p>";
+        TextBody body = Read(Body, out TextBodyReadResult details, out _);
+
+        Assert.AreEqual("<p:txBody><a:bodyPr /><a:lstStyle />" + Paragraph + "</p:txBody>", Write(body, details));
+
+        // A clone has no read result of its own, so its a:pPr is there only because of the a:defRPr in it.
+        TextBody copy = body.Clone();
+        Assert.Contains("<a:p><a:pPr><a:defRPr /></a:pPr><a:fld ", Write(copy));
+        Assert.Contains("<a:pPr><a:defRPr /></a:pPr><a:t>1</a:t>", Write(copy));
+    }
+
+    [TestMethod]
+    public void WritingParagraphsWithoutDefaultRunProperties_DoesNotCreateThem()
+    {
+        TextBody body = Read("<a:txBody><a:bodyPr/><a:p><a:pPr algn=\"ctr\"/></a:p><a:p/></a:txBody>", out TextBodyReadResult details, out _);
+
+        Assert.AreEqual("<p:txBody><a:bodyPr /><a:lstStyle /><a:p><a:pPr algn=\"ctr\" /></a:p><a:p /></p:txBody>", Write(body, details));
+        Assert.IsNull(body.Paragraphs[0].Properties.DefaultRunPropertiesOrNull);
+        Assert.IsNull(body.Paragraphs[1].Properties.DefaultRunPropertiesOrNull);
+    }
+
     [TestMethod]
     public void Write_IsDeterministic()
     {

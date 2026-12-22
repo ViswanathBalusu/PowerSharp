@@ -11020,8 +11020,6 @@ PowerSharp.Shapes.ShapeCollection.SendToBack(System.Collections.Generic.IReadOnl
 PowerSharp.Shapes.ZOrderStep
 PowerSharp.Shapes.ZOrderStep.NextOverlapping = 0 -> PowerSharp.Shapes.ZOrderStep
 PowerSharp.Shapes.ZOrderStep.OnePosition = 1 -> PowerSharp.Shapes.ZOrderStep
-PowerSharp.Pictures.EffectivePicture.Effects.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties?>
-PowerSharp.Pictures.EffectivePicture.Outline.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>
 PowerSharp.RichText.Bullet.Picture
 PowerSharp.RichText.Bullet.Picture.Deconstruct(out PowerSharp.Pictures.ImageReference image) -> void
 PowerSharp.RichText.Bullet.Picture.Equals(PowerSharp.RichText.Bullet.Picture? other) -> bool
@@ -14751,3 +14749,161 @@ PowerSharp.Shapes.Shape.MaterializeText() -> void
 PowerSharp.SlideBase.ApplyParagraphFormat(PowerSharp.RichText.ParagraphFormatPatch! patch) -> void
 PowerSharp.SlideBase.ApplyRunFormat(PowerSharp.RichText.RunFormatPatch! patch) -> void
 PowerSharp.SlideBase.MaterializeText() -> void
+PowerSharp.Pictures.EffectivePicture.Effects.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties!>
+PowerSharp.Pictures.EffectivePicture.Outline.get -> PowerSharp.Formatting.EffectiveLine!
+override PowerSharp.RichText.ParagraphFormatPatch.Equals(object? obj) -> bool
+override PowerSharp.RichText.ParagraphFormatPatch.GetHashCode() -> int
+override PowerSharp.RichText.ParagraphFormatPatch.ToString() -> string!
+PowerSharp.RichText.Paragraph.Materialize() -> void
+PowerSharp.RichText.ParagraphFormatPatch
+PowerSharp.RichText.ParagraphFormatPatch.<Clone>$() -> PowerSharp.RichText.ParagraphFormatPatch!
+PowerSharp.RichText.ParagraphFormatPatch.Alignment.get -> PowerSharp.RichText.TextAlignment?
+PowerSharp.RichText.ParagraphFormatPatch.Alignment.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.Bullet.get -> PowerSharp.RichText.Bullet?
+PowerSharp.RichText.ParagraphFormatPatch.Bullet.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.BulletColor.get -> PowerSharp.RichText.BulletColor?
+PowerSharp.RichText.ParagraphFormatPatch.BulletColor.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.BulletFont.get -> PowerSharp.RichText.BulletTypeface?
+PowerSharp.RichText.ParagraphFormatPatch.BulletFont.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.BulletSize.get -> PowerSharp.RichText.BulletSize?
+PowerSharp.RichText.ParagraphFormatPatch.BulletSize.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.Clear.get -> System.Collections.Generic.IReadOnlySet<PowerSharp.RichText.ParagraphProperty>!
+PowerSharp.RichText.ParagraphFormatPatch.Clear.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.DefaultTabSize.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.ParagraphFormatPatch.DefaultTabSize.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.EastAsianLineBreak.get -> bool?
+PowerSharp.RichText.ParagraphFormatPatch.EastAsianLineBreak.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.Equals(PowerSharp.RichText.ParagraphFormatPatch? other) -> bool
+PowerSharp.RichText.ParagraphFormatPatch.FontAlignment.get -> PowerSharp.RichText.FontAlignment?
+PowerSharp.RichText.ParagraphFormatPatch.FontAlignment.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.HangingPunctuation.get -> bool?
+PowerSharp.RichText.ParagraphFormatPatch.HangingPunctuation.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.Indent.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.ParagraphFormatPatch.Indent.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.LatinLineBreak.get -> bool?
+PowerSharp.RichText.ParagraphFormatPatch.LatinLineBreak.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.Level.get -> int?
+PowerSharp.RichText.ParagraphFormatPatch.Level.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.LineSpacing.get -> PowerSharp.RichText.TextSpacing?
+PowerSharp.RichText.ParagraphFormatPatch.LineSpacing.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.MarginLeft.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.ParagraphFormatPatch.MarginLeft.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.MarginRight.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.ParagraphFormatPatch.MarginRight.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.ParagraphFormatPatch() -> void
+PowerSharp.RichText.ParagraphFormatPatch.RightToLeft.get -> bool?
+PowerSharp.RichText.ParagraphFormatPatch.RightToLeft.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.SpaceAfter.get -> PowerSharp.RichText.TextSpacing?
+PowerSharp.RichText.ParagraphFormatPatch.SpaceAfter.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.SpaceBefore.get -> PowerSharp.RichText.TextSpacing?
+PowerSharp.RichText.ParagraphFormatPatch.SpaceBefore.init -> void
+PowerSharp.RichText.ParagraphFormatPatch.TabStops.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TabStop>?
+PowerSharp.RichText.ParagraphFormatPatch.TabStops.init -> void
+PowerSharp.RichText.PasteMode
+PowerSharp.RichText.PasteMode.KeepSourceFormatting = 0 -> PowerSharp.RichText.PasteMode
+PowerSharp.RichText.PasteMode.UseDestinationStyles = 1 -> PowerSharp.RichText.PasteMode
+PowerSharp.RichText.TextBody.ApplyParagraphFormat(PowerSharp.RichText.ParagraphFormatPatch! patch) -> void
+PowerSharp.RichText.TextBody.ApplyRunFormat(PowerSharp.RichText.RunFormatPatch! patch) -> void
+PowerSharp.RichText.TextBody.Materialize() -> void
+PowerSharp.RichText.TextBody.PasteParagraphs(int index, System.Collections.Generic.IEnumerable<PowerSharp.RichText.Paragraph!>! source, PowerSharp.RichText.PasteMode mode) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.Paragraph!>!
+PowerSharp.RichText.TextRange.CopyFormatFrom(PowerSharp.RichText.TextRange source, bool includeParagraph = false) -> void
+PowerSharp.RichText.TextRange.Paste(PowerSharp.RichText.TextRange source, PowerSharp.RichText.PasteMode mode) -> void
+static PowerSharp.RichText.ParagraphFormatPatch.operator !=(PowerSharp.RichText.ParagraphFormatPatch? left, PowerSharp.RichText.ParagraphFormatPatch? right) -> bool
+static PowerSharp.RichText.ParagraphFormatPatch.operator ==(PowerSharp.RichText.ParagraphFormatPatch? left, PowerSharp.RichText.ParagraphFormatPatch? right) -> bool
+PowerSharp.RichText.TextBody.ToMarkdown(PowerSharp.RichText.MarkdownTextOptions? options = null) -> string!
+abstract PowerSharp.Media.MediaSource.<Clone>$() -> PowerSharp.Media.MediaSource!
+override PowerSharp.Media.CdAudio.<Clone>$() -> PowerSharp.Media.CdAudio!
+override PowerSharp.Media.CdAudio.Equals(object? obj) -> bool
+override PowerSharp.Media.CdAudio.GetHashCode() -> int
+override PowerSharp.Media.CdAudio.ToString() -> string!
+override PowerSharp.Media.EmbeddedMedia.<Clone>$() -> PowerSharp.Media.EmbeddedMedia!
+override PowerSharp.Media.EmbeddedMedia.Equals(object? obj) -> bool
+override PowerSharp.Media.EmbeddedMedia.GetHashCode() -> int
+override PowerSharp.Media.EmbeddedMedia.ToString() -> string!
+override PowerSharp.Media.EmbeddedWave.<Clone>$() -> PowerSharp.Media.EmbeddedWave!
+override PowerSharp.Media.EmbeddedWave.Equals(object? obj) -> bool
+override PowerSharp.Media.EmbeddedWave.GetHashCode() -> int
+override PowerSharp.Media.EmbeddedWave.ToString() -> string!
+override PowerSharp.Media.LinkedMedia.<Clone>$() -> PowerSharp.Media.LinkedMedia!
+override PowerSharp.Media.LinkedMedia.Equals(object? obj) -> bool
+override PowerSharp.Media.LinkedMedia.GetHashCode() -> int
+override PowerSharp.Media.LinkedMedia.ToString() -> string!
+override PowerSharp.Media.MediaSource.Equals(object? obj) -> bool
+override PowerSharp.Media.MediaSource.GetHashCode() -> int
+override PowerSharp.Media.MediaSource.ToString() -> string!
+override sealed PowerSharp.Media.CdAudio.Equals(PowerSharp.Media.MediaSource? other) -> bool
+override sealed PowerSharp.Media.EmbeddedMedia.Equals(PowerSharp.Media.MediaSource? other) -> bool
+override sealed PowerSharp.Media.EmbeddedWave.Equals(PowerSharp.Media.MediaSource? other) -> bool
+override sealed PowerSharp.Media.LinkedMedia.Equals(PowerSharp.Media.MediaSource? other) -> bool
+PowerSharp.Media.AudioFrame.CdRange.get -> PowerSharp.Media.AudioCdRange?
+PowerSharp.Media.AudioFrame.CdRange.set -> void
+PowerSharp.Media.CdAudio
+PowerSharp.Media.CdAudio.CdAudio(PowerSharp.Media.AudioCdRange Range) -> void
+PowerSharp.Media.CdAudio.Deconstruct(out PowerSharp.Media.AudioCdRange Range) -> void
+PowerSharp.Media.CdAudio.Equals(PowerSharp.Media.CdAudio? other) -> bool
+PowerSharp.Media.CdAudio.Range.get -> PowerSharp.Media.AudioCdRange
+PowerSharp.Media.EmbeddedMedia
+PowerSharp.Media.EmbeddedMedia.Asset.get -> PowerSharp.Media.MediaAsset!
+PowerSharp.Media.EmbeddedMedia.Deconstruct(out PowerSharp.Media.MediaAsset! Asset) -> void
+PowerSharp.Media.EmbeddedMedia.EmbeddedMedia(PowerSharp.Media.MediaAsset! Asset) -> void
+PowerSharp.Media.EmbeddedMedia.Equals(PowerSharp.Media.EmbeddedMedia? other) -> bool
+PowerSharp.Media.EmbeddedWave
+PowerSharp.Media.EmbeddedWave.Asset.get -> PowerSharp.Media.MediaAsset!
+PowerSharp.Media.EmbeddedWave.Deconstruct(out PowerSharp.Media.MediaAsset! Asset, out string? Name) -> void
+PowerSharp.Media.EmbeddedWave.EmbeddedWave(PowerSharp.Media.MediaAsset! Asset, string? Name) -> void
+PowerSharp.Media.EmbeddedWave.Equals(PowerSharp.Media.EmbeddedWave? other) -> bool
+PowerSharp.Media.EmbeddedWave.Name.get -> string?
+PowerSharp.Media.EmbeddedWave.Name.init -> void
+PowerSharp.Media.LinkedMedia
+PowerSharp.Media.LinkedMedia.Deconstruct(out System.Uri! Target) -> void
+PowerSharp.Media.LinkedMedia.Equals(PowerSharp.Media.LinkedMedia? other) -> bool
+PowerSharp.Media.LinkedMedia.LinkedMedia(System.Uri! Target) -> void
+PowerSharp.Media.LinkedMedia.Target.get -> System.Uri!
+PowerSharp.Media.MediaFrame.AddBookmark(string! name, System.TimeSpan time) -> PowerSharp.Media.MediaBookmark!
+PowerSharp.Media.MediaFrame.Bookmarks.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Media.MediaBookmark!>!
+PowerSharp.Media.MediaFrame.RemoveBookmark(PowerSharp.Media.MediaBookmark! bookmark) -> void
+PowerSharp.Media.MediaFrame.Source.get -> PowerSharp.Media.MediaSource!
+PowerSharp.Media.MediaFrame.Source.set -> void
+PowerSharp.Media.MediaSource
+PowerSharp.Media.MediaSource.MediaSource(PowerSharp.Media.MediaSource! original) -> void
+static PowerSharp.Media.CdAudio.operator !=(PowerSharp.Media.CdAudio? left, PowerSharp.Media.CdAudio? right) -> bool
+static PowerSharp.Media.CdAudio.operator ==(PowerSharp.Media.CdAudio? left, PowerSharp.Media.CdAudio? right) -> bool
+static PowerSharp.Media.EmbeddedMedia.operator !=(PowerSharp.Media.EmbeddedMedia? left, PowerSharp.Media.EmbeddedMedia? right) -> bool
+static PowerSharp.Media.EmbeddedMedia.operator ==(PowerSharp.Media.EmbeddedMedia? left, PowerSharp.Media.EmbeddedMedia? right) -> bool
+static PowerSharp.Media.EmbeddedWave.operator !=(PowerSharp.Media.EmbeddedWave? left, PowerSharp.Media.EmbeddedWave? right) -> bool
+static PowerSharp.Media.EmbeddedWave.operator ==(PowerSharp.Media.EmbeddedWave? left, PowerSharp.Media.EmbeddedWave? right) -> bool
+static PowerSharp.Media.LinkedMedia.operator !=(PowerSharp.Media.LinkedMedia? left, PowerSharp.Media.LinkedMedia? right) -> bool
+static PowerSharp.Media.LinkedMedia.operator ==(PowerSharp.Media.LinkedMedia? left, PowerSharp.Media.LinkedMedia? right) -> bool
+static PowerSharp.Media.MediaSource.operator !=(PowerSharp.Media.MediaSource? left, PowerSharp.Media.MediaSource? right) -> bool
+static PowerSharp.Media.MediaSource.operator ==(PowerSharp.Media.MediaSource? left, PowerSharp.Media.MediaSource? right) -> bool
+virtual PowerSharp.Media.MediaSource.EqualityContract.get -> System.Type!
+virtual PowerSharp.Media.MediaSource.Equals(PowerSharp.Media.MediaSource? other) -> bool
+virtual PowerSharp.Media.MediaSource.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson
+PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson!
+PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.Equals(PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.PreservedContentScopeJson() -> void
+PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.Refs.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.Refs.init -> void
+PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation
+override PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation!
+PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.Equals(PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.Kinds.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.Kinds.init -> void
+PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.Owners.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.Owners.init -> void
+PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.RemovePreservedContentOperation() -> void
+PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.Scope.get -> PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson!
+PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.Scope.init -> void
+override PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.Equals(object? obj) -> bool
+static PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.operator !=(PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson? left, PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson.operator ==(PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson? left, PowerSharp.AgentInterface.Operations.Package.PreservedContentScopeJson? right) -> bool
+override PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.operator !=(PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? left, PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.operator ==(PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? left, PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.ToString() -> string!
+PowerSharp.PresentationFonts.RemoveEmbeddedFont(string! typeface) -> bool

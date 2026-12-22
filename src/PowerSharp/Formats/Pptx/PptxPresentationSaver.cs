@@ -18,7 +18,6 @@ using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
-using PowerSharp.Packaging.FlatOpc;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Packaging.Zip;
 using PowerSharp.Pictures;
@@ -239,6 +238,12 @@ internal sealed class PptxPresentationSaver
 
         ThumbnailPlanner.RequireService(pptx.Thumbnail, _options.Layout.Thumbnail);
 
+        // Flat XML has no encrypted form, so a presentation that asks for a password is never written as it (FR-SEC-058).
+        if (_format == DocumentFormat.PptxFlatXml && _presentation.ExistingSecurity is { HasPassword: true })
+        {
+            ThrowNotSupported("Writing a password-protected presentation (call Security.RemovePassword first)", "E32");
+        }
+
         if (Signatures is { Queued.Count: > 0 } signatures)
         {
             SignatureStage.RequireSignable(signatures.Queued);
@@ -260,7 +265,7 @@ internal sealed class PptxPresentationSaver
         foreach (SourcePart part in content.Tracker!.Parts)
         {
             _ = _names.Reserve(part.Name);
-            if (!part.IsReachable)
+            if (!part.IsReachable || _presentation.IsPreservedPartRemoved(part.Name))
             {
                 continue;
             }
@@ -1157,6 +1162,12 @@ internal sealed class PptxPresentationSaver
     // The custom XML items that left the model since the load; nothing else tells the presentation part about them.
     private ImmutableArray<Relationship> DropRemovedItems(ImmutableArray<Relationship> relationships)
     {
+        if (!_presentation.Fonts.IsAsRead)
+        {
+            HashSet<string> fonts = _presentation.Fonts.RemovedRelationshipIds;
+            relationships = [.. relationships.Where(relationship => !fonts.Contains(relationship.Id) || CommentPartsWiring.KindOf(relationship) != PartKind.EmbeddedFont)];
+        }
+
         return _loaded.Content?.CustomXml is { Count: > 0 } items
             ? [.. relationships.Where(relationship => relationship.ResolvedTarget is not { } target || !items.TryGetPart(target, out CustomXmlPart? part) || _customXml.TryGetItemName(part!, out _))]
             : relationships;
@@ -1350,7 +1361,7 @@ internal sealed class PptxPresentationSaver
         {
             Relationship relationship = link.Relationship;
             if (relationship.ResolvedTarget is { } target
-                && _drafts.ContainsKey(target)
+                && (_drafts.ContainsKey(target) || (owner is not null && _presentation.IsPreservedPartRemoved(target)))
                 && !relationships.Any(existing => string.Equals(existing.Id, relationship.Id, StringComparison.Ordinal))
                 && !(page is not null && IsMaster(page) && CommentPartsWiring.KindOf(relationship) == PartKind.Theme))
             {
@@ -1374,9 +1385,11 @@ internal sealed class PptxPresentationSaver
 
             var lost = draft.Relationships.Where(IsLost).Select(static relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
             HashSet<string> named = [];
-            if (draft.Write is null && PptxPartTable.Get(draft.Kind).Payload == PartPayload.Xml)
+            // Preserved XML of a part that is written anew can still name a preserved part that was removed; the source tells which IDs it names.
+            bool removed = draft.Relationships.Any(relationship => lost.Contains(relationship.Id) && relationship.ResolvedTarget is { } target && _presentation.IsPreservedPartRemoved(target));
+            if ((draft.Write is null || (removed && _loaded.HasPart(draft.Source ?? draft.Name))) && PptxPartTable.Get(draft.Kind).Payload == PartPayload.Xml)
             {
-                using Stream content = draft.Blob?.OpenRead() ?? _loaded.FindPart(draft.Source!.Value)!.OpenRead();
+                using Stream content = draft.Blob?.OpenRead() ?? _loaded.FindPart(draft.Source ?? draft.Name)!.OpenRead();
                 named = RelationshipUse.Find(_xml, content, draft.Name.Value, lost, anyAttribute: false);
             }
 
@@ -1544,22 +1557,13 @@ internal sealed class PptxPresentationSaver
             return;
         }
 
-        if (_format != DocumentFormat.PptxFlatXml)
+        if (_format == DocumentFormat.PptxFlatXml)
         {
-            _ = PptxWriter.WritePackage(output, plan, content, source, _settings, _scope);
+            FlatOpcPptxWriter.Write(output, plan, content, source, _settings, _scope);
             return;
         }
 
-        // The flat document is made from a package, so the archive is written to a temporary file first.
-        using FileStream archive = _scope.TemporaryFiles.Create();
-        _ = PptxWriter.WritePackage(archive, plan, content, source, _settings, _scope);
-        archive.Position = 0;
-
-        // The archive has used up the progress of the save, so the copy into the flat document runs in a scope of its own, which reports none.
-        using OperationScope copy = _scope.BeginNested();
-        using var package = OpcPackage.Open(archive, new PackageReadOptions(), copy);
-        FlatOpcWriter.Write(package, output, new PackageWriteOptions(), [.. plan.Order.Where(static entry => entry.Kind == ZipEntryKind.Part).Select(static entry => entry.Part)], copy);
-        copy.Complete();
+        _ = PptxWriter.WritePackage(output, plan, content, source, _settings, _scope);
     }
 
     // ---- the conformance class ----------------------------------------------------------------------------------------------------------------------------------------

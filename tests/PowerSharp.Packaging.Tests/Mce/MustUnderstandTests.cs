@@ -82,6 +82,61 @@ public sealed class MustUnderstandTests
         return lines;
     }
 
+    [TestMethod]
+    public void ExtensionList_WithTheOption_IsPassedThroughWithItsAttributesAndNestedContent()
+    {
+        // ECMA-376-3 clause 9: in an application-defined extension element nothing is ignored, unwrapped, selected or examined, and MCE markup stays.
+        const string Xml = "<circle " + Declarations + " mc:Ignorable=\"v2\" xmlns:x=\"urn:foreign\">"
+            + "<extLst mc:MustUnderstand=\"x\"><x:a/><ext uri=\"{1}\" v2:b=\"1\"><v2:c/><mc:AlternateContent><mc:Choice Requires=\"v2\"><d/></mc:Choice></mc:AlternateContent>"
+            + "<extLst><ext uri=\"{2}\"><x:e/></ext></extLst><v2:f/></ext></extLst>"
+            + "<ext><v2:hidden/></ext></circle>";
+        var sink = new CollectingDiagnosticsSink();
+        using OperationScope scope = NewScope(sink);
+        MceOptions options = Version1(NonIgnorableUnknownPolicy.Error) with { ExtensionListsAreApplicationDefined = true };
+        using MceXmlReader reader = Create(Xml, scope, options);
+
+        // Behind the list markup compatibility applies again: the ignorable child of the last element is left out.
+        AssertItems(
+            View(reader),
+            "0 circle",
+            "1 extLst mc:MustUnderstand=x",
+            "2 x:a",
+            "2 ext uri={1} v2:b=1",
+            "3 v2:c",
+            "3 mc:AlternateContent",
+            "4 mc:Choice Requires=v2",
+            "5 d",
+            "4 /mc:Choice",
+            "3 /mc:AlternateContent",
+            "3 extLst",
+            "4 ext uri={2}",
+            "5 x:e",
+            "4 /ext",
+            "3 /extLst",
+            "3 v2:f",
+            "2 /ext",
+            "1 /extLst",
+            "1 ext",
+            "1 /ext",
+            "0 /circle");
+        Assert.IsEmpty(Codes(sink));
+    }
+
+    [TestMethod]
+    public void ForeignElement_InAnElementExtOutsideAnExtensionList_IsReported()
+    {
+        var sink = new CollectingDiagnosticsSink();
+        using OperationScope scope = NewScope(sink);
+        using MceXmlReader reader = Create(
+            "<circle " + Declarations + " xmlns:x=\"urn:foreign\"><extLst/><ext><x:a/></ext></circle>",
+            scope,
+            Version1() with { ExtensionListsAreApplicationDefined = true });
+
+        _ = View(reader);
+
+        AssertItems(Codes(sink), "PS0653 Warning");
+    }
+
     private static void AssertItems(IEnumerable<string> actual, params string[] expected)
     {
         CollectionAssert.AreEqual(expected, actual.ToArray());

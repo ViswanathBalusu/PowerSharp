@@ -83,6 +83,8 @@ internal sealed partial class PptxPresentationLoader
     private readonly HashSet<PartGraphNode> _counted = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<PartGraphNode> _checkedParts = new(ReferenceEqualityComparer.Instance);
     private readonly CancellationCheckpoint _checkpoint;
+    private readonly SmartArt.LatePartReads _lateDiagramReads;
+    private readonly SmartArt.DiagramPartClaims _diagramClaims;
     private ImagePartReader? _images;
     private ProgressScope? _progress;
 
@@ -106,6 +108,8 @@ internal sealed partial class PptxPresentationLoader
         _content = source.Content;
         _content.Lazy = lazy;
         _context = new PptxReadContext(scope, conformance: source.Package.Conformance);
+        _lateDiagramReads = new SmartArt.LatePartReads(source.Scope, source.Package.Conformance);
+        _diagramClaims = new SmartArt.DiagramPartClaims(page => _content.Tracker!.MarkDirty(page));
         _unreadable = new UnreadablePartRepairs(_context, report, requested);
         _load = new LoadContext(options, scope.Diagnostics);
 
@@ -596,7 +600,10 @@ internal sealed partial class PptxPresentationLoader
             new SmartArt.DiagramPartResolver(
                 part.Part.Relationships,
                 _source.Package.GetPart,
-                new SmartArt.DataPartRelationships(_images.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _hyperlinks))));
+                new SmartArt.DataPartRelationships(_images.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _hyperlinks)),
+                _lateDiagramReads,
+                _diagramClaims,
+                part.Name));
         _shapeReaders[part] = shapes;
         var customerData = new CustomerDataReadScope(part, _content.CustomXml!, _content.Tags);
         shapes.NonVisual.CustomDataReader = (services, reader, shape) =>

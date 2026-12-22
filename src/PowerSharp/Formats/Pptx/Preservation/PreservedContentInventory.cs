@@ -211,7 +211,7 @@ public sealed class PreservedContentInventory
             }
         }
 
-        ImmutableArray<PreservedPartInfo> partInfos = parts is null ? [] : DescribeParts(parts);
+        ImmutableArray<PreservedPartInfo> partInfos = parts is null ? [] : DescribeParts(presentation, parts);
         return items.Count == 0 && partInfos.IsEmpty ? Empty : new PreservedContentInventory(items.ToImmutable(), partInfos);
     }
 
@@ -230,11 +230,16 @@ public sealed class PreservedContentInventory
         }
     }
 
-    private static ImmutableArray<PreservedPartInfo> DescribeParts(PreservedPartCopier copier)
+    private static ImmutableArray<PreservedPartInfo> DescribeParts(Presentation presentation, PreservedPartCopier copier)
     {
         ImmutableArray<PreservedPartInfo>.Builder infos = ImmutableArray.CreateBuilder<PreservedPartInfo>(copier.Parts.Length);
         foreach (PreservedPart part in copier.Parts)
         {
+            if (presentation.IsPreservedPartRemoved(part.Name))
+            {
+                continue;
+            }
+
             PreservedLink via = part.Via;
             bool fromPreservedPart = via.Owner is { } owner && copier.TryGetPart(owner, out _);
             infos.Add(new PreservedPartInfo(
@@ -246,7 +251,7 @@ public sealed class PreservedContentInventory
                 via.Owner?.Value));
         }
 
-        return infos.MoveToImmutable();
+        return infos.ToImmutable();
     }
 
     // The payload does not record why it was kept, so the reason is read from what it is and from the markup-compatibility context it was read in. The

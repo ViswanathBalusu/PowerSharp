@@ -105,6 +105,9 @@ internal sealed record OdfTextContext
 /// </remarks>
 internal sealed class OdfTextWriter
 {
+    // Stands for the default run properties of a layer that has none, so that writing creates none in the model; it declares nothing and is only read.
+    private static readonly RunProperties s_noRunProperties = new();
+
     private const string PageNumberPlaceholder = "\u2039number\u203A";
     private const int SlotCount = (int)OutlineStyleWriter.Slot.Count;
 
@@ -346,13 +349,13 @@ internal sealed class OdfTextWriter
         var runLayers = new List<RunProperties>(layers.Count);
         foreach (ParagraphProperties layer in layers)
         {
-            runLayers.Add(layer.DefaultRunProperties);
+            runLayers.Add(layer.DefaultRunPropertiesOrNull ?? s_noRunProperties);
         }
 
         var providedRunLayers = new List<RunProperties>(providedLayers.Count);
         foreach (ParagraphProperties layer in providedLayers)
         {
-            providedRunLayers.Add(layer.DefaultRunProperties);
+            providedRunLayers.Add(layer.DefaultRunPropertiesOrNull ?? s_noRunProperties);
         }
 
         Length? fontSize = FirstRun(paragraph)?.Properties.Size;

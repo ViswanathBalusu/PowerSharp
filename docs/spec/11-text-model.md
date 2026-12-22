@@ -1029,7 +1029,7 @@ Two adjacent runs merge when their declared run properties are equal after remov
 
 #### 6.8.1 Searchable text
 
-Per paragraph: agent text in which each field is replaced by its cached text when `IncludeFields` is set and by U+FFFC otherwise, and each math item and preserved inline item by U+FFFC. Literal patterns containing U+FFFC are rejected. A match that includes a U+FFFC position, or whose replacement would split a field, is skipped with the item kind as reason. Paragraphs are visited in document order: slides in presentation order (then their notes when `Notes` is selected), then layouts, masters, notes master and handout master; within a slide, shapes in z-order depth-first through groups, table cells row by row, SmartArt nodes in data-model order, chart text last.
+Per paragraph: agent text in which each field is replaced by its cached text when `IncludeFields` is set and by U+FFFC otherwise, and each math item and preserved inline item by U+FFFC. Literal patterns containing U+FFFC are rejected. A match that includes a U+FFFC position, or whose replacement would split a field, is skipped with the item kind as reason. Paragraphs are visited in document order: slides in presentation order (each followed by its notes slide when `Notes` is selected), then layouts, masters, notes master and handout master; within a slide, shapes in z-order depth-first through groups, table cells row by row, SmartArt nodes in data-model order, chart text last.
 
 #### 6.8.2 Whole words
 

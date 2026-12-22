@@ -109,6 +109,16 @@ The Shapes operation duplicateShape: it changes the presentation and is not idem
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json","title":"duplicateShape","description":"The Shapes operation duplicateShape: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"duplicateShape","target":"slide:256/shape:2","offset":{"dx":"1in","dy":0}}],"properties":{"op":{"type":"string","const":"duplicateShape","description":"The operation name."},"target":{"type":"string"},"toParent":{"type":["string","null"]},"offset":{"type":["object","null"],"properties":{"dx":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"dy":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"zIndex":{"type":["integer","null"],"minimum":0,"description":"The position among the shapes of the parent; 0 is the back and the default is the front."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"],"$defs":{"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
 ```
 
+### operations/removePreservedContent 1.0
+
+`https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json`
+
+The Deck operation removePreservedContent: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json","title":"removePreservedContent","description":"The Deck operation removePreservedContent: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"removePreservedContent","scope":"deck","kinds":["extension","part"]}],"properties":{"op":{"type":"string","const":"removePreservedContent","description":"The operation name."},"scope":{"$ref":"#/$defs/preservedScope"},"kinds":{"type":"array","items":{"type":"string"},"minItems":1,"description":"extension, element, attribute, alternateContent or part."},"owners":{"type":["array","null"],"items":{"type":"string"},"description":"Namespace URIs or extension URIs; a part is matched by its relationship type."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","scope","kinds"],"$defs":{"preservedScope":{"description":"The string deck, or refs; a ref stands for the node and everything under it.","anyOf":[{"const":"deck"},{"type":"array","minItems":1,"items":{"type":"string"}}]}}}
+```
+
 ### operations/rerouteConnector 1.0
 
 `https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json`
@@ -209,6 +219,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [deleteElement](https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json): The Shapes operation deleteElement: destructive.
 - [distributeShapes](https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json): The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
 - [duplicateShape](https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json): The Shapes operation duplicateShape: it changes the presentation and is not idempotent.
+- [removePreservedContent](https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json): The Deck operation removePreservedContent: destructive.
 - [rerouteConnector](https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json): The Shapes operation rerouteConnector: idempotent.
 - [setBounds](https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json): The Shapes operation setBounds: idempotent.
 - [setCustomGeometry](https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json): The Shapes operation setCustomGeometry: idempotent.
@@ -1494,6 +1505,26 @@ const WrongTargetKindCode = "PSA3804" -> string
 override ToString() -> string
 ```
 
+### PowerSharp.AgentInterface.Operations.Package
+
+#### PreservedContentScopeJson
+
+```text
+PreservedContentScopeJson() -> void
+Refs { get; init; } -> System.Collections.Generic.IReadOnlyList<string>?
+override ToString() -> string
+```
+
+#### RemovePreservedContentOperation
+
+```text
+Kinds { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
+Owners { get; init; } -> System.Collections.Generic.IReadOnlyList<string>?
+RemovePreservedContentOperation() -> void
+Scope { get; init; } -> PreservedContentScopeJson
+override ToString() -> string
+```
+
 ### PowerSharp.AgentInterface.Operations.Shapes
 
 #### AddShapeKind
@@ -2472,6 +2503,8 @@ An operation error comes back in the result of an apply with its code, a JSON Po
   Remediation: none written yet.
 - `PSA2103` UnknownPreservedContentKind: The preserved content kind is unknown.
   Remediation: none written yet.
+- `PSA2104` PreservedContentRemoved: Preserved content was removed.
+  Remediation: Nothing to do; the warning lists what removePreservedContent removed. Run the request as a dry run to see it first.
 - `PSA2201` UnknownConversionFormat: The conversion preview format is unknown.
   Remediation: none written yet.
 - `PSA2202` InvalidPptSaveOption: A PPT save option is invalid.

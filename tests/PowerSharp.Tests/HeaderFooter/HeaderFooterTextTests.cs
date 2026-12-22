@@ -52,10 +52,10 @@ public sealed class HeaderFooterTextTests
     }
 
     [TestMethod]
-    [DataRow(0, "10/12/2026")]
-    [DataRow(2, "Monday, October 12, 2026")]
+    [DataRow(0, "12/10/2026")]
+    [DataRow(2, "Monday, 12 October 2026")]
     [DataRow(5, "12-Oct-26")]
-    [DataRow(8, "10/12/2026 4:28 PM")]
+    [DataRow(8, "12/10/2026 16:28")]
     [DataRow(11, "16:28:34")]
     public void DateTime_Automatic_WritesOneFieldWithTheValueOfNow(int format, string expected)
     {

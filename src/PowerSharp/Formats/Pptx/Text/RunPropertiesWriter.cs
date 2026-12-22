@@ -164,7 +164,7 @@ internal static class RunPropertiesWriter
     /// <param name="hyperlinkHost">The part that is written, where the relationships of the hyperlinks are added.</param>
     /// <param name="hyperlinkExtensions">The extensions of the two hyperlinks, or default for none.</param>
     /// <param name="extensionLayout">The order of the extensions as read, or <see langword="null"/>.</param>
-    /// <returns>The writer, which leaves the element out when the default run properties declare nothing and have no preserved content (<see cref="RunPropertiesElementWriter"/>).</returns>
+    /// <returns>The writer, which leaves the element out when the default run properties declare nothing, have no preserved content and were not in the file (<see cref="RunPropertiesElementWriter"/>).</returns>
     /// <exception cref="ArgumentNullException"><paramref name="hyperlinkHost"/> is <see langword="null"/>.</exception>
     public static RunPropertiesElementWriter CreateElementWriter(
         IHyperlinkWriteHost hyperlinkHost,
@@ -180,7 +180,7 @@ internal static class RunPropertiesWriter
             emitter,
             hyperlinkExtensions,
             extensionLayout: extensionLayout,
-            omitWhenEmpty: true,
+            omitWhenEmpty: !ListStyleMapper.WasRead(source),
             prefix: prefix);
     }
 

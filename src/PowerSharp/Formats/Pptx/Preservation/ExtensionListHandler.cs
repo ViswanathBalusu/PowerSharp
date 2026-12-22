@@ -142,6 +142,7 @@ internal sealed class ExtensionListHandler
     /// <param name="preserved">The preserved payloads of the node that owns the list; those of kind <see cref="PreservedKind.Extension"/> are the preserved extensions.</param>
     /// <param name="layout">The layout that <see cref="Read"/> returned for the node, or <see langword="null"/> when the node was not read from a file.</param>
     /// <param name="writePayload">Writes a preserved extension.</param>
+    /// <param name="extensionPrefix">The prefix of the <c>ext</c> elements, or <see langword="null"/> for that of the list.</param>
     /// <returns><see langword="true"/> when the <c>extLst</c> element was written; <see langword="false"/> when the list has no extension and nothing was written.</returns>
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="layout"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="prefix"/> is empty.</exception>
@@ -153,7 +154,8 @@ internal sealed class ExtensionListHandler
         object owner,
         IEnumerable<PreservedPayload> preserved,
         ExtensionListLayout? layout,
-        PptxPreservedPayloadWriter writePayload)
+        PptxPreservedPayloadWriter writePayload,
+        string? extensionPrefix = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentException.ThrowIfNullOrEmpty(prefix);
@@ -178,7 +180,7 @@ internal sealed class ExtensionListHandler
                 continue;
             }
 
-            writer.StartElement(prefix, PptxNames.Ext);
+            writer.StartElement(extensionPrefix ?? prefix, PptxNames.Ext);
             writer.WriteAttribute("uri", item.Uri!);
             item.Row!.Write!(writer, owner);
             writer.EndElement();

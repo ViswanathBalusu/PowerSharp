@@ -178,6 +178,11 @@ internal static class ObjectDefaultReader
                     recorder,
                     (runContext, runReader, runRecorder, _) => RunPropertiesReader.Read(runContext, runReader, paragraph.EndProperties, NoTargets.Instance, runRecorder));
                 CleanUp(paragraph, hasRelationships);
+                if (paragraph.Properties.DefaultRunPropertiesOrNull is { } moved)
+                {
+                    // The a:defRPr is one of the theme; the new shape has its values at the end of the paragraph and gets no empty element.
+                    ListStyleMapper.ForgetRead(moved);
+                }
             }
 
             TextReadSupport.FinishChild(reader, childDepth);

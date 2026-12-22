@@ -1003,3 +1003,8 @@ static PowerSharp.Packaging.Namespaces.PayloadNamespaceMapper.MapXml(string! xml
 PowerSharp.Packaging.Mce.MceXmlReader.Options.get -> PowerSharp.Packaging.Mce.MceOptions!
 PowerSharp.Packaging.Zip.ZipPatcher
 static PowerSharp.Packaging.Zip.ZipPatcher.Rewrite(System.IO.Stream! source, System.IO.Stream! output, System.Collections.Generic.IReadOnlyDictionary<string!, System.ReadOnlyMemory<byte>>! replaced, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, System.ReadOnlyMemory<byte>>>! added, string! addAfterPrefix, PowerSharp.Primitives.Operations.OperationScope! scope) -> void
+PowerSharp.Packaging.Opc.PackageWriteOptions.RelationshipsBeforeSourcePart.get -> bool
+PowerSharp.Packaging.Opc.PackageWriteOptions.RelationshipsBeforeSourcePart.init -> void
+PowerSharp.Packaging.Mce.MceOptions.ExtensionListsAreApplicationDefined.get -> bool
+PowerSharp.Packaging.Mce.MceOptions.ExtensionListsAreApplicationDefined.init -> void
+PowerSharp.Packaging.Mce.MceXmlReader.IsInExtensionElement.get -> bool

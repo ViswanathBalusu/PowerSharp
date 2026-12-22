@@ -600,7 +600,7 @@ public sealed class AlternateContentTests
         Assert.IsTrue(set.IsUnderstood(A16));
         Assert.IsTrue(set.IsUnderstood("http://schemas.microsoft.com/office/powerpoint/2018/8/main"));
         Assert.IsTrue(set.IsUnderstood("http://schemas.microsoft.com/office/thememl/2012/main"));
-        Assert.IsFalse(set.IsUnderstood("http://schemas.microsoft.com/office/powerpoint/2010/main"));
+        Assert.IsTrue(set.IsUnderstood("http://schemas.microsoft.com/office/powerpoint/2010/main"), "The ink mapping reads p14.");
         Assert.IsFalse(set.IsUnderstood("http://schemas.microsoft.com/office/drawing/2010/main"));
         Assert.IsFalse(set.IsUnderstood(Am3d));
     }

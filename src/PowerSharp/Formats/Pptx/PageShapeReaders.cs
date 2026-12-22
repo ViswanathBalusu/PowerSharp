@@ -392,11 +392,15 @@ internal sealed class PageShapeReaders
             Register(presentation, connection);
         }
 
-        if (diagram.Drawing is not { } drawing)
+        if (diagram.DrawingIfRead is { } drawing)
         {
-            return;
+            RegisterHolders(presentation, drawing);
         }
+    }
 
+    // A drawing that is read after the load is registered then.
+    internal static void RegisterHolders(Presentation presentation, SmartArtDrawing drawing)
+    {
         Register(presentation, drawing);
         Register(presentation, drawing.GroupPropertiesNode);
         foreach (SmartArtDrawingShape shape in drawing.Shapes)

@@ -936,7 +936,12 @@ public sealed class InkContentPartMappingTests
         InkBrush brush = ((InkShape)reading[0]).Traces[0].Brush;
         _ = reading.Tree.Shapes.AddInk([new InkTrace(null, brush, [At(100_000, 200_000), At(460_000, 920_000)], null, null)]);
 
-        XElement transform = Write(reading, out _).Tree.Elements(XName.Get("contentPart", P)).Last().Element(XName.Get("xfrm", P14))!;
+        XElement block = Write(reading, out _).Tree.Elements(XName.Get("AlternateContent", Mc)).Single();
+        XElement choice = block.Element(XName.Get("Choice", Mc))!;
+        XElement transform = choice.Element(XName.Get("contentPart", P))!.Element(XName.Get("xfrm", P14))!;
+
+        Assert.AreEqual("p14", choice.Attribute("Requires")!.Value);
+        Assert.IsTrue(block.Element(XName.Get("Fallback", Mc))!.IsEmpty, "No rendering service can draw a fallback (SR-MED-074).");
 
         // The points, 360,000 by 720,000 EMU, and one step of 360.
         AssertXml(Element("<p14:xfrm><a:off x=\"100000\" y=\"200000\"/><a:ext cx=\"360360\" cy=\"720360\"/></p14:xfrm>"), transform, "The frame of new ink");

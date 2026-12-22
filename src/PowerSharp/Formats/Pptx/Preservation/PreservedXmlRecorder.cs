@@ -437,12 +437,13 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             FlushPending();
         }
 
+        bool inExtension = _reader.Mce.IsInExtensionElement;
         string rawXml = _reader.ReadRawElement(out MceScope scope);
         PreservedPayload payload = _adapter.AddElement(kind, anchor, rawXml, scope, extensionUri);
         _report?.AddPreserved(kind == PreservedKind.Extension ? PreservedContentKind.Extension : PreservedContentKind.Element);
 
         // The content of an extension is extensible by its extension list, which consumers skip when they do not know its URI.
-        if (kind == PreservedKind.Element && HasNonIgnorableUnknown(payload, scope))
+        if (kind == PreservedKind.Element && !inExtension && HasNonIgnorableUnknown(payload, scope))
         {
             ReportNonIgnorable();
         }
@@ -456,7 +457,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         string namespaceUri = _reader.NamespaceURI;
         PreservedPayload payload = _adapter.AddAttribute(namespaceUri, _reader.LocalName, _reader.Prefix, _reader.Value, scope);
         _report?.AddPreserved(PreservedContentKind.Attribute);
-        if (!IsUnderstood(namespaceUri))
+        if (!IsUnderstood(namespaceUri) && !_reader.Mce.IsInExtensionElement)
         {
             ReportNonIgnorable();
         }
@@ -650,6 +651,36 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     {
         int colon = qualifiedName.IndexOf(':', StringComparison.Ordinal);
         return colon < 0 ? qualifiedName : qualifiedName[(colon + 1)..];
+    }
+
+    /// <summary>
+    /// Tells whether <see cref="Enter"/> and <see cref="RecordUnknownAttributes"/> would keep nothing of the element the reader is on, attributes that the processed view hides included,
+    /// so that the reader of an element without children can leave both out.
+    /// </summary>
+    /// <param name="isKnown">Tells, from the namespace URI (empty for none) and the local name, whether the mapper reads the attribute.</param>
+    /// <returns><see langword="true"/> when there is nothing to keep.</returns>
+    /// <remarks>The reader ends on the element.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="isKnown"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The reader is not on an element or one of its attributes.</exception>
+    /// <exception cref="InvalidOperationException">The recorder is complete.</exception>
+    public bool HasNothingToKeep(Func<string, string, bool> isKnown)
+    {
+        ArgumentNullException.ThrowIfNull(isKnown);
+        CheckOnElement(_reader);
+        if (_pending.Count > 0 || _reader.Mce.GetPreservationScope().MustUnderstand.Count > 0)
+        {
+            return false;
+        }
+
+        bool isKept = false;
+        while (!isKept && _reader.MoveToNextAttribute())
+        {
+            string namespaceUri = _reader.NamespaceURI;
+            isKept = !string.Equals(namespaceUri, XmlnsUri, StringComparison.Ordinal) && !isKnown(namespaceUri, _reader.LocalName);
+        }
+
+        _ = _reader.MoveToElement();
+        return !isKept;
     }
 
     // Gives the held attributes to the current target, in the order they arrived.

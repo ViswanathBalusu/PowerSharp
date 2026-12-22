@@ -2,9 +2,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp;
@@ -18,6 +21,7 @@ public sealed partial class Presentation
     private readonly List<ModelNode> _preservedHolders = [];
     private readonly HashSet<ModelNode> _preservedHolderSet = new(ReferenceEqualityComparer.Instance);
     private PreservedPartCopier? _preservedParts;
+    private ImmutableHashSet<PartName> _removedPreservedParts = [];
 
     /// <summary>
     /// Lists everything that the model keeps without modelling it: every preserved payload with its owner ref, anchor, kind, name or URI, size and reason,
@@ -77,7 +81,7 @@ public sealed partial class Presentation
         // The parts that are kept as they are come from an OOXML package.
         if (parts is not null && family != PreservedFormat.Ooxml)
         {
-            foreach (PreservedPart part in parts.Parts)
+            foreach (PreservedPart part in parts.Parts.Where(part => !IsPreservedPartRemoved(part.Name)))
             {
                 policy.DropPart(part.ContentType, new DiagnosticLocation(PartName: part.Name.Value));
             }
@@ -122,6 +126,34 @@ public sealed partial class Presentation
         {
             return _preservedHolderSet.Contains(node);
         }
+    }
+
+    /// <summary>Tells whether a preserved part was removed with <see cref="RemovePreservedParts"/>, so that it is neither listed nor saved.</summary>
+    /// <param name="name">The name of the part in the source package.</param>
+    /// <returns><see langword="true"/> when it was removed.</returns>
+    internal bool IsPreservedPartRemoved(PartName name)
+    {
+        return Volatile.Read(ref _removedPreservedParts).Contains(name);
+    }
+
+    /// <summary>Removes preserved parts from what the presentation saves; a transaction can undo it.</summary>
+    /// <param name="names">The names of the parts in the source package.</param>
+    internal void RemovePreservedParts(IReadOnlyCollection<PartName> names)
+    {
+        if (names.Count == 0)
+        {
+            return;
+        }
+
+        using var mutation = MutationScope.Begin(_versionStamp);
+        if (_versionStamp.Journal is { } journal)
+        {
+            journal.OnFieldChanging(this, ref _removedPreservedParts);
+            _versionStamp.MarkJournaled();
+        }
+
+        Volatile.Write(ref _removedPreservedParts, _removedPreservedParts.Union(names));
+        _versionStamp.Record(ChangeKind.Property, this, null);
     }
 
     /// <summary>Stores the preserved parts of the package that the presentation was read from; the loader calls it once the model is built.</summary>

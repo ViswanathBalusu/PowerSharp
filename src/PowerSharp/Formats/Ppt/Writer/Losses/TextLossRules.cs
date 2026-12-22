@@ -188,9 +188,9 @@ internal sealed class TextLossRules : IPptLossRule
 
     private void CountLevel(ParagraphProperties? level, Span<int> counts)
     {
-        if (level is not null)
+        if (level?.DefaultRunPropertiesOrNull is { } run)
         {
-            Count(level.DefaultRunProperties, counts);
+            Count(run, counts);
         }
     }
 

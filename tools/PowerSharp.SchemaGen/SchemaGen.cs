@@ -7,6 +7,7 @@ using System.Text.Json.Schema;
 using System.Text.Json.Serialization.Metadata;
 using PowerSharp.AgentInterface.Contracts;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.AgentInterface.Operations.Package;
 using PowerSharp.AgentInterface.Views;
 
 namespace PowerSharp.SchemaGen;
@@ -541,7 +542,7 @@ internal static class SchemaSources
     {
         Contracts = [DeckView, ApplyResult, PptxSaveRequest],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)),
+        Constraints = PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))),
         HandWritten = ["presentation-text.schema.json"],
     };
 }

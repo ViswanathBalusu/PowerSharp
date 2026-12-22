@@ -915,7 +915,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.14.03 — Time-zone matrix
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T35.14.01
 - Spec: NFR-NFR-232
@@ -935,7 +935,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.14.05 — ICU independence and paths
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T35.14.01
 - Spec: NFR-NFR-235, NFR-NFR-236
@@ -1017,7 +1017,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.15.06 — Strict OOXML input
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S21.01
 - Spec: NFR-NFR-246

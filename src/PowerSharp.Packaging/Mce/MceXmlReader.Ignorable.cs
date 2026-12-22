@@ -90,10 +90,10 @@ public sealed partial class MceXmlReader
 
     // Decides the fate of the element the wrapped reader has just read and whose context is open (spec 06 section 6.7 step 3). Returns
     // true when the processed view shows it; otherwise the element is consumed and the caller reads on.
-    private bool PresentElement()
+    private bool PresentElement(bool suspended)
     {
         string namespaceUri = _inner.NamespaceURI;
-        if (IsIgnored(namespaceUri))
+        if (!suspended && IsIgnored(namespaceUri))
         {
             int childIndex = _childCounts[^1];
             if (_contexts.IsProcessContent(namespaceUri, _inner.LocalName))
@@ -108,7 +108,11 @@ public sealed partial class MceXmlReader
             return false;
         }
 
-        HideIgnoredAttributes();
+        if (!suspended)
+        {
+            HideIgnoredAttributes();
+        }
+
         _childCounts[^1]++;
         if (!_inner.IsEmptyElement)
         {

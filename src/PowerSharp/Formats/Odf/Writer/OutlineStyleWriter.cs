@@ -551,8 +551,9 @@ internal sealed class OutlineStyleWriter
     private string?[] Declare(ParagraphProperties? own, ParagraphProperties? fallback)
     {
         string?[] values = new string?[(int)Slot.Count];
-        RunProperties? ownRun = own?.DefaultRunProperties;
-        RunProperties? fallbackRun = fallback?.DefaultRunProperties;
+        // Writing must not create the default run properties of a level that has none.
+        RunProperties? ownRun = own?.DefaultRunPropertiesOrNull;
+        RunProperties? fallbackRun = fallback?.DefaultRunPropertiesOrNull;
         DeclareParagraph(values, own, fallback, PickValue(ownRun, fallbackRun, r => r.Size));
         DeclareText(values, ownRun, fallbackRun);
         CollectTypefaces(values);

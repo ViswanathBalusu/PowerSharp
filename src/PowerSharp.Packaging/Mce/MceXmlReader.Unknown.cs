@@ -42,6 +42,9 @@ public sealed partial class MceXmlReader
     private const int MaxTrackedUnknown = 256;
 
     private readonly MceOptions _options = new();
+
+    // The context depth of the outermost open extension list, or 0.
+    private int _extensionDepth;
     private readonly HashSet<string> _unknownElementNamespaces = new(StringComparer.Ordinal);
     private readonly HashSet<string> _unknownAttributeNamespaces = new(StringComparer.Ordinal);
 
@@ -77,6 +80,36 @@ public sealed partial class MceXmlReader
     /// processed view is neither understood nor ignorable, and the policies.
     /// </summary>
     public MceOptions Options => _options;
+
+    /// <summary>
+    /// Gets a value indicating whether the current node is an application-defined extension element or in one, where markup compatibility is suspended
+    /// (<see cref="MceOptions.ExtensionListsAreApplicationDefined"/>).
+    /// </summary>
+    public bool IsInExtensionElement => _extensionDepth != 0 && _contexts.Depth >= _extensionDepth;
+
+    // Tells, for the element that the wrapped reader has just read and whose context is not yet open, whether it is or is in an extension list.
+    private bool EnterExtensionScope()
+    {
+        if (_extensionDepth != 0)
+        {
+            if (_contexts.Depth >= _extensionDepth)
+            {
+                return true;
+            }
+
+            _extensionDepth = 0;
+        }
+
+        if (!_options.ExtensionListsAreApplicationDefined
+            || !string.Equals(_inner.LocalName, "extLst", StringComparison.Ordinal)
+            || !IsUnderstoodNamespace(_inner.NamespaceURI))
+        {
+            return false;
+        }
+
+        _extensionDepth = _contexts.Depth + 1;
+        return true;
+    }
 
     // Tells whether the reader understands a namespace; the MCE and XML namespaces are understood whatever the set answers.
     private bool IsUnderstoodNamespace(string namespaceUri)

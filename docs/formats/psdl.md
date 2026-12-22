@@ -520,7 +520,7 @@ The byte ranges of the items tile `CONTENT_BYTES`. The two content sections are 
 
 `ELEMENTS` has one record per `BeginElement` command, stride 4: the canonical element ref as a `string`. The encoder numbers the records in stream order (the page stream, then the sub-list streams in `SubListId` order), and the commands name them by that index (section 6).
 
-Checks: the enumerations are defined; every string index exists; `content` ranges and `order` follow their flags; the number of links and tags does not exceed `MaxDisplayListResourcesPerKind`. The native decoder checks and accepts `LINKS`, because the core draws nothing for a `Link` command; the managed decoder reports a file with links as unsupported until it can restore a `LinkTarget`.
+Checks: the enumerations are defined; every string index exists; `content` ranges and `order` follow their flags; the number of links and tags does not exceed `MaxDisplayListResourcesPerKind`.
 
 ### 5.11 BOUNDS (kind 24)
 
@@ -645,7 +645,7 @@ A decoder checks everything of sections 2 to 6 and, in this order of preference,
 | Malformed | The bytes violate this document: bad magic, bad layout, a count, offset, length, index or range that does not fit, a non-zero reserved or unused field, a value outside its range, a non-finite number, invalid UTF-8, unbalanced scopes, an enumeration value or opcode that does not exist in the file's minor version |
 | UnsupportedVersion | The major version is not 1 |
 | Unsupported | The file is valid for its minor version but uses something this decoder does not know: an unknown required section, a non-zero field beyond the known part of a record, an enumeration value or opcode that a newer minor version defines |
-| Limit | A size computation overflows, or a count exceeds a limit of section 9.4. An array whose `count * stride + 8` is 2^63 or more is a limit error in the native decoder and malformed in the managed one; no input can hold such an array, so both reject the file |
+| Limit | A size computation overflows, or a count exceeds a limit of section 9.4 |
 | OutOfMemory | An allocation fails (native decoders allocate fallibly) |
 
 The managed decoder throws `InvalidDataException` for every class and puts the byte offset of the violating field (an absolute offset in the file) and the class in the message. The native decoder maps the classes to `PS_ERR_DECODE`, `PS_ERR_UNSUPPORTED_VERSION`, `PS_ERR_UNSUPPORTED`, `PS_ERR_LIMIT` and `PS_ERR_OUT_OF_MEMORY` and reports the section, the command index and the byte offset in `last_error`.

@@ -33,11 +33,13 @@ internal sealed class FlatOpcWriteSession
     private readonly OpcPackage _package;
     private readonly List<OpcPart> _order;
     private readonly OperationScope _scope;
+    private readonly bool _relationshipsFirst;
 
-    public FlatOpcWriteSession(OpcPackage package, List<OpcPart> order, OperationScope scope)
+    public FlatOpcWriteSession(OpcPackage package, List<OpcPart> order, bool relationshipsFirst, OperationScope scope)
     {
         _package = package;
         _order = order;
+        _relationshipsFirst = relationshipsFirst;
         _scope = scope;
     }
 
@@ -81,8 +83,13 @@ internal sealed class FlatOpcWriteSession
             foreach (OpcPart part in _order)
             {
                 checkpoint.Tick();
+                if (_relationshipsFirst && part.Relationships.Count > 0)
+                {
+                    WriteRelationshipsPart(writer, part.Name.GetRelationshipsPartName(), part.Relationships);
+                }
+
                 WritePartElement(writer, part.Name.Value, part.ContentType, part.FlatAttributes, () => part.Content.OpenRead(), knownXml: false);
-                if (part.Relationships.Count > 0)
+                if (!_relationshipsFirst && part.Relationships.Count > 0)
                 {
                     WriteRelationshipsPart(writer, part.Name.GetRelationshipsPartName(), part.Relationships);
                 }

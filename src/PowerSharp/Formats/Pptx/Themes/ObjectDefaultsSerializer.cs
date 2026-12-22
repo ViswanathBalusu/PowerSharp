@@ -136,8 +136,11 @@ internal static class ObjectDefaultsSerializer
         foreach ((_, ParagraphProperties level) in Levels(list))
         {
             _ = emitter.Plan(level);
-            _ = emitter.Plan(level.DefaultRunProperties);
-            RunPropertiesWriter.RegisterNamespaces(namespaces, level.DefaultRunProperties);
+            if (level.DefaultRunPropertiesOrNull is { } run)
+            {
+                _ = emitter.Plan(run);
+                RunPropertiesWriter.RegisterNamespaces(namespaces, run);
+            }
         }
 
         if (style is not null)

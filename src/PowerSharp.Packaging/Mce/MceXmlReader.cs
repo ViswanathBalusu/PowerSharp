@@ -185,15 +185,20 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
             switch (_inner.NodeType)
             {
                 case XmlNodeType.Element:
-                    EnterElement();
+                    bool suspended = EnterExtensionScope();
+                    EnterElement(suspended);
                     _popPending = _inner.IsEmptyElement;
-                    if (TakeAlternateContent() || !PresentElement())
+                    if ((!suspended && TakeAlternateContent()) || !PresentElement(suspended))
                     {
                         ResetAttributeView();
                         continue;
                     }
 
-                    CheckUnknownContent();
+                    if (!suspended)
+                    {
+                        CheckUnknownContent();
+                    }
+
                     break;
                 case XmlNodeType.EndElement:
                     _popPending = true;
@@ -441,7 +446,7 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
     }
 
     // Opens the context of the element the wrapped reader has just read (spec 06 section 6.7 step 1).
-    private void EnterElement()
+    private void EnterElement(bool suspended)
     {
         int depth = _contexts.Depth + 1;
         if (depth > _maxDepth)
@@ -461,7 +466,7 @@ public sealed partial class MceXmlReader : XmlReader, IXmlLineInfo
         {
             _inner.MoveToAttribute(i);
             string namespaceUri = _inner.NamespaceURI;
-            if (MceNamespace.IsMce(namespaceUri))
+            if (!suspended && MceNamespace.IsMce(namespaceUri))
             {
                 Hide(i);
                 switch (_inner.LocalName)

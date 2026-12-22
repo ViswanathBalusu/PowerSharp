@@ -7,7 +7,7 @@ namespace PowerSharp.Formatting;
 
 /// <summary>
 /// How a picture fill is laid out in its box (FR-FMT-050): <see cref="StretchMode"/> (<c>a:stretch</c>) or <see cref="TileMode"/> (<c>a:tile</c>).
-/// A <see langword="null"/> mode on a <see cref="PictureFill"/> means neither element was declared and the fill renders as a stretch with zero insets.
+/// A <see langword="null"/> mode on a <see cref="PictureFill"/> means neither element was declared and the fill renders like <see cref="TileMode.Default"/>, as in PowerPoint.
 /// </summary>
 [ModelHierarchy]
 public abstract record PictureFillMode

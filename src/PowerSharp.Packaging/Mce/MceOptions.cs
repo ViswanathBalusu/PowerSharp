@@ -42,4 +42,14 @@ public sealed record MceOptions
     /// only: the document asked that its content not be read without that understanding.
     /// </summary>
     public bool TreatMustUnderstandAsIgnorable { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether every <c>extLst</c> element in an understood namespace is an application-defined extension element
+    /// (ECMA-376-3, 5th edition, December 2015, clause 8; ECMA-376-1, 5th edition, December 2016, clause 10 names <c>extLst</c> as one): markup
+    /// compatibility is suspended for its attributes and all its content (ECMA-376-3 clauses 9.2 to 9.4), which the processed view shows as they are
+    /// in the input. Nothing there is ignored, unwrapped or selected, <c>mc:MustUnderstand</c> is not examined and unknown namespaces are not reported
+    /// with PS0653. A format reader that understands the content of an extension may process it on its own (the note of clause 8). The default is
+    /// <see langword="false"/>.
+    /// </summary>
+    public bool ExtensionListsAreApplicationDefined { get; init; }
 }

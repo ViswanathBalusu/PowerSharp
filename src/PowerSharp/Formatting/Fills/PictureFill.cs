@@ -14,7 +14,7 @@ namespace PowerSharp.Formatting;
 /// <remarks>
 /// <para>
 /// Declared members that the file leaves out stay <see langword="null"/>: a <see langword="null"/> <see cref="SourceRect"/> is an uncropped image,
-/// a <see langword="null"/> <see cref="Mode"/> renders as a stretch with zero insets, a <see langword="null"/> <see cref="Dpi"/> falls back to the image
+/// a <see langword="null"/> <see cref="Mode"/> renders as tiles of the natural size, as PowerPoint does, a <see langword="null"/> <see cref="Dpi"/> falls back to the image
 /// metadata, and a <see langword="null"/> <see cref="RotateWithShape"/> resolves to true.
 /// </para>
 /// </remarks>

@@ -24,7 +24,7 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// <param name="prefix">The prefix of the DrawingML namespace.</param>
 /// <param name="elementName">The local name of the element to write, <c>defRPr</c>.</param>
 /// <param name="source">The default run properties of the paragraph property set.</param>
-/// <returns><see langword="true"/> when the element was written; <see langword="false"/> when the properties declare nothing and have nothing preserved, so that no element was written.</returns>
+/// <returns><see langword="true"/> when the element was written; <see langword="false"/> when the properties declare nothing, have nothing preserved and were not in the file, so that no element was written.</returns>
 internal delegate bool RunPropertiesElementWriter(PptxXmlWriter writer, PreservedXmlEmitter? emitter, string prefix, string elementName, RunProperties source);
 
 /// <summary>
@@ -118,7 +118,8 @@ internal static class ParagraphPropertiesWriter
         if (defaultRunProperties is not null)
         {
             gaps.BeforeChild();
-            if (defaultRunProperties(writer, emitter, prefix, "defRPr", source.DefaultRunProperties))
+            // Without the object nothing was declared and no element was in the file; reading the getter would create it.
+            if (source.DefaultRunPropertiesOrNull is { } run && defaultRunProperties(writer, emitter, prefix, "defRPr", run))
             {
                 gaps.ChildWritten();
             }

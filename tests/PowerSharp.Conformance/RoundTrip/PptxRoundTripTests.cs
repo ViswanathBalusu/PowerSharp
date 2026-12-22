@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Conformance.Pptx;
 using PowerSharp.Testing;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 
@@ -31,7 +32,7 @@ public sealed class PptxRoundTripTests
     [Timeout(60_000, CooperativeCancellation = true)]
     public void LoadAndSave_FileOfTheCorpus_ChangesNothing(string id)
     {
-        RoundTripReport report = new RoundTripHarness(s_pptx).RunIds([id]);
+        RoundTripReport report = new RoundTripHarness(s_pptx, PptxNormalizations.Profile).RunIds([id]);
         var known = KnownIssueList.Load(CorpusApi.Default.RepositoryRoot);
         IReadOnlyList<KnownIssue> expired = known.Expired("roundtrip-pptx");
         Assert.IsEmpty(expired, "Expired known issues: " + string.Join(", ", expired.Select(static i => i.Id + " " + i.Issue)));

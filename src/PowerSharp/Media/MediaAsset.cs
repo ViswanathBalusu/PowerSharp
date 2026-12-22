@@ -59,6 +59,12 @@ public sealed class MediaAsset : ModelNode
     /// <summary>Gets the file extension without the dot, or <see langword="null"/> when none is known.</summary>
     public string? FileExtension { get; }
 
+    /// <summary>Gets the presentation whose <see cref="PowerSharp.Presentation.Media"/> made the asset.</summary>
+    internal Presentation Home => _home;
+
+    /// <summary>Gets or sets the duration that a probe of the bytes found, or <see langword="null"/> when it is not known.</summary>
+    internal TimeSpan? Duration { get; set; }
+
     /// <summary>Gets a value indicating whether the asset is a part of the loaded file.</summary>
     internal bool IsFromPackage => _part is not null;
 
