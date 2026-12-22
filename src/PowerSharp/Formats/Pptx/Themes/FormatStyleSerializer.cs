@@ -7,6 +7,7 @@ using System.IO;
 using System.Security;
 using System.Text;
 using System.Xml;
+using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -72,7 +73,7 @@ internal static class FormatStyleSerializer
                 var host = new ReadHost(targets);
                 entry = list switch
                 {
-                    FormatStyleList.Line => ReadLine(context, reader),
+                    FormatStyleList.Line => ReadLine(context, reader, host),
                     FormatStyleList.Effect => ReadEffect(context, reader, recorder, node, host),
                     _ => ReadFill(context, reader, host),
                 };
@@ -117,7 +118,7 @@ internal static class FormatStyleSerializer
                     _ = FillWriter.Write(writer, fill, host, FillDetails(previous, fill), DrawingColorWriter.DefaultPrefix);
                     break;
                 case LineProperties line:
-                    _ = LineWriter.Write(writer, line, previous?.Line, DrawingColorWriter.DefaultPrefix);
+                    _ = LineWriter.Write(writer, line, previous?.Line, DrawingColorWriter.DefaultPrefix, blipHost: host);
                     break;
                 default:
                     WriteEffectStyle(writer, emitter, (EffectStyle)value, previous, unknown, host);
@@ -131,6 +132,54 @@ internal static class FormatStyleSerializer
         PreservedPayload entry = Record(scope, stream.ToArray());
         host.Commit();
         return entry;
+    }
+
+    // Whether replacing the old markup by the new one loses branches of mc:AlternateContent blocks that nothing read (PS2112).
+    internal static bool LosesBranches(PreservedPayload old, PreservedPayload replacement)
+    {
+        return CountBlocksWithUnusedBranches(old) > CountBlocksWithUnusedBranches(replacement);
+    }
+
+    private static int CountBlocksWithUnusedBranches(PreservedPayload payload)
+    {
+        if (!payload.Text!.Contains("AlternateContent", StringComparison.Ordinal))
+        {
+            return 0;
+        }
+
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
+        using var reader = XmlReader.Create(new StringReader(Wrap(payload)), settings);
+        var branches = new Stack<int>();
+        int blocks = 0;
+        try
+        {
+            while (reader.Read())
+            {
+                if (!string.Equals(reader.NamespaceURI, PptxNames.MarkupCompatibility, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                if (reader.NodeType == XmlNodeType.Element && reader.LocalName is "AlternateContent" && !reader.IsEmptyElement)
+                {
+                    branches.Push(0);
+                }
+                else if (reader.NodeType == XmlNodeType.Element && reader.LocalName is "Choice" or "Fallback" && branches.Count > 0)
+                {
+                    branches.Push(branches.Pop() + 1);
+                }
+                else if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName is "AlternateContent" && branches.Count > 0 && branches.Pop() > 1)
+                {
+                    blocks++;
+                }
+            }
+        }
+        catch (XmlException)
+        {
+            return blocks;
+        }
+
+        return blocks;
     }
 
     private static OperationScope NewScope()
@@ -154,9 +203,9 @@ internal static class FormatStyleSerializer
         return read.Fill is null ? null : new FormatStyleEntry(read.Fill) { Fill = read.Details };
     }
 
-    private static FormatStyleEntry ReadLine(PptxReadContext context, PptxPartReader reader)
+    private static FormatStyleEntry ReadLine(PptxReadContext context, PptxPartReader reader, IBlipReadHost host)
     {
-        (LineProperties line, LineReadDetails details) = LineReader.Read(context, reader);
+        (LineProperties line, LineReadDetails details) = LineReader.Read(context, reader, host);
         return new FormatStyleEntry(line) { Line = details };
     }
 
@@ -183,13 +232,13 @@ internal static class FormatStyleSerializer
                 }
                 else if (style.Scene is null && ThreeDReader.IsScene3D(reader))
                 {
-                    (Scene3D scene, ThreeDReadDetails details) = ThreeDReader.ReadScene(context, reader);
+                    (Scene3D scene, ThreeDReadDetails details) = ThreeDReader.ReadScene(context, reader, host);
                     style = style with { Scene = scene };
                     entry = entry with { Scene = details };
                 }
                 else if (style.Shape3D is null && ThreeDReader.IsShape3D(reader))
                 {
-                    (Shape3D shape, ThreeDReadDetails details) = ThreeDReader.ReadShape(context, reader);
+                    (Shape3D shape, ThreeDReadDetails details) = ThreeDReader.ReadShape(context, reader, host);
                     style = style with { Shape3D = shape };
                     entry = entry with { Shape3D = details };
                 }
@@ -264,8 +313,8 @@ internal static class FormatStyleSerializer
             _ = EffectListWriter.Write(writer, style.Effects as EffectList ?? EffectList.Empty, host, previous?.Effects, DrawingColorWriter.DefaultPrefix);
         }
 
-        _ = ThreeDWriter.WriteScene(writer, style.Scene, previous?.Scene, DrawingColorWriter.DefaultPrefix);
-        _ = ThreeDWriter.WriteShape(writer, style.Shape3D, previous?.Shape3D, DrawingColorWriter.DefaultPrefix);
+        _ = ThreeDWriter.WriteScene(writer, style.Scene, previous?.Scene, DrawingColorWriter.DefaultPrefix, host);
+        _ = ThreeDWriter.WriteShape(writer, style.Shape3D, previous?.Shape3D, DrawingColorWriter.DefaultPrefix, host);
         foreach (PreservedPayload element in unknown)
         {
             if (element.Kind != PreservedKind.Attribute)
@@ -278,7 +327,7 @@ internal static class FormatStyleSerializer
     }
 
     // Takes the entry out of the written fragment as the reader of a theme part does, with its declarations and relationship references.
-    private static PreservedPayload Record(OperationScope scope, byte[] xml)
+    internal static PreservedPayload Record(OperationScope scope, byte[] xml)
     {
         var context = new PptxReadContext(scope);
         using PptxPartReader reader = context.OpenStream(new MemoryStream(xml), PartName, ownsStream: true);
@@ -292,7 +341,7 @@ internal static class FormatStyleSerializer
     }
 
     // Moves to the element inside the root.
-    private static bool MoveToEntry(PptxPartReader reader)
+    internal static bool MoveToEntry(PptxPartReader reader)
     {
         int elements = 0;
         while (elements < 2 && reader.Read())
@@ -307,7 +356,7 @@ internal static class FormatStyleSerializer
     }
 
     // The wrapper declares the prefixes that the element takes from outside.
-    private static string Wrap(PreservedPayload payload)
+    internal static string Wrap(PreservedPayload payload)
     {
         var builder = new StringBuilder(payload.Text!.Length + 256);
         builder.Append('<').Append(RootName);
@@ -327,7 +376,7 @@ internal static class FormatStyleSerializer
     }
 
     // The relationships of the theme part, by what the load recorded about their targets.
-    private sealed class ReadHost(ThemeTargetSet? targets) : IBlipReadHost
+    internal sealed class ReadHost(ThemeTargetSet? targets) : IBlipReadHost
     {
         public Relationship? GetRelationship(string id)
         {
@@ -355,15 +404,15 @@ internal static class FormatStyleSerializer
     }
 
     // Gives the relationships of a new entry identifiers: the one that the scheme has for the same target, or a new one with its target.
-    private sealed class WriteHost : IBlipWriteHost
+    internal sealed class WriteHost : IBlipWriteHost
     {
-        private readonly FormatScheme _scheme;
+        private readonly ModelNode _scheme;
         private readonly ThemeTargetSet? _set;
         private readonly Dictionary<string, ThemeRelationshipTarget> _added = new(StringComparer.Ordinal);
         private readonly Presentation? _presentation;
         private HashSet<string>? _used;
 
-        public WriteHost(FormatScheme scheme)
+        public WriteHost(ModelNode scheme)
         {
             _scheme = scheme;
             _ = ThemeRelationshipTargets.TryGet(scheme, out _set);
@@ -445,12 +494,13 @@ internal static class FormatStyleSerializer
 
         private string Add(ThemeRelationshipTarget target)
         {
-            _used ??= _scheme.Parent is Theme theme ? ThemeRelationshipReferences.Of(theme) : [];
+            // The references of a theme include the object defaults that are being written here, so those only avoid the targets.
+            _used ??= _scheme is FormatScheme && _scheme.Parent is Theme theme ? ThemeRelationshipReferences.Of(theme) : [];
             int number = 1;
             string id;
             do
             {
-                id = "rIdS" + (number++).ToString(CultureInfo.InvariantCulture);
+                id = (_scheme is FormatScheme ? "rIdS" : "rIdD") + (number++).ToString(CultureInfo.InvariantCulture);
             }
             while (_used.Contains(id) || _added.ContainsKey(id) || (_set?.Targets.ContainsKey(id) ?? false));
 

@@ -18,9 +18,8 @@ namespace PowerSharp.Smoke.Scenarios.Steps;
 /// them.
 /// </summary>
 /// <remarks>
-/// Until <see cref="Presentation.Create"/> gives a new presentation its master, layout and theme (E07), the first save refuses it with an
-/// <see cref="InvalidOperationException"/>. The step then prints <c>SMOKE pptx SKIP</c> with the reason and passes, so that the smoke job keeps
-/// checking the other steps; once the first save works, every later failure fails the step.
+/// Until the writer can translate to Strict markup (T21.07.01), saving the Strict variant throws a <see cref="FeatureNotSupportedException"/>. The step then prints
+/// <c>SMOKE pptx strict SKIP</c> with the reason and goes on with the other variants; every other failure fails the step.
 /// </remarks>
 internal static class PptxSteps
 {
@@ -52,19 +51,18 @@ internal static class PptxSteps
             new("flat", "smoke-flat.xml", null, ExpectedMarkup.Flat),
         ];
 
-        for (int i = 0; i < variants.Length; i++)
+        foreach (Variant variant in variants)
         {
-            Variant variant = variants[i];
             string created = Path.Combine(host.TemporaryDirectory, variant.FileName);
             string edited = Path.Combine(host.TemporaryDirectory, "edited-" + variant.FileName);
             try
             {
                 SaveNew(variant, created);
             }
-            catch (InvalidOperationException exception) when (i == 0)
+            catch (FeatureNotSupportedException exception) when (variant.Markup == ExpectedMarkup.Strict)
             {
-                host.WriteLine("SMOKE pptx SKIP " + exception.Message);
-                return;
+                host.WriteLine("SMOKE pptx strict SKIP " + exception.Message);
+                continue;
             }
 
             CheckMarkup(variant, created);

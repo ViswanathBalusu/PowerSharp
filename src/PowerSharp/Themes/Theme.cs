@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.IO;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -149,6 +150,71 @@ public sealed class Theme : ModelNode
         copy._customColors.CopyFrom(_customColors);
         ThemeCloning.CopyPreserved(this, copy);
         return copy;
+    }
+
+    /// <summary>
+    /// Loads a theme from a <c>.thmx</c> package, a theme XML document, or a presentation or template package, whose first slide master gives the
+    /// theme (FR-THM-160). The input is untrusted and read with the secure readers.
+    /// </summary>
+    /// <param name="stream">The input; it is read to its end and stays open.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>A theme that has no owner.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="UnsupportedFormatException">The input is none of these.</exception>
+    /// <exception cref="CorruptDocumentException">The input is damaged.</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit was exceeded.</exception>
+    public static Theme Load(Stream stream, ThemeLoadOptions? options = null)
+    {
+        return ThemeFile.Load(stream, options ?? ThemeLoadOptions.Default);
+    }
+
+    /// <summary>Saves the theme as a <c>.thmx</c> package: a theme manager part and the theme part, without a thumbnail (FR-THM-161, SR-THM-051).</summary>
+    /// <param name="stream">The output; it stays open.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    public void Save(Stream stream)
+    {
+        ThemeFile.Save(this, stream);
+    }
+
+    /// <summary>
+    /// Copies the colors of <paramref name="variant"/> into <see cref="Colors"/> and, when the variant has a color map and the theme belongs to a
+    /// slide, notes or handout master, sets the color map of that master (FR-THM-084). It is one change of the presentation.
+    /// </summary>
+    /// <param name="variant">The variant, normally one of <see cref="ExtraColorSchemes"/>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="variant"/> is <see langword="null"/>.</exception>
+    public void ApplyColorVariant(ExtraColorScheme variant)
+    {
+        ArgumentNullException.ThrowIfNull(variant);
+        using var batch = ChangeBatch.Begin(Parent ?? this);
+        _colors.CopyFrom(variant.Colors);
+        if (variant.Map is not { } map)
+        {
+            return;
+        }
+
+        switch (Parent)
+        {
+            case SlideMaster master:
+                master.ColorMap = map;
+                break;
+            case NotesMaster notes:
+                notes.ColorMap = map;
+                break;
+            case HandoutMaster handout:
+                handout.ColorMap = map;
+                break;
+            default:
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Measures the contrast of the text and accent colors of the theme and of its color variants, and how far apart the accents are (FR-THM-181, FR-THM-182).
+    /// </summary>
+    /// <returns>The measured values; the theme does not change.</returns>
+    public ThemeAccessibilityReport CheckAccessibility()
+    {
+        return new ThemeAccessibilityReport(this);
     }
 
     /// <summary>Sets the family a reader of a file read, without clearing it or recording a change; the readers call it after the other components.</summary>

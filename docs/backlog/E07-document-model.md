@@ -780,7 +780,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.12.01 — Author the default master and layouts
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: L
 - Depends on: S08.07
 - Spec: FR-DOM-320, FR-DOM-321
@@ -790,7 +790,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.12.02 — Presentation.Create from resources and templates
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T07.12.01, S21.04
 - Spec: FR-DOM-320, FR-DOM-322, FR-DOM-323
@@ -1823,7 +1823,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.29.03 — Diagnostics of edits on created presentations
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: T07.29.01
 - Spec: FR-DOM-168, FR-DOM-263

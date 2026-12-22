@@ -152,9 +152,9 @@ internal static class ThemePartWriter
             PlanFormatScheme(theme.Formats);
             ObjectDefaults defaults = theme.ObjectDefaults;
             Plan(defaults);
-            PlanEntry(defaults.Shape);
-            PlanEntry(defaults.Line);
-            PlanEntry(defaults.Text);
+            PlanEntry(defaults.Shape?.ToPayload("spDef"));
+            PlanEntry(defaults.Line?.ToPayload("lnDef"));
+            PlanEntry(defaults.Text?.ToPayload("txDef"));
             foreach (ExtraColorScheme variant in theme.ExtraColorSchemes)
             {
                 Plan(variant);
@@ -358,11 +358,11 @@ internal static class ThemePartWriter
             _writer.StartElement(PrefixA, "objectDefaults");
             WriteAttributes(defaults);
             WriteGaps(defaults, ThemePartReader.SlotShapeDefault, ThemePartReader.SlotShapeDefault + 1);
-            WriteEntry(defaults.Shape);
+            WriteEntry(defaults.Shape?.ToPayload("spDef"));
             WriteGaps(defaults, ThemePartReader.SlotLineDefault, ThemePartReader.SlotLineDefault + 1);
-            WriteEntry(defaults.Line);
+            WriteEntry(defaults.Line?.ToPayload("lnDef"));
             WriteGaps(defaults, ThemePartReader.SlotTextDefault, ThemePartReader.SlotTextDefault + 1);
-            WriteEntry(defaults.Text);
+            WriteEntry(defaults.Text?.ToPayload("txDef"));
             WriteGaps(defaults, ThemePartReader.SlotObjectDefaultsExtensions, ThemePartReader.SlotObjectDefaultsExtensions + 1);
             WriteExtensions(defaults, "objectDefaults");
             WriteGaps(defaults, ThemePartReader.SlotObjectDefaultsExtensions + 1, int.MaxValue);

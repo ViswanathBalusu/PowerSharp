@@ -291,9 +291,10 @@ public sealed class ThemeComponentsTests
     {
         var defaults = new ObjectDefaults();
         const string ShapeText = "<a:spDef xmlns:a=\"" + A + "\"><a:spPr><a:xfrm><a:off x=\"1\" y=\"2\"/><a:ext cx=\"3\" cy=\"4\"/></a:xfrm></a:spPr></a:spDef>";
-        PreservedPayload shape = Entry("spDef", ShapeText);
-        PreservedPayload line = Entry("lnDef", "<a:lnDef xmlns:a=\"" + A + "\"/>");
-        PreservedPayload text = Entry("txDef", "<a:txDef xmlns:a=\"" + A + "\"/>");
+        PreservedPayload payload = Entry("spDef", ShapeText);
+        var shape = ShapeDefaults.FromPayload(payload);
+        var line = new ShapeDefaults();
+        var text = new ShapeDefaults();
 
         defaults.Shape = shape;
         defaults.Line = line;
@@ -302,43 +303,44 @@ public sealed class ThemeComponentsTests
         Assert.AreSame(shape, defaults.Shape);
         Assert.AreSame(line, defaults.Line);
         Assert.AreSame(text, defaults.Text);
-        Assert.AreEqual(ShapeText, defaults.Shape.Text);
+        Assert.AreSame(payload, defaults.Shape.ToPayload("spDef"));
+        Assert.AreEqual("lnDef", defaults.Line.ToPayload("lnDef").LocalName);
 
         defaults.Line = null;
         Assert.IsNull(defaults.Line);
+        Assert.IsNull(line.Parent);
         Assert.AreSame(shape, defaults.Shape);
     }
 
     [TestMethod]
-    public void ObjectDefaults_RejectAPayloadOfTheWrongKindNameOrNamespace()
+    public void ObjectDefaults_RejectADefaultThatAnotherNodeOwnsAndPayloadsThatAreNoDefault()
     {
+        var owner = new ObjectDefaults { Shape = new ShapeDefaults() };
         var defaults = new ObjectDefaults();
-        PreservedPayload line = Entry("lnDef", "<a:lnDef xmlns:a=\"" + A + "\"/>");
         var foreign = PreservedPayload.CreateXml(
             PreservedFormat.Ooxml, PreservedKind.Element, PreservedAnchor.PartLevel, Ns, "spDef", "<x:spDef xmlns:x=\"" + Ns + "\"/>", "x");
         var record = PreservedPayload.CreateRecord(PreservedAnchor.PartLevel, "spDef", [1]);
 
-        Assert.ThrowsExactly<ArgumentException>(() => defaults.Shape = line);
-        Assert.ThrowsExactly<ArgumentException>(() => defaults.Text = line);
-        Assert.ThrowsExactly<ArgumentException>(() => defaults.Shape = foreign);
-        Assert.ThrowsExactly<ArgumentException>(() => defaults.Shape = record);
+        Assert.ThrowsExactly<InvalidOperationException>(() => defaults.Shape = owner.Shape);
+        Assert.ThrowsExactly<ArgumentException>(() => ShapeDefaults.FromPayload(foreign));
+        Assert.ThrowsExactly<ArgumentException>(() => ShapeDefaults.FromPayload(record));
         Assert.IsNull(defaults.Shape);
-        Assert.IsNull(defaults.Text);
     }
 
     [TestMethod]
     public void ObjectDefaults_Clone_IsDetachedAndKeepsDefaultsAndPreservedContent()
     {
         var original = new ObjectDefaults();
-        PreservedPayload shape = Entry("spDef", "<a:spDef xmlns:a=\"" + A + "\"/>");
-        original.Shape = shape;
+        PreservedPayload payload = Entry("spDef", "<a:spDef xmlns:a=\"" + A + "\"/>");
+        original.Shape = ShapeDefaults.FromPayload(payload);
         original.Preserved.Add(Element("defaultsExt"));
 
         ObjectDefaults copy = original.Clone();
-        copy.Text = Entry("txDef", "<a:txDef xmlns:a=\"" + A + "\"/>");
+        copy.Text = new ShapeDefaults();
 
         Assert.IsNull(copy.Parent);
-        Assert.AreSame(shape, copy.Shape);
+        Assert.AreNotSame(original.Shape, copy.Shape);
+        Assert.AreSame(payload, copy.Shape!.ToPayload("spDef"));
         Assert.IsNull(original.Text);
         Assert.HasCount(1, copy.Preserved);
         Assert.AreEqual("defaultsExt", copy.Preserved[0].LocalName);
@@ -596,7 +598,7 @@ public sealed class ThemeComponentsTests
             ("format scheme name", t => t.Formats.Name = "Formats"),
             ("fill style", t => t.Formats.AddEntry(FormatStyleList.Fill, Entry("noFill", "<a:noFill xmlns:a=\"" + A + "\"/>"))),
             ("line style", t => t.Formats.SetEntry(FormatStyleList.Line, 0, Entry("ln", "<a:ln xmlns:a=\"" + A + "\"/>"))),
-            ("object default", t => t.ObjectDefaults.Shape = Entry("spDef", "<a:spDef xmlns:a=\"" + A + "\"/>")),
+            ("object default", t => t.ObjectDefaults.Shape = ShapeDefaults.FromPayload(Entry("spDef", "<a:spDef xmlns:a=\"" + A + "\"/>"))),
             ("extra scheme added", t => t.ExtraColorSchemes.Add(new ColorScheme { Name = "V" })),
             ("custom color", t => t.CustomColors.Add(new CustomColor("c", ColorSpec.FromSrgb(1, 2, 3)))),
         };
@@ -761,7 +763,7 @@ public sealed class ThemeComponentsTests
         original.Fonts.Major.Latin = new ThemeFont("Head", "020B0604020202020204", 34, 0);
         original.Fonts.Minor.SetScriptFont("Jpan", "Gothic");
         original.Formats.SetEntry(FormatStyleList.Fill, 0, Entry("noFill", "<a:noFill xmlns:a=\"" + A + "\"/>"));
-        original.ObjectDefaults.Shape = Entry("spDef", "<a:spDef xmlns:a=\"" + A + "\"/>");
+        original.ObjectDefaults.Shape = ShapeDefaults.FromPayload(Entry("spDef", "<a:spDef xmlns:a=\"" + A + "\"/>"));
         ExtraColorScheme variant = original.ExtraColorSchemes.Add(new ColorScheme { Name = "Dark" });
         variant.Preserved.Add(Element("clrMap"));
         original.CustomColors.Add(new CustomColor("Brand", ColorSpec.FromSrgb(0xAB, 0xCD, 0xEF)));
@@ -777,7 +779,7 @@ public sealed class ThemeComponentsTests
         Assert.AreEqual(original.Fonts.Major.Latin, copy.Fonts.Major.Latin);
         Assert.AreEqual("Gothic", copy.Fonts.Minor.GetScriptFont("Jpan"));
         Assert.AreEqual("noFill", copy.Formats.Entries(FormatStyleList.Fill)[0].LocalName);
-        Assert.AreEqual("spDef", copy.ObjectDefaults.Shape!.LocalName);
+        Assert.AreEqual("spDef", copy.ObjectDefaults.Shape!.ToPayload("spDef").LocalName);
         Assert.HasCount(1, copy.ExtraColorSchemes);
         Assert.AreEqual("Dark", copy.ExtraColorSchemes[0].Name);
         Assert.AreNotSame(variant, copy.ExtraColorSchemes[0]);

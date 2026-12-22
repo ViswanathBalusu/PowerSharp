@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The default theme, written by hand for PowerSharp (FR-THM-180); the design is described in docs/design/default-theme.md. This file is the only place that holds its colors, fonts and formats. -->
+<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="PowerSharp">
+  <a:themeElements>
+    <a:clrScheme name="PowerSharp Light">
+      <a:dk1><a:srgbClr val="1C2230"/></a:dk1>
+      <a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>
+      <a:dk2><a:srgbClr val="2F4266"/></a:dk2>
+      <a:lt2><a:srgbClr val="EEF1F6"/></a:lt2>
+      <a:accent1><a:srgbClr val="2D5BB0"/></a:accent1>
+      <a:accent2><a:srgbClr val="B4531F"/></a:accent2>
+      <a:accent3><a:srgbClr val="1E7F70"/></a:accent3>
+      <a:accent4><a:srgbClr val="7B4BA6"/></a:accent4>
+      <a:accent5><a:srgbClr val="8C6D0F"/></a:accent5>
+      <a:accent6><a:srgbClr val="B2355F"/></a:accent6>
+      <a:hlink><a:srgbClr val="2456B8"/></a:hlink>
+      <a:folHlink><a:srgbClr val="6B4A94"/></a:folHlink>
+    </a:clrScheme>
+    <a:fontScheme name="PowerSharp">
+      <a:majorFont>
+        <a:latin typeface="Arial"/>
+        <a:ea typeface=""/>
+        <a:cs typeface=""/>
+        <a:font script="Jpan" typeface="Meiryo"/>
+        <a:font script="Hang" typeface="Malgun Gothic"/>
+        <a:font script="Hans" typeface="Microsoft YaHei"/>
+        <a:font script="Hant" typeface="Microsoft JhengHei"/>
+        <a:font script="Arab" typeface="Arial"/>
+        <a:font script="Hebr" typeface="Arial"/>
+        <a:font script="Thai" typeface="Leelawadee UI"/>
+        <a:font script="Deva" typeface="Nirmala UI"/>
+        <a:font script="Beng" typeface="Nirmala UI"/>
+        <a:font script="Taml" typeface="Nirmala UI"/>
+        <a:font script="Telu" typeface="Nirmala UI"/>
+      </a:majorFont>
+      <a:minorFont>
+        <a:latin typeface="Arial"/>
+        <a:ea typeface=""/>
+        <a:cs typeface=""/>
+        <a:font script="Jpan" typeface="Meiryo"/>
+        <a:font script="Hang" typeface="Malgun Gothic"/>
+        <a:font script="Hans" typeface="Microsoft YaHei"/>
+        <a:font script="Hant" typeface="Microsoft JhengHei"/>
+        <a:font script="Arab" typeface="Arial"/>
+        <a:font script="Hebr" typeface="Arial"/>
+        <a:font script="Thai" typeface="Leelawadee UI"/>
+        <a:font script="Deva" typeface="Nirmala UI"/>
+        <a:font script="Beng" typeface="Nirmala UI"/>
+        <a:font script="Taml" typeface="Nirmala UI"/>
+        <a:font script="Telu" typeface="Nirmala UI"/>
+      </a:minorFont>
+    </a:fontScheme>
+    <a:fmtScheme name="PowerSharp">
+      <a:fillStyleLst>
+        <a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
+        <a:gradFill rotWithShape="1">
+          <a:gsLst>
+            <a:gs pos="0"><a:schemeClr val="phClr"><a:lumMod val="92000"/><a:lumOff val="8000"/></a:schemeClr></a:gs>
+            <a:gs pos="100000"><a:schemeClr val="phClr"/></a:gs>
+          </a:gsLst>
+          <a:lin ang="5400000" scaled="0"/>
+        </a:gradFill>
+        <a:gradFill rotWithShape="1">
+          <a:gsLst>
+            <a:gs pos="0"><a:schemeClr val="phClr"/></a:gs>
+            <a:gs pos="100000"><a:schemeClr val="phClr"><a:lumMod val="78000"/></a:schemeClr></a:gs>
+          </a:gsLst>
+          <a:lin ang="2700000" scaled="0"/>
+        </a:gradFill>
+      </a:fillStyleLst>
+      <a:lnStyleLst>
+        <a:ln w="8890" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/><a:round/></a:ln>
+        <a:ln w="15875" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/><a:round/></a:ln>
+        <a:ln w="28575" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/><a:round/></a:ln>
+      </a:lnStyleLst>
+      <a:effectStyleLst>
+        <a:effectStyle><a:effectLst/></a:effectStyle>
+        <a:effectStyle>
+          <a:effectLst>
+            <a:outerShdw blurRad="50800" dist="12700" dir="5400000" algn="t" rotWithShape="0"><a:schemeClr val="phClr"><a:lumMod val="35000"/><a:alpha val="22000"/></a:schemeClr></a:outerShdw>
+          </a:effectLst>
+        </a:effectStyle>
+        <a:effectStyle>
+          <a:effectLst>
+            <a:outerShdw blurRad="127000" dist="38100" dir="5400000" algn="t" rotWithShape="0"><a:schemeClr val="phClr"><a:lumMod val="35000"/><a:alpha val="34000"/></a:schemeClr></a:outerShdw>
+          </a:effectLst>
+        </a:effectStyle>
+      </a:effectStyleLst>
+      <a:bgFillStyleLst>
+        <a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
+        <a:gradFill rotWithShape="1">
+          <a:gsLst>
+            <a:gs pos="0"><a:schemeClr val="phClr"/></a:gs>
+            <a:gs pos="100000"><a:schemeClr val="phClr"><a:lumMod val="96000"/></a:schemeClr></a:gs>
+          </a:gsLst>
+          <a:lin ang="5400000" scaled="0"/>
+        </a:gradFill>
+        <a:gradFill rotWithShape="1">
+          <a:gsLst>
+            <a:gs pos="0"><a:schemeClr val="phClr"/></a:gs>
+            <a:gs pos="100000"><a:schemeClr val="phClr"><a:lumMod val="86000"/></a:schemeClr></a:gs>
+          </a:gsLst>
+          <a:lin ang="2700000" scaled="0"/>
+        </a:gradFill>
+      </a:bgFillStyleLst>
+    </a:fmtScheme>
+  </a:themeElements>
+  <a:objectDefaults/>
+  <a:extraClrSchemeLst>
+    <a:extraClrScheme>
+      <a:clrScheme name="PowerSharp Dark">
+        <a:dk1><a:srgbClr val="12161F"/></a:dk1>
+        <a:lt1><a:srgbClr val="F5F7FA"/></a:lt1>
+        <a:dk2><a:srgbClr val="223049"/></a:dk2>
+        <a:lt2><a:srgbClr val="D5DCE8"/></a:lt2>
+        <a:accent1><a:srgbClr val="7FA8F0"/></a:accent1>
+        <a:accent2><a:srgbClr val="EE9462"/></a:accent2>
+        <a:accent3><a:srgbClr val="55BFA9"/></a:accent3>
+        <a:accent4><a:srgbClr val="BC93E6"/></a:accent4>
+        <a:accent5><a:srgbClr val="D9B648"/></a:accent5>
+        <a:accent6><a:srgbClr val="F0809F"/></a:accent6>
+        <a:hlink><a:srgbClr val="9CBDF7"/></a:hlink>
+        <a:folHlink><a:srgbClr val="CDB1EE"/></a:folHlink>
+      </a:clrScheme>
+      <a:clrMap bg1="dk1" tx1="lt1" bg2="dk2" tx2="lt2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>
+    </a:extraClrScheme>
+  </a:extraClrSchemeLst>
+</a:theme>

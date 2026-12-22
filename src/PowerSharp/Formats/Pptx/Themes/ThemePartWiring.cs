@@ -128,7 +128,7 @@ internal sealed class MasterThemePlan
 /// <b>Reading.</b> <see cref="Read"/> reads the theme part of each master with <see cref="ThemePartReader"/> and gives it to the master (<c>SlideMaster.Theme</c> and the
 /// like store a copy that the master owns). A theme part that two masters relate to is read once for each of them, so each owns an independent theme, and the second and
 /// later masters report <c>PS0810</c> (information) once for the part. A master without a theme part, and one whose part is not well-formed (<c>PS2103</c>) or has another
-/// root element (<c>PS2108</c>), keeps the default theme and reports <c>PS0801</c> (spec 21 section 6.10: "theme: default theme"). A part that cannot be used is remembered as
+/// root element (<c>PS2108</c>), gets a copy of the default theme (<see cref="ThemeRepairs"/>) and reports <c>PS0801</c> (spec 21 section 6.10: "theme: default theme"). A part that cannot be used is remembered as
 /// unusable (<see cref="ThemePartSources.IsUnusable"/>) and is not scanned again for a second master. The part is scanned to its end before it is read, so that a damaged part leaves
 /// no half-read diagnostics behind.
 /// </para>
@@ -180,6 +180,7 @@ internal static class ThemePartWiring
             if (binding.ThemePart is not { } node)
             {
                 diagnostics.Report(DiagnosticDescriptors.ThemeMissing, masterLocation);
+                _ = Assign(master, ThemeRepairs.CreateTheme());
                 continue;
             }
 
@@ -187,6 +188,7 @@ internal static class ThemePartWiring
             if (sources.IsUnusable(name))
             {
                 diagnostics.Report(DiagnosticDescriptors.ThemeMissing, masterLocation);
+                _ = Assign(master, ThemeRepairs.CreateTheme());
                 continue;
             }
 
@@ -195,6 +197,7 @@ internal static class ThemePartWiring
             {
                 sources.RecordUnusable(name);
                 diagnostics.Report(DiagnosticDescriptors.ThemeMissing, masterLocation);
+                _ = Assign(master, ThemeRepairs.CreateTheme());
                 continue;
             }
 

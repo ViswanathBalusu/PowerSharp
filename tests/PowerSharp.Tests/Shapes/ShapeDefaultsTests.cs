@@ -38,10 +38,10 @@ public sealed class ShapeDefaultsTests
         + "<a:style><a:lnRef idx=\"3\"><a:schemeClr val=\"accent2\"/></a:lnRef><a:fillRef idx=\"0\"><a:schemeClr val=\"accent2\"/></a:fillRef><a:effectRef idx=\"1\"><a:schemeClr val=\"accent2\"/></a:effectRef>"
         + "<a:fontRef idx=\"major\"><a:schemeClr val=\"dk1\"/></a:fontRef></a:style>";
 
-    private static PreservedPayload Default(string name, string content, string prefix = "a")
+    private static PowerSharp.Themes.ShapeDefaults Default(string name, string content, string prefix = "a")
     {
         string text = "<a:" + name + ">" + content + "</a:" + name + ">";
-        return PreservedPayload.CreateXml(
+        var payload = PreservedPayload.CreateXml(
             PreservedFormat.Ooxml,
             PreservedKind.Element,
             PreservedAnchor.BeforeChild(0),
@@ -50,6 +50,7 @@ public sealed class ShapeDefaultsTests
             text.Replace("<a:", "<" + prefix + ":", StringComparison.Ordinal).Replace("</a:", "</" + prefix + ":", StringComparison.Ordinal),
             prefix,
             [new PreservedNamespace(prefix, NewShapeXml.A), new PreservedNamespace("r", Relationships)]);
+        return PowerSharp.Themes.ShapeDefaults.FromPayload(payload);
     }
 
     private static XElement Write(ShapeDeck deck)

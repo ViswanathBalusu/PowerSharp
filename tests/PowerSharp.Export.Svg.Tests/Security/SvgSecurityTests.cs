@@ -229,7 +229,7 @@ public sealed class SvgSecurityTests
     {
         internal Deck(params Shape[] shapes)
         {
-            Presentation = Presentation.Create();
+            Presentation = Construct<Presentation>();
             Slide = Construct<Slide>(Presentation);
             object ids = typeof(Presentation).GetProperty("PageIds", Any)!.GetValue(Presentation)!;
             _ = ids.GetType().GetMethod("AssignNewId", Any)!.Invoke(ids, [Slide]);

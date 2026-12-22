@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 
 namespace PowerSharp.Themes;
 
@@ -11,13 +13,6 @@ namespace PowerSharp.Themes;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Until the shape, text body and style types of chapters 09 to 11 can be used here (S08.05), each default is held as preserved XML:
-/// a <see cref="PreservedPayload"/> that holds the element exactly as the file wrote it, including the transform that a default
-/// carries and that is preserved but ignored. The members are the final ones; only the type of the three values changes. A payload
-/// must be an OOXML element of the DrawingML namespace with the local name of its slot (<c>spDef</c>, <c>lnDef</c>, <c>txDef</c>);
-/// the anchor of the payload carries no meaning.
-/// </para>
-/// <para>
 /// A theme owns its defaults for its whole life: <see cref="Theme.ObjectDefaults"/> is never <see langword="null"/> and never
 /// replaced, and a new object has no default. Content of <c>a:objectDefaults</c> that is not modelled, such as its extension list,
 /// is in <see cref="ModelNode.Preserved"/>.
@@ -25,9 +20,9 @@ namespace PowerSharp.Themes;
 /// </remarks>
 public sealed class ObjectDefaults : ModelNode
 {
-    private PreservedPayload? _shape;
-    private PreservedPayload? _line;
-    private PreservedPayload? _text;
+    private ShapeDefaults? _shape;
+    private ShapeDefaults? _line;
+    private ShapeDefaults? _text;
 
     /// <summary>Initializes an object defaults node that declares no default.</summary>
     public ObjectDefaults()
@@ -35,86 +30,127 @@ public sealed class ObjectDefaults : ModelNode
     }
 
     /// <summary>Gets or sets the default for shapes (<c>a:spDef</c>), or <see langword="null"/> when the theme declares none.</summary>
-    /// <exception cref="ArgumentException">The value is not an OOXML <c>spDef</c> element payload.</exception>
-    public PreservedPayload? Shape
+    /// <exception cref="InvalidOperationException">The value is owned elsewhere; assign a <see cref="ShapeDefaults.Clone"/>.</exception>
+    public ShapeDefaults? Shape
     {
         get => _shape;
-        set
-        {
-            Validate(value, "spDef");
-            if (ModelProperty.Set(this, ref _shape, value))
-            {
-                ThemeEdits.Note(this);
-            }
-        }
+        set => Set(ref _shape, value, "spDef");
     }
 
     /// <summary>Gets or sets the default for lines (<c>a:lnDef</c>), or <see langword="null"/> when the theme declares none.</summary>
-    /// <exception cref="ArgumentException">The value is not an OOXML <c>lnDef</c> element payload.</exception>
-    public PreservedPayload? Line
+    /// <exception cref="InvalidOperationException">The value is owned elsewhere; assign a <see cref="ShapeDefaults.Clone"/>.</exception>
+    public ShapeDefaults? Line
     {
         get => _line;
-        set
-        {
-            Validate(value, "lnDef");
-            if (ModelProperty.Set(this, ref _line, value))
-            {
-                ThemeEdits.Note(this);
-            }
-        }
+        set => Set(ref _line, value, "lnDef");
     }
 
     /// <summary>Gets or sets the default for text boxes (<c>a:txDef</c>), or <see langword="null"/> when the theme declares none.</summary>
-    /// <exception cref="ArgumentException">The value is not an OOXML <c>txDef</c> element payload.</exception>
-    public PreservedPayload? Text
+    /// <exception cref="InvalidOperationException">The value is owned elsewhere; assign a <see cref="ShapeDefaults.Clone"/>.</exception>
+    public ShapeDefaults? Text
     {
         get => _text;
-        set
-        {
-            Validate(value, "txDef");
-            if (ModelProperty.Set(this, ref _text, value))
-            {
-                ThemeEdits.Note(this);
-            }
-        }
+        set => Set(ref _text, value, "txDef");
     }
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "the object defaults of a theme";
 
     /// <summary>
-    /// Creates a detached node with the same defaults and the same preserved content (FR-THM-002). Payloads are immutable, so the copy
-    /// shares them without being coupled to this node.
+    /// Creates a detached node with copies of the defaults and the same preserved content (FR-THM-002).
     /// </summary>
     /// <returns>The copy, which has no owner.</returns>
     public ObjectDefaults Clone()
     {
-        var copy = new ObjectDefaults
-        {
-            _shape = _shape,
-            _line = _line,
-            _text = _text,
-        };
+        var copy = new ObjectDefaults();
+        copy._shape = _shape is null ? null : copy.Adopt(_shape.Clone());
+        copy._line = _line is null ? null : copy.Adopt(_line.Clone());
+        copy._text = _text is null ? null : copy.Adopt(_text.Clone());
         ThemeCloning.CopyPreserved(this, copy);
         return copy;
     }
 
-    private static void Validate(PreservedPayload? value, string localName)
+    /// <summary>Gets the elements of the defaults that are declared, in the order of the schema.</summary>
+    internal IEnumerable<PreservedPayload> Payloads()
     {
-        if (value is null)
+        if (_shape is not null)
+        {
+            yield return _shape.ToPayload("spDef");
+        }
+
+        if (_line is not null)
+        {
+            yield return _line.ToPayload("lnDef");
+        }
+
+        if (_text is not null)
+        {
+            yield return _text.ToPayload("txDef");
+        }
+    }
+
+    private void Set(ref ShapeDefaults? field, ShapeDefaults? value, string elementName)
+    {
+        ThemeTargetSet? carried = null;
+        if (value is not null && value.Parent is null)
+        {
+            _ = ThemeRelationshipTargets.TryGet(value, out carried);
+        }
+
+        if (!SetChild(ref field, value))
         {
             return;
         }
 
-        if (value.IsBinary
-            || value.Format != PreservedFormat.Ooxml
-            || value.Kind != PreservedKind.Element
-            || !string.Equals(value.LocalName, localName, StringComparison.Ordinal)
-            || !string.Equals(value.NamespaceUri, ThemeXml.DrawingMlNamespace, StringComparison.Ordinal))
+        value?.Bind(elementName);
+        if (carried is not null)
         {
-            throw new ArgumentException(
-                "An object default is the XML of an OOXML element a:" + localName + " of the DrawingML namespace, but this payload is " + value + ".",
-                nameof(value));
+            TakeTargets(value!, carried);
         }
+
+        ThemeEdits.Note(this);
+    }
+
+    // The relationships of a default that came from another theme join the ones of this node, under new identifiers where the old ones are taken.
+    private void TakeTargets(ShapeDefaults value, ThemeTargetSet carried)
+    {
+        _ = ThemeRelationshipTargets.TryGet(this, out ThemeTargetSet? own);
+        var targets = new Dictionary<string, ThemeRelationshipTarget>(StringComparer.Ordinal);
+        foreach ((string id, ThemeRelationshipTarget target) in own?.Targets ?? carried.Targets)
+        {
+            targets[id] = target;
+        }
+
+        var renamed = new Dictionary<string, string>(StringComparer.Ordinal);
+        int number = 1;
+        foreach ((string id, ThemeRelationshipTarget target) in carried.Targets)
+        {
+            if (targets.TryGetValue(id, out ThemeRelationshipTarget taken) && !taken.Equals(target))
+            {
+                string other;
+                do
+                {
+                    other = "rIdD" + (number++).ToString(CultureInfo.InvariantCulture);
+                }
+                while (targets.ContainsKey(other) || carried.Targets.ContainsKey(other));
+
+                renamed[id] = other;
+                targets[other] = target;
+            }
+            else
+            {
+                targets[id] = target;
+            }
+        }
+
+        if (renamed.Count > 0)
+        {
+            value.RenameRelationships(id => renamed.GetValueOrDefault(id));
+        }
+
+        // With a target that the part does not have, the node no longer matches the part it was read from, so the save names every relationship again.
+        bool matchesPart = own is not null && targets.Count == own.Targets.Count;
+        ThemeRelationshipTargets.Set(this, new ThemeTargetSet(targets, matchesPart ? own!.Load : new object(), matchesPart ? own!.Part : string.Empty));
+        ThemeRelationshipTargets.AttachNode(ThemeRelationshipTargets.PresentationOf(this), this);
     }
 }

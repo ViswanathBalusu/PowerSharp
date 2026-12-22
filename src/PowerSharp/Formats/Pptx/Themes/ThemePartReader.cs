@@ -67,9 +67,9 @@ namespace PowerSharp.Formats.Pptx.Themes;
 /// order of each list is kept for the writer (<see cref="GetExtensionLayout"/>).
 /// </para>
 /// <para>
-/// <b>Repairs.</b> A color scheme that lacks slots, or whose slot holds no color or a scheme color (a slot cannot refer to a slot, FR-THM-021), keeps the neutral palette of
-/// <see cref="ColorScheme"/> for those slots and is reported once with PS0802 (FR-THM-024). A font collection without <c>a:latin</c>, or whose <c>a:latin</c> has no typeface, and a font
-/// scheme without <c>a:majorFont</c> or <c>a:minorFont</c>, keep the Latin typeface of a new <see cref="FontScheme"/> and are reported with PS0805 (FR-THM-044). A theme without
+/// <b>Repairs.</b> A color scheme that lacks slots, or whose slot holds no color or a scheme color (a slot cannot refer to a slot, FR-THM-021), takes those slots from the default
+/// theme (<see cref="ThemeRepairs"/>) and is reported once with PS0802 (FR-THM-024). A font collection without <c>a:latin</c>, or whose <c>a:latin</c> has no typeface, and a font
+/// scheme without <c>a:majorFont</c> or <c>a:minorFont</c>, take the Latin typeface of the default theme and are reported with PS0805 (FR-THM-044). A theme without
 /// <c>a:clrScheme</c> or <c>a:fontScheme</c> reports PS0802 or PS0805 the same way. A style list with fewer than three entries is kept as read and reported with PS0807 (FR-THM-061). A script
 /// code that is not four letters is kept with PS0808 (FR-THM-042). A custom color without a color is dropped with PS0410. The limits <c>MaxScriptFontsPerCollection</c>,
 /// <c>MaxFormatStylesPerList</c>, <c>MaxExtraColorSchemes</c>, <c>MaxCustomColors</c> and <c>MaxPreservedBytesPerPart</c> of the load apply.
@@ -534,15 +534,18 @@ internal static class ThemePartReader
                     });
             }
 
-            // A theme without a color or font scheme keeps the defaults of the model, as a scheme without slots does (FR-THM-024, FR-THM-044).
+            // A theme without a color or font scheme takes them from the default theme, as a scheme without slots does (FR-THM-024, FR-THM-044).
             if (!found.Colors)
             {
                 _reader.Report(DiagnosticDescriptors.ColorSchemeIncomplete);
+                ThemeRepairs.FillMissingColors(theme.Colors, []);
             }
 
             if (!found.Fonts)
             {
                 _reader.Report(DiagnosticDescriptors.FontSchemeIncomplete);
+                theme.Fonts.Major.Latin = ThemeRepairs.GetLatinFont(major: true);
+                theme.Fonts.Minor.Latin = ThemeRepairs.GetLatinFont(major: false);
             }
 
             // Last, so that no edit made while reading clears it (FR-THM-005).
@@ -649,7 +652,7 @@ internal static class ThemePartReader
 
         // ---- a:clrScheme -----------------------------------------------------------------------------------------------------------------------------
 
-        // Reads a:clrScheme into the scheme; the slots that the element does not give a usable color keep their value and are reported once (PS0802).
+        // Reads a:clrScheme into the scheme; the slots that the element does not give a usable color come from the default theme and are reported once (PS0802).
         private void ReadColorScheme(ColorScheme scheme)
         {
             scheme.Name = RequiredString(NameAttribute);
@@ -694,6 +697,7 @@ internal static class ThemePartReader
             if (Array.IndexOf(read, false) >= 0)
             {
                 _reader.Report(DiagnosticDescriptors.ColorSchemeIncomplete);
+                ThemeRepairs.FillMissingColors(scheme, read);
             }
         }
 
@@ -763,6 +767,15 @@ internal static class ThemePartReader
             if (!majorSeen || !minorSeen)
             {
                 _reader.Report(DiagnosticDescriptors.FontSchemeIncomplete);
+                if (!majorSeen)
+                {
+                    scheme.Major.Latin = ThemeRepairs.GetLatinFont(major: true);
+                }
+
+                if (!minorSeen)
+                {
+                    scheme.Minor.Latin = ThemeRepairs.GetLatinFont(major: false);
+                }
             }
         }
 
@@ -834,10 +847,11 @@ internal static class ThemePartReader
             if (!latinRead)
             {
                 _reader.Report(DiagnosticDescriptors.FontSchemeIncomplete);
+                collection.Latin = ThemeRepairs.GetLatinFont(major: string.Equals(localName, "majorFont", StringComparison.Ordinal));
             }
         }
 
-        // Reads a:latin, a:ea or a:cs (CT_TextFont). A Latin font without a typeface gives null, so that the collection keeps its default typeface (FR-THM-044); another
+        // Reads a:latin, a:ea or a:cs (CT_TextFont). A Latin font without a typeface gives null, so that the collection takes that of the default theme (FR-THM-044); another
         // font without one reads as empty with PS0410.
         private ThemeFont? ReadFont(bool isLatin)
         {
@@ -987,15 +1001,15 @@ internal static class ThemePartReader
                             switch (child.LocalName)
                             {
                                 case "spDef" when defaults.Shape is null:
-                                    defaults.Shape = TakeElement(defaults);
+                                    defaults.Shape = ShapeDefaults.FromPayload(TakeElement(defaults));
                                     _cursor.Known(SlotShapeDefault);
                                     return;
                                 case "lnDef" when defaults.Line is null:
-                                    defaults.Line = TakeElement(defaults);
+                                    defaults.Line = ShapeDefaults.FromPayload(TakeElement(defaults));
                                     _cursor.Known(SlotLineDefault);
                                     return;
                                 case "txDef" when defaults.Text is null:
-                                    defaults.Text = TakeElement(defaults);
+                                    defaults.Text = ShapeDefaults.FromPayload(TakeElement(defaults));
                                     _cursor.Known(SlotTextDefault);
                                     return;
                                 case PptxNames.ExtLst when !extensionsSeen:
@@ -1088,6 +1102,7 @@ internal static class ThemePartReader
             if (!colorsSeen)
             {
                 _reader.Report(DiagnosticDescriptors.ColorSchemeIncomplete);
+                ThemeRepairs.FillMissingColors(variant.Colors, []);
             }
         }
 

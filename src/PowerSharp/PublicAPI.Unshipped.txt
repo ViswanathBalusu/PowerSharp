@@ -7740,12 +7740,9 @@ PowerSharp.Themes.FormatScheme.RemoveFillStyleAt(int index) -> void
 PowerSharp.Themes.FormatScheme.RemoveLineStyleAt(int index) -> void
 PowerSharp.Themes.ObjectDefaults
 PowerSharp.Themes.ObjectDefaults.Clone() -> PowerSharp.Themes.ObjectDefaults!
-PowerSharp.Themes.ObjectDefaults.Line.get -> PowerSharp.PreservedPayload?
 PowerSharp.Themes.ObjectDefaults.Line.set -> void
 PowerSharp.Themes.ObjectDefaults.ObjectDefaults() -> void
-PowerSharp.Themes.ObjectDefaults.Shape.get -> PowerSharp.PreservedPayload?
 PowerSharp.Themes.ObjectDefaults.Shape.set -> void
-PowerSharp.Themes.ObjectDefaults.Text.get -> PowerSharp.PreservedPayload?
 PowerSharp.Themes.ObjectDefaults.Text.set -> void
 PowerSharp.Themes.Theme.CustomColors.get -> PowerSharp.Themes.CustomColorCollection!
 PowerSharp.Themes.Theme.ExtraColorSchemes.get -> PowerSharp.Themes.ExtraColorSchemeCollection!
@@ -12931,3 +12928,131 @@ PowerSharp.SlideMaster.BodyStyle.get -> PowerSharp.RichText.ListStyle!
 PowerSharp.SlideMaster.OtherStyle.get -> PowerSharp.RichText.ListStyle!
 PowerSharp.SlideMaster.TextStyles.get -> PowerSharp.RichText.MasterTextStyles!
 PowerSharp.SlideMaster.TitleStyle.get -> PowerSharp.RichText.ListStyle!
+~override PowerSharp.Themes.AccentContrast.Equals(object obj) -> bool
+~override PowerSharp.Themes.AccentContrast.ToString() -> string
+~override PowerSharp.Themes.AccentDistance.Equals(object obj) -> bool
+~override PowerSharp.Themes.AccentDistance.ToString() -> string
+const PowerSharp.Themes.ThemeAccessibilityReport.MinimumAccentContrast = 3 -> double
+const PowerSharp.Themes.ThemeAccessibilityReport.MinimumAccentDistance = 15 -> double
+const PowerSharp.Themes.ThemeAccessibilityReport.MinimumPrimaryContrast = 7 -> double
+const PowerSharp.Themes.ThemeAccessibilityReport.MinimumSecondaryContrast = 4.5 -> double
+override PowerSharp.Themes.AccentContrast.GetHashCode() -> int
+override PowerSharp.Themes.AccentDistance.GetHashCode() -> int
+PowerSharp.Themes.AccentContrast
+PowerSharp.Themes.AccentContrast.Accent.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.AccentContrast.Accent.init -> void
+PowerSharp.Themes.AccentContrast.AccentContrast() -> void
+PowerSharp.Themes.AccentContrast.AccentContrast(PowerSharp.Themes.ThemeColorSlot Accent, double Ratio) -> void
+PowerSharp.Themes.AccentContrast.Deconstruct(out PowerSharp.Themes.ThemeColorSlot Accent, out double Ratio) -> void
+PowerSharp.Themes.AccentContrast.Equals(PowerSharp.Themes.AccentContrast other) -> bool
+PowerSharp.Themes.AccentContrast.Ratio.get -> double
+PowerSharp.Themes.AccentContrast.Ratio.init -> void
+PowerSharp.Themes.AccentDistance
+PowerSharp.Themes.AccentDistance.AccentDistance() -> void
+PowerSharp.Themes.AccentDistance.AccentDistance(PowerSharp.Themes.ThemeColorSlot First, PowerSharp.Themes.ThemeColorSlot Second, double DeltaE) -> void
+PowerSharp.Themes.AccentDistance.Deconstruct(out PowerSharp.Themes.ThemeColorSlot First, out PowerSharp.Themes.ThemeColorSlot Second, out double DeltaE) -> void
+PowerSharp.Themes.AccentDistance.DeltaE.get -> double
+PowerSharp.Themes.AccentDistance.DeltaE.init -> void
+PowerSharp.Themes.AccentDistance.Equals(PowerSharp.Themes.AccentDistance other) -> bool
+PowerSharp.Themes.AccentDistance.First.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.AccentDistance.First.init -> void
+PowerSharp.Themes.AccentDistance.Second.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.AccentDistance.Second.init -> void
+PowerSharp.Themes.BuiltInThemes
+PowerSharp.Themes.ColorSchemeAccessibility
+PowerSharp.Themes.ColorSchemeAccessibility.AccentContrasts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Themes.AccentContrast>!
+PowerSharp.Themes.ColorSchemeAccessibility.AccentDistances.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Themes.AccentDistance>!
+PowerSharp.Themes.ColorSchemeAccessibility.BackgroundSlot.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorSchemeAccessibility.MeetsThresholds.get -> bool
+PowerSharp.Themes.ColorSchemeAccessibility.Name.get -> string!
+PowerSharp.Themes.ColorSchemeAccessibility.PrimaryContrast.get -> double
+PowerSharp.Themes.ColorSchemeAccessibility.SecondaryContrast.get -> double
+PowerSharp.Themes.Theme.CheckAccessibility() -> PowerSharp.Themes.ThemeAccessibilityReport!
+PowerSharp.Themes.ThemeAccessibilityReport
+PowerSharp.Themes.ThemeAccessibilityReport.Colors.get -> PowerSharp.Themes.ColorSchemeAccessibility!
+PowerSharp.Themes.ThemeAccessibilityReport.MeetsThresholds.get -> bool
+PowerSharp.Themes.ThemeAccessibilityReport.Variants.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Themes.ColorSchemeAccessibility!>!
+static PowerSharp.Themes.AccentContrast.operator !=(PowerSharp.Themes.AccentContrast left, PowerSharp.Themes.AccentContrast right) -> bool
+static PowerSharp.Themes.AccentContrast.operator ==(PowerSharp.Themes.AccentContrast left, PowerSharp.Themes.AccentContrast right) -> bool
+static PowerSharp.Themes.AccentDistance.operator !=(PowerSharp.Themes.AccentDistance left, PowerSharp.Themes.AccentDistance right) -> bool
+static PowerSharp.Themes.AccentDistance.operator ==(PowerSharp.Themes.AccentDistance left, PowerSharp.Themes.AccentDistance right) -> bool
+static PowerSharp.Themes.BuiltInThemes.Default.get -> PowerSharp.Themes.Theme!
+static PowerSharp.Themes.BuiltInThemes.Get(string! name) -> PowerSharp.Themes.Theme!
+static PowerSharp.Themes.BuiltInThemes.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+override PowerSharp.Themes.ApplyThemeOptions.Equals(object? obj) -> bool
+override PowerSharp.Themes.ApplyThemeOptions.GetHashCode() -> int
+override PowerSharp.Themes.ApplyThemeOptions.ToString() -> string!
+override PowerSharp.Themes.ThemeLoadOptions.<Clone>$() -> PowerSharp.Themes.ThemeLoadOptions!
+override PowerSharp.Themes.ThemeLoadOptions.Equals(object? obj) -> bool
+override PowerSharp.Themes.ThemeLoadOptions.GetHashCode() -> int
+override PowerSharp.Themes.ThemeLoadOptions.ToString() -> string!
+override PowerSharp.Themes.ThemeLoadOptions.Validate() -> void
+override sealed PowerSharp.Themes.ThemeLoadOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.Presentation.ApplyTheme(PowerSharp.Themes.Theme! theme, System.Collections.Generic.IEnumerable<PowerSharp.SlideBase!>? masters = null, PowerSharp.Themes.ApplyThemeOptions? options = null) -> void
+PowerSharp.SlideMaster.ApplyExternalTheme(string! path) -> void
+PowerSharp.SlideMaster.ApplyExternalTheme(System.IO.Stream! stream) -> void
+PowerSharp.Themes.ApplyThemeOptions
+PowerSharp.Themes.ApplyThemeOptions.<Clone>$() -> PowerSharp.Themes.ApplyThemeOptions!
+PowerSharp.Themes.ApplyThemeOptions.ApplyThemeOptions() -> void
+PowerSharp.Themes.ApplyThemeOptions.ClearOverrides.get -> bool
+PowerSharp.Themes.ApplyThemeOptions.ClearOverrides.init -> void
+PowerSharp.Themes.ApplyThemeOptions.Equals(PowerSharp.Themes.ApplyThemeOptions? other) -> bool
+PowerSharp.Themes.ApplyThemeOptions.Variant.get -> string?
+PowerSharp.Themes.ApplyThemeOptions.Variant.init -> void
+PowerSharp.Themes.ObjectDefaults.Line.get -> PowerSharp.Themes.ShapeDefaults?
+PowerSharp.Themes.ObjectDefaults.Shape.get -> PowerSharp.Themes.ShapeDefaults?
+PowerSharp.Themes.ObjectDefaults.Text.get -> PowerSharp.Themes.ShapeDefaults?
+PowerSharp.Themes.ShapeDefaults
+PowerSharp.Themes.ShapeDefaults.BodyProperties.get -> PowerSharp.RichText.TextBodyProperties!
+PowerSharp.Themes.ShapeDefaults.Clone() -> PowerSharp.Themes.ShapeDefaults!
+PowerSharp.Themes.ShapeDefaults.Format.get -> PowerSharp.Formatting.ShapeFormat!
+PowerSharp.Themes.ShapeDefaults.ListStyle.get -> PowerSharp.RichText.ListStyle!
+PowerSharp.Themes.ShapeDefaults.ShapeDefaults() -> void
+PowerSharp.Themes.ShapeDefaults.Style.get -> PowerSharp.Themes.ShapeStyleReference?
+PowerSharp.Themes.ShapeDefaults.Style.set -> void
+PowerSharp.Themes.Theme.ApplyColorVariant(PowerSharp.Themes.ExtraColorScheme! variant) -> void
+PowerSharp.Themes.Theme.Save(System.IO.Stream! stream) -> void
+PowerSharp.Themes.ThemeLoadOptions
+PowerSharp.Themes.ThemeLoadOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Themes.ThemeLoadOptions.Diagnostics.init -> void
+PowerSharp.Themes.ThemeLoadOptions.Equals(PowerSharp.Themes.ThemeLoadOptions? other) -> bool
+PowerSharp.Themes.ThemeLoadOptions.Limits.get -> PowerSharp.Primitives.Limits.ResourceLimits!
+PowerSharp.Themes.ThemeLoadOptions.Limits.init -> void
+PowerSharp.Themes.ThemeLoadOptions.ThemeLoadOptions() -> void
+static PowerSharp.Themes.ApplyThemeOptions.operator !=(PowerSharp.Themes.ApplyThemeOptions? left, PowerSharp.Themes.ApplyThemeOptions? right) -> bool
+static PowerSharp.Themes.ApplyThemeOptions.operator ==(PowerSharp.Themes.ApplyThemeOptions? left, PowerSharp.Themes.ApplyThemeOptions? right) -> bool
+static PowerSharp.Themes.Theme.Load(System.IO.Stream! stream, PowerSharp.Themes.ThemeLoadOptions? options = null) -> PowerSharp.Themes.Theme!
+static PowerSharp.Themes.ThemeLoadOptions.Default.get -> PowerSharp.Themes.ThemeLoadOptions!
+static PowerSharp.Themes.ThemeLoadOptions.operator !=(PowerSharp.Themes.ThemeLoadOptions? left, PowerSharp.Themes.ThemeLoadOptions? right) -> bool
+static PowerSharp.Themes.ThemeLoadOptions.operator ==(PowerSharp.Themes.ThemeLoadOptions? left, PowerSharp.Themes.ThemeLoadOptions? right) -> bool
+override PowerSharp.PlaceholderPromptTexts.Equals(object? obj) -> bool
+override PowerSharp.PlaceholderPromptTexts.GetHashCode() -> int
+override PowerSharp.PlaceholderPromptTexts.ToString() -> string!
+PowerSharp.CreateOptions.KeepSlides.get -> bool
+PowerSharp.CreateOptions.KeepSlides.init -> void
+PowerSharp.CreateOptions.PromptTexts.get -> PowerSharp.PlaceholderPromptTexts?
+PowerSharp.CreateOptions.PromptTexts.init -> void
+PowerSharp.CreateOptions.Template.get -> System.IO.Stream?
+PowerSharp.CreateOptions.Template.init -> void
+PowerSharp.PlaceholderPromptTexts
+PowerSharp.PlaceholderPromptTexts.<Clone>$() -> PowerSharp.PlaceholderPromptTexts!
+PowerSharp.PlaceholderPromptTexts.Content.get -> string?
+PowerSharp.PlaceholderPromptTexts.Content.init -> void
+PowerSharp.PlaceholderPromptTexts.Equals(PowerSharp.PlaceholderPromptTexts? other) -> bool
+PowerSharp.PlaceholderPromptTexts.MasterTextLevels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.PlaceholderPromptTexts.MasterTextLevels.init -> void
+PowerSharp.PlaceholderPromptTexts.MasterTitle.get -> string?
+PowerSharp.PlaceholderPromptTexts.MasterTitle.init -> void
+PowerSharp.PlaceholderPromptTexts.Picture.get -> string?
+PowerSharp.PlaceholderPromptTexts.Picture.init -> void
+PowerSharp.PlaceholderPromptTexts.PlaceholderPromptTexts() -> void
+PowerSharp.PlaceholderPromptTexts.Subtitle.get -> string?
+PowerSharp.PlaceholderPromptTexts.Subtitle.init -> void
+PowerSharp.PlaceholderPromptTexts.Text.get -> string?
+PowerSharp.PlaceholderPromptTexts.Text.init -> void
+PowerSharp.PlaceholderPromptTexts.Title.get -> string?
+PowerSharp.PlaceholderPromptTexts.Title.init -> void
+static PowerSharp.PlaceholderPromptTexts.operator !=(PowerSharp.PlaceholderPromptTexts? left, PowerSharp.PlaceholderPromptTexts? right) -> bool
+static PowerSharp.PlaceholderPromptTexts.operator ==(PowerSharp.PlaceholderPromptTexts? left, PowerSharp.PlaceholderPromptTexts? right) -> bool
+PowerSharp.CreateOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.CreateOptions.Diagnostics.init -> void

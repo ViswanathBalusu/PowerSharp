@@ -16,7 +16,7 @@ internal sealed class EffectiveThemeDeck
 
     public EffectiveThemeDeck()
     {
-        Presentation = Presentation.Create();
+        Presentation = new Presentation();
         Master = new SlideMaster(Presentation);
         Presentation.PageIds.AssignNewId(Master);
         Presentation.Masters.AttachLast(Master);

@@ -31,7 +31,7 @@ internal static class ShapeDefaults
     /// <param name="theme">The theme of the page that the shape is made for, or <see langword="null"/>.</param>
     internal static void ApplyToAutoShape(AutoShape shape, Theme? theme)
     {
-        TextBody? body = Apply(shape, shape.Format, theme?.ObjectDefaults.Shape, CreateAutoShapeStyle, null, CreateAutoShapeBody);
+        TextBody? body = Apply(shape, shape.Format, theme?.ObjectDefaults.Shape?.ToPayload("spDef"), CreateAutoShapeStyle, null, CreateAutoShapeBody);
         ((ITextBodyOwner)shape).SetTextBody(body);
     }
 
@@ -40,7 +40,7 @@ internal static class ShapeDefaults
     /// <param name="theme">The theme of the page that the shape is made for, or <see langword="null"/>.</param>
     internal static void ApplyToTextBox(AutoShape shape, Theme? theme)
     {
-        TextBody? body = Apply(shape, shape.Format, theme?.ObjectDefaults.Text, static () => null, Fill.None, CreateTextBoxBody);
+        TextBody? body = Apply(shape, shape.Format, theme?.ObjectDefaults.Text?.ToPayload("txDef"), static () => null, Fill.None, CreateTextBoxBody);
         ((ITextBodyOwner)shape).SetTextBody(body);
     }
 
@@ -49,7 +49,7 @@ internal static class ShapeDefaults
     /// <param name="theme">The theme of the page that the line is made for, or <see langword="null"/>.</param>
     internal static void ApplyToLine(Connector line, Theme? theme)
     {
-        _ = Apply(line, line.Format, theme?.ObjectDefaults.Line, CreateLineStyle, null, static () => null);
+        _ = Apply(line, line.Format, theme?.ObjectDefaults.Line?.ToPayload("lnDef"), CreateLineStyle, null, static () => null);
     }
 
     /// <summary>

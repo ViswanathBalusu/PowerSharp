@@ -430,9 +430,9 @@ public sealed class PresentationEntryPointTests
     {
         using var directory = new TestTempDirectory();
         string path = directory.WriteAllText("deck.pptx", "original");
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
-        // The PPTX writer refuses a presentation without a slide master (INV-DOM-3), which Presentation.Create does not make yet (E07).
+        // The PPTX writer refuses a presentation without a slide master (INV-DOM-3).
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(path));
 
         Assert.AreEqual("original", File.ReadAllText(path));
@@ -524,13 +524,13 @@ public sealed class PresentationEntryPointTests
     [TestMethod]
     public async Task BuiltIn_SaveOfEveryFormat_ThrowsFeatureNotSupportedUntilItsEpicRegistersAWriter()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         foreach (DocumentFormat format in s_pendingFormats)
         {
             using var stream = new MemoryStream();
             if (format is DocumentFormat.Pptx or DocumentFormat.Pptm or DocumentFormat.Ppsx or DocumentFormat.Ppsm or DocumentFormat.Potx or DocumentFormat.Potm or DocumentFormat.PptxFlatXml)
             {
-                // The writer of the PPTX family exists (T21.22.02): it refuses a presentation without a slide master, which Presentation.Create does not make yet (E07).
+                // The writer of the PPTX family exists (T21.22.02): it refuses a presentation without a slide master.
                 _ = Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(stream, format), format.ToString());
                 _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () => await presentation.SaveAsync(stream, format), format.ToString());
                 Assert.AreEqual(0L, stream.Length);
@@ -599,9 +599,9 @@ public sealed class PresentationEntryPointTests
         using var directory = new TestTempDirectory();
         string path = directory.WriteAllBytes("template.potm", PowerSharp.Testing.Builders.MinimalPptx.Transitional());
 
-        FeatureNotSupportedException exception = Assert.ThrowsExactly<FeatureNotSupportedException>(() => Presentation.Inspect(path));
+        PresentationInfo info = Presentation.Inspect(path);
 
-        Assert.Contains("E21", exception.Message, "The content is a PPTX package, whose inspector arrives with epic E21.");
+        Assert.AreEqual(DocumentFormat.Pptx, info.Format, "The content is a PPTX package, whatever the extension says.");
         File.Delete(path);
         Assert.IsFalse(File.Exists(path), "Inspect closes the file it opened.");
     }

@@ -6,6 +6,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.Defaults;
 using PowerSharp.Formats;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.OutOfScope;
@@ -55,24 +56,23 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     internal bool IsDisposed => _disposed;
 
     /// <summary>
-    /// Creates a new, empty presentation (spec 07 FR-DOM-320). Its identifier seed is
+    /// Creates a new presentation without slides (spec 07 FR-DOM-320): it has the master "PowerSharp" with eleven layouts and the default theme, or the content of
+    /// <see cref="CreateOptions.Template"/>. Its identifier seed is
     /// <see cref="CreateOptions.IdSeed"/> when given, otherwise derived from <see cref="CreateOptions.TimeProvider"/>.
     /// </summary>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
     /// <returns>The new presentation.</returns>
     /// <exception cref="ArgumentException"><paramref name="options"/> is invalid (<see cref="CreateOptions.Validate"/>).</exception>
-    /// <remarks>
-    /// The default master, layouts, theme, slide size and text styles of FR-DOM-320 are added with the document model of
-    /// E07; until then the presentation has no pages.
-    /// </remarks>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.PowerSharpException">The template is damaged or is not a presentation of the PPTX family.</exception>
     public static Presentation Create(CreateOptions? options = null)
     {
         CreateOptions effective = options ?? new CreateOptions();
         effective.Validate();
-        var presentation = new Presentation(DeterministicIds.ForCreate(effective));
-        presentation.ApplyCommentCreateOptions(effective);
+        Presentation presentation = DefaultTemplate.Create(effective);
         presentation.InitializeProperties(effective);
+        presentation.ApplyCommentCreateOptions(effective);
         presentation.TextOptions = effective.Text;
+        presentation.UseBuiltInDefaultTextStyle();
         if (effective.EnableHistory)
         {
             presentation.EnableHistory(effective.History);

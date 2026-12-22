@@ -99,12 +99,9 @@ internal static class ThemeNodes
 
                 break;
             case ObjectDefaults defaults:
-                foreach (PreservedPayload? payload in new[] { defaults.Shape, defaults.Line, defaults.Text })
+                foreach (PreservedPayload payload in defaults.Payloads())
                 {
-                    if (payload is not null)
-                    {
-                        yield return payload;
-                    }
+                    yield return payload;
                 }
 
                 break;

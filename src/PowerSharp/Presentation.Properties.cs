@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Threading;
+using PowerSharp.Formats.Pptx;
 
 namespace PowerSharp;
 
@@ -43,16 +44,38 @@ public sealed partial class Presentation
     }
 
     /// <summary>
+    /// Makes a presentation that was read from a template a new one: it has no source format, load report or loaded version. <c>Create</c> calls it before anything else can observe
+    /// the presentation.
+    /// </summary>
+    internal void MarkCreated()
+    {
+        SourceFormat = null;
+        SourceConformance = null;
+        SetLoadReport(LoadReport.Empty);
+        EditDiagnostics = null;
+        Volatile.Write(ref _loadedVersion, -1);
+    }
+
+    /// <summary>
     /// Sets the properties a new presentation starts with: <c>Created</c> from the clock of <paramref name="options"/> (FR-DOM-188)
-    /// and the presentation format (spec 07 section 6.9). They are set before the properties are attached, so the new
-    /// presentation is still at version 0.
+    /// and the presentation format (spec 07 section 6.9). The properties of a template are
+    /// removed, except its presentation format. A presentation with the default content is at version 0 afterwards.
     /// </summary>
     /// <param name="options">The options of <c>Create</c>; validated by the caller.</param>
     internal void InitializeProperties(CreateOptions options)
     {
-        var properties = new DocumentProperties();
+        DocumentProperties properties = Properties;
+        string? format = options.Template is null ? CreatedPresentationFormat : properties.Extended.PresentationFormat;
+        properties.ClearBuiltIn();
+        properties.Custom.Clear();
         properties.Core.Created = options.TimeProvider.GetUtcNow();
-        properties.Extended.PresentationFormat = CreatedPresentationFormat;
-        _ = CreateOwned(ref _properties, properties);
+        properties.Extended.PresentationFormat = format;
+        if (options.Template is null)
+        {
+            _versionStamp.Reset();
+        }
+
+        // MarkCreated dropped the reporter of the template load: from here on the warnings of edits go to the sink of the caller.
+        EditDiagnostics = options.Diagnostics.CreateReporter();
     }
 }

@@ -5,6 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Diagnostics;
@@ -368,7 +369,16 @@ public sealed class FormatScheme : ModelNode
         FormatStyleEntry previous = Read(list, index);
         if (!previous.Value.Equals(value))
         {
-            SetEntry(entries, index, FormatStyleSerializer.Write(this, value, previous));
+            PreservedPayload old = entries[index];
+            PreservedPayload written = FormatStyleSerializer.Write(this, value, previous);
+            SetEntry(entries, index, written);
+            if (FormatStyleSerializer.LosesBranches(old, written))
+            {
+                ThemeRelationshipTargets.PresentationOf(this)?.EditDiagnostics?.Report(
+                    DiagnosticDescriptors.AlternateContentFallbackDropped,
+                    new DiagnosticLocation(),
+                    deduplicationKey: "PS2112:a:fmtScheme");
+            }
         }
     }
 

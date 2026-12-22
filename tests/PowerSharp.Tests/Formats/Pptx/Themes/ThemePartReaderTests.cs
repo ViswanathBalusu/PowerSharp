@@ -273,17 +273,17 @@ public sealed class ThemePartReaderTests
     }
 
     [TestMethod]
-    public void Read_MissingSlotsAndSchemeColorSlot_KeepNeutralPaletteAndReportPs0802Once()
+    public void Read_MissingSlotsAndSchemeColorSlot_TakeTheDefaultThemeAndReportPs0802Once()
     {
-        // dk2 is missing and accent1 refers to a slot, which a slot cannot (FR-THM-021): both keep the value of a new scheme.
+        // dk2 is missing and accent1 refers to a slot, which a slot cannot (FR-THM-021): both take the value of the default theme.
         string slots = TeamSlots
             .Replace("<a:dk2><a:srgbClr val=\"203040\"/></a:dk2>", string.Empty, StringComparison.Ordinal)
             .Replace("<a:accent1><a:srgbClr val=\"A1B2C3\"/></a:accent1>", "<a:accent1><a:schemeClr val=\"accent2\"/></a:accent1>", StringComparison.Ordinal);
         (Theme? theme, RecordingDiagnosticsSink sink) = ReadTheme(MinimalTheme(colors: slots));
         Assert.IsNotNull(theme);
-        var neutral = new ColorScheme();
-        Assert.AreEqual(neutral.Dark2, theme.Colors.Dark2);
-        Assert.AreEqual(neutral.Accent1, theme.Colors.Accent1);
+        ColorScheme source = BuiltInThemes.Default.Colors;
+        Assert.AreEqual(source.Dark2, theme.Colors.Dark2);
+        Assert.AreEqual(source.Accent1, theme.Colors.Accent1);
         Assert.AreEqual(Hex("123456"), theme.Colors.Accent2);
         sink.AssertCodes("PS0802");
     }
@@ -349,7 +349,7 @@ public sealed class ThemePartReaderTests
         string fonts = FontScheme.Replace("<a:latin typeface=\"Body Serif\"/>", string.Empty, StringComparison.Ordinal);
         (Theme? theme, RecordingDiagnosticsSink sink) = ReadTheme(MinimalTheme(fonts: fonts));
         Assert.IsNotNull(theme);
-        Assert.AreEqual("Arial", theme.Fonts.Minor.Latin.Typeface);
+        Assert.AreEqual(BuiltInThemes.Default.Fonts.Minor.Latin, theme.Fonts.Minor.Latin);
         Assert.AreEqual("Heading Sans", theme.Fonts.Major.Latin.Typeface);
         sink.AssertCodes("PS0805");
     }
@@ -435,13 +435,13 @@ public sealed class ThemePartReaderTests
         (Theme? theme, _) = ReadTheme(s_fullTheme);
         Assert.IsNotNull(theme);
         ObjectDefaults defaults = theme.ObjectDefaults;
-        Assert.AreEqual("spDef", defaults.Shape!.LocalName);
-        Assert.AreEqual("lnDef", defaults.Line!.LocalName);
-        Assert.AreEqual("txDef", defaults.Text!.LocalName);
-        Assert.AreEqual("minor", Parse(defaults.Shape).Descendants(XName.Get("fontRef", A)).Single().Attribute("idx")!.Value);
+        Assert.AreEqual("spDef", defaults.Shape!.ToPayload("spDef").LocalName);
+        Assert.AreEqual("lnDef", defaults.Line!.ToPayload("lnDef").LocalName);
+        Assert.AreEqual("txDef", defaults.Text!.ToPayload("txDef").LocalName);
+        Assert.AreEqual("minor", Parse(defaults.Shape.ToPayload("spDef")).Descendants(XName.Get("fontRef", A)).Single().Attribute("idx")!.Value);
 
         // The transform of a default is kept, though it is ignored (FR-THM-080).
-        Assert.IsNotNull(Parse(defaults.Text).Descendants(XName.Get("xfrm", A)).SingleOrDefault());
+        Assert.IsNotNull(Parse(defaults.Text.ToPayload("txDef")).Descendants(XName.Get("xfrm", A)).SingleOrDefault());
         Assert.AreEqual(0, defaults.Preserved.GetAt(PreservedAnchor.PartLevel).Count);
     }
 

@@ -177,7 +177,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.05 — Missing themes and incomplete schemes
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T08.02.04, T08.07.03
 - Spec: FR-THM-024, SR-THM-030
@@ -343,7 +343,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.05.01 — Typed object defaults
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: S11.01, T08.04.03
 - Spec: FR-THM-080, FR-THM-081
@@ -353,7 +353,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.05.02 — Applying color variants
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T08.02.01
 - Spec: FR-THM-084
@@ -363,7 +363,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.05.03 — Custom colors editing
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: T08.01.03
 - Spec: FR-THM-083
@@ -385,7 +385,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.06.01 — Theme.Load
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T08.01.05
 - Spec: FR-THM-160, SR-THM-050
@@ -395,7 +395,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.06.02 — Theme.Save
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T08.06.01, T08.01.06
 - Spec: FR-THM-161, SR-THM-051
@@ -405,7 +405,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.06.03 — ApplyTheme
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T08.02.03
 - Spec: FR-THM-162, FR-THM-164
@@ -415,7 +415,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.06.04 — ApplyExternalTheme on masters
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: T08.06.01, T08.06.03
 - Spec: FR-THM-165
@@ -447,7 +447,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.07.01 — Palette and font design
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-THM-180, FR-THM-181, FR-THM-183
@@ -457,7 +457,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.07.02 — Theme resources
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T08.07.01, T08.01.05
 - Spec: FR-THM-182, FR-THM-184, FR-THM-185
@@ -467,7 +467,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.07.03 — BuiltInThemes API
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T08.07.02
 - Spec: FR-THM-185
@@ -477,7 +477,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.07.04 — Accessibility report and threshold tests
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T08.07.03, T08.02.04
 - Spec: FR-THM-181, FR-THM-182

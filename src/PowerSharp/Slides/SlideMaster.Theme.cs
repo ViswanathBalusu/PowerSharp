@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.IO;
 using System.Threading;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Themes;
 
 namespace PowerSharp;
@@ -41,6 +43,28 @@ public sealed partial class SlideMaster
             ThemeRelationshipTargets.AttachTheme(HomePresentation, copy);
             _ = SetChild(ref _theme, copy);
         }
+    }
+
+    /// <summary>Loads a theme file (<see cref="Themes.Theme.Load"/>) and applies it to this master (FR-THM-165).</summary>
+    /// <param name="path">The <c>.thmx</c>, theme XML, presentation or template file.</param>
+    /// <exception cref="ArgumentException"><paramref name="path"/> is <see langword="null"/> or empty.</exception>
+    /// <exception cref="UnsupportedFormatException">The file holds no theme.</exception>
+    /// <exception cref="CorruptDocumentException">The file is damaged.</exception>
+    public void ApplyExternalTheme(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        using FileStream stream = File.OpenRead(path);
+        ApplyExternalTheme(stream);
+    }
+
+    /// <summary>Loads a theme from a stream (<see cref="Themes.Theme.Load"/>) and applies it to this master (FR-THM-165).</summary>
+    /// <param name="stream">The stream; it stays open.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="UnsupportedFormatException">The stream holds no theme.</exception>
+    /// <exception cref="CorruptDocumentException">The theme file is damaged.</exception>
+    public void ApplyExternalTheme(Stream stream)
+    {
+        HomePresentation.ApplyTheme(Themes.Theme.Load(stream), [this]);
     }
 
     // Creating the theme the master holds for its whole life is not a mutation, so it records nothing.

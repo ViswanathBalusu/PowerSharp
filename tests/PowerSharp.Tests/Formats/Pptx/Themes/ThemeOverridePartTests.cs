@@ -628,7 +628,7 @@ public sealed class ThemeOverridePartTests
         using Load load = Deck(notesTheme: false);
         load.ReadThemes();
 
-        Assert.AreEqual(new Theme().Name, load.NotesMaster.Theme.Name);
+        Assert.AreEqual(BuiltInThemes.Default.Name, load.NotesMaster.Theme.Name);
         Assert.IsFalse(load.Sources.TryGet(load.NotesMaster, out _));
         Diagnostic missing = load.Sink.Only("PS0801");
         Assert.AreEqual(NotesMasterPart, missing.Location?.PartName);
@@ -641,7 +641,7 @@ public sealed class ThemeOverridePartTests
         using Load load = Deck(notesThemeXml: "<a:theme xmlns:a=\"" + A + "\"><a:themeElements></a:theme>");
         load.ReadThemes();
 
-        Assert.AreEqual(new Theme().Name, load.NotesMaster.Theme.Name);
+        Assert.AreEqual(BuiltInThemes.Default.Name, load.NotesMaster.Theme.Name);
         load.Sink.AssertCodesInAnyOrder("PS2103", "PS0801");
         Assert.IsTrue(load.Sources.IsUnusable(PartName.Parse(Theme2)));
     }
@@ -652,7 +652,7 @@ public sealed class ThemeOverridePartTests
         using Load load = Deck(notesThemeXml: "<a:themeOverride xmlns:a=\"" + A + "\"/>");
         load.ReadThemes();
 
-        Assert.AreEqual(new Theme().Name, load.NotesMaster.Theme.Name);
+        Assert.AreEqual(BuiltInThemes.Default.Name, load.NotesMaster.Theme.Name);
         load.Sink.AssertCodesInAnyOrder("PS2108", "PS0801");
     }
 

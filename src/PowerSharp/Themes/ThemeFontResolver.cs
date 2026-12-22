@@ -3,6 +3,7 @@
 using System;
 using System.Globalization;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Themes;
@@ -34,7 +35,7 @@ public sealed partial class EffectiveTheme
             Reporter?.Report(
                 DiagnosticDescriptors.FontSchemeIncomplete,
                 deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"PS0805 {(major ? "major" : "minor")}"));
-            return FontScheme.DefaultLatinTypeface;
+            return ThemeRepairs.GetLatinFont(major).Typeface;
         }
 
         ThemeFont font = reference is ThemeFontRef.MajorEastAsian or ThemeFontRef.MinorEastAsian ? collection.EastAsian : collection.ComplexScript;

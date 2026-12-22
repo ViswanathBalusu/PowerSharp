@@ -60,7 +60,7 @@ public sealed class ThemeFontResolverTests
         deck.Master.Theme.Fonts.Major.Latin = ThemeFont.Empty;
         deck.Master.Theme.Fonts.Minor.Latin = ThemeFont.Empty;
 
-        Assert.AreEqual("Arial", deck.Slide.GetEffectiveTheme().ResolveTypeface(reference, null));
+        Assert.AreEqual(BuiltInThemes.Default.Fonts.Minor.Latin.Typeface, deck.Slide.GetEffectiveTheme().ResolveTypeface(reference, null));
         Assert.IsTrue(deck.Sink.Diagnostics.Any(static d => d.Code.Value == "PS0805"));
     }
 

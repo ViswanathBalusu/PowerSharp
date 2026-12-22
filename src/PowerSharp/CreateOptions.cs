@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.IO;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Spreadsheet;
 
@@ -68,14 +70,39 @@ public sealed record CreateOptions : OptionsBase
     public OperationLogOptions OperationLog { get; init; } = OperationLogOptions.Default;
 
     /// <summary>
+    /// Gets the diagnostics settings of the new presentation: the sink that receives the warnings of later edits, such as <c>PS0709</c> when a deleted shape retargets its comments
+    /// (spec 07 FR-DOM-168, FR-DOM-263), with its severity filtering, caps and suppression. The default is <see cref="DiagnosticsOptions.Default"/>, which discards diagnostics.
+    /// </summary>
+    public DiagnosticsOptions Diagnostics { get; init; } = DiagnosticsOptions.Default;
+
+    /// <summary>
     /// Gets how text is interpreted when the presentation itself does not say it, such as the language of text that declares none (spec 11 section 3.4, FR-TXT-140). The default is
     /// <see cref="TextOptions.Default"/>.
     /// </summary>
     public TextOptions Text { get; init; } = TextOptions.Default;
 
+    /// <summary>
+    /// Gets the stream of a PPTX, PPTM, POTX, POTM or flat XML file whose masters, layouts, theme and settings the new presentation takes instead of the default ones, or
+    /// <see langword="null"/> (the default) (spec 07 FR-DOM-322). It is read from its current position to its end, is not disposed and may be closed after <c>Create</c>. Its document
+    /// properties are not taken.
+    /// </summary>
+    public Stream? Template { get; init; }
+
+    /// <summary>
+    /// Gets a value that tells whether the new presentation also takes the slides of <see cref="Template"/>, with their sections and custom shows. The default is <see langword="false"/>.
+    /// </summary>
+    public bool KeepSlides { get; init; }
+
+    /// <summary>
+    /// Gets the texts that replace the English prompts of the default master and layouts, or <see langword="null"/> (the default) (spec 07 FR-DOM-323). They have no effect with a
+    /// <see cref="Template"/>, which has prompts of its own.
+    /// </summary>
+    public PlaceholderPromptTexts? PromptTexts { get; init; }
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Charts"/>, <see cref="History"/>, <see cref="OperationLog"/> or <see cref="Text"/> is <see langword="null"/>, or a composed options value is invalid.
+    /// <see cref="TimeProvider"/>, <see cref="Charts"/>, <see cref="History"/>, <see cref="Diagnostics"/>, <see cref="OperationLog"/> or <see cref="Text"/> is <see langword="null"/>, a composed options value is invalid, or
+    /// <see cref="Template"/> cannot be read.
     /// </exception>
     public override void Validate()
     {
@@ -89,6 +116,16 @@ public sealed record CreateOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(History), "History is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Diagnostics, nameof(Diagnostics));
+        try
+        {
+            Diagnostics.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Diagnostics), "Diagnostics is invalid: " + exception.Message);
         }
 
         RequireNotNull(Text, nameof(Text));
@@ -109,6 +146,16 @@ public sealed record CreateOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(OperationLog), "OperationLog is invalid: " + exception.Message);
+        }
+
+        if (Template is { CanRead: false })
+        {
+            ThrowInvalid(nameof(Template), "Template must be a stream that can be read.");
+        }
+
+        if (PromptTexts is not null)
+        {
+            RequireNotNull(PromptTexts.MasterTextLevels, nameof(PromptTexts));
         }
     }
 }
