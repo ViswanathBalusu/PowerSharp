@@ -740,7 +740,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.09.05 — Slide-with-notes placements and continuation pages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.09.01, T24.09.04
 - Spec: FR-SCN-284, FR-SCN-285
@@ -837,7 +837,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.11.03 — Slot frames, slide numbers and note lines
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.11.02
 - Spec: FR-SCN-322, FR-SCN-323, FR-SCN-324
@@ -847,7 +847,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.11.04 — Shared slide sub-lists on handout pages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.11.02, T24.08.02
 - Spec: FR-SCN-326, RR-SCN-009
@@ -857,7 +857,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.11.05 — Handout comment pages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Priority: P2
 - Estimate: S
 - Depends on: T24.11.01, T24.10.02
@@ -979,7 +979,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.13.02 — Effective bwMode and the colour-mode switch
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.13.01, T24.01.07
 - Spec: FR-SCN-341, FR-SCN-342, FR-SCN-345
@@ -989,7 +989,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.13.03 — Colour mapping of paints, text and effects
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.13.02, T24.02.05, T24.03.03, T24.04.01
 - Spec: FR-SCN-340, FR-SCN-343, RR-SCN-010
@@ -999,7 +999,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.13.04 — Pictures and backgrounds in black-and-white modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.13.03, T24.05.02, T24.01.06
 - Spec: FR-SCN-343, FR-SCN-344, SR-SCN-007
@@ -1009,7 +1009,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.13.05 — BlackWhiteConversion pass-through and grayscale simulation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.13.02, T24.20.02, S25.09
 - Spec: FR-SCN-346, FR-SCN-347
@@ -1074,7 +1074,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.05 — Paragraph images
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Priority: P2
 - Estimate: S
 - Depends on: T24.14.01, T24.03.02
