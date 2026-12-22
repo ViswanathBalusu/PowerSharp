@@ -6219,7 +6219,9 @@ Requirements: SR-SMA-001, SR-SMA-002
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst.`
+Message: `Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}.`
+
+Arguments: `points`
 
 Remediation: _not written yet_
 

@@ -129,13 +129,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved."),
         "ps1801");
 
-    /// <summary>PS1802 warning: Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst.</summary>
+    /// <summary>PS1802 warning: Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}.</summary>
     public static readonly DiagnosticDescriptor DataModelStructureRepaired = new(
         DiagnosticCode.Parse("PS1802"),
         "DataModelStructureRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst."),
+        CompositeFormatTemplate.Parse("Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}."),
         "ps1802");
 
     /// <summary>PS1803 warning: Duplicate model ID renumbered.</summary>

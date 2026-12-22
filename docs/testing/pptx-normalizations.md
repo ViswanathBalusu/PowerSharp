@@ -2,10 +2,15 @@
 
 TR-PPTX-002 asks for zero semantic differences on a PPTX round trip outside documented normalizations. These are the rules of the semantic diff of
 [chapter 36](../spec/36-testing-quality-corpus.md) section 6.2 that a PPTX round trip may rely on. They are configured in
-`tests/PowerSharp.Conformance/Pptx/PptxNormalizations.cs` and tested on paired snippets in `PptxNormalizationTests.cs`. PPTX has no rule of its own (`NR-21`).
+`tests/PowerSharp.Conformance/Pptx/PptxNormalizations.cs` and tested on paired snippets in `PptxNormalizationTests.cs`. The rules of PPTX itself (`NR-21-nn`) are in
+`tests/PowerSharp.Conformance/Normalizations/pptx.json`; each accepts only what a requirement makes writers add.
 
 | Rule | Accepts | Why it holds for PPTX |
 |---|---|---|
+| NR-21-01 | An empty `a:effectLst` added to `p:bgPr` | SR-FMT-041 makes writers emit it |
+| NR-21-02 | An empty `a:lstStyle` added to a text body | SR-TXT-120 makes writers emit it |
+| NR-21-03 | Added presentation-properties, view-properties and table-styles parts | FR-PPTX-076 makes writers add them with defaults |
+| NR-21-04 | Empty `a:objectDefaults` and `a:extraClrSchemeLst` added to a theme | SR-THM-001 makes writers emit them |
 | NR-36-01 | Namespace prefixes and placement of declarations | Names are namespace URI and local name (TR-PPTX-002); PowerSharp declares prefixes in the order of chapter 21 section 6.8 |
 | NR-36-02 | Attribute order | It has no meaning (TR-PPTX-002) |
 | NR-36-03 | An attribute with its schema default on one side only | For listed attributes the default and absence are the same (TR-PPTX-002); attributes that inherit when absent are never listed |
@@ -25,9 +30,4 @@ TR-PPTX-002 asks for zero semantic differences on a PPTX round trip outside docu
 A save without edits of the loadable `format:pptx and not hostile and not malformed` files copies every part verbatim; only NR-36-10 applies. With
 `ForceRewrite`, decks written by PowerPoint need NR-36-01, 06, 10 and 12, and the LibreOffice deck also 02, 03, 08 and 11.
 
-`ForceRewrite` is not clean for every file yet. These differences are defects of the writer, not normalizations, and stay failures:
-
-- Strict decks: the thumbnail package relationship changes its type (`conformance-*-strict`).
-- `extension-table-from-ppt`: empty `a:defRPr` elements in layouts are not written.
-- `extension-table-properties`: a `p:guide` of `ppt/viewProps.xml` is not written.
-- `theme-components-libreoffice`: elements and parts are added (`a:effectLst`, `p:present`, `p:sldAll`, `tableStyles.xml`, `viewProps.xml`).
+Every file of the corpus passes `CorpusRoundTripTests`, verbatim and with `ForceRewrite`. The LibreOffice deck needs NR-21-01 to NR-21-04 with `ForceRewrite`.

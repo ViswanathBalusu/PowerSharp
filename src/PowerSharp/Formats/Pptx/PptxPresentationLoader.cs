@@ -603,7 +603,10 @@ internal sealed partial class PptxPresentationLoader
                 new SmartArt.DataPartRelationships(_images.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _hyperlinks)),
                 _lateDiagramReads,
                 _diagramClaims,
-                part.Name));
+                part.Name)
+            {
+                IdSeed = _presentation.Ids.Seed,
+            });
         _shapeReaders[part] = shapes;
         var customerData = new CustomerDataReadScope(part, _content.CustomXml!, _content.Tags);
         shapes.NonVisual.CustomDataReader = (services, reader, shape) =>

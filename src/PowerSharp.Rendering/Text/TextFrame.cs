@@ -4,6 +4,7 @@ using System;
 using System.Threading;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Equations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Effective;
@@ -47,14 +48,15 @@ internal sealed record TextFrame(TextBody Body, SizeF TextRectangle, float Shape
     /// <param name="cancellationToken">Cancels the layout.</param>
     internal TextLayout LayOut(IFontProvider fonts, LayoutAutofit autofit, CancellationToken cancellationToken = default)
     {
-        TextLayoutInput input = BuildInput();
+        TextLayoutInput input = BuildInput(new MathInlineObjectProvider(fonts));
         return TextLayoutEngine.Layout(input with { Box = input.Box with { Autofit = autofit } }, fonts, cancellationToken: cancellationToken);
     }
 
     /// <summary>Builds the input of the layout.</summary>
-    internal TextLayoutInput BuildInput()
+    /// <param name="measurer">Measures inline objects, or <see langword="null"/> for the sizes of a caller without fonts.</param>
+    internal TextLayoutInput BuildInput(IInlineObjectMeasurer? measurer = null)
     {
-        TextLayoutInput input = new TextLayoutInputBuilder().Build(Body, TextRectangle, ShapeRotationDegrees);
+        TextLayoutInput input = new TextLayoutInputBuilder(measurer: measurer).Build(Body, TextRectangle, ShapeRotationDegrees);
         return Cell is { } cell ? input with { Box = cell.ApplyTo(input.Box) } : input;
     }
 

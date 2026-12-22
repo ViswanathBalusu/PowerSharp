@@ -11,6 +11,7 @@ using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Primitives.Resources;
+using PowerSharp.Security;
 using PowerSharp.Vba;
 
 namespace PowerSharp;
@@ -102,6 +103,12 @@ public sealed record SaveOptions : OptionsBase
     /// <see cref="LinkedResourceSavePolicy.KeepLinks"/>.
     /// </summary>
     public ResourceResolutionOptions Resources { get; init; } = new();
+
+    /// <summary>
+    /// Gets the security options of the save (spec 32 section 3.3): what happens to loaded digital signatures that the save invalidates. The
+    /// default is <c>new SecuritySaveOptions()</c>. A save to a format outside the PPTX family drops the signatures whatever these say (FR-SEC-163).
+    /// </summary>
+    public SecuritySaveOptions Security { get; init; } = new();
 
     /// <summary>
     /// Gets the options of saving to the PPTX family of formats: the six variants and flat OPC XML (spec 21 section 3.4, FR-PPTX-221). The
@@ -198,6 +205,11 @@ public sealed record SaveOptions : OptionsBase
 
         RequireNotNull(Charts, nameof(Charts));
         RequireNotNull(Pptx, nameof(Pptx));
+        RequireNotNull(Security, nameof(Security));
+        if (!Enum.IsDefined(Security.Signatures))
+        {
+            ThrowInvalid(nameof(Security), "Security.Signatures is not a member of SignatureSavePolicy.");
+        }
         try
         {
             Pptx.Validate();

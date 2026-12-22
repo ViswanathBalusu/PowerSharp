@@ -28,7 +28,7 @@ namespace PowerSharp.Formats.Pptx;
 /// body of a web response, gets asynchronous writes only. What a failed or cancelled save wrote to a stream is incomplete; a save to a path replaces the target only when it succeeds.
 /// </para>
 /// </remarks>
-internal sealed class PptxFormat : IPresentationReader, IPresentationWriter
+internal sealed class PptxFormat : IPresentationReader, ISigningPresentationWriter
 {
     private const int WriteBufferSize = 81920;
 

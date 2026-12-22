@@ -352,7 +352,7 @@ public sealed class MinimalPptxTests
             {
                 "officeDocument" => "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml",
                 "core-properties" => "application/vnd.openxmlformats-package.core-properties+xml",
-                "extendedProperties" => "application/vnd.openxmlformats-officedocument.extended-properties+xml",
+                "extendedProperties" or "extended-properties" => "application/vnd.openxmlformats-officedocument.extended-properties+xml",
                 "theme" => "application/vnd.openxmlformats-officedocument.theme+xml",
                 _ => $"application/vnd.openxmlformats-officedocument.presentationml.{suffix}+xml",
             };

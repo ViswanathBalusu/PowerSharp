@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Media;
 using PowerSharp.Formats.Pptx.Objects;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
@@ -59,7 +60,9 @@ internal sealed class PageShapeReaders
         static readers => readers.Tables.Register(readers.Seams),
         static readers => readers.Ink.Register(readers.Seams),
         static readers => readers.Zooms.Register(readers.Seams),
+        static readers => readers.SummaryZooms.Register(readers.Seams),
         static readers => readers.Ole.Register(readers.Seams),
+        static readers => readers.Models.Register(readers.Seams),
         static readers => readers.SmartArt.Register(readers.Seams),
     ];
 
@@ -95,7 +98,9 @@ internal sealed class PageShapeReaders
         Tables = new TableReader(blips, NonVisual, Transforms) { TextBodyReader = new CellTextBodyMapping(hyperlinks, listStyleReader: _listStyles, imageReadHost: blips).Read };
         Ink = new InkContentPartMapping(NonVisual, contentParts ?? (static _ => null), inkParts ?? (static _ => null));
         Zooms = new ZoomMapping(NonVisual, Transforms, blips, objects);
+        SummaryZooms = new SummaryZoomMapping(NonVisual, Transforms, blips, objects);
         Ole = new OleObjectReader(NonVisual, Transforms, blips, objects);
+        Models = new Model3DMapping(NonVisual, Transforms, blips, objects);
         Controls = new ActiveXControlMapping(blips, objects);
         SmartArt = new SmartArtFrameReader(NonVisual, Transforms, diagrams);
         State = new ShapeReadState { NonVisual = NonVisual, Transforms = Transforms, Geometries = Geometries, Carried = new CarriedShapes() };
@@ -132,8 +137,14 @@ internal sealed class PageShapeReaders
     /// <summary>Gets the mapping of slide and section zooms, which the writers use too.</summary>
     public ZoomMapping Zooms { get; }
 
+    /// <summary>Gets the mapping of summary zooms, which the writers use too.</summary>
+    public SummaryZoomMapping SummaryZooms { get; }
+
     /// <summary>Gets the reader of embedded and linked objects, which the writers use too.</summary>
     public OleObjectReader Ole { get; }
+
+    /// <summary>Gets the mapping of the 3D models.</summary>
+    public Model3DMapping Models { get; }
 
     /// <summary>Gets the mapping of the controls of the page, which the writers use too.</summary>
     public ActiveXControlMapping Controls { get; }
@@ -264,7 +275,9 @@ internal sealed class PageShapeReaders
         Pictures.CopyPreservation(from, to, target.Pictures);
         Ink.CopyPreservation(from, to, target.Ink);
         Zooms.CopyPreservation(from, to, target.Zooms);
+        SummaryZooms.CopyPreservation(from, to, target.SummaryZooms);
         Ole.CopyPreservation(from, to, target.Ole);
+        Models.CopyPreservation(from, to, target.Models);
         SmartArt.CopyPreservation(from, to, target.SmartArt);
     }
 
@@ -275,7 +288,9 @@ internal sealed class PageShapeReaders
         ArgumentNullException.ThrowIfNull(page);
         Tables.CompleteFrames();
         Zooms.CompleteFrames();
+        SummaryZooms.CompleteFrames();
         Ole.CompleteFrames();
+        Models.CompleteFrames();
         SmartArt.CompleteFrames();
         Presentation presentation = page.HomePresentation;
         foreach (Shape shape in page.Shapes.Descendants())

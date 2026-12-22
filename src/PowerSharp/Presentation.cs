@@ -133,8 +133,8 @@ public sealed partial class Presentation
     /// handouts use <see cref="NotesSize"/> instead.
     /// </summary>
     /// <remarks>
-    /// The format readers assign the size they read through the internal setter, which keeps it as read. Changing the size of
-    /// a presentation with the scaling choices of spec 07 section 6.4 is <c>SetSlideSize</c> (T07.13.01 to T07.13.03).
+    /// The format readers assign the size they read through the internal setter, which keeps it as read. A caller changes the size with
+    /// <see cref="SetSlideSize"/>.
     /// </remarks>
     public SlideSize SlideSize
     {
@@ -144,6 +144,13 @@ public sealed partial class Presentation
             if (_slideSize == value)
             {
                 return;
+            }
+
+            using var mutation = MutationScope.Begin(_versionStamp);
+            if (_versionStamp.Journal is { } journal)
+            {
+                journal.OnFieldChanging(this, ref _slideSize);
+                _versionStamp.MarkJournaled();
             }
 
             _slideSize = value;

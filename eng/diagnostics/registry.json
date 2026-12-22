@@ -4386,7 +4386,7 @@
       "chapter": 18,
       "severity": "warning",
       "category": "SourceCorruption",
-      "message": "Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst.",
+      "message": "Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}.",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",

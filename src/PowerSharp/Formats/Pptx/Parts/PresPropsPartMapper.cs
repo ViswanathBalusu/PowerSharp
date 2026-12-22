@@ -124,6 +124,11 @@ internal static class PresPropsPartMapper
     // The order of the extensions of each node as read, for the write (FR-PPTX-104): by the node that holds the preserved extensions.
     private static readonly ConditionalWeakTable<ModelNode, ExtensionListLayout> s_layouts = new();
 
+    // A p:showPr that was read without its choice of mode or of range keeps it that way while the value is the default (TR-PPTX-002).
+    private static readonly ConditionalWeakTable<SlideShowSettings, AbsentChoices> s_absent = new();
+
+    private sealed record AbsentChoices(bool Mode, bool Range);
+
     /// <summary>Gets the extension table of <c>p:showPr</c> with the two rows that this mapper owns.</summary>
     internal static PptxExtensionTable ShowExtensions => s_showExtensions;
 
@@ -444,9 +449,17 @@ internal static class PresPropsPartMapper
 
         _ = emitter.WriteAttributes(writer.Writer, show);
         _ = emitter.WriteGap(writer.Writer, show, ShowSlotMode);
-        WriteMode(writer, show);
+        _ = s_absent.TryGetValue(show, out AbsentChoices? absent);
+        if (absent is not { Mode: true } || show.Mode != SlideShowMode.Presenter)
+        {
+            WriteMode(writer, show);
+        }
+
         _ = emitter.WriteGap(writer.Writer, show, ShowSlotRange);
-        WriteRange(writer, show, showRange);
+        if (absent is not { Range: true } || (showRange ?? show.Range).Kind != SlideShowRangeKind.All)
+        {
+            WriteRange(writer, show, showRange);
+        }
         _ = emitter.WriteGap(writer.Writer, show, ShowSlotPen);
         if (show.PenColor is { } pen)
         {
@@ -702,6 +715,8 @@ internal static class PresPropsPartMapper
                     && localName is "loop" or "showNarration" or "showAnimation" or "useTimings");
                 _ = s_noRows.ReadChildren(_context, _reader, PartKind.PresentationProperties, show, OnShowChild);
             }
+
+            s_absent.AddOrUpdate(show, new AbsentChoices(!_modeSeen, !_rangeSeen));
 
             if (show.HasPreserved)
             {

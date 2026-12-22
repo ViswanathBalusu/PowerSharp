@@ -137,7 +137,8 @@ public static class MinimalPptx
         OpcBuilder builder = new();
         builder.AddPackageRelationship(relationships + "/officeDocument", "ppt/presentation.xml", id: "rId1");
         builder.AddPackageRelationship(CorePropertiesRelationshipType, "docProps/core.xml", id: "rId2");
-        builder.AddPackageRelationship(relationships + "/extendedProperties", "docProps/app.xml", id: "rId3");
+        string extended = variant == MinimalPptxVariant.Strict ? "/extendedProperties" : "/extended-properties";
+        builder.AddPackageRelationship(relationships + extended, "docProps/app.xml", id: "rId3");
 
         foreach (PartTemplate template in s_templates)
         {

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Packaging.Namespaces;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -26,6 +27,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Security;
+using PowerSharp.Security.Signatures;
 using PowerSharp.Shapes;
 using PowerSharp.Vba;
 
@@ -106,6 +108,10 @@ internal sealed class PptxPresentationSaver
     private ImmutableArray<Relationship> _package = [];
     private bool _viewChanged;
 
+    // What the save copies of the source; filled when the source is signed or the caller of PlanChanges asks.
+    private PartChangeTracker? _changes;
+    private bool _trackChanges;
+
     // The plan of a save of a part of the slides, or null when every slide is saved.
     private SlideSubsetPlan? _subset;
 
@@ -163,6 +169,29 @@ internal sealed class PptxPresentationSaver
                 new PptxPresentationSaver(presentation, format, options, save).Run(output);
                 save.Diagnostics.ThrowIfAborted();
             });
+        }
+        finally
+        {
+            presentation.SourcePackage?.ReleaseCharges();
+        }
+    }
+
+    /// <summary>Plans a save without keeping its output and tells which parts of the source it would not copy (FR-SEC-161).</summary>
+    /// <param name="presentation">The loaded presentation.</param>
+    /// <param name="options">The options.</param>
+    /// <returns>The flags of the parts, or <see langword="null"/> for a presentation that was not loaded from a package.</returns>
+    internal static PartChangeTracker? PlanChanges(Presentation presentation, SaveOptions options)
+    {
+        using OperationScope scope = PptxWriter.CreateScope(options, CancellationToken.None);
+        try
+        {
+            PptxPresentationSaver? saver = null;
+            scope.Run(save =>
+            {
+                saver = new PptxPresentationSaver(presentation, DocumentFormat.Pptx, options, save) { _trackChanges = true };
+                saver.Run(Stream.Null);
+            });
+            return saver!._changes;
         }
         finally
         {
@@ -250,6 +279,12 @@ internal sealed class PptxPresentationSaver
             if (signatures.Signer is null || _format == DocumentFormat.PptxFlatXml)
             {
                 ThrowNotSupported("Signing", "E32");
+            }
+
+            // B-LT and B-LTA (FR-SEC-146) are not built yet; they are refused and never written as a lower level.
+            if (signatures.Queued.Any(static request => request.Level > XadesLevel.BaselineT))
+            {
+                ThrowNotSupported("Signing above the XAdES level B-T", "E32");
             }
         }
     }
@@ -1162,12 +1197,6 @@ internal sealed class PptxPresentationSaver
     // The custom XML items that left the model since the load; nothing else tells the presentation part about them.
     private ImmutableArray<Relationship> DropRemovedItems(ImmutableArray<Relationship> relationships)
     {
-        if (!_presentation.Fonts.IsAsRead)
-        {
-            HashSet<string> fonts = _presentation.Fonts.RemovedRelationshipIds;
-            relationships = [.. relationships.Where(relationship => !fonts.Contains(relationship.Id) || CommentPartsWiring.KindOf(relationship) != PartKind.EmbeddedFont)];
-        }
-
         return _loaded.Content?.CustomXml is { Count: > 0 } items
             ? [.. relationships.Where(relationship => relationship.ResolvedTarget is not { } target || !items.TryGetPart(target, out CustomXmlPart? part) || _customXml.TryGetItemName(part!, out _))]
             : relationships;
@@ -1227,7 +1256,7 @@ internal sealed class PptxPresentationSaver
             package = labels.RelatePackage(package);
         }
 
-        _package = RestorePreserved(null, PlanThumbnail(package), null);
+        _package = KeepThumbnailTypeAsLoaded(RestorePreserved(null, PlanThumbnail(package), null));
     }
 
     /// <summary>Gets the slide that a thumbnail shows (FR-PPTX-211).</summary>
@@ -1236,6 +1265,20 @@ internal sealed class PptxPresentationSaver
     internal static Slide? FirstShown(IEnumerable<Slide> slides)
     {
         return slides.FirstOrDefault(static slide => !slide.Hidden) ?? slides.FirstOrDefault();
+    }
+
+    // PowerPoint writes the thumbnail relationship of a Strict package with the Strict Office prefix, which the OPC type replaces on load. A Strict save of such a
+    // package keeps the type it had (TR-PPTX-002); every other save writes the OPC type (SR-PKG-009).
+    private ImmutableArray<Relationship> KeepThumbnailTypeAsLoaded(ImmutableArray<Relationship> package)
+    {
+        const string Misplaced = OoxmlNamespaces.StrictRelationshipTypePrefix + "metadata/thumbnail";
+        if (_conformance != OoxmlConformance.Strict
+            || !(_loaded.Content?.Tracker!.PackageRelationships.Any(static relationship => relationship.Type == Misplaced) ?? false))
+        {
+            return package;
+        }
+
+        return [.. package.Select(relationship => CommentPartsWiring.KindOf(relationship) == PartKind.Thumbnail ? relationship with { Type = Misplaced } : relationship)];
     }
 
     private ImmutableArray<Relationship> PlanThumbnail(ImmutableArray<Relationship> package)
@@ -1525,7 +1568,17 @@ internal sealed class PptxPresentationSaver
 
     private void WriteArchive(Stream output)
     {
-        var plan = PartPlan.Build(_loaded.Content?.Tracker, [.. _drafts.Values.Select(static draft => draft.ToEntry())], _package, new DirtyPartPlanOptions(PlanClass, Force));
+        PartPlan plan = BuildPlan();
+        if (_loaded.Source is { } loaded && (_trackChanges || SignatureSaveStage.IsSigned(loaded.Package)))
+        {
+            _changes = new PartChangeTracker(loaded.Content.Tracker!, plan.Dirty);
+            if (SignatureSaveStage.Run(loaded.Package, _changes, _options.Security.Signatures, _format == DocumentFormat.PptxFlatXml, _scope) is { } removal)
+            {
+                Remove(removal);
+                plan = BuildPlan();
+            }
+        }
+
         var content = new DraftContent(this);
         if (_loaded.Source is not { Package.Format: PackageFormat.Zip } source)
         {
@@ -1538,12 +1591,31 @@ internal sealed class PptxPresentationSaver
         WriteTo(output, plan, content, new ZipRawEntrySource(zip));
     }
 
+    private PartPlan BuildPlan()
+    {
+        return PartPlan.Build(_loaded.Content?.Tracker, [.. _drafts.Values.Select(static draft => draft.ToEntry())], _package, new DirtyPartPlanOptions(PlanClass, Force));
+    }
+
+    // The plan drops the relationships to what has no draft, and the certificate parts that only a removed signature led to.
+    private void Remove(SignatureRemoval removal)
+    {
+        foreach (PartName part in removal.Parts)
+        {
+            _ = _drafts.Remove(part);
+        }
+
+        if (removal.All)
+        {
+            _package = [.. _package.Where(static relationship => !string.Equals(relationship.Type, PackageSignatureInfo.OriginRelationshipType, StringComparison.Ordinal))];
+        }
+    }
+
     private void WriteTo(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)
     {
         if (Signatures is { Queued.Count: > 0, Signer: { } signer } signatures)
         {
             // Signing is the last stage: the signer reads the finished package (FR-SEC-164).
-            SignatureStage.Run(signer, signatures.Queued, complete => _ = PptxWriter.WritePackage(complete, plan, content, source, _settings, _scope), output, _scope);
+            SignatureStage.Run(signer, signatures.Queued, complete => _ = PptxWriter.WritePackage(complete, plan, content, source, _settings, _scope), _settings.Zip, output, _scope);
             return;
         }
 

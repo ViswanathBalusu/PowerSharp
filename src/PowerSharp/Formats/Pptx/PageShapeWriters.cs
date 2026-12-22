@@ -56,7 +56,9 @@ internal sealed class PageShapeWriters
         static writers => writers._pictures.Register(writers.Seams),
         static writers => writers._tables.Register(writers.Seams),
         static writers => writers._read.Zooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
+        static writers => writers._read.SummaryZooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.Ole.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
+        static writers => writers._read.Models.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.SmartArt.RegisterWriter(writers.Seams),
     ];
 
@@ -132,17 +134,17 @@ internal sealed class PageShapeWriters
             else if (_source is not null && (_source.Holds(shape) || package is null))
             {
                 Func<string, string?>? copy = MapOwnParts(session.Writer.Scope, _source, shape, isElsewhere: false);
-                _source.CopyForWrite(shape, _read, session.Layout, WriteInkPart(shape, _source, tree, copy));
+                _source.CopyForWrite(shape, _read, session.Layout, WriteOwnPart(shape, _source, tree, copy));
             }
             else if (tree.Presentation is { } presentation && PageShapeReaders.FindHome(presentation, shape) is { } home)
             {
                 IBlipReadHost images = home.Readers.Blips;
                 Func<string, string?> map = home.Imported is { } imported ? MapImports(images, imported) : MapOwnParts(session.Writer.Scope, home.Readers, shape, isElsewhere: true) ?? (id => RawXmlRelationships.Carry(id, images, _part));
-                home.Readers.CopyForWrite(shape, _read, home.Layout, WriteInkPart(shape, home.Readers, tree, map));
+                home.Readers.CopyForWrite(shape, _read, home.Layout, WriteOwnPart(shape, home.Readers, tree, map));
             }
             else
             {
-                _ = WriteInkPart(shape, home: null, tree, map: null);
+                _ = WriteOwnPart(shape, home: null, tree, map: null);
             }
         }
     }
@@ -162,10 +164,35 @@ internal sealed class PageShapeWriters
         _read.State.Carried!.Set(shape, new CarriedShape(null, DeclaredBackgroundFill: false, AlternateContentLayout.Empty, id => RawXmlRelationships.Carry(id, home.Blips, _blips)));
     }
 
-    // New ink has a part of its own. Ink that was read keeps its part, with the edits in it, and its clones show that part too; as soon as one of the shapes that share a part was edited, each has its own.
-    private Func<string, string?>? WriteInkPart(Shape shape, PageShapeReaders? home, ShapeTree tree, Func<string, string?>? map)
+    // The part of a shape whose content is new or was edited.
+    private Func<string, string?>? WriteOwnPart(Shape shape, PageShapeReaders? home, ShapeTree tree, Func<string, string?>? map)
     {
-        if (shape is not InkShape ink || _cloned is null)
+        return shape switch
+        {
+            InkShape ink => WriteInkPart(ink, home, tree, map),
+            OleObjectFrame ole => WriteOlePart(ole, home, map),
+            _ => map,
+        };
+    }
+
+    // An object that was read keeps its part, unless it has another source now.
+    private Func<string, string?>? WriteOlePart(OleObjectFrame frame, PageShapeReaders? home, Func<string, string?>? map)
+    {
+        string? before = home?.Ole.GetRelationshipId(frame);
+        if (_cloned is null || (before is not null && !frame.IsSourceReplaced))
+        {
+            return map;
+        }
+
+        string id = _part.CarryRelationship(OleObjectWriter.AddPart(frame, _cloned))!;
+        _read.Ole.SetWrittenPart(frame, id);
+        return before is null ? map : old => string.Equals(old, before, StringComparison.Ordinal) ? id : map is null ? old : map(old);
+    }
+
+    // New ink has a part of its own. Ink that was read keeps its part, with the edits in it, and its clones show that part too; as soon as one of the shapes that share a part was edited, each has its own.
+    private Func<string, string?>? WriteInkPart(InkShape ink, PageShapeReaders? home, ShapeTree tree, Func<string, string?>? map)
+    {
+        if (_cloned is null)
         {
             return map;
         }
@@ -241,6 +268,7 @@ internal sealed class PageShapeWriters
             return mapped;
         }
     }
+
     // The relationships of a shape that was imported from another presentation, with the parts that came with it.
     private Func<string, string?> MapImports(IBlipReadHost read, ImportedParts parts)
     {
@@ -308,8 +336,15 @@ internal sealed class PageShapeWriters
             _tree.Plan(session, tree);
             _owner._tables.Plan(session.Emitter, tree);
             _owner._read.Zooms.Plan(session.Emitter, tree);
+            _owner._read.SummaryZooms.Plan(session.Emitter, tree);
             _owner._read.Ole.Plan(session.Emitter, tree);
+            _owner._read.Models.Plan(session.Emitter, tree);
             _owner._read.SmartArt.Plan(session.Emitter, tree);
+            if (_owner is { _source: { } source, _cloned: { } cloned })
+            {
+                source.Ole.PlanVmlForms(session.Writer.Scope, tree, cloned, source.IsClone);
+            }
+
             if (tree.Parent is SlideBase page)
             {
                 _owner._source?.Controls.Plan(session, page, _owner._blips, _owner._cloned);

@@ -3093,7 +3093,7 @@
       "chapter": 18,
       "severity": "warning",
       "category": "SourceCorruption",
-      "message": "Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst.",
+      "message": "Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1802"

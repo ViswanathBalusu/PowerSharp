@@ -203,7 +203,7 @@ public static class PackageComparer
 
             foreach (PackagePart part in OnlyIn(actual, expected))
             {
-                Fail("PSH-RT-001", part.Name, "UnexpectedPart", null, Describe(part));
+                Judge(NormalizationKind.AddedPart, "PSH-RT-001", part.Name, part.ContentType, "UnexpectedPart", null, Describe(part));
             }
 
             // The relationships of a relationships part are reported one by one. Only the loss of an empty one would not be seen there.
@@ -218,6 +218,13 @@ public static class PackageComparer
             {
                 return string.Create(CultureInfo.InvariantCulture, $"{part.ContentType ?? "no content type"}, {part.Data.Length} bytes");
             }
+        }
+
+        // The content type of the part that a relationship adds to the package, or null when its target is not a part that only the actual package has.
+        private static string? AddedPartType(PackageSnapshot expected, PackageSnapshot actual, PackageRelationship relationship)
+        {
+            string? target = relationship.TargetPart;
+            return target is not null && !expected.Parts.ContainsKey(target) && actual.Parts.TryGetValue(target, out PackagePart? part) ? part.ContentType : null;
         }
 
         private void CompareContentTypes(PackageSnapshot expected, PackageSnapshot actual)
@@ -273,7 +280,7 @@ public static class PackageComparer
 
             foreach (PackageRelationship relationship in rest)
             {
-                Fail("PSH-RT-003", source, "UnexpectedRelationship", null, relationship.Id + " = " + relationship.Key);
+                Judge(NormalizationKind.AddedPart, "PSH-RT-003", source, AddedPartType(expected, actual, relationship), "UnexpectedRelationship", null, relationship.Id + " = " + relationship.Key);
             }
 
             string[] expectedOrder = [.. partners.Where(static p => p is not null).Select(static p => p!.Id)];

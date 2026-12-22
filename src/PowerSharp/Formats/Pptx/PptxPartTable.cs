@@ -407,6 +407,12 @@ internal static class PptxPartTable
                     map.Add(row.StrictRelationshipTypes[i], row);
                 }
             }
+
+            if (row.Kind == PartKind.Thumbnail)
+            {
+                // PowerPoint 16.0 writes the thumbnail relationship of a Strict package with the Strict Office prefix.
+                map.Add(OoxmlNamespaces.StrictRelationshipTypePrefix + "metadata/thumbnail", row);
+            }
         }
 
         return map.ToFrozenDictionary(comparer);

@@ -542,8 +542,9 @@ public sealed class PresPropsPartMapperTests
         string written = loaded.Write();
         Assert.IsTrue(written.Contains("<p:prnPr", StringComparison.Ordinal), written);
         Assert.IsTrue(written.Contains("<p:showPr", StringComparison.Ordinal), written);
-        Assert.IsTrue(written.Contains("<p:present", StringComparison.Ordinal), written);
-        Assert.IsTrue(written.Contains("<p:sldAll", StringComparison.Ordinal), written);
+        // The choices that were absent stay absent while their values are the defaults (TR-PPTX-002).
+        Assert.IsFalse(written.Contains("<p:present/", StringComparison.Ordinal) || written.Contains("<p:present ", StringComparison.Ordinal), written);
+        Assert.IsFalse(written.Contains("<p:sldAll", StringComparison.Ordinal), written);
     }
 
     [TestMethod]

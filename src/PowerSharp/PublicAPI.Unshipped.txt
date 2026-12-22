@@ -15066,3 +15066,25 @@ override PowerSharp.AgentInterface.Views.DeckViewChange.ToString() -> string!
 PowerSharp.BrandKitDeriver
 static PowerSharp.BrandKitDeriver.DeriveBrandKit(this PowerSharp.Presentation! template) -> PowerSharp.BrandKit!
 PowerSharp.AgentInterface.Operations.ApplyContext.ReportChanging(PowerSharp.AgentInterface.ElementRef! reference) -> void
+PowerSharp.PresentationFonts.ReplaceFont(string! from, string! to, PowerSharp.FontReplacementOptions? options = null) -> int
+PowerSharp.PresentationFonts.ReplaceFonts(System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Fonts.FontSubstitutionRule!>! rules) -> int
+PowerSharp.FontReplacementOptions
+PowerSharp.FontReplacementOptions.<Clone>$() -> PowerSharp.FontReplacementOptions!
+PowerSharp.FontReplacementOptions.Equals(PowerSharp.FontReplacementOptions? other) -> bool
+PowerSharp.FontReplacementOptions.FontReplacementOptions() -> void
+PowerSharp.FontReplacementOptions.IncludeMath.get -> bool
+PowerSharp.FontReplacementOptions.IncludeMath.init -> void
+PowerSharp.FontReplacementOptions.IncludeTheme.get -> bool
+PowerSharp.FontReplacementOptions.IncludeTheme.init -> void
+PowerSharp.FontReplacementOptions.Slots.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Unicode.FontSlot>?
+PowerSharp.FontReplacementOptions.Slots.init -> void
+override PowerSharp.FontReplacementOptions.Equals(object? obj) -> bool
+override PowerSharp.FontReplacementOptions.GetHashCode() -> int
+override PowerSharp.FontReplacementOptions.ToString() -> string!
+static PowerSharp.FontReplacementOptions.operator !=(PowerSharp.FontReplacementOptions? left, PowerSharp.FontReplacementOptions? right) -> bool
+static PowerSharp.FontReplacementOptions.operator ==(PowerSharp.FontReplacementOptions? left, PowerSharp.FontReplacementOptions? right) -> bool
+PowerSharp.Presentation.SetSlideSize(PowerSharp.SlideSize size, PowerSharp.SlideSizeScaling scaling = PowerSharp.SlideSizeScaling.DoNotScale) -> void
+PowerSharp.SlideSizeScaling
+PowerSharp.SlideSizeScaling.DoNotScale = 0 -> PowerSharp.SlideSizeScaling
+PowerSharp.SlideSizeScaling.EnsureFit = 1 -> PowerSharp.SlideSizeScaling
+PowerSharp.SlideSizeScaling.Maximize = 2 -> PowerSharp.SlideSizeScaling

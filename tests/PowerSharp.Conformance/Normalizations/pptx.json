@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "description": "The normalization rules of PPTX round trips (chapter 21): what a chapter makes a writer add to a part or package that another producer wrote without it.",
+  "rules": [
+    {
+      "id": "NR-21-01",
+      "chapter": 21,
+      "normalization": "addedEmptyElement",
+      "scope": { "elements": ["p:bgPr"], "children": ["a:effectLst"] },
+      "description": "An empty a:effectLst added to p:bgPr",
+      "justification": "SR-FMT-041: the writer must emit <a:effectLst/> when a background declares no effects, as PowerPoint does; a background has no effects to inherit, so it means the same. An effect list with content, and one added anywhere else, stays reported."
+    },
+    {
+      "id": "NR-21-02",
+      "chapter": 21,
+      "normalization": "addedEmptyElement",
+      "scope": { "elements": ["p:txBody", "a:txBody"], "children": ["a:lstStyle"] },
+      "description": "An empty a:lstStyle added to a text body",
+      "justification": "SR-TXT-120: writers must write <a:lstStyle/> when the list style declares nothing, as PowerPoint does; an empty list style declares nothing. A list style with content, and a list style that is lost, stay reported."
+    },
+    {
+      "id": "NR-21-03",
+      "chapter": 21,
+      "normalization": "addedPart",
+      "scope": {
+        "contentTypes": [
+          "application/vnd.openxmlformats-officedocument.presentationml.presProps+xml",
+          "application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml",
+          "application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"
+        ]
+      },
+      "description": "A settings part with default content added, with its relationship, when the presentation part is written again",
+      "justification": "FR-PPTX-076: writers always write the presentation-properties, view-properties and table-styles parts, with defaults when the model holds none, as PowerPoint does, and a missing part reads as those defaults (FR-PPTX-139). Every other added part and relationship stays reported, and so does the loss of one of these."
+    },
+    {
+      "id": "NR-21-04",
+      "chapter": 21,
+      "normalization": "addedEmptyElement",
+      "scope": { "elements": ["a:theme"], "children": ["a:objectDefaults", "a:extraClrSchemeLst"] },
+      "description": "An empty a:objectDefaults or a:extraClrSchemeLst added to a theme",
+      "justification": "SR-THM-001: writers must always write a:objectDefaults and a:extraClrSchemeLst, empty when there is no content, as PowerPoint does; an empty list declares nothing. One with content, and the loss of one, stay reported."
+    }
+  ]
+}

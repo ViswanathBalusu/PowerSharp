@@ -78,6 +78,33 @@ public sealed class ConformanceReadTests
         return file.ManualTags.FirstOrDefault(tag => tag.StartsWith(prefix, StringComparison.Ordinal))?[prefix.Length..];
     }
 
+    // The sizes of kept content count the namespace names, which differ in length between the editions.
+    private static void RemoveKeptSizes(JsonNode? node)
+    {
+        if (node is JsonObject item)
+        {
+            foreach (string name in (string[])["preserved", "preservedParts"])
+            {
+                foreach (JsonNode? kept in item[name] as JsonArray ?? [])
+                {
+                    _ = kept!.AsObject().Remove("bytes");
+                }
+            }
+
+            foreach (KeyValuePair<string, JsonNode?> member in item)
+            {
+                RemoveKeptSizes(member.Value);
+            }
+        }
+        else if (node is JsonArray array)
+        {
+            foreach (JsonNode? member in array)
+            {
+                RemoveKeptSizes(member);
+            }
+        }
+    }
+
     // The version and the entity tag identify the loaded document, not its content.
     private static string Describe(byte[] package, OoxmlConformance conformance, string deck, bool withSections = true)
     {
@@ -88,12 +115,42 @@ public sealed class ConformanceReadTests
         Assert.IsGreaterThan(300, view.ToJsonString().Length, deck);
         _ = view.Remove("version");
         _ = view.Remove("etag");
+        RemoveKeptSizes(view);
         if (!withSections)
         {
             RemoveSections(view);
+            RemoveLaterContent(view);
         }
 
         return view.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+    }
+
+    // A first-edition file has no extension lists and no alternate content, so they are not among what is kept.
+    private static void RemoveLaterContent(JsonNode? node)
+    {
+        if (node is JsonObject value)
+        {
+            if (value["preserved"] is JsonArray kept)
+            {
+                _ = kept.RemoveAll(static item => (string?)item!["kind"] is "extension" or "alternateContent");
+                if (kept.Count == 0)
+                {
+                    _ = value.Remove("preserved");
+                }
+            }
+
+            foreach (KeyValuePair<string, JsonNode?> member in value)
+            {
+                RemoveLaterContent(member.Value);
+            }
+        }
+        else if (node is JsonArray items)
+        {
+            foreach (JsonNode? item in items)
+            {
+                RemoveLaterContent(item);
+            }
+        }
     }
 
     // Sections came with PowerPoint 2010 and are stored in an extension list, so a first-edition file has none.

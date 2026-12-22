@@ -64,10 +64,7 @@ public sealed class PptxPresentationLoaderTests
         Assert.IsNull(presentation.Slides[0].Notes);
         Assert.AreEqual("PowerSharp Test Theme", presentation.Masters[0].Theme.Name);
         Assert.IsNotNull(presentation.EditDiagnostics);
-        // The Transitional template relates docProps/app.xml with the Strict spelling "extendedProperties" of the relationship type (Transitional has
-        // "extended-properties", ISO/IEC 29500-1 15.2.12.3), which names no known kind of part, so that part is kept as read.
-        string expected = variant == MinimalPptxVariant.Strict ? string.Empty : "/docProps/app.xml";
-        Assert.AreEqual(expected, string.Join(" ", presentation.PreservedContent.Parts.Select(static p => p.PartName)));
+        Assert.AreEqual(string.Empty, string.Join(" ", presentation.PreservedContent.Parts.Select(static p => p.PartName)));
     }
 
     [TestMethod]

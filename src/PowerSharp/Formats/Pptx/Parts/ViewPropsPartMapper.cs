@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Linq;
 using System;
 using System.Globalization;
 using System.Collections.Generic;
@@ -99,6 +100,8 @@ internal static class ViewPropsPartMapper
     private static readonly PptxAttributeOrder s_originOrder = new("x", "y");
     private static readonly PptxAttributeOrder s_guideOrder = new("orient", "pos");
     private static readonly PptxAttributeOrder s_slideEntryOrder = new("r:id", "collapse");
+    private sealed record FiledGuides(List<(DrawingGuideOrientation, Length)> Filed, List<(DrawingGuideOrientation, Length)> Loaded);
+
     private static readonly PptxAttributeOrder s_sorterOrder = new("showFormatting");
     private static readonly PptxAttributeOrder s_gridOrder = new("cx", "cy");
 
@@ -110,6 +113,9 @@ internal static class ViewPropsPartMapper
 
     // The views whose guides came from a p15 list of the presentation: they take precedence over p:guideLst (SR-DOM-093).
     private static readonly ConditionalWeakTable<CommonSlideViewProperties, object> s_guidesFromList = new();
+
+    // The p:guideLst of the view properties part where a p15 list took precedence over it: PowerPoint lets the two differ, so it is written back while the guides are those of the load.
+    private static readonly ConditionalWeakTable<CommonSlideViewProperties, FiledGuides> s_filedGuides = new();
 
     private static readonly object s_marker = new();
 
@@ -248,6 +254,18 @@ internal static class ViewPropsPartMapper
         Gap(emitter, writer, view, SlotExtensions + 1);
         writer.EndElement();
         writer.Complete();
+    }
+
+    private static List<(DrawingGuideOrientation Orientation, Length Position)> GuidesOf(CommonSlideViewProperties view)
+    {
+        return [.. view.Guides.Select(static guide => (guide.Orientation, guide.Position))];
+    }
+
+    // The guides of the model, or, while they are still those that the load took from a p15 list, the ones that the part itself had (SR-DOM-093).
+    private static List<(DrawingGuideOrientation Orientation, Length Position)> GuidesToWrite(CommonSlideViewProperties view)
+    {
+        List<(DrawingGuideOrientation, Length)> model = GuidesOf(view);
+        return s_filedGuides.TryGetValue(view, out FiledGuides? filed) && filed.Loaded.SequenceEqual(model) ? filed.Filed : model;
     }
 
     /// <summary>
@@ -415,19 +433,20 @@ internal static class ViewPropsPartMapper
         Gap(emitter, writer, view, SlotCommonView);
         WriteCommonView(writer, emitter, view);
         Gap(emitter, writer, view, SlotGuideList);
-        if (view.Guides.Count > 0)
+        List<(DrawingGuideOrientation Orientation, Length Position)> guides = GuidesToWrite(view);
+        if (guides.Count > 0)
         {
             writer.StartElement(PrefixP, "guideLst");
             ValueElementContent.WriteAttributes(writer, emitter, view, "guideLst");
             var seen = new Dictionary<string, int>(StringComparer.Ordinal);
             int count = 0;
-            foreach (DrawingGuide guide in view.Guides)
+            foreach ((DrawingGuideOrientation orientation, Length position) in guides)
             {
                 ValueElementContent.WriteChildren(writer, emitter, view, "guideLst", count++);
                 writer.StartElement(PrefixP, "guide", s_guideOrder);
-                writer.WriteAttribute("orient", OrientationToken(guide.Orientation), omitWhen: "vert");
-                writer.WriteInt64("pos", MasterUnits.FromLength(guide.Position));
-                ValueElementContent.WriteLeaf(writer, emitter, view, GuidePath(guide.Orientation, guide.Position, seen));
+                writer.WriteAttribute("orient", OrientationToken(orientation), omitWhen: "vert");
+                writer.WriteInt64("pos", MasterUnits.FromLength(position));
+                ValueElementContent.WriteLeaf(writer, emitter, view, GuidePath(orientation, position, seen));
                 writer.EndElement();
             }
 
@@ -878,6 +897,7 @@ internal static class ViewPropsPartMapper
         {
             bool fromList = s_guidesFromList.TryGetValue(view, out _);
             var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            var filed = new List<(DrawingGuideOrientation, Length)>();
             int count = 0;
             ValueElementContent.ReadAttributes(_recorder, "guideLst");
             _ = s_noRows.ReadChildren(
@@ -901,8 +921,14 @@ internal static class ViewPropsPartMapper
                     }
 
                     count++;
+                    filed.Add((orientation, MasterUnits.ToLength(position)));
                     ValueElementContent.ReadLeaf(_recorder, reader, GuidePath(orientation, MasterUnits.ToLength(position), seen), "orient", "pos");
                 });
+            // PowerPoint writes there what the list has and the guides that only the part has; another kind of disagreement is resolved by the list, in both places.
+            if (fromList && view.Guides.All(guide => filed.Contains((guide.Orientation, guide.Position))))
+            {
+                s_filedGuides.AddOrUpdate(view, new FiledGuides(filed, GuidesOf(view)));
+            }
         }
 
         // ---- p:cViewPr ----------------------------------------------------------------------------------------------------------------------------------

@@ -78,6 +78,33 @@ public sealed class StrictInputTests
         }
     }
 
+    // The sizes of kept content count the namespace names, which differ in length between the editions.
+    private static void RemoveKeptSizes(JsonNode? node)
+    {
+        if (node is JsonObject item)
+        {
+            foreach (string name in (string[])["preserved", "preservedParts"])
+            {
+                foreach (JsonNode? kept in item[name] as JsonArray ?? [])
+                {
+                    _ = kept!.AsObject().Remove("bytes");
+                }
+            }
+
+            foreach (KeyValuePair<string, JsonNode?> member in item)
+            {
+                RemoveKeptSizes(member.Value);
+            }
+        }
+        else if (node is JsonArray array)
+        {
+            foreach (JsonNode? member in array)
+            {
+                RemoveKeptSizes(member);
+            }
+        }
+    }
+
     // The version and the entity tag identify the loaded document, not its content.
     private static string Describe(byte[] package, OoxmlConformance conformance, string deck)
     {
@@ -86,6 +113,7 @@ public sealed class StrictInputTests
         JsonObject view = JsonNode.Parse(presentation.Describe(new DescribeOptions { Detail = DetailLevel.Full }).ToJson())!.AsObject();
         _ = view.Remove("version");
         _ = view.Remove("etag");
+        RemoveKeptSizes(view);
         return view.ToJsonString();
     }
 

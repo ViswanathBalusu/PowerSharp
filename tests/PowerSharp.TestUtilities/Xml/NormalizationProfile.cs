@@ -53,6 +53,12 @@ public enum NormalizationKind
 
     /// <summary>A numeric difference within the tolerance of the rule, for the attributes the rule names (FR-TST-118).</summary>
     Tolerance,
+
+    /// <summary>An element without attributes and content that only the actual side has, where the scope names its parent in <c>elements</c> and itself in <c>children</c>.</summary>
+    AddedEmptyElement,
+
+    /// <summary>A part, with its relationship, that only the actual side has, of a content type that the scope lists.</summary>
+    AddedPart,
 }
 
 /// <summary>
@@ -96,7 +102,8 @@ public sealed class NormalizationScope
         return kind switch
         {
             NormalizationKind.UnorderedChildren or NormalizationKind.InsignificantWhitespace => _elements is { MatchesAll: false },
-            NormalizationKind.Tolerance => _elements is { MatchesAll: false } && _attributes is { MatchesAll: false },
+            NormalizationKind.Tolerance or NormalizationKind.AddedEmptyElement => _elements is { MatchesAll: false } && _attributes is { MatchesAll: false },
+            NormalizationKind.AddedPart => _contentTypes is not null,
             _ => true,
         };
     }
@@ -526,7 +533,7 @@ public sealed partial class NormalizationProfile
 
     private NormalizationScope ReadScope(JsonElement element, string where)
     {
-        CheckProperties(element, where, ["contentTypes", "elements", "exceptElements", "attributes"]);
+        CheckProperties(element, where, ["contentTypes", "elements", "exceptElements", "attributes", "children"]);
         if (!element.EnumerateObject().Any())
         {
             throw Error(where, "the scope is empty; write \"contentTypes\": [\"*\"] for a rule that applies everywhere");
@@ -539,7 +546,7 @@ public sealed partial class NormalizationProfile
             contentTypes = listed is ["*"] ? null : listed.ToFrozenSet(StringComparer.Ordinal);
         }
 
-        return new NormalizationScope(contentTypes, Pattern("elements"), Pattern("exceptElements"), Pattern("attributes"));
+        return new NormalizationScope(contentTypes, Pattern("elements"), Pattern("exceptElements"), Pattern("attributes") ?? Pattern("children"));
 
         NamePattern? Pattern(string property)
         {

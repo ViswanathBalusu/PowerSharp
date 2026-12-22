@@ -48,6 +48,39 @@ public sealed class PptxNormalizationTests
 
     [TestMethod]
     [TestCategory(TestCategories.RoundTrip)]
+    [DataRow("NR-21-01", "<p:bgPr " + Root + "/>", "<p:bgPr " + Root + "><a:effectLst/></p:bgPr>", "<p:bgPr " + Root + "><a:effectLst><a:softEdge rad=\"1\"/></a:effectLst></p:bgPr>")]
+    [DataRow("NR-21-01", "<p:bgPr " + Root + "/>", "<p:bgPr " + Root + "><a:effectLst/></p:bgPr>", "<p:spPr " + Root + "><a:effectLst/></p:spPr>")]
+    [DataRow("NR-21-02", "<p:txBody " + Root + "><a:p/></p:txBody>", "<p:txBody " + Root + "><a:lstStyle/><a:p/></p:txBody>", "<p:txBody " + Root + "><a:lstStyle/></p:txBody>")]
+    [DataRow("NR-21-04", "<a:theme " + Root + "/>", "<a:theme " + Root + "><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>", "<a:theme " + Root + "><a:custClrLst/></a:theme>")]
+    public void AddedElementRule_AcceptsTheEmptyElementInItsParentOnly(string rule, string expected, string normalized, string changed)
+    {
+        XmlDiffResult accepted = XmlSemanticDiff.Compare(expected, normalized, new XmlDiffOptions(PptxNormalizations.Profile));
+
+        Assert.IsTrue(accepted.IsEquivalent, accepted.ToString());
+        Assert.IsTrue(accepted.AcceptedCounts.ContainsKey(rule), rule + ": " + accepted);
+        Assert.IsFalse(XmlSemanticDiff.Compare(expected, changed, new XmlDiffOptions(PptxNormalizations.Profile)).IsEquivalent, rule);
+        Assert.IsFalse(XmlSemanticDiff.Compare(normalized, expected, new XmlDiffOptions(PptxNormalizations.Profile)).IsEquivalent, "A lost element is not accepted: " + rule);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.RoundTrip)]
+    public void Package_AddedSettingsPart_IsAcceptedAndAnyOtherIsNot()
+    {
+        byte[] original = Deck("rId1", "rId2", reversed: false);
+        const string Pml = "application/vnd.openxmlformats-officedocument.presentationml.";
+
+        PackageComparison settings = PackageComparer.Compare(original, Deck("rId1", "rId2", reversed: false, added: (R + "/viewProps", "viewProps.xml", Pml + "viewProps+xml")), PptxNormalizations.Profile);
+        PackageComparison other = PackageComparer.Compare(original, Deck("rId1", "rId2", reversed: false, added: (R + "/tags", "tags.xml", Pml + "tags+xml")), PptxNormalizations.Profile);
+        PackageComparison lost = PackageComparer.Compare(Deck("rId1", "rId2", reversed: false, added: (R + "/viewProps", "viewProps.xml", Pml + "viewProps+xml")), original, PptxNormalizations.Profile);
+
+        Assert.AreEqual(0, settings.Failures.Count, string.Join('\n', settings.Failures));
+        Assert.AreEqual(2, settings.AcceptedCounts["NR-21-03"]);
+        Assert.AreEqual(2, other.Failures.Count, string.Join('\n', other.Failures));
+        Assert.AreNotEqual(0, lost.Failures.Count);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.RoundTrip)]
     public void Package_RenumberedAndReorderedRelationships_AreAccepted()
     {
         byte[] original = Deck("rId1", "rId2", reversed: false);
@@ -101,7 +134,7 @@ public sealed class PptxNormalizationTests
     }
 
     // A presentation part that names two slides by relationship ID.
-    private static byte[] Deck(string first, string second, bool reversed, bool crossed = false, bool last = false, bool byDefault = false)
+    private static byte[] Deck(string first, string second, bool reversed, bool crossed = false, bool last = false, bool byDefault = false, (string Type, string Target, string ContentType)? added = null)
     {
         const string Main = "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml";
         const string Slide = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml";
@@ -115,6 +148,12 @@ public sealed class PptxNormalizationTests
         foreach ((string id, string target) in reversed ? slides.Reverse() : slides)
         {
             _ = main.AddRelationship(R + "/slide", target, id: id);
+        }
+
+        if (added is { } part)
+        {
+            _ = main.AddRelationship(part.Type, part.Target, id: "rId50");
+            _ = builder.AddPart("/ppt/" + part.Target, part.ContentType, "<x/>");
         }
 
         _ = builder.AddPart(main);

@@ -133,13 +133,29 @@ internal static class PageRoundTrip
             expected.Element(XName.Get("cSld", P))?.Descendants(XName.Get("custDataLst", P)).Remove();
             AddEmptyBackgroundEffects(expected);
             AddEmptyListStyles(expected);
-            foreach (string difference in Compare(expected, source.Part.Part.Relationships, Parse(new MemoryStream(written, writable: false)), relationships))
+            XElement actual = Parse(new MemoryStream(written, writable: false));
+            RemoveSummaryZoomFallbacks(expected);
+            RemoveSummaryZoomFallbacks(actual);
+            foreach (string difference in Compare(expected, source.Part.Part.Relationships, actual, relationships))
             {
                 differences.Add(source.Part.Name.Value + " " + difference);
             }
         }
 
         return differences;
+    }
+
+    // Write has no edit check of the saver, so it generates the fallback of a summary zoom anew (SR-MED-063). The saver keeps the fallback of an unchanged zoom as it was read.
+    private static void RemoveSummaryZoomFallbacks(XElement page)
+    {
+        XNamespace compatibility = Mc;
+        foreach (XElement block in page.Descendants(compatibility + "AlternateContent").ToArray())
+        {
+            if (block.Elements(compatibility + "Choice").Descendants().Any(static element => element.Name.LocalName == "summaryZm"))
+            {
+                block.Elements(compatibility + "Fallback").Remove();
+            }
+        }
     }
 
     // The writer adds the empty list style that PowerPoint writes to a text body without one (SR-TXT-120); LibreOffice writes none.

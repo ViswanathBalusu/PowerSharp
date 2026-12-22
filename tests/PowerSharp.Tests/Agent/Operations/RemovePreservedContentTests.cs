@@ -141,9 +141,6 @@ public sealed class RemovePreservedContentTests
     private static Presentation Load()
     {
         OpcBuilder builder = MinimalPptx.CreateBuilder();
-        // The template relates docProps/app.xml with a type that only Strict has, which would make it a preserved part here.
-        OpcRelationship properties = builder.PackageRelationships.Single(static relationship => relationship.Type.EndsWith("/extendedProperties", StringComparison.Ordinal));
-        properties.Type = properties.Type.Replace("/extendedProperties", "/extended-properties", StringComparison.Ordinal);
         OpcPart slide = builder.Parts.Single(static part => part.PartName == MinimalPptx.SlidePartName);
         string xml = Encoding.UTF8.GetString(slide.Data)
             .Replace("<p:sld ", "<p:sld xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:x=\"" + Unknown + "\" mc:Ignorable=\"x\" ", StringComparison.Ordinal)

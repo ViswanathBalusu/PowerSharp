@@ -725,6 +725,15 @@ public static class XmlSemanticDiff
         {
             string value = node is NormalizedXmlElement element ? Summary(element) : ((NormalizedXmlText)node).Value;
             DifferenceKind kind = node is NormalizedXmlText ? DifferenceKind.Text : isExpected ? DifferenceKind.MissingElement : DifferenceKind.UnexpectedElement;
+            // An empty element that only the actual document has can be one that the owning specification makes writers add.
+            // A second element of the name is not one of them: it is a duplicate.
+            if (!isExpected && node is NormalizedXmlElement { Attributes.Count: 0, Nodes.Count: 0 } added && node.Parent is { } parent
+                && parent.Nodes.Count(sibling => sibling is NormalizedXmlElement other && other.Name == added.Name) == 1)
+            {
+                Judge(NormalizationKind.AddedEmptyElement, parent, "/" + StepOf(node), kind, null, value, added.Name);
+                return;
+            }
+
             Fail(PathOf(node.Parent) + "/" + StepOf(node), kind, isExpected ? value : null, isExpected ? null : value, node.Parent);
         }
 

@@ -16,12 +16,16 @@ public sealed record PptxNormalization(string RuleId, NormalizationKind Kind, st
 /// </summary>
 public static class PptxNormalizations
 {
-    /// <summary>Gets the profile of PPTX round trips. PPTX adds no rule of its own (no NR-21), so it is the profile of the repository.</summary>
+    /// <summary>Gets the profile of PPTX round trips: the profile of the repository, which holds the generic rules and those of <c>Normalizations/pptx.json</c> (NR-21).</summary>
     public static NormalizationProfile Profile => NormalizationProfile.Default;
 
     /// <summary>Gets every rule of the profile with its PPTX reason, in the order of the rule IDs.</summary>
     public static IReadOnlyList<PptxNormalization> Documented { get; } =
     [
+        new("NR-21-01", NormalizationKind.AddedEmptyElement, "A writer must emit an empty a:effectLst in a p:bgPr without effects (SR-FMT-041), which a background means anyway."),
+        new("NR-21-02", NormalizationKind.AddedEmptyElement, "A writer must emit an empty a:lstStyle for a text body whose list style declares nothing (SR-TXT-120)."),
+        new("NR-21-03", NormalizationKind.AddedPart, "A writer of the presentation part must add the missing presentation-properties, view-properties and table-styles parts with defaults (FR-PPTX-076)."),
+        new("NR-21-04", NormalizationKind.AddedEmptyElement, "A theme writer must always write a:objectDefaults and a:extraClrSchemeLst, empty when the theme has none (SR-THM-001)."),
         new("NR-36-01", NormalizationKind.NamespacePrefixes, "PresentationML and DrawingML names are namespace URI and local name (TR-PPTX-002); PowerSharp declares prefixes in the order of spec 21 section 6.8."),
         new("NR-36-02", NormalizationKind.AttributeOrder, "Attribute order has no meaning (TR-PPTX-002)."),
         new("NR-36-03", NormalizationKind.SchemaDefaults, "A PresentationML or DrawingML attribute with its listed schema default is the same as none (TR-PPTX-002); attributes that inherit when absent are never listed."),

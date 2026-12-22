@@ -24,6 +24,15 @@ internal interface IInlineObjectMeasurer
     /// <param name="item">The <see cref="MathItem"/> or <see cref="PreservedInline"/>.</param>
     /// <param name="surrounding">The formatting of the text before the object.</param>
     InlineObjectMetrics Measure(InlineItem item, EffectiveRunProperties surrounding);
+
+    /// <summary>Gets the size of an object in a paragraph of a given width; display math is as wide as its paragraph (FR-MTH-189).</summary>
+    /// <param name="item">The <see cref="MathItem"/> or <see cref="PreservedInline"/>.</param>
+    /// <param name="surrounding">The formatting of the text before the object.</param>
+    /// <param name="availableWidthPt">The width of the lines of the paragraph in points.</param>
+    InlineObjectMetrics Measure(InlineItem item, EffectiveRunProperties surrounding, float availableWidthPt)
+    {
+        return Measure(item, surrounding);
+    }
 }
 
 /// <summary>What a style key of the layout stands for: the formatting that paints the text, and for a bullet its own color.</summary>
@@ -89,21 +98,32 @@ internal sealed class TextLayoutInputBuilder
         UseTheme(TextScope.Of(body).Theme);
         SlideBase? page = PageOf(body);
         FieldContext fields = _fields ?? (page is null ? new FieldContext() : FieldContext.For(page));
+        TextBoxSettings box = BuildBox(body, shapeRotationDegrees);
+        float contentWidth = ContentWidth(box, textRectangle);
         var paragraphs = new LayoutParagraph[body.Paragraphs.Count];
         for (int i = 0; i < paragraphs.Length; i++)
         {
-            paragraphs[i] = BuildParagraph(body.Paragraphs[i], i, fields);
+            paragraphs[i] = BuildParagraph(body.Paragraphs[i], i, fields, contentWidth);
         }
 
         return new TextLayoutInput
         {
             TextRectangle = textRectangle,
-            Box = BuildBox(body, shapeRotationDegrees),
+            Box = box,
             Paragraphs = paragraphs,
             Kinsoku = page?.HomePresentation.Kinsoku is { } kinsoku
                 ? new KinsokuSet(kinsoku.Language ?? string.Empty, kinsoku.InvalidLineStartChars, kinsoku.InvalidLineEndChars)
                 : null,
         };
+    }
+
+    // The width of a line before the margins of a paragraph: the rectangle without the insets, in one of the columns. In vertical text the lines run along the height.
+    private static float ContentWidth(TextBoxSettings box, SizeF textRectangle)
+    {
+        float width = box.VerticalType == LayoutVerticalType.Horizontal
+            ? textRectangle.Width - box.InsetLeftPt - box.InsetRightPt
+            : textRectangle.Height - box.InsetTopPt - box.InsetBottomPt;
+        return Math.Max(0, (width - ((box.ColumnCount - 1) * box.ColumnSpacingPt)) / box.ColumnCount);
     }
 
     private static SlideBase? PageOf(TextBody body)
@@ -170,7 +190,7 @@ internal sealed class TextLayoutInputBuilder
         return new LayoutWarp(TextTokens.WarpPreset.ToToken(warp.Preset), adjustments);
     }
 
-    private LayoutParagraph BuildParagraph(Paragraph paragraph, int index, FieldContext fields)
+    private LayoutParagraph BuildParagraph(Paragraph paragraph, int index, FieldContext fields, float contentWidth)
     {
         EffectiveParagraphProperties values = paragraph.GetEffective();
         IReadOnlyList<InlineItem> items = paragraph.Items;
@@ -205,7 +225,7 @@ internal sealed class TextLayoutInputBuilder
                     break;
                 case MathItem or PreservedInline:
                     EffectiveRunProperties surrounding = previous ?? values.DefaultRun;
-                    inlines[count++] = new LayoutInline.Object(_measurer.Measure(item, surrounding), _objects.Count, StyleOf(surrounding), offset);
+                    inlines[count++] = new LayoutInline.Object(_measurer.Measure(item, surrounding, Math.Max(0, contentWidth - Points(values.MarginLeft) - Points(values.MarginRight) - Math.Max(0, Points(values.Indent)))), _objects.Count, StyleOf(surrounding), offset);
                     _objects.Add(item);
                     break;
                 default:
@@ -436,7 +456,7 @@ internal sealed class TextLayoutInputBuilder
 
     private readonly record struct BulletKey(EffectiveRunProperties Text, ColorSpec? Color, FontSlotRequest? Font, float SizePt);
 
-    // Until the math layout of chapter 19 measures equations (T19.13.03).
+    // For callers without fonts: an equation takes one em square. MathInlineObjectProvider measures equations where there are fonts.
     private sealed class DefaultMeasurer : IInlineObjectMeasurer
     {
         public static DefaultMeasurer Instance { get; } = new();

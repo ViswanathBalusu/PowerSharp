@@ -267,7 +267,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1711](../../reference/codes.md#ps1711) | info | 3D view parameters clamped to their schema ranges. | _not written yet_ |
 | [PS1712](../../reference/codes.md#ps1712) | warning | Histogram bin count clamped to MaxHistogramBins. | _not written yet_ |
 | [PS1801](../../reference/codes.md#ps1801) | warning | A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved. | _not written yet_ |
-| [PS1802](../../reference/codes.md#ps1802) | warning | Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. | _not written yet_ |
+| [PS1802](../../reference/codes.md#ps1802) | warning | Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}. | _not written yet_ |
 | [PS1803](../../reference/codes.md#ps1803) | warning | Duplicate model ID renumbered. | _not written yet_ |
 | [PS1804](../../reference/codes.md#ps1804) | warning | Dangling connection or transition reference removed, or a missing transition point created. | _not written yet_ |
 | [PS1805](../../reference/codes.md#ps1805) | warning | The layout definition could not be evaluated; the cached drawing (or nothing) is rendered. | _not written yet_ |
