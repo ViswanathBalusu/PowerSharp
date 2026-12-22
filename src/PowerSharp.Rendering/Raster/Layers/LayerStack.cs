@@ -254,7 +254,7 @@ internal sealed class LayerStack
     }
 
     // Finds the open non-isolated layer whose surface is `surface`, and the surface and rectangle of its backdrop.
-    private bool TryFindBackdrop(Surface surface, [NotNullWhen(true)] out Surface? parent, out LayerRect bounds)
+    internal bool TryFindBackdrop(Surface surface, [NotNullWhen(true)] out Surface? parent, out LayerRect bounds)
     {
         for (int i = _count - 1; i >= 0; i--)
         {

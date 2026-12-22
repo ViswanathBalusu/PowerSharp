@@ -21,7 +21,8 @@ namespace PowerSharp.Rendering.Raster.Paints;
 /// <para>
 /// <b>Kinds.</b> A paint kind whose shader is not implemented yet draws nothing, like a singular one. Each paint task of S25.03 adds its
 /// case to <see cref="TryCreate(Paint, Matrix3x2, RasterSimd, out SpanSource)"/>, with the mapper that it already receives. The linear,
-/// radial and rect gradients (<see cref="LinearGradientShader"/>, <see cref="RadialGradientShader"/>, <see cref="RectGradientShader"/>)
+/// radial, sweep and rect gradients (<see cref="LinearGradientShader"/>, <see cref="RadialGradientShader"/>, <see cref="SweepGradientShader"/>,
+/// <see cref="RectGradientShader"/>)
 /// build their <see cref="GradientLut"/> for the command: the factory is given the paint and not its ID, so the per-page
 /// <see cref="GradientLutCache"/> is not consulted here.
 /// </para>
@@ -76,6 +77,9 @@ internal static class ShaderFactory
                 return true;
             case RadialGradientPaint radial:
                 return RadialGradientShader.TryCreate(radial, mapper, GradientLut.Create(radial.Stops, radial.Space, radial.AlphaInterpolation), out source);
+            case SweepGradientPaint sweep:
+                source = SweepGradientShader.Create(sweep, mapper, GradientLut.Create(sweep.Stops, sweep.Space, sweep.AlphaInterpolation), simd.Kernels);
+                return true;
             case RectGradientPaint rect:
                 source = RectGradientShader.Create(rect, mapper, GradientLut.Create(rect.Stops, rect.Space, rect.AlphaInterpolation));
                 return true;

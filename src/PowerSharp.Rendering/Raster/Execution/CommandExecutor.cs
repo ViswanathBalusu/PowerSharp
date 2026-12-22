@@ -230,11 +230,12 @@ internal class CommandExecutor
         context.Strokes.Stroke(context, command);
     }
 
-    /// <summary>Draws an image. Filled in by the image tasks; draws nothing until then.</summary>
+    /// <summary>Draws an image: the <see cref="Images.ImageDrawer"/> samples it over its destination parallelogram (T25.04.01).</summary>
     /// <param name="context">The context of the render, with the current state.</param>
     /// <param name="command">The fields of the command.</param>
     internal virtual void DrawImage(RenderContext context, DrawImageView command)
     {
+        Images.ImageDrawer.Draw(context, command);
     }
 
     /// <summary>

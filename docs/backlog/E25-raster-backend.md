@@ -297,7 +297,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.01 — DrawImage inverse mapping and source-rectangle clamp
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T25.01.06
 - Spec: FR-RAS-170, FR-RAS-174
@@ -307,7 +307,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.02 — Nearest and bilinear samplers
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T25.04.01
 - Spec: FR-RAS-172, RR-RAS-007
@@ -317,7 +317,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.03 — Bicubic Catmull–Rom sampler
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T25.04.02
 - Spec: FR-RAS-172
@@ -711,7 +711,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.01 — RasterOptions record, enums and validation
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T24.01.01
 - Spec: FR-RAS-280, IR-ARC-005
@@ -721,7 +721,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.02 — Output size resolution and device transform
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T25.09.01, T25.08.05
 - Spec: FR-RAS-280, FR-RAS-281, FR-RAS-284
@@ -1035,7 +1035,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.01 — Double-precision coverage reference
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: TR-RAS-001, RR-RAS-002
@@ -1045,7 +1045,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.02 — Fill-rule, clip and stroke goldens with analytic checks
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T25.14.01, T25.02.02, T25.02.03, T25.02.04
 - Spec: TR-RAS-002, RR-RAS-005, RR-RAS-006, RR-RAS-011
@@ -1065,7 +1065,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.04 — Blend-mode and soft-mask references
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: TR-RAS-004, RR-RAS-009, RR-RAS-003
@@ -1485,7 +1485,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.21.01 — Sweep-gradient shader
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T25.03.02, S03.14
 - Spec: FR-DLS-038, RR-DLS-003, FR-RAS-135, FR-RAS-141
@@ -1495,7 +1495,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.21.02 — Composite operators at PopLayer
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T25.05.03, S03.14
 - Spec: FR-DLS-047, FR-DLS-048, RR-DLS-003, FR-RAS-204, FR-RAS-208

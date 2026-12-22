@@ -430,3 +430,90 @@ static PowerSharp.Rendering.SceneLimits.operator ==(PowerSharp.Rendering.SceneLi
 override sealed PowerSharp.Rendering.HandoutPageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
 override sealed PowerSharp.Rendering.NotesPageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
 override sealed PowerSharp.Rendering.SlidePageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
+PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Rendering.Raster.RasterFormat.Png = 0 -> PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Rendering.Raster.RasterFormat.Jpeg = 1 -> PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Rendering.Raster.RasterFormat.Bmp = 2 -> PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Rendering.Raster.RasterFormat.Gif = 3 -> PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Rendering.Raster.RasterFormat.Tiff = 4 -> PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Rendering.Raster.RasterFormat.WebP = 5 -> PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.RasterPixelFormat.Indexed1 = 0 -> PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.RasterPixelFormat.Indexed4 = 1 -> PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.RasterPixelFormat.Indexed8 = 2 -> PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.RasterPixelFormat.Gray8 = 3 -> PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.RasterPixelFormat.Rgb24 = 4 -> PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.RasterPixelFormat.Rgba32 = 5 -> PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.TiffOutputCompression.Default = 0 -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.TiffOutputCompression.None = 1 -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.TiffOutputCompression.PackBits = 2 -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.TiffOutputCompression.Lzw = 3 -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.TiffOutputCompression.Deflate = 4 -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.TiffOutputCompression.CcittRle = 5 -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.TiffOutputCompression.CcittGroup3 = 6 -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.TiffOutputCompression.CcittGroup4 = 7 -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.RasterBackground
+PowerSharp.Rendering.Raster.RasterBackground.Page = 0 -> PowerSharp.Rendering.Raster.RasterBackground
+PowerSharp.Rendering.Raster.RasterBackground.Transparent = 1 -> PowerSharp.Rendering.Raster.RasterBackground
+PowerSharp.Rendering.Raster.RasterBackground.Color = 2 -> PowerSharp.Rendering.Raster.RasterBackground
+PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Raster.VisionSimulation.None = 0 -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Raster.VisionSimulation.PowerPointGrayscale = 1 -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Raster.VisionSimulation.Luminance = 2 -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Raster.VisionSimulation.Protanopia = 3 -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Raster.VisionSimulation.Deuteranopia = 4 -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Raster.VisionSimulation.Tritanopia = 5 -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Raster.VisionSimulation.Achromatopsia = 6 -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Raster.RasterBackendKind.Auto = 0 -> PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Raster.RasterBackendKind.Managed = 1 -> PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Raster.RasterBackendKind.Native = 2 -> PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Raster.RasterOptions
+PowerSharp.Rendering.Raster.RasterOptions.RasterOptions() -> void
+PowerSharp.Rendering.Raster.RasterOptions.Validate() -> void
+PowerSharp.Rendering.Raster.RasterOptions.Antialias.get -> bool
+PowerSharp.Rendering.Raster.RasterOptions.Antialias.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.Backend.get -> PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Raster.RasterOptions.Backend.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.Background.get -> PowerSharp.Rendering.Raster.RasterBackground
+PowerSharp.Rendering.Raster.RasterOptions.Background.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.BackgroundColor.get -> PowerSharp.Primitives.Colors.ColorF?
+PowerSharp.Rendering.Raster.RasterOptions.BackgroundColor.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.BlackWhite.get -> PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.Raster.RasterOptions.BlackWhite.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.Dpi.get -> float
+PowerSharp.Rendering.Raster.RasterOptions.Dpi.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.Format.get -> PowerSharp.Rendering.Raster.RasterFormat
+PowerSharp.Rendering.Raster.RasterOptions.Format.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.Height.get -> int?
+PowerSharp.Rendering.Raster.RasterOptions.Height.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.IndexedDither.get -> PowerSharp.Imaging.DitherKind
+PowerSharp.Rendering.Raster.RasterOptions.IndexedDither.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.InterpolationOverride.get -> PowerSharp.Graphics.Images.ImageInterpolation?
+PowerSharp.Rendering.Raster.RasterOptions.InterpolationOverride.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.JpegQuality.get -> int
+PowerSharp.Rendering.Raster.RasterOptions.JpegQuality.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.MaxLongEdge.get -> int?
+PowerSharp.Rendering.Raster.RasterOptions.MaxLongEdge.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.PixelFormat.get -> PowerSharp.Rendering.Raster.RasterPixelFormat
+PowerSharp.Rendering.Raster.RasterOptions.PixelFormat.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.PngCompression.get -> System.IO.Compression.CompressionLevel
+PowerSharp.Rendering.Raster.RasterOptions.PngCompression.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.PreserveAspectRatio.get -> bool
+PowerSharp.Rendering.Raster.RasterOptions.PreserveAspectRatio.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.Scale.get -> float?
+PowerSharp.Rendering.Raster.RasterOptions.Scale.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.Simulation.get -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Raster.RasterOptions.Simulation.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.TiffCompression.get -> PowerSharp.Rendering.Raster.TiffOutputCompression
+PowerSharp.Rendering.Raster.RasterOptions.TiffCompression.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.Width.get -> int?
+PowerSharp.Rendering.Raster.RasterOptions.Width.init -> void
+PowerSharp.Rendering.Raster.RasterOptions.<Clone>$() -> PowerSharp.Rendering.Raster.RasterOptions!
+PowerSharp.Rendering.Raster.RasterOptions.Equals(PowerSharp.Rendering.Raster.RasterOptions? other) -> bool
+override PowerSharp.Rendering.Raster.RasterOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Raster.RasterOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.RasterOptions.ToString() -> string!
+static PowerSharp.Rendering.Raster.RasterOptions.operator !=(PowerSharp.Rendering.Raster.RasterOptions? left, PowerSharp.Rendering.Raster.RasterOptions? right) -> bool
+static PowerSharp.Rendering.Raster.RasterOptions.operator ==(PowerSharp.Rendering.Raster.RasterOptions? left, PowerSharp.Rendering.Raster.RasterOptions? right) -> bool

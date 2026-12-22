@@ -1,0 +1,132 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Numerics;
+using PowerSharp.Graphics;
+using PowerSharp.Graphics.Geometry;
+using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Execution;
+using PowerSharp.Rendering.Raster.Layers;
+
+namespace PowerSharp.Rendering.Raster.Images;
+
+/// <summary>
+/// Draws a <c>DrawImage</c> command (spec 25 section 4.8, FR-RAS-170, FR-RAS-174, FR-RAS-176, T25.04.01): the destination
+/// parallelogram is filled through the coverage, clip and compositing steps of a path fill, with the sampled image as its source.
+/// </summary>
+/// <remarks>
+/// The image is materialized at its destination device size, and only the pixels of the parallelogram within the clip are visited.
+/// Vector resources (T25.04.07) and the placeholder of a failed materialization (T25.04.06) are not drawn yet.
+/// </remarks>
+internal static class ImageDrawer
+{
+    private static readonly Vector2[] s_unitSquare = [new(0f, 0f), new(1f, 0f), new(1f, 1f), new(0f, 1f)];
+
+    /// <summary>Draws the image of a command into the target of the context.</summary>
+    /// <param name="context">The context of the render.</param>
+    /// <param name="command">The command.</param>
+    internal static void Draw(RenderContext context, DrawImageView command)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        DisplayList? page = context.Page;
+        if (page is null
+            || !page.Resources.Images.TryGet(command.Image, out object? resource)
+            || resource is not ImageResource image
+            || image.IsVector
+            || context.ImageMaterializer is not { } materializer
+            || !HandlerGuards.TryGetImageBox(context, command, out HandlerGuards.PixelBox box))
+        {
+            return;
+        }
+
+        Matrix3x2 device = PaintSpace.Compose(command.Transform, context.State.Transform);
+        byte opacity = LayerStack.OpacityFactor(command.Opacity);
+        if (opacity == 0 || !ImageMapping.IsDrawable(device, command.SourceRect))
+        {
+            return;
+        }
+
+        Size2I target = TargetSize(context, device, command.SourceRect, image.PixelSize);
+        using MaterializedImage pixels = materializer.Materialize(image, target, context.Cancellation);
+        if (!ImageMapping.TryCreate(device, command.SourceRect, pixels.Size, out ImageMapping mapping))
+        {
+            return;
+        }
+
+        ImageInterpolation mode = Samplers.Resolve(command.Interpolation, context.InterpolationOverride);
+        var source = SpanSource.FromShader(new ImageShader(pixels, mapping, mode, opacity));
+        source = context.Layers.ApplyDirectOpacity(in source);
+        ReadOnlySpan<FlatSubpath> contour = [new FlatSubpath(0, 4, true)];
+        context.Fills.FillOutline(context, Opcode.DrawImage, s_unitSquare, contour, device, box, FillRule.NonZero, in source);
+    }
+
+    // The device lengths of the edges of the parallelogram, rounded up, divided by the visible fraction of the source and capped by
+    // the size of the image and by the render limits.
+    internal static Size2I TargetSize(RenderContext context, Matrix3x2 device, PowerSharp.Primitives.Geometry.RectangleF sourceRect, Size2I intrinsic)
+    {
+        double width = Math.Sqrt(((double)device.M11 * device.M11) + ((double)device.M12 * device.M12));
+        double height = Math.Sqrt(((double)device.M21 * device.M21) + ((double)device.M22 * device.M22));
+        int maximum = Math.Max(1, context.Limits.MaxRenderDimension);
+        int w = Side(width, sourceRect.Width, intrinsic.Width, maximum);
+        int h = Side(height, sourceRect.Height, intrinsic.Height, maximum);
+        long most = Math.Max(1L, context.Limits.MaxRenderPixels);
+        if ((long)w * h > most)
+        {
+            h = (int)Math.Max(1L, most / w);
+        }
+
+        return new Size2I(w, h);
+    }
+
+    private static int Side(double edge, float fraction, int intrinsic, int maximum)
+    {
+        // The tolerance keeps an exact size from being rounded up by the rounding of the matrix.
+        double wanted = Math.Ceiling((Math.Ceiling(edge - 1e-3) / Math.Min(fraction, 1f)) - 1e-3);
+        int cap = intrinsic > 0 ? Math.Min(intrinsic, maximum) : maximum;
+        return wanted >= cap ? cap : Math.Max(1, (int)wanted);
+    }
+
+    private sealed class ImageShader : ISpanShader
+    {
+        private readonly MaterializedImage _image;
+        private readonly ImageMapping _mapping;
+        private readonly ImageInterpolation _mode;
+        private readonly byte _opacity;
+
+        internal ImageShader(MaterializedImage image, ImageMapping mapping, ImageInterpolation mode, byte opacity)
+        {
+            _image = image;
+            _mapping = mapping;
+            _mode = mode;
+            _opacity = opacity;
+        }
+
+        public bool IsOpaque => false;
+
+        public void Shade(int x, int y, Span<byte> destination)
+        {
+            var grid = new TexelGrid(
+                _image.Pixels,
+                _image.Stride,
+                new TexelAddressing(_mapping.FirstColumn, _mapping.LastColumn, TexelAddressMode.Clamp),
+                new TexelAddressing(_mapping.FirstRow, _mapping.LastRow, TexelAddressMode.Clamp));
+            for (int i = 0; i < destination.Length / 4; i++)
+            {
+                Span<byte> pixel = destination.Slice(i * 4, 4);
+                _mapping.Map(x + i, y, out double u, out double v);
+                Samplers.Sample(_mode, in grid, u, v, pixel);
+                if (_opacity != 255)
+                {
+                    for (int channel = 0; channel < 4; channel++)
+                    {
+                        pixel[channel] = Div255.Multiply(pixel[channel], _opacity);
+                    }
+                }
+            }
+        }
+    }
+}

@@ -129,7 +129,7 @@ internal static class GroupCompositor
         }
     }
 
-    private static byte Remove(byte composite, byte backdrop, int inverse, int alpha)
+    internal static byte Remove(byte composite, byte backdrop, int inverse, int alpha)
     {
         int value = composite - Div255.Divide(backdrop * inverse);
         return value <= 0 ? (byte)0 : value >= alpha ? (byte)alpha : (byte)value;

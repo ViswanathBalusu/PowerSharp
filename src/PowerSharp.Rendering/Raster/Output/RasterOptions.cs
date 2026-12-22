@@ -1,0 +1,133 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.IO.Compression;
+using PowerSharp.Graphics.Images;
+using PowerSharp.Imaging;
+using PowerSharp.Primitives.Colors;
+
+namespace PowerSharp.Rendering.Raster;
+
+/// <summary>
+/// How a page is rendered to an image: output size, resolution, format, background and colour post-processing (spec 25 section 3.3,
+/// FR-RAS-280, T25.09.01).
+/// </summary>
+public sealed record RasterOptions
+{
+    /// <summary>Gets the width in pixels.</summary>
+    public int? Width { get; init; }
+
+    /// <summary>Gets the height in pixels.</summary>
+    public int? Height { get; init; }
+
+    /// <summary>Gets the pixels per point, used when neither width nor height is given.</summary>
+    public float? Scale { get; init; }
+
+    /// <summary>Gets the dots per inch, used when no size or scale is given.</summary>
+    public float Dpi { get; init; } = 96f;
+
+    /// <summary>Gets the largest number of pixels of the longer side.</summary>
+    public int? MaxLongEdge { get; init; }
+
+    /// <summary>Gets a value that tells whether the page keeps its aspect ratio when both width and height are given.</summary>
+    public bool PreserveAspectRatio { get; init; } = true;
+
+    /// <summary>Gets the file format.</summary>
+    public RasterFormat Format { get; init; } = RasterFormat.Png;
+
+    /// <summary>Gets the pixel format.</summary>
+    public RasterPixelFormat PixelFormat { get; init; } = RasterPixelFormat.Rgba32;
+
+    /// <summary>Gets what the page is drawn over.</summary>
+    public RasterBackground Background { get; init; } = RasterBackground.Page;
+
+    /// <summary>Gets the background colour; required when <see cref="Background"/> is <see cref="RasterBackground.Color"/>.</summary>
+    public ColorF? BackgroundColor { get; init; }
+
+    /// <summary>Gets a value that tells whether edges are antialiased.</summary>
+    public bool Antialias { get; init; } = true;
+
+    /// <summary>Gets the interpolation that replaces that of every image, or <see langword="null"/> to keep each one's own.</summary>
+    public ImageInterpolation? InterpolationOverride { get; init; }
+
+    /// <summary>Gets the conversion to black and white of 1-bit output.</summary>
+    public BlackWhiteConversion BlackWhite { get; init; } = BlackWhiteConversion.Auto;
+
+    /// <summary>Gets the dithering of indexed output.</summary>
+    public DitherKind IndexedDither { get; init; } = DitherKind.FloydSteinberg;
+
+    /// <summary>Gets the vision simulation.</summary>
+    public VisionSimulation Simulation { get; init; } = VisionSimulation.None;
+
+    /// <summary>Gets the JPEG quality, 1 to 100.</summary>
+    public int JpegQuality { get; init; } = 90;
+
+    /// <summary>Gets the PNG compression level.</summary>
+    public CompressionLevel PngCompression { get; init; } = CompressionLevel.Optimal;
+
+    /// <summary>Gets the TIFF compression.</summary>
+    public TiffOutputCompression TiffCompression { get; init; } = TiffOutputCompression.Default;
+
+    /// <summary>Gets the raster backend.</summary>
+    public RasterBackendKind Backend { get; init; } = RasterBackendKind.Auto;
+
+    /// <summary>Checks the values.</summary>
+    /// <exception cref="ArgumentException">A value is invalid; the parameter name is that of the property.</exception>
+    public void Validate()
+    {
+        RequirePositive(Width, nameof(Width));
+        RequirePositive(Height, nameof(Height));
+        RequirePositive(MaxLongEdge, nameof(MaxLongEdge));
+        if (Scale is { } scale)
+        {
+            RequirePositive(scale, nameof(Scale));
+        }
+
+        RequirePositive(Dpi, nameof(Dpi));
+        if (JpegQuality is < 1 or > 100)
+        {
+            throw new ArgumentException(FormattableString.Invariant($"The value must be 1 to 100, but is {JpegQuality}."), nameof(JpegQuality));
+        }
+
+        RequireDefined(Format, nameof(Format));
+        RequireDefined(PixelFormat, nameof(PixelFormat));
+        RequireDefined(Background, nameof(Background));
+        RequireDefined(InterpolationOverride ?? ImageInterpolation.Bilinear, nameof(InterpolationOverride));
+        RequireDefined(BlackWhite, nameof(BlackWhite));
+        RequireDefined(IndexedDither, nameof(IndexedDither));
+        RequireDefined(Simulation, nameof(Simulation));
+        RequireDefined(PngCompression, nameof(PngCompression));
+        RequireDefined(TiffCompression, nameof(TiffCompression));
+        RequireDefined(Backend, nameof(Backend));
+        if (Background == RasterBackground.Color && BackgroundColor is null)
+        {
+            throw new ArgumentException("A colour background needs a background colour.", nameof(BackgroundColor));
+        }
+    }
+
+    private static void RequirePositive(int? value, string name)
+    {
+        if (value is { } number && number <= 0)
+        {
+            throw new ArgumentException(FormattableString.Invariant($"The value must be positive, but is {number}."), name);
+        }
+    }
+
+    private static void RequirePositive(float value, string name)
+    {
+        // Written so that NaN fails: every comparison with NaN is false.
+        if (!(value > 0f && value < float.PositiveInfinity))
+        {
+            throw new ArgumentException(FormattableString.Invariant($"The value must be positive and finite, but is {value}."), name);
+        }
+    }
+
+    private static void RequireDefined<T>(T value, string name)
+        where T : struct, Enum
+    {
+        if (!Enum.IsDefined(value))
+        {
+            throw new ArgumentException("The value is not defined.", name);
+        }
+    }
+}

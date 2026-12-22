@@ -15,6 +15,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- T25.21.01, T25.21.02: the raster tests compare with the reference evaluators of S03.14. -->
+    <InternalsVisibleTo Include="PowerSharp.Rendering.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Primitives\PowerSharp.Primitives.csproj" />
   </ItemGroup>
 

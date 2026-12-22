@@ -43,7 +43,7 @@ internal readonly record struct LayerContent(Surface Surface, LayerRect Bounds);
 /// <para>
 /// <b>Blend mode.</b> <c>Normal</c> is the integer source-over of <see cref="SourceOver"/>; a mode with a blend function is composited by
 /// <see cref="BlendCompositor.Blend"/> with the general W3C formula (FR-RAS-204): the 11 separable modes (T25.05.03) and the four
-/// non-separable ones (T25.05.04). The Porter–Duff operators are filled in by FR-RAS-208; until then those layers composite source-over.
+/// non-separable ones (T25.05.04). A layer with another Porter–Duff operator is composited by <see cref="CompositeOperators"/> (FR-RAS-208).
 /// </para>
 /// </remarks>
 internal static class LayerCompositor
@@ -95,7 +95,11 @@ internal static class LayerCompositor
         try
         {
             content = ApplySoftMask(context, executor, in layer, content);
-            if (BlendCompositor.HasBlendFunction(layer.Blend))
+            if (layer.Composite != CompositeOperator.SourceOver)
+            {
+                CompositeOperators.Composite(context, layers, content, parent, opacity, in clip, layer.Blend, layer.Composite);
+            }
+            else if (BlendCompositor.HasBlendFunction(layer.Blend))
             {
                 BlendCompositor.Blend(context, layers, content, parent, opacity, in clip, layer.Blend);
             }

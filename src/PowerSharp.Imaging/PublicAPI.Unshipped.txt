@@ -376,3 +376,7 @@ static PowerSharp.Imaging.PixelSize.operator !=(PowerSharp.Imaging.PixelSize lef
 static PowerSharp.Imaging.PixelSize.operator ==(PowerSharp.Imaging.PixelSize left, PowerSharp.Imaging.PixelSize right) -> bool
 ~override PowerSharp.Imaging.PixelSize.Equals(object obj) -> bool
 ~override PowerSharp.Imaging.PixelSize.ToString() -> string
+PowerSharp.Imaging.DitherKind
+PowerSharp.Imaging.DitherKind.Bayer8x8 = 2 -> PowerSharp.Imaging.DitherKind
+PowerSharp.Imaging.DitherKind.FloydSteinberg = 1 -> PowerSharp.Imaging.DitherKind
+PowerSharp.Imaging.DitherKind.None = 0 -> PowerSharp.Imaging.DitherKind
