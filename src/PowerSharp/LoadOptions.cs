@@ -193,7 +193,7 @@ public sealed record LoadOptions : OptionsBase
     /// Gets how much of the document the load builds (spec 07 section 3.4, spec 21): <see cref="LoadScope.Full"/> (the default) or
     /// <see cref="LoadScope.PropertiesOnly"/>.
     /// </summary>
-    /// <remarks>Loading a PPTX-family document builds the whole presentation for either value; <see cref="LoadScope.PropertiesOnly"/> saves no time yet.</remarks>
+    /// <remarks>A PPTX-family load with <see cref="LoadScope.PropertiesOnly"/> reads the properties, the custom XML parts and the list of slides, and no page part; such a presentation cannot be saved. Other formats build the whole presentation.</remarks>
     public LoadScope Scope { get; init; } = LoadScope.Full;
 
     /// <summary>

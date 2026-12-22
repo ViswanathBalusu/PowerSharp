@@ -480,6 +480,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentNullException.ThrowIfNull(formats);
+        RequireWholeDocument();
         SaveOptions effective = Resolve(options);
         DocumentFormat format = FormatFromPath(path, "save");
         IPresentationWriter writer = formats.GetWriter(format);
@@ -514,6 +515,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         RequireWritable(stream);
+        RequireWholeDocument();
         ArgumentNullException.ThrowIfNull(formats);
         SaveOptions effective = Resolve(options);
         IPresentationWriter writer = formats.GetWriter(format);
@@ -532,6 +534,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         RequireWritable(stream);
+        RequireWholeDocument();
         ArgumentNullException.ThrowIfNull(formats);
         SaveOptions effective = Resolve(options);
         IPresentationWriter writer = formats.GetWriter(format);
@@ -542,6 +545,20 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
 
         ReportPreservedContentDroppedBy(format, effective);
         return writer.WriteAsync(this, stream, format, effective, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the load left the content of the pages out (<see cref="LoadScope.PropertiesOnly"/>). Such a presentation is not
+    /// saved, because the file it would write has empty slides.
+    /// </summary>
+    internal bool IsPartialLoad { get; set; }
+
+    private void RequireWholeDocument()
+    {
+        if (IsPartialLoad)
+        {
+            throw new InvalidOperationException("A presentation that was loaded with LoadScope.PropertiesOnly has no slide content and cannot be saved; load it in full, or change the properties of the file with Presentation.UpdateProperties.");
+        }
     }
 
     /// <summary>

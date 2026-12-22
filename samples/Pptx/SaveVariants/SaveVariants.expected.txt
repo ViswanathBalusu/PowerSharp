@@ -1,0 +1,10 @@
+.pptx: format Pptx, slides 1, inspected slides 1, macros False
+.pptm: format Pptm, slides 1, inspected slides 1, macros False
+.ppsx: format Ppsx, slides 1, inspected slides 1, macros False
+.ppsm: format Ppsm, slides 1, inspected slides 1, macros False
+.potx: format Potx, slides 1, inspected slides 1, macros False
+.potm: format Potm, slides 1, inspected slides 1, macros False
+.xml: format PptxFlatXml, slides 1, inspected slides 1, macros False
+deterministic True
+unchanged save is identical True
+rewritten slides 1

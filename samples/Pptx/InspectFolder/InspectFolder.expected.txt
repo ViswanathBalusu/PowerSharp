@@ -1,0 +1,4 @@
+damaged.pptx: failed PS0610
+empty.potx: Potx, Transitional, slides 0, macros False, signed False, encrypted False
+report.pptx: Pptx, Transitional, slides 2, macros False, signed False, encrypted False
+show.ppsm: Ppsm, Transitional, slides 2, macros False, signed False, encrypted False

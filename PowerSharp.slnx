@@ -67,6 +67,7 @@
     <Project Path="tests/PowerSharp.Primitives.Tests.InvariantOff/PowerSharp.Primitives.Tests.InvariantOff.csproj" />
     <Project Path="tests/PowerSharp.Primitives.Tests/PowerSharp.Primitives.Tests.csproj" />
     <Project Path="tests/PowerSharp.Provenance.Tests/PowerSharp.Provenance.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Rendering.Native.AotProbe/PowerSharp.Rendering.Native.AotProbe.csproj" />
     <Project Path="tests/PowerSharp.Rendering.Native.Tests/PowerSharp.Rendering.Native.Tests.csproj" />
     <Project Path="tests/PowerSharp.Rendering.Tests/PowerSharp.Rendering.Tests.csproj" />
     <Project Path="tests/PowerSharp.Samples.Tests/PowerSharp.Samples.Tests.csproj" />
@@ -87,6 +88,8 @@
   <Folder Name="/samples/">
     <Project Path="samples/Diagnostics/AspNetCoreLogging/AspNetCoreLogging.csproj" />
     <Project Path="samples/Packaging/InspectPackage/InspectPackage.csproj" />
+    <Project Path="samples/Pptx/InspectFolder/InspectFolder.csproj" />
+    <Project Path="samples/Pptx/SaveVariants/SaveVariants.csproj" />
     <Project Path="samples/Primitives/UnitsAndColors/UnitsAndColors.csproj" />
     <Project Path="samples/Resources/HttpResolver/HttpResolver.csproj" />
   </Folder>
