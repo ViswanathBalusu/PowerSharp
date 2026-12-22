@@ -1098,7 +1098,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.15.01 — setAltText and setDecorative
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.13.02, T09.01.05, T38.16.01
 - Spec: FR-SHP-430, TR-SHP-012
