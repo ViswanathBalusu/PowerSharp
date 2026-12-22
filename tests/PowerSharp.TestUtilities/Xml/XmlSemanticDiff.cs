@@ -61,6 +61,9 @@ public enum DifferenceKind
 /// <param name="AcceptedByRule">The ID of the normalization rule that accepts the difference, or <see langword="null"/>: then it is a failure.</param>
 public sealed record XmlDifference(string Path, DifferenceKind Kind, string? Expected, string? Actual, string? AcceptedByRule)
 {
+    /// <summary>Gets the start tag of the element of the expected document that the difference is in (FR-TST-098), or <see langword="null"/> when there is none.</summary>
+    public string? Context { get; init; }
+
     /// <summary>Gets the difference as one line.</summary>
     /// <returns>The path, the kind and both values.</returns>
     public override string ToString()
@@ -288,7 +291,7 @@ public static class XmlSemanticDiff
             CompareElement(expected.Root, actual.Root);
         }
 
-        public void Fail(string path, DifferenceKind kind, string? expected, string? actual)
+        public void Fail(string path, DifferenceKind kind, string? expected, string? actual, NormalizedXmlElement? place = null)
         {
             if (_stopped)
             {
@@ -303,7 +306,7 @@ public static class XmlSemanticDiff
             }
 
             _failures++;
-            _differences.Add(new XmlDifference(path, kind, expected, actual, null));
+            _differences.Add(new XmlDifference(path, kind, expected, actual, null) { Context = ContextOf(place) });
         }
 
         // Accepts the difference when a rule of the kind has the place in its scope, and reports a failure otherwise.
@@ -318,7 +321,7 @@ public static class XmlSemanticDiff
         {
             if (_profile.FindRule(normalization, _options.ContentType, place?.Name, attribute) is not { } rule)
             {
-                Fail(PathOf(place) + suffix, kind, expected, actual);
+                Fail(PathOf(place) + suffix, kind, expected, actual, place);
                 return;
             }
 
@@ -328,7 +331,7 @@ public static class XmlSemanticDiff
             if (_acceptedListed < _options.MaxDifferences)
             {
                 _acceptedListed++;
-                _differences.Add(new XmlDifference(PathOf(place) + suffix, kind, expected, actual, rule.Id));
+                _differences.Add(new XmlDifference(PathOf(place) + suffix, kind, expected, actual, rule.Id) { Context = ContextOf(place) });
             }
         }
 
@@ -549,7 +552,7 @@ public static class XmlSemanticDiff
             }
             else
             {
-                Fail(PathOf(element) + suffix, kind, expected, actual);
+                Fail(PathOf(element) + suffix, kind, expected, actual, element);
             }
         }
 
@@ -590,7 +593,7 @@ public static class XmlSemanticDiff
                 return;
             }
 
-            Fail(PathOf(element) + "@" + _profile.Display(expected.Name), DifferenceKind.AttributeValue, Describe(expected), Describe(actual));
+            Fail(PathOf(element) + "@" + _profile.Display(expected.Name), DifferenceKind.AttributeValue, Describe(expected), Describe(actual), element);
         }
 
         private void JudgeValues(NormalizationKind kind, NormalizedXmlElement element, NormalizedXmlAttribute expected, NormalizedXmlAttribute actual)
@@ -614,7 +617,8 @@ public static class XmlSemanticDiff
                     PathOf(element) + "@" + _profile.Display(attribute.Name),
                     DifferenceKind.AttributeValue,
                     attribute.Value + " (the relationship leads to " + (expected ?? "nothing") + "; list the attribute as a relationshipId if it is one)",
-                    attribute.Value + " (the relationship leads to " + (actual ?? "nothing") + ")");
+                    attribute.Value + " (the relationship leads to " + (actual ?? "nothing") + ")",
+                    element);
             }
         }
 
@@ -713,7 +717,7 @@ public static class XmlSemanticDiff
             }
             else
             {
-                Fail(PathOf(parent) + suffix, DifferenceKind.Text, expectedText, actualText);
+                Fail(PathOf(parent) + suffix, DifferenceKind.Text, expectedText, actualText, parent);
             }
         }
 
@@ -721,7 +725,19 @@ public static class XmlSemanticDiff
         {
             string value = node is NormalizedXmlElement element ? Summary(element) : ((NormalizedXmlText)node).Value;
             DifferenceKind kind = node is NormalizedXmlText ? DifferenceKind.Text : isExpected ? DifferenceKind.MissingElement : DifferenceKind.UnexpectedElement;
-            Fail(PathOf(node.Parent) + "/" + StepOf(node), kind, isExpected ? value : null, isExpected ? null : value);
+            Fail(PathOf(node.Parent) + "/" + StepOf(node), kind, isExpected ? value : null, isExpected ? null : value, node.Parent);
+        }
+
+        private string? ContextOf(NormalizedXmlElement? element)
+        {
+            const int Longest = 300;
+            if (element is null)
+            {
+                return null;
+            }
+
+            string tag = Summary(element);
+            return tag.Length > Longest ? tag[..Longest] + "..." : tag;
         }
 
         private string Summary(NormalizedXmlElement element)

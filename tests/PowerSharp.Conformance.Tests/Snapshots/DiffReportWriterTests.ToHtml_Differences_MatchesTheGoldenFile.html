@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round trip differences</title>
+<style>body{font-family:sans-serif}table{border-collapse:collapse}td,th{border:1px solid #999;padding:2px 6px;vertical-align:top}td{font-family:monospace;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Round trip differences: pptx</h1>
+<h2>team-authored/sample: Failed</h2>
+<h3>ppt/slides/slide1.xml</h3>
+<table>
+<tr><th>Rule</th><th>Kind</th><th>Path</th><th>Expected</th><th>Actual</th><th>Context</th></tr>
+<tr><td>PSH-RT-004</td><td>AttributeValue</td><td>/p:sld/p:cSld@name</td><td>a&lt;b</td><td>c&amp;d</td><td>&lt;p:cSld name=&quot;a&lt;b&quot;&gt;...</td></tr>
+<tr><td>PSH-RT-004</td><td>MissingElement</td><td>/p:sld/p:clrMapOvr</td><td>&lt;p:clrMapOvr&gt;...</td><td></td><td></td></tr>
+</table>
+<h3>(package)</h3>
+<table>
+<tr><th>Rule</th><th>Kind</th><th>Path</th><th>Expected</th><th>Actual</th><th>Context</th></tr>
+<tr><td>PSH-RT-008</td><td>Save</td><td></td><td></td><td>threw IOException: (path)</td><td></td></tr>
+</table>
+<h2>team-authored/absent: Skipped</h2>
+<p>not in the cache</p>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json;
+using System.Xml;
 
 namespace PowerSharp.Testing.Snapshots;
 
@@ -13,8 +15,8 @@ namespace PowerSharp.Testing.Snapshots;
 /// <para>
 /// The golden file of a test is <c>Snapshots/&lt;test file&gt;.&lt;test method&gt;[.&lt;name&gt;]&lt;extension&gt;</c>, for example
 /// <c>Snapshots/WidgetTests.Render_Default_ShowsTitle.txt</c> for <c>WidgetTests.cs</c>. Both the output and the golden
-/// file are normalized before they are compared (<see cref="Normalize"/>), so line ends and trailing white space in
-/// the file never matter. A missing golden file is a failure, not a pass. The golden files are written only when the
+/// file are normalized before they are compared (<see cref="Normalize(string)"/>, then by the extension: canonical JSON
+/// or canonical XML), so line ends and trailing white space in the file never matter. A missing golden file is a failure, not a pass. The golden files are written only when the
 /// environment variable <see cref="UpdateEnvironmentVariable"/> is <c>1</c> (FR-TST-302); the file then holds the
 /// normalized output and the test passes. In a CI run (<see cref="SnapshotMode"/>) the variable makes every call fail at once.
 /// </para>
@@ -109,6 +111,32 @@ public static class Snapshot
         return result.ToString();
     }
 
+    /// <summary>Normalizes an output or a golden file by the extension of the golden file (FR-TST-301): <c>.json</c> to RFC 8785, <c>.xml</c> and <c>.rels</c> to the canonical XML of the semantic diff, and all of them as text.</summary>
+    private static string Normalize(string text, string extension, string what)
+    {
+        string plain = Normalize(text);
+        try
+        {
+            return extension switch
+            {
+                ".json" => Normalize(JsonCanonicalizer.Canonicalize(plain)),
+                ".xml" or ".rels" => Normalize(CanonicalXmlWriter.Write(text.TrimStart('\uFEFF'))),
+                _ => plain,
+            };
+        }
+        catch (Exception ex) when (ex is JsonException or XmlException)
+        {
+            Assert.Fail("The " + what + " is not valid " + extension + ": " + ex.Message);
+            return plain;
+        }
+    }
+
+    // Canonical JSON is one line, which a line diff cannot show well.
+    private static string Readable(string normalized, string extension)
+    {
+        return extension == ".json" ? Normalize(JsonCanonicalizer.Indent(normalized)) : normalized;
+    }
+
     /// <summary>Gets a value indicating whether the value of <see cref="UpdateEnvironmentVariable"/> asks for an update.</summary>
     /// <param name="value">The value of the variable, or <see langword="null"/> when it is not set.</param>
     /// <returns><see langword="true"/> only for <c>1</c>.</returns>
@@ -127,7 +155,8 @@ public static class Snapshot
     /// <summary>The testable core of <see cref="MatchAt"/>: the golden path and the mode are parameters.</summary>
     internal static Outcome Verify(string actual, string goldenPath, bool update)
     {
-        string normalized = Normalize(actual);
+        string extension = Path.GetExtension(goldenPath);
+        string normalized = Normalize(actual, extension, "output");
         if (!File.Exists(goldenPath))
         {
             if (update)
@@ -142,6 +171,15 @@ public static class Snapshot
         }
 
         string golden = Normalize(File.ReadAllText(goldenPath, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)));
+        try
+        {
+            golden = Normalize(golden, extension, "snapshot '" + goldenPath + "'");
+        }
+        catch (AssertFailedException) when (update)
+        {
+            // A golden file that cannot be read is replaced.
+        }
+
         if (string.Equals(golden, normalized, StringComparison.Ordinal))
         {
             return Outcome.Matched;
@@ -155,7 +193,7 @@ public static class Snapshot
 
         Assert.Fail(
             $"The output differs from the snapshot '{goldenPath}'. If the change is intended, update the file by running the tests once with {UpdateEnvironmentVariable}=1 and review the change like code."
-            + "\n" + Limit(UnifiedDiff.Create(golden, normalized, goldenPath, "actual")));
+            + "\n" + Limit(UnifiedDiff.Create(Readable(golden, extension), Readable(normalized, extension), goldenPath, "actual")));
         return Outcome.Matched;
     }
 

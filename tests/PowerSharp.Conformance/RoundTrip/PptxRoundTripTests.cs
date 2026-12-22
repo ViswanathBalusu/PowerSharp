@@ -31,6 +31,15 @@ public sealed class PptxRoundTripTests
     [Timeout(60_000, CooperativeCancellation = true)]
     public void LoadAndSave_FileOfTheCorpus_ChangesNothing(string id)
     {
-        new RoundTripHarness(s_pptx).RunIds([id]).AssertSucceeded();
+        RoundTripReport report = new RoundTripHarness(s_pptx).RunIds([id]);
+        var known = KnownIssueList.Load(CorpusApi.Default.RepositoryRoot);
+        IReadOnlyList<KnownIssue> expired = known.Expired("roundtrip-pptx");
+        Assert.IsEmpty(expired, "Expired known issues: " + string.Join(", ", expired.Select(static i => i.Id + " " + i.Issue)));
+        if (known.Suppresses("roundtrip-pptx", report.Results[0]))
+        {
+            Assert.Inconclusive("A known issue. " + report);
+        }
+
+        report.AssertSucceeded();
     }
 }

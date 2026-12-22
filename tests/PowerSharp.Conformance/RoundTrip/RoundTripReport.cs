@@ -16,6 +16,9 @@ namespace PowerSharp.Conformance.RoundTrip;
 /// <param name="AcceptedByRule">The normalization rule that accepts the difference; <see langword="null"/> for a failure.</param>
 public sealed record RoundTripFinding(string RuleId, string Part, string? Path, string Kind, string? Expected, string? Actual, string? AcceptedByRule)
 {
+    /// <summary>Gets the start tag of the element the difference is in, in the input; <see langword="null"/> when there is none.</summary>
+    public string? Context { get; init; }
+
     /// <summary>Gives the finding as one line.</summary>
     /// <returns>The text.</returns>
     public override string ToString()

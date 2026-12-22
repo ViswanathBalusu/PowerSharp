@@ -339,7 +339,7 @@ public static class PackageComparer
             _truncated |= result.IsTruncated;
             foreach (XmlDifference difference in result.Failures.Concat(result.Accepted))
             {
-                _findings.Add(new RoundTripFinding("PSH-RT-004", expected.Name, difference.Path, difference.Kind.ToString(), difference.Expected, difference.Actual, difference.AcceptedByRule));
+                _findings.Add(new RoundTripFinding("PSH-RT-004", expected.Name, difference.Path, difference.Kind.ToString(), difference.Expected, difference.Actual, difference.AcceptedByRule) { Context = difference.Context });
             }
 
             foreach ((string rule, int count) in result.AcceptedCounts)
