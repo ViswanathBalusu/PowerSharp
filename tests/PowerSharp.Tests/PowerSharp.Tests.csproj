@@ -43,6 +43,11 @@
     <None Include="..\PowerSharp.Conformance\DocumentModel\placeholder-bindings.json" Link="Fixtures\Placeholders\placeholder-bindings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The connector routes measured in PowerPoint (TR-SHP-006, T09.11.06): data of the team, made by the scripts beside it; the decks are not in git. -->
+  <ItemGroup>
+    <None Include="..\..\corpus\shapes\connectors\measured.json" Link="Fixtures\Connectors\measured.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

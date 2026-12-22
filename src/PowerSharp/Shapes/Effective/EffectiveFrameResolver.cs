@@ -62,6 +62,7 @@ internal sealed class EffectiveFrameResolver : IShapeFrameSource
             levels,
             ResolutionChain.Nullable(static (Shape shape) => shape is GroupShape group ? group.DeclaredGroupTransform?.FlipVertical : shape.DeclaredTransform?.FlipVertical),
             false);
+        Uncached = new UncachedFrames(this);
         _frame = new EffectiveGroup<Shape, EffectiveValue<ShapeFrame>>("frame", Resolve);
         _localToSlide = new EffectiveGroup<Shape, ShapeTransform>(
             "localToSlide",
@@ -70,6 +71,9 @@ internal sealed class EffectiveFrameResolver : IShapeFrameSource
 
     /// <summary>Gets the resolver over the placeholder chain of the model, which the public members of <see cref="Shape"/> use.</summary>
     public static EffectiveFrameResolver Default { get; } = new(ChainLevels.Placeholders);
+
+    /// <summary>Gets the frames as the model declares them now. The cached ones are kept per version, so inside a change batch they are those before it.</summary>
+    public IShapeFrameSource Uncached { get; }
 
     /// <summary>Gets the chain of the offset (<c>a:off</c>).</summary>
     public ResolutionChain<Shape, Point2D> Offset { get; }
@@ -129,6 +133,19 @@ internal sealed class EffectiveFrameResolver : IShapeFrameSource
         {
             source = component.Source;
             node = component.SourceNode;
+        }
+    }
+
+    private sealed class UncachedFrames(EffectiveFrameResolver resolver) : IShapeFrameSource
+    {
+        public ShapeFrame GetFrame(Shape shape)
+        {
+            return resolver.Resolve(shape).Value;
+        }
+
+        public Rect2D GetChildSpace(GroupShape group)
+        {
+            return resolver.GetChildSpace(group);
         }
     }
 

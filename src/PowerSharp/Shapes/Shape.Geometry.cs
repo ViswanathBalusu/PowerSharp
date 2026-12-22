@@ -27,8 +27,14 @@ public abstract partial class Shape
         get => _geometry;
         set
         {
-            if (Equals(_geometry, value)
-                || Tree is not { IsIdAssignmentDeferred: false } tree
+            if (Equals(_geometry, value))
+            {
+                return;
+            }
+
+            // The sites may move with the geometry, and the connectors glued to them follow in the same change.
+            using ChangeBatch follow = ConnectorUpdater.Begin(this);
+            if (Tree is not { IsIdAssignmentDeferred: false } tree
                 || FindLostEnds(tree, value) is not { } lost)
             {
                 ModelProperty.Set(this, ref _geometry, value);
@@ -94,6 +100,9 @@ public abstract partial class Shape
     {
         return end is { } glued && glued.ShapeId == Id && glued.SiteIndex >= after && glued.SiteIndex < before;
     }
+
+    /// <summary>Gets the geometry that applies now, also inside a change batch, where the value of the effective geometry is that before the batch.</summary>
+    internal ShapeGeometry CurrentGeometry => _geometry ?? InheritedGeometry();
 
     // What applies when the shape declares no geometry. Read from the shapes, not from the resolved value, which is cached per version and therefore
     // stale inside a batch.

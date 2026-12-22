@@ -20,6 +20,8 @@ public sealed partial class ShapeCollection
     /// <param name="index">The position in it.</param>
     internal void MoveOut(Shape shape, ShapeCollection target, int index)
     {
+        // Noted before the shape leaves: a shape that only changes its parent stays on its place, and so do its connectors.
+        using ChangeBatch follow = ConnectorUpdater.Begin(shape);
         _isMovingOut = true;
         try
         {

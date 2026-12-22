@@ -32,16 +32,17 @@ internal readonly record struct ShapePose(double CenterX, double CenterY, double
 
     /// <summary>Gets the frame that gives a child of a parent this pose.</summary>
     /// <param name="parent">The group, or <see langword="null"/> for the page.</param>
+    /// <param name="frames">The source of the frames, or <see langword="null"/> for the cached effective frames, which are those before the open change batch.</param>
     /// <returns>The frame in the coordinates of the children of the parent, rounded to EMU.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The frame is outside the coordinates of the format.</exception>
-    public ShapeFrame ToFrameIn(GroupShape? parent)
+    public ShapeFrame ToFrameIn(GroupShape? parent, IShapeFrameSource? frames = null)
     {
         if (parent is null)
         {
             return Create(CenterX, CenterY, Width, Height, Rotation, FlipHorizontal, FlipVertical);
         }
 
-        ShapeTransform group = parent.GetLocalToSlideTransform();
+        ShapeTransform group = frames is null ? parent.GetLocalToSlideTransform() : TransformComposer.GetLocalToSlideTransform(parent, frames);
         Rect2D space = EffectiveFrameResolver.Default.GetChildSpace(parent);
         double scaleX = Scale(group.LocalWidth, space.Width);
         double scaleY = Scale(group.LocalHeight, space.Height);
@@ -51,7 +52,7 @@ internal readonly record struct ShapePose(double CenterX, double CenterY, double
         double y = CenterY - group.M32;
         double localX = (x * group.M11) + (y * group.M12);
         double localY = (x * group.M21) + (y * group.M22);
-        (Angle turned, bool flippedHorizontal, bool flippedVertical) = Orientation(parent);
+        (Angle turned, bool flippedHorizontal, bool flippedVertical) = Orientation(parent, frames);
         return Create(
             (localX / scaleX) + space.X.Emu,
             (localY / scaleY) + space.Y.Emu,
@@ -89,7 +90,7 @@ internal readonly record struct ShapePose(double CenterX, double CenterY, double
     }
 
     // From the outermost group to the shape.
-    private static (Angle Rotation, bool FlipHorizontal, bool FlipVertical) Orientation(Shape shape)
+    private static (Angle Rotation, bool FlipHorizontal, bool FlipVertical) Orientation(Shape shape, IShapeFrameSource? frames = null)
     {
         var chain = new Stack<Shape>();
         for (Shape? node = shape; node is not null; node = node.ParentGroup)
@@ -102,7 +103,7 @@ internal readonly record struct ShapePose(double CenterX, double CenterY, double
         bool flipVertical = false;
         while (chain.TryPop(out Shape? node))
         {
-            ShapeFrame frame = node.GetEffectiveFrame().Value;
+            ShapeFrame frame = frames?.GetFrame(node) ?? node.GetEffectiveFrame().Value;
             rotation = (flipHorizontal != flipVertical ? rotation - frame.Rotation : rotation + frame.Rotation).Normalize();
             flipHorizontal ^= frame.FlipHorizontal;
             flipVertical ^= frame.FlipVertical;

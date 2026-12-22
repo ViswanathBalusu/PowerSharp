@@ -12002,3 +12002,25 @@ PowerSharp.Themes.EffectStyle.Shape3D.get -> PowerSharp.Formatting.Shape3D?
 PowerSharp.Themes.EffectStyle.Shape3D.init -> void
 static PowerSharp.Themes.EffectStyle.operator !=(PowerSharp.Themes.EffectStyle? left, PowerSharp.Themes.EffectStyle? right) -> bool
 static PowerSharp.Themes.EffectStyle.operator ==(PowerSharp.Themes.EffectStyle? left, PowerSharp.Themes.EffectStyle? right) -> bool
+PowerSharp.Presentation.ConnectorUpdate.get -> PowerSharp.Shapes.ConnectorUpdate
+PowerSharp.Presentation.ConnectorUpdate.set -> void
+PowerSharp.Shapes.Connector.Reroute(PowerSharp.Shapes.RerouteOptions? options = null) -> void
+PowerSharp.Shapes.ConnectorRouting
+PowerSharp.Shapes.ConnectorRouting.Curved = 2 -> PowerSharp.Shapes.ConnectorRouting
+PowerSharp.Shapes.ConnectorRouting.Elbow = 1 -> PowerSharp.Shapes.ConnectorRouting
+PowerSharp.Shapes.ConnectorRouting.Straight = 0 -> PowerSharp.Shapes.ConnectorRouting
+PowerSharp.Shapes.ConnectorUpdate
+PowerSharp.Shapes.ConnectorUpdate.FollowEndpoints = 0 -> PowerSharp.Shapes.ConnectorUpdate
+PowerSharp.Shapes.ConnectorUpdate.None = 2 -> PowerSharp.Shapes.ConnectorUpdate
+PowerSharp.Shapes.ConnectorUpdate.Reroute = 1 -> PowerSharp.Shapes.ConnectorUpdate
+PowerSharp.Shapes.RerouteOptions
+PowerSharp.Shapes.RerouteOptions.<Clone>$() -> PowerSharp.Shapes.RerouteOptions!
+PowerSharp.Shapes.RerouteOptions.Equals(PowerSharp.Shapes.RerouteOptions? other) -> bool
+PowerSharp.Shapes.RerouteOptions.RerouteOptions() -> void
+PowerSharp.Shapes.RerouteOptions.Routing.get -> PowerSharp.Shapes.ConnectorRouting?
+PowerSharp.Shapes.RerouteOptions.Routing.init -> void
+override PowerSharp.Shapes.RerouteOptions.Equals(object? obj) -> bool
+override PowerSharp.Shapes.RerouteOptions.GetHashCode() -> int
+override PowerSharp.Shapes.RerouteOptions.ToString() -> string!
+static PowerSharp.Shapes.RerouteOptions.operator !=(PowerSharp.Shapes.RerouteOptions? left, PowerSharp.Shapes.RerouteOptions? right) -> bool
+static PowerSharp.Shapes.RerouteOptions.operator ==(PowerSharp.Shapes.RerouteOptions? left, PowerSharp.Shapes.RerouteOptions? right) -> bool

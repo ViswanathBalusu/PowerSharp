@@ -770,7 +770,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.01 — Connection end resolution
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.03.07, T09.02.02
 - Spec: FR-SHP-180, FR-SHP-181, FR-SHP-182, FR-SHP-188
@@ -780,7 +780,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.02 — Straight connector geometry
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: T09.11.01
 - Spec: FR-SHP-183
@@ -790,7 +790,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.03 — Elbow topology selection
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T09.11.01
 - Spec: FR-SHP-183
@@ -800,7 +800,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.04 — Bent connector frames and adjust values
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T09.11.03
 - Spec: FR-SHP-187
@@ -810,7 +810,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.05 — Curved connectors
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.11.04
 - Spec: FR-SHP-191
@@ -820,7 +820,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.06 — PowerPoint-compatible rerouting
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T09.11.04
 - Spec: FR-SHP-185, IR-SHP-010
@@ -830,7 +830,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.07 — Follow-endpoint updates and detach
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.11.06, T09.08.05
 - Spec: FR-SHP-184, FR-SHP-186

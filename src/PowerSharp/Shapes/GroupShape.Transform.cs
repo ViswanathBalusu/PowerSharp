@@ -40,7 +40,17 @@ public sealed partial class GroupShape
     internal DeclaredGroupTransform? DeclaredGroupTransform
     {
         get => _groupTransform;
-        set => ModelProperty.Set(this, ref _groupTransform, value);
+        set
+        {
+            if (Equals(_groupTransform, value))
+            {
+                return;
+            }
+
+            // The connectors glued to the shapes inside follow in the same change (FR-SHP-184).
+            using ChangeBatch follow = ConnectorUpdater.Begin(this);
+            ModelProperty.Set(this, ref _groupTransform, value);
+        }
     }
 
     /// <summary>Gets or sets the frame part of the declared transform, which is <see cref="Shape.Transform"/> of a group.</summary>

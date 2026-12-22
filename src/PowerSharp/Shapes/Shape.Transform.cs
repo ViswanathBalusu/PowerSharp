@@ -69,6 +69,13 @@ public abstract partial class Shape
                 throw new InvalidOperationException(DiagnosticName + " is a group: set its DeclaredGroupTransform, which has a child space.");
             }
 
+            if (Equals(_transform, value))
+            {
+                return;
+            }
+
+            // The connectors glued to the shape follow in the same change (FR-SHP-184).
+            using ChangeBatch follow = ConnectorUpdater.Begin(this);
             ModelProperty.Set(this, ref _transform, value);
         }
     }

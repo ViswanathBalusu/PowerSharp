@@ -166,6 +166,9 @@ internal sealed class PresentationVersion
     /// </summary>
     internal object? AgentState { get; set; }
 
+    /// <summary>Gets or sets what the connectors have to follow when the open change batch ends (FR-SHP-184), or <see langword="null"/>; see <see cref="Shapes.ConnectorUpdater"/>.</summary>
+    internal Shapes.ConnectorUpdater? Connectors { get; set; }
+
     /// <summary>Attaches, suspends or detaches the journal that receives the reversible description of every mutation.</summary>
     /// <param name="journal">The journal, or <see langword="null"/>.</param>
     internal void SetJournal(IChangeJournal? journal)
@@ -323,6 +326,7 @@ internal sealed class PresentationVersion
     /// <param name="changed"><see langword="true"/> to record the change even when no mutation inside the batch was recorded.</param>
     internal void EndBatch(object scope, bool changed)
     {
+        UpdateConnectors();
         _batchChanged |= changed;
         if (--_batchDepth > 0 || !_batchChanged)
         {
@@ -346,6 +350,7 @@ internal sealed class PresentationVersion
     /// <param name="removed">The nodes a clear removed.</param>
     internal void EndBatch(ChangeKind kind, object scope, ModelNode? node, int index, IReadOnlyList<ModelNode>? removed)
     {
+        UpdateConnectors();
         if (--_batchDepth > 0 || !_batchChanged)
         {
             return;
@@ -353,6 +358,24 @@ internal sealed class PresentationVersion
 
         _batchChanged = false;
         _ = RecordCore(kind, scope, node, index, removed: removed);
+    }
+
+    // The last part of the outermost batch, so that shapes and their connectors are one change.
+    private void UpdateConnectors()
+    {
+        if (_batchDepth != 1 || Connectors is not { } connectors)
+        {
+            return;
+        }
+
+        try
+        {
+            connectors.Update();
+        }
+        finally
+        {
+            Connectors = null;
+        }
     }
 
     private long RecordCore(
