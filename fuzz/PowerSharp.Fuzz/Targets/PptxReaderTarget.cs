@@ -2,7 +2,6 @@
 
 using System.Globalization;
 using System.Text;
-using System.Xml;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Packaging.Opc;
@@ -12,17 +11,15 @@ using PowerSharp.Primitives.Operations;
 namespace PowerSharp.Fuzz.Targets;
 
 /// <summary>
-/// The PPTX reader (T21.18.01, TR-PPTX-012, S21.18): the input is a presentation package, mutated by <see cref="Mutators.PptxPackageMutator"/>, and the target runs
-/// the stages of the reader on it in the order that a load does: it opens the package (<see cref="PptxReader.OpenPackage"/>), finds the main part and checks its content
-/// type, builds the part graph and dispatches every part, reads the presentation part, the slide masters with their layouts, the slides, the notes slides and the notes and
-/// handout masters through the mappers of chapter 21, and scans the text of the package (<see cref="PptxTextScanner"/>, which reads the same parts a second way and the comments).
+/// The PPTX reader (T21.18.01, TR-PPTX-012, S21.18): the input is a presentation package, mutated by <see cref="Mutators.PptxPackageMutator"/>. The target loads it as
+/// <see cref="PowerSharp.Presentation.Load(Stream, LoadOptions?)"/> does, through <see cref="PptxPresentationLoader"/>, and scans the text of the package
+/// (<see cref="PptxTextScanner"/>, which reads the same parts a second way, and the comments).
 /// </summary>
 /// <remarks>
 /// <para>
-/// The failures of the main part and of the package are the answers of the API and end the run (<see cref="PowerSharpException"/>, which the oracle accepts); the
-/// failure of any other part is the repair of the load (PS2103), so the target notes it and goes on to the next part: a part whose XML is not well-formed
-/// (<see cref="XmlException"/>, which the mappers document), or one that a <see cref="PowerSharpException"/> ends, such as a limit. What escapes is a finding. The digest
-/// holds the counts of the parts and of what was read from them, with the codes of the failures, for the determinism check of FR-TST-213.
+/// A load that refuses the package or its main part ends the run with a <see cref="PowerSharpException"/>, which the oracle accepts; the failure of any other part is a repair of the
+/// load (PS2103, PS2108), and the run goes on. What escapes otherwise is a finding. The digest holds the counts of the parts and of what was read from them, with the repairs of the load, for the
+/// determinism check of FR-TST-213.
 /// </para>
 /// </remarks>
 internal sealed class PptxReaderTarget : IFuzzTarget
@@ -32,6 +29,10 @@ internal sealed class PptxReaderTarget : IFuzzTarget
 
     /// <summary>The label of a run in which at least one part failed and the load went on.</summary>
     public const string PartError = "part-error";
+
+    // The repairs of a part that could not be read and of one with the root of another kind (spec 21 section 6.10).
+    private const string PartUnreadable = "PS2103";
+    private const string UnexpectedRoot = "PS2108";
 
     /// <inheritdoc />
     public string Name => "pptx-reader";
@@ -52,129 +53,66 @@ internal sealed class PptxReaderTarget : IFuzzTarget
     public FuzzRunResult Run(ReadOnlySpan<byte> input, OperationScope scope)
     {
         ArgumentNullException.ThrowIfNull(scope);
-        using var stream = new MemoryStream(input.ToArray(), writable: false);
-        using OpcPackage package = PptxReader.OpenPackage(stream, PackageReadOptions.Default, scope);
-        var load = new Load(new PptxReadContext(scope, conformance: package.Conformance));
-
-        OpcPart main = PptxReader.FindMainPart(package, scope.Diagnostics);
-        PptxVariant? variant = PptxReader.CheckMainContentType(main, scope.Diagnostics);
-        _ = load.Digest.Append(CultureInfo.InvariantCulture, $"variant|{variant is not null}\n");
-        var graph = PartGraph.Build(package, scope);
-        IReadOnlyList<DispatchedPart> dispatched = PartDispatcher.DispatchAll(graph, scope);
-        _ = load.Digest.Append(CultureInfo.InvariantCulture, $"graph|{graph.Nodes.Count}|{graph.UnreachableParts.Count}|{dispatched.Count(static part => part.IsPreserved)}\n");
-        foreach (DispatchedPart part in dispatched)
+        byte[] bytes = input.ToArray();
+        var digest = new StringBuilder();
+        int parts;
+        bool failed = false;
+        using (var stream = new MemoryStream(bytes, writable: false))
+        using (PowerSharp.Presentation presentation = PptxPresentationLoader.Load(stream, DocumentFormat.Pptx, OptionsOf(scope), cancellationToken: scope.Cancellation))
         {
-            _ = load.Digest.Append(part.Kind).Append(':').Append(part.Basis).Append('\n');
-        }
-
-        PresentationPartReadResult? presentation = null;
-        PartGraphNode? mainNode = graph.GetNode(main.Name);
-        using var model = new PowerSharp.Presentation();
-        if (mainNode is not null)
-        {
-            PptxReader.ReadMainPart(load.Context, main, reader => presentation = new PresentationPartReader(load.Context, model, mainNode).Read(reader));
-        }
-
-        if (presentation is not null)
-        {
-            ReadParts(load, model, presentation);
-        }
-
-        PptxTextScan scan = new PptxTextScanner(package, new PptxReadContext(scope, conformance: package.Conformance)).ScanAll(new PptxTextScanOptions(true, true, true, true));
-        _ = load.Digest.Append(CultureInfo.InvariantCulture, $"scan|{scan.Slides.Count}|{scan.Items.Count}|{ZipFuzz.HashOf(string.Concat(scan.Items.Select(static item => item.Text)))}\n");
-
-        return new FuzzRunResult(graph.Nodes.Count + load.Read, load.Failed == 0 ? Ok : PartError, ZipFuzz.HashOf(load.Digest.ToString()));
-    }
-
-    private static void ReadParts(Load load, PowerSharp.Presentation model, PresentationPartReadResult presentation)
-    {
-        PartGraphNode? fallbackLayout = null;
-        foreach (PresentationPagePart<SlideMaster> master in presentation.Masters)
-        {
-            SlideMasterPartReadResult? read = null;
-            load.ReadPart(master.Part, "sldMaster", reader => read = SlideMasterPartMapper.Read(load.Context, reader, master.Page, master.Part));
-            if (read is null)
+            PackageContent content = presentation.SourcePackage!.Content;
+            // The parts of the graph, and those that were read: the main part, the masters, the layouts and the slides.
+            parts = content.Parts!.Parts.Count + 1 + presentation.Masters.Count + presentation.Masters.Sum(static master => master.Layouts.Count) + presentation.Slides.Count;
+            _ = digest.Append(CultureInfo.InvariantCulture, $"parts|{parts}|{content.Parts.Graph.UnreachableParts.Count}|{content.Dropped.Count}\n");
+            foreach (DispatchedPart part in content.Parts.Parts)
             {
-                continue;
+                _ = digest.Append(part.Kind).Append(':').Append(part.Basis).Append('\n');
             }
 
-            foreach (MasterLayoutPart layout in read.Layouts)
+            foreach (SlideMaster master in presentation.Masters)
             {
-                fallbackLayout ??= layout.Part;
-                load.ReadPart(layout.Part, "sldLayout", reader => SlideLayoutPartMapper.Read(load.Context, reader, layout.Layout, layout.Part));
-            }
-        }
-
-        foreach (PresentationPagePart<Slide> slide in presentation.Slides)
-        {
-            SlidePartReadResult? read = null;
-            load.ReadPart(slide.Part, "sld", reader => read = SlidePartMapper.Read(load.Context, reader, slide.Page, slide.Part, fallbackLayout));
-            if (read?.NotesPart is { } notes)
-            {
-                load.ReadPart(notes, "notes", reader => NotesSlidePartMapper.Read(load.Context, reader, new NotesSlide(model), notes));
-            }
-        }
-
-        if (presentation.NotesMaster is { } notesMaster)
-        {
-            load.ReadPart(notesMaster.Part, "notesMaster", reader => NotesMasterPartMapper.Read(load.Context, reader, notesMaster.Page, notesMaster.Part));
-        }
-
-        if (presentation.HandoutMaster is { } handoutMaster)
-        {
-            load.ReadPart(handoutMaster.Part, "handoutMaster", reader => HandoutMasterPartMapper.Read(load.Context, reader, handoutMaster.Page, handoutMaster.Part));
-        }
-    }
-
-    /// <summary>The state of one load: the read context, the digest and the counts of the parts that were read and that failed.</summary>
-    private sealed class Load(PptxReadContext context)
-    {
-        public PptxReadContext Context { get; } = context;
-
-        public StringBuilder Digest { get; } = new();
-
-        public int Read { get; private set; }
-
-        public int Failed { get; private set; }
-
-        /// <summary>Reads one part with a mapper: the reader is on the root element, which must be <paramref name="root"/> in the PresentationML namespace (the mappers refuse any other root), and the rest of the part is read to its end so that malformed XML anywhere in it is found.</summary>
-        public void ReadPart(PartGraphNode node, string root, Action<PptxPartReader> read)
-        {
-            string outcome = "ok";
-            try
-            {
-                using PptxPartReader reader = Context.OpenPart(node.Part);
-                if (reader.MoveToContent() != XmlNodeType.Element
-                    || !string.Equals(reader.NamespaceURI, PptxNames.PresentationMl, StringComparison.Ordinal)
-                    || !string.Equals(reader.LocalName, root, StringComparison.Ordinal))
+                AppendPage(digest, "sldMaster", master);
+                foreach (SlideLayout layout in master.Layouts)
                 {
-                    outcome = "root";
-                }
-                else
-                {
-                    read(reader);
-                    while (reader.Read())
-                    {
-                        // The rest of the part: a document that is not well-formed fails here.
-                    }
+                    AppendPage(digest, "sldLayout", layout);
                 }
             }
-            catch (XmlException)
+
+            foreach (Slide slide in presentation.Slides)
             {
-                outcome = "xml";
-            }
-            catch (PowerSharpException exception)
-            {
-                outcome = exception.Code.Value;
+                AppendPage(digest, "sld", slide);
             }
 
-            Read++;
-            if (outcome != "ok")
+            foreach (LoadRepair repair in presentation.LoadReport.Repairs)
             {
-                Failed++;
+                failed |= repair.Code.Value is PartUnreadable or UnexpectedRoot;
+                _ = digest.Append(CultureInfo.InvariantCulture, $"repair|{repair.Code}|{repair.PartName}|{repair.Occurrences}\n");
             }
-
-            _ = Digest.Append(root).Append('|').Append(outcome).Append('\n');
         }
+
+        using (var stream = new MemoryStream(bytes, writable: false))
+        using (OpcPackage package = PptxReader.OpenPackage(stream, PackageReadOptions.Default, scope))
+        {
+            PptxTextScan scan = new PptxTextScanner(package, new PptxReadContext(scope, conformance: package.Conformance)).ScanAll(new PptxTextScanOptions(true, true, true, true));
+            _ = digest.Append(CultureInfo.InvariantCulture, $"scan|{scan.Slides.Count}|{scan.Items.Count}|{ZipFuzz.HashOf(string.Concat(scan.Items.Select(static item => item.Text)))}\n");
+        }
+
+        return new FuzzRunResult(parts, failed ? PartError : Ok, ZipFuzz.HashOf(digest.ToString()));
+    }
+
+    // The load runs in an operation of its own; its limits are those of the run, and the run sees its diagnostics, which the engine tells behaviours apart by.
+    private static LoadOptions OptionsOf(OperationScope scope)
+    {
+        IDiagnosticsSink sink = DiagnosticsSinks.Callback(diagnostic =>
+        {
+            scope.Diagnostics.Report(diagnostic);
+            return DiagnosticAction.Continue;
+        });
+        return new LoadOptions { Limits = scope.Limits, TimeProvider = scope.TimeProvider, Diagnostics = new DiagnosticsOptions { Sink = sink, EmitTelemetry = false } };
+    }
+
+    private static void AppendPage(StringBuilder digest, string root, SlideBase page)
+    {
+        _ = digest.Append(CultureInfo.InvariantCulture, $"{root}|{page.Shapes.Descendants().Count()}|{page.Preserved.Count}\n");
     }
 }

@@ -24,6 +24,12 @@ internal sealed record UnreadablePart(PartGraphNode Part, DiagnosticLocation Loc
     /// as an unknown part (spec 21 section 6.10); only the page that it should have been leaves the model, the way it does for a part that is not well-formed.
     /// </summary>
     public bool HasUnexpectedRoot { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the part is a sound part of another kind, which a damaged relationship names as a page. Only the page leaves the model then: the part does
+    /// not join <see cref="UnreadablePartRepairs.DroppedParts"/>, because it is read and written as what it is.
+    /// </summary>
+    public bool IsOtherKind { get; init; }
 }
 
 /// <summary>
@@ -195,7 +201,7 @@ internal sealed class UnreadablePartRepairs
         Report(failure);
         _ = slide.HomePresentation.Slides.DetachItem(slide);
         PartGraphNode part = failure.Part;
-        Drop(part);
+        Drop(failure);
         if (failure.HasUnexpectedRoot)
         {
             // The part is kept with its relationships, so what they lead to is kept too.
@@ -221,7 +227,7 @@ internal sealed class UnreadablePartRepairs
     {
         ArgumentNullException.ThrowIfNull(failure);
         Report(failure);
-        Drop(failure.Part);
+        Drop(failure);
     }
 
     /// <summary>
@@ -240,7 +246,7 @@ internal sealed class UnreadablePartRepairs
         SlideMaster? master = layout.Master;
         _ = master?.Layouts.DetachItem(layout);
         _droppedLayouts[failure.Part] = master;
-        Drop(failure.Part);
+        Drop(failure);
     }
 
     /// <summary>
@@ -329,7 +335,7 @@ internal sealed class UnreadablePartRepairs
                 throw new ArgumentException("Only a slide master, a notes master or a handout master is a master.", nameof(master));
         }
 
-        Drop(failure.Part);
+        Drop(failure);
     }
 
     /// <summary>
@@ -454,6 +460,14 @@ internal sealed class UnreadablePartRepairs
             "The master part " + MessageText.Sanitize(failure.Part.Name.Value) + (failure.HasUnexpectedRoot ? " has another root element than a master" : " is not well-formed XML") + where + " and cannot be dropped: " + why + ".",
             failure.Location,
             failure.Cause);
+    }
+
+    private void Drop(UnreadablePart failure)
+    {
+        if (!failure.IsOtherKind)
+        {
+            Drop(failure.Part);
+        }
     }
 
     private void Drop(PartGraphNode part)

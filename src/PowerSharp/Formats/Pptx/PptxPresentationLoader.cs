@@ -340,12 +340,13 @@ internal sealed class PptxPresentationLoader
         }
 
         ReadAuthors(main);
-        PartGraphNode? fallback = masters.SelectMany(static master => master.Layouts).Select(static layout => layout.Part).FirstOrDefault(part => !_unreadable.IsDropped(part));
+        PartGraphNode? fallback = masters.SelectMany(static master => master.Layouts).Select(static layout => layout.Part).FirstOrDefault(_layoutsByPart.ContainsKey);
         var slides = new List<(Slide Slide, SlidePartReadResult Read)>(presentation.Slides.Count);
         foreach (PresentationPagePart<Slide> page in presentation.Slides)
         {
             if (TryReadPage(
                 page.Part,
+                PartKind.Slide,
                 (reader, options) => SlidePartMapper.Read(_context, reader, page.Page, page.Part, fallback, options),
                 out SlidePartReadResult? slide,
                 out UnreadablePart? failure))
@@ -383,6 +384,7 @@ internal sealed class PptxPresentationLoader
         {
             if (TryReadPage(
                 page.Part,
+                PartKind.SlideMaster,
                 (reader, options) => SlideMasterPartMapper.Read(_context, reader, page.Page, page.Part, options, claimed),
                 out SlideMasterPartReadResult? master,
                 out UnreadablePart? failure))
@@ -402,6 +404,7 @@ internal sealed class PptxPresentationLoader
         {
             if (TryReadPage(
                 notes.Part,
+                PartKind.NotesMaster,
                 (reader, options) => NotesMasterPartMapper.Read(_context, reader, notes.Page, notes.Part, options),
                 out NotesMasterPartReadResult? read,
                 out UnreadablePart? failure))
@@ -419,6 +422,7 @@ internal sealed class PptxPresentationLoader
         {
             if (TryReadPage(
                 handout.Part,
+                PartKind.HandoutMaster,
                 (reader, options) => HandoutMasterPartMapper.Read(_context, reader, handout.Page, handout.Part, options),
                 out HandoutMasterPartReadResult? read,
                 out UnreadablePart? failure))
@@ -445,6 +449,7 @@ internal sealed class PptxPresentationLoader
     {
         if (TryReadPage(
             entry.Part,
+            PartKind.SlideLayout,
             (reader, options) => SlideLayoutPartMapper.Read(_context, reader, entry.Layout, entry.Part, options),
             out SlideLayoutPartReadResult? layout,
             out UnreadablePart? failure))
@@ -470,6 +475,14 @@ internal sealed class PptxPresentationLoader
                 slide.Layout = _unreadable.TryRebind(layoutPart, out SlideLayout? rebound) ? rebound : _layoutsByPart.GetValueOrDefault(layoutPart);
             }
 
+            if (slide.Layout is null && _presentation.Masters.SelectMany(static master => master.Layouts).FirstOrDefault() is { } first)
+            {
+                // The relationship leads to a part that is no layout of a master that was read.
+                string name = _source.Pages[slide].Part.Name.Value;
+                _scope.Diagnostics.Report(DiagnosticDescriptors.SlideLayoutMissing, new DiagnosticLocation(PartName: name), default, name);
+                slide.Layout = first;
+            }
+
             if (read.NotesPart is not { } notesPart || _unreadable.IsDropped(notesPart))
             {
                 continue;
@@ -478,6 +491,7 @@ internal sealed class PptxPresentationLoader
             var notes = new NotesSlide(_presentation);
             if (TryReadPage(
                 notesPart,
+                PartKind.NotesSlide,
                 (reader, options) => NotesSlidePartMapper.Read(_context, reader, notes, notesPart, options),
                 out NotesSlidePartReadResult? notesRead,
                 out UnreadablePart? failure))
@@ -498,12 +512,32 @@ internal sealed class PptxPresentationLoader
 
     private bool TryReadPage<T>(
         PartGraphNode part,
+        PartKind kind,
         Func<PptxPartReader, PageReadOptions, T> read,
         [NotNullWhen(true)] out T? result,
         [NotNullWhen(false)] out UnreadablePart? failure)
         where T : class
     {
         _checkpoint.Check();
+        if (!HasExpectedRoot(part, kind, out bool isOtherKind))
+        {
+            // PS2108: the page that the part should have been leaves the model. The part itself is an unknown part, kept as read, unless it is a sound part of the kind that
+            // another relationship gives it: then it stays what it is there.
+            if (!isOtherKind)
+            {
+                _ = _content.KeptRaw.Add(part.Name);
+            }
+
+            result = null;
+            failure = new UnreadablePart(part, new DiagnosticLocation(PartName: part.Name.Value), new XmlException("The root element of the part is not the one of its kind."))
+            {
+                HasUnexpectedRoot = true,
+                IsOtherKind = isOtherKind,
+            };
+            Count(part);
+            return false;
+        }
+
         var shapes = new PageShapeReaders(
             _images!.CreateHost(part.Part.Relationships),
             new RelationshipHyperlinkHost(part.Part.Relationships, _hyperlinks),
@@ -516,25 +550,17 @@ internal sealed class PptxPresentationLoader
             BlipHost = shapes.Blips,
             CustomerData = new CustomerDataReadScope(part, _content.CustomXml!, _content.Tags),
         };
-        if (!HasExpectedRoot(part))
-        {
-            // An unknown part, kept as read (PS2108); the page it should have been leaves the model.
-            _ = _content.KeptRaw.Add(part.Name);
-            result = null;
-            failure = new UnreadablePart(part, new DiagnosticLocation(PartName: part.Name.Value), new XmlException("The root element of the part is not the one of its kind.")) { HasUnexpectedRoot = true };
-            Count(part);
-            return false;
-        }
-
         bool succeeded = _unreadable.TryRead(part, reader => read(reader, options), out result, out failure);
         Count(part);
         return succeeded;
     }
 
     // Looks at the root element with a reader of its own, because the mapper must start before the root: what markup compatibility hands out there is preserved. A part that is
-    // not well-formed before its root is left to the read.
-    private bool HasExpectedRoot(PartGraphNode part)
+    // not well-formed before its root is left to the read. The root must be the one of the kind that the part was dispatched to and of the kind of the page that is read from it:
+    // a damaged relationship can lead to a sound part of another kind.
+    private bool HasExpectedRoot(PartGraphNode part, PartKind kind, out bool isOtherKind)
     {
+        isOtherKind = false;
         if (!_content.Parts!.TryGetPart(part.Name, out DispatchedPart? dispatched))
         {
             return true;
@@ -552,7 +578,14 @@ internal sealed class PptxPresentationLoader
             DiagnosticLocation location = reader is IXmlLineInfo info && info.HasLineInfo()
                 ? new DiagnosticLocation(PartName: part.Name.Value, Line: info.LineNumber, Column: info.LinePosition)
                 : new DiagnosticLocation(PartName: part.Name.Value);
-            return PackageRepairs.CheckRoot(dispatched, reader.NamespaceURI, reader.LocalName, _scope, _report, location, _requested).Kind == dispatched.Kind;
+            if (PackageRepairs.CheckRoot(dispatched, reader.NamespaceURI, reader.LocalName, _scope, _report, location, _requested).Kind != dispatched.Kind)
+            {
+                return false;
+            }
+
+            DispatchedPart expected = dispatched with { Row = PptxPartTable.Get(kind) };
+            isOtherKind = PackageRepairs.CheckRoot(expected, reader.NamespaceURI, reader.LocalName, _scope, _report, location, _requested).Kind != kind;
+            return !isOtherKind;
         }
         catch (XmlException)
         {
@@ -664,7 +697,7 @@ internal sealed class PptxPresentationLoader
             // A part that two relationships name is read once.
             if (PresentationPartReader.IsKind(edge, kind) && !_checkedParts.Contains(edge.Target))
             {
-                _ = ReadWithRecorder(edge.Target, read);
+                _ = ReadWithRecorder(edge.Target, kind, read);
             }
         }
     }
@@ -674,21 +707,21 @@ internal sealed class PptxPresentationLoader
     private void ReadSettings(PartGraphNode main, SettingsPartsFound settings)
     {
         if (settings.PresentationProperties is { } properties
-            && ReadWithRecorder(properties, (reader, _, recorder) => PresPropsPartMapper.Read(_context, reader, _presentation, recorder)))
+            && ReadWithRecorder(properties, PartKind.PresentationProperties, (reader, _, recorder) => PresPropsPartMapper.Read(_context, reader, _presentation, recorder)))
         {
             _content.ImageSettings = _presentation.ImageSettings;
         }
 
-        if (settings.PresentationProperties is { } show)
+        if (settings.PresentationProperties is { } show && IsOfKind(show, PartKind.PresentationProperties))
         {
             // Also when the part could not be read: an edit of the model then replaces it, and nothing else does.
             _content.Tracker!.Register(_presentation.SlideShow, show.Name);
             _content.Tracker.Register(_presentation.Print, show.Name);
         }
 
-        if (settings.ViewProperties is { } view)
+        if (settings.ViewProperties is { } view && IsOfKind(view, PartKind.ViewProperties))
         {
-            _ = ReadWithRecorder(view, (reader, part, recorder) => ViewPropsPartMapper.Read(_context, reader, _presentation, recorder, id => SlideOf(part, id)));
+            _ = ReadWithRecorder(view, PartKind.ViewProperties, (reader, part, recorder) => ViewPropsPartMapper.Read(_context, reader, _presentation, recorder, id => SlideOf(part, id)));
             _content.Tracker!.Register(_presentation.ViewProperties, view.Name);
         }
 
@@ -735,7 +768,7 @@ internal sealed class PptxPresentationLoader
         {
             if (PresentationPartReader.IsKind(edge, kind))
             {
-                return CheckPart(edge.Target) ? edge.Target : null;
+                return CheckPart(edge.Target, kind) ? edge.Target : null;
             }
         }
 
@@ -766,7 +799,7 @@ internal sealed class PptxPresentationLoader
                 && !_unreadable.IsDropped(part.Node)
                 && !(part.Kind == PartKind.ThemeOverride && _content.Themes.IsUnusable(part.Node.Name)))
             {
-                _ = CheckPart(part.Node);
+                _ = CheckPart(part.Node, part.Kind);
             }
 
             Count(part.Node);
@@ -774,8 +807,14 @@ internal sealed class PptxPresentationLoader
     }
 
     // Reads a part to its end before a mapper sees it, so that a damaged part never leaves half of its content in the model, and checks its root element. Once per part.
-    private bool CheckPart(PartGraphNode part)
+    private bool CheckPart(PartGraphNode part, PartKind kind)
     {
+        if (!IsOfKind(part, kind))
+        {
+            return false;
+        }
+
+
         if (!_checkedParts.Add(part))
         {
             return !_content.KeptRaw.Contains(part.Name);
@@ -809,9 +848,21 @@ internal sealed class PptxPresentationLoader
         return false;
     }
 
-    private bool ReadWithRecorder(PartGraphNode part, Action<PptxPartReader, PartGraphNode, PreservedXmlRecorder> read)
+    // A part of another kind than the one that a damaged relationship gives it is not that part (PS2108); it is checked, repaired and kept as what it is.
+    private bool IsOfKind(PartGraphNode part, PartKind kind)
     {
-        if (!CheckPart(part))
+        if (!_content.Parts!.TryGetPart(part.Name, out DispatchedPart? dispatched) || dispatched.Kind == kind)
+        {
+            return true;
+        }
+
+        _ = _report.Repairs.Report(DiagnosticDescriptors.UnexpectedRootElement, part.Name.Value);
+        _scope.Diagnostics.ThrowIfAborted();
+        return false;
+    }
+    private bool ReadWithRecorder(PartGraphNode part, PartKind kind, Action<PptxPartReader, PartGraphNode, PreservedXmlRecorder> read)
+    {
+        if (!CheckPart(part, kind))
         {
             return false;
         }

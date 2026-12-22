@@ -83,10 +83,9 @@ public sealed class NotesHandoutMasterPartTests
         using Outcome outcome = Open(notes: NotesMasterXml(string.Empty, FullNotesBody));
         (NotesMaster master, _) = outcome.ReadNotes();
 
-        // Gaps after p:cSld: clrMap 7, hf 8 (mapped into HeaderFooter, T07.06.05), notesStyle 9, extLst 10 (read by the extension list handler).
+        // Gaps after p:cSld: clrMap 7 (mapped into ColorMap), hf 8 (mapped into HeaderFooter, T07.06.05), notesStyle 9, extLst 10 (read by the extension list handler).
         AssertSequence(
             Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
-            "Element p:clrMap BeforeChild(7)",
             "Element p:notesStyle BeforeChild(9)");
         Assert.AreEqual(new HeaderFooterFlags(DateTime: false), master.HeaderFooter);
         outcome.Sink.AssertNone(DiagnosticSeverity.Warning);
@@ -131,7 +130,6 @@ public sealed class NotesHandoutMasterPartTests
 
         AssertSequence(
             Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
-            "Element p:clrMap BeforeChild(7)",
             "Element x:between BeforeChild(8)",
             "Element p:notesStyle BeforeChild(9)",
             "Element x:last BeforeChild(10)");
@@ -165,7 +163,7 @@ public sealed class NotesHandoutMasterPartTests
         XElement root = WriteNotes(master, null);
 
         Assert.AreEqual(s_p + "notesMaster", root.Name);
-        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld");
+        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMap");
         Assert.AreEqual("Notes", (string?)root.Element(s_p + "cSld")!.Attribute("name"));
         Assert.IsNotNull(root.Element(s_p + "cSld")!.Element(s_p + "spTree"));
         Assert.AreEqual(0, root.Attributes().Count(a => !a.IsNamespaceDeclaration));
@@ -242,7 +240,7 @@ public sealed class NotesHandoutMasterPartTests
         // The master of the model, not a shared one, holds the theme (INV-THM-1).
         Assert.IsNotNull(created.Theme);
         XElement root = WriteNotes(created, null);
-        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld");
+        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMap");
         ImmutableArray<Relationship> relationships = NotesMasterPartMapper.PlanRelationships([], PartName.Parse(NotesPart), PartName.Parse(Theme2));
         Assert.AreEqual(1, relationships.Length);
         Assert.AreEqual(1, outcome.Sink.With("PS0711").Count);
@@ -327,10 +325,9 @@ public sealed class NotesHandoutMasterPartTests
         using Outcome outcome = Open(handout: HandoutMasterXml(string.Empty, FullHandoutBody));
         (HandoutMaster master, _) = outcome.ReadHandout();
 
-        // Gaps after p:cSld: clrMap 7, hf 8 (mapped into HeaderFooter, T07.06.05), extLst 9.
+        // Gaps after p:cSld: clrMap 7 (mapped into ColorMap), hf 8 (mapped into HeaderFooter, T07.06.05), extLst 9.
         AssertSequence(
-            Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
-            "Element p:clrMap BeforeChild(7)");
+            Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)));
         Assert.AreEqual(new HeaderFooterFlags(Header: false), master.HeaderFooter);
         outcome.Sink.AssertNone(DiagnosticSeverity.Warning);
     }
@@ -371,7 +368,6 @@ public sealed class NotesHandoutMasterPartTests
 
         AssertSequence(
             Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
-            "Element p:clrMap BeforeChild(7)",
             "Element p:notesStyle BeforeChild(9)");
         XElement root = WriteHandout(master, result.Layout);
         AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMap", "hf", "notesStyle");
@@ -386,7 +382,7 @@ public sealed class NotesHandoutMasterPartTests
         XElement root = WriteHandout(master, null);
 
         Assert.AreEqual(s_p + "handoutMaster", root.Name);
-        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld");
+        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMap");
         Assert.IsNotNull(root.Element(s_p + "cSld")!.Element(s_p + "spTree"));
         Assert.AreEqual(0, root.Attributes().Count(a => !a.IsNamespaceDeclaration));
     }

@@ -99,12 +99,12 @@ public sealed class SlidePartMapperTests
 
         string xml = WriteSlideText(slide, null);
 
-        // SR-PPTX-030 and SR-PPTX-034: p:cSld and p:spTree are always written; a new tree has the root properties of FR-SHP-008.
+        // SR-PPTX-030 and SR-PPTX-034: p:cSld and p:spTree are always written, and so is the color map override (SR-THM-032); a new tree has the root properties of FR-SHP-008.
         Assert.AreEqual(
             "<p:sld xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\"><p:cSld><p:spTree>"
             + "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>"
             + "<p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr>"
-            + "</p:spTree></p:cSld></p:sld>",
+            + "</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping /></p:clrMapOvr></p:sld>",
             xml);
     }
 
@@ -227,7 +227,7 @@ public sealed class SlidePartMapperTests
         string xml = WriteSlideText(slide, null);
 
         StringAssert.StartsWith(xml, "<p:sld xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\" xmlns:p14=\"" + P14 + "\"><p:cSld name=\"Title\">");
-        StringAssert.EndsWith(xml, "</p:spTree><p:extLst><p:ext uri=\"" + CreationIdUri + "\"><p14:creationId val=\"12\" /></p:ext></p:extLst></p:cSld></p:sld>");
+        StringAssert.EndsWith(xml, "</p:spTree><p:extLst><p:ext uri=\"" + CreationIdUri + "\"><p14:creationId val=\"12\" /></p:ext></p:extLst></p:cSld><p:clrMapOvr><a:masterClrMapping /></p:clrMapOvr></p:sld>");
     }
 
     // ---- hand-offs and preserved children (FR-PPTX-132, FR-PPTX-135, SR-PPTX-030, SR-PPTX-034) --------------------------------------------------------------------
@@ -237,16 +237,15 @@ public sealed class SlidePartMapperTests
     {
         using Outcome outcome = ReadSlide(Sld(string.Empty, FullSlideBody), withReport: true);
 
-        // Gaps: custDataLst 3, controls 4 inside p:cSld; clrMapOvr 7, transition 8, timing 9 after it. The p:bg is mapped to the background (T10.01.08), not preserved.
+        // Gaps: custDataLst 3, controls 4 inside p:cSld; clrMapOvr 7 (mapped into ColorMapOverride), transition 8, timing 9 after it. The p:bg is mapped to the background (T10.01.08), not preserved.
         AssertSequence(
             Describe(outcome.Slide.Preserved),
             "Element p:custDataLst BeforeChild(3)",
             "Element p:controls BeforeChild(4)",
-            "Element p:clrMapOvr BeforeChild(7)",
             "Element p:transition BeforeChild(8)",
             "Element p:timing BeforeChild(9)");
-        // The five children, and the p:nvGrpSpPr and p:grpSpPr of the tree, which the shape tree reader keeps as its root properties.
-        Assert.AreEqual(7, outcome.Report!.Build().GetPreservedCount(PreservedContentKind.Element));
+        // The four children, and the p:nvGrpSpPr and p:grpSpPr of the tree, which the shape tree reader keeps as its root properties.
+        Assert.AreEqual(6, outcome.Report!.Build().GetPreservedCount(PreservedContentKind.Element));
     }
 
     [TestMethod]
@@ -430,7 +429,8 @@ public sealed class SlidePartMapperTests
 
         Assert.AreSame(outcome.SlidePart, result.SlidePart);
         Assert.AreEqual(NotesMaster1, result.NotesMasterPart!.Name.Value);
-        AssertSequence(Describe(notes.Preserved), "Element p:clrMapOvr BeforeChild(7)");
+        Assert.IsEmpty(notes.Preserved);
+        Assert.IsNull(notes.ColorMapOverride);
         XElement root = WriteNotes(notes, result.Layout);
         AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMapOvr");
     }

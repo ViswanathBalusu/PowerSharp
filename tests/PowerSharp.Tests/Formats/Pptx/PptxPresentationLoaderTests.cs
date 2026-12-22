@@ -62,9 +62,9 @@ public sealed class PptxPresentationLoaderTests
         Assert.IsNull(presentation.Slides[0].Notes);
         Assert.AreEqual("PowerSharp Test Theme", presentation.Masters[0].Theme.Name);
         Assert.IsNotNull(presentation.EditDiagnostics);
-        // The table styles have no reader yet, so their part is kept as read. The Transitional template relates docProps/app.xml with the Strict spelling "extendedProperties" of the
-        // relationship type (Transitional has "extended-properties", ISO/IEC 29500-1 15.2.12.3), which names no known kind of part, so that part is kept as well.
-        string expected = variant == MinimalPptxVariant.Strict ? MinimalPptx.TableStylesPartName : "/docProps/app.xml " + MinimalPptx.TableStylesPartName;
+        // The Transitional template relates docProps/app.xml with the Strict spelling "extendedProperties" of the relationship type (Transitional has
+        // "extended-properties", ISO/IEC 29500-1 15.2.12.3), which names no known kind of part, so that part is kept as read.
+        string expected = variant == MinimalPptxVariant.Strict ? string.Empty : "/docProps/app.xml";
         Assert.AreEqual(expected, string.Join(" ", presentation.PreservedContent.Parts.Select(static p => p.PartName)));
     }
 
@@ -198,6 +198,101 @@ public sealed class PptxPresentationLoaderTests
         Assert.AreEqual(string.Empty, string.Join('\n', failures.OfType<string>()));
     }
 
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DataRow(RepairDeck.Main, "rId6", RepairDeck.Layout1, 1, 2, 2, true, true)]
+    [DataRow(RepairDeck.Main, "rId2", RepairDeck.Layout1, 2, 1, 2, true, true)]
+    [DataRow(RepairDeck.Main, "rId4", RepairDeck.Slide1, 2, 2, 2, true, false)]
+    [DataRow(RepairDeck.Master2, "rId1", RepairDeck.Slide1, 2, 2, 2, true, true)]
+    [DataRow(RepairDeck.Slide1, "rId2", RepairDeck.Layout1, 2, 2, 2, false, true)]
+    [Requirement("FR-PPTX-240")]
+    public void Load_RelationshipOfAPageToAPartOfAnotherKind_DropsThePageAndKeepsThePart(
+        string owner, string id, string target, int slides, int masters, int layouts, bool hasNotes, bool hasHandoutMaster)
+    {
+        using Presentation presentation = Load(Retarget(new RepairDeck(), owner, id, target));
+
+        Assert.IsTrue(presentation.LoadReport.Repairs.Any(repair => repair.Code.Value == "PS2108" && repair.PartName == target), "The repair is reported.");
+        Assert.HasCount(slides, presentation.Slides);
+        Assert.HasCount(masters, presentation.Masters);
+        Assert.HasCount(layouts, presentation.Masters[0].Layouts);
+        Assert.AreEqual(hasNotes, presentation.Slides[0].Notes is not null);
+        Assert.AreEqual(hasHandoutMaster, presentation.HandoutMaster is not null);
+        Assert.IsTrue(presentation.Slides.All(slide => presentation.Masters.Any(master => master.Layouts.Any(layout => ReferenceEquals(layout, slide.Layout)))), "Every slide has a layout of a master.");
+        Assert.IsFalse(presentation.PreservedContent.Parts.Any(part => part.PartName == target), "The part is in the model as what it is, not a second time as an unknown part.");
+        Assert.IsFalse(presentation.SourcePackage!.Content.Dropped.Any(part => part.Name.Value == target), "The part is still written.");
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-PPTX-240")]
+    public void Load_LayoutRelationshipOfASlideToAPartOfAnotherKind_GivesTheSlideTheFirstLayout()
+    {
+        using Presentation presentation = Load(Retarget(new RepairDeck(), RepairDeck.Slide1, "rId1", RepairDeck.Slide2));
+
+        Assert.HasCount(2, presentation.Slides);
+        Assert.AreSame(presentation.Masters[0].Layouts[0], presentation.Slides[0].Layout);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-PPTX-240")]
+    public void Load_NotesMasterRelationshipToAPartOfAnotherKind_FailsWhenSlidesHaveNotes()
+    {
+        CorruptDocumentException exception = Assert.ThrowsExactly<CorruptDocumentException>(() => Load(Retarget(new RepairDeck(), RepairDeck.Main, "rId3", RepairDeck.Layout1)));
+
+        Assert.AreEqual("PS2108", exception.Code.Value);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DataRow("http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties")]
+    [DataRow(RepairDeck.R + "/extended-properties")]
+    [DataRow(RepairDeck.R + "/custom-properties")]
+    [Requirement("FR-PPTX-240")]
+    public void Load_PropertiesRelationshipToAMalformedPage_RepairsThePageAndReadsNoProperties(string type)
+    {
+        OpcBuilder builder = new RepairDeck().With(RepairDeck.Slide2, RepairDeck.Broken("sld")).Build();
+        _ = builder.AddPackageRelationship(type, RepairDeck.Slide2[1..]);
+
+        using Presentation presentation = Load(builder.Build());
+
+        Assert.HasCount(1, presentation.Slides);
+        string[] codes = [.. presentation.LoadReport.Repairs.Where(static repair => repair.PartName == RepairDeck.Slide2).Select(static repair => repair.Code.Value).Order(StringComparer.Ordinal)];
+        Assert.AreEqual("PS2103 PS2108", string.Join(' ', codes));
+    }
+
+    public static IEnumerable<object[]> PartsOfTheDeck => DeckWithProperties(new RepairDeck()).Parts.Select(static part => new object[] { part.PartName });
+
+    // Every relationship of the deck leads to every other part in turn, sound and damaged, so that each reader meets each kind of part.
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [DynamicData(nameof(PartsOfTheDeck))]
+    public void Load_EachRelationshipToThePart_EndsWithAPresentationOrAPowerSharpException(string target)
+    {
+        List<string?> failures = [];
+        OpcBuilder original = DeckWithProperties(new RepairDeck());
+        (string Owner, string Id)[] relationships = [.. original.Parts.SelectMany(static part => part.Relationships.Select(relationship => (part.PartName, relationship.Id!)))];
+        foreach (string? damage in new[] { null, "<p:sld xmlns:p=\"" + RepairDeck.P + "\"><p:cSld>" })
+        {
+            RepairDeck deck = damage is null ? new RepairDeck() : new RepairDeck().With(target, damage);
+            string what = " to " + target + (damage is null ? string.Empty : " (damaged)");
+            foreach ((string owner, string id) in relationships)
+            {
+                OpcBuilder builder = DeckWithProperties(deck);
+                builder.Parts.Single(part => part.PartName == owner).Relationships.Single(relationship => relationship.Id == id).Target = target;
+                failures.Add(LoadFailure(builder.Build(), owner + " " + id + what));
+            }
+
+            for (int i = 1; i < original.PackageRelationships.Count; i++)
+            {
+                OpcBuilder builder = DeckWithProperties(deck);
+                builder.PackageRelationships[i].Target = target;
+                failures.Add(LoadFailure(builder.Build(), builder.PackageRelationships[i].Type + what));
+            }
+        }
+
+        Assert.AreEqual(string.Empty, string.Join('\n', failures.OfType<string>()));
+    }
     // ---- what is not read is kept -------------------------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
@@ -520,10 +615,9 @@ public sealed class PptxPresentationLoaderTests
             using Presentation presentation = Load(package, new LoadOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
             (string Layout, bool HasNotes)[] expected = ReadSlides(package);
 
-            // ImageSettingsMapping reads the p14 extensions of presProps.xml through the processed view, which reports their namespace although they are understood; nothing else may be reported.
             Assert.AreEqual(
                 string.Empty,
-                string.Join("; ", sink.Diagnostics.Where(static d => d.Severity >= DiagnosticSeverity.Warning && !(d.Code.Value == "PS0653" && d.Location?.PartName == "/ppt/presProps.xml")).Select(static d => d.ToString())),
+                string.Join("; ", sink.Diagnostics.Where(static d => d.Severity >= DiagnosticSeverity.Warning).Select(static d => d.ToString())),
                 deck.Id);
 
             Assert.AreEqual(expected.Length, presentation.Slides.Count, deck.Id);
@@ -623,6 +717,25 @@ public sealed class PptxPresentationLoaderTests
         return PptxPresentationLoader.Load(new MemoryStream(package, writable: false), DocumentFormat.Pptx, options ?? new LoadOptions());
     }
 
+    private static byte[] Retarget(RepairDeck deck, string owner, string id, string target)
+    {
+        OpcBuilder builder = deck.Build();
+        builder.Parts.Single(part => part.PartName == owner).Relationships.Single(relationship => relationship.Id == id).Target = target;
+        return builder.Build();
+    }
+
+    // The deck with the three parts of the document properties; the package relationships after the first lead to them.
+    private static OpcBuilder DeckWithProperties(RepairDeck deck)
+    {
+        const string Types = "application/vnd.openxmlformats-officedocument.";
+        return deck.Build()
+            .AddPart("/docProps/core.xml", "application/vnd.openxmlformats-package.core-properties+xml", "<c:coreProperties xmlns:c=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"/>")
+            .AddPart("/docProps/app.xml", Types + "extended-properties+xml", "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"/>")
+            .AddPart("/docProps/custom.xml", Types + "custom-properties+xml", "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/custom-properties\"/>")
+            .AddPackageRelationship("http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties", "docProps/core.xml")
+            .AddPackageRelationship(RepairDeck.R + "/extended-properties", "docProps/app.xml")
+            .AddPackageRelationship(RepairDeck.R + "/custom-properties", "docProps/custom.xml");
+    }
     // Null when the load ends in one of the two ways, otherwise the description of the exception.
     private static string? LoadFailure(byte[] package, string what)
     {

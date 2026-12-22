@@ -11,6 +11,7 @@ using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.PresentationML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
@@ -136,7 +137,8 @@ internal sealed class PagePartLayout
         ExtensionListLayout? rootExtensions,
         IReadOnlyDictionary<ModelNode, ExtensionListLayout> shapeExtensionLists,
         IReadOnlySet<Shape>? shapesDeclaringBackgroundFill = null,
-        HeaderFooterLayout? headerFooter = null)
+        HeaderFooterLayout? headerFooter = null,
+        PageColorMapLayout? colorMap = null)
     {
         MceContext = mceContext;
         AlternateContent = alternateContent;
@@ -146,6 +148,7 @@ internal sealed class PagePartLayout
         ShapeExtensionLists = shapeExtensionLists;
         ShapesDeclaringBackgroundFill = shapesDeclaringBackgroundFill ?? ShapeTreeReadResult.NoShapes;
         HeaderFooter = headerFooter;
+        ColorMap = colorMap;
     }
 
     /// <summary>Gets the layout of a page that was not read from a part.</summary>
@@ -186,6 +189,9 @@ internal sealed class PagePartLayout
     /// <see langword="null"/> when the part had none.
     /// </summary>
     public HeaderFooterLayout? HeaderFooter { get; }
+
+    /// <summary>Gets what the read of <c>p:clrMap</c> or <c>p:clrMapOvr</c> kept, or <see langword="null"/> when the part has none.</summary>
+    public PageColorMapLayout? ColorMap { get; }
 
     /// <summary>Returns whether an attribute payload of the page was an attribute of <c>p:hf</c>.</summary>
     /// <param name="payload">The payload.</param>
@@ -612,6 +618,7 @@ internal static class CommonSlideDataMapper
         _ = save.Plan(emitter, page);
         shapeTree.Plan(session, page.Shapes);
         BackgroundWriter.Plan(session, page.BackgroundOrNull);
+        PageColorMapMapper.Plan(session, page);
 
         var namespaces = new NamespaceOrder("p", P);
         _ = namespaces.UseKnown("a");
@@ -630,7 +637,7 @@ internal static class CommonSlideDataMapper
 
         emitter.StartRoot(writer, schema.RootLocalName, namespaces, schema.RootAttributes);
         writeRootAttributes(writer);
-        _ = emitter.WriteAttributes(writer.Writer, page, payload => !layout.IsCommonSlideDataAttribute(payload) && !layout.IsHeaderFooterAttribute(payload));
+        _ = emitter.WriteAttributes(writer.Writer, page, payload => !layout.IsCommonSlideDataAttribute(payload) && !layout.IsHeaderFooterAttribute(payload) && layout.ColorMap?.IsAttribute(payload) != true);
         _ = session.WriteGap(page, BeforeCommonSlideDataGap);
         WriteCommonSlideData(session, page, schema.Kind, handlers, options.CustomerData, options.BlipHost);
 
@@ -655,6 +662,11 @@ internal static class CommonSlideDataMapper
             {
                 // T07.06.05: the flags are mapped here, as the background is; the table row of p:hf stays a placeholder.
                 _ = HeaderFooterMapper.Write(session, page, layout.HeaderFooter, schema.EndGap + 1);
+            }
+            else if (child is PptxNames.ClrMap or PptxNames.ClrMapOvr && !(handlers.TryGet(schema.Kind, null, P, child, out PptxElementHandlerRow? colorMap) && colorMap.Write is not null))
+            {
+                // SR-THM-030 to SR-THM-032: the color map is mapped here unless a table registers another writer for it, as for the background.
+                PageColorMapMapper.Write(session, page, layout.ColorMap, isLoaded: options.Layout is not null, schema.EndGap + 2);
             }
             else if (writeRootChild is null || !writeRootChild(writer, child))
             {
@@ -949,6 +961,7 @@ internal static class CommonSlideDataMapper
         private bool _shapeTreeSeen;
         private bool _customerDataSeen;
         private HeaderFooterLayout? _headerFooter;
+        private PageColorMapLayout? _colorMap;
 
         public PageReading(PptxReadContext context, PptxPartReader reader, SlideBase page, PageSchema schema, PageReadOptions options, PageRootChildReader? readRootChild)
         {
@@ -996,7 +1009,8 @@ internal static class CommonSlideDataMapper
                 _rootExtensions,
                 _shapeExtensions ?? PagePartLayout.Empty.ShapeExtensionLists,
                 _shapesDeclaringBackgroundFill,
-                _headerFooter);
+                _headerFooter,
+                _colorMap);
         }
 
         // The anchor position of a payload of the page: the slot that the walk chose for the child it hands to the recorder, or the slot after the last child of the
@@ -1086,6 +1100,14 @@ internal static class CommonSlideDataMapper
                 return;
             }
 
+            // SR-THM-030 and SR-THM-031: the color map of a master and the override of another page, unless a table registers a reader for it; a second one is preserved.
+            if (child.LocalName is PptxNames.ClrMap or PptxNames.ClrMapOvr && slot >= 0 && _colorMap is null)
+            {
+                _colorMap = PageColorMapMapper.Read(_context, reader, _page, _schema.Kind, _recorder!, _preserver!.UnhandledChild, _schema.EndGap + 2);
+                _lastSlot = slot;
+                return;
+            }
+
             // A child that the mapper of the page kind maps itself, such as p:sldLayoutIdLst (FR-PPTX-134).
             if (slot >= 0 && child.Owner == 0 && _readRootChild is not null && _readRootChild(reader, child.LocalName))
             {
@@ -1093,7 +1115,7 @@ internal static class CommonSlideDataMapper
                 return;
             }
 
-            // p:clrMapOvr, p:transition and p:timing while their rows are placeholders (FR-PPTX-132, FR-PPTX-135), a second p:cSld or p:extLst, and elements that
+            // p:transition and p:timing while their rows are placeholders (FR-PPTX-132, FR-PPTX-135), a second p:cSld or p:extLst, and elements that
             // the schema does not have.
             Preserve(in child, reader, slot);
         }
@@ -1193,6 +1215,11 @@ internal static class CommonSlideDataMapper
             if (_page.BackgroundOrNull is { HasPreserved: true } background)
             {
                 presentation.RegisterPreservedHolder(background);
+            }
+
+            if (PageColorMapMapper.Of(_page) is { HasPreserved: true } map)
+            {
+                presentation.RegisterPreservedHolder(map);
             }
 
             ShapeTree tree = _page.Shapes;

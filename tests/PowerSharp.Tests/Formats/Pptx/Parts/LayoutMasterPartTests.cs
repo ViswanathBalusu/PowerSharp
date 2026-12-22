@@ -170,7 +170,7 @@ public sealed class LayoutMasterPartTests
         Assert.AreEqual(s_p + "sldLayout", root.Name);
         Assert.AreEqual("Title Only", (string?)root.Attribute("matchingName"));
         Assert.AreEqual("titleOnly", (string?)root.Attribute("type"));
-        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld");
+        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMapOvr");
         Assert.IsNotNull(root.Element(s_p + "cSld")!.Element(s_p + "spTree"));
     }
 
@@ -182,10 +182,9 @@ public sealed class LayoutMasterPartTests
         using Outcome outcome = Open(layout1: SldLayout(string.Empty, FullLayoutBody));
         (SlideLayout layout, _) = outcome.ReadLayout(Layout1);
 
-        // Gaps after p:cSld: clrMapOvr 7, transition 8, timing 9, hf 10 (mapped into HeaderFooter, T07.06.05, not preserved), extLst 11.
+        // Gaps after p:cSld: clrMapOvr 7 (mapped into ColorMapOverride), transition 8, timing 9, hf 10 (mapped into HeaderFooter, T07.06.05, not preserved), extLst 11.
         AssertSequence(
             Describe(layout.Preserved.Where(p => p.Kind == PreservedKind.Element)),
-            "Element p:clrMapOvr BeforeChild(7)",
             "Element p:transition BeforeChild(8)",
             "Element p:timing BeforeChild(9)");
         Assert.AreEqual(new HeaderFooterFlags(SlideNumber: false, Header: false, Footer: true, DateTime: false), layout.HeaderFooter);
@@ -409,10 +408,9 @@ public sealed class LayoutMasterPartTests
         using Outcome outcome = Open(master1: SldMaster(string.Empty, FullMasterBody));
         SlideMasterPartReadResult result = outcome.ReadMaster(0);
 
-        // Gaps after p:cSld: clrMap 7, sldLayoutIdLst 8 (mapped), transition 9, timing 10, hf 11 (mapped into HeaderFooter, T07.06.05), txStyles 12, extLst 13.
+        // Gaps after p:cSld: clrMap 7 (mapped into ColorMap), sldLayoutIdLst 8 (mapped), transition 9, timing 10, hf 11 (mapped into HeaderFooter, T07.06.05), txStyles 12, extLst 13.
         AssertSequence(
             Describe(result.Master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
-            "Element p:clrMap BeforeChild(7)",
             "Element p:transition BeforeChild(9)",
             "Element p:timing BeforeChild(10)",
             "Element p:txStyles BeforeChild(12)");
@@ -452,7 +450,6 @@ public sealed class LayoutMasterPartTests
 
         AssertSequence(
             Describe(result.Master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
-            "Element p:clrMap BeforeChild(7)",
             "Element x:between BeforeChild(8)",
             "Element p:txStyles BeforeChild(12)",
             "Element x:last BeforeChild(13)");
@@ -505,7 +502,7 @@ public sealed class LayoutMasterPartTests
 
         Assert.AreEqual(s_p + "sldMaster", root.Name);
         Assert.IsNull(root.Attribute("preserve"));
-        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld");
+        AssertSequence(root.Elements().Select(e => e.Name.LocalName), "cSld", "clrMap");
     }
 
     [TestMethod]
