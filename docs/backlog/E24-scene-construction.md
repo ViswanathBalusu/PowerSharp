@@ -1140,7 +1140,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.04 — Heading, paragraph, list, table and formula roles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.15.03, T24.03.05
 - Spec: FR-SCN-404, FR-SCN-406
@@ -1150,7 +1150,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.05 — Figures, alt text, artifacts and decorative content
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.15.03
 - Spec: FR-SCN-404, FR-SCN-405, FR-SCN-407, SR-SCN-009
@@ -1206,7 +1206,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.16.01 — Element metrics with geometry and visual bounds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.04.03, T24.02.08
 - Spec: FR-SCN-450
