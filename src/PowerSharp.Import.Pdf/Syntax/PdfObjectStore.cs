@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formats;
 using PowerSharp.Import.Pdf.Diagnostics;
+using PowerSharp.Import.Pdf.Security;
 
 namespace PowerSharp.Import.Pdf.Syntax;
 
@@ -155,6 +156,10 @@ internal interface IPdfObjectStreamSource
 /// size, and the store is deterministic.
 /// </para>
 /// <para>
+/// The strings and streams of an encrypted document are decrypted once <see cref="SetDecryptor"/> was called: strings when an object is loaded, stream data
+/// in <see cref="GetEncodedData"/>. The objects of an object stream are not decrypted again, because the object stream is (section 7.5.7).
+/// </para>
+/// <para>
 /// Diagnostics go to the <see cref="LimitGuard.Aggregator"/> of the guard at the time of the call, like those of the parser; without one they are not
 /// reported. The store is not thread-safe: one store serves one importing thread, like its guard. The objects it returns are immutable and may be shared.
 /// </para>
@@ -177,6 +182,8 @@ internal sealed class PdfObjectStore
     private readonly Dictionary<long, LinkedListNode<CacheEntry>> _cache = [];
     private readonly LinkedList<CacheEntry> _recency = new();
     private readonly HashSet<int> _loading = [];
+    private ObjectDecryptor? _decryptor;
+    private int _encryptNumber;
     private int _nesting;
     private long _unstable;
 
@@ -297,7 +304,22 @@ internal sealed class PdfObjectStore
         return _cache.ContainsKey(Key(objectNumber, generation));
     }
 
-    /// <summary>Gets the encoded data of a stream as a range of the file, without copying it (FR-IMP-031).</summary>
+    /// <summary>Decrypts the document from now on, and forgets the objects that were read before.</summary>
+    /// <param name="decryptor">The decryptor. The caller owns it.</param>
+    /// <param name="encrypt">The reference to the encryption dictionary, which is not encrypted, or <see langword="null"/> when the trailer holds it directly.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="decryptor"/> is <see langword="null"/>.</exception>
+    public void SetDecryptor(ObjectDecryptor decryptor, PdfReference? encrypt)
+    {
+        ArgumentNullException.ThrowIfNull(decryptor);
+        _decryptor = decryptor;
+        _encryptNumber = encrypt?.ObjectNumber ?? 0;
+        _cache.Clear();
+        _recency.Clear();
+    }
+
+    /// <summary>
+    /// Gets the encoded data of a stream as a range of the file, without copying it (FR-IMP-031), or decrypted when the document is encrypted (FR-IMP-082).
+    /// </summary>
     /// <param name="stream">A stream read from this store's file.</param>
     /// <returns>The range of the file, cut to the end of the file; empty when the range starts beyond it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
@@ -311,7 +333,8 @@ internal sealed class PdfObjectStore
 
         int start = (int)stream.DataOffset;
         int length = (int)Math.Min(stream.DataLength, _data.Length - start);
-        return _data.Slice(start, length);
+        ReadOnlyMemory<byte> data = _data.Slice(start, length);
+        return _decryptor is not null && stream.Reference is { } reference ? _decryptor.DecryptStream(stream.Dictionary, data, reference) : data;
     }
 
     private static long Key(int objectNumber, int generation)
@@ -437,6 +460,15 @@ internal sealed class PdfObjectStore
         }
 
         value = indirect.Value;
+        if (_decryptor is not null && objectNumber != _encryptNumber)
+        {
+            value = _decryptor.DecryptStrings(value, indirect.Reference);
+            if (value is PdfStream stream)
+            {
+                value = new PdfStream(stream.Dictionary, stream.DataOffset, stream.DataLength, indirect.Reference);
+            }
+        }
+
         return true;
     }
 

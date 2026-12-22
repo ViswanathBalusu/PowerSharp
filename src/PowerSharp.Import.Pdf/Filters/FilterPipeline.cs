@@ -46,7 +46,9 @@ internal readonly record struct PdfDecodedData(ReadOnlyMemory<byte> Data, PdfDec
 /// unavailable with PS3105 before any data is decoded; so does a chain of more than <see cref="MaxFilters"/> filters. Corrupt data is decoded as far as it
 /// goes, and the filters that follow get what there is.
 /// </para>
-/// <para>The pipeline gets decrypted data and is not thread-safe, like its guard.</para>
+/// <para>
+/// The pipeline gets decrypted data, so a <c>Crypt</c> filter at the start of a chain has nothing left to do. The pipeline is not thread-safe, like its guard.
+/// </para>
 /// </remarks>
 internal sealed class FilterPipeline
 {
@@ -248,6 +250,12 @@ internal sealed class FilterPipeline
     private bool TryAdd(PdfObject filter, PdfObject parameters, List<Stage> stages, bool last, bool stopAtImage)
     {
         PdfFilterKind kind = filter is PdfName name ? FilterNames.Resolve(name) : PdfFilterKind.Unknown;
+        if (kind == PdfFilterKind.Crypt && stages.Count == 0)
+        {
+            // Section 7.4.10: it is the first filter, and the object store applied it when it decrypted the data.
+            return true;
+        }
+
         bool supported = kind switch
         {
             PdfFilterKind.Unknown or PdfFilterKind.Crypt => false,

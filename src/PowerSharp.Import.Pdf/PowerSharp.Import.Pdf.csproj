@@ -15,6 +15,8 @@
   <ItemGroup>
     <!-- The fuzz targets of fuzz/PowerSharp.Fuzz feed the internal parsers of this assembly (NFR-NFR-170, FR-TST-211). -->
     <InternalsVisibleTo Include="PowerSharp.Fuzz" />
+    <!-- The interoperability suite of the PDF encryption opens the exported files with this parser (TR-PDF-022). -->
+    <InternalsVisibleTo Include="PowerSharp.Export.Pdf.Tests" />
   </ItemGroup>
 
 </Project>

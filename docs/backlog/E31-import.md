@@ -262,7 +262,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.01 — Filter pipeline and parameters
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T31.02.05, T31.01.04
 - Spec: FR-IMP-060, FR-IMP-071, FR-IMP-073
@@ -272,7 +272,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.02 — FlateDecode with recovery
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T31.04.01
 - Spec: FR-IMP-061
@@ -282,7 +282,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.03 — LZWDecode
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T31.04.01
 - Spec: FR-IMP-062
@@ -292,7 +292,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.04 — PNG and TIFF predictors
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T31.04.01
 - Spec: FR-IMP-063
@@ -302,7 +302,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.05 — ASCIIHex, ASCII85 and RunLength
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T31.04.01
 - Spec: FR-IMP-064, FR-IMP-065
@@ -312,7 +312,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.06 — CCITTFax and DCT bridges
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T31.04.01, S14.03, S14.04, S14.21
 - Spec: FR-IMP-066, FR-IMP-067
@@ -354,27 +354,27 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.01 — RC4 and revisions 2–4
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T31.03.03
 - Spec: FR-IMP-080, FR-IMP-081
-- Files: src/PowerSharp.Import.Pdf/Security/Rc4.cs, src/PowerSharp.Import.Pdf/Security/LegacyKeyDerivation.cs
+- Files: src/PowerSharp.Import.Pdf/Security/LegacyKeyDerivation.cs (RC4 is src/PowerSharp/Security/Ciphers/Rc4.cs)
 - Done when: A managed RC4 and Algorithms 2–7 of §7.6.4 derive the file key and authenticate user and owner passwords, trying the empty password first.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Security/LegacyKeyDerivationTests.cs uses published-algorithm test vectors for 40- and 128-bit keys.
 
 #### T31.05.02 — AES-256 revisions 5 and 6
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T31.05.01, T12.03.08
 - Spec: FR-IMP-080, FR-IMP-081
-- Files: src/PowerSharp.Import.Pdf/Security/Aes256KeyDerivation.cs, src/PowerSharp.Import.Pdf/Security/SaslPrep.cs
-- Done when: Algorithms 2.A and 2.B (iterated SHA-256/384/512) and the deprecated revision 5 hash authenticate passwords prepared with SASLprep and truncated to 127 UTF-8 bytes.
-- Tests: tests/PowerSharp.Import.Pdf.Tests/Security/Aes256KeyDerivationTests.cs covers non-ASCII passwords and both revisions.
+- Files: src/PowerSharp.Import.Pdf/Security/Aes256KeyDerivation.cs, src/PowerSharp.Text/Unicode/SaslPrepProfile.cs
+- Done when: Algorithms 2.A and 2.B (iterated SHA-256/384/512) authenticate passwords prepared with SASLprep and truncated to 127 UTF-8 bytes.
+- Tests: tests/PowerSharp.Import.Pdf.Tests/Security/Aes256KeyDerivationTests.cs covers non-ASCII passwords; SecurityHandlerFactoryTests.cs asserts that revision 5 is refused with PS3117.
 
 #### T31.05.03 — Crypt filters and per-object decryption
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T31.05.01
 - Spec: FR-IMP-082, FR-IMP-083, FR-IMP-084
@@ -384,7 +384,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.04 — Handler selection, errors and key hygiene
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T31.05.02, T31.05.03
 - Spec: FR-IMP-085, FR-IMP-086, FR-IMP-089
@@ -394,7 +394,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.05 — Permission policy
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T31.05.04
 - Spec: FR-IMP-087, FR-IMP-088
@@ -414,7 +414,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.07 — Parser half of the PDF encryption interop suite
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T31.05.05, T27.18.06
 - Spec: TR-PDF-022

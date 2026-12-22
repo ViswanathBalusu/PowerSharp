@@ -116,7 +116,7 @@ public sealed class FilterPipelineTests
     [DataRow("<< /Filter [/AHx /Secret] >>", "Secret")]
     [DataRow("<< /Filter 5 >>", "Integer")]
     [DataRow("<< /Filter [/JPXDecode /AHx] >>", "JPXDecode")]
-    [DataRow("<< /Filter /Crypt >>", "Crypt")]
+    [DataRow("<< /Filter [/AHx /Crypt] >>", "Crypt")]
     public void Decode_UnknownFilter_MakesTheStreamUnavailableAndNamesIt(string dictionary, string named)
     {
         var context = new FilterTestContext();
@@ -128,6 +128,14 @@ public sealed class FilterPipelineTests
         _ = context.Aggregator.Complete();
         Diagnostic diagnostic = context.Sink.Diagnostics.Single();
         Assert.Contains(named, diagnostic.Message);
+    }
+
+    [TestMethod]
+    [DataRow("<< /Filter /Crypt >>", "3431")]
+    [DataRow("<< /Filter [/Crypt /AHx] /DecodeParms [<< /Name /Identity >> null] >>", "41")]
+    public void Decode_CryptAtTheStart_IsAppliedByTheObjectStore(string dictionary, string expected)
+    {
+        Assert.AreEqual(expected, FilterTestContext.Hex(dictionary, dictionary.Contains("AHx", StringComparison.Ordinal) ? "41>"u8.ToArray() : "41"u8.ToArray()));
     }
 
     [TestMethod]
