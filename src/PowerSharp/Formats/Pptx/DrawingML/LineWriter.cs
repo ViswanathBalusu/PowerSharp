@@ -103,6 +103,7 @@ internal static class LineWriter
     /// <param name="details">What the reader kept beside the line (<see cref="LineReadResult.Details"/>), or <see langword="null"/> for a line that was not read.</param>
     /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
     /// <param name="elementName">The local name of the element: <c>ln</c>, <c>lnL</c>, <c>lnR</c>, <c>lnT</c>, <c>lnB</c>, <c>lnTlToBr</c> or <c>lnBlToTr</c>. It must be the name that the line was read from for the tokens that the reader kept to go back.</param>
+    /// <param name="blipHost">The part that is written, for the relationships in what the line keeps as raw XML, or <see langword="null"/> when the line was read without a part.</param>
     /// <returns><see langword="true"/> when an element was written.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/>, <paramref name="prefix"/> or <paramref name="elementName"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="elementName"/> is not the name of an element of the line type.</exception>
@@ -111,7 +112,8 @@ internal static class LineWriter
         LineProperties? line,
         LineReadDetails? details = null,
         string prefix = DrawingColorWriter.DefaultPrefix,
-        string elementName = LineName)
+        string elementName = LineName,
+        IBlipWriteHost? blipHost = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(prefix);
@@ -126,7 +128,7 @@ internal static class LineWriter
             return false;
         }
 
-        LineReadDetails read = details ?? LineReadDetails.Empty;
+        LineReadDetails read = (details ?? LineReadDetails.Empty).Bind(blipHost);
         bool isNew = details is null;
         writer.StartElement(prefix, elementName, s_lineOrder);
         if (line.Width is { } width)
@@ -140,7 +142,7 @@ internal static class LineWriter
 
         if (line.Fill is { } fill)
         {
-            _ = FillWriter.Write(writer, fill, NoImages.Instance, read.Fill, prefix);
+            _ = FillWriter.Write(writer, fill, blipHost ?? NoImages.Instance, read.Fill, prefix);
         }
 
         WritePreservedFills(writer, read, line.Fill is not null);
@@ -297,7 +299,7 @@ internal static class LineWriter
             ReadOnlySpan<char> name = GetLocalName(element.Xml);
             if (hasFill || name.SequenceEqual("blipFill") || name.SequenceEqual("grpFill"))
             {
-                writer.Writer.WriteRaw(element.Xml);
+                element.Write(writer);
             }
         }
     }
@@ -479,7 +481,7 @@ internal static class LineWriter
             }
 
             StartExtensionList(writer, prefix, ref started);
-            writer.Writer.WriteRaw(extension.RawXml);
+            writer.Writer.WriteRaw(extension.Resolve().RawXml);
         }
 
         WriteNewExtensions(writer, prefix, line, ref started, state);
@@ -512,7 +514,7 @@ internal static class LineWriter
                 continue;
             }
 
-            writer.Writer.WriteRaw(element.Xml);
+            element.Write(writer);
         }
     }
 
@@ -586,7 +588,7 @@ internal static class LineWriter
         if (line.Sketch is { } sketch)
         {
             StartExtensionList(writer, prefix, ref started);
-            LineSketchMapping.Write(writer, prefix, sketch, extension);
+            LineSketchMapping.Write(writer, prefix, sketch, extension.Resolve());
         }
 
         return true;
@@ -625,7 +627,7 @@ internal static class LineWriter
         writer.WriteAttribute("uri", uri);
     }
 
-    // A line holds no picture fill, so no image relationship is ever asked for; the fill writer needs a host for the choice that it never gets here.
+    // The host of a write without a part. A line holds no picture fill, so no image relationship is ever asked for.
     private sealed class NoImages : IBlipWriteHost
     {
         internal static readonly NoImages Instance = new();

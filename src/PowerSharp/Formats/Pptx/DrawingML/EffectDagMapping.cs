@@ -192,6 +192,29 @@ internal static class EffectDagMapping
         return true;
     }
 
+    /// <summary>Gets what a formatting has to remember of the effects that were read, for <see cref="ReportReplaced"/>.</summary>
+    /// <param name="effects">The effects as read.</param>
+    /// <returns>The text of a graph with branches that its tree does not show, or <see langword="null"/>.</returns>
+    internal static EffectDagSource? GetReplaceableSource(EffectProperties? effects)
+    {
+        return effects is EffectDag { Source: { HasOtherBranches: true } source } ? source : null;
+    }
+
+    /// <summary>Reports PS2112 when the effects that are written are not the graph that was read, and that graph had branches which are lost with it (spec 21 section 6.3 step 6).</summary>
+    /// <param name="writer">The part writer.</param>
+    /// <param name="read">What <see cref="GetReplaceableSource"/> gave when the effects were read.</param>
+    /// <param name="effects">The effects that are written.</param>
+    internal static void ReportReplaced(PptxXmlWriter writer, EffectDagSource? read, EffectProperties? effects)
+    {
+        // A graph whose images were replaced keeps its text.
+        if (read is null || (effects is EffectDag dag && string.Equals(dag.Source.Xml, read.Xml, StringComparison.Ordinal)))
+        {
+            return;
+        }
+
+        writer.Scope.Diagnostics.Report(DiagnosticDescriptors.AlternateContentFallbackDropped, new DiagnosticLocation(PartName: writer.PartName), deduplicationKey: "PS2112:a:" + EffectDagName);
+    }
+
     /// <summary>Writes the raw XML of a graph or container with its relationship identifiers replaced by those of the part that is written (SR-FMT-038).</summary>
     /// <param name="writer">The part writer.</param>
     /// <param name="source">The element as the file wrote it.</param>
@@ -322,7 +345,6 @@ internal static class EffectDagMapping
         DiagnosticLocation origin = reader.CurrentLocation();
         string xml = reader.ReadRawElement(out MceScope mce);
         var scan = new SourceScan(xml);
-        source = new EffectDagSource(xml, Resolve(scan.RelationshipIds, host));
         bool withinLimits = scan.Depth <= EffectContainer.MaxDepth && scan.Elements <= MaxEffectDagElements;
         if (!withinLimits)
         {
@@ -330,8 +352,18 @@ internal static class EffectDagMapping
         }
 
         var tree = new TreeHost(host);
-        using PptxPartReader inner = OpenSource(context, reader, origin, xml, scan.ValuePrefixes, mce);
+        BranchSink? branches = scan.HasBlocks ? new BranchSink() : null;
+        using PptxPartReader inner = OpenSource(context, reader, origin, xml, scan.ValuePrefixes, mce, branches);
         EffectContainer root = ReadContainer(context, inner, new PptxValueReader(context, inner), tree, withinLimits);
+        if (branches is not null)
+        {
+            // What the tree did not read can have blocks too.
+            while (inner.Read())
+            {
+            }
+        }
+
+        source = new EffectDagSource(xml, Resolve(scan.RelationshipIds, host)) { HasOtherBranches = branches is { HasOtherBranches: true } };
         isComplete = withinLimits && tree.IsComplete;
         return root;
     }
@@ -347,21 +379,8 @@ internal static class EffectDagMapping
         ImmutableArray<EffectDagRelationship>.Builder resolved = ImmutableArray.CreateBuilder<EffectDagRelationship>(ids.Count);
         foreach (string id in ids)
         {
-            ImageReference? image = null;
-            Uri? link = null;
-            if (id.Length > 0 && host.GetRelationship(id) is { } relationship)
-            {
-                if (host.TryGetImage(relationship, out ImageReference found))
-                {
-                    image = found;
-                }
-                else if (relationship.TargetMode == TargetMode.External && Uri.TryCreate(relationship.Target, UriKind.RelativeOrAbsolute, out Uri? target))
-                {
-                    link = target;
-                }
-            }
-
-            resolved.Add(new EffectDagRelationship(id, image, link));
+            RawRelationship relationship = RawXmlRelationships.Resolve(id, host);
+            resolved.Add(new EffectDagRelationship(id, relationship.Image, relationship.Link) { Other = relationship.Other });
         }
 
         return resolved.MoveToImmutable();
@@ -375,7 +394,8 @@ internal static class EffectDagMapping
         DiagnosticLocation origin,
         string xml,
         HashSet<string> valuePrefixes,
-        MceScope mce)
+        MceScope mce,
+        IMcePreservationSink? sink)
     {
         var declarations = new SortedDictionary<string, string>(StringComparer.Ordinal);
         foreach (string prefix in valuePrefixes)
@@ -424,7 +444,7 @@ internal static class EffectDagMapping
         }
 
         buffer.Position = 0;
-        PptxPartReader reader = context.OpenStream(buffer, outer.PartName ?? string.Empty, ownsStream: true);
+        PptxPartReader reader = context.OpenStream(buffer, outer.PartName ?? string.Empty, sink, ownsStream: true);
         try
         {
             // The path of the wrapper and the element stands for the place of the element in the part.
@@ -467,7 +487,12 @@ internal static class EffectDagMapping
             return host.AddImageRelationship(image, RawXmlRelationships.GetRole(element));
         }
 
-        return relationship.Link is { } link ? host.AddLinkRelationship(link) : host.KeepUnresolvedRelationship(relationship.Id);
+        if (relationship.Link is { } link)
+        {
+            return host.AddLinkRelationship(link);
+        }
+
+        return relationship.Other is { } other ? host.KeepOtherRelationship(other) : host.KeepUnresolvedRelationship(relationship.Id);
     }
 
     // An attribute in the namespace of relationships, of either conformance class.
@@ -663,6 +688,8 @@ internal static class EffectDagMapping
 
         public bool IsComplete { get; set; } = true;
 
+        public bool HasRelationships => _part.HasRelationships;
+
         public Relationship? GetRelationship(string id)
         {
             return _part.GetRelationship(id);
@@ -671,6 +698,29 @@ internal static class EffectDagMapping
         public bool TryGetImage(Relationship relationship, out ImageReference image)
         {
             return _part.TryGetImage(relationship, out image);
+        }
+    }
+
+    // Notes whether a block that the reader processed has a branch besides the selected one. The rest of what the reader hands over is in the text of the element.
+    private sealed class BranchSink : IMcePreservationSink
+    {
+        public bool HasOtherBranches { get; private set; }
+
+        public void OnIgnoredElement(string rawXml, int childIndex)
+        {
+        }
+
+        public void OnIgnoredAttribute(string namespaceUri, string localName, string prefix, string value)
+        {
+        }
+
+        public void OnAlternateContent(AlternateContentRecord record, int childIndex)
+        {
+            HasOtherBranches |= TextPreservation.StaleBranchCount(record.RawXml, record.SelectedChoice) > 0;
+        }
+
+        public void OnProcessContentWrapper(string rawStartTag, int childIndex)
+        {
         }
     }
 
@@ -712,6 +762,8 @@ internal static class EffectDagMapping
 
         public int Elements { get; private set; }
 
+        public bool HasBlocks { get; private set; }
+
         public List<string> RelationshipIds { get; } = [];
 
         public HashSet<string> ValuePrefixes { get; } = new(StringComparer.Ordinal);
@@ -725,6 +777,7 @@ internal static class EffectDagMapping
         {
             // mc:Choice@Requires is an attribute without a namespace; the others are in the namespace of markup compatibility.
             bool isMce = IsMce(reader.NamespaceURI);
+            HasBlocks |= isMce;
             if (!reader.MoveToFirstAttribute())
             {
                 return;

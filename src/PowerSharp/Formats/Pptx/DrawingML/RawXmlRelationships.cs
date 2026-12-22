@@ -75,9 +75,15 @@ internal static class RawXmlRelationships
     /// <summary>Finds the relationships that raw XML names and what they lead to in the part that is read. Nothing is reported.</summary>
     /// <param name="xml">The element as raw XML.</param>
     /// <param name="host">The part that holds the element.</param>
-    /// <returns>The relationships, each once, in document order; none when the XML cannot be read on its own (a prefix that only an ancestor declares).</returns>
-    internal static ImmutableArray<RawRelationship> Capture(string xml, IBlipReadHost host)
+    /// <param name="mapped">An identifier that a member of the model holds, whose image is not one that only the kept content refers to, or <see langword="null"/>.</param>
+    /// <returns>The relationships, each once, in document order; none when the host has no relationships or the XML cannot be read on its own (a prefix that only an ancestor declares).</returns>
+    internal static ImmutableArray<RawRelationship> Capture(string xml, IBlipReadHost host, string? mapped = null)
     {
+        if (!host.HasRelationships || !xml.Contains("relationships", StringComparison.Ordinal))
+        {
+            return [];
+        }
+
         ImmutableArray<RawRelationship>.Builder? found = null;
         try
         {
@@ -95,8 +101,12 @@ internal static class RawXmlRelationships
                 {
                     if (IsRelationshipNamespace(reader.NamespaceURI) && (seen ??= new HashSet<string>(StringComparer.Ordinal)).Add(reader.Value))
                     {
-                        (found ??= ImmutableArray.CreateBuilder<RawRelationship>()).Add(Resolve(reader.Value, host));
-                    }
+                        RawRelationship relationship = Resolve(reader.Value, host);
+                        (found ??= ImmutableArray.CreateBuilder<RawRelationship>()).Add(relationship);
+                        if (relationship.Image is { } image && !string.Equals(relationship.Id, mapped, StringComparison.Ordinal))
+                        {
+                            host.OnKeptImage(image, relationship.Id);
+                        }                    }
                 }
                 while (reader.MoveToNextAttribute());
             }
@@ -135,7 +145,7 @@ internal static class RawXmlRelationships
 
             if (relationship.Image is { } image)
             {
-                return host.AddImageRelationship(image, relationship.IsImageLayer ? BlipImageRole.ImageLayer : GetRole(attribute.Element));
+                return host.AddImageRelationship(host.GetKeptImage(relationship.Id, image), relationship.IsImageLayer ? BlipImageRole.ImageLayer : GetRole(attribute.Element));
             }
 
             if (relationship.Link is { } link)
@@ -147,6 +157,35 @@ internal static class RawXmlRelationships
         }
 
         return host.KeepUnresolvedRelationship(attribute.Id);
+    }
+
+    /// <summary>Gets the identifier of the part that is written for a relationship of another part, which content of that part names (a clone, or a shape that was moved from there).</summary>
+    /// <param name="id">The identifier in the part that was read.</param>
+    /// <param name="read">The part that was read.</param>
+    /// <param name="written">The part that is written.</param>
+    /// <returns>The identifier. When the relationship leads nowhere it is one that the part that is written does not have, so that the content does not get a target it never had.</returns>
+    internal static string Carry(string id, IBlipReadHost read, IBlipWriteHost written)
+    {
+        RawRelationship relationship = Resolve(id, read);
+        string? carried = relationship switch
+        {
+            { Image: { } image } => written.AddImageRelationship(image, relationship.IsImageLayer ? BlipImageRole.ImageLayer : BlipImageRole.Image),
+            { Link: { } link } => written.AddLinkRelationship(link),
+            { Other: { } other } => written.CarryRelationship(other),
+            _ => null,
+        };
+        if (carried is not null)
+        {
+            return carried;
+        }
+
+        string missing = "rIdMissing";
+        while (written.KeepUnresolvedRelationship(missing) is not null)
+        {
+            missing += "0";
+        }
+
+        return missing;
     }
 
     /// <summary>Gets what the image of an <c>r:embed</c> is used for from the element that holds the attribute.</summary>
@@ -248,7 +287,11 @@ internal static class RawXmlRelationships
         return changed;
     }
 
-    private static RawRelationship Resolve(string id, IBlipReadHost host)
+    /// <summary>Finds out what an identifier leads to in the part that is read.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <param name="host">The part.</param>
+    /// <returns>The relationship.</returns>
+    internal static RawRelationship Resolve(string id, IBlipReadHost host)
     {
         if (id.Length == 0 || host.GetRelationship(id) is not { } relationship)
         {

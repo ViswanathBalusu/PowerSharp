@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
@@ -12,11 +13,11 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Formats.Pptx.Shapes;
 
 /// <summary>A shape that <see cref="DuplicateIdRepair"/> gave a new ID because its own was already in use in the tree.</summary>
-/// <param name="Shape">The shape.</param>
+/// <param name="Shape">The shape, or <see langword="null"/> for one inside an element that is kept as raw XML.</param>
 /// <param name="OldId">The ID the file declared.</param>
 /// <param name="NewId">The ID the shape has now.</param>
 /// <param name="Name">The name of the shape, for the diagnostic.</param>
-internal readonly record struct RenumberedShape(Shape Shape, uint OldId, uint NewId, string Name);
+internal readonly record struct RenumberedShape(Shape? Shape, uint OldId, uint NewId, string Name);
 
 /// <summary>
 /// Settles the shape IDs of a tree that was read from a file: detects duplicate <c>cNvPr@id</c> values, renumbers the later ones above the largest ID of the
@@ -40,7 +41,8 @@ internal readonly record struct RenumberedShape(Shape Shape, uint OldId, uint Ne
 /// <para>
 /// <b>Branches and references.</b> Only the shape of the selected branch is in the model. The writer compares its ID with the one of the selected branch as read and patches
 /// the new ID into the shape of every other branch (SR-SHP-072, <see cref="AlternateContentShapeWriter"/>), so the ID is rewritten in every branch without this class touching
-/// the block. References that the file holds (connector ends, animation targets, comment anchors) are not rewritten and keep naming the first occurrence (FR-SHP-272).
+/// the block. The same holds for a shape that is kept as raw XML (<see cref="RawShapeIds"/>): its own ID and those of the shapes inside it are settled where they stand, and a new one is
+/// put into its element. An element without any ID takes the next free one of each read, because it has no place to keep it. References that the file holds (connector ends, animation targets, comment anchors) are not rewritten and keep naming the first occurrence (FR-SHP-272).
 /// </para>
 /// </remarks>
 internal static class DuplicateIdRepair
@@ -94,15 +96,59 @@ internal static class DuplicateIdRepair
         ArgumentNullException.ThrowIfNull(aliases);
 
         // Pass 1, in document order: the first shape with an ID keeps it. The others wait for pass 3, so that the aliases of pass 2 are taken before any new ID is issued.
-        List<(Shape Shape, bool Duplicate)>? pending = null;
-        foreach (Shape shape in tree.Descendants())
+        // The IDs in an element that is kept as raw XML count where it stands: the first is the ID of the shape, the others are IDs of the tree that no shape of the model has.
+        var pending = new List<(Shape? Shape, bool Duplicate, KeptElement? Kept, int Index)>();
+        var kept = new List<KeptElement>();
+        HashSet<uint> taken = [tree.RootId];
+        foreach ((ModelNode holder, Shape? shape, PreservedPayload? element) in RawShapeIds.Enumerate(tree))
         {
-            if (ReferenceEquals(shape.IdTree, tree) || tree.TryAdoptReadId(shape))
+            if (shape is not null && ReferenceEquals(shape.IdTree, tree))
             {
+                _ = taken.Add(shape.Id);
                 continue;
             }
 
-            (pending ??= []).Add((shape, shape.HasId));
+            KeptElement? raw = element is not null && RawShapeIds.Find(element) is { Count: > 0 } ids ? new KeptElement(holder, element, ids, []) : null;
+            if (raw is not null)
+            {
+                kept.Add(raw);
+            }
+
+            if (shape is not null)
+            {
+                bool hasOwn = raw is not null && raw.Ids[0].Role == RawShapeIdRole.Own;
+                if (hasOwn && !shape.HasId)
+                {
+                    shape.SetIdFromFile(raw!.Ids[0].Id);
+                }
+
+                if (tree.TryAdoptReadId(shape))
+                {
+                    _ = taken.Add(shape.Id);
+                }
+                else
+                {
+                    pending.Add((shape, shape.HasId, hasOwn ? raw : null, 0));
+                }
+            }
+
+            for (int i = 0; i < (raw?.Ids.Count ?? 0); i++)
+            {
+                RawShapeId id = raw!.Ids[i];
+                if (id.Role != RawShapeIdRole.Nested && (id.Role != RawShapeIdRole.Own || shape is not null))
+                {
+                    continue;
+                }
+
+                if (taken.Add(id.Id))
+                {
+                    tree.ReserveAliasId(id.Id);
+                }
+                else
+                {
+                    pending.Add((null, true, raw, i));
+                }
+            }
         }
 
         foreach (uint alias in aliases)
@@ -110,29 +156,56 @@ internal static class DuplicateIdRepair
             tree.ReserveAliasId(alias);
         }
 
-        if (pending is null)
-        {
-            return [];
-        }
-
         // Pass 3, in document order: the next ID above the largest, which section 6.14 calls max + 1.
         var renumbered = new List<RenumberedShape>();
-        foreach ((Shape shape, bool duplicate) in pending)
+        foreach ((Shape? shape, bool duplicate, KeptElement? raw, int index) in pending)
         {
-            uint oldId = shape.Id;
-            tree.AssignNewId(shape);
+            // The allocator issues IDs to shapes only, so a new one stands for the element that the model does not have.
+            Shape target = shape ?? new GroupShape();
+            uint oldId = shape?.Id ?? raw!.Ids[index].Id;
+            tree.AssignNewId(target);
             if (duplicate)
             {
-                renumbered.Add(new RenumberedShape(shape, oldId, shape.Id, shape.Name));
+                raw?.Replacements.Add(index, target.Id);
+                renumbered.Add(new RenumberedShape(shape, oldId, target.Id, raw is null ? target.Name : raw.Ids[index].Name));
+            }
+        }
+
+        foreach (KeptElement raw in kept)
+        {
+            if (raw.Replacements.Count > 0)
+            {
+                Store(raw.Holder, raw.Element, RawShapeIds.Replace(raw.Element, raw.Ids, raw.Replacements));
             }
         }
 
         return renumbered;
     }
 
+    private static void Store(ModelNode holder, PreservedPayload old, PreservedPayload element)
+    {
+        switch (holder)
+        {
+            case UnknownShape unknown:
+                unknown.ReplaceElement(element);
+                break;
+            case UnknownContentPart part:
+                part.ReplaceElement(element);
+                break;
+            default:
+                PreservedContent content = holder.Preserved;
+                PreservedPayload[] payloads = content.SnapshotPayloads();
+                payloads[content.IndexOf(old)] = element;
+                content.RestorePayloads(payloads);
+                break;
+        }
+    }
+
+    private sealed record KeptElement(ModelNode Holder, PreservedPayload Element, List<RawShapeId> Ids, Dictionary<int, uint> Replacements);
+
     /// <summary>
     /// Finds the IDs that the branches of the <c>mc:AlternateContent</c> blocks of a tree declare: every <c>cNvPr@id</c> in the raw XML of a block that the tree or one of its
-    /// groups holds. They include the ID of the shape of the selected branch, which does no harm.
+    /// groups holds. They include the ID of the shape of the selected branch, which does no harm, and the IDs in elements that are kept as raw XML.
     /// </summary>
     /// <param name="tree">The tree, read with the preserver of its part; without one no block was recorded and there are none.</param>
     /// <returns>The IDs, in document order, repeats included.</returns>
@@ -147,6 +220,19 @@ internal static class DuplicateIdRepair
             if (shape is GroupShape group)
             {
                 ReadBlocks(group, aliases);
+            }
+
+            if (shape is UnknownGraphicFrame frame)
+            {
+                aliases.AddRange(RawShapeIds.Find(frame.GraphicData).Select(static id => id.Id));
+            }
+        }
+
+        foreach ((_, _, PreservedPayload? element) in RawShapeIds.Enumerate(tree))
+        {
+            if (element is not null)
+            {
+                aliases.AddRange(RawShapeIds.Find(element).Select(static id => id.Id));
             }
         }
 

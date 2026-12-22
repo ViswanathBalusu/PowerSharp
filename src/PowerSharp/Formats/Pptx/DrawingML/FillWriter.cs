@@ -106,7 +106,7 @@ internal static class FillWriter
             return false;
         }
 
-        FillReadDetails read = details ?? FillReadDetails.Empty;
+        FillReadDetails read = (details ?? FillReadDetails.Empty).Bind(blipHost);
         switch (fill)
         {
             case NoFill:
@@ -149,7 +149,7 @@ internal static class FillWriter
         {
             if (string.Equals(element.Parent, parent, StringComparison.Ordinal))
             {
-                writer.Writer.WriteRaw(element.Xml);
+                element.Write(writer);
             }
         }
     }

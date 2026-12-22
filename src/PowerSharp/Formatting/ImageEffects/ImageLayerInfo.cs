@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 
@@ -82,7 +84,11 @@ public sealed record ImageLayerInfo
 /// <summary>The <c>a14:imgProps</c> extension of a blip as a file wrote it, and the effects that were read from it.</summary>
 /// <param name="ExtensionXml">The <c>a:ext</c> element as raw XML.</param>
 /// <param name="Effects">The effects that the reader mapped from it, which the writer compares with the effects of the layer.</param>
-internal sealed record ImageLayerPayload(string ExtensionXml, IReadOnlyList<ImageLayerEffect> Effects);
+internal sealed record ImageLayerPayload(string ExtensionXml, IReadOnlyList<ImageLayerEffect> Effects)
+{
+    /// <summary>Gets what the relationship identifiers in the extension led to, the one of the original image included.</summary>
+    public ImmutableArray<RawRelationship> Relationships { get; init; } = [];
+}
 
 /// <summary>
 /// One picture correction or artistic effect of an <see cref="ImageLayerInfo"/> (<c>a14:imgEffect</c>, [MS-ODRAWXML] <c>CT_PictureEffect</c>). The sealed

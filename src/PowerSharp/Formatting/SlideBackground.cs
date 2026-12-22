@@ -362,8 +362,8 @@ internal sealed class BackgroundReadDetails
         FillReadDetails? fill,
         bool shadeToTitleDeclared,
         EffectListReadDetails? effects,
-        ImmutableArray<string> propertiesExtras,
-        ImmutableArray<string> referenceExtras)
+        ImmutableArray<FillPreservedElement> propertiesExtras,
+        ImmutableArray<FillPreservedElement> referenceExtras)
     {
         Fill = fill;
         ShadeToTitleDeclared = shadeToTitleDeclared;
@@ -382,41 +382,47 @@ internal sealed class BackgroundReadDetails
     public EffectListReadDetails? Effects { get; }
 
     /// <summary>Gets the other children of <c>p:bgPr</c> behind the effects, as raw XML in document order.</summary>
-    public ImmutableArray<string> PropertiesExtras { get; }
+    public ImmutableArray<FillPreservedElement> PropertiesExtras { get; }
 
     /// <summary>Gets the children of <c>p:bgRef</c> that no record maps, as raw XML in document order.</summary>
-    public ImmutableArray<string> ReferenceExtras { get; }
+    public ImmutableArray<FillPreservedElement> ReferenceExtras { get; }
 
     /// <summary>Gets a value indicating whether the details hold nothing the writer needs.</summary>
     public bool IsEmpty =>
-        Fill is null && !ShadeToTitleDeclared && Effects is null && PropertiesExtras.IsEmpty && ReferenceExtras.IsEmpty;
+        Fill is null && !ShadeToTitleDeclared && Effects is null && PropertiesExtras.IsEmpty && ReferenceExtras.IsEmpty && EffectGraph is null;
 
     /// <summary>Gives the details without those of the fill, for properties that replaced the fill.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
     public BackgroundReadDetails? WithoutFill()
     {
-        return Normalize(new BackgroundReadDetails(null, ShadeToTitleDeclared, Effects, PropertiesExtras, ReferenceExtras));
+        return Normalize(new BackgroundReadDetails(null, ShadeToTitleDeclared, Effects, PropertiesExtras, ReferenceExtras) { EffectGraph = EffectGraph });
     }
+
+    /// <summary>
+    /// Gets the effect graph of <c>p:bgPr</c> as read when it has <c>mc:AlternateContent</c> branches that the effects do not show, or <see langword="null"/>. It stays when the effects are replaced, so that the write
+    /// can report that the branches are lost (<see cref="EffectDagMapping.ReportReplaced"/>).
+    /// </summary>
+    public EffectDagSource? EffectGraph { get; init; }
 
     /// <summary>Gives the details without those of the effects (the details of the list), for properties that replaced the effects.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
     public BackgroundReadDetails? WithoutEffects()
     {
-        return Normalize(new BackgroundReadDetails(Fill, ShadeToTitleDeclared, null, PropertiesExtras, ReferenceExtras));
+        return Normalize(new BackgroundReadDetails(Fill, ShadeToTitleDeclared, null, PropertiesExtras, ReferenceExtras) { EffectGraph = EffectGraph });
     }
 
     /// <summary>Gives the details of the style reference only, for a background that no longer has properties.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
     public BackgroundReadDetails? WithoutProperties()
     {
-        return Normalize(new BackgroundReadDetails(null, shadeToTitleDeclared: false, null, [], ReferenceExtras));
+        return Normalize(new BackgroundReadDetails(null, shadeToTitleDeclared: false, null, [], ReferenceExtras) { EffectGraph = EffectGraph });
     }
 
     /// <summary>Gives the details of the properties only, for a background that no longer has a style reference.</summary>
     /// <returns>The details, or <see langword="null"/> when nothing is left.</returns>
     public BackgroundReadDetails? WithoutReference()
     {
-        return Normalize(new BackgroundReadDetails(Fill, ShadeToTitleDeclared, Effects, PropertiesExtras, []));
+        return Normalize(new BackgroundReadDetails(Fill, ShadeToTitleDeclared, Effects, PropertiesExtras, []) { EffectGraph = EffectGraph });
     }
 
     private static BackgroundReadDetails? Normalize(BackgroundReadDetails details)

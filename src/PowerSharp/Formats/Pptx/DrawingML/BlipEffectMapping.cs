@@ -328,8 +328,8 @@ internal static class BlipEffectMapping
             case ColorChangeEffect colorChange:
                 writer.StartElement(prefix, ColorChangeName, s_colorChangeOrder);
                 writer.WriteBoolean("useA", colorChange.UseAlpha, true);
-                WriteColorHolder(writer, ColorFromName, colorChange.From, details, prefix);
-                WriteColorHolder(writer, ColorToName, colorChange.To, details, prefix);
+                WriteColorHolder(writer, ColorFromName, colorChange.From, details, host, prefix);
+                WriteColorHolder(writer, ColorToName, colorChange.To, details, host, prefix);
                 break;
             case ColorReplaceEffect colorReplace:
                 writer.StartElement(prefix, ColorReplaceName);
@@ -368,7 +368,7 @@ internal static class BlipEffectMapping
                 throw new ArgumentException("The image effect is not one of the 17 records of chapter 10.", nameof(effect));
         }
 
-        WritePreserved(writer, details, GetElementName(effect));
+        WritePreserved(writer, details, GetElementName(effect), host);
         writer.EndElement();
     }
 
@@ -396,27 +396,27 @@ internal static class BlipEffectMapping
         };
     }
 
-    private static void WriteColorHolder(PptxXmlWriter writer, string name, ColorSpec color, BlipEffectDetails? details, string prefix)
+    private static void WriteColorHolder(PptxXmlWriter writer, string name, ColorSpec color, BlipEffectDetails? details, IBlipWriteHost host, string prefix)
     {
         writer.StartElement(prefix, name);
         DrawingColorWriter.WriteChoice(writer, color, prefix);
-        WritePreserved(writer, details, name);
+        WritePreserved(writer, details, name, host);
         writer.EndElement();
     }
 
 
-    private static void WritePreserved(PptxXmlWriter writer, BlipEffectDetails? details, string parent)
+    private static void WritePreserved(PptxXmlWriter writer, BlipEffectDetails? details, string parent, IBlipWriteHost host)
     {
         if (details is null)
         {
             return;
         }
 
-        foreach (FillPreservedElement element in details.Preserved)
+        foreach (FillPreservedElement element in KeptElements.Bind(details.Preserved, host))
         {
             if (string.Equals(element.Parent, parent, StringComparison.Ordinal))
             {
-                writer.Writer.WriteRaw(element.Xml);
+                element.Write(writer);
             }
         }
     }
@@ -499,7 +499,7 @@ internal static class BlipEffectMapping
                 return null;
             }
 
-            return new BlipEffectDetails(effect, _preserved is null ? [] : [.. _preserved], _container, fillDetails, _blendToken);
+            return new BlipEffectDetails(effect, KeptElements.Capture(_preserved, _host), _container, fillDetails, _blendToken);
         }
 
         // ---- attributes ----------------------------------------------------------------------------------------------------------------

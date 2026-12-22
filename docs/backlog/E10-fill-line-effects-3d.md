@@ -1712,7 +1712,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.26.03 — Relationships in kept formatting content
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T10.26.02
 - Spec: SR-IMG-017, SR-FMT-038
@@ -1722,7 +1722,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.26.04 — Alternate content inside fills, lines and effects
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T10.26.02, T21.23.04
 - Spec: FR-PPTX-106, SR-PPTX-041, SR-FMT-038

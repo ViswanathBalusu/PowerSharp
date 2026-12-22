@@ -152,7 +152,7 @@ public sealed class ShapeFormatMappingTests
     private static Reading Read(string shapes, string rootAttributes = " mc:Ignorable=\"a14\"")
     {
         string xml = "<p:sld" + Namespaces + rootAttributes + "><p:cSld><p:spTree>" + Header + shapes + "</p:spTree></p:cSld></p:sld>";
-        var presentation = Presentation.Create(new CreateOptions { IdSeed = new Guid("8f0a3c52-7b1d-4e96-a5c4-0d2e6f8b1a37") });
+        var presentation = new Presentation(new DeterministicIds(new Guid("8f0a3c52-7b1d-4e96-a5c4-0d2e6f8b1a37")));
         BlobId image = presentation.Images.Add(Png(1)).Id;
         BlobId second = presentation.Images.Add(Png(2)).Id;
         var relationships = new RelationshipCollection(PartName.Parse(SlidePart));
@@ -612,7 +612,7 @@ public sealed class ShapeFormatMappingTests
     [TestMethod]
     public void Write_ShapesMadeInMemory_WriteWhatTheyDeclare_InSchemaOrder()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         var slide = new Slide(presentation);
         presentation.PageIds.AssignNewId(slide);
         presentation.Slides.AttachLast(slide);
@@ -643,7 +643,7 @@ public sealed class ShapeFormatMappingTests
     [TestMethod]
     public void Write_ASketchedLine_DeclaresTheNamespaceOfItsExtension()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         var slide = new Slide(presentation);
         presentation.PageIds.AssignNewId(slide);
         presentation.Slides.AttachLast(slide);
@@ -708,7 +708,7 @@ public sealed class ShapeFormatMappingTests
             var written = new List<BlobId>();
             var host = new RecordingHost(written);
             FillReadDetails details = FormatOf(reading.Shape).ReadDetails.Fill!;
-            Assert.AreNotEqual(replacement.Id, details.Blip!.ListPreservedImages().Single().Image.Id, "The records of the read do not change.");
+            Assert.AreNotEqual(replacement.Id, details.Blip!.Extensions.SelectMany(static extension => extension.Relationships).Single().Image!.Value.Id, "The records of the read do not change.");
 
             _ = WriteWith(reading, host);
 

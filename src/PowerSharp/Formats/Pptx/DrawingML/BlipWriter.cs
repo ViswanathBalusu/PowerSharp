@@ -68,6 +68,17 @@ internal interface IBlipWriteHost
     }
 
     /// <summary>
+    /// Adds, or finds, the relationship for preserved content of a shape that was read from another part: a clone or a shape that was moved. Unlike <see cref="KeepOtherRelationship"/> it also adds an internal one,
+    /// because the part that is written never had it; both parts then share the target.
+    /// </summary>
+    /// <param name="relationship">The relationship of the part that was read, which is not one to an image.</param>
+    /// <returns>The identifier, or <see langword="null"/> when the relationship leads to no part.</returns>
+    string? CarryRelationship(Relationship relationship)
+    {
+        return KeepOtherRelationship(relationship);
+    }
+
+    /// <summary>
     /// Gets a value indicating whether the save writes the image layers of blips, the original image and the effects that undo picture edits (<c>a14:imgProps</c>). It is
     /// <see langword="false"/> when the save discards editing data (spec 14 SR-IMG-016).
     /// </summary>
@@ -79,6 +90,15 @@ internal interface IBlipWriteHost
     BlipCompression? GetCompression(ImageReference image)
     {
         return null;
+    }
+
+    /// <summary>Gets the image that a relationship of kept content refers to now (<see cref="KeptImageWriteHost"/>).</summary>
+    /// <param name="relationshipId">The identifier in the kept content.</param>
+    /// <param name="read">The image that it led to when the content was read.</param>
+    /// <returns>The image.</returns>
+    ImageReference GetKeptImage(string relationshipId, ImageReference read)
+    {
+        return read;
     }
 }
 
@@ -204,6 +224,14 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
         }
 
         return relationship.TargetMode == TargetMode.External ? _relationships.Add(relationship.Type, relationship.Target, TargetMode.External).Id : null;
+    }
+
+    /// <inheritdoc/>
+    public string? CarryRelationship(Relationship relationship)
+    {
+        ArgumentNullException.ThrowIfNull(relationship);
+        return KeepOtherRelationship(relationship)
+            ?? (relationship.ResolvedTarget is { } target ? _relationships.AddInternal(relationship.Type, target).Id : null);
     }
 
     private static bool LeadsToTheSame(Relationship left, Relationship right)
@@ -341,7 +369,7 @@ internal static class BlipWriter
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(elementPrefix);
         ArgumentNullException.ThrowIfNull(prefix);
-        WriteBlipFillCore(writer, fill, host, details ?? FillReadDetails.Empty, elementPrefix, prefix);
+        WriteBlipFillCore(writer, fill, host, (details ?? FillReadDetails.Empty).Bind(host), elementPrefix, prefix);
     }
 
     /// <summary>Writes the <c>CT_BlipFillProperties</c> element of a picture fill; see <see cref="WriteBlipFill"/>.</summary>
@@ -679,31 +707,38 @@ internal static class BlipWriter
         throw new InvalidOperationException("The extension table of chapter 21 has no row for " + element + " under a:blip.");
     }
 
-    // The a14:imgProps extension as read, with the r:embed of a14:imgLayer replaced by the relationship of the original image in the part that is written (SR-FMT-038,
-    // spec 14 SR-IMG-016). A layer whose original did not resolve on read keeps the identifier as read when the part that is written has it (SR-IMG-017); an original that the save does not
-    // write loses the attribute.
+    // The a14:imgProps extension as read, with the r:embed of the first a14:imgLayer replaced by the relationship of the original image in the part that is written (SR-FMT-038,
+    // spec 14 SR-IMG-016); every other identifier, as that of a further layer, names what it named when the extension was read (SR-IMG-017). A layer whose original did not resolve on read keeps the
+    // identifier as read when the part that is written has it; an original that the save does not write loses the attribute.
     private static void WriteImageLayerRaw(PptxXmlWriter writer, string rawXml, ImageLayerInfo layer, IBlipWriteHost host)
     {
-        if (layer.Original is not { } original)
-        {
-            writer.Writer.WriteRaw(KeepUnresolved(rawXml, host));
-            return;
-        }
-
-        string? id = host.AddImageRelationship(original, BlipImageRole.ImageLayer);
-        writer.Writer.WriteRaw(RewriteLayerEmbed(rawXml, id) ?? rawXml);
-    }
-
-    private static string KeepUnresolved(string rawXml, IBlipWriteHost host)
-    {
+        ImmutableArray<RawRelationship> relationships = layer.Payload?.Relationships ?? [];
+        bool isFirst = true;
+        string text = rawXml;
         try
         {
-            return RawXmlRelationships.Rewrite(rawXml, attribute => host.KeepUnresolvedRelationship(attribute.Id));
+            text = RawXmlRelationships.Rewrite(rawXml, attribute =>
+            {
+                if (isFirst && layer.Original is not null && attribute is { Attribute: "embed", Element: "imgLayer", ElementNamespace: A14 })
+                {
+                    isFirst = false;
+                    return attribute.Id;
+                }
+
+                return RawXmlRelationships.GetNewId(attribute, relationships, host);
+            });
         }
         catch (XmlException)
         {
-            return rawXml;
+            // Raw XML whose prefixes are not declared in it keeps its identifiers.
         }
+
+        if (layer.Original is { } original)
+        {
+            text = RewriteLayerEmbed(text, host.AddImageRelationship(original, BlipImageRole.ImageLayer)) ?? text;
+        }
+
+        writer.Writer.WriteRaw(text);
     }
 
     /// <summary>Copies the raw XML of an <c>a14:imgProps</c> extension with the relationship of the first <c>a14:imgLayer@r:embed</c> replaced.</summary>

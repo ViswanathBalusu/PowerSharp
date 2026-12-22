@@ -51,13 +51,13 @@ internal sealed class ShapeFormatReader
 
     private static readonly Func<string, string, bool> s_isKnownAttribute = static (namespaceUri, name) => namespaceUri.Length == 0 && string.Equals(name, BwMode, StringComparison.Ordinal);
 
-    private readonly IBlipReadHost _blipHost;
+    private readonly KeptImageReadHost _blipHost;
 
     /// <summary>Initializes the reader of the formatting of the shapes of one part.</summary>
     /// <param name="blipHost">The relationships of the part, for the images of picture fills, or <see langword="null"/> when the caller has none.</param>
     public ShapeFormatReader(IBlipReadHost? blipHost = null)
     {
-        _blipHost = blipHost ?? NoImagesHost.Instance;
+        _blipHost = new KeptImageReadHost(blipHost ?? NoImagesHost.Instance);
     }
 
     /// <summary>
@@ -129,15 +129,17 @@ internal sealed class ShapeFormatReader
         {
             details = part switch
             {
-                ShapeFormatParts.Fill => details with { Fill = ReadFill(services, reader, shape, fill => format.Fill = fill) },
+                ShapeFormatParts.Fill => details with { Fill = ReadFill(services, reader, fill => format.Fill = fill) },
                 ShapeFormatParts.Line => details with { Line = ReadLine(services, reader, format) },
-                ShapeFormatParts.Effects => details with { Effects = ReadEffects(services, reader, effects => format.Effects = effects) },
+                ShapeFormatParts.Effects => details with { Effects = ReadEffects(services, reader, effects => format.Effects = effects), EffectGraph = EffectDagMapping.GetReplaceableSource(format.Effects) },
                 ShapeFormatParts.Scene3D => details with { Scene3D = ReadScene(services, reader, scene => format.Scene3D = scene) },
                 ShapeFormatParts.Shape3D => details with { Shape3D = ReadShape3D(services, reader, format) },
                 _ => details with { Extensions = ExtensionListHandler.Default.Read(services.Context, reader, services.Recorder, A, SpPr, format) },
             };
         }
 
+        // The images that only kept content refers to are used by the shape (FR-IMG-047).
+        _blipHost.RecordFor(shape);
         format.SetReadDetails(details with { Parts = details.Parts | part });
         return true;
     }
@@ -186,25 +188,18 @@ internal sealed class ShapeFormatReader
             : ShapeFormatParts.None;
     }
 
-    private FillReadDetails ReadFill(ShapeReadServices services, PptxPartReader reader, Shape shape, Action<Fill?> set)
+    private FillReadDetails ReadFill(ShapeReadServices services, PptxPartReader reader, Action<Fill?> set)
     {
         FillReadResult read = FillReader.Read(services.Context, reader, _blipHost);
         set(read.Fill);
-        if (read.Details.Blip is { } blip)
-        {
-            // The images that only the preserved content of a:blip refers to are used by the shape (FR-IMG-047).
-            foreach ((ImageReference image, string relationshipId) in blip.ListPreservedImages())
-            {
-                _blipHost.RecordPreservedImage(image, shape, relationshipId);
-            }
-        }
+
 
         return read.Details;
     }
 
-    private static LineReadDetails ReadLine(ShapeReadServices services, PptxPartReader reader, ShapeFormat format)
+    private LineReadDetails ReadLine(ShapeReadServices services, PptxPartReader reader, ShapeFormat format)
     {
-        (LineProperties line, LineReadDetails details) = LineReader.Read(services.Context, reader);
+        (LineProperties line, LineReadDetails details) = LineReader.Read(services.Context, reader, _blipHost);
         format.Line = line;
         return details;
     }
@@ -222,16 +217,16 @@ internal sealed class ShapeFormatReader
         return details;
     }
 
-    private static ThreeDReadDetails ReadScene(ShapeReadServices services, PptxPartReader reader, Action<Scene3D> set)
+    private ThreeDReadDetails ReadScene(ShapeReadServices services, PptxPartReader reader, Action<Scene3D> set)
     {
-        (Scene3D scene, ThreeDReadDetails details) = ThreeDReader.ReadScene(services.Context, reader);
+        (Scene3D scene, ThreeDReadDetails details) = ThreeDReader.ReadScene(services.Context, reader, _blipHost);
         set(scene);
         return details;
     }
 
-    private static ThreeDReadDetails ReadShape3D(ShapeReadServices services, PptxPartReader reader, ShapeFormat format)
+    private ThreeDReadDetails ReadShape3D(ShapeReadServices services, PptxPartReader reader, ShapeFormat format)
     {
-        (Shape3D shape3D, ThreeDReadDetails details) = ThreeDReader.ReadShape(services.Context, reader);
+        (Shape3D shape3D, ThreeDReadDetails details) = ThreeDReader.ReadShape(services.Context, reader, _blipHost);
         format.Shape3D = shape3D;
         return details;
     }
@@ -254,6 +249,8 @@ internal sealed class ShapeFormatReader
     private sealed class NoImagesHost : IBlipReadHost
     {
         public static NoImagesHost Instance { get; } = new();
+
+        public bool HasRelationships => false;
 
         public Relationship? GetRelationship(string id)
         {
@@ -309,6 +306,7 @@ internal sealed class ShapeFormatReader
                 _ = s_noRows.ReadChildren(_services.Context, reader, PartKind.Unknown, s_owner, OnChild);
             }
 
+            _owner._blipHost.RecordFor(_group);
             _format.SetReadDetails(_details);
             return true;
         }
@@ -332,13 +330,17 @@ internal sealed class ShapeFormatReader
                     ReadTransform(reader);
                     break;
                 case ShapeFormatParts.Fill:
-                    _details = _details with { Fill = _owner.ReadFill(_services, reader, _group, fill => _format.Fill = fill) };
+                    _details = _details with { Fill = _owner.ReadFill(_services, reader, fill => _format.Fill = fill) };
                     break;
                 case ShapeFormatParts.Effects:
-                    _details = _details with { Effects = _owner.ReadEffects(_services, reader, effects => _format.Effects = effects) };
+                    _details = _details with
+                    {
+                        Effects = _owner.ReadEffects(_services, reader, effects => _format.Effects = effects),
+                        EffectGraph = EffectDagMapping.GetReplaceableSource(_format.Effects),
+                    };
                     break;
                 case ShapeFormatParts.Scene3D:
-                    _details = _details with { Scene3D = ReadScene(_services, reader, scene => _format.Scene3D = scene) };
+                    _details = _details with { Scene3D = _owner.ReadScene(_services, reader, scene => _format.Scene3D = scene) };
                     break;
                 default:
                     _details = _details with { Extensions = ExtensionListHandler.Default.Read(_services.Context, reader, _services.Recorder, PptxNames.PresentationMl, GrpSpPr, _format) };

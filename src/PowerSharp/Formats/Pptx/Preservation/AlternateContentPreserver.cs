@@ -6,10 +6,12 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formatting;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Primitives.Diagnostics;
@@ -409,7 +411,8 @@ internal sealed class AlternateContentBlock
     {
         foreach (AlternateContentItem item in Items)
         {
-            if (item.Node is Shape shape && (IsRepaired(shape) || (shape is GroupShape group && HasRepairedId(group))))
+            if ((item.Node is Shape shape && (IsRepaired(shape) || (shape is GroupShape group && HasRepairedId(group))))
+                || (item.Payload is { } payload && RawShapeIds.IsKeptGroup(payload) && HasRepairedGroup(item.Container, payload)))
             {
                 return true;
             }
@@ -418,8 +421,29 @@ internal sealed class AlternateContentBlock
         return false;
     }
 
+    // A group that nests too deep to be read is a payload, which a repair replaced by one with the new IDs.
+    private bool HasRepairedGroup(ModelNode? container, PreservedPayload? only = null)
+    {
+        return container?.PreservedOrNull is { } content
+            && content.Any(payload => RawShapeIds.IsKeptGroup(payload)
+                && (only is null || payload.IsSameEntryAs(only))
+                && HasNewId(payload));
+    }
+
+    // A repair of an ID in an element that is kept as raw XML put the new one into it, which no branch of the block has.
+    private bool HasNewId(PreservedPayload element)
+    {
+        List<RawShapeId> ids = RawShapeIds.Find(element);
+        return ids.Count > 0 && ids.Select(static id => id.Id).Except(RawShapeIds.Find(Payload).Select(static id => id.Id)).Any();
+    }
+
     private bool HasRepairedId(GroupShape group)
     {
+        if (HasRepairedGroup(group))
+        {
+            return true;
+        }
+
         foreach (Shape shape in group.Shapes)
         {
             if (IsRepaired(shape) || (shape is GroupShape inner && HasRepairedId(inner)))
@@ -431,10 +455,15 @@ internal sealed class AlternateContentBlock
         return false;
     }
 
-    // A shape that is written from its own raw XML, or with the container of its ID as raw XML because no reader took that, has no ID of the model in the part.
+    // A shape whose element has no ID, or that is written with the container of its ID as raw XML because no reader took that, has no ID of the model in the part.
     private bool IsRepaired(Shape shape)
     {
-        if (shape is UnknownShape or UnknownContentPart || _declaredIds.Contains(shape.Id))
+        if (RawShapeIds.GetElement(shape) is { } element)
+        {
+            return HasNewId(element);
+        }
+
+        if (_declaredIds.Contains(shape.Id))
         {
             return false;
         }

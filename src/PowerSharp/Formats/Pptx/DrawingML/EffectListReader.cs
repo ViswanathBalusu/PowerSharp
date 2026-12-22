@@ -70,6 +70,15 @@ internal sealed class EffectListReadDetails
     /// <summary>Gets what the fill records cannot hold of the fill of <c>a:fillOverlay</c>, or <see langword="null"/> when there is nothing.</summary>
     public FillReadDetails? OverlayFill { get; }
 
+    /// <summary>Gives the details for a write, with the kept elements bound to the part that is written.</summary>
+    /// <param name="host">The part.</param>
+    /// <returns>The details; this object when no kept element names a relationship.</returns>
+    public EffectListReadDetails Bind(IBlipWriteHost host)
+    {
+        ImmutableArray<FillPreservedElement> bound = KeptElements.Bind(PreservedElements, host);
+        return bound == PreservedElements ? this : new EffectListReadDetails(UnknownTokens, DeclaredAttributes, AbsentColors, bound, OverlayFill);
+    }
+
     /// <summary>Gets a value indicating whether the records hold the list completely.</summary>
     public bool IsEmpty =>
         UnknownTokens.IsEmpty && DeclaredAttributes.IsEmpty && AbsentColors.IsEmpty && PreservedElements.IsEmpty && (OverlayFill is null || OverlayFill.IsEmpty);
@@ -122,6 +131,9 @@ internal sealed class EffectListReadDetails
     /// <summary>Collects the details while an effect list is read.</summary>
     internal sealed class Builder
     {
+        /// <summary>Gets the part that is read, or <see langword="null"/> when the caller has none.</summary>
+        public IBlipReadHost? Host { get; init; }
+
         private ImmutableArray<FillAttributeToken>.Builder? _tokens;
         private ImmutableArray<string>.Builder? _declared;
         private ImmutableArray<string>.Builder? _absentColors;
@@ -174,7 +186,7 @@ internal sealed class EffectListReadDetails
                 _tokens?.ToImmutable() ?? [],
                 _declared?.ToImmutable() ?? [],
                 _absentColors?.ToImmutable() ?? [],
-                _preserved?.ToImmutable() ?? [],
+                KeptElements.Capture(_preserved, Host),
                 overlay);
         }
     }
@@ -319,7 +331,7 @@ internal static class EffectListReader
             throw new ArgumentException("The reader must be on the start tag of a:effectLst.", nameof(reader));
         }
 
-        var details = new EffectListReadDetails.Builder();
+        var details = new EffectListReadDetails.Builder { Host = blipHost };
         if (reader.IsEmptyElement)
         {
             return new EffectListReadResult(EffectList.Empty, details.Build());

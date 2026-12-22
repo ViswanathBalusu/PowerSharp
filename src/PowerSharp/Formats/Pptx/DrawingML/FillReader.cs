@@ -34,7 +34,21 @@ internal readonly record struct FillAttributeToken(string Key, string Token);
 /// <see cref="GradientFill.Stops"/>; the writer puts it back at the end of that element.
 /// </param>
 /// <param name="Xml">The element as raw XML.</param>
-internal readonly record struct FillPreservedElement(string Parent, string Xml);
+internal readonly record struct FillPreservedElement(string Parent, string Xml)
+{
+    /// <summary>Gets what the relationship identifiers in <see cref="Xml"/> led to, or default when the element was read without a part.</summary>
+    public ImmutableArray<RawRelationship> Relationships { get; init; }
+
+    /// <summary>Gets the part that is written, for an element that <see cref="KeptElements.Bind"/> bound to it.</summary>
+    public IBlipWriteHost? Host { get; init; }
+
+    /// <summary>Writes the element, with the identifiers of the part that it is bound to.</summary>
+    /// <param name="writer">The part writer.</param>
+    public void Write(PptxXmlWriter writer)
+    {
+        writer.Writer.WriteRaw(Host is { } host ? RawXmlRelationships.Remap(Xml, Relationships, host) : Xml);
+    }
+}
 
 /// <summary>
 /// What a fill element holds that the immutable fill records cannot (spec 10 section 5, SR-FMT-003, SR-FMT-111): the tokens of enumeration attributes that are not
@@ -76,12 +90,13 @@ internal sealed class FillReadDetails
     /// <summary>Gets what the <see cref="Formatting.Blip"/> of a picture fill cannot hold, or <see langword="null"/> when the fill has no <c>a:blip</c>.</summary>
     public BlipReadDetails? Blip { get; }
 
-    /// <summary>Gives the details with other blip details.</summary>
-    /// <param name="blip">The blip details.</param>
-    /// <returns>The details; this object when <paramref name="blip"/> is the one it has.</returns>
-    public FillReadDetails WithBlip(BlipReadDetails? blip)
+    /// <summary>Gives the details for a write, with the kept elements bound to the part that is written.</summary>
+    /// <param name="host">The part.</param>
+    /// <returns>The details; this object when no kept element names a relationship.</returns>
+    public FillReadDetails Bind(IBlipWriteHost host)
     {
-        return ReferenceEquals(blip, Blip) ? this : new FillReadDetails(UnknownTokens, DeclaredAttributes, PreservedElements, blip);
+        ImmutableArray<FillPreservedElement> bound = KeptElements.Bind(PreservedElements, host);
+        return bound == PreservedElements ? this : new FillReadDetails(UnknownTokens, DeclaredAttributes, bound, Blip);
     }
 
     /// <summary>Gets a value indicating whether the records hold the fill completely.</summary>
@@ -126,6 +141,9 @@ internal sealed class FillReadDetails
         private ImmutableArray<string>.Builder? _declared;
         private ImmutableArray<FillPreservedElement>.Builder? _preserved;
 
+        /// <summary>Gets the part that is read, or <see langword="null"/> when the caller has none.</summary>
+        public IBlipReadHost? Host { get; init; }
+
         /// <summary>Gets or sets the blip details of a picture fill.</summary>
         public BlipReadDetails? Blip { get; set; }
 
@@ -164,7 +182,7 @@ internal sealed class FillReadDetails
             return new FillReadDetails(
                 _tokens?.ToImmutable() ?? [],
                 _declared?.ToImmutable() ?? [],
-                _preserved?.ToImmutable() ?? [],
+                KeptElements.Capture(_preserved, Host),
                 Blip);
         }
     }
@@ -260,7 +278,7 @@ internal static class FillReader
         }
 
         var values = new PptxValueReader(context, reader);
-        var details = new FillReadDetails.Builder();
+        var details = new FillReadDetails.Builder { Host = blipHost };
         Fill? fill = reader.LocalName switch
         {
             NoFillName => ReadMarker(reader, details, Fill.None),

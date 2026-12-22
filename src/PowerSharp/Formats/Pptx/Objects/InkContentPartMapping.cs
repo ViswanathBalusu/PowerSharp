@@ -54,6 +54,27 @@ internal sealed class InkPartPreservation
 
     /// <summary>Gets the prefix the element was written with, or <see langword="null"/> for the writer's choice.</summary>
     public string? ElementPrefix { get; internal set; }
+
+    /// <summary>
+    /// Gets the part that a clone was made from, or <see langword="null"/> for a shape that was read. The clone is written with it as long as the save writes no ink part of its own for it.
+    /// </summary>
+    public PartReference? SharedTarget { get; private init; }
+
+    /// <summary>Gets the entry for a clone.</summary>
+    /// <param name="target">The part of the original.</param>
+    /// <returns>The entry.</returns>
+    internal InkPartPreservation ForClone(PartReference target)
+    {
+        return new InkPartPreservation
+        {
+            Metadata = Metadata,
+            Timing = Timing,
+            IsRecorded = IsRecorded,
+            IsOfficeElement = IsOfficeElement,
+            ElementPrefix = ElementPrefix,
+            SharedTarget = SharedTarget ?? target,
+        };
+    }
 }
 
 /// <summary>
@@ -189,6 +210,18 @@ internal sealed class InkContentPartMapping
     {
         ArgumentNullException.ThrowIfNull(shape);
         return _preservation.TryGetValue(shape, out preservation);
+    }
+
+    /// <summary>Copies what was kept for an ink shape to another one, in this mapping or in that of another write.</summary>
+    /// <param name="from">The shape that was read.</param>
+    /// <param name="to">The same shape, or its clone; nothing changes when <paramref name="from"/> has no entry.</param>
+    /// <param name="target">The mapping that gets the entry.</param>
+    internal void CopyPreservation(Shape from, Shape to, InkContentPartMapping target)
+    {
+        if (_preservation.TryGetValue(from, out InkPartPreservation? kept))
+        {
+            target._preservation[to] = ReferenceEquals(from, to) || from is not InkShape ink ? kept : kept.ForClone(ink.Target);
+        }
     }
 
     /// <summary>Reads the <c>p:contentPart</c> or <c>p14:contentPart</c> that the reader is on.</summary>
@@ -544,7 +577,7 @@ internal sealed class InkContentPartMapping
             writer.WriteAttribute(BwMode, token);
         }
 
-        writer.WriteAttribute("r:id", part.Target.RelationshipId);
+        writer.WriteAttribute("r:id", services.MapRelationship((kept?.SharedTarget ?? part.Target).RelationshipId));
         services.WriteAttributes(own);
         var children = new PreservedChildWriter(services, own, s_slots);
         if (!children.Contains(0) && !children.Contains(2))

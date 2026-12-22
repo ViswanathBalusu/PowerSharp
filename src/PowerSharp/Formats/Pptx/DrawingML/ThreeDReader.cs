@@ -60,6 +60,15 @@ internal sealed class ThreeDReadDetails
     /// <summary>Gets the elements that no record maps, in document order.</summary>
     public ImmutableArray<FillPreservedElement> PreservedElements { get; }
 
+    /// <summary>Gives the details for a write, with the kept elements bound to the part that is written.</summary>
+    /// <param name="host">The part, or <see langword="null"/> when the caller has none.</param>
+    /// <returns>The details; this object when no kept element names a relationship.</returns>
+    public ThreeDReadDetails Bind(IBlipWriteHost? host)
+    {
+        ImmutableArray<FillPreservedElement> bound = KeptElements.Bind(PreservedElements, host);
+        return bound == PreservedElements ? this : new ThreeDReadDetails(AbsentChildren, AbsentColors, bound);
+    }
+
     /// <summary>Gets a value indicating whether the records hold the element completely.</summary>
     public bool IsEmpty => AbsentChildren.IsEmpty && AbsentColors.IsEmpty && PreservedElements.IsEmpty;
 
@@ -99,6 +108,9 @@ internal sealed class ThreeDReadDetails
         private ImmutableArray<string>.Builder? _absentColors;
         private ImmutableArray<FillPreservedElement>.Builder? _preserved;
 
+        /// <summary>Gets the part that is read, or <see langword="null"/> when the caller has none.</summary>
+        public IBlipReadHost? Host { get; init; }
+
         /// <summary>Records that a required child was missing.</summary>
         /// <param name="child">The local name of the child.</param>
         public void AddAbsentChild(string child)
@@ -130,7 +142,7 @@ internal sealed class ThreeDReadDetails
                 return Empty;
             }
 
-            return new ThreeDReadDetails(_absentChildren?.ToImmutable() ?? [], _absentColors?.ToImmutable() ?? [], _preserved?.ToImmutable() ?? []);
+            return new ThreeDReadDetails(_absentChildren?.ToImmutable() ?? [], _absentColors?.ToImmutable() ?? [], KeptElements.Capture(_preserved, Host));
         }
     }
 }
@@ -244,10 +256,11 @@ internal static class ThreeDReader
     /// <summary>Reads the <c>a:scene3d</c> element that the reader is on (SR-FMT-100 to SR-FMT-103, SR-FMT-105).</summary>
     /// <param name="context">The read context of the load.</param>
     /// <param name="reader">The reader, on the start tag of <c>a:scene3d</c>. On return it is on the end tag of the element, or on its start tag when the element is empty.</param>
+    /// <param name="blipHost">The part that holds the element, for the relationships in what the element keeps as raw XML, or <see langword="null"/> when the caller has none.</param>
     /// <returns>The scene and what its records cannot hold.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="reader"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of <c>a:scene3d</c>.</exception>
-    public static ThreeDSceneReadResult ReadScene(PptxReadContext context, PptxPartReader reader)
+    public static ThreeDSceneReadResult ReadScene(PptxReadContext context, PptxPartReader reader, IBlipReadHost? blipHost = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
@@ -257,7 +270,7 @@ internal static class ThreeDReader
             throw new ArgumentException("The reader must be on the start tag of a:scene3d.", nameof(reader));
         }
 
-        var details = new ThreeDReadDetails.Builder();
+        var details = new ThreeDReadDetails.Builder { Host = blipHost };
         DiagnosticLocation location = reader.CurrentLocation();
         Camera3D? camera = null;
         LightRig3D? lightRig = null;
@@ -314,10 +327,11 @@ internal static class ThreeDReader
     /// <summary>Reads the <c>a:sp3d</c> element that the reader is on (SR-FMT-104, SR-FMT-105).</summary>
     /// <param name="context">The read context of the load.</param>
     /// <param name="reader">The reader, on the start tag of <c>a:sp3d</c>. On return it is on the end tag of the element, or on its start tag when the element is empty.</param>
+    /// <param name="blipHost">The part that holds the element, for the relationships in what the element keeps as raw XML, or <see langword="null"/> when the caller has none.</param>
     /// <returns>The 3D format and what its records cannot hold.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="reader"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of <c>a:sp3d</c>.</exception>
-    public static ThreeDShapeReadResult ReadShape(PptxReadContext context, PptxPartReader reader)
+    public static ThreeDShapeReadResult ReadShape(PptxReadContext context, PptxPartReader reader, IBlipReadHost? blipHost = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
@@ -327,7 +341,7 @@ internal static class ThreeDReader
             throw new ArgumentException("The reader must be on the start tag of a:sp3d.", nameof(reader));
         }
 
-        var details = new ThreeDReadDetails.Builder();
+        var details = new ThreeDReadDetails.Builder { Host = blipHost };
         var values = new PptxValueReader(context, reader);
         Length? z = ReadOptionalCoordinate(reader, values, "z", CoordinateType.Coordinate);
         Length? extrusionHeight = ReadOptionalCoordinate(reader, values, "extrusionH", CoordinateType.PositiveCoordinate);

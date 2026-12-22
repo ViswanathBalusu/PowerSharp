@@ -116,7 +116,7 @@ internal sealed class PicReader
     private static readonly Func<string, string, bool> s_noKnownAttributes = static (_, _) => false;
 
     private readonly NonVisualPropertiesReader _nonVisual;
-    private readonly IBlipReadHost _blipHost;
+    private readonly KeptImageReadHost _blipHost;
     private readonly Dictionary<Shape, PicPreservation> _preservation = new(ReferenceEqualityComparer.Instance);
     private ShapeTreeSeams? _seams;
 
@@ -129,7 +129,7 @@ internal sealed class PicReader
         ArgumentNullException.ThrowIfNull(nonVisual);
         ArgumentNullException.ThrowIfNull(blipHost);
         _nonVisual = nonVisual;
-        _blipHost = blipHost;
+        _blipHost = new KeptImageReadHost(blipHost);
     }
 
     /// <summary>Gets or sets the factory of the frame classes of chapter 15, or <see langword="null"/> while none exists.</summary>
@@ -160,6 +160,18 @@ internal sealed class PicReader
     {
         ArgumentNullException.ThrowIfNull(shape);
         return _preservation.TryGetValue(shape, out preservation);
+    }
+
+    /// <summary>Copies what was kept for a frame to another frame, in this reader or in that of another write. The images that the preserved content uses are recorded by the clone itself.</summary>
+    /// <param name="from">The frame that was read.</param>
+    /// <param name="to">The frame that gets the entry; nothing changes when <paramref name="from"/> has none.</param>
+    /// <param name="target">The reader that gets the entry.</param>
+    internal void CopyPreservation(Shape from, Shape to, PicReader target)
+    {
+        if (_preservation.TryGetValue(from, out PicPreservation? kept))
+        {
+            target._preservation[to] = kept;
+        }
     }
 
     /// <summary>Reads the <c>p:pic</c> that the reader is on.</summary>
@@ -205,15 +217,9 @@ internal sealed class PicReader
         }
 
         _preservation[result] = preservation;
-        if (preservation.FillDetails.Blip is { } blip)
-        {
-            // The images that only the preserved content of a:blip refers to are used by the frame (FR-IMG-047).
-            foreach ((ImageReference image, string relationshipId) in blip.ListPreservedImages())
-            {
-                _blipHost.RecordPreservedImage(image, result, relationshipId);
-            }
-        }
 
+        // The images that only the preserved content of the fill refers to are used by the frame (FR-IMG-047).
+        _blipHost.RecordFor(result);
         return result;
     }
 

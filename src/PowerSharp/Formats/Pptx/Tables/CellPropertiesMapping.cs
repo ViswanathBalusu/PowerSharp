@@ -248,6 +248,7 @@ internal static class CellPropertiesMapping
             throw new ArgumentException("The reader must be on the start tag of a:tcPr.", nameof(reader));
         }
 
+        var part = new KeptImageReadHost(blipHost);
         var details = new CellPropertiesReadDetails();
         s_details.AddOrUpdate(target, details);
         int depth = reader.Depth;
@@ -275,7 +276,7 @@ internal static class CellPropertiesMapping
                 if (!fillSeen)
                 {
                     fillSeen = true;
-                    handled = TryReadFill(context, reader, target, blipHost, details, out mapped);
+                    handled = TryReadFill(context, reader, target, part, details, out mapped);
                 }
             }
             else if (TextReadSupport.IsDrawingMl(reader))
@@ -283,14 +284,14 @@ internal static class CellPropertiesMapping
                 int border = Array.IndexOf(s_borderNames, reader.LocalName);
                 if (border >= 0 && details.GetReadBorder(border) is null)
                 {
-                    LineReadResult line = LineReader.Read(context, reader);
+                    LineReadResult line = LineReader.Read(context, reader, part);
                     details.SetBorder(border, line);
                     SetBorder(target, border, line.Line);
                     handled = mapped = true;
                 }
                 else if (details.ReadCell3D is null && TextReadSupport.IsDrawingMl(reader, Cell3DName))
                 {
-                    ReadCell3D(context, reader, target, recorder, details);
+                    ReadCell3D(context, reader, target, part, recorder, details);
                     handled = mapped = true;
                 }
                 else if (recorder is not null && details.Extensions is null && TextReadSupport.IsDrawingMl(reader, PptxNames.ExtLst))
@@ -313,6 +314,8 @@ internal static class CellPropertiesMapping
             TextReadSupport.FinishChild(reader, childDepth);
             index++;
         }
+
+        part.RecordFor(target);
     }
 
     private static CellPropertyAttributes ReadAttributes(PptxReadContext context, PptxPartReader reader, CellFormat target)
@@ -376,7 +379,7 @@ internal static class CellPropertiesMapping
     }
 
     // CT_Cell3D: prstMaterial; a:bevel, a:lightRig, a:extLst (SR-TBL-022).
-    private static void ReadCell3D(PptxReadContext context, PptxPartReader reader, CellFormat target, PreservedXmlRecorder? recorder, CellPropertiesReadDetails details)
+    private static void ReadCell3D(PptxReadContext context, PptxPartReader reader, CellFormat target, IBlipReadHost blipHost, PreservedXmlRecorder? recorder, CellPropertiesReadDetails details)
     {
         int depth = reader.Depth;
         bool isEmpty = reader.IsEmptyElement;
@@ -394,7 +397,7 @@ internal static class CellPropertiesMapping
 
         Bevel3D? bevel = null;
         LightRig3D? lightRig = null;
-        var threeD = new ThreeDReadDetails.Builder();
+        var threeD = new ThreeDReadDetails.Builder { Host = blipHost };
         int start = target.PreservedOrNull?.Count ?? 0;
         var tracker = new TextReadSupport.ChildTracker();
         using (recorder is null ? default : recorder.Enter(target, tracker.Map))
@@ -515,7 +518,7 @@ internal static class CellPropertiesMapping
             if (GetBorder(format, i) is { } border)
             {
                 gaps.BeforeChild();
-                _ = LineWriter.Write(writer, border, details?.GetBorderDetails(i), prefix, s_borderNames[i]);
+                _ = LineWriter.Write(writer, border, details?.GetBorderDetails(i), prefix, s_borderNames[i], blipHost);
                 gaps.ChildWritten();
             }
         }
@@ -523,7 +526,7 @@ internal static class CellPropertiesMapping
         if (format.Cell3D is { } cell3D)
         {
             gaps.BeforeChild();
-            WriteCell3D(writer, format, cell3D, details, emitter, prefix);
+            WriteCell3D(writer, format, cell3D, details, blipHost, emitter, prefix);
             gaps.ChildWritten();
         }
 
@@ -575,9 +578,9 @@ internal static class CellPropertiesMapping
         }
     }
 
-    private static void WriteCell3D(PptxXmlWriter writer, CellFormat format, Cell3D cell3D, CellPropertiesReadDetails? details, PreservedXmlEmitter? emitter, string prefix)
+    private static void WriteCell3D(PptxXmlWriter writer, CellFormat format, Cell3D cell3D, CellPropertiesReadDetails? details, IBlipWriteHost blipHost, PreservedXmlEmitter? emitter, string prefix)
     {
-        ThreeDReadDetails threeD = details?.ThreeD ?? ThreeDReadDetails.Empty;
+        ThreeDReadDetails threeD = (details?.ThreeD ?? ThreeDReadDetails.Empty).Bind(blipHost);
         writer.StartElement(prefix, Cell3DName, s_cell3DOrder);
         if (cell3D.Material is { } material
             && ((uint)material < (uint)PresetMaterialTokens.Count ? PresetMaterialTokens.GetToken(material) : cell3D.RawMaterialToken) is { } token)

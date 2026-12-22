@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 
@@ -71,13 +72,21 @@ public sealed record EffectDag : EffectProperties
 /// <summary>An <c>a:effectDag</c> or <c>a:cont</c> element as a file wrote it, with what the relationship identifiers inside it led to.</summary>
 /// <param name="Xml">The element as raw XML.</param>
 /// <param name="Relationships">The relationships that the element names, each once; the writer creates them in the part that it writes.</param>
-internal sealed record EffectDagSource(string Xml, ImmutableArray<EffectDagRelationship> Relationships);
+internal sealed record EffectDagSource(string Xml, ImmutableArray<EffectDagRelationship> Relationships)
+{
+    /// <summary>Gets a value indicating whether the text has an <c>mc:AlternateContent</c> block with a branch that the tree does not show, which is lost when something else takes the place of the element.</summary>
+    public bool HasOtherBranches { get; init; }
+}
 
 /// <summary>What a relationship identifier inside an <see cref="EffectDagSource"/> led to when it was read: an image, a link, or neither.</summary>
 /// <param name="Id">The identifier as written.</param>
 /// <param name="Image">The image of an internal relationship, or <see langword="null"/>.</param>
 /// <param name="Link">The target of an external relationship, or <see langword="null"/>.</param>
-internal readonly record struct EffectDagRelationship(string Id, ImageReference? Image, Uri? Link);
+internal readonly record struct EffectDagRelationship(string Id, ImageReference? Image, Uri? Link)
+{
+    /// <summary>Gets the relationship when the part that was read has one that is neither an image nor a linked image (a hyperlink, a missing image part), or <see langword="null"/>.</summary>
+    public Relationship? Other { get; init; }
+}
 
 /// <summary>A container inside an effect container (<c>a:cont</c>, SR-FMT-070).</summary>
 /// <param name="Container">The container, with its type, name and children.</param>

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formatting;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Formats.Pptx.Preservation.PropertyAlternateContentTests;
 
@@ -148,14 +149,42 @@ public sealed class InnerAlternateContentTests
     [TestMethod]
     public void EffectGraph()
     {
-        // The model keeps the markup of the whole graph, with its blocks; a graph that takes its place brings its own, so nothing of the old one is written.
+        // The model keeps the markup of the whole graph, with its blocks; a graph that takes its place brings its own, so the branches of the old one are lost and reported.
         foreach (string kind in s_kinds)
         {
             string part = SpPr(Xfrm + Rect + "<a:effectDag>" + Block(kind, "<a:softEdge rad=\"9\"/>") + "</a:effectDag>");
             string after = SpPr(Xfrm + Rect + "<a:effectDag><a:softEdge rad=\"10\"/></a:effectDag>");
             AssertKept(part, kind);
             using Deck other = Read(after);
-            AssertEdited(part, deck => deck.Format.Effects = other.Format.Effects, after, kind, blockIsKept: true);
+            AssertEdited(part, deck => deck.Format.Effects = other.Format.Effects, after, kind);
+            AssertEdited(part, static deck => deck.Format.Effects = null, SpPr(Xfrm + Rect), kind);
+            AssertEdited(part, static deck => deck.Format.Effects = EffectList.Empty, SpPr(Xfrm + Rect + "<a:effectLst/>"), kind);
+            AssertEdited(part, static deck => deck.Format.Fill = null, part, kind, blockIsKept: true);
+        }
+    }
+
+    [TestMethod]
+    public void EffectGraph_OfABackground()
+    {
+        static string Background(string effects)
+        {
+            return Page("<p:bg><p:bgPr>" + RedFill + effects + "</p:bgPr></p:bg>" + EmptyTree);
+        }
+
+        foreach (string kind in s_kinds)
+        {
+            string part = Background("<a:effectDag>" + Block(kind, "<a:softEdge rad=\"9\"/>") + "</a:effectDag>");
+            AssertKept(part, kind);
+            AssertEdited(
+                part,
+                static deck => deck.Content.Background.Properties = deck.Content.Background.Properties! with { Effects = EffectList.Empty },
+                Background("<a:effectLst/>"),
+                kind);
+            AssertEdited(
+                part,
+                static deck => deck.Content.Background.StyleReference = new BackgroundStyleReference(1001),
+                Page("<p:bg><p:bgRef idx=\"1001\"/></p:bg>" + EmptyTree),
+                kind);
         }
     }
 

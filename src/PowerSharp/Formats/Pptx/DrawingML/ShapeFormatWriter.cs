@@ -195,6 +195,7 @@ internal sealed class ShapeFormatWriter
     {
         PptxXmlWriter writer = services.Writer;
         ShapeFormatReadDetails details = format.Details;
+        IBlipWriteHost part = ReferenceEquals(details, ShapeFormatReadDetails.Empty) ? _blipHost : KeptImageWriteHost.For(_blipHost, shape);
         List<PreservedPayload> kept = format.Node?.PreservedOrNull is { } content ? [.. content] : [];
         var children = new PreservedChildWriter(services, kept);
         bool wrote = kept.Exists(static payload => payload.Kind is not (PreservedKind.Attribute or PreservedKind.Extension));
@@ -210,26 +211,27 @@ internal sealed class ShapeFormatWriter
         }
 
         Begin(ShapeFormatParts.Fill);
-        wrote |= FillWriter.Write(writer, format.Fill, _blipHost, GetFillDetails(shape, details.Fill), A);
+        wrote |= FillWriter.Write(writer, format.Fill, part, details.Fill, A);
         End(ShapeFormatParts.Fill);
 
         // A group has neither a line nor a shape 3D, so its members are null.
         Begin(ShapeFormatParts.Line);
-        wrote |= LineWriter.Write(writer, format.Line, details.Line, A);
+        wrote |= LineWriter.Write(writer, format.Line, details.Line, A, blipHost: part);
         End(ShapeFormatParts.Line);
 
         Begin(ShapeFormatParts.Effects);
         wrote |= format.Effects is EffectDag dag
-            ? EffectDagMapping.Write(writer, dag, _blipHost)
-            : EffectListWriter.Write(writer, format.Effects as EffectList, _blipHost, details.Effects, A);
+            ? EffectDagMapping.Write(writer, dag, part)
+            : EffectListWriter.Write(writer, format.Effects as EffectList, part, details.Effects, A);
+        EffectDagMapping.ReportReplaced(writer, details.EffectGraph, format.Effects);
         End(ShapeFormatParts.Effects);
 
         Begin(ShapeFormatParts.Scene3D);
-        wrote |= ThreeDWriter.WriteScene(writer, format.Scene3D, details.Scene3D, A);
+        wrote |= ThreeDWriter.WriteScene(writer, format.Scene3D, details.Scene3D, A, part);
         End(ShapeFormatParts.Scene3D);
 
         Begin(ShapeFormatParts.Shape3D);
-        wrote |= ThreeDWriter.WriteShape(writer, format.Shape3D, details.Shape3D, A);
+        wrote |= ThreeDWriter.WriteShape(writer, format.Shape3D, details.Shape3D, A, part);
         End(ShapeFormatParts.Shape3D);
 
         if (format.Node is { } owner)
@@ -253,14 +255,6 @@ internal sealed class ShapeFormatWriter
         {
             children.After(counting: details.Has(part));
         }
-    }
-
-    // What the read kept of the fill, with the images that the preserved content of the blip refers to now: ImageCollection.ReplaceEverywhere replaces them too (FR-IMG-049).
-    private static FillReadDetails? GetFillDetails(Shape shape, FillReadDetails? details)
-    {
-        return details is { Blip: { } blip } && shape.Presentation is { } presentation
-            ? details.WithBlip(blip.WithPreservedImages((id, image) => presentation.Images.GetPreservedImage(shape, id, image)))
-            : details;
     }
 
     private static Members GetFormat(Shape shape)

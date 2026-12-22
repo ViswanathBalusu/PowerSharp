@@ -123,6 +123,14 @@ internal sealed class CellTextBodyMapping : ICellTextBodyWriter
         return s_details.TryGetValue(body, out TextBodyReadResult? details) ? details : null;
     }
 
+    /// <summary>Sets what is kept for a body that was cloned from one that was read.</summary>
+    /// <param name="body">The clone.</param>
+    /// <param name="details">The details of the clone.</param>
+    internal static void SetDetails(TextBody body, TextBodyReadResult details)
+    {
+        s_details.AddOrUpdate(body, details);
+    }
+
     /// <inheritdoc/>
     public bool HasTextBody(TableCell cell)
     {

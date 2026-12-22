@@ -24,7 +24,21 @@ internal readonly record struct LineReadResult(LineProperties Line, LineReadDeta
 /// <summary>One <c>a:ext</c> element of <c>a:ln/a:extLst</c> in file order.</summary>
 /// <param name="Uri">The <c>uri</c> attribute as written, or <see langword="null"/> when the element has none.</param>
 /// <param name="RawXml">The <c>a:ext</c> element as the raw XML of the file.</param>
-internal readonly record struct LineExtension(string? Uri, string RawXml);
+internal readonly record struct LineExtension(string? Uri, string RawXml)
+{
+    /// <summary>Gets what the relationship identifiers in <see cref="RawXml"/> led to, or default when the line was read without a part.</summary>
+    public ImmutableArray<RawRelationship> Relationships { get; init; }
+
+    /// <summary>Gets the part that is written, for an extension that <see cref="LineReadDetails.Bind"/> bound to it.</summary>
+    public IBlipWriteHost? Host { get; init; }
+
+    /// <summary>Gives the extension with the identifiers of the part that it is bound to.</summary>
+    /// <returns>The extension.</returns>
+    public LineExtension Resolve()
+    {
+        return Host is { } host ? new LineExtension(Uri, RawXmlRelationships.Remap(RawXml, Relationships, host)) : this;
+    }
+}
 
 /// <summary>
 /// The dash and gap of a stop of an <c>a:custDash</c> as the file declared them, for a stop that the model could not hold because a ratio of 0 is not greater than zero
@@ -116,6 +130,27 @@ internal sealed class LineReadDetails
     /// <summary>Gets the elements that no member maps, in document order.</summary>
     public ImmutableArray<FillPreservedElement> PreservedElements { get; }
 
+    /// <summary>Gives the details for a write, with the kept elements and extensions bound to the part that is written.</summary>
+    /// <param name="host">The part, or <see langword="null"/> when the caller has none.</param>
+    /// <returns>The details; this object when nothing that is kept names a relationship.</returns>
+    public LineReadDetails Bind(IBlipWriteHost? host)
+    {
+        ImmutableArray<FillPreservedElement> bound = KeptElements.Bind(PreservedElements, host);
+        ImmutableArray<LineExtension>.Builder? extensions = null;
+        for (int i = 0; host is not null && i < Extensions.Length; i++)
+        {
+            if (!Extensions[i].Relationships.IsDefaultOrEmpty)
+            {
+                extensions ??= Extensions.ToBuilder();
+                extensions[i] = Extensions[i] with { Host = host };
+            }
+        }
+
+        return bound == PreservedElements && extensions is null
+            ? this
+            : new LineReadDetails(Fill, UnknownTokens, DeclaredAttributes, DashStopOriginals, HasEmptyCustomDash, extensions?.ToImmutable() ?? Extensions, bound);
+    }
+
     /// <summary>Gets a value indicating whether the records hold the line completely.</summary>
     public bool IsEmpty =>
         Fill.IsEmpty && UnknownTokens.IsEmpty && DeclaredAttributes.IsEmpty && DashStopOriginals.IsEmpty && !HasEmptyCustomDash && Extensions.IsEmpty && PreservedElements.IsEmpty;
@@ -160,6 +195,9 @@ internal sealed class LineReadDetails
         private ImmutableArray<DashStopOriginal>.Builder? _originals;
         private ImmutableArray<LineExtension>.Builder? _extensions;
         private ImmutableArray<FillPreservedElement>.Builder? _preserved;
+
+        /// <summary>Gets the part that is read, or <see langword="null"/> when the caller has none.</summary>
+        public IBlipReadHost? Host { get; init; }
 
         /// <summary>Gets or sets the details of the fill of the line.</summary>
         public FillReadDetails Fill { get; set; } = FillReadDetails.Empty;
@@ -220,7 +258,7 @@ internal sealed class LineReadDetails
                 _originals?.ToImmutable() ?? [],
                 HasEmptyCustomDash,
                 _extensions?.ToImmutable() ?? [],
-                _preserved?.ToImmutable() ?? []);
+                KeptElements.Capture(_preserved, Host));
         }
     }
 }
@@ -304,10 +342,11 @@ internal static class LineReader
     /// <summary>Reads the line element that the reader is on (SR-FMT-050 to SR-FMT-054).</summary>
     /// <param name="context">The read context of the load.</param>
     /// <param name="reader">The reader, on the start tag of <c>a:ln</c> or of an element of its type. On return it is on the end tag of the element, or on its start tag when the element is empty.</param>
+    /// <param name="blipHost">The part that holds the element, for the relationships in what the line keeps as raw XML, or <see langword="null"/> when the caller has none.</param>
     /// <returns>The line and what its record cannot hold.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="reader"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of an element.</exception>
-    public static LineReadResult Read(PptxReadContext context, PptxPartReader reader)
+    public static LineReadResult Read(PptxReadContext context, PptxPartReader reader, IBlipReadHost? blipHost = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
@@ -318,7 +357,7 @@ internal static class LineReader
         }
 
         var values = new PptxValueReader(context, reader);
-        var details = new LineReadDetails.Builder();
+        var details = new LineReadDetails.Builder { Host = blipHost };
         Length? width = values.TryReadCoordinate("w", CoordinateType.LineWidth, out Length declaredWidth) ? declaredWidth : null;
         LineCap? cap = ReadCap(context, reader, details);
         CompoundLine? compound = ReadCompound(context, reader, details);
@@ -363,7 +402,7 @@ internal static class LineReader
                     else
                     {
                         hasFill = true;
-                        FillReadResult result = FillReader.Read(context, reader, NoImages.Instance);
+                        FillReadResult result = FillReader.Read(context, reader, blipHost ?? NoImages.Instance);
                         fill = result.Fill;
                         details.Fill = result.Details;
                     }
@@ -780,6 +819,10 @@ internal static class LineReader
 
             count++;
             var extension = new LineExtension(uri, xml);
+            if (details.Host is { } host && RawXmlRelationships.Capture(xml, host) is { IsEmpty: false } relationships)
+            {
+                extension = extension with { Relationships = relationships };
+            }
             details.AddExtension(extension);
             if (sketch is null && LineSketchMapping.Read(context, reader, values, extension) is { } mapped)
             {
@@ -812,10 +855,12 @@ internal static class LineReader
         }
     }
 
-    // A line holds no picture fill, so no image relationship is ever asked for; the fill reader needs a host for the choice that it never gets here.
+    // The host of a read without a part. A line holds no picture fill, so no image relationship is ever asked for.
     private sealed class NoImages : IBlipReadHost
     {
         internal static readonly NoImages Instance = new();
+
+        public bool HasRelationships => false;
 
         public Relationship? GetRelationship(string id)
         {

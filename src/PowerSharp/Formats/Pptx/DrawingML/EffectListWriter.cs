@@ -82,7 +82,7 @@ internal static class EffectListWriter
             return false;
         }
 
-        EffectListReadDetails read = details ?? EffectListReadDetails.Empty;
+        EffectListReadDetails read = (details ?? EffectListReadDetails.Empty).Bind(blipHost);
         writer.StartElement(prefix, EffectListReader.EffectListName);
         WriteEffects(writer, list, blipHost, read, prefix);
         WritePreserved(writer, read, EffectListReader.EffectListName);
@@ -341,7 +341,7 @@ internal static class EffectListWriter
         {
             if (string.Equals(element.Parent, parent, StringComparison.Ordinal))
             {
-                writer.Writer.WriteRaw(element.Xml);
+                element.Write(writer);
             }
         }
     }

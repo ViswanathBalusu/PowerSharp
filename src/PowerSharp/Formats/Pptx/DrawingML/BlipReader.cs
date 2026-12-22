@@ -47,6 +47,16 @@ internal interface IBlipReadHost
     void RecordPreservedImage(ImageReference image, ModelNode owner, string relationshipId)
     {
     }
+
+    /// <summary>Gets a value indicating whether the host stands for a part. The kept content of a read without one keeps its identifiers as they are, because nobody knows what they led to.</summary>
+    bool HasRelationships => true;
+
+    /// <summary>Takes notice of an image that only the kept content being read refers to (<see cref="KeptImageReadHost"/>).</summary>
+    /// <param name="image">The handle of the image.</param>
+    /// <param name="relationshipId">The relationship identifier in the kept content.</param>
+    void OnKeptImage(ImageReference image, string relationshipId)
+    {
+    }
 }
 
 /// <summary>
@@ -339,7 +349,7 @@ internal static class BlipReader
             throw new ArgumentException("The reader must be on the start tag of an a:blipFill or p:blipFill element.", nameof(reader));
         }
 
-        var details = new FillReadDetails.Builder();
+        var details = new FillReadDetails.Builder { Host = host };
         PictureFill fill = ReadBlipFillCore(context, reader, new PptxValueReader(context, reader), host, details);
         return new FillReadResult(fill, details.Build());
     }
@@ -647,13 +657,14 @@ internal static class BlipReader
             }
 
             count++;
-            BlipExtensionKind kind = MapExtension(reader, values, host, content, uri, xml, out bool hasSvgLink);
+            BlipExtensionKind kind = MapExtension(reader, values, host, content, uri, xml, out string? svgId);
             (content.Extensions ??= ImmutableArray.CreateBuilder<BlipExtension>()).Add(
-                new BlipExtension(kind, uri, xml) { Relationships = kind == BlipExtensionKind.Preserved || hasSvgLink ? RawXmlRelationships.Capture(xml, host) : [] });
+                new BlipExtension(kind, uri, xml) { Relationships = kind == BlipExtensionKind.Preserved || svgId is not null ? RawXmlRelationships.Capture(xml, host, svgId) : [] });
         }
     }
 
-    // Maps one extension to the member its URI names, when that member is not taken yet and the content can be mapped; otherwise the extension is preserved.
+    // Maps one extension to the member its URI names, when that member is not taken yet and the content can be mapped; otherwise the extension is preserved. The identifier of an SVG image is given
+    // when the extension has a link too, which keeps its text.
     private static BlipExtensionKind MapExtension(
         PptxPartReader reader,
         PptxValueReader values,
@@ -661,9 +672,9 @@ internal static class BlipReader
         BlipContent content,
         string? uri,
         string xml,
-        out bool hasSvgLink)
+        out string? svgId)
     {
-        hasSvgLink = false;
+        svgId = null;
         if (uri is null || !PptxExtensions.Default.TryGet(PptxNames.DrawingMl, BlipName, uri, out PptxExtensionRow? row))
         {
             return BlipExtensionKind.Preserved;
@@ -690,9 +701,12 @@ internal static class BlipReader
 
                 break;
             case ImagePropertiesElement when content.ImageLayer is null:
-                if (ImageLayerMapping.Read(reader, values, xml, embed => ResolveImage(reader, host, embed)) is { } layer)
+                string? original = null;
+                if (ImageLayerMapping.Read(reader, values, xml, embed => ResolveImage(reader, host, original = embed)) is { } layer)
                 {
-                    content.ImageLayer = layer;
+                    content.ImageLayer = layer.Payload is { } payload
+                        ? layer with { Payload = payload with { Relationships = RawXmlRelationships.Capture(xml, host, original) } }
+                        : layer;
                     return BlipExtensionKind.ImageLayer;
                 }
 
@@ -709,7 +723,7 @@ internal static class BlipReader
                     if (ResolveImage(reader, host, svg.Embed ?? string.Empty) is { } svgImage)
                     {
                         content.SvgImage = svgImage;
-                        hasSvgLink = svg.Link is not null;
+                        svgId = svg.Link is not null ? svg.Embed : null;
                         return BlipExtensionKind.SvgBlip;
                     }
                 }

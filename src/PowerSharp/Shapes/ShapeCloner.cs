@@ -9,6 +9,7 @@ using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.RichText;
 using PowerSharp.Shapes.Effective;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 using PowerSharp.Themes;
 
@@ -151,25 +152,26 @@ internal sealed class ShapeCloner
                 listeners[i].OnNodeCloned(source, clone);
             }
         }
+
+        for (int i = 0; i < listeners.Count; i++)
+        {
+            listeners[i].OnCompleted();
+        }
     }
 
     // The relationship on the target page, or null to keep the identifier, which is right on the same page only.
     private string? MapRelationship(string id)
     {
-        if (_isCheck)
-        {
-            throw BoundToPage(id);
-        }
-
         foreach (IShapeCloneListener listener in _presentation.ShapeCloneListeners)
         {
-            if (listener.MapRelationship(_sourcePage, _targetPage, id) is { } mapped)
+            // A shape that moves keeps its content as it is, so only a listener that keeps the identifier can carry it.
+            if (listener.MapRelationship(_sourcePage, _targetPage, id) is { } mapped && (!_isCheck || string.Equals(mapped, id, StringComparison.Ordinal)))
             {
                 return mapped;
             }
         }
 
-        if (_sourcePage is not null && ReferenceEquals(_sourcePage, _targetPage))
+        if (!_isCheck && _sourcePage is not null && ReferenceEquals(_sourcePage, _targetPage))
         {
             return null;
         }
@@ -193,6 +195,12 @@ internal sealed class ShapeCloner
 
     private Shape Create(Shape source)
     {
+        if (_isCheck && source is InkShape { IsNewPart: false } moved)
+        {
+            // The clone below gets a part of its own; a shape that moves keeps the one it has.
+            _ = MapTarget(moved.Target);
+        }
+
         return source switch
         {
             AutoShape => new AutoShape(),
@@ -200,7 +208,8 @@ internal sealed class ShapeCloner
             GroupShape => new GroupShape(),
             PictureFrame when source.GetType() == typeof(PictureFrame) => new PictureFrame(),
             Table table => new Table(table.GraphicDataUri),
-            InkShape { IsNewPart: false } ink when _isCheck => throw BoundToPage(ink.Target.RelationshipId),
+            IDetachedCopy copy => copy.CopyContent(),
+            SmartArtFrame smart => smart.Copy(payload => TextCloning.Remap(payload, _map)),
             InkShape ink => ink.CloneInk(),
             InkActionsShape actions => new InkActionsShape(MapTarget(actions.Target), TextCloning.Remap(actions.Content, _map)),
             UnknownContentPart part => new UnknownContentPart(MapTarget(part.Target), TextCloning.Remap(part.Element, _map)),
@@ -279,6 +288,12 @@ internal sealed class ShapeCloner
                 break;
             case Table from:
                 CopyTable(from, (Table)clone);
+                break;
+            case ZoomFrame { FormatOrNull: { } frameFormat }:
+                // The frame copied the format with its options.
+                ShapeFormat copied = ((ZoomFrame)clone).FrameFormat;
+                TextCloning.RemapPreserved(copied, _map);
+                _nodes.Add((frameFormat, copied));
                 break;
             default:
                 break;

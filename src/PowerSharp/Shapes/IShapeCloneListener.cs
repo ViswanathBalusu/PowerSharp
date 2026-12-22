@@ -24,4 +24,9 @@ internal interface IShapeCloneListener
     /// <param name="source">A node of the original: a shape, its formatting, or a node of its text or table.</param>
     /// <param name="clone">The node that was made from it.</param>
     void OnNodeCloned(ModelNode source, ModelNode clone);
+
+    /// <summary>Is called once after the last node of a clone, so that a listener can let go of what it held between the calls.</summary>
+    void OnCompleted()
+    {
+    }
 }

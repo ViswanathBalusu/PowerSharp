@@ -58,6 +58,12 @@ internal sealed record ShapeFormatReadDetails
     /// <summary>Gets what the effect records cannot hold of <c>a:effectLst</c>, or <see langword="null"/>; an <see cref="EffectDag"/> holds its own text.</summary>
     public EffectListReadDetails? Effects { get; init; }
 
+    /// <summary>
+    /// Gets the <c>a:effectDag</c> as read when it has branches of markup compatibility that its tree does not show, or <see langword="null"/>. It stays when the effects are replaced, so that the writer can tell that
+    /// the branches are lost.
+    /// </summary>
+    public EffectDagSource? EffectGraph { get; init; }
+
     /// <summary>Gets what the records cannot hold of <c>a:scene3d</c>, or <see langword="null"/>.</summary>
     public ThreeDReadDetails? Scene3D { get; init; }
 
