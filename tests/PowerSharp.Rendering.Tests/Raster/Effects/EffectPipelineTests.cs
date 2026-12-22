@@ -43,7 +43,7 @@ public sealed class EffectPipelineTests
 {
     // The SHA-256 of the 100 × 100 page of Composite_OutputLayers_StackReflectionShadowGlowAndContentAndMatchTheirGolden. It was computed
     // on x64 from this implementation; the pixel checks of that test pin the order independently.
-    private const string OrderGoldenHash = "DDC9D335CC3EEF2FE2D77647974E7E58A7C7CE164087F6C4E0FED351A390A5FF";
+    private const string OrderGoldenHash = "1255FBB5E60564C0406AA703727E30EC3AB69D3B18F60CFB663FA1FB26BBF806";
 
     private static readonly ColorF s_black = new(0f, 0f, 0f, 1f);
 
@@ -588,8 +588,8 @@ public sealed class EffectPipelineTests
             Assert.IsGreaterThanOrEqualTo((int)Math.Ceiling(nominal.Right), result.Bounds.Right);
             Assert.IsGreaterThanOrEqualTo((int)Math.Ceiling(nominal.Bottom), result.Bounds.Bottom);
 
-            // The glow reaches ⌈r / 2⌉ − 1 + ⌈3 r / 4⌉ = 2 + 5 = 7 pixels, beyond the radius 6 of EffectBounds (open question 11).
-            Assert.IsLessThanOrEqualTo(-7, result.Bounds.Left);
+            // The glow reaches ⌈0.46 r⌉ − 1 + ⌈r / 2⌉ = 2 + 3 = 5 pixels, within the radius 6 of EffectBounds.
+            Assert.IsLessThanOrEqualTo(-5, result.Bounds.Left);
         }
         finally
         {

@@ -3,6 +3,7 @@
 using PowerSharp.Formatting;
 using PowerSharp.Rendering.Tests.Tables;
 using PowerSharp.Tables;
+using PowerSharp.Tables.Effective;
 using static PowerSharp.Rendering.Tests.Scene.Tables.TableDrawing;
 
 namespace PowerSharp.Rendering.Tests.Scene.Tables;
@@ -23,8 +24,10 @@ public sealed class BorderPainterTests
             for (int column = 0; column < 2; column++)
             {
                 CellFormat format = table[row, column].Format;
-                format.BorderLeft = format.BorderRight = Line(8, 1);
-                format.BorderTop = format.BorderBottom = Line(4, 2);
+                format.SetDeclaredBorder(CellEdge.Left, Line(8, 1));
+            format.SetDeclaredBorder(CellEdge.Right, Line(8, 1));
+                format.SetDeclaredBorder(CellEdge.Top, Line(4, 2));
+            format.SetDeclaredBorder(CellEdge.Bottom, Line(4, 2));
             }
         }
 
@@ -44,7 +47,7 @@ public sealed class BorderPainterTests
     {
         using var deck = new TableTestDeck();
         Table table = deck.Add([50, 50, 50], [40, 40]);
-        table[0, 1].Format.BorderBottom = Line(6, 1);
+        table[0, 1].Format.SetDeclaredBorder(CellEdge.Bottom, Line(6, 1));
 
         AssertList(deck, "line 150 90 200 90 6 r1");
     }
@@ -58,9 +61,9 @@ public sealed class BorderPainterTests
     {
         using var deck = new TableTestDeck();
         Table table = deck.Add([50, 50], [40, 40]);
-        table[0, 0].Format.BorderRight = Line(upper, 1);
-        table[1, 0].Format.BorderRight = Line(lower, 2);
-        table[0, 0].Format.BorderBottom = Line(12, 3);
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Right, Line(upper, 1));
+        table[1, 0].Format.SetDeclaredBorder(CellEdge.Right, Line(lower, 2));
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Bottom, Line(12, 3));
 
         string[] items = List(Build(deck));
 
@@ -76,7 +79,7 @@ public sealed class BorderPainterTests
         Table table = deck.Add([50, 50], [40, 40]);
         table[0, 0].Format.BorderDiagonalDown = Line(3, 1);
         table[0, 0].Format.BorderDiagonalUp = Line(3, 2);
-        table[0, 0].Format.BorderLeft = Line(5, 3);
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Left, Line(5, 3));
         MergeMap.SetArea(table, new TableRange(0, 0, 2, 2));
 
         AssertList(deck, "line 100 50 100 130 5 r3", "line 100 50 200 130 3 r1", "line 200 50 100 130 3 r2");
@@ -89,8 +92,8 @@ public sealed class BorderPainterTests
         using var deck = new TableTestDeck();
         Table table = deck.Add([30, 70], [40]);
         table.Options = table.Options with { RightToLeft = true };
-        table[0, 0].Format.BorderLeft = Line(4, 1);
-        table[0, 0].Format.BorderTop = Line(2, 2);
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Left, Line(4, 1));
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Top, Line(2, 2));
         table[0, 1].Format.BorderDiagonalDown = Line(1, 3);
 
         AssertList(deck, "line 200 49 200 90 4 r1", "line 170 50 202 50 2 r2", "line 170 50 100 90 1 r3");

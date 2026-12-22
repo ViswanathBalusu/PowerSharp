@@ -6,6 +6,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Rendering.Tests.Tables;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
+using PowerSharp.Tables.Effective;
 using PowerSharp.Testing.Diagnostics;
 using static PowerSharp.Rendering.Tests.Scene.Tables.TableDrawing;
 
@@ -71,7 +72,7 @@ public sealed class TableSceneBuilderTests
         table.Background = Solid(1);
         table[0, 0].Format.Fill = Solid(2);
         table[0, 1].Format.Fill = Solid(3);
-        table[0, 0].Format.BorderRight = Line(4, 4);
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Right, Line(4, 4));
         table[0, 0].Format.BorderDiagonalDown = Line(1, 5);
         TableTestDeck.Write(table[0, 0], "a");
         TableTestDeck.Write(table[0, 1], "b");

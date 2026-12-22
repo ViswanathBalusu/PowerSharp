@@ -14,8 +14,8 @@ namespace PowerSharp.Imaging;
 public sealed record TiffPageInfo(string? PageName = null);
 
 /// <summary>
-/// Writes a multi-page TIFF file page by page (spec 14 section 3.5, FR-IMG-196, FR-IMG-342): one IFD per page with NewSubfileType 2,
-/// PageNumber and its own resolution.
+/// Writes a multi-page TIFF file page by page (spec 14 section 3.5, FR-IMG-196, FR-IMG-342): one IFD per page with NewSubfileType
+/// (2 in a file of several pages, 0 in a file of one), PageNumber and its own resolution.
 /// </summary>
 /// <remarks>
 /// Each page is written when it is added and <see cref="Complete"/> writes the page totals. For a stream that cannot seek, the file is
@@ -29,6 +29,7 @@ public sealed class TiffWriter : IDisposable
     private readonly long _start;
     private readonly List<(long PageNumber, long Next)> _fields = [];
     private long _length;
+    private long _firstSubfileType;
     private bool _completed;
     private bool _disposed;
 
@@ -86,6 +87,11 @@ public sealed class TiffWriter : IDisposable
         }
 
         built.Write(_file, position, 0);
+        if (_fields.Count == 0)
+        {
+            _firstSubfileType = position + built.SubfileTypeOffset;
+        }
+
         _fields.Add((position + built.PageNumberOffset, position + built.NextFieldOffset));
         _length = position + built.Length();
     }
@@ -116,7 +122,11 @@ public sealed class TiffWriter : IDisposable
             _file.Write(total);
         }
 
-        _file.Position = _start + _length;
+        if (_fields.Count == 1)
+        {
+            Patch32(_firstSubfileType, 0);
+        }
+
         if (!ReferenceEquals(_file, _output))
         {
             _file.Position = 0;

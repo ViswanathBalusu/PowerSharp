@@ -498,6 +498,8 @@ public sealed class HostileCorpusJobTests
                 .Select(file => Path.GetRelativePath(corpus, file).Replace('\\', '/'))
                 .Where(static relative => !relative.StartsWith(".cache/", StringComparison.Ordinal))
                 .Where(relative => !allowedExtensions.Contains(Path.GetExtension(relative), StringComparer.OrdinalIgnoreCase))
+                // The cases that the SmartArt script builds its decks from; an XML file elsewhere could be a flat presentation.
+                .Where(static relative => !(relative.StartsWith("smartart/build/", StringComparison.Ordinal) && relative.EndsWith(".xml", StringComparison.Ordinal)))
                 .Order(StringComparer.Ordinal),
         ];
 

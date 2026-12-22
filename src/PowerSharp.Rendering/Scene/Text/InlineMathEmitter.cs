@@ -59,7 +59,15 @@ internal static class InlineMathEmitter
             return known;
         }
 
-        using BuilderScope transform = element.Builder.Transform(local);
-        SceneContext.Render(element, renderer, item, new MathSceneInput(box, frame, placed, source.Style, Resolve));
+        bool tagged = MathStructureTags.Begin(element, item);
+        using (element.Builder.Transform(local))
+        {
+            SceneContext.Render(element, renderer, item, new MathSceneInput(box, frame, placed, source.Style, Resolve));
+        }
+
+        if (tagged)
+        {
+            element.Builder.EndTag();
+        }
     }
 }

@@ -1,0 +1,37 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Collections.Generic;
+using System.Numerics;
+using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Text;
+using PowerSharp.Primitives.Geometry;
+
+namespace PowerSharp.Rendering.Scene.Warp;
+
+/// <summary>Draws the glyph runs of bent text invisibly over its outlines, so that exports stay searchable (FR-SCN-145).</summary>
+internal static class InvisibleTextEmitter
+{
+    /// <summary>Draws each run stretched to the box around its bent outline. The space of the outlines is current.</summary>
+    internal static void Emit(DisplayListBuilder builder, IReadOnlyList<Piece> pieces)
+    {
+        foreach (Piece piece in pieces)
+        {
+            if (piece.Run is not { } positioned)
+            {
+                continue;
+            }
+
+            RectangleF from = GlyphRunGeometry.GetOutline(positioned.Run).Bounds;
+            RectangleF to = piece.Outline.Bounds;
+            float x = GetScale(from.Width, to.Width);
+            float y = GetScale(from.Height, to.Height);
+            using BuilderScope scope = builder.Transform(new Matrix3x2(x, 0, 0, y, to.X - (from.X * x), to.Y - (from.Y * y)));
+            builder.DrawGlyphRun(builder.AddGlyphRun(positioned.Run));
+        }
+    }
+
+    private static float GetScale(float from, float to)
+    {
+        return from > 0 && to > 0 ? to / from : 1;
+    }
+}

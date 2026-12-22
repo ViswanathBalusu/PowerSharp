@@ -957,14 +957,4 @@ public sealed class MergeMapTests
         ModelStateDump.AssertSame(before, dump.Dump(presentation));
         Assert.IsFalse(table[0, 0].IsMergeOrigin);
     }
-
-    [TestMethod]
-    public void TheMergeTypes_AreValuesAndInternalMachinery_WithNoPublicOperationYet()
-    {
-        Assert.IsTrue(typeof(TableRange).IsValueType);
-        Assert.IsTrue(typeof(TableRange).IsPublic);
-        Assert.IsTrue(typeof(MergeMap).IsSealed);
-        Assert.IsFalse(typeof(MergeMap).IsPublic);
-        Assert.IsFalse(typeof(Table).GetMethods().Any(static method => method.Name is "MergeCells" or "SplitCell" or "SplitCellAt" or "Unmerge"));
-    }
 }

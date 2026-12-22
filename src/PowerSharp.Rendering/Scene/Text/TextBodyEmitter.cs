@@ -6,6 +6,7 @@ using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Scene.Warp;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.Text.Layout;
@@ -25,6 +26,18 @@ internal sealed class TextBodyEmitter : IElementPart
         PageBuildState page = element.Page;
         var placement = TextBoxPlacement.Of(element);
         TextLayoutInput input = page.TextInputs.Build(body, placement.Size, placement.RotationDegrees);
+        if (input.Box.Warp is not null)
+        {
+            if (TextWarpEngine.TryEmit(element, body, input, placement))
+            {
+                return;
+            }
+        }
+        else
+        {
+            TextWarpEngine.ReportUnknown(element, body);
+        }
+
         TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken);
         Matrix3x2 transform = layout.FrameTransform * placement.RectangleTransform;
@@ -103,32 +116,14 @@ internal sealed class TextBodyEmitter : IElementPart
     /// <summary>Draws the runs of a line from an index on that have the same effects, which are one layer, and gets the index behind them.</summary>
     private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line)
     {
-        IReadOnlyList<TextPaintSource> paints = line.Element.Page.TextInputs.Paints;
-        IReadOnlyList<PositionedGlyphRun> runs = layout.GlyphRuns;
-        EffectProperties? effects = TextEffectEmitter.Get(paints[runs[start].Style.StyleKey].Run);
-        LineProperties? widest = null;
-        int end = start;
-        for (; end < runs.Count && runs[end].LineIndex == runs[start].LineIndex; end++)
+        RunEffectGroup group = RunEffectGrouper.GetGroup(layout.GlyphRuns, start, line.Element.Page.TextInputs.Paints);
+        using EmissionScope layer = TextEffectEmitter.Open(group.Effects, group.WidestOutline, line);
+        for (int i = start; i < group.End; i++)
         {
-            EffectiveRunProperties run = paints[runs[end].Style.StyleKey].Run;
-            if (!Equals(TextEffectEmitter.Get(run), effects))
-            {
-                break;
-            }
-
-            if (run.Outline is { } outline && (widest is null || (outline.Width ?? default) > (widest.Width ?? default)))
-            {
-                widest = outline;
-            }
+            GlyphRunEmitter.Emit(layout.GlyphRuns[i], line);
         }
 
-        using EmissionScope layer = TextEffectEmitter.Open(effects, widest, line);
-        for (int i = start; i < end; i++)
-        {
-            GlyphRunEmitter.Emit(runs[i], line);
-        }
-
-        return end;
+        return group.End;
     }
 
     private static EffectiveRunProperties? GetRun(PositionedBullet bullet, in TextLineFrame line)

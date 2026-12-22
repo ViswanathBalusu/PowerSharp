@@ -847,7 +847,7 @@ public sealed class MathEditingTests
         Assert.IsTrue(((Run)paragraph.Items[2]).Properties.Bold);
         Assert.IsTrue(run.Properties.Bold);
         Assert.AreSame(paragraph, item.Parent);
-        Assert.AreEqual(5, paragraph.Items.Sum(static i => i.AgentLength));
+        Assert.AreEqual(7, paragraph.Items.Sum(static i => i.AgentLength)); // ab $x$ cd
     }
 
     [TestMethod]
@@ -885,9 +885,9 @@ public sealed class MathEditingTests
         _ = paragraph.AppendRun("abcd");
 
         paragraph.InsertMath(2, InlineMath("1"));
-        paragraph.InsertMath(4, InlineMath("2"));
+        paragraph.InsertMath(6, InlineMath("2"));
 
-        // Agent text: a b (math) c d, so offset 4 lies between c and d.
+        // Agent text: a b $1$ c d, so offset 6 lies between c and d.
         Assert.AreEqual("r:ab|m:1|r:c|m:2|r:d", Describe(paragraph));
     }
 

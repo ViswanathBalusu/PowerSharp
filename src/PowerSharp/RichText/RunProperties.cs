@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Values;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.RichText;
 
@@ -105,7 +106,20 @@ public sealed partial class RunProperties : ModelNode
     public Length? Size
     {
         get => _size;
-        set => ModelProperty.Set(this, ref _size, RoundPoints(value, MinSizeCentipoints, MaxSizeCentipoints, nameof(Size), "A font size must be from 1 pt to 4000 pt."));
+        set
+        {
+            Length? size = RoundPoints(value, MinSizeCentipoints, MaxSizeCentipoints, nameof(Size), "A font size must be from 1 pt to 4000 pt.");
+            if (size is null || size == _size || FindAncestor<SmartArtPoint>() is not { } point)
+            {
+                ModelProperty.Set(this, ref _size, size);
+                return;
+            }
+
+            // The layout of a diagram fits the font size to its shapes, unless the diagram says that this one is the user's.
+            using var batch = ChangeBatch.Begin(point);
+            ModelProperty.Set(this, ref _size, size);
+            point.OnFontSizeDeclared();
+        }
     }
 
     /// <summary>Gets or sets the declared bold flag (<c>b</c>).</summary>

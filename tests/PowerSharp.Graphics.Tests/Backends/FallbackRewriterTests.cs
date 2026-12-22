@@ -527,8 +527,8 @@ public sealed class FallbackRewriterTests
         Assert.AreEqual(0, island.Request.FirstCommand);
         Assert.AreEqual(1, island.Request.CommandCount);
 
-        // A glow of radius 4 reaches 5 around 50 to 60 by 20 to 30.
-        AssertRect(Snapped(45.0, 15.0, 20.0, 20.0), island.Bounds);
+        // A glow of radius 4 reaches 4 around 50 to 60 by 20 to 30.
+        AssertRect(Snapped(46.0, 16.0, 18.0, 18.0), island.Bounds);
         MatchIslands(rewritten);
     }
 

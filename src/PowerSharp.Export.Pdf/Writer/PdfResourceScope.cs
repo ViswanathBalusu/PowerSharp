@@ -110,6 +110,23 @@ internal sealed class PdfResourceScope
         return false;
     }
 
+    /// <summary>Gets the object number that a name of a kind stands for.</summary>
+    public bool TryGetObject(PdfResourceKind kind, string name, out int objectNumber)
+    {
+        CheckKind(kind);
+        foreach (KeyValuePair<string, int> entry in _entries[DictionaryOf(kind)] ?? [])
+        {
+            if (string.Equals(entry.Key, name, StringComparison.Ordinal))
+            {
+                objectNumber = entry.Value;
+                return true;
+            }
+        }
+
+        objectNumber = 0;
+        return false;
+    }
+
     /// <summary>Tells whether any resource of a kind that was used satisfies a condition, without giving any resource a name.</summary>
     /// <param name="kind">The kind of resource; images and Form XObjects are looked at separately although they share a dictionary.</param>
     /// <param name="predicate">Receives the object number of each resource of the kind, in the order of first use.</param>

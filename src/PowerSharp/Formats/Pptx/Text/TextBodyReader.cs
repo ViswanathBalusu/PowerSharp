@@ -637,7 +637,7 @@ internal static class TextBodyReader
         // The equation of an a14:m element (SR-MTH-001): the item with its math, or the element as a preserved item when it holds none.
         public InlineItem ReadMath(PreservedPayload element)
         {
-            return MathReader.Read(Context, element, _host, Reader.PartName ?? string.Empty);
+            return MathReader.Read(Context, element, _host, Reader.PartName ?? string.Empty, ImageHost, CopyHyperlinkExtensions);
         }
 
         public HashSet<ModelNode> Present { get; } = new(ReferenceEqualityComparer.Instance);

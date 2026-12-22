@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Export.Pdf.Diagnostics;
+using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Profiles;
 using PowerSharp.Export.Pdf.Security;
@@ -124,7 +125,8 @@ internal sealed class PdfExportJob : IDisposable
     {
         _ct.ThrowIfCancellationRequested();
         Report(_written, ExportProgress.FontsPhase);
-        _writer!.EndDocument();
+        _writer!.FinishToken = _ct;
+        _writer.EndDocument();
         PdfDiagnostics.ReportPendingContent(_options, _writer, _reporter);
         _reporter.ThrowIfAborted();
         Report(_written, ExportProgress.FinishPhase);
@@ -140,9 +142,9 @@ internal sealed class PdfExportJob : IDisposable
             FontsFull: writer.Fonts.Fonts.Count(static font => font.Embedding == PdfFontEmbedding.Full),
             FontsOutlined: writer.Text.OutlinedFaceCount,
             FontsNotEmbedded: writer.Text.NotEmbeddedCount,
-            ImagesPassedThrough: 0,
-            ImagesFlate: writer.Images?.ImageCount ?? 0,
-            ImagesJpeg: 0,
+            ImagesPassedThrough: writer.Images?.Registry.PassedThroughCount ?? 0,
+            ImagesFlate: (writer.Images?.Registry.FlateCount ?? 0) + (writer.Images?.Vectors.RasterCount ?? 0),
+            ImagesJpeg: writer.Images?.Registry.JpegCount ?? 0,
             ImagesDownsampled: writer.Images?.DownsampledCount ?? 0,
             RasterIslands: writer.RasterIslandCount,
             RasterIslandPixels: writer.RasterIslandPixelCount,
@@ -230,6 +232,17 @@ internal sealed class PdfExportJob : IDisposable
             },
             ImageMaterializer = _session.ImageMaterializer,
             ImageResolution = images.SufficientResolution,
+            ImageSettings = new PdfImageSettings
+            {
+                Compression = images.Compression,
+                JpegQuality = images.JpegQuality,
+                PassThroughJpeg = images.PassThroughJpeg,
+                TransparentColor = images.TransparentColor,
+                MaxPixels = Math.Min(limits.MaxImagePixels, limits.MaxRenderPixels),
+                MaxSide = limits.MaxImageDimension,
+                Files = _session.FindBlob,
+            },
+            MetafileRasterDpi = images.MetafilesAsPng ? images.MetafileRasterDpi : null,
             DisplayDocTitle = _options.Navigation.DisplayDocTitle,
             PageMode = _options.Navigation.PageMode switch
             {

@@ -408,8 +408,8 @@ public sealed class MorphologyEffectTests
     [TestMethod]
     public void Glow_OfADisc_FallsOffRadiallyAndSymmetrically_WithinOneStepOfTheReference()
     {
-        // A red disc of radius 10 centred on pixel 20 of a 41-pixel surface; an opaque blue glow of radius 8: dilation below 4 reaches
-        // 3 pixels, sigma 2 reaches 6 more, so the glow surface is the content grown by 9.
+        // A red disc of radius 10 centred on pixel 20 of a 41-pixel surface; an opaque blue glow of radius 8: dilation below 3.68 reaches
+        // 3 pixels, sigma 4/3 reaches 4 more, so the glow surface is the content grown by 7.
         const int Size = 41;
         const int Centre = 20;
         using var harness = new Harness();
@@ -429,26 +429,26 @@ public sealed class MorphologyEffectTests
         LayerContent result = Glow.Apply(harness.Context, new GlowEffect(new ColorF(0f, 0f, 1f, 1f), 8f), new LayerContent(disc, Rect(disc)), new LayerRect(-100, -100, 200, 200));
         try
         {
-            Assert.AreEqual(new LayerRect(-9, -9, 50, 50), result.Bounds);
+            Assert.AreEqual(new LayerRect(-7, -7, 48, 48), result.Bounds);
             Surface glow = result.Surface;
-            const int Out = Size + 18;
+            const int Out = Size + 14;
 
             bool[,] dilated = new bool[Out, Out];
             for (int y = 0; y < Out; y++)
             {
                 for (int x = 0; x < Out; x++)
                 {
-                    dilated[y, x] = Math.Sqrt(Nearest(seeds, x - 9, y - 9)) < 4.0;
+                    dilated[y, x] = Math.Sqrt(Nearest(seeds, x - 7, y - 7)) < 3.68;
                 }
             }
 
-            double[,] reference = ReferenceFeather(dilated, 2.0);
+            double[,] reference = ReferenceFeather(dilated, 8.0 / 6);
             for (int y = 0; y < Out; y++)
             {
                 for (int x = 0; x < Out; x++)
                 {
-                    int dx = x - 9 - Centre;
-                    int dy = y - 9 - Centre;
+                    int dx = x - 7 - Centre;
+                    int dy = y - 7 - Centre;
                     bool inDisc = (dx * dx) + (dy * dy) <= 100;
                     byte alpha = Channel(glow, x, y, 3);
                     if (inDisc)
@@ -469,10 +469,10 @@ public sealed class MorphologyEffectTests
             // Along the axes and the diagonals the glow does not rise away from the disc.
             foreach ((int sx, int sy) in new[] { (1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1) })
             {
-                for (int k = 1; k < 28; k++)
+                for (int k = 1; k < 26; k++)
                 {
-                    int x = 9 + Centre + (k * sx);
-                    int y = 9 + Centre + (k * sy);
+                    int x = 7 + Centre + (k * sx);
+                    int y = 7 + Centre + (k * sy);
                     int nx = x + sx;
                     int ny = y + sy;
                     if (nx < 0 || ny < 0 || nx >= Out || ny >= Out)
@@ -484,9 +484,9 @@ public sealed class MorphologyEffectTests
                 }
             }
 
-            // The leftmost seed is at x = 19 of the glow surface: the dilation reaches 16 and the blur 6 further.
-            Assert.AreEqual(0, Channel(glow, 9, 29, 3), "Seven pixels beyond the dilation nothing is left.");
-            Assert.AreNotEqual(0, Channel(glow, 13, 29, 3), "Three pixels beyond it the tail of the kernel.");
+            // The leftmost seed is at x = 17 of the glow surface: the dilation reaches 14 and the blur 4 further.
+            Assert.AreEqual(0, Channel(glow, 9, 27, 3), "Five pixels beyond the dilation nothing is left.");
+            Assert.AreNotEqual(0, Channel(glow, 12, 27, 3), "Two pixels beyond it the tail of the kernel.");
         }
         finally
         {
@@ -508,9 +508,9 @@ public sealed class MorphologyEffectTests
         {
             Surface glow = result.Surface;
             int under = (int)Math.Round(255 * 127 / 255.0);
-            Assert.AreEqual(128, Channel(glow, 29, 29, 0), "No red in the glow.");
-            Assert.AreEqual(128 + under, Channel(glow, 29, 29, 2), "The blue glow shows through.");
-            Assert.AreEqual(128 + under, Channel(glow, 29, 29, 3));
+            Assert.AreEqual(128, Channel(glow, 27, 27, 0), "No red in the glow.");
+            Assert.AreEqual(128 + under, Channel(glow, 27, 27, 2), "The blue glow shows through.");
+            Assert.AreEqual(128 + under, Channel(glow, 27, 27, 3));
         }
         finally
         {
@@ -523,13 +523,13 @@ public sealed class MorphologyEffectTests
         try
         {
             int shown = (int)Math.Round(102 * 127 / 255.0);
-            Assert.AreEqual(shown, Channel(translucent.Surface, 29, 29, 0));
-            Assert.AreEqual(0, Channel(translucent.Surface, 29, 29, 1));
-            Assert.AreEqual(128 + shown, Channel(translucent.Surface, 29, 29, 3));
-            byte beside = Channel(translucent.Surface, 7, 29, 3);
+            Assert.AreEqual(shown, Channel(translucent.Surface, 27, 27, 0));
+            Assert.AreEqual(0, Channel(translucent.Surface, 27, 27, 1));
+            Assert.AreEqual(128 + shown, Channel(translucent.Surface, 27, 27, 3));
+            byte beside = Channel(translucent.Surface, 5, 27, 3);
             Assert.IsGreaterThan((byte)0, beside, "Two pixels left of the content the glow is visible.");
             Assert.IsLessThan((byte)102, beside, "and fainter than the colour.");
-            Assert.AreEqual(beside, Channel(translucent.Surface, 7, 29, 0), "Opaque red premultiplied: red equals alpha.");
+            Assert.AreEqual(beside, Channel(translucent.Surface, 5, 27, 0), "Opaque red premultiplied: red equals alpha.");
         }
         finally
         {
@@ -546,10 +546,10 @@ public sealed class MorphologyEffectTests
         LayerContent result = Glow.Apply(harness.Context, new GlowEffect(new ColorF(0f, 0f, 1f, 1f), 8f), new LayerContent(faint, Rect(faint)), new LayerRect(-100, -100, 200, 200));
         try
         {
-            Assert.AreEqual(new LayerRect(-9, -9, 29, 29), result.Bounds);
-            Assert.AreEqual(127, Channel(result.Surface, 19, 19, 0), "The middle of the content.");
-            Assert.AreEqual(128, Channel(result.Surface, 19, 19, 2), 1, "The whole glow lies under it, whatever its alpha.");
-            Assert.IsGreaterThan((byte)128, Channel(result.Surface, 7, 19, 2), "Two pixels beside the content the glow is as strong as beside an opaque one.");
+            Assert.AreEqual(new LayerRect(-7, -7, 27, 27), result.Bounds);
+            Assert.AreEqual(127, Channel(result.Surface, 17, 17, 0), "The middle of the content.");
+            Assert.AreEqual(128, Channel(result.Surface, 17, 17, 2), 1, "The whole glow lies under it, whatever its alpha.");
+            Assert.IsGreaterThan((byte)128, Channel(result.Surface, 5, 17, 2), "Two pixels beside the content the glow is as strong as beside an opaque one.");
         }
         finally
         {
@@ -565,7 +565,7 @@ public sealed class MorphologyEffectTests
         var glow = new GlowEffect(new ColorF(0f, 0f, 1f, 1f), 8f);
 
         LayerContent cut = Glow.Apply(harness.Context, glow, new LayerContent(content, Rect(content)), new LayerRect(-100, -100, 45, 100));
-        Assert.AreEqual(new LayerRect(-9, -9, 45, 50), cut.Bounds);
+        Assert.AreEqual(new LayerRect(-7, -7, 45, 48), cut.Bounds);
         cut.Surface.Dispose();
 
         LayerContent small = Glow.Apply(harness.Context, glow, new LayerContent(content, Rect(content)), new LayerRect(0, 0, 30, 30));

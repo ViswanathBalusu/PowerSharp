@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json",
+  "title": "setMediaTrim",
+  "description": "The Media operation setMediaTrim: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setMediaTrim",
+      "target": "slide:256/shape:2",
+      "start": 1500,
+      "fadeOut": 500
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setMediaTrim",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "start": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Milliseconds."
+    },
+    "end": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Milliseconds left out at the end."
+    },
+    "fadeIn": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Milliseconds."
+    },
+    "fadeOut": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Milliseconds."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

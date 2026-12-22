@@ -15,7 +15,7 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// <remarks>
 /// <para>
 /// <b>Constants.</b> The threshold and the factors of the soft edge are measured in pictures that PowerPoint 16.0 build 20625 exported at
-/// three resolutions; the factors of the glow are those of spec 25 section 6.7, which open question 3 may still replace. They live here,
+/// three resolutions; the factors of the glow are measured there at five radii. They live here,
 /// and only here, so that a calibration changes this class alone.
 /// </para>
 /// <para>
@@ -44,11 +44,11 @@ internal static class AlphaMorphology
     /// <summary>The soft edge feathers the eroded alpha with a Gaussian of σ = this share of its radius: r ÷ 3.</summary>
     internal const double SoftEdgeSigmaFactor = 1.0 / 3.0;
 
-    /// <summary>The glow dilates the alpha by this share of its radius: r ÷ 2.</summary>
-    internal const double GlowDilationFactor = 0.5;
+    /// <summary>The glow dilates the alpha by this share of its radius, measured in PowerPoint at 5, 10, 20, 40 and 60 pt: 0.45 to 0.467.</summary>
+    internal const double GlowDilationFactor = 0.46;
 
-    /// <summary>The glow blurs the dilated alpha with a Gaussian of σ = this share of its radius: r ÷ 4.</summary>
-    internal const double GlowSigmaFactor = 0.25;
+    /// <summary>The glow blurs the dilated alpha with a Gaussian of σ = this share of its radius: r ÷ 6, measured at the same radii.</summary>
+    internal const double GlowSigmaFactor = 1.0 / 6.0;
 
     /// <summary>The value of a mask pixel where its condition holds.</summary>
     internal const byte Opaque = 255;

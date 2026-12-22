@@ -4,6 +4,7 @@ using System;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.Formatting;
 using PowerSharp.Tables;
+using PowerSharp.Tables.Effective;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Agent.Refs.RefFixtures;
 using static PowerSharp.Tests.Tables.Effective.TableStyleFixtures;
@@ -24,7 +25,7 @@ public sealed class TableStyleChangeTests
         using Presentation presentation = NewPresentation();
         Table table = TableEditFixtures.Add(presentation, 2, 2);
         table[0, 0].Format.Fill = Fill.Solid(Color(1));
-        table[0, 0].Format.BorderTop = Line(2);
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Top, Line(2));
         table[1, 1].Format.Fill = Fill.Solid(Color(3));
         PresentationHistory history = presentation.EnableHistory(HistoryOptions.Default);
 

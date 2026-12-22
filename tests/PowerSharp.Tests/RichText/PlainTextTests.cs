@@ -56,7 +56,7 @@ public sealed class PlainTextTests
 
         Assert.AreEqual("a " + MathPlainText.GetPlainText(content), body.GetPlainText());
         Assert.AreEqual("a ", body.GetPlainText(new PlainTextOptions { Math = MathTextMode.None }));
-        Assert.ThrowsExactly<InvalidOperationException>(() => body.GetPlainText(new PlainTextOptions { Math = MathTextMode.Latex }));
+        Assert.AreEqual("a x", body.GetPlainText(new PlainTextOptions { Math = MathTextMode.Latex }));
     }
 
     [TestMethod]

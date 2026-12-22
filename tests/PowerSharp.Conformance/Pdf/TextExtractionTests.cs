@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PowerSharp.Equations;
 using PowerSharp.Export.Pdf;
 using PowerSharp.Export.Pdf.Tests.Text;
 using PowerSharp.Primitives.Diagnostics;
@@ -162,7 +163,8 @@ public sealed class TextExtractionTests
             }
             else if (shape is AutoShape { TextBody: { } body } && !shape.IsHidden)
             {
-                foreach (Paragraph paragraph in body.Paragraphs)
+                // The text of an equation is LaTeX in the model and mathematical characters on the page, so paragraphs with one cannot be compared.
+                foreach (Paragraph paragraph in body.Paragraphs.Where(static paragraph => !paragraph.Items.Any(static item => item is MathItem)))
                 {
                     yield return paragraph.Text;
                 }

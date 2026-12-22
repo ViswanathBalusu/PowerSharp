@@ -76,7 +76,12 @@ public abstract partial class Shape
 
             // The connectors glued to the shape follow in the same change (FR-SHP-184).
             using ChangeBatch follow = ConnectorUpdater.Begin(this);
+            bool resized = _transform is { Extent: { } old } && value?.Extent != old;
             ModelProperty.Set(this, ref _transform, value);
+            if (resized)
+            {
+                OnResized();
+            }
         }
     }
 
@@ -87,8 +92,18 @@ public abstract partial class Shape
     /// <param name="value">The transform.</param>
     private protected void ReplaceTransform(DeclaredTransform? value)
     {
+        bool resized = _transform is { Extent: { } old } && value?.Extent != old;
         ModelProperty.WillSet(this, ref _transform);
         _transform = value;
+        if (resized)
+        {
+            OnResized();
+        }
+    }
+
+    // Called in the change that gives the shape another size than the one it declared. An override may only change what follows from the size.
+    private protected virtual void OnResized()
+    {
     }
 
     /// <summary>

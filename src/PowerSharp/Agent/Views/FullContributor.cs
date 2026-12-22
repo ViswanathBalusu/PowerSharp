@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using PowerSharp.AgentInterface.Operations.Package;
 using PowerSharp.Formats.Pptx;
@@ -158,7 +159,8 @@ internal static class FullContributor
             if (node.PreservedContent.Parts is { Count: > 0 } parts)
             {
                 var values = new List<DeckViewValue>(parts.Count);
-                foreach (PreservedPartInfo part in parts)
+                // The inventory follows the relationships, whose order differs between the editions a package is saved in.
+                foreach (PreservedPartInfo part in parts.OrderBy(static part => part.PartName, StringComparer.Ordinal))
                 {
                     values.Add(DeckViewValue.FromObject(new DeckViewObject(
                     [

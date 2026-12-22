@@ -656,6 +656,8 @@ public sealed class CellFormatTests
         format.SetAnchorToken("middle");
         format.Fill = Fill.Solid(Color(1));
         _ = table[0, 0].Format;
+        _ = table[0, 1].Format; // a border also goes to the neighbors
+        _ = table[1, 0].Format;
         var dump = new ModelStateDump();
         string before = dump.Dump(presentation);
 

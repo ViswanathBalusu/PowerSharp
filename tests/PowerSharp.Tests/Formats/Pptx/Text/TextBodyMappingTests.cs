@@ -247,8 +247,8 @@ public sealed class TextBodyMappingTests
         TextBody body = Read("<a:txBody><a:bodyPr/>" + Paragraph + "</a:txBody>", out TextBodyReadResult details, out RecordingDiagnosticsSink sink);
         string written = Write(body, details);
 
-        // a14 joins the understood set at M2 (chapter 06), so the markup-compatibility reader reports a14:m and the unknown x:inline as kept content.
-        sink.AssertCodesInAnyOrder("PS0653", "PS2110", "PS0653");
+        // The markup-compatibility reader reports the unknown x:inline as kept content; a14:m is understood.
+        sink.AssertCodesInAnyOrder("PS0653", "PS2110");
         Assert.AreEqual("r:a|br|fld:7|m|x:inline|r:b", Items(body.Paragraphs[0]));
         Assert.AreEqual(
             "<p:txBody><a:bodyPr /><a:lstStyle /><a:p><a:r><a:t>a</a:t></a:r><a:br /><a:fld id=\"{11111111-2222-3333-4444-555555555555}\" type=\"slidenum\"><a:t>7</a:t></a:fld>"
@@ -431,8 +431,7 @@ public sealed class TextBodyMappingTests
     {
         TextBody body = Read("<a:txBody><a:bodyPr/><a:p><a:r><a:t>f: </a:t></a:r>" + Math + "</a:p></a:txBody>", out TextBodyReadResult details, out RecordingDiagnosticsSink sink);
 
-        // a14 joins the understood set at M2 (chapter 06); until then the markup-compatibility reader reports a14:m as kept content.
-        sink.AssertCodesInAnyOrder("PS0653", "PS2110");
+        sink.AssertNone();
         var math = (MathItem)body.Paragraphs[0].Items[1];
         Assert.IsNotNull(math.Xml);
         Assert.AreEqual(A14, math.Xml.NamespaceUri);

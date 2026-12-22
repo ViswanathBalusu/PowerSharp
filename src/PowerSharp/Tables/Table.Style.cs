@@ -18,7 +18,18 @@ public sealed partial class Table
         using var batch = ChangeBatch.Begin(this);
         foreach (TableCell cell in CellsOf(range))
         {
-            cell.FormatOrNull?.ClearDeclared();
+            if (cell.FormatOrNull is { } format)
+            {
+                // Both sides of a shared edge go, so that no border stays behind on the neighbor.
+                foreach (Effective.CellEdge edge in (ReadOnlySpan<Effective.CellEdge>)[Effective.CellEdge.Left, Effective.CellEdge.Top, Effective.CellEdge.Right, Effective.CellEdge.Bottom])
+                {
+                    if (format.GetDeclaredBorder(edge) is not null)
+                    {
+                        format.SetSharedBorder(edge, null);
+                    }
+                }
+                format.ClearDeclared();
+            }
         }
     }
 }

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using PowerSharp.Equations;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.RichText;
@@ -307,6 +308,12 @@ public sealed partial class TextBody : ModelNode
             {
                 body.MarkEdited();
                 return;
+            }
+
+            // A change inside an equation: the element that it was read from no longer says what the model holds.
+            if (current is MathItem math && !ReferenceEquals(current, node))
+            {
+                math.MarkContentEdited();
             }
         }
     }

@@ -983,7 +983,7 @@ public sealed class OperationEngine
             string stage = "validated";
             try
             {
-                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics);
+                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources };
                 if (operation.As is { } alias && aliases.Declare(alias, k) is { } aliasError)
                 {
                     validation.Add(aliasError);

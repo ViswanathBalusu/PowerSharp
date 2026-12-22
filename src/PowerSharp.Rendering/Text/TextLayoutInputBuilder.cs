@@ -238,7 +238,7 @@ internal sealed class TextLayoutInputBuilder
                     EffectiveRunProperties surrounding = previous ?? values.DefaultRun;
                     float availableWidth = Math.Max(0, contentWidth - Points(values.MarginLeft) - Points(values.MarginRight) - Math.Max(0, Points(values.Indent)));
                     LayoutRunStyle objectStyle = StyleOf(surrounding);
-                    inlines[count++] = new LayoutInline.Object(_measurer.Measure(item, surrounding, availableWidth), _objects.Count, objectStyle, offset);
+                    inlines[count++] = new LayoutInline.Object(_measurer.Measure(item, surrounding, availableWidth), _objects.Count, objectStyle, offset) { SourceLength = length };
                     _objects.Add(item);
                     _objectSources.Add(new InlineObjectSource(item, surrounding, availableWidth, objectStyle));
                     break;

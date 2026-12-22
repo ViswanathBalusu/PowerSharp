@@ -159,13 +159,15 @@ namespace PowerSharp.RichText.Markdown
                 MarkdownLink? link = LinkOf(properties?.ClickHyperlink);
                 string value = text.ToString().ReplaceLineEndings(" ");
                 List<Segment> line = lines[^1];
-                if (line.Count > 0 && line[^1].Styles == styles && line[^1].Link == link)
+                // The LaTeX of an equation is Markdown math: it is written as it is, without escapes.
+                bool raw = item is Equations.MathItem;
+                if (line.Count > 0 && !raw && !line[^1].Raw && line[^1].Styles == styles && line[^1].Link == link)
                 {
                     line[^1] = line[^1] with { Text = line[^1].Text + value };
                 }
                 else
                 {
-                    line.Add(new Segment(value, styles, link));
+                    line.Add(new Segment(value, styles, link, raw));
                 }
             }
 
@@ -273,7 +275,7 @@ namespace PowerSharp.RichText.Markdown
                     tokens.Add(new Token(Delimiter(style), TokenKind.Open));
                 }
 
-                tokens.Add(new Token(segments[i].Text, (segments[i].Styles & MarkdownStyles.Code) != 0 ? TokenKind.Code : TokenKind.Text));
+                tokens.Add(new Token(segments[i].Text, segments[i].Raw ? TokenKind.Raw : (segments[i].Styles & MarkdownStyles.Code) != 0 ? TokenKind.Code : TokenKind.Text));
             }
 
             Close(tokens, open, 0);
@@ -528,6 +530,7 @@ namespace PowerSharp.RichText.Markdown
         {
             Text,
             Code,
+            Raw,
             Open,
             Close,
         }
@@ -539,7 +542,7 @@ namespace PowerSharp.RichText.Markdown
             public bool EncodeLast { get; set; }
         }
 
-        private readonly record struct Segment(string Text, MarkdownStyles Styles, MarkdownLink? Link);
+        private readonly record struct Segment(string Text, MarkdownStyles Styles, MarkdownLink? Link, bool Raw);
 
         private sealed record ListState(bool Ordered, int StartAt, int Next, char Delimiter, int ContentColumn);
     }

@@ -701,7 +701,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.10.01 — TJ positioning algorithm
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.09.04
 - Spec: FR-PDF-059, FR-PDF-203, SR-PDF-027, RR-PDF-005
@@ -711,7 +711,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.10.02 — Text matrix, vertical runs and vertical offsets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.10.01
 - Spec: FR-PDF-194, FR-PDF-199, FR-PDF-204
@@ -721,7 +721,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.10.03 — Rendering modes, synthetic bold and glyph clipping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.10.01
 - Spec: FR-PDF-198, FR-PDF-206, FR-PDF-207, FR-PDF-213, SR-PDF-022, RR-PDF-006
@@ -731,7 +731,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.10.04 — Outline fallback and .notdef handling
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.10.01, T27.09.06
 - Spec: FR-PDF-192, FR-PDF-197, RR-PDF-013
@@ -751,7 +751,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.10.06 — Synthetic style rendering modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.10.03, T27.05.05
 - Spec: FR-PDF-205
@@ -761,7 +761,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.10.07 — PDF/A-1 font splitting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.09.04, T27.10.01
 - Spec: FR-PDF-210
@@ -771,7 +771,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.10.08 — Raster islands for restricted fonts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.09.06, S25.06, S27.08
 - Spec: FR-PDF-196, FR-PDF-197
@@ -793,7 +793,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.11.01 — ToUnicode CMap builder
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.10.01
 - Spec: FR-PDF-189
@@ -803,7 +803,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.11.02 — ActualText spans
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.11.01
 - Spec: FR-PDF-190, FR-PDF-193
@@ -813,7 +813,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.11.03 — Unmapped glyphs and extraction suite
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.11.02
 - Spec: FR-PDF-191, TR-PDF-024

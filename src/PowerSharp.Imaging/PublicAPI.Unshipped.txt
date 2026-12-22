@@ -663,3 +663,5 @@ PowerSharp.Imaging.TiffWriter.TiffWriter(System.IO.Stream! output, bool bigEndia
 PowerSharp.Imaging.TiffWriter.AddPage(PowerSharp.Imaging.RasterImage! page, PowerSharp.Imaging.TiffEncoderOptions! options, PowerSharp.Imaging.TiffPageInfo? info = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 PowerSharp.Imaging.TiffWriter.Complete() -> void
 PowerSharp.Imaging.TiffWriter.Dispose() -> void
+PowerSharp.Imaging.TiffEncoderOptions.Palette.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Imaging.TiffEncoderOptions.Palette.init -> void

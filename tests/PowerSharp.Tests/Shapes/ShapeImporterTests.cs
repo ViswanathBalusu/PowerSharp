@@ -216,7 +216,7 @@ public sealed class ShapeImporterTests
         const string Next = "<a:hlinkHover r:id=\"\" action=\"ppaction://hlinkshowjump?jump=nextslide\"/>";
         string shape = "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"S\">" + Link + "TEXT</p:cNvPr><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>";
         string xml = isBlock
-            ? "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"a14\">" + shape.Replace("TEXT", Next, StringComparison.Ordinal) + "</mc:Choice><mc:Fallback>"
+            ? "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:future=\"urn:powersharp:test:future\"><mc:Choice Requires=\"future\">" + shape.Replace("TEXT", Next, StringComparison.Ordinal) + "</mc:Choice><mc:Fallback>"
                 + shape.Replace("TEXT", Show, StringComparison.Ordinal) + "</mc:Fallback></mc:AlternateContent>"
             : "<x:gadget><x:nv><x:cNvPr name=\"g\" id=\"2\"/></x:nv><x:more>" + Link + Show + Next + "</x:more><x:last r:id=\"rId10\"/></x:gadget>";
         OpcBuilder builder = AreaDecks.CreateSlide(xml);

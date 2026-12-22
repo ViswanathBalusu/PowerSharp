@@ -272,7 +272,16 @@ internal sealed class DocumentStatistics
                 _text.Clear();
                 foreach (InlineItem item in paragraph.Items)
                 {
-                    item.AppendAgentText(_text);
+                    // An equation is not counted as words: it stays one object, whatever its LaTeX is.
+                    if (item is Equations.MathItem)
+                    {
+                        _text.Append(RichText.TextValidation.ObjectReplacement);
+                    }
+                    else
+                    {
+                        item.AppendAgentText(_text);
+                    }
+
                     RecordFont(item);
                 }
 

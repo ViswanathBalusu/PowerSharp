@@ -76,13 +76,13 @@ public sealed class TextRangeTests
     }
 
     [TestMethod]
-    public void GetRange_OverAMathItem_CountsItAsOneCharacter()
+    public void GetRange_OverAMathItem_CountsItsLatex()
     {
         using Presentation deck = LoadDeck(P(R("x"), "<a14:m><m:oMath xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"><m:r><m:t>abc</m:t></m:r></m:oMath></a14:m>"));
         TextBody body = BodyOf(deck);
 
-        Assert.AreEqual(2, AgentText.GetLength(body));
-        body.GetRange(1, 1).Delete();
+        Assert.AreEqual("x$abc$", AgentText.GetText(body));
+        body.GetRange(1, 5).Delete();
 
         Assert.AreEqual("x", AgentText.GetText(body));
         Assert.HasCount(1, body.Paragraphs[0].Items);

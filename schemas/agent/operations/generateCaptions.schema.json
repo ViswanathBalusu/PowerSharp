@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json",
+  "title": "generateCaptions",
+  "description": "The Media operation generateCaptions: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "generateCaptions",
+      "target": "slide:256/shape:2",
+      "label": "English",
+      "language": "en"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "generateCaptions",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "language": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "label"
+  ]
+}

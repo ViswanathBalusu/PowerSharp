@@ -193,7 +193,7 @@ public sealed record PdfFontOptions
     public bool ColorGlyphs { get; init; } = true;                               // COLR/CBDT/sbix glyphs drawn in color (section 6.10)
 }
 public enum PdfFontEmbedding { Subset, Full }
-public enum RestrictedFontHandling { Outline, Raster, Error }
+// RestrictedFontHandling { Outline, Raster, Error } is the enum of PowerSharp.Rendering.Export that all vector exports share
 public enum SyntheticStyleRendering { TextOperators, Outlines, Raster }
 
 public sealed record PdfImageOptions
@@ -540,7 +540,7 @@ public sealed record PdfExportStatistics(
 | FR-PDF-203 | `TJ` adjustments MUST be computed against absolute target positions (section 6.8), so rounding error never exceeds 0.001 em at any glyph of a run. | P0 | M3 | U |
 | FR-PDF-204 | A run with per-glyph vertical offsets MUST end the current `TJ` array and set a new `Tm` at each change of vertical offset. | P0 | M3 | U |
 | FR-PDF-205 | `SyntheticStyles = Outlines` MUST draw synthetic bold and oblique runs as outline paths with ActualText; `Raster` MUST draw them as raster islands with invisible text. | P2 | M3 | U |
-| FR-PDF-206 | Text rendering modes MUST be 0 (fill), 1 (stroke), 2 (fill and stroke), 3 (invisible) and 7 (clip); a run whose fill or stroke paint is not solid MUST use mode 7 clipping for the fill and outline conversion for the stroke. | P0 | M3 | U |
+| FR-PDF-206 | Text rendering modes MUST be 0 (fill), 1 (stroke), 2 (fill and stroke), 3 (invisible) and 7 (clip); a run whose fill or stroke paint is not solid MUST use mode 7 clipping for the fill and outline conversion for the stroke. Mode 2 is used only when fill and stroke are solid and opaque, and synthetic bold (mode 2 in the fill color) only for a solid opaque fill without a stroke; otherwise the fill or the stroke would show through the other, so the stroke is drawn as an outline path after the text, or a bold run as an outline path with ActualText. A run under `Restricted = Raster` or `SyntheticStyles = Raster` whose paint is not solid is drawn as an outline path with ActualText. | P0 | M3 | U |
 | FR-PDF-207 | `PushClipGlyphs` MUST be written as a text object with rendering mode 7 inside `q`, so the glyph clip applies until the matching `Q`. | P0 | M3 | U, V |
 | FR-PDF-208 | Font subsets MUST come from the subsetter of [12](12-fonts-text-layout.md) and MUST pass its validation; on subsetting failure the font MUST be fully embedded with `PS2718` (warning), and a font program that cannot be read MUST fall back to outlines with `PS2719` (warning). | P0 | M3 | U |
 | FR-PDF-209 | For PDF/A-1, CIDFont subsets MUST carry a `/CIDSet` stream listing exactly the CIDs present; other profiles MUST omit `/CIDSet`. | P0 | M3 | C |
@@ -914,11 +914,11 @@ Automatic adjustments, each reported once with `PS2702` (info): version raised f
 
 ### 6.8 Text positioning
 
-Inputs per run: font units per em U, `hmtx` advances aᵢ, em size s (points), display advances dᵢ, offsets (oxᵢ, oyᵢ), origin (x0, y0). The width the viewer will use for glyph i is wᵢ = round(aᵢ·1000/U), the same integer written in `/W`.
+Inputs per run: font units per em U, `hmtx` advances aᵢ, em size s (points), display advances dᵢ, offsets (oxᵢ, oyᵢ), origin (x0, y0). A distance of at most 0.5 thousandths of an em gets no adjustment, which keeps the bound and saves the numbers that rounding to `/W` would cause. The width the viewer will use for glyph i is wᵢ = round(aᵢ·1000/U), the same integer written in `/W`.
 
 1. Targets: Xᵢ = Σ(j < i) dⱼ + oxᵢ and Yᵢ = oyᵢ (points along and across the baseline). Glyphs are written in the display list's storage order whatever the advance sign.
 2. Start: `BT`, `Tf`, `Tm` at (x0 + X₀, y0 + Y₀); pen = X₀.
-3. For each glyph i: if |Yᵢ − Ycurrent| > 0.0005 em, end the current `TJ`, write a new `Tm` at (x0 + Xᵢ, y0 + Yᵢ) and set pen = Xᵢ. Otherwise compute adj = round3((pen − Xᵢ)·1000/s); if adj is not 0 append it to the `TJ` array and set pen = pen − adj·s/1000. Then append the glyph code and set pen = pen + wᵢ·s/1000.
+3. For each glyph i: if |Yᵢ − Ycurrent| > 0.0005 em, end the current `TJ`, write a new `Tm` at (x0 + Xᵢ, y0 + Yᵢ) and set pen = Xᵢ. Otherwise compute adj = round3((pen − Xᵢ)·1000/s); if |adj| > 32,000 start a new `Tm` as above; if |adj| > 0.5 append it to the `TJ` array and set pen = pen − adj·s/1000. Then append the glyph code and set pen = pen + wᵢ·s/1000.
 4. Consecutive glyph codes without adjustments share one hex string. Codes are two-byte big-endian glyph IDs.
 
 Because each adjustment is computed from the absolute target and the pen as the viewer computes it (with rounded widths and adjustments), the error at any glyph is at most 0.0005 em and does not accumulate (FR-PDF-203).
@@ -954,13 +954,13 @@ Font descriptor values (FR-PDF-188), the same for embedded and non-embedded font
 
 The table is anchored on the standard stem widths of the base-14 Helvetica and Times metrics (about 85 regular and 140 bold) and rises by 10 per class below Regular and 20 per class above it. Viewers read `/StemV` only to pick a substitute, so any monotone table conforms; a fixed one keeps the output deterministic.
 
-`/W` under PDF/A-1 (FR-PDF-210): the 8,191 elements of an array are counted conservatively as every number of `/W` plus every nested array as one element (an entry `c [w1 … wn]` is n + 2, an entry `c1 c2 w` is 3); when that count exceeds 8,191 the glyphs, in ascending order, are cut into the longest runs that fit and each run becomes a Type 0 font of its own with its own `/DW`.
+`/W` under PDF/A-1 (FR-PDF-210): the 8,191 elements of an array are counted conservatively as every number of `/W` plus every nested array as one element (an entry `c [w1 … wn]` is n + 2, an entry `c1 c2 w` is 3); when that count exceeds 8,191 the font is split: glyphs go to the last font of the face, in the order in which the pages first show them, until one no longer fits, and that one starts a further Type 0 font with its own `/DW`. The order is that of first use, not of glyph IDs, because pages are written before all glyphs of the document are known.
 
 ToUnicode construction per Type 0 font:
 
 1. For every shown glyph, take its cluster from the run's cluster map: the source text range and the glyphs it produced.
 2. A cluster with one glyph maps that glyph to the cluster text (one or more code points, for example a ligature `fi` to U+0066 U+0069).
-3. A cluster with several glyphs maps its first glyph in logical order to the whole cluster text; the other glyphs map to their own reverse-`cmap` code point when one exists and are left unmapped otherwise, and the cluster is wrapped in a `/Span` with ActualText so extraction is exact.
+3. A cluster with several glyphs maps its first glyph in logical order to the whole cluster text; the other glyphs map to their own reverse-`cmap` code point when one exists and are left unmapped otherwise, and the cluster is wrapped in a `/Span` with ActualText so extraction is exact. Mappings from such clusters are weak: when a one-glyph cluster anywhere in the document maps the same glyph, that mapping is written instead, because the uses in clusters have ActualText anyway. Control characters (tabs, line breaks) become spaces in mappings and ActualText.
 4. The first mapping of a glyph in document order wins; later conflicting uses get ActualText spans (FR-PDF-190).
 5. The CMap is written as `/CIDInit /ProcSet findresource begin`, `/CMapName /Adobe-Identity-UCS`, `/CMapType 2`, codespace `<0000> <FFFF>`, then `bfrange` entries for runs of consecutive CIDs with consecutive single code points and `bfchar` entries for the rest, at most 100 entries per block, values in UTF-16BE (surrogate pairs above U+FFFF).
 

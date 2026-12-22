@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Equations;
 using PowerSharp.Packaging.Mce;
 
 namespace PowerSharp.Formats.Pptx.Preservation;
@@ -33,14 +34,15 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// A namespace of the chapter 06 set is not taken out because a row of the extension table that names it is still a placeholder: such a row's extensions are
 /// preserved by their URI whatever the namespace's status, and taking out a namespace whose content appears inside extensions of almost every PowerPoint
 /// deck (<c>a16</c>) or that is the vocabulary of whole parts (<c>p188</c>, the modern comment parts) would make the reader report PS0653 for content
-/// that is modelled or kept. This is the reading of "every construct PowerSharp reads from it is modelled" that the implementation takes; see the
+/// that is modelled or kept. The namespaces of <c>a14:m</c> and of its content are added here although chapter 06 schedules them for later milestones, because otherwise the shapes with math of
+/// PowerPoint, whose <c>mc:Choice</c> requires it, would be read from the picture in their fallback (SR-MTH-004). This is the reading of "every construct PowerSharp reads from it is modelled" that the implementation takes; see the
 /// report of T21.03.04.
 /// </para>
 /// </remarks>
 internal static class PptxUnderstoodNamespaces
 {
     /// <summary>Gets the understood-namespace set of the PPTX reader, generated from the shipped tables.</summary>
-    public static UnderstoodNamespaces Default { get; } = Generate(UnderstoodNamespaces.Default, PptxElementHandlers.Default, PptxExtensions.Default).With([.. Objects.InkContentPartMapping.Namespaces, .. Objects.ZoomMapping.Namespaces, .. Objects.ActiveXControlMapping.Namespaces, .. Media.Model3DMapping.Namespaces, .. SmartArt.DiagramContentReader.Namespaces]);
+    public static UnderstoodNamespaces Default { get; } = Generate(UnderstoodNamespaces.Default, PptxElementHandlers.Default, PptxExtensions.Default).With([.. Objects.InkContentPartMapping.Namespaces, .. Objects.ZoomMapping.Namespaces, .. Objects.ActiveXControlMapping.Namespaces, .. Media.Model3DMapping.Namespaces, .. SmartArt.DiagramContentReader.Namespaces, MathItem.ElementNamespace, Omml.MathReader.MathNamespace, Omml.MathReader.StrictMathNamespace]);
 
     /// <summary>Gets the markup-compatibility options of the PPTX reader: <see cref="Default"/> as the understood set, the other options at their defaults.</summary>
     public static MceOptions MceOptions { get; } = new() { Understood = Default, ExtensionListsAreApplicationDefined = true };

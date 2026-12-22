@@ -197,7 +197,7 @@ public sealed class EditPreservationTests
     public void Edits_OfTextInsideAnAlternateContentShape_AreSaved()
     {
         const string Sp = "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"S\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:lstStyle/>";
-        string shapes = "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"a14\">" + Sp + P(R("abcd", "b=\"1\"")) + "</p:txBody></p:sp></mc:Choice><mc:Fallback>"
+        string shapes = "<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"v9\" xmlns:v9=\"urn:test:v9\">" + Sp + P(R("abcd", "b=\"1\"")) + "</p:txBody></p:sp></mc:Choice><mc:Fallback>"
             + Sp + P(R("old")) + "</p:txBody></p:sp></mc:Fallback></mc:AlternateContent>";
         using Presentation deck = PowerSharp.Tests.Formats.Pptx.PageRoundTrip.Load(PowerSharp.Tests.Formats.Pptx.AreaDecks.BuildSlide(shapes));
 

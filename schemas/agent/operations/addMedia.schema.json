@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addMedia/1.0/addMedia.schema.json",
+  "title": "addMedia",
+  "description": "The Media operation addMedia: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addMedia",
+      "parent": "slide:256",
+      "kind": "video",
+      "source": {
+        "path": "intro.mp4"
+      },
+      "bounds": {
+        "x": "10%",
+        "y": "10%",
+        "width": "80%",
+        "height": "80%"
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addMedia",
+      "description": "The operation name."
+    },
+    "parent": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "audio",
+        "video"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "bounds": {
+      "$ref": "#/$defs/boundsValue"
+    },
+    "poster": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "playback": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "start": {
+          "enum": [
+            "inClickSequence",
+            "automatically",
+            "whenClicked",
+            null
+          ]
+        },
+        "volume": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/mediaVolume"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "loop": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rewind": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hideWhenNotPlaying": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "playAcrossSlides": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/slideCount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fullScreen": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "trim": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Milliseconds left out at the end."
+        }
+      },
+      "additionalProperties": false
+    },
+    "fade": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "in": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "out": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "altText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "allowLocalLink": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "parent",
+    "kind",
+    "source",
+    "bounds"
+  ],
+  "$defs": {
+    "boundsValue": {
+      "type": "object",
+      "description": "A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "y": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "width": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "height": {
+          "$ref": "#/$defs/lengthValue"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    },
+    "mediaVolume": {
+      "description": "0 to 1, or mute, low, medium or loud.",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "enum": [
+            "mute",
+            "low",
+            "medium",
+            "loud"
+          ]
+        }
+      ]
+    },
+    "slideCount": {
+      "description": "The number of slides, or all.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "const": "all"
+        }
+      ]
+    }
+  }
+}

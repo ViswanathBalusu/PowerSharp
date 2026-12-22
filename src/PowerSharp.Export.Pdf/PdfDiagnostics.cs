@@ -33,8 +33,6 @@ internal static class PdfDiagnostics
             ("PageTransitions", options.Navigation.PageTransitions, False), // S27.13
             ("CommentsAsAnnotations", options.Navigation.CommentsAsAnnotations, False), // S27.12
             ("PagePerBuildStep", options.PagePerBuildStep, False),
-            ("MetafilesAsPng", options.Images.MetafilesAsPng, False), // S27.08
-            ("TransparentColor", options.Images.TransparentColor is not null, "null"), // S27.08
             ("EmbedOleData", options.Attachments.EmbedOleData, False), // S27.17
             ("FileAttachmentAnnotations", options.Attachments.FileAttachmentAnnotations, False), // S27.17
         ];
@@ -57,18 +55,6 @@ internal static class PdfDiagnostics
         {
             // T27.10.05 needs the color tables of the fonts (S12.16).
             PdfSecurityHandler.ReportAdjustment(reporter, "ColorGlyphs", False);
-        }
-
-        if (writer.Images is { ImageCount: > 0 } images
-            && (options.Images.Compression is PdfImageCompression.Jpeg or PdfImageCompression.Smallest || images.HasJpegSource)
-            && options.Images.Compression != PdfImageCompression.Lossless)
-        {
-            PdfSecurityHandler.ReportAdjustment(reporter, "Compression", nameof(PdfImageCompression.Lossless));
-        }
-
-        if (writer.Images is { HasJpegSource: true } && options.Images.PassThroughJpeg)
-        {
-            PdfSecurityHandler.ReportAdjustment(reporter, "PassThroughJpeg", False);
         }
 
         if (writer.ExtensionAssociatedFiles.Count > 0)

@@ -32,7 +32,7 @@ T21.17.02 (TR-PPTX-008) checks every row of the extension table of [chapter 21 s
 | `p:sld` | `{3A86A75C-4F4B-4683-9AE1-C65F6400EC91}` | `p14:laserTraceLst` | [MS-PPTX] 2.2.6 | not in the corpus |
 | `p:sld` | `{E180D4A7-C9FB-4DFB-919C-405C955672EB}` | `p14:showEvtLst` | [MS-PPTX] 2.2.6 | not in the corpus |
 | `p:nvPr` | `{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}` | `p14:media` | [MS-PPTX] 2.2.4 | `team-authored/extension-table-properties`, `ppt/slides/slide1.xml` |
-| `p14:media` | `{3AFAAA56-56D3-431D-BCD4-E75A35582382}` | `tracksInfo` | [MS-PPTX] 2.2.4.1 | not in the corpus |
+| `p14:media` | `{3AFAAA56-56D3-431D-BCD4-E75A35582382}` | `tracksInfo` | [MS-PPTX] 2.2.4.1 | `team-authored/powersharp-captions-resaved`, `ppt/slides/slide1.xml` |
 | `p:nvPr` | `{42D2F446-02D8-4167-A562-619A0277C38B}` | `p15:isNarration` | [MS-PPTX] 2.2.14 | not in the corpus |
 | `p:nvPr` | `{386F3935-93C4-4BCD-93E2-E3B085C9AB24}` | `designElem` | [MS-PPTX] 2.2.17 | not in the corpus |
 | `p:nvPr` | `{1162E1C5-73C7-4A58-AE30-91384D911F3F}` | `classification` | [MS-PPTX] 2.2.18 | not in the corpus |

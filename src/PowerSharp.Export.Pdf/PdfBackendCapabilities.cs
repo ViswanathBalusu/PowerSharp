@@ -26,8 +26,8 @@ namespace PowerSharp.Export.Pdf;
 /// <b>What is written today.</b> <see cref="Implemented"/> lists the flags whose writers exist: layers with blend modes, soft masks and
 /// isolation (<see cref="Transparency.LayerWriter"/>, <see cref="Transparency.SoftMaskWriter"/>), rectangle gradients
 /// (<see cref="Shading.RectGradientWriter"/>, T27.06.05), pattern paints (<see cref="Reuse.TilingPatternWriter"/>), glyph runs and glyph clips (<see cref="Text.PdfTextWriter"/>, S27.10), and links and structure
-/// tags, which the emitter accepts and ignores until their stories land. Tiled image paints (T27.07.03) join
-/// the declared set when their writer does; until then the planner draws them as tiles, which the writer can draw. <see cref="For"/>
+/// tags, which the emitter accepts and ignores until their stories land. Image paints (<see cref="Reuse.ImagePaintWriter"/>, T27.07.03) declare
+/// tiled images. <see cref="For"/>
 /// is the intersection.
 /// </para>
 /// </remarks>
@@ -64,6 +64,7 @@ internal static class PdfBackendCapabilities
         | BackendCapabilities.Isolation
         | BackendCapabilities.RectGradients
         | BackendCapabilities.PatternPaint
+        | BackendCapabilities.ImageTiling
         | BackendCapabilities.TextAsGlyphs
         | BackendCapabilities.Links
         | BackendCapabilities.StructureTags;

@@ -188,7 +188,7 @@ public sealed partial class RasterIslandWriterTests
     public void WriterCapabilities_AreTheProfileSetLimitedToTheWritersThatExist()
     {
         BackendCapabilities today = BackendCapabilities.BlendModes | BackendCapabilities.SoftMasks | BackendCapabilities.Isolation
-            | BackendCapabilities.RectGradients | BackendCapabilities.PatternPaint | BackendCapabilities.TextAsGlyphs | BackendCapabilities.Links | BackendCapabilities.StructureTags;
+            | BackendCapabilities.RectGradients | BackendCapabilities.PatternPaint | BackendCapabilities.ImageTiling | BackendCapabilities.TextAsGlyphs | BackendCapabilities.Links | BackendCapabilities.StructureTags;
         using (PdfDocumentWriter writer = new(new MemoryStream()))
         {
             Assert.AreEqual(today, writer.Capabilities);
@@ -197,7 +197,7 @@ public sealed partial class RasterIslandWriterTests
         PdfDocumentWriterSettings pdfA1 = new() { Xmp = new PowerSharp.Export.Pdf.Metadata.XmpMetadata { Identification = new PowerSharp.Export.Pdf.Metadata.XmpIdentification { PdfAPart = 1 } } };
         using (PdfDocumentWriter writer = new(new MemoryStream(), pdfA1))
         {
-            Assert.AreEqual(BackendCapabilities.PatternPaint | BackendCapabilities.TextAsGlyphs | BackendCapabilities.Links | BackendCapabilities.StructureTags, writer.Capabilities);
+            Assert.AreEqual(BackendCapabilities.PatternPaint | BackendCapabilities.ImageTiling | BackendCapabilities.TextAsGlyphs | BackendCapabilities.Links | BackendCapabilities.StructureTags, writer.Capabilities);
         }
 
         PdfDocumentWriterSettings pdfA2 = new() { Xmp = new PowerSharp.Export.Pdf.Metadata.XmpMetadata { Identification = new PowerSharp.Export.Pdf.Metadata.XmpIdentification { PdfAPart = 2 } } };

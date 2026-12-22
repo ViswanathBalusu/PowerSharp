@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json",
+  "title": "addCaptions",
+  "description": "The Media operation addCaptions: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addCaptions",
+      "target": "slide:256/shape:2",
+      "source": {
+        "path": "intro.vtt"
+      },
+      "format": "vtt",
+      "label": "English",
+      "language": "en"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addCaptions",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "format": {
+      "enum": [
+        "vtt",
+        "srt"
+      ]
+    },
+    "label": {
+      "type": "string"
+    },
+    "language": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "source",
+    "format",
+    "label"
+  ]
+}

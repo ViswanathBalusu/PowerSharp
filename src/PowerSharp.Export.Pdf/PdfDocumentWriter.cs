@@ -9,6 +9,7 @@ using System.Threading;
 using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Fonts;
+using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Security;
@@ -121,6 +122,12 @@ internal sealed record PdfDocumentWriterSettings
 
     /// <summary>Gets <c>SufficientResolution</c>: the dots per inch above which pictures are reduced (FR-PDF-149), or <see langword="null"/> to keep the pixels of the source.</summary>
     public float? ImageResolution { get; init; }
+
+    /// <summary>Gets the other image options (S27.08): compression, JPEG files, color keys, limits and the blobs of the pictures.</summary>
+    public PdfImageSettings ImageSettings { get; init; } = new();
+
+    /// <summary>Gets <c>MetafileRasterDpi</c> when EMF and WMF pictures are drawn as pixels (<c>MetafilesAsPng</c>), else <see langword="null"/>.</summary>
+    public float? MetafileRasterDpi { get; init; }
 
     /// <summary>Gets whether the catalog asks viewers to show the title of the document (FR-PDF-263).</summary>
     public bool DisplayDocTitle { get; init; }
@@ -278,7 +285,10 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     public BackendCapabilities Capabilities => PdfBackendCapabilities.For(PdfAPart);
 
     /// <summary>Gets the writer of the pictures of the document, or <see langword="null"/> without a materializer or before <see cref="BeginDocument"/>.</summary>
-    public MaterializedImageWriter? Images => _islands?.Images;
+    public PdfPictureWriter? Images => _islands?.Images;
+
+    /// <summary>Gets or sets the token that cancels the work of <see cref="EndDocument"/>.</summary>
+    public CancellationToken FinishToken { get; set; }
 
     /// <summary>Gets the pixels of the raster islands drawn so far.</summary>
     public long RasterIslandPixelCount => _islands?.PixelCount ?? 0;
@@ -397,7 +407,18 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             _transparency);
         if (_settings.ImageMaterializer is { } materializer)
         {
-            _islands.Images = new MaterializedImageWriter(materializer, _islands, states, _settings.ImageResolution);
+            PdfImageSettings images = _settings.ImageSettings with
+            {
+                Resolution = _settings.ImageResolution,
+                Level = _settings.CompressionLevel,
+                PdfAPart = PdfAPart,
+                Diagnostics = _settings.Diagnostics,
+            };
+            _islands.Images = new PdfPictureWriter(
+                new PdfImageRegistry(_objects, _streams, materializer, images, _transparency),
+                states,
+                new VectorImageWriter(_islands, _settings.IslandRenderer ?? new LazyIslandRenderer(), _settings.MetafileRasterDpi, _settings.RasterIslandPixelLimit),
+                new ImagePaintWriter(_objects, _streams, _contentSettings, contentFilter, _transparency));
         }
 
         _layers.Islands = _islands;
@@ -488,6 +509,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         if (_islands.Images is { } images)
         {
             images.UserUnit = userUnit;
+            images.PageIndex = pageIndex;
         }
 
         PdfPageEmitter emitter = new(content, resources, _forms, _patterns, _layers);
@@ -523,6 +545,12 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         // FR-PDF-040: the page tree right after the last page, the catalog last; the stories in between add their phases.
         DeferredObjectQueue deferred = new();
         deferred.Add(PdfDeferredPhase.PageTree, _pages.Finish);
+        if (_islands!.Images is { } pictures)
+        {
+            // FR-PDF-141: the images are encoded now that the largest size of each is known.
+            deferred.Add(PdfDeferredPhase.Images, () => pictures.Registry.WriteAll(FinishToken));
+        }
+
         _fonts!.Schedule(deferred);
         _text!.Schedule(deferred);
         int infoNumber = 0;

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeCaptions/1.0/removeCaptions.schema.json",
+  "title": "removeCaptions",
+  "description": "The Media operation removeCaptions: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeCaptions",
+      "target": "slide:256/shape:2",
+      "caption": "English"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeCaptions",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "caption": {
+      "$ref": "#/$defs/captionSelector"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "caption"
+  ],
+  "$defs": {
+    "captionSelector": {
+      "description": "The index of the track from 0, or its label.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

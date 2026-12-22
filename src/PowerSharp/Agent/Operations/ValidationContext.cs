@@ -82,6 +82,8 @@ public sealed class ValidationContext
     /// <summary>Gets the zero-based position of the operation in the batch, the <c>3</c> of the JSON Pointer <c>/ops/3</c>.</summary>
     public int OperationIndex { get; }
 
+    internal PowerSharp.Primitives.Resources.IResourceResolver? Resources { get; init; }
+
     /// <summary>Gets the aliases that earlier operations of the batch declared and bound (FR-AIX-137).</summary>
     public BatchAliases Aliases { get; }
 

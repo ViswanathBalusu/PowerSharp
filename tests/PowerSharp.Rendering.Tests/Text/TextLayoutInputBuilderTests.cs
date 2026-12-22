@@ -300,7 +300,7 @@ public sealed class TextLayoutInputBuilderTests
         Assert.AreSame(item, builder.Objects[math.ObjectId]);
         Assert.AreSame(inlines[0].Style, math.Style);
         Assert.AreEqual(2, math.SourceOffset);
-        Assert.AreEqual(3, inlines[2].SourceOffset);
+        Assert.AreEqual(5, inlines[2].SourceOffset); // ab $x$ c
         Assert.AreEqual(new InlineObjectMetrics(40, 32, 8), ((LayoutInline.Object)Build(deck.Body).Paragraphs[0].Inlines[1]).Metrics);
     }
 

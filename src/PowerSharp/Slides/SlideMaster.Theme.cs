@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.SmartArt;
 using PowerSharp.Themes;
 
 namespace PowerSharp;
@@ -41,7 +42,9 @@ public sealed partial class SlideMaster
 
             // The images that the copy refers to are taken into this presentation first, so that a failure leaves the master as it was.
             ThemeRelationshipTargets.AttachTheme(HomePresentation, copy);
+            FontScheme? old = _theme?.Fonts;
             _ = SetChild(ref _theme, copy);
+            SmartArtThemeFonts.OnReplaced(this, old, copy.Fonts);
         }
     }
 

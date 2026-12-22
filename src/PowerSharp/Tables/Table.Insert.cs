@@ -2,10 +2,7 @@
 
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using PowerSharp.Primitives;
-using PowerSharp.Primitives.Limits;
-using PowerSharp.RichText;
 
 namespace PowerSharp.Tables;
 
@@ -30,7 +27,7 @@ public sealed partial class Table
     public IReadOnlyList<TableRow> InsertRows(int index, int count, FormatSource source = FormatSource.Before)
     {
         CheckInsert(index, Rows.Count, count, source);
-        CheckCellLimit((long)Rows.Count + count, Columns.Count);
+        CheckTableSize((long)Rows.Count + count, Columns.Count);
         var map = MergeMap.Build(this);
         int? from = SourceIndex(index, Rows.Count, source);
         Length height = from is { } f ? Rows[f].Height : new Length(DefaultRowHeightEmu);
@@ -97,7 +94,7 @@ public sealed partial class Table
     private TableColumn[] InsertColumnsCore(int index, int count, FormatSource source, bool keepTableWidth)
     {
         CheckInsert(index, Columns.Count, count, source);
-        CheckCellLimit(Rows.Count, (long)Columns.Count + count);
+        CheckTableSize(Rows.Count, (long)Columns.Count + count);
         var map = MergeMap.Build(this);
         int? from = SourceIndex(index, Columns.Count, source);
         long total = 0;
@@ -198,12 +195,5 @@ public sealed partial class Table
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, length);
         ArgumentOutOfRangeException.ThrowIfLessThan(count, 1);
         ModelProperty.ThrowIfUndefined(source, nameof(source));
-    }
-
-    // MaxTableCells for the edits, as the reader applies it to a file; no columns or no rows count as one.
-    private void CheckCellLimit(long rows, long columns)
-    {
-        using var budget = new ResourceBudget(new ResourceLimits(), TextLimits.ReporterOf(this), CancellationToken.None);
-        _ = budget.Check(LimitIds.MaxTableCells, (long)Int128.Min((Int128)Math.Max(rows, 1) * Math.Max(columns, 1), long.MaxValue));
     }
 }

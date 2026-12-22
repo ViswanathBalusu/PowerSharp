@@ -35,7 +35,10 @@ public enum TiffCompression
 
 /// <summary>The options of the TIFF encoder and of <see cref="TiffWriter"/> (spec 14 section 3.5, FR-IMG-340).</summary>
 /// <param name="Compression">The compression.</param>
-/// <param name="HorizontalPredictor">Whether LZW stores differences of neighbouring samples (predictor 2) for 8-bit and 16-bit samples.</param>
+/// <param name="HorizontalPredictor">
+/// Whether differences of neighbouring samples are stored (predictor 2): by LZW for 8-bit and 16-bit samples, and by Deflate for 8-bit
+/// samples.
+/// </param>
 /// <param name="StripTargetBytes">About how many uncompressed bytes a strip holds; a strip has at least one row.</param>
 /// <param name="Dpi">The resolution; <see langword="null"/> takes the one of the image.</param>
 public sealed record TiffEncoderOptions(
@@ -47,6 +50,8 @@ public sealed record TiffEncoderOptions(
     private readonly TiffCompression _compression = CheckCompression(Compression);
     private readonly int _stripTargetBytes = CheckStrip(StripTargetBytes);
     private readonly double? _dpi = Codecs.CodecSupport.CheckDpi(Dpi, nameof(Dpi));
+
+    private readonly ReadOnlyMemory<byte> _palette;
 
     /// <summary>Gets the compression. The default is <see cref="TiffCompression.Lzw"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is not defined.</exception>
@@ -70,6 +75,20 @@ public sealed record TiffEncoderOptions(
     {
         get => _dpi;
         init => _dpi = Codecs.CodecSupport.CheckDpi(value, nameof(Dpi));
+    }
+
+    /// <summary>
+    /// Gets the colours of an <see cref="PixelFormat.Indexed4"/> or <see cref="PixelFormat.Indexed8"/> image, four bytes each in the
+    /// order red, green, blue, alpha, as <c>IndexedImage.Palette</c> holds them. Such an image is written as a palette page and needs
+    /// this; TIFF has no alpha in its colour map, so alpha is not written. Other images ignore it. The default is empty.
+    /// </summary>
+    /// <exception cref="ArgumentException">The length is not a multiple of 4 or holds more than 256 colours.</exception>
+    public ReadOnlyMemory<byte> Palette
+    {
+        get => _palette;
+        init => _palette = value.Length % 4 == 0 && value.Length <= 256 * 4
+            ? value
+            : throw new ArgumentException("A palette holds at most 256 colours of four bytes.", nameof(value));
     }
 
     /// <inheritdoc />

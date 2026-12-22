@@ -16049,3 +16049,324 @@ PowerSharp.SmartArt.SmartArtNodeSpec.Text.get -> string?
 PowerSharp.SmartArt.SmartArtNodeSpec.Text.init -> void
 static PowerSharp.SmartArt.SmartArtNodeSpec.operator !=(PowerSharp.SmartArt.SmartArtNodeSpec? left, PowerSharp.SmartArt.SmartArtNodeSpec? right) -> bool
 static PowerSharp.SmartArt.SmartArtNodeSpec.operator ==(PowerSharp.SmartArt.SmartArtNodeSpec? left, PowerSharp.SmartArt.SmartArtNodeSpec? right) -> bool
+override PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation!
+override PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.AddMediaOperation!
+override PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation!
+override PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation!
+override PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation!
+override PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation!
+override PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation!
+override PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation!
+override PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation!
+override PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Media.SlideCountJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Media.SlideCountJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Media.SlideCountJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.ApplyOptions.Resources.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.AgentInterface.Operations.ApplyOptions.Resources.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.AddCaptionsOperation() -> void
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Equals(PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Format.get -> PowerSharp.AgentInterface.Operations.Media.CaptionFileFormat
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Format.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Label.get -> string!
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Label.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Language.get -> string?
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Language.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Source.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson!
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaKind
+PowerSharp.AgentInterface.Operations.Media.AddMediaKind.Audio = 0 -> PowerSharp.AgentInterface.Operations.Media.AddMediaKind
+PowerSharp.AgentInterface.Operations.Media.AddMediaKind.Video = 1 -> PowerSharp.AgentInterface.Operations.Media.AddMediaKind
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.AddMediaOperation() -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.AllowLocalLink.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.AllowLocalLink.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.AltText.get -> string?
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.AltText.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson!
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Equals(PowerSharp.AgentInterface.Operations.Media.AddMediaOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Fade.get -> PowerSharp.AgentInterface.Operations.Media.MediaFadeJson?
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Fade.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Kind.get -> PowerSharp.AgentInterface.Operations.Media.AddMediaKind
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Parent.get -> string!
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Parent.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Playback.get -> PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson?
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Playback.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Poster.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Poster.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Source.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson!
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Trim.get -> PowerSharp.AgentInterface.Operations.Media.MediaTrimJson?
+PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.Trim.init -> void
+PowerSharp.AgentInterface.Operations.Media.CaptionFileFormat
+PowerSharp.AgentInterface.Operations.Media.CaptionFileFormat.Srt = 1 -> PowerSharp.AgentInterface.Operations.Media.CaptionFileFormat
+PowerSharp.AgentInterface.Operations.Media.CaptionFileFormat.Vtt = 0 -> PowerSharp.AgentInterface.Operations.Media.CaptionFileFormat
+PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson
+PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson!
+PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.CaptionSelectorJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.Equals(PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation
+PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.Equals(PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.GenerateCaptionsOperation() -> void
+PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.Label.get -> string!
+PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.Label.init -> void
+PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.Language.get -> string?
+PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.Language.init -> void
+PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson
+PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson!
+PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.Equals(PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.MediaBookmarkJson() -> void
+PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.Name.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.Time.get -> long
+PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.Time.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaFadeJson
+PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.MediaFadeJson!
+PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.Equals(PowerSharp.AgentInterface.Operations.Media.MediaFadeJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.In.get -> long?
+PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.In.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.MediaFadeJson() -> void
+PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.Out.get -> long?
+PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.Out.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson!
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Equals(PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.FullScreen.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.FullScreen.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.HideWhenNotPlaying.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.HideWhenNotPlaying.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Loop.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Loop.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.MediaPlaybackJson() -> void
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.PlayAcrossSlides.get -> PowerSharp.AgentInterface.Operations.Media.SlideCountJson?
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.PlayAcrossSlides.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Rewind.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Rewind.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Start.get -> PowerSharp.AgentInterface.Operations.Media.MediaStartJson?
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Start.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Volume.get -> PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson?
+PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.Volume.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaStartJson
+PowerSharp.AgentInterface.Operations.Media.MediaStartJson.Automatically = 1 -> PowerSharp.AgentInterface.Operations.Media.MediaStartJson
+PowerSharp.AgentInterface.Operations.Media.MediaStartJson.InClickSequence = 0 -> PowerSharp.AgentInterface.Operations.Media.MediaStartJson
+PowerSharp.AgentInterface.Operations.Media.MediaStartJson.WhenClicked = 2 -> PowerSharp.AgentInterface.Operations.Media.MediaStartJson
+PowerSharp.AgentInterface.Operations.Media.MediaTrimJson
+PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.MediaTrimJson!
+PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.End.get -> long?
+PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.End.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.Equals(PowerSharp.AgentInterface.Operations.Media.MediaTrimJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.MediaTrimJson() -> void
+PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.Start.get -> long?
+PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.Start.init -> void
+PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson
+PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson!
+PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.Equals(PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.MediaVolumeJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation
+PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.Caption.get -> PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson!
+PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.Caption.init -> void
+PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.Equals(PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.RemoveCaptionsOperation() -> void
+PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation
+PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.AllowLocalLink.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.AllowLocalLink.init -> void
+PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.Equals(PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.ReplaceMediaOperation() -> void
+PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.Source.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson!
+PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation
+PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.Bookmarks.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson!>!
+PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.Bookmarks.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.Equals(PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.SetMediaBookmarksOperation() -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Equals(PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.FullScreen.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.FullScreen.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.HideWhenNotPlaying.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.HideWhenNotPlaying.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Loop.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Loop.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.PlayAcrossSlides.get -> PowerSharp.AgentInterface.Operations.Media.SlideCountJson?
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.PlayAcrossSlides.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Rewind.get -> bool?
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Rewind.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.SetMediaPlaybackOperation() -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Start.get -> PowerSharp.AgentInterface.Operations.Media.MediaStartJson?
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Start.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Volume.get -> PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson?
+PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.Volume.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.End.get -> long?
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.End.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.Equals(PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.FadeIn.get -> long?
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.FadeIn.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.FadeOut.get -> long?
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.FadeOut.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.SetMediaTrimOperation() -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.Start.get -> long?
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.Start.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation
+PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.Equals(PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.Image.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson!
+PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.Image.init -> void
+PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.SetPosterFrameOperation() -> void
+PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Media.SlideCountJson
+PowerSharp.AgentInterface.Operations.Media.SlideCountJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Media.SlideCountJson!
+PowerSharp.AgentInterface.Operations.Media.SlideCountJson.Deconstruct(out System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Media.SlideCountJson.Equals(PowerSharp.AgentInterface.Operations.Media.SlideCountJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Media.SlideCountJson.SlideCountJson(System.Text.Json.JsonElement Value) -> void
+PowerSharp.AgentInterface.Operations.Media.SlideCountJson.Value.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Media.SlideCountJson.Value.init -> void
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson!
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.Blob.get -> string?
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.Blob.init -> void
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.DataUri.get -> string?
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.DataUri.init -> void
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.Equals(PowerSharp.AgentInterface.Operations.MediaSourceSpecJson? other) -> bool
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.Link.get -> string?
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.Link.init -> void
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.MediaSourceSpecJson() -> void
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.Path.get -> string?
+PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.Path.init -> void
+PowerSharp.Presentation.CaptionGenerator.get -> PowerSharp.Media.ICaptionGenerator?
+PowerSharp.Presentation.CaptionGenerator.set -> void
+static PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.operator !=(PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation? left, PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.operator ==(PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation? left, PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.operator !=(PowerSharp.AgentInterface.Operations.Media.AddMediaOperation? left, PowerSharp.AgentInterface.Operations.Media.AddMediaOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.AddMediaOperation.operator ==(PowerSharp.AgentInterface.Operations.Media.AddMediaOperation? left, PowerSharp.AgentInterface.Operations.Media.AddMediaOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.operator !=(PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson? left, PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson.operator ==(PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson? left, PowerSharp.AgentInterface.Operations.Media.CaptionSelectorJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.operator !=(PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation? left, PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation.operator ==(PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation? left, PowerSharp.AgentInterface.Operations.Media.GenerateCaptionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.operator !=(PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson? left, PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson.operator ==(PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson? left, PowerSharp.AgentInterface.Operations.Media.MediaBookmarkJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.operator !=(PowerSharp.AgentInterface.Operations.Media.MediaFadeJson? left, PowerSharp.AgentInterface.Operations.Media.MediaFadeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaFadeJson.operator ==(PowerSharp.AgentInterface.Operations.Media.MediaFadeJson? left, PowerSharp.AgentInterface.Operations.Media.MediaFadeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.operator !=(PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson? left, PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson.operator ==(PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson? left, PowerSharp.AgentInterface.Operations.Media.MediaPlaybackJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.operator !=(PowerSharp.AgentInterface.Operations.Media.MediaTrimJson? left, PowerSharp.AgentInterface.Operations.Media.MediaTrimJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaTrimJson.operator ==(PowerSharp.AgentInterface.Operations.Media.MediaTrimJson? left, PowerSharp.AgentInterface.Operations.Media.MediaTrimJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.operator !=(PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson? left, PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson.operator ==(PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson? left, PowerSharp.AgentInterface.Operations.Media.MediaVolumeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.operator !=(PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation? left, PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation.operator ==(PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation? left, PowerSharp.AgentInterface.Operations.Media.RemoveCaptionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.operator !=(PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation? left, PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation.operator ==(PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation? left, PowerSharp.AgentInterface.Operations.Media.ReplaceMediaOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.operator !=(PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation? left, PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation.operator ==(PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation? left, PowerSharp.AgentInterface.Operations.Media.SetMediaBookmarksOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.operator !=(PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation? left, PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation.operator ==(PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation? left, PowerSharp.AgentInterface.Operations.Media.SetMediaPlaybackOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.operator !=(PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation? left, PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation.operator ==(PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation? left, PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.operator !=(PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation? left, PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.operator ==(PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation? left, PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SlideCountJson.operator !=(PowerSharp.AgentInterface.Operations.Media.SlideCountJson? left, PowerSharp.AgentInterface.Operations.Media.SlideCountJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Media.SlideCountJson.operator ==(PowerSharp.AgentInterface.Operations.Media.SlideCountJson? left, PowerSharp.AgentInterface.Operations.Media.SlideCountJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.operator !=(PowerSharp.AgentInterface.Operations.MediaSourceSpecJson? left, PowerSharp.AgentInterface.Operations.MediaSourceSpecJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.MediaSourceSpecJson.operator ==(PowerSharp.AgentInterface.Operations.MediaSourceSpecJson? left, PowerSharp.AgentInterface.Operations.MediaSourceSpecJson? right) -> bool
+PowerSharp.Tables.MergeOptions
+PowerSharp.Tables.MergeOptions.<Clone>$() -> PowerSharp.Tables.MergeOptions!
+PowerSharp.Tables.MergeOptions.AllowSplitting.get -> bool
+PowerSharp.Tables.MergeOptions.AllowSplitting.init -> void
+PowerSharp.Tables.MergeOptions.Equals(PowerSharp.Tables.MergeOptions? other) -> bool
+PowerSharp.Tables.MergeOptions.MergeOptions() -> void
+PowerSharp.Tables.MergeOptions.Text.get -> PowerSharp.Tables.MergeTextMode
+PowerSharp.Tables.MergeOptions.Text.init -> void
+PowerSharp.Tables.MergeTextMode
+PowerSharp.Tables.MergeTextMode.Concatenate = 0 -> PowerSharp.Tables.MergeTextMode
+PowerSharp.Tables.MergeTextMode.KeepOrigin = 1 -> PowerSharp.Tables.MergeTextMode
+PowerSharp.Tables.Table.MergeCells(PowerSharp.Tables.TableRange range, PowerSharp.Tables.MergeOptions? options = null) -> PowerSharp.Tables.TableCell!
+PowerSharp.Tables.Table.SplitCell(int row, int column, int columns, int rows) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableCell!>!
+PowerSharp.Tables.Table.SplitCellAt(int row, int column, PowerSharp.Primitives.Length? offsetX, PowerSharp.Primitives.Length? offsetY) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableCell!>!
+PowerSharp.Tables.Table.UnmergeCells(int row, int column) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableCell!>!
+override PowerSharp.Tables.MergeOptions.Equals(object? obj) -> bool
+override PowerSharp.Tables.MergeOptions.GetHashCode() -> int
+override PowerSharp.Tables.MergeOptions.ToString() -> string!
+static PowerSharp.Tables.MergeOptions.operator !=(PowerSharp.Tables.MergeOptions? left, PowerSharp.Tables.MergeOptions? right) -> bool
+static PowerSharp.Tables.MergeOptions.operator ==(PowerSharp.Tables.MergeOptions? left, PowerSharp.Tables.MergeOptions? right) -> bool

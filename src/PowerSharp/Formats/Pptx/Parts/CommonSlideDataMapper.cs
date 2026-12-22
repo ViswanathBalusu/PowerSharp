@@ -8,6 +8,7 @@ using System.IO;
 using System.Xml;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.PresentationML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
@@ -1043,6 +1044,7 @@ internal static class CommonSlideDataMapper
 
             AlternateContentLayout blocks = _preserver.Complete(Canonical);
             _ = AlternateContentShapeReader.Apply(blocks, _context.Scope, _reader.PartName);
+            _ = MathShapeWrapperReader.ReportUnwrapped(_page.Shapes, _context.Scope, _reader.PartName);
             RegisterHolders();
             return new PagePartLayout(
                 _reader.Mce.PartContext,

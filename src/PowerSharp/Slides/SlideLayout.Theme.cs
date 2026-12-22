@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.SmartArt;
 using PowerSharp.Themes;
 
 namespace PowerSharp;
@@ -26,7 +27,9 @@ public sealed partial class SlideLayout
         {
             // The images of the override are taken into this presentation first, so that a failure leaves the page as it was.
             ThemeRelationshipTargets.AttachOverride(HomePresentation, value);
+            FontScheme? old = _themeOverride?.Fonts;
             _ = SetChild(ref _themeOverride, value);
+            SmartArtThemeFonts.OnReplaced(this, old, value?.Fonts);
         }
     }
 }

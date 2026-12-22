@@ -49,6 +49,26 @@ The JSON that DeckView.ToJson writes: a deterministic description of a presentat
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json","title":"DeckView","description":"The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).","type":"object","properties":{"detail":{"enum":["outline","content","layout","style","full"],"type":"string","description":"The detail level of the view (spec 38 section 5.1)."},"layout":{"type":"string","enum":["available","unavailable"],"description":"Whether a layout provider supplied the layout-derived fields (FR-AIX-213)."},"deck":{"$ref":"#/$defs/deckViewNode"},"version":{"type":"integer","minimum":0,"description":"The presentation version the view shows; pass it back as ifMatchVersion."},"etag":{"type":"string","minLength":1,"description":"The entity tag of the presentation identity and version."}},"required":["detail","layout","deck","version","etag"],"$defs":{"deckViewNode":{"type":"object","description":"A node of a DeckView: the ref of the element it describes, then its fields, whose names the contributors of the detail level define (spec 38 section 5.1).","required":["ref"],"properties":{"ref":{"$ref":"#/$defs/elementRef"}},"additionalProperties":{"$ref":"#/$defs/deckViewValue"}},"deckViewObject":{"type":"object","description":"An object value of a DeckView field; its members are values.","additionalProperties":{"$ref":"#/$defs/deckViewValue"}},"deckViewValue":{"description":"The value of a DeckView field: null, a boolean, a number, a string (a token, document text or a ref), an array of values or an object of values.","anyOf":[{"type":"null"},{"type":"boolean"},{"type":"number"},{"type":"string"},{"type":"array","items":{"$ref":"#/$defs/deckViewValue"}},{"$ref":"#/$defs/deckViewObject"}]},"elementRef":{"type":"string","minLength":1,"description":"The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."}}}
 ```
 
+### operations/addCaptions 1.0
+
+`https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json`
+
+The Media operation addCaptions: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json","title":"addCaptions","description":"The Media operation addCaptions: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"addCaptions","target":"slide:256/shape:2","source":{"path":"intro.vtt"},"format":"vtt","label":"English","language":"en"}],"properties":{"op":{"type":"string","const":"addCaptions","description":"The operation name."},"target":{"type":"string"},"source":{"type":"object","properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"format":{"enum":["vtt","srt"]},"label":{"type":"string"},"language":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","source","format","label"]}
+```
+
+### operations/addMedia 1.0
+
+`https://schemas.powersharp.dev/agent/operations/addMedia/1.0/addMedia.schema.json`
+
+The Media operation addMedia: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addMedia/1.0/addMedia.schema.json","title":"addMedia","description":"The Media operation addMedia: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"addMedia","parent":"slide:256","kind":"video","source":{"path":"intro.mp4"},"bounds":{"x":"10%","y":"10%","width":"80%","height":"80%"}}],"properties":{"op":{"type":"string","const":"addMedia","description":"The operation name."},"parent":{"type":"string"},"kind":{"enum":["audio","video"]},"source":{"type":"object","properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"bounds":{"$ref":"#/$defs/boundsValue"},"poster":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"playback":{"type":["object","null"],"properties":{"start":{"enum":["inClickSequence","automatically","whenClicked",null]},"volume":{"anyOf":[{"$ref":"#/$defs/mediaVolume"},{"type":"null"}]},"loop":{"type":["boolean","null"]},"rewind":{"type":["boolean","null"]},"hideWhenNotPlaying":{"type":["boolean","null"]},"playAcrossSlides":{"anyOf":[{"$ref":"#/$defs/slideCount"},{"type":"null"}]},"fullScreen":{"type":["boolean","null"]}},"additionalProperties":false},"trim":{"type":["object","null"],"properties":{"start":{"type":["integer","null"]},"end":{"type":["integer","null"],"minimum":0,"description":"Milliseconds left out at the end."}},"additionalProperties":false},"fade":{"type":["object","null"],"properties":{"in":{"type":["integer","null"]},"out":{"type":["integer","null"]}},"additionalProperties":false},"name":{"type":["string","null"]},"altText":{"type":["string","null"]},"allowLocalLink":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","parent","kind","source","bounds"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."},"mediaVolume":{"description":"0 to 1, or mute, low, medium or loud.","anyOf":[{"type":"number","minimum":0,"maximum":1},{"enum":["mute","low","medium","loud"]}]},"slideCount":{"description":"The number of slides, or all.","anyOf":[{"type":"integer","minimum":1},{"const":"all"}]}}}
+```
+
 ### operations/addShape 1.0
 
 `https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json`
@@ -119,6 +139,26 @@ The Shapes operation duplicateShape: it changes the presentation and is not idem
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json","title":"duplicateShape","description":"The Shapes operation duplicateShape: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"duplicateShape","target":"slide:256/shape:2","offset":{"dx":"1in","dy":0}}],"properties":{"op":{"type":"string","const":"duplicateShape","description":"The operation name."},"target":{"type":"string"},"toParent":{"type":["string","null"]},"offset":{"type":["object","null"],"properties":{"dx":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"dy":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"zIndex":{"type":["integer","null"],"minimum":0,"description":"The position among the shapes of the parent; 0 is the back and the default is the front."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"],"$defs":{"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
 ```
 
+### operations/generateCaptions 1.0
+
+`https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json`
+
+The Media operation generateCaptions: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json","title":"generateCaptions","description":"The Media operation generateCaptions: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"generateCaptions","target":"slide:256/shape:2","label":"English","language":"en"}],"properties":{"op":{"type":"string","const":"generateCaptions","description":"The operation name."},"target":{"type":"string"},"label":{"type":"string"},"language":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","label"]}
+```
+
+### operations/removeCaptions 1.0
+
+`https://schemas.powersharp.dev/agent/operations/removeCaptions/1.0/removeCaptions.schema.json`
+
+The Media operation removeCaptions: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/removeCaptions/1.0/removeCaptions.schema.json","title":"removeCaptions","description":"The Media operation removeCaptions: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"removeCaptions","target":"slide:256/shape:2","caption":"English"}],"properties":{"op":{"type":"string","const":"removeCaptions","description":"The operation name."},"target":{"type":"string"},"caption":{"$ref":"#/$defs/captionSelector"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","caption"],"$defs":{"captionSelector":{"description":"The index of the track from 0, or its label.","anyOf":[{"type":"integer","minimum":0},{"type":"string"}]}}}
+```
+
 ### operations/removePreservedContent 1.0
 
 `https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json`
@@ -127,6 +167,16 @@ The Deck operation removePreservedContent: destructive.
 
 ```json
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json","title":"removePreservedContent","description":"The Deck operation removePreservedContent: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"removePreservedContent","scope":"deck","kinds":["extension","part"]}],"properties":{"op":{"type":"string","const":"removePreservedContent","description":"The operation name."},"scope":{"$ref":"#/$defs/preservedScope"},"kinds":{"type":"array","items":{"type":"string"},"minItems":1,"description":"extension, element, attribute, alternateContent or part."},"owners":{"type":["array","null"],"items":{"type":"string"},"description":"Namespace URIs or extension URIs; a part is matched by its relationship type."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","scope","kinds"],"$defs":{"preservedScope":{"description":"The string deck, or refs; a ref stands for the node and everything under it.","anyOf":[{"const":"deck"},{"type":"array","minItems":1,"items":{"type":"string"}}]}}}
+```
+
+### operations/replaceMedia 1.0
+
+`https://schemas.powersharp.dev/agent/operations/replaceMedia/1.0/replaceMedia.schema.json`
+
+The Media operation replaceMedia: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/replaceMedia/1.0/replaceMedia.schema.json","title":"replaceMedia","description":"The Media operation replaceMedia: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"replaceMedia","target":"slide:256/shape:2","source":{"path":"intro-2.mp4"}}],"properties":{"op":{"type":"string","const":"replaceMedia","description":"The operation name."},"target":{"type":"string"},"source":{"type":"object","properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"allowLocalLink":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","source"]}
 ```
 
 ### operations/rerouteConnector 1.0
@@ -179,6 +229,46 @@ The Shapes operation setGeometry: idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json","title":"setGeometry","description":"The Shapes operation setGeometry: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setGeometry","target":"slide:256/shape:2","preset":"roundRect","adjustments":{"adj":25000}}],"properties":{"op":{"type":"string","const":"setGeometry","description":"The operation name."},"target":{"type":"string"},"preset":{"type":["string","null"]},"adjustments":{"type":["object","null"],"additionalProperties":{"type":"integer"}},"resetAdjustments":{"type":"boolean"},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
+### operations/setMediaBookmarks 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setMediaBookmarks/1.0/setMediaBookmarks.schema.json`
+
+The Media operation setMediaBookmarks: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setMediaBookmarks/1.0/setMediaBookmarks.schema.json","title":"setMediaBookmarks","description":"The Media operation setMediaBookmarks: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setMediaBookmarks","target":"slide:256/shape:2","bookmarks":[{"name":"Demo","time":12000}]}],"properties":{"op":{"type":"string","const":"setMediaBookmarks","description":"The operation name."},"target":{"type":"string"},"bookmarks":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"time":{"type":"integer"}},"required":["name","time"],"additionalProperties":false}},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","bookmarks"]}
+```
+
+### operations/setMediaPlayback 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json`
+
+The Media operation setMediaPlayback: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json","title":"setMediaPlayback","description":"The Media operation setMediaPlayback: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setMediaPlayback","target":"slide:256/shape:2","start":"automatically","volume":"low"}],"properties":{"op":{"type":"string","const":"setMediaPlayback","description":"The operation name."},"target":{"type":"string"},"start":{"enum":["inClickSequence","automatically","whenClicked",null]},"volume":{"anyOf":[{"$ref":"#/$defs/mediaVolume"},{"type":"null"}]},"loop":{"type":["boolean","null"]},"rewind":{"type":["boolean","null"]},"hideWhenNotPlaying":{"type":["boolean","null"]},"playAcrossSlides":{"anyOf":[{"$ref":"#/$defs/slideCount"},{"type":"null"}]},"fullScreen":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"],"$defs":{"mediaVolume":{"description":"0 to 1, or mute, low, medium or loud.","anyOf":[{"type":"number","minimum":0,"maximum":1},{"enum":["mute","low","medium","loud"]}]},"slideCount":{"description":"The number of slides, or all.","anyOf":[{"type":"integer","minimum":1},{"const":"all"}]}}}
+```
+
+### operations/setMediaTrim 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json`
+
+The Media operation setMediaTrim: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json","title":"setMediaTrim","description":"The Media operation setMediaTrim: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setMediaTrim","target":"slide:256/shape:2","start":1500,"fadeOut":500}],"properties":{"op":{"type":"string","const":"setMediaTrim","description":"The operation name."},"target":{"type":"string"},"start":{"type":["integer","null"],"minimum":0,"description":"Milliseconds."},"end":{"type":["integer","null"],"minimum":0,"description":"Milliseconds left out at the end."},"fadeIn":{"type":["integer","null"],"minimum":0,"description":"Milliseconds."},"fadeOut":{"type":["integer","null"],"minimum":0,"description":"Milliseconds."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/setPosterFrame 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json`
+
+The Media operation setPosterFrame: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json","title":"setPosterFrame","description":"The Media operation setPosterFrame: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setPosterFrame","target":"slide:256/shape:2","image":{"path":"poster.png"}}],"properties":{"op":{"type":"string","const":"setPosterFrame","description":"The operation name."},"target":{"type":"string"},"image":{"type":"object","properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","image"]}
+```
+
 ### operations/setRotation 1.0
 
 `https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json`
@@ -223,6 +313,8 @@ The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writ
 
 The operation named by the `op` member; its schema is the document `operations/{op}`, and `deck-operation` combines them all.
 
+- [addCaptions](https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json): The Media operation addCaptions: it changes the presentation and is not idempotent.
+- [addMedia](https://schemas.powersharp.dev/agent/operations/addMedia/1.0/addMedia.schema.json): The Media operation addMedia: it changes the presentation and is not idempotent.
 - [addShape](https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json): The Shapes operation addShape: it changes the presentation and is not idempotent.
 - [alignShapes](https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json): The Shapes operation alignShapes: idempotent.
 - [applyBrandKit](https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json): The Deck operation applyBrandKit: destructive, idempotent.
@@ -230,12 +322,19 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [deleteElement](https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json): The Shapes operation deleteElement: destructive.
 - [distributeShapes](https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json): The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
 - [duplicateShape](https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json): The Shapes operation duplicateShape: it changes the presentation and is not idempotent.
+- [generateCaptions](https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json): The Media operation generateCaptions: it changes the presentation and is not idempotent.
+- [removeCaptions](https://schemas.powersharp.dev/agent/operations/removeCaptions/1.0/removeCaptions.schema.json): The Media operation removeCaptions: destructive.
 - [removePreservedContent](https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json): The Deck operation removePreservedContent: destructive.
+- [replaceMedia](https://schemas.powersharp.dev/agent/operations/replaceMedia/1.0/replaceMedia.schema.json): The Media operation replaceMedia: destructive.
 - [rerouteConnector](https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json): The Shapes operation rerouteConnector: idempotent.
 - [setBounds](https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json): The Shapes operation setBounds: idempotent.
 - [setCustomGeometry](https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json): The Shapes operation setCustomGeometry: idempotent.
 - [setFlip](https://schemas.powersharp.dev/agent/operations/setFlip/1.0/setFlip.schema.json): The Shapes operation setFlip: it changes the presentation and is not idempotent.
 - [setGeometry](https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json): The Shapes operation setGeometry: idempotent.
+- [setMediaBookmarks](https://schemas.powersharp.dev/agent/operations/setMediaBookmarks/1.0/setMediaBookmarks.schema.json): The Media operation setMediaBookmarks: idempotent.
+- [setMediaPlayback](https://schemas.powersharp.dev/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json): The Media operation setMediaPlayback: idempotent.
+- [setMediaTrim](https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json): The Media operation setMediaTrim: idempotent.
+- [setPosterFrame](https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json): The Media operation setPosterFrame: idempotent.
 - [setRotation](https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json): The Shapes operation setRotation: it changes the presentation and is not idempotent.
 - [setZOrder](https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json): The Shapes operation setZOrder: it changes the presentation and is not idempotent.
 
@@ -1164,6 +1263,7 @@ DryRun { get; init; } -> bool
 IfMatchVersion { get; init; } -> long?
 Lint { get; init; } -> bool
 Progress { get; init; } -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+Resources { get; init; } -> PowerSharp.Primitives.Resources.IResourceResolver?
 ReturnDiff { get; init; } -> bool
 override ToString() -> string
 static Default { get; } -> ApplyOptions
@@ -1375,6 +1475,17 @@ static TryParse(string? text, out LengthJson? value) -> bool
 LengthJsonConverter() -> void
 override Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options) -> LengthJson?
 override Write(System.Text.Json.Utf8JsonWriter writer, LengthJson value, System.Text.Json.JsonSerializerOptions options) -> void
+```
+
+#### MediaSourceSpecJson
+
+```text
+Blob { get; init; } -> string?
+DataUri { get; init; } -> string?
+Link { get; init; } -> string?
+MediaSourceSpecJson() -> void
+Path { get; init; } -> string?
+override ToString() -> string
 ```
 
 #### OpError
@@ -1740,6 +1851,199 @@ override ToString() -> string
 ApplyBrandKitOperation() -> void
 Kit { get; init; } -> System.Text.Json.JsonElement
 Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>?
+override ToString() -> string
+```
+
+### PowerSharp.AgentInterface.Operations.Media
+
+#### AddCaptionsOperation
+
+```text
+AddCaptionsOperation() -> void
+Format { get; init; } -> CaptionFileFormat
+Label { get; init; } -> string
+Language { get; init; } -> string?
+Source { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### AddMediaKind
+
+```text
+Audio = 0 -> AddMediaKind
+Video = 1 -> AddMediaKind
+```
+
+#### AddMediaOperation
+
+```text
+AddMediaOperation() -> void
+AllowLocalLink { get; init; } -> bool?
+AltText { get; init; } -> string?
+Bounds { get; init; } -> PowerSharp.AgentInterface.Operations.BoundsJson
+Fade { get; init; } -> MediaFadeJson?
+Kind { get; init; } -> AddMediaKind
+Name { get; init; } -> string?
+Parent { get; init; } -> string
+Playback { get; init; } -> MediaPlaybackJson?
+Poster { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+Source { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson
+Trim { get; init; } -> MediaTrimJson?
+override ToString() -> string
+```
+
+#### CaptionFileFormat
+
+```text
+Srt = 1 -> CaptionFileFormat
+Vtt = 0 -> CaptionFileFormat
+```
+
+#### CaptionSelectorJson
+
+```text
+CaptionSelectorJson(System.Text.Json.JsonElement Value) -> void
+Value { get; init; } -> System.Text.Json.JsonElement
+override ToString() -> string
+```
+
+#### GenerateCaptionsOperation
+
+```text
+GenerateCaptionsOperation() -> void
+Label { get; init; } -> string
+Language { get; init; } -> string?
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### MediaBookmarkJson
+
+```text
+MediaBookmarkJson() -> void
+Name { get; init; } -> string
+Time { get; init; } -> long
+override ToString() -> string
+```
+
+#### MediaFadeJson
+
+```text
+In { get; init; } -> long?
+MediaFadeJson() -> void
+Out { get; init; } -> long?
+override ToString() -> string
+```
+
+#### MediaPlaybackJson
+
+```text
+FullScreen { get; init; } -> bool?
+HideWhenNotPlaying { get; init; } -> bool?
+Loop { get; init; } -> bool?
+MediaPlaybackJson() -> void
+PlayAcrossSlides { get; init; } -> SlideCountJson?
+Rewind { get; init; } -> bool?
+Start { get; init; } -> MediaStartJson?
+Volume { get; init; } -> MediaVolumeJson?
+override ToString() -> string
+```
+
+#### MediaStartJson
+
+```text
+Automatically = 1 -> MediaStartJson
+InClickSequence = 0 -> MediaStartJson
+WhenClicked = 2 -> MediaStartJson
+```
+
+#### MediaTrimJson
+
+```text
+End { get; init; } -> long?
+MediaTrimJson() -> void
+Start { get; init; } -> long?
+override ToString() -> string
+```
+
+#### MediaVolumeJson
+
+```text
+MediaVolumeJson(System.Text.Json.JsonElement Value) -> void
+Value { get; init; } -> System.Text.Json.JsonElement
+override ToString() -> string
+```
+
+#### RemoveCaptionsOperation
+
+```text
+Caption { get; init; } -> CaptionSelectorJson
+RemoveCaptionsOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### ReplaceMediaOperation
+
+```text
+AllowLocalLink { get; init; } -> bool?
+ReplaceMediaOperation() -> void
+Source { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetMediaBookmarksOperation
+
+```text
+Bookmarks { get; init; } -> System.Collections.Generic.IReadOnlyList<MediaBookmarkJson>
+SetMediaBookmarksOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetMediaPlaybackOperation
+
+```text
+FullScreen { get; init; } -> bool?
+HideWhenNotPlaying { get; init; } -> bool?
+Loop { get; init; } -> bool?
+PlayAcrossSlides { get; init; } -> SlideCountJson?
+Rewind { get; init; } -> bool?
+SetMediaPlaybackOperation() -> void
+Start { get; init; } -> MediaStartJson?
+Target { get; init; } -> string
+Volume { get; init; } -> MediaVolumeJson?
+override ToString() -> string
+```
+
+#### SetMediaTrimOperation
+
+```text
+End { get; init; } -> long?
+FadeIn { get; init; } -> long?
+FadeOut { get; init; } -> long?
+SetMediaTrimOperation() -> void
+Start { get; init; } -> long?
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetPosterFrameOperation
+
+```text
+Image { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson
+SetPosterFrameOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SlideCountJson
+
+```text
+SlideCountJson(System.Text.Json.JsonElement Value) -> void
+Value { get; init; } -> System.Text.Json.JsonElement
 override ToString() -> string
 ```
 

@@ -906,10 +906,9 @@ internal sealed class LatexWriter
             CheckSize(row);
             int start = _out.Length;
 
-            // "[" right after \begin{…} would be read as the position.
-            if (r == 0 && row.Nodes is [MathRun { Text: ['[', ..] }, ..])
+            if (r == 0)
             {
-                _out.Append("{}");
+                _out.NoBracketNext();
             }
 
             foreach (MathNode node in row.Nodes)

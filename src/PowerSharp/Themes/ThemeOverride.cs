@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.Themes;
 
@@ -75,7 +76,7 @@ public sealed class ThemeOverride : ModelNode
     public FontScheme? Fonts
     {
         get => _fonts;
-        set => _ = SetChild(ref _fonts, value);
+        set => SetFonts(value);
     }
 
     /// <summary>
@@ -139,7 +140,7 @@ public sealed class ThemeOverride : ModelNode
 
         if (fonts is not null)
         {
-            _ = SetChild(ref _fonts, fonts);
+            SetFonts(fonts);
         }
 
         if (formats is not null)
@@ -158,7 +159,14 @@ public sealed class ThemeOverride : ModelNode
 
         using var batch = ChangeBatch.Begin(this);
         _ = SetChild(ref _colors, null);
-        _ = SetChild(ref _fonts, null);
+        SetFonts(null);
         _ = SetChild(ref _formats, null);
+    }
+
+    private void SetFonts(FontScheme? value)
+    {
+        FontScheme? old = _fonts;
+        _ = SetChild(ref _fonts, value);
+        SmartArtThemeFonts.OnReplaced(this, old, value);
     }
 }

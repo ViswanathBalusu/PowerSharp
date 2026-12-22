@@ -240,7 +240,7 @@ internal sealed class TablePreservation
 /// <c>a:tblPr</c>, <c>a:tblGrid</c>, fill or effect choice, text body or cell format is kept verbatim in the same places.
 /// </para>
 /// <para>
-/// <b>Limits.</b> <c>MaxTableCells</c> of <see cref="ResourceLimits"/> bounds the columns times the rows and is checked before each column and each row is made; a table without columns
+/// <b>Limits.</b> <c>MaxTableRows</c>, <c>MaxTableColumns</c> and <c>MaxTableCells</c> of <see cref="ResourceLimits"/> bound the grid and are checked before each column and each row is made; a table without columns
 /// or rows counts as if it had one, so the limit bounds the rows and the columns alone too. The load fails with the limit failure of chapter 05 (PS0511). The elements kept verbatim
 /// count against the limit of preserved content.
 /// </para>
@@ -982,6 +982,8 @@ internal sealed class TableReader
         // Called before a column or row is made: the cells of the table with it, where no columns or no rows count as one.
         private void CheckCells(long columns, long rows)
         {
+            _ = _context.Scope.Budget.Check(LimitIds.MaxTableRows, rows, _reader.CurrentLocation());
+            _ = _context.Scope.Budget.Check(LimitIds.MaxTableColumns, columns, _reader.CurrentLocation());
             _ = _context.Scope.Budget.Check(LimitIds.MaxTableCells, Math.Max(columns, 1) * Math.Max(rows, 1), _reader.CurrentLocation());
         }
     }

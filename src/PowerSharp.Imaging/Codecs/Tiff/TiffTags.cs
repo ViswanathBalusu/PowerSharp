@@ -25,6 +25,7 @@ internal static class TiffTags
     internal const int T6Options = 293;
     internal const int ResolutionUnit = 296;
     internal const int PageNumber = 297;
+    internal const int Software = 305;
     internal const int Predictor = 317;
     internal const int ColorMap = 320;
     internal const int TileWidth = 322;

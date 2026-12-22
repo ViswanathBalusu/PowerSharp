@@ -217,11 +217,11 @@ public sealed class IslandBoundsTests
 
         var island = IslandBounds.ForCommand(list, 0, false, 72f, Limit);
 
-        // The glow grows the content on every side by 1.25 times its radius.
-        AssertRect(new RectangleF(37.6f, 17.6f, 45f, 35f), island.ConfinedBounds, 1e-3f);
-        Assert.AreEqual(37L, island.PixelX);
-        Assert.AreEqual(17L, island.PixelY);
-        Assert.AreEqual(new Size2I(46, 36), island.PixelSize);
+        // The glow grows the content on every side by its radius.
+        AssertRect(new RectangleF(40.1f, 20.1f, 40f, 30f), island.ConfinedBounds, 1e-3f);
+        Assert.AreEqual(40L, island.PixelX);
+        Assert.AreEqual(20L, island.PixelY);
+        Assert.AreEqual(new Size2I(41, 31), island.PixelSize);
     }
 
     [TestMethod]
@@ -548,7 +548,7 @@ public sealed class IslandBoundsTests
         Assert.AreEqual(4, glow.CommandIndex);
         Assert.AreEqual(0, glow.Backdrop.Length);
         Assert.AreEqual(IslandBackground.Transparent, glow.Background);
-        AssertRect(new RectangleF(27.5f, 27.5f, 25f, 25f), glow.ConfinedBounds, 1e-3f);
+        AssertRect(new RectangleF(28f, 28f, 24f, 24f), glow.ConfinedBounds, 1e-3f);
     }
 
     [TestMethod]

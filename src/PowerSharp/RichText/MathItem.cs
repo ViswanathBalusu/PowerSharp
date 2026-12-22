@@ -21,11 +21,11 @@ namespace PowerSharp.Equations;
 /// <see cref="InlineItem"/> of <c>PowerSharp.RichText</c> (docs/api/namespaces.md C5).
 /// </para>
 /// <para>
-/// The item contributes U+FFFC to agent text (FR-TXT-012, spec 11 section 6.5) until the LaTeX conversion defines its agent text
-/// (FR-MTH-011). Only format readers create math items for now. An item that a reader created from the XML of an <c>a14:m</c>
+/// The agent text of the item is its canonical LaTeX, between <c>$</c> for inline math and <c>$$</c> for display math (FR-MTH-011);
+/// an equation whose LaTeX is empty contributes one U+FFFC. An item that a reader created from the XML of an <c>a14:m</c>
 /// element keeps that XML verbatim for the writer and holds the content that the OMML reader of S19.02 read from it, or an empty zone
-/// when it was created without the reader; <see cref="SetContent(MathContent)"/> drops the verbatim XML, because the content is then
-/// authoritative.
+/// when it was created without the reader. Any change of the content, by <see cref="SetContent(MathContent)"/> or in place, ends the use of the
+/// verbatim XML, because the content is then authoritative; undoing the change brings it back.
 /// </para>
 /// </remarks>
 public sealed partial class MathItem : InlineItem
@@ -35,6 +35,9 @@ public sealed partial class MathItem : InlineItem
 
     /// <summary>The local name of the <c>a14:m</c> element.</summary>
     internal const string ElementName = "m";
+
+    // The element as read, until an edit of the content; the undo of the edit restores it.
+    private PreservedPayload? _xml;
 
     private MathContent? _content;
 
@@ -73,7 +76,7 @@ public sealed partial class MathItem : InlineItem
                 nameof(xml));
         }
 
-        Xml = xml;
+        _xml = xml;
         _content = Adopt(content);
     }
 
@@ -92,11 +95,11 @@ public sealed partial class MathItem : InlineItem
     /// <summary>Gets a value indicating whether the item is display math (<see cref="Content"/> is a <see cref="MathParagraph"/>).</summary>
     public bool IsDisplay => _content is MathParagraph;
 
-    /// <summary>Gets 1: until the math model of chapter 19 defines agent text, an equation contributes U+FFFC to it (FR-TXT-012).</summary>
-    public override int AgentLength => 1;
+    /// <summary>Gets the length of the agent text of the equation, its LaTeX with the <c>$</c> delimiters (FR-MTH-011).</summary>
+    public override int AgentLength => MathAgentText.Of(this).Length;
 
-    /// <summary>Gets the <c>a14:m</c> element exactly as read, for the writer, or <see langword="null"/> for an item that was built or whose content was set.</summary>
-    internal PreservedPayload? Xml { get; private set; }
+    /// <summary>Gets the <c>a14:m</c> element exactly as read, for the writer, or <see langword="null"/> for an item that was built or whose content was edited since the read.</summary>
+    internal PreservedPayload? Xml => _xml;
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "MathItem";
@@ -118,8 +121,26 @@ public sealed partial class MathItem : InlineItem
 
         content.ThrowIfCannotAttachTo(this);
         TextBody.MarkLayoutDirty(this);
-        Xml = null;
+        MarkContentEdited();
         _ = SetChild(ref _content, content);
+    }
+
+    /// <summary>
+    /// Records that the content no longer is what <see cref="Xml"/> says, before a change of the content or of anything inside it (SR-MTH-008): the writer then writes the
+    /// item from the model. Called by <see cref="TextBody.MarkLayoutDirty(ModelNode)"/>, which every change of the text model passes.
+    /// </summary>
+    internal void MarkContentEdited()
+    {
+        // The undo of an edit brings the state back with the records of the edit.
+        object? root = RootOwner;
+        PresentationVersion? stamp = root is Presentation presentation ? presentation.VersionStamp : root as PresentationVersion;
+        if (_xml is null || stamp is { IsReplaying: true })
+        {
+            return;
+        }
+
+        ModelProperty.WillSet(this, ref _xml);
+        _xml = null;
     }
 
     /// <summary>Creates a detached item that holds <paramref name="content"/>. For readers and the builders of chapter 19.</summary>
@@ -136,6 +157,6 @@ public sealed partial class MathItem : InlineItem
     internal override void AppendAgentText(StringBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        builder.Append(TextValidation.ObjectReplacement);
+        builder.Append(MathAgentText.Of(this));
     }
 }

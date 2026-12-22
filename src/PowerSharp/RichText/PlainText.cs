@@ -21,8 +21,7 @@ public sealed partial class TextBody
     /// <returns>The plain text.</returns>
     /// <exception cref="ArgumentException">An option has an invalid value.</exception>
     /// <exception cref="InvalidOperationException">
-    /// The body has a field and <see cref="PlainTextOptions.Fields"/> is <see cref="FieldTextMode.Evaluated"/>, or math and
-    /// <see cref="PlainTextOptions.Math"/> is <see cref="MathTextMode.Latex"/>; neither is available yet.
+    /// The body has a field and <see cref="PlainTextOptions.Fields"/> is <see cref="FieldTextMode.Evaluated"/>, which is not available yet.
     /// </exception>
     public string GetPlainText(PlainTextOptions? options = null)
     {

@@ -45,10 +45,6 @@ public enum MathAccessibleTextForm
 /// agent text of an item, which wraps the LaTeX in <c>$</c> or <c>$$</c> (FR-MTH-011), is a separate projection. The result depends
 /// only on the content; no culture is consulted.
 /// </para>
-/// <para>
-/// The LaTeX form comes from the LaTeX writer of T19.07.01. Until that writer exists, asking for it throws
-/// <see cref="InvalidOperationException"/>; the UnicodeMath form and <see cref="MathTextMode.None"/> are complete.
-/// </para>
 /// </remarks>
 public static class MathPlainText
 {
@@ -67,7 +63,6 @@ public static class MathPlainText
     /// <returns>The text; empty for <see cref="MathTextMode.None"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="mode"/> is not a defined value.</exception>
-    /// <exception cref="InvalidOperationException"><paramref name="mode"/> is <see cref="MathTextMode.Latex"/> and the LaTeX writer of T19.07.01 is not yet available.</exception>
     public static string GetPlainText(MathContent content, MathTextMode mode)
     {
         return GetPlainText(content, mode, WriteLatex);
@@ -77,7 +72,6 @@ public static class MathPlainText
     /// <param name="content">The math of one item.</param>
     /// <returns>The LaTeX text.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">The LaTeX writer of T19.07.01 is not yet available.</exception>
     public static string GetAccessibleText(MathContent content)
     {
         return GetAccessibleText(content, MathAccessibleTextForm.Latex);
@@ -89,7 +83,6 @@ public static class MathPlainText
     /// <returns>The text.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="form"/> is not a defined value.</exception>
-    /// <exception cref="InvalidOperationException"><paramref name="form"/> is <see cref="MathAccessibleTextForm.Latex"/> and the LaTeX writer of T19.07.01 is not yet available.</exception>
     public static string GetAccessibleText(MathContent content, MathAccessibleTextForm form)
     {
         return GetAccessibleText(content, form, WriteLatex);
@@ -130,9 +123,8 @@ public static class MathPlainText
         };
     }
 
-    // T19.07.01 replaces the body with the call of its LaTeX writer.
     private static string WriteLatex(MathContent content)
     {
-        throw new InvalidOperationException("The LaTeX form of math needs the LaTeX writer of T19.07.01, which is not available yet.");
+        return LatexWriter.Write(content);
     }
 }

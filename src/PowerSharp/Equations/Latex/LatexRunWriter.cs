@@ -14,6 +14,7 @@ internal sealed class LatexOutput
     private readonly StringBuilder _text = new();
     private bool _afterWord;
     private bool _afterRowBreak;
+    private bool _noBracket;
 
     public int Length => _text.Length;
 
@@ -21,6 +22,7 @@ internal sealed class LatexOutput
     public void Command(ReadOnlySpan<char> name)
     {
         _text.Append('\\').Append(name);
+        _noBracket = false;
         _afterWord = char.IsAsciiLetter(name[^1]);
         _afterRowBreak = false;
     }
@@ -29,8 +31,15 @@ internal sealed class LatexOutput
     public void RowBreak()
     {
         _text.Append(@"\\");
+        _noBracket = false;
         _afterWord = false;
         _afterRowBreak = true;
+    }
+
+    /// <summary>Says that a "[" must not come next.</summary>
+    public void NoBracketNext()
+    {
+        _noBracket = true;
     }
 
     public void Append(ReadOnlySpan<char> text)
@@ -45,6 +54,13 @@ internal sealed class LatexOutput
             _text.Append(' ');
         }
 
+        if (_noBracket && text[0] == '[')
+        {
+            // "[" here would be read as the position of the environment.
+            _text.Append("{}");
+        }
+
+        _noBracket = false;
         _text.Append(text);
         _afterWord = false;
         _afterRowBreak = false;

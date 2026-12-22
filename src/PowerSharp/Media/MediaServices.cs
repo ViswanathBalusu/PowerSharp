@@ -12,4 +12,10 @@ public sealed partial class Presentation
     /// (FR-MED-041). It is not saved.
     /// </summary>
     public IMediaTimingService? MediaTimingService { get; set; }
+
+    /// <summary>
+    /// Gets or sets what writes captions for the operation <c>generateCaptions</c>, or <see langword="null"/>: the operation then fails with PSA1512. The library has no generator of its own. It is not
+    /// saved.
+    /// </summary>
+    public ICaptionGenerator? CaptionGenerator { get; set; }
 }

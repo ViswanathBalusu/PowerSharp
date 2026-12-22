@@ -6,6 +6,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Reflection;
 using System.Text;
 using System.Threading;
 using PowerSharp.Imaging.Diagnostics;
@@ -21,6 +22,9 @@ namespace PowerSharp.Imaging.Codecs.Tiff;
 /// </summary>
 internal sealed class TiffPage
 {
+    // The name and the stable part of the package version: what follows a plus sign names the build, which must not change the bytes.
+    private static readonly byte[] s_software = Software();
+
     private readonly bool _bigEndian;
     private readonly SortedList<int, Entry> _entries = [];
     private readonly List<byte[]> _strips = [];
@@ -36,6 +40,9 @@ internal sealed class TiffPage
     /// <summary>Where the value of the PageNumber entry is, from the start of the page.</summary>
     internal int PageNumberOffset => 2 + (12 * _entries.IndexOfKey(TiffTags.PageNumber)) + 8;
 
+    /// <summary>Where the value of the NewSubfileType entry is, from the start of the page.</summary>
+    internal int SubfileTypeOffset => 2 + (12 * _entries.IndexOfKey(TiffTags.NewSubfileType)) + 8;
+
     /// <summary>Compresses an image into a page.</summary>
     /// <param name="image">The image.</param>
     /// <param name="options">The options.</param>
@@ -48,12 +55,18 @@ internal sealed class TiffPage
         int compression = CompressionNumber(options.Compression);
         PixelFormat format = image.PixelFormat;
         bool bilevel = format == PixelFormat.Indexed1;
+        bool palette = format is PixelFormat.Indexed4 or PixelFormat.Indexed8;
         if (compression is TiffTags.CompressionCcittRle or TiffTags.CompressionGroup3 or TiffTags.CompressionGroup4 && !bilevel)
         {
             throw new ArgumentException("A CCITT compression needs a 1-bit image; the pixel format is " + format + ".", nameof(image));
         }
 
-        if (!bilevel)
+        if (palette && options.Palette.IsEmpty)
+        {
+            throw new ArgumentException("An image of the pixel format " + format + " needs TiffEncoderOptions.Palette.", nameof(options));
+        }
+
+        if (!bilevel && !palette)
         {
             CodecSupport.RequireEncodable(image, "TIFF");
         }
@@ -62,6 +75,8 @@ internal sealed class TiffPage
         (PixelFormat stored, int photometric, int samples, int bits, bool alpha) = format switch
         {
             PixelFormat.Indexed1 => (format, compression is TiffTags.CompressionCcittRle or TiffTags.CompressionGroup3 or TiffTags.CompressionGroup4 ? 0 : 1, 1, 1, false),
+            PixelFormat.Indexed4 => (format, 3, 1, 4, false),
+            PixelFormat.Indexed8 => (format, 3, 1, 8, false),
             PixelFormat.Gray8 => (format, 1, 1, 8, false),
             PixelFormat.Gray16 => (format, 1, 1, 16, false),
             PixelFormat.GrayAlpha16 => (format, 1, 2, 8, true),
@@ -75,14 +90,16 @@ internal sealed class TiffPage
         var page = new TiffPage(bigEndian);
         int width = image.Width;
         int height = image.Height;
-        int rowBytes = bilevel ? (width + 7) / 8 : checked(width * samples * (bits / 8));
+        int rowBytes = checked((int)((((long)width * samples * bits) + 7) / 8));
         int rowsPerStrip = Math.Clamp(options.StripTargetBytes / rowBytes, 1, height);
-        bool predictor = options.HorizontalPredictor && compression == TiffTags.CompressionLzw && bits >= 8;
+        bool predictor = options.HorizontalPredictor
+            && ((compression == TiffTags.CompressionLzw && bits >= 8) || (compression == TiffTags.CompressionDeflate && bits == 8));
         page.Compress(image, stored, compression, rowBytes, rowsPerStrip, samples, bits, predictor, cancellationToken);
 
+        // 0 for a file of one page; TiffWriter writes 2 and sets the first page back to 0 when it stays the only one.
+        page.Longs(TiffTags.NewSubfileType, pageNumber >= 0 ? 2u : 0u);
         if (pageNumber >= 0)
         {
-            page.Longs(TiffTags.NewSubfileType, 2);
             page.Shorts(TiffTags.PageNumber, (ushort)pageNumber, 0);
         }
 
@@ -108,6 +125,12 @@ internal sealed class TiffPage
         page.Rational(TiffTags.YResolution, y);
         page.Shorts(TiffTags.PlanarConfiguration, 1);
         page.Shorts(TiffTags.ResolutionUnit, 2);
+        page.Add(TiffTags.Software, TiffTags.TypeAscii, s_software.Length, s_software);
+        if (palette)
+        {
+            page.ColourMap(options.Palette.Span, 1 << bits);
+        }
+
         if (pageName is not null)
         {
             byte[] name = Encoding.UTF8.GetBytes(pageName + "\0");
@@ -139,7 +162,7 @@ internal sealed class TiffPage
         }
 
         IccColorSpace space = photometric switch { 2 => IccColorSpace.Rgb, 5 => IccColorSpace.Cmyk, _ => IccColorSpace.Gray };
-        if (!bilevel && image.Profile is { } profile && profile.ColorSpace == space)
+        if (!bilevel && !palette && image.Profile is { } profile && profile.ColorSpace == space)
         {
             byte[] data = profile.Data.ToArray();
             page.Add(TiffTags.IccProfile, TiffTags.TypeUndefined, data.Length, data);
@@ -310,9 +333,10 @@ internal sealed class TiffPage
                         PixelConverter.ConvertRow(image.GetRowSpan(first + y), image.PixelFormat, row, stored, image.Width);
                     }
 
-                    if (bits == 1 && (image.Width & 7) != 0)
+                    int used = (int)(((long)image.Width * bits) & 7);
+                    if (bits < 8 && used != 0)
                     {
-                        row[^1] &= (byte)(0xFF << (8 - (image.Width & 7)));
+                        row[^1] &= (byte)(0xFF << (8 - used));
                     }
                     else if (bits == 16)
                     {
@@ -375,6 +399,29 @@ internal sealed class TiffPage
 
             Put16(row[(i * 2)..], value);
         }
+    }
+
+    private static byte[] Software()
+    {
+        string? version = typeof(TiffPage).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        int build = version?.IndexOf('+', StringComparison.Ordinal) ?? -1;
+        string stable = build < 0 ? version ?? string.Empty : version![..build];
+        return Encoding.ASCII.GetBytes((stable.Length == 0 ? "PowerSharp" : "PowerSharp " + stable) + "\0");
+    }
+
+    // TIFF 6.0 section 5: all reds, then all greens, then all blues, each of 16 bits; entries the palette lacks are black.
+    private void ColourMap(ReadOnlySpan<byte> palette, int entries)
+    {
+        ushort[] map = new ushort[entries * 3];
+        for (int i = 0; i < Math.Min(entries, palette.Length / 4); i++)
+        {
+            for (int c = 0; c < 3; c++)
+            {
+                map[(c * entries) + i] = (ushort)(palette[(i * 4) + c] * 257);
+            }
+        }
+
+        Shorts(TiffTags.ColorMap, map);
     }
 
     private void Add(int tag, int type, int count, byte[] value)

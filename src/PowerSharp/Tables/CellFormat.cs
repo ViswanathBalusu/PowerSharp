@@ -192,31 +192,35 @@ public sealed partial class CellFormat : ModelNode
     /// Gets or sets the declared left border (<c>a:lnL</c>), or <see langword="null"/> to inherit it from the table style. A line without a fill means
     /// "explicitly no border" (FR-TBL-044).
     /// </summary>
+    /// <remarks>
+    /// Setting one of the four side borders of a cell in a table writes both sides of the shared edge, as PowerPoint does, because only the border of the
+    /// upper or left cell is drawn. On the origin of a merged area it sets the whole side of the area. Reading a file never changes its borders.
+    /// </remarks>
     public LineProperties? BorderLeft
     {
         get => _borderLeft;
-        set => ModelProperty.Set(this, ref _borderLeft, value);
+        set => SetSharedBorder(Effective.CellEdge.Left, value);
     }
 
     /// <summary>Gets or sets the declared right border (<c>a:lnR</c>); see <see cref="BorderLeft"/>.</summary>
     public LineProperties? BorderRight
     {
         get => _borderRight;
-        set => ModelProperty.Set(this, ref _borderRight, value);
+        set => SetSharedBorder(Effective.CellEdge.Right, value);
     }
 
     /// <summary>Gets or sets the declared top border (<c>a:lnT</c>); see <see cref="BorderLeft"/>.</summary>
     public LineProperties? BorderTop
     {
         get => _borderTop;
-        set => ModelProperty.Set(this, ref _borderTop, value);
+        set => SetSharedBorder(Effective.CellEdge.Top, value);
     }
 
     /// <summary>Gets or sets the declared bottom border (<c>a:lnB</c>); see <see cref="BorderLeft"/>.</summary>
     public LineProperties? BorderBottom
     {
         get => _borderBottom;
-        set => ModelProperty.Set(this, ref _borderBottom, value);
+        set => SetSharedBorder(Effective.CellEdge.Bottom, value);
     }
 
     /// <summary>Gets or sets the declared diagonal border from the top-left to the bottom-right corner (<c>a:lnTlToBr</c>); see <see cref="BorderLeft"/>.</summary>

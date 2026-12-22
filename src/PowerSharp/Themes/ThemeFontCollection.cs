@@ -6,6 +6,7 @@ using System.Collections.ObjectModel;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.Themes;
 
@@ -204,6 +205,12 @@ public sealed class ThemeFontCollection : ModelNode
         copy._scripts.AddRange(_scripts);
         ThemeCloning.CopyPreserved(this, copy);
         return copy;
+    }
+
+    // Every edit of the fonts comes here; a reader builds collections that belong to no page yet.
+    internal override void BeforeChangeRecorded()
+    {
+        SmartArtThemeFonts.OnChanged(this);
     }
 
     private void SetFont(ref ThemeFont field, ThemeFont value)

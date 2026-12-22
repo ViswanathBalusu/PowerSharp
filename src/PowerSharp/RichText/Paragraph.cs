@@ -187,6 +187,15 @@ public sealed partial class Paragraph : ModelNode
     /// paragraph <see cref="TextBody.InsertParagraph(int, string?, FormatSource)"/> creates from a neighbour (FR-TXT-240).
     /// </summary>
     /// <returns>The new paragraph. It has no inline items and no preserved content.</returns>
+    /// <summary>Makes an empty paragraph without paragraph properties whose end has the formatting of this one's (spec 13 section 6.6).</summary>
+    internal Paragraph CreateEmptyWithSameEnd()
+    {
+        var paragraph = new Paragraph();
+        paragraph.EndProperties.Detach();
+        paragraph._endProperties = paragraph.Adopt(EndProperties.Clone(null));
+        return paragraph;
+    }
+
     internal Paragraph CreateEmptyWithSameFormatting()
     {
         var paragraph = new Paragraph();

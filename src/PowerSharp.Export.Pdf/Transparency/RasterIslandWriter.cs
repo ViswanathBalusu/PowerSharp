@@ -160,7 +160,7 @@ internal sealed class RasterIslandWriter
     public int PageIndex { get; set; }
 
     /// <summary>Gets or sets the writer of the pictures of the document, which every emitter that is given this writer uses.</summary>
-    public MaterializedImageWriter? Images { get; set; }
+    public Images.PdfPictureWriter? Images { get; set; }
 
     /// <summary>Gets the pixels of the islands drawn so far.</summary>
     public long PixelCount { get; private set; }
@@ -514,7 +514,7 @@ internal sealed class RasterIslandWriter
     }
 
     // Premultiplied RGBA to straight RGB and alpha: c' = round(c × 255 / a), 0 where a is 0. Returns the smallest and largest alpha.
-    private static (byte Minimum, byte Maximum) Unpremultiply(ReadOnlySpan<byte> pixels, int width, int height, int stride, Span<byte> color, Span<byte> alpha)
+    internal static (byte Minimum, byte Maximum) Unpremultiply(ReadOnlySpan<byte> pixels, int width, int height, int stride, Span<byte> color, Span<byte> alpha)
     {
         byte minimum = byte.MaxValue;
         byte maximum = 0;

@@ -18,6 +18,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Values;
 using PowerSharp.RichText;
 using PowerSharp.Tables;
+using PowerSharp.Tables.Effective;
 
 namespace PowerSharp.Formats.Pptx.Tables;
 
@@ -733,21 +734,22 @@ internal static class CellPropertiesMapping
         };
     }
 
+    // As the file declares it: the public setters also write the other side of a shared edge, which reading must not do.
     private static void SetBorder(CellFormat format, int index, LineProperties line)
     {
         switch (index)
         {
             case 0:
-                format.BorderLeft = line;
+                format.SetDeclaredBorder(CellEdge.Left, line);
                 break;
             case 1:
-                format.BorderRight = line;
+                format.SetDeclaredBorder(CellEdge.Right, line);
                 break;
             case 2:
-                format.BorderTop = line;
+                format.SetDeclaredBorder(CellEdge.Top, line);
                 break;
             case 3:
-                format.BorderBottom = line;
+                format.SetDeclaredBorder(CellEdge.Bottom, line);
                 break;
             case 4:
                 format.BorderDiagonalDown = line;

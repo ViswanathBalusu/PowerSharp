@@ -54,7 +54,7 @@ public sealed class EffectBoundsTests
         yield return ["reflection", new EffectList(Reflection: Mirror(distance: 5)), 50f, 50f, 150f, 155f];
 
         // The glow reaches 8 to all sides, the shadow 30 to the right.
-        yield return ["glow and shadow", new EffectList(Glow: new Glow(s_color, Length.FromPoints(8)), OuterShadow: Shadow(distance: 30, blur: 0)), 40f, 40f, 180f, 110f];
+        yield return ["glow and shadow", new EffectList(Glow: new Glow(s_color, Length.FromPoints(8)), OuterShadow: Shadow(distance: 30, blur: 0)), 42f, 42f, 180f, 108f];
     }
 
     /// <summary>Half of the line lies outside of the shape and belongs to the content.</summary>

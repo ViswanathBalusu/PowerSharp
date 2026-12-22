@@ -24,7 +24,7 @@ public sealed partial class Table
         CheckRange(first, count, Rows.Count);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Rows.Count);
-        CheckCellLimit((long)Rows.Count + count, Columns.Count);
+        CheckTableSize((long)Rows.Count + count, Columns.Count);
         var map = MergeMap.Build(this);
         var grown = new List<TableRange>();
         foreach (TableRange area in map.Areas)
@@ -95,7 +95,7 @@ public sealed partial class Table
         CheckRange(first, count, Columns.Count);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Columns.Count);
-        CheckCellLimit(Rows.Count, (long)Columns.Count + count);
+        CheckTableSize(Rows.Count, (long)Columns.Count + count);
         var map = MergeMap.Build(this);
         var grown = new List<TableRange>();
         foreach (TableRange area in map.Areas)

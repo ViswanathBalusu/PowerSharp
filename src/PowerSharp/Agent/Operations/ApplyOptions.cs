@@ -55,6 +55,11 @@ public sealed record ApplyOptions(
     /// </summary>
     public IProgress<ProgressInfo>? Progress { get; init; }
 
+    /// <summary>
+    /// Gets what reads the paths that operations name, such as the source of <c>addMedia</c>, or <see langword="null"/>, which fails those operations. The library opens no file by itself.
+    /// </summary>
+    public PowerSharp.Primitives.Resources.IResourceResolver? Resources { get; init; }
+
     /// <summary>Gets the clock of the progress throttle, for tests; <see langword="null"/> means the system clock.</summary>
     internal TimeProvider? TimeProvider { get; init; }
 }

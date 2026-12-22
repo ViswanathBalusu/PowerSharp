@@ -51,6 +51,7 @@ internal sealed class FormXObjectRegistry
     private readonly PdfStreamFilter _filter;
     private readonly SubListUseCounter _counter;
     private readonly Func<DisplayList, SubListId, object>? _identify;
+    private readonly System.Collections.Generic.Dictionary<object, int> _pictures = [];
     private int _clampedValues;
 
     /// <summary>Creates a registry.</summary>
@@ -146,16 +147,31 @@ internal sealed class FormXObjectRegistry
     /// <param name="resources">The resources of the page or Form XObject that draws the sub-list.</param>
     /// <param name="ct">Checked between the commands of the Form XObject.</param>
     /// <param name="name">Receives the resource name for <c>Do</c>, such as <c>X1</c>, or <see langword="null"/> when the sub-list is to be inlined.</param>
+    /// <param name="always">Whether the sub-list is a Form XObject even when the document draws it once.</param>
     /// <returns><see langword="true"/> when the sub-list is a Form XObject and <paramref name="name"/> names it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">Another object is open, or the sub-lists draw each other in a cycle.</exception>
     /// <exception cref="NotSupportedException">The sub-list uses a construct whose writer belongs to a later story (see <see cref="PdfPageEmitter"/>).</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
-    public bool TryUse(DisplayList page, SubListId id, int depth, PdfResourceScope resources, CancellationToken ct, out string? name)
+    public bool TryUse(DisplayList page, SubListId id, int depth, PdfResourceScope resources, CancellationToken ct, out string? name, bool always = false)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(resources);
         name = null;
+        if (always)
+        {
+            // FR-PDF-155: the content of a vector picture is a Form XObject even when the document draws it once.
+            object key = KeyOf(page, id);
+            if (!_pictures.TryGetValue(key, out int form))
+            {
+                form = WriteForm(page, id, depth, ct);
+                _pictures.Add(key, form);
+            }
+
+            name = resources.Use(PdfResourceKind.Form, form);
+            return true;
+        }
+
         SubListEntry? entry = _counter.Find(page, id);
         if (entry is null || !_counter.Evaluate(entry).IsShared)
         {

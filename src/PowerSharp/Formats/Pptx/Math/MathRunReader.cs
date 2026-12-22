@@ -97,7 +97,7 @@ internal static class MathRunReader
             {
                 if (current.Claim(ref hasDrawingProperties))
                 {
-                    _ = RunPropertiesReader.Read(current.Context, reader, run.GetOrCreateDrawingProperties(), current.Host);
+                    current.ReadRunProperties(run.GetOrCreateDrawingProperties());
                 }
 
                 gap = Math.Max(gap, TextChild);

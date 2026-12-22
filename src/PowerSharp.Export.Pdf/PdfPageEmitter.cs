@@ -7,6 +7,7 @@ using System.Numerics;
 using System.Text;
 using System.Threading;
 using PowerSharp.Export.Pdf.Content;
+using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Shading;
 using PowerSharp.Export.Pdf.Transparency;
@@ -44,14 +45,15 @@ namespace PowerSharp.Export.Pdf;
 /// <para>
 /// A construct whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so the output is never
 /// silently different from the display list: solid paints with an alpha between 0 and 1 unless the content writer is given the ExtGStates of T27.04.01 (the registry of T27.05.01 provides them), other
-/// paints (gradients without a router, and the gradients that <see cref="GradientFillWriter"/> leaves to later stories, S27.06; image paints and image tiles S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
-/// operator without the writers of S27.05, images other than raster islands (S27.08), glyph runs and glyph clips without a <see cref="Text.PdfTextWriter"/> (S27.10), and nesting
+/// paints (gradients without a router, and the gradients that <see cref="GradientFillWriter"/> leaves to later stories, S27.06; image tiles of pattern paints S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
+/// operator without the writers of S27.05, pictures without a materializer, glyph runs and glyph clips without a <see cref="Text.PdfTextWriter"/> (S27.10), and nesting
 /// deeper than the profile allows (raster islands with <c>PS2707</c>, FR-PDF-066, T27.15.04).
 /// </para>
 /// <para>
 /// <b>Raster islands.</b> A <c>DrawImage</c> whose image is an <see cref="IslandImageResource"/>, which the shared planner puts in place of
 /// what PDF cannot express (effects, composite operators, shape and sweep gradients), is drawn by the <see cref="RasterIslandWriter"/> of the
 /// emitter (T27.05.05, FR-PDF-096): an image with a soft mask at the island bounds, followed by the invisible text of the glyph runs inside it.
+/// Pictures and image paints are written by the <see cref="PdfPictureWriter"/> of the document (S27.08, T27.07.03).
 /// </para>
 /// <para>
 /// <b>Marked content (FR-PDF-065).</b> <see cref="BeginMarkedContent"/> and <see cref="EndMarkedContent"/> write <c>BMC</c> and
@@ -372,6 +374,12 @@ internal sealed partial class PdfPageEmitter
                             break;
                         }
 
+                        if (fillPaint is ImagePaint fillImage && _islands?.Images is { } fillPictures)
+                        {
+                            PaintWithImage(fillPictures, page.Resources[fill.Path], fill.FillRule, null, fillImage, depth, ct);
+                            break;
+                        }
+
                         if (_paints is not null && NonSolidPaintRouter.Handles(fillPaint))
                         {
                             // S27.06: gradients become shadings, with the opacity of a layer written in place folded into the stops.
@@ -398,6 +406,12 @@ internal sealed partial class PdfPageEmitter
                         if (strokePaint is PatternPaint strokePattern && _patterns is not null)
                         {
                             StrokeWithPattern(page.Resources[stroke.Path], page.Resources[stroke.Stroke], strokePattern, depth, ct);
+                            break;
+                        }
+
+                        if (strokePaint is ImagePaint strokeImage && _islands?.Images is { } strokePictures)
+                        {
+                            PaintWithImage(strokePictures, page.Resources[stroke.Path], default, page.Resources[stroke.Stroke], strokeImage, depth, ct);
                             break;
                         }
 
@@ -495,8 +509,8 @@ internal sealed partial class PdfPageEmitter
         return _patterns!.TryUse(_page!, paint, effective, depth + 1, Resources, ct, out name);
     }
 
-    // FR-PDF-096: the image of a raster island that the planner made is rendered and drawn by the island writer; other images need S27.08.
-    // An island draws its whole construct at opacity 1 and with the whole image, which is how the planner writes it.
+    // FR-PDF-096: the image of a raster island that the planner made is rendered and drawn by the island writer; the other images are
+    // pictures (S27.08). An island draws its whole construct at opacity 1 and with the whole image, which is how the planner writes it.
     private void DrawImage(DrawImageView view, int depth, CancellationToken ct)
     {
         if (view.Opacity <= 0f)
@@ -505,20 +519,20 @@ internal sealed partial class PdfPageEmitter
         }
 
         object resource = _page!.Resources[view.Image];
-        if (resource is ImageResource image && _islands?.Images is { } images)
+        if (resource is ImageResource image && _islands?.Images is { } pictures)
         {
-            DrawPicture(images, image, view, depth, ct);
+            DrawPicture(pictures, image, view.Transform, view.SourceRect, view.Interpolation, view.Opacity * _scaledOpacity, depth, ct);
             return;
         }
 
         if (resource is not IslandImageResource island || _islands is null)
         {
-            throw NotYet("An image", "the image XObjects of S27.08");
+            throw NotYet("An image", "the image XObjects of S27.08 with a materializer for its pixels");
         }
 
         if (view.Opacity < 1f || view.SourceRect != new RectangleF(0f, 0f, 1f, 1f))
         {
-            throw NotYet("A raster island with an opacity or a source rectangle", "the image XObjects of S27.08");
+            throw NotYet("A raster island with an opacity or a source rectangle", "a planner that asks for neither");
         }
 
         if (_inTextObject)
@@ -532,13 +546,13 @@ internal sealed partial class PdfPageEmitter
         }
     }
 
-    // Until the image XObjects of S27.08 exist, a picture is drawn from its processed pixels. A vector picture is drawn as its commands.
-    private void DrawPicture(MaterializedImageWriter images, ImageResource image, DrawImageView view, int depth, CancellationToken ct)
+    // A raster picture is an image XObject; a vector picture is its sub-list as a Form XObject, in a group when it is translucent, or
+    // pixels for metafiles when the options ask for it (FR-PDF-155).
+    private void DrawPicture(PdfPictureWriter pictures, ImageResource image, Matrix3x2 transform, RectangleF source, ImageInterpolation interpolation, float opacity, int depth, CancellationToken ct)
     {
-        float opacity = view.Opacity * _scaledOpacity;
         if (image.VectorContent is not { } vector)
         {
-            if (!images.TryDraw(_content, image, view.Transform, view.SourceRect, opacity, Resources, ct))
+            if (!pictures.TryDraw(_content, image, transform, source, interpolation, opacity, Resources))
             {
                 throw DepthLimit();
             }
@@ -546,28 +560,103 @@ internal sealed partial class PdfPageEmitter
             return;
         }
 
-        if (opacity < 1f)
+        if (!(opacity > 0f && source.Width > 0f && source.Height > 0f) || transform.GetDeterminant() == 0f)
         {
-            throw NotYet("A vector picture with an opacity", "the image XObjects of S27.08");
+            return;
         }
 
         if (depth >= MaxSubListDepth)
         {
-            throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"Sub-lists nest deeper than {MaxSubListDepth}."), nameof(view));
+            throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"Sub-lists nest deeper than {MaxSubListDepth}."), nameof(depth));
         }
 
-        if (!_content.TryPushClip(MaterializedImageWriter.UnitSquare(view.Transform), FillRule.NonZero)
-            || !_content.TryPushTransform(VectorImage.DestinationTransform(image, view.Transform, view.SourceRect)))
+        if (pictures.Vectors.IsRasterized(image))
+        {
+            if (!pictures.Vectors.TryDrawRaster(_content, _page!, image, transform, source, opacity, pictures.UserUnit, Resources, pictures.States, ct))
+            {
+                throw DepthLimit();
+            }
+
+            return;
+        }
+
+        if (!_content.TryPushClip(ImagePlacementWriter.UnitSquare(transform), FillRule.NonZero)
+            || !_content.TryPushTransform(VectorImage.DestinationTransform(image, transform, source)))
         {
             throw DepthLimit();
         }
 
         SubList content = _page!.Resources.SubLists[vector];
-        EmitCommands(content.Commands, content.Payloads, depth + 1, ct);
+        if (opacity < 1f && _layers is not null)
+        {
+            EmitGroup(new LayerParams(opacity), content.Commands, content.Payloads, depth, ct);
+        }
+        else if (opacity < 1f)
+        {
+            throw NotYet("A vector picture with an opacity", "the transparency groups of S27.05");
+        }
+        else if (_forms is not null && _forms.TryUse(_page!, vector, depth + 1, Resources, ct, out string? form, always: true))
+        {
+            ImagePlacementWriter.WriteDo(_content, form!);
+        }
+        else
+        {
+            EmitCommands(content.Commands, content.Payloads, depth + 1, ct);
+        }
+
         _content.PopTransform();
         _content.PopClip();
     }
 
+    // FR-PDF-133, SR-PDF-046: a paint that does not tile fills a shape as a clipped Do; every other use of an image paint is a pattern.
+    private void PaintWithImage(PdfPictureWriter pictures, Path path, FillRule fillRule, StrokeStyle? style, ImagePaint paint, int depth, CancellationToken ct)
+    {
+        if (path.IsEmpty || _scaledOpacity <= 0f
+            || !_page!.Resources.Images.TryGet(paint.Image, out object resource) || resource is not ImageResource image
+            || !ImagePaintWriter.TryLayout(paint, image, path.Bounds, out ImagePaintLayout layout))
+        {
+            return;
+        }
+
+        if (style is null && paint.TileMode == ImageTileMode.None)
+        {
+            if (!_content.TryPushClip(path, fillRule))
+            {
+                throw DepthLimit();
+            }
+
+            Matrix3x2 single = layout.Cell(0, 0) * Matrix3x2.CreateTranslation(layout.Origin) * paint.Transform;
+            DrawPicture(pictures, image, single, new RectangleF(0f, 0f, 1f, 1f), ImageInterpolation.Bilinear, _scaledOpacity, depth, ct);
+            _content.PopClip();
+            return;
+        }
+
+        if (pictures.Paints.Use(_page!, paint, image, layout, _content.CurrentTransform, pictures, _forms, depth, Resources, ct) is not { } name)
+        {
+            return;
+        }
+
+        bool translucent = _scaledOpacity < 1f;
+        if (translucent)
+        {
+            if (!_content.TrySaveState())
+            {
+                throw DepthLimit();
+            }
+
+            ImagePlacementWriter.SetOpacity(_content, _scaledOpacity, Resources, pictures.States);
+        }
+
+        if (!(style is null ? _content.TryFillPathWithPattern(path, fillRule, name) : _content.TryStrokePathWithPattern(path, style, name)))
+        {
+            throw DepthLimit();
+        }
+
+        if (translucent)
+        {
+            _content.RestoreState();
+        }
+    }
     // FR-PDF-058: a FillPath directly followed by a StrokePath of the same path, both opaque and solid, is one B or B* operation.
     private bool TryFillAndStroke(Command command, ReadOnlySpan<Command> commands, int index)
     {

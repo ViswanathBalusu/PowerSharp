@@ -211,8 +211,8 @@ public sealed class MathContainerReadTests
             item = MathReader.Read(new PptxReadContext(scope), payload, NewHost(), PartPath);
         }
 
-        // The ignorable element is left out of the processed view (it stays in the element that the item keeps), so it is neither a node nor reported.
-        sink.AssertNone();
+        // The ignorable element is left out of the processed view, so it is not a node. It stays in the element that the item keeps, but an edit of the equation loses it, which is reported.
+        _ = sink.Only("PS1901");
         Assert.AreEqual("MathRun", Names(((MathZone)((MathItem)item).Content).Nodes));
     }
 

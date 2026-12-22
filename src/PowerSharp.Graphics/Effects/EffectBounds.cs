@@ -23,8 +23,8 @@ namespace PowerSharp.Graphics.Effects;
 /// about its alignment edge through <c>ScaleY</c>); the skew moves a point by <c>tan(skewX)·dy</c> horizontally and
 /// <c>tan(skewY)·dx</c> vertically, where <c>dx</c> and <c>dy</c> are the scaled offsets from the anchor. The box of the four
 /// transformed corners is moved by <c>distance</c> along the direction and grown by 3σ of the blur.</description></item>
-/// <item><description><see cref="GlowEffect"/>: the content bounds grown by 1.25 times the radius, as PowerPoint draws it: half of the radius at full
-/// strength and three times a σ of a quarter of it.</description></item>
+/// <item><description><see cref="GlowEffect"/>: the content bounds grown by the radius, which the glow of PowerPoint just reaches: 0.46 of the
+/// radius at full strength and three times a σ of a sixth of it.</description></item>
 /// <item><description><see cref="BlurEffect"/>: the content bounds grown by 3σ when <see cref="BlurEffect.GrowBounds"/> is set,
 /// otherwise the content bounds.</description></item>
 /// <item><description><see cref="SoftEdgeEffect"/>, <see cref="InnerShadowEffect"/> and <see cref="FillOverlayEffect"/>: the content
@@ -43,8 +43,8 @@ public static class EffectBounds
     // Blur kernels reach 3 sigma and sigma is half the radius (spec 03 section 4.5).
     private const double KernelExtentPerRadius = 1.5;
 
-    // A glow dilates by half the radius and blurs with a sigma of a quarter of it, which reaches 3 sigma further.
-    private const double GlowExtentPerRadius = 1.25;
+    // A glow dilates by 0.46 of the radius and blurs with a sigma of a sixth of it, which reaches 3 sigma further: 0.96 of the radius.
+    private const double GlowExtentPerRadius = 1;
 
     /// <summary>Gets the bounds of a layer's content together with all effects: the union of the content bounds and the output bounds of every effect.</summary>
     /// <param name="contentBounds">The bounds of the content in page space.</param>

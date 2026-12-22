@@ -7,6 +7,7 @@ using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Text;
@@ -38,7 +39,7 @@ internal enum MathReadOutcome
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Item.</b> <see cref="Read(PptxReadContext, PreservedPayload, IHyperlinkReadHost, string)"/> takes the <c>a14:m</c> element exactly as the text body reader kept it
+/// <b>Item.</b> <see cref="Read(PptxReadContext, PreservedPayload, IHyperlinkReadHost, string, IBlipReadHost, Action{RunProperties, RunPropertiesReadResult})"/> takes the <c>a14:m</c> element exactly as the text body reader kept it
 /// and returns a <see cref="MathItem"/> when its content is a single <c>m:oMathPara</c> (display math, a <see cref="MathParagraph"/>) or <c>m:oMath</c> (inline math, a
 /// <see cref="MathZone"/>); white space around the child does not count. The item keeps the element as read for the writer, which writes it back until the OMML
 /// writer of S19.03 writes the model. Any other content (no child, two children, another element or text) makes the whole element a <see cref="PreservedInline"/> with
@@ -113,10 +114,18 @@ internal static class MathReader
     /// <param name="element">The <c>a14:m</c> element as read, with the declarations it needs from outside.</param>
     /// <param name="host">The part that holds the element, for the hyperlinks of the run properties in it.</param>
     /// <param name="partName">The part name that diagnostics name.</param>
+    /// <param name="images">The part that holds the element, for the pictures in its run properties, or <see langword="null"/>.</param>
+    /// <param name="keepLinks">Receives what the hyperlinks of run properties in the math hold beyond the model, or <see langword="null"/>.</param>
     /// <returns>The detached item.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="element"/> is not the XML of an <c>a14:m</c> element.</exception>
-    internal static InlineItem Read(PptxReadContext context, PreservedPayload element, IHyperlinkReadHost host, string partName)
+    internal static InlineItem Read(
+        PptxReadContext context,
+        PreservedPayload element,
+        IHyperlinkReadHost host,
+        string partName,
+        IBlipReadHost? images = null,
+        Action<RunProperties, RunPropertiesReadResult>? keepLinks = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(element);
@@ -139,7 +148,7 @@ internal static class MathReader
         {
             if (reader.NodeType == XmlNodeType.Element)
             {
-                content = ReadContent(payloadContext, reader, host, out outcome);
+                content = ReadContent(payloadContext, reader, host, out outcome, images, keepLinks);
             }
         }
 
@@ -154,10 +163,18 @@ internal static class MathReader
     /// <param name="reader">The reader, on the start tag of <c>a14:m</c>. On return it is on the end tag of the element, or on its start tag when the element is empty.</param>
     /// <param name="host">The part that holds the element, for the hyperlinks of its run properties.</param>
     /// <param name="outcome">What the element holds.</param>
+    /// <param name="images">The part that holds the element, for the pictures in its run properties, or <see langword="null"/>.</param>
+    /// <param name="keepLinks">Receives what the hyperlinks of run properties in the math hold beyond the model, or <see langword="null"/>.</param>
     /// <returns>The detached content when <paramref name="outcome"/> is <see cref="MathReadOutcome.Math"/>, otherwise <see langword="null"/>.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of an element.</exception>
-    internal static MathContent? ReadContent(PptxReadContext context, PptxPartReader reader, IHyperlinkReadHost host, out MathReadOutcome outcome)
+    internal static MathContent? ReadContent(
+        PptxReadContext context,
+        PptxPartReader reader,
+        IHyperlinkReadHost host,
+        out MathReadOutcome outcome,
+        IBlipReadHost? images = null,
+        Action<RunProperties, RunPropertiesReadResult>? keepLinks = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
@@ -168,7 +185,7 @@ internal static class MathReader
             throw new ArgumentException("The reader must be on the start tag of an a14:m element.", nameof(reader));
         }
 
-        var state = new MathReadState(context, reader, host);
+        var state = new MathReadState(context, reader, host) { Images = images, KeepLinks = keepLinks };
         DiagnosticLocation location = reader.CurrentLocation();
         MathContent? content = null;
         bool other = false;
@@ -211,6 +228,13 @@ internal static class MathReader
             }
 
             TextReadSupport.FinishChild(reader, childDepth);
+        }
+
+        state.Complete();
+        if (state.HasIgnoredContent)
+        {
+            // Written back only while the equation is not edited (SR-MTH-011).
+            context.Scope.Diagnostics.Report(DiagnosticDescriptors.UnknownOMMLElementOrAttributePreserved, location, default, "a14:m ignorable");
         }
 
         if (state.Exceeded)
@@ -291,7 +315,7 @@ internal static class MathReader
             {
                 if (current.Claim(ref hasRunProperties))
                 {
-                    _ = RunPropertiesReader.Read(current.Context, reader, target, current.Host);
+                    current.ReadRunProperties(target);
                 }
             }
             else if (MathRunReader.IsWordprocessingMl(reader.NamespaceURI) && reader.LocalName is "rPr" or "ins" or "del")
@@ -692,6 +716,9 @@ internal static class MathReader
 /// </summary>
 internal sealed class MathReadState
 {
+    private readonly PreservedXmlRecorder _recorder;
+    private readonly MathZone _outside = new();
+
     /// <summary>Initializes the state of a read.</summary>
     /// <param name="context">The read context.</param>
     /// <param name="reader">The reader.</param>
@@ -705,8 +732,19 @@ internal sealed class MathReadState
         Context = context;
         Reader = reader;
         Host = host;
+
+        // For what the run properties hold beyond the model (FR-MTH-012); content in ignored namespaces that stands between the nodes has no node of its own and goes to the holder.
+        _recorder = new PreservedXmlRecorder(reader, _outside, context.Scope);
     }
 
+    /// <summary>Gets the part that holds the math, for the pictures in its run properties, or <see langword="null"/>.</summary>
+    public IBlipReadHost? Images { get; init; }
+
+    /// <summary>Gets what receives the content of hyperlinks in run properties that the model does not hold, or <see langword="null"/>.</summary>
+    public Action<RunProperties, RunPropertiesReadResult>? KeepLinks { get; init; }
+
+    /// <summary>Gets a value indicating whether the math held content in ignored namespaces outside run properties, which only the element as read keeps.</summary>
+    public bool HasIgnoredContent => _outside.HasPreserved;
     /// <summary>Gets the read context.</summary>
     public PptxReadContext Context { get; }
 
@@ -820,6 +858,20 @@ internal sealed class MathReadState
             Reader.CurrentLocation(Reader.LocalName),
             default,
             string.Concat("@{", Reader.NamespaceURI, "}", Reader.LocalName));
+    }
+
+    /// <summary>Reads the <c>a:rPr</c> that the reader is on, with what the model does not hold kept on the properties.</summary>
+    /// <param name="target">The properties, without any value.</param>
+    public void ReadRunProperties(RunProperties target)
+    {
+        RunPropertiesReadResult result = RunPropertiesReader.Read(Context, Reader, target, Host, _recorder, Images);
+        KeepLinks?.Invoke(target, result);
+    }
+
+    /// <summary>Ends the read: what is held for the last element goes to its node.</summary>
+    public void Complete()
+    {
+        _recorder.Complete();
     }
 
     /// <summary>Gets or sets what <see cref="MathPreservation"/> keeps for the read: its adapter, created the first time something is preserved.</summary>

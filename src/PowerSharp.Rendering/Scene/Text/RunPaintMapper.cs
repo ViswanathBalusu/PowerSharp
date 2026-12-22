@@ -33,6 +33,9 @@ internal readonly record struct TextLineFrame(ElementContext Element, Matrix3x2 
     /// <summary>Gets a value indicating whether the characters stand one below the other (<c>wordArtVert</c>, <c>wordArtVertRtl</c>).</summary>
     internal bool IsStacked { get; init; }
 
+    /// <summary>Gets a value indicating whether the lengths of effects stay as they are declared, as in WordArt, instead of growing with the line.</summary>
+    internal bool KeepsEffectLengths { get; init; }
+
     /// <summary>
     /// Gets the frame for a run whose glyphs stand upright. Fills run along the column as the text does, but those of stacked characters across
     /// it: their box stands upright too.

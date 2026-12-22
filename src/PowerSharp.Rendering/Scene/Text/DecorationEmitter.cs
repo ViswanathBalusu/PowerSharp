@@ -23,7 +23,13 @@ internal static class DecorationEmitter
     /// </remarks>
     internal static void Emit(TextDecoration decoration, in TextLineFrame line)
     {
-        if (decoration.Outline.IsEmpty)
+        Emit(decoration, decoration.Outline, line);
+    }
+
+    /// <summary>Draws a decoration with another outline: the one of bent text.</summary>
+    internal static void Emit(TextDecoration decoration, Path path, in TextLineFrame line)
+    {
+        if (path.IsEmpty)
         {
             return;
         }
@@ -32,13 +38,13 @@ internal static class DecorationEmitter
         switch (decoration.Kind)
         {
             case TextDecorationKind.Highlight:
-                Draw(decoration, run.Highlight is { } color ? Fill.Solid(color) : Fill.None, null, line);
+                Draw(path, decoration.IsHairline, run.Highlight is { } color ? Fill.Solid(color) : Fill.None, null, line);
                 break;
             case TextDecorationKind.Underline:
-                Draw(decoration, GetFill(run), GetOutline(run), line);
+                Draw(path, decoration.IsHairline, GetFill(run), GetOutline(run), line);
                 break;
             default:
-                Draw(decoration, run.Fill, run.Outline, line);
+                Draw(path, decoration.IsHairline, run.Fill, run.Outline, line);
                 break;
         }
     }
@@ -59,26 +65,27 @@ internal static class DecorationEmitter
         return run.UnderlineLine is UnderlineLine.Explicit own ? own.Line : run.Outline;
     }
 
-    private static void Draw(TextDecoration decoration, Fill fill, LineProperties? outline, in TextLineFrame line)
+    /// <summary>Draws an outline with a fill and a line.</summary>
+    internal static void Draw(Path path, bool isHairline, Fill fill, LineProperties? outline, in TextLineFrame line)
     {
         DisplayListBuilder builder = line.Element.Builder;
         if (fill is not NoFill)
         {
-            DrawFill(builder, decoration, fill, line);
+            DrawFill(builder, path, isHairline, fill, line);
         }
 
         if (RunPaintMapper.AddOutline(outline, line) is { } stroke)
         {
-            StrokeEmitter.Draw(builder, decoration.Outline, stroke.Style, stroke.Line, stroke.Paint, FillRule.NonZero);
+            StrokeEmitter.Draw(builder, path, stroke.Style, stroke.Line, stroke.Paint, FillRule.NonZero);
         }
     }
 
-    private static void DrawFill(DisplayListBuilder builder, TextDecoration decoration, Fill fill, in TextLineFrame line)
+    private static void DrawFill(DisplayListBuilder builder, Path path, bool isHairline, Fill fill, in TextLineFrame line)
     {
-        PathId outline = builder.AddPath(decoration.Outline);
+        PathId outline = builder.AddPath(path);
 
         // No clip is as thin as a hairline, so one below text that a picture fills has the color of plain text.
-        if (fill is PictureFill picture && !decoration.IsHairline && TryFill(builder, outline, picture, line))
+        if (fill is PictureFill picture && !isHairline && TryFill(builder, outline, picture, line))
         {
             return;
         }
@@ -88,7 +95,7 @@ internal static class DecorationEmitter
             return;
         }
 
-        if (decoration.IsHairline)
+        if (isHairline)
         {
             builder.StrokePath(outline, builder.AddStroke(s_hairline), paint);
         }
@@ -97,6 +104,7 @@ internal static class DecorationEmitter
             builder.FillPath(outline, paint, FillRule.NonZero);
         }
     }
+
     private static bool TryFill(DisplayListBuilder builder, PathId outline, PictureFill picture, in TextLineFrame line)
     {
         using BuilderScope clip = builder.Clip(outline, FillRule.NonZero);

@@ -306,6 +306,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         IChangeJournal? journal = stamp.Journal;
         var inverses = new List<ChangeRecord>(records.Count);
         stamp.SetJournal(null);
+        stamp.IsReplaying = true;
         try
         {
             using var mutation = MutationScope.Begin(stamp);
@@ -324,6 +325,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         }
         finally
         {
+            stamp.IsReplaying = false;
             stamp.SetJournal(journal);
         }
 
@@ -538,6 +540,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         // The undo goes through the model's own mutators; with the journal suspended they record nothing, and the batch makes the
         // whole rollback one change of the presentation.
         _stamp.SetJournal(null);
+        _stamp.IsReplaying = true;
         bool completed = false;
         try
         {
@@ -568,6 +571,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         }
         finally
         {
+            _stamp.IsReplaying = false;
             if (completed)
             {
                 for (int i = _records.Count - 1; i >= position; i--)

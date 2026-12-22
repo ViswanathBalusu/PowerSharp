@@ -111,6 +111,14 @@ internal static class CmykJpegPolicy
     /// <returns>What the segments state; not readable when the stream has no SOI or no frame header before the first scan.</returns>
     public static CmykJpegInfo Inspect(ReadOnlySpan<byte> jpeg)
     {
+        return Inspect(jpeg, out _, out _);
+    }
+
+    /// <summary>Reads the segments and also the size in pixels that the frame header states.</summary>
+    public static CmykJpegInfo Inspect(ReadOnlySpan<byte> jpeg, out int width, out int height)
+    {
+        width = 0;
+        height = 0;
         if (jpeg.Length < 4 || jpeg[0] != 0xFF || jpeg[1] != 0xD8)
         {
             return default;
@@ -157,6 +165,8 @@ internal static class CmykJpegPolicy
                     frameMarker = marker;
                     precision = body[0];
                     components = body[5];
+                    height = BinaryPrimitives.ReadUInt16BigEndian(body[1..]);
+                    width = BinaryPrimitives.ReadUInt16BigEndian(body[3..]);
                 }
             }
             else if (marker == Adobe && !adobeSeen && body.Length >= AdobeDataBytes && body.StartsWith("Adobe"u8))
@@ -186,7 +196,7 @@ internal static class CmykJpegPolicy
     }
 
     /// <summary>Decides how a JPEG with the given header facts is embedded (FR-PDF-084, FR-PDF-153).</summary>
-    /// <param name="info">The facts of <see cref="Inspect"/>.</param>
+    /// <param name="info">The facts of <see cref="Inspect(ReadOnlySpan{byte})"/>.</param>
     /// <param name="iccProfile">The embedded ICC profile of the image, or empty.</param>
     /// <param name="pdfA">Whether the document conforms to PDF/A.</param>
     /// <param name="registry">The registry that validates and writes the profile; asked only when the image passes through.</param>

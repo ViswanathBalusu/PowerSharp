@@ -34,7 +34,7 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// <para>
 /// <b>Effect surface.</b> Its rectangle is the device image of <see cref="EffectBounds.Compute"/> of the layer's bounds hint (the box of the
 /// four transformed corners, rounded outward), united with the content and with the area that each output layer actually rasterizes (a
-/// glow reaches 1.25 × its radius, beyond the radius that <see cref="EffectBounds"/> gives: spec 25 open question 11), and cut down to the
+/// small glow reaches up to a pixel beyond the radius that <see cref="EffectBounds"/> gives), and cut down to the
 /// area that the composite can reach. A layer without a bounds hint is sized by the rasterized areas alone.
 /// </para>
 /// <para>

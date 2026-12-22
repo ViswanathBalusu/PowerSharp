@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setMediaBookmarks/1.0/setMediaBookmarks.schema.json",
+  "title": "setMediaBookmarks",
+  "description": "The Media operation setMediaBookmarks: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setMediaBookmarks",
+      "target": "slide:256/shape:2",
+      "bookmarks": [
+        {
+          "name": "Demo",
+          "time": 12000
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setMediaBookmarks",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "bookmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "time": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "time"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "bookmarks"
+  ]
+}

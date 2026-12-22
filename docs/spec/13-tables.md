@@ -499,7 +499,7 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 |---|---|---|
 | `MaxTableRows` | 10,000 | `ResourceLimitExceededException` on read; `PSA1309` in operations |
 | `MaxTableColumns` | 1,000 | As above |
-| `MaxTableCells` | 200,000 | As above |
+| `MaxTableCells` | 100,000 | As above |
 
 | Code | Severity | Meaning |
 |---|---|---|

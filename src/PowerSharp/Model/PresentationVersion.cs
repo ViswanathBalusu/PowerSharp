@@ -183,6 +183,12 @@ internal sealed class PresentationVersion
     /// <summary>Gets or sets what the connectors have to follow when the open change batch ends (FR-SHP-184), or <see langword="null"/>; see <see cref="Shapes.ConnectorUpdater"/>.</summary>
     internal Shapes.ConnectorUpdater? Connectors { get; set; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether recorded changes are being undone or redone: state that a node derives from the fact that something inside it changes comes back with the records then
+    /// and must not be derived again.
+    /// </summary>
+    internal bool IsReplaying { get; set; }
+
     /// <summary>Attaches, suspends or detaches the journal that receives the reversible description of every mutation.</summary>
     /// <param name="journal">The journal, or <see langword="null"/>.</param>
     internal void SetJournal(IChangeJournal? journal)

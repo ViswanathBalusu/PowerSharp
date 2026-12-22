@@ -35,19 +35,6 @@ public sealed class MathPlainTextTests
         return LatexStub;
     }
 
-    /// <summary>The result of a call as text: the string, or the type of the exception it threw, so that two calls compare either way.</summary>
-    private static string Outcome(Func<string> call)
-    {
-        try
-        {
-            return call();
-        }
-        catch (InvalidOperationException)
-        {
-            return "InvalidOperationException";
-        }
-    }
-
     // ---- Plain text ----
 
     [TestMethod]
@@ -123,10 +110,8 @@ public sealed class MathPlainTextTests
     [TestMethod]
     public void AccessibleText_DefaultsToLatex()
     {
-        // Until the LaTeX writer exists, both calls fail the same way; afterwards both return the same LaTeX.
-        Assert.AreEqual(
-            Outcome(() => MathPlainText.GetAccessibleText(Fraction(), MathAccessibleTextForm.Latex)),
-            Outcome(() => MathPlainText.GetAccessibleText(Fraction())));
+        Assert.AreEqual(@"\frac{a}{b}", MathPlainText.GetAccessibleText(Fraction()));
+        Assert.AreEqual(@"\frac{a}{b}", MathPlainText.GetPlainText(Fraction(), MathTextMode.Latex));
     }
 
     [TestMethod]

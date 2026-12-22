@@ -6,6 +6,7 @@ using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Text.Fonts;
 
@@ -56,6 +57,12 @@ public sealed class RenderSession : IDisposable
     /// <see cref="Raster.RasterBackendOptions.ImageMaterializer"/>. It keeps what it decoded and works until the session or the presentation is disposed.
     /// </summary>
     public IImageMaterializer ImageMaterializer => _images;
+
+    // The file of a picture, which the PDF export embeds unchanged when it can (FR-PDF-142).
+    internal IBlobSource? FindBlob(BlobId id)
+    {
+        return _state?.Snapshot.Presentation.Blobs.TryGet(id, out IBlobSource? source) == true ? source : null;
+    }
 
     /// <summary>Creates a session for the current version of a presentation.</summary>
     /// <param name="presentation">The presentation. It must not change or be disposed while the session builds pages.</param>

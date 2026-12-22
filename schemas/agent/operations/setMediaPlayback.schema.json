@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json",
+  "title": "setMediaPlayback",
+  "description": "The Media operation setMediaPlayback: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setMediaPlayback",
+      "target": "slide:256/shape:2",
+      "start": "automatically",
+      "volume": "low"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setMediaPlayback",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "start": {
+      "enum": [
+        "inClickSequence",
+        "automatically",
+        "whenClicked",
+        null
+      ]
+    },
+    "volume": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/mediaVolume"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "loop": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "rewind": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "hideWhenNotPlaying": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "playAcrossSlides": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/slideCount"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fullScreen": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ],
+  "$defs": {
+    "mediaVolume": {
+      "description": "0 to 1, or mute, low, medium or loud.",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "enum": [
+            "mute",
+            "low",
+            "medium",
+            "loud"
+          ]
+        }
+      ]
+    },
+    "slideCount": {
+      "description": "The number of slides, or all.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "const": "all"
+        }
+      ]
+    }
+  }
+}

@@ -12,6 +12,7 @@ using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
@@ -114,6 +115,10 @@ internal static class TextBodyWriter
                         {
                             _ = emitter.Plan(xml);
                         }
+                        else
+                        {
+                            MathWriter.Plan(emitter, math.Content);
+                        }
 
                         break;
                     case PreservedInline preserved:
@@ -158,6 +163,9 @@ internal static class TextBodyWriter
                             RegisterDefaultRunProperties(namespaces, properties);
                         }
 
+                        break;
+                    case MathItem { Xml: null } math:
+                        MathWriter.RegisterNamespaces(namespaces, math.Content);
                         break;
                     default:
                         break;
@@ -511,11 +519,13 @@ internal static class TextBodyWriter
         writer.EndElement();
     }
 
-    // The a14:m element as read: through the emitter, which declares on the root what its text needs, or as its text, which declares the prefixes of its names itself.
+    // The a14:m element as read, while nothing in it changed: through the emitter, which declares on the root what its text needs, or as its text, which declares the prefixes of its names itself.
+    // An equation that was built or edited is written from the model (SR-MTH-008).
     private static void WriteMath(WriteContext context, MathItem math)
     {
         if (math.Xml is not { } xml)
         {
+            MathWriter.WriteItem(context.CreateMathContext(), math.Content);
             return;
         }
 
@@ -665,5 +675,10 @@ internal static class TextBodyWriter
         public IBlipWriteHost? ImageHost { get; }
 
         public RunPropertiesElementWriter DefaultRunProperties { get; }
+
+        public MathWriteContext CreateMathContext()
+        {
+            return new MathWriteContext(Writer, HyperlinkHost, Emitter, Prefix, ImageHost, Details.HyperlinkExtensionsOf);
+        }
     }
 }

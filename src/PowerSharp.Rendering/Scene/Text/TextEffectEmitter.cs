@@ -59,8 +59,9 @@ internal static class TextEffectEmitter
         RectangleF box = line.Box;
         if (effects is EffectList declared)
         {
-            effects = Scale(declared, line.Baseline - box.Y, box.Bottom - line.Baseline);
+            effects = line.KeepsEffectLengths ? Scale(declared, 1, 1, 1, 1) : Scale(declared, line.Baseline - box.Y, box.Bottom - line.Baseline);
         }
+
         var size = new SizeF(box.Width, box.Height);
         float baseline = Math.Clamp(line.Baseline - box.Y, 0, box.Height);
 
@@ -94,9 +95,17 @@ internal static class TextEffectEmitter
     /// <param name="descent">Its descent.</param>
     internal static EffectList Scale(EffectList list, double ascent, double descent)
     {
+        return Scale(
+            list,
+            ascent > 0 ? 0.05 * DeterministicMath.Pow(ascent, 0.7) : 0,
+            Math.Max(ascent, 0) / 108,
+            Math.Max(descent, 0) / 4,
+            Math.Max(ascent, 0) / 72);
+    }
+
+    private static EffectList Scale(EffectList list, double outer, double inner, double reflectionDistance, double reflectionBlur)
+    {
         const double BlurOfText = 2.0 / 3;
-        double outer = ascent > 0 ? 0.05 * DeterministicMath.Pow(ascent, 0.7) : 0;
-        double inner = Math.Max(ascent, 0) / 108;
         return list with
         {
             OuterShadow = list.OuterShadow is { } shadow
@@ -109,8 +118,8 @@ internal static class TextEffectEmitter
             Reflection = list.Reflection is { } reflection
                 ? reflection with
                 {
-                    Distance = Multiply(reflection.Distance, Math.Max(descent, 0) / 4),
-                    BlurRadius = Multiply(reflection.BlurRadius, Math.Max(ascent, 0) / 72 * BlurOfText),
+                    Distance = Multiply(reflection.Distance, reflectionDistance),
+                    BlurRadius = Multiply(reflection.BlurRadius, reflectionBlur * BlurOfText),
                 }
                 : null,
 

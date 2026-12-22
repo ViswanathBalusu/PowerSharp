@@ -49,7 +49,7 @@ public sealed class EffectBoundsTests
         var content = new RectangleF(100f, 50f, -100f, -50f);
 
         AssertRect(0f, 0f, 100f, 50f, EffectBounds.Compute(content, null));
-        AssertRect(-6.25f, -6.25f, 112.5f, 62.5f, EffectBounds.Compute(content, EffectStack.Create(new GlowEffect(s_color, 5f))));
+        AssertRect(-5f, -5f, 110f, 60f, EffectBounds.Compute(content, EffectStack.Create(new GlowEffect(s_color, 5f))));
     }
 
     [TestMethod]
@@ -74,7 +74,7 @@ public sealed class EffectBoundsTests
     {
         var hairline = new RectangleF(0f, 0f, 100f, 0f);
 
-        AssertRect(-6.25f, -6.25f, 112.5f, 12.5f, EffectBounds.Compute(hairline, EffectStack.Create(new GlowEffect(s_color, 5f))));
+        AssertRect(-5f, -5f, 110f, 10f, EffectBounds.Compute(hairline, EffectStack.Create(new GlowEffect(s_color, 5f))));
     }
 
     [TestMethod]
@@ -230,12 +230,12 @@ public sealed class EffectBoundsTests
     }
 
     [TestMethod]
-    public void OutputBounds_Glow_GrowsByFiveQuartersOfTheRadiusOnEverySide()
+    public void OutputBounds_Glow_GrowsByTheRadiusOnEverySide()
     {
         var glow = new GlowEffect(s_color, 8f);
 
-        AssertRect(-10f, -10f, 120f, 70f, EffectBounds.OutputBounds(s_content, glow));
-        AssertRect(-10f, -10f, 120f, 70f, EffectBounds.Compute(s_content, EffectStack.Create(glow)));
+        AssertRect(-8f, -8f, 116f, 66f, EffectBounds.OutputBounds(s_content, glow));
+        AssertRect(-8f, -8f, 116f, 66f, EffectBounds.Compute(s_content, EffectStack.Create(glow)));
         AssertRect(0f, 0f, 100f, 50f, EffectBounds.OutputBounds(s_content, new GlowEffect(s_color, 0f)));
     }
 
@@ -279,12 +279,12 @@ public sealed class EffectBoundsTests
     public void Compute_FullStack_IsTheUnionOfTheContentAndEveryEffect()
     {
         // Content x 0..100, y 0..50.
-        //   Glow 10 (extent 12.5): x -12.5..112.5, y -12.5..62.5.
+        //   Glow 10: x -10..110, y -10..60.
         //   Blur 4 (grows):        extent 6, inside the glow.
         //   Outer shadow:          distance 20 along x, blur 10 (extent 15): x 5..135, y -15..65.
         //   Reflection at bottom:  scale y -1 about y 50 gives y 50..100, blur 2 (extent 3): x -3..103, y 47..103.
         //   Soft edge, inner shadow, fill overlay: nothing.
-        // Union: x -12.5..135, y -15..103.
+        // Union: x -10..135, y -15..103.
         Effect[] effects =
         [
             new SoftEdgeEffect(5f),
@@ -296,17 +296,17 @@ public sealed class EffectBoundsTests
             new GlowEffect(s_color, 10f),
         ];
 
-        AssertRect(-12.5f, -15f, 147.5f, 118f, EffectBounds.Compute(s_content, EffectStack.Create(effects)));
-        AssertRect(-12.5f, -15f, 147.5f, 118f, EffectBounds.Compute(s_content, EffectStack.Create(effects[^1], effects[0], effects[4], effects[2], effects[5], effects[1], effects[3])));
+        AssertRect(-10f, -15f, 145f, 118f, EffectBounds.Compute(s_content, EffectStack.Create(effects)));
+        AssertRect(-10f, -15f, 145f, 118f, EffectBounds.Compute(s_content, EffectStack.Create(effects[^1], effects[0], effects[4], effects[2], effects[5], effects[1], effects[3])));
     }
 
     [TestMethod]
     public void Compute_EffectsDoNotChainOnEachOther()
     {
-        // The glow grows the content by 12.5; the shadow is computed from the content, not from the glow: x 30..130.
+        // The glow grows the content by 10; the shadow is computed from the content, not from the glow: x 30..130.
         var stack = EffectStack.Create(new GlowEffect(s_color, 10f), new OuterShadowEffect(s_color, 0f, 30f, 0f));
 
-        AssertRect(-12.5f, -12.5f, 142.5f, 75f, EffectBounds.Compute(s_content, stack));
+        AssertRect(-10f, -10f, 140f, 70f, EffectBounds.Compute(s_content, stack));
     }
 
     [TestMethod]

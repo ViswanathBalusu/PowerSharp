@@ -2,6 +2,7 @@
 
 using PowerSharp.Formatting;
 using PowerSharp.Tables;
+using PowerSharp.Tables.Effective;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Agent.Refs.RefFixtures;
 using static PowerSharp.Tests.Tables.Effective.TableStyleFixtures;
@@ -61,15 +62,15 @@ public sealed class BorderResolverTests
         Assert.AreEqual((byte?)52, Gray(table.GetEffectiveCellFormat(1, 1).BorderBottom));
 
         // PowerPoint 16.0 does not draw a border that only the lower cell declares.
-        table[2, 1].Format.BorderTop = Line(61);
+        table[2, 1].Format.SetDeclaredBorder(CellEdge.Top, Line(61));
         Assert.AreEqual((byte?)52, Gray(table.GetEffectiveCellFormat(1, 1).BorderBottom));
 
-        table[1, 1].Format.BorderBottom = Line(60);
+        table[1, 1].Format.SetDeclaredBorder(CellEdge.Bottom, Line(60));
         EffectiveValue<LineProperties?> shared = table.GetEffectiveCellFormat(2, 1).BorderTop;
         Assert.AreEqual((byte?)60, Gray(shared));
         Assert.AreEqual(SourceLevel.Declared, shared.Source);
 
-        table[1, 1].Format.BorderBottom = new LineProperties(fill: Fill.None);
+        table[1, 1].Format.SetDeclaredBorder(CellEdge.Bottom, new LineProperties(fill: Fill.None));
         Assert.IsNull(table.GetEffectiveCellFormat(2, 1).BorderTop.Value);
     }
 
@@ -78,9 +79,9 @@ public sealed class BorderResolverTests
     {
         using Presentation presentation = NewPresentation();
         (Table table, _) = TableStyleFixtures.Add(presentation, 1, 3);
-        table[0, 0].Format.BorderRight = Line(60);
-        table[0, 1].Format.BorderLeft = Line(61);
-        table[0, 2].Format.BorderLeft = Line(62);
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Right, Line(60));
+        table[0, 1].Format.SetDeclaredBorder(CellEdge.Left, Line(61));
+        table[0, 2].Format.SetDeclaredBorder(CellEdge.Left, Line(62));
 
         Assert.AreEqual((byte?)60, Gray(table.GetEffectiveCellFormat(0, 1).BorderLeft));
         Assert.IsNull(table.GetEffectiveCellFormat(0, 1).BorderRight.Value);
@@ -104,8 +105,8 @@ public sealed class BorderResolverTests
         using Presentation presentation = NewPresentation();
         (Table table, TableStyle style) = TableStyleFixtures.Add(presentation, 1, 2);
         style[TableRegion.WholeTable] = Part(Borders(10));
-        table[0, 0].Format.BorderTop = new LineProperties(fill: Fill.None);
-        table[0, 1].Format.BorderTop = new LineProperties(width: Primitives.Length.Zero);
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Top, new LineProperties(fill: Fill.None));
+        table[0, 1].Format.SetDeclaredBorder(CellEdge.Top, new LineProperties(width: Primitives.Length.Zero));
 
         Assert.IsNull(table.GetEffectiveCellFormat(0, 0).BorderTop.Value);
         Assert.IsNull(table.GetEffectiveCellFormat(0, 1).BorderTop.Value);
@@ -120,7 +121,7 @@ public sealed class BorderResolverTests
         (Table table, TableStyle style) = TableStyleFixtures.Add(presentation, 4, 3);
         style[TableRegion.WholeTable] = Part(Borders(10));
         Merge(table, 1, 1, 3, 2);
-        table[3, 1].Format.BorderLeft = Line(70);
+        table[3, 1].Format.SetDeclaredBorder(CellEdge.Left, Line(70));
         table[2, 2].Format.BorderDiagonalDown = Line(71);
 
         EffectiveCellFormat origin = table.GetEffectiveCellFormat(1, 1);
@@ -141,11 +142,11 @@ public sealed class BorderResolverTests
         using Presentation presentation = NewPresentation();
         (Table table, _) = TableStyleFixtures.Add(presentation, 3, 3);
         Merge(table, 0, 0, 2, 2);
-        table[0, 0].Format.BorderRight = Line(60);
-        table[0, 0].Format.BorderBottom = Line(61);
-        table[0, 0].Format.BorderTop = Line(62);
-        table[1, 1].Format.BorderRight = Line(63);
-        table[1, 2].Format.BorderLeft = Line(64);
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Right, Line(60));
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Bottom, Line(61));
+        table[0, 0].Format.SetDeclaredBorder(CellEdge.Top, Line(62));
+        table[1, 1].Format.SetDeclaredBorder(CellEdge.Right, Line(63));
+        table[1, 2].Format.SetDeclaredBorder(CellEdge.Left, Line(64));
 
         Assert.AreEqual((byte?)60, Gray(table.GetEffectiveCellFormat(0, 1).BorderRight));
         Assert.AreEqual((byte?)64, Gray(table.GetEffectiveCellFormat(1, 1).BorderRight));

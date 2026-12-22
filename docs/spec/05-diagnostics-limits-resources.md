@@ -677,10 +677,18 @@ Initial values; E05 calibrates them against corpus statistics (open question 2).
 | MaxGeometryConnectionSites | sites per shape | 1,024 | 4,096 | 65,536 | Fail | 09 |
 | MaxGeometryHandles | handles per shape | 256 | 256 | 4,096 | Fail | 09 |
 | MaxTextLength | characters per text body | 1 Mi | 16 Mi | 64 Mi | Fail | 11 |
+| MaxTableRows | rows per table | 1,000 | 10,000 | 100,000 | Fail | 13 |
+| MaxTableColumns | columns per table | 100 | 1,000 | 10,000 | Fail | 13 |
 | MaxTableCells | cells per table | 10,000 | 100,000 | 1,000,000 | Fail | 13 |
 | MaxChartDataPoints | points per chart | 100,000 | 1,000,000 | 10,000,000 | Fail | 16 |
 | MaxFormulaDepth | levels | 64 | 256 | 1,024 | Fail | 16 |
 | MaxSmartArtNodes | nodes per diagram | 1,000 | 10,000 | 100,000 | Fail | 18 |
+| SmartArtMaxPoints | points and connections per data model | 5,000 | 20,000 | 200,000 | Fail | 18 |
+| SmartArtMaxDefinitionDepth | levels | 32 | 64 | 256 | Fail | 18 |
+| SmartArtMaxPresentationPoints | presentation points per build | 10,000 | 100,000 | 1,000,000 | Fail | 18 |
+| SmartArtMaxIterationResults | points per iteration step | 5,000 | 10,000 | 100,000 | Fail | 18 |
+| SmartArtMaxConstraintEvaluations | evaluations per layout | 100,000 | 1,000,000 | 10,000,000 | Fail | 18 |
+| SmartArtMaxRelayouts | relayouts per layout | 100 | 1,000 | 10,000 | Fail | 18 |
 | MaxTimingNodes | nodes per slide | 10,000 | 100,000 | 1,000,000 | Fail | 20 |
 | MaxRecordDepth | levels (binary records) | 32 | 64 | 256 | Fail | 22 |
 | MaxFontBytes | bytes per font | 32 MiB | 64 MiB | 256 MiB | Fail | 12 |

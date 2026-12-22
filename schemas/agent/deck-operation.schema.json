@@ -5,6 +5,12 @@
   "description": "One operation of a batch: an object whose op member names the operation and selects its schema.",
   "oneOf": [
     {
+      "$ref": "#/$defs/operation-addCaptions"
+    },
+    {
+      "$ref": "#/$defs/operation-addMedia"
+    },
+    {
       "$ref": "#/$defs/operation-addShape"
     },
     {
@@ -26,7 +32,16 @@
       "$ref": "#/$defs/operation-duplicateShape"
     },
     {
+      "$ref": "#/$defs/operation-generateCaptions"
+    },
+    {
+      "$ref": "#/$defs/operation-removeCaptions"
+    },
+    {
       "$ref": "#/$defs/operation-removePreservedContent"
+    },
+    {
+      "$ref": "#/$defs/operation-replaceMedia"
     },
     {
       "$ref": "#/$defs/operation-rerouteConnector"
@@ -42,6 +57,18 @@
     },
     {
       "$ref": "#/$defs/operation-setGeometry"
+    },
+    {
+      "$ref": "#/$defs/operation-setMediaBookmarks"
+    },
+    {
+      "$ref": "#/$defs/operation-setMediaPlayback"
+    },
+    {
+      "$ref": "#/$defs/operation-setMediaTrim"
+    },
+    {
+      "$ref": "#/$defs/operation-setPosterFrame"
     },
     {
       "$ref": "#/$defs/operation-setRotation"
@@ -76,6 +103,18 @@
       ],
       "additionalProperties": false
     },
+    "captionSelector": {
+      "description": "The index of the track from 0, or its label.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
     "lengthValue": {
       "type": [
         "integer",
@@ -84,6 +123,362 @@
       "maxLength": 1024,
       "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
       "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    },
+    "mediaVolume": {
+      "description": "0 to 1, or mute, low, medium or loud.",
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "enum": [
+            "mute",
+            "low",
+            "medium",
+            "loud"
+          ]
+        }
+      ]
+    },
+    "operation-addCaptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addCaptions",
+          "target": "slide:256/shape:2",
+          "source": {
+            "path": "intro.vtt"
+          },
+          "format": "vtt",
+          "label": "English",
+          "language": "en"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addCaptions",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "format": {
+          "enum": [
+            "vtt",
+            "srt"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "source",
+        "format",
+        "label"
+      ],
+      "title": "addCaptions",
+      "description": "The Media operation addCaptions: it changes the presentation and is not idempotent."
+    },
+    "operation-addMedia": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "addMedia",
+          "parent": "slide:256",
+          "kind": "video",
+          "source": {
+            "path": "intro.mp4"
+          },
+          "bounds": {
+            "x": "10%",
+            "y": "10%",
+            "width": "80%",
+            "height": "80%"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "addMedia",
+          "description": "The operation name."
+        },
+        "parent": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "audio",
+            "video"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "bounds": {
+          "$ref": "#/$defs/boundsValue"
+        },
+        "poster": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "playback": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "start": {
+              "enum": [
+                "inClickSequence",
+                "automatically",
+                "whenClicked",
+                null
+              ]
+            },
+            "volume": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/mediaVolume"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "loop": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rewind": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "hideWhenNotPlaying": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "playAcrossSlides": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/slideCount"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "fullScreen": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "trim": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "start": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "end": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "Milliseconds left out at the end."
+            }
+          },
+          "additionalProperties": false
+        },
+        "fade": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "in": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "out": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "altText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "allowLocalLink": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "parent",
+        "kind",
+        "source",
+        "bounds"
+      ],
+      "title": "addMedia",
+      "description": "The Media operation addMedia: it changes the presentation and is not idempotent."
     },
     "operation-addShape": {
       "type": "object",
@@ -838,6 +1233,99 @@
       "title": "duplicateShape",
       "description": "The Shapes operation duplicateShape: it changes the presentation and is not idempotent."
     },
+    "operation-generateCaptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "generateCaptions",
+          "target": "slide:256/shape:2",
+          "label": "English",
+          "language": "en"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "generateCaptions",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "language": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "label"
+      ],
+      "title": "generateCaptions",
+      "description": "The Media operation generateCaptions: it changes the presentation and is not idempotent."
+    },
+    "operation-removeCaptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeCaptions",
+          "target": "slide:256/shape:2",
+          "caption": "English"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeCaptions",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "caption": {
+          "$ref": "#/$defs/captionSelector"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "caption"
+      ],
+      "title": "removeCaptions",
+      "description": "The Media operation removeCaptions: destructive."
+    },
     "operation-removePreservedContent": {
       "type": "object",
       "additionalProperties": false,
@@ -898,6 +1386,84 @@
       ],
       "title": "removePreservedContent",
       "description": "The Deck operation removePreservedContent: destructive."
+    },
+    "operation-replaceMedia": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "replaceMedia",
+          "target": "slide:256/shape:2",
+          "source": {
+            "path": "intro-2.mp4"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "replaceMedia",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "allowLocalLink": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "source"
+      ],
+      "title": "replaceMedia",
+      "description": "The Media operation replaceMedia: destructive."
     },
     "operation-rerouteConnector": {
       "type": "object",
@@ -1386,6 +1952,306 @@
       "title": "setGeometry",
       "description": "The Shapes operation setGeometry: idempotent."
     },
+    "operation-setMediaBookmarks": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setMediaBookmarks",
+          "target": "slide:256/shape:2",
+          "bookmarks": [
+            {
+              "name": "Demo",
+              "time": 12000
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setMediaBookmarks",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "bookmarks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "time": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "time"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "bookmarks"
+      ],
+      "title": "setMediaBookmarks",
+      "description": "The Media operation setMediaBookmarks: idempotent."
+    },
+    "operation-setMediaPlayback": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setMediaPlayback",
+          "target": "slide:256/shape:2",
+          "start": "automatically",
+          "volume": "low"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setMediaPlayback",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "start": {
+          "enum": [
+            "inClickSequence",
+            "automatically",
+            "whenClicked",
+            null
+          ]
+        },
+        "volume": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/mediaVolume"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "loop": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rewind": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hideWhenNotPlaying": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "playAcrossSlides": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/slideCount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fullScreen": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setMediaPlayback",
+      "description": "The Media operation setMediaPlayback: idempotent."
+    },
+    "operation-setMediaTrim": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setMediaTrim",
+          "target": "slide:256/shape:2",
+          "start": 1500,
+          "fadeOut": 500
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setMediaTrim",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "start": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Milliseconds."
+        },
+        "end": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Milliseconds left out at the end."
+        },
+        "fadeIn": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Milliseconds."
+        },
+        "fadeOut": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Milliseconds."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setMediaTrim",
+      "description": "The Media operation setMediaTrim: idempotent."
+    },
+    "operation-setPosterFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setPosterFrame",
+          "target": "slide:256/shape:2",
+          "image": {
+            "path": "poster.png"
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setPosterFrame",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "link": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "image"
+      ],
+      "title": "setPosterFrame",
+      "description": "The Media operation setPosterFrame: idempotent."
+    },
     "operation-setRotation": {
       "type": "object",
       "additionalProperties": false,
@@ -1537,6 +2403,18 @@
           "items": {
             "type": "string"
           }
+        }
+      ]
+    },
+    "slideCount": {
+      "description": "The number of slides, or all.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "const": "all"
         }
       ]
     },

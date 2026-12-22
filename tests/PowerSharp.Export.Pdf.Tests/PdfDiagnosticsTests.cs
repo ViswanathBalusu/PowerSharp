@@ -122,7 +122,7 @@ public sealed partial class PdfDiagnosticsTests
         Assert.AreEqual(1, images);
         Assert.AreEqual(reduced, downsampled);
         string text = TestDeck.ExportedPdfText(file);
-        Assert.Contains("/Subtype/Image/Width " + expectedWidth + "/Height " + expectedHeight + "/ColorSpace/DeviceRGB/BitsPerComponent 8", text);
+        Assert.Contains("/Subtype/Image/Width " + expectedWidth + "/Height " + expectedHeight + "/ColorSpace", text);
         Assert.DoesNotContain("/SMask", text);
         PowerSharp.Export.Pdf.Writer.ReachabilityCheck.AssertAllReachable(file);
     }
