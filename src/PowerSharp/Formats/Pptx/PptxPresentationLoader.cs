@@ -24,6 +24,7 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Security;
+using PowerSharp.Security.Encryption;
 using PowerSharp.Shapes;
 using PowerSharp.Themes;
 using PowerSharp.Vba;
@@ -176,11 +177,25 @@ internal sealed partial class PptxPresentationLoader
                 // The variant check comes before every other repair (spec 21, open question 38).
                 OpcPart main = PptxReader.FindMainPart(source.Package, scope.Diagnostics, format);
                 source.Variant = PptxReader.CheckMainContentType(main, scope.Diagnostics, format);
+                if (source.IsDecrypted && options.Format is null && format == DocumentFormat.Pptx && source.Variant is { } variant)
+                {
+                    // The container hides the variant, so that the format is only the name of the family here, and the content does not contradict it.
+                    format = variant.Format;
+                }
+
                 DocumentFormat sourceFormat = PptxReader.ResolveSourceFormat(source.Package.Format, source.Variant, main.Name.Value, format, report.Repairs);
 
                 presentation = new Presentation(new DeterministicIds(options.IdSeed ?? SeedOf(main)));
                 presentation.AdoptBlobStore(blobs);
                 presentation.AttachSourcePackage(source);
+                using (DecryptedPackage? encryption = source.TakeEncryption())
+                {
+                    if (encryption is not null)
+                    {
+                        presentation.Security.RecordLoaded(encryption.Encryption, encryption.Password);
+                    }
+                }
+
                 presentation.SourceFormat = sourceFormat;
                 presentation.SourceConformance = ConformanceDetector.Detect(source.Package);
                 new PptxPresentationLoader(options, format, scope, source, presentation, observer, report, lazy).Run(main);
@@ -994,6 +1009,7 @@ internal sealed partial class PptxPresentationLoader
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();
         _presentation.Slides.Limits = _options.Limits;
         _presentation.RegisterShapeCloneListener(new ShapeReadStateCloner(_source));
+        _content.FirstShown = PptxPresentationSaver.FirstShown(_presentation.Slides);
         _content.Tracker!.Attach(_presentation);
         _presentation.MarkLoaded();
     }

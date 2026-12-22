@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Xml;
 using PowerSharp.Packaging.Namespaces;
@@ -163,9 +164,15 @@ internal static class RawXmlRelationships
     /// <param name="id">The identifier in the part that was read.</param>
     /// <param name="read">The part that was read.</param>
     /// <param name="written">The part that is written.</param>
-    /// <returns>The identifier. When the relationship leads nowhere it is one that the part that is written does not have, so that the content does not get a target it never had.</returns>
+    /// <returns>The identifier; an empty one stays empty. When the relationship leads nowhere it is one that the part that is written does not have, so that the content does not get a target it never had.</returns>
     internal static string Carry(string id, IBlipReadHost read, IBlipWriteHost written)
     {
+        if (id.Length == 0)
+        {
+            // An empty identifier names nothing in any part; a link that only has an action is written so.
+            return id;
+        }
+
         RawRelationship relationship = Resolve(id, read);
         string? carried = relationship switch
         {
@@ -174,11 +181,14 @@ internal static class RawXmlRelationships
             { Other: { } other } => written.CarryRelationship(other),
             _ => null,
         };
-        if (carried is not null)
-        {
-            return carried;
-        }
+        return carried ?? GetMissingId(written);
+    }
 
+    /// <summary>Gets an identifier that a part does not have, for content whose relationship leads nowhere.</summary>
+    /// <param name="written">The part that is written.</param>
+    /// <returns>The identifier.</returns>
+    internal static string GetMissingId(IBlipWriteHost written)
+    {
         string missing = "rIdMissing";
         while (written.KeepUnresolvedRelationship(missing) is not null)
         {
@@ -186,6 +196,15 @@ internal static class RawXmlRelationships
         }
 
         return missing;
+    }
+
+    /// <summary>Replaces the identifiers in the extensions of a hyperlink of a shape that was read from another part.</summary>
+    /// <param name="extensions">The extensions as read, or default for none.</param>
+    /// <param name="map">Gives the identifier of the part that is written (<see cref="Preservation.PreservedXmlEmitter.MapRelationship"/>), or <see langword="null"/> for a shape of the part itself.</param>
+    /// <returns>The extensions to write.</returns>
+    internal static ImmutableArray<string> RewriteExtensions(ImmutableArray<string> extensions, Func<string, string?>? map)
+    {
+        return extensions.IsDefaultOrEmpty || map is null ? extensions : [.. extensions.Select(xml => Rewrite(xml, attribute => map(attribute.Id) ?? attribute.Id))];
     }
 
     /// <summary>Gets what the image of an <c>r:embed</c> is used for from the element that holds the attribute.</summary>

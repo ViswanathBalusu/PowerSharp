@@ -206,7 +206,7 @@ internal static class NonVisualPropertiesWriter
         // A link that the model holds replaces an element of the same name that a read without a host kept verbatim.
         children.Suppress(slot);
         children.Before(slot, counting: true);
-        if (HyperlinkMapper.Write(services.Writer, link, shape, trigger, HyperlinkOwnerKind.Shape, host, extensions: extensions))
+        if (HyperlinkMapper.Write(services.Writer, link, shape, trigger, HyperlinkOwnerKind.Shape, host, extensions: DrawingML.RawXmlRelationships.RewriteExtensions(extensions, services.Current?.MapRelationship)))
         {
             children.After(counting: true);
         }

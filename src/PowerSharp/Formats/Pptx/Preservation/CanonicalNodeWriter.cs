@@ -124,6 +124,17 @@ internal sealed class CanonicalNodeWriter : IDisposable
             && !hash.AsSpan().SequenceEqual(ContentHash(Serialize(page, tree, shape)));
     }
 
+    /// <summary>Gives a shape the hash that another one was read with, so that <see cref="HasContentEdits"/> compares with it in place of the other one.</summary>
+    /// <param name="read">The shape that a block was read into.</param>
+    /// <param name="standIn">The shape that takes its place.</param>
+    internal static void CopyRead(Shape read, Shape standIn)
+    {
+        if (s_read.TryGetValue(read, out byte[]? hash))
+        {
+            s_read.AddOrUpdate(standIn, hash);
+        }
+    }
+
     /// <inheritdoc/>
     public void Dispose()
     {

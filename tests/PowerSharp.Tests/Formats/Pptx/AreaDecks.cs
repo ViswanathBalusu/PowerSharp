@@ -101,6 +101,12 @@ internal static class AreaDecks
     /// <summary>Builds a deck whose first slide has the given shapes; <c>rId10</c> and <c>rId11</c> are images, <c>rId12</c> is ink and <c>rId13</c> an external link.</summary>
     public static byte[] BuildSlide(string shapes)
     {
+        return CreateSlide(shapes).Build();
+    }
+
+    /// <summary>Makes the builder of <see cref="BuildSlide"/>, to which a test adds what else its shapes refer to.</summary>
+    public static OpcBuilder CreateSlide(string shapes)
+    {
         string slide = "<p:sld xmlns:p=\"" + RepairDeck.P + "\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\" xmlns:p14=\"http://schemas.microsoft.com/office/powerpoint/2010/main\""
             + " xmlns:a14=\"http://schemas.microsoft.com/office/drawing/2010/main\" xmlns:x=\"urn:test:x\"><p:cSld><p:spTree>"
             + "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>" + shapes + "</p:spTree></p:cSld></p:sld>";
@@ -120,7 +126,7 @@ internal static class AreaDecks
                 + "<inkml:channel name=\"X\" type=\"integer\" max=\"32767\" units=\"cm\"/><inkml:channel name=\"Y\" type=\"integer\" max=\"32767\" units=\"cm\"/></inkml:traceFormat></inkml:inkSource></inkml:context>"
                 + "<inkml:brush xml:id=\"br0\"><inkml:brushProperty name=\"width\" value=\"0.035\" units=\"cm\"/></inkml:brush></inkml:definitions>"
                 + "<inkml:trace contextRef=\"#ctx0\" brushRef=\"#br0\">10 20, 30 40, 50 60</inkml:trace></inkml:ink>"));
-        return builder.Build();
+        return builder;
     }
 
     /// <summary>Builds a deck whose first slide has a shape for each preset name, with identifiers from 2 on.</summary>

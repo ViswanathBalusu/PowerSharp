@@ -51,6 +51,9 @@ internal sealed class PartDraft
     /// <summary>Gets the content as bytes that are ready, or <see langword="null"/>.</summary>
     public IBlobSource? Blob { get; init; }
 
+    /// <summary>Gets the identity of the content of a part that came with a shape from another presentation and that other shapes with the same content can share, or <see langword="null"/>.</summary>
+    public BlobId? ImportedContent { get; init; }
+
     /// <summary>Gets a value indicating whether the content is that of the source part.</summary>
     public bool IsSourceContent => Write is null && Blob is null;
 

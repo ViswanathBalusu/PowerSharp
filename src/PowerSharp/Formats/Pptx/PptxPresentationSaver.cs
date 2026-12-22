@@ -9,6 +9,7 @@ using System.Linq;
 using System.Threading;
 using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Writer;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Fonts;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -127,6 +128,8 @@ internal sealed class PptxPresentationSaver
 
     private bool Force => _options.Pptx.ForceRewrite;
 
+    private SignatureCollection? Signatures => _presentation.ExistingSecurity?.Signatures;
+
     /// <summary>Saves a presentation.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="output">The writable stream that receives the document, from its current position. It is neither sought nor closed.</param>
@@ -234,22 +237,15 @@ internal sealed class PptxPresentationSaver
             ThrowNotSupported("ChartSaveOptions other than the defaults", "E16");
         }
 
-        if (pptx.Thumbnail is ThumbnailPolicy.Regenerate or ThumbnailPolicy.RegenerateWhenAvailable)
-        {
-            if (_options.Layout.Thumbnail is not null)
-            {
-                ThrowNotSupported("Drawing a thumbnail", "T21.10.02");
-            }
+        ThumbnailPlanner.RequireService(pptx.Thumbnail, _options.Layout.Thumbnail);
 
-            if (pptx.Thumbnail == ThumbnailPolicy.Regenerate)
-            {
-                throw new InvalidOperationException("ThumbnailPolicy.Regenerate needs a thumbnail service in SaveOptions.Layout (FR-PPTX-210).");
-            }
-        }
-
-        if (_presentation.ExistingSecurity is { HasPassword: true })
+        if (Signatures is { Queued.Count: > 0 } signatures)
         {
-            ThrowNotSupported("Encrypting a PPTX-family document", "E32");
+            SignatureStage.RequireSignable(signatures.Queued);
+            if (signatures.Signer is null || _format == DocumentFormat.PptxFlatXml)
+            {
+                ThrowNotSupported("Signing", "E32");
+            }
         }
     }
 
@@ -1220,13 +1216,72 @@ internal sealed class PptxPresentationSaver
             package = labels.RelatePackage(package);
         }
 
-        // The thumbnail shows the first slide, so it goes when that slide is left out.
-        if (_options.Pptx.Thumbnail == ThumbnailPolicy.Remove || (_subset is not null && !_subset.Includes(_presentation.Slides[0])))
+        _package = RestorePreserved(null, PlanThumbnail(package), null);
+    }
+
+    /// <summary>Gets the slide that a thumbnail shows (FR-PPTX-211).</summary>
+    /// <param name="slides">The slides of the package.</param>
+    /// <returns>The first slide that is not hidden, the first one when all are hidden, or <see langword="null"/> when there is none.</returns>
+    internal static Slide? FirstShown(IEnumerable<Slide> slides)
+    {
+        return slides.FirstOrDefault(static slide => !slide.Hidden) ?? slides.FirstOrDefault();
+    }
+
+    private ImmutableArray<Relationship> PlanThumbnail(ImmutableArray<Relationship> package)
+    {
+        Slide? shown = FirstShown(SavedSlides);
+        ThumbnailPlan plan = ThumbnailPlanner.Plan(_options.Pptx.Thumbnail, _options.Layout.Thumbnail, shown, StateOfThumbnail(package, shown), _scope);
+        if (plan.Action == ThumbnailAction.Keep)
         {
-            package = [.. package.Where(static relationship => CommentPartsWiring.KindOf(relationship) != PartKind.Thumbnail)];
+            return package;
         }
 
-        _package = RestorePreserved(null, package, null);
+        // A loaded thumbnail of another name or type is not reached any more and falls out.
+        var name = PartName.Parse(ThumbnailPlanner.PartName);
+        bool isWritten = plan.Action == ThumbnailAction.Write;
+        package = [.. package.Where(relationship => CommentPartsWiring.KindOf(relationship) != PartKind.Thumbnail || (isWritten && relationship.ResolvedTarget == name))];
+        if (!isWritten)
+        {
+            return package;
+        }
+
+        _drafts[name] = new PartDraft(name, PartKind.Thumbnail, PptxPartTable.Get(PartKind.Thumbnail).WriteContentType!, []) { Blob = _blobs.Get(_blobs.Add(plan.Jpeg.Span)) };
+        _ = _names.Reserve(name);
+        if (package.Any(static relationship => CommentPartsWiring.KindOf(relationship) == PartKind.Thumbnail))
+        {
+            return package;
+        }
+
+        RelationshipCollection relationships = ToCollection(null, package);
+        _ = relationships.AddInternal(TypeOf(PartKind.Thumbnail), name);
+        return [.. relationships];
+    }
+
+    // The thumbnail is a picture of the slide with its layout, master and theme.
+    private LoadedThumbnail StateOfThumbnail(ImmutableArray<Relationship> package, Slide? shown)
+    {
+        if (!package.Any(static relationship => CommentPartsWiring.KindOf(relationship) == PartKind.Thumbnail))
+        {
+            return LoadedThumbnail.None;
+        }
+
+        if (!ReferenceEquals(shown, _loaded.Content?.FirstShown))
+        {
+            return _subset is null ? LoadedThumbnail.Stale : LoadedThumbnail.Foreign;
+        }
+
+        SlideBase?[] pages = [shown, shown?.Layout, shown?.Layout?.Master];
+        foreach (SlideBase page in pages.OfType<SlideBase>())
+        {
+            if (_loaded.FindPage(page) is not { } source
+                || _loaded.IsDirty(source.Part.Name)
+                || (_loaded.FindRelated(source.Part.Name, PartKind.Theme) is { } theme && _loaded.IsDirty(theme)))
+            {
+                return LoadedThumbnail.Stale;
+            }
+        }
+
+        return LoadedThumbnail.Current;
     }
 
     // The document properties are compared as they are written, because a save can change a copy of them (the modification time, the revision, the statistics) without an edit.
@@ -1472,6 +1527,13 @@ internal sealed class PptxPresentationSaver
 
     private void WriteTo(Stream output, PartPlan plan, DraftContent content, IRawEntrySource? source)
     {
+        if (Signatures is { Queued.Count: > 0, Signer: { } signer } signatures)
+        {
+            // Signing is the last stage: the signer reads the finished package (FR-SEC-164).
+            SignatureStage.Run(signer, signatures.Queued, complete => _ = PptxWriter.WritePackage(complete, plan, content, source, _settings, _scope), output, _scope);
+            return;
+        }
+
         if (_format != DocumentFormat.PptxFlatXml && _conformance == OoxmlConformance.Strict && _options.Pptx.StrictContent == StrictContentPolicy.Fail)
         {
             // Content that Strict cannot hold is found while the parts are written, and then nothing may have reached the output.

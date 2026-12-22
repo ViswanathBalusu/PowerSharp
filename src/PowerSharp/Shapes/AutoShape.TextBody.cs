@@ -41,6 +41,7 @@ public sealed partial class AutoShape : ITextBodyOwner
     /// <exception cref="System.InvalidOperationException"><paramref name="body"/> already has an owner; the message names it.</exception>
     void ITextBodyOwner.SetTextBody(TextBody? body)
     {
+        TextImport.Adopt(body, Presentation);
         SetChild(ref _textBody, body);
     }
 }

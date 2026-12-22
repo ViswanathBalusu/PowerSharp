@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Threading;
+using PowerSharp.Formats.Pptx;
 using PowerSharp.Shapes;
 
 namespace PowerSharp;
@@ -15,6 +17,9 @@ public sealed partial class Presentation
 
     /// <summary>Gets the registered listeners in the order of registration, as a snapshot: the array is never changed after it is returned.</summary>
     internal IReadOnlyList<IShapeCloneListener> ShapeCloneListeners => Volatile.Read(ref _shapeCloneListeners);
+
+    /// <summary>Gets where the state of the shapes is that were imported from another presentation, and of their clones. An entry lives as long as its shape.</summary>
+    internal ConditionalWeakTable<Shape, ShapeHome> ImportedShapes { get; } = [];
 
     /// <summary>
     /// Registers a listener that copies what is kept beside the model for a cloned node. Registering the same instance again does nothing. It is not a change of the model: the version stays.

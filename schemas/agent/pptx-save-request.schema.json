@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json",
+  "title": "PptxSaveRequest",
+  "description": "A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "enum": [
+        "pptx",
+        "pptm",
+        "ppsx",
+        "ppsm",
+        "potx",
+        "potm",
+        "xml"
+      ],
+      "description": "The file format; xml is the flat XML form of a presentation."
+    },
+    "conformance": {
+      "enum": [
+        "asLoaded",
+        "transitional",
+        "strict",
+        "ecma376First",
+        null
+      ],
+      "description": "The conformance class of the output. asLoaded, the default, keeps the class of the source and is transitional for a new deck."
+    },
+    "thumbnail": {
+      "enum": [
+        "preserve",
+        "regenerateWhenAvailable",
+        "regenerate",
+        "remove",
+        null
+      ],
+      "description": "What happens to the thumbnail of the first slide; the default is regenerateWhenAvailable. Not valid with the format xml."
+    },
+    "forceRewrite": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Write every part again, also the unchanged ones that are copied by default."
+    },
+    "partNaming": {
+      "enum": [
+        "preserve",
+        "normalize",
+        null
+      ],
+      "description": "Keep the part names of the source, the default, or number the parts anew."
+    },
+    "macros": {
+      "enum": [
+        "dropWithWarning",
+        "fail",
+        null
+      ],
+      "description": "What happens to macros when the format has none: drop them with a warning, the default, or refuse the save."
+    },
+    "strictContent": {
+      "enum": [
+        "dropWithWarning",
+        "fail",
+        null
+      ],
+      "description": "What happens to content that the strict class does not allow: drop it with a warning, the default, or refuse the save."
+    },
+    "imageDeduplication": {
+      "enum": [
+        "preserveParts",
+        "full",
+        null
+      ],
+      "description": "Whether equal images share one part."
+    },
+    "discardImageEditingData": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Leave out the data that undoes picture effects."
+    },
+    "zip64": {
+      "enum": [
+        "never",
+        "ifNecessary",
+        "always",
+        null
+      ],
+      "description": "When the ZIP64 records are written; the default is ifNecessary. Not valid with the format xml."
+    },
+    "compression": {
+      "enum": [
+        "optimal",
+        "fastest",
+        "noCompression",
+        "smallestSize",
+        null
+      ],
+      "description": "The compression of the ZIP entries; the default is optimal. Not valid with the format xml."
+    }
+  },
+  "required": [
+    "format"
+  ],
+  "additionalProperties": false
+}

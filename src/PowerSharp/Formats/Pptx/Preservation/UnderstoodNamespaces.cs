@@ -40,7 +40,7 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 internal static class PptxUnderstoodNamespaces
 {
     /// <summary>Gets the understood-namespace set of the PPTX reader, generated from the shipped tables.</summary>
-    public static UnderstoodNamespaces Default { get; } = Generate(UnderstoodNamespaces.Default, PptxElementHandlers.Default, PptxExtensions.Default).With([.. Objects.ZoomMapping.Namespaces, .. Objects.ActiveXControlMapping.Namespaces]);
+    public static UnderstoodNamespaces Default { get; } = Generate(UnderstoodNamespaces.Default, PptxElementHandlers.Default, PptxExtensions.Default).With([.. Objects.ZoomMapping.Namespaces, .. Objects.ActiveXControlMapping.Namespaces, .. SmartArt.DiagramContentReader.Namespaces]);
 
     /// <summary>Gets the markup-compatibility options of the PPTX reader: <see cref="Default"/> as the understood set, the other options at their defaults.</summary>
     public static MceOptions MceOptions { get; } = new() { Understood = Default };

@@ -18,6 +18,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/connectShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json` |
 | `operations/deleteElement` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json` |
 | `operations/distributeShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json` |
+| `operations/duplicateShape` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json` |
 | `operations/rerouteConnector` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json` |
 | `operations/setBounds` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json` |
 | `operations/setCustomGeometry` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json` |
@@ -25,6 +26,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/setGeometry` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json` |
 | `operations/setRotation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json` |
 | `operations/setZOrder` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json` |
+| `pptx-save-request` | 1.0 | generated | `https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json` |
 | `presentation-text` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json` |
 
 ## What each document describes
@@ -37,6 +39,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/connectShapes`: The Shapes operation connectShapes: it changes the presentation and is not idempotent.
 - `operations/deleteElement`: The Shapes operation deleteElement: destructive.
 - `operations/distributeShapes`: The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
+- `operations/duplicateShape`: The Shapes operation duplicateShape: it changes the presentation and is not idempotent.
 - `operations/rerouteConnector`: The Shapes operation rerouteConnector: idempotent.
 - `operations/setBounds`: The Shapes operation setBounds: idempotent.
 - `operations/setCustomGeometry`: The Shapes operation setCustomGeometry: idempotent.
@@ -44,4 +47,5 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/setGeometry`: The Shapes operation setGeometry: idempotent.
 - `operations/setRotation`: The Shapes operation setRotation: it changes the presentation and is not idempotent.
 - `operations/setZOrder`: The Shapes operation setZOrder: it changes the presentation and is not idempotent.
+- `pptx-save-request`: A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.
 - `presentation-text`: The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writes it: one object per slide, in slide order (spec 34 section 6.7, FR-LOW-128). Every text uses LF as its only line break, has no white space at the end of a line and no LF at the end of the text; a part that is not extracted is the empty string.

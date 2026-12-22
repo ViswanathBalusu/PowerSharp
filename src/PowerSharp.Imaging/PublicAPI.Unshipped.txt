@@ -380,3 +380,9 @@ PowerSharp.Imaging.DitherKind
 PowerSharp.Imaging.DitherKind.Bayer8x8 = 2 -> PowerSharp.Imaging.DitherKind
 PowerSharp.Imaging.DitherKind.FloydSteinberg = 1 -> PowerSharp.Imaging.DitherKind
 PowerSharp.Imaging.DitherKind.None = 0 -> PowerSharp.Imaging.DitherKind
+PowerSharp.Imaging.IndexedImage
+PowerSharp.Imaging.IndexedImage.Dispose() -> void
+PowerSharp.Imaging.IndexedImage.GetColor(int index) -> PowerSharp.Primitives.Colors.Rgba32
+PowerSharp.Imaging.IndexedImage.Indices.get -> PowerSharp.Imaging.RasterImage!
+PowerSharp.Imaging.IndexedImage.Palette.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Imaging.IndexedImage.PaletteCount.get -> int

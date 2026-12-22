@@ -696,7 +696,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.10.01 — Thumbnail policy in the writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T21.09.02
 - Spec: FR-PPTX-210, FR-PPTX-212, FR-PPTX-213
@@ -706,7 +706,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.10.02 — IThumbnailService contract
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T01.09.03
 - Spec: IR-PPTX-005
@@ -914,7 +914,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.14.01 — Decrypt then read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S32.01, T21.22.01
 - Spec: FR-PPTX-008
@@ -976,7 +976,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.15.02 — Save-request schema
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T21.09.02
 - Spec: FR-PPTX-301
@@ -1120,7 +1120,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.17.02 — Extension table verification
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T21.03.03
 - Spec: TR-PPTX-008

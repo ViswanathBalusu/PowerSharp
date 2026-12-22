@@ -14,6 +14,7 @@ using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging.Namespaces;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Effective;
@@ -122,26 +123,28 @@ internal sealed class PageShapeWriters
         {
             if (_isCanonical)
             {
-                CollectForHash(shape, package);
+                CollectForHash(shape, tree.Presentation);
             }
             else if (_source is not null && (_source.Holds(shape) || package is null))
             {
                 Func<string, string?>? copy = _cloned is not null && _source.IsClone(shape) ? MapCopies(_source.Blips, isElsewhere: false) : null;
                 _source.CopyForWrite(shape, _read, session.Layout, copy);
             }
-            else if (package is not null && PageShapeReaders.FindHome(package, shape) is { } home)
+            else if (tree.Presentation is { } presentation && PageShapeReaders.FindHome(presentation, shape) is { } home)
             {
                 IBlipReadHost images = home.Readers.Blips;
-                Func<string, string?> map = _cloned is not null && home.Readers.IsClone(shape) ? MapCopies(images, isElsewhere: true) : id => RawXmlRelationships.Carry(id, images, _part);
+                Func<string, string?> map = home.Imported is { } imported ? MapImports(images, imported) : _cloned is not null && home.Readers.IsClone(shape) ? MapCopies(images, isElsewhere: true) : id => RawXmlRelationships.Carry(id, images, _part);
                 home.Readers.CopyForWrite(shape, _read, home.Layout, map);
             }
         }
     }
 
     // The hash of a shape is the same on every page: its relationships are named by what they lead to, and the lists of the page that it was read from, which the read does not have yet, are left out.
-    private void CollectForHash(Shape shape, PptxSourcePackage? package)
+    private void CollectForHash(Shape shape, Presentation? presentation)
     {
-        PageShapeReaders? home = _source is not null && (_source.Holds(shape) || package is null) ? _source : package is null ? null : PageShapeReaders.FindHome(package, shape)?.Readers;
+        PageShapeReaders? home = _source is not null && (_source.Holds(shape) || presentation?.SourcePackage is null)
+            ? _source
+            : presentation is null ? null : PageShapeReaders.FindHome(presentation, shape)?.Readers;
         if (home is null)
         {
             return;
@@ -168,6 +171,41 @@ internal sealed class PageShapeWriters
             copies.Add(id, mapped);
             return mapped;
         };
+    }
+
+    // The relationships of a shape that was imported from another presentation, with the parts that came with it.
+    private Func<string, string?> MapImports(IBlipReadHost read, ImportedParts parts)
+    {
+        var ids = new Dictionary<string, string>(StringComparer.Ordinal);
+        var done = new Dictionary<PartName, PartName>();
+        return id =>
+        {
+            if (!ids.TryGetValue(id, out string? mapped))
+            {
+                mapped = Map(id);
+                ids.Add(id, mapped);
+            }
+
+            return mapped;
+        };
+
+        string Map(string id)
+        {
+            if (read.GetRelationship(id) is not { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } relationship || read.TryGetImage(relationship, out _))
+            {
+                return RawXmlRelationships.Carry(id, read, _part);
+            }
+
+            string? drawing = parts.TryGet(target, out ImportedPart? part) && part.DrawingRelationshipId is { } drawingId ? Carry(drawingId, null) ?? RawXmlRelationships.GetMissingId(_part) : null;
+            return Carry(id, drawing) ?? RawXmlRelationships.GetMissingId(_part);
+        }
+
+        string? Carry(string id, string? drawing)
+        {
+            return read.GetRelationship(id) is { ResolvedTarget: { } target } relationship && _cloned?.Import(parts, target, done, drawing) is { } name
+                ? _part.CarryRelationship(relationship with { ResolvedTarget = name, Target = name.Value })
+                : null;
+        }
     }
 
     private bool WriteTextBody(ShapeWriteServices services, Shape shape)

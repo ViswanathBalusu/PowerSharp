@@ -165,27 +165,37 @@ internal sealed class PageShapeReaders
     /// <returns>The readers.</returns>
     internal static PageShapeReaders CreateForWrite()
     {
-        return new PageShapeReaders(NoTargets.Instance, NoTargets.Instance);
+        return new PageShapeReaders(HyperlinkTargets.None, HyperlinkTargets.None);
     }
 
     /// <summary>Finds the page whose readers keep the state of a shape: the page the shape, or the original of a clone, was read from, wherever the shape is now.</summary>
-    /// <param name="source">The package the presentation was read from.</param>
-    /// <param name="shape">The shape.</param>
-    /// <returns>The page, or <see langword="null"/> for a shape that was made in memory.</returns>
-    internal static SourcePage? FindHome(PptxSourcePackage source, Shape shape)
+    /// <param name="presentation">The presentation of the shape.</param>
+    /// <param name="shape">The shape, which may have been removed.</param>
+    /// <returns>Where the state is, also for a shape that was imported from another presentation, or <see langword="null"/> for a shape that was made in memory.</returns>
+    internal static ShapeHome? FindHome(Presentation presentation, Shape shape)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(shape);
+        if (presentation.ImportedShapes.TryGetValue(shape, out ShapeHome? imported))
+        {
+            return imported;
+        }
+
+        if (presentation.SourcePackage is not { } source)
+        {
+            return null;
+        }
+
         if (shape.Tree?.Parent is SlideBase page && source.Pages.TryGetValue(page, out SourcePage? own) && own.Readers.Holds(shape))
         {
-            return own;
+            return own.Home;
         }
 
         foreach (SourcePage other in source.Pages.Values)
         {
             if (other.Readers.Holds(shape))
             {
-                return other;
+                return other.Home;
             }
         }
 
@@ -212,10 +222,11 @@ internal sealed class PageShapeReaders
     /// <param name="source">A shape that these readers hold.</param>
     /// <param name="clone">Its clone, on any page.</param>
     /// <param name="layout">The layout of the part that these readers read.</param>
-    internal void CopyToClone(Shape source, Shape clone, PagePartLayout layout)
+    /// <param name="target">The readers that hold the clone: these ones, except for an import into another presentation.</param>
+    internal void CopyToClone(Shape source, Shape clone, PagePartLayout layout, PageShapeReaders target)
     {
-        CopyTables(source, clone, this);
-        _clones[clone] = GetLists(source, layout);
+        CopyTables(source, clone, target);
+        target._clones[clone] = GetLists(source, layout);
     }
 
     /// <summary>Copies the state of a shape to the tables of a write (<see cref="CreateForWrite"/>).</summary>
@@ -483,11 +494,17 @@ internal sealed class PageShapeReaders
         return true;
     }
 
-    // The hosts of readers that read nothing.
-    private sealed class NoTargets : IBlipReadHost, IHyperlinkReadHost
-    {
-        public static NoTargets Instance { get; } = new();
+}
 
+/// <summary>The hosts of readers that read nothing.</summary>
+internal static class HyperlinkTargets
+{
+    /// <summary>Gets a part without relationships.</summary>
+    public static NoTargets None { get; } = new();
+
+    /// <summary>A part without relationships.</summary>
+    internal sealed class NoTargets : IBlipReadHost, IHyperlinkReadHost
+    {
         public Relationship? GetRelationship(string id)
         {
             return null;

@@ -18,6 +18,7 @@ using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security;
+using PowerSharp.Security.Encryption;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -49,6 +50,9 @@ internal sealed record SourcePage(PartGraphNode Part, PagePartLayout Layout, Pag
 {
     /// <summary>Gets what the readers of the shapes kept beside the model for the shape-tree writer.</summary>
     public ShapeReadState Shapes => Readers.State;
+
+    /// <summary>Gets where the state of the shapes of the part is.</summary>
+    public ShapeHome Home => new(Layout, Readers, null);
 }
 
 /// <summary>
@@ -89,6 +93,15 @@ internal sealed class PptxSourcePackage : IDisposable
     /// <summary>Gets the stream of the caller while the document is still read from it, or <see langword="null"/> when the document was copied.</summary>
     public Stream? OriginalStream { get; private init; }
 
+    /// <summary>Gets the encryption that the package was decrypted from, with its password, or <see langword="null"/> when the document is not encrypted or <see cref="TakeEncryption"/> was called.</summary>
+    public DecryptedPackage? Encryption { get; private set; }
+
+    // The stream of the decrypted package in the blob store, which this object owns.
+    private Stream? Plain { get; init; }
+
+    /// <summary>Gets a value indicating whether <see cref="Document"/> is the decrypted copy of the document in the blob store (FR-PPTX-008).</summary>
+    public bool IsDecrypted => Plain is not null;
+
     /// <summary>Gets the open package.</summary>
     public OpcPackage Package { get; }
 
@@ -119,10 +132,21 @@ internal sealed class PptxSourcePackage : IDisposable
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(load);
         DocumentSource document = SourceOpener.Open(stream, options, blobs, load);
+        DecryptedPackage? decrypted = null;
+        Stream? plain = null;
         CancellationTokenSource? cancellation = null;
         OperationScope? scope = null;
         try
         {
+            decrypted = Decrypt(document, options, format, blobs, load);
+            if (decrypted is not null)
+            {
+                // The package is read from the blob from here on; nothing refers to the encrypted document any more.
+                document.Dispose();
+                plain = blobs.Get(decrypted.Package).OpenRead();
+                document = SourceOpener.Open(plain, SourceAccess.KeepOpen, blobs, load);
+            }
+
             cancellation = new CancellationTokenSource();
             scope = new OperationScope(
                 options.Limits with { MaxDuration = null },
@@ -132,15 +156,31 @@ internal sealed class PptxSourcePackage : IDisposable
                 cancellation: cancellation.Token);
             using CancellationTokenRegistration link = load.Cancellation.Register(static state => ((CancellationTokenSource)state!).Cancel(), cancellation);
             OpcPackage package = PptxReader.OpenPackage(document, new PackageReadOptions { Blobs = options.Blobs }, scope, format);
-            return new PptxSourcePackage(document, package, scope, cancellation) { OriginalStream = document.Access == SourceAccess.KeepOpen ? stream : null };
+            return new PptxSourcePackage(document, package, scope, cancellation) 
+            {
+                OriginalStream = plain is null && document.Access == SourceAccess.KeepOpen ? stream : null,
+                Encryption = decrypted,
+                Plain = plain,
+            };
         }
         catch
         {
             scope?.Dispose();
             cancellation?.Dispose();
             document.Dispose();
+            plain?.Dispose();
+            decrypted?.Dispose();
             throw;
         }
+    }
+
+    /// <summary>Hands the encryption of the document over, so that the password is not kept here.</summary>
+    /// <returns>The encryption, which the caller disposes, or <see langword="null"/> when the document is not encrypted.</returns>
+    public DecryptedPackage? TakeEncryption()
+    {
+        DecryptedPackage? encryption = Encryption;
+        Encryption = null;
+        return encryption;
     }
 
     /// <summary>Makes the cancellation of an operation cancel the reads of the package too, until the registration is disposed.</summary>
@@ -175,6 +215,14 @@ internal sealed class PptxSourcePackage : IDisposable
         Scope.Dispose();
         _cancellation.Dispose();
         Document.Dispose();
+        Plain?.Dispose();
+        Encryption?.Dispose();
+    }
+
+    private static DecryptedPackage? Decrypt(DocumentSource document, LoadOptions options, DocumentFormat format, BlobStore blobs, OperationScope load)
+    {
+        using Stream source = document.OpenRead();
+        return EncryptedPackageOpener.IsCompoundFile(source) ? EncryptedPackageOpener.TryDecrypt(source, options, format, blobs, load) : null;
     }
 
     /// <summary>Records the part that a page was read from.</summary>
@@ -246,6 +294,9 @@ internal sealed class PackageContent
 
     /// <summary>Gets or sets the parts that are parsed when their content is first asked for.</summary>
     public LazyPartRegistry? Lazy { get; set; }
+
+    /// <summary>Gets or sets the slide that the thumbnail of the package shows: the first one that was not hidden when the load ended, else the first one.</summary>
+    public Slide? FirstShown { get; set; }
 
     /// <summary>Gets or sets the reader of the image parts, which knows the empty ones that a save must keep.</summary>
     public ImagePartReader? Images { get; set; }

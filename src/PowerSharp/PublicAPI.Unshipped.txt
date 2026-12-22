@@ -14525,3 +14525,223 @@ PowerSharp.LayoutCollection.InsertClone(int index, PowerSharp.SlideLayout! sourc
 PowerSharp.PresentationLayouts.AddClone(PowerSharp.SlideLayout! source, PowerSharp.SlideMaster? targetMaster = null) -> PowerSharp.SlideLayout!
 PowerSharp.MasterCollection.AddClone(PowerSharp.SlideMaster! source) -> PowerSharp.SlideMaster!
 PowerSharp.MasterCollection.InsertClone(int index, PowerSharp.SlideMaster! source) -> PowerSharp.SlideMaster!
+PowerSharp.Formats.Pptx.IThumbnailService.RenderThumbnailAsync(PowerSharp.Slide! slide, PowerSharp.Formats.Pptx.ThumbnailRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>
+PowerSharp.Formats.Pptx.ThumbnailRequest
+PowerSharp.Formats.Pptx.ThumbnailRequest.<Clone>$() -> PowerSharp.Formats.Pptx.ThumbnailRequest!
+PowerSharp.Formats.Pptx.ThumbnailRequest.Deconstruct(out int MaxLongEdge, out int JpegQuality) -> void
+PowerSharp.Formats.Pptx.ThumbnailRequest.Equals(PowerSharp.Formats.Pptx.ThumbnailRequest? other) -> bool
+PowerSharp.Formats.Pptx.ThumbnailRequest.JpegQuality.get -> int
+PowerSharp.Formats.Pptx.ThumbnailRequest.JpegQuality.init -> void
+PowerSharp.Formats.Pptx.ThumbnailRequest.MaxLongEdge.get -> int
+PowerSharp.Formats.Pptx.ThumbnailRequest.MaxLongEdge.init -> void
+PowerSharp.Formats.Pptx.ThumbnailRequest.ThumbnailRequest(int MaxLongEdge = 256, int JpegQuality = 85) -> void
+override PowerSharp.Formats.Pptx.ThumbnailRequest.Equals(object? obj) -> bool
+override PowerSharp.Formats.Pptx.ThumbnailRequest.GetHashCode() -> int
+override PowerSharp.Formats.Pptx.ThumbnailRequest.ToString() -> string!
+static PowerSharp.Formats.Pptx.ThumbnailRequest.operator !=(PowerSharp.Formats.Pptx.ThumbnailRequest? left, PowerSharp.Formats.Pptx.ThumbnailRequest? right) -> bool
+static PowerSharp.Formats.Pptx.ThumbnailRequest.operator ==(PowerSharp.Formats.Pptx.ThumbnailRequest? left, PowerSharp.Formats.Pptx.ThumbnailRequest? right) -> bool
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.<Clone>$() -> PowerSharp.AgentInterface.Contracts.PptxSaveRequest!
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Equals(PowerSharp.AgentInterface.Contracts.PptxSaveRequest? other) -> bool
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.PptxSaveRequest() -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.ToJson() -> string!
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.ToOptions() -> PowerSharp.Formats.Pptx.PptxSaveOptions!
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Validate(PowerSharp.Presentation? presentation = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>!
+override PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Contracts.PptxSaveRequest.GetHashCode() -> int
+override PowerSharp.AgentInterface.Contracts.PptxSaveRequest.ToString() -> string!
+static PowerSharp.AgentInterface.Contracts.PptxSaveRequest.From(PowerSharp.DocumentFormat format, PowerSharp.Formats.Pptx.PptxSaveOptions! options) -> PowerSharp.AgentInterface.Contracts.PptxSaveRequest!
+static PowerSharp.AgentInterface.Contracts.PptxSaveRequest.TryParse(string! json, out PowerSharp.AgentInterface.Contracts.PptxSaveRequest? request, out System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError!>! errors) -> bool
+static PowerSharp.AgentInterface.Contracts.PptxSaveRequest.operator !=(PowerSharp.AgentInterface.Contracts.PptxSaveRequest? left, PowerSharp.AgentInterface.Contracts.PptxSaveRequest? right) -> bool
+static PowerSharp.AgentInterface.Contracts.PptxSaveRequest.operator ==(PowerSharp.AgentInterface.Contracts.PptxSaveRequest? left, PowerSharp.AgentInterface.Contracts.PptxSaveRequest? right) -> bool
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Format.get -> PowerSharp.DocumentFormat
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Format.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Conformance.get -> PowerSharp.Formats.Pptx.OoxmlConformance?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Conformance.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Thumbnail.get -> PowerSharp.Formats.Pptx.ThumbnailPolicy?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Thumbnail.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.ForceRewrite.get -> bool?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.ForceRewrite.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.PartNaming.get -> PowerSharp.Formats.Pptx.PartNamingPolicy?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.PartNaming.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Macros.get -> PowerSharp.Formats.Pptx.MacroPolicy?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Macros.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.StrictContent.get -> PowerSharp.Formats.Pptx.StrictContentPolicy?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.StrictContent.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.ImageDeduplication.get -> PowerSharp.Formats.Pptx.ImageDeduplication?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.ImageDeduplication.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.DiscardImageEditingData.get -> bool?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.DiscardImageEditingData.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Zip64.get -> PowerSharp.Packaging.Zip.Zip64Mode?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Zip64.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Compression.get -> System.IO.Compression.CompressionLevel?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.Compression.init -> void
+abstract PowerSharp.RichText.Text3DSpec.<Clone>$() -> PowerSharp.RichText.Text3DSpec!
+override PowerSharp.RichText.Text3DSpec.Equals(object? obj) -> bool
+override PowerSharp.RichText.Text3DSpec.Extruded.<Clone>$() -> PowerSharp.RichText.Text3DSpec.Extruded!
+override PowerSharp.RichText.Text3DSpec.Extruded.Equals(object? obj) -> bool
+override PowerSharp.RichText.Text3DSpec.Extruded.GetHashCode() -> int
+override PowerSharp.RichText.Text3DSpec.Extruded.ToString() -> string!
+override PowerSharp.RichText.Text3DSpec.Flat.<Clone>$() -> PowerSharp.RichText.Text3DSpec.Flat!
+override PowerSharp.RichText.Text3DSpec.Flat.Equals(object? obj) -> bool
+override PowerSharp.RichText.Text3DSpec.Flat.GetHashCode() -> int
+override PowerSharp.RichText.Text3DSpec.Flat.ToString() -> string!
+override PowerSharp.RichText.Text3DSpec.GetHashCode() -> int
+override PowerSharp.RichText.Text3DSpec.ToString() -> string!
+override sealed PowerSharp.RichText.Text3DSpec.Extruded.Equals(PowerSharp.RichText.Text3DSpec? other) -> bool
+override sealed PowerSharp.RichText.Text3DSpec.Flat.Equals(PowerSharp.RichText.Text3DSpec? other) -> bool
+PowerSharp.RichText.Text3DSpec
+PowerSharp.RichText.Text3DSpec.Extruded
+PowerSharp.RichText.Text3DSpec.Extruded.Deconstruct(out PowerSharp.Formatting.Shape3D! Shape) -> void
+PowerSharp.RichText.Text3DSpec.Extruded.Equals(PowerSharp.RichText.Text3DSpec.Extruded? other) -> bool
+PowerSharp.RichText.Text3DSpec.Extruded.Extruded(PowerSharp.Formatting.Shape3D! Shape) -> void
+PowerSharp.RichText.Text3DSpec.Extruded.Shape.get -> PowerSharp.Formatting.Shape3D!
+PowerSharp.RichText.Text3DSpec.Extruded.Shape.init -> void
+PowerSharp.RichText.Text3DSpec.Flat
+PowerSharp.RichText.Text3DSpec.Flat.Deconstruct(out PowerSharp.Primitives.Length? Z) -> void
+PowerSharp.RichText.Text3DSpec.Flat.Equals(PowerSharp.RichText.Text3DSpec.Flat? other) -> bool
+PowerSharp.RichText.Text3DSpec.Flat.Flat(PowerSharp.Primitives.Length? Z = null) -> void
+PowerSharp.RichText.Text3DSpec.Flat.Z.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.Text3DSpec.Flat.Z.init -> void
+PowerSharp.RichText.Text3DSpec.Text3DSpec(PowerSharp.RichText.Text3DSpec! original) -> void
+PowerSharp.RichText.TextBodyProperties.Scene3D.get -> PowerSharp.Formatting.Scene3D?
+PowerSharp.RichText.TextBodyProperties.Scene3D.set -> void
+PowerSharp.RichText.TextBodyProperties.Text3D.get -> PowerSharp.RichText.Text3DSpec?
+PowerSharp.RichText.TextBodyProperties.Text3D.set -> void
+static PowerSharp.RichText.Text3DSpec.Extruded.operator !=(PowerSharp.RichText.Text3DSpec.Extruded? left, PowerSharp.RichText.Text3DSpec.Extruded? right) -> bool
+static PowerSharp.RichText.Text3DSpec.Extruded.operator ==(PowerSharp.RichText.Text3DSpec.Extruded? left, PowerSharp.RichText.Text3DSpec.Extruded? right) -> bool
+static PowerSharp.RichText.Text3DSpec.Flat.operator !=(PowerSharp.RichText.Text3DSpec.Flat? left, PowerSharp.RichText.Text3DSpec.Flat? right) -> bool
+static PowerSharp.RichText.Text3DSpec.Flat.operator ==(PowerSharp.RichText.Text3DSpec.Flat? left, PowerSharp.RichText.Text3DSpec.Flat? right) -> bool
+static PowerSharp.RichText.Text3DSpec.operator !=(PowerSharp.RichText.Text3DSpec? left, PowerSharp.RichText.Text3DSpec? right) -> bool
+static PowerSharp.RichText.Text3DSpec.operator ==(PowerSharp.RichText.Text3DSpec? left, PowerSharp.RichText.Text3DSpec? right) -> bool
+virtual PowerSharp.RichText.Text3DSpec.EqualityContract.get -> System.Type!
+virtual PowerSharp.RichText.Text3DSpec.Equals(PowerSharp.RichText.Text3DSpec? other) -> bool
+virtual PowerSharp.RichText.Text3DSpec.PrintMembers(System.Text.StringBuilder! builder) -> bool
+override PowerSharp.Formatting.EffectiveBackground.Equals(object? obj) -> bool
+override PowerSharp.Formatting.EffectiveBackground.GetHashCode() -> int
+override PowerSharp.Formatting.EffectiveBackground.ToString() -> string!
+override PowerSharp.Formatting.EffectiveLine.Equals(object? obj) -> bool
+override PowerSharp.Formatting.EffectiveLine.GetHashCode() -> int
+override PowerSharp.Formatting.EffectiveLine.ToString() -> string!
+override PowerSharp.Formatting.EffectiveShapeFormat.Equals(object? obj) -> bool
+override PowerSharp.Formatting.EffectiveShapeFormat.GetHashCode() -> int
+override PowerSharp.Formatting.EffectiveShapeFormat.ToString() -> string!
+PowerSharp.Formatting.EffectiveBackground
+PowerSharp.Formatting.EffectiveBackground.<Clone>$() -> PowerSharp.Formatting.EffectiveBackground!
+PowerSharp.Formatting.EffectiveBackground.Deconstruct(out PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!> Fill, out PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties!> Effects, out PowerSharp.SlideBase! Source) -> void
+PowerSharp.Formatting.EffectiveBackground.EffectiveBackground(PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!> Fill, PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties!> Effects, PowerSharp.SlideBase! Source) -> void
+PowerSharp.Formatting.EffectiveBackground.Effects.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties!>
+PowerSharp.Formatting.EffectiveBackground.Effects.init -> void
+PowerSharp.Formatting.EffectiveBackground.Equals(PowerSharp.Formatting.EffectiveBackground? other) -> bool
+PowerSharp.Formatting.EffectiveBackground.Fill.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!>
+PowerSharp.Formatting.EffectiveBackground.Fill.init -> void
+PowerSharp.Formatting.EffectiveBackground.Source.get -> PowerSharp.SlideBase!
+PowerSharp.Formatting.EffectiveBackground.Source.init -> void
+PowerSharp.Formatting.EffectiveLine
+PowerSharp.Formatting.EffectiveLine.<Clone>$() -> PowerSharp.Formatting.EffectiveLine!
+PowerSharp.Formatting.EffectiveLine.Alignment.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.PenAlignment>
+PowerSharp.Formatting.EffectiveLine.Alignment.init -> void
+PowerSharp.Formatting.EffectiveLine.Cap.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineCap>
+PowerSharp.Formatting.EffectiveLine.Cap.init -> void
+PowerSharp.Formatting.EffectiveLine.Compound.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.CompoundLine>
+PowerSharp.Formatting.EffectiveLine.Compound.init -> void
+PowerSharp.Formatting.EffectiveLine.Dash.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineDash!>
+PowerSharp.Formatting.EffectiveLine.Dash.init -> void
+PowerSharp.Formatting.EffectiveLine.Deconstruct(out bool IsVisible, out PowerSharp.EffectiveValue<PowerSharp.Primitives.Length> Width, out PowerSharp.EffectiveValue<PowerSharp.Formatting.LineCap> Cap, out PowerSharp.EffectiveValue<PowerSharp.Formatting.CompoundLine> Compound, out PowerSharp.EffectiveValue<PowerSharp.Formatting.PenAlignment> Alignment, out PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!> Fill, out PowerSharp.EffectiveValue<PowerSharp.Formatting.LineDash!> Dash, out PowerSharp.EffectiveValue<PowerSharp.Formatting.LineJoin!> Join, out PowerSharp.EffectiveValue<PowerSharp.Formatting.LineEnd!> Head, out PowerSharp.EffectiveValue<PowerSharp.Formatting.LineEnd!> Tail, out PowerSharp.EffectiveValue<PowerSharp.Formatting.LineSketch?> Sketch) -> void
+PowerSharp.Formatting.EffectiveLine.EffectiveLine(bool IsVisible, PowerSharp.EffectiveValue<PowerSharp.Primitives.Length> Width, PowerSharp.EffectiveValue<PowerSharp.Formatting.LineCap> Cap, PowerSharp.EffectiveValue<PowerSharp.Formatting.CompoundLine> Compound, PowerSharp.EffectiveValue<PowerSharp.Formatting.PenAlignment> Alignment, PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!> Fill, PowerSharp.EffectiveValue<PowerSharp.Formatting.LineDash!> Dash, PowerSharp.EffectiveValue<PowerSharp.Formatting.LineJoin!> Join, PowerSharp.EffectiveValue<PowerSharp.Formatting.LineEnd!> Head, PowerSharp.EffectiveValue<PowerSharp.Formatting.LineEnd!> Tail, PowerSharp.EffectiveValue<PowerSharp.Formatting.LineSketch?> Sketch) -> void
+PowerSharp.Formatting.EffectiveLine.Equals(PowerSharp.Formatting.EffectiveLine? other) -> bool
+PowerSharp.Formatting.EffectiveLine.Fill.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!>
+PowerSharp.Formatting.EffectiveLine.Fill.init -> void
+PowerSharp.Formatting.EffectiveLine.Head.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineEnd!>
+PowerSharp.Formatting.EffectiveLine.Head.init -> void
+PowerSharp.Formatting.EffectiveLine.IsVisible.get -> bool
+PowerSharp.Formatting.EffectiveLine.IsVisible.init -> void
+PowerSharp.Formatting.EffectiveLine.Join.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineJoin!>
+PowerSharp.Formatting.EffectiveLine.Join.init -> void
+PowerSharp.Formatting.EffectiveLine.Sketch.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineSketch?>
+PowerSharp.Formatting.EffectiveLine.Sketch.init -> void
+PowerSharp.Formatting.EffectiveLine.Tail.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineEnd!>
+PowerSharp.Formatting.EffectiveLine.Tail.init -> void
+PowerSharp.Formatting.EffectiveLine.Width.get -> PowerSharp.EffectiveValue<PowerSharp.Primitives.Length>
+PowerSharp.Formatting.EffectiveLine.Width.init -> void
+PowerSharp.Formatting.EffectiveShapeFormat
+PowerSharp.Formatting.EffectiveShapeFormat.<Clone>$() -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Formatting.EffectiveShapeFormat.Deconstruct(out PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!> Fill, out PowerSharp.Formatting.EffectiveLine! Line, out PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties!> Effects, out PowerSharp.EffectiveValue<PowerSharp.Formatting.Scene3D?> Scene3D, out PowerSharp.EffectiveValue<PowerSharp.Formatting.Shape3D?> Shape3D) -> void
+PowerSharp.Formatting.EffectiveShapeFormat.EffectiveShapeFormat(PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!> Fill, PowerSharp.Formatting.EffectiveLine! Line, PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties!> Effects, PowerSharp.EffectiveValue<PowerSharp.Formatting.Scene3D?> Scene3D, PowerSharp.EffectiveValue<PowerSharp.Formatting.Shape3D?> Shape3D) -> void
+PowerSharp.Formatting.EffectiveShapeFormat.Effects.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties!>
+PowerSharp.Formatting.EffectiveShapeFormat.Effects.init -> void
+PowerSharp.Formatting.EffectiveShapeFormat.Equals(PowerSharp.Formatting.EffectiveShapeFormat? other) -> bool
+PowerSharp.Formatting.EffectiveShapeFormat.Fill.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!>
+PowerSharp.Formatting.EffectiveShapeFormat.Fill.init -> void
+PowerSharp.Formatting.EffectiveShapeFormat.Line.get -> PowerSharp.Formatting.EffectiveLine!
+PowerSharp.Formatting.EffectiveShapeFormat.Line.init -> void
+PowerSharp.Formatting.EffectiveShapeFormat.Scene3D.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Scene3D?>
+PowerSharp.Formatting.EffectiveShapeFormat.Scene3D.init -> void
+PowerSharp.Formatting.EffectiveShapeFormat.Shape3D.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Shape3D?>
+PowerSharp.Formatting.EffectiveShapeFormat.Shape3D.init -> void
+PowerSharp.Formatting.FormatSourceLevel
+PowerSharp.Formatting.FormatSourceLevel.Background = 5 -> PowerSharp.Formatting.FormatSourceLevel
+PowerSharp.Formatting.FormatSourceLevel.BuiltInDefault = 6 -> PowerSharp.Formatting.FormatSourceLevel
+PowerSharp.Formatting.FormatSourceLevel.Declared = 0 -> PowerSharp.Formatting.FormatSourceLevel
+PowerSharp.Formatting.FormatSourceLevel.Group = 4 -> PowerSharp.Formatting.FormatSourceLevel
+PowerSharp.Formatting.FormatSourceLevel.LayoutPlaceholder = 1 -> PowerSharp.Formatting.FormatSourceLevel
+PowerSharp.Formatting.FormatSourceLevel.MasterPlaceholder = 2 -> PowerSharp.Formatting.FormatSourceLevel
+PowerSharp.Formatting.FormatSourceLevel.StyleReference = 3 -> PowerSharp.Formatting.FormatSourceLevel
+PowerSharp.Formatting.FormatSourceLevels
+PowerSharp.Formatting.GroupFormat.GetEffective() -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Formatting.ShapeFormat.GetEffective() -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.Formatting.SlideBackground.GetEffective() -> PowerSharp.Formatting.EffectiveBackground!
+PowerSharp.Shapes.Shape.GetEffectiveFormat(PowerSharp.SlideBase? page = null) -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.SourceLevel.Background = 11 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.Group = 10 -> PowerSharp.SourceLevel
+static PowerSharp.Formatting.EffectiveBackground.operator !=(PowerSharp.Formatting.EffectiveBackground? left, PowerSharp.Formatting.EffectiveBackground? right) -> bool
+static PowerSharp.Formatting.EffectiveBackground.operator ==(PowerSharp.Formatting.EffectiveBackground? left, PowerSharp.Formatting.EffectiveBackground? right) -> bool
+static PowerSharp.Formatting.EffectiveLine.operator !=(PowerSharp.Formatting.EffectiveLine? left, PowerSharp.Formatting.EffectiveLine? right) -> bool
+static PowerSharp.Formatting.EffectiveLine.operator ==(PowerSharp.Formatting.EffectiveLine? left, PowerSharp.Formatting.EffectiveLine? right) -> bool
+static PowerSharp.Formatting.EffectiveShapeFormat.operator !=(PowerSharp.Formatting.EffectiveShapeFormat? left, PowerSharp.Formatting.EffectiveShapeFormat? right) -> bool
+static PowerSharp.Formatting.EffectiveShapeFormat.operator ==(PowerSharp.Formatting.EffectiveShapeFormat? left, PowerSharp.Formatting.EffectiveShapeFormat? right) -> bool
+static PowerSharp.Formatting.FormatSourceLevels.ToFormatSourceLevel(this PowerSharp.SourceLevel level) -> PowerSharp.Formatting.FormatSourceLevel
+PowerSharp.RichText.TextSearchScopes
+PowerSharp.RichText.TextSearchScopes.None = 0 -> PowerSharp.RichText.TextSearchScopes
+PowerSharp.RichText.TextSearchScopes.Slides = 1 -> PowerSharp.RichText.TextSearchScopes
+PowerSharp.RichText.TextSearchScopes.Notes = 2 -> PowerSharp.RichText.TextSearchScopes
+PowerSharp.RichText.TextSearchScopes.Layouts = 4 -> PowerSharp.RichText.TextSearchScopes
+PowerSharp.RichText.TextSearchScopes.Masters = 8 -> PowerSharp.RichText.TextSearchScopes
+PowerSharp.RichText.TextSearchScopes.NotesMaster = 16 -> PowerSharp.RichText.TextSearchScopes
+PowerSharp.RichText.TextSearchScopes.HandoutMaster = 32 -> PowerSharp.RichText.TextSearchScopes
+override PowerSharp.RichText.TextSearchOptions.<Clone>$() -> PowerSharp.RichText.TextSearchOptions!
+override PowerSharp.RichText.TextSearchOptions.Equals(object? obj) -> bool
+override PowerSharp.RichText.TextSearchOptions.GetHashCode() -> int
+override PowerSharp.RichText.TextSearchOptions.ToString() -> string!
+override sealed PowerSharp.RichText.TextSearchOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.RichText.TextSearchOptions.Equals(PowerSharp.RichText.TextSearchOptions? other) -> bool
+PowerSharp.RichText.TextSearchOptions.TextSearchOptions() -> void
+PowerSharp.RichText.TextSearchOptions
+static PowerSharp.RichText.TextSearchOptions.operator !=(PowerSharp.RichText.TextSearchOptions? left, PowerSharp.RichText.TextSearchOptions? right) -> bool
+static PowerSharp.RichText.TextSearchOptions.operator ==(PowerSharp.RichText.TextSearchOptions? left, PowerSharp.RichText.TextSearchOptions? right) -> bool
+static PowerSharp.RichText.TextSearchOptions.Default.get -> PowerSharp.RichText.TextSearchOptions!
+override PowerSharp.RichText.TextSearchOptions.Validate() -> void
+PowerSharp.RichText.TextSearchOptions.MatchCase.get -> bool
+PowerSharp.RichText.TextSearchOptions.MatchCase.init -> void
+PowerSharp.RichText.TextSearchOptions.WholeWords.get -> bool
+PowerSharp.RichText.TextSearchOptions.WholeWords.init -> void
+PowerSharp.RichText.TextSearchOptions.UseRegex.get -> bool
+PowerSharp.RichText.TextSearchOptions.UseRegex.init -> void
+PowerSharp.RichText.TextSearchOptions.RegexTimeout.get -> System.TimeSpan
+PowerSharp.RichText.TextSearchOptions.RegexTimeout.init -> void
+PowerSharp.RichText.TextSearchOptions.Scopes.get -> PowerSharp.RichText.TextSearchScopes
+PowerSharp.RichText.TextSearchOptions.Scopes.init -> void
+PowerSharp.RichText.TextSearchOptions.IncludeTables.get -> bool
+PowerSharp.RichText.TextSearchOptions.IncludeTables.init -> void
+PowerSharp.RichText.TextSearchOptions.IncludeSmartArt.get -> bool
+PowerSharp.RichText.TextSearchOptions.IncludeSmartArt.init -> void
+PowerSharp.RichText.TextSearchOptions.IncludeCharts.get -> bool
+PowerSharp.RichText.TextSearchOptions.IncludeCharts.init -> void
+PowerSharp.RichText.TextSearchOptions.IncludeFields.get -> bool
+PowerSharp.RichText.TextSearchOptions.IncludeFields.init -> void
+PowerSharp.RichText.TextSearchOptions.IncludeHiddenSlides.get -> bool
+PowerSharp.RichText.TextSearchOptions.IncludeHiddenSlides.init -> void
+PowerSharp.RichText.TextSearchOptions.Within.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>?
+PowerSharp.RichText.TextSearchOptions.Within.init -> void
+PowerSharp.RichText.TextSearchOptions.MaxMatches.get -> int
+PowerSharp.RichText.TextSearchOptions.MaxMatches.init -> void

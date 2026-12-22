@@ -207,6 +207,14 @@ internal static class ListStyleMapper
         return s_read.TryGetValue(node, out _);
     }
 
+    /// <summary>Gets the extensions of the hyperlinks of run properties of a list style that the model does not hold.</summary>
+    /// <param name="properties">The run properties.</param>
+    /// <returns>The extensions, or <see langword="default"/>.</returns>
+    internal static RunPropertiesReadResult GetHyperlinkExtensions(RunProperties properties)
+    {
+        return s_read.TryGetValue(properties, out ReadState? read) ? read.HyperlinkExtensions : default;
+    }
+
     /// <summary>Copies what is remembered about a node to its clone.</summary>
     /// <param name="source">The node.</param>
     /// <param name="clone">The clone.</param>

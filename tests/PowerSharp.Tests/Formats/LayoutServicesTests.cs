@@ -324,6 +324,10 @@ public sealed class LayoutServicesTests
 
     private sealed class FakeThumbnailService : IThumbnailService
     {
+        public ValueTask<ReadOnlyMemory<byte>> RenderThumbnailAsync(Slide slide, ThumbnailRequest request, CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     private sealed class FakeFontService : IFontEmbeddingService

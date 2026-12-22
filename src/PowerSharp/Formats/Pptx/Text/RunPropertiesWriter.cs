@@ -151,8 +151,8 @@ internal static class RunPropertiesWriter
         WriteFont(writer, prefix, "ea", source.EastAsian, gaps);
         WriteFont(writer, prefix, "cs", source.ComplexScript, gaps);
         WriteFont(writer, prefix, "sym", source.Symbol, gaps);
-        WriteHyperlink(writer, source, hyperlinkHost, hyperlinkContainer, macroCleanup, HyperlinkTrigger.Click, hyperlinkExtensions.ClickExtensions, gaps);
-        WriteHyperlink(writer, source, hyperlinkHost, hyperlinkContainer, macroCleanup, HyperlinkTrigger.Hover, hyperlinkExtensions.HoverExtensions, gaps);
+        WriteHyperlink(writer, source, hyperlinkHost, hyperlinkContainer, macroCleanup, HyperlinkTrigger.Click, DrawingML.RawXmlRelationships.RewriteExtensions(hyperlinkExtensions.ClickExtensions, emitter?.MapRelationship), gaps);
+        WriteHyperlink(writer, source, hyperlinkHost, hyperlinkContainer, macroCleanup, HyperlinkTrigger.Hover, DrawingML.RawXmlRelationships.RewriteExtensions(hyperlinkExtensions.HoverExtensions, emitter?.MapRelationship), gaps);
         WriteRightToLeft(writer, prefix, source.RightToLeft, gaps);
         gaps.Finish();
         TextWriteSupport.WriteExtensions(writer, prefix, elementName, source, emitter, extensionLayout);

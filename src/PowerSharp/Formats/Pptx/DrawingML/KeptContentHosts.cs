@@ -233,6 +233,12 @@ internal sealed class CarryingBlipWriteHost : ForwardingBlipWriteHost
     /// <inheritdoc/>
     public override string? KeepOtherRelationship(Relationship relationship)
     {
-        return Emitter?.MapRelationship is null ? Part.KeepOtherRelationship(relationship) : Part.CarryRelationship(relationship);
+        if (Emitter?.MapRelationship is not { } map)
+        {
+            return Part.KeepOtherRelationship(relationship);
+        }
+
+        // By its identifier and not by its target: the part of a shape that was imported from another presentation has another name here, which only the map knows.
+        return map(relationship.Id) is { } id && Part.KeepUnresolvedRelationship(id) is not null ? id : null;
     }
 }

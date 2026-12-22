@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization.Metadata;
+using PowerSharp.AgentInterface.Contracts;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Views;
 
@@ -529,11 +530,18 @@ internal static class SchemaSources
         "The JSON that ApplyResult.ToJson writes: the outcome of a batch of operations with its errors, diagnostics and lint findings (spec 38 section 6.3).",
         ApplyResultJsonContext.Default.ApplyResultContract);
 
+    /// <summary>Gets the contract of <see cref="PowerSharp.AgentInterface.Contracts.PptxSaveRequest"/> (T21.15.02).</summary>
+    public static SchemaContract PptxSaveRequest { get; } = new(
+        PptxSaveRequestJson.SchemaName,
+        "PptxSaveRequest",
+        "A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.",
+        PptxSaveRequestJsonContext.Default.PptxSaveRequest);
+
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView, ApplyResult],
+        Contracts = [DeckView, ApplyResult, PptxSaveRequest],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = ShapeSchemaConstraints.AddTo(SchemaConstraints.Core),
+        Constraints = PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)),
         HandWritten = ["presentation-text.schema.json"],
     };
 }

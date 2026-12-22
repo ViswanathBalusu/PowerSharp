@@ -20,6 +20,9 @@
       "$ref": "#/$defs/operation-distributeShapes"
     },
     {
+      "$ref": "#/$defs/operation-duplicateShape"
+    },
+    {
       "$ref": "#/$defs/operation-rerouteConnector"
     },
     {
@@ -684,6 +687,91 @@
       ],
       "title": "distributeShapes",
       "description": "The Shapes operation distributeShapes: it changes the presentation and is not idempotent."
+    },
+    "operation-duplicateShape": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "duplicateShape",
+          "target": "slide:256/shape:2",
+          "offset": {
+            "dx": "1in",
+            "dy": 0
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "duplicateShape",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "toParent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "offset": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "dx": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lengthValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dy": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lengthValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "zIndex": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "The position among the shapes of the parent; 0 is the back and the default is the front."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "duplicateShape",
+      "description": "The Shapes operation duplicateShape: it changes the presentation and is not idempotent."
     },
     "operation-rerouteConnector": {
       "type": "object",

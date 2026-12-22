@@ -1,6 +1,7 @@
 # The `culture-matrix` workflow (T35.14.01, NFR-NFR-230, TR-NFR-005): once a night, and on request, the localization corpus
 # is saved, exported and described under en-US, de-DE, tr-TR, ar-SA, ja-JP and th-TH and with invariant globalization, and the
-# output hashes are compared (tests/PowerSharp.Conformance/Localization/CultureMatrixTests.cs). The test starts one child
+# output hashes are compared (tests/PowerSharp.Conformance/Localization/CultureMatrixTests.cs). The time-zone matrix (T35.14.03,
+# NFR-NFR-232) runs beside it (TimeZoneMatrixTests.cs). The culture test starts one child
 # process per globalization mode itself, so the job runs only those tests. It runs on Windows and Linux because their culture
 # data differ (the ICU libraries of the ubuntu image are used).
 #
@@ -59,4 +60,4 @@ jobs:
           restore-keys: |
             nuget-culture-${{ matrix.os }}-
       - name: Run the culture matrix
-        run: dotnet test tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~CultureMatrix"
+        run: dotnet test tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~CultureMatrix|FullyQualifiedName~TimeZoneMatrix"

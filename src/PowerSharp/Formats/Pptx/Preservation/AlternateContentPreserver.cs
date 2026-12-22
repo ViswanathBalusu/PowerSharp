@@ -292,10 +292,10 @@ internal sealed class AlternateContentBlock
     public PreservedPayload Payload { get; }
 
     /// <summary>Gets the block as the markup-compatibility reader delivered it.</summary>
-    public AlternateContentRecord Record { get; }
+    public AlternateContentRecord Record { get; private set; }
 
     /// <summary>Gets the model node whose preserved content holds the block, which is also the parent of the nodes that the block produced.</summary>
-    public ModelNode Container { get; }
+    public ModelNode Container { get; private set; }
 
     /// <summary>Gets the position of the block among the blocks of the part, in document order, from 0.</summary>
     public int Ordinal { get; }
@@ -376,6 +376,28 @@ internal sealed class AlternateContentBlock
     public override string ToString()
     {
         return string.Create(CultureInfo.InvariantCulture, $"mc:AlternateContent #{Ordinal} (level {Level}, choice {SelectedChoice}) on {Container.DiagnosticName}");
+    }
+
+    /// <summary>Copies the block for shapes that are imported into another presentation: other shapes stand for the nodes that it produced, so that the copy does not hold the presentation that was read.</summary>
+    /// <param name="standInFor">Gives the shape that stands for one that the block was read into.</param>
+    /// <param name="mapXml">Gives the XML of the copy for that of a block.</param>
+    /// <returns>The copy.</returns>
+    internal AlternateContentBlock CopyWithStandIns(Func<Shape, Shape> standInFor, Func<string, string> mapXml)
+    {
+        // It is in no tree, so the block is never in the place of a shape that is written.
+        var container = new GroupShape();
+        var copy = (AlternateContentBlock)MemberwiseClone();
+        copy.Container = container;
+        copy.Record = Record with { RawXml = mapXml(Record.RawXml) };
+        copy.Items =
+        [
+            .. Items.Select(item => new AlternateContentItem(
+                container,
+                item.Node is Shape shape ? standInFor(shape) : item.Node is null ? null : container,
+                item.Payload,
+                item.Block?.CopyWithStandIns(standInFor, mapXml))),
+        ];
+        return copy;
     }
 
     internal void AddPending(AlternateContentItem item)

@@ -78,10 +78,10 @@ public sealed class ExtensionListTests
         ("a:blip", "{BEBA8EAE-BF5A-486C-A8C5-ECC9F3942E4B}", "14"),
         ("a:blip", "{96DAC541-7B7A-43D3-8B79-37D633B846F1}", "14"),
         ("p:grpSpPr,a:grpSpPr", "{42C33886-CC25-47F2-ACA8-312CCD89CECE}", "9"),
-        ("a:spPr", "{53640926-AAD7-44D8-BBD7-CCE9431645EC}", "10"),
-        ("a:spPr", "{909E8E84-426E-40DD-AFC4-6F175D3DCCD1}", "10"),
-        ("a:spPr", "{91240B29-F687-4F45-9708-019B960494DF}", "10"),
-        ("a:spPr", "{AF507438-7753-43E0-B8FC-AC1667EBCBE1}", "10"),
+        ("p:spPr,a:spPr", "{53640926-AAD7-44D8-BBD7-CCE9431645EC}", "10"),
+        ("p:spPr,a:spPr", "{909E8E84-426E-40DD-AFC4-6F175D3DCCD1}", "10"),
+        ("p:spPr,a:spPr", "{91240B29-F687-4F45-9708-019B960494DF}", "10"),
+        ("p:spPr,a:spPr", "{AF507438-7753-43E0-B8FC-AC1667EBCBE1}", "10"),
         ("p:cNvPr,a:cNvPr", "{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}", "9"),
         ("p:cNvPr,a:cNvPr", "{C183D7F6-B498-43B3-948B-1728B52AA6E4}", "9"),
         ("a:hlinkClick,a:hlinkHover,a:hlinkMouseOver", "{A12FA001-AC4F-418D-AE19-62706E023703}", "7"),
@@ -100,6 +100,8 @@ public sealed class ExtensionListTests
         "{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}",
         "{C183D7F6-B498-43B3-948B-1728B52AA6E4}",
         "{A12FA001-AC4F-418D-AE19-62706E023703}",
+        "{9D8B030D-6E8A-4147-A177-3AD203B41FA5}",
+        "{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}",
         "{05A4C25C-085E-4340-85A3-A5531E510DB2}",
     ];
 

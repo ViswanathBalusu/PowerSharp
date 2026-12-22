@@ -99,6 +99,16 @@ The Shapes operation distributeShapes: it changes the presentation and is not id
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json","title":"distributeShapes","description":"The Shapes operation distributeShapes: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"distributeShapes","targets":["slide:256/shape:2","slide:256/shape:3","slide:256/shape:4"],"direction":"horizontal","relativeTo":"slide"}],"properties":{"op":{"type":"string","const":"distributeShapes","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":1,"description":"Refs of shapes that have the same parent."},"direction":{"enum":["horizontal","vertical"]},"relativeTo":{"enum":["selection","slide"],"description":"What the shapes are distributed against."},"spacing":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"bounds":{"enum":["frame","rotatedFrame","visual",null]},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets","direction"],"$defs":{"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
 ```
 
+### operations/duplicateShape 1.0
+
+`https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json`
+
+The Shapes operation duplicateShape: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json","title":"duplicateShape","description":"The Shapes operation duplicateShape: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"duplicateShape","target":"slide:256/shape:2","offset":{"dx":"1in","dy":0}}],"properties":{"op":{"type":"string","const":"duplicateShape","description":"The operation name."},"target":{"type":"string"},"toParent":{"type":["string","null"]},"offset":{"type":["object","null"],"properties":{"dx":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"dy":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"zIndex":{"type":["integer","null"],"minimum":0,"description":"The position among the shapes of the parent; 0 is the back and the default is the front."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"],"$defs":{"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
 ### operations/rerouteConnector 1.0
 
 `https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json`
@@ -169,6 +179,16 @@ The Shapes operation setZOrder: it changes the presentation and is not idempoten
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json","title":"setZOrder","description":"The Shapes operation setZOrder: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setZOrder","targets":["slide:256/shape:2"],"action":"bringToFront"}],"properties":{"op":{"type":"string","const":"setZOrder","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":1,"description":"Refs of shapes that have the same parent."},"action":{"enum":["bringToFront","sendToBack","bringForward","sendBackward","moveTo"]},"index":{"type":["integer","null"],"minimum":0,"description":"For moveTo: the position of the backmost target; 0 is the back."},"step":{"enum":["nextOverlapping","onePosition"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets","action"]}
 ```
 
+### pptx-save-request 1.0
+
+`https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json`
+
+A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json","title":"PptxSaveRequest","description":"A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.","type":"object","properties":{"format":{"type":"string","enum":["pptx","pptm","ppsx","ppsm","potx","potm","xml"],"description":"The file format; xml is the flat XML form of a presentation."},"conformance":{"enum":["asLoaded","transitional","strict","ecma376First",null],"description":"The conformance class of the output. asLoaded, the default, keeps the class of the source and is transitional for a new deck."},"thumbnail":{"enum":["preserve","regenerateWhenAvailable","regenerate","remove",null],"description":"What happens to the thumbnail of the first slide; the default is regenerateWhenAvailable. Not valid with the format xml."},"forceRewrite":{"type":["boolean","null"],"description":"Write every part again, also the unchanged ones that are copied by default."},"partNaming":{"enum":["preserve","normalize",null],"description":"Keep the part names of the source, the default, or number the parts anew."},"macros":{"enum":["dropWithWarning","fail",null],"description":"What happens to macros when the format has none: drop them with a warning, the default, or refuse the save."},"strictContent":{"enum":["dropWithWarning","fail",null],"description":"What happens to content that the strict class does not allow: drop it with a warning, the default, or refuse the save."},"imageDeduplication":{"enum":["preserveParts","full",null],"description":"Whether equal images share one part."},"discardImageEditingData":{"type":["boolean","null"],"description":"Leave out the data that undoes picture effects."},"zip64":{"enum":["never","ifNecessary","always",null],"description":"When the ZIP64 records are written; the default is ifNecessary. Not valid with the format xml."},"compression":{"enum":["optimal","fastest","noCompression","smallestSize",null],"description":"The compression of the ZIP entries; the default is optimal. Not valid with the format xml."}},"required":["format"],"additionalProperties":false}
+```
+
 ### presentation-text 1.0
 
 `https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json`
@@ -188,6 +208,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [connectShapes](https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json): The Shapes operation connectShapes: it changes the presentation and is not idempotent.
 - [deleteElement](https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json): The Shapes operation deleteElement: destructive.
 - [distributeShapes](https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json): The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
+- [duplicateShape](https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json): The Shapes operation duplicateShape: it changes the presentation and is not idempotent.
 - [rerouteConnector](https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json): The Shapes operation rerouteConnector: idempotent.
 - [setBounds](https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json): The Shapes operation setBounds: idempotent.
 - [setCustomGeometry](https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json): The Shapes operation setCustomGeometry: idempotent.
@@ -544,6 +565,31 @@ Paragraph { get; } -> PowerSharp.RichText.Paragraph?
 ParagraphIndex { get; } -> int
 Range { get; } -> TextRange
 override ToString() -> string
+```
+
+### PowerSharp.AgentInterface.Contracts
+
+#### PptxSaveRequest
+
+```text
+Compression { get; init; } -> System.IO.Compression.CompressionLevel?
+Conformance { get; init; } -> PowerSharp.Formats.Pptx.OoxmlConformance?
+DiscardImageEditingData { get; init; } -> bool?
+ForceRewrite { get; init; } -> bool?
+Format { get; init; } -> PowerSharp.DocumentFormat
+ImageDeduplication { get; init; } -> PowerSharp.Formats.Pptx.ImageDeduplication?
+Macros { get; init; } -> PowerSharp.Formats.Pptx.MacroPolicy?
+PartNaming { get; init; } -> PowerSharp.Formats.Pptx.PartNamingPolicy?
+PptxSaveRequest() -> void
+StrictContent { get; init; } -> PowerSharp.Formats.Pptx.StrictContentPolicy?
+Thumbnail { get; init; } -> PowerSharp.Formats.Pptx.ThumbnailPolicy?
+ToJson() -> string
+ToOptions() -> PowerSharp.Formats.Pptx.PptxSaveOptions
+Validate(PowerSharp.Presentation? presentation = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError>
+Zip64 { get; init; } -> PowerSharp.Packaging.Zip.Zip64Mode?
+override ToString() -> string
+static From(PowerSharp.DocumentFormat format, PowerSharp.Formats.Pptx.PptxSaveOptions options) -> PptxSaveRequest
+static TryParse(string json, out PptxSaveRequest? request, out System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OpError> errors) -> bool
 ```
 
 ### PowerSharp.AgentInterface.History
@@ -1598,6 +1644,17 @@ Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
 override ToString() -> string
 ```
 
+#### DuplicateShapeOperation
+
+```text
+DuplicateShapeOperation() -> void
+Offset { get; init; } -> ShapeOffsetJson?
+Target { get; init; } -> string
+ToParent { get; init; } -> string?
+ZIndex { get; init; } -> int?
+override ToString() -> string
+```
+
 #### RerouteConnectorOperation
 
 ```text
@@ -1688,6 +1745,15 @@ Index { get; init; } -> int?
 SetZOrderOperation() -> void
 Step { get; init; } -> PowerSharp.Shapes.ZOrderStep
 Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
+override ToString() -> string
+```
+
+#### ShapeOffsetJson
+
+```text
+Dx { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+Dy { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+ShapeOffsetJson() -> void
 override ToString() -> string
 ```
 

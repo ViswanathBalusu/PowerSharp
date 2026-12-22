@@ -40,7 +40,7 @@ public sealed partial class Presentation
     // (the source was copied or read into memory, or the format keeps nothing of its source).
     private void AdoptSourceStream(Stream stream)
     {
-        if (SourcePackage is { Document.Access: SourceAccess.KeepOpen })
+        if (SourcePackage is { OriginalStream: not null })
         {
             _ownedSourceStream = stream;
         }

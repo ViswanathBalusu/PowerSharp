@@ -484,6 +484,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         SaveOptions effective = Resolve(options);
         DocumentFormat format = FormatFromPath(path, "save");
         IPresentationWriter writer = formats.GetWriter(format);
+        RequireEncryption(writer, format, effective);
         ReportPreservedContentDroppedBy(format, effective);
 
         string target = Path.GetFullPath(path);
@@ -519,6 +520,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(formats);
         SaveOptions effective = Resolve(options);
         IPresentationWriter writer = formats.GetWriter(format);
+        RequireEncryption(writer, format, effective);
         ReportPreservedContentDroppedBy(format, effective);
         writer.Write(this, stream, format, effective);
     }
@@ -538,6 +540,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(formats);
         SaveOptions effective = Resolve(options);
         IPresentationWriter writer = formats.GetWriter(format);
+        RequireEncryption(writer, format, effective);
         if (cancellationToken.IsCancellationRequested)
         {
             return ValueTask.FromCanceled(cancellationToken);

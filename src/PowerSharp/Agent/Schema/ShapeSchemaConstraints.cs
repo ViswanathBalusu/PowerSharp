@@ -115,6 +115,8 @@ internal static class ShapeSchemaConstraints
             new(typeof(AddShapeOperation), "rotation", """{ "minimum": -3600, "maximum": 3600, "description": "Clockwise degrees." }"""),
             new(typeof(AddShapeOperation), "zIndex", """{ "minimum": 0, "description": "The position among the shapes of the parent; 0 is the back and the default is the front." }"""),
             new(typeof(ConnectorTargetJson), "site", """{ "type": [ "integer", "string", "null" ], "pattern": "^auto$", "minimum": 0, "description": "A connection site index, or auto." }"""),
+            Example(typeof(DuplicateShapeOperation), """{ "op": "duplicateShape", "target": "slide:256/shape:2", "offset": { "dx": "1in", "dy": 0 } }"""),
+            new(typeof(DuplicateShapeOperation), "zIndex", """{ "minimum": 0, "description": "The position among the shapes of the parent; 0 is the back and the default is the front." }"""),
             Example(typeof(SetZOrderOperation), """{ "op": "setZOrder", "targets": [ "slide:256/shape:2" ], "action": "bringToFront" }"""),
             Targets(typeof(SetZOrderOperation)),
             new(typeof(SetZOrderOperation), "index", """{ "minimum": 0, "description": "For moveTo: the position of the backmost target; 0 is the back." }"""),

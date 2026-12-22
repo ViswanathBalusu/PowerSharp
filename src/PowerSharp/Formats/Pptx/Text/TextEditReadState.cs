@@ -31,7 +31,7 @@ internal readonly struct TextEditReadState
         {
             TableCell => CellTextBodyMapping.GetDetails(body),
             SmartArtPoint point => point.TextDetails,
-            Shape shape when shape.Presentation?.SourcePackage is { } source => PageShapeReaders.FindHome(source, shape)?.Readers.GetTextDetails(shape),
+            Shape shape when shape.Presentation is { } presentation => PageShapeReaders.FindHome(presentation, shape)?.Readers.GetTextDetails(shape),
             _ => null,
         });
     }

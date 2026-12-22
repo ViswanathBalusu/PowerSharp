@@ -27,7 +27,7 @@ namespace PowerSharp.RichText;
 public sealed partial class ListStyle : ModelNode
 {
     /// <summary>The number of levels of a list style.</summary>
-    private const int LevelCount = 9;
+    internal const int LevelCount = 9;
 
     private readonly ParagraphProperties?[] _levels = new ParagraphProperties?[LevelCount];
     private ParagraphProperties? _defaultLevel;

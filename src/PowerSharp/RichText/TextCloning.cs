@@ -44,7 +44,7 @@ internal static class TextCloning
     internal static void RemapPreserved(ModelNode copy, TextCloneMap? map)
     {
         ArgumentNullException.ThrowIfNull(copy);
-        if (map?.RelationshipId is null || copy.PreservedOrNull is not { Count: > 0 } preserved)
+        if (map is null or { RelationshipId: null, Payload: null } || copy.PreservedOrNull is not { Count: > 0 } preserved)
         {
             return;
         }
@@ -71,6 +71,7 @@ internal static class TextCloning
     internal static PreservedPayload Remap(PreservedPayload payload, TextCloneMap? map)
     {
         ArgumentNullException.ThrowIfNull(payload);
+        payload = map?.Payload?.Invoke(payload) ?? payload;
         return map?.RelationshipId is { } translate ? RelationshipReferenceRewriter.Remap(payload, translate) : payload;
     }
 

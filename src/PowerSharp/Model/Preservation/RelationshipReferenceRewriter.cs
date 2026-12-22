@@ -50,7 +50,7 @@ internal static class RelationshipReferenceRewriter
     /// <param name="map">Returns the new ID for an old ID, or <see langword="null"/> to keep the old one. It is called once per recorded reference, in text order.</param>
     /// <returns><paramref name="payload"/> when no reference changes, otherwise a new payload with the new IDs.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="payload"/> or <paramref name="map"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="map"/> returned an empty ID.</exception>
+    /// <exception cref="ArgumentException"><paramref name="map"/> returned an empty ID for one that is not empty.</exception>
     internal static PreservedPayload Remap(PreservedPayload payload, Func<string, string?> map)
     {
         ArgumentNullException.ThrowIfNull(payload);
@@ -71,7 +71,7 @@ internal static class RelationshipReferenceRewriter
             PreservedRelationshipReference reference = references[i];
             string oldId = payload.GetRelationshipId(reference);
             string? newId = map(oldId);
-            if (newId is not null && newId.Length == 0)
+            if (newId is { Length: 0 } && oldId.Length > 0)
             {
                 throw new ArgumentException("A relationship ID must not be empty.", nameof(map));
             }

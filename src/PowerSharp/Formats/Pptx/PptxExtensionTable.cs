@@ -360,7 +360,7 @@ internal static class PptxExtensions
     private static readonly ImmutableArray<PptxExtensionParent> s_p14Media = [new(P14, "media")];
     private static readonly ImmutableArray<PptxExtensionParent> s_blip = [new(A, "blip")];
     private static readonly ImmutableArray<PptxExtensionParent> s_grpSpPr = [new(P, "grpSpPr"), new(A, "grpSpPr")];
-    private static readonly ImmutableArray<PptxExtensionParent> s_spPr = [new(A, "spPr")];
+    private static readonly ImmutableArray<PptxExtensionParent> s_spPr = [new(P, "spPr"), new(A, "spPr")];
     private static readonly ImmutableArray<PptxExtensionParent> s_cNvPr = [new(P, "cNvPr"), new(A, "cNvPr")];
     private static readonly ImmutableArray<PptxExtensionParent> s_hyperlinks = [new(A, "hlinkClick"), new(A, "hlinkHover"), new(A, "hlinkMouseOver")];
     private static readonly ImmutableArray<PptxExtensionParent> s_gridCol = [new(A, "gridCol")];
@@ -504,17 +504,17 @@ internal static class PptxExtensions
         Observed(s_blip, "{96DAC541-7B7A-43D3-8B79-37D633B846F1}", "asvg:svgBlip", MsOdrawXml + "2.26", 14),
         Confirmed(s_grpSpPr, "{42C33886-CC25-47F2-ACA8-312CCD89CECE}", "a14:isCanvas", MsOdrawXml + "2.3.1.10", 9),
         Confirmed(s_spPr, "{53640926-AAD7-44D8-BBD7-CCE9431645EC}", "a14:shadowObscured", MsOdrawXml + "2.3.1.12", 10),
-        Observed(s_spPr, "{909E8E84-426E-40DD-AFC4-6F175D3DCCD1}", "a14:hiddenFill", MsOdrawXml + "2.3.1.4", 10),
-        Observed(s_spPr, "{91240B29-F687-4F45-9708-019B960494DF}", "a14:hiddenLine", MsOdrawXml + "2.3.1.5", 10),
-        Observed(s_spPr, "{AF507438-7753-43E0-B8FC-AC1667EBCBE1}", "a14:hiddenEffects", MsOdrawXml + "2.3.1.6", 10),
+        Observed(s_spPr, "{909E8E84-426E-40DD-AFC4-6F175D3DCCD1}", "a14:hiddenFill", MsOdrawXml + "2.3.1.5", 10),
+        Observed(s_spPr, "{91240B29-F687-4F45-9708-019B960494DF}", "a14:hiddenLine", MsOdrawXml + "2.3.1.6", 10),
+        Observed(s_spPr, "{AF507438-7753-43E0-B8FC-AC1667EBCBE1}", "a14:hiddenEffects", MsOdrawXml + "2.3.1.4", 10),
         Observed(s_cNvPr, "{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}", "a16:creationId", MsOdrawXml + "2.25.1.2", 9),
         Observed(s_cNvPr, "{C183D7F6-B498-43B3-948B-1728B52AA6E4}", "adec:decorative", MsOdrawXml + "2.34", 9),
         Observed(s_hyperlinks, "{A12FA001-AC4F-418D-AE19-62706E023703}", "ahyp:hlinkClr", MsOdrawXml + "2.35", 7),
 
         // Tables and themes
-        Confirmed(s_gridCol, "{9D8B030D-6E8A-4147-A177-3AD203B41FA5}", "a16:colId", MsOdrawXml + "2.10", 13),
-        Confirmed(s_tr, "{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}", "a16:rowId", MsOdrawXml + "2.10", 13),
-        Observed(s_theme, "{05A4C25C-085E-4340-85A3-A5531E510DB2}", "thm15:themeFamily", "namespace http://schemas.microsoft.com/office/thememl/2012/main", 8),
+        Observed(s_gridCol, "{9D8B030D-6E8A-4147-A177-3AD203B41FA5}", "a16:colId", MsOdrawXml + "2.25.1.1", 13),
+        Observed(s_tr, "{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}", "a16:rowId", MsOdrawXml + "2.25.1.5", 13),
+        Observed(s_theme, "{05A4C25C-085E-4340-85A3-A5531E510DB2}", "thm15:themeFamily", MsOdrawXml + "2.4.1.1", 8),
     ];
 
     /// <summary>Gets the shipped extension table, over the rows of spec 21 section 5.6.</summary>

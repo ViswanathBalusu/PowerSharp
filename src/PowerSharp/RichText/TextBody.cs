@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.RichText;
 
@@ -323,6 +324,7 @@ public sealed partial class TextBody : ModelNode
     {
         _isLayoutDirty = true;
         _rangeMark = null;
+        (Parent as SmartArtPoint)?.OnTextChanged();
     }
 
     // The paragraphs are the only collection of the body. When the readers of S11.02 keep unknown children of txBody, the
