@@ -758,7 +758,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.12.01 — OLE 1.0 native package parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: SR-SEC-014
@@ -800,7 +800,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.13.01 — Security limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.01.01
 - Spec: FR-SEC-230, FR-SEC-231
@@ -810,7 +810,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.13.02 — Constant-time and zeroization audit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.01.07, T32.02.04
 - Spec: FR-SEC-232
@@ -820,7 +820,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.13.03 — Secret-leak test
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.03.01
 - Spec: FR-SEC-233, TR-SEC-006
@@ -840,7 +840,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.13.05 — Network, transform and AOT audit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T32.05.07
 - Spec: FR-SEC-234, FR-SEC-236, NFR-SEC-005
@@ -873,7 +873,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.14.02 — Secret and certificate references
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.03.01
 - Spec: FR-SEC-302
@@ -1039,7 +1039,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.17.01 — Certificate key encryptors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T32.01.02
 - Spec: FR-SEC-030
