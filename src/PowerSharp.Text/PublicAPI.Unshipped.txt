@@ -855,3 +855,437 @@ PowerSharp.Text.Embedding.StaticInstance.Face.get -> PowerSharp.Text.Fonts.FontF
 PowerSharp.Text.Embedding.StaticInstance.FontProgram.get -> System.ReadOnlyMemory<byte>
 PowerSharp.Text.Embedding.StaticInstancer
 static PowerSharp.Text.Embedding.StaticInstancer.Instantiate(PowerSharp.Text.Fonts.FontFace! face, in PowerSharp.Text.Fonts.VariationCoordinates coordinates) -> PowerSharp.Text.Embedding.StaticInstance!
+PowerSharp.Text.Fonts.ThemeScriptMap
+PowerSharp.Text.Fonts.ThemeScriptMap.ThemeScriptMap(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>! entries) -> void
+PowerSharp.Text.Layout.FontSlotRequest
+PowerSharp.Text.Layout.FontSlotRequest.Deconstruct(out string! Typeface, out PowerSharp.Text.Fonts.ThemeScriptMap? Scripts) -> void
+PowerSharp.Text.Layout.FontSlotRequest.Equals(PowerSharp.Text.Layout.FontSlotRequest other) -> bool
+PowerSharp.Text.Layout.FontSlotRequest.FontSlotRequest() -> void
+PowerSharp.Text.Layout.FontSlotRequest.FontSlotRequest(string! Typeface, PowerSharp.Text.Fonts.ThemeScriptMap? Scripts = null) -> void
+PowerSharp.Text.Layout.FontSlotRequest.Scripts.get -> PowerSharp.Text.Fonts.ThemeScriptMap?
+PowerSharp.Text.Layout.FontSlotRequest.Scripts.init -> void
+PowerSharp.Text.Layout.FontSlotRequest.Typeface.get -> string!
+PowerSharp.Text.Layout.FontSlotRequest.Typeface.init -> void
+PowerSharp.Text.Layout.FontSlotRequests
+PowerSharp.Text.Layout.FontSlotRequests.ComplexScript.get -> PowerSharp.Text.Layout.FontSlotRequest
+PowerSharp.Text.Layout.FontSlotRequests.ComplexScript.init -> void
+PowerSharp.Text.Layout.FontSlotRequests.Deconstruct(out PowerSharp.Text.Layout.FontSlotRequest Latin, out PowerSharp.Text.Layout.FontSlotRequest EastAsian, out PowerSharp.Text.Layout.FontSlotRequest ComplexScript, out PowerSharp.Text.Layout.FontSlotRequest? Symbol) -> void
+PowerSharp.Text.Layout.FontSlotRequests.EastAsian.get -> PowerSharp.Text.Layout.FontSlotRequest
+PowerSharp.Text.Layout.FontSlotRequests.EastAsian.init -> void
+PowerSharp.Text.Layout.FontSlotRequests.Equals(PowerSharp.Text.Layout.FontSlotRequests other) -> bool
+PowerSharp.Text.Layout.FontSlotRequests.FontSlotRequests() -> void
+PowerSharp.Text.Layout.FontSlotRequests.FontSlotRequests(PowerSharp.Text.Layout.FontSlotRequest Latin, PowerSharp.Text.Layout.FontSlotRequest EastAsian, PowerSharp.Text.Layout.FontSlotRequest ComplexScript, PowerSharp.Text.Layout.FontSlotRequest? Symbol = null) -> void
+PowerSharp.Text.Layout.FontSlotRequests.Latin.get -> PowerSharp.Text.Layout.FontSlotRequest
+PowerSharp.Text.Layout.FontSlotRequests.Latin.init -> void
+PowerSharp.Text.Layout.FontSlotRequests.Symbol.get -> PowerSharp.Text.Layout.FontSlotRequest?
+PowerSharp.Text.Layout.FontSlotRequests.Symbol.init -> void
+PowerSharp.Text.Layout.InlineObjectMetrics
+PowerSharp.Text.Layout.InlineObjectMetrics.AscentPt.get -> float
+PowerSharp.Text.Layout.InlineObjectMetrics.AscentPt.init -> void
+PowerSharp.Text.Layout.InlineObjectMetrics.Deconstruct(out float WidthPt, out float AscentPt, out float DescentPt) -> void
+PowerSharp.Text.Layout.InlineObjectMetrics.DescentPt.get -> float
+PowerSharp.Text.Layout.InlineObjectMetrics.DescentPt.init -> void
+PowerSharp.Text.Layout.InlineObjectMetrics.Equals(PowerSharp.Text.Layout.InlineObjectMetrics other) -> bool
+PowerSharp.Text.Layout.InlineObjectMetrics.InlineObjectMetrics() -> void
+PowerSharp.Text.Layout.InlineObjectMetrics.InlineObjectMetrics(float WidthPt, float AscentPt, float DescentPt) -> void
+PowerSharp.Text.Layout.InlineObjectMetrics.WidthPt.get -> float
+PowerSharp.Text.Layout.InlineObjectMetrics.WidthPt.init -> void
+PowerSharp.Text.Layout.LayoutAlignment
+PowerSharp.Text.Layout.LayoutAlignment.Center = 1 -> PowerSharp.Text.Layout.LayoutAlignment
+PowerSharp.Text.Layout.LayoutAlignment.Distributed = 5 -> PowerSharp.Text.Layout.LayoutAlignment
+PowerSharp.Text.Layout.LayoutAlignment.Justify = 3 -> PowerSharp.Text.Layout.LayoutAlignment
+PowerSharp.Text.Layout.LayoutAlignment.JustifyLow = 4 -> PowerSharp.Text.Layout.LayoutAlignment
+PowerSharp.Text.Layout.LayoutAlignment.Left = 0 -> PowerSharp.Text.Layout.LayoutAlignment
+PowerSharp.Text.Layout.LayoutAlignment.Right = 2 -> PowerSharp.Text.Layout.LayoutAlignment
+PowerSharp.Text.Layout.LayoutAlignment.ThaiDistributed = 6 -> PowerSharp.Text.Layout.LayoutAlignment
+PowerSharp.Text.Layout.LayoutAnchor
+PowerSharp.Text.Layout.LayoutAnchor.Bottom = 2 -> PowerSharp.Text.Layout.LayoutAnchor
+PowerSharp.Text.Layout.LayoutAnchor.Center = 1 -> PowerSharp.Text.Layout.LayoutAnchor
+PowerSharp.Text.Layout.LayoutAnchor.Distributed = 4 -> PowerSharp.Text.Layout.LayoutAnchor
+PowerSharp.Text.Layout.LayoutAnchor.Justified = 3 -> PowerSharp.Text.Layout.LayoutAnchor
+PowerSharp.Text.Layout.LayoutAnchor.Top = 0 -> PowerSharp.Text.Layout.LayoutAnchor
+PowerSharp.Text.Layout.LayoutAutofit
+PowerSharp.Text.Layout.LayoutAutofit.<Clone>$() -> PowerSharp.Text.Layout.LayoutAutofit!
+PowerSharp.Text.Layout.LayoutAutofit.Deconstruct(out PowerSharp.Text.Layout.LayoutAutofitKind Kind, out float FontScale, out float LineSpacingReduction, out bool IsStale) -> void
+PowerSharp.Text.Layout.LayoutAutofit.Equals(PowerSharp.Text.Layout.LayoutAutofit? other) -> bool
+PowerSharp.Text.Layout.LayoutAutofit.FontScale.get -> float
+PowerSharp.Text.Layout.LayoutAutofit.FontScale.init -> void
+PowerSharp.Text.Layout.LayoutAutofit.IsStale.get -> bool
+PowerSharp.Text.Layout.LayoutAutofit.IsStale.init -> void
+PowerSharp.Text.Layout.LayoutAutofit.Kind.get -> PowerSharp.Text.Layout.LayoutAutofitKind
+PowerSharp.Text.Layout.LayoutAutofit.Kind.init -> void
+PowerSharp.Text.Layout.LayoutAutofit.LayoutAutofit(PowerSharp.Text.Layout.LayoutAutofitKind Kind, float FontScale = 1, float LineSpacingReduction = 0, bool IsStale = false) -> void
+PowerSharp.Text.Layout.LayoutAutofit.LineSpacingReduction.get -> float
+PowerSharp.Text.Layout.LayoutAutofit.LineSpacingReduction.init -> void
+PowerSharp.Text.Layout.LayoutAutofitKind
+PowerSharp.Text.Layout.LayoutAutofitKind.None = 0 -> PowerSharp.Text.Layout.LayoutAutofitKind
+PowerSharp.Text.Layout.LayoutAutofitKind.Normal = 1 -> PowerSharp.Text.Layout.LayoutAutofitKind
+PowerSharp.Text.Layout.LayoutAutofitKind.Shape = 2 -> PowerSharp.Text.Layout.LayoutAutofitKind
+PowerSharp.Text.Layout.LayoutBullet
+PowerSharp.Text.Layout.LayoutBullet.<Clone>$() -> PowerSharp.Text.Layout.LayoutBullet!
+PowerSharp.Text.Layout.LayoutBullet.Equals(PowerSharp.Text.Layout.LayoutBullet? other) -> bool
+PowerSharp.Text.Layout.LayoutBullet.Kind.get -> PowerSharp.Text.Layout.LayoutBulletKind
+PowerSharp.Text.Layout.LayoutBullet.Kind.init -> void
+PowerSharp.Text.Layout.LayoutBullet.LayoutBullet() -> void
+PowerSharp.Text.Layout.LayoutBullet.LogicalText.get -> string!
+PowerSharp.Text.Layout.LayoutBullet.LogicalText.init -> void
+PowerSharp.Text.Layout.LayoutBullet.PictureAspectRatio.get -> float
+PowerSharp.Text.Layout.LayoutBullet.PictureAspectRatio.init -> void
+PowerSharp.Text.Layout.LayoutBullet.PictureId.get -> int
+PowerSharp.Text.Layout.LayoutBullet.PictureId.init -> void
+PowerSharp.Text.Layout.LayoutBullet.Style.get -> PowerSharp.Text.Layout.LayoutRunStyle!
+PowerSharp.Text.Layout.LayoutBullet.Style.init -> void
+PowerSharp.Text.Layout.LayoutBullet.Text.get -> string!
+PowerSharp.Text.Layout.LayoutBullet.Text.init -> void
+PowerSharp.Text.Layout.LayoutBulletKind
+PowerSharp.Text.Layout.LayoutBulletKind.Picture = 1 -> PowerSharp.Text.Layout.LayoutBulletKind
+PowerSharp.Text.Layout.LayoutBulletKind.Text = 0 -> PowerSharp.Text.Layout.LayoutBulletKind
+PowerSharp.Text.Layout.LayoutCaps
+PowerSharp.Text.Layout.LayoutCaps.All = 2 -> PowerSharp.Text.Layout.LayoutCaps
+PowerSharp.Text.Layout.LayoutCaps.None = 0 -> PowerSharp.Text.Layout.LayoutCaps
+PowerSharp.Text.Layout.LayoutCaps.Small = 1 -> PowerSharp.Text.Layout.LayoutCaps
+PowerSharp.Text.Layout.LayoutFontAlignment
+PowerSharp.Text.Layout.LayoutFontAlignment.Auto = 0 -> PowerSharp.Text.Layout.LayoutFontAlignment
+PowerSharp.Text.Layout.LayoutFontAlignment.Baseline = 3 -> PowerSharp.Text.Layout.LayoutFontAlignment
+PowerSharp.Text.Layout.LayoutFontAlignment.Bottom = 4 -> PowerSharp.Text.Layout.LayoutFontAlignment
+PowerSharp.Text.Layout.LayoutFontAlignment.Center = 2 -> PowerSharp.Text.Layout.LayoutFontAlignment
+PowerSharp.Text.Layout.LayoutFontAlignment.Top = 1 -> PowerSharp.Text.Layout.LayoutFontAlignment
+PowerSharp.Text.Layout.LayoutHorizontalOverflow
+PowerSharp.Text.Layout.LayoutHorizontalOverflow.Clip = 1 -> PowerSharp.Text.Layout.LayoutHorizontalOverflow
+PowerSharp.Text.Layout.LayoutHorizontalOverflow.Overflow = 0 -> PowerSharp.Text.Layout.LayoutHorizontalOverflow
+PowerSharp.Text.Layout.LayoutInline
+PowerSharp.Text.Layout.LayoutInline.Break
+PowerSharp.Text.Layout.LayoutInline.Break.Break(PowerSharp.Text.Layout.LayoutRunStyle! Style, int SourceOffset) -> void
+PowerSharp.Text.Layout.LayoutInline.Break.Deconstruct(out PowerSharp.Text.Layout.LayoutRunStyle! Style, out int SourceOffset) -> void
+PowerSharp.Text.Layout.LayoutInline.Break.Equals(PowerSharp.Text.Layout.LayoutInline.Break? other) -> bool
+PowerSharp.Text.Layout.LayoutInline.LayoutInline(PowerSharp.Text.Layout.LayoutInline! original) -> void
+PowerSharp.Text.Layout.LayoutInline.Object
+PowerSharp.Text.Layout.LayoutInline.Object.Deconstruct(out PowerSharp.Text.Layout.InlineObjectMetrics Metrics, out int ObjectId, out PowerSharp.Text.Layout.LayoutRunStyle! Style, out int SourceOffset) -> void
+PowerSharp.Text.Layout.LayoutInline.Object.Equals(PowerSharp.Text.Layout.LayoutInline.Object? other) -> bool
+PowerSharp.Text.Layout.LayoutInline.Object.Metrics.get -> PowerSharp.Text.Layout.InlineObjectMetrics
+PowerSharp.Text.Layout.LayoutInline.Object.Metrics.init -> void
+PowerSharp.Text.Layout.LayoutInline.Object.Object(PowerSharp.Text.Layout.InlineObjectMetrics Metrics, int ObjectId, PowerSharp.Text.Layout.LayoutRunStyle! Style, int SourceOffset) -> void
+PowerSharp.Text.Layout.LayoutInline.Object.ObjectId.get -> int
+PowerSharp.Text.Layout.LayoutInline.Object.ObjectId.init -> void
+PowerSharp.Text.Layout.LayoutInline.SourceLength.get -> int
+PowerSharp.Text.Layout.LayoutInline.SourceLength.init -> void
+PowerSharp.Text.Layout.LayoutInline.SourceOffset.get -> int
+PowerSharp.Text.Layout.LayoutInline.SourceOffset.init -> void
+PowerSharp.Text.Layout.LayoutInline.Style.get -> PowerSharp.Text.Layout.LayoutRunStyle!
+PowerSharp.Text.Layout.LayoutInline.Style.init -> void
+PowerSharp.Text.Layout.LayoutInline.Text
+PowerSharp.Text.Layout.LayoutInline.Text.Deconstruct(out string! Value, out PowerSharp.Text.Layout.LayoutRunStyle! Style, out int SourceOffset, out int SourceLength, out bool IsField) -> void
+PowerSharp.Text.Layout.LayoutInline.Text.Equals(PowerSharp.Text.Layout.LayoutInline.Text? other) -> bool
+PowerSharp.Text.Layout.LayoutInline.Text.IsField.get -> bool
+PowerSharp.Text.Layout.LayoutInline.Text.IsField.init -> void
+PowerSharp.Text.Layout.LayoutInline.Text.Text(string! Value, PowerSharp.Text.Layout.LayoutRunStyle! Style, int SourceOffset, int SourceLength, bool IsField = false) -> void
+PowerSharp.Text.Layout.LayoutInline.Text.Value.get -> string!
+PowerSharp.Text.Layout.LayoutInline.Text.Value.init -> void
+PowerSharp.Text.Layout.LayoutParagraph
+PowerSharp.Text.Layout.LayoutParagraph.<Clone>$() -> PowerSharp.Text.Layout.LayoutParagraph!
+PowerSharp.Text.Layout.LayoutParagraph.Bullet.get -> PowerSharp.Text.Layout.LayoutBullet?
+PowerSharp.Text.Layout.LayoutParagraph.Bullet.init -> void
+PowerSharp.Text.Layout.LayoutParagraph.Deconstruct(out PowerSharp.Text.Layout.LayoutParagraphStyle! Style, out System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.LayoutInline!>! Inlines, out PowerSharp.Text.Layout.LayoutRunStyle! EndStyle, out PowerSharp.Text.Layout.LayoutBullet? Bullet, out int SourceIndex) -> void
+PowerSharp.Text.Layout.LayoutParagraph.EndStyle.get -> PowerSharp.Text.Layout.LayoutRunStyle!
+PowerSharp.Text.Layout.LayoutParagraph.EndStyle.init -> void
+PowerSharp.Text.Layout.LayoutParagraph.Equals(PowerSharp.Text.Layout.LayoutParagraph? other) -> bool
+PowerSharp.Text.Layout.LayoutParagraph.Inlines.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.LayoutInline!>!
+PowerSharp.Text.Layout.LayoutParagraph.Inlines.init -> void
+PowerSharp.Text.Layout.LayoutParagraph.LayoutParagraph(PowerSharp.Text.Layout.LayoutParagraphStyle! Style, System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.LayoutInline!>! Inlines, PowerSharp.Text.Layout.LayoutRunStyle! EndStyle, PowerSharp.Text.Layout.LayoutBullet? Bullet, int SourceIndex) -> void
+PowerSharp.Text.Layout.LayoutParagraph.SourceIndex.get -> int
+PowerSharp.Text.Layout.LayoutParagraph.SourceIndex.init -> void
+PowerSharp.Text.Layout.LayoutParagraph.Style.get -> PowerSharp.Text.Layout.LayoutParagraphStyle!
+PowerSharp.Text.Layout.LayoutParagraph.Style.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle
+PowerSharp.Text.Layout.LayoutParagraphStyle.<Clone>$() -> PowerSharp.Text.Layout.LayoutParagraphStyle!
+PowerSharp.Text.Layout.LayoutParagraphStyle.Alignment.get -> PowerSharp.Text.Layout.LayoutAlignment
+PowerSharp.Text.Layout.LayoutParagraphStyle.Alignment.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.DefaultTabSizePt.get -> float
+PowerSharp.Text.Layout.LayoutParagraphStyle.DefaultTabSizePt.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.EastAsianLineBreak.get -> bool
+PowerSharp.Text.Layout.LayoutParagraphStyle.EastAsianLineBreak.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.Equals(PowerSharp.Text.Layout.LayoutParagraphStyle? other) -> bool
+PowerSharp.Text.Layout.LayoutParagraphStyle.FontAlignment.get -> PowerSharp.Text.Layout.LayoutFontAlignment
+PowerSharp.Text.Layout.LayoutParagraphStyle.FontAlignment.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.HangingPunctuation.get -> bool
+PowerSharp.Text.Layout.LayoutParagraphStyle.HangingPunctuation.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.IndentPt.get -> float
+PowerSharp.Text.Layout.LayoutParagraphStyle.IndentPt.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.LatinLineBreak.get -> bool
+PowerSharp.Text.Layout.LayoutParagraphStyle.LatinLineBreak.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.LayoutParagraphStyle() -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.Level.get -> int
+PowerSharp.Text.Layout.LayoutParagraphStyle.Level.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.LineSpacing.get -> PowerSharp.Text.Layout.LayoutSpacing
+PowerSharp.Text.Layout.LayoutParagraphStyle.LineSpacing.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.MarginLeftPt.get -> float
+PowerSharp.Text.Layout.LayoutParagraphStyle.MarginLeftPt.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.MarginRightPt.get -> float
+PowerSharp.Text.Layout.LayoutParagraphStyle.MarginRightPt.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.RightToLeft.get -> bool
+PowerSharp.Text.Layout.LayoutParagraphStyle.RightToLeft.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.SpaceAfter.get -> PowerSharp.Text.Layout.LayoutSpacing
+PowerSharp.Text.Layout.LayoutParagraphStyle.SpaceAfter.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.SpaceBefore.get -> PowerSharp.Text.Layout.LayoutSpacing
+PowerSharp.Text.Layout.LayoutParagraphStyle.SpaceBefore.init -> void
+PowerSharp.Text.Layout.LayoutParagraphStyle.TabStops.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.LayoutTabStop>!
+PowerSharp.Text.Layout.LayoutParagraphStyle.TabStops.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle
+PowerSharp.Text.Layout.LayoutRunStyle.<Clone>$() -> PowerSharp.Text.Layout.LayoutRunStyle!
+PowerSharp.Text.Layout.LayoutRunStyle.AlternateLanguage.get -> string?
+PowerSharp.Text.Layout.LayoutRunStyle.AlternateLanguage.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.BaselineShift.get -> float
+PowerSharp.Text.Layout.LayoutRunStyle.BaselineShift.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.Bold.get -> bool
+PowerSharp.Text.Layout.LayoutRunStyle.Bold.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.Caps.get -> PowerSharp.Text.Layout.LayoutCaps
+PowerSharp.Text.Layout.LayoutRunStyle.Caps.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.Equals(PowerSharp.Text.Layout.LayoutRunStyle? other) -> bool
+PowerSharp.Text.Layout.LayoutRunStyle.Fonts.get -> PowerSharp.Text.Layout.FontSlotRequests
+PowerSharp.Text.Layout.LayoutRunStyle.Fonts.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.Italic.get -> bool
+PowerSharp.Text.Layout.LayoutRunStyle.Italic.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.KerningMinSizePt.get -> float
+PowerSharp.Text.Layout.LayoutRunStyle.KerningMinSizePt.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.Kumimoji.get -> bool
+PowerSharp.Text.Layout.LayoutRunStyle.Kumimoji.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.Language.get -> string!
+PowerSharp.Text.Layout.LayoutRunStyle.Language.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.LayoutRunStyle() -> void
+PowerSharp.Text.Layout.LayoutRunStyle.NormalizeHeight.get -> bool
+PowerSharp.Text.Layout.LayoutRunStyle.NormalizeHeight.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.RightToLeft.get -> bool
+PowerSharp.Text.Layout.LayoutRunStyle.RightToLeft.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.SizePt.get -> float
+PowerSharp.Text.Layout.LayoutRunStyle.SizePt.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.SpacingPt.get -> float
+PowerSharp.Text.Layout.LayoutRunStyle.SpacingPt.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.Strike.get -> PowerSharp.Text.Layout.StrikeStyle
+PowerSharp.Text.Layout.LayoutRunStyle.Strike.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.StyleKey.get -> int
+PowerSharp.Text.Layout.LayoutRunStyle.StyleKey.init -> void
+PowerSharp.Text.Layout.LayoutRunStyle.Underline.get -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.LayoutRunStyle.Underline.init -> void
+PowerSharp.Text.Layout.LayoutSpacing
+PowerSharp.Text.Layout.LayoutSpacing.Deconstruct(out bool IsPoints, out float Value) -> void
+PowerSharp.Text.Layout.LayoutSpacing.Equals(PowerSharp.Text.Layout.LayoutSpacing other) -> bool
+PowerSharp.Text.Layout.LayoutSpacing.IsPoints.get -> bool
+PowerSharp.Text.Layout.LayoutSpacing.IsPoints.init -> void
+PowerSharp.Text.Layout.LayoutSpacing.LayoutSpacing() -> void
+PowerSharp.Text.Layout.LayoutSpacing.LayoutSpacing(bool IsPoints, float Value) -> void
+PowerSharp.Text.Layout.LayoutSpacing.Value.get -> float
+PowerSharp.Text.Layout.LayoutSpacing.Value.init -> void
+PowerSharp.Text.Layout.LayoutTabAlignment
+PowerSharp.Text.Layout.LayoutTabAlignment.Center = 1 -> PowerSharp.Text.Layout.LayoutTabAlignment
+PowerSharp.Text.Layout.LayoutTabAlignment.Decimal = 3 -> PowerSharp.Text.Layout.LayoutTabAlignment
+PowerSharp.Text.Layout.LayoutTabAlignment.Left = 0 -> PowerSharp.Text.Layout.LayoutTabAlignment
+PowerSharp.Text.Layout.LayoutTabAlignment.Right = 2 -> PowerSharp.Text.Layout.LayoutTabAlignment
+PowerSharp.Text.Layout.LayoutTabStop
+PowerSharp.Text.Layout.LayoutTabStop.Alignment.get -> PowerSharp.Text.Layout.LayoutTabAlignment
+PowerSharp.Text.Layout.LayoutTabStop.Alignment.init -> void
+PowerSharp.Text.Layout.LayoutTabStop.Deconstruct(out float PositionPt, out PowerSharp.Text.Layout.LayoutTabAlignment Alignment) -> void
+PowerSharp.Text.Layout.LayoutTabStop.Equals(PowerSharp.Text.Layout.LayoutTabStop other) -> bool
+PowerSharp.Text.Layout.LayoutTabStop.LayoutTabStop() -> void
+PowerSharp.Text.Layout.LayoutTabStop.LayoutTabStop(float PositionPt, PowerSharp.Text.Layout.LayoutTabAlignment Alignment) -> void
+PowerSharp.Text.Layout.LayoutTabStop.PositionPt.get -> float
+PowerSharp.Text.Layout.LayoutTabStop.PositionPt.init -> void
+PowerSharp.Text.Layout.LayoutVerticalOverflow
+PowerSharp.Text.Layout.LayoutVerticalOverflow.Clip = 2 -> PowerSharp.Text.Layout.LayoutVerticalOverflow
+PowerSharp.Text.Layout.LayoutVerticalOverflow.Ellipsis = 1 -> PowerSharp.Text.Layout.LayoutVerticalOverflow
+PowerSharp.Text.Layout.LayoutVerticalOverflow.Overflow = 0 -> PowerSharp.Text.Layout.LayoutVerticalOverflow
+PowerSharp.Text.Layout.LayoutVerticalType
+PowerSharp.Text.Layout.LayoutVerticalType.EastAsianVertical = 4 -> PowerSharp.Text.Layout.LayoutVerticalType
+PowerSharp.Text.Layout.LayoutVerticalType.Horizontal = 0 -> PowerSharp.Text.Layout.LayoutVerticalType
+PowerSharp.Text.Layout.LayoutVerticalType.MongolianVertical = 5 -> PowerSharp.Text.Layout.LayoutVerticalType
+PowerSharp.Text.Layout.LayoutVerticalType.Vertical = 1 -> PowerSharp.Text.Layout.LayoutVerticalType
+PowerSharp.Text.Layout.LayoutVerticalType.Vertical270 = 2 -> PowerSharp.Text.Layout.LayoutVerticalType
+PowerSharp.Text.Layout.LayoutVerticalType.WordArtVertical = 3 -> PowerSharp.Text.Layout.LayoutVerticalType
+PowerSharp.Text.Layout.LayoutVerticalType.WordArtVerticalRtl = 6 -> PowerSharp.Text.Layout.LayoutVerticalType
+PowerSharp.Text.Layout.LayoutWarp
+PowerSharp.Text.Layout.LayoutWarp.<Clone>$() -> PowerSharp.Text.Layout.LayoutWarp!
+PowerSharp.Text.Layout.LayoutWarp.Adjustments.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+PowerSharp.Text.Layout.LayoutWarp.Adjustments.init -> void
+PowerSharp.Text.Layout.LayoutWarp.Deconstruct(out string! Preset, out System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>! Adjustments) -> void
+PowerSharp.Text.Layout.LayoutWarp.Equals(PowerSharp.Text.Layout.LayoutWarp? other) -> bool
+PowerSharp.Text.Layout.LayoutWarp.LayoutWarp(string! Preset, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>! Adjustments) -> void
+PowerSharp.Text.Layout.LayoutWarp.Preset.get -> string!
+PowerSharp.Text.Layout.LayoutWarp.Preset.init -> void
+PowerSharp.Text.Layout.StrikeStyle
+PowerSharp.Text.Layout.StrikeStyle.Double = 2 -> PowerSharp.Text.Layout.StrikeStyle
+PowerSharp.Text.Layout.StrikeStyle.None = 0 -> PowerSharp.Text.Layout.StrikeStyle
+PowerSharp.Text.Layout.StrikeStyle.Single = 1 -> PowerSharp.Text.Layout.StrikeStyle
+PowerSharp.Text.Layout.TextBoxSettings
+PowerSharp.Text.Layout.TextBoxSettings.<Clone>$() -> PowerSharp.Text.Layout.TextBoxSettings!
+PowerSharp.Text.Layout.TextBoxSettings.Anchor.get -> PowerSharp.Text.Layout.LayoutAnchor
+PowerSharp.Text.Layout.TextBoxSettings.Anchor.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.AnchorCenter.get -> bool
+PowerSharp.Text.Layout.TextBoxSettings.AnchorCenter.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.Autofit.get -> PowerSharp.Text.Layout.LayoutAutofit!
+PowerSharp.Text.Layout.TextBoxSettings.Autofit.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.ColumnCount.get -> int
+PowerSharp.Text.Layout.TextBoxSettings.ColumnCount.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.ColumnSpacingPt.get -> float
+PowerSharp.Text.Layout.TextBoxSettings.ColumnSpacingPt.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.CompatibleLineSpacing.get -> bool
+PowerSharp.Text.Layout.TextBoxSettings.CompatibleLineSpacing.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.Equals(PowerSharp.Text.Layout.TextBoxSettings? other) -> bool
+PowerSharp.Text.Layout.TextBoxSettings.ForceAntialias.get -> bool
+PowerSharp.Text.Layout.TextBoxSettings.ForceAntialias.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.FromWordArt.get -> bool
+PowerSharp.Text.Layout.TextBoxSettings.FromWordArt.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.HorizontalOverflow.get -> PowerSharp.Text.Layout.LayoutHorizontalOverflow
+PowerSharp.Text.Layout.TextBoxSettings.HorizontalOverflow.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.InsetBottomPt.get -> float
+PowerSharp.Text.Layout.TextBoxSettings.InsetBottomPt.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.InsetLeftPt.get -> float
+PowerSharp.Text.Layout.TextBoxSettings.InsetLeftPt.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.InsetRightPt.get -> float
+PowerSharp.Text.Layout.TextBoxSettings.InsetRightPt.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.InsetTopPt.get -> float
+PowerSharp.Text.Layout.TextBoxSettings.InsetTopPt.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.RightToLeftColumns.get -> bool
+PowerSharp.Text.Layout.TextBoxSettings.RightToLeftColumns.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.RotationDegrees.get -> float
+PowerSharp.Text.Layout.TextBoxSettings.RotationDegrees.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.ShapeRotationDegrees.get -> float
+PowerSharp.Text.Layout.TextBoxSettings.ShapeRotationDegrees.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.SpaceFirstLastParagraph.get -> bool
+PowerSharp.Text.Layout.TextBoxSettings.SpaceFirstLastParagraph.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.TextBoxSettings() -> void
+PowerSharp.Text.Layout.TextBoxSettings.Upright.get -> bool
+PowerSharp.Text.Layout.TextBoxSettings.Upright.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.VerticalOverflow.get -> PowerSharp.Text.Layout.LayoutVerticalOverflow
+PowerSharp.Text.Layout.TextBoxSettings.VerticalOverflow.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.VerticalType.get -> PowerSharp.Text.Layout.LayoutVerticalType
+PowerSharp.Text.Layout.TextBoxSettings.VerticalType.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.Warp.get -> PowerSharp.Text.Layout.LayoutWarp?
+PowerSharp.Text.Layout.TextBoxSettings.Warp.init -> void
+PowerSharp.Text.Layout.TextBoxSettings.Wrap.get -> bool
+PowerSharp.Text.Layout.TextBoxSettings.Wrap.init -> void
+PowerSharp.Text.Layout.TextLayoutInput
+PowerSharp.Text.Layout.TextLayoutInput.<Clone>$() -> PowerSharp.Text.Layout.TextLayoutInput!
+PowerSharp.Text.Layout.TextLayoutInput.Box.get -> PowerSharp.Text.Layout.TextBoxSettings!
+PowerSharp.Text.Layout.TextLayoutInput.Box.init -> void
+PowerSharp.Text.Layout.TextLayoutInput.Equals(PowerSharp.Text.Layout.TextLayoutInput? other) -> bool
+PowerSharp.Text.Layout.TextLayoutInput.Kinsoku.get -> PowerSharp.Text.Unicode.KinsokuSet?
+PowerSharp.Text.Layout.TextLayoutInput.Kinsoku.init -> void
+PowerSharp.Text.Layout.TextLayoutInput.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.LayoutParagraph!>!
+PowerSharp.Text.Layout.TextLayoutInput.Paragraphs.init -> void
+PowerSharp.Text.Layout.TextLayoutInput.TextLayoutInput() -> void
+PowerSharp.Text.Layout.TextLayoutInput.TextRectangle.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Text.Layout.TextLayoutInput.TextRectangle.init -> void
+PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.Dash = 7 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.DashHeavy = 8 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.DashLong = 9 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.DashLongHeavy = 10 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.DotDash = 11 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.DotDashHeavy = 12 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.DotDotDash = 13 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.DotDotDashHeavy = 14 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.Dotted = 5 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.DottedHeavy = 6 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.Double = 3 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.Heavy = 4 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.None = 0 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.Single = 2 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.Wavy = 15 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.WavyDouble = 17 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.WavyHeavy = 16 -> PowerSharp.Text.Layout.UnderlineStyle
+PowerSharp.Text.Layout.UnderlineStyle.Words = 1 -> PowerSharp.Text.Layout.UnderlineStyle
+abstract PowerSharp.Text.Layout.LayoutInline.<Clone>$() -> PowerSharp.Text.Layout.LayoutInline!
+override PowerSharp.Text.Layout.FontSlotRequest.GetHashCode() -> int
+override PowerSharp.Text.Layout.FontSlotRequests.GetHashCode() -> int
+override PowerSharp.Text.Layout.InlineObjectMetrics.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutAutofit.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutAutofit.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutAutofit.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutBullet.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutBullet.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutBullet.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutInline.Break.<Clone>$() -> PowerSharp.Text.Layout.LayoutInline.Break!
+override PowerSharp.Text.Layout.LayoutInline.Break.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutInline.Break.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutInline.Break.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutInline.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutInline.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutInline.Object.<Clone>$() -> PowerSharp.Text.Layout.LayoutInline.Object!
+override PowerSharp.Text.Layout.LayoutInline.Object.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutInline.Object.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutInline.Object.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutInline.Text.<Clone>$() -> PowerSharp.Text.Layout.LayoutInline.Text!
+override PowerSharp.Text.Layout.LayoutInline.Text.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutInline.Text.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutInline.Text.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutInline.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutParagraph.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutParagraph.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutParagraph.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutParagraphStyle.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutParagraphStyle.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutParagraphStyle.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutRunStyle.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutRunStyle.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutRunStyle.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutSpacing.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutTabStop.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutWarp.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutWarp.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutWarp.ToString() -> string!
+override PowerSharp.Text.Layout.TextBoxSettings.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.TextBoxSettings.GetHashCode() -> int
+override PowerSharp.Text.Layout.TextBoxSettings.ToString() -> string!
+override PowerSharp.Text.Layout.TextLayoutInput.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.TextLayoutInput.GetHashCode() -> int
+override PowerSharp.Text.Layout.TextLayoutInput.ToString() -> string!
+override sealed PowerSharp.Text.Layout.LayoutInline.Break.Equals(PowerSharp.Text.Layout.LayoutInline? other) -> bool
+override sealed PowerSharp.Text.Layout.LayoutInline.Object.Equals(PowerSharp.Text.Layout.LayoutInline? other) -> bool
+override sealed PowerSharp.Text.Layout.LayoutInline.Text.Equals(PowerSharp.Text.Layout.LayoutInline? other) -> bool
+static PowerSharp.Text.Layout.FontSlotRequest.operator !=(PowerSharp.Text.Layout.FontSlotRequest left, PowerSharp.Text.Layout.FontSlotRequest right) -> bool
+static PowerSharp.Text.Layout.FontSlotRequest.operator ==(PowerSharp.Text.Layout.FontSlotRequest left, PowerSharp.Text.Layout.FontSlotRequest right) -> bool
+static PowerSharp.Text.Layout.FontSlotRequests.operator !=(PowerSharp.Text.Layout.FontSlotRequests left, PowerSharp.Text.Layout.FontSlotRequests right) -> bool
+static PowerSharp.Text.Layout.FontSlotRequests.operator ==(PowerSharp.Text.Layout.FontSlotRequests left, PowerSharp.Text.Layout.FontSlotRequests right) -> bool
+static PowerSharp.Text.Layout.InlineObjectMetrics.operator !=(PowerSharp.Text.Layout.InlineObjectMetrics left, PowerSharp.Text.Layout.InlineObjectMetrics right) -> bool
+static PowerSharp.Text.Layout.InlineObjectMetrics.operator ==(PowerSharp.Text.Layout.InlineObjectMetrics left, PowerSharp.Text.Layout.InlineObjectMetrics right) -> bool
+static PowerSharp.Text.Layout.LayoutAutofit.None.get -> PowerSharp.Text.Layout.LayoutAutofit!
+static PowerSharp.Text.Layout.LayoutAutofit.operator !=(PowerSharp.Text.Layout.LayoutAutofit? left, PowerSharp.Text.Layout.LayoutAutofit? right) -> bool
+static PowerSharp.Text.Layout.LayoutAutofit.operator ==(PowerSharp.Text.Layout.LayoutAutofit? left, PowerSharp.Text.Layout.LayoutAutofit? right) -> bool
+static PowerSharp.Text.Layout.LayoutBullet.operator !=(PowerSharp.Text.Layout.LayoutBullet? left, PowerSharp.Text.Layout.LayoutBullet? right) -> bool
+static PowerSharp.Text.Layout.LayoutBullet.operator ==(PowerSharp.Text.Layout.LayoutBullet? left, PowerSharp.Text.Layout.LayoutBullet? right) -> bool
+static PowerSharp.Text.Layout.LayoutInline.Break.operator !=(PowerSharp.Text.Layout.LayoutInline.Break? left, PowerSharp.Text.Layout.LayoutInline.Break? right) -> bool
+static PowerSharp.Text.Layout.LayoutInline.Break.operator ==(PowerSharp.Text.Layout.LayoutInline.Break? left, PowerSharp.Text.Layout.LayoutInline.Break? right) -> bool
+static PowerSharp.Text.Layout.LayoutInline.Object.operator !=(PowerSharp.Text.Layout.LayoutInline.Object? left, PowerSharp.Text.Layout.LayoutInline.Object? right) -> bool
+static PowerSharp.Text.Layout.LayoutInline.Object.operator ==(PowerSharp.Text.Layout.LayoutInline.Object? left, PowerSharp.Text.Layout.LayoutInline.Object? right) -> bool
+static PowerSharp.Text.Layout.LayoutInline.Text.operator !=(PowerSharp.Text.Layout.LayoutInline.Text? left, PowerSharp.Text.Layout.LayoutInline.Text? right) -> bool
+static PowerSharp.Text.Layout.LayoutInline.Text.operator ==(PowerSharp.Text.Layout.LayoutInline.Text? left, PowerSharp.Text.Layout.LayoutInline.Text? right) -> bool
+static PowerSharp.Text.Layout.LayoutInline.operator !=(PowerSharp.Text.Layout.LayoutInline? left, PowerSharp.Text.Layout.LayoutInline? right) -> bool
+static PowerSharp.Text.Layout.LayoutInline.operator ==(PowerSharp.Text.Layout.LayoutInline? left, PowerSharp.Text.Layout.LayoutInline? right) -> bool
+static PowerSharp.Text.Layout.LayoutParagraph.operator !=(PowerSharp.Text.Layout.LayoutParagraph? left, PowerSharp.Text.Layout.LayoutParagraph? right) -> bool
+static PowerSharp.Text.Layout.LayoutParagraph.operator ==(PowerSharp.Text.Layout.LayoutParagraph? left, PowerSharp.Text.Layout.LayoutParagraph? right) -> bool
+static PowerSharp.Text.Layout.LayoutParagraphStyle.operator !=(PowerSharp.Text.Layout.LayoutParagraphStyle? left, PowerSharp.Text.Layout.LayoutParagraphStyle? right) -> bool
+static PowerSharp.Text.Layout.LayoutParagraphStyle.operator ==(PowerSharp.Text.Layout.LayoutParagraphStyle? left, PowerSharp.Text.Layout.LayoutParagraphStyle? right) -> bool
+static PowerSharp.Text.Layout.LayoutRunStyle.operator !=(PowerSharp.Text.Layout.LayoutRunStyle? left, PowerSharp.Text.Layout.LayoutRunStyle? right) -> bool
+static PowerSharp.Text.Layout.LayoutRunStyle.operator ==(PowerSharp.Text.Layout.LayoutRunStyle? left, PowerSharp.Text.Layout.LayoutRunStyle? right) -> bool
+static PowerSharp.Text.Layout.LayoutSpacing.operator !=(PowerSharp.Text.Layout.LayoutSpacing left, PowerSharp.Text.Layout.LayoutSpacing right) -> bool
+static PowerSharp.Text.Layout.LayoutSpacing.operator ==(PowerSharp.Text.Layout.LayoutSpacing left, PowerSharp.Text.Layout.LayoutSpacing right) -> bool
+static PowerSharp.Text.Layout.LayoutTabStop.operator !=(PowerSharp.Text.Layout.LayoutTabStop left, PowerSharp.Text.Layout.LayoutTabStop right) -> bool
+static PowerSharp.Text.Layout.LayoutTabStop.operator ==(PowerSharp.Text.Layout.LayoutTabStop left, PowerSharp.Text.Layout.LayoutTabStop right) -> bool
+static PowerSharp.Text.Layout.LayoutWarp.operator !=(PowerSharp.Text.Layout.LayoutWarp? left, PowerSharp.Text.Layout.LayoutWarp? right) -> bool
+static PowerSharp.Text.Layout.LayoutWarp.operator ==(PowerSharp.Text.Layout.LayoutWarp? left, PowerSharp.Text.Layout.LayoutWarp? right) -> bool
+static PowerSharp.Text.Layout.TextBoxSettings.operator !=(PowerSharp.Text.Layout.TextBoxSettings? left, PowerSharp.Text.Layout.TextBoxSettings? right) -> bool
+static PowerSharp.Text.Layout.TextBoxSettings.operator ==(PowerSharp.Text.Layout.TextBoxSettings? left, PowerSharp.Text.Layout.TextBoxSettings? right) -> bool
+static PowerSharp.Text.Layout.TextLayoutInput.operator !=(PowerSharp.Text.Layout.TextLayoutInput? left, PowerSharp.Text.Layout.TextLayoutInput? right) -> bool
+static PowerSharp.Text.Layout.TextLayoutInput.operator ==(PowerSharp.Text.Layout.TextLayoutInput? left, PowerSharp.Text.Layout.TextLayoutInput? right) -> bool
+virtual PowerSharp.Text.Layout.LayoutInline.EqualityContract.get -> System.Type!
+virtual PowerSharp.Text.Layout.LayoutInline.Equals(PowerSharp.Text.Layout.LayoutInline? other) -> bool
+virtual PowerSharp.Text.Layout.LayoutInline.PrintMembers(System.Text.StringBuilder! builder) -> bool
+~override PowerSharp.Text.Layout.FontSlotRequest.Equals(object obj) -> bool
+~override PowerSharp.Text.Layout.FontSlotRequest.ToString() -> string
+~override PowerSharp.Text.Layout.FontSlotRequests.Equals(object obj) -> bool
+~override PowerSharp.Text.Layout.FontSlotRequests.ToString() -> string
+~override PowerSharp.Text.Layout.InlineObjectMetrics.Equals(object obj) -> bool
+~override PowerSharp.Text.Layout.InlineObjectMetrics.ToString() -> string
+~override PowerSharp.Text.Layout.LayoutSpacing.Equals(object obj) -> bool
+~override PowerSharp.Text.Layout.LayoutSpacing.ToString() -> string
+~override PowerSharp.Text.Layout.LayoutTabStop.Equals(object obj) -> bool
+~override PowerSharp.Text.Layout.LayoutTabStop.ToString() -> string

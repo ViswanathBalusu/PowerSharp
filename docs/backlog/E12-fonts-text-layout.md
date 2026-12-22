@@ -543,7 +543,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.01 — Layout input model and builder
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.02.04, T11.05.02
 - Spec: FR-LYT-190, IR-LYT-003

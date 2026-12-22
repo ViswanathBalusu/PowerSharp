@@ -30,7 +30,7 @@ namespace PowerSharp.Text.Fonts;
 /// step 3). The map is immutable and thread-safe.
 /// </para>
 /// </remarks>
-internal sealed class ThemeScriptMap
+public sealed class ThemeScriptMap
 {
     private const string VietnameseCode = "Viet";
     private const string UyghurCode = "Uigh";
@@ -46,7 +46,7 @@ internal sealed class ThemeScriptMap
     /// <summary>Initializes a map from the script fonts of a theme font collection.</summary>
     /// <param name="entries">The entries in file order: the ISO 15924 code and the typeface.</param>
     /// <exception cref="ArgumentNullException"><paramref name="entries"/> is <see langword="null"/>.</exception>
-    internal ThemeScriptMap(IEnumerable<KeyValuePair<string, string>> entries)
+    public ThemeScriptMap(IEnumerable<KeyValuePair<string, string>> entries)
     {
         ArgumentNullException.ThrowIfNull(entries);
         _typefaces = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
