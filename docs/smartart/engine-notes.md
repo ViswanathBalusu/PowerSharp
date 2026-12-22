@@ -96,6 +96,90 @@ Found while the first layouts and styles of the library were written ([authoring
 - **Branch styles.** `l` and `r` keep their side when the diagram is reversed (`mid-left-rev`, `mid-right-rev` of `OrganizationChart.json`).
 - **More definitions that PowerPoint does not accept.** It also uses its own layout when a loop has the name of a layout node, when names repeat in different branches of a `choose`, and when a constraint refers to a value of another node that no earlier constraint of the same list sets.
 - **Identifiers.** A definition that is not PowerPoint's own text but has a built-in identifier is used as it is. PowerPoint reports and saves the identifier with the suffix `#1`.
+
+## Units
+
+**Rule (FR-SMA-157, FR-SMA-183).** Measured with PowerPoint 16.0 build 20625 on definitions of our own; spec 18 section 13, questions 2 and 3.
+
+| Value | Unit | Cases |
+|---|---|---|
+| Lengths in `dgm:constr@val` and `dgm:rule@val` (`w`, `h`, `l`, `sibSp`, `diam`, `begPad`, …) | millimeters | `l1fromL`: 30 by 20 give 1,080,000 by 720,000 EMU |
+| `primFontSz`, `secFontSz`, `lMarg`, `tMarg`, `rMarg`, `bMarg` | points | `l71` |
+| A reference from one to the other | the number is copied without a conversion | `r5`, `r6`, `r10`: a height of 1.2 times 36 pt is 43.2 mm |
+| `custScaleX`, `custScaleY`, `custLinFactX`, `custLinFactY`, `custLinFactNeighborX`, `custLinFactNeighborY`, `custRadScaleRad` | 100,000 is 100 % | `sx`, `ox`, `nx`, `cr` |
+| `custRadScaleInc` | 100,000 is the angle between two children | `ci`, `ci2`, `ci3` |
+| `custSzX`, `custSzY` | EMU | `zx`, `zy` |
+| `custAng` | 1/60,000 degree | `ang` |
+
+**Evidence.** The definitions, nodes, attributes and drawn shapes in [corpus/smartart/units](../../corpus/smartart/units/README.md), from which `tools/SmartArtIdentity/EngineObservations.cs` makes the decks again.
+
+**Check.** `LayoutUnitsTests` and `CustomPlacementTests` in `tests/PowerSharp.Rendering.Tests/SmartArt`.
+
+## Custom placement
+
+**Rule (FR-SMA-183).** Measured with PowerPoint 16.0 build 20625 (`units/placement`).
+
+- A fixed size replaces the size, and the scale multiplies it. Both work before the children are placed, so the neighbors make room.
+- The two kinds of linear factors add up. They count in sizes of the shape without its own scale, move the shape and what is in it after the layout, and stop at the edge of the frame.
+- In a `cycle` the neighbor factors have no effect. The radial scale multiplies the distance from the center, and the increment turns the shape along the circle.
+- The angle adds to that of the layout. Mirrored shapes keep their place.
+
+## Layout of the diagram
+
+**Rules (FR-SMA-152 to FR-SMA-159, FR-SMA-170 to FR-SMA-182).** ECMA-376 names the parameters and values but not what a consumer makes of them. The following was measured with PowerPoint 16.0 build 20625. The observations are in [corpus/smartart/engine](../../corpus/smartart/engine/README.md); each file there belongs to the test class of the same name.
+
+**Constraints** (`constraints.json`)
+
+- A constraint of an ancestor comes before one of the item itself, and the nearest ancestor that has one wins. In one list the last one wins. The bounds of the item (`lte`, `gte`) and an `equ` with a reference work on the result.
+- A bound without a reference has no effect.
+- `equ` without a reference gives way to a plain value of the same list. The members get the same length only when something changes one of them: heights that rules made grow go to the greatest, font sizes to the smallest.
+- A reference reads the declared size of an item, before the container scales it. The size of the item that declares the constraint is the one that it was given.
+- Without a constraint: a width or height is 100 mm in a flow and the size of the box in a `composite`; `primFontSz` is 36, `secFontSz` 0.78 of it; margins are 0.56 of the font size; `begPad` is 0.22 and `endPad` 0.25 of `connDist`; `pyraAcctRatio` is 0.33, also for a pyramid without accents.
+
+**Rules** (`rules.json`)
+
+- The rules run one after the other while the text does not fit. A font size goes to the greatest whole number that fits. A length doubles until the text fits and is halved back until at most 2 % is left.
+- A rule with only a factor replaces the factor of the constraint, and has no effect on a value without a reference.
+- A container with rules for lengths of its children uses them only when the row does not fit.
+
+**Algorithms** (`composite.json`, `linear.json`, `snake.json`, `cycle.json`, `pyramid.json`)
+
+- `composite`: `l`, `t`, `w`, `h` win over `r` and `b`. A child that goes over the box is scaled in each direction alone; it is not cut.
+- `lin`, `snake` and `cycle` look for the scale by halving and stop when at most 0.3 mm of the box is free. That is why a row that fills its frame begins 2,976 EMU or so from the edge.
+- `snake` takes the number of lines that comes from this search. A full line alone does not end it.
+- `pyra`: levels without a height are 100 mm high and shrink to the box. `linDir` `fromT` turns the pyramid upside down, and `txDir` tells whether the first level is at the top.
+- A root with a size of its own is in the corner of the frame. The rest of the content is aligned by its algorithm.
+- `cycle` with `rotPath` `alongPath` turns each child by its angle.
+
+**Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
+
+**Shapes** (`output.json`, `connectors.json`)
+
+- A turned shape gets the largest rectangle that fits its box after the turn.
+- A hidden shape (`hideGeom`) is drawn only when it is for the text of a node. A shape with one side of 0 is drawn, one with both sides of 0 is not.
+- `chOrder` `t` puts the items below their container, the last first, and holds for everything inside.
+- `zOrderOff` counts two places for each shape, one for the shape and one for its text. The shapes move one after the other.
+- Lines in SmartArt are as high as the font says: ascender, descender and line gap of `hhea`, 1.22 for Calibri, not the 1.2 of other slide text. This was measured with Calibri alone.
+
+**Known differences.** The engine gives other shapes than PowerPoint in these cases. Those with names from the corpus decks are in the list of `CorpusLayoutTests`.
+
+| Case | What PowerPoint does | State |
+|---|---|---|
+| `r6-base`, `r7-rootrev`, `r7-itemvars`, `r7-newvar`, `r7-dropvar` | saved an empty drawing | nothing to compare |
+| `pictures`, `r4-lbl1`, `r4-lbl2`, `r8-asst` | draws connectors of length 0, or between other shapes than the next ones | T18.21.01 |
+| `r6-sty1` | other font sizes for text of several levels in transition shapes | open |
+| `r9-org` | `hierRoot` and `hierChild` | S18.20 |
+| Text shown by an item whose algorithm is not `tx` | draws the text with a size | open |
+| `gte` against the width of the item itself | makes the width smaller | open |
+| `equ` for widths of different size | gives all the first width once the row is scaled | open |
+| `sp` items of different size in a `cycle` | share the circle by their sizes | open |
+| `cycle` with a small span | does not let the radius grow without end | open |
+| `chOrder` `t` or a negative `zOrderOff` on containers inside each other | another order | open |
+| Font rules of the root for two groups of shapes | another size in some of them | open |
+| Accents of `pyra` | did not accept a definition of ours that names its accent items | places follow ECMA-376, not measured |
+
+**Check.** The observations in the test classes under `tests/PowerSharp.Rendering.Tests/SmartArt`, the decks of the corpus in `Oracle/CorpusLayoutTests.cs`, and the first layouts of the library in `Library/ListLayoutTests.cs` and `Library/ProcessLayoutTests.cs`, all within the tolerances of TR-SMA-005. The largest shift in the four layouts of the library is below 0.9 % of the frame.
+
 ## Differences from the standard
 
 **Rule (SR-SMA-126).** None found so far. PowerPoint opens definition parts that follow ECMA-376 part 1 clause 21.4 and writes their content back unchanged (`smartart-row`, `smartart-pictures`). The section above lists definitions that it does not accept, one of which, a layout node without `alg`, the schema allows. In the data part it adds `phldr="1"` to the properties of the document point, presentation points with their connections, and the extension above, all of which the standard allows.

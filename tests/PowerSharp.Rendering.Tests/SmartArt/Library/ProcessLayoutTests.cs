@@ -19,6 +19,14 @@ public sealed class ProcessLayoutTests
         LayoutOracle.Check("process", SmartArtLayout.BasicProcess, name);
     }
 
+    [TestMethod]
+    [Requirement("TR-SMA-005")]
+    [DynamicData(nameof(BasicProcessCases))]
+    public void BasicProcess_HasThePlacesOfPowerPoint(string name)
+    {
+        LayoutOracle.AssertPositions("process", SmartArtLayout.BasicProcess, name);
+    }
+
     public static IEnumerable<object[]> BasicChevronProcessCases => LayoutOracle.Cases("process", nameof(SmartArtLayout.BasicChevronProcess));
 
     [TestMethod]
@@ -26,5 +34,13 @@ public sealed class ProcessLayoutTests
     public void BasicChevronProcess_HasTheShapesOfPowerPoint(string name)
     {
         LayoutOracle.Check("process", SmartArtLayout.BasicChevronProcess, name);
+    }
+
+    [TestMethod]
+    [Requirement("TR-SMA-005")]
+    [DynamicData(nameof(BasicChevronProcessCases))]
+    public void BasicChevronProcess_HasThePlacesOfPowerPoint(string name)
+    {
+        LayoutOracle.AssertPositions("process", SmartArtLayout.BasicChevronProcess, name);
     }
 }

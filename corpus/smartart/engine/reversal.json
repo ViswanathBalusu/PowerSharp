@@ -1,0 +1,25 @@
+{
+  "producer": "PowerPoint 16.0 build 20625",
+  "cases": [
+    {"name": "d1", "size": [6096000, 4064000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><varLst><dir val=\"rev\"/></varLst><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"40\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [888000, 1672000, 1440000, 720000]},
+      {"geometry": "rect", "box": [2328000, 1672000, 1440000, 720000]},
+      {"geometry": "rect", "box": [3768000, 1672000, 1440000, 720000]}
+    ]},
+    {"name": "d2", "size": [6096000, 4064000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><varLst><dir val=\"rev\"/></varLst><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"70\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [528000, 1312000, 2520000, 720000]},
+      {"geometry": "rect", "box": [3048000, 1312000, 2520000, 720000]},
+      {"geometry": "rect", "box": [528000, 2032000, 2520000, 720000]}
+    ]},
+    {"name": "d3", "size": [6096000, 4064000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><varLst><dir val=\"rev\"/></varLst><alg type=\"cycle\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"40\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2327999, 149488, 1440000, 720000]},
+      {"geometry": "rect", "box": [4086045, 3194511, 1440000, 720000]},
+      {"geometry": "rect", "box": [569954, 3194511, 1440000, 720000]}
+    ]},
+    {"name": "d4", "size": [6096000, 4064000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><varLst><dir val=\"rev\"/></varLst><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2367280, 0, 1361440, 1354666]},
+      {"geometry": "rect", "box": [1686560, 1354666, 2722880, 1354666]},
+      {"geometry": "rect", "box": [1005840, 2709333, 4084320, 1354666]}
+    ]}
+  ]
+}

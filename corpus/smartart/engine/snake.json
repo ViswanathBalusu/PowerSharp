@@ -1,0 +1,538 @@
+{
+  "producer": "PowerPoint 16.0 build 20625",
+  "cases": [
+    {"name": "s1n01", "size": [6096000, 4064000], "nodes": ["A"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1248000, 952000, 3600000, 2160000], "font": 36.0}
+    ]},
+    {"name": "s1n02", "size": [6096000, 4064000], "nodes": ["A", "B"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1355226, 671, 3385546, 2031328], "font": 36.0},
+      {"geometry": "rect", "box": [1355226, 2032000, 3385546, 2031328], "font": 36.0}
+    ]},
+    {"name": "s1n03", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [3468, 205281, 3044531, 1826718], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 205281, 3044531, 1826718], "font": 36.0},
+      {"geometry": "rect", "box": [3468, 2032000, 3044531, 1826718], "font": 36.0}
+    ]},
+    {"name": "s1n04", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [3468, 205281, 3044531, 1826718], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 205281, 3044531, 1826718], "font": 36.0},
+      {"geometry": "rect", "box": [3468, 2032000, 3044531, 1826718], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 2032000, 3044531, 1826718], "font": 36.0}
+    ]},
+    {"name": "s1n05", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [790968, 671, 2257031, 1354218], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 671, 2257031, 1354218], "font": 36.0},
+      {"geometry": "rect", "box": [790968, 1354890, 2257031, 1354218], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 1354890, 2257031, 1354218], "font": 36.0},
+      {"geometry": "rect", "box": [790968, 2709109, 2257031, 1354218], "font": 36.0}
+    ]},
+    {"name": "s1n06", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [790968, 671, 2257031, 1354218], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 671, 2257031, 1354218], "font": 36.0},
+      {"geometry": "rect", "box": [790968, 1354890, 2257031, 1354218], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 1354890, 2257031, 1354218], "font": 36.0},
+      {"geometry": "rect", "box": [790968, 2709109, 2257031, 1354218], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 2709109, 2257031, 1354218], "font": 36.0}
+    ]},
+    {"name": "s1n07", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [5226, 206335, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 206335, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [4062257, 206335, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [5226, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [4062257, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [5226, 2640554, 2028515, 1217109], "font": 36.0}
+    ]},
+    {"name": "s1n08", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [5226, 206335, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 206335, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [4062257, 206335, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [5226, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [4062257, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [5226, 2640554, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 2640554, 2028515, 1217109], "font": 36.0}
+    ]},
+    {"name": "s1n09", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [5226, 206335, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 206335, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [4062257, 206335, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [5226, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [4062257, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [5226, 2640554, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 2640554, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [4062257, 2640554, 2028515, 1217109], "font": 36.0}
+    ]},
+    {"name": "s1n10", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [508839, 671, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 671, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 671, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [508839, 1016335, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 1016335, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 1016335, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [508839, 2032000, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 2032000, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 2032000, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [508839, 3047664, 1692773, 1015664], "font": 36.0}
+    ]},
+    {"name": "s1n11", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [508839, 671, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 671, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 671, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [508839, 1016335, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 1016335, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 1016335, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [508839, 2032000, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 2032000, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 2032000, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [508839, 3047664, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 3047664, 1692773, 1015664], "font": 36.0}
+    ]},
+    {"name": "s1n12", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [508839, 671, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 671, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 671, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [508839, 1016335, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 1016335, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 1016335, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [508839, 2032000, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 2032000, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 2032000, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [508839, 3047664, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [2201613, 3047664, 1692773, 1015664], "font": 36.0},
+      {"geometry": "rect", "box": [3894386, 3047664, 1692773, 1015664], "font": 36.0}
+    ]},
+    {"name": "s2n02", "size": [6096000, 4064000], "nodes": ["A", "B"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"10\"/><constr type=\"sp\" val=\"10\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1485304, 496, 3125390, 1875234], "font": 36.0},
+      {"geometry": "rect", "box": [1485304, 2188269, 3125390, 1875234], "font": 36.0}
+    ]},
+    {"name": "s2n03", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"10\"/><constr type=\"sp\" val=\"10\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2589, 146746, 2900390, 1740234], "font": 36.0},
+      {"geometry": "rect", "box": [3193019, 146746, 2900390, 1740234], "font": 36.0},
+      {"geometry": "rect", "box": [2589, 2177019, 2900390, 1740234], "font": 36.0}
+    ]},
+    {"name": "s2n05", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"10\"/><constr type=\"sp\" val=\"10\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [918058, 3484, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [3149425, 3484, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [918058, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [3149425, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [918058, 2843406, 2028515, 1217109], "font": 36.0}
+    ]},
+    {"name": "s2n07", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"10\"/><constr type=\"sp\" val=\"10\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [4875, 130046, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [2097023, 130046, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [4189171, 130046, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [4875, 1461414, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [2097023, 1461414, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [4189171, 1461414, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [4875, 2792781, 1901953, 1141171], "font": 36.0}
+    ]},
+    {"name": "s2n12", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"10\"/><constr type=\"sp\" val=\"10\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [640500, 671, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [2295656, 671, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [3950812, 671, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [640500, 1053953, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [2295656, 1053953, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [3950812, 1053953, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [640500, 2107234, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [2295656, 2107234, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [3950812, 2107234, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [640500, 3160515, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [2295656, 3160515, 1504687, 902812], "font": 36.0},
+      {"geometry": "rect", "box": [3950812, 3160515, 1504687, 902812], "font": 36.0}
+    ]},
+    {"name": "s3n03", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.6\"/><constr type=\"w\" for=\"ch\" forName=\"g\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/><constr type=\"sp\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [744, 145603, 2902148, 1741289], "font": 36.0},
+      {"geometry": "rect", "box": [3193107, 145603, 2902148, 1741289], "font": 36.0},
+      {"geometry": "rect", "box": [744, 2177107, 2902148, 1741289], "font": 36.0}
+    ]},
+    {"name": "s3n05", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.6\"/><constr type=\"w\" for=\"ch\" forName=\"g\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/><constr type=\"sp\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [916483, 1984, 2030015, 1218009], "font": 36.0},
+      {"geometry": "rect", "box": [3149500, 1984, 2030015, 1218009], "font": 36.0},
+      {"geometry": "rect", "box": [916483, 1422995, 2030015, 1218009], "font": 36.0},
+      {"geometry": "rect", "box": [3149500, 1422995, 2030015, 1218009], "font": 36.0},
+      {"geometry": "rect", "box": [916483, 2844006, 2030015, 1218009], "font": 36.0}
+    ]},
+    {"name": "s3n08", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.6\"/><constr type=\"w\" for=\"ch\" forName=\"g\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/><constr type=\"sp\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [0, 127000, 1904999, 1143000], "font": 36.0},
+      {"geometry": "rect", "box": [2095500, 127000, 1904999, 1143000], "font": 36.0},
+      {"geometry": "rect", "box": [4191000, 127000, 1904999, 1143000], "font": 36.0},
+      {"geometry": "rect", "box": [0, 1460500, 1904999, 1143000], "font": 36.0},
+      {"geometry": "rect", "box": [2095500, 1460500, 1904999, 1143000], "font": 36.0},
+      {"geometry": "rect", "box": [4191000, 1460500, 1904999, 1143000], "font": 36.0},
+      {"geometry": "rect", "box": [0, 2793999, 1904999, 1143000], "font": 36.0},
+      {"geometry": "rect", "box": [2095500, 2793999, 1904999, 1143000], "font": 36.0}
+    ]},
+    {"name": "s4", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s5tL", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"grDir\" val=\"tL\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s5ctL", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"flowDir\" val=\"col\"/><param type=\"grDir\" val=\"tL\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1896000, 231999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 952000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 2392000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 3112000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 231999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 952000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s5tR", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"grDir\" val=\"tR\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [4398000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s5ctR", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"flowDir\" val=\"col\"/><param type=\"grDir\" val=\"tR\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [3120000, 231999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 952000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 2392000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 3112000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 231999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 952000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s5bL", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"grDir\" val=\"bL\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s5cbL", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"flowDir\" val=\"col\"/><param type=\"grDir\" val=\"bL\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1896000, 3112000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 2392000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 952000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 231999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 3112000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 2392000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s5bR", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"grDir\" val=\"bR\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [4398000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s5cbR", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"flowDir\" val=\"col\"/><param type=\"grDir\" val=\"bR\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [3120000, 3112000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 2392000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 952000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 231999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 3112000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 2392000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s6r", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"contDir\" val=\"revDir\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s6s", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"contDir\" val=\"sameDir\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s6cr", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"flowDir\" val=\"col\"/><param type=\"contDir\" val=\"revDir\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1896000, 231999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 952000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 2392000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1896000, 3112000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 3112000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3120000, 2392000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s7ctr", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"off\" val=\"ctr\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1248000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s7off", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"off\" val=\"off\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8bkptendCnv", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"endCnv\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8bkptbal", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1248000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1248000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1248000, 2536000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8bkptfixedbkPtFixedVal3", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"fixed\"/><param type=\"bkPtFixedVal\" val=\"3\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1248000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1248000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1248000, 2536000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8bkptfixed", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"fixed\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1878000, 375999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 375999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2968000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b5", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1248000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1248000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b9", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1248000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1248000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1248000, 2536000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 2536000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 2536000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8f2", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"fixed\"/><param type=\"bkPtFixedVal\" val=\"2\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"10\"/><constr type=\"sp\" val=\"10\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [918058, 3484, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [3149425, 3484, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [918058, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [3149425, 1423445, 2028515, 1217109], "font": 36.0},
+      {"geometry": "rect", "box": [918058, 2843406, 2028515, 1217109], "font": 36.0}
+    ]},
+    {"name": "s8b7L", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"100\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"60\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"10\"/><constr type=\"sp\" val=\"10\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [4875, 130046, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [2097023, 130046, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [4189171, 130046, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [4875, 1461414, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [2097023, 1461414, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [4189171, 1461414, 1901953, 1141171], "font": 36.0},
+      {"geometry": "rect", "box": [4875, 2792781, 1901953, 1141171], "font": 36.0}
+    ]},
+    {"name": "s9sib", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"sibSp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [348000, 1312000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1428000, 1312000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 1312000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3588000, 1312000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4668000, 1312000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [348000, 2032000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1428000, 2032000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s9sp", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [348000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1428000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3588000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4668000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [348000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1428000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s10", "size": [4000000, 8000000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.6\"/><constr type=\"w\" for=\"ch\" forName=\"g\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/><constr type=\"sp\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [824218, 2343, 2351562, 1410937], "font": 36.0},
+      {"geometry": "rect", "box": [824218, 1648437, 2351562, 1410937], "font": 36.0},
+      {"geometry": "rect", "box": [824218, 3294531, 2351562, 1410937], "font": 36.0},
+      {"geometry": "rect", "box": [824218, 4940624, 2351562, 1410937], "font": 36.0},
+      {"geometry": "rect", "box": [824218, 6586718, 2351562, 1410937], "font": 36.0}
+    ]},
+    {"name": "s11", "size": [12000000, 1500000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.6\"/><constr type=\"w\" for=\"ch\" forName=\"g\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/><constr type=\"sp\" refType=\"w\" refFor=\"ch\" refForName=\"a\" fact=\"0.1\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [4101, 83789, 2220703, 1332421], "font": 36.0},
+      {"geometry": "rect", "box": [2446874, 83789, 2220703, 1332421], "font": 36.0},
+      {"geometry": "rect", "box": [4889648, 83789, 2220703, 1332421], "font": 36.0},
+      {"geometry": "rect", "box": [7332421, 83789, 2220703, 1332421], "font": 36.0},
+      {"geometry": "rect", "box": [9775195, 83789, 2220703, 1332421], "font": 36.0}
+    ]},
+    {"name": "s12h", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"horzAlign\" val=\"l\"/><param type=\"vertAlign\" val=\"t\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [0, 0, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1260000, 0, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2520000, 0, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3780000, 0, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [0, 864000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1260000, 864000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2520000, 864000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s12n", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"nodeHorzAlign\" val=\"l\"/><param type=\"nodeVertAlign\" val=\"t\"/><param type=\"horzAlign\" val=\"r\"/><param type=\"vertAlign\" val=\"b\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1236000, 2480000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2496000, 2480000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3756000, 2480000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [5016000, 2480000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1236000, 3344000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2496000, 3344000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3756000, 3344000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s13", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [5226, 3484, 2028515, 2028515], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 3484, 2028515, 2028515], "font": 36.0},
+      {"geometry": "rect", "box": [4062257, 3484, 2028515, 2028515], "font": 36.0},
+      {"geometry": "rect", "box": [5226, 2032000, 2028515, 2028515], "font": 36.0},
+      {"geometry": "rect", "box": [2033742, 2032000, 2028515, 2028515], "font": 36.0}
+    ]},
+    {"name": "s8b2", "size": [6096000, 4064000], "nodes": ["A", "B"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1878000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1672000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b3", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b4", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1878000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b6", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1248000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 1240000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1248000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 2104000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 2104000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b10", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 2536000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2536000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b12", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [618000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 807999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [618000, 2536000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1878000, 2536000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3138000, 2536000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4398000, 2536000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b7t", "size": [4000000, 9000000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [200000, 3276000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1460000, 3276000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2720000, 3276000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [200000, 4140000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1460000, 4140000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2720000, 4140000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [200000, 5004000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b7w", "size": [12000000, 2500000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [4200000, 25999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [5460000, 25999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [6720000, 25999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4200000, 890000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [5460000, 890000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [6720000, 890000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4200000, 1754000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8b12w", "size": [12000000, 2500000], "nodes": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [3570000, 25999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4830000, 25999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [6090000, 25999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [7350000, 25999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3570000, 890000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4830000, 890000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [6090000, 890000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [7350000, 890000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3570000, 1754000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [4830000, 1754000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [6090000, 1754000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [7350000, 1754000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s8bc", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"bkpt\" val=\"bal\"/><param type=\"flowDir\" val=\"col\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"w\" for=\"ch\" forName=\"g\" val=\"5\"/><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode><forEach name=\"x2\" axis=\"followSib\" ptType=\"sibTrans\" cnt=\"1\"><layoutNode name=\"g\"><alg type=\"sp\"/></layoutNode></forEach></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1284000, 952000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1284000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1284000, 2392000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 952000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 1672000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [2508000, 2392000, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3732000, 952000, 1080000, 720000], "font": 36.0}
+    ]},
+    {"name": "s14", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"/><constrLst><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><choose name=\"x2\"><if name=\"x3\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"1\"><constrLst><constr type=\"w\" val=\"30\"/><constr type=\"h\" val=\"20\"/></constrLst></if><if name=\"x4\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"2\"><constrLst><constr type=\"w\" val=\"50\"/><constr type=\"h\" val=\"30\"/></constrLst></if><if name=\"x5\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"3\"><constrLst><constr type=\"w\" val=\"40\"/><constr type=\"h\" val=\"10\"/></constrLst></if><if name=\"x6\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"4\"><constrLst><constr type=\"w\" val=\"60\"/><constr type=\"h\" val=\"20\"/></constrLst></if><if name=\"x7\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"5\"><constrLst><constr type=\"w\" val=\"30\"/><constr type=\"h\" val=\"40\"/></constrLst></if><if name=\"x8\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"6\"><constrLst><constr type=\"w\" val=\"30\"/><constr type=\"h\" val=\"10\"/></constrLst></if><if name=\"x9\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"7\"><constrLst><constr type=\"w\" val=\"50\"/><constr type=\"h\" val=\"20\"/></constrLst></if><else name=\"x10\"/></choose></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [888000, 447999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1968000, 267999, 1800000, 1080000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 627999, 1440000, 360000], "font": 36.0},
+      {"geometry": "rect", "box": [888000, 1852000, 2160000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 1492000, 1080000, 1440000], "font": 36.0},
+      {"geometry": "rect", "box": [4128000, 2032000, 1080000, 360000], "font": 36.0},
+      {"geometry": "rect", "box": [888000, 3076000, 1800000, 720000], "font": 36.0}
+    ]},
+    {"name": "s14c", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"flowDir\" val=\"col\"/><param type=\"off\" val=\"ctr\"/></alg><constrLst><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><choose name=\"x2\"><if name=\"x3\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"1\"><constrLst><constr type=\"w\" val=\"30\"/><constr type=\"h\" val=\"20\"/></constrLst></if><if name=\"x4\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"2\"><constrLst><constr type=\"w\" val=\"50\"/><constr type=\"h\" val=\"30\"/></constrLst></if><if name=\"x5\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"3\"><constrLst><constr type=\"w\" val=\"40\"/><constr type=\"h\" val=\"10\"/></constrLst></if><if name=\"x6\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"4\"><constrLst><constr type=\"w\" val=\"60\"/><constr type=\"h\" val=\"20\"/></constrLst></if><if name=\"x7\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"5\"><constrLst><constr type=\"w\" val=\"30\"/><constr type=\"h\" val=\"40\"/></constrLst></if><if name=\"x8\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"6\"><constrLst><constr type=\"w\" val=\"30\"/><constr type=\"h\" val=\"10\"/></constrLst></if><if name=\"x9\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"7\"><constrLst><constr type=\"w\" val=\"50\"/><constr type=\"h\" val=\"20\"/></constrLst></if><else name=\"x10\"/></choose></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1536000, 591999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1176000, 1312000, 1800000, 1080000], "font": 36.0},
+      {"geometry": "rect", "box": [1356000, 2392000, 1440000, 360000], "font": 36.0},
+      {"geometry": "rect", "box": [996000, 2752000, 2160000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3660000, 771999, 1080000, 1440000], "font": 36.0},
+      {"geometry": "rect", "box": [3660000, 2212000, 1080000, 360000], "font": 36.0},
+      {"geometry": "rect", "box": [3300000, 2572000, 1800000, 720000], "font": 36.0}
+    ]},
+    {"name": "s14n", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D", "E", "F", "G"], "layout": "<layoutNode name=\"root\"><alg type=\"snake\"><param type=\"nodeHorzAlign\" val=\"l\"/><param type=\"nodeVertAlign\" val=\"t\"/></alg><constrLst><constr type=\"sp\" val=\"4\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><choose name=\"x2\"><if name=\"x3\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"1\"><constrLst><constr type=\"w\" val=\"30\"/><constr type=\"h\" val=\"20\"/></constrLst></if><if name=\"x4\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"2\"><constrLst><constr type=\"w\" val=\"50\"/><constr type=\"h\" val=\"30\"/></constrLst></if><if name=\"x5\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"3\"><constrLst><constr type=\"w\" val=\"40\"/><constr type=\"h\" val=\"10\"/></constrLst></if><if name=\"x6\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"4\"><constrLst><constr type=\"w\" val=\"60\"/><constr type=\"h\" val=\"20\"/></constrLst></if><if name=\"x7\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"5\"><constrLst><constr type=\"w\" val=\"30\"/><constr type=\"h\" val=\"40\"/></constrLst></if><if name=\"x8\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"6\"><constrLst><constr type=\"w\" val=\"30\"/><constr type=\"h\" val=\"10\"/></constrLst></if><if name=\"x9\" axis=\"self\" ptType=\"node\" func=\"pos\" op=\"equ\" val=\"7\"><constrLst><constr type=\"w\" val=\"50\"/><constr type=\"h\" val=\"20\"/></constrLst></if><else name=\"x10\"/></choose></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [888000, 267999, 1080000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [1968000, 267999, 1800000, 1080000], "font": 36.0},
+      {"geometry": "rect", "box": [3768000, 267999, 1440000, 360000], "font": 36.0},
+      {"geometry": "rect", "box": [888000, 1492000, 2160000, 720000], "font": 36.0},
+      {"geometry": "rect", "box": [3048000, 1492000, 1080000, 1440000], "font": 36.0},
+      {"geometry": "rect", "box": [4128000, 1492000, 1080000, 360000], "font": 36.0},
+      {"geometry": "rect", "box": [888000, 3076000, 1800000, 720000], "font": 36.0}
+    ]}
+  ]
+}

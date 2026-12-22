@@ -17655,3 +17655,56 @@ PowerSharp.Pictures.AddImageOptions.Diagnostics.get -> PowerSharp.Primitives.Dia
 PowerSharp.Pictures.AddImageOptions.Diagnostics.init -> void
 PowerSharp.Pictures.AddImageOptions.Transcoder.get -> PowerSharp.Pictures.IImageTranscoder?
 PowerSharp.Pictures.AddImageOptions.Transcoder.init -> void
+static PowerSharp.SmartArt.SmartArtShapeCollectionExtensions.AddSmartArt(this PowerSharp.Shapes.ShapeCollection! shapes, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.SmartArt.SmartArtLayout layout = PowerSharp.SmartArt.SmartArtLayout.BasicBlockList, PowerSharp.SmartArt.SmartArtCreateOptions? options = null) -> PowerSharp.SmartArt.SmartArtFrame!
+PowerSharp.SmartArt.SmartArtDiagram.SetLayout(PowerSharp.SmartArt.SmartArtLayout layout, PowerSharp.SmartArt.LayoutChangeOptions? options = null) -> void
+override PowerSharp.SmartArt.SmartArtFitReport.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtFitReport.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtFitReport.ToString() -> string!
+override PowerSharp.SmartArt.SmartArtLayoutRequest.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtLayoutRequest.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtLayoutRequest.ToString() -> string!
+override PowerSharp.SmartArt.SmartArtLayoutResult.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtLayoutResult.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtLayoutResult.ToString() -> string!
+PowerSharp.SmartArt.ISmartArtLayoutService.Layout(PowerSharp.SmartArt.SmartArtFrame! frame, PowerSharp.SmartArt.SmartArtLayoutRequest! request, System.Threading.CancellationToken ct) -> PowerSharp.SmartArt.SmartArtLayoutResult!
+PowerSharp.SmartArt.SmartArtFitReport
+PowerSharp.SmartArt.SmartArtFitReport.<Clone>$() -> PowerSharp.SmartArt.SmartArtFitReport!
+PowerSharp.SmartArt.SmartArtFitReport.Deconstruct(out PowerSharp.SmartArt.SmartArtNodeKey? Node, out string! PresentationName, out float FontSizePt, out bool Overflows, out float OverflowPt) -> void
+PowerSharp.SmartArt.SmartArtFitReport.Equals(PowerSharp.SmartArt.SmartArtFitReport? other) -> bool
+PowerSharp.SmartArt.SmartArtFitReport.FontSizePt.get -> float
+PowerSharp.SmartArt.SmartArtFitReport.FontSizePt.init -> void
+PowerSharp.SmartArt.SmartArtFitReport.Node.get -> PowerSharp.SmartArt.SmartArtNodeKey?
+PowerSharp.SmartArt.SmartArtFitReport.Node.init -> void
+PowerSharp.SmartArt.SmartArtFitReport.OverflowPt.get -> float
+PowerSharp.SmartArt.SmartArtFitReport.OverflowPt.init -> void
+PowerSharp.SmartArt.SmartArtFitReport.Overflows.get -> bool
+PowerSharp.SmartArt.SmartArtFitReport.Overflows.init -> void
+PowerSharp.SmartArt.SmartArtFitReport.PresentationName.get -> string!
+PowerSharp.SmartArt.SmartArtFitReport.PresentationName.init -> void
+PowerSharp.SmartArt.SmartArtFitReport.SmartArtFitReport(PowerSharp.SmartArt.SmartArtNodeKey? Node, string! PresentationName, float FontSizePt, bool Overflows, float OverflowPt) -> void
+PowerSharp.SmartArt.SmartArtLayoutRequest
+PowerSharp.SmartArt.SmartArtLayoutRequest.<Clone>$() -> PowerSharp.SmartArt.SmartArtLayoutRequest!
+PowerSharp.SmartArt.SmartArtLayoutRequest.Deconstruct(out bool ProduceDrawing, out bool ReportFit) -> void
+PowerSharp.SmartArt.SmartArtLayoutRequest.Equals(PowerSharp.SmartArt.SmartArtLayoutRequest? other) -> bool
+PowerSharp.SmartArt.SmartArtLayoutRequest.ProduceDrawing.get -> bool
+PowerSharp.SmartArt.SmartArtLayoutRequest.ProduceDrawing.init -> void
+PowerSharp.SmartArt.SmartArtLayoutRequest.ReportFit.get -> bool
+PowerSharp.SmartArt.SmartArtLayoutRequest.ReportFit.init -> void
+PowerSharp.SmartArt.SmartArtLayoutRequest.SmartArtLayoutRequest(bool ProduceDrawing = true, bool ReportFit = true) -> void
+PowerSharp.SmartArt.SmartArtLayoutResult
+PowerSharp.SmartArt.SmartArtLayoutResult.<Clone>$() -> PowerSharp.SmartArt.SmartArtLayoutResult!
+PowerSharp.SmartArt.SmartArtLayoutResult.Deconstruct(out PowerSharp.SmartArt.SmartArtDrawing! Drawing, out System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtFitReport!>! Fit, out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>! Diagnostics) -> void
+PowerSharp.SmartArt.SmartArtLayoutResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>!
+PowerSharp.SmartArt.SmartArtLayoutResult.Diagnostics.init -> void
+PowerSharp.SmartArt.SmartArtLayoutResult.Drawing.get -> PowerSharp.SmartArt.SmartArtDrawing!
+PowerSharp.SmartArt.SmartArtLayoutResult.Drawing.init -> void
+PowerSharp.SmartArt.SmartArtLayoutResult.Equals(PowerSharp.SmartArt.SmartArtLayoutResult? other) -> bool
+PowerSharp.SmartArt.SmartArtLayoutResult.Fit.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtFitReport!>!
+PowerSharp.SmartArt.SmartArtLayoutResult.Fit.init -> void
+PowerSharp.SmartArt.SmartArtLayoutResult.SmartArtLayoutResult(PowerSharp.SmartArt.SmartArtDrawing! Drawing, System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtFitReport!>! Fit, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>! Diagnostics) -> void
+static PowerSharp.SmartArt.SmartArtFitReport.operator !=(PowerSharp.SmartArt.SmartArtFitReport? left, PowerSharp.SmartArt.SmartArtFitReport? right) -> bool
+static PowerSharp.SmartArt.SmartArtFitReport.operator ==(PowerSharp.SmartArt.SmartArtFitReport? left, PowerSharp.SmartArt.SmartArtFitReport? right) -> bool
+static PowerSharp.SmartArt.SmartArtLayoutRequest.operator !=(PowerSharp.SmartArt.SmartArtLayoutRequest? left, PowerSharp.SmartArt.SmartArtLayoutRequest? right) -> bool
+static PowerSharp.SmartArt.SmartArtLayoutRequest.operator ==(PowerSharp.SmartArt.SmartArtLayoutRequest? left, PowerSharp.SmartArt.SmartArtLayoutRequest? right) -> bool
+static PowerSharp.SmartArt.SmartArtLayoutResult.operator !=(PowerSharp.SmartArt.SmartArtLayoutResult? left, PowerSharp.SmartArt.SmartArtLayoutResult? right) -> bool
+static PowerSharp.SmartArt.SmartArtLayoutResult.operator ==(PowerSharp.SmartArt.SmartArtLayoutResult? left, PowerSharp.SmartArt.SmartArtLayoutResult? right) -> bool

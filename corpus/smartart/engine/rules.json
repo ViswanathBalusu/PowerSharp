@@ -1,0 +1,90 @@
+{
+  "producer": "PowerPoint 16.0 build 20625",
+  "cases": [
+    {"name": "r1", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"40\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"40\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst><rule type=\"primFontSz\" val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [348000, 1312000, 1800000, 1440000], "font": 22.0},
+      {"geometry": "rect", "box": [2148000, 1312000, 1800000, 1440000], "font": 40.0},
+      {"geometry": "rect", "box": [3948000, 1312000, 1800000, 1440000], "font": 18.0}
+    ]},
+    {"name": "r2", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"40\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" op=\"equ\" val=\"40\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst><rule type=\"primFontSz\" val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [348000, 1312000, 1800000, 1440000], "font": 18.0},
+      {"geometry": "rect", "box": [2148000, 1312000, 1800000, 1440000], "font": 18.0},
+      {"geometry": "rect", "box": [3948000, 1312000, 1800000, 1440000], "font": 18.0}
+    ]},
+    {"name": "r3", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"40\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" op=\"equ\" val=\"40\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [350636, 1312000, 1798242, 1440000], "font": 40.0},
+      {"geometry": "rect", "box": [2148878, 1312000, 1798242, 1440000], "font": 40.0},
+      {"geometry": "rect", "box": [3947121, 1312000, 1798242, 1440000], "font": 40.0}
+    ]},
+    {"name": "r5", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"40\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><constrLst><constr type=\"h\" val=\"10\"/></constrLst><ruleLst><rule type=\"h\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [353270, 0, 1796486, 4064000], "font": 40.0},
+      {"geometry": "rect", "box": [2149756, 1458250, 1796486, 1147500], "font": 40.0},
+      {"geometry": "rect", "box": [3946243, 0, 1796486, 4064000], "font": 40.0}
+    ]},
+    {"name": "r5e", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"40\"/><constr type=\"h\" for=\"ch\" forName=\"a\" op=\"equ\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><constrLst><constr type=\"h\" val=\"10\"/></constrLst><ruleLst><rule type=\"h\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [353270, 0, 1796486, 4064000], "font": 40.0},
+      {"geometry": "rect", "box": [2149756, 0, 1796486, 4064000], "font": 40.0},
+      {"geometry": "rect", "box": [3946243, 0, 1796486, 4064000], "font": 40.0}
+    ]},
+    {"name": "r5d", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"40\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst><rule type=\"h\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [353270, 0, 1796486, 4064000], "font": 40.0},
+      {"geometry": "rect", "box": [2149756, 231999, 1796486, 3600000], "font": 40.0},
+      {"geometry": "rect", "box": [3946243, 0, 1796486, 4064000], "font": 40.0}
+    ]},
+    {"name": "r6", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"40\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><constrLst><constr type=\"h\" val=\"10\"/></constrLst><ruleLst><rule type=\"h\" val=\"NaN\" fact=\"2\" max=\"NaN\"/><rule type=\"primFontSz\" val=\"20\" fact=\"NaN\" max=\"NaN\"/><rule type=\"h\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [348000, 1469500, 1800000, 1125000], "font": 20.0},
+      {"geometry": "rect", "box": [2148000, 1745125, 1800000, 573750], "font": 20.0},
+      {"geometry": "rect", "box": [3948000, 1177000, 1800000, 1710000], "font": 20.0}
+    ]},
+    {"name": "r7", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"40\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><constrLst><constr type=\"h\" val=\"10\"/></constrLst><ruleLst><rule type=\"primFontSz\" val=\"20\" fact=\"NaN\" max=\"NaN\"/><rule type=\"h\" val=\"NaN\" fact=\"2\" max=\"NaN\"/><rule type=\"primFontSz\" val=\"5\" fact=\"NaN\" max=\"NaN\"/><rule type=\"h\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [348000, 1852000, 1800000, 360000], "font": 8.0},
+      {"geometry": "rect", "box": [2148000, 1852000, 1800000, 360000], "font": 12.0},
+      {"geometry": "rect", "box": [3948000, 1852000, 1800000, 360000], "font": 8.0}
+    ]},
+    {"name": "r7e", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" op=\"equ\" val=\"40\"/><constr type=\"h\" for=\"ch\" forName=\"a\" op=\"equ\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><constrLst><constr type=\"h\" val=\"10\"/></constrLst><ruleLst><rule type=\"primFontSz\" val=\"20\" fact=\"NaN\" max=\"NaN\"/><rule type=\"h\" val=\"NaN\" fact=\"2\" max=\"NaN\"/><rule type=\"primFontSz\" val=\"5\" fact=\"NaN\" max=\"NaN\"/><rule type=\"h\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [348000, 1852000, 1800000, 360000], "font": 8.0},
+      {"geometry": "rect", "box": [2148000, 1852000, 1800000, 360000], "font": 8.0},
+      {"geometry": "rect", "box": [3948000, 1852000, 1800000, 360000], "font": 8.0}
+    ]},
+    {"name": "r8", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"12\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><constrLst><constr type=\"h\" val=\"30\"/></constrLst><ruleLst><rule type=\"primFontSz\" val=\"65\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [348000, 1492000, 1800000, 1080000], "font": 12.0},
+      {"geometry": "rect", "box": [2148000, 1492000, 1800000, 1080000], "font": 12.0},
+      {"geometry": "rect", "box": [3948000, 1492000, 1800000, 1080000], "font": 12.0}
+    ]},
+    {"name": "r9", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"40\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><constrLst><constr type=\"h\" val=\"10\"/></constrLst><ruleLst><rule type=\"h\" val=\"60\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [353270, 952000, 1796486, 2160000], "font": 40.0},
+      {"geometry": "rect", "box": [2149756, 1458250, 1796486, 1147500], "font": 40.0},
+      {"geometry": "rect", "box": [3946243, 952000, 1796486, 2160000], "font": 40.0}
+    ]},
+    {"name": "r10", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"><param type=\"linDir\" val=\"fromT\"/></alg><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"primFontSz\" refFor=\"ch\" refForName=\"a\" fact=\"0.5\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"40\"/></constrLst><ruleLst><rule type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst><rule type=\"h\" val=\"INF\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2148000, 157187, 1800000, 1237500], "font": 22.0},
+      {"geometry": "rect", "box": [2148000, 1394687, 1800000, 631125], "font": 22.0},
+      {"geometry": "rect", "box": [2148000, 2025812, 1800000, 1881000], "font": 22.0}
+    ]},
+    {"name": "r12", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"80\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"20\"/></constrLst><ruleLst><rule type=\"w\" for=\"ch\" forName=\"a\" val=\"0\" fact=\"NaN\" max=\"NaN\"/></ruleLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [5037, 1492000, 2028641, 1080000], "font": 20.0},
+      {"geometry": "rect", "box": [2033679, 1492000, 2028641, 1080000], "font": 20.0},
+      {"geometry": "rect", "box": [4062320, 1492000, 2028641, 1080000], "font": 20.0}
+    ]},
+    {"name": "r13", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"80\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"20\"/></constrLst><ruleLst><rule type=\"w\" for=\"ch\" forName=\"a\" val=\"50\" fact=\"NaN\" max=\"NaN\"/><rule type=\"h\" for=\"ch\" forName=\"a\" val=\"10\" fact=\"NaN\" max=\"NaN\"/></ruleLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [1535, 1503250, 2030976, 1057500], "font": 20.0},
+      {"geometry": "rect", "box": [2032511, 1503250, 2030976, 1057500], "font": 20.0},
+      {"geometry": "rect", "box": [4063488, 1503250, 2030976, 1057500], "font": 20.0}
+    ]},
+    {"name": "r15", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"30\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" val=\"20\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst><rule type=\"w\" val=\"60\" fact=\"NaN\" max=\"NaN\"/><rule type=\"h\" val=\"60\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [348000, 1469500, 2160000, 1125000], "font": 20.0},
+      {"geometry": "rect", "box": [2508000, 1672000, 1080000, 720000], "font": 20.0},
+      {"geometry": "rect", "box": [3588000, 1312000, 2160000, 1440000], "font": 20.0}
+    ]},
+    {"name": "r16", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"w\" fact=\"0.3\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" op=\"equ\" val=\"65\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><ruleLst><rule type=\"primFontSz\" val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2976, 1117599, 2030015, 1828800], "font": 21.0},
+      {"geometry": "rect", "box": [2032992, 1117599, 2030015, 1828800], "font": 21.0},
+      {"geometry": "rect", "box": [4063007, 1117599, 2030015, 1828800], "font": 21.0}
+    ]},
+    {"name": "r17", "size": [6096000, 4064000], "nodes": ["Alpha beta gamma delta epsilon zeta", "Beta", "Delta delta delta delta delta delta delta delta delta delta"], "layout": "<layoutNode name=\"root\"><alg type=\"lin\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\"/><constr type=\"primFontSz\" for=\"ch\" forName=\"a\" op=\"equ\" val=\"65\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/><constrLst><constr type=\"h\" refType=\"w\" fact=\"0.6\"/></constrLst><ruleLst><rule type=\"primFontSz\" val=\"5\" fact=\"NaN\" max=\"NaN\"/></ruleLst></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2976, 1422995, 2030015, 1218009], "font": 17.0},
+      {"geometry": "rect", "box": [2032992, 1422995, 2030015, 1218009], "font": 17.0},
+      {"geometry": "rect", "box": [4063007, 1422995, 2030015, 1218009], "font": 17.0}
+    ]}
+  ]
+}

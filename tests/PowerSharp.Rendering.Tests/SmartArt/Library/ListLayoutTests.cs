@@ -19,6 +19,14 @@ public sealed class ListLayoutTests
         LayoutOracle.Check("list", SmartArtLayout.BasicBlockList, name);
     }
 
+    [TestMethod]
+    [Requirement("TR-SMA-005")]
+    [DynamicData(nameof(BasicBlockListCases))]
+    public void BasicBlockList_HasThePlacesOfPowerPoint(string name)
+    {
+        LayoutOracle.AssertPositions("list", SmartArtLayout.BasicBlockList, name);
+    }
+
     public static IEnumerable<object[]> VerticalBulletListCases => LayoutOracle.Cases("list", nameof(SmartArtLayout.VerticalBulletList));
 
     [TestMethod]
@@ -26,5 +34,13 @@ public sealed class ListLayoutTests
     public void VerticalBulletList_HasTheShapesOfPowerPoint(string name)
     {
         LayoutOracle.Check("list", SmartArtLayout.VerticalBulletList, name);
+    }
+
+    [TestMethod]
+    [Requirement("TR-SMA-005")]
+    [DynamicData(nameof(VerticalBulletListCases))]
+    public void VerticalBulletList_HasThePlacesOfPowerPoint(string name)
+    {
+        LayoutOracle.AssertPositions("list", SmartArtLayout.VerticalBulletList, name);
     }
 }

@@ -1,0 +1,105 @@
+{
+  "producer": "PowerPoint 16.0 build 20625",
+  "cases": [
+    {"name": "p1n1", "size": [6096000, 4064000], "nodes": ["A"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [1239000, 231999, 3618000, 3600000], "font": 36.0}
+    ]},
+    {"name": "p1n2", "size": [6096000, 4064000], "nodes": ["A", "B"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2026920, 0, 2042160, 2032000], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1005840, 2031999, 4084320, 2032000], "font": 36.0}
+    ]},
+    {"name": "p1n3", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2367280, 0, 1361440, 1354666], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1686560, 1354666, 2722880, 1354666], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1005840, 2709333, 4084320, 1354666], "font": 36.0}
+    ]},
+    {"name": "p1n4", "size": [6096000, 4064000], "nodes": ["A", "B", "C", "D"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2537460, 0, 1021080, 1016000], "font": 36.0},
+      {"geometry": "trapezoid", "box": [2026920, 1015999, 2042160, 1016000], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1516380, 2031999, 3063240, 1016000], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1005840, 3047999, 4084320, 1016000], "font": 36.0}
+    ]},
+    {"name": "p2B", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"><param type=\"linDir\" val=\"fromB\"/></alg><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2367280, 0, 1361440, 1354666], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1686560, 1354666, 2722880, 1354666], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1005840, 2709333, 4084320, 1354666], "font": 36.0}
+    ]},
+    {"name": "p2T", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"><param type=\"linDir\" val=\"fromT\"/></alg><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [1005840, 0, 4084320, 1354666], "rotation": 180.0, "font": 36.0},
+      {"geometry": "trapezoid", "box": [1686560, 1354666, 2722880, 1354666], "rotation": 180.0, "font": 36.0},
+      {"geometry": "trapezoid", "box": [2367280, 2709333, 1361440, 1354666], "rotation": 180.0, "font": 36.0}
+    ]},
+    {"name": "p2tT", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"><param type=\"linDir\" val=\"fromB\"/><param type=\"txDir\" val=\"fromT\"/></alg><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2367280, 0, 1361440, 1354666], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1686560, 1354666, 2722880, 1354666], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1005840, 2709333, 4084320, 1354666], "font": 36.0}
+    ]},
+    {"name": "p2tB", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"><param type=\"linDir\" val=\"fromB\"/><param type=\"txDir\" val=\"fromB\"/></alg><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [1005840, 2709333, 4084320, 1354666], "font": 36.0},
+      {"geometry": "trapezoid", "box": [1686560, 1354666, 2722880, 1354666], "font": 36.0},
+      {"geometry": "trapezoid", "box": [2367280, 0, 1361440, 1354666], "font": 36.0}
+    ]},
+    {"name": "p2TB", "size": [6096000, 4064000], "nodes": ["A", "B", "C"], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"><param type=\"linDir\" val=\"fromT\"/><param type=\"txDir\" val=\"fromB\"/></alg><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2367280, 2709333, 1361440, 1354666], "rotation": 180.0, "font": 36.0},
+      {"geometry": "trapezoid", "box": [1686560, 1354666, 2722880, 1354666], "rotation": 180.0, "font": 36.0},
+      {"geometry": "trapezoid", "box": [1005840, 0, 4084320, 1354666], "rotation": 180.0, "font": 36.0}
+    ]},
+    {"name": "p1", "size": [6096000, 4064000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"60\"/><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2686200, 952000, 723600, 720000]},
+      {"geometry": "trapezoid", "box": [2324400, 1672000, 1447200, 720000]},
+      {"geometry": "trapezoid", "box": [1962600, 2392000, 2170800, 720000]}
+    ]},
+    {"name": "p2", "size": [6096000, 4064000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><constrLst><constr type=\"w\" for=\"ch\" forName=\"a\" refType=\"w\"/><constr type=\"h\" for=\"ch\" forName=\"a\" refType=\"h\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2367280, 0, 1361440, 1354666]},
+      {"geometry": "trapezoid", "box": [1686560, 1354666, 2722880, 1354666]},
+      {"geometry": "trapezoid", "box": [1005839, 2709333, 4084320, 1354666]}
+    ]},
+    {"name": "p3", "size": [9000000, 3000000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [3495000, 0, 2010000, 999999]},
+      {"geometry": "trapezoid", "box": [2489999, 1000000, 4020000, 999999]},
+      {"geometry": "trapezoid", "box": [1485000, 2000000, 6030000, 999999]}
+    ]},
+    {"name": "p4", "size": [3000000, 9000000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [1164999, 0, 670000, 3000000]},
+      {"geometry": "trapezoid", "box": [829999, 3000000, 1340000, 3000000]},
+      {"geometry": "trapezoid", "box": [494999, 6000000, 2010000, 3000000]}
+    ]},
+    {"name": "p5", "size": [6096000, 4064000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><constrLst><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"20\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2686200, 952000, 723600, 720000]},
+      {"geometry": "trapezoid", "box": [2324400, 1672000, 1447200, 720000]},
+      {"geometry": "trapezoid", "box": [1962600, 2392000, 2170800, 720000]}
+    ]},
+    {"name": "p6", "size": [6096000, 4064000], "nodes": [""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><constrLst><constr type=\"h\" for=\"ch\" forName=\"a\" val=\"50\"/><constr type=\"w\" for=\"ch\" forName=\"a\" val=\"20\"/></constrLst><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2143500, 1132000, 1809000, 1800000]}
+    ]},
+    {"name": "p7", "size": [6096000, 4064000], "nodes": ["", "", ""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"rect\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "rect", "box": [2367280, 0, 1361440, 1354666]},
+      {"geometry": "rect", "box": [1686560, 1354666, 2722880, 1354666]},
+      {"geometry": "rect", "box": [1005840, 2709333, 4084320, 1354666]}
+    ]},
+    {"name": "pn4", "size": [6096000, 4064000], "nodes": ["", "", "", ""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2537460, 0, 1021080, 1016000]},
+      {"geometry": "trapezoid", "box": [2026920, 1015999, 2042160, 1016000]},
+      {"geometry": "trapezoid", "box": [1516380, 2031999, 3063240, 1016000]},
+      {"geometry": "trapezoid", "box": [1005840, 3047999, 4084320, 1016000]}
+    ]},
+    {"name": "pn6", "size": [6096000, 4064000], "nodes": ["", "", "", "", "", ""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2707640, 0, 680720, 677333]},
+      {"geometry": "trapezoid", "box": [2367280, 677333, 1361440, 677333]},
+      {"geometry": "trapezoid", "box": [2026920, 1354666, 2042160, 677333]},
+      {"geometry": "trapezoid", "box": [1686560, 2032000, 2722880, 677333]},
+      {"geometry": "trapezoid", "box": [1346200, 2709333, 3403600, 677333]},
+      {"geometry": "trapezoid", "box": [1005840, 3386666, 4084320, 677333]}
+    ]},
+    {"name": "pn8", "size": [6096000, 4064000], "nodes": ["", "", "", "", "", "", "", ""], "layout": "<layoutNode name=\"root\"><alg type=\"pyra\"/><forEach name=\"x1\" axis=\"ch\" ptType=\"node\"><layoutNode name=\"a\"><alg type=\"tx\"/><shape type=\"trapezoid\"/><presOf axis=\"self\"/></layoutNode></forEach></layoutNode>", "shapes": [
+      {"geometry": "trapezoid", "box": [2792730, 0, 510540, 508000]},
+      {"geometry": "trapezoid", "box": [2537460, 507999, 1021080, 508000]},
+      {"geometry": "trapezoid", "box": [2282190, 1015999, 1531620, 508000]},
+      {"geometry": "trapezoid", "box": [2026920, 1523999, 2042160, 508000]},
+      {"geometry": "trapezoid", "box": [1771650, 2032000, 2552700, 508000]},
+      {"geometry": "trapezoid", "box": [1516379, 2540000, 3063240, 508000]},
+      {"geometry": "trapezoid", "box": [1261109, 3048000, 3573780, 508000]},
+      {"geometry": "trapezoid", "box": [1005839, 3556000, 4084320, 508000]}
+    ]}
+  ]
+}

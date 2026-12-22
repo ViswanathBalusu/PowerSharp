@@ -2,16 +2,23 @@
 
 using System.Globalization;
 using System.Text.Json;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.SmartArt;
+using PowerSharp.Rendering.Tests.SmartArt.Oracle;
 using PowerSharp.Rendering.Tests.Text;
+using PowerSharp.Rendering.Text;
 using PowerSharp.SmartArt;
 using PowerSharp.Tests.Diagnostics;
+using PowerSharp.Text.Fonts;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Rendering.Tests.SmartArt.Library;
 
 /// <summary>
 /// Compares what the presentation tree builder makes of a layout of the library with the shapes that PowerPoint drew for the same nodes
-/// (corpus/smartart/oracle/README.md): how many shapes there are, their style labels, geometries and texts. The positions follow when the layout algorithms
-/// exist (S18.12 to S18.14); that the definitions give them was checked in PowerPoint with tools/SmartArtIdentity/LayoutOracle.cs.
+/// (corpus/smartart/oracle/README.md): how many shapes there are, their style labels, geometries and texts, and with the layout engine also their places and font
+/// sizes. That the definitions give the same in PowerPoint was checked with tools/SmartArtIdentity/LayoutOracle.cs.
 /// </summary>
 internal static class LayoutOracle
 {
@@ -21,14 +28,57 @@ internal static class LayoutOracle
         return [.. document.RootElement.GetProperty("cases").EnumerateArray().Select(static test => new object[] { test.GetProperty("name").GetString()! })];
     }
 
+    /// <summary>Lays a case out and compares the places, geometries and font sizes with those of PowerPoint (TR-SMA-005).</summary>
+    public static void AssertPositions(string family, SmartArtLayout layout, string name)
+    {
+        if (SharedFonts.Provider.Resolve(new FontRequest("Calibri")).Face?.FamilyName != "Calibri")
+        {
+            Assert.Inconclusive("The oracle holds for Calibri, which this computer does not have.");
+        }
+
+        OracleReport report = CheckPositions(family, layout, name);
+        Assert.IsTrue(report.Passes, name + ": " + report);
+    }
+
+    private static OracleReport CheckPositions(string family, SmartArtLayout layout, string name)
+    {
+        using JsonDocument document = Read(family, layout.ToString());
+        using var deck = new FitTestDeck();
+        (SmartArtFrame frame, _, JsonElement test) = Create(deck, document, layout, name);
+        return CheckPositions(frame, test);
+    }
+
     public static void Check(string family, SmartArtLayout layout, string name)
     {
         using JsonDocument document = Read(family, layout.ToString());
+        using var deck = new FitTestDeck();
+        (SmartArtFrame frame, LayoutDefinition definition, JsonElement test) = Create(deck, document, layout, name);
+        PresentationBuild build = PresentationTreeBuilder.Build(frame.Diagram.Data, definition);
+        Assert.AreEqual((null, 0), (build.Limit, build.StoppedCycles));
+        Assert.IsNotNull(build.Root);
+
+        // A point of the document below the root makes PowerPoint save a damaged tree (docs/smartart/engine-notes.md).
+        Assert.IsFalse(build.Instances.Any(static instance => instance.Parent is not null && instance.PresentationOf.Any(static point => point.Type == PointType.Document)));
+        Assert.AreSequenceEqual(Expected(test).ToArray(), Actual(build).ToArray());
+    }
+
+    private static OracleReport CheckPositions(SmartArtFrame frame, JsonElement test)
+    {
+        long[] box = [.. test.GetProperty("frame").EnumerateArray().Select(static value => value.GetInt64())];
+        var sink = new CollectingDiagnosticsSink();
+        SmartArtLayoutEngine.Result result = SmartArtLayoutEngine.Run(
+            frame.Diagram, new Length(box[2]), new Length(box[3]), static () => SharedFonts.Provider, new DiagnosticsReporter(sink), CancellationToken.None);
+        return Oracle.LayoutOracle.Compare(Oracle.LayoutOracle.Read(test), Oracle.LayoutOracle.Read(result.Shapes), Math.Max(box[2], box[3]));
+    }
+
+    private static (SmartArtFrame Frame, LayoutDefinition Definition, JsonElement Test) Create(FitTestDeck deck, JsonDocument document, SmartArtLayout layout, string name)
+    {
         JsonElement test = document.RootElement.GetProperty("cases").EnumerateArray().Single(test => test.GetProperty("name").GetString() == name);
         Assert.IsTrue(SmartArtLibrary.BuiltIn.TryGetLayout(layout, out LayoutDefinition? definition));
         Assert.AreEqual(document.RootElement.GetProperty("uniqueId").GetString(), definition.UniqueId);
 
-        using var deck = new FitTestDeck();
+        // The font of the oracle.
+        deck.Presentation.Masters[0].Theme.Fonts.Minor.Latin = new ThemeFont("Calibri");
         var frame = new SmartArtFrame();
         deck.Slide.Shapes.Shapes.Add(frame);
         SmartArtDiagram diagram = frame.Diagram;
@@ -49,13 +99,7 @@ internal static class LayoutOracle
             diagram.SetReversed(true);
         }
 
-        PresentationBuild build = PresentationTreeBuilder.Build(diagram.Data, definition);
-        Assert.AreEqual((null, 0), (build.Limit, build.StoppedCycles));
-        Assert.IsNotNull(build.Root);
-
-        // A point of the document below the root makes PowerPoint save a damaged tree (docs/smartart/engine-notes.md).
-        Assert.IsFalse(build.Instances.Any(static instance => instance.Parent is not null && instance.PresentationOf.Any(static point => point.Type == PointType.Document)));
-        Assert.AreSequenceEqual(Expected(test).ToArray(), Actual(build).ToArray());
+        return (frame, definition, test);
     }
 
     private static IEnumerable<string> Expected(JsonElement test)

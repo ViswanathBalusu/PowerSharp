@@ -494,9 +494,9 @@ public interface ISmartArtLayoutService
 {
     SmartArtLayoutResult Layout(SmartArtFrame frame, SmartArtLayoutRequest request, CancellationToken ct);
 }
-public sealed record SmartArtLayoutRequest(bool ProduceDrawing = true, bool ReportFit = true, bool Trace = false);
+public sealed record SmartArtLayoutRequest(bool ProduceDrawing = true, bool ReportFit = true);   // S18.32 adds Trace (4.17)
 public sealed record SmartArtLayoutResult(SmartArtDrawing Drawing, IReadOnlyList<SmartArtFitReport> Fit,
-    IReadOnlyList<Diagnostic> Diagnostics, SmartArtLayoutTrace? Trace);   // Trace only when requested (4.17)
+    IReadOnlyList<Diagnostic> Diagnostics);                               // S18.32 adds Trace
 public sealed record SmartArtFitReport(SmartArtNodeKey? Node, string PresentationName, float FontSizePt,
     bool Overflows, float OverflowPt);
 ```
@@ -700,7 +700,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-177 | `conn` MUST create connector shapes between `srcNode` and `dstNode` with `connRout`, `begSty`, `endSty`, `dim`, `bendPt`, `begPts` and `endPts`, and the `connDist`, `begPad`, `endPad` and `stemThick` constraints. | P1 | M4 | V |
 | FR-SMA-178 | `sp` MUST reserve space and produce no shape. | P1 | M4 | U |
 | FR-SMA-179 | `tx` MUST lay out the node's text in its shape with `parTxLTRAlign`, `parTxRTLAlign`, `shpTxLTRAlignCh`, `shpTxRTLAlignCh`, `txAnchorHorz`, `txAnchorVert`, `txAnchorHorzCh`, `txAnchorVertCh`, `txBlDir`, `autoTxRot`, `stBulletLvl`, `lnSpPar`, `lnSpAfParP`, `lnSpCh` and `lnSpAfChP`. | P1 | M4 | V |
-| FR-SMA-180 | `alg@rev` and an effective `dir` of `rev` MUST mirror the horizontal flow of the algorithm's children without mirroring text. | P1 | M4 | V |
+| FR-SMA-180 | A diagram whose definition reads an effective `dir` of `rev` MUST mirror the horizontal flow of the algorithm's children through the parameters that the definition chooses (`linDir`, `grDir`, `spanAng`, `hierAlign`), without mirroring text; `dir` alone and the revision number `alg@rev` MUST NOT mirror anything (section 6.8). | P1 | M4 | V |
 | FR-SMA-181 | Output shapes MUST follow `dgm:shape`: a preset `type` with `adjLst`, `none` (no shape), `conn` (connector geometry chosen by `conn`), `rot`, `zOrderOff`, `hideGeom`, `lkTxEntry`, `blipPhldr` and `r:blip`. | P1 | M4 | U |
 | FR-SMA-182 | The diagram MUST be scaled to fit the frame extents while keeping the root layout node's aspect constraints. | P1 | M4 | V |
 | FR-SMA-183 | The engine SHOULD apply custom placement (`custSzX`, `custSzY`, `custScaleX`, `custScaleY`, `custLinFact*`, `custRadScale*`, `custAng`, `custFlip*`) as in section 6.6. | P2 | M4 | V |
@@ -1026,7 +1026,7 @@ Colors are resolved through the hosting part's theme and color map before interp
 
 The primary shape of a node is the first presentation point, in presentation-tree order, whose `presOf` takes the node's text; failing that, the first one associated with the node that has an output shape. `SmartArtNodeFormat.Primary` and `setSmartArtNodeFormat` without a `shape` parameter use it.
 
-Custom placement applies after the algorithm places a shape, in this order: absolute size (`custSzX`, `custSzY`, EMU), scale (`custScaleX`, `custScaleY`), position offsets proportional to the shape's own size (`custLinFactX`, `custLinFactY`) and to its neighbor spacing (`custLinFactNeighborX`, `custLinFactNeighborY`), radial scale and increment for `cycle` (`custRadScaleRad`, `custRadScaleInc`), then rotation (`custAng`) and flips. The scaling unit of the factor attributes is fixed by E18 from team-created files (open question 3) and recorded in the engine notes.
+Custom placement has two parts, as measured with PowerPoint 16.0 build 20625 ([engine notes](../smartart/engine-notes.md#custom-placement)). Before the algorithm places the children, a fixed size (`custSzX`, `custSzY`, EMU) replaces the size of a shape and the scale (`custScaleX`, `custScaleY`) multiplies it, and in a `cycle` the radial scale (`custRadScaleRad`) multiplies the distance from the center and the increment (`custRadScaleInc`) moves the shape along the circle by a part of the angle between two children. After the layout, the offsets `custLinFactX` and `custLinFactNeighborX` (and those for y) add up, count in sizes of the shape without its own scale and move the shape with its content, at most to the edge of the frame; the neighbor offsets have no effect in a `cycle`. Then come rotation (`custAng`, 1/60,000 degree, added) and flips. 100,000 is 100 % in every factor.
 
 ### 6.7 Text fitting
 
@@ -1050,11 +1050,13 @@ Phases for one diagram:
 3. Evaluate constraints top-down (parent before children), each node's constraints in document order. A reference reads the referenced node's value of `refType`, evaluating it first if needed (memoized). `refFor` = `self` refers to the declaring node, `ch` and `des` to its children or descendants with matching `refForName` and `refPtType`; when several match, the first in presentation-tree order is used. With `refType` = `none` the value is `val`; otherwise it is `fact` × the reference, or `val` when the reference does not resolve. A cycle uses the algorithm default for the value that closes it (PS1812).
 4. Apply relational constraints: `gte` and `lte` record lower and upper bounds that clamp the value; `equ` links values into a group resolved after evaluation (font sizes take the minimum, other types the first member's value).
 5. Run each node's algorithm bottom-up for sizes and top-down for positions: children get sizes from their constraints or the algorithm default, then the parent's algorithm positions and, when needed, uniformly scales them inside its box.
-6. Fit the root box to the frame extents: scale uniformly so the content fits, and center it on the axis that has slack.
-7. Fit text (section 6.7). If content still does not fit, apply the rules in document order: each rule moves its target value toward `val` (or toward `fact` × the current value when `val` is NaN), never past `max` when `max` is not NaN, in the font-size steps of section 6.7 or, for lengths, directly to the smallest change that makes the content fit; `INF` is a valid `val` meaning unbounded growth. After each rule, relayout from phase 3. Stop at the rule-iteration limit (section 8.3).
-8. Emit output shapes in z-order: presentation-tree order where `chOrder` = `b` places a node's children below it and `t` above it, then each shape moved by its `zOrderOff` positions (stable for ties).
+6. The frame is the box of the root, whose algorithm scales the content to it. An aspect ratio (`ar`) shrinks the box and centers it on the axis that has slack; a root with a width or height of its own gets that size, at most the frame, in the corner of the frame.
+7. Fit text (section 6.7). If content still does not fit, apply the rules in document order: each rule moves its target value toward `val` (or toward `fact` × the current value when `val` is NaN), never past `max` when `max` is not NaN, in the font-size steps of section 6.7 or, for lengths, by doubling the value until the content fits and halving back until at most 2 % is left; `INF` is a valid `val` meaning unbounded growth. After each rule, relayout from phase 3. Stop at the rule-iteration limit (section 8.3).
+8. Emit output shapes in z-order: presentation-tree order where `chOrder` = `b` places a node's children below it and `t` above it, then the shapes with a `zOrderOff` moved one after the other. Each shape has two places in this order, one for itself and one for its text, and `zOrderOff` counts places.
 
-Units. Font-size constraints and rules (`primFontSz`, `secFontSz`) are in points. Angles (`stAng`, `spanAng`, `dgm:shape@rot`) are in degrees. Ratios (`pyraAcctRatio`, `ar`, factors) are unitless. Absolute length values are in the unit ECMA-376 gives for `dgm:constr@val` on length types; E18 confirms it on team-created files before M4 (open question 2), and the converter keeps every length in EMU internally.
+Units. Font-size constraints and rules (`primFontSz`, `secFontSz`) are in points. Angles (`stAng`, `spanAng`, `dgm:shape@rot`) are in degrees. Ratios (`pyraAcctRatio`, `ar`, factors) are unitless. Margins (`lMarg`, `tMarg`, `rMarg`, `bMarg`) are in points, and all other absolute lengths of `dgm:constr@val` and `dgm:rule@val` are in millimeters (open question 2). A reference copies the number, without a conversion between the two. The engine computes in millimeters and rounds to EMU once (FR-SMA-185).
+
+Values that no constraint sets (FR-SMA-159): `w` and `h` are 100 mm in a flow and the size of the box in a `composite`; `primFontSz` is 36 and `secFontSz` 0.78 × `primFontSz`; margins are 0.56 × the font size; `begPad` is 0.22 and `endPad` 0.25 × `connDist`; `pyraAcctRatio` is 0.33. A constraint of the nearest ancestor wins over one of a farther ancestor and over one of the item itself; the item's own bounds and its own `equ` with a reference work on the result. SmartArt text has the line height of the font (ascender, descender and line gap of `hhea`). Where PowerPoint measures otherwise than this section says, the [engine notes](../smartart/engine-notes.md#layout-of-the-diagram) have the case.
 
 Algorithm defaults and specifics (parameters named in FR-SMA-170 to FR-SMA-179; default parameter values are the ECMA-376 schema defaults):
 
@@ -1071,7 +1073,7 @@ Algorithm defaults and specifics (parameters named in FR-SMA-170 to FR-SMA-179; 
 | `sp` | Occupies its constrained size; no output shape. |
 | `tx` | Text placement inside the shape as in section 6.7; anchors and alignment come from the `tx` parameters, with parent and child text aligned separately for left-to-right and right-to-left. |
 
-Reversal. When `alg@rev` is true or the effective `dir` is `rev`, horizontal flows mirror: `fromL` and `fromR` swap, `hierAlign` left and right variants swap, and cycle angles run counter-clockwise. Text direction is not mirrored.
+Reversal. A definition reads `dir` with `dgm:if func="var"` and chooses the mirrored parameters: `fromR` for `fromL`, the other side of `hierAlign`, a negative `spanAng` for a cycle that runs counter-clockwise. The engine does not mirror by itself, because PowerPoint does not. Text direction is not mirrored.
 
 ### 6.9 Drawing freshness and save
 
@@ -1400,8 +1402,8 @@ Accessibility of the frame is covered by the generic rules: PSL3810 (missing alt
 ## 13. Open questions
 
 1. Identifiers of team-authored definitions. Should library definitions carry PowerPoint's built-in `uniqueId` URNs (interoperability identifiers only, so PowerPoint treats them as the built-in entries) or PowerSharp URNs? Proposed default: PowerPoint's identifiers, with no Microsoft definition text copied. Measured: PowerPoint uses such a definition as it is, and reports and saves its identifier with the suffix `#1`. Decides: owner with counsel (FR-GEN-006). Tracked as D-043.
-2. Unit of absolute lengths in `dgm:constr@val`. Proposed default: measure on team-created files in the first engine task and record it in the engine notes before any algorithm work. Decides: E18 (T18.18.01).
-3. Units of the `prSet` `cust*` attributes. Proposed default: determined from team-created files where shapes were resized by hand. Decides: E18 (T18.18.01).
+2. Unit of absolute lengths in `dgm:constr@val`. Settled by T18.18.01: millimeters, and points for font sizes and margins ([engine notes](../smartart/engine-notes.md#units)).
+3. Units of the `prSet` `cust*` attributes. Settled by T18.18.01 with team-created files whose attributes were set in the data part: 100,000 is 100 %, sizes are EMU and angles 1/60,000 degree ([engine notes](../smartart/engine-notes.md#units)).
 4. Does PowerPoint regenerate the drawing for every layout family when the drawing part is omitted (TR-SMA-017)? Proposed default: yes; if a family fails, the default save policy for it becomes `KeepStale` with PS1806. Decides: E18, then owner if the default changes.
 5. Can PowerSharp write data models without presentation points and let PowerPoint rebuild them? Proposed default: no; always rebuild them (FR-SMA-207). Decides: E18.
 6. Node addressing in [38]. Proposed: `node:` takes the node key of section 3.6, and `node#<n>` is added as an input alias. Decides: API review with the E38 owner. Resolved (lead, 2026-11-07): adopted in [38](38-ai-agent-interface.md) §4.1 (`node:` key, `node#n` alias, FR-AIX-210).
