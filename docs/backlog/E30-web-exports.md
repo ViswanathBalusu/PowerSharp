@@ -433,7 +433,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.10.01 — Inheritance scopes and run styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.01.02
 - Spec: FR-WEB-130..132
@@ -443,7 +443,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.10.02 — Paragraph styles and bullets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.10.01
 - Spec: FR-WEB-133, FR-WEB-134
@@ -453,7 +453,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.10.03 — Links, breaks, fields and math
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.10.01
 - Spec: FR-WEB-135, FR-WEB-136, FR-WEB-139
@@ -463,7 +463,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.10.04 — Clipboard header and encodings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.10.01
 - Spec: FR-WEB-137, FR-WEB-138
@@ -485,7 +485,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.11.01 — Default stylesheet
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.02.02
 - Spec: FR-WEB-030..033, FR-WEB-036
@@ -495,7 +495,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.11.02 — Focus order and duplicate tab stops
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.03.04
 - Spec: FR-WEB-029
@@ -505,7 +505,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.11.03 — Title, description and page metadata
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T30.02.01
 - Spec: FR-WEB-035
@@ -515,7 +515,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.11.04 — Automated accessibility gate
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.11.01, T30.11.02
 - Spec: FR-WEB-038, TR-WEB-004
@@ -609,7 +609,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.13.03 — Standard web model
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.13.01, T30.03.04
 - Spec: FR-WEB-205, FR-WEB-212
@@ -819,7 +819,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.18.03 — Export types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.18.02, T29.02.02
 - Spec: FR-WEB-233..235
@@ -841,7 +841,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.19.01 — Flavor feature sets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.18.01
 - Spec: FR-WEB-231
@@ -851,7 +851,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.19.02 — Inline formatting and links
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.19.01
 - Spec: FR-WEB-237, SR-WEB-024
@@ -861,7 +861,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.19.03 — Escaping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.19.02
 - Spec: FR-WEB-238
@@ -871,7 +871,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.19.04 — Math and image sizes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.19.02
 - Spec: FR-WEB-240, FR-WEB-241
