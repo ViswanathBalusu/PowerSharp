@@ -437,7 +437,9 @@ Quick-style definitions (`urn:microsoft.com/office/officeart/2005/8/quickstyle/<
 | `SimpleFill`, `WhiteOutline`, `SubtleEffect`, `ModerateEffect`, `IntenseEffect` | `simple1`, `simple2`, `simple3`, `simple4`, `simple5` |
 | `Polished`, `Inset`, `Cartoon`, `Powder`, `BrickScene`, `FlatScene`, `MetallicScene`, `SunsetScene`, `BirdsEyeScene` | `3d1`, `3d2`, `3d3`, `3d4`, `3d5`, `3d6`, `3d7`, `3d8`, `3d9` |
 
-Layout definitions use `urn:microsoft.com/office/officeart/2005/8/layout/<name>`. The spec fixes only the entries below; E18 compiles the full 135-row table (`src/PowerSharp/SmartArt/Library/layouts.json`) from files the team creates in PowerPoint, one per gallery entry, recording the identifier each file carries.
+Layout definitions use `urn:microsoft.com/office/officeart/2005/8/layout/<name>`. The spec fixes only the entries below; E18 compiles the full 135-row table (`src/PowerSharp/SmartArt/Library/layouts.json`) by asking PowerPoint: for a candidate identifier it reports the title, the category and the identifier of the layout it uses (`tools/SmartArtIdentity`, `corpus/smartart/identity/observations.json`). PowerPoint 16.0 build 20625 has eleven more layouts than the 135 of the inventory; they have no member and are identified as `Custom`. That build does not know the quick style `3d8` (`SunsetScene`) and draws `simple1` for it, so the member has an identifier and no definition.
+
+PowerPoint adds `#` and a number to the identifier of a definition that differs from its own text, so a deck with a library definition comes back from PowerPoint with, for example, `default#1`. Identification ignores such a suffix.
 
 | `SmartArtLayout` member | Identifier name | Priority |
 |---|---|---|
@@ -451,7 +453,7 @@ Layout definitions use `urn:microsoft.com/office/officeart/2005/8/layout/<name>`
 | `BasicVenn` | `venn1` | P0 |
 | `BasicPyramid` | `pyramid1` | P0 |
 
-Identity table schema (one JSON object per layout): `member` (the `SmartArtLayout` name), `uniqueId`, `title` (English gallery title), `categories` (list of `dgm:cat@type` with `pri`), `priority` (P0–P3), `defaultNodeCount`, `recommendedMaxNodes`, `displayedDepth` (levels the layout shows; 0 = unlimited), `supportsAssistants`, `pictureShapes` (number of picture placeholders per node), `textCapacity`, `primaryClass` and `supportedClasses` (recommendation inputs, section 6.13), `definition` (resource path or null while unauthored), `source` (name of the team-created PowerPoint file it was compiled from) and `status` (`identified`, `authored`, `verified`).
+Identity table schema (one JSON object per layout): `member` (the `SmartArtLayout` name), `uniqueId`, `title` (English gallery title), `categories` (list of `dgm:cat@type` with `pri`; `pri` is null, because PowerPoint reports only the first category and no order), `priority` (P0–P3), `defaultNodeCount`, `recommendedMaxNodes`, `displayedDepth` (levels the layout shows; 0 = unlimited), `supportsAssistants`, `pictureShapes` (number of picture placeholders per node), `textCapacity`, `primaryClass` and `supportedClasses` (recommendation inputs, section 6.13), `definition` (resource path or null while unauthored), `source` (the observation file it was compiled from) and `status` (`identified`, `authored`, `verified`; a definition is `authored` when PowerPoint lays the oracle cases out with it as with its own, and `verified` when our engine does). `styles.json` lists the color and quick styles with `member`, `uniqueId`, `title`, `category`, `definition`, `source` and `status`; the status `unconfirmed` means that no PowerPoint at hand knows the identifier.
 
 1.0 subset. P0 (10 layouts): `BasicBlockList`, `VerticalBulletList`, `BasicProcess`, `BasicChevronProcess`, `BasicCycle`, `OrganizationChart`, `Hierarchy`, `BasicVenn`, `BasicPyramid`, `BasicMatrix`. P1 (22 layouts): `HorizontalBulletList`, `StackedList`, `VerticalBoxList`, `LinedList`, `TableList`, `AccentProcess`, `ContinuousBlockProcess`, `StepUpProcess`, `BasicBendingProcess`, `VerticalProcess`, `BasicTimeline`, `TextCycle`, `BasicRadial`, `NameAndTitleOrganizationChart`, `HorizontalHierarchy`, `HierarchyList`, `LinearVenn`, `BasicTarget`, `TitledMatrix`, `InvertedPyramid`, `PictureCaptionList`, `CaptionedPictures`. All other layouts are P2 unless the identity table raises them. All 38 color styles and 14 quick styles are P1.
 
@@ -471,9 +473,10 @@ public sealed class SmartArtLibrary                                   // immutab
     public IReadOnlyList<SmartArtLayoutInfo> Layouts { get; }
     public IReadOnlyList<SmartArtStyleInfo> ColorStyles { get; }
     public IReadOnlyList<SmartArtStyleInfo> QuickStyles { get; }
-    public bool TryGetLayout(SmartArtLayout layout, out LayoutDefinition definition);
-    public bool TryGetColors(SmartArtColorStyle style, out ColorsDefinition definition);
-    public bool TryGetQuickStyle(SmartArtQuickStyle style, out QuickStyleDefinition definition);
+    public bool TryGetLayout(SmartArtLayout layout, [NotNullWhen(true)] out LayoutDefinition? definition);
+    public bool TryGetLayout(string uniqueId, [NotNullWhen(true)] out LayoutDefinition? definition);   // also finds what With added
+    public bool TryGetColors(SmartArtColorStyle style, [NotNullWhen(true)] out ColorsDefinition? definition);
+    public bool TryGetQuickStyle(SmartArtQuickStyle style, [NotNullWhen(true)] out QuickStyleDefinition? definition);
     public SmartArtLayout IdentifyLayout(string uniqueId);            // Custom when unknown
     public SmartArtColorStyle? IdentifyColors(string uniqueId);
     public SmartArtQuickStyle? IdentifyQuickStyle(string uniqueId);
@@ -483,6 +486,8 @@ public sealed class SmartArtLibrary                                   // immutab
 public sealed record SmartArtLayoutInfo(SmartArtLayout Layout, string UniqueId, string Title,
     SmartArtCategory Category, string Priority, int DefaultNodeCount, int RecommendedMaxNodes,
     int DisplayedDepth, bool SupportsAssistants, int PictureShapes, bool IsAvailable);
+public sealed record SmartArtStyleInfo(string Name, string UniqueId, string Title, string Category, bool IsAvailable);
+public enum SmartArtCategory { List, Process, Cycle, Hierarchy, Relationship, Matrix, Pyramid, Picture, Other }   // Other: custom layouts only
 
 // ISmartArtLayoutService is declared by the document core (01 §3.2, T01.09.03); this chapter fixes its members.
 public interface ISmartArtLayoutService
@@ -640,7 +645,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 |---|---|---|---|---|
 | FR-SMA-110 | The effective formatting of an output shape MUST resolve in the order of section 6.5: presentation-point overrides, colors-definition label, quick-style label, theme style matrix, built-in defaults. | P0 | M4 | U |
 | FR-SMA-111 | Color lists MUST be applied with the shape's `presStyleIdx` and `presStyleCnt` and the list's `meth` (`span`, `cycle`, `repeat`) as defined in section 6.5. | P0 | M4 | U |
-| FR-SMA-112 | `span` interpolation MUST move hue in the `hueDir` direction (`cw` or `ccw`) and interpolate saturation, luminance and alpha linearly. | P1 | M4 | U |
+| FR-SMA-112 | `span` and `cycle` interpolation MUST move hue, saturation, luminance and alpha linearly by their signed differences, as section 6.5 defines, and MUST NOT depend on `hueDir`. | P1 | M4 | U |
 | FR-SMA-113 | Quick-style `dgm:style` references MUST resolve through the theme style matrix and font scheme ([08]), with the reference color replaced by the colors-definition color where one applies. | P0 | M4 | U |
 | FR-SMA-114 | Quick-style `dgm:scene3d`, `dgm:sp3d` and `dgm:txPr` MUST apply to the label's shapes, sharing one scene across the diagram unless the shape's presentation point sets `coherent3DOff`. | P1 | M4 | U |
 | FR-SMA-115 | Node text formatting MUST resolve in the order of section 6.5: declared run and paragraph properties, the label's text colors, the quick style's `fontRef`, the fitted size from the layout engine, the theme fonts. | P0 | M4 | U |
@@ -1009,11 +1014,13 @@ Text of a shape: declared node text properties (including the `a:lstStyle` insid
 
 Pick(list C with K colors, i, N):
 
-- `cycle`: C[i mod K].
-- `repeat`: C[min(i, K − 1)].
-- `span`: C[0] when K = 1 or N = 1; otherwise u = i × (K − 1) / (N − 1), j = min(floor(u), K − 2), f = u − j, and the result interpolates C[j] and C[j+1] at f in HSL: hue moves from C[j] to C[j+1] in the direction `hueDir` names (`cw` increases hue modulo 360°, `ccw` decreases it), while saturation, luminance and alpha change linearly.
+- `repeat`: C[i mod K].
+- `cycle`: from the first color to the last and back: u = (K − 1) × min(2i, 2(N − i)) / N.
+- `span`: from the first color to the last: u = (K − 1) × i / (N − 1).
 
-Colors are resolved through the hosting part's theme and color map before interpolation. When writing a drawing, `span` results are expressed as the first list color plus `a:hueOff`, `a:satOff`, `a:lumOff` and `a:alphaOff` transforms, so a later theme change recolors the drawing as PowerPoint does.
+`cycle` and `span` give C[0] when K = 1 or N = 1. Otherwise j = min(floor(u), K − 2) and f = u − j, and the result lies between C[j] and C[j+1] at f in HSL of the sRGB values: hue, saturation, luminance and alpha change linearly by their signed differences. Hue does not take the shorter way around the circle, and `hueDir` has no effect. Measured with PowerPoint 16.0 build 20625 for the 38 color styles with N = 1, 2, 3, 4 and 7 (`corpus/smartart/observations/colors.json`).
+
+Colors are resolved through the hosting part's theme and color map before interpolation. When writing a drawing, `span` and `cycle` results are expressed as C[j] plus `a:hueOff`, `a:satOff`, `a:lumOff` and `a:alphaOff` transforms, so a later theme change recolors the drawing as PowerPoint does.
 
 ### 6.6 Per-node formatting and custom placement
 
@@ -1392,7 +1399,7 @@ Accessibility of the frame is covered by the generic rules: PSL3810 (missing alt
 
 ## 13. Open questions
 
-1. Identifiers of team-authored definitions. Should library definitions carry PowerPoint's built-in `uniqueId` URNs (interoperability identifiers only, so PowerPoint treats them as the built-in entries) or PowerSharp URNs? Proposed default: PowerPoint's identifiers, with no Microsoft definition text copied. Decides: owner with counsel (FR-GEN-006). Tracked as D-043.
+1. Identifiers of team-authored definitions. Should library definitions carry PowerPoint's built-in `uniqueId` URNs (interoperability identifiers only, so PowerPoint treats them as the built-in entries) or PowerSharp URNs? Proposed default: PowerPoint's identifiers, with no Microsoft definition text copied. Measured: PowerPoint uses such a definition as it is, and reports and saves its identifier with the suffix `#1`. Decides: owner with counsel (FR-GEN-006). Tracked as D-043.
 2. Unit of absolute lengths in `dgm:constr@val`. Proposed default: measure on team-created files in the first engine task and record it in the engine notes before any algorithm work. Decides: E18 (T18.18.01).
 3. Units of the `prSet` `cust*` attributes. Proposed default: determined from team-created files where shapes were resized by hand. Decides: E18 (T18.18.01).
 4. Does PowerPoint regenerate the drawing for every layout family when the drawing part is omitted (TR-SMA-017)? Proposed default: yes; if a family fails, the default save policy for it becomes `KeepStale` with PS1806. Decides: E18, then owner if the default changes.

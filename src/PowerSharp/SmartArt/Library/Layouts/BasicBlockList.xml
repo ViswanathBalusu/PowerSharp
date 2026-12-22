@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout BasicBlockList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-22.
+  Observations: corpus/smartart/oracle/list/BasicBlockList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/default">
+  <dgm:title val="Basic Block List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst><dgm:cat type="list" pri="1"/></dgm:catLst>
+  <dgm:layoutNode name="blockGrid">
+    <dgm:varLst><dgm:dir/><dgm:resizeHandles val="exact"/></dgm:varLst>
+    <dgm:choose name="gridDirection">
+      <dgm:if name="gridFromLeft" func="var" arg="dir" op="equ" val="norm">
+        <dgm:alg type="snake"><dgm:param type="off" val="ctr"/><dgm:param type="flowDir" val="row"/><dgm:param type="grDir" val="tL"/><dgm:param type="contDir" val="sameDir"/></dgm:alg>
+      </dgm:if>
+      <dgm:else name="gridFromRight">
+        <dgm:alg type="snake"><dgm:param type="off" val="ctr"/><dgm:param type="flowDir" val="row"/><dgm:param type="grDir" val="tR"/><dgm:param type="contDir" val="sameDir"/></dgm:alg>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="primFontSz" for="ch" forName="block" op="equ" val="65"/>
+      <dgm:constr type="w" for="ch" forName="block" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="block" refType="w" refFor="ch" refForName="block" fact="0.6"/>
+      <dgm:constr type="w" for="ch" forName="blockGap" refType="w" refFor="ch" refForName="block" fact="0.1"/>
+      <dgm:constr type="sp" refType="w" refFor="ch" refForName="block" fact="0.1"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachBlock" axis="ch" ptType="node">
+      <dgm:layoutNode name="block" styleLbl="node1">
+        <dgm:varLst><dgm:bulletEnabled val="1"/></dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst><dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/></dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachBlockGap" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="blockGap"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:constrLst/><dgm:ruleLst/></dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

@@ -83,6 +83,19 @@ The uniqueness rule explains two things that look like faults of an axis. `ch pr
 
 **Check.** `tests/PowerSharp.Tests/SmartArt/Presentation/PowerPointTreeTests.cs` builds the points of every diagram, once with the points of the file kept and once without them, and compares names, order, links, style numbers, variables and IDs.
 
+## Facts from the library definitions
+
+Found while the first layouts and styles of the library were written ([authoring.md](authoring.md)), with PowerPoint 16.0 build 20625. The observations are in [corpus/smartart/oracle](../../corpus/smartart/oracle/README.md) and [corpus/smartart/observations](../../corpus/smartart/observations/README.md).
+
+- **Color lists.** `repeat` takes the colors in turn, `cycle` goes to the last color and back, and `span` goes to the last color. PowerPoint interpolates hue, saturation, luminance and alpha linearly in HSL of the sRGB values, by signed differences, and ignores `hueDir`. It writes the result as offsets from the lower of the two colors.
+- **Text colors** are not in the drawing part. PowerPoint applies them from the colors definition when it shows the diagram.
+- **The scene of a quick style** (`dgm:scene3d` below `dgm:styleDef`) is not in the drawing part either.
+- **`alignOff`** of `hierRoot` is a fraction of the width of the root box, not a length.
+- **`bendDist`** of a connector is an absolute distance from the end that `bendPt` names. With `op="equ"` it follows the boxes when they shrink to fit; without it the value from before the shrinking stays. An organization chart shows it: its elbows are 0.105 box widths above the reports, also where assistants make the way longer.
+- **The children of `hierRoot`** come in the order box, reports, assistants.
+- **Branch styles.** `l` and `r` keep their side when the diagram is reversed (`mid-left-rev`, `mid-right-rev` of `OrganizationChart.json`).
+- **More definitions that PowerPoint does not accept.** It also uses its own layout when a loop has the name of a layout node, when names repeat in different branches of a `choose`, and when a constraint refers to a value of another node that no earlier constraint of the same list sets.
+- **Identifiers.** A definition that is not PowerPoint's own text but has a built-in identifier is used as it is. PowerPoint reports and saves the identifier with the suffix `#1`.
 ## Differences from the standard
 
 **Rule (SR-SMA-126).** None found so far. PowerPoint opens definition parts that follow ECMA-376 part 1 clause 21.4 and writes their content back unchanged (`smartart-row`, `smartart-pictures`). The section above lists definitions that it does not accept, one of which, a layout node without `alg`, the schema allows. In the data part it adds `phldr="1"` to the properties of the document point, presentation points with their connections, and the extension above, all of which the standard allows.

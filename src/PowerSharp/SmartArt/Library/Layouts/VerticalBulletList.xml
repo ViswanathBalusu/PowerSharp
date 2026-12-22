@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout VerticalBulletList. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-22.
+  Observations: corpus/smartart/oracle/list/VerticalBulletList.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/vList2">
+  <dgm:title val="Vertical Bullet List"/>
+  <dgm:desc val=""/>
+  <dgm:catLst><dgm:cat type="list" pri="1"/></dgm:catLst>
+  <dgm:layoutNode name="bulletStack">
+    <dgm:varLst><dgm:animLvl val="lvl"/><dgm:resizeHandles val="exact"/></dgm:varLst>
+    <dgm:alg type="lin"><dgm:param type="linDir" val="fromT"/><dgm:param type="vertAlign" val="mid"/></dgm:alg>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="heading" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="heading" refType="primFontSz" refFor="ch" refForName="heading" fact="0.52"/>
+      <dgm:constr type="w" for="ch" forName="points" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="heading" op="equ"/>
+      <dgm:constr type="h" for="ch" forName="points" refType="primFontSz" refFor="ch" refForName="heading" fact="0.46"/>
+      <dgm:constr type="h" for="ch" forName="headingGap" refType="primFontSz" refFor="ch" refForName="heading" fact="0.08"/>
+      <dgm:constr type="primFontSz" for="ch" forName="heading" op="equ" val="65"/>
+      <dgm:constr type="secFontSz" for="ch" forName="points" refType="primFontSz" refFor="ch" refForName="heading" fact="0.78"/>
+      <dgm:constr type="tMarg" for="ch" forName="points" refType="primFontSz" refFor="ch" refForName="heading" fact="0.1"/>
+      <dgm:constr type="bMarg" for="ch" forName="points" refType="primFontSz" refFor="ch" refForName="heading" fact="0.1"/>
+      <dgm:constr type="rMarg" for="ch" forName="points" refType="primFontSz" refFor="ch" refForName="heading" fact="0.56"/>
+    </dgm:constrLst>
+    <dgm:ruleLst><dgm:rule type="primFontSz" for="ch" forName="heading" val="5" fact="NaN" max="NaN"/></dgm:ruleLst>
+    <dgm:forEach name="eachHeading" axis="ch" ptType="node">
+      <dgm:layoutNode name="heading" styleLbl="node1">
+        <dgm:varLst><dgm:chMax val="0"/><dgm:bulletEnabled val="1"/></dgm:varLst>
+        <dgm:alg type="tx"><dgm:param type="parTxLTRAlign" val="l"/></dgm:alg>
+        <dgm:shape type="roundRect"><dgm:adjLst/></dgm:shape>
+        <dgm:presOf axis="self"/>
+        <dgm:constrLst>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst><dgm:rule type="h" val="INF" fact="NaN" max="NaN"/></dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:choose name="headingFollower">
+        <dgm:if name="headingHasPoints" axis="ch" ptType="node" func="cnt" op="gte" val="1">
+          <dgm:layoutNode name="points" styleLbl="revTx">
+            <dgm:varLst><dgm:bulletEnabled val="1"/></dgm:varLst>
+            <dgm:alg type="tx"><dgm:param type="stBulletLvl" val="1"/><dgm:param type="lnSpAfChP" val="20"/></dgm:alg>
+            <dgm:shape type="rect"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="des" ptType="node"/>
+            <dgm:constrLst><dgm:constr type="lMarg" refType="w" fact="0.09"/></dgm:constrLst>
+            <dgm:ruleLst><dgm:rule type="h" val="INF" fact="NaN" max="NaN"/></dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:if>
+        <dgm:else name="headingAlone">
+          <dgm:forEach name="eachHeadingGap" axis="followSib" ptType="sibTrans" cnt="1">
+            <dgm:layoutNode name="headingGap"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:constrLst/><dgm:ruleLst/></dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

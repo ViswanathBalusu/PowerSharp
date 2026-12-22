@@ -16370,3 +16370,272 @@ override PowerSharp.Tables.MergeOptions.GetHashCode() -> int
 override PowerSharp.Tables.MergeOptions.ToString() -> string!
 static PowerSharp.Tables.MergeOptions.operator !=(PowerSharp.Tables.MergeOptions? left, PowerSharp.Tables.MergeOptions? right) -> bool
 static PowerSharp.Tables.MergeOptions.operator ==(PowerSharp.Tables.MergeOptions? left, PowerSharp.Tables.MergeOptions? right) -> bool
+override PowerSharp.SmartArt.SmartArtLayoutInfo.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtLayoutInfo.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtLayoutInfo.ToString() -> string!
+override PowerSharp.SmartArt.SmartArtStyleInfo.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtStyleInfo.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtStyleInfo.ToString() -> string!
+PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtCategory.Cycle = 2 -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtCategory.Hierarchy = 3 -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtCategory.List = 0 -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtCategory.Matrix = 5 -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtCategory.Other = 8 -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtCategory.Picture = 7 -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtCategory.Process = 1 -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtCategory.Pyramid = 6 -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtCategory.Relationship = 4 -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredFillAccent1 = 9 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredFillAccent2 = 14 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredFillAccent3 = 19 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredFillAccent4 = 24 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredFillAccent5 = 29 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredFillAccent6 = 34 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredOutlineAccent1 = 8 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredOutlineAccent2 = 13 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredOutlineAccent3 = 18 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredOutlineAccent4 = 23 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredOutlineAccent5 = 28 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColoredOutlineAccent6 = 33 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColorfulAccentColors = 3 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColorfulAccentColors2To3 = 4 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColorfulAccentColors3To4 = 5 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColorfulAccentColors4To5 = 6 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.ColorfulAccentColors5To6 = 7 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.Dark1Outline = 0 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.Dark2Outline = 1 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.DarkFill = 2 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientLoopAccent1 = 11 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientLoopAccent2 = 16 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientLoopAccent3 = 21 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientLoopAccent4 = 26 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientLoopAccent5 = 31 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientLoopAccent6 = 36 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientRangeAccent1 = 10 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientRangeAccent2 = 15 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientRangeAccent3 = 20 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientRangeAccent4 = 25 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientRangeAccent5 = 30 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.GradientRangeAccent6 = 35 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.TransparentGradientRangeAccent1 = 12 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.TransparentGradientRangeAccent2 = 17 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.TransparentGradientRangeAccent3 = 22 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.TransparentGradientRangeAccent4 = 27 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.TransparentGradientRangeAccent5 = 32 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtColorStyle.TransparentGradientRangeAccent6 = 37 -> PowerSharp.SmartArt.SmartArtColorStyle
+PowerSharp.SmartArt.SmartArtDiagram.ColorStyle.get -> PowerSharp.SmartArt.SmartArtColorStyle?
+PowerSharp.SmartArt.SmartArtDiagram.Layout.get -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtDiagram.QuickStyle.get -> PowerSharp.SmartArt.SmartArtQuickStyle?
+PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.AccentedPicture = 2 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.AccentProcess = 1 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.AlternatingFlow = 3 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.AlternatingHexagons = 4 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.AlternatingPictureBlocks = 5 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.AlternatingPictureCircles = 6 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ArrowRibbon = 7 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.AscendingPictureAccentProcess = 8 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.Balance = 9 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicBendingProcess = 10 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicBlockList = 11 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicChevronProcess = 12 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicCycle = 13 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicMatrix = 14 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicPie = 15 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicProcess = 16 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicPyramid = 17 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicRadial = 18 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicTarget = 19 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicTimeline = 20 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BasicVenn = 21 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BendingPictureAccentList = 22 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BendingPictureBlocks = 23 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BendingPictureCaption = 24 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BendingPictureCaptionList = 25 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BendingPictureSemiTransparentText = 26 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BlockCycle = 27 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.BubblePictureList = 28 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.CaptionedPictures = 29 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ChevronList = 30 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.CircleAccentTimeline = 31 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.CircleArrowProcess = 32 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.CirclePictureHierarchy = 33 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.CircleRelationship = 34 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.CircularBendingProcess = 35 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.CircularPictureCallout = 36 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ClosedChevronProcess = 37 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ContinuousArrowProcess = 38 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ContinuousBlockProcess = 39 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ContinuousCycle = 40 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ContinuousPictureList = 41 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ConvergingArrows = 42 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ConvergingRadial = 43 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.CounterbalanceArrows = 44 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.Custom = 0 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.CycleMatrix = 45 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.DescendingBlockList = 46 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.DescendingProcess = 47 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.DetailedProcess = 48 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.DivergingArrows = 49 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.DivergingRadial = 50 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.Equation = 51 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.FramedTextPicture = 52 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.Funnel = 53 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.Gear = 54 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.GridMatrix = 55 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.GroupedList = 56 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.HalfCircleOrganizationChart = 57 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.HexagonCluster = 58 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.Hierarchy = 59 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.HierarchyList = 60 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.HorizontalBulletList = 61 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.HorizontalHierarchy = 62 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.HorizontalLabeledHierarchy = 63 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.HorizontalMultiLevelHierarchy = 64 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.HorizontalOrganizationChart = 65 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.HorizontalPictureList = 66 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.IncreasingArrowsProcess = 67 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.IncreasingCircleProcess = 68 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.InvertedPyramid = 69 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.LabeledHierarchy = 70 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.LinearVenn = 71 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.LinedList = 72 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.MultidirectionalCycle = 73 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.NameAndTitleOrganizationChart = 74 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.NestedTarget = 75 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.NondirectionalCycle = 76 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.OpposingArrows = 77 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.OpposingIdeas = 78 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.OrganizationChart = 79 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PhasedProcess = 80 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PictureAccentBlocks = 81 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PictureAccentList = 82 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PictureAccentProcess = 83 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PictureCaptionList = 84 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PictureGrid = 85 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PictureLineup = 86 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PictureOrganizationChart = 87 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PictureStrips = 88 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PieProcess = 89 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PlusAndMinus = 90 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ProcessArrows = 91 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ProcessList = 92 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.PyramidList = 93 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.RadialCluster = 94 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.RadialCycle = 95 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.RadialList = 96 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.RadialVenn = 97 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.RandomToResultProcess = 98 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.RepeatingBendingProcess = 99 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.ReverseList = 100 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.SegmentedCycle = 101 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.SegmentedProcess = 102 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.SegmentedPyramid = 103 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.SnapshotPictureList = 104 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.SpiralPicture = 105 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.SquareAccentList = 106 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.StackedList = 107 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.StackedVenn = 108 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.StaggeredProcess = 109 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.StepDownProcess = 110 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.StepUpProcess = 111 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.SubStepProcess = 112 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.TableHierarchy = 113 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.TableList = 114 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.TargetList = 115 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.TextCycle = 116 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.TitledMatrix = 118 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.TitledPictureAccentList = 119 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.TitledPictureBlocks = 120 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.TitlePictureLineup = 117 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.TrapezoidList = 121 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.UpwardArrow = 122 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalAccentList = 123 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalArrowList = 124 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalBendingProcess = 125 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalBlockList = 126 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalBoxList = 127 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalBulletList = 128 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalChevronList = 129 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalCircleList = 130 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalCurvedList = 131 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalEquation = 132 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalPictureAccentList = 133 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalPictureList = 134 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayout.VerticalProcess = 135 -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayoutInfo
+PowerSharp.SmartArt.SmartArtLayoutInfo.<Clone>$() -> PowerSharp.SmartArt.SmartArtLayoutInfo!
+PowerSharp.SmartArt.SmartArtLayoutInfo.Category.get -> PowerSharp.SmartArt.SmartArtCategory
+PowerSharp.SmartArt.SmartArtLayoutInfo.Category.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.Deconstruct(out PowerSharp.SmartArt.SmartArtLayout Layout, out string! UniqueId, out string! Title, out PowerSharp.SmartArt.SmartArtCategory Category, out string! Priority, out int DefaultNodeCount, out int RecommendedMaxNodes, out int DisplayedDepth, out bool SupportsAssistants, out int PictureShapes, out bool IsAvailable) -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.DefaultNodeCount.get -> int
+PowerSharp.SmartArt.SmartArtLayoutInfo.DefaultNodeCount.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.DisplayedDepth.get -> int
+PowerSharp.SmartArt.SmartArtLayoutInfo.DisplayedDepth.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.Equals(PowerSharp.SmartArt.SmartArtLayoutInfo? other) -> bool
+PowerSharp.SmartArt.SmartArtLayoutInfo.IsAvailable.get -> bool
+PowerSharp.SmartArt.SmartArtLayoutInfo.IsAvailable.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.Layout.get -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLayoutInfo.Layout.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.PictureShapes.get -> int
+PowerSharp.SmartArt.SmartArtLayoutInfo.PictureShapes.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.Priority.get -> string!
+PowerSharp.SmartArt.SmartArtLayoutInfo.Priority.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.RecommendedMaxNodes.get -> int
+PowerSharp.SmartArt.SmartArtLayoutInfo.RecommendedMaxNodes.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.SmartArtLayoutInfo(PowerSharp.SmartArt.SmartArtLayout Layout, string! UniqueId, string! Title, PowerSharp.SmartArt.SmartArtCategory Category, string! Priority, int DefaultNodeCount, int RecommendedMaxNodes, int DisplayedDepth, bool SupportsAssistants, int PictureShapes, bool IsAvailable) -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.SupportsAssistants.get -> bool
+PowerSharp.SmartArt.SmartArtLayoutInfo.SupportsAssistants.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.Title.get -> string!
+PowerSharp.SmartArt.SmartArtLayoutInfo.Title.init -> void
+PowerSharp.SmartArt.SmartArtLayoutInfo.UniqueId.get -> string!
+PowerSharp.SmartArt.SmartArtLayoutInfo.UniqueId.init -> void
+PowerSharp.SmartArt.SmartArtLibrary
+PowerSharp.SmartArt.SmartArtLibrary.ColorStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtStyleInfo!>!
+PowerSharp.SmartArt.SmartArtLibrary.IdentifyColors(string! uniqueId) -> PowerSharp.SmartArt.SmartArtColorStyle?
+PowerSharp.SmartArt.SmartArtLibrary.IdentifyLayout(string! uniqueId) -> PowerSharp.SmartArt.SmartArtLayout
+PowerSharp.SmartArt.SmartArtLibrary.IdentifyQuickStyle(string! uniqueId) -> PowerSharp.SmartArt.SmartArtQuickStyle?
+PowerSharp.SmartArt.SmartArtLibrary.Layouts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtLayoutInfo!>!
+PowerSharp.SmartArt.SmartArtLibrary.QuickStyles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtStyleInfo!>!
+PowerSharp.SmartArt.SmartArtLibrary.TryGetColors(PowerSharp.SmartArt.SmartArtColorStyle style, out PowerSharp.SmartArt.ColorsDefinition? definition) -> bool
+PowerSharp.SmartArt.SmartArtLibrary.TryGetLayout(PowerSharp.SmartArt.SmartArtLayout layout, out PowerSharp.SmartArt.LayoutDefinition? definition) -> bool
+PowerSharp.SmartArt.SmartArtLibrary.TryGetLayout(string! uniqueId, out PowerSharp.SmartArt.LayoutDefinition? definition) -> bool
+PowerSharp.SmartArt.SmartArtLibrary.TryGetQuickStyle(PowerSharp.SmartArt.SmartArtQuickStyle style, out PowerSharp.SmartArt.QuickStyleDefinition? definition) -> bool
+PowerSharp.SmartArt.SmartArtLibrary.With(PowerSharp.SmartArt.LayoutDefinition! custom) -> PowerSharp.SmartArt.SmartArtLibrary!
+PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.BirdsEyeScene = 13 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.BrickScene = 9 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.Cartoon = 7 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.FlatScene = 10 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.Inset = 6 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.IntenseEffect = 4 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.MetallicScene = 11 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.ModerateEffect = 3 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.Polished = 5 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.Powder = 8 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.SimpleFill = 0 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.SubtleEffect = 2 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.SunsetScene = 12 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtQuickStyle.WhiteOutline = 1 -> PowerSharp.SmartArt.SmartArtQuickStyle
+PowerSharp.SmartArt.SmartArtStyleInfo
+PowerSharp.SmartArt.SmartArtStyleInfo.<Clone>$() -> PowerSharp.SmartArt.SmartArtStyleInfo!
+PowerSharp.SmartArt.SmartArtStyleInfo.Category.get -> string!
+PowerSharp.SmartArt.SmartArtStyleInfo.Category.init -> void
+PowerSharp.SmartArt.SmartArtStyleInfo.Deconstruct(out string! Name, out string! UniqueId, out string! Title, out string! Category, out bool IsAvailable) -> void
+PowerSharp.SmartArt.SmartArtStyleInfo.Equals(PowerSharp.SmartArt.SmartArtStyleInfo? other) -> bool
+PowerSharp.SmartArt.SmartArtStyleInfo.IsAvailable.get -> bool
+PowerSharp.SmartArt.SmartArtStyleInfo.IsAvailable.init -> void
+PowerSharp.SmartArt.SmartArtStyleInfo.Name.get -> string!
+PowerSharp.SmartArt.SmartArtStyleInfo.Name.init -> void
+PowerSharp.SmartArt.SmartArtStyleInfo.SmartArtStyleInfo(string! Name, string! UniqueId, string! Title, string! Category, bool IsAvailable) -> void
+PowerSharp.SmartArt.SmartArtStyleInfo.Title.get -> string!
+PowerSharp.SmartArt.SmartArtStyleInfo.Title.init -> void
+PowerSharp.SmartArt.SmartArtStyleInfo.UniqueId.get -> string!
+PowerSharp.SmartArt.SmartArtStyleInfo.UniqueId.init -> void
+static PowerSharp.SmartArt.SmartArtLayoutInfo.operator !=(PowerSharp.SmartArt.SmartArtLayoutInfo? left, PowerSharp.SmartArt.SmartArtLayoutInfo? right) -> bool
+static PowerSharp.SmartArt.SmartArtLayoutInfo.operator ==(PowerSharp.SmartArt.SmartArtLayoutInfo? left, PowerSharp.SmartArt.SmartArtLayoutInfo? right) -> bool
+static PowerSharp.SmartArt.SmartArtLibrary.BuiltIn.get -> PowerSharp.SmartArt.SmartArtLibrary!
+static PowerSharp.SmartArt.SmartArtStyleInfo.operator !=(PowerSharp.SmartArt.SmartArtStyleInfo? left, PowerSharp.SmartArt.SmartArtStyleInfo? right) -> bool
+static PowerSharp.SmartArt.SmartArtStyleInfo.operator ==(PowerSharp.SmartArt.SmartArtStyleInfo? left, PowerSharp.SmartArt.SmartArtStyleInfo? right) -> bool

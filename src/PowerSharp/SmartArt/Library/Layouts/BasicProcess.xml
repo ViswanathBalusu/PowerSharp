@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout BasicProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-22.
+  Observations: corpus/smartart/oracle/process/BasicProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/process1">
+  <dgm:title val="Basic Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst><dgm:cat type="process" pri="1"/></dgm:catLst>
+  <dgm:layoutNode name="stepRow">
+    <dgm:varLst><dgm:dir/><dgm:resizeHandles val="exact"/></dgm:varLst>
+    <dgm:choose name="rowDirection">
+      <dgm:if name="rowFromLeft" func="var" arg="dir" op="equ" val="norm"><dgm:alg type="lin"/></dgm:if>
+      <dgm:else name="rowFromRight"><dgm:alg type="lin"><dgm:param type="linDir" val="fromR"/></dgm:alg></dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:constrLst>
+      <dgm:constr type="w" for="ch" forName="step" refType="w"/>
+      <dgm:constr type="h" for="ch" forName="step" op="equ"/>
+      <dgm:constr type="w" for="ch" forName="stepArrow" refType="w" refFor="ch" refForName="step" fact="0.4"/>
+      <dgm:constr type="h" for="ch" forName="stepArrow" op="equ"/>
+      <dgm:constr type="primFontSz" for="ch" forName="step" op="equ" val="65"/>
+      <dgm:constr type="primFontSz" for="des" forName="stepArrowText" op="equ" val="55"/>
+      <dgm:constr type="primFontSz" for="des" forName="stepArrowText" refType="primFontSz" refFor="ch" refForName="step" op="lte" fact="0.8"/>
+    </dgm:constrLst>
+    <dgm:ruleLst/>
+    <dgm:forEach name="eachStep" axis="ch" ptType="node">
+      <dgm:layoutNode name="step" styleLbl="node1">
+        <dgm:varLst><dgm:bulletEnabled val="1"/></dgm:varLst>
+        <dgm:alg type="tx"/>
+        <dgm:shape type="roundRect"><dgm:adjLst><dgm:adj idx="1" val="0.1"/></dgm:adjLst></dgm:shape>
+        <dgm:presOf axis="desOrSelf" ptType="node"/>
+        <dgm:constrLst>
+          <dgm:constr type="h" refType="w" fact="0.6"/>
+          <dgm:constr type="lMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="tMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="rMarg" refType="primFontSz" fact="0.3"/>
+          <dgm:constr type="bMarg" refType="primFontSz" fact="0.3"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="primFontSz" val="18" fact="NaN" max="NaN"/>
+          <dgm:rule type="h" val="NaN" fact="1.5" max="NaN"/>
+          <dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/>
+          <dgm:rule type="h" val="INF" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:layoutNode>
+      <dgm:forEach name="eachStepArrow" axis="followSib" ptType="sibTrans" cnt="1">
+        <dgm:layoutNode name="stepArrow" styleLbl="sibTrans2D1">
+          <dgm:alg type="conn"><dgm:param type="begPts" val="auto"/><dgm:param type="endPts" val="auto"/></dgm:alg>
+          <dgm:shape type="conn"><dgm:adjLst/></dgm:shape>
+          <dgm:presOf axis="self"/>
+          <dgm:constrLst>
+            <dgm:constr type="h" refType="w" fact="0.62"/>
+            <dgm:constr type="connDist"/>
+            <dgm:constr type="begPad" refType="connDist" fact="0.25"/>
+            <dgm:constr type="endPad" refType="connDist" fact="0.22"/>
+          </dgm:constrLst>
+          <dgm:ruleLst/>
+          <dgm:layoutNode name="stepArrowText">
+            <dgm:alg type="tx"><dgm:param type="autoTxRot" val="grav"/></dgm:alg>
+            <dgm:shape type="conn" hideGeom="1"><dgm:adjLst/></dgm:shape>
+            <dgm:presOf axis="self"/>
+            <dgm:constrLst>
+              <dgm:constr type="lMarg"/><dgm:constr type="tMarg"/><dgm:constr type="rMarg"/><dgm:constr type="bMarg"/>
+            </dgm:constrLst>
+            <dgm:ruleLst><dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/></dgm:ruleLst>
+          </dgm:layoutNode>
+        </dgm:layoutNode>
+      </dgm:forEach>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

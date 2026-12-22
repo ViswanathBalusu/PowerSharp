@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PowerSharp layout BasicChevronProcess. Licensed under the MIT license.
+  Author: PowerSharp team. Date: 2026-12-22.
+  Observations: corpus/smartart/oracle/process/BasicChevronProcess.json.
+  Written from the positions PowerPoint gives its shapes, not from a definition of Microsoft (docs/smartart/authoring.md).
+-->
+<dgm:layoutDef xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" uniqueId="urn:microsoft.com/office/officeart/2005/8/layout/chevron1">
+  <dgm:title val="Basic Chevron Process"/>
+  <dgm:desc val=""/>
+  <dgm:catLst><dgm:cat type="process" pri="1"/></dgm:catLst>
+  <dgm:layoutNode name="chevronRow">
+    <dgm:varLst><dgm:dir/><dgm:animLvl val="lvl"/><dgm:resizeHandles val="exact"/></dgm:varLst>
+    <dgm:choose name="rowDirection">
+      <dgm:if name="rowFromLeft" func="var" arg="dir" op="equ" val="norm"><dgm:alg type="lin"/></dgm:if>
+      <dgm:else name="rowFromRight"><dgm:alg type="lin"><dgm:param type="linDir" val="fromR"/></dgm:alg></dgm:else>
+    </dgm:choose>
+    <dgm:shape><dgm:adjLst/></dgm:shape>
+    <dgm:presOf/>
+    <dgm:choose name="rowSizes">
+      <dgm:if name="rowWithPoints" axis="des" func="maxDepth" op="gte" val="2">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="stage" refType="w"/>
+          <dgm:constr type="h" for="des" forName="stagePoints" refType="primFontSz" refFor="des" refForName="stageTitle" fact="0.5"/>
+          <dgm:constr type="h" for="des" forName="stagePoints" op="equ"/>
+          <dgm:constr type="primFontSz" for="des" forName="stageTitle" val="65"/>
+          <dgm:constr type="secFontSz" for="des" forName="stagePoints" refType="primFontSz" refFor="des" refForName="stageTitle" op="equ"/>
+          <dgm:constr type="w" for="ch" forName="stageOverlap" val="-6"/>
+        </dgm:constrLst>
+        <dgm:ruleLst>
+          <dgm:rule type="w" for="ch" forName="stage" val="0" fact="NaN" max="NaN"/>
+          <dgm:rule type="primFontSz" for="des" forName="stageTitle" val="5" fact="NaN" max="NaN"/>
+        </dgm:ruleLst>
+      </dgm:if>
+      <dgm:else name="rowWithoutPoints">
+        <dgm:constrLst>
+          <dgm:constr type="w" for="ch" forName="stageAlone" refType="w"/>
+          <dgm:constr type="h" for="des" forName="stageAlone" op="equ"/>
+          <dgm:constr type="primFontSz" for="des" forName="stageAlone" op="equ" val="65"/>
+          <dgm:constr type="w" for="ch" forName="stageAloneOverlap" refType="w" refFor="ch" refForName="stageAlone" fact="-0.1"/>
+        </dgm:constrLst>
+        <dgm:ruleLst/>
+      </dgm:else>
+    </dgm:choose>
+    <dgm:forEach name="eachStage" axis="ch" ptType="node">
+      <dgm:choose name="stageKind">
+        <dgm:if name="stageKindWithPoints" axis="root des" func="maxDepth" op="gte" val="2">
+          <dgm:layoutNode name="stage">
+            <dgm:alg type="composite"/>
+            <dgm:shape><dgm:adjLst/></dgm:shape>
+            <dgm:presOf/>
+            <dgm:choose name="stageSide">
+              <dgm:if name="stageSideLeft" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="stageTitle"/>
+                  <dgm:constr type="w" for="ch" forName="stageTitle" refType="w"/>
+                  <dgm:constr type="t" for="ch" forName="stageTitle"/>
+                  <dgm:constr type="l" for="ch" forName="stagePoints"/>
+                  <dgm:constr type="w" for="ch" forName="stagePoints" refType="w" refFor="ch" refForName="stageTitle" fact="0.8"/>
+                  <dgm:constr type="t" for="ch" forName="stagePoints" refType="h" refFor="ch" refForName="stageTitle" fact="1.125"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="stageSideRight">
+                <dgm:constrLst>
+                  <dgm:constr type="l" for="ch" forName="stageTitle"/>
+                  <dgm:constr type="w" for="ch" forName="stageTitle" refType="w"/>
+                  <dgm:constr type="t" for="ch" forName="stageTitle"/>
+                  <dgm:constr type="l" for="ch" forName="stagePoints" refType="w" fact="0.2"/>
+                  <dgm:constr type="w" for="ch" forName="stagePoints" refType="w" refFor="ch" refForName="stageTitle" fact="0.8"/>
+                  <dgm:constr type="t" for="ch" forName="stagePoints" refType="h" refFor="ch" refForName="stageTitle" fact="1.125"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst><dgm:rule type="h" val="INF" fact="NaN" max="NaN"/></dgm:ruleLst>
+            <dgm:layoutNode name="stageTitle" styleLbl="node1">
+              <dgm:varLst><dgm:chMax val="0"/><dgm:chPref val="0"/><dgm:bulletEnabled val="1"/></dgm:varLst>
+              <dgm:alg type="tx"/>
+              <dgm:choose name="stageTitleShape">
+                <dgm:if name="stageTitlePointsRight" func="var" arg="dir" op="equ" val="norm"><dgm:shape type="chevron"><dgm:adjLst/></dgm:shape></dgm:if>
+                <dgm:else name="stageTitlePointsLeft"><dgm:shape rot="180" type="chevron"><dgm:adjLst/></dgm:shape></dgm:else>
+              </dgm:choose>
+              <dgm:presOf axis="self" ptType="node"/>
+              <dgm:choose name="stageTitleMargins">
+                <dgm:if name="stageTitleMarginsRight" func="var" arg="dir" op="equ" val="norm">
+                  <dgm:constrLst>
+                    <dgm:constr type="h" refType="w" op="lte" fact="0.4"/>
+                    <dgm:constr type="h" refType="primFontSz" fact="1.5"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.105"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.105"/>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.315"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.105"/>
+                  </dgm:constrLst>
+                </dgm:if>
+                <dgm:else name="stageTitleMarginsLeft">
+                  <dgm:constrLst>
+                    <dgm:constr type="h" refType="w" op="lte" fact="0.4"/>
+                    <dgm:constr type="h" refType="primFontSz" fact="1.5"/>
+                    <dgm:constr type="tMarg" refType="primFontSz" fact="0.105"/>
+                    <dgm:constr type="bMarg" refType="primFontSz" fact="0.105"/>
+                    <dgm:constr type="lMarg" refType="primFontSz" fact="0.105"/>
+                    <dgm:constr type="rMarg" refType="primFontSz" fact="0.315"/>
+                  </dgm:constrLst>
+                </dgm:else>
+              </dgm:choose>
+              <dgm:ruleLst/>
+            </dgm:layoutNode>
+            <dgm:layoutNode name="stagePoints" styleLbl="revTx">
+              <dgm:varLst><dgm:bulletEnabled val="1"/></dgm:varLst>
+              <dgm:alg type="tx"><dgm:param type="stBulletLvl" val="1"/></dgm:alg>
+              <dgm:choose name="stagePointsShown">
+                <dgm:if name="stageHasPoints" axis="ch" ptType="node" func="cnt" op="gte" val="1"><dgm:shape type="rect"><dgm:adjLst/></dgm:shape></dgm:if>
+                <dgm:else name="stageHasNoPoints"><dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape></dgm:else>
+              </dgm:choose>
+              <dgm:presOf axis="des" ptType="node"/>
+              <dgm:constrLst>
+                <dgm:constr type="h"/>
+                <dgm:constr type="tMarg"/><dgm:constr type="bMarg"/><dgm:constr type="lMarg"/><dgm:constr type="rMarg"/>
+              </dgm:constrLst>
+              <dgm:ruleLst><dgm:rule type="h" val="INF" fact="NaN" max="NaN"/></dgm:ruleLst>
+            </dgm:layoutNode>
+          </dgm:layoutNode>
+          <dgm:forEach name="eachStageOverlap" axis="followSib" ptType="sibTrans" cnt="1">
+            <dgm:layoutNode name="stageOverlap"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:constrLst/><dgm:ruleLst/></dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:if>
+        <dgm:else name="stageKindAlone">
+          <dgm:layoutNode name="stageAlone" styleLbl="node1">
+            <dgm:varLst><dgm:chMax val="0"/><dgm:chPref val="0"/><dgm:bulletEnabled val="1"/></dgm:varLst>
+            <dgm:alg type="tx"/>
+            <dgm:choose name="stageAloneShape">
+              <dgm:if name="stageAlonePointsRight" func="var" arg="dir" op="equ" val="norm"><dgm:shape type="chevron"><dgm:adjLst/></dgm:shape></dgm:if>
+              <dgm:else name="stageAlonePointsLeft"><dgm:shape rot="180" type="chevron"><dgm:adjLst/></dgm:shape></dgm:else>
+            </dgm:choose>
+            <dgm:presOf axis="desOrSelf" ptType="node"/>
+            <dgm:choose name="stageAloneMargins">
+              <dgm:if name="stageAloneMarginsRight" func="var" arg="dir" op="equ" val="norm">
+                <dgm:constrLst>
+                  <dgm:constr type="h" refType="w" op="equ" fact="0.4"/>
+                  <dgm:constr type="tMarg" refType="primFontSz" fact="0.105"/>
+                  <dgm:constr type="bMarg" refType="primFontSz" fact="0.105"/>
+                  <dgm:constr type="lMarg" refType="primFontSz" fact="0.315"/>
+                  <dgm:constr type="rMarg" refType="primFontSz" fact="0.105"/>
+                </dgm:constrLst>
+              </dgm:if>
+              <dgm:else name="stageAloneMarginsLeft">
+                <dgm:constrLst>
+                  <dgm:constr type="h" refType="w" op="equ" fact="0.4"/>
+                  <dgm:constr type="tMarg" refType="primFontSz" fact="0.105"/>
+                  <dgm:constr type="bMarg" refType="primFontSz" fact="0.105"/>
+                  <dgm:constr type="lMarg" refType="primFontSz" fact="0.105"/>
+                  <dgm:constr type="rMarg" refType="primFontSz" fact="0.315"/>
+                </dgm:constrLst>
+              </dgm:else>
+            </dgm:choose>
+            <dgm:ruleLst><dgm:rule type="primFontSz" val="5" fact="NaN" max="NaN"/></dgm:ruleLst>
+          </dgm:layoutNode>
+          <dgm:forEach name="eachStageAloneOverlap" axis="followSib" ptType="sibTrans" cnt="1">
+            <dgm:layoutNode name="stageAloneOverlap"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:constrLst/><dgm:ruleLst/></dgm:layoutNode>
+          </dgm:forEach>
+        </dgm:else>
+      </dgm:choose>
+    </dgm:forEach>
+  </dgm:layoutNode>
+</dgm:layoutDef>

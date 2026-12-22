@@ -784,7 +784,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.01 — Authoring guide and provenance checklist
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-091
@@ -794,7 +794,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.02 — Compile the layout identity table
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T18.11.01
 - Spec: FR-SMA-092
@@ -804,7 +804,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.03 — Library loader and enumerations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.11.02, T18.05.06
 - Spec: FR-SMA-093, FR-SMA-100, FR-SMA-101, FR-SMA-002
@@ -814,7 +814,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.11.04 — Author the 38 color styles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T18.11.03
 - Spec: FR-SMA-098
