@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Globalization;
 using PowerSharp.RichText;
 
 namespace PowerSharp;
@@ -59,30 +58,5 @@ public sealed record DateTimeItem
     internal static DateTimeItem Read(FieldType field, string? language)
     {
         return new DateTimeItem(null, field, language);
-    }
-
-    /// <summary>
-    /// The text a new date field shows until it is evaluated. The patterns are those of <c>en-US</c> (spec 11 section 6.4.2); the patterns of other languages come with the
-    /// field evaluator of chapter 11.
-    /// </summary>
-    internal static string Format(FieldType field, DateTimeOffset now)
-    {
-        string pattern = field.DateTimeFormatNumber switch
-        {
-            2 => "dddd, MMMM d, yyyy",
-            3 => "d MMMM yyyy",
-            4 => "MMMM d, yyyy",
-            5 => "d-MMM-yy",
-            6 => "MMMM yy",
-            7 => "MMM-yy",
-            8 => "M/d/yyyy h:mm tt",
-            9 => "M/d/yyyy h:mm:ss tt",
-            10 => "H:mm",
-            11 => "H:mm:ss",
-            12 => "h:mm tt",
-            13 => "h:mm:ss tt",
-            _ => "M/d/yyyy",
-        };
-        return now.ToString(pattern, CultureInfo.InvariantCulture);
     }
 }

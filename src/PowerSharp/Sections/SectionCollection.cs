@@ -284,36 +284,8 @@ public sealed class SectionCollection : ModelCollection<Section>
         ArgumentNullException.ThrowIfNull(slides);
         ArgumentNullException.ThrowIfNull(target);
         int targetIndex = RequireIndex(target, nameof(target));
-        var requested = new HashSet<Slide>(slides.Count, ReferenceEqualityComparer.Instance);
-        for (int i = 0; i < slides.Count; i++)
-        {
-            Slide slide = slides[i] ?? throw new ArgumentNullException(nameof(slides), "The list holds a null slide at position " + i + ".");
-            if (!requested.Add(slide))
-            {
-                throw new ArgumentException("The list holds the same slide twice (position " + i + ").", nameof(slides));
-            }
-        }
-
-        // The positions of the slides in presentation order, found in one pass.
-        int[] positions = new int[requested.Count];
-        int found = 0;
-        int position = 0;
         SlideCollection all = _presentation.Slides;
-        foreach (Slide slide in all)
-        {
-            if (found < positions.Length && requested.Contains(slide))
-            {
-                positions[found++] = position;
-            }
-
-            position++;
-        }
-
-        if (found != positions.Length)
-        {
-            throw new ArgumentException("A slide is not one of the slides of this presentation.", nameof(slides));
-        }
-
+        int[] positions = all.PositionsOf(slides, nameof(slides));
         int moved = positions.Length;
         int targetStart = target.Start;
         int targetEnd = targetStart + target.Count;
@@ -363,40 +335,11 @@ public sealed class SectionCollection : ModelCollection<Section>
 
         counts[targetIndex] += moved;
 
-        // The slide that the block goes in front of (it is not moved), as a position in the current order; at the end of the slides
-        // when the block goes last.
-        int pivot = blockStart;
-        foreach (int p in positions)
-        {
-            if (p > pivot)
-            {
-                break;
-            }
-
-            pivot++;
-        }
-
-        int beforePivot = 0;
-        while (beforePivot < moved && positions[beforePivot] < pivot)
-        {
-            beforePivot++;
-        }
-
         using var edit = new Edit(_presentation);
         using SectionIndex.Suspension suspension = _index.Suspend();
         _index.SetCounts(counts);
 
-        // Slides behind the pivot move in front of it, first to last, each to just after the one before; then the slides in front of
-        // it move up to just before them, last to first. A slide always moves over slides that are not moved.
-        for (int j = 0; j < moved - beforePivot; j++)
-        {
-            _ = all.MoveItem(positions[beforePivot + j], pivot + j);
-        }
-
-        for (int j = beforePivot - 1; j >= 0; j--)
-        {
-            _ = all.MoveItem(positions[j], pivot - beforePivot + j);
-        }
+        all.MoveBlock(positions, blockStart);
     }
 
     /// <summary>Removes every section and keeps every slide (FR-DOM-149). Clearing an empty collection changes nothing.</summary>

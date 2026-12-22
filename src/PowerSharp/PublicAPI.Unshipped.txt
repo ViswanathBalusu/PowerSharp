@@ -12610,3 +12610,41 @@ static PowerSharp.Shapes.ConnectorEndpoint.operator !=(PowerSharp.Shapes.Connect
 static PowerSharp.Shapes.ConnectorEndpoint.operator ==(PowerSharp.Shapes.ConnectorEndpoint left, PowerSharp.Shapes.ConnectorEndpoint right) -> bool
 ~override PowerSharp.Shapes.ConnectorEndpoint.Equals(object obj) -> bool
 ~override PowerSharp.Shapes.ConnectorEndpoint.ToString() -> string
+PowerSharp.ModelFinding
+PowerSharp.ModelFinding.Invariant.get -> string!
+PowerSharp.ModelFinding.Message.get -> string!
+PowerSharp.ModelFinding.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.ModelFinding.SuggestedFix.get -> string!
+PowerSharp.Presentation.ValidateModel() -> System.Collections.Generic.IReadOnlyList<PowerSharp.ModelFinding!>!
+PowerSharp.RichText.FieldContext
+PowerSharp.RichText.FieldContext.<Clone>$() -> PowerSharp.RichText.FieldContext!
+PowerSharp.RichText.FieldContext.Equals(PowerSharp.RichText.FieldContext? other) -> bool
+PowerSharp.RichText.FieldContext.FieldContext() -> void
+PowerSharp.RichText.FieldContext.FooterText.get -> string?
+PowerSharp.RichText.FieldContext.FooterText.init -> void
+PowerSharp.RichText.FieldContext.HeaderText.get -> string?
+PowerSharp.RichText.FieldContext.HeaderText.init -> void
+PowerSharp.RichText.FieldContext.Language.get -> string?
+PowerSharp.RichText.FieldContext.Language.init -> void
+PowerSharp.RichText.FieldContext.SlideCount.get -> int
+PowerSharp.RichText.FieldContext.SlideCount.init -> void
+PowerSharp.RichText.FieldContext.SlideNumber.get -> int?
+PowerSharp.RichText.FieldContext.SlideNumber.init -> void
+PowerSharp.RichText.FieldContext.TimeProvider.get -> System.TimeProvider!
+PowerSharp.RichText.FieldContext.TimeProvider.init -> void
+PowerSharp.RichText.TextField.Evaluate(PowerSharp.RichText.FieldContext! context) -> string!
+PowerSharp.Slide.Layout.get -> PowerSharp.SlideLayout?
+PowerSharp.Slide.Remove() -> void
+PowerSharp.SlideCollection.Add(PowerSharp.SlideLayout! layout) -> PowerSharp.Slide!
+PowerSharp.SlideCollection.Insert(int index, PowerSharp.SlideLayout! layout) -> PowerSharp.Slide!
+PowerSharp.SlideCollection.Move(PowerSharp.Slide! slide, int newIndex) -> void
+PowerSharp.SlideCollection.Move(System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>! slides, int newIndex) -> void
+PowerSharp.SlideCollection.Remove(PowerSharp.Slide! slide) -> void
+PowerSharp.SlideCollection.RemoveAt(int index) -> void
+override PowerSharp.ModelFinding.ToString() -> string!
+override PowerSharp.RichText.FieldContext.Equals(object? obj) -> bool
+override PowerSharp.RichText.FieldContext.GetHashCode() -> int
+override PowerSharp.RichText.FieldContext.ToString() -> string!
+static PowerSharp.RichText.FieldContext.For(PowerSharp.SlideBase! page, System.TimeProvider? timeProvider = null) -> PowerSharp.RichText.FieldContext!
+static PowerSharp.RichText.FieldContext.operator !=(PowerSharp.RichText.FieldContext? left, PowerSharp.RichText.FieldContext? right) -> bool
+static PowerSharp.RichText.FieldContext.operator ==(PowerSharp.RichText.FieldContext? left, PowerSharp.RichText.FieldContext? right) -> bool

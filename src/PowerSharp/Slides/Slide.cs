@@ -150,6 +150,21 @@ public sealed partial class Slide : SlideBase
         }
     }
 
+    /// <summary>
+    /// Removes the slide from the presentation with everything that refers to it; see <see cref="SlideCollection.Remove"/>.
+    /// </summary>
+    /// <exception cref="System.InvalidOperationException">The slide is not one of the slides of the presentation.</exception>
+    public void Remove()
+    {
+        int index = Index;
+        if (index < 0)
+        {
+            throw new System.InvalidOperationException("Cannot remove " + DiagnosticName + ": it is not one of the slides of the presentation.");
+        }
+
+        HomePresentation.Slides.RemoveAt(index);
+    }
+
     /// <summary>Gets the comment collection if it was created, without creating it.</summary>
     internal SlideCommentCollection? CommentsOrNull => Volatile.Read(ref _comments);
 

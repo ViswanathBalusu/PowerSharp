@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using System.Threading;
 
 namespace PowerSharp;
@@ -61,11 +62,11 @@ public sealed partial class Presentation
     /// for every removal.
     /// </summary>
     /// <param name="slide">The removed slide, now detached.</param>
-    internal void OnSlideRemoved(Slide slide)
+    internal IReadOnlyList<HyperlinkUse> OnSlideRemoved(Slide slide)
     {
         Volatile.Read(ref _viewProperties)?.Outline?.Remove(slide);
         Volatile.Read(ref _customShows)?.OnSlideRemoved(slide);
-        _ = HyperlinkTargetTracker.OnSlideRemoved(this, slide);
+        return HyperlinkTargetTracker.OnSlideRemoved(this, slide);
     }
 
     // Attaches a new node to the presentation and publishes it; when another thread published first, that node wins and the
