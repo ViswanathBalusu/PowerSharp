@@ -2,10 +2,12 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -99,8 +101,11 @@ internal sealed class AgileEncryptor : IDisposable
     private const uint AgileReserved = 0x40;
     private const int VersionHeaderBytes = 8;
 
+    [SensitiveBuffer]
     private readonly byte[] _packageKey;
+    [SensitiveBuffer]
     private readonly byte[] _hmacKey;
+    private readonly List<AgileCertificateKeyEncryptor> _certificateEncryptors = [];
     private bool _disposed;
 
     private AgileEncryptor(AgileCipherParameters keyData, AgilePasswordKeyEncryptor passwordKeyEncryptor, byte[] packageKey, byte[] hmacKey)
@@ -245,6 +250,22 @@ internal sealed class AgileEncryptor : IDisposable
         }
     }
 
+    /// <summary>Adds a certificate key encryptor, so that the holder of the private key of the certificate opens the package too (FR-SEC-030).</summary>
+    /// <param name="certificate">An RSA certificate; only its public key is used.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="certificate"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The certificate cannot be used, or there are too many.</exception>
+    /// <exception cref="ObjectDisposedException">The encryptor was disposed.</exception>
+    internal void AddCertificateKeyEncryptor(X509Certificate2 certificate)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_certificateEncryptors.Count >= SecurityLimits.MaxCertificateKeyEncryptors)
+        {
+            throw new ArgumentException("A package has too many certificate key encryptors.", nameof(certificate));
+        }
+
+        _certificateEncryptors.Add(CertificateKeyEncryptor.Create(certificate, _packageKey, KeyData.Hash));
+    }
+
     /// <summary>Gets the descriptor of the encrypted package: <c>keyData</c>, the data integrity and the password key encryptor.</summary>
     /// <param name="integrity">The result of <see cref="ComputeDataIntegrity"/>.</param>
     /// <returns>The descriptor, which <see cref="WriteEncryptionInfo"/> serializes.</returns>
@@ -252,7 +273,10 @@ internal sealed class AgileEncryptor : IDisposable
     internal AgileEncryptionInfo Describe(AgileDataIntegrity integrity)
     {
         ArgumentNullException.ThrowIfNull(integrity);
-        return new AgileEncryptionInfo(KeyData, integrity, PasswordKeyEncryptor, CertificateKeyEncryptorCount: 0, IgnoredKeyEncryptorCount: 0);
+        return new AgileEncryptionInfo(KeyData, integrity, PasswordKeyEncryptor, _certificateEncryptors.Count, IgnoredKeyEncryptorCount: 0)
+        {
+            CertificateKeyEncryptors = [.. _certificateEncryptors],
+        };
     }
 
     /// <summary>
@@ -295,7 +319,17 @@ internal sealed class AgileEncryptor : IDisposable
         AppendBinary(xml, "encryptedVerifierHashInput", encryptor.EncryptedVerifierHashInput);
         AppendBinary(xml, "encryptedVerifierHashValue", encryptor.EncryptedVerifierHashValue);
         AppendBinary(xml, "encryptedKeyValue", encryptor.EncryptedKeyValue);
-        xml.Append("/></keyEncryptor></keyEncryptors></encryption>");
+        xml.Append("/></keyEncryptor>");
+        foreach (AgileCertificateKeyEncryptor certificate in info.CertificateKeyEncryptors)
+        {
+            xml.Append("<keyEncryptor uri=\"").Append(CertificateKeyEncryptorNamespace).Append("\"><c:encryptedKey");
+            AppendBinary(xml, "encryptedKeyValue", certificate.EncryptedKeyValue);
+            AppendBinary(xml, "X509Certificate", certificate.Certificate);
+            AppendBinary(xml, "certVerifier", certificate.CertVerifier);
+            xml.Append("/></keyEncryptor>");
+        }
+
+        xml.Append("</keyEncryptors></encryption>");
 
         string text = xml.ToString();
         byte[] bytes = new byte[VersionHeaderBytes + Encoding.UTF8.GetByteCount(text)];

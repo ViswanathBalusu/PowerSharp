@@ -213,7 +213,7 @@ internal static class XadesVerifier
     internal const string DerEncoding = "http://uri.etsi.org/01903/v1.2.2#DER";
 
     /// <summary>The most bytes of one time-stamp token (FR-SEC-230).</summary>
-    internal const int MaxTimestampTokenBytes = 64 * 1024;
+    internal const int MaxTimestampTokenBytes = SecurityLimits.MaxTimestampTokenBytes;
 
     /// <summary>The most <c>Cert</c> elements of the signing-certificate property, the certificate-chain bound of FR-SEC-230.</summary>
     internal const int MaxCertificates = 16;

@@ -34,7 +34,7 @@ public sealed class SensitivityLabelCollection : ModelCollection<SensitivityLabe
     internal const string MaxLabelsName = "MaxLabelsPerDocument";
 
     /// <summary>The most labels that a document holds (FR-SEC-230).</summary>
-    internal const int MaxLabels = 256;
+    internal const int MaxLabels = SecurityLimits.MaxLabelsPerDocument;
 
     private readonly SecuritySettings _settings;
     private readonly Dictionary<(Guid Id, Guid SiteId), SensitivityLabel> _byKey = [];

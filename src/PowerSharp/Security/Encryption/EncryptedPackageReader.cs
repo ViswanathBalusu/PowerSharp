@@ -51,7 +51,7 @@ internal interface IEncryptedPackageIntegrity
 /// </para>
 /// <para>
 /// <c>StreamSize</c> is checked before the first segment is decrypted: it must not exceed <c>MaxInputBytes</c> (PS0511), and a stream that is shorter than the
-/// padded size, or that ends early, is damaged (PS3208). Bytes after the padded size are not decrypted but are part of the stream for the integrity check.
+/// padded size, that ends early, or whose encrypted data is not a whole number of blocks is damaged (PS3208, FR-SEC-231). Bytes after the padded size are not decrypted but are part of the stream for the integrity check.
 /// The stream is read once from its current position; it is not closed. Cancellation and the time budget are looked at, and progress (the bytes of the
 /// <c>EncryptedPackage</c> stream that were read) is reported, once per 64 KiB (FR-SEC-010). The key buffers belong to the caller, who clears them.
 /// </para>
@@ -69,6 +69,7 @@ internal static class EncryptedPackageReader
 
     private const string EncryptedPackagePartName = "EncryptedPackage";
     private const int AesBlockBytes = 16;
+    private const string NotWholeBlocks = "The encrypted data of the EncryptedPackage stream is not a whole number of cipher blocks.";
 
     /// <summary>Decrypts an agile encrypted package into a blob (FR-SEC-026).</summary>
     /// <param name="encryptedPackage">The <c>EncryptedPackage</c> stream, at its start; it is read to its end and not closed.</param>
@@ -197,6 +198,11 @@ internal static class EncryptedPackageReader
         if (source.CanSeek && source.Length - source.Position < padded)
         {
             throw Fail(scope, "The EncryptedPackage stream is shorter than its size field says.");
+        }
+
+        if (source.CanSeek && (source.Length - source.Position) % blockBytes != 0)
+        {
+            throw Fail(scope, NotWholeBlocks);
         }
 
         return size;
@@ -448,6 +454,7 @@ internal static class EncryptedPackageReader
         // Reads what follows the package, which only the integrity check wants, and lets it decide.
         private void Finish()
         {
+            long trailing = 0;
             while (true)
             {
                 int read = _source.Read(_ciphertext, 0, SegmentSize);
@@ -456,8 +463,15 @@ internal static class EncryptedPackageReader
                     break;
                 }
 
+                trailing += read;
                 _integrity?.Append(_ciphertext.AsSpan(0, read));
                 Consume(read);
+            }
+
+            // A stream that cannot seek was not measured before (FR-SEC-231): what follows the package is whole blocks too.
+            if (trailing % _cipher.BlockBytes != 0)
+            {
+                throw Fail(_scope, NotWholeBlocks);
             }
 
             _integrity?.Complete();

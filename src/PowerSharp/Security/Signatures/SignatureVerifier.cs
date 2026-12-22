@@ -66,19 +66,19 @@ internal enum ChainProblems
 /// certificate is missing or its revocation status is not known offline; and <see cref="SignatureValidity.Valid"/> only when every check passed. A
 /// weak (SHA-1) algorithm that is allowed and a time-stamp that cannot be relied on are reported as problems of a signature that can still be valid.
 /// <see cref="Resolve"/> makes this a rule of the problems themselves (NFR-NFR-181): no other problem is ever found on a valid signature.
-/// Whole-document coverage against the Office signing profile (FR-SEC-120) is not decided here; the covered and uncovered parts are listed.
+/// Whole-document coverage is decided by <see cref="OfficeSigningProfile"/> (FR-SEC-120).
 /// </para>
 /// </remarks>
 internal static class SignatureVerifier
 {
     /// <summary>The most certificates of a chain (FR-SEC-230).</summary>
-    internal const int MaxChainLength = 16;
+    internal const int MaxChainLength = SecurityLimits.MaxChainLength;
 
     /// <summary>The most certificates read from <c>KeyInfo/X509Data</c>; more are ignored.</summary>
     internal const int MaxKeyInfoCertificates = 16;
 
     /// <summary>The most bytes of one certificate of <c>KeyInfo/X509Data</c>; a larger one is not read.</summary>
-    internal const int MaxCertificateBytes = 64 * 1024;
+    internal const int MaxCertificateBytes = SecurityLimits.MaxCertificateBytes;
 
     // Base64 of 64 KiB is 87,384 characters; the rest is room for the white space that base64Binary allows.
     private const int MaxCertificateChars = 128 * 1024;
@@ -286,6 +286,33 @@ internal static class SignatureVerifier
         HashSet<PartName> structure,
         OperationScope scope)
     {
+        var content = new SignedContent(
+            SignatureKind.OpcXmlDsig,
+            guard => ManifestReferenceVerifier.Verify(signature, guard, new PackagePartResolver(package), scope),
+            manifest =>
+            {
+                List<string> covered = Covered(manifest);
+                return (covered, Uncovered(package, structure, covered), OfficeSigningProfile.CoversDocument(package, structure, manifest));
+            });
+        return VerifyXml(content, signature, options, verificationTime, scope);
+    }
+
+    /// <summary>
+    /// Verifies one XML signature: everything but the manifest, which names the signed content of its container (FR-SEC-119, FR-SEC-170).
+    /// </summary>
+    /// <param name="content">The kind of signature and how its container verifies the manifest and tells the coverage.</param>
+    /// <param name="signature">The loaded signature.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="verificationTime">The time of verification.</param>
+    /// <param name="scope">The operation.</param>
+    /// <returns>The signature and the outcome of its verification.</returns>
+    internal static DigitalSignature VerifyXml(
+        SignedContent content,
+        LocatedSignature signature,
+        VerificationOptions options,
+        DateTimeOffset verificationTime,
+        OperationScope scope)
+    {
         PartName part = signature.Part;
         var problems = new ProblemList();
         var outcome = new Outcome();
@@ -294,7 +321,7 @@ internal static class SignatureVerifier
         X509Certificate2? certificate = SelectSigner(keyInfo);
         try
         {
-            ManifestVerification manifest = ManifestReferenceVerifier.Verify(signature, guard, new PackagePartResolver(package), scope);
+            ManifestVerification manifest = content.VerifyManifest(guard);
             SignedInfoVerification signedInfo = SignedInfoVerifier.Verify(signature, guard, certificate, scope);
             OfficeObjectResult office = OfficeSignatureObject.Read(guard, signedInfo);
             XadesVerification xades = XadesVerifier.Verify(guard, signedInfo, certificate, TimestampCandidates(options.ChainPolicy, keyInfo), scope);
@@ -330,9 +357,15 @@ internal static class SignatureVerifier
                 CheckChain(EvaluateChain(certificate, options.ChainPolicy, evaluationTime, Others(keyInfo, certificate)), problems, outcome);
             }
 
-            List<string> covered = Covered(manifest);
+            (List<string> covered, List<string> uncovered, bool coversDocument) = content.Coverage(manifest);
+            if (content.Kind == SignatureKind.BinaryXmlDsig && !coversDocument)
+            {
+                // [MS-OFFCRYPTO] 2.5.2.4 requires every stream outside its exclusion list in the manifest.
+                outcome.Fail(problems, SignatureProblemKind.IncompleteCoverage);
+            }
+
             SignatureProblem[] found = problems.ToArray();
-            return new DigitalSignature(SignatureKind.OpcXmlDsig, part, Resolve(outcome.Validity, found), found)
+            return new DigitalSignature(content.Kind, content.Kind == SignatureKind.OpcXmlDsig ? part : null, Resolve(outcome.Validity, found), found)
             {
                 Certificate = certificate,
                 SigningTime = signingTime is { IsSigned: true } time ? time.Time : null,
@@ -340,7 +373,8 @@ internal static class SignatureVerifier
                 SignatureAlgorithm = signedInfo.SignatureMethodUri ?? string.Empty,
                 DigestAlgorithm = DigestAlgorithmOf(manifest, office, signedInfo),
                 CoveredParts = covered,
-                UncoveredParts = Uncovered(package, structure, covered),
+                UncoveredParts = uncovered,
+                CoversDocument = coversDocument && signedInfo.IsValid && manifest.IsValid && !outcome.Failed,
                 Timestamp = timestamp,
                 XadesLevel = xades.Level,
             };
@@ -682,7 +716,7 @@ internal static class SignatureVerifier
         return trusted ?? first;
     }
 
-    private static void CheckChain(ChainProblems chain, ProblemList problems, Outcome outcome)
+    internal static void CheckChain(ChainProblems chain, ProblemList problems, Outcome outcome)
     {
         if ((chain & ChainProblems.Untrusted) != 0)
         {
@@ -931,7 +965,13 @@ internal static class SignatureVerifier
     }
 
     // The problems of one signature, each kind and part once, in the order found.
-    private sealed class ProblemList
+    /// <summary>What a container of XML signatures knows: the kind, the verification of the manifest and the coverage.</summary>
+    internal sealed record SignedContent(
+        SignatureKind Kind,
+        Func<ReferenceGuard, ManifestVerification> VerifyManifest,
+        Func<ManifestVerification, (List<string> Covered, List<string> Uncovered, bool CoversDocument)> Coverage);
+
+    internal sealed class ProblemList
     {
         private readonly List<SignatureProblem> _problems = [];
 
@@ -956,7 +996,7 @@ internal static class SignatureVerifier
     }
 
     // What the checks decided, from which the validity follows: a failure wins over an unsupported algorithm, which wins over what cannot be checked.
-    private sealed class Outcome
+    internal sealed class Outcome
     {
         internal bool Failed { get; private set; }
 

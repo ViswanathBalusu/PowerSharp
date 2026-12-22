@@ -77,8 +77,8 @@ public sealed class EncryptedPackageReaderTests
     private const string StandardOneByteStream = "010000000000000044dd33cf37dd34b5bafb4c8f62a3469e";
     private const string StandardTwentyBytesStream = "140000000000000073e640479dbcba8966687a161d3948cf91e527e2745fabf4676f32e9d3f42496";
 
-    // The case C stream with five bytes after the last segment, and the plaintext it stands for.
-    private const string TrailingStreamHash = "dccd80160192fe9ffef0ae762532d7f5adf6104952c4b02d83ac94c6dc7c677b";
+    // The case C stream with a block of 16 bytes after the last segment, and the plaintext it stands for.
+    private const string TrailingStreamHash = "01b74edce4c0a06d359669da5332bf1ca34276bbdec6cbb387b204ed0e3a8125";
     private const string TrailingPlainHash = "0d2ed2999feff1f54fbc758579ed8bab25495419f70fbbd374fe720f46136dd6";
 
     // 200 MiB + 777 bytes of the pattern.
@@ -570,7 +570,7 @@ public sealed class EncryptedPackageReaderTests
     public void DecryptAgile_TheIntegrityCheckSeesEveryByteOnceAndDecidesBeforeTheBlobIsReturned()
     {
         AgileCase c = s_agile[2];
-        byte[] stream = EncryptAgile(c, [1, 2, 3, 4, 5]);
+        byte[] stream = EncryptAgile(c, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
         Assert.AreEqual(TrailingStreamHash, Sha256Hex(stream), "The test encryptor disagrees with the reference.");
         var integrity = new RecordingIntegrity();
         using var run = new Run();

@@ -154,31 +154,33 @@ internal static class StandardSecurityR2R4
         }
 
         Span<byte> key = stackalloc byte[SecurityMd5.HashSize];
-        digest[..keyLength].CopyTo(key);
-        key = key[..keyLength];
-
         byte[] entry = new byte[EntryLength];
-        PadPassword(userPassword, padded);
-        Rc4 rc4 = new(key);
-        rc4.Process(padded, entry);
-        if (revision >= 3)
+        Span<byte> roundKey = stackalloc byte[SecurityMd5.HashSize];
+        try
         {
-            Span<byte> roundKey = stackalloc byte[SecurityMd5.HashSize];
-            roundKey = roundKey[..keyLength];
-            for (int round = 1; round <= Rc4Rounds; round++)
+            digest[..keyLength].CopyTo(key);
+            PadPassword(userPassword, padded);
+            Rc4 rc4 = new(key[..keyLength]);
+            rc4.Process(padded, entry);
+            if (revision >= 3)
             {
-                XorWith(key, (byte)round, roundKey);
-                rc4.Initialize(roundKey);
-                rc4.Process(entry, entry);
+                for (int round = 1; round <= Rc4Rounds; round++)
+                {
+                    XorWith(key[..keyLength], (byte)round, roundKey[..keyLength]);
+                    rc4.Initialize(roundKey[..keyLength]);
+                    rc4.Process(entry, entry);
+                }
             }
 
-            CryptographicOperations.ZeroMemory(roundKey);
+            return entry;
         }
-
-        CryptographicOperations.ZeroMemory(padded);
-        CryptographicOperations.ZeroMemory(digest);
-        CryptographicOperations.ZeroMemory(key);
-        return entry;
+        finally
+        {
+            CryptographicOperations.ZeroMemory(roundKey);
+            CryptographicOperations.ZeroMemory(padded);
+            CryptographicOperations.ZeroMemory(digest);
+            CryptographicOperations.ZeroMemory(key);
+        }
     }
 
     /// <summary>
@@ -283,16 +285,21 @@ internal static class StandardSecurityR2R4
         Span<byte> first = entry.AsSpan(0, SecurityMd5.HashSize);
         rc4.Process(digest, first);
         Span<byte> roundKey = stackalloc byte[SecurityMd5.HashSize];
-        roundKey = roundKey[..fileKey.Length];
-        for (int round = 1; round <= Rc4Rounds; round++)
+        try
         {
-            XorWith(fileKey, (byte)round, roundKey);
-            rc4.Initialize(roundKey);
-            rc4.Process(first, first);
-        }
+            for (int round = 1; round <= Rc4Rounds; round++)
+            {
+                XorWith(fileKey, (byte)round, roundKey[..fileKey.Length]);
+                rc4.Initialize(roundKey[..fileKey.Length]);
+                rc4.Process(first, first);
+            }
 
-        CryptographicOperations.ZeroMemory(roundKey);
-        return entry;
+            return entry;
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(roundKey);
+        }
     }
 
     /// <summary>

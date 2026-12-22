@@ -2,6 +2,7 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
@@ -58,10 +59,10 @@ internal sealed record EncryptionInfoReadResult(EncryptedContainerInfo Container
 internal static class EncryptionInfoReader
 {
     /// <summary>The size of the largest <c>EncryptionInfo</c> stream that is read (FR-SEC-230).</summary>
-    internal const int MaxEncryptionInfoBytes = 1024 * 1024;
+    internal const int MaxEncryptionInfoBytes = SecurityLimits.MaxEncryptionInfoBytes;
 
     /// <summary>The largest salt of an agile descriptor in bytes (FR-SEC-022, FR-SEC-230).</summary>
-    internal const int MaxSaltSize = 65_536;
+    internal const int MaxSaltSize = SecurityLimits.MaxSaltSize;
 
     /// <summary>The size of the largest standard <c>EncryptionHeader</c> that is read: the fixed fields and a CSP name.</summary>
     internal const int MaxStandardHeaderBytes = 4096;
@@ -254,6 +255,7 @@ internal static class EncryptionInfoReader
         AgilePasswordKeyEncryptor? password = null;
         int certificates = 0;
         int ignored = 0;
+        List<AgileCertificateKeyEncryptor> certificateEncryptors = [];
         int rootDepth = reader.Depth;
         if (!reader.IsEmptyElement)
         {
@@ -296,7 +298,7 @@ internal static class EncryptionInfoReader
                         }
 
                         hasKeyEncryptors = true;
-                        error = ReadKeyEncryptors(reader, ref password, ref certificates, ref ignored);
+                        error = ReadKeyEncryptors(reader, ref password, ref certificates, ref ignored, certificateEncryptors);
                         break;
 
                     default:
@@ -328,11 +330,11 @@ internal static class EncryptionInfoReader
             dataIntegrity = new AgileDataIntegrity(raw.EncryptedHmacKey, raw.EncryptedHmacValue);
         }
 
-        result = new AgileEncryptionInfo(keyData, dataIntegrity, password, certificates, ignored);
+        result = new AgileEncryptionInfo(keyData, dataIntegrity, password, certificates, ignored) { CertificateKeyEncryptors = [.. certificateEncryptors] };
         return null;
     }
 
-    private static string? ReadKeyEncryptors(XmlReader reader, ref AgilePasswordKeyEncryptor? password, ref int certificates, ref int ignored)
+    private static string? ReadKeyEncryptors(XmlReader reader, ref AgilePasswordKeyEncryptor? password, ref int certificates, ref int ignored, List<AgileCertificateKeyEncryptor> certificateEncryptors)
     {
         int depth = reader.Depth;
         if (reader.IsEmptyElement)
@@ -365,16 +367,46 @@ internal static class EncryptionInfoReader
             if (uri == CertificateKeyEncryptorNamespace)
             {
                 certificates++;
+                ReadCertificateKeyEncryptor(reader, certificateEncryptors);
+                continue;
             }
-            else
+
+            ignored++;
+            reader.Skip();
+        }
+
+        return null;
+    }
+
+    // Reads the encryptedKey of a certificate key encryptor and leaves the reader after the key encryptor. A damaged one is not listed and
+    // does not stop the password path; the number listed is bounded.
+    private static void ReadCertificateKeyEncryptor(XmlReader reader, List<AgileCertificateKeyEncryptor> list)
+    {
+        int depth = reader.Depth;
+        if (reader.IsEmptyElement)
+        {
+            reader.Skip();
+            return;
+        }
+
+        reader.Read();
+        while (!reader.EOF && reader.Depth > depth)
+        {
+            if (reader.NodeType == XmlNodeType.Element
+                && reader.NamespaceURI == CertificateKeyEncryptorNamespace
+                && reader.LocalName == "encryptedKey"
+                && list.Count < SecurityLimits.MaxCertificateKeyEncryptors
+                && TryDecode(reader.GetAttribute("X509Certificate"), SecurityLimits.MaxCertificateBytes, out ImmutableArray<byte> certificate)
+                && TryDecode(reader.GetAttribute("encryptedKeyValue"), MaxEncryptedValueBytes, out ImmutableArray<byte> keyValue)
+                && TryDecode(reader.GetAttribute("certVerifier"), MaxHashSize, out ImmutableArray<byte> verifier))
             {
-                ignored++;
+                list.Add(new AgileCertificateKeyEncryptor(certificate, keyValue, verifier));
             }
 
             reader.Skip();
         }
 
-        return null;
+        reader.Skip();
     }
 
     // Leaves the reader on the end tag of the key encryptor.

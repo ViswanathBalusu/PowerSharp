@@ -197,6 +197,11 @@ public sealed class DigitalSignature
     /// <summary>Gets the names of the parts of the package that the signature does not cover, in package order, the signature parts excepted.</summary>
     public IReadOnlyList<string> UncoveredParts { get; internal init; } = [];
 
+    /// <summary>
+    /// Gets a value indicating whether the signature verifies and covers the whole document as the signing profile requires (FR-SEC-120).
+    /// </summary>
+    public bool CoversDocument { get; internal init; }
+
     /// <summary>Gets the signature time-stamp: the trusted one that the chain was evaluated at, else the first that verified; <see langword="null"/> when there is none.</summary>
     public TimestampInfo? Timestamp { get; internal init; }
 

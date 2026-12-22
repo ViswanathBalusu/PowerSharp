@@ -14415,3 +14415,46 @@ PowerSharp.LayoutCollection.Move(PowerSharp.SlideLayout! layout, int newIndex) -
 PowerSharp.LayoutCollection.FindByType(PowerSharp.SlideLayoutType type) -> PowerSharp.SlideLayout?
 PowerSharp.LayoutCollection.FindByName(string! name) -> PowerSharp.SlideLayout?
 PowerSharp.PresentationLayouts.Add(PowerSharp.SlideMaster! master, PowerSharp.SlideLayoutType type, string! name) -> PowerSharp.SlideLayout!
+PowerSharp.Security.ICertificateProvider
+PowerSharp.Security.ICertificateProvider.GetCertificate(string! reference) -> System.Security.Cryptography.X509Certificates.X509Certificate2?
+PowerSharp.Security.DigitalSignature.CoversDocument.get -> bool
+override PowerSharp.Security.SignatureRequest.Equals(object? obj) -> bool
+override PowerSharp.Security.SignatureRequest.GetHashCode() -> int
+override PowerSharp.Security.SignatureRequest.ToString() -> string!
+PowerSharp.Security.ITimestampClient
+PowerSharp.Security.ITimestampClient.GetTimestampTokenAsync(System.ReadOnlyMemory<byte> digest, System.Security.Cryptography.HashAlgorithmName hash, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.ReadOnlyMemory<byte>>
+PowerSharp.Security.SecuritySettings.Signatures.get -> PowerSharp.Security.SignatureCollection!
+PowerSharp.Security.SignatureAlgorithmChoice
+PowerSharp.Security.SignatureAlgorithmChoice.Auto = 0 -> PowerSharp.Security.SignatureAlgorithmChoice
+PowerSharp.Security.SignatureAlgorithmChoice.Ecdsa = 3 -> PowerSharp.Security.SignatureAlgorithmChoice
+PowerSharp.Security.SignatureAlgorithmChoice.RsaPkcs1 = 1 -> PowerSharp.Security.SignatureAlgorithmChoice
+PowerSharp.Security.SignatureAlgorithmChoice.RsaPss = 2 -> PowerSharp.Security.SignatureAlgorithmChoice
+PowerSharp.Security.SignatureCollection
+PowerSharp.Security.SignatureCollection.Add(PowerSharp.Security.SignatureRequest! request) -> void
+PowerSharp.Security.SignatureCollection.Count.get -> int
+PowerSharp.Security.SignatureCollection.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.Security.DigitalSignature!>!
+PowerSharp.Security.SignatureCollection.this[int index].get -> PowerSharp.Security.DigitalSignature!
+PowerSharp.Security.SignatureCollection.Verify(PowerSharp.Security.VerificationOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Security.DigitalSignature!>!
+PowerSharp.Security.SignatureRequest
+PowerSharp.Security.SignatureRequest.<Clone>$() -> PowerSharp.Security.SignatureRequest!
+PowerSharp.Security.SignatureRequest.Algorithm.get -> PowerSharp.Security.SignatureAlgorithmChoice
+PowerSharp.Security.SignatureRequest.Algorithm.init -> void
+PowerSharp.Security.SignatureRequest.Certificate.get -> System.Security.Cryptography.X509Certificates.X509Certificate2!
+PowerSharp.Security.SignatureRequest.Certificate.init -> void
+PowerSharp.Security.SignatureRequest.Comments.get -> string?
+PowerSharp.Security.SignatureRequest.Comments.init -> void
+PowerSharp.Security.SignatureRequest.CommitmentType.get -> string?
+PowerSharp.Security.SignatureRequest.CommitmentType.init -> void
+PowerSharp.Security.SignatureRequest.Deconstruct(out System.Security.Cryptography.X509Certificates.X509Certificate2! Certificate) -> void
+PowerSharp.Security.SignatureRequest.Equals(PowerSharp.Security.SignatureRequest? other) -> bool
+PowerSharp.Security.SignatureRequest.Hash.get -> System.Security.Cryptography.HashAlgorithmName
+PowerSharp.Security.SignatureRequest.Hash.init -> void
+PowerSharp.Security.SignatureRequest.Level.get -> PowerSharp.Security.XadesLevel
+PowerSharp.Security.SignatureRequest.Level.init -> void
+PowerSharp.Security.SignatureRequest.SignatureRequest(System.Security.Cryptography.X509Certificates.X509Certificate2! Certificate) -> void
+PowerSharp.Security.SignatureRequest.SignerRole.get -> string?
+PowerSharp.Security.SignatureRequest.SignerRole.init -> void
+PowerSharp.Security.SignatureRequest.TimestampClient.get -> PowerSharp.Security.ITimestampClient?
+PowerSharp.Security.SignatureRequest.TimestampClient.init -> void
+static PowerSharp.Security.SignatureRequest.operator !=(PowerSharp.Security.SignatureRequest? left, PowerSharp.Security.SignatureRequest? right) -> bool
+static PowerSharp.Security.SignatureRequest.operator ==(PowerSharp.Security.SignatureRequest? left, PowerSharp.Security.SignatureRequest? right) -> bool

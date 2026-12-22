@@ -71,8 +71,8 @@ internal sealed record LocatedSignatures(PartName? OriginPart, IReadOnlyList<Loc
 }
 
 /// <summary>
-/// The limits that bound what the locator reads of the signature parts of a package (FR-SEC-230). The defaults are the ones of the specification;
-/// <c>SecurityLimits</c> takes them over when it exists.
+/// The limits that bound what the locator reads of the signature parts of a package (FR-SEC-230). The defaults are the ones of
+/// <see cref="SecurityLimits"/>.
 /// </summary>
 internal sealed record SignatureReadLimits
 {
@@ -91,13 +91,13 @@ internal sealed record SignatureReadLimits
     internal static SignatureReadLimits Default => s_default;
 
     /// <summary>Gets the most signature parts of one package that are loaded (64).</summary>
-    internal int MaxSignatures { get; init; } = 64;
+    internal int MaxSignatures { get; init; } = SecurityLimits.MaxSignaturesPerPackage;
 
     /// <summary>Gets the most bytes of one signature part that are read (16 MiB).</summary>
-    internal long MaxPartBytes { get; init; } = 16L * 1024 * 1024;
+    internal long MaxPartBytes { get; init; } = SecurityLimits.MaxSignaturePartBytes;
 
     /// <summary>Gets the most <c>Reference</c> elements of one signature part (100,000).</summary>
-    internal int MaxReferences { get; init; } = 100_000;
+    internal int MaxReferences { get; init; } = SecurityLimits.MaxReferencesPerSignature;
 }
 
 /// <summary>

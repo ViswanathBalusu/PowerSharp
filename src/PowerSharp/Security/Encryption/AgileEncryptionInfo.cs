@@ -129,11 +129,15 @@ internal sealed record AgilePasswordKeyEncryptor(
 /// <param name="KeyData">The <c>keyData</c> element: the parameters of the package encryption.</param>
 /// <param name="DataIntegrity">The <c>dataIntegrity</c> element, or <see langword="null"/> when the package has none (FR-SEC-028).</param>
 /// <param name="PasswordKeyEncryptor">The first password key encryptor, or <see langword="null"/> when the descriptor has none (FR-SEC-030).</param>
-/// <param name="CertificateKeyEncryptorCount">The number of certificate key encryptors; their content is not read (FR-SEC-030).</param>
+/// <param name="CertificateKeyEncryptorCount">The number of certificate key encryptors; see <see cref="CertificateKeyEncryptors"/> (FR-SEC-030).</param>
 /// <param name="IgnoredKeyEncryptorCount">The number of key encryptors that are neither the first password encryptor nor a certificate one (FR-SEC-031).</param>
 internal sealed record AgileEncryptionInfo(
     AgileCipherParameters KeyData,
     AgileDataIntegrity? DataIntegrity,
     AgilePasswordKeyEncryptor? PasswordKeyEncryptor,
     int CertificateKeyEncryptorCount,
-    int IgnoredKeyEncryptorCount);
+    int IgnoredKeyEncryptorCount)
+{
+    /// <summary>Gets the certificate key encryptors that could be read; a damaged one is counted but not listed (FR-SEC-030).</summary>
+    public ImmutableArray<AgileCertificateKeyEncryptor> CertificateKeyEncryptors { get; init; } = [];
+}

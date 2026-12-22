@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography.X509Certificates;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Blobs;
@@ -93,12 +95,20 @@ internal static class EncryptedContainerWriter
     /// <param name="output">A writable stream; it is written from its current position and not sought or closed.</param>
     /// <param name="scope">The operation scope.</param>
     /// <param name="random">The source of the random values.</param>
+    /// <param name="certificates">Certificates whose holders may open the package too (FR-SEC-030), or <see langword="null"/>.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="UnsupportedFormatException">An algorithm is not in the matrix of <see cref="AgileCipherFactory"/> (PS3207).</exception>
     /// <exception cref="CorruptDocumentException">The key size does not fit the cipher (PS3208), or the package changed its length (PS0553).</exception>
     /// <exception cref="ResourceLimitExceededException">The spin count or the size of the encrypted package exceeds a limit (PS0511).</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
-    internal static void WriteAgile(IBlobSource package, AgileEncryptionParameters parameters, ReadOnlySpan<char> password, Stream output, OperationScope scope, IRandomSource random)
+    internal static void WriteAgile(
+        IBlobSource package,
+        AgileEncryptionParameters parameters,
+        ReadOnlySpan<char> password,
+        Stream output,
+        OperationScope scope,
+        IRandomSource random,
+        IReadOnlyList<X509Certificate2>? certificates = null)
     {
         ArgumentNullException.ThrowIfNull(package);
         ArgumentNullException.ThrowIfNull(parameters);
@@ -107,6 +117,11 @@ internal static class EncryptedContainerWriter
         ArgumentNullException.ThrowIfNull(random);
 
         using var encryptor = AgileEncryptor.Create(parameters, password, random, scope);
+        foreach (X509Certificate2 certificate in certificates ?? [])
+        {
+            encryptor.AddCertificateKeyEncryptor(certificate);
+        }
+
         IBlobSource encryptedPackage = encryptor.CreatePackageSource(package, scope);
         AgileDataIntegrity integrity = encryptor.ComputeDataIntegrity(encryptedPackage, scope);
         byte[] encryptionInfo = AgileEncryptor.WriteEncryptionInfo(encryptor.Describe(integrity));

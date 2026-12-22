@@ -35,7 +35,7 @@ public sealed class DataIntegrityVerifierTests
     private static readonly byte[] s_key3Des192 = Convert.FromHexString("303132333435363738393a3b3c3d3e3f4041424344454647");
     private static readonly byte[] s_key3Des112 = Convert.FromHexString("303132333435363738393a3b3c3d3e3f");
     private static readonly byte[] s_block = BuildBlock();
-    private static readonly byte[] s_trailing = [1, 2, 3, 4, 5];
+    private static readonly byte[] s_trailing = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
     private sealed record Case(
         string Name,
@@ -56,7 +56,7 @@ public sealed class DataIntegrityVerifierTests
         new("sha1 aes192 cbc 4097", 4097, s_key192, EncryptionHashAlgorithm.Sha1, false, false, "947e1a60c54875b30abb1a23fe5555ced71e7e38ef71a3ef3faa0500cc0510dc", "3b995f5eaf732b24ca396d773251a5bf0131e1a422d18f17bbbcc2dc274b5368", "56c5ef77921ad0a827144993a1c24467555d0e00a3a45bb1745013a2648e88bd"),
         new("sha384 aes256 cfb 5000", 5000, s_key256, EncryptionHashAlgorithm.Sha384, true, false, "692e68a1898a97dd638ab90743b0441e1a64f8c7acd933a2320beeaf772a464b", "5aaf9d0c933dcb4957f640e09d35959afa31e739a60729d15b3f47b59c1b2cef27cdbb9fc7e30be57b0ee87e3630eacf", "52967a7877f1c22d0527b9ad0ce013c7b0c2815d942c5eaff50d8696a2582f1fce731af66bca5e35d32a3e7dae6eaef8"),
         new("sha256 aes256 cfb 20", 20, s_key256, EncryptionHashAlgorithm.Sha256, true, false, "2fad1a1c6fea368dfd8cd771f09fc7dd0083e33a6be71c20df793cb49449644d", "3cfe88e6c6220883848c471e901a1021a7f062985dfa121bd349689502570f19", "fe9b3d7687f3d4c1029e1ac8b3de524b07cc32a396fbaedf100d9457dc79a06c"),
-        new("sha1 aes192 cbc 4097 with 5 bytes after the segments", 4097, s_key192, EncryptionHashAlgorithm.Sha1, false, true, "dccd80160192fe9ffef0ae762532d7f5adf6104952c4b02d83ac94c6dc7c677b", "3b995f5eaf732b24ca396d773251a5bf0131e1a422d18f17bbbcc2dc274b5368", "c6ea023d6e2a9504ec7ec90b41a79d241fb56a976816d47c9916df78a064b61c"),
+        new("sha1 aes192 cbc 4097 with 16 bytes after the segments", 4097, s_key192, EncryptionHashAlgorithm.Sha1, false, true, "01b74edce4c0a06d359669da5332bf1ca34276bbdec6cbb387b204ed0e3a8125", "3b995f5eaf732b24ca396d773251a5bf0131e1a422d18f17bbbcc2dc274b5368", "06e90318f7bfb32d4e419fc62f0c3e2aac78a6c465319534294e43a954242507"),
         new("sha512 aes256 cbc 0", 0, s_key256, EncryptionHashAlgorithm.Sha512, false, false, "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc", "1bc4aa8b007ac21960cd99e5cf0ac55de1221acbfa8465d470f7bba692b4ddcfc94dd997a1f1a7e12d696c91f61967c6582523087b49790eb4d4be0665e47bdb", "37a58a2fe56eef341cea8efae395ba944c67dd1f68cb923443b1e7c707bc9222d23083053815770fbd8152f6a07010157d7effecfcb738e7e42ff5221a71d343"),
 
         // 3DES and 3DES_112 (8-byte blocks, 8-byte vectors, segments padded to 8 bytes), key byte i = 0x30 + i, from ref2.py of T32.01.06.

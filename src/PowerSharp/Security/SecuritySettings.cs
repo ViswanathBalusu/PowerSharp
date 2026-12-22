@@ -60,6 +60,9 @@ public sealed class SecuritySettings : ModelNode
     /// </summary>
     public SensitivityLabelCollection SensitivityLabels { get; }
 
+    /// <summary>Gets the digital signatures: those of the loaded document and the requests of the next save (spec 32 section 3.3).</summary>
+    public SignatureCollection Signatures { get; } = new();
+
     /// <summary>
     /// Gets or sets whether a PPT file keeps its document properties (title, author and the like) in the encrypted summary stream
     /// (FR-SEC-078, spec 32 open question 5, D-124). The default is <see langword="true"/>, as PowerPoint writes it. It applies only to the
