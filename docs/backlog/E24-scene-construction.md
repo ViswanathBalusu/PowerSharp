@@ -710,7 +710,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.09.02 — Notes page from the notes master
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.09.01, T24.08.02, T24.20.03
 - Spec: FR-SCN-280, FR-SCN-075, FR-SCN-326, SR-SCN-008, RR-SCN-009
@@ -720,7 +720,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.09.03 — Generated notes pages and notes header and footer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.09.02
 - Spec: FR-SCN-281, FR-SCN-282, SR-SCN-005, SR-SCN-008
@@ -730,7 +730,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.09.04 — Notes body layout and overflow clipping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.09.02, T24.03.06
 - Spec: FR-SCN-283
@@ -793,7 +793,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.10.04 — Comments area artifacts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.10.02, T24.10.03
 - Spec: FR-SCN-305
@@ -827,7 +827,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.11.02 — Handout grids for all kinds and orders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.11.01, T24.20.03
 - Spec: FR-SCN-321, FR-SCN-322
@@ -1463,7 +1463,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.03 — Page layouts in RenderPages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.20.02
 - Spec: FR-SCN-492
