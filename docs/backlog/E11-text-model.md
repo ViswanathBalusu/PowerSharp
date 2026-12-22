@@ -402,7 +402,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.05.05 — Field cache refresh at save
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.05.02, T11.02.07
 - Spec: FR-TXT-168

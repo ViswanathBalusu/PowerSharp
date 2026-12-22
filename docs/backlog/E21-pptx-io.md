@@ -520,7 +520,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.07.01 — Class selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T21.06.02
 - Spec: FR-PPTX-182
