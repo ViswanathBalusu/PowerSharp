@@ -93,10 +93,11 @@ public sealed class DeckViewContributors
     /// <summary>
     /// Gets the set with the contributors of the core chapters: the Outline fields of the deck, the sections and the slides (spec 38
     /// section 5.1, spec 07 section 12.1), then the Content fields of the slides, shapes, text bodies, paragraphs and comments, then the
-    /// area contributors of the models in the core assembly (tables, charts, SmartArt, pictures) as those models are added; the Layout,
-    /// Style and Full levels add theirs as they are implemented.
+    /// area contributors of the models in the core assembly (tables, charts, SmartArt, pictures) as those models are added, then the Layout
+    /// and Style fields; the Full level adds its own as they are implemented.
     /// </summary>
-    public static DeckViewContributors Default { get; } = new([.. OutlineContributor.All, .. ContentContributor.All, .. ContentContributor.Areas]);
+    public static DeckViewContributors Default { get; } =
+        new([.. OutlineContributor.All, .. ContentContributor.All, .. ContentContributor.Areas, .. LayoutContributor.All, .. StyleContributor.All]);
 
     /// <summary>Gets the registered contributors in registration order.</summary>
     public IReadOnlyList<IDeckViewContributor> Contributors { get; }

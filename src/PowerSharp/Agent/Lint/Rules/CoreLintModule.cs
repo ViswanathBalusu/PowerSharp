@@ -31,5 +31,6 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. TitleRules.All,
         .. ReadingOrderRule.All,
         .. ExternalLinkRules.All,
+        .. ContentRules.All,
     ];
 }

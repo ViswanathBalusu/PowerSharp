@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text.Json;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.RichText;
@@ -190,8 +191,33 @@ public sealed class ContentViewTests
 
         DeckView view = presentation.Describe(new DescribeOptions(detail));
 
-        // No contributor of a higher level exists yet, so the deck is the Content deck.
-        Assert.AreEqual(content, view.Deck.ToString());
+        // Higher levels only add fields.
+        using var lower = JsonDocument.Parse(content);
+        using var higher = JsonDocument.Parse(view.Deck.ToString());
+        AssertContains(lower.RootElement, higher.RootElement);
+    }
+
+    private static void AssertContains(JsonElement expected, JsonElement actual)
+    {
+        if (expected.ValueKind == JsonValueKind.Object)
+        {
+            foreach (JsonProperty member in expected.EnumerateObject())
+            {
+                AssertContains(member.Value, actual.GetProperty(member.Name));
+            }
+        }
+        else if (expected.ValueKind == JsonValueKind.Array)
+        {
+            Assert.AreEqual(expected.GetArrayLength(), actual.GetArrayLength());
+            for (int i = 0; i < expected.GetArrayLength(); i++)
+            {
+                AssertContains(expected[i], actual[i]);
+            }
+        }
+        else
+        {
+            Assert.AreEqual(expected.GetRawText(), actual.GetRawText());
+        }
     }
 
     [TestMethod]
@@ -444,7 +470,7 @@ public sealed class ContentViewTests
         Type[] types = [.. DeckViewContributors.Default.Contributors.Select(static contributor => contributor.NodeType)];
 
         CollectionAssert.AreEqual(
-            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment) },
+            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Paragraph) },
             types);
     }
 

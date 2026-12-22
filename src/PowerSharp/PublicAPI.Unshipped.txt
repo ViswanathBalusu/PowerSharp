@@ -13393,3 +13393,92 @@ PowerSharp.SmartArt.Constraint.PointType.init -> void
 PowerSharp.SmartArt.Iteration.PointType.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ElementTypeFilter>!
 PowerSharp.SmartArt.Rule.PointType.get -> PowerSharp.SmartArt.ElementTypeFilter
 PowerSharp.SmartArt.Rule.PointType.init -> void
+PowerSharp.BrandKit
+PowerSharp.BrandKit.<Clone>$() -> PowerSharp.BrandKit!
+PowerSharp.BrandKit.AllowedFonts.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.BrandKit.AllowedFonts.init -> void
+PowerSharp.BrandKit.BrandKit(System.Collections.Generic.IReadOnlyList<string!>! AllowedFonts, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorSpec!>! Palette, PowerSharp.Primitives.Length MinFontSize, PowerSharp.Primitives.Length GridSpacing, System.Collections.Generic.IReadOnlyList<PowerSharp.LogoRule!>! Logos, System.Collections.Generic.IReadOnlyList<PowerSharp.TitleRule!>! Titles) -> void
+PowerSharp.BrandKit.ColorTolerance.get -> double
+PowerSharp.BrandKit.ColorTolerance.init -> void
+PowerSharp.BrandKit.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! AllowedFonts, out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorSpec!>! Palette, out PowerSharp.Primitives.Length MinFontSize, out PowerSharp.Primitives.Length GridSpacing, out System.Collections.Generic.IReadOnlyList<PowerSharp.LogoRule!>! Logos, out System.Collections.Generic.IReadOnlyList<PowerSharp.TitleRule!>! Titles) -> void
+PowerSharp.BrandKit.Equals(PowerSharp.BrandKit? other) -> bool
+PowerSharp.BrandKit.GridSpacing.get -> PowerSharp.Primitives.Length
+PowerSharp.BrandKit.GridSpacing.init -> void
+PowerSharp.BrandKit.Logos.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.LogoRule!>!
+PowerSharp.BrandKit.Logos.init -> void
+PowerSharp.BrandKit.MinFontSize.get -> PowerSharp.Primitives.Length
+PowerSharp.BrandKit.MinFontSize.init -> void
+PowerSharp.BrandKit.Palette.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorSpec!>!
+PowerSharp.BrandKit.Palette.init -> void
+PowerSharp.BrandKit.SnapTolerance.get -> PowerSharp.Primitives.Length
+PowerSharp.BrandKit.SnapTolerance.init -> void
+PowerSharp.BrandKit.Titles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.TitleRule!>!
+PowerSharp.BrandKit.Titles.init -> void
+PowerSharp.LogoPlacement
+PowerSharp.LogoPlacement.<Clone>$() -> PowerSharp.LogoPlacement!
+PowerSharp.LogoPlacement.Area.get -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.LogoPlacement.Deconstruct(out string? LayoutName, out PowerSharp.Primitives.Geometry.Rect2D Area, out PowerSharp.Primitives.Geometry.Size2D MinSize, out PowerSharp.Primitives.Geometry.Size2D MaxSize) -> void
+PowerSharp.LogoPlacement.Equals(PowerSharp.LogoPlacement? other) -> bool
+PowerSharp.LogoPlacement.LayoutName.get -> string?
+PowerSharp.LogoPlacement.LogoPlacement(string? LayoutName, PowerSharp.Primitives.Geometry.Rect2D Area, PowerSharp.Primitives.Geometry.Size2D MinSize, PowerSharp.Primitives.Geometry.Size2D MaxSize) -> void
+PowerSharp.LogoPlacement.MaxSize.get -> PowerSharp.Primitives.Geometry.Size2D
+PowerSharp.LogoPlacement.MinSize.get -> PowerSharp.Primitives.Geometry.Size2D
+PowerSharp.LogoRule
+PowerSharp.LogoRule.<Clone>$() -> PowerSharp.LogoRule!
+PowerSharp.LogoRule.Deconstruct(out string! ImageSha256, out System.Collections.Generic.IReadOnlyList<PowerSharp.LogoPlacement!>! Placements) -> void
+PowerSharp.LogoRule.Equals(PowerSharp.LogoRule? other) -> bool
+PowerSharp.LogoRule.ImageSha256.get -> string!
+PowerSharp.LogoRule.IsRequired.get -> bool
+PowerSharp.LogoRule.IsRequired.init -> void
+PowerSharp.LogoRule.LogoRule(string! ImageSha256, System.Collections.Generic.IReadOnlyList<PowerSharp.LogoPlacement!>! Placements) -> void
+PowerSharp.LogoRule.Placements.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.LogoPlacement!>!
+PowerSharp.PresentationFonts.GetUsedFonts() -> System.Collections.Generic.IReadOnlyList<PowerSharp.UsedFont!>!
+PowerSharp.TitleRule
+PowerSharp.TitleRule.<Clone>$() -> PowerSharp.TitleRule!
+PowerSharp.TitleRule.Bounds.get -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.TitleRule.Deconstruct(out string! LayoutName, out PowerSharp.Primitives.Geometry.Rect2D Bounds) -> void
+PowerSharp.TitleRule.Equals(PowerSharp.TitleRule? other) -> bool
+PowerSharp.TitleRule.LayoutName.get -> string!
+PowerSharp.TitleRule.TitleRule(string! LayoutName, PowerSharp.Primitives.Geometry.Rect2D Bounds) -> void
+PowerSharp.TitleRule.Tolerance.get -> PowerSharp.Primitives.Length
+PowerSharp.TitleRule.Tolerance.init -> void
+PowerSharp.UsedFont
+PowerSharp.UsedFont.<Clone>$() -> PowerSharp.UsedFont!
+PowerSharp.UsedFont.CharacterCount.get -> int
+PowerSharp.UsedFont.CharacterCount.init -> void
+PowerSharp.UsedFont.Deconstruct(out string! Typeface, out PowerSharp.Primitives.Unicode.FontSlot Slot, out int CharacterCount, out System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>! Refs) -> void
+PowerSharp.UsedFont.Equals(PowerSharp.UsedFont? other) -> bool
+PowerSharp.UsedFont.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.UsedFont.Refs.init -> void
+PowerSharp.UsedFont.Slot.get -> PowerSharp.Primitives.Unicode.FontSlot
+PowerSharp.UsedFont.Slot.init -> void
+PowerSharp.UsedFont.Typeface.get -> string!
+PowerSharp.UsedFont.Typeface.init -> void
+PowerSharp.UsedFont.UsedFont(string! Typeface, PowerSharp.Primitives.Unicode.FontSlot Slot, int CharacterCount, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>! Refs) -> void
+const PowerSharp.BrandKit.DefaultColorTolerance = 3 -> double
+const PowerSharp.BrandKit.DefaultToleranceEmu = 25400 -> long
+override PowerSharp.BrandKit.Equals(object? obj) -> bool
+override PowerSharp.BrandKit.GetHashCode() -> int
+override PowerSharp.BrandKit.ToString() -> string!
+override PowerSharp.LogoPlacement.Equals(object? obj) -> bool
+override PowerSharp.LogoPlacement.GetHashCode() -> int
+override PowerSharp.LogoPlacement.ToString() -> string!
+override PowerSharp.LogoRule.Equals(object? obj) -> bool
+override PowerSharp.LogoRule.GetHashCode() -> int
+override PowerSharp.LogoRule.ToString() -> string!
+override PowerSharp.TitleRule.Equals(object? obj) -> bool
+override PowerSharp.TitleRule.GetHashCode() -> int
+override PowerSharp.TitleRule.ToString() -> string!
+override PowerSharp.UsedFont.Equals(object? obj) -> bool
+override PowerSharp.UsedFont.GetHashCode() -> int
+override PowerSharp.UsedFont.ToString() -> string!
+static PowerSharp.BrandKit.operator !=(PowerSharp.BrandKit? left, PowerSharp.BrandKit? right) -> bool
+static PowerSharp.BrandKit.operator ==(PowerSharp.BrandKit? left, PowerSharp.BrandKit? right) -> bool
+static PowerSharp.LogoPlacement.operator !=(PowerSharp.LogoPlacement? left, PowerSharp.LogoPlacement? right) -> bool
+static PowerSharp.LogoPlacement.operator ==(PowerSharp.LogoPlacement? left, PowerSharp.LogoPlacement? right) -> bool
+static PowerSharp.LogoRule.operator !=(PowerSharp.LogoRule? left, PowerSharp.LogoRule? right) -> bool
+static PowerSharp.LogoRule.operator ==(PowerSharp.LogoRule? left, PowerSharp.LogoRule? right) -> bool
+static PowerSharp.TitleRule.operator !=(PowerSharp.TitleRule? left, PowerSharp.TitleRule? right) -> bool
+static PowerSharp.TitleRule.operator ==(PowerSharp.TitleRule? left, PowerSharp.TitleRule? right) -> bool
+static PowerSharp.UsedFont.operator !=(PowerSharp.UsedFont? left, PowerSharp.UsedFont? right) -> bool
+static PowerSharp.UsedFont.operator ==(PowerSharp.UsedFont? left, PowerSharp.UsedFont? right) -> bool

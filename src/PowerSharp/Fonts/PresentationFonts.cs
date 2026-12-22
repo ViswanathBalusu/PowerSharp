@@ -20,7 +20,7 @@ public enum FontEmbeddingScope
 /// The fonts of a presentation, <see cref="Presentation.Fonts"/> (spec 12 section 3.5): the embedded fonts and the embedding settings of the document. It holds data only; no
 /// font file is parsed beyond the header that tells its container format.
 /// </summary>
-public sealed class PresentationFonts
+public sealed partial class PresentationFonts
 {
     private readonly Presentation _presentation;
     private readonly List<EmbeddedFont> _embedded = [];
@@ -57,11 +57,21 @@ public sealed class PresentationFonts
         }
     }
 
+    /// <summary>Gets whether the embedded fonts are those that were read, so that a save writes the list of the source as it is.</summary>
+    internal bool IsAsRead { get; private set; } = true;
+
     // The reader of the embedded font list adds the entries in document order while it builds the model.
-    internal void AttachEmbeddedFont(EmbeddedFont font)
+    internal void LoadEmbeddedFont(EmbeddedFont font)
     {
         ArgumentNullException.ThrowIfNull(font);
         _embedded.Add(font);
+    }
+
+    // Adds an entry that the source does not have; the list is then written from the model.
+    internal void AttachEmbeddedFont(EmbeddedFont font)
+    {
+        LoadEmbeddedFont(font);
+        IsAsRead = false;
     }
 }
 
