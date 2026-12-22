@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Primitives.Geometry;
@@ -17,6 +18,7 @@ public sealed partial class FontFace
     private VariationSpace? _variations;
     private int _variationsLoaded;
     private VariationTables? _variationTables;
+    private ConcurrentDictionary<InstanceGlyph, GlyphMetrics>? _instanceMetrics;
 
     /// <summary>Gets the variation axes of the <c>fvar</c> table; empty for a static face and for a face whose <c>fvar</c> table is unusable (PS1202).</summary>
     public IReadOnlyList<VariationAxis> Axes => Variations?.Axes ?? [];
@@ -208,6 +210,25 @@ public sealed partial class FontFace
         return metrics.Bounds == default ? null : (int)MathF.Ceiling(metrics.Bounds.Bottom);
     }
 
+    // Metrics are kept per (instance, glyph) (FR-LYT-333); a face that fills the cache starts it again.
+    private GlyphMetrics GetCachedVariedMetrics(ushort glyphId, in VariationCoordinates coordinates, bool vertical, VariationTables tables)
+    {
+        ConcurrentDictionary<InstanceGlyph, GlyphMetrics> cache = LazyInitializer.EnsureInitialized(ref _instanceMetrics);
+        var key = new InstanceGlyph(coordinates, glyphId, vertical);
+        if (!cache.TryGetValue(key, out GlyphMetrics metrics))
+        {
+            metrics = GetVariedGlyphMetrics(glyphId, coordinates, vertical, tables);
+            if (cache.Count >= MaxInstanceMetrics)
+            {
+                cache.Clear();
+            }
+
+            cache[key] = metrics;
+        }
+
+        return metrics;
+    }
+
     // The metrics of a glyph at an instance other than the default (FR-LYT-332): HVAR or VVAR deltas, else the gvar phantom points.
     private GlyphMetrics GetVariedGlyphMetrics(ushort glyphId, in VariationCoordinates coordinates, bool vertical, VariationTables tables)
     {
@@ -315,6 +336,10 @@ public sealed partial class FontFace
 
         return new GlyphMetrics(ItemVariationInstance.Round(advance), ItemVariationInstance.Round(topBearing), ItemVariationInstance.Round(originY), bounds, true);
     }
+
+    private const int MaxInstanceMetrics = 65536;
+
+    private readonly record struct InstanceGlyph(VariationCoordinates Coordinates, ushort GlyphId, bool Vertical);
 
     /// <summary>The variation tables of a variable face and the item variation deltas of the instance last asked for, per store.</summary>
     internal sealed class VariationTables

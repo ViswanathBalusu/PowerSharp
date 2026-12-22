@@ -104,12 +104,13 @@ public readonly record struct FeatureSettings
     /// <param name="emSize">The em size in points, for the kerning threshold.</param>
     /// <param name="shaperFeatures">The features of the script shaper, or <see langword="null"/>.</param>
     /// <returns>The plan.</returns>
-    internal FeaturePlan CreatePlan(FontFace face, ScriptTag script, LanguageSystemTag language, TextDirection direction, bool vertical, float emSize, Action<FeaturePlanBuilder>? shaperFeatures = null)
+    /// <param name="coordinates">The variation instance, which chooses the feature variations.</param>
+    internal FeaturePlan CreatePlan(FontFace face, ScriptTag script, LanguageSystemTag language, TextDirection direction, bool vertical, float emSize, Action<FeaturePlanBuilder>? shaperFeatures = null, in VariationCoordinates coordinates = default)
     {
         var builder = new FeaturePlanBuilder();
-        FeaturePlan.AddDefaultFeatures(builder, direction, vertical, shaperFeatures);
+        FeaturePlan.AddDefaultFeatures(builder, direction, vertical, shaperFeatures, FeaturePlan.HasRequiredVariations(face));
         Apply(builder, emSize);
-        return builder.Build(face, script, language);
+        return builder.Build(face, script, language, coordinates);
     }
 
     /// <summary>Applies the settings to a builder that already has the default features: switches features off and small caps on.</summary>

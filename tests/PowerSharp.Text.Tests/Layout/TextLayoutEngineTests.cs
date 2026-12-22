@@ -236,7 +236,7 @@ public sealed class TextLayoutEngineTests
         Assert.HasCount(1, hashes.Distinct().ToList());
 
         // The same on every system. It changes only when a rule of layout changes.
-        Assert.AreEqual("E4F6E1C58D7BBA1437B4D2B4C3F93020E54B68232107A047AB640A6A89EDF5A6", hashes[0]);
+        Assert.AreEqual("8BB32BADD94564B6B3FFC93257354FA2D6D6883A0A372FC9CE32B400D493142A", hashes[0]);
     }
 
     [TestMethod]

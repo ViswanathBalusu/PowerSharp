@@ -8,9 +8,8 @@ using PowerSharp.Text.Unicode;
 namespace PowerSharp.Text.Tests.Unicode.Segmentation;
 
 /// <summary>
-/// UAX #29 grapheme clusters and words and UTS #51 emoji sequences (T12.03.07, FR-LYT-109, FR-LYT-111): every line of the
-/// committed <c>GraphemeBreakTest.txt</c> and <c>WordBreakTest.txt</c> and every sequence of <c>emoji-test.txt</c> and
-/// <c>emoji-zwj-sequences.txt</c> of eng/unicode/17.0.0, plus cases for the rules the files cover thinly and for malformed text.
+/// UAX #29 grapheme clusters and words and UTS #51 emoji sequences (T12.03.07, FR-LYT-109, FR-LYT-111): every sequence of
+/// <c>emoji-zwj-sequences.txt</c>, and cases for malformed text and the rules that the conformance files, which <see cref="ConformanceRunner"/> runs, cover thinly.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -18,76 +17,6 @@ namespace PowerSharp.Text.Tests.Unicode.Segmentation;
 [Requirement("FR-LYT-111")]
 public sealed class SegmentationConformanceTests
 {
-    private const string UcdDirectory = "17.0.0";
-    private const int GraphemeBreakTestLines = 766;
-    private const int WordBreakTestLines = 1944;
-
-    [TestMethod]
-    public void GraphemeBreakTest_PassesEveryLine()
-    {
-        int passed = RunBreakTest("GraphemeBreakTest.txt", GraphemeBoundaries);
-        Assert.AreEqual(GraphemeBreakTestLines, passed);
-    }
-
-    [TestMethod]
-    public void WordBreakTest_PassesEveryLine()
-    {
-        int passed = RunBreakTest("WordBreakTest.txt", WordBoundaries);
-        Assert.AreEqual(WordBreakTestLines, passed);
-    }
-
-    [TestMethod]
-    public void EmojiTest_EveryFullyQualifiedAndComponentSequenceIsOneClusterAndOneEmojiSegment()
-    {
-        var kinds = new SortedDictionary<EmojiSequenceKind, int>();
-        int count = 0;
-        foreach ((string text, string status, string line) in ReadEmojiTest())
-        {
-            if (status is not ("fully-qualified" or "component"))
-            {
-                continue;
-            }
-
-            Assert.AreEqual(1, CountClusters(text), $"clusters of {line}");
-            EmojiSequenceEnumerator segments = new(text);
-            Assert.IsTrue(segments.MoveNext(), line);
-            Assert.AreEqual(0, segments.Start, line);
-            Assert.AreEqual(text.Length, segments.Length, line);
-            Assert.AreNotEqual(EmojiSequenceKind.None, segments.Kind, line);
-            Assert.AreEqual(EmojiPresentation.Emoji, segments.Presentation, line);
-            Assert.IsFalse(segments.MoveNext(), line);
-            kinds[segments.Kind] = kinds.GetValueOrDefault(segments.Kind) + 1;
-            count++;
-        }
-
-        Assert.IsGreaterThan(3500, count);
-        foreach (EmojiSequenceKind kind in Enum.GetValues<EmojiSequenceKind>().Where(k => k != EmojiSequenceKind.None))
-        {
-            Assert.IsTrue(kinds.ContainsKey(kind), $"no sequence of kind {kind}");
-        }
-    }
-
-    [TestMethod]
-    public void EmojiTest_MinimallyQualifiedAndUnqualifiedSequencesAreOneEmojiSegment()
-    {
-        int count = 0;
-        foreach ((string text, string status, string line) in ReadEmojiTest())
-        {
-            if (status is not ("minimally-qualified" or "unqualified"))
-            {
-                continue;
-            }
-
-            EmojiSequenceEnumerator segments = new(text);
-            Assert.IsTrue(segments.MoveNext(), line);
-            Assert.AreEqual(text.Length, segments.Length, line);
-            Assert.AreNotEqual(EmojiSequenceKind.None, segments.Kind, line);
-            count++;
-        }
-
-        Assert.IsGreaterThan(1000, count);
-    }
-
     [TestMethod]
     public void EmojiZwjSequences_EveryListedSequenceIsOneZwjSegment()
     {
@@ -348,90 +277,5 @@ public sealed class SegmentationConformanceTests
     private static string Escape(string text)
     {
         return string.Concat(text.Select(c => string.Create(CultureInfo.InvariantCulture, $"\\u{(int)c:X4}")));
-    }
-
-    /// <summary>Runs every line of a UAX #29 break test file: the lines list code points with the boundaries (U+00F7) and non-boundaries (U+00D7) between them.</summary>
-    private static int RunBreakTest(string fileName, Func<string, List<int>> boundaries)
-    {
-        int passed = 0;
-        List<string> failures = [];
-        foreach (string rawLine in File.ReadLines(Path.Combine(UcdFile(fileName))))
-        {
-            string line = rawLine;
-            int comment = line.IndexOf('#', StringComparison.Ordinal);
-            if (comment >= 0)
-            {
-                line = line[..comment];
-            }
-
-            if (string.IsNullOrWhiteSpace(line))
-            {
-                continue;
-            }
-
-            StringBuilder text = new();
-            List<int> expected = [];
-            foreach (string token in line.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries))
-            {
-                switch (token)
-                {
-                    case "\u00F7":
-                        expected.Add(text.Length);
-                        break;
-                    case "\u00D7":
-                        break;
-                    default:
-                        text.Append(char.ConvertFromUtf32(int.Parse(token, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture)));
-                        break;
-                }
-            }
-
-            List<int> actual = boundaries(text.ToString());
-            if (expected.SequenceEqual(actual))
-            {
-                passed++;
-            }
-            else if (failures.Count < 10)
-            {
-                failures.Add($"{rawLine.Trim()} => actual [{Join(actual)}], expected [{Join(expected)}]");
-            }
-        }
-
-        Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures));
-        return passed;
-    }
-
-    /// <summary>Reads the sequences of emoji-test.txt: the text, the status and the source line.</summary>
-    private static IEnumerable<(string Text, string Status, string Line)> ReadEmojiTest()
-    {
-        foreach (string line in File.ReadLines(UcdFile("emoji-test.txt")))
-        {
-            if (line.Length == 0 || line[0] == '#')
-            {
-                continue;
-            }
-
-            int comment = line.IndexOf('#', StringComparison.Ordinal);
-            string[] fields = (comment >= 0 ? line[..comment] : line).Split(';');
-            string text = string.Concat(fields[0].Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(
-                t => char.ConvertFromUtf32(int.Parse(t, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture))));
-            yield return (text, fields[1].Trim(), line.Trim());
-        }
-    }
-
-    private static string UcdFile(string name)
-    {
-        return Path.Combine(RepositoryRoot(), "eng", "unicode", UcdDirectory, name);
-    }
-
-    private static string RepositoryRoot()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "PowerSharp.slnx")))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName ?? throw new InvalidOperationException("PowerSharp.slnx was not found above " + AppContext.BaseDirectory);
     }
 }

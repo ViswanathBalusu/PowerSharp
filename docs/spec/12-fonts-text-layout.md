@@ -284,11 +284,19 @@ public sealed class TextLayout
     public IReadOnlyList<PositionedDecoration> Decorations { get; }
     public IReadOnlyList<PositionedBullet> Bullets { get; }
     public RectangleF ContentBounds { get; }
-    public Matrix3x2 FrameTransform { get; }                    // vertical modes, rotation, upright
-    public OverflowInfo Overflow { get; }                       // fits, overflow in points, first hidden offset
+    public Matrix3x2 FrameTransform { get; }                    // frame to points from the top left corner of the text rectangle: insets, vertical modes, rotation, upright
+    public OverflowInfo Overflow { get; }                       // fits, excess in points, hidden lines, clip rectangle
     public AutofitResult? Autofit { get; }                      // chosen font scale and line-spacing reduction or shape size
     public TextHitTestResult HitTest(PointF point);
     public IReadOnlyList<RectangleF> GetRangeRectangles(int paragraph, int start, int length);
+}
+public sealed record LayoutColumn(int FirstLine, int LineCount, RectangleF Bounds);
+public sealed record OverflowInfo(bool Fits, float ExcessHeightPt, float ExcessWidthPt, int HiddenLineCount, int FirstHiddenParagraph, int FirstHiddenOffset, RectangleF? ClipRectangle);
+public sealed record AutofitResult(LayoutAutofitKind Kind, float FontScale, float LineSpacingReduction)
+{
+    public float? RequiredWidthPt { get; init; }                // shape autofit: text rectangle with insets; null when the side does not follow the text
+    public float? RequiredHeightPt { get; init; }
+    public PointF FixedPoint { get; init; }                     // the point of the shape that stays, as fractions of its size
 }
 public static class TextLayoutEngine
 {
@@ -517,19 +525,19 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-241 | Vertical anchoring MUST place the text block at the top, middle or bottom of the area; `just` and `dist` in horizontal text MUST behave as section 6.12.1 says. | P0 | M2 | V |
 | FR-LYT-242 | `anchorCtr` MUST center the block of lines horizontally as a unit (by its widest line) while lines keep their own alignment. | P1 | M2 | V |
 | FR-LYT-243 | Vertical overflow MUST follow section 6.12.2: `overflow` lets text extend past the area away from the anchor (down for top, up for bottom, both ways for middle), `clip` clips to the text rectangle, `ellipsis` truncates after the last fully visible line and ends it with U+2026. | P0 | M2 | V |
-| FR-LYT-244 | Horizontal overflow for `wrap="none"` MUST extend lines past the area (keeping their alignment point), or clip them with `horzOverflow="clip"`. | P1 | M2 | V |
-| FR-LYT-245 | Columns MUST divide the area into `numCol` columns separated by `spcCol`, filled one after another from the start column (`rtlCol` reverses the order), with the last column overflowing. | P0 | M2 | V |
+| FR-LYT-244 | Horizontal overflow for `wrap="none"` MUST extend lines past the area (keeping their alignment point); `horzOverflow="clip"` MUST clip what is outside the text rectangle, with and without wrapping. | P1 | M2 | V |
+| FR-LYT-245 | Columns MUST divide the area into `numCol` columns separated by `spcCol`, filled one after another from the start column (`rtlCol` reverses the order); text that does not fit is balanced or cut as section 6.12.3 says. | P0 | M2 | V |
 | FR-LYT-246 | Vertical text MUST support `vert`, `vert270`, `eaVert`, `mongolianVert`, `wordArtVert` and `wordArtVertRtl` per section 6.12.4, laid out in a rotated frame returned as `FrameTransform`. | P0 | M2 | V |
 | FR-LYT-247 | Body rotation (`rot`) MUST rotate the text frame about the text rectangle's center; `upright` MUST cancel the shape's rotation for the text frame (section 6.12.5). | P1 | M2 | V |
-| FR-LYT-248 | Layout MUST report overflow (fits, overflow in points, number of hidden lines, the first hidden offset) for lint and DeckView. | P0 | M2 | U |
+| FR-LYT-248 | Layout MUST report overflow (fits, excess height and width in points, number of hidden lines, the paragraph and offset of the first hidden character) for lint and DeckView. | P0 | M2 | U |
 
 ### 4.9 Autofit
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-LYT-260 | For `normAutofit`, rendering MUST apply the declared `fontScale` to every run size, bullet point size and the scaled spacing of section 6.13.2, and subtract `lnSpcReduction` from percentage line spacing. | P0 | M2 | V |
+| FR-LYT-260 | For `normAutofit`, rendering MUST apply the declared `fontScale` to every run size and bullet size and subtract `lnSpcReduction` from percentage line spacing as section 6.13.2 says; everything given in points stays. | P0 | M2 | V |
 | FR-LYT-261 | When a body is layout-dirty ([11] FR-TXT-014) and `RecomputeDirtyAutofit` is set, rendering MUST compute the fit of section 6.13.1 for display without changing the model. | P0 | M2 | U, V |
-| FR-LYT-262 | The normal-autofit search MUST walk the step table of section 6.13.1 and choose the first (font scale, line-spacing reduction) at which the text fits, reproducing the values PowerPoint stores. | P0 | M2 | U, V |
+| FR-LYT-262 | The normal-autofit search MUST walk the step table of section 6.13.1 and choose the first (font scale, line-spacing reduction) at which the text fits. The table is meant to reproduce the values PowerPoint stores; that is not yet measured. | P0 | M2 | U, V |
 | FR-LYT-263 | Scaled font sizes MUST be rounded as the calibration constant `AutofitSizeRounding` says (section 6.21). | P0 | M2 | U |
 | FR-LYT-264 | For `spAutoFit`, the fit service MUST compute the shape height that fits the text plus insets (and the width when `wrap="none"`), keeping the anchor edge fixed and the rotation centre consistent (section 6.13.3). | P0 | M2 | U, V |
 | FR-LYT-265 | `ITextFitService` (in `RenderingLayoutServices.Default`) MUST, at save, recompute and write `fontScale`/`lnSpcReduction` or shape extents for layout-dirty bodies with autofit, or for all autofit bodies when `SaveOptions.Layout.RecomputeAutofit` is `Always`, and leave other bodies untouched. | P0 | M2 | U, R |
@@ -629,7 +637,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-410 | Parsed face data MUST be cached with an LRU bound by bytes (`Font.FaceCacheBytes`, default 64 MiB). | P0 | M2 | B |
 | FR-LYT-411 | Glyph outlines MUST be cached per (face, instance, glyph) with an LRU bound (`Font.OutlineCacheBytes`, default 32 MiB), shared by rasterizers and exporters. | P0 | M2 | B |
 | FR-LYT-412 | Shaping results MUST be cached per (text, face, instance, script, language, direction, features) with an LRU bound (`Shaping.CacheEntries`, default 16,384). | P0 | M2 | B |
-| FR-LYT-413 | Text layouts MUST be cached per (text body version, effective-style hash, text-rectangle size, provider version, options hash). | P0 | M2 | B |
+| FR-LYT-413 | Text layouts MUST be cached per (layout content, which is the text and its effective styles, text-rectangle size, provider version, options hash). | P0 | M2 | B |
 | FR-LYT-414 | Caches MUST be thread-safe, bounded, cleared by `ClearCaches()`, and report hits and misses through `Meter("PowerSharp")`. | P0 | M2 | U |
 
 ### 4.17 Interface rules
@@ -884,12 +892,12 @@ When GPOS leaves a mark unpositioned, marks with canonical combining class 230 (
 
 #### 6.11.2 Line metrics
 
-The size of a line is H₁ = 1.2 × the largest font size on it (after autofit scaling; superscript, subscript and small capitals count with their full size), whatever the fonts are. The ascent *A* and descent *D* of a face are the `OS/2` typographic ascender plus line gap and the typographic descender when `USE_TYPO_METRICS` is set, else `usWinAscent` and `usWinDescent`, else those of `hhea`. For each segment of size *s* they are scaled to share the single line: *A*′ = 1.2 · *s* · *A* / (*A* + *D*) and *D*′ = 1.2 · *s* · *D* / (*A* + *D*). With several segments the maxima of *A*′ and *D*′ are scaled again so that they sum to H₁. Measured in PowerPoint 16.0 build 20625 (T12.05.06).
+The size of a line is H₁ = 1.2 × the largest font size on it (after autofit scaling; superscript and subscript count with 2/3 of it, `SuperSubScale`, whatever the shift is, small capitals with the full size), whatever the fonts are. The ascent *A* and descent *D* of a face are the `OS/2` typographic ascender plus line gap and the typographic descender when `USE_TYPO_METRICS` is set, else `usWinAscent` and `usWinDescent`, else those of `hhea`. For each segment of size *s* they are scaled to share the single line: *A*′ = 1.2 · *s* · *A* / (*A* + *D*) and *D*′ = 1.2 · *s* · *D* / (*A* + *D*). With several segments the maxima of *A*′ and *D*′ are scaled again so that they sum to H₁. Measured in PowerPoint 16.0 build 20625 (T12.05.06).
 
 - The line box height is *p* × H₁ for percentage spacing *p* (after `lnSpcReduction`) and *q* for point spacing *q*.
 - The baseline lies at 0.75 × box − max(0, *D*′ − 0.25 × H₁) below the box top. When the box is at most H₁, or 0.25 × box < *D*′, it is at least box − *D*′ below it.
 - The text ends at the last baseline + *D*′: extra spacing below the last baseline does not count for the content height.
-- A line break, or a paragraph mark with properties of its own (`a:endParaRPr`), adds the proportions of its font at the size of the text before it. On a line without text its own size counts.
+- A line break, or a paragraph mark with properties of its own (`a:endParaRPr`), adds the proportions of its font at the size of the text before it (the size before the reduction of superscript and subscript, and reduced only when the mark itself is superscript or subscript). On a line without text its own size counts.
 - `LayoutCompatibility.Typographic` uses H₁ = max *A* + max *D* of the fonts instead.
 - Line boxes stack without gaps inside a paragraph.
 
@@ -935,15 +943,23 @@ With `fontAlgn` `auto` or `base`, segments share the roman baseline. With `t`, t
 
 #### 6.12.1 Anchoring
 
-With content height H꜀ (line boxes plus paragraph spacing) and area height Hₐ: top places the block at the area top; middle at (Hₐ − H꜀) / 2; bottom at Hₐ − H꜀; negative values mean overflow above. For horizontal text, `just` and `dist` anchoring are treated as top (calibration `AnchorJustDist`). `anchorCtr` shifts the block horizontally so the widest line is centred.
+The area is the text rectangle without the insets; insets that leave nothing give an area without extent in the middle between them. With content height H꜀ (line boxes plus paragraph spacing) and area height Hₐ: top places the block at the area top; middle at (Hₐ − H꜀) / 2; bottom at Hₐ − H꜀; negative values mean overflow above. `just` and `dist` anchor at the bottom (calibration `AnchorJustDist`). With `anchorCtr` the lines are aligned in a column as wide as the widest line with the margins of its paragraph, without the white space at its end, and this column is centred in the area; it can reach out on both sides. Justified lines fill the area. `anchorCtr` has no effect with several columns. Measured in PowerPoint 16.0 build 20625 (T12.09.01).
 
 #### 6.12.2 Overflow
 
-`overflow` keeps all lines; `clip` clips glyphs, decorations and bullets to the text rectangle (calibration `ClipRectangle`: the rectangle before insets); `ellipsis` drops lines after the last line whose box fits, then replaces the end of that line with U+2026 shaped in the line's last style, removing clusters until it fits. `horzOverflow="clip"` clips horizontally to the text rectangle for `wrap="none"`.
+Measured in PowerPoint 16.0 build 20625 (T12.09.02):
+
+- `overflow` keeps all lines.
+- `clip` and `ellipsis` drop the first line whose text ends below the area, and all lines after it. The first line of the body always stays. The rest is anchored with its own height, in which the space after the last visible line counts. What still reaches out is clipped to the text rectangle before the insets (calibration `ClipRectangle`), across the lines only.
+- `ellipsis` puts U+2026 behind the last visible line, in the style of the first hidden text and without the white space before it. When it does not fit, the line is cut at its last break opportunity that leaves room, else between two grapheme clusters; when not even one cluster and the ellipsis fit, there is none. The line keeps its alignment but is not justified. An empty last line shows the ellipsis alone. The style of an empty hidden paragraph is that of its paragraph mark (assumed).
+- `horzOverflow="clip"` clips to the text rectangle before the insets along the lines, with and without wrapping.
+- In vertical text "across" and "along" are the axes of the frame.
 
 #### 6.12.3 Columns
 
-Column width = (area width − (`numCol` − 1) × `spcCol`) / `numCol`. Lines fill the first column top to bottom, then the next; a paragraph continues across columns; the last column holds the remaining lines and may overflow. `rtlCol` orders columns from right to left. Anchoring applies to the first column's content height when every column is full, else to the tallest column (calibration `ColumnAnchoring`).
+Column width = (area width − (`numCol` − 1) × `spcCol`) / `numCol`; when that is negative, columns have no width and are spread over the area. Lines fill the first column top to bottom, then the next; a paragraph continues across columns. A column starts without the space before its first line, and the space after its last line does not count for its height. `rtlCol` orders columns from right to left. Lines always wrap, also with `wrap="none"`. The tallest column is anchored and the others start at the same height (calibration `ColumnAnchoring`).
+
+When the lines do not fit, the columns are as high as they have to be for all lines to have a place, which balances them; every column then overflows alike. With `clip` and `ellipsis` nothing is balanced: the columns are filled to the height of the area and the other lines are hidden. Measured in PowerPoint 16.0 build 20625 (T12.09.03).
 
 #### 6.12.4 Vertical text
 
@@ -953,15 +969,17 @@ Column width = (area width − (`numCol` − 1) × `spcCol`) / `numCol`. Lines f
 | `vert` | Lay out horizontally in a frame with width and height swapped, then rotate 90° clockwise (the first line ends up on the right) |
 | `vert270` | As `vert`, rotated 270° (the first line on the left, text reading bottom to top) |
 | `eaVert` | Lines run top to bottom and stack right to left; characters with Vertical_Orientation U or Tu stand upright (with `vert`/`vrt2` alternates), others rotate 90° clockwise |
-| `mongolianVert` | As `eaVert` but lines stack left to right |
-| `wordArtVert` | Every grapheme cluster stands upright, stacked top to bottom; lines stack left to right |
+| `mongolianVert` | As `eaVert` but lines stack left to right. The space before a paragraph is at the right of its first line and the space after it at the left of its last line (measured) |
+| `wordArtVert` | Every grapheme cluster stands upright in a cell of its own, stacked top to bottom, with the glyphs of horizontal text; lines stack left to right, with the spaces of `mongolianVert` |
 | `wordArtVertRtl` | As `wordArtVert` with lines stacking right to left |
 
-Vertical advances come from `vmtx` (or the FR-LYT-016 fallback); vertical text uses `vhea` metrics for line widths.
+The first line is at the side that the anchor `t` names; insets stay on their sides of the shape. Vertical advances come from `vmtx` (or the FR-LYT-016 fallback).
+
+A cell of `wordArtVert` and `wordArtVertRtl` is 7/6 × (*A* + *D*) of its font high (calibration `StackedCellHeight`; *A* and *D* as in section 6.11.2), its baseline is *D* above its lower end, and the glyph is centred by its advance. Spaces have cells too, and words wrap. The line is as wide as its highest cell, with the font of the paragraph mark, and all characters stand on its centre. Measured in PowerPoint 16.0 build 20625 (T12.09.04).
 
 #### 6.12.5 Rotation and upright
 
-`rot` rotates the text frame about the text rectangle's centre in addition to the shape rotation. With `upright`, the text frame is counter-rotated by the shape rotation so text stays horizontal on the page; the text rectangle keeps its centre. The resulting matrix is `FrameTransform`.
+`rot` rotates the text frame about the text rectangle's centre in addition to the shape rotation; width and height are not exchanged. With `upright`, the text frame is counter-rotated by the shape rotation so text stays horizontal on the page, and `rot` still applies; the text rectangle keeps its centre, and when the shape rotation is from 45° up to 135° or from 225° up to 315° its width and height are exchanged before the insets are taken off. Measured in PowerPoint 16.0 build 20625 (T12.09.05). The resulting matrix is `FrameTransform`.
 
 ### 6.13 Autofit
 
@@ -973,15 +991,19 @@ Step tables (calibration `AutofitSteps`, proposed from values PowerPoint writes)
 2. Otherwise try, for each font scale in descending order, each reduction in ascending order, skipping (100 %, 0 %); the first pair at which the content height fits the area height (with a tolerance of 0.01 pt) is the result.
 3. If nothing fits, the result is the last pair (25 %, 20 %) and PS1214 is reported.
 
-Only height is fitted. Each trial reuses shaping results; only line breaking and metrics are recomputed.
+Only height is fitted. Each trial reuses shaping results; only line breaking and metrics are recomputed. The steps and their order are proposed, not measured: PowerPoint computes them only for a presentation with a window.
 
 #### 6.13.2 Applying a scale
 
-Run sizes and bullet point sizes are multiplied by the font scale and rounded by `AutofitSizeRounding` (proposed: no rounding); point spacing before and after is multiplied by the font scale (calibration `AutofitScalesSpacing`); percentage line spacing is reduced by the reduction (90 % − 20 % = 70 %), and point line spacing is multiplied by (1 − reduction). Indents, tabs and insets are not scaled.
+Run sizes and bullet sizes are multiplied by the font scale and rounded to whole points, half a point up and at least 1 pt (calibration `AutofitSizeRounding`); at 100 % nothing is rounded. The sizes of superscript, subscript and percentage bullets follow from the rounded size (for bullets this is assumed). Percentage line spacing is reduced by the reduction (90 % − 20 % = 70 %) to at least 1 %. Point line spacing, the space before and after paragraphs, character spacing, indents, tabs and insets do not change (calibration `AutofitScalesSpacing`); percentages of the space before and after refer to the scaled line and are not reduced. Measured in PowerPoint 16.0 build 20625 (T12.10.01).
 
 #### 6.13.3 Shape autofit
 
-The new text-rectangle height is the content height plus top and bottom insets; with `wrap="none"` the width is the widest line plus left and right insets. The edge named by the anchor stays fixed (top, bottom, or the centre for middle; calibration `ShapeAutofitFixedEdge`); for vertical text the roles of width and height swap. The fit service converts the text-rectangle change to the shape's `a:xfrm` extents through the geometry's text-rectangle formula ([09]), rounds to whole EMU and keeps the rotation centre.
+The new text-rectangle height is the content height plus top and bottom insets; with `wrap="none"` the width is the widest line with the margins of its paragraph plus left and right insets. The text of columns is balanced first. For vertical text the roles of width and height swap.
+
+The fit service converts the text-rectangle size to the shape's `a:xfrm` extents through the geometry's text-rectangle formula ([09]): the extent is the required size times the smallest factor 1 + *k* × 5/512 (*k* from 1 to 512) at which the text rectangle is large enough, so that a plain rectangle gets 1.0098 times the size its text needs. Extents are rounded to whole EMU.
+
+An unrotated shape keeps the edge named by the anchor (top, bottom, or the centre for middle; for vertical text the side of the first line for `t`), and with `wrap="none"` the edge named by the alignment of the first paragraph (left, right, else the centre; calibration `ShapeAutofitFixedEdge`). A rotated shape keeps its centre in both directions. Measured in PowerPoint 16.0 build 20625 (T12.10.03).
 
 #### 6.13.4 When fits are recomputed
 
@@ -1014,22 +1036,22 @@ Thickness *t* = `post.underlineThickness` × *s* / upm (minimum 0.05 × *s* when
 | Style | Geometry |
 |---|---|
 | `sng` | One line |
-| `dbl` | Two lines of *t*, gap *t* |
-| `heavy` | One line of 2*t* |
+| `dbl` | Two lines of *t*/2 |
+| `heavy` | One line of 1.5*t* whose top lies *t* higher |
 | `dotted`, `dottedHeavy` | Dots of length *t* and gap *t* (2*t* for heavy, line width 2*t*) |
-| `dash`, `dashHeavy` | Dash 4*t*, gap 3*t* |
-| `dashLong`, `dashLongHeavy` | Dash 8*t*, gap 3*t* |
-| `dotDash`, `dotDashHeavy` | Dash 4*t*, gap 2*t*, dot *t*, gap 2*t* |
-| `dotDotDash`, `dotDotDashHeavy` | Dash 4*t*, gap 2*t*, dot *t*, gap 2*t*, dot *t*, gap 2*t* |
-| `wavy`, `wavyHeavy` | Sine wave of amplitude 1.5*t* and wavelength 6*t* (heavy: line width 2*t*) |
-| `wavyDbl` | Two waves of amplitude *t*, wavelength 6*t*, gap 2*t* |
+| `dash`, `dashHeavy` | Dash 3*t*, gap 2*t* |
+| `dashLong`, `dashLongHeavy` | Dash 7*t*, gap 4*t* |
+| `dotDash`, `dotDashHeavy` | Dash 3*t*, gap 2*t*, dot *t*, gap 2*t* |
+| `dotDotDash`, `dotDotDashHeavy` | Dash 3*t*, gap 2*t*, dot *t*, gap 2*t*, dot *t*, gap 2*t* |
+| `wavy`, `wavyHeavy` | Triangular wave with a period of 4*t* (heavy: 3*t*) |
+| `wavyDbl` | Two triangular waves with a period of 2*t* |
 | `words` | `sng` drawn under non-white-space clusters only |
 
-Each run segment gets its own decoration (PowerPoint underlines runs separately); adjacent segments with the same style key, size and baseline merge so patterns continue.
+The values follow PowerPoint 16.0 build 20625 as measured in T12.12.01. PowerPoint gives contiguous underlined text one position and one thickness, the averages of its runs weighted by width, across sizes and styles, and the default does the same. `LayoutCompatibility.Typographic` gives each style and size its own decoration; there, adjacent segments with the same style key, size and baseline merge so that patterns continue.
 
 #### 6.15.2 Highlight band
 
-The highlight rectangle spans the run segment's advance and the full height of its line box; adjacent highlighted segments with the same colour key merge.
+The highlight rectangle spans the run segment's advance; it ends at the descent of the line and is as high as the font, not as the line box, as measured in PowerPoint 16.0 build 20625 (T12.12.02). Adjacent highlighted segments with the same colour key merge.
 
 ### 6.16 Measurement and explanation
 
@@ -1136,13 +1158,14 @@ Each constant is measured in S12.25 on team-authored reference decks rendered by
 | `SmallCapsScale` | 0.8 | Small caps in fonts without `smcp` |
 | `SyntheticBoldStrength` | 1/24 em | Bold of a family without a bold face |
 | `SyntheticObliqueAngle` | 12° | Italic of a family without an italic face |
-| `AutofitSteps` | Section 6.13.1 | Stored `normAutofit` values of corpus files and team decks |
-| `AutofitSizeRounding` | None | Rendered sizes of shrunk text |
-| `AutofitScalesSpacing` | Points before and after scale with the font scale | Shrunk bodies with point spacing |
-| `ShapeAutofitFixedEdge` | The anchor edge | Growing text boxes with each anchor |
-| `AnchorJustDist` | Top | Horizontal bodies with `just` and `dist` anchors |
-| `ClipRectangle` | Text rectangle before insets | `vertOverflow="clip"` bodies |
-| `ColumnAnchoring` | Tallest column | Two- and three-column bodies with each anchor |
+| `AutofitSteps` | Section 6.13.1 (proposed, not measured) | Stored `normAutofit` values of corpus files and team decks |
+| `AutofitSizeRounding` | Whole points, half up, at least 1 pt (measured; a rule, not a key of the file) | Rendered sizes of shrunk text |
+| `AutofitScalesSpacing` | Nothing given in points scales (measured; a rule) | Shrunk bodies with point spacing |
+| `ShapeAutofitFixedEdge` | The anchor edge; the centre of rotated shapes (measured; a rule) | Growing text boxes with each anchor |
+| `AnchorJustDist` | `Bottom` (measured) | Horizontal bodies with `just` and `dist` anchors |
+| `ClipRectangle` | Text rectangle before insets (measured; a rule) | `vertOverflow="clip"` bodies |
+| `ColumnAnchoring` | Tallest column (measured; a rule) | Two- and three-column bodies with each anchor |
+| `StackedCellHeight` | 7/6 of ascent plus descent (measured) | `wordArtVert` bodies |
 | `TabBeyondLine` | Break before the tab's text | Tabs past the right margin |
 | `BulletOverlapRule` | Text starts at the end of the bullet (measured, T12.05.05) | Bullets wider than the hanging indent |
 | `PictureBulletAlignment` | Bottom on the baseline | Picture bullets at several sizes |
@@ -1369,4 +1392,5 @@ Operation error codes:
 12. TrueType hinting, AAT `morx`/`kerx`, Graphite and Type 1 support stay out of 1.0 (P3). Decides: owner. Tracked as D-033.
 13. `FontSubstitutionInfo` (section 3.3, `PowerSharp.Text.Fonts`) carries `IReadOnlyList<ElementRef> Where`, and `ElementRef` lives in the document core (`PowerSharp.AgentInterface`), which `PowerSharp.Text` must not reference (IR-LYT-001). Proposed: move `FontSubstitutionInfo` to `PowerSharp.Rendering.Text`, the namespace of `GetSubstitutions` that returns it, and update docs/api/namespaces.md. Decides: E12.
 14. Fonts of a presentation, found by T12.18.01. TextSettings.Kinsoku forwards to Presentation.Kinsoku and is one value, since p:kinsoku occurs once. EmbeddedFont has the data of its four styles as properties, because FontFaceStyle is in an assembly the core does not reference. The list stays empty for loaded decks until T12.18.02.
+15. Not measured in PowerPoint: the steps of the normal autofit, which PowerPoint computes only with a window, the rounding of percentage bullets, the ellipsis style of an empty hidden paragraph, character spacing in stacked text, and that a shape changes its width before its height. The calibration deck covers neither autofit, columns, bullets, East Asian nor right-to-left text.
 

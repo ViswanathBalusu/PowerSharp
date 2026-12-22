@@ -109,6 +109,9 @@ public sealed record LayoutCompatibility
     /// <summary>Gets how high such a cell is.</summary>
     internal TateChuYokoCell TateChuYokoCell { get; init; }
 
+    /// <summary>Gets the height of the cell of a stacked character as a multiple of the ascent and descent of its font.</summary>
+    internal double StackedCellHeight { get; init; }
+
     private static LayoutCompatibility Load()
     {
         using Stream stream = typeof(LayoutCompatibility).Assembly.GetManifestResourceStream(ResourceName)
@@ -133,6 +136,7 @@ public sealed record LayoutCompatibility
             DistributeComplexScripts = root.GetProperty(nameof(DistributeComplexScripts)).GetBoolean(),
             TateChuYokoDigits = root.GetProperty(nameof(TateChuYokoDigits)).GetInt32(),
             TateChuYokoCell = Enum.Parse<TateChuYokoCell>(root.GetProperty(nameof(TateChuYokoCell)).GetString()!),
+            StackedCellHeight = root.GetProperty(nameof(StackedCellHeight)).GetDouble(),
         };
     }
 }

@@ -344,7 +344,7 @@ public sealed partial class FontFace : IFontFaceRef
         RequireGlyph(glyphId);
         if (!coordinates.IsDefault && GetVariationTables() is { } tables)
         {
-            return GetVariedGlyphMetrics(glyphId, coordinates, vertical, tables);
+            return GetCachedVariedMetrics(glyphId, coordinates, vertical, tables);
         }
 
         GlyphBox box = GetGlyphBox(glyphId);

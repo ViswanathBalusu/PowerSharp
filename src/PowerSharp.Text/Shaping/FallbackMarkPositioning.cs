@@ -75,7 +75,7 @@ internal static class FallbackMarkPositioning
         }
 
         int count = info.Length;
-        var context = new Context(face, buffer.IsVertical, PenPositions(positions, buffer.Direction == TextDirection.RightToLeft));
+        var context = new Context(face, buffer.Coordinates, buffer.IsVertical, PenPositions(positions, buffer.Direction == TextDirection.RightToLeft));
         long gap = ((long)face.UnitsPerEm + (GapDivisor / 2)) / GapDivisor;
         long[] shiftX = new long[count];
         long[] shiftY = new long[count];
@@ -218,7 +218,7 @@ internal static class FallbackMarkPositioning
     private readonly record struct Box(long Left, long Bottom, long Right, long Top);
 
     /// <summary>The pen positions of the item and the metrics of the face.</summary>
-    private readonly struct Context(FontFace face, bool vertical, (long[] X, long[] Y) pens)
+    private readonly struct Context(FontFace face, VariationCoordinates coordinates, bool vertical, (long[] X, long[] Y) pens)
     {
         /// <summary>Gets the ink box of a glyph where a renderer draws it.</summary>
         /// <param name="glyphId">The glyph.</param>
@@ -233,20 +233,20 @@ internal static class FallbackMarkPositioning
                 return null;
             }
 
-            RectangleF bounds = face.GetGlyphMetrics(glyphId).Bounds;
+            RectangleF bounds = face.GetGlyphMetrics(glyphId, coordinates).Bounds;
             long originX = 0;
             long originY = 0;
             if (vertical)
             {
-                originX = face.GetAdvance(glyphId, false) / 2;
-                originY = face.GetGlyphMetrics(glyphId, vertical: true).OriginY;
+                originX = face.GetAdvance(glyphId, false, coordinates) / 2;
+                originY = face.GetGlyphMetrics(glyphId, coordinates, vertical: true).OriginY;
             }
 
             long x = pens.X[index] + position.XOffset - originX;
             long y = pens.Y[index] + position.YOffset - originY;
             if (bounds.Width <= 0 && bounds.Height <= 0)
             {
-                return emptyAsAdvance ? new Box(x, y, x + face.GetAdvance(glyphId, false), y) : null;
+                return emptyAsAdvance ? new Box(x, y, x + face.GetAdvance(glyphId, false, coordinates), y) : null;
             }
 
             // Bounds are y up: Top is the lowest edge and Bottom the highest (RectangleF counts y downwards).

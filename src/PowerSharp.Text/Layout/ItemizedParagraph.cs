@@ -39,6 +39,9 @@ internal enum LayoutItemOrientation
 
     /// <summary>Digits that stand side by side in the cells of a vertical line (<see cref="TateChuYoko"/>).</summary>
     HorizontalInVertical = 3,
+
+    /// <summary>The characters have the glyphs of horizontal text and stand upright, each in a cell of its own (<see cref="VerticalLayout.IsStacked"/>).</summary>
+    Stacked = 4,
 }
 
 /// <summary>The characters that replace those of an item because its symbol font was replaced by a Unicode font (FR-LYT-072).</summary>
@@ -114,7 +117,7 @@ internal sealed record LayoutItem
     /// <returns>The size.</returns>
     internal float GetEmSize(float fontScale)
     {
-        return Style.SizePt * SizeScale * fontScale;
+        return AutofitScaling.ScaleSize(Style.SizePt, fontScale) * SizeScale;
     }
 
     /// <summary>Tells whether the item can grow by the one after it: everything but the position is equal.</summary>

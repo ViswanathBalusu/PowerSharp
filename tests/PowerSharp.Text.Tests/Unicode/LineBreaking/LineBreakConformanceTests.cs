@@ -8,64 +8,14 @@ using PowerSharp.Text.Unicode;
 namespace PowerSharp.Text.Tests.Unicode.LineBreaking;
 
 /// <summary>
-/// Runs every line of the committed <c>eng/unicode/17.0.0/LineBreakTest.txt</c> through <see cref="LineBreakEnumerator"/>
-/// with default tailoring (T12.03.04, FR-LYT-106: 100 % required), and checks the parts of the enumerator's contract that the
-/// conformance file does not show: mandatory breaks, the end of text, lone surrogates and allocation-free enumeration.
+/// Checks the parts of the contract of <see cref="LineBreakEnumerator"/> (T12.03.04, FR-LYT-106) that the conformance file, which
+/// <see cref="ConformanceRunner"/> runs, does not show: mandatory breaks, the end of text, lone surrogates and allocation-free enumeration.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-LYT-106")]
 public sealed class LineBreakConformanceTests
 {
-    private const string UnicodeVersion = "17.0.0";
-
-    public TestContext TestContext { get; set; } = null!;
-
-    [TestMethod]
-    public void LineBreakTest_EveryLinePasses()
-    {
-        string path = Path.Combine(RepositoryRoot(), "eng", "unicode", UnicodeVersion, "LineBreakTest.txt");
-        string[] lines = File.ReadAllLines(path, Encoding.UTF8);
-        int total = 0;
-        int passed = 0;
-        List<string> failures = [];
-        List<int> actual = [];
-        for (int number = 0; number < lines.Length; number++)
-        {
-            string line = lines[number];
-            int hash = line.IndexOf('#', StringComparison.Ordinal);
-            string data = (hash >= 0 ? line[..hash] : line).Trim();
-            if (data.Length == 0)
-            {
-                continue;
-            }
-
-            total++;
-            (string text, List<int> expected) = ParseCase(data);
-            actual.Clear();
-            var breaks = new LineBreakEnumerator(text);
-            while (breaks.MoveNext())
-            {
-                actual.Add(breaks.Current);
-            }
-
-            if (actual.SequenceEqual(expected))
-            {
-                passed++;
-            }
-            else if (failures.Count < 20)
-            {
-                failures.Add(string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"line {number + 1}: expected [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}]: {line}"));
-            }
-        }
-
-        TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"LineBreakTest-{UnicodeVersion}: {passed} of {total} cases pass."));
-        Assert.IsGreaterThan(19000, total, "LineBreakTest.txt has fewer cases than expected.");
-        Assert.AreEqual(total, passed, string.Join(Environment.NewLine, failures));
-    }
-
     [TestMethod]
     public void EmptyText_HasNoOpportunity()
     {

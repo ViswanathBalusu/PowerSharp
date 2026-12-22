@@ -55,6 +55,17 @@ public sealed partial class FontFace
         return Math.Max(GetGlyphMetrics(glyphId, vertical: vertical).Advance, 0);
     }
 
+    /// <summary>Gets the advance of a glyph at a variation instance (FR-LYT-332), in font units.</summary>
+    /// <param name="glyphId">The glyph.</param>
+    /// <param name="vertical">Whether the advance is that of vertical text.</param>
+    /// <param name="coordinates">The variation instance.</param>
+    internal int GetAdvance(ushort glyphId, bool vertical, in VariationCoordinates coordinates)
+    {
+        return coordinates.IsDefault || Variations is null
+            ? GetAdvance(glyphId, vertical)
+            : Math.Max(GetGlyphMetrics(glyphId, coordinates, vertical).Advance, 0);
+    }
+
     /// <summary>
     /// Reports PS1220 to the reporter of the face's load (FR-LYT-153): shaping text with the face exceeded <c>Shaping.MaxOperationsFactor</c>
     /// or <c>Shaping.MaxBufferFactor</c>, and the text is shaped without layout features. One report per face and kind of limit.

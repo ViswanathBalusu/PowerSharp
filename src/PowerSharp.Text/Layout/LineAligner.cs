@@ -84,7 +84,8 @@ internal static class LineAligner
         return placed;
     }
 
-    private static double GetTabWidth(BrokenLine line, int cluster)
+    /// <summary>Gets the width of a tab on its line in points.</summary>
+    internal static double GetTabWidth(BrokenLine line, int cluster)
     {
         foreach (LineTab tab in line.Tabs)
         {

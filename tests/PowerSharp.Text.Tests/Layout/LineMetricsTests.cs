@@ -102,7 +102,7 @@ public sealed class LineMetricsTests
         LineSegmentMetrics[] segments = [Font("Arial", 40)];
 
         Assert.AreEqual(38.4, LineMetrics.Compute(segments, new LayoutSpacing(false, 1), 0.2f, LayoutFontAlignment.Auto, s_powerPoint).HeightPt, 1e-5);
-        Assert.AreEqual(0, LineMetrics.Compute(segments, new LayoutSpacing(false, 0.1f), 0.2f, LayoutFontAlignment.Auto, s_powerPoint).HeightPt, 1e-9);
+        Assert.AreEqual(0.48, LineMetrics.Compute(segments, new LayoutSpacing(false, 0.1f), 0.2f, LayoutFontAlignment.Auto, s_powerPoint).HeightPt, 1e-5);
     }
 
     // ------------------------------------------------------------------ several fonts and sizes
@@ -243,15 +243,28 @@ public sealed class LineMetricsTests
 
     [TestMethod]
     [Requirement("FR-LYT-200")]
-    public void SuperscriptAndSmallCapitals_KeepTheHeightOfTheFullSize()
+    [DataRow(0.3f, 32)]
+    [DataRow(-0.25f, 32)]
+    [DataRow(0f, 48)]
+    public void SuperscriptAndSubscript_CountWithTheirSmallSize_SmallCapitalsWithTheFullOne(float shift, double expected)
     {
+        // Measured at 40 pt: 32 pt for superscript and subscript, whatever the shift is, and 1.2 times the font size for small capitals.
         using FontProvider provider = Provider(LayoutTestFonts.Font("Latin", null, ("abAB", 500)));
-        ItemizedParagraph paragraph = Itemizer(provider).Itemize(Paragraph(null, ("a", Style("Latin", size: 40) with { BaselineShift = 0.3f }), ("b", Style("Latin", size: 40) with { Caps = LayoutCaps.Small })));
+        LayoutRunStyle style = Style("Latin", size: 40) with { BaselineShift = shift, Caps = LayoutCaps.Small };
+        ItemizedParagraph paragraph = Itemizer(provider).Itemize(Paragraph(null, ("a", style)));
 
-        foreach (LayoutItem item in paragraph.Items)
-        {
-            Assert.AreEqual(48, Compute(1, LayoutFontAlignment.Auto, LineSegmentMetrics.Get(item, 1)).HeightPt, 1e-5);
-        }
+        Assert.AreEqual(expected, Compute(1, LayoutFontAlignment.Auto, LineSegmentMetrics.Get(paragraph.Items[0], 1)).HeightPt, 1e-5);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-200")]
+    public void ParagraphMark_CountsWithTheSizeOfTheTextBeforeItsReduction()
+    {
+        // Measured: a line of superscript at 20 pt is 16 pt high, with a paragraph mark that is not superscript 24 pt.
+        LineSegmentMetrics text = Font("Arial", 20) with { Reduction = 2.0 / 3 };
+
+        Assert.AreEqual(16, LineMetrics.Compute([text], new LayoutSpacing(false, 1), 0, LayoutFontAlignment.Auto, s_powerPoint, text).HeightPt, 1e-5);
+        Assert.AreEqual(24, LineMetrics.Compute([text], new LayoutSpacing(false, 1), 0, LayoutFontAlignment.Auto, s_powerPoint, Font("Arial", 20)).HeightPt, 1e-5);
     }
 
     [TestMethod]
@@ -278,10 +291,9 @@ public sealed class LineMetricsTests
         {
             LineMetrics line = Compute(percent, LayoutFontAlignment.Auto, Font("Arial", 40));
 
-            Assert.AreEqual(24, ParagraphSpacing.GetBefore(style, line, 1, isFirst: false, spaceFirstLast: false, s_powerPoint), 1e-6);
-            Assert.AreEqual(20, ParagraphSpacing.GetAfter(style, line, 1, isLast: false, spaceFirstLast: false, s_powerPoint), 1e-6);
-            Assert.AreEqual(10, ParagraphSpacing.GetAfter(style, line, 0.5f, isLast: false, spaceFirstLast: false, s_powerPoint), 1e-6);
-        }
+            Assert.AreEqual(24, ParagraphSpacing.GetBefore(style, line, isFirst: false, spaceFirstLast: false, s_powerPoint), 1e-6);
+            Assert.AreEqual(20, ParagraphSpacing.GetAfter(style, line, isLast: false, spaceFirstLast: false, s_powerPoint), 1e-6);
+            }
     }
 
     [TestMethod]
@@ -291,10 +303,10 @@ public sealed class LineMetricsTests
         var style = new LayoutParagraphStyle { SpaceBefore = new LayoutSpacing(true, 20), SpaceAfter = new LayoutSpacing(true, 30) };
         LineMetrics line = Compute(1, LayoutFontAlignment.Auto, Font("Arial", 40));
 
-        Assert.AreEqual(0, ParagraphSpacing.GetBefore(style, line, 1, isFirst: true, spaceFirstLast: false, s_powerPoint));
-        Assert.AreEqual(0, ParagraphSpacing.GetAfter(style, line, 1, isLast: true, spaceFirstLast: false, s_powerPoint));
-        Assert.AreEqual(20, ParagraphSpacing.GetBefore(style, line, 1, isFirst: true, spaceFirstLast: true, s_powerPoint));
-        Assert.AreEqual(30, ParagraphSpacing.GetAfter(style, line, 1, isLast: true, spaceFirstLast: true, s_powerPoint));
+        Assert.AreEqual(0, ParagraphSpacing.GetBefore(style, line, isFirst: true, spaceFirstLast: false, s_powerPoint));
+        Assert.AreEqual(0, ParagraphSpacing.GetAfter(style, line, isLast: true, spaceFirstLast: false, s_powerPoint));
+        Assert.AreEqual(20, ParagraphSpacing.GetBefore(style, line, isFirst: true, spaceFirstLast: true, s_powerPoint));
+        Assert.AreEqual(30, ParagraphSpacing.GetAfter(style, line, isLast: true, spaceFirstLast: true, s_powerPoint));
     }
 
     private static LineMetrics Compute(double percent, LayoutFontAlignment alignment, params LineSegmentMetrics[] segments)

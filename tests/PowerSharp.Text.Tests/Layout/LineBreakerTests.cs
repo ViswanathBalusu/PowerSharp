@@ -283,14 +283,14 @@ public sealed class LineBreakerTests
 
     [TestMethod]
     [Requirement("FR-LYT-193")]
-    public void Spacing_ScalesWithTheAutofit_AndSkipsInvisibleCharacters()
+    public void Spacing_StaysWithTheAutofit_AndSkipsInvisibleCharacters()
     {
         using FontProvider provider = Provider(s_font);
         ItemizedParagraph paragraph = Itemizer(provider).Itemize(Paragraph(null, ("a\u00ADa", Style("Latin") with { SpacingPt = 2 })));
 
         ShapedParagraph shaped = new ParagraphShaper(provider).Shape(paragraph, 0.5f);
 
-        Assert.AreEqual("3.5,0,3.5", string.Join(',', shaped.Clusters.Select(static c => c.AdvancePt.ToString(CultureInfo.InvariantCulture))));
+        Assert.AreEqual("4.5,0,4.5", string.Join(',', shaped.Clusters.Select(static c => c.AdvancePt.ToString(CultureInfo.InvariantCulture))));
     }
 
     [TestMethod]

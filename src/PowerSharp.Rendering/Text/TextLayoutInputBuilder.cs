@@ -54,6 +54,7 @@ internal sealed class TextLayoutInputBuilder
     private readonly Dictionary<EffectiveRunProperties, LayoutRunStyle> _runStyles = [];
     private readonly Dictionary<BulletKey, LayoutRunStyle> _bulletStyles = [];
     private readonly List<TextPaintSource> _paints = [];
+    private readonly Dictionary<ColorSpec, int> _highlights = [];
     private readonly List<InlineItem> _objects = [];
     private readonly List<ImageReference> _pictures = [];
     private EffectiveTheme? _theme;
@@ -294,6 +295,7 @@ internal sealed class TextLayoutInputBuilder
             RightToLeft = values.RightToLeft,
             Kumimoji = values.Kumimoji,
             NormalizeHeight = values.NormalizeHeight,
+            HighlightKey = values.Highlight is { } highlight ? HighlightKeyOf(highlight) : null,
             StyleKey = AddPaint(new TextPaintSource(values)),
         };
         _runStyles.Add(values, style);
@@ -371,6 +373,17 @@ internal sealed class TextLayoutInputBuilder
         return style;
     }
 
+    private int HighlightKeyOf(ColorSpec color)
+    {
+        if (!_highlights.TryGetValue(color, out int key))
+        {
+            key = _highlights.Count;
+            _highlights.Add(color, key);
+        }
+
+        return key;
+    }
+
     private int AddPaint(TextPaintSource paint)
     {
         _paints.Add(paint);
@@ -398,6 +411,7 @@ internal sealed class TextLayoutInputBuilder
         _theme = theme;
         _runStyles.Clear();
         _bulletStyles.Clear();
+        _highlights.Clear();
         FontScheme? fonts = theme?.Fonts;
         _majorScripts = MapOf(fonts?.Major);
         _minorScripts = MapOf(fonts?.Minor);

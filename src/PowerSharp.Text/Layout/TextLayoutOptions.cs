@@ -30,4 +30,10 @@ public sealed record TextLayoutOptions
 
     /// <summary>Gets a value indicating whether optional ligatures are off in all text.</summary>
     public bool DisableLigatures { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the autofit of text that changed since it was fitted (<see cref="LayoutAutofit.IsStale"/>) is computed for the
+    /// layout; else the layout has the declared values. The presentation never changes.
+    /// </summary>
+    public bool RecomputeDirtyAutofit { get; init; } = true;
 }

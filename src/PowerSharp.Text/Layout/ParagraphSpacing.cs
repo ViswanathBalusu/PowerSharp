@@ -8,25 +8,23 @@ internal static class ParagraphSpacing
     /// <summary>Gets the space above the first line of a paragraph in points.</summary>
     /// <param name="style">The paragraph style.</param>
     /// <param name="firstLine">The metrics of the first line.</param>
-    /// <param name="fontScale">The font scale of the autofit.</param>
     /// <param name="isFirst">Whether the paragraph is the first of the body.</param>
     /// <param name="spaceFirstLast">The <c>spcFirstLastPara</c> of the body.</param>
     /// <param name="profile">The compatibility profile.</param>
-    internal static double GetBefore(LayoutParagraphStyle style, in LineMetrics firstLine, float fontScale, bool isFirst, bool spaceFirstLast, LayoutCompatibility profile)
+    internal static double GetBefore(LayoutParagraphStyle style, in LineMetrics firstLine, bool isFirst, bool spaceFirstLast, LayoutCompatibility profile)
     {
-        return isFirst && !Counts(spaceFirstLast, profile) ? 0 : Resolve(style.SpaceBefore, firstLine, fontScale);
+        return isFirst && !Counts(spaceFirstLast, profile) ? 0 : Resolve(style.SpaceBefore, firstLine);
     }
 
     /// <summary>Gets the space below the last line of a paragraph in points; it adds to the space before the next paragraph.</summary>
     /// <param name="style">The paragraph style.</param>
     /// <param name="lastLine">The metrics of the last line.</param>
-    /// <param name="fontScale">The font scale of the autofit.</param>
     /// <param name="isLast">Whether the paragraph is the last of the body.</param>
     /// <param name="spaceFirstLast">The <c>spcFirstLastPara</c> of the body.</param>
     /// <param name="profile">The compatibility profile.</param>
-    internal static double GetAfter(LayoutParagraphStyle style, in LineMetrics lastLine, float fontScale, bool isLast, bool spaceFirstLast, LayoutCompatibility profile)
+    internal static double GetAfter(LayoutParagraphStyle style, in LineMetrics lastLine, bool isLast, bool spaceFirstLast, LayoutCompatibility profile)
     {
-        return isLast && !Counts(spaceFirstLast, profile) ? 0 : Resolve(style.SpaceAfter, lastLine, fontScale);
+        return isLast && !Counts(spaceFirstLast, profile) ? 0 : Resolve(style.SpaceAfter, lastLine);
     }
 
     private static bool Counts(bool spaceFirstLast, LayoutCompatibility profile)
@@ -35,8 +33,8 @@ internal static class ParagraphSpacing
     }
 
     /// <summary>A percentage is one of the line at 100 % spacing, whatever the line spacing is.</summary>
-    private static double Resolve(LayoutSpacing spacing, in LineMetrics line, float fontScale)
+    private static double Resolve(LayoutSpacing spacing, in LineMetrics line)
     {
-        return spacing.IsPoints ? (double)spacing.Value * fontScale : spacing.Value * line.SingleHeightPt;
+        return spacing.IsPoints ? spacing.Value : spacing.Value * line.SingleHeightPt;
     }
 }

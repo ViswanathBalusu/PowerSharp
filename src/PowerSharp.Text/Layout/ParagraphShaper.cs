@@ -155,14 +155,14 @@ internal sealed class ParagraphShaper
             var graphemes = new Unicode.GraphemeEnumerator(paragraph.Text.AsSpan(start, end - start));
             while (graphemes.MoveNext())
             {
-                Add(clusters, paragraph, item, itemIndex, pieceIndex, start + graphemes.Start, start + graphemes.End, 0, 0, emSize * MissingFaceAdvance, fontScale, isUnsafe: false);
+                Add(clusters, paragraph, item, itemIndex, pieceIndex, start + graphemes.Start, start + graphemes.End, 0, 0, emSize * MissingFaceAdvance, isUnsafe: false);
             }
 
             return new ShapedPiece(itemIndex, start, end, null);
         }
 
         SyntheticSelection synthetic = SelectSynthetic(item, face);
-        ShapingRequest request = CreateRequest(item, face, emSize);
+        ShapingRequest request = CreateRequest(item, face, emSize) with { Coordinates = synthetic.Coordinates };
         ShapedText glyphs;
         OffsetMap? offsets = null;
         int offsetBase = 0;
@@ -180,10 +180,14 @@ internal sealed class ParagraphShaper
         }
 
         int firstCluster = clusters.Count;
-        AddClusters(clusters, paragraph, itemIndex, pieceIndex, start, end, glyphs, offsets, offsetBase, emSize, synthetic, fontScale);
+        AddClusters(clusters, paragraph, itemIndex, pieceIndex, start, end, glyphs, offsets, offsetBase, emSize, synthetic);
         if (item.Orientation == LayoutItemOrientation.HorizontalInVertical)
         {
             TateChuYoko.JoinCells(clusters, firstCluster, (float)TateChuYoko.GetCellHeight(face, emSize, _profile), _profile.TateChuYokoDigits);
+        }
+        else if (item.Orientation == LayoutItemOrientation.Stacked)
+        {
+            VerticalLayout.StackCells(paragraph, clusters, firstCluster, (float)VerticalLayout.GetCellHeight(face, emSize, _profile));
         }
 
         return new ShapedPiece(itemIndex, start, end, glyphs, synthetic);
@@ -201,15 +205,15 @@ internal sealed class ParagraphShaper
         }
 
         float emSize = GetEmSize(item, fontScale);
-        ShapedText glyphs = Shape("-", 0, 1, 0, 1, CreateRequest(item, face, emSize));
         SyntheticSelection synthetic = SelectSynthetic(item, face);
+        ShapedText glyphs = Shape("-", 0, 1, 0, 1, CreateRequest(item, face, emSize) with { Coordinates = synthetic.Coordinates });
         float advance = 0;
         foreach (GlyphPosition position in glyphs.Positions)
         {
             advance += synthetic.Widen((glyphs.IsVertical ? -position.YAdvance : position.XAdvance) * emSize / face.UnitsPerEm, emSize);
         }
 
-        return new LineHyphen(glyphs, advance + CharacterSpacing.Get(item, "-", fontScale));
+        return new LineHyphen(glyphs, advance + CharacterSpacing.Get(item, "-"));
     }
 
     /// <summary>Shapes a part of an item, from the cache of the provider when it can.</summary>
@@ -237,23 +241,24 @@ internal sealed class ParagraphShaper
         LayoutRunStyle style = item.Style;
         var features = new FeatureSettings
         {
-            DisableLigatures = _disableLigatures,
+            DisableLigatures = _disableLigatures || item.Orientation == LayoutItemOrientation.Stacked,
             CharacterSpacing = Length.FromPoints(style.SpacingPt),
             SmallCaps = item.UsesSmallCapsFeature,
             KerningMinSize = Length.FromPoints(style.KerningMinSizePt),
         };
         bool upright = item.Orientation == LayoutItemOrientation.Upright;
+        bool leftToRight = upright || item.Orientation == LayoutItemOrientation.Stacked;
         return new ShapingRequest(
             face,
             emSize,
-            item.IsRightToLeft && !upright ? TextDirection.RightToLeft : TextDirection.LeftToRight,
+            item.IsRightToLeft && !leftToRight ? TextDirection.RightToLeft : TextDirection.LeftToRight,
             ScriptTag.FromScript(item.Script),
             LanguageSystemTag.FromLanguage(style.Language),
             upright,
             features);
     }
 
-    private static void AddClusters(List<LayoutCluster> clusters, ItemizedParagraph paragraph, int itemIndex, int pieceIndex, int start, int end, ShapedText glyphs, OffsetMap? offsets, int offsetBase, float emSize, SyntheticSelection synthetic, float fontScale)
+    private static void AddClusters(List<LayoutCluster> clusters, ItemizedParagraph paragraph, int itemIndex, int pieceIndex, int start, int end, ShapedText glyphs, OffsetMap? offsets, int offsetBase, float emSize, SyntheticSelection synthetic)
     {
         float unit = emSize / glyphs.Face.UnitsPerEm;
         LayoutItem item = paragraph.Items[itemIndex];
@@ -284,14 +289,14 @@ internal sealed class ParagraphShaper
                 next = position;
             }
 
-            Add(clusters, paragraph, item, itemIndex, pieceIndex, position, next, Math.Min(first, glyph - step), Math.Abs(glyph - first), advance, fontScale, position > start && (clusterFlags & GlyphFlags.UnsafeToBreak) != 0);
+            Add(clusters, paragraph, item, itemIndex, pieceIndex, position, next, Math.Min(first, glyph - step), Math.Abs(glyph - first), advance, position > start && (clusterFlags & GlyphFlags.UnsafeToBreak) != 0);
             position = next;
         }
 
         if (position < end)
         {
             // A shaper that gave no glyph for the rest.
-            Add(clusters, paragraph, item, itemIndex, pieceIndex, position, end, 0, 0, 0, fontScale, isUnsafe: false);
+            Add(clusters, paragraph, item, itemIndex, pieceIndex, position, end, 0, 0, 0, isUnsafe: false);
         }
 
         int ToText(int source)
@@ -300,10 +305,10 @@ internal sealed class ParagraphShaper
         }
     }
 
-    private static void Add(List<LayoutCluster> clusters, ItemizedParagraph paragraph, LayoutItem item, int itemIndex, int pieceIndex, int start, int end, int glyphStart, int glyphCount, float advance, float fontScale, bool isUnsafe)
+    private static void Add(List<LayoutCluster> clusters, ItemizedParagraph paragraph, LayoutItem item, int itemIndex, int pieceIndex, int start, int end, int glyphStart, int glyphCount, float advance, bool isUnsafe)
     {
         ReadOnlySpan<char> text = paragraph.Text.AsSpan(start, end - start);
-        float spacing = CharacterSpacing.Get(item, text, fontScale);
+        float spacing = CharacterSpacing.Get(item, text);
         LayoutClusterKind kind = IsSpace(text) ? LayoutClusterKind.Space : LayoutClusterKind.Text;
         clusters.Add(new LayoutCluster(start, end - start, itemIndex, pieceIndex, glyphStart, glyphCount, advance + spacing, spacing, kind, isUnsafe));
     }

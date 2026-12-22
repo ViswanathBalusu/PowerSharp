@@ -32,8 +32,14 @@ public enum TextDirection
 /// <param name="Vertical"><see langword="true"/> for vertical text: advances come from the vertical metrics (<c>vmtx</c> or its fallback), and the plan has <c>vert</c> and <c>vrt2</c>.</param>
 /// <param name="Features">The ligature, small caps and kerning settings of the run (T12.04.06); the default value is the plain run.</param>
 /// <remarks>
-/// The variation coordinates of chapter 12 section 3.4 join the request with the variable-font support of section 4.13. Chapter 12
-/// section 3.4 lists <see cref="Features"/> before the writing mode; it comes last here so that requests written without it keep their
-/// meaning.
+/// Chapter 12 section 3.4 lists <see cref="Features"/> before the writing mode; it comes last here so that requests written without it
+/// keep their meaning.
 /// </remarks>
-public readonly record struct ShapingRequest(FontFace Face, float EmSize, TextDirection Direction, ScriptTag Script, LanguageSystemTag Language, bool Vertical, FeatureSettings Features = default);
+public readonly record struct ShapingRequest(FontFace Face, float EmSize, TextDirection Direction, ScriptTag Script, LanguageSystemTag Language, bool Vertical, FeatureSettings Features = default)
+{
+    /// <summary>
+    /// Gets the variation instance of a variable face (FR-LYT-151): it selects feature variations and gives the advances and positions
+    /// their deltas. The default value is the default instance.
+    /// </summary>
+    public VariationCoordinates Coordinates { get; init; }
+}

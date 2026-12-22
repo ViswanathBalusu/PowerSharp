@@ -15,19 +15,19 @@ internal static class CharacterSpacing
     /// <summary>Gets the space after a cluster in points.</summary>
     /// <param name="item">The item of the cluster.</param>
     /// <param name="cluster">The text of the cluster. A cluster of several characters, such as a ligature that the script requires, has one space.</param>
-    /// <param name="fontScale">The font scale of the autofit.</param>
     /// <returns>The space; 0 for tabs, line breaks, objects and characters that never show.</returns>
-    internal static float Get(LayoutItem item, ReadOnlySpan<char> cluster, float fontScale)
+    internal static float Get(LayoutItem item, ReadOnlySpan<char> cluster)
     {
         if (item.Kind != LayoutItemKind.Text || item.Style.SpacingPt == 0 || IsInvisible(cluster))
         {
             return 0;
         }
 
-        return item.Style.SpacingPt * fontScale;
+        return item.Style.SpacingPt;
     }
 
-    private static bool IsInvisible(ReadOnlySpan<char> cluster)
+    /// <summary>Tells whether a cluster has only characters that never show.</summary>
+    internal static bool IsInvisible(ReadOnlySpan<char> cluster)
     {
         for (int i = 0; i < cluster.Length;)
         {

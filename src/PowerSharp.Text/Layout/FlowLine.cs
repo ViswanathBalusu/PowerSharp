@@ -12,8 +12,14 @@ namespace PowerSharp.Text.Layout;
 /// <param name="Bullet">The bullet of the paragraph for its first line, or <see langword="null"/>.</param>
 internal sealed record FlowLine(int ParagraphIndex, BrokenParagraph Paragraph, BrokenLine Line, LineMetrics Metrics, double BeforePt, double AfterPt, BulletBox? Bullet)
 {
-    /// <summary>Gets or sets the top of the line box from the top of the text area, in points.</summary>
+    /// <summary>Gets or sets the top of the line box from the top of the block, in points.</summary>
     internal double TopPt { get; set; }
+
+    /// <summary>Gets or sets the index of the column.</summary>
+    internal int Column { get; set; }
+
+    /// <summary>Gets or sets the space above the line that counts: none at the top of a column.</summary>
+    internal double GapPt { get; set; }
 
     /// <summary>Gets the end of the text when this is the last line.</summary>
     internal double BottomPt => TopPt + Metrics.BottomPt;

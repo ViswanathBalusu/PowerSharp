@@ -290,7 +290,7 @@ internal sealed class GposApplier : ILookupRecursion
                 continue;
             }
 
-            _originX[i] = face.GetAdvance(glyph, false) / 2;
+            _originX[i] = face.GetAdvance(glyph, false, _buffer.Coordinates) / 2;
             _originY[i] = face.GetGlyphMetrics(glyph, vertical: true).OriginY;
             GlyphPosition p = positions[i];
             positions[i] = p with { XOffset = Clamp((long)p.XOffset - _originX[i]), YOffset = Clamp((long)p.YOffset - _originY[i]) };

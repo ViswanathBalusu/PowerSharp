@@ -73,7 +73,7 @@ public sealed class TextShaper
             throw new ArgumentOutOfRangeException(nameof(request), request.Direction, "The direction is not defined.");
         }
 
-        var buffer = new ShapingBuffer(start, length, request.Direction, request.Vertical);
+        var buffer = new ShapingBuffer(start, length, request.Direction, request.Vertical) { Coordinates = request.Coordinates };
         if (length > 0)
         {
             // Stage 1. The buffer limit cannot be reached here: canonical decomposition at most quadruples the text.
@@ -85,7 +85,7 @@ public sealed class TextShaper
             var shaper = ScriptShaper.For(script);
             shaper.AfterNormalization(buffer, face);
             // The settings of the run (ligatures, small caps, kerning threshold: T12.04.06) are applied to the default plan.
-            FeaturePlan plan = request.Features.CreatePlan(face, script, request.Language, request.Direction, request.Vertical, request.EmSize, shaper.AddFeatures);
+            FeaturePlan plan = request.Features.CreatePlan(face, script, request.Language, request.Direction, request.Vertical, request.EmSize, shaper.AddFeatures, request.Coordinates);
 
             // Stages 2 and 3.
             MappingStage.Map(buffer, face);
@@ -111,7 +111,7 @@ public sealed class TextShaper
             SetDefaultAdvances(buffer, face);
 
             // Stage 6, GPOS features (FR-LYT-143), then the legacy kern table where GPOS has no kern (FR-LYT-146).
-            var positioning = GposApplier.Position(buffer, face, plan);
+            var positioning = GposApplier.Position(buffer, face, plan, buffer.Coordinates.Normalized);
             if (buffer.LimitExceeded)
             {
                 return ShapeUnshaped(buffer, face, item, start, length, request, shaper);
@@ -159,7 +159,7 @@ public sealed class TextShaper
     private static ShapedText ShapeUnshaped(ShapingBuffer exceeded, FontFace face, ReadOnlySpan<char> item, int start, int length, in ShapingRequest request, ScriptShaper shaper)
     {
         ShapingLimits.Report(face, exceeded);
-        var buffer = new ShapingBuffer(start, length, request.Direction, request.Vertical);
+        var buffer = new ShapingBuffer(start, length, request.Direction, request.Vertical) { Coordinates = request.Coordinates };
         NormalizationStage.Run(buffer, face, item, start);
         shaper.AfterNormalization(buffer, face);
         MappingStage.Map(buffer, face);
@@ -190,7 +190,7 @@ public sealed class TextShaper
         bool vertical = buffer.IsVertical;
         for (int i = 0; i < infos.Length; i++)
         {
-            int advance = face.GetAdvance(infos[i].GlyphId, vertical);
+            int advance = face.GetAdvance(infos[i].GlyphId, vertical, buffer.Coordinates);
             positions[i] = vertical ? new GlyphPosition(0, -advance, 0, 0) : new GlyphPosition(advance, 0, 0, 0);
         }
     }

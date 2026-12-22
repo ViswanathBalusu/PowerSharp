@@ -8,8 +8,8 @@ using PowerSharp.Text.Unicode;
 namespace PowerSharp.Text.Tests.Unicode;
 
 /// <summary>
-/// UAX #15 normalization (T12.03.08, FR-LYT-112, FR-LYT-117): every line of the committed <c>NormalizationTest.txt</c> of
-/// eng/unicode/17.0.0 with its five invariants for NFC, NFD, NFKC and NFKD, the "not listed means unchanged" rule of Part 1 for
+/// UAX #15 normalization (T12.03.08, FR-LYT-112, FR-LYT-117): the normalized forms in <c>NormalizationTest.txt</c>, whose
+/// invariants <see cref="ConformanceRunner"/> checks, the "not listed means unchanged" rule of Part 1 for
 /// every code point, and cases for the Hangul algorithm, the buffer API and hostile text.
 /// </summary>
 [TestClass]
@@ -19,35 +19,7 @@ namespace PowerSharp.Text.Tests.Unicode;
 public sealed class NormalizationConformanceTests
 {
     private const string UcdDirectory = "17.0.0";
-    private const int NormalizationTestLines = 20034;
     private const int Part1Lines = 17086;
-
-    [TestMethod]
-    [Timeout(TestTimeouts.Slow)]
-    public void NormalizationTest_PassesEveryLineForAllFourForms()
-    {
-        List<string> failures = [];
-        int lines = 0;
-        foreach ((int lineNumber, string[] c, _) in ReadNormalizationTest())
-        {
-            lines++;
-
-            // c2 == toNFC(c1) == toNFC(c2) == toNFC(c3); c4 == toNFC(c4) == toNFC(c5)
-            Check(failures, lineNumber, "NFC", c[1], c[0], c[1], c[2]);
-            Check(failures, lineNumber, "NFC", c[3], c[3], c[4]);
-
-            // c3 == toNFD(c1) == toNFD(c2) == toNFD(c3); c5 == toNFD(c4) == toNFD(c5)
-            Check(failures, lineNumber, "NFD", c[2], c[0], c[1], c[2]);
-            Check(failures, lineNumber, "NFD", c[4], c[3], c[4]);
-
-            // c4 == toNFKC(c1) == ... == toNFKC(c5); c5 == toNFKD(c1) == ... == toNFKD(c5)
-            Check(failures, lineNumber, "NFKC", c[3], c[0], c[1], c[2], c[3], c[4]);
-            Check(failures, lineNumber, "NFKD", c[4], c[0], c[1], c[2], c[3], c[4]);
-        }
-
-        Assert.IsEmpty(failures, string.Join(Environment.NewLine, failures.Take(20)));
-        Assert.AreEqual(NormalizationTestLines, lines);
-    }
 
     [TestMethod]
     [Timeout(TestTimeouts.Slow)]
@@ -291,41 +263,6 @@ public sealed class NormalizationConformanceTests
     private static void AssertCodePoints(List<int> actual, ReadOnlySpan<int> expected)
     {
         Assert.IsTrue(actual.ToArray().AsSpan().SequenceEqual(expected), string.Join(" ", actual.Select(c => c.ToString("X4", CultureInfo.InvariantCulture))));
-    }
-
-    private static void Check(List<string> failures, int lineNumber, string form, string expected, params string[] inputs)
-    {
-        foreach (string input in inputs)
-        {
-            string actual = Normalize(input, form);
-            if (actual != expected)
-            {
-                failures.Add($"line {lineNumber}: {form}({Hex(input)}) = {Hex(actual)}, expected {Hex(expected)}");
-            }
-        }
-    }
-
-    private static string Normalize(string text, string form)
-    {
-        return Normalizer.Normalize(text, form switch
-        {
-            "NFC" => UnicodeNormalizationForm.Nfc,
-            "NFD" => UnicodeNormalizationForm.Nfd,
-            "NFKC" => UnicodeNormalizationForm.Nfkc,
-            _ => UnicodeNormalizationForm.Nfkd,
-        });
-    }
-
-    private static string Hex(string text)
-    {
-        StringBuilder builder = new();
-        for (int i = 0; i < text.Length; i++)
-        {
-            int codePoint = char.IsSurrogatePair(text, i) ? char.ConvertToUtf32(text, i++) : text[i];
-            builder.Append(builder.Length == 0 ? string.Empty : " ").Append(codePoint.ToString("X4", CultureInfo.InvariantCulture));
-        }
-
-        return builder.ToString();
     }
 
     /// <summary>Reads the lines of NormalizationTest.txt: the line number, the five fields and the part.</summary>

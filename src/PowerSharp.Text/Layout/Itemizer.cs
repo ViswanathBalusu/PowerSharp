@@ -376,7 +376,7 @@ internal sealed class Itemizer
             switch (verticalType)
             {
                 case LayoutVerticalType.WordArtVertical or LayoutVerticalType.WordArtVerticalRtl:
-                    return LayoutItemOrientation.Upright;
+                    return LayoutItemOrientation.Stacked;
                 case LayoutVerticalType.EastAsianVertical or LayoutVerticalType.MongolianVertical:
                     if (kumimoji && TateChuYoko.IsDigit(text[position]) && GraphemeEnd(position, text.Length) == position + 1)
                     {

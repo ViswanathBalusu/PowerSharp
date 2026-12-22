@@ -517,3 +517,53 @@ override PowerSharp.Rendering.Raster.RasterOptions.GetHashCode() -> int
 override PowerSharp.Rendering.Raster.RasterOptions.ToString() -> string!
 static PowerSharp.Rendering.Raster.RasterOptions.operator !=(PowerSharp.Rendering.Raster.RasterOptions? left, PowerSharp.Rendering.Raster.RasterOptions? right) -> bool
 static PowerSharp.Rendering.Raster.RasterOptions.operator ==(PowerSharp.Rendering.Raster.RasterOptions? left, PowerSharp.Rendering.Raster.RasterOptions? right) -> bool
+override PowerSharp.Rendering.Text.MeasureOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.MeasureOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Text.MeasureOptions.ToString() -> string!
+PowerSharp.Rendering.Text.MeasureOptions
+PowerSharp.Rendering.Text.MeasureOptions.<Clone>$() -> PowerSharp.Rendering.Text.MeasureOptions!
+PowerSharp.Rendering.Text.MeasureOptions.Equals(PowerSharp.Rendering.Text.MeasureOptions? other) -> bool
+PowerSharp.Rendering.Text.MeasureOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.Text.MeasureOptions.Fonts.init -> void
+PowerSharp.Rendering.Text.MeasureOptions.MeasureOptions() -> void
+PowerSharp.Rendering.Text.TextLayoutExtensions
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!)
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).RecomputeAutofit(PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+static PowerSharp.Rendering.Text.MeasureOptions.Default.get -> PowerSharp.Rendering.Text.MeasureOptions!
+static PowerSharp.Rendering.Text.MeasureOptions.operator !=(PowerSharp.Rendering.Text.MeasureOptions? left, PowerSharp.Rendering.Text.MeasureOptions? right) -> bool
+static PowerSharp.Rendering.Text.MeasureOptions.operator ==(PowerSharp.Rendering.Text.MeasureOptions? left, PowerSharp.Rendering.Text.MeasureOptions? right) -> bool
+static PowerSharp.Rendering.Text.TextLayoutExtensions.RecomputeAutofit(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+~override PowerSharp.Rendering.Text.TextCapacity.Equals(object obj) -> bool
+~override PowerSharp.Rendering.Text.TextCapacity.ToString() -> string
+override PowerSharp.Rendering.Text.FitOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Text.FitOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Text.FitOptions.ToString() -> string!
+override PowerSharp.Rendering.Text.TextCapacity.GetHashCode() -> int
+PowerSharp.Rendering.Text.FitOptions
+PowerSharp.Rendering.Text.FitOptions.<Clone>$() -> PowerSharp.Rendering.Text.FitOptions!
+PowerSharp.Rendering.Text.FitOptions.Equals(PowerSharp.Rendering.Text.FitOptions? other) -> bool
+PowerSharp.Rendering.Text.FitOptions.FitOptions() -> void
+PowerSharp.Rendering.Text.FitOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.Text.FitOptions.Fonts.init -> void
+PowerSharp.Rendering.Text.FitOptions.MaxFontSize.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Text.FitOptions.MaxFontSize.init -> void
+PowerSharp.Rendering.Text.FitOptions.MinFontSize.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Text.FitOptions.MinFontSize.init -> void
+PowerSharp.Rendering.Text.TextCapacity
+PowerSharp.Rendering.Text.TextCapacity.Characters.get -> int
+PowerSharp.Rendering.Text.TextCapacity.Characters.init -> void
+PowerSharp.Rendering.Text.TextCapacity.Deconstruct(out int Characters, out int Lines) -> void
+PowerSharp.Rendering.Text.TextCapacity.Equals(PowerSharp.Rendering.Text.TextCapacity other) -> bool
+PowerSharp.Rendering.Text.TextCapacity.Lines.get -> int
+PowerSharp.Rendering.Text.TextCapacity.Lines.init -> void
+PowerSharp.Rendering.Text.TextCapacity.TextCapacity() -> void
+PowerSharp.Rendering.Text.TextCapacity.TextCapacity(int Characters, int Lines) -> void
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).EstimateCapacity(string! sampleText, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.TextCapacity
+PowerSharp.Rendering.Text.TextLayoutExtensions.extension(PowerSharp.RichText.TextBody!).FindMaxFontSize(PowerSharp.Rendering.Text.FitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Primitives.Length
+static PowerSharp.Rendering.Text.FitOptions.Default.get -> PowerSharp.Rendering.Text.FitOptions!
+static PowerSharp.Rendering.Text.FitOptions.operator !=(PowerSharp.Rendering.Text.FitOptions? left, PowerSharp.Rendering.Text.FitOptions? right) -> bool
+static PowerSharp.Rendering.Text.FitOptions.operator ==(PowerSharp.Rendering.Text.FitOptions? left, PowerSharp.Rendering.Text.FitOptions? right) -> bool
+static PowerSharp.Rendering.Text.TextCapacity.operator !=(PowerSharp.Rendering.Text.TextCapacity left, PowerSharp.Rendering.Text.TextCapacity right) -> bool
+static PowerSharp.Rendering.Text.TextCapacity.operator ==(PowerSharp.Rendering.Text.TextCapacity left, PowerSharp.Rendering.Text.TextCapacity right) -> bool
+static PowerSharp.Rendering.Text.TextLayoutExtensions.EstimateCapacity(this PowerSharp.RichText.TextBody! body, string! sampleText, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.TextCapacity
+static PowerSharp.Rendering.Text.TextLayoutExtensions.FindMaxFontSize(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.FitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Primitives.Length

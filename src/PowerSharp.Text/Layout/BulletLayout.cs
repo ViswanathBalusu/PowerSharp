@@ -37,7 +37,7 @@ internal sealed class BulletLayout(Itemizer itemizer, ParagraphShaper shaper)
         float start = Indents.BulletStart(paragraph.Style, rules);
         if (bullet.Kind == LayoutBulletKind.Picture)
         {
-            float height = bullet.Style.SizePt * fontScale * (rules == TextLayoutRules.PowerPoint ? PictureScale : 1);
+            float height = AutofitScaling.ScaleSize(bullet.Style.SizePt, fontScale) * (rules == TextLayoutRules.PowerPoint ? PictureScale : 1);
             return new BulletBox(start, height * bullet.PictureAspectRatio, height, bullet.Style.StyleKey, null, bullet.PictureId);
         }
 

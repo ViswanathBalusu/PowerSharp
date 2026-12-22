@@ -73,7 +73,8 @@ internal sealed class ShapingCache
             request.Vertical,
             request.Features.AreLigaturesEnabled,
             request.Features.IsKerningEnabled(request.EmSize),
-            request.Features.SmallCaps);
+            request.Features.SmallCaps,
+            request.Coordinates);
         if (_words.TryGet(key, out Entry entry))
         {
             return entry.ToShapedText(face, start, length, request);
@@ -213,7 +214,8 @@ internal sealed class ShapingCache
         bool Vertical,
         bool Ligatures,
         bool Kerning,
-        bool SmallCaps);
+        bool SmallCaps,
+        VariationCoordinates Coordinates);
 
     // Clusters are relative to the start of the item, so that the same word is found wherever it stands. The arrays are never changed.
     private sealed record Entry(ushort[] GlyphIds, int[] Clusters, GlyphPosition[] Positions, GlyphFlags[] Flags)

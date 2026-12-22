@@ -86,10 +86,20 @@ internal readonly record struct LineBreakSettings(LineAreas Areas, bool Wrap, bo
     }
 }
 
-/// <summary>The hyphen that shows where a line breaks at a soft hyphen.</summary>
+/// <summary>What stands behind the text of a line: the hyphen that shows where it breaks at a soft hyphen, or the ellipsis of text that is cut.</summary>
 /// <param name="Glyphs">The glyphs.</param>
 /// <param name="AdvancePt">Their advance in points.</param>
-internal sealed record LineHyphen(ShapedText Glyphs, float AdvancePt);
+internal sealed record LineHyphen(ShapedText Glyphs, float AdvancePt)
+{
+    /// <summary>Gets the characters.</summary>
+    public string Text { get; init; } = "-";
+
+    /// <summary>Gets the item with the face and style of an ellipsis; a hyphen looks like the text before it and has none.</summary>
+    public LayoutItem? Item { get; init; }
+
+    /// <summary>Gets the variations and synthesized styles of the glyphs of an ellipsis.</summary>
+    public SyntheticSelection Synthetic { get; init; }
+}
 
 /// <summary>The width that a tab has on its line.</summary>
 /// <param name="ClusterIndex">The index of the cluster of the tab.</param>
@@ -129,7 +139,7 @@ internal sealed record BrokenLine
     /// <summary>Gets why the line ends.</summary>
     public required LineEndReason Reason { get; init; }
 
-    /// <summary>Gets the hyphen after the content, or <see langword="null"/>.</summary>
+    /// <summary>Gets the hyphen or ellipsis after the content, or <see langword="null"/>.</summary>
     public LineHyphen? Hyphen { get; init; }
 
     /// <summary>Gets the widths of the tabs of the line, in text order.</summary>

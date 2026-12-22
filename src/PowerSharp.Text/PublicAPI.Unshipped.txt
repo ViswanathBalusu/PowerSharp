@@ -1474,3 +1474,99 @@ static PowerSharp.Text.Layout.TextHitTestResult.operator !=(PowerSharp.Text.Layo
 static PowerSharp.Text.Layout.TextHitTestResult.operator ==(PowerSharp.Text.Layout.TextHitTestResult left, PowerSharp.Text.Layout.TextHitTestResult right) -> bool
 static PowerSharp.Text.Layout.TextLayoutEngine.Layout(PowerSharp.Text.Layout.TextLayoutInput! input, PowerSharp.Text.Fonts.IFontProvider! fonts, PowerSharp.Text.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Text.Layout.TextLayout!
 PowerSharp.Text.Layout.TextLayout.FrameTransform.get -> System.Numerics.Matrix3x2
+override PowerSharp.Text.Layout.AutofitResult.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.AutofitResult.GetHashCode() -> int
+override PowerSharp.Text.Layout.AutofitResult.ToString() -> string!
+override PowerSharp.Text.Layout.LayoutColumn.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutColumn.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutColumn.ToString() -> string!
+override PowerSharp.Text.Layout.OverflowInfo.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.OverflowInfo.GetHashCode() -> int
+override PowerSharp.Text.Layout.OverflowInfo.ToString() -> string!
+PowerSharp.Text.Layout.AutofitResult
+PowerSharp.Text.Layout.AutofitResult.<Clone>$() -> PowerSharp.Text.Layout.AutofitResult!
+PowerSharp.Text.Layout.AutofitResult.AutofitResult(PowerSharp.Text.Layout.LayoutAutofitKind Kind, float FontScale, float LineSpacingReduction) -> void
+PowerSharp.Text.Layout.AutofitResult.Deconstruct(out PowerSharp.Text.Layout.LayoutAutofitKind Kind, out float FontScale, out float LineSpacingReduction) -> void
+PowerSharp.Text.Layout.AutofitResult.Equals(PowerSharp.Text.Layout.AutofitResult? other) -> bool
+PowerSharp.Text.Layout.AutofitResult.FixedPoint.get -> PowerSharp.Primitives.Geometry.PointF
+PowerSharp.Text.Layout.AutofitResult.FixedPoint.init -> void
+PowerSharp.Text.Layout.AutofitResult.FontScale.get -> float
+PowerSharp.Text.Layout.AutofitResult.FontScale.init -> void
+PowerSharp.Text.Layout.AutofitResult.Kind.get -> PowerSharp.Text.Layout.LayoutAutofitKind
+PowerSharp.Text.Layout.AutofitResult.Kind.init -> void
+PowerSharp.Text.Layout.AutofitResult.LineSpacingReduction.get -> float
+PowerSharp.Text.Layout.AutofitResult.LineSpacingReduction.init -> void
+PowerSharp.Text.Layout.AutofitResult.RequiredHeightPt.get -> float?
+PowerSharp.Text.Layout.AutofitResult.RequiredHeightPt.init -> void
+PowerSharp.Text.Layout.AutofitResult.RequiredWidthPt.get -> float?
+PowerSharp.Text.Layout.AutofitResult.RequiredWidthPt.init -> void
+PowerSharp.Text.Layout.LayoutColumn
+PowerSharp.Text.Layout.LayoutColumn.<Clone>$() -> PowerSharp.Text.Layout.LayoutColumn!
+PowerSharp.Text.Layout.LayoutColumn.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Text.Layout.LayoutColumn.Bounds.init -> void
+PowerSharp.Text.Layout.LayoutColumn.Deconstruct(out int FirstLine, out int LineCount, out PowerSharp.Primitives.Geometry.RectangleF Bounds) -> void
+PowerSharp.Text.Layout.LayoutColumn.Equals(PowerSharp.Text.Layout.LayoutColumn? other) -> bool
+PowerSharp.Text.Layout.LayoutColumn.FirstLine.get -> int
+PowerSharp.Text.Layout.LayoutColumn.FirstLine.init -> void
+PowerSharp.Text.Layout.LayoutColumn.LayoutColumn(int FirstLine, int LineCount, PowerSharp.Primitives.Geometry.RectangleF Bounds) -> void
+PowerSharp.Text.Layout.LayoutColumn.LineCount.get -> int
+PowerSharp.Text.Layout.LayoutColumn.LineCount.init -> void
+PowerSharp.Text.Layout.OverflowInfo
+PowerSharp.Text.Layout.OverflowInfo.<Clone>$() -> PowerSharp.Text.Layout.OverflowInfo!
+PowerSharp.Text.Layout.OverflowInfo.ClipRectangle.get -> PowerSharp.Primitives.Geometry.RectangleF?
+PowerSharp.Text.Layout.OverflowInfo.ClipRectangle.init -> void
+PowerSharp.Text.Layout.OverflowInfo.Deconstruct(out bool Fits, out float ExcessHeightPt, out float ExcessWidthPt, out int HiddenLineCount, out int FirstHiddenParagraph, out int FirstHiddenOffset, out PowerSharp.Primitives.Geometry.RectangleF? ClipRectangle) -> void
+PowerSharp.Text.Layout.OverflowInfo.Equals(PowerSharp.Text.Layout.OverflowInfo? other) -> bool
+PowerSharp.Text.Layout.OverflowInfo.ExcessHeightPt.get -> float
+PowerSharp.Text.Layout.OverflowInfo.ExcessHeightPt.init -> void
+PowerSharp.Text.Layout.OverflowInfo.ExcessWidthPt.get -> float
+PowerSharp.Text.Layout.OverflowInfo.ExcessWidthPt.init -> void
+PowerSharp.Text.Layout.OverflowInfo.FirstHiddenOffset.get -> int
+PowerSharp.Text.Layout.OverflowInfo.FirstHiddenOffset.init -> void
+PowerSharp.Text.Layout.OverflowInfo.FirstHiddenParagraph.get -> int
+PowerSharp.Text.Layout.OverflowInfo.FirstHiddenParagraph.init -> void
+PowerSharp.Text.Layout.OverflowInfo.Fits.get -> bool
+PowerSharp.Text.Layout.OverflowInfo.Fits.init -> void
+PowerSharp.Text.Layout.OverflowInfo.HiddenLineCount.get -> int
+PowerSharp.Text.Layout.OverflowInfo.HiddenLineCount.init -> void
+PowerSharp.Text.Layout.OverflowInfo.OverflowInfo(bool Fits, float ExcessHeightPt, float ExcessWidthPt, int HiddenLineCount, int FirstHiddenParagraph, int FirstHiddenOffset, PowerSharp.Primitives.Geometry.RectangleF? ClipRectangle) -> void
+PowerSharp.Text.Layout.TextLayout.Autofit.get -> PowerSharp.Text.Layout.AutofitResult?
+PowerSharp.Text.Layout.TextLayout.Columns.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.LayoutColumn!>!
+PowerSharp.Text.Layout.TextLayout.Overflow.get -> PowerSharp.Text.Layout.OverflowInfo!
+PowerSharp.Text.Layout.TextLayoutOptions.RecomputeDirtyAutofit.get -> bool
+PowerSharp.Text.Layout.TextLayoutOptions.RecomputeDirtyAutofit.init -> void
+static PowerSharp.Text.Layout.AutofitResult.operator !=(PowerSharp.Text.Layout.AutofitResult? left, PowerSharp.Text.Layout.AutofitResult? right) -> bool
+static PowerSharp.Text.Layout.AutofitResult.operator ==(PowerSharp.Text.Layout.AutofitResult? left, PowerSharp.Text.Layout.AutofitResult? right) -> bool
+static PowerSharp.Text.Layout.LayoutColumn.operator !=(PowerSharp.Text.Layout.LayoutColumn? left, PowerSharp.Text.Layout.LayoutColumn? right) -> bool
+static PowerSharp.Text.Layout.LayoutColumn.operator ==(PowerSharp.Text.Layout.LayoutColumn? left, PowerSharp.Text.Layout.LayoutColumn? right) -> bool
+static PowerSharp.Text.Layout.OverflowInfo.operator !=(PowerSharp.Text.Layout.OverflowInfo? left, PowerSharp.Text.Layout.OverflowInfo? right) -> bool
+static PowerSharp.Text.Layout.OverflowInfo.operator ==(PowerSharp.Text.Layout.OverflowInfo? left, PowerSharp.Text.Layout.OverflowInfo? right) -> bool
+override PowerSharp.Text.Layout.TextDecoration.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.TextDecoration.GetHashCode() -> int
+override PowerSharp.Text.Layout.TextDecoration.ToString() -> string!
+PowerSharp.Text.Layout.LayoutRunStyle.HighlightKey.get -> int?
+PowerSharp.Text.Layout.LayoutRunStyle.HighlightKey.init -> void
+PowerSharp.Text.Layout.TextDecoration
+PowerSharp.Text.Layout.TextDecoration.<Clone>$() -> PowerSharp.Text.Layout.TextDecoration!
+PowerSharp.Text.Layout.TextDecoration.Deconstruct(out PowerSharp.Text.Layout.TextDecorationKind Kind, out int ParagraphIndex, out int LineIndex, out int StyleKey, out PowerSharp.Graphics.Paths.Path! Outline) -> void
+PowerSharp.Text.Layout.TextDecoration.Equals(PowerSharp.Text.Layout.TextDecoration? other) -> bool
+PowerSharp.Text.Layout.TextDecoration.Kind.get -> PowerSharp.Text.Layout.TextDecorationKind
+PowerSharp.Text.Layout.TextDecoration.Kind.init -> void
+PowerSharp.Text.Layout.TextDecoration.LineIndex.get -> int
+PowerSharp.Text.Layout.TextDecoration.LineIndex.init -> void
+PowerSharp.Text.Layout.TextDecoration.Outline.get -> PowerSharp.Graphics.Paths.Path!
+PowerSharp.Text.Layout.TextDecoration.Outline.init -> void
+PowerSharp.Text.Layout.TextDecoration.ParagraphIndex.get -> int
+PowerSharp.Text.Layout.TextDecoration.ParagraphIndex.init -> void
+PowerSharp.Text.Layout.TextDecoration.StyleKey.get -> int
+PowerSharp.Text.Layout.TextDecoration.StyleKey.init -> void
+PowerSharp.Text.Layout.TextDecoration.TextDecoration(PowerSharp.Text.Layout.TextDecorationKind Kind, int ParagraphIndex, int LineIndex, int StyleKey, PowerSharp.Graphics.Paths.Path! Outline) -> void
+PowerSharp.Text.Layout.TextDecorationKind
+PowerSharp.Text.Layout.TextDecorationKind.Highlight = 0 -> PowerSharp.Text.Layout.TextDecorationKind
+PowerSharp.Text.Layout.TextDecorationKind.Strikethrough = 2 -> PowerSharp.Text.Layout.TextDecorationKind
+PowerSharp.Text.Layout.TextDecorationKind.Underline = 1 -> PowerSharp.Text.Layout.TextDecorationKind
+PowerSharp.Text.Layout.TextLayout.GetDecorations(PowerSharp.Text.Layout.LayoutCompatibility? compatibility = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.TextDecoration!>!
+static PowerSharp.Text.Layout.TextDecoration.operator !=(PowerSharp.Text.Layout.TextDecoration? left, PowerSharp.Text.Layout.TextDecoration? right) -> bool
+static PowerSharp.Text.Layout.TextDecoration.operator ==(PowerSharp.Text.Layout.TextDecoration? left, PowerSharp.Text.Layout.TextDecoration? right) -> bool
+PowerSharp.Text.Shaping.ShapingRequest.Coordinates.get -> PowerSharp.Text.Fonts.VariationCoordinates
+PowerSharp.Text.Shaping.ShapingRequest.Coordinates.init -> void

@@ -308,6 +308,12 @@ public sealed record LayoutRunStyle
     /// <summary>Gets a value indicating whether all glyphs get the same height.</summary>
     public bool NormalizeHeight { get; init; }
 
+    /// <summary>
+    /// Gets what stands for the highlight color: runs with the same color have the same value, and highlighted neighbours with it share
+    /// one band. <see langword="null"/> when the text is not highlighted.
+    /// </summary>
+    public int? HighlightKey { get; init; }
+
     /// <summary>Gets the handle that whoever built the input maps to paints. Layout only passes it on.</summary>
     public int StyleKey { get; init; }
 }

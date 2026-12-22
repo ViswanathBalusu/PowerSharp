@@ -199,7 +199,7 @@ public sealed class ItemizerTests
 
         // Vertical_Orientation: ideographs U, Latin letters R, U+FF08 Tr, which rotates because the face has no vertical alternate.
         Assert.AreEqual("0:2Upright|2:2Sideways|4:1Sideways", Orientations(Itemizer(provider).Itemize(paragraph, LayoutVerticalType.EastAsianVertical)));
-        Assert.AreEqual("0:2Upright|2:2Upright|4:1Upright", Orientations(Itemizer(provider).Itemize(paragraph, LayoutVerticalType.WordArtVertical)));
+        Assert.AreEqual("0:2Stacked|2:2Stacked|4:1Stacked", Orientations(Itemizer(provider).Itemize(paragraph, LayoutVerticalType.WordArtVertical)));
         Assert.AreEqual("0:2Horizontal|2:2Horizontal|4:1Horizontal", Orientations(Itemizer(provider).Itemize(paragraph, LayoutVerticalType.Vertical270)));
     }
 

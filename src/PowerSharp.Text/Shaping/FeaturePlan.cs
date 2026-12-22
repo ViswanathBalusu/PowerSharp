@@ -115,15 +115,16 @@ internal sealed class FeaturePlanBuilder
     /// <param name="script">The script of the item.</param>
     /// <param name="language">The language of the item.</param>
     /// <returns>The plan.</returns>
-    public FeaturePlan Build(FontFace face, ScriptTag script, LanguageSystemTag language)
+    /// <param name="coordinates">The variation instance, which chooses the feature variations.</param>
+    public FeaturePlan Build(FontFace face, ScriptTag script, LanguageSystemTag language, in VariationCoordinates coordinates = default)
     {
         ArgumentNullException.ThrowIfNull(face);
         Span<uint> scriptTags = stackalloc uint[ScriptTag.MaxOpenTypeTags];
         scriptTags = scriptTags[..script.CopyOpenTypeTags(scriptTags)];
         var masks = new Dictionary<uint, uint>();
         int nextBit = 1;
-        FeatureStage[] gsub = Resolve(face.Gsub, scriptTags, language.TagValues, _gsubStage + 1, true, masks, ref nextBit, out LanguageSystemSelection gsubSelection);
-        FeatureStage[] gpos = Resolve(face.Gpos, scriptTags, language.TagValues, _gposStage + 1, false, masks, ref nextBit, out LanguageSystemSelection gposSelection);
+        FeatureStage[] gsub = Resolve(face.Gsub, scriptTags, language.TagValues, _gsubStage + 1, true, coordinates, masks, ref nextBit, out LanguageSystemSelection gsubSelection);
+        FeatureStage[] gpos = Resolve(face.Gpos, scriptTags, language.TagValues, _gposStage + 1, false, coordinates, masks, ref nextBit, out LanguageSystemSelection gposSelection);
         return new FeaturePlan(gsubSelection, gposSelection, gsub, gpos, masks, _gsubPauses.Count == 0 ? null : new Dictionary<int, GsubPauseHandler>(_gsubPauses));
     }
 
@@ -133,6 +134,7 @@ internal sealed class FeaturePlanBuilder
         ReadOnlySpan<uint> languageTags,
         int stageCount,
         bool substitution,
+        in VariationCoordinates coordinates,
         Dictionary<uint, uint> masks,
         ref int nextBit,
         out LanguageSystemSelection selection)
@@ -147,9 +149,10 @@ internal sealed class FeaturePlanBuilder
         if (table is not null && langSys is not null)
         {
             FeatureList features = table.Features;
+            var instance = InstanceFeatures.Of(table, coordinates);
             foreach (RequestedFeature feature in _features)
             {
-                if (_disabled.Contains(feature.Tag) || FindFeature(features, langSys, feature.Tag) is not { } featureTable)
+                if (_disabled.Contains(feature.Tag) || FindFeature(features, instance, langSys, feature.Tag) is not { } featureTable)
                 {
                     continue;
                 }
@@ -161,7 +164,7 @@ internal sealed class FeaturePlanBuilder
                 }
             }
 
-            AddRequiredFeature(table, langSys, stages, substitution);
+            AddRequiredFeature(table, instance, langSys, stages, substitution);
         }
 
         var result = new FeatureStage[stageCount];
@@ -222,13 +225,13 @@ internal sealed class FeaturePlanBuilder
         return script.DefaultLanguage;
     }
 
-    private static FeatureTable? FindFeature(FeatureList features, LangSysTable langSys, uint tag)
+    private static FeatureTable? FindFeature(FeatureList features, in InstanceFeatures instance, LangSysTable langSys, uint tag)
     {
         foreach (ushort index in langSys.FeatureIndices)
         {
             if (features.GetTag(index) == tag)
             {
-                return features.GetFeature(index);
+                return instance.GetFeature(index);
             }
         }
 
@@ -263,9 +266,9 @@ internal sealed class FeaturePlanBuilder
     /// Adds the lookups of the required feature of the language system for every glyph: to the stage of the requested feature of the same
     /// tag, else to the first stage. Disabling never removes it (FR-LYT-148).
     /// </summary>
-    private void AddRequiredFeature(OpenTypeLayoutTable table, LangSysTable langSys, List<PlannedLookup>[] stages, bool substitution)
+    private void AddRequiredFeature(OpenTypeLayoutTable table, in InstanceFeatures instance, LangSysTable langSys, List<PlannedLookup>[] stages, bool substitution)
     {
-        if (langSys.RequiredFeatureIndex < 0 || table.Features.GetFeature(langSys.RequiredFeatureIndex) is not { } required)
+        if (langSys.RequiredFeatureIndex < 0 || instance.GetFeature(langSys.RequiredFeatureIndex) is not { } required)
         {
             return;
         }
@@ -423,8 +426,30 @@ internal sealed class FeaturePlan
     public static FeaturePlan CreateDefault(FontFace face, ScriptTag script, LanguageSystemTag language, TextDirection direction, bool vertical, Action<FeaturePlanBuilder>? shaperFeatures = null)
     {
         var builder = new FeaturePlanBuilder();
-        AddDefaultFeatures(builder, direction, vertical, shaperFeatures);
+        AddDefaultFeatures(builder, direction, vertical, shaperFeatures, HasRequiredVariations(face));
         return builder.Build(face, script, language);
+    }
+
+    /// <summary>Tells whether the substitution table of a face has the required variation alternates (<c>rvrn</c>).</summary>
+    /// <param name="face">The face.</param>
+    /// <returns><see langword="true"/> when the plan of the face needs a stage for them.</returns>
+    internal static bool HasRequiredVariations(FontFace face)
+    {
+        if (face.Gsub is not { } table)
+        {
+            return false;
+        }
+
+        FeatureList features = table.Features;
+        for (int i = 0; i < features.Count; i++)
+        {
+            if (features.GetTag(i) == FeatureTags.Rvrn)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Adds the default features of chapter 12 section 6.10.3 to a builder; see <see cref="CreateDefault"/>.</summary>
@@ -432,9 +457,17 @@ internal sealed class FeaturePlan
     /// <param name="direction">The direction of the item.</param>
     /// <param name="vertical"><see langword="true"/> for vertical text.</param>
     /// <param name="shaperFeatures">The script shaper's features, or <see langword="null"/>.</param>
-    public static void AddDefaultFeatures(FeaturePlanBuilder builder, TextDirection direction, bool vertical, Action<FeaturePlanBuilder>? shaperFeatures)
+    /// <param name="requiredVariations"><see langword="true"/> for a face with an <c>rvrn</c> feature, which then has a stage of its own before all others.</param>
+    public static void AddDefaultFeatures(FeaturePlanBuilder builder, TextDirection direction, bool vertical, Action<FeaturePlanBuilder>? shaperFeatures, bool requiredVariations = false)
     {
         ArgumentNullException.ThrowIfNull(builder);
+        if (requiredVariations)
+        {
+            // The required variation alternates of a variable face come first (OpenType "rvrn").
+            builder.AddFeature(FeatureTags.Rvrn);
+            builder.AddGsubPause();
+        }
+
         if (direction == TextDirection.RightToLeft)
         {
             builder.AddFeature(FeatureTags.Rtlm, FeatureFlags.None);
@@ -478,6 +511,9 @@ internal static class FeatureTags
 
     /// <summary><c>curs</c>, cursive positioning.</summary>
     public static readonly uint Curs = SfntTag.Make("curs");
+
+    /// <summary><c>rvrn</c>: required variation alternates.</summary>
+    public static readonly uint Rvrn = SfntTag.Make("rvrn");
 
     /// <summary><c>dist</c>, distances.</summary>
     public static readonly uint Dist = SfntTag.Make("dist");

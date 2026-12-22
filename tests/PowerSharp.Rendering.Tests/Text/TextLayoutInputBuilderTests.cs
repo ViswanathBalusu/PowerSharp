@@ -421,7 +421,9 @@ public sealed class TextLayoutInputBuilderTests
 
         Assert.AreSame(styles[0], styles[2]);
         Assert.AreNotEqual(styles[0].StyleKey, styles[1].StyleKey);
-        Assert.AreEqual(styles[0], styles[1] with { StyleKey = styles[0].StyleKey });
+        // A highlight also has a key of its own, by which neighbours of one color share their band.
+        Assert.AreEqual(styles[0], styles[1] with { StyleKey = styles[0].StyleKey, HighlightKey = null });
+        Assert.IsNotNull(styles[1].HighlightKey);
         Assert.IsNotNull(builder.Paints[styles[1].StyleKey].Run.Highlight);
     }
 

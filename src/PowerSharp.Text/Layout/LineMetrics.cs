@@ -40,11 +40,14 @@ internal readonly record struct FaceLineMetrics(double Ascent, double Descent)
 }
 
 /// <summary>What one segment gives to the height of its line.</summary>
-/// <param name="SizePt">The font size, without the reduction of superscript, subscript and small capitals; 0 for an inline object.</param>
+/// <param name="SizePt">The font size before <see cref="Reduction"/> and without that of small capitals; 0 for an inline object.</param>
 /// <param name="AscentPt">The ascent of the font or the object in points.</param>
 /// <param name="DescentPt">The descent of the font or the object in points.</param>
 internal readonly record struct LineSegmentMetrics(double SizePt, double AscentPt, double DescentPt)
 {
+    /// <summary>Gets the part of the size that superscript and subscript take of the line; 1 for other text, also for small capitals.</summary>
+    internal double Reduction { get; init; } = 1;
+
     /// <summary>Gets what an item gives.</summary>
     /// <param name="item">The item.</param>
     /// <param name="fontScale">The font scale of the autofit.</param>
@@ -55,7 +58,7 @@ internal readonly record struct LineSegmentMetrics(double SizePt, double AscentP
             return new LineSegmentMetrics(0, (double)inlineObject.Metrics.AscentPt * fontScale, (double)inlineObject.Metrics.DescentPt * fontScale);
         }
 
-        return Get(item.Face, (double)item.Style.SizePt * fontScale);
+        return Get(item.Face, AutofitScaling.ScaleSize(item.Style.SizePt, fontScale)) with { Reduction = item.Style.BaselineShift == 0 ? 1 : Itemizer.SuperSubScale };
     }
 
     /// <summary>Gets what text of a face and size gives.</summary>
@@ -85,7 +88,8 @@ internal readonly record struct LineMetrics(double HeightPt, double BaselinePt, 
     /// <param name="alignment">The <c>fontAlgn</c> of the paragraph.</param>
     /// <param name="profile">The compatibility profile.</param>
     /// <param name="endMark">The break or paragraph mark after the text, or <see langword="null"/>. Its font counts at the size of the text.</param>
-    internal static LineMetrics Compute(ReadOnlySpan<LineSegmentMetrics> segments, LayoutSpacing spacing, float reduction, LayoutFontAlignment alignment, LayoutCompatibility profile, LineSegmentMetrics? endMark = null)
+    /// <param name="isStacked">Whether the characters stand in cells one below the other; the line is then as wide as the highest cell.</param>
+    internal static LineMetrics Compute(ReadOnlySpan<LineSegmentMetrics> segments, LayoutSpacing spacing, float reduction, LayoutFontAlignment alignment, LayoutCompatibility profile, LineSegmentMetrics? endMark = null, bool isStacked = false)
     {
         ArgumentNullException.ThrowIfNull(profile);
         bool normalized = profile.LineMetrics == LineMetricsModel.NormalizedFontHeight;
@@ -97,17 +101,17 @@ internal readonly record struct LineMetrics(double HeightPt, double BaselinePt, 
         {
             if (segment.SizePt > 0)
             {
-                Add(segment, segment.SizePt);
+                Add(segment, segment.SizePt * segment.Reduction);
                 lastSize = segment.SizePt;
             }
         }
 
         if (endMark is { SizePt: > 0 } mark && lastSize > 0 && profile.LineEndMarkHasMetrics)
         {
-            Add(mark, lastSize);
+            Add(mark, lastSize * mark.Reduction);
         }
 
-        if (normalized && size > 0)
+        if (normalized && size > 0 && !isStacked)
         {
             // Fonts that differ take more than the line has; they share it again.
             double height = size * profile.SingleLineHeight;
@@ -125,10 +129,10 @@ internal readonly record struct LineMetrics(double HeightPt, double BaselinePt, 
         }
 
         double single = ascent + descent;
-        double box = Math.Max(0, spacing.IsPoints ? spacing.Value : single * ((double)spacing.Value - reduction));
+        double box = Math.Max(0, spacing.IsPoints ? spacing.Value : single * AutofitScaling.ReduceLineSpacing(spacing.Value, reduction));
 
         // How much of the line is below the line that the segments are aligned on.
-        double below = alignment switch
+        double below = isStacked ? single / 2 : alignment switch
         {
             LayoutFontAlignment.Top => single,
             LayoutFontAlignment.Center => single / 2,
@@ -141,6 +145,14 @@ internal readonly record struct LineMetrics(double HeightPt, double BaselinePt, 
 
         void Add(LineSegmentMetrics segment, double at)
         {
+            if (isStacked)
+            {
+                double half = (segment.AscentPt + segment.DescentPt) * at / segment.SizePt * profile.StackedCellHeight / 2;
+                ascent = Math.Max(ascent, half);
+                descent = Math.Max(descent, half);
+                return;
+            }
+
             double scale = normalized ? profile.SingleLineHeight * at / (segment.AscentPt + segment.DescentPt) : at / segment.SizePt;
             size = Math.Max(size, at);
             ascent = Math.Max(ascent, segment.AscentPt * scale);

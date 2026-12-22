@@ -46,7 +46,7 @@ internal static class Justifier
         ArgumentNullException.ThrowIfNull(line);
         ArgumentNullException.ThrowIfNull(profile);
         LayoutAlignment alignment = paragraph.Paragraph.Source.Style.Alignment;
-        if (!IsJustified(alignment, line, profile))
+        if (line.Hyphen?.Item is not null || !IsJustified(alignment, line, profile))
         {
             return Justification.None;
         }

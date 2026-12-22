@@ -188,6 +188,9 @@ internal sealed class ShapingBuffer
     /// <summary>Gets a value indicating whether the item is vertical text.</summary>
     public bool IsVertical { get; }
 
+    /// <summary>Gets the variation instance that the text is shaped for; the default instance unless set.</summary>
+    public VariationCoordinates Coordinates { get; init; }
+
     /// <summary>Gets the most glyphs the buffer may hold: <see cref="MaxBufferFactor"/> per UTF-16 code unit of the item.</summary>
     public int MaxLength { get; }
 

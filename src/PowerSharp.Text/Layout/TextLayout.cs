@@ -76,18 +76,24 @@ public sealed class TextLayout
 {
     private readonly LineContent[] _content;
 
-    internal TextLayout(LayoutLine[] lines, LineContent[] content, PositionedGlyphRun[] runs, PositionedBullet[] bullets, PositionedInlineObject[] objects, RectangleF bounds, Matrix3x2 frameTransform)
+    internal TextLayout(LayoutLine[] lines, LineContent[] content, PositionedGlyphRun[] runs, PositionedBullet[] bullets, PositionedInlineObject[] objects, LayoutColumn[] columns, RectangleF bounds, Matrix3x2 frameTransform, OverflowInfo overflow, AutofitResult? autofit)
     {
         _content = content;
         Lines = Array.AsReadOnly(lines);
         GlyphRuns = Array.AsReadOnly(runs);
         Bullets = Array.AsReadOnly(bullets);
         InlineObjects = Array.AsReadOnly(objects);
+        Columns = Array.AsReadOnly(columns);
         ContentBounds = bounds;
         FrameTransform = frameTransform;
+        Overflow = overflow;
+        Autofit = autofit;
     }
 
-    /// <summary>Gets the lines from top to bottom.</summary>
+    /// <summary>Gets the columns with lines, in reading order.</summary>
+    public IReadOnlyList<LayoutColumn> Columns { get; }
+
+    /// <summary>Gets the lines in reading order: column by column, and from line to line. Lines that <see cref="Overflow"/> counts as hidden are not in it.</summary>
     public IReadOnlyList<LayoutLine> Lines { get; }
 
     /// <summary>Gets the glyph runs, line by line from left to right.</summary>
@@ -107,9 +113,15 @@ public sealed class TextLayout
 
     /// <summary>
     /// Gets the matrix from the frame of the layout to points from the top left corner of the text rectangle of the shape: the insets and the
-    /// direction of the text. The place of the rectangle in the shape and the transform of the shape come after it.
+    /// direction of the text, the rotation of the body and, for upright text, the one that cancels the rotation of the shape. The place of the rectangle in the shape and the transform of the shape come after it.
     /// </summary>
     public Matrix3x2 FrameTransform { get; }
+
+    /// <summary>Gets whether the text fits its area, and what is hidden or clipped.</summary>
+    public OverflowInfo Overflow { get; }
+
+    /// <summary>Gets what the autofit of the body gave, or <see langword="null"/> when it has none.</summary>
+    public AutofitResult? Autofit { get; }
 
     /// <summary>Finds the character at a point, or the nearest one on the nearest line.</summary>
     /// <param name="point">The point in the frame of the layout.</param>
@@ -121,7 +133,7 @@ public sealed class TextLayout
             return default;
         }
 
-        int index = FindLine(point.Y);
+        int index = FindLine(point);
         LayoutLine line = Lines[index];
         LineContent content = _content[index];
         PlacedCluster[] clusters = content.Aligned.Clusters;
@@ -206,24 +218,47 @@ public sealed class TextLayout
         return result.AsReadOnly();
     }
 
-    private int FindLine(float y)
+    /// <summary>
+    /// Gets the highlights, underlines and strikethroughs, line by line. A renderer draws the highlights of a line before its glyphs and
+    /// the others after them (RR-LYT-007).
+    /// </summary>
+    /// <param name="compatibility">
+    /// Whose rules apply where PowerPoint differs from chapter 12: the profile that laid the text out; <see langword="null"/> for
+    /// <see cref="LayoutCompatibility.PowerPoint"/>.
+    /// </param>
+    /// <returns>The outlines.</returns>
+    public IReadOnlyList<TextDecoration> GetDecorations(LayoutCompatibility? compatibility = null)
     {
-        int low = 0;
-        int high = Lines.Count - 1;
-        while (low < high)
+        return DecorationBuilder.Build(Lines, _content, (compatibility ?? LayoutCompatibility.PowerPoint).Rules);
+    }
+
+    /// <summary>Finds the line at a point, or the nearest one of the nearest column.</summary>
+    private int FindLine(PointF point)
+    {
+        LayoutColumn column = Columns[0];
+        float distance = float.PositiveInfinity;
+        foreach (LayoutColumn candidate in Columns)
         {
-            int middle = (low + high) / 2;
-            if (Lines[middle].Bounds.Bottom > y)
+            float away = Math.Max(0, Math.Max(candidate.Bounds.Left - point.X, point.X - candidate.Bounds.Right));
+            if (away < distance)
             {
-                high = middle;
-            }
-            else
-            {
-                low = middle + 1;
+                column = candidate;
+                distance = away;
             }
         }
 
-        return low;
+        // Lines that stack to the right go up in the frame.
+        int last = column.FirstLine + column.LineCount - 1;
+        bool up = Lines[last].Bounds.Y < Lines[column.FirstLine].Bounds.Y;
+        for (int i = column.FirstLine; i < last; i++)
+        {
+            if (up ? point.Y >= Lines[i].Bounds.Top : point.Y < Lines[i].Bounds.Bottom)
+            {
+                return i;
+            }
+        }
+
+        return last;
     }
 
     /// <summary>What a line was made of.</summary>

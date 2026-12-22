@@ -3,6 +3,7 @@
 using System.Text;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Layout;
 using PowerSharp.Text.Tests.Fonts;
@@ -87,6 +88,22 @@ internal static class LayoutTestFonts
             SizePt = size,
             Language = language,
         };
+    }
+
+    /// <summary>A box without insets.</summary>
+    internal static TextBoxSettings NoInsets { get; } = new() { InsetLeftPt = 0, InsetTopPt = 0, InsetRightPt = 0, InsetBottomPt = 0 };
+
+    /// <summary>One paragraph for each text, in the font Latin at 10 pt.</summary>
+    internal static LayoutParagraph[] Paragraphs(LayoutParagraphStyle? style, params string[] texts)
+    {
+        return Array.ConvertAll(texts, text => text.Length == 0 ? Paragraph(style) : Paragraph(style, (text, Style("Latin"))));
+    }
+
+    /// <summary>Lays out paragraphs with one font.</summary>
+    internal static TextLayout LayOut(byte[] font, float width, float height, TextBoxSettings box, params LayoutParagraph[] paragraphs)
+    {
+        using FontProvider provider = Provider(font);
+        return TextLayoutEngine.Layout(new TextLayoutInput { TextRectangle = new SizeF(width, height), Box = box, Paragraphs = paragraphs }, provider);
     }
 
     /// <summary>A paragraph whose inlines follow each other in the model.</summary>

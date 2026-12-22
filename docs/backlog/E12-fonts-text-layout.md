@@ -635,7 +635,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.09.01 — Text area, anchoring and anchor centre
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.06
 - Spec: FR-LYT-240, FR-LYT-241, FR-LYT-242
@@ -645,7 +645,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.09.02 — Overflow modes and overflow reports
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.09.01
 - Spec: FR-LYT-243, FR-LYT-244, FR-LYT-248, RR-LYT-004, RR-LYT-015
@@ -655,7 +655,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.09.03 — Columns
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.09.01
 - Spec: FR-LYT-245
@@ -665,7 +665,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.09.04 — Vertical text modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T12.09.01, T12.03.06
 - Spec: FR-LYT-246
@@ -675,7 +675,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.09.05 — Body rotation and upright text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.09.01
 - Spec: FR-LYT-247
@@ -698,7 +698,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.10.01 — Applying declared normal autofit
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.05.06
 - Spec: FR-LYT-260, FR-LYT-263
@@ -708,7 +708,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.10.02 — Normal autofit search
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.10.01, T12.09.02
 - Spec: FR-LYT-261, FR-LYT-262
@@ -718,7 +718,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.10.03 — Shape autofit
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.09.01
 - Spec: FR-LYT-264
@@ -813,7 +813,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.01 — Underline metrics and styles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.06
 - Spec: FR-LYT-290, FR-LYT-291
@@ -823,7 +823,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.02 — Strikethrough and highlight
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.12.01
 - Spec: FR-LYT-292, FR-LYT-297
@@ -863,7 +863,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.06 — Glyph-run emission
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.08, T12.12.01
 - Spec: RR-LYT-001, RR-LYT-002, RR-LYT-003, RR-LYT-006, RR-LYT-007, RR-LYT-011, RR-LYT-012, RR-LYT-014
@@ -967,7 +967,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.14.03 — Layout cache
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.05.08
 - Spec: FR-LYT-413
@@ -1040,7 +1040,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.15.05 — Variable shaping and instance caches
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.15.03, T12.14.01
 - Spec: FR-LYT-151, FR-LYT-333
@@ -1606,7 +1606,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.01 — Layout snapshot harness
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.08
 - Spec: TR-LYT-005
@@ -1731,7 +1731,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.25.01 — Calibration decks and measurement tool
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T12.05.08
 - Spec: TR-LYT-006

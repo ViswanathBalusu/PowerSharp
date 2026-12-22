@@ -13,7 +13,7 @@ internal static class BaselineShift
     /// <summary>Gets how far the baseline of a run is raised; negative lowers it.</summary>
     internal static float GetRisePt(LayoutRunStyle style, float fontScale = 1)
     {
-        return style.BaselineShift * style.SizePt * fontScale;
+        return style.BaselineShift * AutofitScaling.ScaleSize(style.SizePt, fontScale);
     }
 }
 #pragma warning restore PSR003

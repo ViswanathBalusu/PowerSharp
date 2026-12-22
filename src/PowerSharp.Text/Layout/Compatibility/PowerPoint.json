@@ -15,5 +15,6 @@
   "JustifySpaceFill": 0.5,
   "DistributeComplexScripts": false,
   "TateChuYokoDigits": 2,
-  "TateChuYokoCell": "TypographicLineHeight"
+  "TateChuYokoCell": "TypographicLineHeight",
+  "StackedCellHeight": 1.1666666666666667
 }

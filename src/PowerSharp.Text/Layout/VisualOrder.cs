@@ -49,7 +49,7 @@ internal static class VisualOrder
 
         if (line.Hyphen is not null)
         {
-            segments.Add(new VisualSegment(-1, line.ContentEndCluster, 0, segments.Count > 0 ? segments[^1].Level : paragraph.Paragraph.Bidi.ParagraphLevel));
+            segments.Add(new VisualSegment(-1, line.ContentEndCluster, 0, segments.Count > 0 && line.Hyphen.Item is null ? segments[^1].Level : paragraph.Paragraph.Bidi.ParagraphLevel));
         }
 
         VisualSegment[] result = [.. segments];

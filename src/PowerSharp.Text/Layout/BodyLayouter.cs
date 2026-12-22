@@ -2,12 +2,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Values;
+using PowerSharp.Text.Diagnostics;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Shaping;
 
@@ -29,11 +31,15 @@ internal sealed class BodyLayouter
     private readonly ParagraphShaper _shaper;
     private readonly BulletLayout _bulletLayout;
     private readonly LineBreaker _breaker;
-    private readonly float _fontScale = 1;
-    private readonly float _reduction;
+    private readonly bool _wrap;
+    private readonly SizeF _rectangle;
     private readonly TextArea _area;
+    private readonly ColumnGrid _grid;
     private readonly float _width;
     private readonly double _height;
+    private readonly ItemizedParagraph?[] _itemized;
+    private float _fontScale;
+    private float _reduction;
 
     private readonly List<LayoutLine> _lines = [];
     private readonly List<TextLayout.LineContent> _content = [];
@@ -52,36 +58,155 @@ internal sealed class BodyLayouter
         _shaper = new ParagraphShaper(fonts, _reporter, options.DisableLigatures, _profile);
         _bulletLayout = new BulletLayout(_itemizer, _shaper);
         _breaker = new LineBreaker(_shaper, _reporter);
-        if (input.Box.Autofit is { Kind: LayoutAutofitKind.Normal } autofit)
-        {
-            _fontScale = autofit.FontScale;
-            _reduction = autofit.LineSpacingReduction;
-        }
-
-        _area = TextArea.Get(input.TextRectangle, input.Box);
-        bool horizontal = input.Box.VerticalType == LayoutVerticalType.Horizontal;
-        _width = (float)(horizontal ? _area.WidthPt : _area.HeightPt);
+        TextBoxSettings box = input.Box;
+        (_fontScale, _reduction) = AutofitScaling.GetEffective(box.Autofit);
+        _rectangle = FrameTransform.GetRectangle(input.TextRectangle, box);
+        _area = TextArea.Get(_rectangle, box);
+        bool horizontal = VerticalLayout.IsHorizontal(box.VerticalType);
+        _grid = ColumnGrid.Create(box, horizontal ? _area.WidthPt : _area.HeightPt);
+        _width = (float)_grid.WidthPt;
         _height = horizontal ? _area.HeightPt : _area.WidthPt;
+
+        // Columns always have their width.
+        _wrap = box.Wrap || _grid.Count > 1;
+        _itemized = new ItemizedParagraph?[input.Paragraphs.Count];
     }
 
     internal TextLayout Layout(CancellationToken cancellationToken)
     {
-        List<FlowLine> lines = Measure(cancellationToken);
-        double height = Stack(lines);
-        double top = TextBoxLayout.GetTop(_input.Box.Anchor, _height, height, _profile);
-
-        // The block that anchorCtr centers is a column of its own width.
-        double narrowed = _input.Box.AnchorCenter && lines.Count > 0 ? _width - TextBoxLayout.GetBlockWidth(lines, _width, _profile) : 0;
-        foreach (FlowLine line in lines)
+        TextBoxSettings box = _input.Box;
+        AutofitResult? autofit = null;
+        if (box.Autofit.Kind == LayoutAutofitKind.Normal)
         {
-            Place(line, top + line.TopPt, narrowed / 2, narrowed);
+            if (box.Autofit.IsStale && _options.RecomputeDirtyAutofit)
+            {
+                Shrink(cancellationToken);
+            }
+
+            autofit = new AutofitResult(LayoutAutofitKind.Normal, _fontScale, _reduction);
         }
 
-        return new TextLayout([.. _lines], [.. _content], [.. _runs], [.. _bullets], [.. _objects], GetBounds(top, height), FrameTransform.Create(_area, _input.Box.VerticalType));
+        List<FlowLine> lines = Measure(_breaker, cancellationToken);
+        if (box.Autofit.Kind == LayoutAutofitKind.Shape)
+        {
+            autofit = ShapeAutofit.Compute(_input, lines, _grid, _wrap, _profile);
+        }
+
+        double excessWidth = 0;
+        foreach (FlowLine line in lines)
+        {
+            excessWidth = Math.Max(excessWidth, Overflow.GetExcessWidth(line.Line));
+        }
+
+        ColumnFill all = ColumnLayout.FillAll(lines, _grid.Count, _height);
+        double excess = all.HeightPt - _height;
+        excess = excess > ColumnLayout.Tolerance ? excess : 0;
+        double height = all.HeightPt;
+        int hidden = 0;
+        int hiddenParagraph = -1;
+        int hiddenOffset = -1;
+        if (box.VerticalOverflow != LayoutVerticalOverflow.Overflow && excess > 0)
+        {
+            ColumnFill visible = ColumnLayout.Fill(lines, _grid.Count, _height);
+            height = visible.HeightPt;
+            hidden = lines.Count - visible.LineCount;
+            if (hidden > 0)
+            {
+                FlowLine first = lines[visible.LineCount];
+                lines.RemoveRange(visible.LineCount, hidden);
+                (hiddenParagraph, hiddenOffset) = (first.ParagraphIndex, first.Paragraph.Paragraph.GetModelRange(first.Line.Start, 0).Offset);
+                if (box.VerticalOverflow == LayoutVerticalOverflow.Ellipsis && AddEllipsis(lines, first) is { } cut)
+                {
+                    (hiddenParagraph, hiddenOffset) = cut;
+                }
+            }
+        }
+
+        Matrix3x2 frame = FrameTransform.Create(_area, box.VerticalType);
+        var overflow = new OverflowInfo(excess == 0 && excessWidth == 0, (float)excess, (float)excessWidth, hidden, hiddenParagraph, hiddenOffset, Overflow.GetClip(box, _rectangle, frame));
+        double top = TextBoxLayout.GetTop(box.Anchor, _height, height, _profile);
+        bool backwards = VerticalLayout.StacksBackwards(box.VerticalType);
+        if (backwards)
+        {
+            // The first line is at the bottom of the frame.
+            top = _height - height - top;
+        }
+
+        // The block that anchorCtr centers is a column of its own width.
+        double narrowed = box.AnchorCenter && _grid.Count == 1 && lines.Count > 0 ? _width - TextBoxLayout.GetBlockWidth(lines, _width, _profile) : 0;
+        foreach (FlowLine line in lines)
+        {
+            // Each line keeps its spaces on their sides: that before it is towards the top of the frame.
+            double y = backwards ? height - line.TopPt - line.Metrics.HeightPt - line.AfterPt + line.GapPt : line.TopPt;
+            Place(line, top + y, _grid.GetLeft(line.Column, box.RightToLeftColumns) + (narrowed / 2), narrowed);
+        }
+
+        return new TextLayout(
+            [.. _lines],
+            [.. _content],
+            [.. _runs],
+            [.. _bullets],
+            [.. _objects],
+            GetColumns(lines),
+            GetBounds(top, height),
+            FrameTransform.Rotate(frame, _rectangle, _input.TextRectangle, box),
+            overflow,
+            autofit);
+    }
+
+    /// <summary>Finds the font scale and the reduction of changed text with normal autofit.</summary>
+    private void Shrink(CancellationToken cancellationToken)
+    {
+        // The trials do not report what the result may not have.
+        var breaker = new LineBreaker(_shaper);
+        (_fontScale, _reduction, bool fits) = NormalAutofitSearch.Find((scale, reduction) =>
+        {
+            _fontScale = scale;
+            _reduction = reduction;
+            return ColumnLayout.Fill(Measure(breaker, cancellationToken), _grid.Count, _height) is { IsWithin: true } fill && fill.HeightPt <= _height + ColumnLayout.Tolerance;
+        });
+        if (!fits)
+        {
+            _reporter.Report(DiagnosticDescriptors.NormalAutofitReachedItsMinimumScale);
+        }
+    }
+
+    /// <summary>Ends the last line with an ellipsis that looks like the first hidden text.</summary>
+    /// <param name="lines">The lines that are shown.</param>
+    /// <param name="hidden">The first line that is not.</param>
+    /// <returns>The paragraph and the offset of the first hidden character when the last line was cut, else <see langword="null"/>.</returns>
+    private (int Paragraph, int Offset)? AddEllipsis(List<FlowLine> lines, FlowLine hidden)
+    {
+        ItemizedParagraph next = hidden.Paragraph.Paragraph;
+        LayoutRunStyle style = hidden.Line.FirstCluster < hidden.Line.EndCluster
+            ? next.Items[hidden.Paragraph.Clusters[hidden.Line.FirstCluster].ItemIndex].Style
+            : next.Source.EndStyle;
+        var source = new LayoutParagraph(new LayoutParagraphStyle(), [new LayoutInline.Text(Overflow.EllipsisText, style, 0, Overflow.EllipsisText.Length)], style, null, 0);
+        ItemizedParagraph itemized = _itemizer.Itemize(source, _input.Box.VerticalType);
+        var clusters = new List<LayoutCluster>();
+        LayoutItem item = itemized.Items[0];
+        ShapedPiece piece = _shaper.ShapePiece(itemized, 0, 0, item.Start, item.End, _fontScale, clusters);
+        if (piece.Glyphs is not { } glyphs)
+        {
+            return null;
+        }
+
+        float advance = 0;
+        foreach (LayoutCluster cluster in clusters)
+        {
+            advance += cluster.AdvancePt;
+        }
+
+        FlowLine last = lines[^1];
+        ItemizedParagraph paragraph = last.Paragraph.Paragraph;
+        var ellipsis = new LineHyphen(glyphs, advance) { Text = Overflow.EllipsisText, Item = item, Synthetic = piece.Synthetic };
+        BrokenLine line = Overflow.AddEllipsis(last.Paragraph, last.Line, ellipsis, _wrap, LineBreakOpportunities.Create(paragraph, _input.Kinsoku, _profile.LineBreakBehavior));
+        lines[^1] = last with { Line = line, TopPt = last.TopPt, Column = last.Column, GapPt = last.GapPt };
+        return line.EndCluster < last.Line.EndCluster ? (last.ParagraphIndex, paragraph.GetModelRange(line.End, 0).Offset) : null;
     }
 
     /// <summary>Breaks the paragraphs into lines and computes the heights and spaces.</summary>
-    private List<FlowLine> Measure(CancellationToken cancellationToken)
+    private List<FlowLine> Measure(LineBreaker breaker, CancellationToken cancellationToken)
     {
         TextBoxSettings box = _input.Box;
         var result = new List<FlowLine>();
@@ -90,7 +215,7 @@ internal sealed class BodyLayouter
             cancellationToken.ThrowIfCancellationRequested();
             LayoutParagraph source = _input.Paragraphs[index];
             BulletBox? bullet = _bulletLayout.Layout(source, _fontScale, _profile.Rules, box.VerticalType);
-            BrokenParagraph paragraph = Break(source, bullet);
+            BrokenParagraph paragraph = Break(breaker, index, bullet);
             for (int i = 0; i < paragraph.Lines.Count; i++)
             {
                 if (result.Count == TextLimits.MaxLinesPerBody)
@@ -100,32 +225,15 @@ internal sealed class BodyLayouter
 
                 BrokenLine line = paragraph.Lines[i];
                 LineMetrics metrics = Measure(paragraph, line);
-                double before = i == 0 ? ParagraphSpacing.GetBefore(source.Style, metrics, _fontScale, index == 0, box.SpaceFirstLastParagraph, _profile) : 0;
+                double before = i == 0 ? ParagraphSpacing.GetBefore(source.Style, metrics, index == 0, box.SpaceFirstLastParagraph, _profile) : 0;
                 double after = i == paragraph.Lines.Count - 1
-                    ? ParagraphSpacing.GetAfter(source.Style, metrics, _fontScale, index == _input.Paragraphs.Count - 1, box.SpaceFirstLastParagraph, _profile)
+                    ? ParagraphSpacing.GetAfter(source.Style, metrics, index == _input.Paragraphs.Count - 1, box.SpaceFirstLastParagraph, _profile)
                     : 0;
                 result.Add(new FlowLine(index, paragraph, line, metrics, before, after, i == 0 ? bullet : null));
             }
         }
 
         return result;
-    }
-
-    /// <summary>Stacks the lines from 0 and returns the height of the block.</summary>
-    private static double Stack(List<FlowLine> lines)
-    {
-        double top = 0;
-        double bottom = 0;
-        foreach (FlowLine line in lines)
-        {
-            top += line.BeforePt;
-            line.TopPt = top;
-            bottom = line.BottomPt + line.AfterPt;
-            top += line.Metrics.HeightPt;
-            top += line.AfterPt;
-        }
-
-        return bottom;
     }
 
     /// <summary>Aligns a line and gives it, its glyphs and its bullet their places.</summary>
@@ -163,13 +271,14 @@ internal sealed class BodyLayouter
             AddBullet(bullet, metrics, style, left + shift, top, flow.ParagraphIndex, _lines.Count - 1);
         }
     }
-    private BrokenParagraph Break(LayoutParagraph source, BulletBox? bullet)
+
+    private BrokenParagraph Break(LineBreaker breaker, int index, BulletBox? bullet)
     {
-        ItemizedParagraph itemized = _itemizer.Itemize(source, _input.Box.VerticalType, _input.Transform);
+        LayoutParagraph source = _input.Paragraphs[index];
+        ItemizedParagraph itemized = _itemized[index] ??= _itemizer.Itemize(source, _input.Box.VerticalType, _input.Transform);
         LineAreas areas = Indents.Create(source.Style, _width, bullet, _profile.Rules);
-        bool wrap = _input.Box.Wrap;
-        var settings = new LineBreakSettings(areas, wrap, source.Style.HangingPunctuation, _profile.LineBreakBehavior, new TabLayout(itemized, areas, wrap, _profile.Rules));
-        return _breaker.Break(_shaper.Shape(itemized, _fontScale), LineBreakOpportunities.Create(itemized, _input.Kinsoku, _profile.LineBreakBehavior), settings);
+        var settings = new LineBreakSettings(areas, _wrap, source.Style.HangingPunctuation, _profile.LineBreakBehavior, new TabLayout(itemized, areas, _wrap, _profile.Rules));
+        return breaker.Break(_shaper.Shape(itemized, _fontScale), LineBreakOpportunities.Create(itemized, _input.Kinsoku, _profile.LineBreakBehavior), settings);
     }
 
     /// <summary>Computes the metrics of a line from its items, with the white space at its end; an empty line has those of its break or paragraph mark.</summary>
@@ -212,7 +321,7 @@ internal sealed class BodyLayouter
         }
 
         LayoutParagraphStyle style = itemized.Source.Style;
-        return LineMetrics.Compute([.. segments], style.LineSpacing, _reduction, style.FontAlignment, _profile, end);
+        return LineMetrics.Compute([.. segments], style.LineSpacing, _reduction, style.FontAlignment, _profile, end, VerticalLayout.IsStacked(_input.Box.VerticalType));
     }
 
     private void AddBullet(BulletBox bullet, LineMetrics metrics, LayoutParagraphStyle style, double left, double top, int paragraphIndex, int lineIndex)
@@ -244,7 +353,8 @@ internal sealed class BodyLayouter
         {
             ReadOnlySpan<PlacedCluster> clusters = aligned.Clusters.AsSpan(next, segment.IsHyphen ? 1 : segment.ClusterCount);
             next += clusters.Length;
-            LayoutItem item = paragraph.Paragraph.Items[paragraph.Clusters[segment.IsHyphen ? segment.FirstCluster - 1 : segment.FirstCluster].ItemIndex];
+            LineHyphen? hyphen = segment.IsHyphen ? line.Hyphen : null;
+            LayoutItem item = hyphen?.Item ?? paragraph.Paragraph.Items[paragraph.Clusters[segment.IsHyphen ? segment.FirstCluster - 1 : segment.FirstCluster].ItemIndex];
             double baseline = top + metrics.BaselinePt
                 + LineMetrics.GetBaselineOffset(LineSegmentMetrics.Get(item, _fontScale), alignment, _profile)
                 + LineMetrics.GetScriptBaselineOffset(item, _fontScale, _profile);
@@ -256,31 +366,32 @@ internal sealed class BodyLayouter
             }
 
             ShapedPiece? piece = segment.IsHyphen ? null : paragraph.Pieces[segment.PieceIndex];
-            ShapedText? glyphs = segment.IsHyphen ? line.Hyphen!.Glyphs : piece!.Glyphs;
+            ShapedText? glyphs = hyphen is null ? piece!.Glyphs : hyphen.Glyphs;
             if (glyphs is null || glyphs.GlyphCount == 0)
             {
                 continue;
             }
 
-            if (item.Orientation is LayoutItemOrientation.Upright or LayoutItemOrientation.HorizontalInVertical)
+            if (item.Orientation is LayoutItemOrientation.Upright or LayoutItemOrientation.HorizontalInVertical or LayoutItemOrientation.Stacked)
             {
                 // Upright glyphs of vertical text stand on the center line of the column, whatever their size.
                 baseline = top + metrics.BaselinePt + ((metrics.DescentPt - metrics.AscentPt) / 2);
             }
 
             baseline -= BaselineShift.GetRisePt(item.Style, _fontScale);
-            if (CreateRun(paragraph, item, glyphs, piece?.Synthetic ?? default, segment, clusters, shift, baseline, metrics) is { } run)
+            if (CreateRun(paragraph, line, item, glyphs, piece?.Synthetic ?? hyphen!.Synthetic, segment, clusters, shift, baseline, metrics) is { } run)
             {
                 runs.Add(run with { ParagraphIndex = paragraphIndex, LineIndex = lineIndex });
             }
         }
     }
 
-    private PositionedGlyphRun? CreateRun(BrokenParagraph paragraph, LayoutItem item, ShapedText glyphs, SyntheticSelection synthetic, VisualSegment segment, ReadOnlySpan<PlacedCluster> placed, double shift, double baseline, LineMetrics metrics)
+    private PositionedGlyphRun? CreateRun(BrokenParagraph paragraph, BrokenLine line, LayoutItem item, ShapedText glyphs, SyntheticSelection synthetic, VisualSegment segment, ReadOnlySpan<PlacedCluster> placed, double shift, double baseline, LineMetrics metrics)
     {
         float emSize = ParagraphShaper.GetEmSize(item, _fontScale);
         double unit = (double)emSize / glyphs.Face.UnitsPerEm;
-        bool isCell = item.Orientation == LayoutItemOrientation.HorizontalInVertical;
+        bool isStacked = item.Orientation == LayoutItemOrientation.Stacked;
+        bool isCell = isStacked || item.Orientation == LayoutItemOrientation.HorizontalInVertical;
         bool isRightToLeft = segment.IsRightToLeft;
         var ids = new List<uint>();
         var pens = new List<double>();
@@ -303,7 +414,7 @@ internal sealed class BodyLayouter
             // Character spacing and justification follow the cluster, which is on its left in right-to-left text.
             pen += isRightToLeft && !isCell ? place.AdvancePt - natural : 0;
             double across = -natural / 2;
-            double cell = isCell ? TateChuYoko.GetBaseline(glyphs.Face, emSize, place.AdvancePt) : 0;
+            double cell = isStacked ? VerticalLayout.GetCellBaseline(glyphs.Face, emSize, _profile) : isCell ? TateChuYoko.GetBaseline(glyphs.Face, emSize, place.AdvancePt) : 0;
             for (int i = cluster.GlyphStart; i < cluster.GlyphStart + cluster.GlyphCount; i++)
             {
                 GlyphPosition position = glyphs.Positions[i];
@@ -347,12 +458,12 @@ internal sealed class BodyLayouter
             GlyphOrientation.Horizontal,
             segment.Level,
             LanguageTag.IsWellFormed(language) ? language : null,
-            segment.IsHyphen ? "-" : paragraph.Paragraph.Text.Substring(textStart, textLength),
+            segment.IsHyphen ? line.Hyphen!.Text : paragraph.Paragraph.Text.Substring(textStart, textLength),
             [.. sources],
             new VerticalGlyphForm[ids.Count],
             synthetic.Style);
         (int start, int length) = segment.IsHyphen
-            ? paragraph.Paragraph.GetModelRange(paragraph.Clusters[segment.FirstCluster - 1].Start, 1)
+            ? line.Hyphen!.Item is null ? paragraph.Paragraph.GetModelRange(paragraph.Clusters[segment.FirstCluster - 1].Start, 1) : paragraph.Paragraph.GetModelRange(line.End, 0)
             : paragraph.Paragraph.GetModelRange(textStart, textLength);
         return new PositionedGlyphRun(run, 0, 0, start, length, item.Style)
         {
@@ -377,6 +488,23 @@ internal sealed class BodyLayouter
         }
 
         return result;
+    }
+
+    private LayoutColumn[] GetColumns(List<FlowLine> lines)
+    {
+        var result = new List<LayoutColumn>();
+        int first = 0;
+        for (int i = 1; i <= lines.Count; i++)
+        {
+            if (i == lines.Count || lines[i].Column != lines[first].Column)
+            {
+                double left = _grid.GetLeft(lines[first].Column, _input.Box.RightToLeftColumns);
+                result.Add(new LayoutColumn(first, i - first, new RectangleF((float)left, 0, _width, (float)_height)));
+                first = i;
+            }
+        }
+
+        return [.. result];
     }
 
     private RectangleF GetBounds(double top, double height)
