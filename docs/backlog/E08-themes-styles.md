@@ -137,7 +137,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.01 — Color map model and page members
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.01.04
 - Spec: FR-THM-120, FR-THM-121
@@ -147,7 +147,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.02 — clrMap and clrMapOvr mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.02.01, S21.01, S21.02
 - Spec: SR-THM-030..033, FR-THM-125
@@ -157,7 +157,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.03 — Effective theme composition and cache
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T08.02.01, T01.06.02
 - Spec: FR-THM-104, FR-THM-126, IR-THM-003
@@ -167,7 +167,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.04 — IColorContext and placeholder-color scope
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T08.02.03, S04.03
 - Spec: FR-THM-105, FR-THM-106, FR-THM-123, FR-THM-124, FR-THM-107
@@ -177,7 +177,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.05 — Missing themes and incomplete schemes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.02.04, T08.07.03
 - Spec: FR-THM-024, SR-THM-030
@@ -187,7 +187,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.06 — Inheritance fixtures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.02.03, S21.04
 - Spec: FR-THM-122, FR-THM-104, TR-THM-006
@@ -197,7 +197,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.07 — Nearest theme slot of a color
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.02.04
 - Spec: FR-THM-127

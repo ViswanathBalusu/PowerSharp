@@ -872,7 +872,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.12.02 — Align to selection and slide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.12.01
 - Spec: FR-SHP-230, FR-SHP-231, IR-SHP-010
@@ -892,7 +892,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.12.04 — Distribute
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.12.01
 - Spec: FR-SHP-233, FR-SHP-234
@@ -1954,7 +1954,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.29.04 — Connector ends after a geometry change
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.28.01
 - Spec: FR-SHP-088

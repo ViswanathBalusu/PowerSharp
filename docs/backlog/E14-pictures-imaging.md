@@ -778,7 +778,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.03 — Cross-presentation import
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T14.10.01
 - Spec: FR-IMG-052
@@ -788,7 +788,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.04 — Link editing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Priority: P1
 - Depends on: T14.10.01
@@ -799,7 +799,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.05 — Embedding linked images
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Priority: P1
 - Depends on: T14.10.04
