@@ -6205,7 +6205,9 @@ Requirements: FR-CHR-202
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `A diagram part is missing, unreadable or of the wrong type; the frame is kept as an UnknownGraphicFrame with its parts preserved.`
+Message: `A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved.`
+
+Arguments: `reason`
 
 Remediation: _not written yet_
 
@@ -6287,7 +6289,9 @@ Remediation: _not written yet_
 
 Diagnostic, severity warning, category Limits, since 1.0.0
 
-Message: `A SmartArt limit was exceeded (limit name and value).`
+Message: `The SmartArt limit {limit} ({value}) was exceeded.`
+
+Arguments: `limit`, `value`
 
 Remediation: _not written yet_
 

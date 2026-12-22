@@ -1,0 +1,123 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using PowerSharp.Packaging.Opc;
+
+namespace PowerSharp.Formats.Pptx.SmartArt;
+
+/// <summary>The relationship IDs of <c>dgm:relIds</c>, in the part that shows the diagram.</summary>
+internal readonly record struct DiagramRelationshipIds(string? Data, string? Layout, string? QuickStyle, string? Colors);
+
+/// <summary>The four required parts of a diagram.</summary>
+internal sealed record DiagramParts(OpcPart Data, OpcPart Layout, OpcPart QuickStyle, OpcPart Colors);
+
+/// <summary>Finds the parts of the diagrams that one page shows (SR-SMA-001, SR-SMA-002, SR-SMA-005).</summary>
+/// <param name="relationships">The relationships of the page.</param>
+/// <param name="findPart">Finds a part of the package.</param>
+/// <param name="hosts">What the relationships of a diagram part lead to.</param>
+internal sealed class DiagramPartResolver(RelationshipCollection relationships, Func<PartName, OpcPart?> findPart, DataPartRelationships hosts)
+{
+    // The relationship IDs of the drawings that the data parts of the page name.
+    private HashSet<string>? _claims;
+
+    internal DataPartRelationships Hosts { get; } = hosts;
+
+    /// <summary>Finds the four required parts by relationship type and content type.</summary>
+    /// <param name="ids">The relationship IDs.</param>
+    /// <param name="parts">The parts.</param>
+    /// <param name="failed">The attribute whose part was not found.</param>
+    /// <returns><see langword="false"/> when a part is missing or of another kind.</returns>
+    public bool TryResolve(DiagramRelationshipIds ids, [NotNullWhen(true)] out DiagramParts? parts, [NotNullWhen(false)] out string? failed)
+    {
+        parts = null;
+        failed = null;
+        OpcPart? data = Find("dm", ids.Data, PartKind.DiagramData, ref failed);
+        OpcPart? layout = Find("lo", ids.Layout, PartKind.DiagramLayout, ref failed);
+        OpcPart? quickStyle = Find("qs", ids.QuickStyle, PartKind.DiagramQuickStyle, ref failed);
+        OpcPart? colors = Find("cs", ids.Colors, PartKind.DiagramColors, ref failed);
+        if (data is null || layout is null || quickStyle is null || colors is null)
+        {
+            failed ??= "dm";
+            return false;
+        }
+
+        parts = new DiagramParts(data, layout, quickStyle, colors);
+        return true;
+    }
+
+    /// <summary>
+    /// Finds the drawing: the one that the data part names, or else the only one of the page that no data part names.
+    /// </summary>
+    /// <param name="context">The context to read other data parts in.</param>
+    /// <param name="drawingId">The relationship ID that the data part names, or <see langword="null"/>.</param>
+    /// <returns>The drawing part, or <see langword="null"/> when the diagram has none.</returns>
+    public OpcPart? FindDrawing(PptxReadContext context, string? drawingId)
+    {
+        if (drawingId is not null && FindPart(drawingId, PartKind.DiagramDrawing) is { } named)
+        {
+            return named;
+        }
+
+        _claims ??= FindClaims(context);
+        OpcPart? found = null;
+        foreach (Relationship relationship in relationships)
+        {
+            if (IsOfKind(relationship, PartKind.DiagramDrawing) && !_claims.Contains(relationship.Id))
+            {
+                if (found is not null)
+                {
+                    return null;
+                }
+
+                found = FindPart(relationship.Id, PartKind.DiagramDrawing);
+            }
+        }
+
+        return found;
+    }
+
+    private static bool IsOfKind(Relationship relationship, PartKind kind)
+    {
+        return PptxPartTable.TryGetByRelationshipType(relationship.Type, out PptxPartRow? row) && row.Kind == kind;
+    }
+
+    private OpcPart? Find(string attribute, string? id, PartKind kind, ref string? failed)
+    {
+        OpcPart? part = id is null ? null : FindPart(id, kind);
+        if (part is null)
+        {
+            failed ??= attribute;
+        }
+
+        return part;
+    }
+
+    private OpcPart? FindPart(string id, PartKind kind)
+    {
+        return relationships.GetById(id) is { TargetMode: TargetMode.Internal, ResolvedTarget: { } name } relationship
+            && IsOfKind(relationship, kind)
+            && findPart(name) is { } part
+            && PptxPartTable.TryGetByContentType(part.ContentType, out PptxPartRow? row)
+            && row.Kind == kind
+            ? part
+            : null;
+    }
+
+    private HashSet<string> FindClaims(PptxReadContext context)
+    {
+        var claims = new HashSet<string>(StringComparer.Ordinal);
+        foreach (Relationship relationship in relationships)
+        {
+            if (IsOfKind(relationship, PartKind.DiagramData)
+                && FindPart(relationship.Id, PartKind.DiagramData) is { } data
+                && RelationshipUse.FindDiagramDrawing(context, data) is { } drawingId)
+            {
+                _ = claims.Add(drawingId);
+            }
+        }
+
+        return claims;
+    }
+}

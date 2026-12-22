@@ -120,13 +120,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Histogram bin count clamped to MaxHistogramBins."),
         "ps1712");
 
-    /// <summary>PS1801 warning: A diagram part is missing, unreadable or of the wrong type; the frame is kept as an UnknownGraphicFrame with its parts preserved.</summary>
+    /// <summary>PS1801 warning: A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved.</summary>
     public static readonly DiagnosticDescriptor DiagramPartIsMissingUnreadable = new(
         DiagnosticCode.Parse("PS1801"),
         "DiagramPartIsMissingUnreadable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("A diagram part is missing, unreadable or of the wrong type; the frame is kept as an UnknownGraphicFrame with its parts preserved."),
+        CompositeFormatTemplate.Parse("A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved."),
         "ps1801");
 
     /// <summary>PS1802 warning: Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst.</summary>
@@ -183,13 +183,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("No drawing part at load; the engine lays the diagram out when it is rendered."),
         "ps1807");
 
-    /// <summary>PS1808 warning: A SmartArt limit was exceeded (limit name and value).</summary>
+    /// <summary>PS1808 warning: The SmartArt limit {limit} ({value}) was exceeded.</summary>
     public static readonly DiagnosticDescriptor SmartArtLimitWasExceeded = new(
         DiagnosticCode.Parse("PS1808"),
         "SmartArtLimitWasExceeded",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
-        CompositeFormatTemplate.Parse("A SmartArt limit was exceeded (limit name and value)."),
+        CompositeFormatTemplate.Parse("The SmartArt limit {limit} ({value}) was exceeded."),
         "ps1808");
 
     /// <summary>PS1809 warning: A definition part is missing; the library definition named by the document point was substituted.</summary>

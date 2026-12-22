@@ -266,14 +266,14 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1710](../../reference/codes.md#ps1710) | info | Non-finite values or non-positive hierarchy sizes skipped (count reported). | _not written yet_ |
 | [PS1711](../../reference/codes.md#ps1711) | info | 3D view parameters clamped to their schema ranges. | _not written yet_ |
 | [PS1712](../../reference/codes.md#ps1712) | warning | Histogram bin count clamped to MaxHistogramBins. | _not written yet_ |
-| [PS1801](../../reference/codes.md#ps1801) | warning | A diagram part is missing, unreadable or of the wrong type; the frame is kept as an UnknownGraphicFrame with its parts preserved. | _not written yet_ |
+| [PS1801](../../reference/codes.md#ps1801) | warning | A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved. | _not written yet_ |
 | [PS1802](../../reference/codes.md#ps1802) | warning | Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. | _not written yet_ |
 | [PS1803](../../reference/codes.md#ps1803) | warning | Duplicate model ID renumbered. | _not written yet_ |
 | [PS1804](../../reference/codes.md#ps1804) | warning | Dangling connection or transition reference removed, or a missing transition point created. | _not written yet_ |
 | [PS1805](../../reference/codes.md#ps1805) | warning | The layout definition could not be evaluated; the cached drawing (or nothing) is rendered. | _not written yet_ |
 | [PS1806](../../reference/codes.md#ps1806) | warning | Stale or absent drawings omitted on save because no layout service was available (with the count). | _not written yet_ |
 | [PS1807](../../reference/codes.md#ps1807) | info | No drawing part at load; the engine lays the diagram out when it is rendered. | _not written yet_ |
-| [PS1808](../../reference/codes.md#ps1808) | warning | A SmartArt limit was exceeded (limit name and value). | _not written yet_ |
+| [PS1808](../../reference/codes.md#ps1808) | warning | The SmartArt limit {limit} ({value}) was exceeded. | _not written yet_ |
 | [PS1809](../../reference/codes.md#ps1809) | warning | A definition part is missing; the library definition named by the document point was substituted. | _not written yet_ |
 | [PS1810](../../reference/codes.md#ps1810) | info | An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value). | _not written yet_ |
 | [PS1811](../../reference/codes.md#ps1811) | warning | A forEach@ref cycle was stopped. | _not written yet_ |

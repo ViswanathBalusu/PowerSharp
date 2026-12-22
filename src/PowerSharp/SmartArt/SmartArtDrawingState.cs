@@ -1,4 +1,4 @@
-
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 namespace PowerSharp.SmartArt;
 
