@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Pictures;
 
 namespace PowerSharp.SmartArt;
 
@@ -80,6 +81,42 @@ public sealed partial class SmartArtNode
     public void Demote()
     {
         NodeEditor.Demote(Diagram, this);
+    }
+
+    /// <summary>Makes the node an assistant or a normal node (FR-SMA-048). Its ID, key, text, children and formats stay. The call records one change and makes the cached drawing stale.</summary>
+    /// <param name="isAssistant">Whether the node is an assistant.</param>
+    /// <exception cref="InvalidOperationException">The node is the document node or was removed from its diagram.</exception>
+    public void SetAssistant(bool isAssistant)
+    {
+        NodeEditor.SetAssistant(Diagram, this, isAssistant);
+    }
+
+    /// <summary>
+    /// Replaces the text (FR-SMA-049): one paragraph for each line, each with one run that has the properties of the first run there was. Whether the layout
+    /// fits the font size to the shape does not change. The call records one change and makes the cached drawing stale.
+    /// </summary>
+    /// <param name="text">The text. A line break starts a new paragraph.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="text"/> holds a character that XML 1.0 does not allow or an unpaired surrogate; nothing changes.</exception>
+    /// <exception cref="InvalidOperationException">The node was removed from its diagram.</exception>
+    public void SetText(string text)
+    {
+        NodeEditor.SetText(Diagram, this, text);
+    }
+
+    /// <summary>
+    /// Shows a picture for the node, in a layout that has pictures (FR-SMA-030). It fills the picture placeholder of the node and takes the place of an
+    /// earlier picture with its crop. The call records one change and makes the cached drawing stale.
+    /// </summary>
+    /// <param name="image">The image, from <see cref="Presentation.Images"/> of the presentation of the diagram.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="image"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="image"/> is not an image of this presentation.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The layout has no picture placeholder for the node, the node was removed from its diagram, or the frame of the diagram is not part of a presentation.
+    /// </exception>
+    public void SetPicture(PresentationImage image)
+    {
+        NodeEditor.SetPicture(Diagram, this, image);
     }
 
     private bool Shift(int by)

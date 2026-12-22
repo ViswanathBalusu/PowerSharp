@@ -59,6 +59,13 @@ public sealed partial class SmartArtNode
     public TextBody Text => Point.TextOrEmpty;
 
     /// <summary>
+    /// Gets a value indicating whether the layout shows no text of the node, as below the last level that a layout has (FR-SMA-137). A hidden node keeps its
+    /// text and formats, and another layout can show it. After a change the first call builds the presentation points again without storing them.
+    /// </summary>
+    /// <remarks>The document node and a node that was removed from its diagram are not hidden.</remarks>
+    public bool IsHidden => Place is { Parent: not null } && Point.DataModel is { } data && Point.FindAncestor<SmartArtDiagram>() is { } diagram && !data.IsShown(Point, diagram);
+
+    /// <summary>
     /// Gets the picture that the layout shows for the node, or <see langword="null"/> when it shows none or its picture shape is empty
     /// (FR-SMA-030).
     /// </summary>

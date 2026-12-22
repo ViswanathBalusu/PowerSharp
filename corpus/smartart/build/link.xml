@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The diagrams of the deck smartart-build-link: one layout definition for each, for the nodes of the outline, written by hand. MIT license. -->
+<cases xmlns:dgm="http://schemas.openxmlformats.org/drawingml/2006/diagram" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <case name="r1-ofshape2" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="p"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/><dgm:layoutNode name="q"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode><dgm:layoutNode name="q2"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/></dgm:layoutNode><dgm:layoutNode name="q3"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/></dgm:layoutNode></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r1-rootof2" outline="A D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r1-rootof3" outline="A D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r1-twoof" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/><dgm:presOf axis="ch" ptType="node"/></dgm:layoutNode><dgm:layoutNode name="y"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/><dgm:choose name=""><dgm:if name="" axis="ch" ptType="node" func="cnt" op="gte" val="1"><dgm:presOf axis="ch" ptType="node"/></dgm:if></dgm:choose></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_noshape" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_empty" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_none" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:shape type="none"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_hide" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_conn" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="conn"/><dgm:shape type="conn"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_ordered" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:presOf axis="self"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:alg type="tx"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_axisnone" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="none"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_noof" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_desc" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="desOrSelf" ptType="node"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_linrect" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="lin"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_comp" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="composite"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_spdes" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="desOrSelf" ptType="node"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-of_aftershape" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:presOf axis="self"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r2-hid" outline="A { B { C } } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode><dgm:layoutNode name="y"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r3-ofdup" outline="A { B { C } } D E F">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch precedSib" ptType="node node"/></dgm:layoutNode><dgm:layoutNode name="y"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch ch" ptType="node node" st="1 -1" step="1 -1"/></dgm:layoutNode><dgm:layoutNode name="z"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node" st="-1" step="-1"/></dgm:layoutNode></dgm:layoutNode>
+  </case>
+  <case name="r3-noof2" outline="A { B }">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="a"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape></dgm:layoutNode><dgm:layoutNode name="b"><dgm:alg type="hierRoot"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape></dgm:layoutNode><dgm:layoutNode name="c"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r4-late" outline="A D E">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach name="G" axis="ch" ptType="node" st="2" cnt="1"><dgm:layoutNode name="g"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach><dgm:layoutNode name="m"><dgm:alg type="lin"/><dgm:forEach ref="G"></dgm:forEach><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/><dgm:varLst><dgm:dir val="rev"/></dgm:varLst><dgm:layoutNode name="after"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:layoutNode><dgm:layoutNode name="last"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/></dgm:layoutNode></dgm:layoutNode>
+  </case>
+  <case name="r4-noof3" outline="A">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="a" styleLbl="sibTrans2D1"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape></dgm:layoutNode><dgm:layoutNode name="b"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape></dgm:layoutNode><dgm:layoutNode name="c" styleLbl="node1"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape></dgm:layoutNode><dgm:layoutNode name="d" styleLbl="revTx"><dgm:alg type="tx"/><dgm:shape><dgm:adjLst/></dgm:shape></dgm:layoutNode><dgm:layoutNode name="e"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r4-lbl1" outline="A { B { C { G { H { I } } } } } D { *J }">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="des" ptType="node"><dgm:layoutNode name="n"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach><dgm:forEach axis="des" ptType="sibTrans" hideLastTrans="0"><dgm:layoutNode name="s"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach><dgm:forEach axis="des" ptType="parTrans"><dgm:layoutNode name="p"><dgm:alg type="conn"/><dgm:shape type="conn"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach><dgm:forEach axis="des" ptType="node"><dgm:layoutNode name="u"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r4-lbl2" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="m"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="desOrSelf" ptType="node"/></dgm:layoutNode><dgm:layoutNode name="c"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/></dgm:layoutNode><dgm:layoutNode name="k"><dgm:alg type="conn"/><dgm:shape type="conn"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="parTrans"/></dgm:layoutNode><dgm:layoutNode name="kk"><dgm:alg type="conn"/><dgm:shape type="conn"><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r5-sty2" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:forEach axis="ch"><dgm:layoutNode name="n"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r6-sty1" outline="*A { *B { *C { *D { *E } } } G } H">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:layoutNode name="z"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf/></dgm:layoutNode><dgm:layoutNode name="zz"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self" ptType="node"/></dgm:layoutNode><dgm:layoutNode name="o" styleLbl="L1"><dgm:alg type="lin"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:layoutNode name="i1" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf/></dgm:layoutNode></dgm:layoutNode><dgm:layoutNode name="i2" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf/></dgm:layoutNode><dgm:forEach axis="des" ptType="node"><dgm:layoutNode name="n"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach><dgm:layoutNode name="w"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="des" ptType="sibTrans"/></dgm:layoutNode><dgm:layoutNode name="t"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="des" ptType="node" st="2"/></dgm:layoutNode><dgm:layoutNode name="s3" styleLbl=""><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/></dgm:layoutNode></dgm:layoutNode>
+  </case>
+  <case name="r6-base" outline="A { B } D E">
+    <dgm:layoutNode name="root"><dgm:varLst><dgm:dir/></dgm:varLst><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="item" styleLbl="node1"><dgm:varLst><dgm:bulletEnabled val="1"/></dgm:varLst><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="desOrSelf" ptType="node"/><dgm:choose name=""><dgm:if name="" func="var" arg="dir" op="equ" val="rev"><dgm:layoutNode name="isrev"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:if><dgm:else name=""><dgm:layoutNode name="isnorm"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:else></dgm:choose><dgm:choose name=""><dgm:if name="" func="var" arg="chMax" op="equ" val="3"><dgm:layoutNode name="max3"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:if><dgm:else name=""><dgm:layoutNode name="maxno"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:else></dgm:choose></dgm:layoutNode></dgm:forEach><dgm:choose name=""><dgm:if name="" func="var" arg="dir" op="equ" val="rev"><dgm:layoutNode name="rootrev"><dgm:alg type="sp"/><dgm:shape><dgm:adjLst/></dgm:shape></dgm:layoutNode></dgm:if></dgm:choose></dgm:layoutNode>
+  </case>
+  <case name="r8-asst" outline="D { *J { *K { L { *M { N } } } X { *Y } } } *Z { Q { *R { *S { *T } } } } A1 { B1 { *C1 { D1 { E1 { *F1 } } } } }">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="des" ptType="node"><dgm:layoutNode name="n"><dgm:alg type="tx"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach><dgm:forEach axis="des" ptType="parTrans"><dgm:layoutNode name="p"><dgm:alg type="conn"/><dgm:shape type="conn"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r8-hid2" outline="A { B } D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="x"><dgm:alg type="tx"/><dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape><dgm:presOf axis="ch" ptType="node"/></dgm:layoutNode><dgm:layoutNode name="y"><dgm:alg type="lin"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/><dgm:layoutNode name="q"><dgm:alg type="tx"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r10-hide" outline="A D E">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="h1" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode><dgm:layoutNode name="v1" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode><dgm:layoutNode name="h2" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode><dgm:layoutNode name="h3" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode><dgm:layoutNode name="v2" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode><dgm:layoutNode name="h4" styleLbl="L2"><dgm:alg type="sp"/><dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode><dgm:layoutNode name="h5"><dgm:alg type="sp"/><dgm:shape type="rect" hideGeom="1"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode><dgm:layoutNode name="h6" styleLbl="L3"><dgm:alg type="sp"/><dgm:shape type="conn" hideGeom="1"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach><dgm:forEach axis="self"><dgm:layoutNode name="v3" styleLbl="L3"><dgm:alg type="sp"/><dgm:shape type="rect"><dgm:adjLst/></dgm:shape><dgm:presOf/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+  <case name="r10-blip" outline="A D">
+    <dgm:layoutNode name="root"><dgm:alg type="lin"/><dgm:shape><dgm:adjLst/></dgm:shape><dgm:presOf/><dgm:forEach axis="ch" ptType="node"><dgm:layoutNode name="b1" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="rect" blipPhldr="1"><dgm:adjLst/></dgm:shape><dgm:presOf/></dgm:layoutNode><dgm:layoutNode name="b2" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="rect" lkTxEntry="1"><dgm:adjLst/></dgm:shape><dgm:presOf/></dgm:layoutNode><dgm:layoutNode name="b3" styleLbl="L1"><dgm:alg type="sp"/><dgm:shape type="none" hideGeom="1"><dgm:adjLst/></dgm:shape><dgm:presOf axis="self"/></dgm:layoutNode></dgm:forEach></dgm:layoutNode>
+  </case>
+</cases>

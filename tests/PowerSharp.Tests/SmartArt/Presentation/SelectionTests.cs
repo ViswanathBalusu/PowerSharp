@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Formats.Pptx.SmartArt;
@@ -25,9 +26,9 @@ public sealed class SelectionTests
     [DataRow("0", "desOrSelf", "doc", "0", "0")]
     [DataRow("0", "desOrSelf", "node", "0", "A B E C D")]
     [DataRow("0", "desOrSelf", "norm", "0", "A B E D")]
-    [DataRow("0", "desOrSelf", "nonNorm", "0", "0 Ap Bp Ep Es Bs Cp C Cs As Dp Ds")]
+    [DataRow("0", "desOrSelf", "nonNorm", "0", "C")]
     [DataRow("0", "desOrSelf", "asst", "0", "C")]
-    [DataRow("0", "desOrSelf", "nonAsst", "0", "0 Ap A Bp B Ep E Es Bs Cp Cs As Dp D Ds")]
+    [DataRow("0", "desOrSelf", "nonAsst", "0", "A B E D")]
     [DataRow("0", "des", "parTrans", "0", "Ap Bp Ep Cp Dp")]
     [DataRow("0", "des", "sibTrans", "0", "Es Bs Cs As Ds")]
     [DataRow("0", "des", "pres", "0", "")]
@@ -36,7 +37,8 @@ public sealed class SelectionTests
     [DataRow("Ds", "self", "sibTrans", null, "Ds")]
     [DataRow("B", "followSib", "sibTrans", null, "Bs")]
     [DataRow("C", "followSib", "sibTrans", null, "")]
-    [DataRow("E", "none", "all", null, "E")]
+    [DataRow("E", "none", "all", null, "")]
+    [DataRow("E", "self", "all", null, "E")]
     [DataRow("E", "ancstOrSelf", "all", null, "0 A B E")]
     public void Filters_KeepTheirPoints(string context, string axis, string pointType, string? hide, string expected)
     {
@@ -54,7 +56,9 @@ public sealed class SelectionTests
     [DataRow(null, "2", null, "1 2")]
     [DataRow(null, null, "2", "1 3 5")]
     [DataRow("2", "1", "2", "2")]
-    [DataRow("-1", "2", "-1", "5 4")]
+    [DataRow("2", "2", "2", "2")]
+    [DataRow(null, "3", "2", "1 3")]
+    [DataRow("-1", "2", "-1", "5 4 3 2 1")]
     [DataRow("-1", null, "-2", "5 3 1")]
     [DataRow("3", null, "-1", "3 2 1")]
     [DataRow(null, null, "-1", "1")]
@@ -68,12 +72,13 @@ public sealed class SelectionTests
     }
 
     [TestMethod]
-    [DataRow("0", "ch ch", "node", null, null, "B C E F")]
-    [DataRow("0", "ch ch", "node", "1 2", null, "C F")]
-    [DataRow("0", "ch ch", "node", null, "1 0", "B C")]
-    [DataRow("0", "ch", "node parTrans", null, null, "Bp Cp Ep Fp")]
-    [DataRow("0", "ch par", "node", null, null, "")]
-    [DataRow("0", "ch par", "node all", null, null, "0")]
+    [DataRow("0", "ch ch", "node node", null, null, "B C E F")]
+    [DataRow("0", "ch ch", "node", null, null, "Bp B Bs Cp C Ep E Es Fp F")]
+    [DataRow("0", "ch ch", "node node", "1 2", null, "C F")]
+    [DataRow("0", "ch ch", "node node", null, "1 0", "B C")]
+    [DataRow("0", "ch", "node parTrans", null, null, "A D")]
+    [DataRow("0", "ch par", "node node", null, null, "")]
+    [DataRow("0", "ch par", "node", null, null, "0 0")]
     [DataRow("B", "par precedSib", "all node", null, "0 1", "")]
     [DataRow("E", "par precedSib", "all node", null, "0 1", "A")]
     public void Lists_GiveOneStepEach(string context, string axis, string pointType, string? start, string? count, string expected)
@@ -82,18 +87,18 @@ public sealed class SelectionTests
     }
 
     [TestMethod]
-    [DataRow(3_400, "ch", 10_000, DisplayName = "too many points in one step")]
-    [DataRow(3_000, "ch followSib", 10_000_000, DisplayName = "too much work in all steps")]
-    public void HostileIterations_EndInTheLimit(int nodes, string axis, int value)
+    [DataRow(3_400, "ch", "all", 10_000, DisplayName = "too many points in one step")]
+    [DataRow(3_000, "ch followSib", "all pres", 10_000_000, DisplayName = "too much work in all steps")]
+    public void HostileIterations_EndInTheLimit(int nodes, string axis, string pointType, int value)
     {
         // Each node has three entries in the child sequence of the document point; the following siblings of all of them are some 40 million.
         SmartArtDiagram diagram = EditingDeck.Load(string.Join(' ', Enumerable.Range(1, nodes)), out Presentation presentation);
         using (presentation)
         {
-            var selector = new IterationSelector(new DataNavigator(diagram.Data));
+            var selector = new IterationSelector(new DataNavigator(diagram.Data), ResourceLimits.Server);
             var raw = new Dictionary<string, string>();
 
-            Assert.IsNull(selector.Select(diagram.Data.FindPoint("0")!, Iteration.Parse(axis, null, null, null, null, null, raw)));
+            Assert.IsNull(selector.Select(diagram.Data.FindPoint("0")!, Iteration.Parse(axis, pointType, null, null, null, null, raw)));
             Assert.AreEqual(("SmartArtMaxIterationResults", (long)value), (selector.Limit!.Name, selector.Limit.Value));
         }
     }
@@ -105,7 +110,7 @@ public sealed class SelectionTests
         SmartArtDiagram diagram = new SmartArtDeck { Data = data }.LoadDiagram(out Presentation presentation);
         using (presentation)
         {
-            var selector = new IterationSelector(new DataNavigator(diagram.Data));
+            var selector = new IterationSelector(new DataNavigator(diagram.Data), ResourceLimits.Server);
             var raw = new Dictionary<string, string>();
             var iteration = Iteration.Parse(axis, pointType, hide, start, count, step, raw);
 

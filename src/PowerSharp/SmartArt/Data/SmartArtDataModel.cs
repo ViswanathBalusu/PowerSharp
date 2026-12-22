@@ -170,6 +170,34 @@ public sealed class SmartArtDataModel : ModelNode
         return null;
     }
 
+    // The presentation points that presAssocID assigns to a data point, in the order of ptLst.
+    internal IReadOnlyList<SmartArtPoint> GetPresentationPoints(string modelId)
+    {
+        return Index.GetPresentationPoints(PointList.Items, modelId);
+    }
+
+    // Whether the layout shows a node (spec 18 section 6.4). The answer is kept until the index is dropped.
+    internal bool IsShown(SmartArtPoint node, SmartArtDiagram diagram)
+    {
+        DataModelIndex index = Index;
+        HashSet<SmartArtPoint>? shown = Volatile.Read(ref index.Shown);
+        if (shown is null)
+        {
+            shown = diagram.BuildShownNodes();
+            Volatile.Write(ref index.Shown, shown);
+        }
+
+        return shown.Contains(node);
+    }
+
+    internal void ForgetShownNodes()
+    {
+        if (Volatile.Read(ref _index) is { } index)
+        {
+            Volatile.Write(ref index.Shown, null);
+        }
+    }
+
     internal void InvalidateIndex()
     {
         _index = null;
@@ -216,6 +244,9 @@ public sealed class SmartArtDataModel : ModelNode
     {
         // Built on first use.
         internal NodeTreeIndex? Tree;
+
+        // The data points that the layout shows as text; built on first use.
+        internal HashSet<SmartArtPoint>? Shown;
         private NodeKeys? _keys;
         private Dictionary<string, List<SmartArtPoint>>? _presentationPoints;
 

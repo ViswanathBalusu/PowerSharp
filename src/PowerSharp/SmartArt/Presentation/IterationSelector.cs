@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using PowerSharp.Formats.Pptx.SmartArt;
+using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.SmartArt;
 
@@ -12,26 +13,33 @@ namespace PowerSharp.SmartArt;
 /// The points that the iteration of a <c>dgm:forEach</c>, <c>dgm:if</c> or <c>dgm:presOf</c> selects (FR-SMA-134, FR-SMA-135, spec 18 section 6.3).
 /// </summary>
 /// <remarks>
-/// Definitions can be hostile: a step must not give more than <see cref="MaxResults"/> points, and all selections of one selector together
-/// must not walk more than <see cref="MaxWork"/> points, so that long attribute lists and many iterations end.
+/// <para>
+/// The rules are those that PowerPoint shows (docs/smartart/engine-notes.md): the axis list gives the number of steps, a list that is too short has the
+/// schema default, and the picks of a step stand in the order of the points they come from, with repetitions.
+/// </para>
+/// <para>
+/// Definitions can be hostile: a step must not give more points than <see cref="ResourceLimits.SmartArtMaxIterationResults"/>, and all selections of one
+/// selector together must not walk more than a thousand times as many, so that long attribute lists and many iterations end.
+/// </para>
 /// </remarks>
 internal sealed class IterationSelector
 {
-    /// <summary>The most points one iteration step may give (<c>SmartArtMaxIterationResults</c>, spec 18 section 8.3).</summary>
-    internal const int MaxResults = 10_000;
-
-    /// <summary>The most points all selections of one build walk over.</summary>
-    internal const long MaxWork = 10_000_000;
+    private const long WorkPerResult = 1_000;
 
     private readonly DataNavigator _navigator;
     private readonly CancellationToken _cancellationToken;
+    private readonly int _maxResults;
+    private readonly long _maxWork;
     private long _work;
 
-    internal IterationSelector(DataNavigator navigator, CancellationToken cancellationToken = default)
+    internal IterationSelector(DataNavigator navigator, ResourceLimits limits, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(navigator);
+        ArgumentNullException.ThrowIfNull(limits);
         _navigator = navigator;
         _cancellationToken = cancellationToken;
+        _maxResults = limits.SmartArtMaxIterationResults;
+        _maxWork = _maxResults * WorkPerResult;
     }
 
     /// <summary>Gets the limit that a selection broke, or <see langword="null"/>. Every later selection fails as well.</summary>
@@ -40,115 +48,119 @@ internal sealed class IterationSelector
     /// <summary>Selects the points of an iteration.</summary>
     /// <param name="context">The context point.</param>
     /// <param name="iteration">The iteration.</param>
-    /// <returns>The points in document order without repetitions (in reverse when the last step walks backwards), or <see langword="null"/> when a limit was broken (<see cref="Limit"/>).</returns>
+    /// <returns>The points; one that several points of the step before lead to is there several times. <see langword="null"/> when a limit was broken (<see cref="Limit"/>).</returns>
     internal IReadOnlyList<SmartArtPoint>? Select(SmartArtPoint context, Iteration iteration)
     {
         ArgumentNullException.ThrowIfNull(context);
-        int steps = Math.Max(1, Math.Max(
-            Math.Max(iteration.Axis.Count, iteration.PointType.Count),
-            Math.Max(Math.Max(iteration.HideLastTransition.Count, iteration.Start.Count), Math.Max(iteration.Count.Count, iteration.Step.Count))));
         List<SmartArtPoint> current = [context];
-        for (int i = 0; i < steps && current.Count > 0 && Limit is null; i++)
+        for (int i = 0; i < iteration.Axis.Count && current.Count > 0 && Limit is null; i++)
         {
-            current = Step(
-                current,
-                At(iteration.Axis, i, AxisType.None),
-                At(iteration.PointType, i, ElementTypeFilter.All),
-                At(iteration.HideLastTransition, i, true),
-                At(iteration.Start, i, 1),
-                At(iteration.Count, i, 0),
-                At(iteration.Step, i, 1));
+            current = Step(current, iteration, i);
         }
 
-        if (Limit is not null)
-        {
-            return null;
-        }
-
-        // PowerPoint instantiates a walk backwards in the order of the walk.
-        if (At(iteration.Step, steps - 1, 1) < 0)
-        {
-            current.Reverse();
-        }
-
-        return current;
-
-        // A shorter list repeats its last entry, and an empty one has the default.
-        static T At<T>(IReadOnlyList<T> values, int index, T absent)
-        {
-            return values.Count == 0 ? absent : values[Math.Min(index, values.Count - 1)];
-        }
+        return Limit is null ? current : null;
     }
 
-    private List<SmartArtPoint> Step(
-        List<SmartArtPoint> current, AxisType axis, ElementTypeFilter filter, bool hideLastTransition, int start, int count, int step)
+    /// <summary>Finds the place of a point among its siblings that pass the last step of an iteration (<c>pos</c> and <c>revPos</c>).</summary>
+    /// <param name="point">The point.</param>
+    /// <param name="iteration">The iteration that selected it.</param>
+    /// <returns>The place, from 1, and the number of these siblings; (0, 0) when the point is not one of them, as the document point.</returns>
+    internal (int Position, int Count) FindPosition(SmartArtPoint point, Iteration iteration)
+    {
+        if (_navigator.ParentOf(point) is not { } parent)
+        {
+            return (0, 0);
+        }
+
+        int last = iteration.Axis.Count - 1;
+        ElementTypeFilter filter = At(iteration.PointType, last, ElementTypeFilter.All);
+        bool hides = At(iteration.HideLastTransition, last, true);
+        IReadOnlyList<SmartArtPoint> siblings = _navigator.ChildSequence(parent);
+        int position = 0;
+        int count = 0;
+        _work += siblings.Count;
+        if (_work > _maxWork)
+        {
+            Limit = new DiagramLimit(nameof(ResourceLimits.SmartArtMaxIterationResults), _maxWork);
+            return (0, 0);
+        }
+
+        foreach (SmartArtPoint sibling in siblings)
+        {
+            if (Passes(sibling, filter) && !(hides && _navigator.IsLastSiblingTransition(sibling)))
+            {
+                count++;
+                if (ReferenceEquals(sibling, point))
+                {
+                    position = count;
+                }
+            }
+        }
+
+        return position == 0 ? (0, 0) : (position, count);
+    }
+
+    private static T At<T>(IReadOnlyList<T> values, int index, T absent)
+    {
+        return index < values.Count ? values[index] : absent;
+    }
+
+    private List<SmartArtPoint> Step(List<SmartArtPoint> current, Iteration iteration, int index)
     {
         _cancellationToken.ThrowIfCancellationRequested();
-        var found = new HashSet<SmartArtPoint>(ReferenceEqualityComparer.Instance);
+        AxisType axis = iteration.Axis[index];
+        ElementTypeFilter filter = At(iteration.PointType, index, ElementTypeFilter.All);
+        int start = At(iteration.Start, index, 1);
+        int count = At(iteration.Count, index, 0);
+        int step = At(iteration.Step, index, 1);
 
-        // The axes self and none walk no sibling sequence, so nothing is hidden from them.
-        bool hides = hideLastTransition && axis is not (AxisType.Self or AxisType.None);
+        // The axis self walks no sibling sequence, so nothing is hidden from it.
+        bool hides = At(iteration.HideLastTransition, index, true) && axis != AxisType.Self;
+        var found = new List<SmartArtPoint>();
         foreach (SmartArtPoint point in current)
         {
-            // The search for the preceding points first collects the ancestors.
-            _work += axis == AxisType.Preceding ? 1 + _navigator.DepthOf(point) : 1;
+            _work++;
             Pick(
-                _navigator.Walk(point, axis).Where(candidate => ++_work <= MaxWork && Passes(candidate, filter) && !(hides && _navigator.IsLastSiblingTransition(candidate))),
+                _navigator.Walk(point, axis).Where(candidate => ++_work <= _maxWork && Passes(candidate, filter) && !(hides && _navigator.IsLastSiblingTransition(candidate))),
                 start,
                 count,
-                step,
+                step == 0 ? 1 : step,
                 found);
-            if (_work > MaxWork || found.Count > MaxResults)
+            if (_work > _maxWork || found.Count > _maxResults)
             {
-                Limit = new DiagramLimit("SmartArtMaxIterationResults", _work > MaxWork ? MaxWork : MaxResults);
+                Limit = new DiagramLimit(nameof(ResourceLimits.SmartArtMaxIterationResults), _work > _maxWork ? _maxWork : _maxResults);
                 return [];
             }
         }
 
-        return InDocumentOrder(found);
+        return found;
     }
 
-    // Each point is looked up once, and a set that was filled in document order, the usual case, is not sorted again.
-    private List<SmartArtPoint> InDocumentOrder(HashSet<SmartArtPoint> found)
+    // st counts from 1, or from the end when it is negative; 0 counts as 1. cnt is no number of picks but bounds the places, st to st + cnt - 1, that the
+    // walk may visit, so that it never stops a walk backwards. A walk forward from the start needs no list, so that the first of thousands of following
+    // siblings costs one step.
+    private void Pick(IEnumerable<SmartArtPoint> candidates, int start, int count, int step, List<SmartArtPoint> found)
     {
-        var points = new SmartArtPoint[found.Count];
-        int[] orders = new int[found.Count];
-        found.CopyTo(points);
-        bool sorted = true;
-        for (int i = 0; i < points.Length; i++)
-        {
-            orders[i] = _navigator.OrderOf(points[i]);
-            sorted &= i == 0 || orders[i - 1] < orders[i];
-        }
-
-        if (!sorted)
-        {
-            Array.Sort(orders, points);
-        }
-
-        return [.. points];
-    }
-
-    // st counts from 1, or from the end when it is negative; 0 counts as 1 for st and for step. A walk forward from the start needs no list, so
-    // that the first of thousands of following siblings costs one step.
-    private static void Pick(IEnumerable<SmartArtPoint> candidates, int start, int count, int step, HashSet<SmartArtPoint> found)
-    {
-        int stride = step == 0 ? 1 : step;
-        int picked = 0;
-        if (start >= 0 && stride > 0)
+        if (start >= 0 && step > 0)
         {
             long next = Math.Max(start, 1) - 1;
+            long end = count > 0 ? next + count : long.MaxValue;
             long index = 0;
             foreach (SmartArtPoint candidate in candidates)
             {
                 if (index++ == next)
                 {
-                    _ = found.Add(candidate);
-                    next += stride;
-                    if (++picked == count || found.Count > MaxResults)
+                    found.Add(candidate);
+                    next += step;
+                    if (found.Count > _maxResults)
                     {
                         break;
                     }
+                }
+
+                if (next >= end)
+                {
+                    break;
                 }
             }
 
@@ -157,9 +169,10 @@ internal sealed class IterationSelector
 
         var list = new List<SmartArtPoint>(candidates);
         long at = start < 0 ? (long)list.Count + start : Math.Max(start, 1) - 1;
-        for (; at >= 0 && at < list.Count && (count <= 0 || picked < count); picked++, at += stride)
+        long bound = count > 0 ? Math.Min(list.Count, at + count) : list.Count;
+        for (; at >= 0 && at < bound; at += step)
         {
-            _ = found.Add(list[(int)at]);
+            found.Add(list[(int)at]);
         }
     }
 
@@ -172,9 +185,11 @@ internal sealed class IterationSelector
             ElementTypeFilter.Document => type == PointType.Document,
             ElementTypeFilter.Node => type is PointType.Node or PointType.Assistant,
             ElementTypeFilter.Normal => type == PointType.Node,
-            ElementTypeFilter.NonNormal => type != PointType.Node,
+
+            // As PowerPoint reads the two: a node that is no normal one, and a node that is no assistant.
+            ElementTypeFilter.NonNormal => type == PointType.Assistant,
             ElementTypeFilter.Assistant => type == PointType.Assistant,
-            ElementTypeFilter.NonAssistant => type != PointType.Assistant,
+            ElementTypeFilter.NonAssistant => type == PointType.Node,
             ElementTypeFilter.ParentTransition => type == PointType.ParentTransition,
             ElementTypeFilter.SiblingTransition => type == PointType.SiblingTransition,
             ElementTypeFilter.Presentation => type == PointType.Presentation,

@@ -26,6 +26,12 @@ public sealed class SmartArtFrame : GraphicFrame
     /// <summary>Gets the diagram, which the frame owns for its whole life.</summary>
     public SmartArtDiagram Diagram { get; }
 
+    // The layout fills the frame, so another size gives another drawing (spec 18 section 6.9).
+    private protected override void OnResized()
+    {
+        Diagram.MarkStale(SmartArtStaleReason.FrameSize);
+    }
+
     /// <summary>Copies the frame with its diagram, detached.</summary>
     /// <param name="map">What the copy translates in its text, or <see langword="null"/> for a copy in the same presentation.</param>
     /// <returns>The copy.</returns>

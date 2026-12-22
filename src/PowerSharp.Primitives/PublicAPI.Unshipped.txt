@@ -2943,3 +2943,27 @@ static PowerSharp.Primitives.Diagnostics.DiagnosticsJson.Diagnostic.get -> Syste
 static PowerSharp.Primitives.Diagnostics.DiagnosticsJson.DiagnosticSummary.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Primitives.Diagnostics.DiagnosticSummary!>!
 static PowerSharp.Primitives.Diagnostics.DiagnosticsJson.ProgressInfo.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Primitives.Progress.ProgressInfo>!
 static PowerSharp.Primitives.Diagnostics.DiagnosticsJson.ResourceRequest.get -> System.Text.Json.Serialization.Metadata.JsonTypeInfo<PowerSharp.Primitives.Resources.ResourceRequest!>!
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxConstraintEvaluations.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxConstraintEvaluations.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxDefinitionDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxDefinitionDepth.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxIterationResults.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxIterationResults.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxPoints.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxPoints.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxPresentationPoints.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxPresentationPoints.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxRelayouts.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.SmartArtMaxRelayouts.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.SmartArtMaxConstraintEvaluations -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.SmartArtMaxDefinitionDepth -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.SmartArtMaxIterationResults -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.SmartArtMaxPoints -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.SmartArtMaxPresentationPoints -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.SmartArtMaxRelayouts -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTableColumns.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTableColumns.init -> void
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTableRows.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxTableRows.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTableColumns -> PowerSharp.Primitives.Limits.LimitId
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTableRows -> PowerSharp.Primitives.Limits.LimitId

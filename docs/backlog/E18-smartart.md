@@ -37,7 +37,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.01.01 — Graphic-frame dispatch switch-over
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.04.01, T18.07.03
 - Spec: FR-SMA-001, FR-SMA-008
@@ -533,7 +533,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.07.06 — Deterministic diagram output
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.07.04, T18.02.04
 - Spec: SR-SMA-124, TR-SMA-016
@@ -595,7 +595,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.08.05 — Limits, cancellation and safe parsing
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.04.03
 - Spec: FR-SMA-410, FR-SMA-411, FR-SMA-412, FR-SMA-413, FR-SMA-414
@@ -658,7 +658,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.05 — Assistant flag, text and pictures
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.09.01
 - Spec: FR-SMA-048, FR-SMA-049, FR-SMA-064, FR-SMA-030
@@ -668,7 +668,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.06 — Tree replacement with SetNodes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.09.02, T18.09.03
 - Spec: FR-SMA-052
@@ -678,7 +678,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.07 — Change tracking, staleness and history
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.09.01, T18.02.01
 - Spec: FR-SMA-050, FR-SMA-053, FR-SMA-006
@@ -731,7 +731,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.10.04 — choose, if and else evaluation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.10.03
 - Spec: FR-SMA-136
@@ -741,7 +741,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.10.05 — Layout variable resolution
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.10.03
 - Spec: FR-SMA-138, FR-SMA-004
@@ -751,7 +751,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.10.06 — Presentation point output, reuse and style indexes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.10.03, T18.02.04
 - Spec: FR-SMA-140, FR-SMA-141
@@ -761,7 +761,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.10.07 — Hidden nodes and builder limits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.10.06, T18.08.05
 - Spec: FR-SMA-137, FR-SMA-142, FR-SMA-130

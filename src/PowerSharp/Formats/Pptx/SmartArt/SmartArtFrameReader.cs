@@ -193,6 +193,7 @@ internal sealed class SmartArtFrameReader
 
         var frame = new SmartArtFrame();
         SmartArtDiagram diagram = frame.Diagram;
+        diagram.Limits = context.Scope.Limits;
         DiagramLimit? limit = null;
         if (!TryReadPart(context, parts.Data, frame, DataModelReader.Dgm, "dataModel", content => limit = DataModelReader.Read(content, diagram.Data)))
         {
@@ -312,27 +313,32 @@ internal sealed class SmartArtFrameReader
     private static SmartArtDefinitions CreateDefinitions(LatePartReads late, DiagramParts parts)
     {
         return new SmartArtDefinitions(
-            () => ReadDefinition(late, parts.Layout, "layout", LayoutDefinitionReader.Read),
-            () => ReadDefinition(late, parts.QuickStyle, "quick-style", QuickStyleDefinitionReader.Read),
-            () => ReadDefinition(late, parts.Colors, "colors", ColorsDefinitionReader.Read));
+            () => ReadDefinition<LayoutDefinition>(late, parts.Layout, "layout", static (context, part) => (LayoutDefinitionReader.Read(context, part, out DiagramLimit? limit), limit)),
+            () => ReadDefinition<QuickStyleDefinition>(late, parts.QuickStyle, "quick-style", static (context, part) => (QuickStyleDefinitionReader.Read(context, part), null)),
+            () => ReadDefinition<ColorsDefinition>(late, parts.Colors, "colors", static (context, part) => (ColorsDefinitionReader.Read(context, part), null)));
     }
 
-    private static T? ReadDefinition<T>(LatePartReads late, OpcPart part, string kind, Func<PptxReadContext, OpcPart, T?> read)
+    private static T? ReadDefinition<T>(LatePartReads late, OpcPart part, string kind, Func<PptxReadContext, OpcPart, (T? Definition, DiagramLimit? Limit)> read)
         where T : class
     {
         return late.Run(context =>
         {
-            T? definition;
+            T? definition = null;
+            DiagramLimit? limit = null;
             try
             {
-                definition = read(context, part);
+                (definition, limit) = read(context, part);
             }
             catch (XmlException)
             {
-                definition = null;
+                // Reported below.
             }
 
-            if (definition is null)
+            if (limit is not null)
+            {
+                ReportLimit(context, new DiagnosticLocation(PartName: part.Name.Value), limit);
+            }
+            else if (definition is null)
             {
                 ReportUnreadable(context, new DiagnosticLocation(PartName: part.Name.Value), part.Name.Value + " is not a readable " + kind + " definition");
             }

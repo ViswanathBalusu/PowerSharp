@@ -172,6 +172,20 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public long MaxTextLength { get; init; } = 16_777_216L;
 
+    /// <summary>Gets the most rows that one table may have.</summary>
+    /// <remarks>
+    /// Unit: rows per table. Preset values: Untrusted 1,000, Server (default) 10,000, TrustedDesktop 100,000. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 13.
+    /// </remarks>
+    public long MaxTableRows { get; init; } = 10_000L;
+
+    /// <summary>Gets the most columns that one table may have.</summary>
+    /// <remarks>
+    /// Unit: columns per table. Preset values: Untrusted 100, Server (default) 1,000, TrustedDesktop 10,000. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 13.
+    /// </remarks>
+    public long MaxTableColumns { get; init; } = 1_000L;
+
     /// <summary>Gets the most cells that one table may have.</summary>
     /// <remarks>
     /// Unit: cells per table. Preset values: Untrusted 10,000, Server (default) 100,000, TrustedDesktop 1,000,000. Actions: Fail.
@@ -199,6 +213,48 @@ public sealed partial record ResourceLimits
     /// Defined by chapter 5; enforced in chapter 18.
     /// </remarks>
     public long MaxSmartArtNodes { get; init; } = 10_000L;
+
+    /// <summary>Gets the most points and connections of the data model of one SmartArt diagram; a diagram with more is kept as an unknown frame.</summary>
+    /// <remarks>
+    /// Unit: points and connections per data model. Preset values: Untrusted 5,000, Server (default) 20,000, TrustedDesktop 200,000. Actions: Fail.
+    /// Defined by chapter 18; enforced in chapter 18.
+    /// </remarks>
+    public int SmartArtMaxPoints { get; init; } = 20_000;
+
+    /// <summary>Gets the deepest nesting of layout nodes, loops and branches in a SmartArt layout definition; a deeper definition counts as unreadable.</summary>
+    /// <remarks>
+    /// Unit: levels. Preset values: Untrusted 32, Server (default) 64, TrustedDesktop 256. Actions: Fail.
+    /// Defined by chapter 18; enforced in chapter 18.
+    /// </remarks>
+    public int SmartArtMaxDefinitionDepth { get; init; } = 64;
+
+    /// <summary>Gets the most presentation points that a layout definition may make for one SmartArt diagram; a build with more stops and changes nothing.</summary>
+    /// <remarks>
+    /// Unit: presentation points per build. Preset values: Untrusted 10,000, Server (default) 100,000, TrustedDesktop 1,000,000. Actions: Fail.
+    /// Defined by chapter 18; enforced in chapter 18.
+    /// </remarks>
+    public int SmartArtMaxPresentationPoints { get; init; } = 100_000;
+
+    /// <summary>Gets the most points that one step of an iteration of a SmartArt layout definition may select; a build with more stops and changes nothing.</summary>
+    /// <remarks>
+    /// Unit: points per iteration step. Preset values: Untrusted 5,000, Server (default) 10,000, TrustedDesktop 100,000. Actions: Fail.
+    /// Defined by chapter 18; enforced in chapter 18.
+    /// </remarks>
+    public int SmartArtMaxIterationResults { get; init; } = 10_000;
+
+    /// <summary>Gets the most constraint evaluations of the layout of one SmartArt diagram.</summary>
+    /// <remarks>
+    /// Unit: evaluations per layout. Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000. Actions: Fail.
+    /// Defined by chapter 18; enforced in chapter 18.
+    /// </remarks>
+    public int SmartArtMaxConstraintEvaluations { get; init; } = 1_000_000;
+
+    /// <summary>Gets the most times that the rules of a SmartArt layout may lay one diagram out again.</summary>
+    /// <remarks>
+    /// Unit: relayouts per layout. Preset values: Untrusted 100, Server (default) 1,000, TrustedDesktop 10,000. Actions: Fail.
+    /// Defined by chapter 18; enforced in chapter 18.
+    /// </remarks>
+    public int SmartArtMaxRelayouts { get; init; } = 1_000;
 
     /// <summary>Gets the most nodes of the animation timing tree of one slide.</summary>
     /// <remarks>
@@ -540,10 +596,18 @@ public sealed partial record ResourceLimits
         "MaxGeometryConnectionSites" => MaxGeometryConnectionSites,
         "MaxGeometryHandles" => MaxGeometryHandles,
         "MaxTextLength" => MaxTextLength,
+        "MaxTableRows" => MaxTableRows,
+        "MaxTableColumns" => MaxTableColumns,
         "MaxTableCells" => MaxTableCells,
         "MaxChartDataPoints" => MaxChartDataPoints,
         "MaxFormulaDepth" => MaxFormulaDepth,
         "MaxSmartArtNodes" => MaxSmartArtNodes,
+        "SmartArtMaxPoints" => SmartArtMaxPoints,
+        "SmartArtMaxDefinitionDepth" => SmartArtMaxDefinitionDepth,
+        "SmartArtMaxPresentationPoints" => SmartArtMaxPresentationPoints,
+        "SmartArtMaxIterationResults" => SmartArtMaxIterationResults,
+        "SmartArtMaxConstraintEvaluations" => SmartArtMaxConstraintEvaluations,
+        "SmartArtMaxRelayouts" => SmartArtMaxRelayouts,
         "MaxTimingNodes" => MaxTimingNodes,
         "MaxRecordDepth" => MaxRecordDepth,
         "MaxFontBytes" => MaxFontBytes,
@@ -615,10 +679,18 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxGeometryConnectionSites, nameof(MaxGeometryConnectionSites));
         RequirePositive(MaxGeometryHandles, nameof(MaxGeometryHandles));
         RequirePositive(MaxTextLength, nameof(MaxTextLength));
+        RequirePositive(MaxTableRows, nameof(MaxTableRows));
+        RequirePositive(MaxTableColumns, nameof(MaxTableColumns));
         RequirePositive(MaxTableCells, nameof(MaxTableCells));
         RequirePositive(MaxChartDataPoints, nameof(MaxChartDataPoints));
         RequirePositive(MaxFormulaDepth, nameof(MaxFormulaDepth));
         RequirePositive(MaxSmartArtNodes, nameof(MaxSmartArtNodes));
+        RequirePositive(SmartArtMaxPoints, nameof(SmartArtMaxPoints));
+        RequirePositive(SmartArtMaxDefinitionDepth, nameof(SmartArtMaxDefinitionDepth));
+        RequirePositive(SmartArtMaxPresentationPoints, nameof(SmartArtMaxPresentationPoints));
+        RequirePositive(SmartArtMaxIterationResults, nameof(SmartArtMaxIterationResults));
+        RequirePositive(SmartArtMaxConstraintEvaluations, nameof(SmartArtMaxConstraintEvaluations));
+        RequirePositive(SmartArtMaxRelayouts, nameof(SmartArtMaxRelayouts));
         RequirePositive(MaxTimingNodes, nameof(MaxTimingNodes));
         RequirePositive(MaxRecordDepth, nameof(MaxRecordDepth));
         RequirePositive(MaxFontBytes, nameof(MaxFontBytes));

@@ -362,8 +362,8 @@ internal static class SmartArtRepair
             }
 
             string id = ModelIdAllocator.Allocate(ids, data);
-            SmartArtPoint parentTransition = NodeFactory.CreateTransition(PointType.ParentTransition, id, ids, null, data);
-            SmartArtPoint siblingTransition = NodeFactory.CreateTransition(PointType.SiblingTransition, id, ids, null, data);
+            SmartArtPoint parentTransition = NodeFactory.CreateTransition(PointType.ParentTransition, id, ModelIdAllocator.Allocate(ids, data), null);
+            SmartArtPoint siblingTransition = NodeFactory.CreateTransition(PointType.SiblingTransition, id, ModelIdAllocator.Allocate(ids, data), null);
             var connection = new SmartArtConnection(id, ConnectionType.ParentOf, document.ModelId, node.ModelId)
             {
                 ParentTransitionId = parentTransition.ModelId,

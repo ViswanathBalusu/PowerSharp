@@ -10,17 +10,26 @@ namespace PowerSharp.Formats.Pptx.SmartArt;
 internal static class LayoutDefinitionReader
 {
     /// <summary>Reads the definition of a part.</summary>
-    /// <returns>The definition, or <see langword="null"/> when the root of the part is not <c>dgm:layoutDef</c>.</returns>
-    public static LayoutDefinition? Read(PptxReadContext context, OpcPart part)
+    /// <param name="context">The context of the read.</param>
+    /// <param name="part">The part.</param>
+    /// <param name="limit">The limit that the definition breaks, or <see langword="null"/>.</param>
+    /// <returns>The definition, or <see langword="null"/> when the root of the part is not <c>dgm:layoutDef</c> or a limit was broken.</returns>
+    public static LayoutDefinition? Read(PptxReadContext context, OpcPart part, out DiagramLimit? limit)
     {
         using PptxPartReader reader = context.OpenPart(part);
-        return Read(context, reader);
+        return Read(context, reader, out limit);
     }
 
     /// <summary>Reads the definition from a reader that is before the first node of the part.</summary>
-    /// <returns>The definition, or <see langword="null"/> when the root of the part is not <c>dgm:layoutDef</c>.</returns>
+    /// <returns>The definition, or <see langword="null"/> when the root of the part is not <c>dgm:layoutDef</c> or a limit was broken.</returns>
     public static LayoutDefinition? Read(PptxReadContext context, PptxPartReader reader)
     {
+        return Read(context, reader, out _);
+    }
+
+    private static LayoutDefinition? Read(PptxReadContext context, PptxPartReader reader, out DiagramLimit? limit)
+    {
+        limit = null;
         var element = DefinitionElementReader.Root(context, reader);
         if (!element.TryStart("layoutDef"))
         {
@@ -57,6 +66,13 @@ internal static class LayoutDefinitionReader
             }
         });
 
+        DefinitionPreservation preservation = element.CloseRoot();
+        limit = element.Limit;
+        if (limit is not null)
+        {
+            return null;
+        }
+
         // The schema requires the root node; a part without one is read as an empty node, which draws nothing.
         return new LayoutDefinition(root ?? new LayoutNode())
         {
@@ -69,7 +85,7 @@ internal static class LayoutDefinitionReader
             SampleData = sampleData,
             StyleData = styleData,
             ColorData = colorData,
-            Preservation = element.CloseRoot(),
+            Preservation = preservation,
         };
     }
 

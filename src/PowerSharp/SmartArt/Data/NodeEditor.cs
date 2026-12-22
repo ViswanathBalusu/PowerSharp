@@ -3,6 +3,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Formatting;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.RichText;
 
 namespace PowerSharp.SmartArt;
 
@@ -121,6 +125,116 @@ internal static class NodeEditor
 
         SmartArtNode previous = parent.Children[node.Position - 1];
         Move(diagram, node, previous, previous.Children.Count);
+    }
+
+    internal static void SetAssistant(SmartArtDiagram diagram, SmartArtNode node, bool isAssistant)
+    {
+        _ = ParentOf(diagram, node, "changed");
+        if (node.IsAssistant != isAssistant)
+        {
+            Edit(diagram, () => node.Point.TypeToken = isAssistant ? DataModelTokens.ToToken(PointType.Assistant) : null);
+        }
+    }
+
+    internal static void SetText(SmartArtDiagram diagram, SmartArtNode node, string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        // A body on its own refuses a bad text before anything changes.
+        new TextBody().SetText(text);
+        TextBody body = node.Text;
+        int source = 0;
+        while (source < body.Paragraphs.Count && !body.Paragraphs[source].Runs.Any())
+        {
+            source++;
+        }
+
+        if (source == body.Paragraphs.Count)
+        {
+            source = 0;
+        }
+
+        // The paragraph with the first run stays, and the text gets the format of that run from it.
+        using var batch = ChangeBatch.Begin(diagram);
+        for (int i = body.Paragraphs.Count - 1; i >= 0; i--)
+        {
+            if (i != source)
+            {
+                body.RemoveParagraphAt(i);
+            }
+        }
+
+        body.SetText(text);
+    }
+
+    internal static void SetPicture(SmartArtDiagram diagram, SmartArtNode node, PresentationImage image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        _ = ParentOf(diagram, node, "given a picture");
+        Presentation presentation = diagram.Presentation
+            ?? throw new InvalidOperationException("The diagram is not part of a presentation, which stores its pictures. Add its frame to a slide first.");
+        Blip blip = presentation.Images.CreateBlip(image);
+        using var batch = ChangeBatch.Begin(diagram);
+        SmartArtPoint point = diagram.FindPicturePoint(node.Point)
+            ?? throw new InvalidOperationException("The layout of the diagram has no picture placeholder for the node " + node.ModelId + ".");
+        (point.ShapeProperties ??= new SmartArtShapeProperties()).Format.Fill = new PictureFill(blip, mode: new StretchMode(RelativeRect.None));
+        diagram.MarkStale(SmartArtStaleReason.NodeFormatting);
+    }
+
+    /// <summary>Replaces the node tree (FR-SMA-052). The plan was checked, so nothing fails after the first change but a limit of the text.</summary>
+    /// <param name="diagram">The diagram.</param>
+    /// <param name="plan">The nodes, a parent before its children, with the index of the parent or -1 for the top level.</param>
+    internal static void Replace(SmartArtDiagram diagram, IReadOnlyList<PlannedNode> plan)
+    {
+        SmartArtDataModel data = diagram.Data;
+        SmartArtNode document = diagram.Document;
+        Presentation presentation = diagram.Presentation
+            ?? throw new InvalidOperationException("The diagram is not part of a presentation, which gives new nodes their IDs. Add its frame to a slide first.");
+        var kept = new HashSet<SmartArtNode>(plan.Select(static item => item.Existing).OfType<SmartArtNode>(), ReferenceEqualityComparer.Instance);
+        var removed = new HashSet<string>(data.Tree.All.Where(node => !kept.Contains(node)).Select(static node => node.ModelId), StringComparer.OrdinalIgnoreCase);
+        SmartArtConnection?[] connections = [.. plan.Select(item => item.Existing is { } node ? data.Tree.Find(node)!.Connection : null)];
+        string kind = ModelIdAllocator.Kind(data);
+        var used = new HashSet<string>(data.Points.Select(static point => point.ModelId).Concat(data.Connections.Select(static connection => connection.ModelId)), StringComparer.OrdinalIgnoreCase);
+        Edit(diagram, () =>
+        {
+            string[] ids = new string[plan.Count];
+            var children = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < plan.Count; i++)
+            {
+                PlannedNode item = plan[i];
+                string parent = item.Parent < 0 ? document.ModelId : ids[item.Parent];
+                uint order = children.GetValueOrDefault(parent);
+                children[parent] = order + 1;
+                if (item.Existing is { } node)
+                {
+                    ids[i] = node.ModelId;
+                    SmartArtConnection connection = connections[i]!;
+                    if (!string.Equals(connection.SourceId, parent, StringComparison.OrdinalIgnoreCase))
+                    {
+                        connection.SourceId = parent;
+                    }
+
+                    connection.SourceOrder = order;
+                    if (node.IsAssistant != item.IsAssistant)
+                    {
+                        node.Point.TypeToken = item.IsAssistant ? DataModelTokens.ToToken(PointType.Assistant) : null;
+                    }
+
+                    if (item.Text is { } text)
+                    {
+                        SetText(diagram, node, text);
+                    }
+                }
+                else
+                {
+                    ids[i] = NodeFactory.Append(
+                        data, presentation, () => ModelIdAllocator.Allocate(presentation.Ids, kind, used), parent, order, item.IsAssistant ? PointType.Assistant : PointType.Node, NodeFactory.CreateText(item.Text)).ModelId;
+                }
+            }
+
+            // Last, so that the removal does not take the connections of nodes that stay with it.
+            Delete(data, removed);
+        });
     }
 
     // The parent of a node that is in the tree; the document node has none.
@@ -287,4 +401,11 @@ internal static class NodeEditor
             next[parent] = order + 1;
         }
     }
+
+    /// <summary>A node of a new tree.</summary>
+    /// <param name="Parent">The index of the parent in the plan, or -1 for the top level.</param>
+    /// <param name="Text">The text, or <see langword="null"/> to keep it or, for a new node, for none.</param>
+    /// <param name="IsAssistant">Whether the node is an assistant.</param>
+    /// <param name="Existing">The node that is used again, or <see langword="null"/> for a new one.</param>
+    internal readonly record struct PlannedNode(int Parent, string? Text, bool IsAssistant, SmartArtNode? Existing);
 }

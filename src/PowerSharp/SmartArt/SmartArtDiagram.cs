@@ -48,9 +48,6 @@ public sealed partial class SmartArtDiagram : ModelNode
     [EditorBrowsable(EditorBrowsableState.Advanced)]
     public SmartArtDataModel Data { get; }
 
-    // Null for a diagram whose definitions nobody has set.
-    internal SmartArtDefinitions? Definitions { get; set; }
-
     /// <summary>Returns every node, assistants included, a parent before its children and siblings in order, without <see cref="Document"/> (FR-SMA-023).</summary>
     /// <returns>The nodes.</returns>
     public IReadOnlyList<SmartArtNode> GetAllNodes()
@@ -109,10 +106,20 @@ public sealed partial class SmartArtDiagram : ModelNode
         return Drawing is { } drawing ? DrawingLinker.FindShapes(Data, drawing, point) : [];
     }
 
-    // Derived from the change that calls it, which records itself; a transaction still restores it.
+    // Derived from the change that calls it, which records itself; a transaction still restores it, so a change that is undone or redone must not derive it again.
     internal void MarkStale(SmartArtStaleReason reason)
     {
         ModelProperty.ThrowIfUndefined(reason, nameof(reason));
+        if (PresentationVersion.Find(this) is { IsReplaying: true })
+        {
+            return;
+        }
+
+        if (reason is SmartArtStaleReason.NodeTree or SmartArtStaleReason.Text or SmartArtStaleReason.NodeFormatting or SmartArtStaleReason.Definition or SmartArtStaleReason.Reversal)
+        {
+            MarkPresentationStale();
+        }
+
         if (_drawingState == SmartArtDrawingState.Fresh)
         {
             ModelJournal.UnversionedFieldChanging(this, ref _drawingState);
@@ -127,6 +134,8 @@ public sealed partial class SmartArtDiagram : ModelNode
         var copy = new SmartArtDiagram(Data.Copy(map))
         {
             _drawingState = _drawingState,
+            _isPresentationStale = _isPresentationStale,
+            Limits = Limits,
             Definitions = Definitions?.Detach(),
         };
         if (drawing is not null)

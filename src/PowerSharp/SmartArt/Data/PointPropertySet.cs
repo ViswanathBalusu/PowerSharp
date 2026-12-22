@@ -270,6 +270,18 @@ public sealed class PointLayoutVariables : ModelNode
         _variables.AttachLast(variable);
     }
 
+    // Puts a variable where the sequence of the schema has it.
+    internal void Insert(PointLayoutVariable variable)
+    {
+        int index = 0;
+        while (index < _variables.Count && VariableResolver.OrderOf(_variables[index].Name) <= VariableResolver.OrderOf(variable.Name))
+        {
+            index++;
+        }
+
+        _variables.AttachAt(index, variable);
+    }
+
     internal bool Remove(PointLayoutVariable variable)
     {
         return _variables.DetachItem(variable);

@@ -57,6 +57,32 @@ An edit of the cached drawing therefore reaches only programs that draw the cach
 
 **Evidence.** Measured on 2026-12-22 with copies of `smartart-row` and `smartart-pictures` that PowerSharp had edited and saved, through automation without alerts; the copies are not kept.
 
+## How PowerPoint builds the presentation points
+
+Spec 18 [section 6.3](../spec/18-smartart.md#63-presentation-tree-builder) and [section 6.4](../spec/18-smartart.md#64-hidden-nodes) state the rules; this section says which diagram shows each one. The decks `smartart-build-select`, `smartart-build-branch` and `smartart-build-link` ([corpus/smartart/build](../../corpus/smartart/build/README.md)) hold 89 diagrams, each with a layout definition written to show one rule. The name of a case is the end of the definition's unique ID, `urn:powersharp:layout/<case>`. Measured with PowerPoint 16.0 build 20625.
+
+| Rule | Cases |
+|---|---|
+| An iteration has one step for each axis; missing entries of the other lists are the defaults of the schema; no axis selects nothing | `r9-len`, `r9-steps`, `r2-of_axisnone` |
+| Axes give document order; `follow` and `preced` stay below the parent; the picks of all points are concatenated with repetitions | `r2-anc1`, `r2-anc2`, `r9-prevd`, `r2-sel1`, `r9-sel3` |
+| `cnt` bounds the places, not the number of picks; `st` = 0 and `step` = 0 count as 1 | `r10-win`, `r2-sel2`, `r2-sel4` |
+| `nonNorm` is an assistant, `nonAsst` a normal node; neither is a transition | `r4-filt`, `r4-filt2`, `r9-org` |
+| One instance per layout node and point; a second one ends the loops around it | `r1-prec1`, `r1-refdef`, `r1-refbefore4`, `r2-brk1` to `r2-brk7`, `r5-ab1` to `r5-ab4`, `r6-ab6`, `r8-ab7`, `r8-ab8` |
+| `presOf` works only with a shape type other than `none`; the last one counts; the root always shows the document point | `r2-of_noshape` and the other `r2-of_…`, `r1-twoof`, `r1-rootof2`, `r1-rootof3`, `r3-ofdup`, `r4-late` |
+| Style labels, their index and count, hidden geometry | `r4-lbl1`, `r4-lbl2`, `r5-sty2`, `r6-sty1`, `r8-asst`, `r10-hide` |
+| Functions of conditions | `r3-pos1` to `r3-pos4`, `r4-pos5`, `r4-cnt1`, `r4-cnt2`, `r4-dep1` to `r4-dep3`, `r5-md`, `r4-ops` |
+| Layout variables and tokens as numbers | `r5-var_def`, `r5-var_nov`, `r5-var_set`, `r5-var_scope`, `r5-var_tok`, `r8-tok_true`, `r8-tok_hang`, `r8-tok_norm` |
+| Kept points: variables stay as they are in the file, whatever the definition says now | `r7-rootrev`, `r7-itemvars`, `r7-newvar`, `r7-dropvar` |
+| A node is hidden without a `presOf` link to an instance with the algorithm `tx` | every case; the alternative text of its frame lists the nodes that PowerPoint's object model calls hidden |
+
+The uniqueness rule explains two things that look like faults of an axis. `ch precedSib` selects the preceding siblings of every child, so the first node comes again for the third child, and a layout node inside the loop ends it there. A `forEach` that a `ref` expanded before finds all of its instances made and makes nothing.
+
+**What a save drops.** PowerPoint writes no `dgm:t` for a hidden node (all nodes of `r3-pos1`), although its object model still has the text while the file is open. PowerSharp keeps it.
+
+**Definitions that PowerPoint does not accept.** It lays the diagram out with a layout of its own when two layout nodes or two loops have the same name, a layout node has no `alg`, or an `if` has a `val` that `ST_FunctionValue` does not allow. A layout node below the root with the document point as its context and a `presOf` that selects it makes PowerPoint save a damaged tree. These cases are in no deck.
+
+**Check.** `tests/PowerSharp.Tests/SmartArt/Presentation/PowerPointTreeTests.cs` builds the points of every diagram, once with the points of the file kept and once without them, and compares names, order, links, style numbers, variables and IDs.
+
 ## Differences from the standard
 
-**Rule (SR-SMA-126).** None found so far. PowerPoint opens definition parts that follow ECMA-376 part 1 clause 21.4 and writes their content back unchanged (`smartart-row`, `smartart-pictures`). In the data part it adds `phldr="1"` to the properties of the document point, presentation points with their connections, and the extension above, all of which the standard allows.
+**Rule (SR-SMA-126).** None found so far. PowerPoint opens definition parts that follow ECMA-376 part 1 clause 21.4 and writes their content back unchanged (`smartart-row`, `smartart-pictures`). The section above lists definitions that it does not accept, one of which, a layout node without `alg`, the schema allows. In the data part it adds `phldr="1"` to the properties of the document point, presentation points with their connections, and the extension above, all of which the standard allows.

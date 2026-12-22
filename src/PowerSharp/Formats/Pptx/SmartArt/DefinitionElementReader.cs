@@ -6,6 +6,7 @@ using System.Xml;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.SmartArt;
 
 namespace PowerSharp.Formats.Pptx.SmartArt;
@@ -21,12 +22,14 @@ internal sealed class DefinitionElementReader
     private const string RelationshipsNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
     private readonly Holder _holder;
+    private readonly LimitState _limit;
     private readonly PreservedXmlRecorder.FrameScope? _frame;
     private Dictionary<string, string>? _raw;
     private List<string>? _wrapped;
 
-    private DefinitionElementReader(PptxReadContext context, PptxPartReader reader, PreservedXmlRecorder recorder, Holder holder, bool enter)
+    private DefinitionElementReader(PptxReadContext context, PptxPartReader reader, PreservedXmlRecorder recorder, Holder holder, LimitState limit, bool enter)
     {
+        _limit = limit;
         Context = context;
         Reader = reader;
         Recorder = recorder;
@@ -43,11 +46,27 @@ internal sealed class DefinitionElementReader
     /// <summary>Gets the values that the model cannot express, and declared defaults, keyed by attribute.</summary>
     public IDictionary<string, string> Raw => _raw ??= new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>Gets the limit that the part breaks, or <see langword="null"/>. What was read of the part is incomplete then.</summary>
+    public DiagramLimit? Limit => _limit.Broken;
+
+    /// <summary>Checks the nesting of the layout elements (spec 18 section 8.3); the root layout node is the first level.</summary>
+    /// <returns><see langword="false"/> when the element the reader is on is too deep, so that its children must not be read.</returns>
+    public bool TryNest()
+    {
+        int most = Context.Scope.Limits.SmartArtMaxDefinitionDepth;
+        if (Reader.Depth > most)
+        {
+            _limit.Broken = new DiagramLimit(nameof(ResourceLimits.SmartArtMaxDefinitionDepth), most);
+        }
+
+        return _limit.Broken is null;
+    }
+
     /// <summary>Starts the root element; the recorder attaches to the reader, so call it before the first node is read.</summary>
     public static DefinitionElementReader Root(PptxReadContext context, PptxPartReader reader)
     {
         var holder = new Holder();
-        return new DefinitionElementReader(context, reader, new PreservedXmlRecorder(reader, holder, context.Scope), holder, enter: false);
+        return new DefinitionElementReader(context, reader, new PreservedXmlRecorder(reader, holder, context.Scope), holder, new LimitState(), enter: false);
     }
 
     /// <summary>Moves to the root element of a definition.</summary>
@@ -78,7 +97,7 @@ internal sealed class DefinitionElementReader
     /// <summary>Starts the element that the reader is on and keeps the attributes that are not <paramref name="known"/>.</summary>
     public DefinitionElementReader Child(params ReadOnlySpan<string> known)
     {
-        var element = new DefinitionElementReader(Context, Reader, Recorder, new Holder(), enter: true);
+        var element = new DefinitionElementReader(Context, Reader, Recorder, new Holder(), _limit, enter: true);
         element.Attributes(known);
         return element;
     }
@@ -287,6 +306,12 @@ internal sealed class DefinitionElementReader
     {
         // Unknown is the member after the last token.
         return System.Runtime.CompilerServices.Unsafe.As<TEnum, int>(ref value) < DiagramTokens.Tokens<TEnum>().Count;
+    }
+
+    // One for all elements of a part.
+    private sealed class LimitState
+    {
+        public DiagramLimit? Broken { get; set; }
     }
 
     // Takes the payloads of one element from the recorder; the model keeps them as plain data.

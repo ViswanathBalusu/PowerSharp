@@ -51,6 +51,9 @@ internal sealed class SmartArtDeck
 
     public string? DataXml { get; set; }
 
+    /// <summary>Gets or sets the content of <c>dgm:layoutDef</c>.</summary>
+    public string LayoutContent { get; set; } = string.Empty;
+
     public string DataType { get; set; } = Type + "diagramData+xml";
 
     /// <summary>Gets or sets the children of <c>dsp:spTree</c> after its header.</summary>
@@ -95,7 +98,7 @@ internal sealed class SmartArtDeck
             DrawingXml ?? "<dsp:drawing" + Namespaces + "><dsp:spTree><dsp:nvGrpSpPr><dsp:cNvPr id=\"0\" name=\"\"/><dsp:cNvGrpSpPr/></dsp:nvGrpSpPr><dsp:grpSpPr/>" + Shapes + "</dsp:spTree></dsp:drawing>");
         Relate?.Invoke(data, drawing);
         _ = builder.AddPart(data);
-        _ = builder.AddPart("/ppt/diagrams/layout1.xml", Type + "diagramLayout+xml", "<dgm:layoutDef" + Namespaces + "/>");
+        _ = builder.AddPart("/ppt/diagrams/layout1.xml", Type + "diagramLayout+xml", "<dgm:layoutDef" + Namespaces + ">" + LayoutContent + "</dgm:layoutDef>");
         _ = builder.AddPart("/ppt/diagrams/quickStyle1.xml", Type + "diagramStyle+xml", "<dgm:styleDef" + Namespaces + "/>");
         _ = builder.AddPart("/ppt/diagrams/colors1.xml", Type + "diagramColors+xml", "<dgm:colorsDef" + Namespaces + "/>");
         if (Drawings > 0)

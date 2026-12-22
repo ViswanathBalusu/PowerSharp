@@ -22,12 +22,6 @@
       "reason": "Chapter 12 section 8 registers thirteen limits under dotted names (Font., Shaping., Layout.), which the catalog name rule does not allow; Font.MaxFileSize (512 MiB) overlaps MaxFontBytes (64 MiB)."
     },
     {
-      "chapter": 13,
-      "kind": "Missing",
-      "limit": "*",
-      "reason": "Chapter 13 section 8 registers MaxTableRows and MaxTableColumns, which the catalog does not list."
-    },
-    {
       "chapter": 14,
       "kind": "Missing",
       "limit": "*",
@@ -62,13 +56,6 @@
       "kind": "Missing",
       "limit": "*",
       "reason": "Chapter 31 section 8.2 registers 34 import limits (PdfImportLimits, HtmlImportLimits, WorkbookLimits and more), some under qualified names, that the catalog does not list."
-    },
-
-    {
-      "chapter": 13,
-      "kind": "DifferentDefault",
-      "limit": "MaxTableCells",
-      "reason": "Chapter 13 gives 200,000; the Server value of the catalog (chapter 05) is 100,000."
     },
     {
       "chapter": 31,

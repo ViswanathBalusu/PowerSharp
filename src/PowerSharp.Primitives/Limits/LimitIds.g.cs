@@ -84,6 +84,12 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxTextLength"/>.</summary>
     public static readonly LimitId MaxTextLength = new("MaxTextLength");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxTableRows"/>.</summary>
+    public static readonly LimitId MaxTableRows = new("MaxTableRows");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxTableColumns"/>.</summary>
+    public static readonly LimitId MaxTableColumns = new("MaxTableColumns");
+
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxTableCells"/>.</summary>
     public static readonly LimitId MaxTableCells = new("MaxTableCells");
 
@@ -95,6 +101,24 @@ public static class LimitIds
 
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxSmartArtNodes"/>.</summary>
     public static readonly LimitId MaxSmartArtNodes = new("MaxSmartArtNodes");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.SmartArtMaxPoints"/>.</summary>
+    public static readonly LimitId SmartArtMaxPoints = new("SmartArtMaxPoints");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.SmartArtMaxDefinitionDepth"/>.</summary>
+    public static readonly LimitId SmartArtMaxDefinitionDepth = new("SmartArtMaxDefinitionDepth");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.SmartArtMaxPresentationPoints"/>.</summary>
+    public static readonly LimitId SmartArtMaxPresentationPoints = new("SmartArtMaxPresentationPoints");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.SmartArtMaxIterationResults"/>.</summary>
+    public static readonly LimitId SmartArtMaxIterationResults = new("SmartArtMaxIterationResults");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.SmartArtMaxConstraintEvaluations"/>.</summary>
+    public static readonly LimitId SmartArtMaxConstraintEvaluations = new("SmartArtMaxConstraintEvaluations");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.SmartArtMaxRelayouts"/>.</summary>
+    public static readonly LimitId SmartArtMaxRelayouts = new("SmartArtMaxRelayouts");
 
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxTimingNodes"/>.</summary>
     public static readonly LimitId MaxTimingNodes = new("MaxTimingNodes");
@@ -251,10 +275,18 @@ public static class LimitIds
         MaxGeometryConnectionSites,
         MaxGeometryHandles,
         MaxTextLength,
+        MaxTableRows,
+        MaxTableColumns,
         MaxTableCells,
         MaxChartDataPoints,
         MaxFormulaDepth,
         MaxSmartArtNodes,
+        SmartArtMaxPoints,
+        SmartArtMaxDefinitionDepth,
+        SmartArtMaxPresentationPoints,
+        SmartArtMaxIterationResults,
+        SmartArtMaxConstraintEvaluations,
+        SmartArtMaxRelayouts,
         MaxTimingNodes,
         MaxRecordDepth,
         MaxFontBytes,

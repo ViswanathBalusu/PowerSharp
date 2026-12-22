@@ -16024,3 +16024,28 @@ PowerSharp.Media.SlideRecording
 PowerSharp.Media.SlideRecording.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Media.RecordingEntry!>!
 PowerSharp.Media.SlideRecording.Slide.get -> PowerSharp.Slide!
 PowerSharp.Presentation.Recordings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Media.SlideRecording!>!
+PowerSharp.SmartArt.SmartArtDiagram.IsReversed.get -> bool
+PowerSharp.SmartArt.SmartArtDiagram.SetReversed(bool reversed) -> void
+PowerSharp.SmartArt.SmartArtNode.IsHidden.get -> bool
+override PowerSharp.SmartArt.SmartArtNodeSpec.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtNodeSpec.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtNodeSpec.ToString() -> string!
+PowerSharp.SmartArt.SmartArtDiagram.SetNodes(System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNodeSpec!>! nodes) -> void
+PowerSharp.SmartArt.SmartArtNode.SetAssistant(bool isAssistant) -> void
+PowerSharp.SmartArt.SmartArtNode.SetPicture(PowerSharp.Pictures.PresentationImage! image) -> void
+PowerSharp.SmartArt.SmartArtNode.SetText(string! text) -> void
+PowerSharp.SmartArt.SmartArtNodeSpec
+PowerSharp.SmartArt.SmartArtNodeSpec.<Clone>$() -> PowerSharp.SmartArt.SmartArtNodeSpec!
+PowerSharp.SmartArt.SmartArtNodeSpec.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNodeSpec!>?
+PowerSharp.SmartArt.SmartArtNodeSpec.Children.init -> void
+PowerSharp.SmartArt.SmartArtNodeSpec.Deconstruct(out string? Text, out System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNodeSpec!>? Children, out bool IsAssistant, out PowerSharp.SmartArt.SmartArtNodeKey? Key) -> void
+PowerSharp.SmartArt.SmartArtNodeSpec.Equals(PowerSharp.SmartArt.SmartArtNodeSpec? other) -> bool
+PowerSharp.SmartArt.SmartArtNodeSpec.IsAssistant.get -> bool
+PowerSharp.SmartArt.SmartArtNodeSpec.IsAssistant.init -> void
+PowerSharp.SmartArt.SmartArtNodeSpec.Key.get -> PowerSharp.SmartArt.SmartArtNodeKey?
+PowerSharp.SmartArt.SmartArtNodeSpec.Key.init -> void
+PowerSharp.SmartArt.SmartArtNodeSpec.SmartArtNodeSpec(string? Text, System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNodeSpec!>? Children = null, bool IsAssistant = false, PowerSharp.SmartArt.SmartArtNodeKey? Key = null) -> void
+PowerSharp.SmartArt.SmartArtNodeSpec.Text.get -> string?
+PowerSharp.SmartArt.SmartArtNodeSpec.Text.init -> void
+static PowerSharp.SmartArt.SmartArtNodeSpec.operator !=(PowerSharp.SmartArt.SmartArtNodeSpec? left, PowerSharp.SmartArt.SmartArtNodeSpec? right) -> bool
+static PowerSharp.SmartArt.SmartArtNodeSpec.operator ==(PowerSharp.SmartArt.SmartArtNodeSpec? left, PowerSharp.SmartArt.SmartArtNodeSpec? right) -> bool

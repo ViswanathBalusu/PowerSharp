@@ -6,7 +6,7 @@ using PowerSharp.SmartArt;
 
 namespace PowerSharp.Formats.Pptx.SmartArt;
 
-/// <summary>Reads the layout elements of a definition (SR-SMA-053 to SR-SMA-058). The safe XML reader bounds the depth of the recursion.</summary>
+/// <summary>Reads the layout elements of a definition (SR-SMA-053 to SR-SMA-058). <see cref="DefinitionElementReader.TryNest"/> bounds the depth of the recursion.</summary>
 internal static class LayoutElementReader
 {
     private const string Axis = "axis";
@@ -39,6 +39,11 @@ internal static class LayoutElementReader
     private static List<LayoutElement> ReadChildren(DefinitionElementReader element, bool allowVariables)
     {
         var children = new List<LayoutElement>();
+        if (!element.TryNest())
+        {
+            return children;
+        }
+
         element.Children(name =>
         {
             LayoutElement? child = name switch

@@ -166,9 +166,14 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
         SetChild(ref _textBody, body);
     }
 
-    // The change records itself, so these fields only follow it; a rollback restores them.
+    // The change records itself, so these fields only follow it; a rollback restores them, so there is nothing to derive while it runs.
     internal void OnTextChanged()
     {
+        if (PresentationVersion.Find(this) is { IsReplaying: true })
+        {
+            return;
+        }
+
         if (_textBody is null && _emptyText is not null)
         {
             ModelJournal.UnversionedFieldChanging(this, ref _textBody);
@@ -178,6 +183,15 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
         }
 
         FindAncestor<SmartArtDiagram>()?.MarkStale(SmartArtStaleReason.Text);
+    }
+
+    // Marks the text of the node as sized by the user where the layout shows it (FR-SMA-064).
+    internal void OnFontSizeDeclared()
+    {
+        if (IsNode && FindAncestor<SmartArtDiagram>() is { } diagram)
+        {
+            diagram.KeepFontSize(this);
+        }
     }
 
     internal SmartArtPoint Copy(TextCloneMap? map = null)

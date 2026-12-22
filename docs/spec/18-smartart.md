@@ -203,7 +203,7 @@ public sealed class SmartArtNode
     public void Demote();
     public void SetAssistant(bool isAssistant);
     public void SetText(string text);                              // '\n' separates paragraphs
-    public void SetPicture(ImageSource image);                     // [14] image source; picture layouts only
+    public void SetPicture(PresentationImage image);               // from Presentation.Images ([14]); picture layouts only
     public void SetBranchStyle(OrgChartBranchStyle? style);
     public void Remove(NodeRemoval removal = NodeRemoval.DeleteSubtree);
 }
@@ -539,7 +539,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-001 | A `p:graphicFrame` whose `a:graphicData@uri` is `http://schemas.openxmlformats.org/drawingml/2006/diagram` MUST load as a `SmartArtFrame` holding exactly one `SmartArtDiagram`; frame name, alt text, decorative flag, locks and transform MUST follow [09]. | P0 | M4 | U |
 | FR-SMA-002 | `SmartArtDiagram.Layout`, `ColorStyle` and `QuickStyle` MUST report the built-in identity when the definition's `uniqueId` is in the identity table, and `SmartArtLayout.Custom` or `null` otherwise. | P0 | M4 | U |
 | FR-SMA-003 | The diagram MUST keep the layout, colors and quick-style definitions read from the package and MUST NOT replace them with library copies unless a `Set…` method is called. | P0 | M4 | R |
-| FR-SMA-004 | `IsReversed` MUST read and `SetReversed` MUST write the `dir` layout variable on the root presentation point's `dgm:presLayoutVars`; setting `false` MUST remove a declared `rev` instead of writing `norm`. | P1 | M4 | U |
+| FR-SMA-004 | `IsReversed` MUST read and `SetReversed` MUST write the `dir` layout variable on the root presentation point's `dgm:presLayoutVars`, or read that of the root layout node when the point has none; setting `false` MUST leave the variable without a value (`<dgm:dir/>`, as PowerPoint writes the default) instead of writing `norm`. The first write MUST copy the other variables of the root layout node to the point. | P1 | M4 | U |
 | FR-SMA-005 | `Background` MUST expose `dgm:bg` (fill and effects) and `dgm:whole` (line and effects) with the [10] format types, and edits to them MUST mark the drawing stale. | P1 | M4 | R |
 | FR-SMA-006 | `DrawingState` MUST be `Fresh` after load when a drawing part is present, `Absent` when none is, and MUST become `Stale` on any change listed in section 6.9. | P0 | M4 | U |
 | FR-SMA-007 | `AddSmartArt` MUST create the frame, library copies of the layout, colors (`accent1_2` unless options say otherwise) and quick style (`simple1` unless options say otherwise), a document point whose property set names them, and either the given nodes or `defaultNodeCount` empty nodes from the identity table. | P0 | M4 | U |
@@ -581,7 +581,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-049 | `SetText` MUST replace the node's paragraphs with one paragraph per `\n`-separated line, each holding one run with the first existing run's properties, and MUST NOT change `custT`. | P0 | M4 | U |
 | FR-SMA-050 | Every edit MUST mark the presentation tree and the drawing stale, and MUST leave the points, presentation points and overrides of untouched nodes unchanged on save. | P0 | M4 | R |
 | FR-SMA-051 | Removing every node MUST be allowed and MUST leave a valid diagram holding only the document point. | P2 | M4 | U |
-| FR-SMA-052 | `SetNodes` MUST replace the node tree with the given specs, reusing existing nodes whose `Key` is given (keeping model IDs and overrides) and creating the rest. | P1 | M4 | U |
+| FR-SMA-052 | `SetNodes` MUST replace the node tree with the given specs, reusing existing nodes whose `Key` is given (keeping model IDs and overrides) and creating the rest. A key that is given twice or names no node MUST throw `ArgumentException` before anything changes. | P1 | M4 | U |
 | FR-SMA-053 | Each typed edit MUST be one model mutation for versioning and history ([01] §6) and MUST behave exactly like the matching operation of section 12 (FR-ARC-090 in [01]). | P0 | M4 | U |
 | FR-SMA-054 | `SetLayout` MUST replace the layout definition with the library copy or the given definition, update `loTypeId` and `loCatId` on the document point, rebuild the presentation tree, and keep each override whose presentation name exists in the new layout when `KeepNodeFormatting` is true. | P1 | M4 | U |
 | FR-SMA-055 | `SetLayout` MUST keep every node, including nodes the new layout cannot show; those become hidden (FR-SMA-137), not deleted. | P1 | M4 | U |
@@ -596,7 +596,7 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-061 | Fill, line, effect and 3D overrides MUST be stored in the presentation point's `dgm:spPr` with the [10] mappings and MUST take precedence over colors-definition and quick-style values. | P1 | M4 | R |
 | FR-SMA-062 | `SetGeometry` MUST write an `a:prstGeom` override into the presentation point's `dgm:spPr`, and the layout engine MUST use it instead of the layout node's `dgm:shape@type`. | P1 | M4 | R |
 | FR-SMA-063 | `CustomPlacement` MUST read and write the `prSet` attributes `custAng`, `custFlipVert`, `custFlipHor`, `custSzX`, `custSzY`, `custScaleX`, `custScaleY`, `custT`, `custLinFactX`, `custLinFactY`, `custLinFactNeighborX`, `custLinFactNeighborY`, `custRadScaleRad` and `custRadScaleInc`. | P2 | M4 | R |
-| FR-SMA-064 | Declaring a font size on node text through [11] MUST set `custT` on the node's text-bearing presentation points so the layout engine keeps that size (section 6.7). | P1 | M4 | U |
+| FR-SMA-064 | Declaring a font size on node text through [11] MUST set `custT` on the node's presentation points whose algorithm is `tx` (building them first when the node has none) so the layout engine keeps that size (section 6.7). | P1 | M4 | U |
 | FR-SMA-065 | `Reset` MUST remove all `dgm:spPr` overrides and `cust*` attributes of the node's presentation points and mark the drawing stale. | P1 | M4 | U |
 | FR-SMA-066 | `GetEffective` MUST return the resolved fill, line, effects, 3D and text properties of a node shape with the source level of each (section 6.5). | P1 | M4 | U |
 
@@ -659,11 +659,11 @@ public enum HiddenReason { DepthNotShown, TypeFiltered, CountLimited, ConditionE
 | FR-SMA-134 | Point filters MUST implement every `ST_ElementType` value (`all`, `doc`, `node`, `norm`, `nonNorm`, `asst`, `nonAsst`, `parTrans`, `pres`, `sibTrans`). | P1 | M4 | U |
 | FR-SMA-135 | `st`, `cnt`, `step` and `hideLastTrans` MUST select points as defined in section 6.3, including negative start values counted from the end. | P1 | M4 | U |
 | FR-SMA-136 | `choose` MUST evaluate its `if` branches in order with every `ST_FunctionType` (`cnt`, `pos`, `revPos`, `posEven`, `posOdd`, `var`, `depth`, `maxDepth`) and `ST_FunctionOperator` (`equ`, `neq`, `gt`, `lt`, `gte`, `lte`) and instantiate the first true branch, or `else` when none is true. | P1 | M4 | U |
-| FR-SMA-137 | A node MUST be hidden when the build associates no presentation point with it; `IsHidden` MUST reflect the latest build and trigger a build lazily after edits. | P1 | M4 | U |
-| FR-SMA-138 | The effective value of a layout variable for a presentation point MUST be the nearest declaration among its own and its ancestors' `presLayoutVars`, then the `varLst` elements of its layout node and the layout node's ancestors, then the ECMA-376 default. | P1 | M4 | U |
-| FR-SMA-139 | `presOf` MUST associate the points its iteration selects with the current presentation point; those points supply the shape's text and picture. | P1 | M4 | U |
+| FR-SMA-137 | A node MUST be hidden when the build shows it in no text shape (section 6.4); `IsHidden` MUST reflect the latest build and trigger a build lazily after edits. | P1 | M4 | U |
+| FR-SMA-138 | The effective value of a layout variable for a presentation point MUST be the nearest declaration among it and its ancestors, where at each of them the `presLayoutVars` of the stored presentation point, if there is one, take the place of the whole `varLst` of the layout node. A variable that is declared without `val` has the ECMA-376 default; one that nothing declares is 0. New presentation points MUST get a copy of the `varLst` of their layout node, in schema order, with defaults written without `val`. | P1 | M4 | U |
+| FR-SMA-139 | `presOf` MUST associate the points its iteration selects with the current presentation point as section 6.3 defines; those points supply the shape's text and picture. | P1 | M4 | U |
 | FR-SMA-140 | The build MUST output presentation points with `presAssocID`, `presName`, `presStyleLbl`, `presStyleIdx` and `presStyleCnt` set, plus `presOf` and `presParOf` connections with `srcOrd` and `destOrd`. | P1 | M4 | R |
-| FR-SMA-141 | Existing presentation points matched by (`presAssocID`, `presName`, occurrence index) MUST keep their model IDs, layout variables and overrides; unmatched old presentation points MUST be dropped. | P1 | M4 | R |
+| FR-SMA-141 | Existing presentation points matched by (`presAssocID`, `presName`), which one build has once, MUST keep their model IDs, layout variables and overrides; unmatched old presentation points MUST be dropped. | P1 | M4 | R |
 | FR-SMA-142 | The build MUST stop at the limits of section 8 with PS1808 and leave the previous presentation tree in place. | P0 | M4 | U |
 
 ### 4.9 Layout engine: constraints and rules
@@ -928,7 +928,7 @@ Where ECMA-376 leaves a behaviour open, the rule below is PowerSharp's, chosen t
 
 ### 6.3 Presentation tree builder
 
-Navigation model. For a point P, its ordered child sequence is, for each child node c in sibling order: `parTrans(c)`, `c`, `sibTrans(c)`. Transition points have no children; their parent is the source of their connection. Axes over this model:
+The rules of this section are those that PowerPoint shows ([engine notes](../smartart/engine-notes.md)). Navigation model. For a point P, its ordered child sequence is, for each child node c in sibling order: `parTrans(c)`, `c`, `sibTrans(c)`. Transition points have no children; their parent is the source of their connection. Axes over this model:
 
 | Axis | Result for context point P, in document order |
 |---|---|
@@ -937,18 +937,18 @@ Navigation model. For a point P, its ordered child sequence is, for each child n
 | `des` | All points below P, depth first, each child sequence in order |
 | `desOrSelf` | P, then `des` |
 | `par` | P's parent |
-| `ancst` | P's ancestors from the parent up to the document point |
-| `ancstOrSelf` | P, then `ancst` |
+| `ancst` | P's ancestors, the document point first |
+| `ancstOrSelf` | `ancst`, then P |
 | `followSib` | Entries after P in its parent's child sequence |
-| `precedSib` | Entries before P in its parent's child sequence, nearest first |
-| `follow` | Points after P in document order that are not its descendants |
-| `preced` | Points before P in document order that are not its ancestors, nearest first |
+| `precedSib` | Entries before P in its parent's child sequence, the first one first |
+| `follow` | Entries after P in its parent's child sequence, each with the points below it; nothing outside the parent |
+| `preced` | Entries before P in its parent's child sequence, each with the points below it; nothing outside the parent |
 | `root` | The document point |
-| `none` | No navigation; the current set is unchanged |
+| `none` | Nothing; an iteration without `axis` selects nothing |
 
-Point filters: `all` (no filter), `doc`, `node` (node or assistant), `norm` (node, not assistant), `nonNorm` (anything that is not a normal node), `asst`, `nonAsst` (anything that is not an assistant), `parTrans`, `sibTrans`, `pres`.
+Point filters: `all` (no filter), `doc`, `node` (node or assistant), `norm` (node, not assistant), `nonNorm` (assistants), `asst`, `nonAsst` (node, not assistant), `parTrans`, `sibTrans`, `pres`.
 
-Selection. An iteration with k steps (k = the longest attribute list; a shorter list repeats its last entry, and an absent attribute uses its default) starts from the set {context point}. Step i maps each point of the current set to the axis result, filters it with `ptType[i]`, drops the last `sibTrans` of each sibling sequence when `hideLastTrans[i]` is true, and then picks positions from that ordered list X of length n: the start index is `st − 1` for `st` ≥ 1 and `n + st` for `st` ≤ −1 (`st` = 0 is treated as 1); the walk moves by `step` (negative steps walk backwards) and stops after `cnt` picks (0 = no limit) or at the list end. The step's result is the union of the picks in document order without duplicates; the result of the last step is in reverse document order when its `step` is negative, because a backwards walk instantiates in the order of the walk. A `step` of 0 is treated as 1. The axes `self` and `none` walk no sibling sequence, so `hideLastTrans` removes nothing from them. All selections of one build together walk at most 10,000,000 points; beyond that the build stops with PS1808.
+Selection. An iteration has as many steps as its `axis` list; longer other lists are cut, and an entry that a list does not have is the schema default (not the last entry). It starts from the list {context point}. Step i takes each point of the current list in turn: it maps the point to the axis result in document order, filters that with `ptType[i]`, drops the last `sibTrans` of each sibling sequence when `hideLastTrans[i]` is true (not for the axis `self`), and picks places from this list X of length n. The start index is `st − 1` for `st` ≥ 1 and `n + st` for `st` ≤ −1 (`st` = 0 is treated as 1; a start outside X picks nothing), and the walk moves by `step` (0 is treated as 1; negative steps walk backwards). `cnt` is not a number of picks: a `cnt` above 0 ends a forward walk before the index start + `cnt`, so that `cnt` = 2 with `step` = 2 picks one point; it does not end a backward walk. The step's result is the picks of all points one after the other, with repetitions.
 
 Instantiation (pseudocode; R is the current presentation point):
 
@@ -961,36 +961,40 @@ Build(layoutNode L, context P, parent R0):
 Process(elements, P, R):
     for e in elements (document order):
         alg, shape, constrLst, ruleLst, varLst  -> attach to R
-        presOf                                  -> for s in Select(P, e.iteration): add presOf(s -> R)
-                                                   (a presOf whose axis is none adds nothing, except at the root layout node)
-        layoutNode                              -> Build(e, P, R)
+        presOf                                  -> selection(R) = (P, e.iteration); a later presOf replaces an earlier one
+        layoutNode                              -> if an instance of (e, P) exists: abandon the loops around it (below)
+                                                   else Build(e, P, R)
         forEach                                 -> t = e.ref ? named(e.ref) : e          (an unresolved ref: t = e)
                                                    for s in Select(P, t.iteration): Process(t.children, s, R)
         choose                                  -> first if with Evaluate(if, P, R) true, else the else branch:
                                                    Process(branch.children, P, R)
 ```
 
-A `forEach@ref` stands for the named `forEach` with its iteration attributes and children; attributes on the referring element are not used. A cycle is a `forEach` expanded for a point for which it is already being expanded; it is skipped and reported once with PS1811. A build also stops with PS1808 when it has processed 1,000,000 layout elements, loop passes and `presOf` links, or attached 1,000,000 constraints and rules.
+A layout node has at most one instance per data point in a build. A second one is not made, and what led to it is given up: the pass of the innermost `forEach` with all its later passes, and every `forEach` directly around it, up to the children of a layout node, or of a `choose` branch when a loop inside that branch was given up; these go on with their next element. This is why a named `forEach` that a `ref` already expanded for the same points gives nothing where it is defined.
 
-`presStyleIdx` and `presStyleCnt` are assigned after the build: presentation points sharing a style label are numbered in presentation-tree pre-order within the diagram, and the count is the number of points with that label.
+`presOf` links are made after the instantiation. The root instance is linked to the document point and nothing else; when it has a shape type other than `none`, the points that its `presOf` selects come before the document point in the numbering of `srcOrd` and `destOrd`, although they get no link. Another instance is linked only when its layout node has a shape with a type other than `none`: to the points that its last `presOf` selects, without repetitions, which can be none; without any `presOf`, to its own context point. `shape`, `varLst` and `presOf` count wherever they stand among the children.
+
+A `forEach@ref` stands for the named `forEach` with its iteration attributes and children; attributes on the referring element are not used. A cycle is a `forEach` expanded for a point for which it is already being expanded; it is skipped and reported once with PS1811. A build also stops with PS1808 when it has processed ten times `SmartArtMaxPresentationPoints` layout elements, loop passes and `presOf` links, or attached as many constraints and rules.
+
+Style labels are assigned after the build, to instances with an output shape (a shape type other than `none`). Any other instance has no `presStyleLbl` and no `presStyleIdx`, and `presStyleCnt` 0. The label is the `styleLbl` of the layout node; without one it follows the first linked point, or the context point when none is linked: `node1` for the document point, `node{L}` for a node of level L, `asst{L}` for an assistant whose nearest ancestor that is no assistant has the level L, `parChTrans2D{L}` for a `parTrans` and `sibTrans2D{L}` for a `sibTrans` of a node of level L, with L from 1 to 4. Instances that share a label are numbered from 0 in presentation-tree pre-order, and the count is their number. An instance with `hideGeom` does not count: it has the index of the last counted one before it, or 0, and the count of the others.
 
 Functions in `dgm:if`, evaluated on Select(P, if.iteration):
 
 | Function | Value |
 |---|---|
-| `cnt` | Number of selected points |
-| `pos` | 1-based position of the first selected point among its parent's children of the same filter class (nodes, or transitions of its kind) |
-| `revPos` | n − `pos` + 1 for the same n |
-| `posEven`, `posOdd` | 1 when `pos` is even (odd), else 0 |
-| `depth` | Depth of the first selected point (document point 0) |
-| `maxDepth` | Largest depth among the first selected point's descendants, minus its own depth (0 for a leaf) |
+| `cnt` | Number of selected points, repetitions included |
+| `pos` | 1-based position of the first selected point in its parent's child sequence, filtered by `ptType` and `hideLastTrans` of the last step; 0 when nothing is selected, for the document point and for a hidden transition |
+| `revPos` | n − `pos` + 1 for the same n; 0 when `pos` is 0 |
+| `posEven`, `posOdd` | 1 when `pos` is even (odd), else 0; both 0 when `pos` is 0 |
+| `depth` | Level of the first selected point (document point 0, a transition that of its node); 0 when nothing is selected |
+| `maxDepth` | Largest level among the selected points minus the level of the first one, plus 1; 1 when nothing is selected |
 | `var` | Effective value of the variable named by `arg` at R (FR-SMA-138) |
 
-`val` is compared as an integer for the numeric functions and as the variable's token, boolean or integer for `var`. An unparsable `val` makes the branch false and reports PS1810.
+`val` is compared as an integer for every function, and a boolean or a token of a variable is an integer in either place: `false`, `none`, `norm`, `exact` and `l` are 0; `true`, `one`, `lvl`, `rev`, `rel` and `r` are 1; `branch`, `ctr` and `hang` are 2; `std` is 3; `init` is 4 (`ctr` and `init` follow from the others and are not measured). An unparsable `val`, or an unknown function or operator, makes the branch false and reports PS1810.
 
 ### 6.4 Hidden nodes
 
-After a build, a node is hidden when no `presOf` connection starts at it. Hidden nodes keep their text, children and overrides, are excluded from rendering and drawing generation, are listed by `DeckView` only at `Full` detail (or with `IncludeHidden`) and are reported by lint rule PSL1802. A layout's `chMax` variable is the number of children per node the layout is designed to show; the builder does not enforce it (the definition's own `cnt` attributes do), but operations validate against it (section 12.3).
+After a build, a node is hidden when no `presOf` connection leads from it to an instance whose algorithm is `tx`; one that only a shape without text shows is hidden, as PowerPoint's own object model reports it. `IsHidden` builds in memory and changes nothing; without a readable definition, or beyond a limit, a node is hidden when the stored presentation points have no `presOf` connection from it. Hidden nodes keep their text, children and overrides, are excluded from rendering and drawing generation, are listed by `DeckView` only at `Full` detail (or with `IncludeHidden`) and are reported by lint rule PSL1802. A layout's `chMax` variable is the number of children per node the layout is designed to show; the builder does not enforce it (the definition's own `cnt` attributes do), but operations validate against it (section 12.3).
 
 ### 6.5 Style resolution
 
@@ -1186,12 +1190,14 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 
 ### 8.3 Limits
 
-| Limit ([05] `ResourceLimits`) | Default | Effect when exceeded |
+The limits are members of `ResourceLimits` ([05]); the default is that of the `Server` preset.
+
+| Limit | Default | Effect when exceeded |
 |---|---|---|
 | `SmartArtMaxPoints` | 20,000 points and connections per data model | Load: frame kept as `UnknownGraphicFrame`, PS1808 |
-| `SmartArtMaxDefinitionDepth` | 64 nested layout elements | Load: as above |
+| `SmartArtMaxDefinitionDepth` | 64 nested layout elements, the root layout node being the first | The definition, which is read on first use, counts as unreadable; the frame keeps its diagram and parts, PS1808 |
 | `SmartArtMaxPresentationPoints` | 100,000 per build | Build stops, previous tree kept, PS1808 |
-| `SmartArtMaxIterationResults` | 10,000 points per iteration step | Build stops, PS1808 |
+| `SmartArtMaxIterationResults` | 10,000 points per iteration step | Build stops, PS1808; so does one whose iterations walk over 1,000 times as many points |
 | `SmartArtMaxConstraintEvaluations` | 1,000,000 per layout | Layout fails, RR-SMA-003 fallback |
 | `SmartArtMaxRelayouts` | 1,000 per layout | Layout keeps the last result, PS1808 |
 

@@ -41,10 +41,18 @@ public sealed partial record ResourceLimits
         MaxGeometryConnectionSites = 1_024L,
         MaxGeometryHandles = 256L,
         MaxTextLength = 1_048_576L,
+        MaxTableRows = 1_000L,
+        MaxTableColumns = 100L,
         MaxTableCells = 10_000L,
         MaxChartDataPoints = 100_000L,
         MaxFormulaDepth = 64,
         MaxSmartArtNodes = 1_000L,
+        SmartArtMaxPoints = 5_000,
+        SmartArtMaxDefinitionDepth = 32,
+        SmartArtMaxPresentationPoints = 10_000,
+        SmartArtMaxIterationResults = 5_000,
+        SmartArtMaxConstraintEvaluations = 100_000,
+        SmartArtMaxRelayouts = 100,
         MaxTimingNodes = 10_000L,
         MaxRecordDepth = 32,
         MaxFontBytes = 33_554_432L,
@@ -125,10 +133,18 @@ public sealed partial record ResourceLimits
         MaxGeometryConnectionSites = 65_536L,
         MaxGeometryHandles = 4_096L,
         MaxTextLength = 67_108_864L,
+        MaxTableRows = 100_000L,
+        MaxTableColumns = 10_000L,
         MaxTableCells = 1_000_000L,
         MaxChartDataPoints = 10_000_000L,
         MaxFormulaDepth = 1_024,
         MaxSmartArtNodes = 100_000L,
+        SmartArtMaxPoints = 200_000,
+        SmartArtMaxDefinitionDepth = 256,
+        SmartArtMaxPresentationPoints = 1_000_000,
+        SmartArtMaxIterationResults = 100_000,
+        SmartArtMaxConstraintEvaluations = 10_000_000,
+        SmartArtMaxRelayouts = 10_000,
         MaxTimingNodes = 1_000_000L,
         MaxRecordDepth = 256,
         MaxFontBytes = 268_435_456L,
@@ -235,20 +251,23 @@ public sealed partial record ResourceLimits
         "MaxCfbStreamBytes" or "MaxEmbeddedPackageDepth" or "MaxSlides" or
         "MaxShapesPerSlide" or "MaxGroupDepth" or "MaxGeometryGuides" or
         "MaxGeometryPathCommands" or "MaxGeometryPaths" or "MaxGeometryConnectionSites" or
-        "MaxGeometryHandles" or "MaxTextLength" or "MaxTableCells" or
-        "MaxChartDataPoints" or "MaxFormulaDepth" or "MaxSmartArtNodes" or
-        "MaxTimingNodes" or "MaxRecordDepth" or "MaxFontBytes" or
-        "MaxMetafileRecords" or "MaxMetafileNesting" or "MaxSvgElements" or
-        "MemoryBudgetBytes" or "MaxEncryptionSpinCount" or "MaxExternalResources" or
-        "MaxExternalResourceBytes" or "MaxDuration" or "MaxLayoutsPerMaster" or
-        "MaxMasters" or "MaxCommentsPerSlide" or "MaxSections" or
-        "MaxCustomShows" or "MaxCustomProperties" or "MaxCustomXmlParts" or
-        "MaxCustomXmlPartBytes" or "MaxTagsPerOwner" or "MaxScriptFontsPerCollection" or
-        "MaxFormatStylesPerList" or "MaxExtraColorSchemes" or "MaxCustomColors" or
-        "MaxPreservedBytesPerPart" or "MaxAlternateContentDepth" or "MaxExtensionsPerList" or
-        "MaxFlatOpcBytes" or "MaxMergeSources" or "MaxBatchInputs" or
-        "MaxDisplayListCommands" or "MaxDisplayListPathPoints" or "MaxDisplayListResourcesPerKind" or
-        "MaxSubListDepth" or "MaxPerSlideOutputs" =>
+        "MaxGeometryHandles" or "MaxTextLength" or "MaxTableRows" or
+        "MaxTableColumns" or "MaxTableCells" or "MaxChartDataPoints" or
+        "MaxFormulaDepth" or "MaxSmartArtNodes" or "SmartArtMaxPoints" or
+        "SmartArtMaxDefinitionDepth" or "SmartArtMaxPresentationPoints" or "SmartArtMaxIterationResults" or
+        "SmartArtMaxConstraintEvaluations" or "SmartArtMaxRelayouts" or "MaxTimingNodes" or
+        "MaxRecordDepth" or "MaxFontBytes" or "MaxMetafileRecords" or
+        "MaxMetafileNesting" or "MaxSvgElements" or "MemoryBudgetBytes" or
+        "MaxEncryptionSpinCount" or "MaxExternalResources" or "MaxExternalResourceBytes" or
+        "MaxDuration" or "MaxLayoutsPerMaster" or "MaxMasters" or
+        "MaxCommentsPerSlide" or "MaxSections" or "MaxCustomShows" or
+        "MaxCustomProperties" or "MaxCustomXmlParts" or "MaxCustomXmlPartBytes" or
+        "MaxTagsPerOwner" or "MaxScriptFontsPerCollection" or "MaxFormatStylesPerList" or
+        "MaxExtraColorSchemes" or "MaxCustomColors" or "MaxPreservedBytesPerPart" or
+        "MaxAlternateContentDepth" or "MaxExtensionsPerList" or "MaxFlatOpcBytes" or
+        "MaxMergeSources" or "MaxBatchInputs" or "MaxDisplayListCommands" or
+        "MaxDisplayListPathPoints" or "MaxDisplayListResourcesPerKind" or "MaxSubListDepth" or
+        "MaxPerSlideOutputs" =>
             AllowsFail,
         "MaxImagePixels" or "MaxImageDimension" or "MaxRenderDimension" =>
             AllowsFail | AllowsClamp | DefaultsToClamp,

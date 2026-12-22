@@ -6,9 +6,10 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing.Diagnostics;
-using PowerSharp.Tests.SmartArt.Editing;
+using static PowerSharp.Tests.SmartArt.LayoutKit;
 
 namespace PowerSharp.Tests.SmartArt;
 
@@ -43,11 +44,11 @@ public sealed class InstantiationTests
     {
         LayoutNode root = Node("root", Each(On("ch", "node"), Node("row", Each(On("ch", "node"), Leaf("cell")))));
 
-        Assert.AreEqual("root@0(row@A(cell@B[B] cell@C[C]) row@D(cell@E[E]))", Build("A { B C } D { E }", root));
+        Assert.AreEqual("root@0[0](row@A(cell@B[B] cell@C[C]) row@D(cell@E[E]))", Build("A { B C } D { E }", root));
     }
 
     [TestMethod]
-    public void Ref_ReusesTheNamedForEachWithItsIteration()
+    public void Ref_OfAnExpandedForEach_GivesNothing()
     {
         LayoutNode root = Node(
             "root",
@@ -55,7 +56,7 @@ public sealed class InstantiationTests
             Node("second", Ref("nodes", On("self", "doc"))),
             Node("third", Ref("nodes")));
 
-        Assert.AreEqual("root@0(first@0(item@A[A] item@D[D]) second@0(item@A[A] item@D[D]) third@0(item@A[A] item@D[D]))", Build("A D", root));
+        Assert.AreEqual("root@0[0](first@0(item@A[A] item@D[D]) second@0 third@0)", Build("A D", root));
     }
 
     [TestMethod]
@@ -63,7 +64,7 @@ public sealed class InstantiationTests
     {
         LayoutNode root = Node("root", new ForEachElement { Ref = "missing", Iteration = On("ch", "node"), Children = [Leaf("item")] });
 
-        Assert.AreEqual("root@0(item@A[A])", Build("A", root));
+        Assert.AreEqual("root@0[0](item@A[A])", Build("A", root));
     }
 
     [TestMethod]
@@ -72,13 +73,13 @@ public sealed class InstantiationTests
         // The two loops call each other without moving to another point.
         LayoutNode root = Node(
             "root",
-            Each("one", On("ch", "node"), Node("a", Each("turn", On("self", "all"), Node("b", Ref("turn"))))),
+            Each("one", On("ch", "node"), Node("a", Each("turn", On("self", "all"), Ref("turn")))),
             Node("after"));
         using var deck = new Deck("A D");
 
         PresentationBuild build = PresentationTreeBuilder.Build(deck.Data, new LayoutDefinition(root));
 
-        Assert.AreEqual("root@0(a@A(b@A) a@D(b@D) after@0)", Write(build.Root!));
+        Assert.AreEqual("root@0[0](a@A a@D after@0)", Write(build.Root!));
         Assert.AreEqual((1, null), (build.StoppedCycles, build.Limit));
         var sink = new RecordingDiagnosticsSink();
         build.Report(new DiagnosticsReporter(sink), new DiagnosticLocation(PartName: "/ppt/diagrams/data1.xml"), "frame");
@@ -101,22 +102,17 @@ public sealed class InstantiationTests
         PresentationInstance item = built.Children.Single();
         Assert.AreSame(shape, item.Shape);
         Assert.AreSame(built, item.Parent);
-        Assert.AreEqual("root@0(item@A[A B C])", Write(built));
+        Assert.AreEqual("root@0[0](item@A[A B C])", Write(built));
     }
 
     [TestMethod]
-    public void Choose_TakesTheFirstTrueBranchOrElse()
+    public void ExistingPair_EndsTheLoopsAroundIt()
     {
-        LayoutNode root = Node("root", Each(On("ch", "node"), new ChooseElement
-        {
-            Branches = [new IfElement { Value = "A", Children = [Leaf("first")] }, new IfElement { Value = "A", Children = [Leaf("never")] }],
-            Else = new ElseElement { Children = [Leaf("other")] },
-        }));
-        using var deck = new Deck("A D");
+        // The second loop meets item@A again and stops before the marks; the node after it is built.
+        LayoutNode item = Leaf("item");
+        LayoutNode root = Node("root", item, item, Each(On("ch", "node"), item), Each(On("ch", "node", start: "2"), item, Node("mark")), Node("after"));
 
-        PresentationBuild build = PresentationTreeBuilder.Build(deck.Data, new LayoutDefinition(root), static (branch, context, _) => context.ModelId == branch.Value);
-
-        Assert.AreEqual("root@0(first@A[A] other@D[D])", Write(build.Root!));
+        Assert.AreEqual("root@0[0](item@0[0] item@A[A] item@B[B] after@0)", Build("A B", root));
     }
 
     [TestMethod]
@@ -144,16 +140,17 @@ public sealed class InstantiationTests
     }
 
     [TestMethod]
-    [DataRow(12, "par ch", "SmartArtMaxPresentationPoints", 1_000_000, DisplayName = "every order of the siblings")]
-    [DataRow(400, "", "SmartArtMaxPresentationPoints", 100_000, DisplayName = "every pair of the nodes")]
+    [DataRow(12, "par ch", "SmartArtMaxPresentationPoints", 100_000, DisplayName = "every order of the siblings")]
+    [DataRow(1_200, "", "SmartArtMaxPresentationPoints", 100_000, DisplayName = "every pair of the nodes")]
     public void HostileRecursion_EndsInTheLimit(int nodes, string axis, string name, int value)
     {
         // Without an axis of its own the inner loop runs over all pairs; with one it recurses through itself.
-        ForEachElement inner = axis.Length == 0 ? Each(On("root ch", "all node"), Node("n")) : Each("again", On(axis, "all node"), Node("n"), Ref("again"));
+        ForEachElement inner = axis.Length == 0 ? Each(On("root ch", "all node")) : Each("again", On(axis, "all node"), Ref("again"));
         LayoutNode root = Node("root", Each(On("ch", "node"), inner));
         using var deck = new Deck(string.Join(' ', Enumerable.Range(1, nodes)));
 
-        PresentationBuild build = PresentationTreeBuilder.Build(deck.Data, new LayoutDefinition(root));
+        // A tenth of the default, so that the test is quick; a build takes ten steps for each presentation point that it may make.
+        PresentationBuild build = PresentationTreeBuilder.Build(deck.Data, new LayoutDefinition(root), ResourceLimits.Server with { SmartArtMaxPresentationPoints = 10_000 });
 
         Assert.IsNull(build.Root);
         Assert.AreEqual((name, (long)value), (build.Limit!.Name, build.Limit.Value));
@@ -190,71 +187,5 @@ public sealed class InstantiationTests
         PresentationBuild build = PresentationTreeBuilder.Build(deck.Data, new LayoutDefinition(root));
         Assert.AreEqual((0, null), (build.StoppedCycles, build.Limit));
         return Write(build.Root!);
-    }
-
-    private static string Write(PresentationInstance instance)
-    {
-        string text = instance.LayoutNode.Name + "@" + instance.Context.ModelId;
-        if (instance.PresentationOf.Count > 0)
-        {
-            text += "[" + string.Join(' ', instance.PresentationOf.Select(static point => point.ModelId)) + "]";
-        }
-
-        return instance.Children.Count == 0 ? text : text + "(" + string.Join(' ', instance.Children.Select(Write)) + ")";
-    }
-
-    private static LayoutNode Node(string name, params LayoutElement[] children)
-    {
-        return new LayoutNode { Name = name, Children = children };
-    }
-
-    private static LayoutNode Leaf(string name)
-    {
-        return Node(name, Of(On("self", "all")));
-    }
-
-    private static PresentationOfElement Of(Iteration iteration = default)
-    {
-        return new PresentationOfElement { Iteration = iteration };
-    }
-
-    private static ForEachElement Each(Iteration iteration, params LayoutElement[] children)
-    {
-        return new ForEachElement { Iteration = iteration, Children = children };
-    }
-
-    private static ForEachElement Each(string name, Iteration iteration, params LayoutElement[] children)
-    {
-        return new ForEachElement { Name = name, Iteration = iteration, Children = children };
-    }
-
-    private static ForEachElement Ref(string name, Iteration iteration = default)
-    {
-        return new ForEachElement { Ref = name, Iteration = iteration };
-    }
-
-    private static Iteration On(string axis, string pointType, string? hide = null, string? start = null, string? count = null, string? step = null)
-    {
-        var raw = new Dictionary<string, string>();
-        var iteration = Iteration.Parse(axis, pointType, hide, start, count, step, raw);
-        Assert.IsEmpty(raw);
-        return iteration;
-    }
-
-    private sealed class Deck : IDisposable
-    {
-        private readonly Presentation _presentation;
-
-        public Deck(string outline)
-        {
-            Data = EditingDeck.Load(outline, out _presentation).Data;
-        }
-
-        public SmartArtDataModel Data { get; }
-
-        public void Dispose()
-        {
-            _presentation.Dispose();
-        }
     }
 }

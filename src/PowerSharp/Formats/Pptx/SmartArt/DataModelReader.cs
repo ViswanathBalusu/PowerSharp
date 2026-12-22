@@ -16,11 +16,9 @@ internal sealed class DataModelReader
 {
     internal const string Dgm = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
 
-    /// <summary>The most points and connections that a data model may have (spec 18 section 8.3).</summary>
-    internal const int MaxPoints = 20_000;
-
     private readonly DiagramContentReader _content;
     private readonly SmartArtDataModel _model;
+    private readonly int _maxItems;
     private readonly long _maxNodes;
     private int _items;
     private int _nodes;
@@ -32,6 +30,7 @@ internal sealed class DataModelReader
     {
         _content = content;
         _model = model;
+        _maxItems = content.Context.Scope.Limits.SmartArtMaxPoints;
         _maxNodes = content.Context.Scope.Limits.MaxSmartArtNodes;
     }
 
@@ -43,7 +42,7 @@ internal sealed class DataModelReader
     {
         var reader = new DataModelReader(content, model);
         content.ReadElement(model, static (_, _) => false, reader.ReadChild);
-        return reader._items > MaxPoints ? new DiagramLimit("SmartArtMaxPoints", MaxPoints)
+        return reader._items > reader._maxItems ? new DiagramLimit(nameof(ResourceLimits.SmartArtMaxPoints), reader._maxItems)
             : reader._nodes > reader._maxNodes ? new DiagramLimit(nameof(ResourceLimits.MaxSmartArtNodes), reader._maxNodes)
             : null;
     }
@@ -186,7 +185,7 @@ internal sealed class DataModelReader
     // Behind a limit nothing is read any more: the caller discards the model.
     private bool IsFull()
     {
-        return ++_items > MaxPoints || _nodes > _maxNodes;
+        return ++_items > _maxItems || _nodes > _maxNodes;
     }
 }
 

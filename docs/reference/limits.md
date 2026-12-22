@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-70 limits.
+78 limits.
 
 ## Summary
 
@@ -37,10 +37,18 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxGeometryConnectionSites](#maxgeometryconnectionsites) | sites per shape | 1,024 | 4,096 | 65,536 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxGeometryHandles](#maxgeometryhandles) | handles per shape | 256 | 256 | 4,096 | Fail | [09](../spec/09-shapes-geometry.md) |
 | [MaxTextLength](#maxtextlength) | characters per text body | 1 Mi | 16 Mi | 64 Mi | Fail | [11](../spec/11-text-model.md) |
+| [MaxTableRows](#maxtablerows) | rows per table | 1,000 | 10,000 | 100,000 | Fail | [13](../spec/13-tables.md) |
+| [MaxTableColumns](#maxtablecolumns) | columns per table | 100 | 1,000 | 10,000 | Fail | [13](../spec/13-tables.md) |
 | [MaxTableCells](#maxtablecells) | cells per table | 10,000 | 100,000 | 1,000,000 | Fail | [13](../spec/13-tables.md) |
 | [MaxChartDataPoints](#maxchartdatapoints) | points per chart | 100,000 | 1,000,000 | 10,000,000 | Fail | [16](../spec/16-charts-model-data.md) |
 | [MaxFormulaDepth](#maxformuladepth) | levels | 64 | 256 | 1,024 | Fail | [16](../spec/16-charts-model-data.md) |
 | [MaxSmartArtNodes](#maxsmartartnodes) | nodes per diagram | 1,000 | 10,000 | 100,000 | Fail | [18](../spec/18-smartart.md) |
+| [SmartArtMaxPoints](#smartartmaxpoints) | points and connections per data model | 5,000 | 20,000 | 200,000 | Fail | [18](../spec/18-smartart.md) |
+| [SmartArtMaxDefinitionDepth](#smartartmaxdefinitiondepth) | levels | 32 | 64 | 256 | Fail | [18](../spec/18-smartart.md) |
+| [SmartArtMaxPresentationPoints](#smartartmaxpresentationpoints) | presentation points per build | 10,000 | 100,000 | 1,000,000 | Fail | [18](../spec/18-smartart.md) |
+| [SmartArtMaxIterationResults](#smartartmaxiterationresults) | points per iteration step | 5,000 | 10,000 | 100,000 | Fail | [18](../spec/18-smartart.md) |
+| [SmartArtMaxConstraintEvaluations](#smartartmaxconstraintevaluations) | evaluations per layout | 100,000 | 1,000,000 | 10,000,000 | Fail | [18](../spec/18-smartart.md) |
+| [SmartArtMaxRelayouts](#smartartmaxrelayouts) | relayouts per layout | 100 | 1,000 | 10,000 | Fail | [18](../spec/18-smartart.md) |
 | [MaxTimingNodes](#maxtimingnodes) | nodes per slide | 10,000 | 100,000 | 1,000,000 | Fail | [20](../spec/20-animation-transitions.md) |
 | [MaxRecordDepth](#maxrecorddepth) | levels (binary records) | 32 | 64 | 256 | Fail | [22](../spec/22-ppt-binary-io.md) |
 | [MaxFontBytes](#maxfontbytes) | bytes per font | 32 MiB | 64 MiB | 256 MiB | Fail | [12](../spec/12-fonts-text-layout.md) |
@@ -363,6 +371,30 @@ The most characters that one text body may hold.
 - Defined by: [05](../spec/05-diagnostics-limits-resources.md)
 - Enforced in: [11](../spec/11-text-model.md)
 
+<a id="maxtablerows"></a>
+
+### MaxTableRows
+
+The most rows that one table may have.
+
+- Unit: rows per table
+- Preset values: Untrusted 1,000, Server (default) 10,000, TrustedDesktop 100,000
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [13](../spec/13-tables.md)
+
+<a id="maxtablecolumns"></a>
+
+### MaxTableColumns
+
+The most columns that one table may have.
+
+- Unit: columns per table
+- Preset values: Untrusted 100, Server (default) 1,000, TrustedDesktop 10,000
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [13](../spec/13-tables.md)
+
 <a id="maxtablecells"></a>
 
 ### MaxTableCells
@@ -409,6 +441,78 @@ The most nodes that one SmartArt diagram may have.
 - Preset values: Untrusted 1,000, Server (default) 10,000, TrustedDesktop 100,000
 - Actions: Fail
 - Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [18](../spec/18-smartart.md)
+
+<a id="smartartmaxpoints"></a>
+
+### SmartArtMaxPoints
+
+The most points and connections of the data model of one SmartArt diagram; a diagram with more is kept as an unknown frame.
+
+- Unit: points and connections per data model
+- Preset values: Untrusted 5,000, Server (default) 20,000, TrustedDesktop 200,000
+- Actions: Fail
+- Defined by: [18](../spec/18-smartart.md)
+- Enforced in: [18](../spec/18-smartart.md)
+
+<a id="smartartmaxdefinitiondepth"></a>
+
+### SmartArtMaxDefinitionDepth
+
+The deepest nesting of layout nodes, loops and branches in a SmartArt layout definition; a deeper definition counts as unreadable.
+
+- Unit: levels
+- Preset values: Untrusted 32, Server (default) 64, TrustedDesktop 256
+- Actions: Fail
+- Defined by: [18](../spec/18-smartart.md)
+- Enforced in: [18](../spec/18-smartart.md)
+
+<a id="smartartmaxpresentationpoints"></a>
+
+### SmartArtMaxPresentationPoints
+
+The most presentation points that a layout definition may make for one SmartArt diagram; a build with more stops and changes nothing.
+
+- Unit: presentation points per build
+- Preset values: Untrusted 10,000, Server (default) 100,000, TrustedDesktop 1,000,000
+- Actions: Fail
+- Defined by: [18](../spec/18-smartart.md)
+- Enforced in: [18](../spec/18-smartart.md)
+
+<a id="smartartmaxiterationresults"></a>
+
+### SmartArtMaxIterationResults
+
+The most points that one step of an iteration of a SmartArt layout definition may select; a build with more stops and changes nothing.
+
+- Unit: points per iteration step
+- Preset values: Untrusted 5,000, Server (default) 10,000, TrustedDesktop 100,000
+- Actions: Fail
+- Defined by: [18](../spec/18-smartart.md)
+- Enforced in: [18](../spec/18-smartart.md)
+
+<a id="smartartmaxconstraintevaluations"></a>
+
+### SmartArtMaxConstraintEvaluations
+
+The most constraint evaluations of the layout of one SmartArt diagram.
+
+- Unit: evaluations per layout
+- Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000
+- Actions: Fail
+- Defined by: [18](../spec/18-smartart.md)
+- Enforced in: [18](../spec/18-smartart.md)
+
+<a id="smartartmaxrelayouts"></a>
+
+### SmartArtMaxRelayouts
+
+The most times that the rules of a SmartArt layout may lay one diagram out again.
+
+- Unit: relayouts per layout
+- Preset values: Untrusted 100, Server (default) 1,000, TrustedDesktop 10,000
+- Actions: Fail
+- Defined by: [18](../spec/18-smartart.md)
 - Enforced in: [18](../spec/18-smartart.md)
 
 <a id="maxtimingnodes"></a>
