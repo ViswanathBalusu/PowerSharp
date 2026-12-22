@@ -30,12 +30,12 @@ public sealed class ActiveXControlMappingTests
     private static readonly XNamespace s_p = "http://schemas.openxmlformats.org/presentationml/2006/main";
     private static readonly byte[] s_binary = [9, 8, 7];
 
-    private static string Ocx(string properties, string persistence = "persistPropertyBag", string extra = "")
+    internal static string Ocx(string properties, string persistence = "persistPropertyBag", string extra = "", string classId = Player)
     {
-        return $"<ax:ocx ax:classid=\"{Player}\" ax:persistence=\"{persistence}\"{extra} xmlns:ax=\"{Ax}\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">{properties}</ax:ocx>";
+        return $"<ax:ocx ax:classid=\"{classId}\" ax:persistence=\"{persistence}\"{extra} xmlns:ax=\"{Ax}\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">{properties}</ax:ocx>";
     }
 
-    private static byte[] Deck(string ocx)
+    internal static byte[] Deck(string ocx, byte[]? binary = null)
     {
         const string open = "<p:control name=\"Player1\" r:id=\"rIdOcx\" imgW=\"500\" imgH=\"600\" foo:bar=\"1\" xmlns:foo=\"urn:foo\">";
         const string controls =
@@ -49,7 +49,7 @@ public sealed class ActiveXControlMappingTests
             slide => slide.Replace("</p:spTree>", "</p:spTree>" + controls, StringComparison.Ordinal),
             ObjectDecks.Relationship("rIdOcx", ControlType, "../activeX/activeX1.xml") + ObjectDecks.Relationship("rIdPic", ObjectDecks.ImageType, "../media/ocx1.png"),
             (ControlPart, "application/vnd.ms-office.activeX+xml", Encoding.UTF8.GetBytes(ocx)),
-            ("ppt/activeX/activeX1.bin", "application/vnd.ms-office.activeX", s_binary),
+            ("ppt/activeX/activeX1.bin", "application/vnd.ms-office.activeX", binary ?? s_binary),
             ("ppt/activeX/_rels/activeX1.xml.rels", string.Empty, Encoding.UTF8.GetBytes(relationships)),
             ("ppt/media/ocx1.png", "image/png", ObjectDecks.Png));
     }

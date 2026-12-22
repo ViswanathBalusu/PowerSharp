@@ -109,6 +109,7 @@ public sealed partial class OleObjectFrame : GraphicFrame, IPreviewImageOwner, I
             _progId = _progId,
             _objectName = _objectName,
             _displayAsIcon = _displayAsIcon,
+            _isSourceReplaced = _isSourceReplaced,
             _isPreviewStale = _isPreviewStale,
             _preview = _preview,
             _previewTitle = _previewTitle,
@@ -125,11 +126,5 @@ public sealed partial class OleObjectFrame : GraphicFrame, IPreviewImageOwner, I
         ArgumentNullException.ThrowIfNull(source);
         _source = source;
         _preview = preview;
-    }
-
-    internal void SetSource(OleObjectSource source)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        ModelProperty.Set(this, ref _source, source);
     }
 }

@@ -997,7 +997,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.15.04 — Fallback-content audit
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S21.02
 - Spec: NFR-NFR-242

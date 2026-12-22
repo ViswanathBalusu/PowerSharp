@@ -40,6 +40,9 @@ internal sealed class ActiveXControlMapping
     /// <summary>The most properties of one control that can be edited (<c>MaxActiveXProperties</c> of spec 15 section 8).</summary>
     internal const int MaxProperties = 10_000;
 
+    // The members of a font that its summary lists; a font has eight.
+    private const int MaxFontMembers = 32;
+
     private const string P = PptxNames.PresentationMl;
     private const string Ax = "http://schemas.microsoft.com/office/2006/activeX";
 
@@ -138,8 +141,8 @@ internal sealed class ActiveXControlMapping
             transform?.Rotation ?? default,
             transform?.FlipHorizontal ?? false,
             transform?.FlipVertical ?? false);
-        var control = new ActiveXControl(name, part?.ClassId ?? Guid.Empty, part?.Persistence ?? ActiveXPersistence.Unknown, frame, part?.Properties, part?.Binary) { Fallback = picture?.Fill };
-        return (control, new ReadControl(writtenName, relationshipId, target, name, frame, picture?.Fill, picture?.Details, control.Properties));
+        var control = new ActiveXControl(name, part?.ClassId ?? Guid.Empty, part?.Persistence ?? ActiveXPersistence.Unknown, frame, part?.Properties, part?.Binary, id => _bindings!.Presentation.Blobs.Get(id).OpenRead()) { Fallback = picture?.Fill };
+        return (control, new ReadControl(writtenName, relationshipId, target, name, frame, picture?.Fill, picture?.Details, control.WrittenProperties));
     }
 
     private ControlPart? ReadPart(PptxReadContext context, OpcPart part)
@@ -161,7 +164,7 @@ internal sealed class ActiveXControlMapping
                 _ => ActiveXPersistence.Unknown,
             };
             Func<BlobId>? binary = reader.GetAttribute("id", PptxNames.Relationships) is { } id && part.Relationships.GetById(id)?.ResolvedTarget is { } target ? _bindings!.GetBlob(target) : null;
-            return new ControlPart(classId, persistence, ReadProperties(reader), binary);
+            return new ControlPart(classId, persistence, ReadProperties(reader, part), binary);
         }
         catch (XmlException)
         {
@@ -169,7 +172,7 @@ internal sealed class ActiveXControlMapping
         }
     }
 
-    private static List<ActiveXProperty> ReadProperties(PptxPartReader reader)
+    private static List<ActiveXProperty> ReadProperties(PptxPartReader reader, OpcPart part)
     {
         var properties = new List<ActiveXProperty>();
         if (reader.IsEmptyElement)
@@ -189,13 +192,73 @@ internal sealed class ActiveXControlMapping
                 }
 
                 string? value = reader.GetAttribute(ValueName, Ax);
-                properties.Add(new ActiveXProperty(name, value, IsReadOnly: value is null || !reader.IsEmptyElement));
+                bool isReadOnly = value is null || !reader.IsEmptyElement;
+                (ActiveXPropertyKind kind, string? summary) = isReadOnly ? ReadContent(reader, part) : default;
+                properties.Add(new ActiveXProperty(name, value, isReadOnly) { Kind = kind, Summary = summary });
+                if (isReadOnly && !reader.IsEmptyElement)
+                {
+                    continue;
+                }
             }
 
             _ = reader.ReadRawElement(out _);
         }
 
         return properties;
+    }
+
+    // The font or the picture of a property, whose element the reader is on.
+    private static (ActiveXPropertyKind Kind, string? Summary) ReadContent(PptxPartReader reader, OpcPart part)
+    {
+        (ActiveXPropertyKind Kind, string? Summary) content = default;
+        if (reader.IsEmptyElement)
+        {
+            return content;
+        }
+
+        int depth = reader.Depth;
+        while (FillReader.NextChild(reader, depth))
+        {
+            if (reader.NamespaceURI == Ax && reader.LocalName == "picture" && content.Kind == ActiveXPropertyKind.Text)
+            {
+                string? id = reader.GetAttribute("id", PptxNames.Relationships);
+                content = (ActiveXPropertyKind.Picture, id is null ? null : part.Relationships.GetById(id)?.ResolvedTarget?.Value);
+            }
+            else if (reader.NamespaceURI == Ax && reader.LocalName == "font" && content.Kind == ActiveXPropertyKind.Text)
+            {
+                content = (ActiveXPropertyKind.Font, ReadFont(reader));
+                if (!reader.IsEmptyElement)
+                {
+                    continue;
+                }
+            }
+
+            _ = reader.ReadRawElement(out _);
+        }
+
+        return content;
+    }
+
+    private static string? ReadFont(PptxPartReader reader)
+    {
+        if (reader.IsEmptyElement)
+        {
+            return null;
+        }
+
+        List<string> members = [];
+        int depth = reader.Depth;
+        while (FillReader.NextChild(reader, depth))
+        {
+            if (reader.NamespaceURI == Ax && reader.LocalName == PropertyName && members.Count < MaxFontMembers && reader.GetAttribute(ValueName, Ax) is { } value)
+            {
+                members.Add(reader.GetAttribute("name", Ax) + "=" + value);
+            }
+
+            _ = reader.ReadRawElement(out _);
+        }
+
+        return string.Join(';', members);
     }
 
     // ---- writing ----
@@ -229,9 +292,9 @@ internal sealed class ActiveXControlMapping
                 Patch(element, control, read, session, page, images);
             }
 
-            if (parts is not null && read.Part is { } part && !control.Properties.SequenceEqual(read.Properties) && _bindings?.GetPart(part) is { } source)
+            if (parts is not null && read.Part is { } part && !control.WrittenProperties.SequenceEqual(read.Properties) && _bindings?.GetPart(part) is { } source)
             {
-                _ = parts.SetContent(part, WriteProperties(source, read.Properties, control.Properties));
+                _ = parts.SetContent(part, WriteProperties(source, read.Properties, control.WrittenProperties));
             }
         }
 

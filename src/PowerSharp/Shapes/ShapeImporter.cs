@@ -213,6 +213,13 @@ internal sealed class ShapeImporter
             case OleObjectFrame ole:
                 ole.SetImported(ole.Source is EmbeddedOle { Data: { } data } ? new EmbeddedOle(CopyData(data)) : ole.Source, ole.Preview is { } preview ? (PictureFill)Images.Map(preview) : null);
                 break;
+            case Model3DFrame model:
+                using (Stream content = _source.Blobs.Get(model.Model).OpenRead())
+                {
+                    model.SetImported(Target.Blobs.Add(content), model.Poster is { } poster ? (PictureFill)Images.Map(poster) : null);
+                }
+
+                break;
             case SmartArtFrame { Diagram: { } diagram }:
                 MapDiagram(diagram);
                 break;
@@ -322,7 +329,7 @@ internal sealed class ShapeImporter
     private OleEmbeddedData CopyData(OleEmbeddedData data)
     {
         using Stream content = _source.Blobs.Get(data.Data).OpenRead();
-        return new OleEmbeddedData(Target.Blobs.Add(content), data.Kind);
+        return new OleEmbeddedData(Target.Blobs.Add(content), data.Kind) { ContentType = data.ContentType, Extension = data.Extension };
     }
 
     private void MapDiagram(SmartArtDiagram diagram)

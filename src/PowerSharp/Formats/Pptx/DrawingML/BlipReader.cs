@@ -511,7 +511,7 @@ internal static class BlipReader
 
     // ---- a:blip ----------------------------------------------------------------------------------------------------------------------------
 
-    private static Blip ReadBlip(PptxReadContext context, PptxPartReader reader, PptxValueReader values, IBlipReadHost host, FillReadDetails.Builder details)
+    internal static Blip ReadBlip(PptxReadContext context, PptxPartReader reader, PptxValueReader values, IBlipReadHost host, FillReadDetails.Builder details)
     {
         string? embedId = reader.GetAttribute("embed", PptxNames.Relationships);
         string? linkId = reader.GetAttribute("link", PptxNames.Relationships);

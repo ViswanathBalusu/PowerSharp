@@ -14939,3 +14939,120 @@ PowerSharp.SmartArt.SmartArtNode.MoveDown() -> bool
 PowerSharp.SmartArt.SmartArtNode.Promote() -> void
 PowerSharp.SmartArt.SmartArtNode.Demote() -> void
 PowerSharp.SmartArt.SmartArtDiagram.RemoveNode(PowerSharp.SmartArt.SmartArtNode! node, PowerSharp.SmartArt.NodeRemoval removal = PowerSharp.SmartArt.NodeRemoval.DeleteSubtree) -> void
+override PowerSharp.Objects.LinkedOleResult.Equals(object? obj) -> bool
+override PowerSharp.Objects.LinkedOleResult.GetHashCode() -> int
+override PowerSharp.Objects.LinkedOleResult.ToString() -> string!
+PowerSharp.Objects.LinkedOleResult
+PowerSharp.Objects.LinkedOleResult.<Clone>$() -> PowerSharp.Objects.LinkedOleResult!
+PowerSharp.Objects.LinkedOleResult.Data.get -> PowerSharp.Primitives.Blobs.BlobId?
+PowerSharp.Objects.LinkedOleResult.Data.init -> void
+PowerSharp.Objects.LinkedOleResult.Deconstruct(out PowerSharp.Objects.LinkedOle! Link, out PowerSharp.Primitives.Blobs.BlobId? Data, out PowerSharp.Primitives.Diagnostics.Diagnostic? Diagnostic) -> void
+PowerSharp.Objects.LinkedOleResult.Diagnostic.get -> PowerSharp.Primitives.Diagnostics.Diagnostic?
+PowerSharp.Objects.LinkedOleResult.Diagnostic.init -> void
+PowerSharp.Objects.LinkedOleResult.Equals(PowerSharp.Objects.LinkedOleResult? other) -> bool
+PowerSharp.Objects.LinkedOleResult.IsResolved.get -> bool
+PowerSharp.Objects.LinkedOleResult.Link.get -> PowerSharp.Objects.LinkedOle!
+PowerSharp.Objects.LinkedOleResult.Link.init -> void
+PowerSharp.Objects.LinkedOleResult.LinkedOleResult(PowerSharp.Objects.LinkedOle! Link, PowerSharp.Primitives.Blobs.BlobId? Data, PowerSharp.Primitives.Diagnostics.Diagnostic? Diagnostic) -> void
+PowerSharp.Objects.OleObjectFrame.ChangeToLink(System.Uri! target, bool updateAutomatically) -> void
+PowerSharp.Objects.OleObjectFrame.ResolveLinkAsync(PowerSharp.Primitives.Resources.IResourceResolver! resolver, System.Uri? baseUri = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Objects.LinkedOleResult?>
+static PowerSharp.Objects.LinkedOleResult.operator !=(PowerSharp.Objects.LinkedOleResult? left, PowerSharp.Objects.LinkedOleResult? right) -> bool
+static PowerSharp.Objects.LinkedOleResult.operator ==(PowerSharp.Objects.LinkedOleResult? left, PowerSharp.Objects.LinkedOleResult? right) -> bool
+~override PowerSharp.Objects.Scale3D.Equals(object obj) -> bool
+~override PowerSharp.Objects.Scale3D.ToString() -> string
+override PowerSharp.Objects.Model3DFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Objects.Model3DLight.Equals(object? obj) -> bool
+override PowerSharp.Objects.Model3DLight.GetHashCode() -> int
+override PowerSharp.Objects.Model3DLight.ToString() -> string!
+override PowerSharp.Objects.Model3DView.Equals(object? obj) -> bool
+override PowerSharp.Objects.Model3DView.GetHashCode() -> int
+override PowerSharp.Objects.Model3DView.ToString() -> string!
+override PowerSharp.Objects.Scale3D.GetHashCode() -> int
+PowerSharp.Objects.ActiveXProperty.Kind.get -> PowerSharp.Objects.ActiveXPropertyKind
+PowerSharp.Objects.ActiveXProperty.Kind.init -> void
+PowerSharp.Objects.ActiveXProperty.Summary.get -> string?
+PowerSharp.Objects.ActiveXProperty.Summary.init -> void
+PowerSharp.Objects.ActiveXPropertyKind
+PowerSharp.Objects.ActiveXPropertyKind.Font = 1 -> PowerSharp.Objects.ActiveXPropertyKind
+PowerSharp.Objects.ActiveXPropertyKind.Picture = 2 -> PowerSharp.Objects.ActiveXPropertyKind
+PowerSharp.Objects.ActiveXPropertyKind.Text = 0 -> PowerSharp.Objects.ActiveXPropertyKind
+PowerSharp.Objects.Model3DFrame
+PowerSharp.Objects.Model3DFrame.Info.get -> PowerSharp.Objects.Model3DInfo!
+PowerSharp.Objects.Model3DFrame.Lights.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Objects.Model3DLight!>!
+PowerSharp.Objects.Model3DFrame.Model.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Objects.Model3DFrame.Poster.get -> PowerSharp.Formatting.PictureFill?
+PowerSharp.Objects.Model3DFrame.Poster.set -> void
+PowerSharp.Objects.Model3DFrame.PosterRenderer.get -> string?
+PowerSharp.Objects.Model3DFrame.View.get -> PowerSharp.Objects.Model3DView!
+PowerSharp.Objects.Model3DFrame.View.set -> void
+PowerSharp.Objects.Model3DFrame.ViewportSize.get -> PowerSharp.Primitives.Length?
+PowerSharp.Objects.Model3DLight
+PowerSharp.Objects.Model3DLight.<Clone>$() -> PowerSharp.Objects.Model3DLight!
+PowerSharp.Objects.Model3DLight.Angle.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Objects.Model3DLight.Angle.init -> void
+PowerSharp.Objects.Model3DLight.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Objects.Model3DLight.Color.init -> void
+PowerSharp.Objects.Model3DLight.Deconstruct(out PowerSharp.Objects.Model3DLightKind Kind, out bool IsEnabled, out PowerSharp.Primitives.Colors.ColorSpec? Color, out double Strength, out PowerSharp.Formatting.Point3D? Position, out PowerSharp.Formatting.Point3D? LookAt, out PowerSharp.Primitives.Length? Radius, out PowerSharp.Primitives.Angle? Angle) -> void
+PowerSharp.Objects.Model3DLight.Equals(PowerSharp.Objects.Model3DLight? other) -> bool
+PowerSharp.Objects.Model3DLight.IsEnabled.get -> bool
+PowerSharp.Objects.Model3DLight.IsEnabled.init -> void
+PowerSharp.Objects.Model3DLight.Kind.get -> PowerSharp.Objects.Model3DLightKind
+PowerSharp.Objects.Model3DLight.Kind.init -> void
+PowerSharp.Objects.Model3DLight.LookAt.get -> PowerSharp.Formatting.Point3D?
+PowerSharp.Objects.Model3DLight.LookAt.init -> void
+PowerSharp.Objects.Model3DLight.Model3DLight(PowerSharp.Objects.Model3DLightKind Kind, bool IsEnabled, PowerSharp.Primitives.Colors.ColorSpec? Color, double Strength, PowerSharp.Formatting.Point3D? Position = null, PowerSharp.Formatting.Point3D? LookAt = null, PowerSharp.Primitives.Length? Radius = null, PowerSharp.Primitives.Angle? Angle = null) -> void
+PowerSharp.Objects.Model3DLight.Position.get -> PowerSharp.Formatting.Point3D?
+PowerSharp.Objects.Model3DLight.Position.init -> void
+PowerSharp.Objects.Model3DLight.Radius.get -> PowerSharp.Primitives.Length?
+PowerSharp.Objects.Model3DLight.Radius.init -> void
+PowerSharp.Objects.Model3DLight.Strength.get -> double
+PowerSharp.Objects.Model3DLight.Strength.init -> void
+PowerSharp.Objects.Model3DLightKind
+PowerSharp.Objects.Model3DLightKind.Ambient = 1 -> PowerSharp.Objects.Model3DLightKind
+PowerSharp.Objects.Model3DLightKind.Directional = 4 -> PowerSharp.Objects.Model3DLightKind
+PowerSharp.Objects.Model3DLightKind.Point = 2 -> PowerSharp.Objects.Model3DLightKind
+PowerSharp.Objects.Model3DLightKind.Spot = 3 -> PowerSharp.Objects.Model3DLightKind
+PowerSharp.Objects.Model3DLightKind.Unknown = 0 -> PowerSharp.Objects.Model3DLightKind
+PowerSharp.Objects.Model3DView
+PowerSharp.Objects.Model3DView.<Clone>$() -> PowerSharp.Objects.Model3DView!
+PowerSharp.Objects.Model3DView.CameraPosition.get -> PowerSharp.Formatting.Point3D
+PowerSharp.Objects.Model3DView.CameraPosition.init -> void
+PowerSharp.Objects.Model3DView.CameraUp.get -> PowerSharp.Formatting.Vector3D
+PowerSharp.Objects.Model3DView.CameraUp.init -> void
+PowerSharp.Objects.Model3DView.Deconstruct(out PowerSharp.Formatting.Point3D CameraPosition, out PowerSharp.Formatting.Vector3D CameraUp, out PowerSharp.Formatting.Point3D LookAt, out PowerSharp.Primitives.Angle? FieldOfView, out PowerSharp.Formatting.Rotation3D ModelRotation, out PowerSharp.Objects.Scale3D ModelScale, out PowerSharp.Formatting.Vector3D PreTranslation, out PowerSharp.Formatting.Vector3D PostTranslation, out double MetersPerModelUnit) -> void
+PowerSharp.Objects.Model3DView.Equals(PowerSharp.Objects.Model3DView? other) -> bool
+PowerSharp.Objects.Model3DView.FieldOfView.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Objects.Model3DView.FieldOfView.init -> void
+PowerSharp.Objects.Model3DView.LookAt.get -> PowerSharp.Formatting.Point3D
+PowerSharp.Objects.Model3DView.LookAt.init -> void
+PowerSharp.Objects.Model3DView.MetersPerModelUnit.get -> double
+PowerSharp.Objects.Model3DView.MetersPerModelUnit.init -> void
+PowerSharp.Objects.Model3DView.Model3DView(PowerSharp.Formatting.Point3D CameraPosition, PowerSharp.Formatting.Vector3D CameraUp, PowerSharp.Formatting.Point3D LookAt, PowerSharp.Primitives.Angle? FieldOfView, PowerSharp.Formatting.Rotation3D ModelRotation, PowerSharp.Objects.Scale3D ModelScale, PowerSharp.Formatting.Vector3D PreTranslation, PowerSharp.Formatting.Vector3D PostTranslation, double MetersPerModelUnit) -> void
+PowerSharp.Objects.Model3DView.ModelRotation.get -> PowerSharp.Formatting.Rotation3D
+PowerSharp.Objects.Model3DView.ModelRotation.init -> void
+PowerSharp.Objects.Model3DView.ModelScale.get -> PowerSharp.Objects.Scale3D
+PowerSharp.Objects.Model3DView.ModelScale.init -> void
+PowerSharp.Objects.Model3DView.OrthographicSize.get -> double
+PowerSharp.Objects.Model3DView.OrthographicSize.init -> void
+PowerSharp.Objects.Model3DView.PostTranslation.get -> PowerSharp.Formatting.Vector3D
+PowerSharp.Objects.Model3DView.PostTranslation.init -> void
+PowerSharp.Objects.Model3DView.PreTranslation.get -> PowerSharp.Formatting.Vector3D
+PowerSharp.Objects.Model3DView.PreTranslation.init -> void
+PowerSharp.Objects.Scale3D
+PowerSharp.Objects.Scale3D.Deconstruct(out double X, out double Y, out double Z) -> void
+PowerSharp.Objects.Scale3D.Equals(PowerSharp.Objects.Scale3D other) -> bool
+PowerSharp.Objects.Scale3D.Scale3D() -> void
+PowerSharp.Objects.Scale3D.Scale3D(double X, double Y, double Z) -> void
+PowerSharp.Objects.Scale3D.X.get -> double
+PowerSharp.Objects.Scale3D.X.init -> void
+PowerSharp.Objects.Scale3D.Y.get -> double
+PowerSharp.Objects.Scale3D.Y.init -> void
+PowerSharp.Objects.Scale3D.Z.get -> double
+PowerSharp.Objects.Scale3D.Z.init -> void
+static PowerSharp.Objects.Model3DLight.operator !=(PowerSharp.Objects.Model3DLight? left, PowerSharp.Objects.Model3DLight? right) -> bool
+static PowerSharp.Objects.Model3DLight.operator ==(PowerSharp.Objects.Model3DLight? left, PowerSharp.Objects.Model3DLight? right) -> bool
+static PowerSharp.Objects.Model3DView.operator !=(PowerSharp.Objects.Model3DView? left, PowerSharp.Objects.Model3DView? right) -> bool
+static PowerSharp.Objects.Model3DView.operator ==(PowerSharp.Objects.Model3DView? left, PowerSharp.Objects.Model3DView? right) -> bool
+static PowerSharp.Objects.Scale3D.Identity.get -> PowerSharp.Objects.Scale3D
+static PowerSharp.Objects.Scale3D.operator !=(PowerSharp.Objects.Scale3D left, PowerSharp.Objects.Scale3D right) -> bool
+static PowerSharp.Objects.Scale3D.operator ==(PowerSharp.Objects.Scale3D left, PowerSharp.Objects.Scale3D right) -> bool

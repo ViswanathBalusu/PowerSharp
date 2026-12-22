@@ -53,6 +53,15 @@ internal sealed record ZoomReadState
 /// <param name="Format">The details of the formatting.</param>
 internal sealed record ZoomRead(ZoomReadState Values, FillReadDetails? ImageDetails, ShapeFormatReadDetails Format);
 
+/// <summary>The properties that every kind of zoom object has (<c>zmPr</c>, [MS-PPTX] section 2.8.3.1).</summary>
+/// <param name="ImageKind">What the zoom shows.</param>
+/// <param name="ReturnToParent">Whether the show returns.</param>
+/// <param name="ShowBackground">Whether the background of the target shows.</param>
+/// <param name="TransitionDuration">The duration, or <see langword="null"/> when the element states none.</param>
+/// <param name="Image">The picture.</param>
+/// <param name="ImageDetails">The details of the picture.</param>
+internal readonly record struct ZoomObjectRead(ZoomImageKind ImageKind, bool ReturnToParent, bool ShowBackground, TimeSpan? TransitionDuration, PictureFill? Image, FillReadDetails? ImageDetails);
+
 /// <summary>
 /// Maps slide and section zooms (<c>pslz:sldZm</c>, <c>psez:sectionZm</c>; [MS-PPTX] sections 2.2.15 and 5.7 to 5.9) to <see cref="SlideZoomFrame"/> and <see cref="SectionZoomFrame"/> and back
 /// (spec 15 sections 4.11 and 5.4, SR-MED-060, SR-MED-061).
@@ -78,7 +87,7 @@ internal sealed class ZoomMapping
     private const string MceUri = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     private const string SlidePrefix = "pslz";
     private const string SectionPrefix = "psez";
-    private const string PropertiesName = "zmPr";
+    internal const string PropertiesName = "zmPr";
     private const string ExtentName = "ext";
 
     private static readonly ImmutableArray<(string Unit, decimal Ticks)> s_units =
@@ -96,6 +105,7 @@ internal sealed class ZoomMapping
     private readonly ObjectReadBindings? _bindings;
     private readonly KeptGraphicData<ZoomRead> _kept;
     private IBlipWriteHost? _images;
+    private ZoomFallbackGenerator? _fallback;
     private bool _isCanonical;
 
     /// <summary>Initializes the mapping of one part.</summary>
@@ -110,8 +120,8 @@ internal sealed class ZoomMapping
         _bindings = bindings;
     }
 
-    /// <summary>Gets the namespaces that the mapping reads.</summary>
-    public static ImmutableArray<string> Namespaces { get; } = [GraphicDataUriTable.SlideZoomUri, GraphicDataUriTable.SectionZoomUri, CommonUri];
+    /// <summary>Gets the namespaces of the zooms, summary zooms included (<see cref="SummaryZoomMapping"/>).</summary>
+    public static ImmutableArray<string> Namespaces { get; } = [GraphicDataUriTable.SlideZoomUri, GraphicDataUriTable.SectionZoomUri, GraphicDataUriTable.SummaryZoomUri, CommonUri];
 
     /// <summary>Registers the readers.</summary>
     /// <param name="seams">The seams of the shape-tree read.</param>
@@ -137,6 +147,8 @@ internal sealed class ZoomMapping
         ArgumentNullException.ThrowIfNull(images);
         _images = images;
         _isCanonical = isCanonical;
+        _fallback = new ZoomFallbackGenerator(images);
+        _ = seams.FallbackGenerators.Register(ShapeKind.SlideZoom, _fallback).Register(ShapeKind.SectionZoom, _fallback);
         ShapeChildWriter? data = seams.GraphicData;
         seams.GraphicData = data is null ? WriteGraphicData : (services, shape) => data(services, shape) || WriteGraphicData(services, shape);
         ShapeChildWriter? element = seams.Element;
@@ -248,17 +260,32 @@ internal sealed class ZoomMapping
             return null;
         }
 
-        var values = new PptxValueReader(context, reader);
-        frame.ReturnToParent = !values.TryReadBoolean("returnToParent", out bool returns) || returns;
-        frame.ShowBackground = !values.TryReadBoolean("showBg", out bool shows) || shows;
-        frame.ImageKind = reader.GetAttribute("imageType") == "cover" ? ZoomImageKind.Cover : ZoomImageKind.Preview;
-        if (TryParseTimeOffset(reader.GetAttribute("transitionDur"), out TimeSpan duration))
-        {
-            frame.TransitionDuration = duration;
-        }
-
-        FillReadDetails? imageDetails = null;
         ShapeFormatReadDetails format = ShapeFormatReadDetails.Empty;
+        ZoomObjectRead read = ReadObject(context, reader, images, () => format = ReadProperties(context, reader, frame, images));
+        frame.ReturnToParent = read.ReturnToParent;
+        frame.ShowBackground = read.ShowBackground;
+        frame.ImageKind = read.ImageKind;
+        frame.TransitionDuration = read.TransitionDuration ?? frame.TransitionDuration;
+        frame.Image = read.Image;
+        return (frame, new ZoomRead(Capture(frame, targetId), read.ImageDetails, format));
+    }
+
+    /// <summary>Reads the properties of a zoom object; the reader ends at the end of the element.</summary>
+    /// <param name="context">The context of the read.</param>
+    /// <param name="reader">The reader, on the start tag of <c>zmPr</c>.</param>
+    /// <param name="images">What resolves the images.</param>
+    /// <param name="readShapeProperties">Reads <c>p166:spPr</c>, on whose start tag the reader is, to its end.</param>
+    /// <returns>The properties.</returns>
+    internal static ZoomObjectRead ReadObject(PptxReadContext context, PptxPartReader reader, KeptImageReadHost images, Action readShapeProperties)
+    {
+        var values = new PptxValueReader(context, reader);
+        bool returnsToParent = !values.TryReadBoolean("returnToParent", out bool returns) || returns;
+        bool showsBackground = !values.TryReadBoolean("showBg", out bool shows) || shows;
+        ZoomImageKind kind = reader.GetAttribute("imageType") == "cover" ? ZoomImageKind.Cover : ZoomImageKind.Preview;
+        TimeSpan? duration = TryParseTimeOffset(reader.GetAttribute("transitionDur"), out TimeSpan time) ? time : null;
+        PictureFill? image = null;
+        FillReadDetails? imageDetails = null;
+        bool hasShapeProperties = false;
         if (!reader.IsEmptyElement)
         {
             int depth = reader.Depth;
@@ -267,12 +294,13 @@ internal sealed class ZoomMapping
                 if (reader.NamespaceURI == CommonUri && reader.LocalName == "blipFill" && imageDetails is null)
                 {
                     var details = new FillReadDetails.Builder { Host = images };
-                    frame.Image = BlipReader.ReadBlipFillCore(context, reader, values, images, details);
+                    image = BlipReader.ReadBlipFillCore(context, reader, values, images, details);
                     imageDetails = details.Build();
                 }
-                else if (reader.NamespaceURI == CommonUri && reader.LocalName == "spPr" && format.Parts == ShapeFormatParts.None)
+                else if (reader.NamespaceURI == CommonUri && reader.LocalName == "spPr" && !hasShapeProperties)
                 {
-                    format = ReadProperties(context, reader, frame, images);
+                    hasShapeProperties = true;
+                    readShapeProperties();
                 }
                 else
                 {
@@ -281,11 +309,11 @@ internal sealed class ZoomMapping
             }
         }
 
-        return (frame, new ZoomRead(Capture(frame, targetId), imageDetails, format));
+        return new ZoomObjectRead(kind, returnsToParent, showsBackground, duration, image, imageDetails);
     }
 
     // Moves to the first child in a zoom namespace that has the name.
-    private static bool Enter(PptxPartReader reader, Func<string, bool> isWanted)
+    internal static bool Enter(PptxPartReader reader, Func<string, bool> isWanted)
     {
         if (reader.IsEmptyElement)
         {
@@ -295,7 +323,7 @@ internal sealed class ZoomMapping
         int depth = reader.Depth;
         while (FillReader.NextChild(reader, depth))
         {
-            if (reader.NamespaceURI is GraphicDataUriTable.SlideZoomUri or GraphicDataUriTable.SectionZoomUri && isWanted(reader.LocalName))
+            if (reader.NamespaceURI is GraphicDataUriTable.SlideZoomUri or GraphicDataUriTable.SectionZoomUri or GraphicDataUriTable.SummaryZoomUri && isWanted(reader.LocalName))
             {
                 return true;
             }
@@ -393,7 +421,10 @@ internal sealed class ZoomMapping
         };
     }
 
-    private static string FormatId(Guid id)
+    /// <summary>Formats an identifier as <c>s:ST_Guid</c>.</summary>
+    /// <param name="id">The identifier.</param>
+    /// <returns>The text.</returns>
+    internal static string FormatId(Guid id)
     {
         return id.ToString("B", CultureInfo.InvariantCulture).ToUpperInvariant();
     }
@@ -450,32 +481,8 @@ internal sealed class ZoomMapping
             }
         }
 
-        if (before?.ReturnToParent != values.ReturnToParent)
-        {
-            properties.SetAttributeValue("returnToParent", values.ReturnToParent ? "1" : "0");
-        }
-
-        if (before is null ? values.ImageKind != ZoomImageKind.Preview : before.ImageKind != values.ImageKind)
-        {
-            properties.SetAttributeValue("imageType", values.ImageKind == ZoomImageKind.Cover ? "cover" : "preview");
-        }
-
-        if (before?.TransitionDuration != values.TransitionDuration)
-        {
-            properties.SetAttributeValue("transitionDur", (values.TransitionDuration.Ticks / (decimal)TimeSpan.TicksPerMillisecond).ToString("0.####", CultureInfo.InvariantCulture));
-        }
-
-        if (before is null ? !values.ShowBackground : before.ShowBackground != values.ShowBackground)
-        {
-            properties.SetAttributeValue("showBg", values.ShowBackground ? "1" : "0");
-        }
-
         IBlipWriteHost images = KeptImageWriteHost.For(_images!, zoom);
-        if (before is null || !Equals(before.Image, values.Image))
-        {
-            GraphicDataXml.SetPictureFill(services.Writer, GetOrAdd(properties, "blipFill", isFirst: true), values.Image, images, read?.ImageDetails);
-        }
-
+        PatchObject(services, properties, values, before, images, read?.ImageDetails);
         ShapeFormatReadDetails details = read?.Format ?? ShapeFormatReadDetails.Empty;
         if (!Equals(before?.Fill, values.Fill))
         {
@@ -516,8 +523,43 @@ internal sealed class ZoomMapping
         }
     }
 
+    /// <summary>Patches the changed properties of a zoom object into its element.</summary>
+    /// <param name="services">The services of the write.</param>
+    /// <param name="properties">The <c>zmPr</c> element.</param>
+    /// <param name="values">The values.</param>
+    /// <param name="before">The values as read, or <see langword="null"/> for a new object.</param>
+    /// <param name="images">The images of the part.</param>
+    /// <param name="imageDetails">What the read kept beside the picture.</param>
+    internal static void PatchObject(ShapeWriteServices services, XElement properties, ZoomReadState values, ZoomReadState? before, IBlipWriteHost images, FillReadDetails? imageDetails)
+    {
+        if (before?.ReturnToParent != values.ReturnToParent)
+        {
+            properties.SetAttributeValue("returnToParent", values.ReturnToParent ? "1" : "0");
+        }
+
+        if (before is null ? values.ImageKind != ZoomImageKind.Preview : before.ImageKind != values.ImageKind)
+        {
+            properties.SetAttributeValue("imageType", values.ImageKind == ZoomImageKind.Cover ? "cover" : "preview");
+        }
+
+        if (before?.TransitionDuration != values.TransitionDuration)
+        {
+            properties.SetAttributeValue("transitionDur", (values.TransitionDuration.Ticks / (decimal)TimeSpan.TicksPerMillisecond).ToString("0.####", CultureInfo.InvariantCulture));
+        }
+
+        if (before is null ? !values.ShowBackground : before.ShowBackground != values.ShowBackground)
+        {
+            properties.SetAttributeValue("showBg", values.ShowBackground ? "1" : "0");
+        }
+
+        if (before is null || !Equals(before.Image, values.Image))
+        {
+            GraphicDataXml.SetPictureFill(services.Writer, GetOrAdd(properties, "blipFill", isFirst: true), values.Image, images, imageDetails);
+        }
+    }
+
     // blipFill and spPr are the first and the second child of the zoom properties; both are required.
-    private static XElement GetOrAdd(XElement properties, string name, bool isFirst)
+    internal static XElement GetOrAdd(XElement properties, string name, bool isFirst)
     {
         var full = XName.Get(name, CommonUri);
         if (properties.Element(full) is { } existing)
@@ -565,7 +607,7 @@ internal sealed class ZoomMapping
                     z + (isSlide ? "sldZmObj" : "sectionZmObj"),
                     new XElement(
                         z + PropertiesName,
-                        new XAttribute("id", FormatId(CreateId(zoom))),
+                        new XAttribute("id", FormatId(CreateId(zoom, null))),
                         new XElement(common + "blipFill", new XAttribute(XNamespace.Xmlns + "p166", CommonUri)),
                         new XElement(
                             common + "spPr",
@@ -576,14 +618,20 @@ internal sealed class ZoomMapping
         return data;
     }
 
-    // SR-MED-064: a version 8 GUID from the seed of the presentation, the page and the shape. It does not count, so a save changes nothing in the model.
-    private static Guid CreateId(ZoomFrame zoom)
+    /// <summary>
+    /// Gives a version 8 GUID from the seed of the presentation, the page, the shape and, for an item of a summary zoom, its section (SR-MED-064). It does not count, so a save changes nothing in the model.
+    /// </summary>
+    /// <param name="zoom">The frame.</param>
+    /// <param name="section">The section of the item, or <see langword="null"/> for a zoom with one target.</param>
+    /// <returns>The identifier.</returns>
+    internal static Guid CreateId(GraphicFrame zoom, Guid? section)
     {
-        Span<byte> input = stackalloc byte[16 + 4 + 4 + 4];
+        Span<byte> input = stackalloc byte[16 + 4 + 4 + 4 + (section is null ? 0 : 16)];
         _ = (zoom.Presentation?.Ids.Seed ?? Guid.Empty).TryWriteBytes(input, bigEndian: true, out _);
         "zoom"u8.CopyTo(input[16..]);
         BinaryPrimitives.WriteUInt32BigEndian(input[20..], (zoom.Tree?.Parent as Slide)?.Id ?? 0);
         BinaryPrimitives.WriteUInt32BigEndian(input[24..], zoom.Id);
+        _ = section?.TryWriteBytes(input[28..], bigEndian: true, out _);
         Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
         SHA256.HashData(input, hash);
         hash[6] = (byte)((hash[6] & 0x0F) | 0x80);
@@ -599,82 +647,29 @@ internal sealed class ZoomMapping
             return false;
         }
 
-        XmlWriter xml = services.Writer.Writer;
         bool isSlide = zoom is SlideZoomFrame;
-        string prefix = isSlide ? SlidePrefix : SectionPrefix;
+        WriteBlock(services, zoom, isSlide ? SlidePrefix : SectionPrefix, isSlide ? GraphicDataUriTable.SlideZoomUri : GraphicDataUriTable.SectionZoomUri, _fallback!);
+        return true;
+    }
+
+    /// <summary>Writes a frame that was not read in <c>mc:AlternateContent</c> with its fallback (SR-MED-063).</summary>
+    /// <param name="services">The services of the write.</param>
+    /// <param name="zoom">The frame.</param>
+    /// <param name="prefix">The prefix of the zoom namespace.</param>
+    /// <param name="uri">The zoom namespace.</param>
+    /// <param name="fallback">What writes the fallback.</param>
+    internal static void WriteBlock(ShapeWriteServices services, GraphicFrame zoom, string prefix, string uri, ZoomFallbackGenerator fallback)
+    {
+        XmlWriter xml = services.Writer.Writer;
         xml.WriteStartElement("mc", "AlternateContent", MceUri);
         xml.WriteStartElement("mc", "Choice", MceUri);
-        xml.WriteAttributeString("xmlns", prefix, XNamespace.Xmlns.NamespaceName, isSlide ? GraphicDataUriTable.SlideZoomUri : GraphicDataUriTable.SectionZoomUri);
+        xml.WriteAttributeString("xmlns", prefix, XNamespace.Xmlns.NamespaceName, uri);
         xml.WriteAttributeString("Requires", prefix);
         ShapeTreeWriter.WriteGraphicFrame(services, zoom);
         xml.WriteEndElement();
         xml.WriteStartElement("mc", "Fallback", MceUri);
-        WriteFallback(services, zoom);
+        _ = fallback.WriteFallback(services, zoom);
         xml.WriteEndElement();
         xml.WriteEndElement();
-        return true;
-    }
-
-    private void WriteFallback(ShapeWriteServices services, ZoomFrame zoom)
-    {
-        PptxXmlWriter writer = services.Writer;
-        Slide? target = zoom is SlideZoomFrame slide ? slide.Target : ((SectionZoomFrame)zoom).Target.FirstSlide;
-        string? relationship = target?.Presentation is null ? null : services.Seams.Hyperlinks?.AddSlideRelationship(target);
-        writer.StartElement("p", "pic");
-        writer.StartElement("p", "nvPicPr");
-        writer.StartElement("p", "cNvPr");
-        writer.WriteInt64("id", zoom.Id);
-        writer.WriteAttribute("name", OoxmlValues.EncodeXstring(zoom.Name));
-        if (zoom.AltText is { } description)
-        {
-            writer.WriteAttribute("descr", OoxmlValues.EncodeXstring(description));
-        }
-
-        if (zoom.AltTextTitle is { } title)
-        {
-            writer.WriteAttribute("title", OoxmlValues.EncodeXstring(title));
-        }
-
-        if (zoom.IsHidden)
-        {
-            writer.WriteBoolean("hidden", true);
-        }
-
-        if (relationship is not null)
-        {
-            writer.StartElement("a", "hlinkClick");
-            writer.Writer.WriteAttributeString("id", PowerSharp.Packaging.Namespaces.OoxmlNamespaces.RelationshipsTransitional, relationship);
-            writer.WriteAttribute("action", "ppaction://hlinksldjump");
-            writer.EndElement();
-        }
-
-        writer.EndElement();
-        writer.StartElement("p", "cNvPicPr");
-        writer.EndElement();
-        writer.StartElement("p", "nvPr");
-        writer.EndElement();
-        writer.EndElement();
-        var fill = new XElement(XName.Get("blipFill", PptxNames.PresentationMl), new XAttribute(XNamespace.Xmlns + "p", PptxNames.PresentationMl), new XAttribute(XNamespace.Xmlns + "a", A));
-        GraphicDataXml.SetPictureFill(services.Writer, fill, zoom.Image, _images!, details: null);
-        GraphicDataXml.Write(services, fill);
-        writer.StartElement("p", "spPr");
-        if (zoom.DeclaredTransform is { } transform)
-        {
-            TransformWriter.Write(services, "a", "xfrm", zoom, transform);
-        }
-
-        writer.StartElement("a", "prstGeom");
-        writer.WriteAttribute("prst", "rect");
-        writer.StartElement("a", "avLst");
-        writer.EndElement();
-        writer.EndElement();
-        if (zoom.FormatOrNull is { } format)
-        {
-            _ = FillWriter.Write(writer, format.Fill, _images!);
-            _ = LineWriter.Write(writer, format.Line, blipHost: _images);
-        }
-
-        writer.EndElement();
-        writer.EndElement();
     }
 }

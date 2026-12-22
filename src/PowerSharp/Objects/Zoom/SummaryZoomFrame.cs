@@ -98,6 +98,13 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
         return Items.FirstOrDefault(item => ReferenceEquals(item.Target, section));
     }
 
+    /// <summary>Adds an item that was read, also a second one for a section.</summary>
+    /// <param name="item">The item.</param>
+    internal void AttachForRead(SummaryZoomItem item)
+    {
+        _items.AttachLastForRead(item);
+    }
+
     Shape IDetachedCopy.CopyContent()
     {
         var copy = new SummaryZoomFrame { _layout = _layout };

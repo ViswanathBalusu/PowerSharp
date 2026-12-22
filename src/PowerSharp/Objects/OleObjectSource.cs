@@ -21,7 +21,22 @@ public sealed record EmbeddedOle(OleEmbeddedData Data) : OleObjectSource;
 /// <summary>A linked object (<c>p:oleObj/p:link</c>).</summary>
 /// <param name="Target">The external target, stored as written; it is not resolved here.</param>
 /// <param name="UpdateAutomatically">The <c>updateAutomatic</c> flag.</param>
-public sealed record LinkedOle(Uri Target, bool UpdateAutomatically) : OleObjectSource;
+public sealed record LinkedOle(Uri Target, bool UpdateAutomatically) : OleObjectSource
+{
+    /// <summary>Compares the targets as they are written, so that links that differ only in their spelling or in the item behind the file are different.</summary>
+    /// <param name="other">The other link.</param>
+    /// <returns><see langword="true"/> for the same text and flag.</returns>
+    public bool Equals(LinkedOle? other)
+    {
+        return other is not null && UpdateAutomatically == other.UpdateAutomatically && string.Equals(Target?.OriginalString, other.Target?.OriginalString, StringComparison.Ordinal);
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Target?.OriginalString, UpdateAutomatically);
+    }
+}
 
 /// <summary>What the bytes of an embedded object are, by their signature.</summary>
 public enum OleDataKind
@@ -56,6 +71,12 @@ public sealed class OleEmbeddedData
 
     /// <summary>Gets the bytes of the part in the blob store of the presentation. The first use of a part of a loaded file reads it once.</summary>
     public BlobId Data => _data.Value;
+
+    /// <summary>Gets the content type of an embedded package, when it is known.</summary>
+    internal string? ContentType { get; init; }
+
+    /// <summary>Gets the extension of the part of an embedded package without a dot, when it is known.</summary>
+    internal string? Extension { get; init; }
 
     /// <summary>Gets what the bytes are.</summary>
     public OleDataKind Kind => _kind.Value;

@@ -16,6 +16,7 @@ using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Values;
 using PowerSharp.Shapes;
 
@@ -41,7 +42,7 @@ internal sealed record OleReadState(string? ProgId, string? ObjectName, bool Dis
 /// </para>
 /// <para>
 /// <b>Writing.</b> The element is written as it was read (<see cref="KeptGraphicData{TState}"/>); changed values are patched into the <c>p:oleObj</c> of every branch, and the preview of the picture form
-/// follows the frame. An object that was not read is written by the OLE writer of T15.07.04.
+/// follows the frame. An object that was not read is written by <see cref="OleObjectWriter"/>, and so is another source of one that was.
 /// </para>
 /// </remarks>
 internal sealed class OleObjectReader
@@ -55,8 +56,11 @@ internal sealed class OleObjectReader
     private readonly IBlipReadHost? _blips;
     private readonly ObjectReadBindings? _bindings;
     private readonly KeptGraphicData<Kept> _kept;
+    private readonly ShapeTransformTable? _transforms;
+    private readonly Dictionary<Shape, string> _written = new(ReferenceEqualityComparer.Instance);
     private IBlipWriteHost? _images;
     private bool _isCanonical;
+    private string? _pageName;
 
     /// <summary>Initializes the reader of one part.</summary>
     /// <param name="nonVisual">The reader of the non-visual properties of the part.</param>
@@ -66,6 +70,7 @@ internal sealed class OleObjectReader
     public OleObjectReader(NonVisualPropertiesReader? nonVisual, ShapeTransformTable? transforms, IBlipReadHost? blips, ObjectReadBindings? bindings)
     {
         _kept = new KeptGraphicData<Kept>(nonVisual, transforms);
+        _transforms = transforms;
         _blips = blips;
         _bindings = bindings;
     }
@@ -109,6 +114,38 @@ internal sealed class OleObjectReader
         _kept.Plan(emitter, tree);
     }
 
+    /// <summary>Moves the VML shapes of the objects of a page whose frame changed (<see cref="OleVmlForm"/>). A clone names the shape of its original, which stays.</summary>
+    /// <param name="scope">The operation.</param>
+    /// <param name="tree">The shape tree.</param>
+    /// <param name="parts">The parts of the save.</param>
+    /// <param name="isClone">Tells whether a shape is a clone of one that was read.</param>
+    public void PlanVmlForms(OperationScope scope, ShapeTree tree, ClonedParts parts, Func<Shape, bool> isClone)
+    {
+        ArgumentNullException.ThrowIfNull(tree);
+        ArgumentNullException.ThrowIfNull(isClone);
+        if (_pageName is null || _transforms is null || !PartName.TryParse(_pageName, out PartName name, out _) || _bindings?.GetPart(name) is not { } page)
+        {
+            return;
+        }
+
+        var moved = new List<(OleObjectFrame Frame, string ShapeId)>();
+        foreach (Shape shape in tree.Descendants())
+        {
+            if (shape is OleObjectFrame { DeclaredTransform: { } transform } frame
+                && !isClone(shape)
+                && _kept.TryGet(shape, out PreservedPayload? payload, out _)
+                && payload.Text!.Contains("spid=", StringComparison.Ordinal)
+                && _transforms.TryGetEntry(shape, out ShapeTransformTable.Entry? entry)
+                && entry.ReadTransform != transform
+                && OleVmlForm.GetShapeId(GraphicDataXml.Load(payload, mapRelationship: null)) is { } id)
+            {
+                moved.Add((frame, id));
+            }
+        }
+
+        new OleVmlForm(page, _bindings.GetPart).MoveShapes(scope, moved, parts);
+    }
+
     /// <summary>Copies what was kept for an object.</summary>
     /// <param name="from">The object that was read.</param>
     /// <param name="to">The same object, or its clone.</param>
@@ -125,6 +162,22 @@ internal sealed class OleObjectReader
     public PreservedPayload? GetKept(Shape frame)
     {
         return _kept.TryGet(frame, out PreservedPayload? payload, out _) ? payload : null;
+    }
+
+    /// <summary>Gets the relationship that the object was read with.</summary>
+    /// <param name="frame">The object.</param>
+    /// <returns>The identifier, or <see langword="null"/> for an object that was not read here.</returns>
+    public string? GetRelationshipId(Shape frame)
+    {
+        return _kept.TryGet(frame, out _, out Kept? kept) ? kept.RelationshipId : null;
+    }
+
+    /// <summary>Sets the relationship of an object whose source is written anew.</summary>
+    /// <param name="frame">The object.</param>
+    /// <param name="relationshipId">The identifier in the part that is written.</param>
+    public void SetWrittenPart(OleObjectFrame frame, string relationshipId)
+    {
+        _written[frame] = relationshipId;
     }
 
     /// <summary>Gets what the first bytes of an embedded part say it is.</summary>
@@ -144,6 +197,7 @@ internal sealed class OleObjectReader
 
     private GraphicFrame? Read(ShapeReadServices services, PptxPartReader reader, UnknownGraphicFrame staging, string uri)
     {
+        _pageName ??= reader.PartName;
         var images = new KeptImageReadHost(_blips!);
         GraphicFrame frame = _kept.Read(services, reader, staging, uri, (context, content) => ReadObject(context, content, images));
         images.RecordFor(frame);
@@ -224,7 +278,7 @@ internal sealed class OleObjectReader
             Preview = preview?.Fill,
             PreviewTitle = preview?.Title,
         };
-        return (frame, new Kept(Capture(frame), preview?.Details));
+        return (frame, new Kept(Capture(frame), preview?.Details, relationshipId));
     }
 
     private OleObjectSource? GetSource(string? relationshipId, bool isLink, bool updates)
@@ -248,7 +302,11 @@ internal sealed class OleObjectReader
         {
             using Stream content = part.OpenRead();
             return DetectKind(content);
-        }));
+        })
+        {
+            ContentType = part.ContentType,
+            Extension = Path.GetExtension(name.Value).TrimStart('.') is { Length: > 0 } extension ? extension : null,
+        });
     }
 
     private static string? Decode(string? text)
@@ -265,15 +323,21 @@ internal sealed class OleObjectReader
 
     private bool Write(ShapeWriteServices services, Shape shape)
     {
-        if (shape is not OleObjectFrame frame || !_kept.TryGet(shape, out PreservedPayload? payload, out Kept? kept))
+        if (shape is not OleObjectFrame frame)
         {
             return false;
         }
 
         OleReadState values = Capture(frame);
+        if (!_kept.TryGet(shape, out PreservedPayload? payload, out Kept? kept))
+        {
+            WriteNew(services, frame, values);
+            return true;
+        }
+
         DeclaredTransform? transform = _isCanonical ? null : frame.DeclaredTransform;
         bool isMoved = transform is not null && services.State.Transforms is { } transforms && transforms.TryGetEntry(shape, out ShapeTransformTable.Entry? entry) && entry.ReadTransform != transform;
-        if (values == kept.Values && !isMoved)
+        if (values == kept.Values && !isMoved && !frame.IsSourceReplaced)
         {
             return services.Emitter.WritePayload(services.Writer.Writer, payload);
         }
@@ -281,7 +345,12 @@ internal sealed class OleObjectReader
         XElement data = GraphicDataXml.Load(services, payload);
         foreach (XElement element in data.Descendants(XName.Get(OleObjName, P)).ToArray())
         {
-            Patch(services, element, frame, values, kept);
+            if (frame.IsSourceReplaced)
+            {
+                OleObjectWriter.SetSource(element, frame.Source, GetWrittenId(frame));
+            }
+
+            Patch(services, element, frame, values, frame.IsSourceReplaced ? kept with { Values = kept.Values with { FollowColorScheme = OleColorScheme.None } } : kept);
             if (isMoved && element.Element(XName.Get("pic", P)) is { } picture)
             {
                 PreviewPicture.SetTransform(picture, transform!);
@@ -290,6 +359,35 @@ internal sealed class OleObjectReader
 
         GraphicDataXml.Write(services, data);
         return true;
+    }
+
+    private void WriteNew(ShapeWriteServices services, OleObjectFrame frame, OleReadState values)
+    {
+        XElement data = OleObjectWriter.Create();
+        XElement element = data.Elements().Single();
+        OleObjectWriter.SetSource(element, frame.Source, GetWrittenId(frame));
+        Patch(services, element, frame, values, new Kept(new OleReadState(null, null, false, OleColorScheme.None, null, null, null), null, null));
+
+        // The schema requires the picture, also when there is nothing to show.
+        if (values.Preview is null)
+        {
+            XElement picture = PreviewPicture.GetOrAdd(element);
+            GraphicDataXml.SetPictureFill(services.Writer, picture.Element(XName.Get("blipFill", P))!, fill: null, _images!, details: null);
+            PreviewPicture.SetTitle(picture, values.PreviewTitle);
+            if (!_isCanonical && frame.DeclaredTransform is { } transform)
+            {
+                PreviewPicture.SetTransform(picture, transform);
+            }
+        }
+
+        GraphicDataXml.Write(services, data);
+    }
+
+    // Without a save, for a hash, data is named by its content and a link by its target.
+    private string GetWrittenId(OleObjectFrame frame)
+    {
+        return _written.GetValueOrDefault(frame)
+            ?? (frame.Source is EmbeddedOle { Data: { } data } ? data.Data.ToString() : _images!.CarryRelationship(OleObjectWriter.LinkTo((LinkedOle)frame.Source)) ?? string.Empty);
     }
 
     private void Patch(ShapeWriteServices services, XElement element, OleObjectFrame frame, OleReadState values, Kept kept)
@@ -340,7 +438,7 @@ internal sealed class OleObjectReader
 
         bool isNew = element.Element(XName.Get("pic", P)) is null;
         XElement picture = PreviewPicture.GetOrAdd(element);
-        if (isNew && frame.DeclaredTransform is { } transform)
+        if (isNew && !_isCanonical && frame.DeclaredTransform is { } transform)
         {
             PreviewPicture.SetTransform(picture, transform);
         }
@@ -367,5 +465,5 @@ internal sealed class OleObjectReader
         return text is null ? null : OoxmlValues.EncodeXstring(text);
     }
 
-    private sealed record Kept(OleReadState Values, FillReadDetails? Details);
+    private sealed record Kept(OleReadState Values, FillReadDetails? Details, string? RelationshipId);
 }

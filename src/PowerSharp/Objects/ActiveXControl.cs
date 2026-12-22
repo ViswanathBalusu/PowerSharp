@@ -2,7 +2,7 @@
 
 using System;
 using System.Collections.Generic;
-using System.Collections.Immutable;
+using System.IO;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Blobs;
@@ -29,12 +29,6 @@ public enum ActiveXPersistence
     Storage = 4,
 }
 
-/// <summary>One property of a control (<c>ax:ocxPr</c>).</summary>
-/// <param name="Name">The <c>ax:name</c>.</param>
-/// <param name="Value">The <c>ax:value</c>, or <see langword="null"/> for a property without one (a nested font or picture).</param>
-/// <param name="IsReadOnly">Whether <see cref="ActiveXControl.SetProperty"/> refuses the property.</param>
-public sealed record ActiveXProperty(string Name, string? Value, bool IsReadOnly);
-
 /// <summary>Class identifiers of controls.</summary>
 public static class ActiveXClassIds
 {
@@ -43,15 +37,14 @@ public static class ActiveXClassIds
 }
 
 /// <summary>A control of a slide, an item of <c>Slide.Controls</c> (<c>p:control</c>, spec 15 section 4.9, FR-MED-130).</summary>
-public sealed class ActiveXControl : ModelNode, IPreviewImageOwner
+public sealed partial class ActiveXControl : ModelNode, IPreviewImageOwner
 {
     private string _name;
-    private ImmutableArray<ActiveXProperty> _properties;
     private ShapeFrame _frame;
     private PictureFill? _fallback;
     private readonly Lazy<BlobId>? _binaryData;
 
-    internal ActiveXControl(string name, Guid classId, ActiveXPersistence persistence, ShapeFrame frame, IEnumerable<ActiveXProperty>? properties = null, Func<BlobId>? binaryData = null)
+    internal ActiveXControl(string name, Guid classId, ActiveXPersistence persistence, ShapeFrame frame, IEnumerable<ActiveXProperty>? properties = null, Func<BlobId>? binaryData = null, Func<BlobId, Stream>? open = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         _name = name;
@@ -60,6 +53,7 @@ public sealed class ActiveXControl : ModelNode, IPreviewImageOwner
         _frame = frame;
         _properties = properties is null ? [] : [.. properties];
         _binaryData = binaryData is null ? null : new Lazy<BlobId>(binaryData);
+        _decoded = CreateDecoder(open);
     }
 
     /// <summary>Gets or sets the name (<c>p:control@name</c>).</summary>
@@ -78,9 +72,6 @@ public sealed class ActiveXControl : ModelNode, IPreviewImageOwner
 
     /// <summary>Gets how the control keeps its properties.</summary>
     public ActiveXPersistence Persistence { get; }
-
-    /// <summary>Gets the properties (<c>ax:ocxPr</c>) in file order.</summary>
-    public IReadOnlyList<ActiveXProperty> Properties => _properties;
 
     /// <summary>Gets the binary persistence part, or <see langword="null"/>. It is kept byte for byte.</summary>
     public BlobId? BinaryData => _binaryData?.Value;
@@ -103,50 +94,5 @@ public sealed class ActiveXControl : ModelNode, IPreviewImageOwner
     {
         get => Fallback;
         set => Fallback = value;
-    }
-
-    /// <summary>Sets, adds or (with a <see langword="null"/> value) removes a property of a property-bag control (FR-MED-131).</summary>
-    /// <param name="name">The name, compared ordinally.</param>
-    /// <param name="value">The value, or <see langword="null"/> to remove the property.</param>
-    /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
-    /// <exception cref="InvalidOperationException">The control is not a property-bag control, or the property is read-only.</exception>
-    public void SetProperty(string name, string? value)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(name);
-        if (Persistence != ActiveXPersistence.PropertyBag)
-        {
-            throw new InvalidOperationException("Only the properties of a property-bag control can be edited; this control has " + Persistence + " persistence.");
-        }
-
-        int index = 0;
-        while (index < _properties.Length && !string.Equals(_properties[index].Name, name, StringComparison.Ordinal))
-        {
-            index++;
-        }
-
-        if (index == _properties.Length)
-        {
-            if (value is not null)
-            {
-                ModelProperty.Set(this, ref _properties, _properties.Add(new ActiveXProperty(name, value, false)));
-            }
-
-            return;
-        }
-
-        ActiveXProperty existing = _properties[index];
-        if (existing.IsReadOnly)
-        {
-            throw new InvalidOperationException("The property " + name + " is read-only.");
-        }
-
-        if (value is null)
-        {
-            ModelProperty.Set(this, ref _properties, _properties.RemoveAt(index));
-        }
-        else if (!string.Equals(existing.Value, value, StringComparison.Ordinal))
-        {
-            ModelProperty.Set(this, ref _properties, _properties.SetItem(index, existing with { Value = value }));
-        }
     }
 }

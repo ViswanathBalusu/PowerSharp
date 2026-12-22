@@ -167,6 +167,7 @@ public sealed class OleObjectFrame : GraphicFrame             // graphicData uri
     public OleColorScheme FollowColorScheme { get; set; }     // p:embed@followColorScheme
     public void ReplaceData(OleEmbeddingRequest request, OlePreviewPolicy preview = OlePreviewPolicy.Keep);
     public void ChangeToLink(Uri target, bool updateAutomatically);
+    public ValueTask<LinkedOleResult> ResolveLinkAsync(…);    // asks the resource resolver of the caller; reports PS1512
 }
 public abstract record OleObjectSource;
 public sealed record EmbeddedOle(OleEmbeddedData Data) : OleObjectSource;
@@ -196,7 +197,11 @@ public sealed class ActiveXControl : ModelNode                // Slide.Controls 
     public ShapeFrame Frame { get; set; }
     public PictureFill? Fallback { get; set; }
 }
-public sealed record ActiveXProperty(string Name, string? Value, bool IsReadOnly);
+public sealed record ActiveXProperty(string Name, string? Value, bool IsReadOnly)
+{
+    public ActiveXPropertyKind Kind { get; init; }            // Text, Font, Picture
+    public string? Summary { get; init; }                     // what a font or picture holds, in words
+}
 public static class ActiveXClassIds { public static Guid WindowsMediaPlayer { get; } /* {6BF52A52-394A-11D3-B153-00C04F79FAA6} */ }
 
 public sealed class LegacyDiagramFrame : GraphicFrame
@@ -261,13 +266,20 @@ public sealed class Model3DFrame : GraphicFrame               // graphicData uri
     public Model3DInfo Info { get; }                          // validated container and scene facts
     public Model3DView View { get; set; }                     // camera, model transform, units
     public PictureFill? Poster { get; set; }                  // am3d raster image
+    public string? PosterRenderer { get; }                    // raster@rName and @rVer
+    public IReadOnlyList<Model3DLight> Lights { get; }        // ambient, point, spot, directional, unknown
+    public Length? ViewportSize { get; }                      // objViewport@viewportSz
     public bool IsPosterStale { get; }
     public void ReplaceModel(Stream glb);
 }
 public sealed record Model3DInfo(string? Generator, int Meshes, int Nodes, int Materials, int Animations, int Images,
     IReadOnlyList<string> ExtensionsUsed, IReadOnlyList<string> ExtensionsRequired, Box3D? Bounds);
 public sealed record Model3DView(Point3D CameraPosition, Vector3D CameraUp, Point3D LookAt, Angle? FieldOfView,
-    Rotation3D ModelRotation, Vector3D ModelScale, Vector3D PreTranslation, Vector3D PostTranslation, double MetersPerModelUnit);
+    Rotation3D ModelRotation, Scale3D ModelScale, Vector3D PreTranslation, Vector3D PostTranslation, double MetersPerModelUnit)
+{
+    public double OrthographicSize { get; init; }             // used when FieldOfView is null (orthographic camera)
+}
+public readonly record struct Scale3D(double X, double Y, double Z);  // plain factors, not lengths
 ```
 
 ### 3.3 Invariants
@@ -516,7 +528,7 @@ PPTX mapping only; PPT and ODP mappings are in [22](22-ppt-binary-io.md) and [23
 | SR-MED-060 | Slide zooms (`a:graphicData@uri="http://schemas.microsoft.com/office/powerpoint/2016/slidezoom"`) MUST map the zoom object's target slide ID and the zoom properties (identifier, image type `preview` or `cover`, return to parent, show background, transition duration in milliseconds) plus the zoom's picture fill and shape properties ([MS-PPTX]). | P1 | M4 | R |
 | SR-MED-061 | Section zooms (`…/powerpoint/2016/sectionzoom`) MUST map the target section identifier and the same zoom properties. | P1 | M4 | R |
 | SR-MED-062 | Summary zooms (`…/powerpoint/2016/summaryzoom`) MUST map the layout and one zoom object per section with bounds, title, description and zoom properties. | P1 | M4 | R |
-| SR-MED-063 | Zoom frames MUST be written inside `mc:AlternateContent` requiring the zoom namespace, with a fallback `p:pic` whose `a:hlinkClick` uses `ppaction://hlinksldjump` to the target slide (the first slide of a section for section and summary zooms). | P1 | M4 | R |
+| SR-MED-063 | Zoom frames MUST be written inside `mc:AlternateContent` requiring the zoom namespace, with a fallback `p:pic` whose `a:hlinkClick` uses `ppaction://hlinksldjump` to the target slide (the first slide of a section for a section zoom). The fallback of a summary zoom MUST be a `p:grpSp` with one such picture for each section ([MS-PPTX] section 2.2.15; PowerPoint 16.0 build 20625 writes the same). | P1 | M4 | R |
 | SR-MED-064 | New zoom identifiers MUST be GUIDs derived deterministically from the presentation ID seed (constraint C8). | P1 | M4 | U |
 
 ### 5.5 Ink
@@ -876,7 +888,7 @@ The generic rule PSL3810 (non-decorative graphics without alternative text) appl
 2. Markup identifying narration, slide-recording and screen-recording media and camera feeds (FR-MED-030, SR-MED-090). Proposed: confirm with Microsoft 365 files; preserve everything meanwhile. Decides: E15.
 3. Volume preset levels (section 6.5). Proposed: 25%, 50% and 100%. Decides: E15 by test.
 4. Timing representation of rewind and loop (section 6.3). Proposed: decided by E20 with PowerPoint files. Decides: E20.
-5. Attribute names of the zoom extensions (SR-MED-060..062) and of the 3D-model extension (SR-MED-080). Proposed: take them from the latest [MS-PPTX] and [MS-ODRAWXML] revisions. Decides: E15.
+5. Attribute names of the zoom extensions (SR-MED-060..062) and of the 3D-model extension (SR-MED-080). Resolved (T15.11.03, T15.13.03): taken from [MS-PPTX] and [MS-ODRAWXML] sections 2.31 and 5.29. The 3D-model names were checked against a file made in PowerPoint 16.0 build 20625, and zooms written by PowerSharp open there and are saved with the same markup. A turn that PowerPoint reports as RotationX, RotationY and RotationZ is `am3d:rot@ax`, `@ay` and `@az`. Still open: `offsetFactorX/Y` and `scaleFactorX/Y` of a summary zoom are kept but not recomputed, because [MS-PPTX] does not define the layout that they are relative to.
 6. Ink: relationship type for new ink parts, mapping of ink coordinates onto the frame (section 6.11), pressure-to-width rule, and the brush properties carrying Office ink effects. PowerPoint 2019 (16.0 build 20625) writes relationship type `customXml` and drops the shape with `inkAnnotation`; the frame and pressure rules of section 6.11 are measured with it. It draws elliptical tips round with the larger of width and height, draws no single-point stroke without pressure and with an elliptical tip, and refused each file tried with X and Y in `mm` or `himetric`. Canvas transforms, channels of different units in one part and whole-number channels without a resolution were not measured. Proposed: confirm with Microsoft 365 files. Decides: E15.
 7. Recognition of legacy diagrams in PPTX and the legacy diagram text part (FR-MED-150). Proposed: confirm with files converted by PowerPoint from PowerPoint 2003 decks. Decides: E15 with E22.
 8. Whether new OLE objects and controls should also get the VML form for PowerPoint 2007 compatibility (SR-MED-026). Proposed: no. Decides: owner. Tracked as D-036.
@@ -887,7 +899,8 @@ The generic rule PSL3810 (non-decorative graphics without alternative text) appl
 13. InkML definitions, found by T15.12.02. The chapter does not say which trace format a context uses when only its inkSource has one, as Microsoft 365 writes; the ink source's is used, then X,Y. §8 limits only traces, so nodes (1,000,000), channels per format (256) and mapping values (1,000,000) got team limits outside ResourceLimits. Dangling references have no code; they fall back to the default and are counted. Unknown attributes are not kept. A group's brushRef applies to its traces unless they override it.
 14. Ink brushes, found by T15.12.05; question 6 stays open. The inkEffects name and its lower-case tokens come from [MS-ODRAWXML] and are not confirmed against a file from Microsoft 365. Its pencil effect has no InkEffect member and reads as Unknown with its token. InkML defaults the height to the width but [MS-ODRAWXML] to 0.001 cm; the latter is used. The W3C text gives a pica as 1/22 pt, taken as a misprint for 12 pt. InkBrush cannot hold the effect texture, raster operations other than maskPen or the drop tip; they stay in the definition for the writer (T15.12.06).
 15. Trace data, found by T15.12.03. §8 does not say whether one malformed trace fails the whole ink; the points before the fault are kept, the other traces are decoded and PS1509 is reported once, while ink over a limit falls back. A team limit of 64,000,000 values bounds points that leave out many intermittent channels. The W3C text does not define * before a channel has a value (the channel's default, or 0, is used) or what ? does to the state (nothing).
-16. Ink content parts, found by T15.12.07. The chapter does not define the form of ink actions; any InkML part without traces is taken as ink actions. New ink is written as p:contentPart with p14 children, unconfirmed against Microsoft 365. p14 is not an understood namespace before milestone M4, so a Requires="p14" choice still falls back to its picture. No fallback generator exists (SR-MED-074), so an edited block keeps its old picture and reports PS0905. Nothing registers the mapping with the page mappers yet. Ink timestamps and the time channel's respectTo are not modelled. Found by T15.12.04 and T15.12.06: the chapter gives no default units (mm is used), no pressure range and no signature for AddInk. Ink that was stretched can move by up to the smallest pen width when an edit brings its frame into the range in which PowerPoint does not stretch; a frame cannot express that case. Edited ink in alternate content keeps its old fallback picture in the new frame without a PS0905.
+16. Ink content parts, found by T15.12.07. The chapter does not define the form of ink actions; any InkML part without traces is taken as ink actions. New ink is written as p:contentPart with p14 children, unconfirmed against Microsoft 365. p14 is an understood namespace, and the mapping is registered with the page mappers. New ink is written in `mc:AlternateContent` with Requires="p14" and an empty `mc:Fallback`, since no renderer can draw a fallback picture yet (SR-MED-074); PowerPoint 16.0 build 20625 opens that ink, draws it and keeps the empty fallback when it saves. An edited block keeps its old picture and reports PS0905. Ink timestamps and the time channel's respectTo are not modelled. Found by T15.12.04 and T15.12.06: the chapter gives no default units (mm is used), no pressure range and no signature for AddInk. Ink that was stretched can move by up to the smallest pen width when an edit brings its frame into the range in which PowerPoint does not stretch; a frame cannot express that case. Edited ink in alternate content keeps its old fallback picture in the new frame without a PS0905.
 17. GLB models, found by T15.13.01: no resource limit covers the JSON chunk, which is held to 16 MiB; an unknown second chunk is ignored, as glTF 2.0 requires, while section 6.12 reads as if only BIN may be second; failures have no diagnostic code yet.
 18. Models, found by T15.01.01 to T15.11.01. RemoveUnused keeps every media part of a loaded file, since kept timing, transitions or pictures can refer to it. Adding media needs a content type or a known extension until T15.01.02. The factories are AddSlideZoom, AddSectionZoom and AddSummaryZoom; the defaults of a zoom (preview image, no return, background shown, one second) are not confirmed against PowerPoint. SummaryZoomItem.Bounds is a Rect2D. OleObjectFrame.ImageSize is added for FR-MED-090.
+19. OLE objects, controls and 3D models, found by T15.07.03 to T15.13.03. New OLE objects without a preview get a `p:pic` with an empty blip; PowerPoint 16.0 build 20625 opens embedded and linked ones and shows nothing for them. The decoded properties of Forms 2.0 controls have the names of [MS-OFORMS] section 2.5 and the text form of a property bag; the fields of `VariousPropertyBits` are listed one by one, defaults are listed where the stream leaves a property out, and all are read-only. Data that is damaged or over a team limit of 64 MiB decodes to no properties. The part table of [21](21-pptx-reader-writer.md) has no row for 3D models, so the model part is kept as any other part and enters the blob store on first use. A changed view keeps the fallback picture and reports PS0905; the stale mark and PS1510 come with T15.13.04.
 
