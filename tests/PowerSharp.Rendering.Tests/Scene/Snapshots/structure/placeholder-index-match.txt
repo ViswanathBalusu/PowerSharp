@@ -1,0 +1,17 @@
+Sect title="Title slide"
+  H1 lang="en-US" [Titleslide]
+  P lang="en-US" [Subtitle]
+  Artifact Pagination [Footer]
+  Artifact Pagination [Fixeddate]
+  Artifact Pagination [1]
+Sect title="Every placeholder type"
+  H1 lang="en-US" [Everyplaceholdertype]
+  Artifact Pagination [Footer]
+  Artifact Pagination [Fixeddate]
+  Artifact Pagination [2]
+Sect title="Comparison"
+  H1 lang="en-US" [Comparison]
+Sect title="Picture with caption"
+  H1 lang="en-US" [Picturewithcaption]
+Sect title="Vertical title"
+  H1 lang="en-US" [Verticaltitle]

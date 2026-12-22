@@ -13,7 +13,7 @@ using PowerSharp.Rendering.Diagnostics;
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
-/// Builds the scene of a page from the model (spec 24 section 3.2): page size and color, background, master, layout, content, overlay, metrics.
+/// Builds the scene of a page from the model (spec 24 section 3.2): page size and color, background, master, layout, content, comments, metrics, overlay.
 /// </summary>
 /// <remarks>What draws the parts is registered in <see cref="SceneComponents"/>.</remarks>
 internal sealed class SceneBuilder : ISceneBuilder
@@ -37,7 +37,7 @@ internal sealed class SceneBuilder : ISceneBuilder
         ct.ThrowIfCancellationRequested();
         SessionSnapshot snapshot = request.Snapshot;
         PageInfo info = PageGeometry.GetInfo(snapshot, request.Page, request.Source);
-        SizeF size = PageGeometry.GetSize(snapshot, request.Page);
+        SizeF size = PageGeometry.GetPageSize(snapshot, request.Page);
         ColorF? color = _components.Background is { } background ? background.GetPageColor(request) : s_white;
         var builder = new DisplayListBuilder(size, info, color, snapshot.Reporter)
         {
@@ -48,11 +48,15 @@ internal sealed class SceneBuilder : ISceneBuilder
         _components.PageStructure?.Open(page);
         RunStage(_components.Background, static (stage, page) => stage.Emit(page), DiagnosticDescriptors.ElementEmissionFailed, "background", page);
         _composer.Compose(page);
-        RunStage(_components.Overlay, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ContributorFallback, "overlay", page);
+        RunStage(_components.Comments, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "comments", page);
+        RunStage(_components.CommentMarkers, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "comment markers", page);
+
+        // The overlay gets the final metrics.
         RunStage(_components.Metrics, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "metrics", page);
+        RunStage(_components.Overlay, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ContributorFallback, "overlay", page);
         _ = page.Budget.IsCommandBudgetSpent();
         pageScope.Dispose();
-        return new ScenePage(request.Page, builder.Build());
+        return new ScenePage(request.Page, builder.Build(), page.Metrics) { Links = page.LinkAreas };
     }
 
     private static void RunStage<T>(T? stage, Action<T, PageBuildState> run, DiagnosticDescriptor onFailure, string name, PageBuildState page)

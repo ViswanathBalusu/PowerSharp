@@ -1,0 +1,35 @@
+Sect title="PowerSharp round trip"
+  H1 lang="en-US" [PowerSharproundtrip]
+  P lang="en-US" [Team-authoreddeck]
+Sect title="Bullets"
+  H1 lang="en-US" [Bullets]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Firstpoint]
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Secondpoint]
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Thirdpoint]
+Sect title="Slide 3"
+  Table
+    Artifact Layout
+    TR
+      TH
+        P lang="en-US" [Header]
+      TH
+      TH
+    TR
+      TD
+      TD
+      TD
+    TR
+      TD
+      TD
+      TD
+  P lang="en-US" [Box]
+  Figure
+  Figure
+  Figure

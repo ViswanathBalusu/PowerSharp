@@ -1,0 +1,33 @@
+Sect title="Conformance classes"
+  H1 lang="en-US" [Conformanceclasses]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Firstlevel]
+        L
+          LI
+            Lbl [•]
+            LBody lang="en-US" [Secondlevel]
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [Numbered]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Right]
+Sect title="Slide 2"
+  Table
+    Artifact Layout
+    TR
+      TH
+        P lang="en-US" [Merged]
+      TH
+    TR
+      TD
+      TD
+      TD
+    TR
+      TD
+      TD
+      TD

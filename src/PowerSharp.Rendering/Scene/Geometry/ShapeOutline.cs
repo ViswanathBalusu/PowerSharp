@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics.Paths;
@@ -25,6 +26,7 @@ internal sealed class ShapeOutline
     private const double EmuPerPoint = Length.EmuPerPoint;
 
     private Path? _boundary;
+    private Path? _whole;
 
     private ShapeOutline(SizeF size, IReadOnlyList<ShapePath> paths, RectangleF textRectangle)
     {
@@ -46,7 +48,10 @@ internal sealed class ShapeOutline
     internal RectangleF TextRectangle { get; }
 
     /// <summary>Gets all filled paths as one, which bounds a gradient that follows the shape.</summary>
-    internal Path Boundary => _boundary ??= Join(Paths);
+    internal Path Boundary => _boundary ??= Join(Paths.Where(static path => path.Fill != PathFillMode.None));
+
+    /// <summary>Gets all paths as one, also those that are only stroked.</summary>
+    internal Path Whole => _whole ??= Join(Paths);
 
     /// <summary>Evaluates the geometry of a shape; one without geometry, a graphic frame for example, is its box.</summary>
     /// <param name="shape">The shape.</param>
@@ -56,6 +61,13 @@ internal sealed class ShapeOutline
     {
         ShapeGeometry geometry = EffectiveGeometryResolver.Default.Get(shape).Value;
         return Of(geometry, size, cancellationToken);
+    }
+
+    /// <summary>Gets the geometry of a shape from the cache of a session, or evaluates it.</summary>
+    internal static ShapeOutline Of(Shape shape, SizeF size, BoundedCache<(ShapeGeometry Geometry, SizeF Size), ShapeOutline> cache, CancellationToken cancellationToken)
+    {
+        ShapeGeometry geometry = EffectiveGeometryResolver.Default.Get(shape).Value;
+        return cache.GetOrAdd((geometry, size), () => Of(geometry, size, cancellationToken));
     }
 
     /// <summary>Evaluates a geometry.</summary>
@@ -98,17 +110,9 @@ internal sealed class ShapeOutline
         };
     }
 
-    private static Path Join(IReadOnlyList<ShapePath> paths)
+    private static Path Join(IEnumerable<ShapePath> paths)
     {
-        var filled = new List<Path>(paths.Count);
-        foreach (ShapePath path in paths)
-        {
-            if (path.Fill != PathFillMode.None)
-            {
-                filled.Add(path.Path);
-            }
-        }
-
+        List<Path> filled = [.. paths.Select(static path => path.Path)];
         if (filled.Count == 1)
         {
             return filled[0];

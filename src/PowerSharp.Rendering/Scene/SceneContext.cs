@@ -37,6 +37,7 @@ public sealed class SceneContext
         FrameTransform = element.Transform;
         FrameSize = element.Size;
         ElementRef = element.Ref;
+        Structure = element.Structure == ElementStructure.None ? StructureMode.None : element.Page.Options.Structure;
     }
 
     /// <summary>Gets the matrix, in points, from the box of the frame to the space around the frame.</summary>
@@ -63,8 +64,11 @@ public sealed class SceneContext
     /// <summary>Gets the colors that the page is drawn in.</summary>
     public OutputColorMode ColorMode => _page.Options.ColorMode;
 
-    /// <summary>Gets whether the page carries a logical structure.</summary>
-    public StructureMode Structure => _page.Options.Structure;
+    /// <summary>
+    /// Gets whether the content is a part of the logical structure of the page. It is <see cref="StructureMode.None"/> for content of layouts and masters and
+    /// for decorative content also on a tagged page: such content is an artifact, in which no structure tag may begin.
+    /// </summary>
+    public StructureMode Structure { get; }
 
     /// <summary>Gets the token that cancels the build.</summary>
     public CancellationToken CancellationToken => _page.CancellationToken;

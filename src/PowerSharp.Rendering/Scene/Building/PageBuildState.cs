@@ -13,6 +13,9 @@ using PowerSharp.RichText;
 
 namespace PowerSharp.Rendering.Scene;
 
+/// <summary>A diagnostic of content that several pages share, which each of them reports.</summary>
+internal sealed record PageReport(DiagnosticDescriptor Descriptor, string Subject, string? ElementRef, KeyValuePair<string, string>[] Arguments);
+
 /// <summary>What the build of one page shares between its stages. One thread uses it.</summary>
 internal sealed class PageBuildState
 {
@@ -43,6 +46,9 @@ internal sealed class PageBuildState
     /// <summary>Gets the parts of elements that contributors reported, in the order of the reports.</summary>
     internal List<SubElementMetrics> SubElements { get; } = [];
 
+    /// <summary>Gets the elements that were drawn.</summary>
+    internal MetricsCollector Elements { get; } = new();
+
     /// <summary>Gets what the text fields on the page show.</summary>
     internal FieldContext Fields => Request.Fields;
 
@@ -55,6 +61,9 @@ internal sealed class PageBuildState
     /// <summary>Gets the vector images that the display list of the page has.</summary>
     internal Dictionary<VectorImage, SubListId> VectorImages { get; } = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>Gets the color glyphs that the display list of the page has.</summary>
+    internal Dictionary<ColorGlyphContent, SubListId> ColorGlyphs { get; } = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>Gets what makes the input of text layout; its fields show the values of this page.</summary>
     internal TextLayoutInputBuilder TextInputs => field ??= new TextLayoutInputBuilder(Fields, MathLayouts);
 
@@ -64,10 +73,29 @@ internal sealed class PageBuildState
     /// <summary>Gets the texts that were drawn, in drawing order.</summary>
     internal List<SceneText> Texts { get; } = [];
 
+    /// <summary>Gets the click regions, in drawing order.</summary>
+    internal List<SceneLinkArea> LinkAreas { get; } = [];
+
+    /// <summary>Gets where the elements of the page are; asked for when all content is drawn.</summary>
+    internal SceneMetrics Metrics => field ??= new SceneMetrics(Elements.Elements);
+
     internal CancellationToken CancellationToken { get; }
 
     /// <summary>Gets the ref of the element that the page shows.</summary>
     internal string PageElement { get; }
+
+    /// <summary>Gets the diagnostics that were kept instead of being reported, or <see langword="null"/> for a page.</summary>
+    internal List<PageReport>? Reports { get; private init; }
+
+    /// <summary>Makes a state with a builder of its own for content that other pages share. It keeps its diagnostics.</summary>
+    internal PageBuildState Detach()
+    {
+        var builder = new DisplayListBuilder(PageGeometry.GetSize(Snapshot, Request.Page), PageGeometry.GetInfo(Snapshot, Request.Page, Request.Source), background: null, Snapshot.Reporter)
+        {
+            CommandBudget = Builder.CommandBudget,
+        };
+        return new PageBuildState(Request, Components, builder, CancellationToken) { Reports = [] };
+    }
 
     /// <summary>Reports a diagnostic once for this page and subject.</summary>
     /// <param name="descriptor">The diagnostic.</param>
@@ -76,7 +104,16 @@ internal sealed class PageBuildState
     /// <param name="arguments">The facts of the diagnostic, by name.</param>
     internal void ReportOnce(DiagnosticDescriptor descriptor, string subject, string? elementRef = null, ReadOnlySpan<KeyValuePair<string, string>> arguments = default)
     {
-        if (_reported.Add((descriptor, subject)))
+        if (!_reported.Add((descriptor, subject)))
+        {
+            return;
+        }
+
+        if (Reports is { } reports)
+        {
+            reports.Add(new PageReport(descriptor, subject, elementRef, arguments.ToArray()));
+        }
+        else
         {
             // The key names the page, so that the reporter does not join the diagnostics of different pages.
             PageRef page = Request.Page;

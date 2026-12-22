@@ -1,0 +1,328 @@
+Sect title="Slide 1"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [3.]
+      LBody lang="en-US" [q]
+Sect title="Slide 2"
+  L
+    LI
+      Lbl [5.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [6.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [7.]
+      LBody lang="en-US" [q]
+Sect title="Slide 3"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+        L
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+          LI
+            Lbl [2.]
+            LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        L
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+Sect title="Slide 4"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+        L
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+              L
+                LI
+                  Lbl [1.]
+                  LBody lang="en-US" [q]
+                LI
+                  Lbl [2.]
+                  LBody lang="en-US" [q]
+          LI
+            Lbl [2.]
+            LBody lang="en-US" [q]
+              L
+                LI
+                  Lbl [1.]
+                  LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+Sect title="Slide 5"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [1)]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [5.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [6.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 6"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+  P lang="en-US" [q]
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+  P lang="en-US" [q]
+  L
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        L
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+  P lang="en-US" [q]
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 7"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+  L
+    LI
+      Lbl [*]
+      LBody lang="en-US" [q]
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 8"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 9"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 10"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+    LI
+      Lbl [3.]
+      LBody lang="en-US" [q]
+Sect title="Slide 11"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+        L
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+          LI
+            Lbl [2.]
+            LBody lang="en-US" [q]
+              Artifact Layout
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 12"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+        L
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+              Artifact Layout
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+Sect title="Slide 13"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 14"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+        Artifact Layout
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+Sect title="Slide 15"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 16"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 17"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+        L
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+          LI
+            Lbl [2.]
+            LBody lang="en-US" [q]
+              Artifact Layout
+          LI
+            Lbl [1.]
+            LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+Sect title="Slide 18"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+    LI
+      Lbl [3.]
+      LBody lang="en-US" [q]
+Sect title="Slide 19"
+  Artifact Layout
+  L
+    LI
+      Lbl [5.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [6.]
+      LBody lang="en-US" [q]
+Sect title="Slide 20"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 21"
+  L
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]
+        Artifact Layout
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+Sect title="Slide 22"
+  L
+    LI
+      Lbl [32766.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [32767.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [1.]
+      LBody lang="en-US" [q]
+    LI
+      Lbl [2.]
+      LBody lang="en-US" [q]

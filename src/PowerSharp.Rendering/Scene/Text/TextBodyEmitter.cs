@@ -52,9 +52,11 @@ internal sealed class TextBodyEmitter : IElementPart
     internal static void Emit(ElementContext element, SceneText text, bool isStacked, RectangleF? clip)
     {
         element.Page.Texts.Add(text);
+        SceneLinkRecorder.AddText(element.Page, text);
         using BuilderScope scope = element.Builder.Transform(text.Transform);
         using BuilderScope clipping = TextClipEmitter.Push(element.Builder, clip);
-        EmitLines(element, text.Layout, text.Layout.GetDecorations(), text.Transform, isStacked);
+        using var flow = new TextFlow(element, text);
+        EmitLines(element, text.Layout, text.Layout.GetDecorations(), text.Transform, isStacked, flow);
     }
 
     /// <summary>Tells whether the characters of a text direction stand one below the other.</summary>
@@ -67,7 +69,7 @@ internal sealed class TextBodyEmitter : IElementPart
     /// Draws the lines in their order. Per line that is: highlights, glyph runs in visual order after the bullet, underlines and strikethroughs. A run
     /// is drawn with its outline.
     /// </summary>
-    private static void EmitLines(ElementContext element, TextLayout layout, IReadOnlyList<TextDecoration> decorations, Matrix3x2 toPage, bool isStacked)
+    private static void EmitLines(ElementContext element, TextLayout layout, IReadOnlyList<TextDecoration> decorations, Matrix3x2 toPage, bool isStacked, TextFlow flow)
     {
         int nextDecoration = 0;
         int nextRun = 0;
@@ -76,26 +78,33 @@ internal sealed class TextBodyEmitter : IElementPart
         for (int line = 0; line < layout.Lines.Count; line++)
         {
             TextLineFrame frame = TextLineFrame.Of(element, layout, line, toPage) with { IsStacked = isStacked };
-            for (; IsNext(TextDecorationKind.Highlight, line); nextDecoration++)
+            flow.Enter(layout.Lines[line].ParagraphIndex);
+            if (IsNext(TextDecorationKind.Highlight, line))
             {
-                DecorationEmitter.Emit(decorations[nextDecoration], frame);
+                using EmissionScope highlights = flow.OpenHighlights();
+                for (; IsNext(TextDecorationKind.Highlight, line); nextDecoration++)
+                {
+                    DecorationEmitter.Emit(decorations[nextDecoration], frame);
+                }
             }
 
             for (; nextBullet < layout.Bullets.Count && layout.Bullets[nextBullet].LineIndex == line; nextBullet++)
             {
                 EffectiveRunProperties? run = GetRun(layout.Bullets[nextBullet], frame);
+                using EmissionScope label = flow.OpenLabel();
                 using EmissionScope effects = TextEffectEmitter.Open(run is null ? null : TextEffectEmitter.Get(run), run?.Outline, frame);
                 BulletEmitter.Emit(layout.Bullets[nextBullet], frame);
             }
 
+            flow.BeginText();
             while (nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex == line)
             {
-                nextRun = EmitRuns(layout, nextRun, frame);
+                nextRun = EmitRuns(layout, nextRun, frame, flow);
             }
 
             for (; nextObject < layout.InlineObjects.Count && layout.InlineObjects[nextObject].LineIndex <= line; nextObject++)
             {
-                InlineMathEmitter.Emit(layout.InlineObjects[nextObject], frame);
+                flow.EmitObject(layout.InlineObjects[nextObject], frame);
             }
 
             for (; IsNext(TextDecorationKind.Underline, line) || IsNext(TextDecorationKind.Strikethrough, line); nextDecoration++)
@@ -114,13 +123,13 @@ internal sealed class TextBodyEmitter : IElementPart
     }
 
     /// <summary>Draws the runs of a line from an index on that have the same effects, which are one layer, and gets the index behind them.</summary>
-    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line)
+    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line, TextFlow flow)
     {
         RunEffectGroup group = RunEffectGrouper.GetGroup(layout.GlyphRuns, start, line.Element.Page.TextInputs.Paints);
         using EmissionScope layer = TextEffectEmitter.Open(group.Effects, group.WidestOutline, line);
         for (int i = start; i < group.End; i++)
         {
-            GlyphRunEmitter.Emit(layout.GlyphRuns[i], line);
+            flow.EmitGlyphs(layout.GlyphRuns[i], line);
         }
 
         return group.End;

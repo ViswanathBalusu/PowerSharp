@@ -35,7 +35,7 @@ public sealed class StructureTaggerTests
         ScenePage page = scene.BuildSlide(0, s_tagged);
 
         Assert.AreEqual(
-            "Sect title=\"Plan\"\n  P\n  Figure title=\"Square\" alt=\"A square\"\n  Figure\n",
+            "Sect title=\"Plan\"\n  H1 lang=\"en-US\"\n  Figure title=\"Square\" alt=\"A square\"\n  Figure\n",
             StructureDump.Of(page.DisplayList));
     }
 

@@ -139,6 +139,18 @@ public sealed class TextWarpEngineTests
         Assert.AreEqual(250, lines[1].Bounds.Bottom, Tolerance);
     }
 
+    [TestMethod]
+    [Requirement("FR-SCN-144")]
+    [DataRow(TextWarpPreset.ArchUp, "OnePath")]
+    [DataRow(TextWarpPreset.Triangle, "TwoPaths")]
+    [DataRow(TextWarpPreset.DeflateInflate, "FourPaths")]
+    public void Presets_MatchTheirSnapshots(TextWarpPreset preset, string name)
+    {
+        using TestSceneEnvironment scene = NewScene("L\nL", preset, out _);
+
+        TestSceneEnvironment.AssertSnapshot(scene.BuildSlide(0), name);
+    }
+
     /// <summary>The glyph runs come after the outlines, without paint, over the place of the bent text.</summary>
     [TestMethod]
     [Requirement("FR-SCN-145")]

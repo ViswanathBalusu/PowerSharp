@@ -1,0 +1,23 @@
+Sect title="Title"
+  H1 lang="en-US" [Title]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Content]
+  Artifact Pagination [Footer]
+  Artifact Pagination [Fixeddate]
+  Artifact Pagination [1]
+Sect title="Centered title"
+  H1 lang="en-US" [Centeredtitle]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Subtitle]
+Sect title="Title on a layout without one"
+  H1 lang="en-US" [Titleonalayoutwithoutone]
+Sect title="Title of the other member of the class"
+  H1 lang="en-US" [Titleoftheothermemberoftheclass]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Content]

@@ -3,13 +3,16 @@ page Slide 0 "" lang "en-US" ref "layout:2147483649"
 size 960 540
 background rgba(1 1 1 1)
 BeginArtifact Layout
-  BeginElement "master:2147483648/shape:7"
-    PushTransform [1 0 0 1 1 0]
-      path1 = M 0 0 L 100 0 L 100 50 Z
-      paint1 = Solid rgba(0 0 0 1)
-      FillPath path1 paint1 NonZero
-    PopTransform
-  EndElement
+  sub1 = {
+    BeginElement "master:2147483648/shape:7"
+      PushTransform [1 0 0 1 1 0]
+        path1 = M 0 0 L 100 0 L 100 50 Z
+        paint1 = Solid rgba(0 0 0 1)
+        FillPath path1 paint1 NonZero
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
 EndArtifact
 BeginElement "layout:2147483649/shape:3"
   PushTransform [1 0 0 1 72 144]

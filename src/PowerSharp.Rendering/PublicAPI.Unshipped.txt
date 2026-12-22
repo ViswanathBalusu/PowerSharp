@@ -898,3 +898,56 @@ PowerSharp.Rendering.ColorGlyphMode.Never = 2 -> PowerSharp.Rendering.ColorGlyph
 PowerSharp.Rendering.ColorGlyphMode.PowerPoint = 0 -> PowerSharp.Rendering.ColorGlyphMode
 PowerSharp.Rendering.RenderOptions.ColorGlyphs.get -> PowerSharp.Rendering.ColorGlyphMode
 PowerSharp.Rendering.RenderOptions.ColorGlyphs.init -> void
+PowerSharp.Rendering.RenderingExtensions
+PowerSharp.Rendering.ElementMarkerLevel
+PowerSharp.Rendering.ElementMarkerLevel.Shape = 0 -> PowerSharp.Rendering.ElementMarkerLevel
+PowerSharp.Rendering.ElementMarkerLevel.Paragraph = 1 -> PowerSharp.Rendering.ElementMarkerLevel
+PowerSharp.Rendering.ElementMarkerLevel.Run = 2 -> PowerSharp.Rendering.ElementMarkerLevel
+PowerSharp.Rendering.RenderOptions.ElementMarkers.get -> PowerSharp.Rendering.ElementMarkerLevel
+PowerSharp.Rendering.RenderOptions.ElementMarkers.init -> void
+PowerSharp.Rendering.ISceneOverlay
+PowerSharp.Rendering.ISceneOverlay.Render(PowerSharp.Graphics.Building.DisplayListBuilder! builder, PowerSharp.Rendering.SceneMetrics! metrics, PowerSharp.Rendering.PageRef page) -> void
+PowerSharp.Rendering.RenderOptions.Overlay.get -> PowerSharp.Rendering.ISceneOverlay?
+PowerSharp.Rendering.RenderOptions.Overlay.init -> void
+PowerSharp.Rendering.SceneMetrics
+PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Chart = 7 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Connector = 2 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Group = 5 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Ink = 12 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Media = 4 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Model3D = 11 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.OleObject = 9 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Part = 13 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Picture = 3 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Shape = 0 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.SmartArt = 8 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Table = 6 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.TextBox = 1 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Unknown = 14 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementKind.Zoom = 10 -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementMetrics
+PowerSharp.Rendering.ElementMetrics.<Clone>$() -> PowerSharp.Rendering.ElementMetrics!
+PowerSharp.Rendering.ElementMetrics.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Rendering.ElementKind Kind, out int ZIndex, out PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, out PowerSharp.Primitives.Geometry.RectangleF VisualBounds, out PowerSharp.Graphics.Paths.Path? Outline) -> void
+PowerSharp.Rendering.ElementMetrics.ElementMetrics(PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Rendering.ElementKind Kind, int ZIndex, PowerSharp.Primitives.Geometry.RectangleF GeometryBounds, PowerSharp.Primitives.Geometry.RectangleF VisualBounds, PowerSharp.Graphics.Paths.Path? Outline) -> void
+PowerSharp.Rendering.ElementMetrics.Equals(PowerSharp.Rendering.ElementMetrics? other) -> bool
+PowerSharp.Rendering.ElementMetrics.GeometryBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Rendering.ElementMetrics.GeometryBounds.init -> void
+PowerSharp.Rendering.ElementMetrics.Kind.get -> PowerSharp.Rendering.ElementKind
+PowerSharp.Rendering.ElementMetrics.Kind.init -> void
+PowerSharp.Rendering.ElementMetrics.Outline.get -> PowerSharp.Graphics.Paths.Path?
+PowerSharp.Rendering.ElementMetrics.Outline.init -> void
+PowerSharp.Rendering.ElementMetrics.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Rendering.ElementMetrics.Ref.init -> void
+PowerSharp.Rendering.ElementMetrics.VisualBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Rendering.ElementMetrics.VisualBounds.init -> void
+PowerSharp.Rendering.ElementMetrics.ZIndex.get -> int
+PowerSharp.Rendering.ElementMetrics.ZIndex.init -> void
+PowerSharp.Rendering.SceneMetrics.Elements.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.ElementMetrics!>!
+PowerSharp.Rendering.SceneMetrics.Find(PowerSharp.AgentInterface.ElementRef! element) -> PowerSharp.Rendering.ElementMetrics?
+PowerSharp.Rendering.ScenePage.Metrics.get -> PowerSharp.Rendering.SceneMetrics!
+override PowerSharp.Rendering.ElementMetrics.Equals(object? obj) -> bool
+override PowerSharp.Rendering.ElementMetrics.GetHashCode() -> int
+override PowerSharp.Rendering.ElementMetrics.ToString() -> string!
+static PowerSharp.Rendering.ElementMetrics.operator !=(PowerSharp.Rendering.ElementMetrics? left, PowerSharp.Rendering.ElementMetrics? right) -> bool
+static PowerSharp.Rendering.ElementMetrics.operator ==(PowerSharp.Rendering.ElementMetrics? left, PowerSharp.Rendering.ElementMetrics? right) -> bool

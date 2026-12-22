@@ -1,0 +1,12 @@
+Sect title="Slide 1"
+  H1 lang="en-US" [Slide1]
+Sect title="Slide 2"
+  H1 lang="en-US" [Slide2]
+  Artifact Pagination [January2026]
+  Artifact Pagination [Parityfooter]
+  Artifact Pagination [2]
+Sect title="Slide 3"
+  H1 lang="en-US" [Slide3]
+  Artifact Pagination [January2026]
+  Artifact Pagination [Parityfooter]
+  Artifact Pagination [3]

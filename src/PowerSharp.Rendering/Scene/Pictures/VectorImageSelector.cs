@@ -58,12 +58,22 @@ internal static class VectorImageSelector
         return svg is null || (hasRaster && (needsPixels || !page.Options.PreferSvg)) ? null : page.Request.Caches.VectorImages.Get(page, svg);
     }
 
+    /// <summary>Gets the file of the vector image that <see cref="Select"/> chose for a blip.</summary>
+    internal static BlobId SourceOf(PageBuildState page, Blip blip)
+    {
+        Presentation presentation = page.Snapshot.Presentation;
+        return (blip.SvgImage is { } extension && extension.TryResolve(presentation, out PresentationImage? image)) || (blip.Image is { } main && main.TryResolve(presentation, out image))
+            ? image.Id
+            : default;
+    }
+
     /// <summary>Draws the part of a vector image that a crop shows.</summary>
     /// <param name="page">The page.</param>
     /// <param name="image">The image, whose sub-list the page has once.</param>
     /// <param name="source">The part, in fractions of the size.</param>
     /// <param name="toDestination">The matrix from the unit square to the place of the part.</param>
-    internal static void Draw(PageBuildState page, VectorImage image, RectangleF source, Matrix3x2 toDestination)
+    /// <param name="blob">The file of the vector image, which names a cropped picture that is an image draw.</param>
+    internal static void Draw(PageBuildState page, VectorImage image, RectangleF source, Matrix3x2 toDestination, BlobId blob)
     {
         if (!(source.Width > 0 && source.Height > 0))
         {
@@ -84,6 +94,13 @@ internal static class VectorImageSelector
         if (isWhole)
         {
             builder.DrawList(content, toUnit * toDestination);
+            return;
+        }
+
+        if (page.Options.CroppedVectorsAsImages)
+        {
+            var cropped = Graphics.Images.ImageResource.CreateVector(blob, Graphics.Images.ImageFormat.Svg, content, size, source);
+            builder.DrawImage(builder.AddImage(cropped), toDestination, new RectangleF(0, 0, 1, 1));
             return;
         }
 

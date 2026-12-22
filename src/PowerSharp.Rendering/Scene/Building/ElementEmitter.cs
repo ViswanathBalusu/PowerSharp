@@ -2,6 +2,8 @@
 
 using System;
 using System.Linq;
+using PowerSharp.Formatting;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Shapes;
 
@@ -26,6 +28,7 @@ internal sealed class ElementEmitter
     internal void Emit(Shape shape, PageBuildState page)
     {
         var element = new ElementContext(page, shape);
+        int firstPart = page.SubElements.Count;
         try
         {
             using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
@@ -35,6 +38,8 @@ internal sealed class ElementEmitter
             {
                 Run(links, element);
             }
+
+            page.Elements.Add(element, firstPart);
         }
         catch (Exception exception) when (page.IsDrawingFailure(exception))
         {
@@ -59,6 +64,12 @@ internal sealed class ElementEmitter
             }
             else if (!slot.IsContributor)
             {
+                using var artifact = EmissionScope.Open(element.Builder);
+                if (element.Structure == ElementStructure.Blocks && slot.Decorates?.Invoke(element) == true)
+                {
+                    element.Builder.BeginArtifact(ArtifactKind.Layout);
+                }
+
                 Run(slot.Part, element);
             }
             else if (!TryRunContributor(slot, element))
@@ -101,7 +112,7 @@ internal sealed class ElementEmitter
         Slot line = new("line", _components.Line);
         return kind switch
         {
-            ShapeKind.AutoShape or ShapeKind.TextBox => [fill, line, new("text", _components.Text, HasText)],
+            ShapeKind.AutoShape or ShapeKind.TextBox => [fill with { Decorates = HasFill }, line with { Decorates = HasLine }, new("text", _components.Text, HasText)],
             ShapeKind.Connector => [line],
             ShapeKind.Picture => [fill, new("picture", _components.Picture), line],
             ShapeKind.Audio or ShapeKind.Video or ShapeKind.CameraFeed => [fill, new("media", _components.Media), line],
@@ -132,6 +143,16 @@ internal sealed class ElementEmitter
         return _components.Frames is { } frames ? new Slot(name, frames) : new Slot(name, builtIn, IsContributor: isContributor);
     }
 
+    private static bool HasFill(ElementContext element)
+    {
+        return element.Format.Fill.Value is not NoFill;
+    }
+
+    private static bool HasLine(ElementContext element)
+    {
+        return element.Format.Line.IsVisible;
+    }
+
     private static bool HasText(ElementContext element)
     {
         return element.TextBody is { } body && PlaceholderFilter.HasContent(body);
@@ -139,6 +160,9 @@ internal sealed class ElementEmitter
 
     private sealed record Slot(string Name, IElementPart? Part, Func<ElementContext, bool>? Needed = null, bool IsContributor = false)
     {
+        /// <summary>Gets what tells whether the part draws something around the text of a shape, which is no part of the structure when the paragraphs are.</summary>
+        internal Func<ElementContext, bool>? Decorates { get; init; }
+
         internal bool IsNeededBy(ElementContext element)
         {
             return Needed?.Invoke(element) ?? true;

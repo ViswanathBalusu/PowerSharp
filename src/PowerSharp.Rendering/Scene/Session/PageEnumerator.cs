@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -11,16 +13,9 @@ internal static class PageEnumerator
 {
     /// <summary>Lists the pages in the order of the selection.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The selection names a slide that does not exist.</exception>
-    /// <exception cref="NotSupportedException">The page layout has no pages yet.</exception>
-    internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, PageSelection selection)
+    internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, SessionCaches caches, PageSelection selection)
     {
         PageLayoutOptions layout = snapshot.Options.PageLayout;
-        if (layout is NotesPageLayout)
-        {
-            // T24.09.01 adds notes pages.
-            throw new NotSupportedException("Notes pages cannot be listed yet.");
-        }
-
         SlideCollection slides = snapshot.Presentation.Slides;
         bool withHidden = snapshot.Options.IncludeHiddenSlides || selection.IncludeHidden;
         var pages = new List<PageRef>();
@@ -29,12 +24,34 @@ internal static class PageEnumerator
             Slide slide = slides[index];
             if (withHidden || !slide.Hidden)
             {
-                pages.Add(new PageRef(ScenePageKind.Slide, index, ElementRef.Of(slide)));
+                Add(slide, index);
             }
         }
 
         return layout is HandoutPageLayout handout
             ? HandoutPageBuilder.GetPages(snapshot.Presentation, handout, pages.Count)
             : pages.AsReadOnly();
+
+        void Add(Slide slide, int index)
+        {
+            var source = ElementRef.Of(slide);
+            if (layout is not NotesPageLayout notes)
+            {
+                pages.Add(new PageRef(ScenePageKind.Slide, index, source));
+                return;
+            }
+
+            var first = new PageRef(ScenePageKind.NotesPage, index, source);
+            pages.Add(first);
+            if (notes is { Source: NotesPageSource.SlideWithNotes, Notes: NotesPlacement.BelowFull })
+            {
+                SizeF slideSize = PageGeometry.GetSize(snapshot, new PageRef(ScenePageKind.Slide, index, source));
+                int parts = NotesPagination.GetParts(snapshot, caches, slide, slideSize, CancellationToken.None).Count;
+                for (int part = 1; part < parts; part++)
+                {
+                    pages.Add(first with { SubPage = part });
+                }
+            }
+        }
     }
 }

@@ -22,11 +22,57 @@ internal static class StructureContext
     }
 
     /// <summary>
-    /// Tells whether a shape belongs to the layout or master of the page. It is drawn inside an artifact, which holds no structure
-    /// elements (FR-SCN-405).
+    /// Tells whether a shape is a part of no structure element of its own: it belongs to the layout or master of the page, which is drawn inside an artifact
+    /// (FR-SCN-405), it is an artifact or a part of one, or a group around it is one figure (FR-SCN-407).
     /// </summary>
     internal static bool IsInherited(Shape shape, PageBuildState page)
     {
-        return shape.FindAncestor<SlideBase>() is { } owner && !ReferenceEquals(owner, page.Request.Source);
+        return IsInArtifact(shape, page) || IsInFigure(shape) || FigureTagger.GetArtifact(shape) is not null;
     }
+
+    /// <summary>Tells whether an artifact is open around a shape: that of the layout or master, or that of a decorative group.</summary>
+    internal static bool IsInArtifact(Shape shape, PageBuildState page)
+    {
+        if (shape.FindAncestor<SlideBase>() is { } owner && !ReferenceEquals(owner, page.Request.Source))
+        {
+            return true;
+        }
+
+        for (GroupShape? group = shape.FindAncestor<GroupShape>(); group is not null; group = group.FindAncestor<GroupShape>())
+        {
+            if (group.IsDecorative && !IsInFigure(group))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Tells whether a group around a shape is a figure.</summary>
+    internal static bool IsInFigure(Shape shape)
+    {
+        for (GroupShape? group = shape.FindAncestor<GroupShape>(); group is not null; group = group.FindAncestor<GroupShape>())
+        {
+            if (!group.IsDecorative && FigureTagger.HasDescription(group))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+/// <summary>What the parts of an element do for the structure of the page.</summary>
+internal enum ElementStructure
+{
+    /// <summary>Nothing: the page has no structure, or the element is an artifact.</summary>
+    None,
+
+    /// <summary>One structure element holds everything that is drawn.</summary>
+    Whole,
+
+    /// <summary>The paragraphs or the cells open elements of their own; everything else is an artifact.</summary>
+    Blocks,
 }

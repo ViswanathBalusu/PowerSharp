@@ -20,6 +20,7 @@ internal sealed record SceneComponents
     internal static SceneComponents Default { get; } = new()
     {
         Structure = StructureTagger.Instance,
+        Links = new ShapeLinkPart(),
         PageStructure = StructureTagger.Instance,
         Background = new BackgroundEmitter(),
         BackgroundEffects = new BackgroundEffects(),
@@ -35,6 +36,9 @@ internal sealed record SceneComponents
         Table = new TableSceneBuilder(),
         OleObject = new OlePreviewEmitter(),
         Media = new MediaPosterEmitter(),
+        Comments = new CommentsAreaEmitter(),
+        CommentMarkers = new CommentMarkerEmitter(),
+        Overlay = new OverlayStage(),
     };
 
     // Pages. Without a background emitter pages are white.
@@ -52,6 +56,11 @@ internal sealed record SceneComponents
     internal IPictureFillEmitter? PictureFill { get; init; }
 
     internal IGroupTransformSource Transforms { get; init; } = SlideSpaceTransforms.Instance;
+
+    /// <summary>Gets what draws the comments next to the slide, after its content.</summary>
+    internal IPageStage? Comments { get; init; }
+
+    internal IPageStage? CommentMarkers { get; init; }
 
     internal IPageStage? Overlay { get; init; }
 

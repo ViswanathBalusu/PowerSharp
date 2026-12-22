@@ -83,7 +83,7 @@ public sealed class LinkTargetMapperTests
             Overlay = new TestStage(page =>
             {
                 Presentation presentation = environment!.Presentation;
-                IReadOnlyList<PageRef> pages = PageEnumerator.GetPages(page.Snapshot, PageSelection.AllSlides);
+                IReadOnlyList<PageRef> pages = PageEnumerator.GetPages(page.Snapshot, page.Request.Caches, PageSelection.AllSlides);
                 second = LinkTargetMapper.Resolve(Hyperlink.ToSlide(presentation.Slides[2]), pages, page, "slide:x");
                 hidden = LinkTargetMapper.Resolve(Hyperlink.ToSlide(presentation.Slides[1]), pages, page, "slide:x");
             }),

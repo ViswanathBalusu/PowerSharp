@@ -1,0 +1,15 @@
+Sect title="Title"
+  H1 lang="en-US" [Title]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Body]
+  P lang="en-US" [Box]
+  P lang="en-US" [Shape]
+  Table
+    Artifact Layout
+    TR
+      TH
+        P lang="en-US" [Cell]
+  Artifact Pagination [Foot]
+  Artifact Pagination [1]

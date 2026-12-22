@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using PowerSharp.Graphics;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Rendering;
 
@@ -8,10 +10,11 @@ namespace PowerSharp.Rendering;
 /// <remarks>The page is immutable and safe to use from several threads. It stays valid after its session is disposed (FR-SCN-005).</remarks>
 public sealed class ScenePage
 {
-    internal ScenePage(PageRef page, DisplayList displayList)
+    internal ScenePage(PageRef page, DisplayList displayList, SceneMetrics metrics)
     {
         Page = page;
         DisplayList = displayList;
+        Metrics = metrics;
     }
 
     /// <summary>Gets the page that was asked for.</summary>
@@ -19,4 +22,10 @@ public sealed class ScenePage
 
     /// <summary>Gets the drawing commands of the page, in points.</summary>
     public DisplayList DisplayList { get; }
+
+    // The click regions of the page, which the display list does not carry yet.
+    internal IReadOnlyList<SceneLinkArea> Links { get; init; } = [];
+
+    /// <summary>Gets where the elements of the page are.</summary>
+    public SceneMetrics Metrics { get; }
 }

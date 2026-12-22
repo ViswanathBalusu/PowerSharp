@@ -26,7 +26,7 @@ internal static class PageGeometry
     }
 
     /// <summary>
-    /// Gets the size of a page in points. A size that is not positive is replaced and a side outside the range of the file format is clamped,
+    /// Gets the size in points of a page without its comments area, which is that of the slide on it. A size that is not positive is replaced and a side outside the range of the file format is clamped,
     /// which is reported once per session and size (PS2410).
     /// </summary>
     internal static SizeF GetSize(SessionSnapshot snapshot, PageRef page)
@@ -56,6 +56,19 @@ internal static class PageGeometry
         return isReplaced
             ? new SizeF(DefaultWidth, DefaultHeight)
             : new SizeF((float)new Length(usedWidth).ToPoints(), (float)new Length(usedHeight).ToPoints());
+    }
+
+    /// <summary>Gets the size of a page in points with its comments area, which makes it wider or higher (FR-SCN-300).</summary>
+    internal static SizeF GetPageSize(SessionSnapshot snapshot, PageRef page)
+    {
+        SizeF size = GetSize(snapshot, page);
+        if (CommentsAreaLayout.Find(snapshot, page) is not { } area)
+        {
+            return size;
+        }
+
+        RectangleF bounds = CommentsAreaLayout.GetBounds(size, area.Placement, area.Options);
+        return new SizeF(Math.Max(size.Width, bounds.Right), Math.Max(size.Height, bounds.Bottom));
     }
 
     /// <summary>Describes a page: its kind, index, slide number, language and source.</summary>

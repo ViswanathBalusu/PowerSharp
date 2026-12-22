@@ -1,0 +1,36 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 100 50]
+    path1 = M 0 137.3042 L 0 100 L 89.5522 55.2239 L 89.5522 103.18 L 167.164 77.2283 L 186.5671 70.7405 L 196.2686 67.4963 L 198.694 66.6853 C 199.5024 66.353 200.3108 66.1445 201.1194 66.623 L 205.9702 68.245 L 244.7761 81.221 L 400 133.1243 L 400 137.3042 L 200 74.6082 L 0 137.3042 Z
+    paint1 = Solid rgba(1 1 1 1)
+    FillPath path1 paint1 NonZero
+    path2 = M 0 200 L 0 162.6958 L 89.5522 145.9927 L 89.5522 193.9487 L 167.164 192.3267 L 186.5671 191.9214 L 196.2686 191.7185 C 199.5024 191.5627 202.7363 191.7183 205.9702 191.7654 L 244.7761 192.5764 L 400 195.8203 L 400 200 L 0 200 Z
+    FillPath path2 paint1 NonZero
+    PushTransform [41.4595 0 0 4.79 -96.5173 -294.7686]
+      face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+      run1 = GlyphRun {
+        face face1
+        em 24
+        origin (0 90.2043)
+        lang "en-US"
+        text "L"
+        glyph 47 12.576 (0 0) 0 1
+      }
+      DrawGlyphRun run1
+    PopTransform
+    PushTransform [41.4595 0 0 3.1516 -96.5173 -175.0652]
+      run2 = GlyphRun {
+        face face1
+        em 24
+        origin (0 119.0044)
+        lang "en-US"
+        text "L"
+        glyph 47 12.576 (0 0) 0 1
+      }
+      DrawGlyphRun run2
+    PopTransform
+  PopTransform
+EndElement

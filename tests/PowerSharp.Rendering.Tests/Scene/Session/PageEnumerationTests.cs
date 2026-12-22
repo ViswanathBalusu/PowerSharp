@@ -158,13 +158,4 @@ public sealed class PageEnumerationTests
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CommentsAreaOptions(Width: default(Length)));
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => new RenderOptions { PageLayout = null! });
     }
-
-    [TestMethod]
-    public void GetPages_Notes_AreNotSupportedYet()
-    {
-        using var scene = new TestSceneEnvironment(slides: 1);
-        using RenderSession session = scene.NewSession(new RenderOptions { PageLayout = new NotesPageLayout() });
-
-        _ = Assert.ThrowsExactly<NotSupportedException>(() => session.GetPages(PageSelection.AllSlides));
-    }
 }

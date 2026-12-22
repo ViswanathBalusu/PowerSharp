@@ -3,12 +3,15 @@ page Slide 1 "2" lang "en-US" ref "slide:257"
 size 960 540
 background rgba(1 1 1 1)
 BeginArtifact Layout
-  BeginElement "master:2147483648/shape:7"
-    path1 = M 0 0 L 100 50 Z
-    paint1 = Solid rgba(1 0 0 1)
-    FillPath path1 paint1 NonZero
-    stroke1 = width 1
-    paint2 = Solid rgba(1 1 1 1)
-    StrokePath path1 stroke1 paint2
-  EndElement
+  sub1 = {
+    BeginElement "master:2147483648/shape:7"
+      path1 = M 0 0 L 100 50 Z
+      paint1 = Solid rgba(1 0 0 1)
+      FillPath path1 paint1 NonZero
+      stroke1 = width 1
+      paint2 = Solid rgba(1 1 1 1)
+      StrokePath path1 stroke1 paint2
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
 EndArtifact

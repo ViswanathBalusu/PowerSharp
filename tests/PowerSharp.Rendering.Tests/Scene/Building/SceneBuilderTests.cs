@@ -44,7 +44,7 @@ public sealed class SceneBuilderTests
 
         string[] owners = ["master", "layout", "slide"];
         string[] parts = ["structure", "effects", "fill", "line", "text", "links"];
-        string[] expected = ["background", .. from owner in owners from part in parts select owner + " " + part, "overlay", "metrics"];
+        string[] expected = ["background", .. from owner in owners from part in parts select owner + " " + part, "metrics", "overlay"];
         Assert.AreEqual(string.Join('\n', expected), string.Join('\n', log));
         Assert.AreEqual(new ColorF(0, 0, 1, 1), page.DisplayList.Background);
         scene.Sink.AssertNone();

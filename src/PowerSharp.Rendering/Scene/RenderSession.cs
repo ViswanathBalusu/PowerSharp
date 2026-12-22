@@ -34,17 +34,21 @@ public sealed class RenderSession : IDisposable
     private readonly SessionFonts _fonts;
     private State? _state;
 
-    private RenderSession(SessionSnapshot snapshot, SessionFonts fonts, ISceneBuilder builder)
+    private RenderSession(SessionSnapshot snapshot, SessionFonts fonts, ISceneBuilder builder, SessionCaches caches)
     {
         _fonts = fonts;
         PresentationVersion = snapshot.Version;
         Options = snapshot.Options;
         _builder = builder;
-        _state = new State(snapshot, new SessionCaches());
+        Caches = caches;
+        _state = new State(snapshot, caches);
         _images = new MaterializationCache(
             new ImageMaterializer(new ImageMaterializerOptions { Blobs = snapshot.Presentation.Blobs, Diagnostics = snapshot.Options.Diagnostics }),
             SessionCaches.ImageBytes);
     }
+
+    /// <summary>Gets the caches, for their counters.</summary>
+    internal SessionCaches Caches { get; }
 
     /// <summary>Gets the version of the presentation that the session shows.</summary>
     public long PresentationVersion { get; }
@@ -76,27 +80,27 @@ public sealed class RenderSession : IDisposable
     }
 
     /// <summary>Creates a session with a font provider, which the caller keeps, and a builder.</summary>
-    internal static RenderSession Create(Presentation presentation, RenderOptions? options, IFontProvider? fonts, ISceneBuilder? builder = null)
+    internal static RenderSession Create(Presentation presentation, RenderOptions? options, IFontProvider? fonts, ISceneBuilder? builder = null, CacheSwitch caches = CacheSwitch.Enabled)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
         RenderOptions used = options ?? new RenderOptions();
         var sessionFonts = SessionFonts.Create(presentation, used, fonts);
         var snapshot = new SessionSnapshot(presentation, used, sessionFonts.Provider);
-        return new RenderSession(snapshot, sessionFonts, builder ?? SceneBuilder.Instance);
+        return new RenderSession(snapshot, sessionFonts, builder ?? SceneBuilder.Instance, new SessionCaches(caches));
     }
 
     /// <summary>Lists the pages of a selection for <see cref="RenderOptions.PageLayout"/>, to pass to <see cref="BuildPage"/>.</summary>
     /// <remarks>
     /// Hidden slides are left out unless <see cref="RenderOptions.IncludeHiddenSlides"/> or <see cref="PageSelection.IncludeHidden"/> is
-    /// <see langword="true"/>. Layouts and masters are never listed; address them with a <see cref="PageRef"/> of their kind.
+    /// <see langword="true"/>. With a <see cref="NotesPageLayout"/>, notes that need
+    /// more room follow on pages with a <see cref="PageRef.SubPage"/> above 0. Layouts and masters are never listed; address them with a <see cref="PageRef"/> of their kind.
     /// </remarks>
     /// <param name="selection">The slides.</param>
     /// <returns>The pages in the order of the selection; empty when every selected slide is hidden.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="selection"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="selection"/> names a slide that does not exist.</exception>
     /// <exception cref="InvalidOperationException">The presentation changed after the session was created.</exception>
-    /// <exception cref="NotSupportedException">The page layout is <see cref="NotesPageLayout"/> or <see cref="HandoutPageLayout"/>, which are not supported yet.</exception>
     /// <exception cref="ObjectDisposedException">The session or the presentation was disposed.</exception>
     public IReadOnlyList<PageRef> GetPages(PageSelection selection)
     {
@@ -104,7 +108,7 @@ public sealed class RenderSession : IDisposable
         State? state = Volatile.Read(ref _state);
         ObjectDisposedException.ThrowIf(state is null, this);
         state.Snapshot.ThrowIfStale();
-        IReadOnlyList<PageRef> pages = PageEnumerator.GetPages(state.Snapshot, selection);
+        IReadOnlyList<PageRef> pages = PageEnumerator.GetPages(state.Snapshot, state.Caches, selection);
         state.Snapshot.ThrowIfStale();
         return pages;
     }
@@ -115,6 +119,7 @@ public sealed class RenderSession : IDisposable
     /// <returns>The page.</returns>
     /// <exception cref="ArgumentException"><paramref name="page"/> names no page of the presentation, or one of a kind that cannot be built.</exception>
     /// <exception cref="InvalidOperationException">The presentation changed after the session was created; the message names both versions.</exception>
+    /// <exception cref="NotSupportedException"><paramref name="page"/> is a notes page, which cannot be drawn yet.</exception>
     /// <exception cref="ObjectDisposedException">The session or the presentation was disposed.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.DiagnosticAbortedException">The sink of <see cref="RenderOptions.Diagnostics"/> asked to stop.</exception>
@@ -165,6 +170,12 @@ public sealed class RenderSession : IDisposable
         if (page.Source is null)
         {
             throw new ArgumentException("The page has no source.", nameof(page));
+        }
+
+        if (page.Kind is ScenePageKind.NotesPage)
+        {
+            // T24.09.02 and T24.09.04 draw them.
+            throw new NotSupportedException("Notes pages cannot be drawn yet.");
         }
 
         if (page.Index < 0 || page.SubPage != 0)

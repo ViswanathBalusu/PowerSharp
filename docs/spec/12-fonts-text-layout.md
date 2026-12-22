@@ -553,8 +553,8 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 |---|---|---|---|---|
 | FR-LYT-280 | The 41 text-warp presets MUST be evaluated from the team's copy of `presetTextWarpDefinitions.xml` with their adjustments through the guide engine of [09]. | P0 | M2 | U |
 | FR-LYT-281 | Warped text MUST be laid out unwarped, then mapped through the preset's envelope (section 6.14) as outlines. | P0 | M2 | V |
-| FR-LYT-282 | Warps with one path MUST bend text along the path, warps with two paths MUST map the line block between them, and warps with more paths MUST distribute lines over the bands in order. | P0 | M2 | V |
-| FR-LYT-283 | `textNoShape` MUST lay out normally, and warped text MUST stretch to fill the envelope as PowerPoint does (section 6.14). | P0 | M2 | V |
+| FR-LYT-282 | Warps with one path MUST bend text along the path, warps with two paths MUST map the line block between them, and warps with four or six paths MUST distribute lines over the pairs of paths in order (section 6.14). | P0 | M2 | V |
+| FR-LYT-283 | `textNoShape` MUST lay out normally, and text between paths MUST stretch to fill the envelope as PowerPoint does; text along one path keeps its size unless it is longer than the path (section 6.14). | P0 | M2 | V |
 
 ### 4.11 Decorations and synthetic styles
 
@@ -1022,15 +1022,16 @@ An unrotated shape keeps the edge named by the anchor (top, bottom, or the centr
 
 ### 6.14 Text warp
 
-1. Lay out the text unwarped in the text area without clipping and take B, the union of the line boxes.
+The steps are measured in PowerPoint 16.0 build 20625 (T24.03.08). Insets, the anchor and the text direction have no effect on text between paths.
+
+1. Lay out the text unwarped in the text area without clipping and take the ink bounds: those of all painted outlines (glyphs, bullets, highlights, underlines) without their strokes.
 2. Evaluate the preset's paths for the text rectangle and the adjustments, flatten them (tolerance 0.05 pt) and parameterize each by normalized arc length *t* ∈ [0, 1] (calibration `WarpParameterization`).
-3. Flatten each glyph outline (tolerance 0.02 pt) and map every point (*x*, *y*) with *u* = (*x* − B.left) / B.width and *v* = (*y* − B.top) / B.height:
-   - One path C: the point maps to C(*u*) + N(*u*) × (B.height × (*v*₀ − *v*)), where N is the path normal and *v*₀ the normalized baseline of the first line, so the first baseline follows the path.
-   - Two paths P (top) and Q (bottom): P(*u*) + *v* × (Q(*u*) − P(*u*)).
-   - *n* > 2 paths: line *k* maps into the band between paths min(*k*, *n* − 2) and min(*k*, *n* − 2) + 1, with *v* normalized within the lines assigned to that band.
+3. Map the outlines:
+   - Two, four or six paths are pairs P (top) and Q (bottom). The lines are dealt to the pairs in order, the first pairs getting one more when they do not divide evenly. A point maps to P(*u*) + *v* × (Q(*u*) − P(*u*)), with *u* and *v* counted in the ink bounds of the lines of its pair. All pairs share the vertical scale of the highest block, and lower blocks are centred; they also share one horizontal scale, the smallest quotient of the mean path length and the ink width of a pair, and each block is aligned like its first paragraph.
+   - One or three paths: the text follows the path and keeps its size, unless it is longer than the path and shrinks. The path runs through the box of the line at 0.65 of its height from the top (0.648 to 0.652 in eight fonts). The last line stands on the path of `textArchUp`, `textCircle` and the upper path of `textButton`, the first line on that of `textArchDown` and its lower path, and the centre of the block on the middle path when it has two lines or more. A glyph is not bent: it is turned about the middle of its advance. Underlines and highlights are bent, and go on straight before the middle of the first glyph and after that of the last.
 4. Emit the mapped outlines as filled paths with the source text attached for `ActualText` (RR-LYT-005).
 
-Because B maps onto the whole envelope, warped text stretches to fill the shape, as in PowerPoint.
+Because the ink bounds map onto the whole envelope, text between paths stretches to fill the shape, as in PowerPoint; that includes `textPlain`.
 
 ### 6.15 Decorations
 

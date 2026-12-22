@@ -289,7 +289,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.07 — Run and paragraph effect layers
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.03.02, T24.04.01
 - Spec: FR-SCN-143
@@ -299,7 +299,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.08 — WordArt warps and invisible text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T24.03.03, S09.03
 - Spec: FR-SCN-144, FR-SCN-145, SR-SCN-015, RR-SCN-005
@@ -657,7 +657,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.08.02 — Shared master and layout sub-lists
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.08.01
 - Spec: FR-SCN-260, RR-SCN-008, NFR-SCN-004
@@ -667,7 +667,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.08.03 — Per-session text, geometry and image caches
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.08.01, T24.02.02, T24.03.02, T24.05.02
 - Spec: FR-SCN-262
@@ -677,7 +677,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.08.04 — Cached versus uncached equality
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.08.02, T24.08.03
 - Spec: FR-SCN-264
@@ -700,7 +700,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.09.01 — Notes page enumeration and continuation pages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.01.02, T24.03.02
 - Spec: FR-SCN-003, FR-SCN-284, FR-SCN-285
@@ -783,7 +783,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.10.03 — Comment markers on slides
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.10.01
 - Spec: FR-SCN-304
@@ -1054,7 +1054,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.03 — Slide thumbnails
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SCN-384
@@ -1064,7 +1064,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.04 — PPTX thumbnail service
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.14.03
 - Spec: FR-SCN-385, SR-SCN-017
@@ -1140,7 +1140,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.04 — Heading, paragraph, list, table and formula roles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.15.03, T24.03.05
 - Spec: FR-SCN-404, FR-SCN-406
@@ -1150,7 +1150,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.05 — Figures, alt text, artifacts and decorative content
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.15.03
 - Spec: FR-SCN-404, FR-SCN-405, FR-SCN-407, SR-SCN-009
@@ -1206,12 +1206,12 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.16.01 — Element metrics with geometry and visual bounds
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.04.03, T24.02.08
 - Spec: FR-SCN-450
 - Files: src/PowerSharp.Rendering/Scene/SceneMetrics.cs, src/PowerSharp.Rendering/Scene/Metrics/MetricsCollector.cs, src/PowerSharp.Rendering/Scene/Metrics/VisualBounds.cs
-- Done when: `SceneMetrics`, `ElementMetrics`, `TextMetrics` and `ElementKind` exist; every drawn element is listed in z-order with its ref, kind, z-index, geometry bounds (bounds of the transformed outline), visual bounds (geometry bounds expanded by half the line width, times the miter limit capped at 10 for miter joins, united with arrowhead bounds and effect extents per §6.18) and its transformed outline, in page points; `Find(ref)` is a dictionary lookup; skipped elements are absent; contributor sub-element metrics are included.
+- Done when: `SceneMetrics`, `ElementMetrics` and `ElementKind` exist (`TextMetrics` comes with T24.16.02, which fills it); every drawn element is listed in z-order with its ref, kind, z-index, geometry bounds (bounds of the transformed outline), visual bounds (geometry bounds expanded by half the line width, times the miter limit capped at 10 for miter joins, united with arrowhead bounds and effect extents per §6.18) and its transformed outline, in page points; `Find(ref)` is a dictionary lookup; skipped elements are absent; contributor sub-element metrics are included.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Metrics/ElementMetricsTests.cs (analytic geometry bounds of a rotated rectangle; visual bounds of an 8 pt miter-joined line; arrowhead and shadow extents; group children listed after their group; `Find` on a missing ref returns null).
 
 #### T24.16.02 — Text metrics
@@ -1270,7 +1270,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.17.01 — Overlay invocation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-SCN-432, FR-SCN-512

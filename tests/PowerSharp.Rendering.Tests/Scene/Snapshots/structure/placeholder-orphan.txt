@@ -1,0 +1,48 @@
+Sect title="Kept title"
+  H1 lang="en-US" [Kepttitle]
+  Artifact Pagination [Footer]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Orphanedcontent]
+Sect title="Orphaned title"
+  H1 lang="en-US" [Orphanedtitle]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Orphanedcontent]
+Sect title="Layout placeholder deleted"
+  H1 lang="en-US" [Layoutplaceholderdeleted]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Fromthedeletedplaceholder]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Fromthekeptplaceholder]
+Sect title="Footer placeholder replaced"
+  H1 lang="en-US" [Footerplaceholderreplaced]
+  Artifact Pagination [Footer]
+  Artifact Pagination [Fixeddate]
+  Artifact Pagination [4]
+Sect title="Layout title deleted"
+  H1 lang="en-US" [Layouttitledeleted]
+Sect title="Comparison title"
+  H1 lang="en-US" [Comparisontitle]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Leftheading]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Leftcontent]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Rightheading]
+  L
+    LI
+      Lbl [•]
+      LBody lang="en-US" [Rightcontent]

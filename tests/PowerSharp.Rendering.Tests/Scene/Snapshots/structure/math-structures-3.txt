@@ -1,0 +1,107 @@
+Sect title="Slide 1"
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{i}+1" [∑i=1ni+1]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{i}w" [∑i=1niw]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{i}=w" [∑i=1ni=w]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{\sum_{i=1}^{n}{i}}" [∑i=1n∑i=1ni]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{i}\sum_{i=1}^{n}{j}" [∑i=1ni∑i=1nj]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{\frac{a}{b}}+1" [∑i=1nab+1]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{\frac{a}{b}}w" [∑i=1nabw]
+  P lang="en-US"
+    Formula alt="a\sum_{i=1}^{n}{i}" [a∑i=1ni]
+  P lang="en-US"
+    Formula alt="a+\sum_{i=1}^{n}{i}" [a+∑i=1ni]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{\left(x\right)}w" [∑i=1nxw]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{x^{2}}w" [∑i=1nx2w]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{x+y}w" [∑i=1nx+yw]
+Sect title="Slide 2"
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{\sqrt{x}}" [∑i=1nx]
+  P lang="en-US"
+    Formula alt="\sum_{i=1}^{n}{−x}" [∑i=1n−x]
+  P lang="en-US"
+    Formula alt="\int_{0}^{1}{xdx}+1" [∫01xdx+1]
+  P lang="en-US"
+    Formula alt="\int_{0}^{1}{\frac{a}{b}}dx" [∫01abdx]
+  P lang="en-US"
+    Formula alt="\int_{0}^{1}{\left(x\right)}" [∫01x]
+  P lang="en-US"
+    Formula alt="\int_{0}^{1}{\sqrt{x}}" [∫01x]
+  P lang="en-US"
+    Formula alt="\int_{0}^{1}{x^{2}}" [∫01x2]
+  P lang="en-US"
+    Formula alt="\int_{0}^{1}{\operatorname{\mathrm{sin}}{x}}" [∫01sinx]
+  P lang="en-US" [t]
+    Formula alt="a\int_{0}^{1}{xdx}w" [a∫01xdxw]
+  P lang="en-US"
+    Formula alt="\operatorname{\mathrm{sin}}{x}+1" [sinx+1]
+  P lang="en-US"
+    Formula alt="\operatorname{\mathrm{sin}}{x}w" [sinxw]
+  P lang="en-US"
+    Formula alt="a\operatorname{\mathrm{sin}}{x}" [asinx]
+Sect title="Slide 3"
+  P lang="en-US"
+    Formula alt="\operatorname{\mathrm{sin}}{x}\operatorname{\mathrm{cos}}{x}" [sinxcosx]
+  P lang="en-US"
+    Formula alt="\operatorname{\mathrm{sin}}{\frac{a}{b}}" [sinab]
+  P lang="en-US"
+    Formula alt="\operatorname{\mathrm{sin}}{\frac{a}{b}}w" [sinabw]
+  P lang="en-US"
+    Formula alt="\operatorname{\mathrm{sin}}{\sqrt{x}}" [sinx]
+  P lang="en-US"
+    Formula alt="\operatorname{\mathrm{log}_{2}}{x}" [log2x]
+  P lang="en-US"
+    Formula alt="\left(x\right)\left(y\right)" [xy]
+  P lang="en-US"
+    Formula alt="\left(x\right)a" [xa]
+  P lang="en-US"
+    Formula alt="a\left(x\right)" [ax]
+  P lang="en-US"
+    Formula alt="\left(x\right)\frac{a}{b}" [xab]
+  P lang="en-US"
+    Formula alt="\frac{a}{b}\left(x\right)" [abx]
+  P lang="en-US"
+    Formula alt="\frac{a}{b}\frac{a}{b}" [abab]
+  P lang="en-US"
+    Formula alt="a=\frac{a}{b}=b" [a=ab=b]
+Sect title="Slide 4"
+  P lang="en-US"
+    Formula alt="a\sqrt{x}b" [axb]
+  P lang="en-US"
+    Formula alt="a\begin{matrix}a&b\\c&d\end{matrix}b" [aacbdb]
+  P lang="en-US"
+    Formula alt="A=\left(\begin{matrix}a&b\\c&d\end{matrix}\right)" [A=acbd]
+  P lang="en-US"
+    Formula alt="a\left|x\right|b" [axb]
+  P lang="en-US"
+    Formula alt="\left\{x\right\}" [x]
+  P lang="en-US"
+    Formula alt="\left\{x^{2}\right\}" [x2]
+  P lang="en-US"
+    Formula alt="\left\{x_{i}\right\}" [xi]
+  P lang="en-US"
+    Formula alt="\left\{\hat{x}\right\}" [xˆ]
+  P lang="en-US"
+    Formula alt="\left\{\sfrac{a}{b}\right\}" [a⁄b]
+  P lang="en-US"
+    Formula alt="\left\{{x^{2}}_{i}\right\}" [x2i]
+  P lang="en-US"
+    Formula alt="\left\{\frac{\frac{a}{b}}{c}\right\}" [abc]
+  P lang="en-US"
+    Formula alt="\left\{{a}/{b}\right." [a/b]
+Sect title="Slide 5"
+  P lang="en-US"
+    Formula alt="\left(\sqrt{x}\right)" [x]
+  P lang="en-US"
+    Formula alt="\left(\sqrt{\frac{a}{b}}\right)" [ab]
+  P lang="en-US"
+    Formula alt="\left[\begin{matrix}a\\b\\c\end{matrix}\right]" [abc]

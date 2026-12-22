@@ -13,12 +13,29 @@ internal sealed class SceneBudget
 {
     private readonly PageBuildState _page;
     private readonly SceneLimits _limits;
-    private int _shapes;
 
     internal SceneBudget(PageBuildState page, SceneLimits limits)
     {
         _page = page;
         _limits = limits;
+    }
+
+    /// <summary>Gets the number of shapes that were counted.</summary>
+    internal int Shapes { get; private set; }
+
+    /// <summary>Gets whether something was left out.</summary>
+    internal bool IsFull { get; private set; }
+
+    /// <summary>Counts shapes that are drawn together; <see langword="false"/> means that not all of them fit and none was counted.</summary>
+    internal bool TryTakeShapes(int count)
+    {
+        if (_page.Builder.IsCommandBudgetSpent || count > _limits.MaxShapesPerPage - Shapes)
+        {
+            return false;
+        }
+
+        Shapes += count;
+        return true;
     }
 
     /// <summary>Counts one shape. <see langword="false"/> means that it and everything after it is left out.</summary>
@@ -29,13 +46,13 @@ internal sealed class SceneBudget
             return false;
         }
 
-        if (_shapes >= _limits.MaxShapesPerPage)
+        if (Shapes >= _limits.MaxShapesPerPage)
         {
             Report("shapes");
             return false;
         }
 
-        _shapes++;
+        Shapes++;
         return true;
     }
 
@@ -65,6 +82,7 @@ internal sealed class SceneBudget
 
     private void Report(string limit)
     {
+        IsFull = true;
         _page.ReportOnce(DiagnosticDescriptors.SceneLimitReached, limit);
     }
 }

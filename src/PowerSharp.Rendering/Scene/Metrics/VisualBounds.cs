@@ -1,0 +1,143 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using PowerSharp.Formatting;
+using PowerSharp.Graphics.Effects;
+using PowerSharp.Graphics.Paths;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Tables;
+using PowerSharp.Pictures;
+using PowerSharp.Shapes;
+using PowerSharp.Tables;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>The bounds of an element on its page (FR-SCN-450, spec 24 section 6.18).</summary>
+/// <param name="Geometry">The bounds of the outline.</param>
+/// <param name="Visual">The bounds with the line, the arrowheads and the effects.</param>
+/// <param name="Outline">The outline on the page, when it is not the rectangle of <paramref name="Geometry"/>.</param>
+internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path? Outline)
+{
+    /// <summary>The line of a sharp corner counts as reaching no farther than this many halves of its width.</summary>
+    private const float MaxMiterLimit = 10;
+
+    /// <summary>Measures an element. A group reaches as far as its children.</summary>
+    internal static VisualBounds Of(ElementContext element)
+    {
+        return element.Shape switch
+        {
+            GroupShape group => OfGroup(element, group),
+            Table { Rows.Count: > 0, Columns.Count: > 0 } => OfTable(element),
+            _ => OfShape(element),
+        };
+    }
+
+    /// <summary>Gets the rectangle around two; unlike <see cref="RectangleF.Union(RectangleF, RectangleF)"/> it keeps those without a width or height, as of a level line.</summary>
+    internal static RectangleF Unite(RectangleF a, RectangleF b)
+    {
+        return RectangleF.FromEdges(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.Right, b.Right), Math.Max(a.Bottom, b.Bottom));
+    }
+
+    private static VisualBounds OfShape(ElementContext element)
+    {
+        Path outline = PathTransform.Transform(element.Outline.Whole, element.Transform);
+        RectangleF geometry = outline.IsEmpty ? GetBox(element) : outline.Bounds;
+        RectangleF visual = geometry;
+        float outset = 0;
+        if (element.Shape is AutoShape or Connector or PictureFrame && element.Format.Line.IsVisible && element.Outline.Paths.Any(static path => path.IsStroked && !path.Path.IsEmpty))
+        {
+            StrokeStyle style = StrokeStyleMapper.Map(element.Line);
+            float half = style.Width / 2;
+
+            // The line of a picture lies outside of it, an inset one inside.
+            float center = element.Shape is PictureFrame ? half : 0;
+            float reach = element.Shape is not PictureFrame && element.Line.Alignment == PenAlignment.Inset ? 0 : half;
+            outset = center + reach;
+            float around = center + (reach * (style.Join == StrokeJoin.Miter ? Math.Min(style.MiterLimit, MaxMiterLimit) : 1));
+            visual = geometry.Inflate(around, around);
+            visual = GetArrowheads(element, style).Aggregate(visual, Unite);
+        }
+
+        EffectProperties effects = element.Shape is GraphicFrame ? EffectList.Empty : element.Format.Effects.Value;
+        return new VisualBounds(geometry, AddEffects(element, effects, visual, new EffectPlacement(element.Transform, element.Size, outset)), outline.IsEmpty ? null : outline);
+    }
+
+    private static VisualBounds OfGroup(ElementContext element, GroupShape group)
+    {
+        RectangleF box = GetBox(element);
+        RectangleF visual = box;
+        foreach (Shape child in group.Shapes)
+        {
+            if (element.Page.Components.Filter?.IsDrawn(child, element.Page) != false)
+            {
+                visual = Unite(visual, new ElementContext(element.Page, child).Bounds.Visual);
+            }
+        }
+
+        return new VisualBounds(box, AddEffects(element, EffectScope.OfGroup(element.Format.Effects.Value), visual, new EffectPlacement(element.Transform, element.Size, 0)), null);
+    }
+
+    /// <summary>A table has the size of its rows and columns, whatever its frame says.</summary>
+    private static VisualBounds OfTable(ElementContext element)
+    {
+        TableScene scene = element.Table;
+        SizeF size = TableScene.ToSize(scene.Content.Layout.Size.Width, scene.Content.Layout.Size.Height);
+        var box = new RectangleF(scene.ToPage.M31, scene.ToPage.M32, size.Width, size.Height);
+        float outset = TableSceneBuilder.GetOutset(BorderPainter.GetLines(scene));
+        EffectProperties effects = scene.Table.GetEffectiveTableFormat().Effects.Value;
+        return new VisualBounds(box, AddEffects(element, effects, box.Inflate(outset, outset), new EffectPlacement(scene.ToPage, size, outset)), null);
+    }
+
+    private static RectangleF AddEffects(ElementContext element, EffectProperties effects, RectangleF content, in EffectPlacement placement)
+    {
+        // What a fill overlay or a graph of effects draws stays inside the content.
+        return effects is EffectList { IsEmpty: false } list
+            ? EffectBounds.Compute(content, EffectStackMapper.Map(list, element.Page.Colors.Theme, placement, static _ => null))
+            : content;
+    }
+
+    private static List<RectangleF> GetArrowheads(ElementContext element, StrokeStyle style)
+    {
+        var bounds = new List<RectangleF>();
+        ArrowheadShape? head = ArrowheadShape.Of(element.Line.Head, style);
+        ArrowheadShape? tail = ArrowheadShape.Of(element.Line.Tail, style);
+        if (head is null && tail is null)
+        {
+            return bounds;
+        }
+
+        // As the line is drawn: the head is on the first open path and the tail on the last one.
+        List<Path> paths = [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(static path => path.Path).Where(static path => !LineEndShortening.HasClosedSubpath(path))];
+        for (int i = 0; i < paths.Count; i++)
+        {
+            var heads = new List<ArrowheadPlacement>();
+            var tails = new List<ArrowheadPlacement>();
+            _ = LineEndShortening.Shorten(paths[i], i == 0 ? head : null, i == paths.Count - 1 ? tail : null, heads, tails);
+            Add(head, heads);
+            Add(tail, tails);
+        }
+
+        return bounds;
+
+        void Add(ArrowheadShape? shape, List<ArrowheadPlacement> places)
+        {
+            foreach (ArrowheadPlacement place in places)
+            {
+                RectangleF box = PathTransform.Transform(ArrowheadEmitter.GetPath(shape!.Value, place), element.Transform).Bounds;
+
+                // The open arrow is a line.
+                float around = shape.Value.Type == LineEndType.Arrow ? shape.Value.LineWidth / 2 : 0;
+                bounds.Add(box.Inflate(around, around));
+            }
+        }
+    }
+
+    /// <summary>Gets the rectangle around the turned box of an element.</summary>
+    private static RectangleF GetBox(ElementContext element)
+    {
+        return PathTransform.Transform(TableScene.GetRectangle(element.Size), element.Transform).Bounds;
+    }
+}

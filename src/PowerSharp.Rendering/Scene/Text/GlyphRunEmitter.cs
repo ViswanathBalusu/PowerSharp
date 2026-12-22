@@ -6,6 +6,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Rendering.Text;
+using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Scene;
@@ -34,17 +35,39 @@ internal static class GlyphRunEmitter
         if (run.IsUpright)
         {
             using BuilderScope upright = builder.Transform(VerticalTextEmitter.UprightToFrame);
-            Draw(builder, VerticalTextEmitter.Create(run), source, line.ToUpright());
+            Draw(builder, VerticalTextEmitter.Create(run), run.Coordinates, source, line.ToUpright());
             return;
         }
 
-        Draw(builder, run.Run, source, line);
+        Draw(builder, run.Run, run.Coordinates, source, line);
     }
 
-    private static void Draw(DisplayListBuilder builder, GlyphRun run, in TextPaintSource source, in TextLineFrame line)
+    private static void Draw(DisplayListBuilder builder, GlyphRun run, in VariationCoordinates coordinates, in TextPaintSource source, in TextLineFrame line)
+    {
+        Fill fill = RunPaintMapper.GetFill(source);
+        bool hasOutline = source.Run.Outline is { Fill: not (null or NoFill) };
+        if (ColorGlyphSceneBuilder.Split(run, coordinates, fill, hasOutline, line) is not { } segments)
+        {
+            DrawText(builder, run, fill, source, line);
+            return;
+        }
+
+        foreach (ColorGlyphSegment segment in segments)
+        {
+            if (segment.Glyphs is null)
+            {
+                DrawText(builder, segment.Run, fill, source, line);
+            }
+            else
+            {
+                ColorGlyphSceneBuilder.Draw(segment, coordinates, RunPaintMapper.Add(fill, line), line);
+            }
+        }
+    }
+
+    private static void DrawText(DisplayListBuilder builder, GlyphRun run, Fill fill, in TextPaintSource source, in TextLineFrame line)
     {
         GlyphRunId glyphs = builder.AddGlyphRun(run);
-        Fill fill = RunPaintMapper.GetFill(source);
         PaintId? paint = fill is PictureFill picture && TryFill(builder, glyphs, picture, line) ? null : RunPaintMapper.Add(fill, line);
         if (RunPaintMapper.AddOutline(source.Run.Outline, line) is not { } outline)
         {

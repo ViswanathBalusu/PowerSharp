@@ -73,6 +73,17 @@ public sealed record RenderOptions
         init => field = PageLayoutChecks.NotNull(value, nameof(Fonts));
     } = FontOptions.Default;
 
+    /// <summary>
+    /// Gets when emoji and other glyphs with colors of their own are drawn in these colors instead of the fill of the text (FR-LYT-338).
+    /// The default is <see cref="ColorGlyphMode.PowerPoint"/>.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not defined.</exception>
+    public ColorGlyphMode ColorGlyphs
+    {
+        get;
+        init => field = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(ColorGlyphs), value, "The mode is not defined.");
+    }
+
     /// <summary>Gets a value that tells whether text is shaped without ligatures. The default is <see langword="false"/>.</summary>
     public bool DisableLigatures { get; init; }
 
@@ -95,6 +106,9 @@ public sealed record RenderOptions
         get;
         init => field = PageLayoutChecks.NotNull(value, nameof(Time));
     } = TimeProvider.System;
+
+    /// <summary>Gets what draws over every page (FR-SCN-432), or <see langword="null"/> (the default) for nothing.</summary>
+    public ISceneOverlay? Overlay { get; init; }
 
     /// <summary>Gets whether pages carry a logical structure. The default is <see cref="StructureMode.None"/>.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value set is not a member of the enumeration.</exception>
@@ -122,6 +136,28 @@ public sealed record RenderOptions
             if (value is not (ReadingOrderMode.Document or ReadingOrderMode.TitleFirst or ReadingOrderMode.Visual))
             {
                 throw new ArgumentOutOfRangeException(nameof(ReadingOrder), value, "The reading order is not defined.");
+            }
+
+            field = value;
+        }
+    }
+
+    // The SVG export with DeleteCroppedAreas: a cropped vector picture is an image draw that names its crop, not a clipped sub-list (FR-SVG-054).
+    internal bool CroppedVectorsAsImages { get; init; }
+
+    /// <summary>
+    /// Gets how fine the element markers of the pages are (FR-SCN-501). Markers draw nothing; exports find the parts of a page with them. The default is
+    /// <see cref="ElementMarkerLevel.Shape"/>.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not a member of the enumeration.</exception>
+    public ElementMarkerLevel ElementMarkers
+    {
+        get;
+        init
+        {
+            if (value is not (ElementMarkerLevel.Shape or ElementMarkerLevel.Paragraph or ElementMarkerLevel.Run))
+            {
+                throw new ArgumentOutOfRangeException(nameof(ElementMarkers), value, "The level of element markers is not defined.");
             }
 
             field = value;

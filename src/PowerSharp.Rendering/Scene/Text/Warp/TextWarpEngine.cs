@@ -75,7 +75,7 @@ internal static class TextWarpEngine
         page.Texts.Add(new SceneText(element.Ref, body, layout, GetBoxTransform(layout.ContentBounds, box) * toPage, TextBodyEmitter.GetLinks(body, layout)));
         using BuilderScope scope = element.Builder.Transform(toPage);
         Emit(bent, new TextLineFrame(element, toPage, box) { Baseline = box.Bottom, KeepsEffectLengths = true });
-        InvisibleTextEmitter.Emit(element.Builder, bent);
+        InvisibleTextEmitter.Emit(element.Builder, bent, TextElementMarkers.Of(body, page.Options));
         return true;
     }
 

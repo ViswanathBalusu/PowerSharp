@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
@@ -30,7 +31,7 @@ internal sealed class ShapeTreeWalker
     /// <param name="shapes">The shapes, backmost first.</param>
     /// <param name="page">The state of the page.</param>
     /// <param name="skipPlaceholders">Whether placeholders are left out, as for the layout and master of a slide (FR-SCN-042).</param>
-    internal void Walk(ShapeCollection shapes, PageBuildState page, bool skipPlaceholders)
+    internal void Walk(IEnumerable<Shape> shapes, PageBuildState page, bool skipPlaceholders)
     {
         _ = WalkLevel(shapes, page, skipPlaceholders, depth: 0);
 
@@ -48,7 +49,7 @@ internal sealed class ShapeTreeWalker
     }
 
     // False means that the page is full.
-    private bool WalkLevel(ShapeCollection shapes, PageBuildState page, bool skipPlaceholders, int depth)
+    private bool WalkLevel(IEnumerable<Shape> shapes, PageBuildState page, bool skipPlaceholders, int depth)
     {
         foreach (Shape shape in shapes)
         {
@@ -83,7 +84,9 @@ internal sealed class ShapeTreeWalker
         {
             using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
             _components.Structure?.Open(element);
+            page.Elements.AddElement(element);
             OpenLayer(element, group);
+            _components.Links?.Emit(element);
             ReportZeroChildExtent(element, group);
             Matrix3x2 transform = _components.Transforms.GetGroupTransform(group);
             if (!transform.IsIdentity)

@@ -5,6 +5,7 @@ using System.Numerics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Scene.Warp;
 
@@ -12,7 +13,7 @@ namespace PowerSharp.Rendering.Scene.Warp;
 internal static class InvisibleTextEmitter
 {
     /// <summary>Draws each run stretched to the box around its bent outline. The space of the outlines is current.</summary>
-    internal static void Emit(DisplayListBuilder builder, IReadOnlyList<Piece> pieces)
+    internal static void Emit(DisplayListBuilder builder, IReadOnlyList<Piece> pieces, TextElementMarkers? markers)
     {
         foreach (Piece piece in pieces)
         {
@@ -26,7 +27,17 @@ internal static class InvisibleTextEmitter
             float x = GetScale(from.Width, to.Width);
             float y = GetScale(from.Height, to.Height);
             using BuilderScope scope = builder.Transform(new Matrix3x2(x, 0, 0, y, to.X - (from.X * x), to.Y - (from.Y * y)));
-            builder.DrawGlyphRun(builder.AddGlyphRun(positioned.Run));
+            if (markers is not { MarksRuns: true })
+            {
+                builder.DrawGlyphRun(builder.AddGlyphRun(positioned.Run));
+                continue;
+            }
+
+            foreach ((PositionedGlyphRun part, int unit) in markers.Split(positioned))
+            {
+                using BuilderScope marker = builder.Element(markers.GetRun(part.ParagraphIndex, unit));
+                builder.DrawGlyphRun(builder.AddGlyphRun(part.Run));
+            }
         }
     }
 

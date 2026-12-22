@@ -1,15 +1,21 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Tags;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
-/// Puts the structure of a tagged page around its content (FR-SCN-403, FR-SCN-410, RR-SCN-016): a <c>Sect</c> around the page and one
-/// element around the commands of each shape of the page, inside the marker of the shape and outside the layer of its effects.
+/// Puts the structure of a tagged page around its content (FR-SCN-403 to FR-SCN-407, FR-SCN-410, RR-SCN-016): a <c>Sect</c> around the page and an
+/// element or an artifact around the commands of each shape of the page, inside the marker of the shape and outside the layer of its effects.
 /// </summary>
-/// <remarks>A group has no element of its own; its children have theirs. The scopes are closed by the caller.</remarks>
+/// <remarks>
+/// The scopes are closed by the caller. A group with a description is one figure and its children are artifacts in it; any other group has no element,
+/// and its children have theirs. A text of several paragraphs has no element around it either: <see cref="TextStructureTagger"/> opens one for each.
+/// </remarks>
 internal sealed class StructureTagger : IElementWrapper, IPageWrapper
 {
     internal static StructureTagger Instance { get; } = new();
@@ -27,16 +33,69 @@ internal sealed class StructureTagger : IElementWrapper, IPageWrapper
     /// <inheritdoc/>
     public void Open(ElementContext element)
     {
-        if (element.Page.Options.Structure != StructureMode.Tagged || element.Shape is GroupShape
-            || StructureContext.IsInherited(element.Shape, element.Page))
+        if (element.Page.Options.Structure != StructureMode.Tagged || StructureContext.IsInArtifact(element.Shape, element.Page))
         {
             return;
         }
 
-        // Text is a paragraph and everything else a figure. The finer roles replace this choice (T24.15.04, T24.15.05).
-        StructureTag tag = element.TextBody is { } body && PlaceholderFilter.HasContent(body)
-            ? new StructureTag(StructureRole.P)
-            : new StructureTag(StructureRole.Figure, alternateText: element.Shape.AltText, title: element.Shape.AltTextTitle);
-        element.Builder.BeginTag(element.Builder.AddTag(tag));
+        DisplayListBuilder builder = element.Builder;
+        if (StructureContext.IsInFigure(element.Shape))
+        {
+            // Of nested groups the innermost shapes are the artifacts.
+            if (element.Shape is not GroupShape)
+            {
+                builder.BeginArtifact(ArtifactKind.Layout);
+            }
+
+            return;
+        }
+
+        if (FigureTagger.GetArtifact(element.Shape) is { } artifact)
+        {
+            builder.BeginArtifact(artifact);
+            return;
+        }
+
+        if (element.Shape is GroupShape && !FigureTagger.HasDescription(element.Shape))
+        {
+            return;
+        }
+
+        element.Structure = ElementStructure.Whole;
+        if (element.Shape is Table)
+        {
+            element.Structure = ElementStructure.Blocks;
+            builder.BeginTag(builder.AddTag(FigureTagger.GetTag(element, StructureRole.Table)));
+        }
+        else if (element.TextBody is not { } body || !PlaceholderFilter.HasContent(body))
+        {
+            builder.BeginTag(builder.AddTag(FigureTagger.GetTag(element)));
+        }
+        else if (!TextStructureTagger.HasVisibleText(body))
+        {
+            OpenBlankText(element);
+        }
+        else if (TextStructureTagger.GetWholeTag(element, body) is { } tag)
+        {
+            builder.BeginTag(builder.AddTag(tag));
+        }
+        else
+        {
+            element.Structure = ElementStructure.Blocks;
+        }
+    }
+
+    // A text box of spaces shows nothing to describe.
+    private static void OpenBlankText(ElementContext element)
+    {
+        if (element.Shape.Kind == ShapeKind.TextBox && !FigureTagger.HasDescription(element.Shape))
+        {
+            element.Structure = ElementStructure.None;
+            element.Builder.BeginArtifact(ArtifactKind.Layout);
+        }
+        else
+        {
+            element.Builder.BeginTag(element.Builder.AddTag(FigureTagger.GetTag(element)));
+        }
     }
 }

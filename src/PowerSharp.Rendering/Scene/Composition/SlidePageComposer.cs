@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
@@ -53,6 +54,52 @@ internal sealed class SlidePageComposer
         }
 
         using BuilderScope artifact = page.Builder.Artifact(ArtifactKind.Layout);
-        _walker.Walk(source.Shapes.Shapes, page, skipPlaceholders: true);
+        EmitShared(source, page);
+    }
+
+    /// <summary>Draws the shapes that look the same on every page from the sub-lists of the session, and the others in their place between them.</summary>
+    private void EmitShared(SlideBase source, PageBuildState page)
+    {
+        SharedSubListCache cache = page.Request.Caches.SharedSubLists;
+        SceneCacheKey? key = cache.GetKey(source, page);
+        var run = new List<Shape>();
+        int part = 0;
+        foreach (Shape shape in source.Shapes.Shapes)
+        {
+            // Placeholders are not drawn, whatever they hold.
+            if (shape.Placeholder is not null)
+            {
+                continue;
+            }
+
+            if (SharedSubListCache.IsShareable(shape))
+            {
+                run.Add(shape);
+                continue;
+            }
+
+            DrawRun();
+            Walk([shape], page);
+        }
+
+        DrawRun();
+
+        void DrawRun()
+        {
+            if (run.Count > 0)
+            {
+                Shape[] shapes = [.. run];
+                run.Clear();
+                if (!SubListReplayer.TryReplay(cache.Get(key, part++, () => SubListReplayer.Build(shapes, page, Walk)), page))
+                {
+                    Walk(shapes, page);
+                }
+            }
+        }
+    }
+
+    private void Walk(IReadOnlyList<Shape> shapes, PageBuildState page)
+    {
+        _walker.Walk(shapes, page, skipPlaceholders: true);
     }
 }

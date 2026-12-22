@@ -31,9 +31,15 @@ internal readonly record struct SceneCacheKey(
     /// <summary>Makes the key of the content of <paramref name="source"/> as drawn on <paramref name="page"/>.</summary>
     internal static SceneCacheKey Create(SessionSnapshot snapshot, SlideBase source, SlideBase page, PageColorContext colors, SizeF pageSize, bool structure)
     {
+        return Create(snapshot, source, ContentHasher.Hash(source, page, colors.Theme, snapshot.Fonts), colors, pageSize, structure);
+    }
+
+    /// <summary>Makes the key from a content hash that is known.</summary>
+    internal static SceneCacheKey Create(SessionSnapshot snapshot, SlideBase source, UInt128 content, PageColorContext colors, SizeF pageSize, bool structure)
+    {
         return new SceneCacheKey(
             ElementRef.Of(source).ToString(),
-            ContentHasher.Hash(source, page, colors.Theme, snapshot.Fonts),
+            content,
             ContentHasher.HashColors(colors.Theme),
             pageSize,
             snapshot.Options.ColorMode,

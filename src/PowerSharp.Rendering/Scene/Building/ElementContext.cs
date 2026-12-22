@@ -7,6 +7,7 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -48,6 +49,9 @@ internal sealed class ElementContext
     /// <summary>Gets the canonical ref of the shape.</summary>
     internal string Ref { get; }
 
+    /// <summary>Gets or sets what the parts of the element do for the structure of the page; the structure tagger sets it.</summary>
+    internal ElementStructure Structure { get; set; }
+
     /// <summary>Gets the text that the shape shows: its own, or the prompt text of an empty placeholder (FR-SCN-044).</summary>
     internal TextBody? TextBody => PlaceholderFilter.GetShownText(Shape, Page);
 
@@ -78,7 +82,13 @@ internal sealed class ElementContext
     }
 
     /// <summary>Gets the geometry in points of the local box, evaluated once for the fill, the line and the text.</summary>
-    internal ShapeOutline Outline => _outline ??= ShapeOutline.Of(Shape, Size, Page.CancellationToken);
+    internal ShapeOutline Outline => _outline ??= ShapeOutline.Of(Shape, Size, Page.Request.Caches.Outlines, Page.CancellationToken);
+
+    /// <summary>Gets the bounds of the element on the page, for the metrics and the structure.</summary>
+    internal VisualBounds Bounds => field ??= VisualBounds.Of(this);
+
+    /// <summary>Gets the layout of a table with rows and columns.</summary>
+    internal TableScene Table => field ??= TableSceneBuilder.CreateScene(this, (Table)Shape);
 
     private static LineProperties ToProperties(EffectiveLine line)
     {
