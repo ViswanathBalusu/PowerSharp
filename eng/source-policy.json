@@ -21,6 +21,11 @@
       "path": "src/PowerSharp.Rendering/Export/DirectoryExportOutput.cs",
       "reason": "Directory export output: whether paths under the output root compare with or without case follows the default file-system case sensitivity of the operating system, so that a path differing only in case cannot escape the root (T27.02.03).",
       "requirements": ["FR-PLT-013"]
+    },
+    {
+      "path": "src/PowerSharp/Loading/SourceFileStream.cs",
+      "reason": "Path of the open source file: whether a save goes to the file that is still being read compares paths with or without case like the default file system of the operating system, so that a path differing only in case cannot overwrite it (T21.22.01).",
+      "requirements": ["FR-PLT-013"]
     }
   ]
 }

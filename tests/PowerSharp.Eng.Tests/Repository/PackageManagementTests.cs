@@ -193,6 +193,8 @@ public sealed class PackageManagementTests
     }
 
     [TestMethod]
+    [DoNotParallelize] // It builds the repository analyzers, as the tests of ApiGatesTests do.
+    [Timeout(PackableRepository.SlowTimeout)]
     public void GoodFixture_RestoresAndBuildsWithTheCentralVersion()
     {
         // Restores System.IO.Hashing from nuget.org (or the local package cache).
@@ -201,6 +203,7 @@ public sealed class PackageManagementTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void LockedRestore_FailsWhenTheProjectChangedAfterTheLockFileWasWritten()
     {
         using var repository = new SyntheticRepository();
