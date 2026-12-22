@@ -1,0 +1,72 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 280 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 17 x 1
+section PATHS 28 x 16
+section PATH_VERBS 128 x 1
+section PATH_POINTS 100 x 8
+section PAINTS 2 x 80
+section BOUNDS 28 x 16
+page Slide 0 size 43000000 42800000 background 3f800000 3f800000 3f800000 3f800000
+paths 28
+path 0 verbs 0+5 01114 points 0+4 40800000 40800000 418f3300 40800000 418f3300 418f3300 40800000 418f3300
+path 1 verbs 5+5 01114 points 4+4 40800000 418f3300 418f3300 418f3300 418f3300 41fe6680 40800000 41fe6680
+path 2 verbs 10+5 01114 points 8+4 40800000 41fe6680 418f3300 41fe6680 418f3300 4236ccc0 40800000 4236ccc0
+path 3 verbs 15+5 01114 points 12+4 40800000 4236ccc0 418f3300 4236ccc0 418f3300 426e6680 40800000 426e6680
+path 4 verbs 20+5 01114 points 16+4 418f3300 40800000 41fe6680 40800000 41fe6680 418f3300 418f3300 418f3300
+path 5 verbs 25+5 01114 points 20+4 418f3300 418f3300 41fe6680 418f3300 41fe6680 41fe6680 418f3300 41fe6680
+path 6 verbs 30+5 01114 points 24+4 418f3300 41fe6680 41fe6680 41fe6680 41fe6680 4236ccc0 418f3300 4236ccc0
+path 7 verbs 35+5 01114 points 28+4 418f3300 4236ccc0 41fe6680 4236ccc0 41fe6680 426e6680 418f3300 426e6680
+path 8 verbs 40+5 01114 points 32+4 41fe6680 40800000 4236ccc0 40800000 4236ccc0 418f3300 41fe6680 418f3300
+path 9 verbs 45+5 01114 points 36+4 41fe6680 418f3300 4236ccc0 418f3300 4236ccc0 41fe6680 41fe6680 41fe6680
+path 10 verbs 50+5 01114 points 40+4 41fe6680 41fe6680 4236ccc0 41fe6680 4236ccc0 4236ccc0 41fe6680 4236ccc0
+path 11 verbs 55+5 01114 points 44+4 41fe6680 4236ccc0 4236ccc0 4236ccc0 4236ccc0 426e6680 41fe6680 426e6680
+path 12 verbs 60+5 01114 points 48+4 4236ccc0 40800000 426e6680 40800000 426e6680 418f3300 4236ccc0 418f3300
+path 13 verbs 65+5 01114 points 52+4 4236ccc0 418f3300 426e6680 418f3300 426e6680 41fe6680 4236ccc0 41fe6680
+path 14 verbs 70+5 01114 points 56+4 4236ccc0 41fe6680 426e6680 41fe6680 426e6680 4236ccc0 4236ccc0 4236ccc0
+path 15 verbs 75+5 01114 points 60+4 4236ccc0 4236ccc0 426e6680 4236ccc0 426e6680 426e6680 4236ccc0 426e6680
+path 16 verbs 80+4 0114 points 64+3 42c099a0 41fe6680 42f79520 420da640 42ecb940 42436740
+path 17 verbs 84+4 0114 points 67+3 42c099a0 41fe6680 42ecb940 42436740 42d5e180 426718c0
+path 18 verbs 88+4 0114 points 70+3 42c099a0 41fe6680 42d5e180 426718c0 42b92ce0 426f2a40
+path 19 verbs 92+4 0114 points 73+3 42c099a0 41fe6680 42b92ce0 426f2a40 429e4c60 42597280
+path 20 verbs 96+4 0114 points 76+3 42c099a0 41fe6680 429e4c60 42597280 428c73a0 422bc300
+path 21 verbs 100+4 0114 points 79+3 42c099a0 41fe6680 428c73a0 422bc300 42886ae0 41e4b380
+path 22 verbs 104+4 0114 points 82+3 42c099a0 41fe6680 42886ae0 41e4b380 429346c0 41726300
+path 23 verbs 108+4 0114 points 85+3 42c099a0 41fe6680 429346c0 41726300 42aa1e80 40c73a00
+path 24 verbs 112+4 0114 points 88+3 42c099a0 41fe6680 42aa1e80 40c73a00 42c6d320 4086ae00
+path 25 verbs 116+4 0114 points 91+3 42c099a0 41fe6680 42c6d320 4086ae00 42e1b3a0 411a3600
+path 26 verbs 120+4 0114 points 94+3 42c099a0 41fe6680 42e1b3a0 411a3600 42f38c60 41a87a00
+path 27 verbs 124+4 0114 points 97+3 42c099a0 41fe6680 42f38c60 41a87a00 42f79520 420da640
+paints 2
+paint 0 Solid 3dd90000 3e28c000 3ed6e000 3f800000
+paint 1 Solid 3f59e000 3ec6c000 3df10000 3f800000
+page commands 28
+  FillPath path 0 paint 0 NonZero
+  FillPath path 1 paint 0 NonZero
+  FillPath path 2 paint 0 NonZero
+  FillPath path 3 paint 0 NonZero
+  FillPath path 4 paint 0 NonZero
+  FillPath path 5 paint 0 NonZero
+  FillPath path 6 paint 0 NonZero
+  FillPath path 7 paint 0 NonZero
+  FillPath path 8 paint 0 NonZero
+  FillPath path 9 paint 0 NonZero
+  FillPath path 10 paint 0 NonZero
+  FillPath path 11 paint 0 NonZero
+  FillPath path 12 paint 0 NonZero
+  FillPath path 13 paint 0 NonZero
+  FillPath path 14 paint 0 NonZero
+  FillPath path 15 paint 0 NonZero
+  FillPath path 16 paint 1 NonZero
+  FillPath path 17 paint 1 NonZero
+  FillPath path 18 paint 1 NonZero
+  FillPath path 19 paint 1 NonZero
+  FillPath path 20 paint 1 NonZero
+  FillPath path 21 paint 1 NonZero
+  FillPath path 22 paint 1 NonZero
+  FillPath path 23 paint 1 NonZero
+  FillPath path 24 paint 1 NonZero
+  FillPath path 25 paint 1 NonZero
+  FillPath path 26 paint 1 NonZero
+  FillPath path 27 paint 1 NonZero

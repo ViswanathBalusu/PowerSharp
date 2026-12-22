@@ -1,0 +1,37 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 78 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 24 x 1
+section PATHS 6 x 16
+section PATH_VERBS 19 x 1
+section PATH_POINTS 40 x 8
+section STROKES 6 x 24
+section PAINTS 3 x 80
+section BOUNDS 6 x 16
+page Slide 0 size 43480000 43520000 background 3f800000 3f800000 3f800000 3f800000
+paths 6
+path 0 verbs 0+6 033334 points 0+13 42780000 420c0000 42780000 42268280 42628280 423c0000 42480000 423c0000 422d7d80 423c0000 42180000 42268280 42180000 420c0000 42180000 41e2fb00 422d7d80 41b80000 42480000 41b80000 42628280 41b80000 42780000 41e2fb00 42780000 420c0000
+path 1 verbs 6+2 03 points 13+4 42dc0000 41900000 432a0000 41900000 432a0000 42500000 42dc0000 42500000
+path 2 verbs 8+3 033 points 17+7 41600000 42a00000 42b40000 42a00000 42b40000 42dc0000 42200000 42dc0000 41700000 42dc0000 41700000 42be0000 42200000 42be0000
+path 3 verbs 11+2 03 points 24+4 42dc0000 42a00000 433e0000 430c0000 42dc0000 430c0000 433e0000 42a00000
+path 4 verbs 13+3 022 points 28+5 41a00000 430c0000 42700000 43480000 42c80000 430c0000 42700000 432a0000 41a00000 430c0000
+path 5 verbs 16+3 033 points 33+7 43160000 433e0000 433e0000 433e0000 433e0000 43160000 43200000 43160000 430c0000 43160000 430c0000 432f0000 43200000 432f0000
+strokes 6
+stroke 0 width 42200000 miter 41200000 Flat Miter caps-on-dashes true
+stroke 1 width 41f00000 miter 41200000 Round Round caps-on-dashes true
+stroke 2 width 41a00000 miter 41200000 Flat Miter caps-on-dashes true
+stroke 3 width 41b00000 miter 41200000 Square Bevel caps-on-dashes true
+stroke 4 width 41900000 miter 41200000 Flat Round caps-on-dashes true
+stroke 5 width 41800000 miter 41200000 Round Round caps-on-dashes true
+paints 3
+paint 0 Solid 3dd90000 3e28c000 3ed6e000 3f800000
+paint 1 Solid 3f59e000 3ec6c000 3df10000 3f800000
+paint 2 Solid 3d610000 3f0a9000 3f0a9000 3f800000
+page commands 6
+  StrokePath path 0 stroke 0 paint 0
+  StrokePath path 1 stroke 1 paint 1
+  StrokePath path 2 stroke 2 paint 2
+  StrokePath path 3 stroke 3 paint 0
+  StrokePath path 4 stroke 4 paint 1
+  StrokePath path 5 stroke 5 paint 2

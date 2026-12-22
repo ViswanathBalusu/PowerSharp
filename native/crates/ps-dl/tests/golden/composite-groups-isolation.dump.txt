@@ -1,0 +1,143 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 792 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 26 x 1
+section PATHS 4 x 16
+section PATH_VERBS 21 x 1
+section PATH_POINTS 25 x 8
+section PAINTS 5 x 80
+section GRADIENT_STOPS 5 x 20
+section LAYERS 18 x 40
+section BOUNDS 99 x 16
+page Slide 0 size 43c40000 43c40000 background 3f800000 3f800000 3f800000 3f800000
+paths 4
+path 0 verbs 0+5 01114 points 0+4 00000000 00000000 42e00000 00000000 42e00000 42e00000 00000000 42e00000
+path 1 verbs 5+5 01114 points 4+4 41600000 41600000 42a40000 41600000 42a40000 42a40000 41600000 42a40000
+path 2 verbs 10+6 033334 points 8+13 42d40000 428c0000 42d40000 42b3c3a0 42b3c3a0 42d40000 428c0000 42d40000 424878c0 42d40000 42080000 42b3c3a0 42080000 428c0000 42080000 424878c0 424878c0 42080000 428c0000 42080000 42b3c3a0 42080000 42d40000 424878c0 42d40000 428c0000
+path 3 verbs 16+5 01114 points 21+4 42700000 41000000 42c80000 41000000 42c80000 42000000 42700000 42000000
+paints 5
+paint 0 LinearGradient start 00000000 00000000 end 42e00000 00000000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000 Pad Srgb Premultiplied stops 0+3 (00000000 3f68f000 3e808000 3e28c000 3f800000) (3f000000 3e40c000 3f30b000 3f20a000 3f800000) (3f800000 3e40c000 3ea0a000 3f50d000 3f800000)
+paint 1 LinearGradient start 00000000 00000000 end 00000000 42e00000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000 Pad Srgb Premultiplied stops 3+2 (00000000 3f800000 3f800000 3f800000 3f333000) (3f800000 00000000 00000000 00000000 3f333000)
+paint 2 Solid 3f60e000 3f20a000 3e40c000 3f800000
+paint 3 Solid 3e40c000 3ee0e000 3f50d000 3f800000
+paint 4 Solid 3e000000 3f000000 3e800000 3f19a000
+layers 18
+layer 0 opacity 3f800000 Normal isolated false clip - mask - effects 0+0 bounds 41000000 41000000 42c80000 42c80000
+layer 1 opacity 3f800000 Multiply isolated false clip - mask - effects 0+0
+layer 2 opacity 3f800000 Normal isolated true clip - mask - effects 0+0 bounds 41000000 41000000 42c80000 42c80000
+layer 3 opacity 3f800000 Multiply isolated false clip - mask - effects 0+0
+layer 4 opacity 3f000000 Normal isolated false clip - mask - effects 0+0 bounds 41000000 41000000 42c80000 42c80000
+layer 5 opacity 3f800000 Multiply isolated false clip - mask - effects 0+0
+layer 6 opacity 3f800000 Normal isolated false clip - mask - effects 0+0 bounds 41000000 41000000 42c80000 42c80000
+layer 7 opacity 3f800000 Difference isolated false clip - mask - effects 0+0
+layer 8 opacity 3f800000 Normal isolated true clip - mask - effects 0+0 bounds 41000000 41000000 42c80000 42c80000
+layer 9 opacity 3f800000 Difference isolated false clip - mask - effects 0+0
+layer 10 opacity 3f000000 Normal isolated false clip - mask - effects 0+0 bounds 41000000 41000000 42c80000 42c80000
+layer 11 opacity 3f800000 Difference isolated false clip - mask - effects 0+0
+layer 12 opacity 3f800000 Overlay isolated false clip - mask - effects 0+0 bounds 41000000 41000000 42c80000 42c80000
+layer 13 opacity 3f800000 Multiply isolated false clip - mask - effects 0+0
+layer 14 opacity 3f800000 Overlay isolated true clip - mask - effects 0+0 bounds 41000000 41000000 42c80000 42c80000
+layer 15 opacity 3f800000 Multiply isolated false clip - mask - effects 0+0
+layer 16 opacity 3f000000 Overlay isolated false clip - mask - effects 0+0 bounds 41000000 41000000 42c80000 42c80000
+layer 17 opacity 3f800000 Multiply isolated false clip - mask - effects 0+0
+page commands 99
+  PushTransform 3f800000 00000000 00000000 3f800000 41400000 41400000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 0 paint 1 NonZero
+    PushLayer 0
+      FillPath path 1 paint 2 NonZero
+      PushLayer 1
+        FillPath path 2 paint 3 NonZero
+      PopLayer
+      FillPath path 3 paint 4 NonZero
+    PopLayer
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43080000 41400000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 0 paint 1 NonZero
+    PushLayer 2
+      FillPath path 1 paint 2 NonZero
+      PushLayer 3
+        FillPath path 2 paint 3 NonZero
+      PopLayer
+      FillPath path 3 paint 4 NonZero
+    PopLayer
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43820000 41400000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 0 paint 1 NonZero
+    PushLayer 4
+      FillPath path 1 paint 2 NonZero
+      PushLayer 5
+        FillPath path 2 paint 3 NonZero
+      PopLayer
+      FillPath path 3 paint 4 NonZero
+    PopLayer
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 41400000 43080000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 0 paint 1 NonZero
+    PushLayer 6
+      FillPath path 1 paint 2 NonZero
+      PushLayer 7
+        FillPath path 2 paint 3 NonZero
+      PopLayer
+      FillPath path 3 paint 4 NonZero
+    PopLayer
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43080000 43080000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 0 paint 1 NonZero
+    PushLayer 8
+      FillPath path 1 paint 2 NonZero
+      PushLayer 9
+        FillPath path 2 paint 3 NonZero
+      PopLayer
+      FillPath path 3 paint 4 NonZero
+    PopLayer
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43820000 43080000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 0 paint 1 NonZero
+    PushLayer 10
+      FillPath path 1 paint 2 NonZero
+      PushLayer 11
+        FillPath path 2 paint 3 NonZero
+      PopLayer
+      FillPath path 3 paint 4 NonZero
+    PopLayer
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 41400000 43820000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 0 paint 1 NonZero
+    PushLayer 12
+      FillPath path 1 paint 2 NonZero
+      PushLayer 13
+        FillPath path 2 paint 3 NonZero
+      PopLayer
+      FillPath path 3 paint 4 NonZero
+    PopLayer
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43080000 43820000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 0 paint 1 NonZero
+    PushLayer 14
+      FillPath path 1 paint 2 NonZero
+      PushLayer 15
+        FillPath path 2 paint 3 NonZero
+      PopLayer
+      FillPath path 3 paint 4 NonZero
+    PopLayer
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43820000 43820000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 0 paint 1 NonZero
+    PushLayer 16
+      FillPath path 1 paint 2 NonZero
+      PushLayer 17
+        FillPath path 2 paint 3 NonZero
+      PopLayer
+      FillPath path 3 paint 4 NonZero
+    PopLayer
+  PopTransform

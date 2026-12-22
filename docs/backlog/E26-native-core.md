@@ -120,7 +120,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.01 — Header, section table and version checks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.01.01
 - Spec: SR-NAT-001, SR-NAT-002, FR-NAT-240, FR-DLS-082, FR-DLS-086
@@ -130,7 +130,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.02 — Strings, paths, strokes and paints
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T26.02.01
 - Spec: SR-NAT-003, FR-NAT-241, FR-NAT-060
@@ -140,7 +140,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.03 — Images, glyph outlines, glyph runs, sub-lists and annotations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T26.02.02
 - Spec: SR-NAT-003, FR-NAT-060, FR-DLS-084
@@ -150,7 +150,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.04 — Command stream validation and feature set
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.02.03
 - Spec: SR-NAT-004, FR-NAT-060, FR-NAT-073
@@ -160,7 +160,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.05 — Golden files and the load entry point
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.02.04, T26.01.04
 - Spec: SR-NAT-005, TR-NAT-003, FR-NAT-060, TR-DLS-001
@@ -170,7 +170,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.06 — Malformed inputs and mutation sweep
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.02.05
 - Spec: FR-NAT-240, FR-NAT-241, TR-NAT-003, FR-DLS-083
@@ -215,7 +215,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.02 — Image callbacks and the prefetch phase
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T26.03.01, T26.02.05
 - Spec: FR-NAT-027, FR-NAT-029, FR-NAT-025

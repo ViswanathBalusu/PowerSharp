@@ -49,7 +49,7 @@ use crate::error::Error;
 use crate::version::{
     ABI_MAJOR, ABI_MINOR, DISPLAY_LIST_MAJOR, DISPLAY_LIST_MAX_MINOR, version_ptr,
 };
-use crate::{context, display_list, ffi, handles, surface};
+use crate::{context, display_list, ffi, handles, render};
 
 /// The function table handed out by [`ps_get_api`]; the only static of the library (FR-NAT-033).
 pub static API_TABLE: PsApi = PsApi {
@@ -173,9 +173,9 @@ fn detect_cpu_features() -> u64 {
 }
 
 // The handle entries below are implemented by T26.01.04 (`crate::context`, `crate::display_list`, `crate::handles`); the
-// rendering entries come with S26.02 onwards. Until then they check the kind of the handles they receive and fail with
-// `PS_ERR_UNSUPPORTED` and a message in the context's error slot (when a live context is passed) without touching any
-// other argument.
+// rendering entries validate and prefetch (`crate::render`) until S26.05 rasterizes. `resample` and `blur` check the kind of
+// the handles they receive and fail with `PS_ERR_UNSUPPORTED` and a message in the context's error slot (when a live context
+// is passed) without touching any other argument.
 
 /// The failure of every entry that a later story implements.
 fn not_implemented(message: &'static str) -> Error {
@@ -240,68 +240,12 @@ unsafe extern "C" fn entry_display_list_release(list: *mut PsDisplayList) {
     unsafe { display_list::release(list) };
 }
 
-/// Which render entry is validating its arguments: the target limit differs.
-#[derive(Debug, Clone, Copy)]
-enum RenderKind {
-    /// `render_page`: the target is the page, limited by `max_pixels`.
-    Page,
-    /// `render_island`: the target is a raster island, limited by `max_island_pixels`.
-    Island,
-}
-
-impl RenderKind {
-    const fn name(self) -> &'static str {
-        match self {
-            Self::Page => "render_page",
-            Self::Island => "render_island",
-        }
-    }
-}
-
-/// The checks that every render call makes before anything else (T26.03.01, T26.03.05): live handles of the right kind, a
-/// valid target description, and the pixel limit of the target, all without calling back or writing a pixel. Parameters and
-/// callbacks are validated by T26.03.02 and the rendering stories. Rendering itself is not implemented yet.
-///
-/// # Safety
-///
-/// `ctx` and `list` must satisfy [`handles::kind_of`]; a live context must not be used by another thread; `target` must be
-/// null or valid for the read of one `PsSurfaceDesc`, and its pixels must satisfy [`crate::surface::surface_mut`].
-unsafe fn validate_render(
-    kind: RenderKind,
-    ctx: *const PsContext,
-    list: *const PsDisplayList,
-    target: *const PsSurfaceDesc,
-) -> Result<(), Error> {
-    let name = kind.name();
-    // SAFETY: the contract of `context_ref` is part of this function's contract.
-    let context = unsafe { handles::context_ref(ctx) }?;
-    // SAFETY: as above, for `list_ref`.
-    unsafe { handles::list_ref(list) }?;
-    // SAFETY: `target` is null or readable (this function's contract).
-    let desc = unsafe { surface::read_surface_desc(name, target) }?;
-    let geometry = surface::describe_surface(name, &desc)?;
-    match kind {
-        RenderKind::Page => context
-            .resolved_limits()
-            .check_page(geometry.pixel_count())?,
-        RenderKind::Island => context
-            .resolved_limits()
-            .check_island(geometry.pixel_count())?,
-    }
-    // SAFETY: the description passed the checks above; the memory contract is part of this function's contract. The view
-    // ends with this function: no pointer into the caller's memory survives it (FR-NAT-025).
-    let _surface = unsafe { surface::surface_mut(name, &desc) }?;
-    Err(not_implemented(match kind {
-        RenderKind::Page => "render_page is not implemented yet",
-        RenderKind::Island => "render_island is not implemented yet",
-    }))
-}
-
+/// `render_page`: see [`render`].
 unsafe extern "C" fn entry_render_page(
     ctx: *mut PsContext,
     list: *const PsDisplayList,
-    _params: *const PsRenderParams,
-    _callbacks: *const PsCallbacks,
+    params: *const PsRenderParams,
+    callbacks: *const PsCallbacks,
     target: *mut PsSurfaceDesc,
     _result: *mut PsRenderResult,
 ) -> PsStatus {
@@ -310,16 +254,23 @@ unsafe extern "C" fn entry_render_page(
     ffi::entry::<()>(slot, || {
         // SAFETY: the handles are null or handles of this library (the ABI contract).
         unsafe { check_handle_kinds(ctx, list) }?;
-        // SAFETY: the ABI contract of `render_page`: live handles, a readable target description whose pixels the call owns.
-        unsafe { validate_render(RenderKind::Page, ctx, list, target) }
+        let arguments = render::Arguments {
+            ctx,
+            list,
+            callbacks,
+            target,
+        };
+        // SAFETY: the ABI contract of `render_page`: live handles, readable structs, a target whose pixels the call owns.
+        unsafe { render::render_page(arguments, params) }
     })
 }
 
+/// `render_island`: see [`render`].
 unsafe extern "C" fn entry_render_island(
     ctx: *mut PsContext,
     list: *const PsDisplayList,
-    _params: *const PsIslandParams,
-    _callbacks: *const PsCallbacks,
+    params: *const PsIslandParams,
+    callbacks: *const PsCallbacks,
     target: *mut PsSurfaceDesc,
     _result: *mut PsRenderResult,
 ) -> PsStatus {
@@ -328,8 +279,14 @@ unsafe extern "C" fn entry_render_island(
     ffi::entry::<()>(slot, || {
         // SAFETY: the handles are null or handles of this library (the ABI contract).
         unsafe { check_handle_kinds(ctx, list) }?;
-        // SAFETY: the ABI contract of `render_island`: live handles, a readable target description whose pixels the call owns.
-        unsafe { validate_render(RenderKind::Island, ctx, list, target) }
+        let arguments = render::Arguments {
+            ctx,
+            list,
+            callbacks,
+            target,
+        };
+        // SAFETY: the ABI contract of `render_island`: live handles, readable structs, a target whose pixels the call owns.
+        unsafe { render::render_island(arguments, params) }
     })
 }
 

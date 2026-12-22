@@ -1,0 +1,69 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 768 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 20 x 1
+section PATHS 2 x 16
+section PATH_VERBS 10 x 1
+section PATH_POINTS 8 x 8
+section PAINTS 2 x 80
+section IMAGES 8 x 128
+section IMAGE_EFFECTS 16 x 48
+section BOUNDS 40 x 16
+page Slide 0 size 44140000 43800000 background 3f800000 3f800000 3f800000 3f800000
+paths 2
+path 0 verbs 0+5 01114 points 0+4 00000000 00000000 42800000 00000000 42800000 42c00000 00000000 42c00000
+path 1 verbs 5+5 01114 points 4+4 42800000 00000000 43000000 00000000 43000000 42c00000 42800000 42c00000
+paints 2
+paint 0 Solid 3e008000 3e008000 3e008000 3f800000
+paint 1 Solid 3f60e000 3f60e000 3f60e000 3f800000
+images 8
+image 0 handle 0 size 64x48 dpi 00000000 00000000 crop 00000000 00000000 3f800000 3f800000 effects true
+image 1 handle 1 size 64x48 dpi 00000000 00000000 crop 00000000 00000000 3f800000 3f800000 effects true
+image 2 handle 2 size 64x48 dpi 00000000 00000000 crop 00000000 00000000 3f800000 3f800000 effects true
+image 3 handle 3 size 64x48 dpi 00000000 00000000 crop 00000000 00000000 3f800000 3f800000 effects true
+image 4 handle 4 size 64x48 dpi 00000000 00000000 crop 00000000 00000000 3f800000 3f800000 effects true
+image 5 handle 5 size 64x48 dpi 00000000 00000000 crop 00000000 00000000 3f800000 3f800000 effects true
+image 6 handle 6 size 64x48 dpi 00000000 00000000 crop 00000000 00000000 3f800000 3f800000 effects true
+image 7 handle 7 size 64x48 dpi 00000000 00000000 crop 00000000 00000000 3f800000 3f800000 effects true
+page commands 40
+  PushTransform 3f800000 00000000 00000000 3f800000 41800000 41800000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 1 paint 1 NonZero
+    DrawImage image 0 43000000 00000000 00000000 42c00000 00000000 00000000 source 00000000 00000000 3f800000 3f800000 opacity 3f800000 Bilinear
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43200000 41800000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 1 paint 1 NonZero
+    DrawImage image 1 43000000 00000000 00000000 42c00000 00000000 00000000 source 00000000 00000000 3f800000 3f800000 opacity 3f800000 Bilinear
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43980000 41800000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 1 paint 1 NonZero
+    DrawImage image 2 43000000 00000000 00000000 42c00000 00000000 00000000 source 00000000 00000000 3f800000 3f800000 opacity 3f800000 Bilinear
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43e00000 41800000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 1 paint 1 NonZero
+    DrawImage image 3 43000000 00000000 00000000 42c00000 00000000 00000000 source 00000000 00000000 3f800000 3f800000 opacity 3f800000 Bilinear
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 41800000 43100000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 1 paint 1 NonZero
+    DrawImage image 4 43000000 00000000 00000000 42c00000 00000000 00000000 source 00000000 00000000 3f800000 3f800000 opacity 3f800000 Bilinear
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43200000 43100000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 1 paint 1 NonZero
+    DrawImage image 5 43000000 00000000 00000000 42c00000 00000000 00000000 source 00000000 00000000 3f800000 3f800000 opacity 3f800000 Bilinear
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43980000 43100000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 1 paint 1 NonZero
+    DrawImage image 6 43000000 00000000 00000000 42c00000 00000000 00000000 source 00000000 00000000 3f800000 3f800000 opacity 3f800000 Bilinear
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43e00000 43100000
+    FillPath path 0 paint 0 NonZero
+    FillPath path 1 paint 1 NonZero
+    DrawImage image 7 43000000 00000000 00000000 42c00000 00000000 00000000 source 00000000 00000000 3f800000 3f800000 opacity 3f800000 Bilinear
+  PopTransform

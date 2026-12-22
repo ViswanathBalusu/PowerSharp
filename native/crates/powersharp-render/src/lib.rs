@@ -9,6 +9,9 @@
 //! - [`context`]: `PsContext`, its limits and `context_create` / `context_destroy` (FR-NAT-024).
 //! - [`display_list`]: `PsDisplayList` and `display_list_load` / `display_list_release` (FR-NAT-024, FR-NAT-025).
 //! - [`limits`]: the resolved limits, the limit messages, degradation and the layer pre-scan (FR-NAT-072, FR-NAT-242).
+//! - [`callbacks`]: `PsCallbacks`, the cancel flag and the table that releases the images of a call (FR-NAT-027).
+//! - [`prefetch`]: the walk that finds the images of a call and checks its layers before the first pixel (FR-NAT-029).
+//! - `render`: the steps of `render_page` and `render_island`.
 //! - [`surface`]: validation of `PsSurfaceDesc` and `PsImageDesc` and their conversion to safe views (FR-NAT-026).
 //! - [`handles`]: the type tags that tell the two handle kinds apart, and fallible allocation of handles.
 //! - [`status`]: the status codes of spec 26 section 6.2.
@@ -16,18 +19,20 @@
 //! - [`ffi`]: `entry`, which turns a `Result` into a status and records the message, and the `last_error` implementation.
 //! - [`version`]: ABI version constants and the `version()` string.
 
-// Edges of the crate graph declared by T26.01.01; S26.02 and later stories replace these lines with real uses.
+// Edges of the crate graph declared by T26.01.01; later stories replace this line with real uses.
 use ps_compose as _;
-use ps_dl as _;
 
 pub mod abi_types;
 pub mod api;
+pub mod callbacks;
 pub mod context;
 pub mod display_list;
 pub mod error;
 pub mod ffi;
 pub mod handles;
 pub mod limits;
+pub mod prefetch;
+mod render;
 pub mod status;
 pub mod surface;
 pub mod version;

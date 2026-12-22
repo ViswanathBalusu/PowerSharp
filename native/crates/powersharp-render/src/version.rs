@@ -9,10 +9,10 @@ pub const ABI_MAJOR: u16 = 1;
 pub const ABI_MINOR: u16 = 0;
 
 /// Display-list major version this library reads (03 section 8).
-pub const DISPLAY_LIST_MAJOR: u16 = 1;
+pub const DISPLAY_LIST_MAJOR: u16 = ps_dl::MAJOR;
 
 /// Highest display-list minor version of [`DISPLAY_LIST_MAJOR`] that is fully supported (FR-NAT-075).
-pub const DISPLAY_LIST_MAX_MINOR: u16 = 0;
+pub const DISPLAY_LIST_MAX_MINOR: u16 = ps_dl::KNOWN_MINOR;
 
 /// `"<crate version>+abi.<major>.<minor>"` followed by one NUL byte. `concat!` accepts literals only, so the ABI part is
 /// spelled out here and `tests::version_text_names_the_abi_constants` keeps it in step with [`ABI_MAJOR`] and [`ABI_MINOR`].

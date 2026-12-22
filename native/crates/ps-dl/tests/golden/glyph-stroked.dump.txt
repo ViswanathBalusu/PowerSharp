@@ -1,0 +1,70 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 387 x 1
+section STRING_INDEX 2 x 8
+section STRING_BYTES 33 x 1
+section PATH_VERBS 32 x 1
+section PATH_POINTS 30 x 8
+section STROKES 9 x 24
+section DASHES 2 x 4
+section PAINTS 4 x 80
+section GRADIENT_STOPS 3 x 20
+section GLYPH_OUTLINES 2 x 24
+section GLYPH_RUNS 1 x 24
+section GLYPHS 2 x 32
+section BOUNDS 27 x 16
+section RUN_INFO 1 x 72
+section GLYPH_INFO 2 x 24
+section RUN_TEXT 2 x 2
+page Slide 0 size 43f60000 43910000 background 3f800000 3f800000 3f800000 3f800000
+strokes 9
+stroke 0 width 40000000 miter 41200000 Flat Miter caps-on-dashes true
+stroke 1 width 00000000 miter 41200000 Flat Miter caps-on-dashes true
+stroke 2 width 41000000 miter 41200000 Flat Miter caps-on-dashes true
+stroke 3 width 41000000 miter 41200000 Round Round caps-on-dashes true
+stroke 4 width 41000000 miter 41200000 Flat Bevel caps-on-dashes true
+stroke 5 width 40400000 miter 41200000 Flat Miter caps-on-dashes true
+stroke 6 width 40000000 miter 41200000 Flat Miter caps-on-dashes true dashes 40c00000 40800000 offset 00000000
+stroke 7 width 41400000 miter 3f800000 Flat Miter caps-on-dashes true
+stroke 8 width 40c00000 miter 41200000 Flat Round caps-on-dashes true
+paints 4
+paint 0 Solid 3f40c000 3e40c000 3e008000 3f800000
+paint 1 Solid 3e008000 3e008000 3e008000 3f800000
+paint 2 Solid 3f70f000 3f40c000 3e008000 3f800000
+paint 3 LinearGradient start 00000000 41a00000 end 428c0000 42780000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000 Pad Srgb Premultiplied stops 0+3 (00000000 3f800000 3e40c000 3e40c000 3f800000) (3f000000 3f800000 3f50d000 3e40c000 3f800000) (3f800000 3e40c000 3ec0c000 3f800000 3f800000)
+outlines 2
+outline 0 verbs 0+16 0111111111111114 points 0+15 3d4ccccd 00000000 3f0ccccd 00000000 3f0ccccd 3f333333 3f0ccccd 3f199999 3ef9999a 3f199999 3ef9999a 3f333333 3ee9999a 3f333333 3ee9999a 3f199999 3ed9999a 3f199999 3ed9999a 3f333333 3eb9999a 3f333333 3eb9999a 3f199999 3ea9999a 3f199999 3ea9999a 3f333333 3d4ccccd 3f333333
+outline 1 verbs 16+16 0111111111111114 points 15+15 3d4ccccd 00000000 3f0ccccd 00000000 3f0ccccd 3f333333 3f0ccccd 3f199999 3ee9999a 3f199999 3ee9999a 3f333333 3ed9999a 3f333333 3ed9999a 3f199999 3ec9999a 3f199999 3ec9999a 3f333333 3eb9999a 3f333333 3eb9999a 3f199999 3ea9999a 3f199999 3ea9999a 3f333333 3d4ccccd 3f333333
+runs 1
+run 0 Horizontal 42600000 00000000 00000000 glyphs 0+2
+glyphs 2
+glyph 0 outline 0 Upright 42600000 00000000 00000000 c2600000 00000000 42780000
+glyph 1 outline 1 Upright 42600000 00000000 00000000 c2600000 42066680 42780000
+page commands 27
+  PushTransform 3f800000 00000000 00000000 3f800000 41800000 41000000
+    DrawGlyphRun run 0 fill - stroke 0 paint 0
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43300000 41000000
+    DrawGlyphRun run 0 fill - stroke 1 paint 1
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43a80000 41000000
+    DrawGlyphRun run 0 fill - stroke 2 paint 1
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 41800000 42c80000
+    DrawGlyphRun run 0 fill - stroke 3 paint 1
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43300000 42c80000
+    DrawGlyphRun run 0 fill - stroke 4 paint 1
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43a80000 42c80000
+    DrawGlyphRun run 0 fill 2 stroke 5 paint 1
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 41800000 43400000
+    DrawGlyphRun run 0 fill - stroke 6 paint 1
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43300000 43400000
+    DrawGlyphRun run 0 fill - stroke 7 paint 1
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43a80000 43400000
+    DrawGlyphRun run 0 fill - stroke 8 paint 3
+  PopTransform

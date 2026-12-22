@@ -1,0 +1,32 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 80 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 28 x 1
+section PATHS 8 x 16
+section PATH_VERBS 32 x 1
+section PATH_POINTS 24 x 8
+section PAINTS 2 x 80
+section BOUNDS 8 x 16
+page Slide 0 size 42f00000 42800000 background 3f800000 3f800000 3f800000 3f800000
+paths 8
+path 0 verbs 0+4 0114 points 0+3 41000000 40dc0000 41f00000 40dc0000 41000000 41e70000
+path 1 verbs 4+4 0114 points 3+3 42108000 40d80000 42688000 40d80000 42108000 41e60000
+path 2 verbs 8+4 0114 points 6+3 42808000 40d40000 42ac8000 40d40000 42808000 41e50000
+path 3 verbs 12+4 0114 points 9+3 42b8c000 40d00000 42e4c000 40d00000 42b8c000 41e40000
+path 4 verbs 16+4 0114 points 12+3 41f40000 42098000 41f40000 42618000 41080000 42618000
+path 5 verbs 20+4 0114 points 15+3 426a8000 42090000 426a8000 42610000 42128000 42610000
+path 6 verbs 24+4 0114 points 18+3 42ad8000 42088000 42ad8000 42608000 42818000 42608000
+path 7 verbs 28+4 0114 points 21+3 42e5c000 42080000 42e5c000 42600000 42b9c000 42600000
+paints 2
+paint 0 Solid 3dd90000 3e28c000 3ed6e000 3f800000
+paint 1 Solid 3d610000 3f0a9000 3f0a9000 3f800000
+page commands 8
+  FillPath path 0 paint 0 NonZero
+  FillPath path 1 paint 0 NonZero
+  FillPath path 2 paint 0 NonZero
+  FillPath path 3 paint 0 NonZero
+  FillPath path 4 paint 1 NonZero
+  FillPath path 5 paint 1 NonZero
+  FillPath path 6 paint 1 NonZero
+  FillPath path 7 paint 1 NonZero

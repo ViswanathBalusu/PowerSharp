@@ -1,0 +1,29 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 40 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 27 x 1
+section PATHS 4 x 16
+section PATH_VERBS 20 x 1
+section PATH_POINTS 16 x 8
+section PAINTS 4 x 80
+section IMAGES 1 x 128
+section BOUNDS 4 x 16
+page Slide 0 size 43480000 43480000 background 3f800000 3f800000 3f800000 3f800000
+paths 4
+path 0 verbs 0+5 01114 points 0+4 40800000 40800000 42c00000 40800000 42c00000 42c00000 40800000 42c00000
+path 1 verbs 5+5 01114 points 4+4 42d00000 40800000 43440000 40800000 43440000 42c00000 42d00000 42c00000
+path 2 verbs 10+5 01114 points 8+4 40800000 42d00000 42c00000 42d00000 42c00000 43440000 40800000 43440000
+path 3 verbs 15+5 01114 points 12+4 42d00000 42d00000 43440000 42d00000 43440000 43440000 42d00000 43440000
+paints 4
+paint 0 Image image 0 Tile TopLeft scale 40000000 3f800000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000
+paint 1 Image image 0 Tile TopLeft scale 3f000000 3f000000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000
+paint 2 Image image 0 FlipXy Center scale 3f800000 3f800000 transform 3f5db000 3f000000 bf000000 3f5db000 41c00000 c1b00000
+paint 3 Image image 0 None BottomRight scale 3fc00000 3fc00000 transform 3f800000 00000000 3eccc000 3f800000 c20c0000 00000000
+images 1
+image 0 handle 0 size 32x24 dpi 42900000 42900000 crop 00000000 00000000 3f800000 3f800000 effects false
+page commands 4
+  FillPath path 0 paint 0 NonZero
+  FillPath path 1 paint 1 NonZero
+  FillPath path 2 paint 2 NonZero
+  FillPath path 3 paint 3 NonZero

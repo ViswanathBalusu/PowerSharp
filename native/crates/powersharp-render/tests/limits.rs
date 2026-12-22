@@ -1,6 +1,10 @@
 //! Limits, memory budget and fallible allocation (T26.03.05, FR-NAT-072, FR-NAT-242, FR-NAT-032, FR-NAT-241).
 #![allow(clippy::disallowed_methods, clippy::disallowed_types)]
 
+mod calls;
+#[path = "../../ps-dl/tests/support/mod.rs"]
+mod support;
+
 use core::alloc::{GlobalAlloc, Layout};
 use core::cell::Cell;
 use core::ffi::{CStr, c_char, c_void};
@@ -167,20 +171,29 @@ unsafe extern "C" fn counting_get_image(
 
 fn callbacks() -> PsCallbacks {
     PsCallbacks {
-        size: size_of::<PsCallbacks>() as u32,
-        user: ptr::null_mut(),
         get_image: Some(counting_get_image),
-        release_image: None,
-        get_glyph_outline: None,
-        cancel_flag: ptr::null(),
+        ..calls::callbacks()
     }
 }
 
-const LIST_HEAD: &[u8; 8] = b"PSDL\x01\x00\x00\x00";
+/// A list of one path of `lines` lines: 9 bytes of verbs and points each, and as much once decoded.
+fn long_path(lines: u32) -> Vec<u8> {
+    use support::{Bytes, File, PATH_POINTS, PATH_VERBS, PATHS};
+    let count = lines as usize + 1;
+    let mut file = File::minimal();
+    file.put(
+        PATHS,
+        16,
+        Bytes::new().u32(0).u32(lines + 1).u32(0).u32(lines + 1),
+    );
+    file.put(PATH_VERBS, 1, Bytes::new().u8(0).fill(1, count - 1));
+    file.put(PATH_POINTS, 8, Bytes::new().zeros(8 * count));
+    file.bytes()
+}
 
 /// Calls `render_page` (or `render_island`) on a live context with a list and a `width` x `height` target.
 fn render(ctx: &Ctx, island: bool, width: u32, height: u32) -> PsStatus {
-    let (status, list) = ctx.load(LIST_HEAD);
+    let (status, list) = ctx.load(&support::File::minimal().bytes());
     assert_eq!(status, PS_OK);
     let mut pixels = vec![0_u8; width as usize * height as usize * 4];
     let mut target = PsSurfaceDesc {
@@ -197,7 +210,7 @@ fn render(ctx: &Ctx, island: bool, width: u32, height: u32) -> PsStatus {
             (table().render_island)(
                 ctx.0,
                 list,
-                ptr::null(),
+                &calls::ISLAND_PARAMS,
                 &callbacks,
                 &mut target,
                 ptr::null_mut(),
@@ -206,7 +219,7 @@ fn render(ctx: &Ctx, island: bool, width: u32, height: u32) -> PsStatus {
             (table().render_page)(
                 ctx.0,
                 list,
-                ptr::null(),
+                &calls::PAGE_PARAMS,
                 &callbacks,
                 &mut target,
                 ptr::null_mut(),
@@ -450,9 +463,8 @@ fn a_display_list_above_the_budget_is_refused_before_it_is_copied() {
     );
     assert_eq!(ctx.get().budget().used(), 0);
 
-    bytes.truncate(512 << 10);
-    let (status, list) = ctx.load(&bytes);
-    assert_eq!(status, PS_OK);
+    let (status, list) = ctx.load(&long_path(58_000));
+    assert_eq!(status, PS_OK, "{}", ctx.last_error());
     assert_eq!(
         ctx.get().budget().used(),
         0,
@@ -482,8 +494,7 @@ fn a_refusing_allocator_gives_out_of_memory_for_a_layer() {
 #[test]
 fn a_refusing_allocator_gives_out_of_memory_for_a_display_list() {
     let ctx = Ctx::new(&ZERO);
-    let mut bytes = vec![0_u8; 2 << 20];
-    bytes[..4].copy_from_slice(b"PSDL");
+    let bytes = long_path(200_000);
 
     let (status, list) = refusing(1 << 20, || ctx.load(&bytes));
 

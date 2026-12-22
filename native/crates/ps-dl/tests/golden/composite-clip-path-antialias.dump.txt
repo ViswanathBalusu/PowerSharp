@@ -1,0 +1,83 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 540 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 29 x 1
+section PATHS 6 x 16
+section PATH_VERBS 32 x 1
+section PATH_POINTS 34 x 8
+section PAINTS 2 x 80
+section GRADIENT_STOPS 2 x 20
+section BOUNDS 60 x 16
+page Slide 0 size 44280000 438a0000 background 3f800000 3f800000 3f800000 3f800000
+paths 6
+path 0 verbs 0+5 01114 points 0+4 00000000 00000000 42f00000 00000000 42f00000 42f00000 00000000 42f00000
+path 1 verbs 5+6 033334 points 4+13 42d00000 42700000 42d00000 42a899e0 42a899e0 42d00000 42700000 42d00000 420ecc40 42d00000 41800000 42a899e0 41800000 42700000 41800000 420ecc40 420ecc40 41800000 42700000 41800000 42a899e0 41800000 42d00000 420ecc40 42d00000 42700000
+path 2 verbs 11+6 011114 points 17+5 42700000 41000000 42b52120 42cc2340 4128b900 422fb980 42dae8e0 422fb980 41eb7b80 42cc2340
+path 3 verbs 17+5 01114 points 22+4 41a20000 41480000 42c98000 42220000 42b48000 42d90000 41780000 42a08000
+path 4 verbs 22+5 01114 points 26+4 4124cd00 41240000 42dd6660 41240000 42dd6660 412c0000 4124cd00 412c0000
+path 5 verbs 27+5 01114 points 30+4 41280000 41280000 424a0000 41280000 424a0000 424a0000 41280000 424a0000
+paints 2
+paint 0 Solid 3f58e000 3f58e000 3f58e000 3f800000
+paint 1 LinearGradient start 00000000 00000000 end 42f00000 42f00000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000 Pad Srgb Premultiplied stops 0+2 (00000000 3f60e000 3e40c000 3e008000 3f800000) (3f800000 3e008000 3e40c000 3f60e000 3f800000)
+page commands 60
+  PushTransform 3f800000 00000000 00000000 3f800000 41400000 41400000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 1 NonZero antialias true
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43100000 41400000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 1 NonZero antialias false
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 438a0000 41400000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 2 EvenOdd antialias true
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43cc0000 41400000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 2 EvenOdd antialias false
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 44070000 41400000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 3 NonZero antialias true
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 41400000 43100000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 3 NonZero antialias false
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43100000 43100000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 4 NonZero antialias true
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 438a0000 43100000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 4 NonZero antialias false
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 43cc0000 43100000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 5 NonZero antialias true
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform
+  PushTransform 3f800000 00000000 00000000 3f800000 44070000 43100000
+    FillPath path 0 paint 0 NonZero
+    PushClip path 5 NonZero antialias false
+      FillPath path 0 paint 1 NonZero
+    PopClip
+  PopTransform

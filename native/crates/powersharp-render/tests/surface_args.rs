@@ -1,5 +1,9 @@
 //! Validation of `PsSurfaceDesc` through `render_page` and `render_island` (T26.03.01, FR-NAT-026, FR-NAT-241).
 
+mod calls;
+#[path = "../../ps-dl/tests/support/mod.rs"]
+mod support;
+
 use core::ffi::{CStr, c_char};
 use core::mem::size_of;
 use core::ptr;
@@ -41,7 +45,7 @@ impl Fixture {
         };
         let mut ctx = ptr::null_mut();
         let mut list = ptr::null_mut();
-        let bytes = *b"PSDL\x01\x00\x00\x00";
+        let bytes = support::File::minimal().bytes();
         // SAFETY: valid options, bytes and out pointers.
         let (created, loaded) = unsafe {
             let created = (api.context_create)(&options, &mut ctx);
@@ -58,8 +62,8 @@ impl Fixture {
             (table().render_page)(
                 self.ctx,
                 self.list,
-                ptr::null(),
-                ptr::null(),
+                &calls::PAGE_PARAMS,
+                &calls::callbacks(),
                 target,
                 ptr::null_mut(),
             )
@@ -72,8 +76,8 @@ impl Fixture {
             (table().render_island)(
                 self.ctx,
                 self.list,
-                ptr::null(),
-                ptr::null(),
+                &calls::ISLAND_PARAMS,
+                &calls::callbacks(),
                 target,
                 ptr::null_mut(),
             )

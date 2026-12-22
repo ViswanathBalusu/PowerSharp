@@ -22,6 +22,7 @@ use std::process::ExitCode;
 mod build;
 mod cli;
 mod exports;
+mod fixtures;
 mod gate;
 mod json;
 mod pack;

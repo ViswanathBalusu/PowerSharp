@@ -13,6 +13,8 @@
 //! rewrite their expected files instead of comparing against them. The core itself never reads it (FR-NAT-243); only
 //! test code does.
 //!
+//! It first rewrites the malformed display lists of [`fixtures`], which are derived from the golden files.
+//!
 //! The `xtask` crate is exempt from the scan of step 1: its own `clippy.toml` lifts the bans, and its sources name the
 //! attributes in order to find them.
 
@@ -20,6 +22,7 @@ use std::path::Path;
 
 use crate::build;
 use crate::exports;
+use crate::fixtures;
 use crate::rids::{self, Rid};
 use crate::tool::{self, Failure, Metadata, Outcome};
 
@@ -201,6 +204,9 @@ pub fn run(rid: Option<Rid>, bless: bool) -> Outcome {
     };
     let subject = rid.or(host);
 
+    if bless {
+        fixtures::bless()?;
+    }
     let mut cargo = tool::cargo();
     cargo.args(["test", "--workspace", "--locked"]);
     if let Some(triple) = target {

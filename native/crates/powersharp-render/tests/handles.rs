@@ -1,6 +1,10 @@
 //! Handle lifecycle through the function table (T26.01.04, FR-NAT-024, FR-NAT-021, FR-NAT-025).
 #![allow(clippy::disallowed_methods, clippy::disallowed_types)]
 
+mod calls;
+#[path = "../../ps-dl/tests/support/mod.rs"]
+mod support;
+
 use core::alloc::{GlobalAlloc, Layout};
 use core::cell::Cell;
 use core::ffi::{CStr, c_char};
@@ -127,8 +131,10 @@ fn create_context() -> *mut PsContext {
     ctx
 }
 
-/// A display list file: the magic and a few bytes of payload.
-const LIST_BYTES: [u8; 12] = *b"PSDL\x01\x00\x00\x00abcd";
+/// A display list file: an empty page of 100 x 50 points.
+fn list_bytes() -> Vec<u8> {
+    support::File::minimal().bytes()
+}
 
 fn load_list(ctx: *mut PsContext, bytes: &[u8]) -> (PsStatus, *mut PsDisplayList) {
     let mut list = sentinel_list();
@@ -172,7 +178,7 @@ fn create_returns_a_context_with_the_limits_of_the_options() {
 #[test]
 fn every_handle_starts_with_its_own_64_bit_tag() {
     let ctx = create_context();
-    let (status, list) = load_list(ctx, &LIST_BYTES);
+    let (status, list) = load_list(ctx, &list_bytes());
     assert_eq!(status, PS_OK);
 
     // SAFETY: both handles are live and at least eight bytes long.
@@ -191,6 +197,7 @@ fn every_handle_starts_with_its_own_64_bit_tag() {
 #[test]
 fn ten_thousand_contexts_and_lists_return_the_allocator_to_zero() {
     let api = table();
+    let bytes = list_bytes();
     let before = live_bytes();
     let mut contexts: Vec<*mut PsContext> = Vec::with_capacity(10_000);
     let mut lists: Vec<*mut PsDisplayList> = Vec::with_capacity(10_000);
@@ -198,7 +205,7 @@ fn ten_thousand_contexts_and_lists_return_the_allocator_to_zero() {
 
     for _ in 0..10_000 {
         let ctx = create_context();
-        let (status, list) = load_list(ctx, &LIST_BYTES);
+        let (status, list) = load_list(ctx, &bytes);
         assert_eq!(status, PS_OK);
         contexts.push(ctx);
         lists.push(list);
@@ -223,11 +230,12 @@ fn ten_thousand_contexts_and_lists_return_the_allocator_to_zero() {
 
 #[test]
 fn create_and_destroy_in_a_loop_returns_the_allocator_to_zero() {
+    let bytes = list_bytes();
     let before = live_bytes();
 
     for round in 0..10_000 {
         let ctx = create_context();
-        let (status, list) = load_list(ctx, &LIST_BYTES);
+        let (status, list) = load_list(ctx, &bytes);
         assert_eq!(status, PS_OK);
         if round % 100 == 0 {
             // A failure leaves a message in the slot; it is freed with the context.
@@ -349,15 +357,15 @@ fn an_options_struct_64_bytes_larger_with_non_zero_trailing_bytes_is_accepted() 
 #[test]
 fn the_caller_buffer_can_be_overwritten_after_load_without_changing_the_list() {
     let ctx = create_context();
-    let mut buffer = LIST_BYTES;
+    let mut buffer = list_bytes();
 
     let (status, list) = load_list(ctx, &buffer);
     assert_eq!(status, PS_OK);
     buffer.fill(0xEE);
 
     // SAFETY: `list` is live until the release below.
-    let kept = unsafe { (*list).as_bytes() };
-    assert_eq!(kept, LIST_BYTES);
+    let page = unsafe { (*list).list() }.page;
+    assert_eq!((page.width, page.height), (100.0, 50.0));
     // SAFETY: each handle is released once.
     unsafe {
         (table().display_list_release)(list);
@@ -400,18 +408,14 @@ fn load_rejects_null_arguments_with_an_invalid_argument() {
     let api = table();
     let ctx = create_context();
     let mut list = sentinel_list();
+    let bytes = list_bytes();
 
     // SAFETY: null arguments are the cases under test.
     let statuses = unsafe {
         [
             (api.display_list_load)(ctx, ptr::null(), 12, &mut list),
-            (api.display_list_load)(ctx, LIST_BYTES.as_ptr(), LIST_BYTES.len(), ptr::null_mut()),
-            (api.display_list_load)(
-                ptr::null_mut(),
-                LIST_BYTES.as_ptr(),
-                LIST_BYTES.len(),
-                &mut list,
-            ),
+            (api.display_list_load)(ctx, bytes.as_ptr(), bytes.len(), ptr::null_mut()),
+            (api.display_list_load)(ptr::null_mut(), bytes.as_ptr(), bytes.len(), &mut list),
         ]
     };
 
@@ -425,10 +429,10 @@ fn load_rejects_null_arguments_with_an_invalid_argument() {
 fn a_length_above_isize_max_is_a_limit_error_and_the_data_is_not_read() {
     let ctx = create_context();
     let mut list = sentinel_list();
+    let bytes = list_bytes();
 
     // SAFETY: the library rejects the length before it forms a slice, so only the pointer is inspected.
-    let status =
-        unsafe { (table().display_list_load)(ctx, LIST_BYTES.as_ptr(), usize::MAX, &mut list) };
+    let status = unsafe { (table().display_list_load)(ctx, bytes.as_ptr(), usize::MAX, &mut list) };
 
     assert_eq!(status, PS_ERR_LIMIT);
     assert!(list.is_null());
@@ -442,19 +446,14 @@ fn a_length_above_isize_max_is_a_limit_error_and_the_data_is_not_read() {
 fn a_list_passed_as_a_context_is_an_invalid_argument() {
     let api = table();
     let ctx = create_context();
-    let (status, list) = load_list(ctx, &LIST_BYTES);
+    let (status, list) = load_list(ctx, &list_bytes());
     assert_eq!(status, PS_OK);
     let mut second = sentinel_list();
+    let bytes = list_bytes();
 
     // SAFETY: the list pointer is deliberately passed where a context is expected; the library must check the tag.
-    let loaded = unsafe {
-        (api.display_list_load)(
-            list.cast(),
-            LIST_BYTES.as_ptr(),
-            LIST_BYTES.len(),
-            &mut second,
-        )
-    };
+    let loaded =
+        unsafe { (api.display_list_load)(list.cast(), bytes.as_ptr(), bytes.len(), &mut second) };
     // SAFETY: as above, for the entries that take a context first.
     let rendered = unsafe {
         (api.render_page)(
@@ -525,7 +524,7 @@ fn a_context_passed_as_a_list_is_an_invalid_argument() {
 fn destroy_and_release_ignore_a_handle_of_the_other_kind() {
     let api = table();
     let ctx = create_context();
-    let (status, list) = load_list(ctx, &LIST_BYTES);
+    let (status, list) = load_list(ctx, &list_bytes());
     assert_eq!(status, PS_OK);
     let before = live_bytes();
 
@@ -538,7 +537,7 @@ fn destroy_and_release_ignore_a_handle_of_the_other_kind() {
     assert_eq!(live_bytes(), before, "nothing was freed");
     // SAFETY: both handles are still live (the calls above ignored them) and are freed once, by their own functions.
     unsafe {
-        assert_eq!((*list).as_bytes(), LIST_BYTES);
+        assert_eq!((*list).list().page.width, 100.0);
         assert_eq!((*ctx).limits().max_threads, 3);
         (api.display_list_release)(list);
         (api.context_destroy)(ctx);
@@ -550,14 +549,15 @@ fn a_wrong_kind_or_foreign_context_pointer_never_reaches_the_rendering_stubs() {
     let api = table();
     let foreign = [0x1122_3344_5566_7788_u64; 8];
     let mut list = sentinel_list();
+    let bytes = list_bytes();
 
     // SAFETY: `foreign` is readable for 64 bytes; its first word is not a handle tag.
     let (loaded, rendered) = unsafe {
         (
             (api.display_list_load)(
                 foreign.as_ptr().cast_mut().cast(),
-                LIST_BYTES.as_ptr(),
-                LIST_BYTES.len(),
+                bytes.as_ptr(),
+                bytes.len(),
                 &mut list,
             ),
             (api.render_page)(
@@ -580,7 +580,7 @@ fn a_wrong_kind_or_foreign_context_pointer_never_reaches_the_rendering_stubs() {
 fn rendering_entries_with_valid_handles_still_report_unsupported_with_a_message() {
     let api = table();
     let ctx = create_context();
-    let (status, list) = load_list(ctx, &LIST_BYTES);
+    let (status, list) = load_list(ctx, &list_bytes());
     assert_eq!(status, PS_OK);
 
     let mut pixels = [0_u8; 16];
@@ -592,13 +592,13 @@ fn rendering_entries_with_valid_handles_still_report_unsupported_with_a_message(
         format: PS_FORMAT_RGBA8_PREMUL,
     };
 
-    // SAFETY: valid handles and a valid 2 x 2 target; the other arguments are not read yet.
+    // SAFETY: valid handles, parameters and callbacks, and a valid 2 x 2 target.
     let rendered = unsafe {
         (api.render_page)(
             ctx,
             list,
-            ptr::null(),
-            ptr::null(),
+            &calls::PAGE_PARAMS,
+            &calls::callbacks(),
             &mut target,
             ptr::null_mut(),
         )
@@ -618,14 +618,14 @@ fn one_list_loads_into_two_contexts_and_outlives_the_first() {
     let api = table();
     let first = create_context();
     let second = create_context();
-    let (status, list) = load_list(first, &LIST_BYTES);
+    let (status, list) = load_list(first, &list_bytes());
     assert_eq!(status, PS_OK);
 
     // The list owns its bytes, so destroying the context that loaded it does not affect it (FR-NAT-031).
     // SAFETY: each handle is released once and `list` is read while it is live.
     unsafe {
         (api.context_destroy)(first);
-        assert_eq!((*list).as_bytes(), LIST_BYTES);
+        assert_eq!((*list).list().page.width, 100.0);
         (api.display_list_release)(list);
         (api.context_destroy)(second);
     }

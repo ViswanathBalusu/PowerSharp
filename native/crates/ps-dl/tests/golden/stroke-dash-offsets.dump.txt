@@ -1,0 +1,63 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 195 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 19 x 1
+section PATHS 15 x 16
+section PATH_VERBS 30 x 1
+section PATH_POINTS 30 x 8
+section STROKES 15 x 24
+section DASHES 30 x 4
+section PAINTS 1 x 80
+section BOUNDS 15 x 16
+page Slide 0 size 435c0000 43320000 background 3f800000 3f800000 3f800000 3f800000
+paths 15
+path 0 verbs 0+2 01 points 0+2 41200000 41000000 43520000 41000000
+path 1 verbs 2+2 01 points 2+2 41200000 419c0000 43520000 419c0000
+path 2 verbs 4+2 01 points 4+2 41200000 41f80000 43520000 41f80000
+path 3 verbs 6+2 01 points 6+2 41200000 422a0000 43520000 422a0000
+path 4 verbs 8+2 01 points 8+2 41200000 42580000 43520000 42580000
+path 5 verbs 10+2 01 points 10+2 41200000 42830000 43520000 42830000
+path 6 verbs 12+2 01 points 12+2 41200000 429a0000 43520000 429a0000
+path 7 verbs 14+2 01 points 14+2 41200000 42b10000 43520000 42b10000
+path 8 verbs 16+2 01 points 16+2 41200000 42c80000 43520000 42c80000
+path 9 verbs 18+2 01 points 18+2 41200000 42df0000 43520000 42df0000
+path 10 verbs 20+2 01 points 20+2 41200000 42f60000 43520000 42f60000
+path 11 verbs 22+2 01 points 22+2 41200000 43068000 43520000 43068000
+path 12 verbs 24+2 01 points 24+2 41200000 43120000 43520000 43120000
+path 13 verbs 26+2 01 points 26+2 41200000 431d8000 43520000 431d8000
+path 14 verbs 28+2 01 points 28+2 41200000 43290000 43520000 43290000
+strokes 15
+stroke 0 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset 00000000
+stroke 1 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset 40a00000
+stroke 2 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset 41200000
+stroke 3 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset 41a00000
+stroke 4 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset 41c80000
+stroke 5 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset 41f00000
+stroke 6 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset 42340000
+stroke 7 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset 42820000
+stroke 8 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset c0a00000
+stroke 9 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset c1200000
+stroke 10 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset c1c80000
+stroke 11 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset c1f00000
+stroke 12 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset c2820000
+stroke 13 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset 40200000
+stroke 14 width 40c00000 miter 41200000 Flat Miter caps-on-dashes true dashes 41a00000 41200000 offset c0200000
+paints 1
+paint 0 Solid 3dd90000 3e28c000 3ed6e000 3f800000
+page commands 15
+  StrokePath path 0 stroke 0 paint 0
+  StrokePath path 1 stroke 1 paint 0
+  StrokePath path 2 stroke 2 paint 0
+  StrokePath path 3 stroke 3 paint 0
+  StrokePath path 4 stroke 4 paint 0
+  StrokePath path 5 stroke 5 paint 0
+  StrokePath path 6 stroke 6 paint 0
+  StrokePath path 7 stroke 7 paint 0
+  StrokePath path 8 stroke 8 paint 0
+  StrokePath path 9 stroke 9 paint 0
+  StrokePath path 10 stroke 10 paint 0
+  StrokePath path 11 stroke 11 paint 0
+  StrokePath path 12 stroke 12 paint 0
+  StrokePath path 13 stroke 13 paint 0
+  StrokePath path 14 stroke 14 paint 0

@@ -1,0 +1,97 @@
+psdl 1.0
+section PAGE 1 x 56
+section COMMANDS 962 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 24 x 1
+section PATHS 3 x 16
+section PATH_VERBS 10 x 1
+section PATH_POINTS 19 x 8
+section STROKES 1 x 24
+section PAINTS 3 x 80
+section BOUNDS 74 x 16
+page Slide 0 size 43200000 43200000 background 3f800000 3f800000 3f800000 3f800000
+paths 3
+path 0 verbs 0+2 01 points 0+2 41a00000 42a00000 430c0000 42a00000
+path 1 verbs 2+6 033334 points 2+13 42c80000 42a00000 42c80000 42b61760 42b61760 42c80000 42a00000 42c80000 4289e8a0 42c80000 42700000 42b61760 42700000 42a00000 42700000 4289e8a0 4289e8a0 42700000 42a00000 42700000 42b61760 42700000 42c80000 4289e8a0 42c80000 42a00000
+path 2 verbs 8+2 03 points 15+4 41a00000 41a00000 42480000 c1200000 42dc0000 42480000 430c0000 41a00000
+strokes 1
+stroke 0 width 00000000 miter 41200000 Flat Miter caps-on-dashes true
+paints 3
+paint 0 Solid 3dd90000 3e28c000 3ed6e000 3f800000
+paint 1 Solid 3f59e000 3ec6c000 3df10000 3f800000
+paint 2 Solid 3d610000 3f0a9000 3f0a9000 3f800000
+page commands 74
+  PushTransform 3f800000 00000000 00000000 3f800000 00000000 00000000
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3f7dd000 3e05c000 be05c000 3f7dd000 41320600 c11c1f00
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3f774000 3e848000 be848000 3f774000 41bb7380 c18fd600
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3f6c8000 3ec3e000 bec3e000 3f6c8000 4212d140 c1c43380
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3f5db000 3f000000 bf000000 3f5db000 424adf40 c1ea4180
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3f4b2000 3f1bd000 bf1bd000 3f4b2000 42827720 c200ad40
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3f350000 3f350000 bf350000 3f350000 42a00000 c2048c40
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3f1bd000 3f4b2000 bf4b2000 3f1bd000 42bd88e0 c200ad40
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3f000000 3f5db000 bf5db000 3f000000 42da9060 c1ea4180
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3ec3e000 3f6c8000 bf6c8000 3ec3e000 42f69760 c1c43380
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3e848000 3f774000 bf774000 3e848000 43089190 c18fd600
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 3e05c000 3f7dd000 bf7dd000 3e05c000 4314dfa0 c11c1f00
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform 00000000 3f800000 bf800000 00000000 43200000 00000000
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform be05c000 3f7dd000 bf7dd000 be05c000 4329c1f0 41320600
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform be848000 3f774000 bf774000 be848000 4331fac0 41bb7380
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform bec3e000 3f6c8000 bf6c8000 bec3e000 43388670 4212d140
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform bf000000 3f5db000 bf5db000 bf000000 433d4830 424adf40
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform bf1bd000 3f4b2000 bf4b2000 bf1bd000 43402b50 42827720
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform bf350000 3f350000 bf350000 bf350000 43412310 42a00000
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform bf4b2000 3f1bd000 bf1bd000 bf4b2000 43402b50 42bd88e0
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform bf5db000 3f000000 bf000000 bf5db000 433d4830 42da9060
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform bf6c8000 3ec3e000 bec3e000 bf6c8000 43388670 42f69760
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform bf774000 3e848000 be848000 bf774000 4331fac0 43089190
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  PushTransform bf7dd000 3e05c000 be05c000 bf7dd000 4329c1f0 4314dfa0
+    StrokePath path 0 stroke 0 paint 0
+  PopTransform
+  StrokePath path 1 stroke 0 paint 1
+  StrokePath path 2 stroke 0 paint 2
