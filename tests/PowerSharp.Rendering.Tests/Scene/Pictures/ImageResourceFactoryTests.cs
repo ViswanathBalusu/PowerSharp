@@ -79,6 +79,7 @@ public sealed class ImageResourceFactoryTests
 
         ImageResource image = Draw(scene, new PictureFill(blip, mode: new StretchMode(null)));
 
+        // The blur is not among the effects of the drawn image: it is a layer around the draw.
         var redColor = new ColorF(1, 0, 0, 1);
         var blueColor = new ColorF(0, 0, 1, 1);
         Assert.AreEqual(
@@ -88,7 +89,6 @@ public sealed class ImageResourceFactoryTests
                 new DrawnEffects.DuotoneEffect(redColor, blueColor),
                 new DrawnEffects.AlphaModulateFixedEffect(0.5f),
                 new DrawnEffects.HslEffect(Angle.FromDegrees(90), 0.1f, -0.1f),
-                new DrawnEffects.BlurImageEffect(3, false),
                 new DrawnEffects.ColorChangeEffect(redColor, blueColor, false),
                 new DrawnEffects.AlphaModulateEffect(DrawnEffects.ImageEffectChain.Create(new DrawnEffects.BiLevelEffect(0.3f))),
                 new DrawnEffects.FillOverlayImageEffect(new(0), Graphics.Layers.BlendMode.Screen)),

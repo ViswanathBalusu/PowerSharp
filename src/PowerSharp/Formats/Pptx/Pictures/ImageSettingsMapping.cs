@@ -115,7 +115,8 @@ internal static class ImageSettingsMapping
     // Reads the extension as raw XML, not through the processed view: the markup-compatibility reader reports an element of a namespace that the part neither understands
     // nor declares ignorable (PS0653) when it moves to one, and p14 is neither, although PowerPoint writes it. The first element of the name among the children of p:ext
     // counts; its val attribute goes to the function with the value reader, which decodes it and reports a fault as the reader of the processed view does.
-    private static void ReadElement(PptxReadContext context, PptxPartReader reader, object owner, string name, Action<PresentationSettings, PptxValueReader, string?> read)
+    internal static void ReadElement(
+        PptxReadContext context, PptxPartReader reader, object owner, string name, Action<PresentationSettings, PptxValueReader, string?> read, string namespaceUri = P14)
     {
         var values = new PptxValueReader(context, reader);
         string raw = reader.ReadRawElement(out _);
@@ -129,7 +130,7 @@ internal static class ImageSettingsMapping
             {
                 if (xml.NodeType == XmlNodeType.Element
                     && xml.Depth == 1
-                    && string.Equals(xml.NamespaceURI, P14, StringComparison.Ordinal)
+                    && string.Equals(xml.NamespaceURI, namespaceUri, StringComparison.Ordinal)
                     && string.Equals(xml.LocalName, name, StringComparison.Ordinal))
                 {
                     found = true;

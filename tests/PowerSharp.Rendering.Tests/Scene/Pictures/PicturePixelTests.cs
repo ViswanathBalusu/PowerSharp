@@ -74,6 +74,56 @@ public sealed class PicturePixelTests
         Assert.AreEqual((255, 255, 255, 255), At(pixels, 222, 60));
     }
 
+    /// <summary>
+    /// The blur of a blip is a Gaussian of sigma radius / 2 of what is drawn (spec 10 section 6.14). At 72 DPI a pixel is a point, so with a radius of
+    /// 6 points the pixel 1.5 points outside of the left edge is covered by Phi(-0.5) = 0.309 of the picture: red over white gives green and blue
+    /// 255 x 0.691 = 176. A blur that does not grow stays inside of the frame.
+    /// </summary>
+    [TestMethod]
+    [Requirement("FR-IMG-633")]
+    [DataRow(true, 176)]
+    [DataRow(false, 255)]
+    public void TheBlurOfAPicture_IsDrawn(bool grow, int outside)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        ImageReference image = scene.Presentation.Images.Add(CreatePng()).Reference;
+        var blip = new Blip(image, effects: [new Formatting.BlurImageEffect(Length.FromPoints(6), grow)]);
+        _ = PictureScene.AddPicture(scene, new PictureFill(blip, mode: new StretchMode(null)), 20, 30, 200, 100);
+
+        using RasterIsland pixels = Render(scene);
+
+        (int r, int g, int b, _) = At(pixels, 18, 80);
+        Assert.AreEqual(255, r, 2);
+        Assert.AreEqual(outside, g, 8);
+        Assert.AreEqual(outside, b, 8);
+
+        // Where red meets blue at x = 120, each is about half.
+        (r, _, b, _) = At(pixels, 119, 80);
+        Assert.AreEqual(255 * 0.566, r, 10);
+        Assert.AreEqual(255 * 0.434, b, 10);
+        Assert.AreEqual((255, 0, 0, 255), At(pixels, 60, 80), "far from every edge");
+    }
+
+    /// <summary>A fill overlay in the blip paints over the picture; measured in PowerPoint, "over" is the mode overlay.</summary>
+    [TestMethod]
+    [Requirement("FR-IMG-633")]
+    [DataRow(Formatting.BlendMode.Over, 255, 0, 0)]
+    [DataRow(Formatting.BlendMode.Screen, 255, 128, 0)]
+    public void AFillOverlayOfABlip_BlendsWithThePicture(Formatting.BlendMode mode, int red, int green, int blue)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        ImageReference image = scene.Presentation.Images.Add(CreatePng()).Reference;
+        var blip = new Blip(image, effects: [new Formatting.FillOverlayImageEffect(Fill.Solid(ColorSpec.FromSrgb(0, 128, 0)), mode)]);
+        _ = PictureScene.AddPicture(scene, new PictureFill(blip, mode: new StretchMode(null)), 20, 30, 200, 100);
+
+        using RasterIsland pixels = Render(scene);
+
+        (int r, int g, int b, _) = At(pixels, 60, 80);
+        Assert.AreEqual(red, r, 2);
+        Assert.AreEqual(green, g, 2);
+        Assert.AreEqual(blue, b, 2);
+    }
+
     /// <summary>The colors follow from the formulas of W3C Compositing and Blending; PowerPoint draws <c>over</c> with the mode "overlay".</summary>
     [TestMethod]
     [Requirement("FR-SCN-181")]

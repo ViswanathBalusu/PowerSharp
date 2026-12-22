@@ -76,7 +76,7 @@ public sealed class AlphaKernelTests
         var image = RasterImage.Create(1, 1, PixelFormat.Rgba32);
         Span<byte> row = image.GetRowSpan(0);
         (row[0], row[1], row[2], row[3]) = (r, g, b, a);
-        using RasterImage result = ImageEffectKernels.Apply([effect], image, EffectContext.None, CancellationToken.None);
+        using RasterImage result = ImageEffectKernels.Apply([effect], image, EffectContext.None with { FollowPowerPoint = false }, CancellationToken.None);
         return result.GetRowSpan(0)[..4].ToArray();
     }
 }

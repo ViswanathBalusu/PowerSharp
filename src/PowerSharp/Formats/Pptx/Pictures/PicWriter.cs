@@ -136,7 +136,8 @@ internal sealed class PicWriter
         children.After(counting: true);
 
         children.Before(1, counting: true);
-        BlipWriter.WriteBlipFill(writer, frame.Fill, kept is null ? _blipHost : KeptImageWriteHost.For(_blipHost, frame), kept?.FillDetails, elementPrefix: "p");
+        PictureFill fill = _blipHost.GetReplacement(frame) ?? frame.Fill;
+        BlipWriter.WriteBlipFill(writer, fill, kept is null ? _blipHost : KeptImageWriteHost.For(_blipHost, frame), kept?.FillDetails, elementPrefix: "p");
         children.After(counting: true);
 
         WriteProperties(services, children, frame, misplaced.Properties);

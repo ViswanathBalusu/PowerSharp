@@ -7,6 +7,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Images.Effects;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Compositing;
@@ -70,6 +71,17 @@ internal static class ImageOverlays
         }
     }
 
+    // The part of source-over that the blend inside the picture leaves out: the premultiplied paint times what the picture did not cover.
+    private static void AddOutside(Span<ushort> content, int outside, byte red, byte green, byte blue, byte alpha)
+    {
+        ReadOnlySpan<byte> paint = [red, green, blue, alpha];
+        for (int channel = 0; channel < 4; channel++)
+        {
+            long added = (((long)paint[channel] * 257 * outside) + 32767) / 65535;
+            content[channel] = (ushort)Math.Min(content[channel] + added, ushort.MaxValue);
+        }
+    }
+
     private static void Apply(RenderContext context, ImageResource image, FillOverlayImageEffect overlay, Span<byte> pixels, Size2I size)
     {
         // The paint is laid out over the pixels of the whole picture, before the crop (spec 03 section 4.6).
@@ -85,6 +97,9 @@ internal static class ImageOverlays
             return;
         }
 
+        // PowerPoint paints a:fillOverlay over the picture, so the paint shows where the picture is transparent; the mode Normal is the shading of a
+        // path (lighten, darken), which stays inside the picture.
+        bool overPicture = overlay.Blend != BlendMode.Normal;
         Span<byte> segment = stackalloc byte[SpanCompositor.MaxShaderSegment * Surface.BytesPerPixel];
         Span<ushort> content = stackalloc ushort[4];
         for (int y = 0; y < size.Height; y++)
@@ -103,13 +118,14 @@ internal static class ImageOverlays
                         content[channel] = (ushort)(part[i + channel] * 257);
                     }
 
-                    if (source.IsConstant)
+                    (byte red, byte green, byte blue, byte alpha) = source.IsConstant
+                        ? (source.Red, source.Green, source.Blue, source.Alpha)
+                        : (segment[i], segment[i + 1], segment[i + 2], segment[i + 3]);
+                    int outside = overPicture ? 65535 - content[3] : 0;
+                    FillOverlay.BlendAtop(overlay.Blend, content, red, green, blue, alpha);
+                    if (outside > 0)
                     {
-                        FillOverlay.BlendAtop(overlay.Blend, content, source.Red, source.Green, source.Blue, source.Alpha);
-                    }
-                    else
-                    {
-                        FillOverlay.BlendAtop(overlay.Blend, content, segment[i], segment[i + 1], segment[i + 2], segment[i + 3]);
+                        AddOutside(content, outside, red, green, blue, alpha);
                     }
 
                     for (int channel = 0; channel < 4; channel++)

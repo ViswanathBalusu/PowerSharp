@@ -1362,3 +1362,67 @@ PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendSidePadding.get -> doubl
 PowerSharp.Rendering.Charts.ChartLayoutParameters.LegendSidePadding.init -> void
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleSidePadding.get -> double
 PowerSharp.Rendering.Charts.ChartLayoutParameters.TitleSidePadding.init -> void
+override PowerSharp.Rendering.Images.Compression.CompressedImageReport.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Images.Compression.CompressedImageReport.GetHashCode() -> int
+override PowerSharp.Rendering.Images.Compression.CompressedImageReport.ToString() -> string!
+override PowerSharp.Rendering.Images.Compression.CompressionReport.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Images.Compression.CompressionReport.GetHashCode() -> int
+override PowerSharp.Rendering.Images.Compression.CompressionReport.ToString() -> string!
+override PowerSharp.Rendering.Images.DominantColor.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Images.DominantColor.GetHashCode() -> int
+override PowerSharp.Rendering.Images.DominantColor.ToString() -> string!
+PowerSharp.Rendering.Images.Compression.CompressedImageReport
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.<Clone>$() -> PowerSharp.Rendering.Images.Compression.CompressedImageReport!
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesAfter.get -> long
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesAfter.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesBefore.get -> long
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.BytesBefore.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.CompressedImageReport(PowerSharp.Pictures.PresentationImage! Image, long BytesBefore, long BytesAfter, int PixelWidthBefore, int PixelHeightBefore, int PixelWidthAfter, int PixelHeightAfter, int CroppedPictures) -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.CroppedPictures.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.CroppedPictures.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.Deconstruct(out PowerSharp.Pictures.PresentationImage! Image, out long BytesBefore, out long BytesAfter, out int PixelWidthBefore, out int PixelHeightBefore, out int PixelWidthAfter, out int PixelHeightAfter, out int CroppedPictures) -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.Equals(PowerSharp.Rendering.Images.Compression.CompressedImageReport? other) -> bool
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.Image.get -> PowerSharp.Pictures.PresentationImage!
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.Image.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightAfter.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightAfter.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightBefore.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelHeightBefore.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthAfter.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthAfter.init -> void
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthBefore.get -> int
+PowerSharp.Rendering.Images.Compression.CompressedImageReport.PixelWidthBefore.init -> void
+PowerSharp.Rendering.Images.Compression.CompressImagesExtensions
+PowerSharp.Rendering.Images.Compression.CompressionReport
+PowerSharp.Rendering.Images.Compression.CompressionReport.<Clone>$() -> PowerSharp.Rendering.Images.Compression.CompressionReport!
+PowerSharp.Rendering.Images.Compression.CompressionReport.BytesAfter.get -> long
+PowerSharp.Rendering.Images.Compression.CompressionReport.BytesAfter.init -> void
+PowerSharp.Rendering.Images.Compression.CompressionReport.BytesBefore.get -> long
+PowerSharp.Rendering.Images.Compression.CompressionReport.BytesBefore.init -> void
+PowerSharp.Rendering.Images.Compression.CompressionReport.CompressionReport(System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.Compression.CompressedImageReport!>! Images, long BytesBefore, long BytesAfter) -> void
+PowerSharp.Rendering.Images.Compression.CompressionReport.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.Compression.CompressedImageReport!>! Images, out long BytesBefore, out long BytesAfter) -> void
+PowerSharp.Rendering.Images.Compression.CompressionReport.Equals(PowerSharp.Rendering.Images.Compression.CompressionReport? other) -> bool
+PowerSharp.Rendering.Images.Compression.CompressionReport.Images.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.Compression.CompressedImageReport!>!
+PowerSharp.Rendering.Images.Compression.CompressionReport.Images.init -> void
+PowerSharp.Rendering.Images.Compression.CroppedAreaRemover
+PowerSharp.Rendering.Images.DominantColor
+PowerSharp.Rendering.Images.DominantColor.<Clone>$() -> PowerSharp.Rendering.Images.DominantColor!
+PowerSharp.Rendering.Images.DominantColor.Color.get -> PowerSharp.Primitives.Colors.Rgba32
+PowerSharp.Rendering.Images.DominantColor.Color.init -> void
+PowerSharp.Rendering.Images.DominantColor.Deconstruct(out PowerSharp.Primitives.Colors.Rgba32 Color, out double Fraction) -> void
+PowerSharp.Rendering.Images.DominantColor.DominantColor(PowerSharp.Primitives.Colors.Rgba32 Color, double Fraction) -> void
+PowerSharp.Rendering.Images.DominantColor.Equals(PowerSharp.Rendering.Images.DominantColor? other) -> bool
+PowerSharp.Rendering.Images.DominantColor.Fraction.get -> double
+PowerSharp.Rendering.Images.DominantColor.Fraction.init -> void
+PowerSharp.Rendering.Images.DominantColors
+static PowerSharp.Rendering.Images.Compression.CompressedImageReport.operator !=(PowerSharp.Rendering.Images.Compression.CompressedImageReport? left, PowerSharp.Rendering.Images.Compression.CompressedImageReport? right) -> bool
+static PowerSharp.Rendering.Images.Compression.CompressedImageReport.operator ==(PowerSharp.Rendering.Images.Compression.CompressedImageReport? left, PowerSharp.Rendering.Images.Compression.CompressedImageReport? right) -> bool
+static PowerSharp.Rendering.Images.Compression.CompressImagesExtensions.CompressImages(this PowerSharp.Presentation! presentation, PowerSharp.Pictures.PictureCompressionOptions? options = null, System.Collections.Generic.IReadOnlyCollection<PowerSharp.ModelNode!>? scope = null, PowerSharp.Formats.LayoutServices? services = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Images.Compression.CompressionReport!
+static PowerSharp.Rendering.Images.Compression.CompressionReport.operator !=(PowerSharp.Rendering.Images.Compression.CompressionReport? left, PowerSharp.Rendering.Images.Compression.CompressionReport? right) -> bool
+static PowerSharp.Rendering.Images.Compression.CompressionReport.operator ==(PowerSharp.Rendering.Images.Compression.CompressionReport? left, PowerSharp.Rendering.Images.Compression.CompressionReport? right) -> bool
+static PowerSharp.Rendering.Images.Compression.CroppedAreaRemover.DeleteCroppedAreas(this PowerSharp.Pictures.PictureFrame! frame, PowerSharp.Formats.LayoutServices? services = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> bool
+static PowerSharp.Rendering.Images.DominantColor.operator !=(PowerSharp.Rendering.Images.DominantColor? left, PowerSharp.Rendering.Images.DominantColor? right) -> bool
+static PowerSharp.Rendering.Images.DominantColor.operator ==(PowerSharp.Rendering.Images.DominantColor? left, PowerSharp.Rendering.Images.DominantColor? right) -> bool
+static PowerSharp.Rendering.Images.DominantColors.GetDominantColors(this PowerSharp.Pictures.PresentationImage! image, int count = 5, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.DominantColor!>!
+PowerSharp.Rendering.Images.Compression.CompressionReport.PicturesWithKeptCrop.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Pictures.PictureFrame!>!
+PowerSharp.Rendering.Images.Compression.CompressionReport.PicturesWithKeptCrop.init -> void

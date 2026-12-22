@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Diagnostics;
@@ -29,6 +30,10 @@ public sealed partial class ImageCollection
     /// (<see cref="GetPreservedImage"/>): the picture frames, shapes and connectors. The preserved content of other nodes (the images that a picture bullet names in its blip,
     /// legacy drawings, and so on) is written as it was read, so a retargeted use would not be written and the image would look unused while the file still names it. Those
     /// uses are left as they are: the image keeps them, and <see cref="Remove"/> and <see cref="RemoveUnused"/> keep the image.
+    /// </para>
+    /// <para>
+    /// When both images are SVG images that <see cref="AddSvg"/> paired with a raster fallback, the fallback of the old one is replaced by that of the new one too, when
+    /// nothing else shows the old fallback.
     /// </para>
     /// </remarks>
     /// <param name="oldImage">An image of this collection.</param>
@@ -131,6 +136,14 @@ public sealed partial class ImageCollection
         finally
         {
             stamp.EndBatch(_presentation, changed: false);
+        }
+
+        // An SVG image and its raster fallback are one picture: the fallback that AddSvg gave the new image takes the place of that of the old one (FR-IMG-095).
+        // It does so only where the old fallback served the new SVG image alone: the placeholder is one image for many SVG images.
+        if (GetFallback(oldImage) is { } former && GetFallback(newImage) is { } latter && !ReferenceEquals(former.Fallback, latter.Fallback)
+            && former.Fallback.Usages.All(use => newImage.Usages.Any(other => ReferenceEquals(other.Node, use.Node))))
+        {
+            ReplaceEverywhere(former.Fallback, latter.Fallback);
         }
     }
 

@@ -26,33 +26,34 @@ public sealed class ImageMaterializerTests
 
     public static IEnumerable<object[]> Effects()
     {
-        // Luma of the first pixel: 0.299 x 200 + 0.587 x 100 + 0.114 x 50 = 124.2; of the second: 0.299 x 20 + 0.587 x 40 + 0.114 x 60 = 36.3.
+        // As PowerPoint draws them (PowerPointEffects). The second pixel is read after 8-bit premultiplication: round(20 x 128 / 255) = 10 and
+        // 10 x 255 / 128 = 19, so it is (19, 39, 59). Gray is (2125 R + 7154 G + 721 B) / 10000, truncated: 117 and 36.
         yield return ["biLevel", new BiLevelEffect(0.4f), new Rgba32(255, 255, 255, 255), new Rgba32(0, 0, 0, 128)];
-        yield return ["grayscale", new GrayscaleEffect(), new Rgba32(124, 124, 124, 255), new Rgba32(36, 36, 36, 128)];
+        yield return ["grayscale", new GrayscaleEffect(), new Rgba32(117, 117, 117, 255), new Rgba32(36, 36, 36, 128)];
         yield return ["alphaBiLevel", new AlphaBiLevelEffect(0.6f), s_first, s_second with { A = 0 }];
-        yield return ["alphaCeiling", new AlphaCeilingEffect(), s_first, s_second with { A = 255 }];
+        yield return ["alphaCeiling", new AlphaCeilingEffect(), s_first, new Rgba32(19, 39, 59, 255)];
         yield return ["alphaFloor", new AlphaFloorEffect(), s_first, s_second with { A = 0 }];
-        yield return ["alphaInverse", new AlphaInverseEffect(), s_first with { A = 0 }, s_second with { A = 127 }];
-        yield return ["alphaModulateFixed", new AlphaModulateFixedEffect(0.5f), s_first with { A = 128 }, s_second with { A = 64 }];
-        yield return ["alphaReplace", new AlphaReplaceEffect(0.2f), s_first with { A = 51 }, s_second with { A = 51 }];
+        yield return ["alphaInverse", new AlphaInverseEffect(), new Rgba32(0, 0, 0, 0), new Rgba32(0, 0, 0, 127)];
+        yield return ["alphaModulateFixed", new AlphaModulateFixedEffect(0.5f), s_first with { A = 128 }, new Rgba32(19, 39, 59, 64)];
+        yield return ["alphaReplace", new AlphaReplaceEffect(0.2f), s_first with { A = 51 }, new Rgba32(19, 39, 59, 51)];
         yield return ["alphaModulate", new AlphaModulateEffect(ImageEffectChain.Create(new AlphaReplaceEffect(0.2f))), s_first with { A = 51 }, s_second with { A = 26 }];
-        yield return ["colorChange", new ColorChangeEffect(Color(200, 100, 50), new ColorF(0, 1, 0, 0)), new Rgba32(0, 255, 0, 0), s_second];
-        yield return ["colorReplace", new ColorReplaceEffect(new ColorF(1, 0, 0, 0.2f)), new Rgba32(255, 0, 0, 51), new Rgba32(255, 0, 0, 26)];
+        yield return ["colorChange", new ColorChangeEffect(Color(200, 100, 50), new ColorF(0, 1, 0, 0)), new Rgba32(0, 255, 0, 0), new Rgba32(19, 39, 59, 128)];
+        yield return ["colorReplace", new ColorReplaceEffect(new ColorF(1, 0, 0, 0.2f)), new Rgba32(255, 0, 0, 255), new Rgba32(255, 0, 0, 128)];
 
-        // From red to blue by the luma.
-        yield return ["duotone", new DuotoneEffect(new ColorF(1, 0, 0, 1), new ColorF(0, 0, 1, 1)), new Rgba32(131, 0, 124, 255), new Rgba32(219, 0, 36, 128)];
+        // From red to blue by the gray: (255 x (255 - 117) + 127) / 255 = 138.
+        yield return ["duotone", new DuotoneEffect(new ColorF(1, 0, 0, 1), new ColorF(0, 0, 1, 1)), new Rgba32(138, 0, 117, 255), new Rgba32(219, 0, 36, 128)];
 
-        // Contrast 0.5 doubles the distance from the middle, brightness adds a tenth: 200 -> 2 x 72.5 + 127.5 + 25.5, 100 -> -55 + 153, 50 -> below 0.
-        yield return ["luminance", new LuminanceEffect(0.1f, 0.5f), new Rgba32(255, 98, 0, 255), new Rgba32(0, 0, 18, 128)];
+        // Half of the brightness (12.75) before the contrast, which doubles the distance from 127.5, and half after it, truncated.
+        yield return ["luminance", new LuminanceEffect(0.1f, 0.5f), new Rgba32(255, 110, 10, 255), new Rgba32(0, 0, 28, 128)];
 
-        // A third of a turn moves red to green, green to blue and blue to red.
-        yield return ["hue", new HslEffect(Angle.FromDegrees(120)), new Rgba32(50, 200, 100, 255), new Rgba32(60, 20, 40, 128)];
+        // On the scale of 240 the first pixel is hue 13, lightness 118, saturation 144; a turn of 80 gives hue 93. The second is 140, 37, 123.
+        yield return ["hue", new HslEffect(Angle.FromDegrees(120), 1f, 1f), new Rgba32(50, 201, 99, 255), new Rgba32(60, 19, 39, 128)];
 
-        // Without saturation every channel is the lightness: (200 + 50) / 2 and (60 + 20) / 2.
-        yield return ["saturation", new HslEffect(default, -1f), new Rgba32(125, 125, 125, 255), new Rgba32(40, 40, 40, 128)];
+        // Without "lum" there is no saturation: the lightness 118 and 37 as 8-bit grays.
+        yield return ["saturation", new HslEffect(default, 1f), new Rgba32(125, 125, 125, 255), new Rgba32(39, 39, 39, 128)];
 
-        // Full tint with red: lightness 125 and 40, chroma 250 and 80.
-        yield return ["tint", new TintEffect(default, 1f), new Rgba32(250, 0, 0, 255), new Rgba32(80, 0, 0, 128)];
+        // Full tint with red keeps lightness and saturation.
+        yield return ["tint", new TintEffect(default, 1f), new Rgba32(201, 50, 50, 255), new Rgba32(60, 19, 19, 128)];
     }
 
     [TestMethod]

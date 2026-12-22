@@ -1,10 +1,16 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Images.Effects;
+using PowerSharp.Graphics.Layers;
+using BlurImageEffect = PowerSharp.Graphics.Images.Effects.BlurImageEffect;
+using ImageEffect = PowerSharp.Graphics.Images.Effects.ImageEffect;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
@@ -55,6 +61,11 @@ internal sealed class PictureFillEmitter : IPictureFillEmitter
             return false;
         }
 
+        // The blur of a picture is a blur of what is drawn: its radius is a length on the page, which the pixels of the picture do not know.
+        image = TakeBlur(image, out BlurEffect? blur);
+        using BuilderScope blurred = blur is null
+            ? default
+            : page.Builder.Layer(new LayerParams(1, isolated: true, effects: EffectStack.Create(blur), bounds: area.Outline.Bounds));
         if (mode is TileMode tile)
         {
             TiledPictureFill.Draw(page.Builder, image, tile, crop, frame, area);
@@ -65,6 +76,44 @@ internal sealed class PictureFillEmitter : IPictureFillEmitter
         }
 
         return true;
+    }
+
+    /// <summary>Takes the blur effects out of the chain of an image; several blurs add their squares.</summary>
+    private static ImageResource TakeBlur(ImageResource image, out BlurEffect? blur)
+    {
+        blur = null;
+        float squares = 0;
+        bool grows = false;
+        var others = new List<ImageEffect>(image.Effects.Count);
+        foreach (ImageEffect effect in image.Effects)
+        {
+            if (effect is BlurImageEffect { Radius: > 0 } found)
+            {
+                squares += found.Radius * found.Radius;
+                grows |= found.Grow;
+            }
+            else
+            {
+                others.Add(effect);
+            }
+        }
+
+        if (squares == 0)
+        {
+            return image;
+        }
+
+        blur = new BlurEffect(MathF.Sqrt(squares), grows);
+        return ImageResource.CreateRaster(
+            image.Source,
+            image.Format,
+            image.PixelSize,
+            image.DpiX,
+            image.DpiY,
+            image.ColorSpace,
+            image.IccProfile,
+            image.Crop,
+            ImageEffectChain.Create([.. others]));
     }
 
     private static void Stretch(DisplayListBuilder builder, ImageResource image, in PicturePlacement placement, in PaintFrame frame, FillArea area)

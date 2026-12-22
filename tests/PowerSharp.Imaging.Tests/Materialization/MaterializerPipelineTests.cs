@@ -60,8 +60,15 @@ public sealed class MaterializerPipelineTests
             Span<byte> to = cropped.GetRowSpan(y);
             for (int i = 0; i < to.Length; i += 4)
             {
-                byte luma = (byte)Math.Round((0.299 * from[i]) + (0.587 * from[i + 1]) + (0.114 * from[i + 2]), MidpointRounding.ToEven);
-                (to[i], to[i + 1], to[i + 2], to[i + 3]) = (luma, luma, luma, from[i + 3]);
+                // As PowerPoint: the colour is read after 8-bit premultiplication, and the gray is truncated.
+                int alpha = from[i + 3];
+                int Read(byte channel)
+                {
+                    return alpha == 255 ? channel : alpha == 0 ? 0 : Math.Min((((channel * alpha) + 127) / 255) * 255 / alpha, 255);
+                }
+
+                byte gray = (byte)(((2125 * Read(from[i])) + (7154 * Read(from[i + 1])) + (721 * Read(from[i + 2]))) / 10000);
+                (to[i], to[i + 1], to[i + 2], to[i + 3]) = (gray, gray, gray, from[i + 3]);
             }
         }
 

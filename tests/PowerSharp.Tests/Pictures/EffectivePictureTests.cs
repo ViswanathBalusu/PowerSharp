@@ -11,13 +11,14 @@ using PowerSharp.Shapes.Effective;
 using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Shapes;
+using PowerSharp.Themes;
 using static PowerSharp.Tests.Shapes.ShapeDeck;
 
 namespace PowerSharp.Tests.Pictures;
 
 /// <summary>
 /// Tests of the effective values of a picture (T14.08.01, spec 14 section 6.3): a picture placeholder on three levels, with the circle of the layout and a
-/// missing transform, the groups that never inherit, the fallback of the frame with PS1415, and the cache.
+/// missing transform, the outline and the effects through the placeholders and the style reference (T14.08.04), the groups that never inherit, the fallback of the frame with PS1415, and the cache.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -113,25 +114,55 @@ public sealed class EffectivePictureTests
     }
 
     [TestMethod]
-    public void OutlineAndEffects_ComeFromThePictureOrItsPlaceholders()
+    public void OutlineAndEffects_ResolveThroughThreeLevels_AndTheStyleReference()
     {
-        var deck = new ShapeDeck();
-        AutoShape master = Add(deck.Master, new AutoShape(), PlaceholderType.Body, Full(10, 20, 300, 400));
-        PictureFrame picture = Add(deck.Layout, new PictureFrame(), PlaceholderType.Picture);
+        using var deck = Presentation.Create();
+        SlideMaster master = deck.Masters[0];
+        SlideLayout layout = master.Layouts.Single(static layout => layout.Name == "Blank");
+        Slide slide = deck.Slides.Add(layout);
         var glow = new EffectList(Glow: new Glow(ColorSpec.FromSrgb(0, 0xFF, 0), Length.FromPoints(4)));
-        master.Format.Effects = glow;
-        master.Format.Line = new LineProperties(width: Length.FromPoints(2));
+        // On a master, a picture placeholder inherits from the body placeholder (spec 07).
+        AutoShape onMaster = master.Shapes.Shapes.OfType<AutoShape>().Single(static shape => shape.Placeholder?.Type == PlaceholderType.Body);
+        onMaster.DeclaredTransform = Full(10, 20, 300, 400);
+        onMaster.Format.Line = new LineProperties(width: Length.FromPoints(2), dash: LineDash.Preset(PresetLineDash.Dot));
+        onMaster.Format.Effects = glow;
+        AutoShape onLayout = Add(layout, new AutoShape(), PlaceholderType.Picture);
+        onLayout.Format.Line = new LineProperties(width: Length.FromPoints(3));
+        PictureFrame picture = Add(slide, new PictureFrame(), PlaceholderType.Picture);
+        var accent = ColorSpec.FromSrgb(0x20, 0x40, 0x60);
+        picture.Style = new ShapeStyleReference { Line = new StyleMatrixReference(2, accent), Effect = new StyleMatrixReference(1, accent) };
 
-        EffectivePicture inherited = picture.GetEffective();
-        Assert.AreEqual((Length.FromPoints(2), SourceLevel.Master), (inherited.Outline.Width.Value, inherited.Outline.Width.Source));
-        Assert.IsFalse(inherited.Outline.IsVisible);
-        AssertValue(glow, SourceLevel.Master, master.Format, inherited.Effects);
+        EffectivePicture effective = picture.GetEffective();
+
+        // The layout is nearer than the master; what neither declares comes from the style matrix of the theme, in the color of the reference.
+        Assert.AreEqual((Length.FromPoints(3), SourceLevel.Layout), (effective.Outline.Width.Value, effective.Outline.Width.Source));
+        Assert.AreEqual(SourceLevel.Master, effective.Outline.Dash.Source);
+        Assert.AreEqual(SourceLevel.ShapeStyle, effective.Outline.Fill.Source);
+        Assert.AreEqual(accent, ((SolidFill)effective.Outline.Fill.Value!).Color);
+        AssertValue(glow, SourceLevel.Master, onMaster.Format, effective.Effects);
+        AssertValue(Frame(10, 20, 300, 400), SourceLevel.Master, onMaster, effective.Transform);
         Assert.IsNull(picture.FormatOrNull, "Resolving creates no formatting object.");
 
         // An explicit absence is a declared value.
         picture.Format.Effects = EffectList.Empty;
         AssertValue(EffectList.Empty, SourceLevel.Declared, picture.Format, picture.GetEffective().Effects);
-        AssertValue(glow, SourceLevel.Master, master.Format, inherited.Effects);
+    }
+
+    [TestMethod]
+    public void AStyleReferenceAlone_GivesTheOutlineOfTheTheme()
+    {
+        using var deck = Presentation.Create();
+        Slide slide = deck.Slides.Add(deck.Masters[0].Layouts.Single(static layout => layout.Name == "Blank"));
+        PictureFrame picture = Add(slide, new PictureFrame(), transform: Full(1, 2, 3, 4));
+        var accent = ColorSpec.FromSrgb(0x20, 0x40, 0x60);
+        Assert.IsFalse(picture.GetEffective().Outline.IsVisible);
+
+        picture.Style = new ShapeStyleReference { Line = new StyleMatrixReference(3, accent) };
+
+        LineProperties themed = slide.GetEffectiveTheme().GetLineStyle(3, accent)!;
+        EffectiveLine outline = picture.GetEffective().Outline;
+        Assert.IsTrue(outline.IsVisible);
+        Assert.AreEqual((themed.Width!.Value, SourceLevel.ShapeStyle), (outline.Width.Value, outline.Width.Source));
     }
 
     [TestMethod]

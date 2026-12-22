@@ -20487,3 +20487,4 @@ static PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.operator !=(
 static PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson? left, PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Text.TextWarpJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextWarpJson? left, PowerSharp.AgentInterface.Operations.Text.TextWarpJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Text.TextWarpJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextWarpJson? left, PowerSharp.AgentInterface.Operations.Text.TextWarpJson? right) -> bool
+PowerSharp.Animation.EffectType.Compress = 28 -> PowerSharp.Animation.EffectType

@@ -54,6 +54,10 @@ internal sealed class ImagePartWriter
     private readonly DiagnosticsReporter _diagnostics;
     private readonly bool _writesLayers;
     private readonly IReadOnlyDictionary<PresentationImage, RecompressedImage> _recompressed;
+    private readonly IReadOnlyDictionary<PictureFrame, RecroppedPicture> _recropped;
+
+    // The cropped images that a part asked for, by the identity of their bytes.
+    private readonly Dictionary<BlobId, PartName> _croppedParts = [];
 
     // The written parts in the order they were planned, and how to find one: by its name, by the loaded part it comes from, and the one of an image that session handles use.
     private readonly List<PartPlanEntry> _entries = [];
@@ -68,7 +72,7 @@ internal sealed class ImagePartWriter
     /// <param name="mode">How parts with the same bytes are shared (<see cref="PptxSaveOptions.ImageDeduplication"/>).</param>
     /// <param name="diagnostics">The reporter of the save.</param>
     /// <param name="writesLayers">Whether image layers and their original images are written; <see langword="false"/> when the save discards editing data (SR-IMG-016).</param>
-    /// <param name="recompressed">The images that the save writes in place of others (<see cref="PictureCompressionStep"/>), or <see langword="null"/> for none.</param>
+    /// <param name="compressed">What the compression of the save writes in place of what the presentation holds (<see cref="PictureCompressionStep"/>), or <see langword="null"/> for none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/>, <paramref name="names"/> or <paramref name="diagnostics"/> is <see langword="null"/>.</exception>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
     public ImagePartWriter(
@@ -77,7 +81,7 @@ internal sealed class ImagePartWriter
         ImageDeduplication mode,
         DiagnosticsReporter diagnostics,
         bool writesLayers = true,
-        IReadOnlyDictionary<PresentationImage, RecompressedImage>? recompressed = null)
+        CompressedOutput? compressed = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(names);
@@ -87,7 +91,8 @@ internal sealed class ImagePartWriter
         _mode = mode;
         _diagnostics = diagnostics;
         _writesLayers = writesLayers;
-        _recompressed = recompressed ?? ImmutableDictionary<PresentationImage, RecompressedImage>.Empty;
+        _recompressed = (compressed ?? CompressedOutput.None).Images;
+        _recropped = (compressed ?? CompressedOutput.None).Frames;
 
         IReadOnlyList<(ImageReference Reference, PresentationImage Image)> handles = presentation.Images.ListUsedHandles(includeLayers: writesLayers);
         foreach ((ImageReference reference, PresentationImage image) in handles)
@@ -136,7 +141,7 @@ internal sealed class ImagePartWriter
     /// <exception cref="ArgumentNullException"><paramref name="relationships"/> is <see langword="null"/>.</exception>
     public RelationshipBlipWriteHost CreateHost(RelationshipCollection relationships)
     {
-        return new RelationshipBlipWriteHost(relationships, GetPart, GetContentType, _writesLayers, GetCompression);
+        return new RelationshipBlipWriteHost(relationships, GetPart, GetContentType, _writesLayers, GetCompression, GetFrameFill);
     }
 
     /// <summary>Gets the part that an image handle is written to, and plans it when no handle asked for it before.</summary>
@@ -144,6 +149,11 @@ internal sealed class ImagePartWriter
     /// <returns>The name of the part in the saved package, or <see langword="null"/> for a stale handle, whose image is not written (FR-IMG-003).</returns>
     public PartName? GetPart(ImageReference reference)
     {
+        if (_croppedParts.Count > 0 && reference.Deferred is null && _croppedParts.TryGetValue(reference.Id, out PartName cropped))
+        {
+            return cropped;
+        }
+
         return _presentation.Images.FindForUse(reference) is { } image ? Plan(image, reference.PartName) : null;
     }
 
@@ -194,11 +204,50 @@ internal sealed class ImagePartWriter
     /// <returns>The name of the part in the saved package.</returns>
     public PartName AddGenerated(ReadOnlyMemory<byte> png)
     {
-        string hash = Convert.ToHexString(SHA256.HashData(png.Span));
+        return AddGenerated(png, ImageFormat.Png);
+    }
+
+    /// <summary>Gets the pages that hold a picture that is written with a cropped image of its own; they have to be written anew.</summary>
+    /// <returns>The pages.</returns>
+    public HashSet<SlideBase> ListRecroppedPages()
+    {
+        var pages = new HashSet<SlideBase>(ReferenceEqualityComparer.Instance);
+        foreach (PictureFrame frame in _recropped.Keys)
+        {
+            for (ModelNode? node = frame; node is not null; node = node.Parent)
+            {
+                if (node is SlideBase page)
+                {
+                    _ = pages.Add(page);
+                    break;
+                }
+            }
+        }
+
+        return pages;
+    }
+
+    // The fill that is written for a picture whose cropped areas the save deletes, or null to write its own.
+    private PictureFill? GetFrameFill(PictureFrame frame)
+    {
+        if (!_recropped.TryGetValue(frame, out RecroppedPicture? recropped))
+        {
+            return null;
+        }
+
+        var id = new BlobId(SHA256.HashData(recropped.Image.Data.Span));
+        _croppedParts[id] = AddGenerated(recropped.Image.Data, recropped.Image.Format);
+        var reference = new ImageReference(id, ImageSniffer.GetContentType(recropped.Image.Format));
+        return frame.Fill with { Blip = frame.Fill.Blip with { Image = reference, Compression = recropped.Image.State }, SourceRect = recropped.SourceRect };
+    }
+
+    private PartName AddGenerated(ReadOnlyMemory<byte> data, ImageFormat format)
+    {
+        string hash = Convert.ToHexString(SHA256.HashData(data.Span));
         if (!_generated.TryGetValue(hash, out PartName name))
         {
-            name = _names.Allocate(PartKind.Image, ImageSniffer.GetFileExtension(ImageFormat.Png));
-            Add(name, ImageSniffer.GetContentType(ImageFormat.Png), null, new MemoryBlob(png.ToArray()));
+            name = _names.Allocate(PartKind.Image, ImageSniffer.GetFileExtension(format));
+            Add(name, ImageSniffer.GetContentType(format), null, new MemoryBlob(data.ToArray()));
             _generated.Add(hash, name);
         }
 

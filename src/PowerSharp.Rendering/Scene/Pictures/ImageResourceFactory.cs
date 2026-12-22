@@ -128,7 +128,7 @@ internal static class ImageResourceFactory
             Formatting.ColorReplaceEffect replace => new Graphics.Images.Effects.ColorReplaceEffect(context.Colors.Resolve(replace.Color)),
             Formatting.DuotoneEffect duotone => new Graphics.Images.Effects.DuotoneEffect(context.Colors.Resolve(duotone.Color1), context.Colors.Resolve(duotone.Color2)),
             Formatting.FillOverlayImageEffect overlay => context.AddPaint(overlay.Fill) is { } paint
-                ? new Graphics.Images.Effects.FillOverlayImageEffect(paint, EffectStackMapper.Map(overlay.Blend))
+                ? new Graphics.Images.Effects.FillOverlayImageEffect(paint, EffectStackMapper.MapOverlay(overlay.Blend))
                 : null,
             Formatting.GrayscaleEffect => new Graphics.Images.Effects.GrayscaleEffect(),
             Formatting.HslEffect hsl => new Graphics.Images.Effects.HslEffect(Hue(hsl.Hue), SignedUnit(hsl.Saturation), SignedUnit(hsl.Luminance)),

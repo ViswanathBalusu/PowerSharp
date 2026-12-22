@@ -109,9 +109,10 @@ public sealed class BlurOverlayTests
     [DataRow(BlendMode.Screen, 100, 200, 50, 255, 222, 222, 90)]
     [DataRow(BlendMode.Darken, 100, 200, 50, 255, 100, 100, 50)]
     [DataRow(BlendMode.Lighten, 100, 200, 50, 255, 200, 200, 50)]
-    public void FillOverlay_BlendsThePaintInsideTheAlpha(BlendMode mode, int r, int g, int b, int a, int red, int green, int blue)
+    public void FillOverlay_BlendsThePaint_AndOnlyTheShadingStaysInsideTheAlpha(BlendMode mode, int r, int g, int b, int a, int red, int green, int blue)
     {
-        // The image is (200, 100, 50) with alpha 128 and, in the second pixel, alpha 0, which stays as it is.
+        // The image is (200, 100, 50) with alpha 128 and, in the second pixel, alpha 0. The mode Normal is the shading of a path and stays inside the
+        // alpha; the modes of a:fillOverlay paint over the picture, as PowerPoint does, so there the alpha becomes that of the opaque paint.
         var image = RasterImage.Create(2, 1, PixelFormat.Rgba32);
         ((Span<byte>)[200, 100, 50, 128, 200, 100, 50, 0]).CopyTo(image.GetRowSpan(0));
         EffectContext context = EffectContext.None with { OverlayPaint = (_, size) => Solid(size, (byte)r, (byte)g, (byte)b, (byte)a) };
@@ -128,8 +129,9 @@ public sealed class BlurOverlayTests
             Assert.IsLessThanOrEqualTo(1.0, Math.Abs(result.GetRowSpan(0)[c] - expected), $"channel {c}");
         }
 
-        Assert.AreEqual(128, result.GetRowSpan(0)[3]);
-        CollectionAssert.AreEqual(new byte[] { 200, 100, 50, 0 }, result.GetRowSpan(0).Slice(4, 4).ToArray());
+        bool inside = mode == BlendMode.Normal;
+        Assert.AreEqual(inside ? 128 : 255, result.GetRowSpan(0)[3]);
+        CollectionAssert.AreEqual(inside ? new byte[] { 200, 100, 50, 0 } : [(byte)r, (byte)g, (byte)b, 255], result.GetRowSpan(0).Slice(4, 4).ToArray());
     }
 
     private static RasterImage Solid(Size2I size, byte r, byte g, byte b, byte a)

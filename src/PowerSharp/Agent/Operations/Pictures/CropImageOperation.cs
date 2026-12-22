@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Pictures;
+using PowerSharp.Pictures.Compression;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
@@ -99,36 +100,7 @@ internal static class CropImageOperations
 
     private static void Delete(PictureFrame frame, ApplyContext context)
     {
-        if (frame.Fill.SourceRect is not { } rect || frame.Image is not { } reference || context.Presentation.Images.FindForUse(reference) is not { } image)
-        {
-            return;
-        }
-
-        var crop = CropInsets.FromRelativeRect(rect);
-        double left = Math.Max(0, crop.Left.Units) / 100_000.0;
-        double top = Math.Max(0, crop.Top.Units) / 100_000.0;
-        double width = 1 - left - (Math.Max(0, crop.Right.Units) / 100_000.0);
-        double height = 1 - top - (Math.Max(0, crop.Bottom.Units) / 100_000.0);
-        if (width >= 1 && height >= 1)
-        {
-            return;
-        }
-
-        int x = (int)Math.Round(left * image.Info.PixelWidth);
-        int y = (int)Math.Round(top * image.Info.PixelHeight);
-        var visible = new ImagePixelRect(
-            x,
-            y,
-            Math.Clamp((int)Math.Round(width * image.Info.PixelWidth), 1, Math.Max(1, image.Info.PixelWidth - x)),
-            Math.Clamp((int)Math.Round(height * image.Info.PixelHeight), 1, Math.Max(1, image.Info.PixelHeight - y)));
-        ReadOnlyMemory<byte> recoded = context.Layout.Images!.CropAndRecode(image, visible, new RecodeOptions(), CancellationToken.None);
-        PresentationImage smaller = context.Presentation.Images.Add(recoded);
-        var padding = new CropInsets(
-            Units(Math.Min(0, crop.Left.Units) / 100_000.0 / width),
-            Units(Math.Min(0, crop.Top.Units) / 100_000.0 / height),
-            Units(Math.Min(0, crop.Right.Units) / 100_000.0 / width),
-            Units(Math.Min(0, crop.Bottom.Units) / 100_000.0 / height));
-        frame.Fill = frame.Fill with { Blip = frame.Fill.Blip with { Image = smaller.Reference }, SourceRect = padding.IsNone ? null : padding.ToRelativeRect() };
+        _ = CroppedAreas.Delete(context.Presentation, frame, context.Layout.Images!, new RecodeOptions(), CancellationToken.None);
     }
 
     private static Ratio Units(double fraction)

@@ -315,8 +315,8 @@ public sealed class ImageServiceHookTests
         frame.Fill = frame.Fill with { SourceRect = new RelativeRect(Ratio.FromPercent(25), Ratio.Zero, Ratio.FromPercent(25), Ratio.Zero) };
         var service = new RecordingImageService();
 
-        // Width: ceil(220 / 0.5) = 440 of 1000, height: 220 of 500; both need 44 percent.
-        using (Save.Run(presentation, new PictureCompressionOptions(), service))
+        // Width: ceil(220 / 0.5) = 440 of 1000, height: 220 of 500; both need 44 percent. The cropped areas stay, so the crop counts.
+        using (Save.Run(presentation, new PictureCompressionOptions(DeleteCroppedAreas: false), service))
         {
         }
 
@@ -324,7 +324,7 @@ public sealed class ImageServiceHookTests
 
         // 0.44 times 2.5 is above 1: the image has less than 2.5 times the pixels that it needs.
         service.Calls.Clear();
-        using (Save.Run(presentation, new PictureCompressionOptions(ThresholdFactor: 2.5), service))
+        using (Save.Run(presentation, new PictureCompressionOptions(DeleteCroppedAreas: false, ThresholdFactor: 2.5), service))
         {
         }
 

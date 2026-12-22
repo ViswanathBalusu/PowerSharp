@@ -9,7 +9,8 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Imaging.Tests.Materialization.Effects;
 
-/// <summary>T14.15.04: the colour kernels (spec 10 section 6.14); every expected byte is worked out by hand.</summary>
+/// <summary>T14.15.04: the colour kernels (spec 10 section 6.14) with PowerPoint's choices switched off;
+/// every expected byte is worked out by hand. <see cref="PowerPointSwatchTests"/> checks what applies by default.</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("FR-IMG-633")]
@@ -75,7 +76,7 @@ public sealed class ColorKernelTests
         var image = RasterImage.Create(1, 1, PixelFormat.Rgba32);
         Span<byte> row = image.GetRowSpan(0);
         (row[0], row[1], row[2], row[3]) = (r, g, b, a);
-        using RasterImage result = ImageEffectKernels.Apply([effect], image, EffectContext.None with { ColorChangeTolerance = tolerance }, CancellationToken.None);
+        using RasterImage result = ImageEffectKernels.Apply([effect], image, EffectContext.None with { ColorChangeTolerance = tolerance, FollowPowerPoint = false }, CancellationToken.None);
         return result.GetRowSpan(0)[..4].ToArray();
     }
 }

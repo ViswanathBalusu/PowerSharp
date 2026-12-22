@@ -1095,27 +1095,27 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.01 — Materialization pipeline and size buckets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-630, FR-IMG-632, FR-IMG-634, RR-IMG-020
-- Files: src/PowerSharp.Imaging/Materialization/ImageMaterializer.cs, src/PowerSharp.Imaging/Materialization/SizeBucket.cs, src/PowerSharp.Imaging/Materialization/MaterializedImage.cs
+- Files: src/PowerSharp.Imaging/Materialization/ImageMaterializer.cs, src/PowerSharp.Imaging/Materialization/SizeBucket.cs, src/PowerSharp.Graphics/Images/MaterializedImage.cs
 - Done when: Materialization decodes frame 0 with `TargetSize` divided by the visible fraction, converts to sRGB with tone mapping, crops (outward rounding, negative crops as transparent padding), applies effects on straight RGBA, resamples to the bucket of FR-IMG-632 with Lanczos3 and returns premultiplied RGBA8.
 - Tests: tests/PowerSharp.Imaging.Tests/Materialization/MaterializerPipelineTests.cs checks bucket sizes for many targets, padding for negative crops and identical output to a manual pipeline.
 
 #### T14.15.02 — Cache and concurrency
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.15.01
 - Spec: FR-IMG-631, FR-IMG-637
-- Files: src/PowerSharp.Imaging/Materialization/MaterializationCache.cs
+- Files: src/PowerSharp.Graphics/Images/MaterializationCache.cs (the cache lives beside `MaterializedImage`, which scene and backends share)
 - Done when: Results are cached by (BlobId, crop, effect-chain hash, bucket) in an LRU bounded by the session image budget; concurrent requests for one key share one in-flight decode; hits return in under 50 µs.
-- Tests: tests/PowerSharp.Imaging.Tests/Materialization/MaterializationCacheTests.cs with a counting decoder fake under 16 parallel requests and an eviction test at a small budget.
+- Tests: tests/PowerSharp.Graphics.Tests/Images/MaterializationCacheTests.cs with a counting decoder fake under 16 parallel requests and an eviction test at a small budget.
 
 #### T14.15.03 — Alpha and bi-level effect kernels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.15.01
 - Spec: FR-IMG-633
@@ -1125,7 +1125,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.04 — Colour effect kernels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.15.01
 - Spec: FR-IMG-633
@@ -1135,7 +1135,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.05 — Blur and fill-overlay kernels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.15.01
 - Spec: FR-IMG-633..634
@@ -1145,11 +1145,11 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.15.06 — Placeholder, vector and animated images
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.15.02
 - Spec: FR-IMG-635..636, RR-IMG-021..023, RR-IMG-040..041, RR-IMG-043
-- Files: src/PowerSharp.Imaging/Materialization/MissingImagePlaceholder.cs, src/PowerSharp.Imaging/Materialization/Resources/broken-picture-icon.paths, src/PowerSharp.Imaging/Materialization/VectorMaterializer.cs
+- Files: src/PowerSharp.Imaging/Materialization/MissingImagePlaceholder.cs, src/PowerSharp.Imaging/Materialization/VectorMaterializer.cs (the icon is a table of C# polygons in MissingImagePlaceholder.cs, shared with the renderer)
 - Done when: Undecodable images return the team-authored placeholder (fill #F2F2F2, hairline #A6A6A6, centred icon at a quarter of the shorter side) with PS1406; vector resources rasterize only on request through the injected `IDisplayListRasterizer`; animated images give frame 0 or the frame for a supplied time; orientation follows the render policy; CMYK JPEGs use the naive conversion; nearest-neighbour requests are honoured.
 - Tests: tests/PowerSharp.Imaging.Tests/Materialization/PlaceholderAndVectorTests.cs snapshots the placeholder at several sizes and checks the rasterizer is called only for explicit vector requests.
 
@@ -1168,7 +1168,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.16.01 — ImageProcessingService and validation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: IR-IMG-007, FR-IMG-091
@@ -1178,7 +1178,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.16.02 — SVG fallback rendering
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.16.01
 - Spec: FR-IMG-091..092, FR-IMG-095
@@ -1198,7 +1198,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.16.04 — Dominant colours
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T14.16.01
@@ -1222,27 +1222,27 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.17.01 — Required-size computation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-130..131
-- Files: src/PowerSharp.Rendering/Images/Compression/RequiredSize.cs
+- Files: src/PowerSharp/Pictures/Compression/RequiredSize.cs, src/PowerSharp/Pictures/Compression/CompressionPlanner.cs (in the core, because a save without a second path uses them; `CompressImages` of `PowerSharp.Rendering` calls the same)
 - Done when: For each image the required width and height are the maxima over usages of ⌈T × displayed size ÷ visible fraction⌉, with T from the resolution option (Document = `DefaultTargetPpi` or 220) and `ThresholdFactor`.
 - Tests: tests/PowerSharp.Rendering.Tests/Images/Compression/RequiredSizeTests.cs with shared images at different sizes and crops.
 
 #### T14.17.02 — Deleting cropped areas
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.17.01
 - Spec: FR-IMG-133..134
-- Files: src/PowerSharp.Rendering/Images/Compression/CroppedAreaRemover.cs
+- Files: src/PowerSharp.Rendering/Images/Compression/CroppedAreaRemover.cs, src/PowerSharp/Pictures/Compression/CroppedAreas.cs
 - Done when: `DeleteCroppedAreas` recodes only the positively cropped visible region into a new image per (image, crop), resets positive crop parts and keeps negative ones, leaves other usages unchanged, and skips vector, animated and `NoCrop` frames.
 - Tests: tests/PowerSharp.Rendering.Tests/Images/Compression/CroppedAreaTests.cs asserts identical rendered pixels before and after on a cropped frame and untouched shared usages.
 
 #### T14.17.03 — Recompression rules and cstate
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.17.02
 - Spec: FR-IMG-134..135, FR-IMG-077
@@ -1252,7 +1252,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.17.04 — CompressImages API and save-time path
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.17.03
 - Spec: FR-IMG-130, FR-IMG-132, FR-IMG-136
