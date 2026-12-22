@@ -7,6 +7,7 @@ using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Security;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Export;
 using PowerSharp.Text.Embedding;
 using PowerSharp.Text.Fonts;
 

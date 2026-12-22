@@ -102,7 +102,7 @@ public sealed class PdfPageEmitterTests
     [Requirement("FR-PDF-014")]
     public void Background_IsAFullPageRectangleBeforeTheCommands()
     {
-        Assert.AreEqual(Flip + "1 1 1 rg\n0 0 200 100 re\nf\n" + RedRect, Emit("FillPath path1 paint1 NonZero\n", background: "rgba(1 1 1 1)"));
+        Assert.AreEqual(Flip + "/Artifact <</Type/Background/BBox[0 0 200 100]>> BDC\n1 1 1 rg\n0 0 200 100 re\nf\nEMC\n" + RedRect, Emit("FillPath path1 paint1 NonZero\n", background: "rgba(1 1 1 1)"));
         Assert.AreEqual(Flip + RedRect, Emit("FillPath path1 paint1 NonZero\n", background: "rgba(1 1 1 0)"));
     }
 

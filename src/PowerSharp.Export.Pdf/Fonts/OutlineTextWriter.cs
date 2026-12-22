@@ -7,6 +7,7 @@ using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Rendering.Export;
 using Path = PowerSharp.Graphics.Paths.Path;
 
 namespace PowerSharp.Export.Pdf.Fonts;

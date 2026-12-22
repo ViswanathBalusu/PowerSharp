@@ -81,7 +81,7 @@ internal sealed record CffFontProgram(CffFontFileForm Form, ReadOnlyMemory<byte>
 /// <b>Objects.</b> <see cref="WriteFont"/> writes the Type 0 font (<c>/Encoding /Identity-H</c>), the <c>CIDFontType0</c> font with the
 /// <c>/CIDSystemInfo</c> Adobe-Identity-0 of FR-PDF-183 (and no <c>/CIDToGIDMap</c>, which only <c>CIDFontType2</c> has), its descriptor and
 /// the program stream. The widths come from <see cref="WidthArrayBuilder"/> (<c>/DW</c> the most frequent width, <c>/W</c> in the range and
-/// array forms; FR-PDF-187), the descriptor values from <see cref="FontDescriptorBuilder"/> (FR-PDF-188) with the source face, and the tag comes from <see cref="SubsetTag"/> (section 6.9). No <c>/ToUnicode</c> is written yet; under PDF/A-1 a subset's descriptor carries a
+/// array forms; FR-PDF-187), the descriptor values from <see cref="FontDescriptorBuilder"/> (FR-PDF-188) with the source face, and the tag comes from <see cref="SubsetTag"/> (section 6.9). <see cref="ToUnicodeSource"/> gives the <c>/ToUnicode</c> CMap; under PDF/A-1 a subset's descriptor carries a
 /// <c>/CIDSet</c> of the glyphs it holds (<see cref="CidSetWriter"/>, FR-PDF-209).
 /// </para>
 /// <para>An instance is not thread-safe.</para>
@@ -102,6 +102,9 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
         _diagnostics = diagnostics;
         Form = ChooseForm(_settings.MajorVersion, _settings.MinorVersion, _settings.PdfAPart, _settings.PreferOpenType);
     }
+
+    /// <summary>Gets or sets the source of the ToUnicode CMap of a font (FR-PDF-189); empty for none.</summary>
+    public Func<PdfFont, ReadOnlyMemory<byte>>? ToUnicodeSource { get; set; }
 
     /// <summary>Gets the form in which this embedder writes programs.</summary>
     public CffFontFileForm Form { get; }
@@ -225,7 +228,9 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
 
         int descendant = objects.AllocateObjectNumber();
         int descriptor = objects.AllocateObjectNumber();
-        objects.WriteObject(font.ObjectNumber, (baseFont, descendant), static (values, state) =>
+        ReadOnlyMemory<byte> toUnicode = ToUnicodeSource?.Invoke(font) ?? default;
+        int toUnicodeObject = toUnicode.IsEmpty ? 0 : objects.AllocateObjectNumber();
+        objects.WriteObject(font.ObjectNumber, (baseFont, descendant, toUnicodeObject), static (values, state) =>
         {
             values.BeginDictionary();
             values.WriteName("Type"u8);
@@ -240,6 +245,12 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
             values.BeginArray();
             values.WriteReference(state.descendant);
             values.EndArray();
+            if (state.toUnicodeObject != 0)
+            {
+                values.WriteName("ToUnicode"u8);
+                values.WriteReference(state.toUnicodeObject);
+            }
+
             values.EndDictionary();
         });
 
@@ -286,6 +297,12 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
         });
 
         WriteFontFile(program, objects, fontFile);
+        if (toUnicodeObject != 0)
+        {
+            using var streams = new PdfStreamWriter(objects, _settings.CompressionLevel);
+            _ = streams.Write(toUnicodeObject, toUnicode.Span, _settings.Compress ? PdfStreamFilter.Flate : PdfStreamFilter.None);
+        }
+
         if (cidSet != 0)
         {
             CidSetWriter.WriteStream(objects, cidSet, [.. program.KeptGlyphs!], _settings.Compress ? PdfStreamFilter.Flate : PdfStreamFilter.None, _settings.CompressionLevel);
@@ -348,9 +365,10 @@ internal sealed class CffEmbedder : IPdfFontBodyWriter
     }
 
     // The CIDs that /W describes: the glyphs the pages show and glyph 0, which every subset holds; every glyph of a full program.
-    private static ushort[] ShownGlyphs(PdfFont font, CffFontProgram program)
+    private ushort[] ShownGlyphs(PdfFont font, CffFontProgram program)
     {
-        if (!program.IsSubset)
+        // PDF/A-1 limits the array (FR-PDF-210), so there a full program also gets the widths of the shown glyphs only.
+        if (!program.IsSubset && _settings.PdfAPart != 1)
         {
             ushort[] all = new ushort[program.Face.GlyphCount];
             for (int glyph = 0; glyph < all.Length; glyph++)

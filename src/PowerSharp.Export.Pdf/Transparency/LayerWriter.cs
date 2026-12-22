@@ -149,6 +149,9 @@ internal sealed class LayerWriter
     /// </summary>
     public NonSolidPaintRouter? Paints { get; set; }
 
+    /// <summary>Gets or sets the text of the document (S27.10), which every emitter that is given this layer writer uses, or <see langword="null"/> to refuse glyph runs.</summary>
+    public Text.PdfTextWriter? Text { get; set; }
+
     /// <summary>Returns the number of real operands that the content writers of the groups clamped since the last call, for <c>PS2706</c>.</summary>
     /// <returns>The count; it starts again at zero.</returns>
     public int TakeClampedValueCount()

@@ -66,6 +66,7 @@ internal sealed class PdfFontRegistry
     private readonly Dictionary<FontKey, PdfFont> _byKey = [];
     private readonly Dictionary<InstanceKey, InstanceEntry> _instances = [];
     private readonly List<PdfFont> _fonts = [];
+    private readonly Dictionary<FontKey, FontParts> _parts = [];
     private bool _written;
 
     /// <summary>Creates an empty registry.</summary>
@@ -231,6 +232,78 @@ internal sealed class PdfFontRegistry
         }
     }
 
+    /// <summary>
+    /// Gets or sets the most elements that the <c>/W</c> array of one font may have, or <see langword="null"/> for no limit. PDF/A-1 allows
+    /// <see cref="WidthArrayBuilder.MaxPdfA1ArrayElements"/> (FR-PDF-210).
+    /// </summary>
+    public int? MaxWidthElements { get; set; }
+
+    /// <summary>
+    /// Registers glyphs of a face and gets the font of each. There is one font unless its <c>/W</c> array would exceed <see cref="MaxWidthElements"/>;
+    /// then glyphs go to the last font of the face while they fit and to a new one after that. The pages are written before all glyphs are known, so
+    /// the parts follow the order of first use.
+    /// </summary>
+    /// <param name="face">The face.</param>
+    /// <param name="embedding">The embedding mode.</param>
+    /// <param name="glyphIds">The glyphs.</param>
+    /// <returns>One font for all glyphs, or one for each glyph.</returns>
+    public PdfFont[] UseParts(IFontFaceRef face, PdfFontEmbedding embedding, ReadOnlySpan<uint> glyphIds)
+    {
+        if (MaxWidthElements is not { } limit)
+        {
+            return [Use(face, embedding, glyphIds)];
+        }
+
+        FontKey key = new(face.Identity, default, embedding);
+        if (!_parts.TryGetValue(key, out FontParts? parts))
+        {
+            parts = new FontParts(Use(face, embedding, []));
+            _parts.Add(key, parts);
+        }
+
+        ValidateGlyphs(face, glyphIds);
+        var result = new PdfFont[glyphIds.Length];
+        for (int i = 0; i < result.Length; i++)
+        {
+            ushort glyph = (ushort)glyphIds[i];
+            if (!parts.ByGlyph.TryGetValue(glyph, out PdfFont? font))
+            {
+                font = parts.Last;
+                if (!Fits(font, glyph, limit))
+                {
+                    font = new PdfFont(_fonts.Count, _objects.AllocateObjectNumber(), face, default, embedding);
+                    _fonts.Add(font);
+                    parts.Last = font;
+                }
+
+                font.AddGlyph(glyph);
+                parts.ByGlyph.Add(glyph, font);
+            }
+
+            result[i] = font;
+        }
+
+        return result;
+    }
+
+    // A glyph takes at most three elements, and glyph 0 is always there.
+    private static bool Fits(PdfFont font, ushort glyph, int limit)
+    {
+        if ((font.UsedGlyphCount + 2) * 3 <= limit)
+        {
+            return true;
+        }
+
+        FontFace? face = font.Face as FontFace ?? Load(font.Face);
+        if (face is null)
+        {
+            return true;
+        }
+
+        ushort[] glyphs = [.. new SortedSet<ushort>(font.GetUsedGlyphs()) { 0, glyph }];
+        return WidthArrayBuilder.Build(glyphs, WidthArrayBuilder.MeasureAdvances(face, glyphs, default)).ElementCount <= limit;
+    }
+
     private static FontFace DefaultInstancer(FontFace face, VariationCoordinates coordinates)
     {
         return StaticInstancer.Instantiate(face, coordinates).Face;
@@ -316,6 +389,13 @@ internal sealed class PdfFontRegistry
                 throw new ArgumentOutOfRangeException(nameof(glyphIds), glyphId, "The glyph ID is not below the glyph count of the face (" + count.ToString(CultureInfo.InvariantCulture) + ").");
             }
         }
+    }
+
+    private sealed class FontParts(PdfFont first)
+    {
+        public Dictionary<ushort, PdfFont> ByGlyph { get; } = [];
+
+        public PdfFont Last { get; set; } = first;
     }
 
     // What the cache of instances holds for a face at coordinates: the face to embed (the instance; the unchanged face when the face has no axis

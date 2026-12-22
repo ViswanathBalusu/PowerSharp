@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Pdf;
 
@@ -53,19 +54,6 @@ public enum PdfFontEmbedding
 
     /// <summary>The program is complete.</summary>
     Full = 1,
-}
-
-/// <summary>What is done with text in a font that may not be embedded (spec 27 FR-PDF-195).</summary>
-public enum RestrictedFontHandling
-{
-    /// <summary>The glyphs are drawn as filled outlines; the text stays searchable (FR-PDF-197).</summary>
-    Outline = 0,
-
-    /// <summary>The glyphs are drawn as an image with invisible text in another font over it.</summary>
-    Raster = 1,
-
-    /// <summary>The export fails with <c>PS2717</c>.</summary>
-    Error = 2,
 }
 
 /// <summary>How bold and oblique styles are drawn that the font does not have (spec 27 FR-PDF-205).</summary>

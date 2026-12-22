@@ -509,6 +509,18 @@ internal sealed partial class PdfContentWriter
         SetDash(style);
     }
 
+    /// <summary>Sets the text rendering mode with <c>Tr</c> unless it is in effect. The mode is part of the graphics state, so it outlives the text object.</summary>
+    /// <param name="mode">The mode, 0 to 7.</param>
+    public void SetTextRenderMode(int mode)
+    {
+        Materialize();
+        if (_tracker.SetTextRenderMode(mode))
+        {
+            EmitInteger(mode);
+            EmitOperator("Tr"u8);
+        }
+    }
+
     /// <summary>Applies an ExtGState with <c>/name gs</c> unless it was the last one applied in the current state.</summary>
     /// <param name="name">The resource name, such as <c>GS1</c>; the ExtGState must not set a parameter this writer tracks (see <see cref="GraphicsStateTracker"/>).</param>
     /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>

@@ -188,7 +188,7 @@ public sealed partial class RasterIslandWriterTests
     public void WriterCapabilities_AreTheProfileSetLimitedToTheWritersThatExist()
     {
         BackendCapabilities today = BackendCapabilities.BlendModes | BackendCapabilities.SoftMasks | BackendCapabilities.Isolation
-            | BackendCapabilities.RectGradients | BackendCapabilities.PatternPaint | BackendCapabilities.Links | BackendCapabilities.StructureTags;
+            | BackendCapabilities.RectGradients | BackendCapabilities.PatternPaint | BackendCapabilities.TextAsGlyphs | BackendCapabilities.Links | BackendCapabilities.StructureTags;
         using (PdfDocumentWriter writer = new(new MemoryStream()))
         {
             Assert.AreEqual(today, writer.Capabilities);
@@ -197,7 +197,7 @@ public sealed partial class RasterIslandWriterTests
         PdfDocumentWriterSettings pdfA1 = new() { Xmp = new PowerSharp.Export.Pdf.Metadata.XmpMetadata { Identification = new PowerSharp.Export.Pdf.Metadata.XmpIdentification { PdfAPart = 1 } } };
         using (PdfDocumentWriter writer = new(new MemoryStream(), pdfA1))
         {
-            Assert.AreEqual(BackendCapabilities.PatternPaint | BackendCapabilities.Links | BackendCapabilities.StructureTags, writer.Capabilities);
+            Assert.AreEqual(BackendCapabilities.PatternPaint | BackendCapabilities.TextAsGlyphs | BackendCapabilities.Links | BackendCapabilities.StructureTags, writer.Capabilities);
         }
 
         PdfDocumentWriterSettings pdfA2 = new() { Xmp = new PowerSharp.Export.Pdf.Metadata.XmpMetadata { Identification = new PowerSharp.Export.Pdf.Metadata.XmpIdentification { PdfAPart = 2 } } };
@@ -527,15 +527,16 @@ public sealed partial class RasterIslandWriterTests
         Emitted emitted = Emit(
             TextInBlurredLayer(),
             new SolidRenderer(0, 0, 0, 255),
-            configure: islands => islands.TextFont = (run, resources) =>
+            configure: islands => islands.TextWriter = (content, run, toPage, resources) =>
             {
                 named.Add(run);
-                return "F1";
+                Assert.AreEqual(Matrix3x2.Identity, toPage);
+                content.WriteOperator("BT"u8);
+                content.WriteOperator("ET"u8);
+                return true;
             });
 
-        // The text matrix flips text space (y up) at each glyph origin: 1 0 0 -1 x y in page space, which is the space of the page content.
-        string text = "q\n3 Tr\n/Span <</ActualText(Hi)>> BDC\nBT\n/F1 10 Tf\n1 0 0 -1 12 25 Tm\n<0005> Tj\n1 0 0 -1 18 25 Tm\n<0006> Tj\nET\nEMC\nQ\n";
-        StringAssert.EndsWith(emitted.Content, "/Im1 Do\nQ\n" + text);
+        StringAssert.EndsWith(emitted.Content, "/Im1 Do\nQ\nBT\nET\n");
         Assert.HasCount(1, named);
         Assert.AreEqual("Hi", named[0].SourceText);
         Assert.AreEqual(1, emitted.Islands.InvisibleRunCount);
@@ -549,10 +550,10 @@ public sealed partial class RasterIslandWriterTests
             TextInBlurredLayer(),
             new SolidRenderer(0, 0, 0, 255),
             new RasterIslandWriterSettings { InvisibleText = false },
-            islands => islands.TextFont = static (_, _) => "F1");
-        Assert.DoesNotContain("Tr", disabled.Content);
+            islands => islands.TextWriter = static (_, _, _, _) => throw new InvalidOperationException());
+        Assert.DoesNotContain("BT", disabled.Content);
 
-        Emitted noFont = Emit(TextInBlurredLayer(), new SolidRenderer(0, 0, 0, 255), configure: islands => islands.TextFont = static (_, _) => null);
+        Emitted noFont = Emit(TextInBlurredLayer(), new SolidRenderer(0, 0, 0, 255), configure: islands => islands.TextWriter = static (_, _, _, _) => false);
         Assert.DoesNotContain("BT", noFont.Content);
         StringAssert.EndsWith(noFont.Content, "/Im1 Do\nQ\n");
 

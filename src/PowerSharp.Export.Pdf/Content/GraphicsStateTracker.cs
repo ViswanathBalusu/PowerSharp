@@ -101,7 +101,7 @@ internal sealed class GraphicsStateTracker
         {
             Known = inheritsState
                 ? (startsOpaque ? Parameter.FillAlpha | Parameter.StrokeAlpha : Parameter.None)
-                : Parameter.LineWidth | Parameter.LineCap | Parameter.LineJoin | Parameter.MiterLimit | Parameter.Dash | Parameter.FillAlpha | Parameter.StrokeAlpha,
+                : Parameter.LineWidth | Parameter.LineCap | Parameter.LineJoin | Parameter.MiterLimit | Parameter.Dash | Parameter.FillAlpha | Parameter.StrokeAlpha | Parameter.TextRenderMode,
             LineWidth = DefaultLineWidthUnits,
             MiterLimit = DefaultMiterLimitUnits,
             FillAlpha = OpaqueAlphaUnits,
@@ -125,6 +125,7 @@ internal sealed class GraphicsStateTracker
         ExtGState = 128,
         FillAlpha = 256,
         StrokeAlpha = 512,
+        TextRenderMode = 1024,
     }
 
     /// <summary>Gets the number of states saved with <see cref="Save"/> and not yet restored: the <c>q</c> nesting depth.</summary>
@@ -234,6 +235,21 @@ internal sealed class GraphicsStateTracker
         _current.Dash = array.ToArray();
         _current.DashPhase = phase;
         _current.Known |= Parameter.Dash;
+        return true;
+    }
+
+    /// <summary>Records a text rendering mode and tells whether <c>Tr</c> must be written.</summary>
+    /// <param name="mode">The mode, 0 to 7.</param>
+    /// <returns><see langword="true"/> when the value differs from the one in effect or that one is unknown.</returns>
+    public bool SetTextRenderMode(int mode)
+    {
+        if (Has(Parameter.TextRenderMode) && _current.TextRenderMode == mode)
+        {
+            return false;
+        }
+
+        _current.TextRenderMode = mode;
+        _current.Known |= Parameter.TextRenderMode;
         return true;
     }
 
@@ -347,6 +363,7 @@ internal sealed class GraphicsStateTracker
         public long DashPhase;
         public Rgb FillColor;
         public Rgb StrokeColor;
+        public int TextRenderMode;
         public long FillAlpha;
         public long StrokeAlpha;
         public string? ExtGState;

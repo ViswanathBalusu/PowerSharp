@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace PowerSharp.Export.Pdf;
 
 /// <summary>What an export with certain options writes: the standards, what they force and what they do not allow (spec 27 section 6.1).</summary>
-/// <remarks><c>PdfExport.ResolveProfile</c> returns it without writing anything.</remarks>
+/// <remarks><see cref="PdfExport.ResolveProfile"/> returns it without writing anything.</remarks>
 public sealed record PdfProfile
 {
     /// <summary>Gets the standards that the file conforms to, with <see cref="Version"/> as the version.</summary>

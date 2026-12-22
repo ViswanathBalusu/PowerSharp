@@ -145,8 +145,8 @@ public sealed record PdfExportOptions
 {
     public PdfCompliance Compliance { get; init; } = PdfCompliance.Pdf17;
     public ExportPageSelection Pages { get; init; } = ExportPageSelection.All;
-    public PageLayoutOptions Layout { get; init; } = PageLayoutOptions.Slides;    // chapter 24: slides, notes, handouts, comments
-    public RenderOptions Rendering { get; init; } = RenderOptions.Default;       // chapter 24: fonts, ink, ligatures, island DPI
+    public PageLayoutOptions Layout { get; init; } = SlidePageLayout.Default;    // chapter 24: slides, notes, handouts, comments
+    public RenderOptions Rendering { get; init; } = new();                       // chapter 24: fonts, ink, ligatures, island DPI
     public SlideFrameStyle? SlideFrame { get; init; }                             // null = no frame
     public bool PagePerBuildStep { get; init; }                                   // Enhancement, P2: one page per animation click step
     public PdfFontOptions Fonts { get; init; } = new();
@@ -319,7 +319,7 @@ public sealed class PdfExtensionContext
 public enum PdfAfRelationship { Source, Data, Alternative, Supplement, EncryptedPayload, FormData, Schema, Unspecified }
 
 public sealed record PdfExportResult(
-    ExportSummary Summary, PdfCompliance Compliance, byte[] FileId, PdfExportStatistics Statistics);
+    ExportSummary Summary, PdfCompliance Compliance, ReadOnlyMemory<byte> FileId, PdfExportStatistics Statistics);
 public sealed record PdfExportStatistics(
     int FontsSubset, int FontsFull, int FontsOutlined, int FontsNotEmbedded,
     int ImagesPassedThrough, int ImagesFlate, int ImagesJpeg, int ImagesDownsampled,
@@ -854,7 +854,7 @@ Forced settings per profile:
 | Embedded files | rejected | 3 only | 4f only | allowed | allowed |
 | Page transitions | off | off | off | allowed | allowed |
 
-Automatic adjustments, each reported once with `PS2702` (info): version raised for an encryption algorithm or `/UserUnit`; object streams disabled below 1.5 or for PDF/A-1; `EmbedCommonFontsForAscii = false` overridden; `EmbedOleData` ignored; PDF/A-4f without embedded files written as PDF/A-4; `ExtractForAccessibility` forced; `EncryptMetadata = false` ignored for RC4; `DisplayDocTitle`, `Tagged` and `WriteXmp` forced; `PageTransitions` disabled.
+Automatic adjustments, each reported once with `PS2702` (info): version raised for an encryption algorithm (never for `/UserUnit`: FR-PDF-013 rejects such a page below PDF 1.6 with `PS2703`); object streams disabled below 1.5 or for PDF/A-1; `EmbedCommonFontsForAscii = false` overridden; `EmbedOleData` ignored; PDF/A-4f without embedded files written as PDF/A-4; `ExtractForAccessibility` forced; `EncryptMetadata = false` ignored for RC4; `DisplayDocTitle`, `Tagged` and `WriteXmp` forced; `PageTransitions` disabled.
 
 ### 6.2 Export pipeline
 

@@ -194,7 +194,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.03.01 — Options records and validation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.01.01
 - Spec: IR-PDF-002, FR-PDF-377
@@ -204,7 +204,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.03.02 — PdfCompliance presets, parsing and formatting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.03.01
 - Spec: IR-PDF-003, FR-PDF-443
@@ -214,7 +214,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.03.03 — Profile resolver
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.03.02
 - Spec: IR-PDF-004, FR-PDF-005, FR-PDF-290, FR-PDF-361, FR-PDF-362
@@ -224,7 +224,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.03.04 — Entry points and exporter registration
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.03.03, T27.01.08, T01.09.01
 - Spec: IR-PDF-001, IR-PDF-006, FR-PDF-002..004, FR-PDF-006
@@ -244,7 +244,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.03.06 — Result, statistics and diagnostic codes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.03.04, T05.01.01
 - Spec: IR-PDF-005, FR-PDF-005

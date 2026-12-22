@@ -17,20 +17,20 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Text;
+using PowerSharp.Graphics.Geometry;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 
 namespace PowerSharp.Export.Pdf.Transparency;
 
-/// <summary>
-/// Names the font in which a glyph run inside a raster island is written as invisible text (FR-PDF-097), and adds the glyphs of the run to
-/// that font.
-/// </summary>
+/// <summary>Writes a glyph run inside a raster island as text that is not painted (FR-PDF-097).</summary>
+/// <param name="content">The content stream, outside any text object and in the space of the run.</param>
 /// <param name="run">The glyph run.</param>
-/// <param name="resources">The resources of the content stream that shows the text.</param>
-/// <returns>The resource name of the font, such as <c>F1</c>, whose codes are two-byte glyph IDs (Identity-H); or <see langword="null"/> to leave the run out.</returns>
-internal delegate string? IslandTextFontResolver(GlyphRun run, PdfResourceScope resources);
+/// <param name="toPage">The matrix from the space of the run to the page.</param>
+/// <param name="resources">The resources of the content stream.</param>
+/// <returns>Whether text was written.</returns>
+internal delegate bool IslandTextWriter(PdfContentWriter content, GlyphRun run, Matrix3x2 toPage, PdfResourceScope resources);
 
 /// <summary>The settings of a <see cref="RasterIslandWriter"/>.</summary>
 internal sealed record RasterIslandWriterSettings
@@ -96,12 +96,8 @@ internal sealed record RasterIslandWriterSettings
 /// section 6.4: <c>q</c> <c>F × unit-to-placement × page-to-local</c> <c>cm /Imn Do Q</c>.
 /// </para>
 /// <para>
-/// <b>Invisible text (FR-PDF-097).</b> When <see cref="RasterIslandWriterSettings.InvisibleText"/> is set and <see cref="TextFont"/> names a
-/// font, every glyph run among the commands of the island (sub-lists included) is written again over the image, inside <c>q 3 Tr</c> … <c>Q</c>,
-/// one <c>BT</c> … <c>ET</c> per run with a <c>Tm</c> and a two-byte glyph code per glyph at the origin that the display list gives it, and
-/// wrapped in <c>/Span &lt;&lt;/ActualText …&gt;&gt; BDC</c> … <c>EMC</c> with the source text of the run, so the text is searchable, selectable and
-/// extractable although nothing of it is painted. The font comes from <see cref="TextFont"/>, which the text output of S27.10 provides; without
-/// it no invisible text is written.
+/// <b>Invisible text (FR-PDF-097).</b> When <see cref="RasterIslandWriterSettings.InvisibleText"/> is set, every glyph run among the commands of the
+/// island (sub-lists included) goes to <see cref="TextWriter"/>, which writes it with rendering mode 3 where it is, so the text can be found and copied.
 /// </para>
 /// <para>An instance writes top-level objects, so no other object may be open when it draws. It is not thread-safe.</para>
 /// </remarks>
@@ -157,11 +153,17 @@ internal sealed class RasterIslandWriter
         _transparency = transparency;
     }
 
-    /// <summary>Gets or sets the resolver of the fonts of invisible text (FR-PDF-097), or <see langword="null"/> to write no invisible text.</summary>
-    public IslandTextFontResolver? TextFont { get; set; }
+    /// <summary>Gets or sets the writer of invisible text (FR-PDF-097), or <see langword="null"/> to write none.</summary>
+    public IslandTextWriter? TextWriter { get; set; }
 
     /// <summary>Gets or sets the index of the page being written, for the location of <c>PS2710</c>.</summary>
     public int PageIndex { get; set; }
+
+    /// <summary>Gets or sets the writer of the pictures of the document, which every emitter that is given this writer uses.</summary>
+    public MaterializedImageWriter? Images { get; set; }
+
+    /// <summary>Gets the pixels of the islands drawn so far.</summary>
+    public long PixelCount { get; private set; }
 
     /// <summary>Gets the number of islands drawn so far.</summary>
     public int IslandCount { get; private set; }
@@ -235,34 +237,90 @@ internal sealed class RasterIslandWriter
             ReportReduced(resolution);
         }
 
+        // The command maps the unit square to the bounds of the island in page space, seen from the current space: m = unit-to-bounds × page-to-local.
+        RectangleF bounds = island.Bounds;
+        Matrix3x2 boundsToUnit = new(1f / bounds.Width, 0f, 0f, 1f / bounds.Height, -bounds.X / bounds.Width, -bounds.Y / bounds.Height);
+        Matrix3x2 pageToLocal = boundsToUnit * transform;
+        if (!TryDrawPixels(content, request, pageToLocal, resources, ct, out bool drawn))
+        {
+            return false;
+        }
+
+        if (!drawn)
+        {
+            return true;
+        }
+
+        IslandCount++;
+        PixelCount += resolution.PixelSize.PixelCount;
+
+        return !_settings.InvisibleText || TextWriter is null || TryWriteInvisibleText(content, island.Request, pageToLocal, resources);
+    }
+
+    /// <summary>Draws the commands of a request as pixels, without text over them.</summary>
+    /// <param name="content">The content stream, outside any text object.</param>
+    /// <param name="request">The commands, at the wanted resolution.</param>
+    /// <param name="pageToLocal">The matrix from the page of the request to the current space.</param>
+    /// <param name="resources">The resources of the content stream.</param>
+    /// <param name="ct">Passed to the renderer.</param>
+    /// <returns><see langword="false"/>, with nothing written to the content, when the <c>q</c> would exceed the nesting limit of the profile.</returns>
+    public bool TryDrawRequest(PdfContentWriter content, IslandRequest request, Matrix3x2 pageToLocal, PdfResourceScope resources, CancellationToken ct)
+    {
+        var resolution = IslandResolution.Choose(request.Bounds, _settings.Dpi ?? request.Dpi, _settings.PixelLimit);
+        if (resolution.PixelSize.IsEmpty)
+        {
+            return true;
+        }
+
+        if (resolution.IsReduced)
+        {
+            ReducedCount++;
+            ReportReduced(resolution);
+        }
+
+        var sized = IslandRequest.ForCommandRange(request.Page, request.FirstCommand, request.CommandCount, request.Bounds, resolution.Dpi, request.Background);
+        if (!TryDrawPixels(content, sized, pageToLocal, resources, ct, out bool drawn))
+        {
+            return false;
+        }
+
+        if (drawn)
+        {
+            IslandCount++;
+            PixelCount += resolution.PixelSize.PixelCount;
+        }
+
+        return true;
+    }
+
+    // Renders a request, writes or reuses its image and draws it; an island without a visible pixel draws nothing.
+    private bool TryDrawPixels(PdfContentWriter content, IslandRequest request, Matrix3x2 pageToLocal, PdfResourceScope resources, CancellationToken ct, out bool drawn)
+    {
+        drawn = false;
         int number;
         RectangleF placement;
         using (RasterIsland raster = _renderer.Render(request, ct))
         {
             placement = raster.Placement;
-            if (!TryWriteImage(raster, out number))
+            if (!TryWriteImage(raster.Image.Pixels, raster.PixelSize, raster.Image.Stride, out number, out bool isNew))
             {
                 return true;
             }
+
+            ImageCount += isNew ? 1 : 0;
         }
 
-        // The command maps the unit square to the bounds of the island in page space, seen from the current space: m = unit-to-bounds × page-to-local.
-        RectangleF bounds = island.Bounds;
-        Matrix3x2 boundsToUnit = new(1f / bounds.Width, 0f, 0f, 1f / bounds.Height, -bounds.X / bounds.Width, -bounds.Y / bounds.Height);
-        Matrix3x2 pageToLocal = boundsToUnit * transform;
         Matrix3x2 unitToPlacement = new(placement.Width, 0f, 0f, placement.Height, placement.X, placement.Y);
         if (!content.TryPushTransform(s_imageFlip * unitToPlacement * pageToLocal))
         {
             return false;
         }
 
-        string name = resources.Use(PdfResourceKind.Image, number);
-        WriteName(content, name);
+        WriteName(content, resources.Use(PdfResourceKind.Image, number));
         content.WriteOperator("Do"u8);
         content.PopTransform();
-        IslandCount++;
-
-        return !_settings.InvisibleText || TextFont is null || TryWriteInvisibleText(content, island.Request, pageToLocal, resources);
+        drawn = true;
+        return true;
     }
 
     /// <summary>Finds the glyph runs among the commands of an island request, with the matrix that maps the space of each run to page space.</summary>
@@ -382,25 +440,30 @@ internal sealed class RasterIslandWriter
         reporter.ThrowIfAborted();
     }
 
-    // Un-premultiplies the pixels, finds or writes the image and returns its object number; false when no pixel is visible.
-    private bool TryWriteImage(RasterIsland raster, out int number)
+    /// <summary>Un-premultiplies pixels and finds or writes their image XObject.</summary>
+    /// <param name="pixels">Premultiplied RGBA8 pixels.</param>
+    /// <param name="size">The size in pixels.</param>
+    /// <param name="stride">The bytes from one row to the next.</param>
+    /// <param name="number">The object number of the image.</param>
+    /// <param name="isNew">Whether the image was written now; an image with the same pixels is written once.</param>
+    /// <returns><see langword="false"/> when no pixel is visible, and nothing was written.</returns>
+    internal bool TryWriteImage(ReadOnlySpan<byte> pixels, Size2I size, int stride, out int number, out bool isNew)
     {
         number = 0;
-        int width = raster.PixelSize.Width;
-        int height = raster.PixelSize.Height;
+        isNew = false;
+        int width = size.Width;
+        int height = size.Height;
         if (width <= 0 || height <= 0)
         {
             return false;
         }
 
         long count = (long)width * height;
-        int stride = raster.Image.Stride;
-        ReadOnlySpan<byte> pixels = raster.Image.Pixels;
         if (count * 3 > Array.MaxLength || stride < 4L * width || pixels.Length < ((long)stride * (height - 1)) + (4L * width))
         {
             throw new ArgumentException(
-                string.Create(CultureInfo.InvariantCulture, $"The island of {width} x {height} pixels with a stride of {stride} bytes does not fit its {pixels.Length} bytes or a PDF image."),
-                nameof(raster));
+                string.Create(CultureInfo.InvariantCulture, $"The image of {width} x {height} pixels with a stride of {stride} bytes does not fit its {pixels.Length} bytes or a PDF image."),
+                nameof(pixels));
         }
 
         byte[] color = ArrayPool<byte>.Shared.Rent((int)(count * 3));
@@ -416,7 +479,7 @@ internal sealed class RasterIslandWriter
             bool masked = minimum < byte.MaxValue;
             if (masked && _settings.Opaque)
             {
-                throw new NotSupportedException("A raster island with transparency cannot be written to PDF/A-1 yet; it needs the transparency flattening of T27.15.03 (FR-PDF-102).");
+                throw new NotSupportedException("An image with transparency cannot be written to PDF/A-1 yet; it needs the transparency flattening of T27.15.03 (FR-PDF-102).");
             }
 
             ReadOnlySpan<byte> rgb = color.AsSpan(0, (int)(count * 3));
@@ -440,7 +503,7 @@ internal sealed class RasterIslandWriter
             }
 
             _images.Add(key, number);
-            ImageCount++;
+            isNew = true;
             return true;
         }
         finally
@@ -523,85 +586,18 @@ internal sealed class RasterIslandWriter
         }
     }
 
-    // FR-PDF-097: q 3 Tr, then for each run /Span <</ActualText …>> BDC BT /Fn em Tf (Tm <gid> Tj)… ET EMC, then Q.
+    // FR-PDF-097: each run in its own space, which the content writer opens only when text is written.
     private bool TryWriteInvisibleText(PdfContentWriter content, IslandRequest request, Matrix3x2 pageToLocal, PdfResourceScope resources)
     {
-        List<(GlyphRun Run, Matrix3x2 ToPage)> runs = FindGlyphRuns(request);
-        if (runs.Count == 0)
+        foreach ((GlyphRun run, Matrix3x2 toPage) in FindGlyphRuns(request))
         {
-            return true;
-        }
-
-        bool saved = false;
-        Span<byte> code = stackalloc byte[6];
-        foreach ((GlyphRun run, Matrix3x2 toPage) in runs)
-        {
-            string? font = TextFont!(run, resources);
-            if (font is null)
+            if (!content.TryPushTransform(toPage * pageToLocal))
             {
-                continue;
+                return false;
             }
 
-            if (!saved)
-            {
-                if (!content.TrySaveState())
-                {
-                    return false;
-                }
-
-                saved = true;
-                content.WriteIntegerOperand(3);
-                content.WriteOperator("Tr"u8);
-            }
-
-            string text = OutlineTextWriter.GetActualText(run);
-            if (text.Length != 0)
-            {
-                OutlineTextWriter.BeginActualText(content, text, OutlineTextWriter.SpanTag);
-            }
-
-            content.WriteOperator("BT"u8);
-            WriteName(content, font);
-            content.WriteOperand(run.EmSize);
-            content.WriteOperator("Tf"u8);
-            Matrix3x2 toLocal = toPage * pageToLocal;
-            ReadOnlySpan<uint> glyphs = run.GlyphIds;
-            for (int index = 0; index < glyphs.Length; index++)
-            {
-                if (glyphs[index] > ushort.MaxValue)
-                {
-                    continue;
-                }
-
-                // Section 6.4: text space has y up, so the text matrix flips it at the origin of the glyph.
-                PointF origin = run.GetGlyphOrigin(index);
-                Matrix3x2 matrix = new Matrix3x2(1f, 0f, 0f, -1f, origin.X, origin.Y) * toLocal;
-                content.WriteOperand(matrix.M11);
-                content.WriteOperand(matrix.M12);
-                content.WriteOperand(matrix.M21);
-                content.WriteOperand(matrix.M22);
-                content.WriteOperand(matrix.M31);
-                content.WriteOperand(matrix.M32);
-                content.WriteOperator("Tm"u8);
-                code[0] = (byte)'<';
-                _ = ((ushort)glyphs[index]).TryFormat(code[1..5], out _, "X4", CultureInfo.InvariantCulture);
-                code[5] = (byte)'>';
-                content.WriteSerializedOperand(code);
-                content.WriteOperator("Tj"u8);
-            }
-
-            content.WriteOperator("ET"u8);
-            if (text.Length != 0)
-            {
-                OutlineTextWriter.EndMarkedContent(content);
-            }
-
-            InvisibleRunCount++;
-        }
-
-        if (saved)
-        {
-            content.RestoreState();
+            InvisibleRunCount += TextWriter!(content, run, toPage, resources) ? 1 : 0;
+            content.PopTransform();
         }
 
         return true;

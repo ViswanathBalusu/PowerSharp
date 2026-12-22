@@ -31,7 +31,8 @@ namespace PowerSharp.Export.Pdf.Tests.Reuse;
 public sealed class TilingPatternWriterTests
 {
     private const string Flip = "1 0 0 -1 0 100 cm\n";
-    private const string BlueSquare = "0 0 1 rg\n0 0 4 4 re\nf\n";
+    // A pattern can be drawn with any opacity in effect, so its opaque color says so (FR-PDF-135).
+    private const string BlueSquare = "0 0 1 rg\n/GS1 gs\n0 0 4 4 re\nf\n";
     private const string FilledRect = "10 10 30 20 re\nf\n";
 
     private static readonly SizeF s_pageSize = new(200, 100);
@@ -103,7 +104,7 @@ public sealed class TilingPatternWriterTests
         Assert.HasCount(1, patterns);
 
         // The tile rectangle (0, 0, 8, 8) is the box and the step; the matrix is the page flip alone; the tile is drawn in tile space.
-        Assert.Contains("/Type/Pattern/PatternType 1/PaintType 1/TilingType 1/BBox[0 0 8 8]/XStep 8/YStep 8/Matrix[1 0 0 -1 0 100]/Resources<<>>", patterns[0].Dictionary);
+        Assert.Contains("/Type/Pattern/PatternType 1/PaintType 1/TilingType 1/BBox[0 0 8 8]/XStep 8/YStep 8/Matrix[1 0 0 -1 0 100]/Resources<</ExtGState<</GS1 6 0 R>>>>", patterns[0].Dictionary);
         Assert.AreEqual(BlueSquare, patterns[0].Data);
 
         // The page names the pattern with the number that was allocated when the page first referred to it (FR-PDF-022).
@@ -254,7 +255,7 @@ public sealed class TilingPatternWriterTests
         Assert.HasCount(2, patterns);
         Assert.AreEqual("1 0 0 -1 0 100", Matrix(patterns[0].Dictionary));
         Assert.AreEqual("1 0 0 -1 50 100", Matrix(patterns[1].Dictionary));
-        Assert.Contains("/Resources<</Pattern<</P1 5 0 R/P2 6 0 R>>>>", ExportedPdf.ObjectBody(file, 3));
+        Assert.Contains("/Resources<</Pattern<</P1 5 0 R/P2 7 0 R>>>>", ExportedPdf.ObjectBody(file, 3));
         Assert.AreEqual(
             Flip + "q\n/Pattern cs\n/P1 scn\n" + FilledRect + "Q\nq\n1 0 0 1 50 0 cm\nq\n/Pattern cs\n/P2 scn\n" + FilledRect + "Q\nq\n/Pattern cs\n/P2 scn\n" + FilledRect + "Q\nQ\n",
             ExportedPdf.ContentStreams(file).Single());
@@ -346,7 +347,7 @@ public sealed class TilingPatternWriterTests
             .. ExportedPdf.TopLevelStreams(file).Where(static s => s.Dictionary.Contains("/Subtype/Form", StringComparison.Ordinal)).Select(static s => (s.Number, s.Dictionary)),
         ];
         Assert.HasCount(1, forms);
-        Assert.Contains("/Resources<</Pattern<</P1 " + patterns[0].Number + " 0 R>>>>", forms[0].Dictionary);
+        Assert.Contains("/Pattern<</P1 " + patterns[0].Number + " 0 R>>>>", forms[0].Dictionary);
         Assert.DoesNotContain("/Pattern", ExportedPdf.ObjectBody(file, 3));
     }
 
@@ -373,8 +374,8 @@ public sealed class TilingPatternWriterTests
         (int Number, string Dictionary, string Data) innerPattern = patterns.Single(static p => p.Number == 6);
         Assert.AreEqual("1 0 0 -1 0 100", Matrix(outer.Dictionary));
         Assert.AreEqual("2 0 0 2 0 0", Matrix(innerPattern.Dictionary));
-        Assert.AreEqual("q\n/Pattern cs\n/P1 scn\n0 0 8 8 re\nf\nQ\n", outer.Data);
-        Assert.Contains("/Resources<</Pattern<</P1 6 0 R>>>>", outer.Dictionary);
+        Assert.AreEqual("q\n/GS1 gs\n/Pattern cs\n/P1 scn\n0 0 8 8 re\nf\nQ\n", outer.Data);
+        Assert.Contains("/Pattern<</P1 6 0 R>>>>", outer.Dictionary);
         Assert.AreEqual(BlueSquare, innerPattern.Data);
     }
 
@@ -552,6 +553,6 @@ public sealed class TilingPatternWriterTests
         List<(int Number, string Dictionary, string Data)> patterns = Patterns(file);
         Assert.HasCount(1, patterns);
         Assert.Contains("/Filter/FlateDecode", patterns[0].Dictionary);
-        Assert.AreEqual("0 0 1 rg 0 0 4 4 re f", patterns[0].Data.Replace("\n", " ", StringComparison.Ordinal).Trim());
+        Assert.AreEqual("0 0 1 rg /GS1 gs 0 0 4 4 re f", patterns[0].Data.Replace("\n", " ", StringComparison.Ordinal).Trim());
     }
 }

@@ -8,7 +8,7 @@ namespace PowerSharp.Export.Pdf;
 /// <summary>The PDF version and the standards that a file conforms to (spec 27 section 3.4).</summary>
 /// <remarks>
 /// The presets are the usual choices. <see cref="Parse"/> also reads combinations such as <c>pdfa-2a+pdfua-1</c>. Which combinations can be
-/// exported is said by <c>PdfExport.ResolveProfile</c>.
+/// exported is said by <see cref="PdfExport.ResolveProfile"/>.
 /// </remarks>
 /// <param name="Version">The PDF version. The standards need a certain one: 1.4 for PDF/A-1, 2.0 for PDF/A-4, PDF/UA-2 and WTPDF, 1.7 for the others.</param>
 /// <param name="PdfA">The part and level of PDF/A, for archiving.</param>

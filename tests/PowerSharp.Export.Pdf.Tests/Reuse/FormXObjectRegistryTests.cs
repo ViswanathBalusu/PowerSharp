@@ -33,6 +33,9 @@ public sealed class FormXObjectRegistryTests
 {
     private const string Flip = "1 0 0 -1 0 100 cm\n";
     private const string RedRect = "1 0 0 rg\n10 10 30 20 re\nf\n";
+
+    // A Form XObject inherits the opacity of the content that draws it, so its opaque color says so (FR-PDF-135).
+    private const string RedRectInForm = "1 0 0 rg\n/GS1 gs\n10 10 30 20 re\nf\n";
     private const string FormEntries = "/Type/XObject/Subtype/Form/BBox[";
 
     private static readonly SizeF s_pageSize = new(200, 100);
@@ -332,9 +335,9 @@ public sealed class FormXObjectRegistryTests
         Assert.AreEqual(Flip + "q\n2 0 0 2 5 5 cm\n/X1 Do\nQ\n/X1 Do\n", ExportedPdf.ContentStreams(file).Single());
         List<(int Number, string Dictionary, string Data)> forms = Forms(file);
         Assert.HasCount(1, forms);
-        Assert.AreEqual(RedRect, forms[0].Data);
+        Assert.AreEqual(RedRectInForm, forms[0].Data);
         Assert.Contains(FormEntries + "10 10 40 30]", forms[0].Dictionary);
-        Assert.Contains("/Resources<<>>", forms[0].Dictionary);
+        Assert.Contains("/Resources<</ExtGState<</GS1 6 0 R>>>>", forms[0].Dictionary);
 
         // The page names the Form XObject, with the number that was allocated when the page first referred to it (FR-PDF-022).
         Assert.AreEqual(5, forms[0].Number);
@@ -433,14 +436,14 @@ public sealed class FormXObjectRegistryTests
         Assert.AreEqual(5, forms[0].Number);
         Assert.AreEqual(6, forms[1].Number);
 
-        // The page knows outer only; outer names inner as its own X1; inner uses nothing.
+        // The page knows outer only; outer names inner as its own X1; inner uses only its opacity.
         string page = ExportedPdf.ObjectBody(file, 3);
         Assert.Contains("/Resources<</XObject<</X1 5 0 R>>>>", page);
         Assert.DoesNotContain("6 0 R", page);
         Assert.AreEqual("/X1 Do\nq\n1 0 0 1 50 0 cm\n/X1 Do\nQ\n", forms[0].Data);
         Assert.Contains("/Resources<</XObject<</X1 6 0 R>>>>", forms[0].Dictionary);
-        Assert.AreEqual(RedRect, forms[1].Data);
-        Assert.Contains("/Resources<<>>", forms[1].Dictionary);
+        Assert.AreEqual(RedRectInForm, forms[1].Data);
+        Assert.Contains("/Resources<</ExtGState<</GS1 7 0 R>>>>", forms[1].Dictionary);
 
         // The box of outer holds inner at both places: x from 10 to 90, y from 10 to 30.
         Assert.Contains(FormEntries + "10 10 90 30]", forms[0].Dictionary);
@@ -455,7 +458,7 @@ public sealed class FormXObjectRegistryTests
         List<(int Number, string Dictionary, string Data)> forms = Forms(file);
         Assert.HasCount(1, forms);
         Assert.Contains("/Filter/FlateDecode", forms[0].Dictionary);
-        Assert.AreEqual(RedRect.Replace("\n", " ", StringComparison.Ordinal).TrimEnd() + "\n", forms[0].Data.Replace("\n", " ", StringComparison.Ordinal).TrimEnd() + "\n");
+        Assert.AreEqual(RedRectInForm.Replace("\n", " ", StringComparison.Ordinal).TrimEnd() + "\n", forms[0].Data.Replace("\n", " ", StringComparison.Ordinal).TrimEnd() + "\n");
     }
 
     [TestMethod]

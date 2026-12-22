@@ -11,4 +11,8 @@
     <ProjectReference Include="..\PowerSharp.Imaging\PowerSharp.Imaging.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Export.Svg\Shared\ExportSupport.cs" Link="Shared\ExportSupport.cs" />
+  </ItemGroup>
+
 </Project>

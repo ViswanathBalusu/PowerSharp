@@ -5,6 +5,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Export;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Diagnostics;
 using PowerSharp.Text.Fonts;

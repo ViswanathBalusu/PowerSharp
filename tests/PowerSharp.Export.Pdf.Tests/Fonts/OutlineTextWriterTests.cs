@@ -10,6 +10,7 @@ using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Export;
 using PowerSharp.Testing;
 using PowerSharp.Text.Fonts;
 using Path = PowerSharp.Graphics.Paths.Path;

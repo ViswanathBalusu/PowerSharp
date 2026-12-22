@@ -190,10 +190,11 @@ public sealed partial class MinimalExportTests
     public void Capabilities_DeclareTheProfileSetThatIsWrittenToday()
     {
         // T27.05.05: blend modes, soft masks and isolation reach the layer writer; T27.06.05: rectangle gradients reach the shading writers;
-        // tiled images and glyph runs join with their writers.
+        // S27.10: glyph runs reach the text writer; tiled images join with their writer.
         using PdfDocumentWriter writer = new(new MemoryStream());
         BackendCapabilities expected = BackendCapabilities.Links | BackendCapabilities.StructureTags | BackendCapabilities.PatternPaint
-            | BackendCapabilities.BlendModes | BackendCapabilities.SoftMasks | BackendCapabilities.Isolation | BackendCapabilities.RectGradients;
+            | BackendCapabilities.BlendModes | BackendCapabilities.SoftMasks | BackendCapabilities.Isolation | BackendCapabilities.RectGradients
+            | BackendCapabilities.TextAsGlyphs;
         Assert.AreEqual(expected, writer.Capabilities);
     }
 
@@ -374,6 +375,13 @@ public sealed partial class MinimalExportTests
         int depth = 0;
         foreach (string line in content.Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
+            if (line.StartsWith("/Artifact <<", StringComparison.Ordinal))
+            {
+                // The property list of a marked-content sequence is one operand with spaces in it.
+                Assert.EndsWith(">> BDC", line);
+                continue;
+            }
+
             string[] tokens = line.Split(' ');
             Assert.IsTrue(Operator().IsMatch(tokens[^1]), "Line '" + line + "' does not end with an operator.");
             foreach (string operand in tokens[..^1])

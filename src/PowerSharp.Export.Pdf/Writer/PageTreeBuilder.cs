@@ -22,6 +22,7 @@ namespace PowerSharp.Export.Pdf.Writer;
 /// <param name="TransitionObject">The object number of the page's <c>/Trans</c> dictionary, or 0 when there is none.</param>
 /// <param name="AdvanceAfterSeconds">The <c>/Dur</c> value in seconds, or <see langword="null"/> when the slide does not advance on time.</param>
 /// <param name="AssociatedFiles">The object numbers of the page's associated file specifications for <c>/AF</c>, or empty when there are none.</param>
+/// <param name="UserUnit">The size of one unit of the page in points; 1 leaves <c>/UserUnit</c> out (FR-PDF-013).</param>
 internal readonly record struct PdfPageEntry(
     double Width,
     double Height,
@@ -33,7 +34,8 @@ internal readonly record struct PdfPageEntry(
     bool TransparencyGroup = false,
     int TransitionObject = 0,
     double? AdvanceAfterSeconds = null,
-    ReadOnlyMemory<int> AssociatedFiles = default);
+    ReadOnlyMemory<int> AssociatedFiles = default,
+    double UserUnit = 1);
 
 /// <summary>
 /// Builds the page tree of a document while the pages stream out (spec 27 FR-PDF-035, FR-PDF-036, SR-PDF-002): page objects with the
@@ -325,6 +327,13 @@ internal sealed class PageTreeBuilder
         values.WriteReal(page.Width);
         values.WriteReal(page.Height);
         values.EndArray();
+        if (page.UserUnit != 1)
+        {
+            // FR-PDF-013: the size of one unit of the page in points.
+            values.WriteName("UserUnit"u8);
+            values.WriteReal(page.UserUnit);
+        }
+
         values.WriteName("Resources"u8);
         page.Resources.Write(values);
         values.WriteName("Contents"u8);
@@ -398,6 +407,11 @@ internal sealed class PageTreeBuilder
         if (!(page.Width > 0 && page.Width < PdfValueWriter.MaxRealMagnitude && page.Height > 0 && page.Height < PdfValueWriter.MaxRealMagnitude))
         {
             throw new ArgumentException("The page size must be a positive finite number of points.", nameof(page));
+        }
+
+        if (!(page.UserUnit > 0 && page.UserUnit < PdfValueWriter.MaxRealMagnitude))
+        {
+            throw new ArgumentException("The user unit of a page must be a positive finite number.", nameof(page));
         }
 
         if (page.ContentsObject < 1)

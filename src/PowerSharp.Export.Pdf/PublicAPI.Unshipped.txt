@@ -204,7 +204,6 @@ PowerSharp.Export.Pdf.PdfFontOptions.Embedding.get -> PowerSharp.Export.Pdf.PdfF
 PowerSharp.Export.Pdf.PdfFontOptions.Embedding.init -> void
 PowerSharp.Export.Pdf.PdfFontOptions.Equals(PowerSharp.Export.Pdf.PdfFontOptions? other) -> bool
 PowerSharp.Export.Pdf.PdfFontOptions.PdfFontOptions() -> void
-PowerSharp.Export.Pdf.PdfFontOptions.Restricted.get -> PowerSharp.Export.Pdf.RestrictedFontHandling
 PowerSharp.Export.Pdf.PdfFontOptions.Restricted.init -> void
 PowerSharp.Export.Pdf.PdfFontOptions.SyntheticStyles.get -> PowerSharp.Export.Pdf.SyntheticStyleRendering
 PowerSharp.Export.Pdf.PdfFontOptions.SyntheticStyles.init -> void
@@ -309,10 +308,6 @@ PowerSharp.Export.Pdf.PdfVersion.Pdf15 = 1 -> PowerSharp.Export.Pdf.PdfVersion
 PowerSharp.Export.Pdf.PdfVersion.Pdf16 = 2 -> PowerSharp.Export.Pdf.PdfVersion
 PowerSharp.Export.Pdf.PdfVersion.Pdf17 = 3 -> PowerSharp.Export.Pdf.PdfVersion
 PowerSharp.Export.Pdf.PdfVersion.Pdf20 = 4 -> PowerSharp.Export.Pdf.PdfVersion
-PowerSharp.Export.Pdf.RestrictedFontHandling
-PowerSharp.Export.Pdf.RestrictedFontHandling.Error = 2 -> PowerSharp.Export.Pdf.RestrictedFontHandling
-PowerSharp.Export.Pdf.RestrictedFontHandling.Outline = 0 -> PowerSharp.Export.Pdf.RestrictedFontHandling
-PowerSharp.Export.Pdf.RestrictedFontHandling.Raster = 1 -> PowerSharp.Export.Pdf.RestrictedFontHandling
 PowerSharp.Export.Pdf.SyntheticStyleRendering
 PowerSharp.Export.Pdf.SyntheticStyleRendering.Outlines = 1 -> PowerSharp.Export.Pdf.SyntheticStyleRendering
 PowerSharp.Export.Pdf.SyntheticStyleRendering.Raster = 2 -> PowerSharp.Export.Pdf.SyntheticStyleRendering
@@ -400,3 +395,73 @@ static PowerSharp.Export.Pdf.PdfProfile.operator !=(PowerSharp.Export.Pdf.PdfPro
 static PowerSharp.Export.Pdf.PdfProfile.operator ==(PowerSharp.Export.Pdf.PdfProfile? left, PowerSharp.Export.Pdf.PdfProfile? right) -> bool
 static PowerSharp.Export.Pdf.PdfProfileRule.operator !=(PowerSharp.Export.Pdf.PdfProfileRule? left, PowerSharp.Export.Pdf.PdfProfileRule? right) -> bool
 static PowerSharp.Export.Pdf.PdfProfileRule.operator ==(PowerSharp.Export.Pdf.PdfProfileRule? left, PowerSharp.Export.Pdf.PdfProfileRule? right) -> bool
+PowerSharp.Export.Pdf.PdfFontOptions.Restricted.get -> PowerSharp.Rendering.Export.RestrictedFontHandling
+override PowerSharp.Export.Pdf.PdfExportResult.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfExportResult.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfExportResult.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfExportStatistics.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfExportStatistics.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfExportStatistics.ToString() -> string!
+PowerSharp.Export.Pdf.PdfExport
+PowerSharp.Export.Pdf.PdfExportResult
+PowerSharp.Export.Pdf.PdfExportResult.<Clone>$() -> PowerSharp.Export.Pdf.PdfExportResult!
+PowerSharp.Export.Pdf.PdfExportResult.Compliance.get -> PowerSharp.Export.Pdf.PdfCompliance
+PowerSharp.Export.Pdf.PdfExportResult.Compliance.init -> void
+PowerSharp.Export.Pdf.PdfExportResult.Equals(PowerSharp.Export.Pdf.PdfExportResult? other) -> bool
+PowerSharp.Export.Pdf.PdfExportResult.FileId.init -> void
+PowerSharp.Export.Pdf.PdfExportResult.Statistics.get -> PowerSharp.Export.Pdf.PdfExportStatistics!
+PowerSharp.Export.Pdf.PdfExportResult.Statistics.init -> void
+PowerSharp.Export.Pdf.PdfExportResult.Summary.get -> PowerSharp.Rendering.Export.ExportSummary!
+PowerSharp.Export.Pdf.PdfExportResult.Summary.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics
+PowerSharp.Export.Pdf.PdfExportStatistics.<Clone>$() -> PowerSharp.Export.Pdf.PdfExportStatistics!
+PowerSharp.Export.Pdf.PdfExportStatistics.Deconstruct(out int FontsSubset, out int FontsFull, out int FontsOutlined, out int FontsNotEmbedded, out int ImagesPassedThrough, out int ImagesFlate, out int ImagesJpeg, out int ImagesDownsampled, out int RasterIslands, out long RasterIslandPixels, out int FormXObjects, out int LinkAnnotations, out int OutlineItems, out int StructureElements, out int EmbeddedFiles) -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.EmbeddedFiles.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.EmbeddedFiles.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.Equals(PowerSharp.Export.Pdf.PdfExportStatistics? other) -> bool
+PowerSharp.Export.Pdf.PdfExportStatistics.FontsFull.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.FontsFull.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.FontsNotEmbedded.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.FontsNotEmbedded.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.FontsOutlined.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.FontsOutlined.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.FontsSubset.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.FontsSubset.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.FormXObjects.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.FormXObjects.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.ImagesDownsampled.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.ImagesDownsampled.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.ImagesFlate.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.ImagesFlate.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.ImagesJpeg.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.ImagesJpeg.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.ImagesPassedThrough.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.ImagesPassedThrough.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.LinkAnnotations.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.LinkAnnotations.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.OutlineItems.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.OutlineItems.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.PdfExportStatistics(int FontsSubset, int FontsFull, int FontsOutlined, int FontsNotEmbedded, int ImagesPassedThrough, int ImagesFlate, int ImagesJpeg, int ImagesDownsampled, int RasterIslands, long RasterIslandPixels, int FormXObjects, int LinkAnnotations, int OutlineItems, int StructureElements, int EmbeddedFiles) -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.RasterIslandPixels.get -> long
+PowerSharp.Export.Pdf.PdfExportStatistics.RasterIslandPixels.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.RasterIslands.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.RasterIslands.init -> void
+PowerSharp.Export.Pdf.PdfExportStatistics.StructureElements.get -> int
+PowerSharp.Export.Pdf.PdfExportStatistics.StructureElements.init -> void
+PowerSharp.Export.Pdf.PdfPageExporter
+PowerSharp.Export.Pdf.PdfPageExporter.Export(PowerSharp.Presentation! presentation, System.IO.Stream! output) -> void
+PowerSharp.Export.Pdf.PdfPageExporter.ExportAsync(PowerSharp.Presentation! presentation, System.IO.Stream! output, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+PowerSharp.Export.Pdf.PdfPageExporter.Format.get -> string!
+PowerSharp.Export.Pdf.PdfPageExporter.PdfPageExporter(PowerSharp.Export.Pdf.PdfExportOptions? options = null) -> void
+static PowerSharp.Export.Pdf.PdfExport.ResolveProfile(PowerSharp.Export.Pdf.PdfExportOptions! options) -> PowerSharp.Export.Pdf.PdfProfile!
+static PowerSharp.Export.Pdf.PdfExport.SaveAsPdf(this PowerSharp.Presentation! presentation, string! path, PowerSharp.Export.Pdf.PdfExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Pdf.PdfExportResult!
+static PowerSharp.Export.Pdf.PdfExport.SaveAsPdf(this PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Export.Pdf.PdfExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Pdf.PdfExportResult!
+static PowerSharp.Export.Pdf.PdfExport.SaveAsPdf(this PowerSharp.Slide! slide, System.IO.Stream! output, PowerSharp.Export.Pdf.PdfExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Export.Pdf.PdfExportResult!
+static PowerSharp.Export.Pdf.PdfExport.SaveAsPdfAsync(this PowerSharp.Presentation! presentation, System.IO.Stream! output, PowerSharp.Export.Pdf.PdfExportOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Export.Pdf.PdfExportResult!>
+static PowerSharp.Export.Pdf.PdfExportResult.operator !=(PowerSharp.Export.Pdf.PdfExportResult? left, PowerSharp.Export.Pdf.PdfExportResult? right) -> bool
+static PowerSharp.Export.Pdf.PdfExportResult.operator ==(PowerSharp.Export.Pdf.PdfExportResult? left, PowerSharp.Export.Pdf.PdfExportResult? right) -> bool
+static PowerSharp.Export.Pdf.PdfExportStatistics.operator !=(PowerSharp.Export.Pdf.PdfExportStatistics? left, PowerSharp.Export.Pdf.PdfExportStatistics? right) -> bool
+static PowerSharp.Export.Pdf.PdfExportStatistics.operator ==(PowerSharp.Export.Pdf.PdfExportStatistics? left, PowerSharp.Export.Pdf.PdfExportStatistics? right) -> bool
+PowerSharp.Export.Pdf.PdfExportResult.Deconstruct(out PowerSharp.Rendering.Export.ExportSummary! Summary, out PowerSharp.Export.Pdf.PdfCompliance Compliance, out System.ReadOnlyMemory<byte> FileId, out PowerSharp.Export.Pdf.PdfExportStatistics! Statistics) -> void
+PowerSharp.Export.Pdf.PdfExportResult.FileId.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Export.Pdf.PdfExportResult.PdfExportResult(PowerSharp.Rendering.Export.ExportSummary! Summary, PowerSharp.Export.Pdf.PdfCompliance Compliance, System.ReadOnlyMemory<byte> FileId, PowerSharp.Export.Pdf.PdfExportStatistics! Statistics) -> void

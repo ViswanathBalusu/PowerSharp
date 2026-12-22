@@ -14,6 +14,7 @@ using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -44,8 +45,7 @@ namespace PowerSharp.Export.Pdf;
 /// A construct whose writer belongs to a later story throws <see cref="NotSupportedException"/> naming that story, so the output is never
 /// silently different from the display list: solid paints with an alpha between 0 and 1 unless the content writer is given the ExtGStates of T27.04.01 (the registry of T27.05.01 provides them), other
 /// paints (gradients without a router, and the gradients that <see cref="GradientFillWriter"/> leaves to later stories, S27.06; image paints and image tiles S27.07), layers with opacity, a blend mode, a soft mask, effects or a composite
-/// operator without the writers of S27.05, images other than raster islands (S27.08), glyph runs and glyph clips (S27.10; <see cref="Graphics.Backends.BackendRunner"/> turns them into outlines because
-/// <see cref="PdfDocumentWriter"/> does not declare <see cref="Graphics.Backends.BackendCapabilities.TextAsGlyphs"/>), and nesting
+/// operator without the writers of S27.05, images other than raster islands (S27.08), glyph runs and glyph clips without a <see cref="Text.PdfTextWriter"/> (S27.10), and nesting
 /// deeper than the profile allows (raster islands with <c>PS2707</c>, FR-PDF-066, T27.15.04).
 /// </para>
 /// <para>
@@ -61,7 +61,7 @@ namespace PowerSharp.Export.Pdf;
 /// </para>
 /// <para>An instance writes one page and is not thread-safe.</para>
 /// </remarks>
-internal sealed class PdfPageEmitter
+internal sealed partial class PdfPageEmitter
 {
     /// <summary>The deepest chain of sub-lists that is inlined; the display-list builder allows 32 by default.</summary>
     public const int MaxSubListDepth = 64;
@@ -106,12 +106,14 @@ internal sealed class PdfPageEmitter
         _layers = layers;
         _islands = islands ?? layers?.Islands;
         _paints = paints ?? layers?.Paints;
+        _text = layers?.Text;
     }
 
     private enum ScopeKind : byte
     {
         Transform,
         Clip,
+        GlyphClip,
 
         // A layer that is written in place; its clip, when it has one, is the scope of the second kind.
         Layer,
@@ -160,7 +162,7 @@ internal sealed class PdfPageEmitter
         _content.BeginPage(page.PageSize.Height);
         if (page.Background is { } background && Visible(background, "a page background"))
         {
-            // FR-PDF-014: a full-page rectangle first; the Background artifact around it comes with tagging (S27.16).
+            // FR-PDF-014: a full-page rectangle first, in a Background artifact, which needs its bounds in the space of the page (y up).
             var rectangle = new PathBuilder()
                 .MoveTo(Vector2.Zero)
                 .LineTo(new Vector2(page.PageSize.Width, 0f))
@@ -168,7 +170,13 @@ internal sealed class PdfPageEmitter
                 .LineTo(new Vector2(0f, page.PageSize.Height))
                 .Close()
                 .ToPath();
+            _content.WriteNameOperand("Artifact"u8);
+            _content.WriteSerializedOperand(Encoding.ASCII.GetBytes(string.Create(
+                CultureInfo.InvariantCulture,
+                $"<</Type/Background/BBox[0 0 {(decimal)page.PageSize.Width:0.####} {(decimal)page.PageSize.Height:0.####}]>>")));
+            _content.WriteOperator("BDC"u8);
             _content.FillPath(rectangle, FillRule.NonZero, background);
+            _content.WriteOperator("EMC"u8);
         }
 
         EmitCommands(page.Commands, page.Payloads, 0, ct);
@@ -318,10 +326,18 @@ internal sealed class PdfPageEmitter
                     }
 
                 case Opcode.PushClipGlyphs:
-                    throw NotYet("A glyph clip", "the text output of S27.10 (BackendRunner draws it as an outline clip meanwhile)");
+                    PushClipGlyphs(command.AsPushClipGlyphs().GlyphRun, commands, payloads, index);
+                    break;
                 case Opcode.PopClip:
-                    Close(ScopeKind.Clip, command, index, scopesAtStart);
-                    _content.PopClip();
+                    if (Close(ScopeKind.Clip, command, index, scopesAtStart).Kind == ScopeKind.GlyphClip)
+                    {
+                        _content.RestoreState();
+                    }
+                    else
+                    {
+                        _content.PopClip();
+                    }
+
                     break;
                 case Opcode.PushLayer:
                     index = PushLayer(command.AsPushLayer(payloads).Parameters, commands, payloads, index, depth, ct);
@@ -406,10 +422,11 @@ internal sealed class PdfPageEmitter
                     }
 
                 case Opcode.DrawImage:
-                    DrawImage(command.AsDrawImage(payloads), ct);
+                    DrawImage(command.AsDrawImage(payloads), depth, ct);
                     break;
                 case Opcode.DrawGlyphRun:
-                    throw NotYet("A glyph run", "the fonts and text output of S27.09 and S27.10 (BackendRunner draws it as outlines meanwhile)");
+                    DrawGlyphRun(command.AsDrawGlyphRun(payloads), depth, ct);
+                    break;
                 case Opcode.DrawList:
                     DrawList(command.AsDrawList(payloads), depth, ct);
                     break;
@@ -480,16 +497,23 @@ internal sealed class PdfPageEmitter
 
     // FR-PDF-096: the image of a raster island that the planner made is rendered and drawn by the island writer; other images need S27.08.
     // An island draws its whole construct at opacity 1 and with the whole image, which is how the planner writes it.
-    private void DrawImage(DrawImageView view, CancellationToken ct)
+    private void DrawImage(DrawImageView view, int depth, CancellationToken ct)
     {
-        if (_page!.Resources[view.Image] is not IslandImageResource island || _islands is null)
-        {
-            throw NotYet("An image", "the image XObjects of S27.08");
-        }
-
         if (view.Opacity <= 0f)
         {
             return;
+        }
+
+        object resource = _page!.Resources[view.Image];
+        if (resource is ImageResource image && _islands?.Images is { } images)
+        {
+            DrawPicture(images, image, view, depth, ct);
+            return;
+        }
+
+        if (resource is not IslandImageResource island || _islands is null)
+        {
+            throw NotYet("An image", "the image XObjects of S27.08");
         }
 
         if (view.Opacity < 1f || view.SourceRect != new RectangleF(0f, 0f, 1f, 1f))
@@ -506,6 +530,42 @@ internal sealed class PdfPageEmitter
         {
             throw DepthLimit();
         }
+    }
+
+    // Until the image XObjects of S27.08 exist, a picture is drawn from its processed pixels. A vector picture is drawn as its commands.
+    private void DrawPicture(MaterializedImageWriter images, ImageResource image, DrawImageView view, int depth, CancellationToken ct)
+    {
+        float opacity = view.Opacity * _scaledOpacity;
+        if (image.VectorContent is not { } vector)
+        {
+            if (!images.TryDraw(_content, image, view.Transform, view.SourceRect, opacity, Resources, ct))
+            {
+                throw DepthLimit();
+            }
+
+            return;
+        }
+
+        if (opacity < 1f)
+        {
+            throw NotYet("A vector picture with an opacity", "the image XObjects of S27.08");
+        }
+
+        if (depth >= MaxSubListDepth)
+        {
+            throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"Sub-lists nest deeper than {MaxSubListDepth}."), nameof(view));
+        }
+
+        if (!_content.TryPushClip(MaterializedImageWriter.UnitSquare(view.Transform), FillRule.NonZero)
+            || !_content.TryPushTransform(VectorImage.DestinationTransform(image, view.Transform, view.SourceRect)))
+        {
+            throw DepthLimit();
+        }
+
+        SubList content = _page!.Resources.SubLists[vector];
+        EmitCommands(content.Commands, content.Payloads, depth + 1, ct);
+        _content.PopTransform();
+        _content.PopClip();
     }
 
     // FR-PDF-058: a FillPath directly followed by a StrokePath of the same path, both opaque and solid, is one B or B* operation.
@@ -775,7 +835,7 @@ internal sealed class PdfPageEmitter
         _scopes.Add(new OpenScope(kind, scalesOpacity));
     }
 
-    // Pops the innermost scope, which must be of the expected kind (a layer matches both layer kinds), and returns it.
+    // Pops the innermost scope, which must be of the expected kind (a layer matches both layer kinds, a clip both clip kinds), and returns it.
     private OpenScope Close(ScopeKind expected, Command command, int index, int floor)
     {
         if (_scopes.Count <= floor)
@@ -786,7 +846,7 @@ internal sealed class PdfPageEmitter
         }
 
         ScopeKind kind = _scopes[^1].Kind;
-        bool matches = kind == expected || (expected == ScopeKind.Layer && kind == ScopeKind.ClippedLayer);
+        bool matches = kind == expected || (expected == ScopeKind.Layer && kind == ScopeKind.ClippedLayer) || (expected == ScopeKind.Clip && kind == ScopeKind.GlyphClip);
         if (!matches)
         {
             throw new ArgumentException(

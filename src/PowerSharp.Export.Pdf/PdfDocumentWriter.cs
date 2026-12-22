@@ -13,10 +13,12 @@ using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Security;
 using PowerSharp.Export.Pdf.Shading;
+using PowerSharp.Export.Pdf.Text;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
@@ -108,8 +110,23 @@ internal sealed record PdfDocumentWriterSettings
     /// <summary>Gets the most pixels of one raster island, the raster-island limit of spec 05 (FR-PDF-103); islands above it are rendered at a lower resolution with <c>PS2710</c>.</summary>
     public long RasterIslandPixelLimit { get; init; } = ResourceLimits.Server.MaxRasterIslandPixels;
 
-    /// <summary>Gets <c>InvisibleTextOverIslands</c>: whether the glyph runs inside raster islands are written over them with text rendering mode 3 (FR-PDF-097), once the text output of S27.10 provides their fonts.</summary>
+    /// <summary>Gets <c>InvisibleTextOverIslands</c>: whether the glyph runs inside raster islands are written over them with text rendering mode 3 (FR-PDF-097).</summary>
     public bool InvisibleTextOverIslands { get; init; } = true;
+
+    /// <summary>Gets the font and text settings of the options. The writer takes the profile and the reporter from its other settings.</summary>
+    public PdfTextSettings Text { get; init; } = PdfTextSettings.Default;
+
+    /// <summary>Gets the source of the pixels of pictures, or <see langword="null"/> when the pages have none.</summary>
+    public IImageMaterializer? ImageMaterializer { get; init; }
+
+    /// <summary>Gets <c>SufficientResolution</c>: the dots per inch above which pictures are reduced (FR-PDF-149), or <see langword="null"/> to keep the pixels of the source.</summary>
+    public float? ImageResolution { get; init; }
+
+    /// <summary>Gets whether the catalog asks viewers to show the title of the document (FR-PDF-263).</summary>
+    public bool DisplayDocTitle { get; init; }
+
+    /// <summary>Gets what viewers show when they open the document (FR-PDF-254).</summary>
+    public CatalogPageMode PageMode { get; init; }
 }
 
 /// <summary>
@@ -134,7 +151,7 @@ internal sealed record PdfDocumentWriterSettings
 /// (T27.07.02), and outside PDF/A-1 blend modes, soft masks and isolated groups as transparency groups (S27.05) and rectangle gradients as
 /// clipped axial shadings (T27.06.05); linear and radial gradients, which have no capability flag, are shadings too, all through one
 /// <see cref="NonSolidPaintRouter"/> of the document whose shadings and functions are interned across the pages (FR-PDF-120); every other construct is
-/// rewritten by the shared planner (glyph runs become outlines; effects, composite operators and shape gradients become raster islands, which
+/// rewritten by the shared planner (effects, composite operators and shape gradients become raster islands, which
 /// <see cref="RasterIslandWriter"/> draws as images with a soft mask). A value clamped to the implementation limits of the profile is reported
 /// as <c>PS2706</c> once per page.
 /// </para>
@@ -167,7 +184,9 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private RasterIslandWriter? _islands;
     private NonSolidPaintRouter? _paints;
     private PageTransparencyTracker? _transparency;
+    private ExtGStateRegistry? _states;
     private PdfFontRegistry? _fonts;
+    private PdfTextWriter? _text;
     private bool _prePassDone;
     private PooledBufferWriter? _content;
     private byte[]? _fileId;
@@ -258,6 +277,12 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     /// <summary>Gets the constructs that the planner leaves to the writer: <see cref="PdfBackendCapabilities.For"/> the PDF/A part of the profile (FR-PDF-101).</summary>
     public BackendCapabilities Capabilities => PdfBackendCapabilities.For(PdfAPart);
 
+    /// <summary>Gets the writer of the pictures of the document, or <see langword="null"/> without a materializer or before <see cref="BeginDocument"/>.</summary>
+    public MaterializedImageWriter? Images => _islands?.Images;
+
+    /// <summary>Gets the pixels of the raster islands drawn so far.</summary>
+    public long RasterIslandPixelCount => _islands?.PixelCount ?? 0;
+
     /// <summary>Gets the number of raster islands drawn so far (T27.05.05).</summary>
     public int RasterIslandCount => _islands?.IslandCount ?? 0;
 
@@ -287,11 +312,15 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     internal PdfFontRegistry Fonts => _fonts ?? throw new InvalidOperationException("No document is open; call BeginDocument first.");
 
     /// <summary>
-    /// Gets the writer of the raster islands (T27.05.05). The text output of S27.10 sets its <see cref="RasterIslandWriter.TextFont"/>, so that the
-    /// glyph runs inside islands are written as invisible text in the fonts it embeds (FR-PDF-097); until then no invisible text is written.
+    /// Gets the writer of the raster islands (T27.05.05). Its <see cref="RasterIslandWriter.TextWriter"/> writes the glyph runs inside islands as
+    /// invisible text in the fonts of the document (FR-PDF-097).
     /// </summary>
     /// <exception cref="InvalidOperationException">No document was begun.</exception>
     internal RasterIslandWriter Islands => _islands ?? throw new InvalidOperationException("No document is open; call BeginDocument first.");
+
+    /// <summary>Gets the text of the document (S27.10).</summary>
+    /// <exception cref="InvalidOperationException">No document was begun.</exception>
+    internal PdfTextWriter Text => _text ?? throw new InvalidOperationException("No document is open; call BeginDocument first.");
 
     /// <summary>Gets the associated files that the export extension asked for, in the order of the calls; filled when <see cref="EndDocument"/> has called the extension. The associated-file writer (T27.19.01) writes them.</summary>
     internal IReadOnlyList<PdfAssociatedFileRequest> ExtensionAssociatedFiles => _extensionFiles;
@@ -335,18 +364,22 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _streams = new PdfStreamWriter(_objects, _settings.CompressionLevel);
         _packer = new ObjectStreamPacker(_objects, _streams, _settings.MaxObjectsPerObjectStream, UsesObjectStreams);
         _pages = new PageTreeBuilder(_objects, _packer);
-        _forms = new FormXObjectRegistry(_objects, _streams, _contentSettings, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None);
-        _patterns = new TilingPatternWriter(_objects, _streams, _contentSettings, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None, _forms);
-        _forms.Patterns = _patterns;
-
-        // T27.05.02: layers with an opacity below 1 become transparency groups. The ExtGState registry knows the PDF/A part, which refuses them in PDF/A-1.
         PdfStreamFilter contentFilter = _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None;
+
         // T27.05.04: the tracker learns which ExtGState dictionaries, groups, Form XObjects and patterns use transparency, so that a page that draws one gets its page group.
         _transparency = new PageTransparencyTracker();
+
+        // T27.05.02: layers with an opacity below 1 become transparency groups, and T27.04.01: colors with an alpha below 1 use an ExtGState. The
+        // registry knows the PDF/A part, which refuses them in PDF/A-1. Every content stream names the states in resources of its own (FR-PDF-135).
+        var states = new ExtGStateRegistry(_objects, PdfAPart, _transparency);
+        _states = states;
+        Func<PdfResourceScope, OpacityStateBinding?> opacityStates = resources => new OpacityStateBinding(states, resources);
+        _forms = new FormXObjectRegistry(_objects, _streams, _contentSettings, contentFilter, opacityStates: opacityStates);
+        _patterns = new TilingPatternWriter(_objects, _streams, _contentSettings, contentFilter, _forms, opacityStates: opacityStates);
+        _forms.Patterns = _patterns;
         _forms.Transparency = _transparency;
         _patterns.Transparency = _transparency;
-        var states = new ExtGStateRegistry(_objects, PdfAPart, _transparency);
-        _layers = new LayerWriter(_objects, _streams, _contentSettings, contentFilter, states, _forms, _patterns);
+        _layers = new LayerWriter(_objects, _streams, _contentSettings, contentFilter, states, _forms, _patterns, opacityStates: opacityStates);
 
         // T27.05.05: the raster islands of what PDF cannot express; every emitter that is given the layer writer draws them. PDF/A-1 islands must be opaque.
         _islands = new RasterIslandWriter(
@@ -362,6 +395,11 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
                 Diagnostics = _settings.Diagnostics,
             },
             _transparency);
+        if (_settings.ImageMaterializer is { } materializer)
+        {
+            _islands.Images = new MaterializedImageWriter(materializer, _islands, states, _settings.ImageResolution);
+        }
+
         _layers.Islands = _islands;
 
         // S27.06: one function builder and one shading writer for the whole document, so that shadings and functions are interned across every
@@ -374,9 +412,9 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _patterns.Layers = _layers;
 
         // T27.05.03: the soft masks of layers; the mask content may hold layers and shared sub-lists of its own.
-        _softMasks = new SoftMaskWriter(_objects, _streams, _contentSettings, contentFilter, _forms, _patterns) { Layers = _layers };
+        _softMasks = new SoftMaskWriter(_objects, _streams, _contentSettings, contentFilter, _forms, _patterns, opacityStates: opacityStates) { Layers = _layers };
         _layers.SoftMasks = _softMasks.Write;
-        _fonts = new PdfFontRegistry(_objects);
+        CreateText(contentFilter);
         PdfFileStructure.WriteHeader(_output, _settings.MajorVersion, _settings.MinorVersion);
         WriteEncryptionDictionary();
         _state = State.Open;
@@ -417,6 +455,15 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     /// <exception cref="DiagnosticAbortedException">A diagnostic aborted the export.</exception>
     public void RenderPage(DisplayList page, CancellationToken ct)
     {
+        RenderScaledPage(page, 1, ct);
+    }
+
+    /// <summary>Writes a page whose unit is not one point (FR-PDF-013).</summary>
+    /// <param name="page">The page, already divided by the unit.</param>
+    /// <param name="userUnit">The size of one unit of <paramref name="page"/> in points.</param>
+    /// <param name="ct">A token that cancels the work.</param>
+    public void RenderScaledPage(DisplayList page, double userUnit, CancellationToken ct)
+    {
         ArgumentNullException.ThrowIfNull(page);
         RequireOpen();
         _state = State.Abandoned;
@@ -429,14 +476,21 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         PooledBufferWriter buffer = _content ??= new PooledBufferWriter(InitialContentCapacity);
         buffer.Reset();
-        PdfContentWriter content = new(buffer, _contentSettings);
+        var resources = new PdfResourceScope();
+        PdfContentWriter content = new(buffer, _contentSettings with { OpacityStates = new OpacityStateBinding(_states!, resources) });
         if (!_prePassDone)
         {
             _forms!.CountPage(page, ct);
         }
 
         _islands!.PageIndex = pageIndex;
-        PdfPageEmitter emitter = new(content, new PdfResourceScope(), _forms, _patterns, _layers);
+        _text!.BeginPage(page);
+        if (_islands.Images is { } images)
+        {
+            images.UserUnit = userUnit;
+        }
+
+        PdfPageEmitter emitter = new(content, resources, _forms, _patterns, _layers);
         emitter.EmitPage(page, ct);
         _contentDigest?.Append(buffer.WrittenSpan);
 
@@ -445,7 +499,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         // FR-PDF-098: the page group of a page that uses transparency, in its own content or through a group, Form XObject or pattern it draws.
         bool pageGroup = _transparency!.Uses(emitter.Resources);
-        _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources, TransparencyGroup: pageGroup));
+        _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources, TransparencyGroup: pageGroup, UserUnit: userUnit));
 
         ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount() + _layers!.TakeClampedValueCount() + _softMasks!.TakeClampedValueCount() + _paints!.TakeClampedValueCount());
         _state = State.Open;
@@ -470,6 +524,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         DeferredObjectQueue deferred = new();
         deferred.Add(PdfDeferredPhase.PageTree, _pages.Finish);
         _fonts!.Schedule(deferred);
+        _text!.Schedule(deferred);
         int infoNumber = 0;
         PdfInformation? information = WithCustomEntries(_settings.Information, out CustomPropertyOutput custom);
         int xmpNumber = 0;
@@ -514,7 +569,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
                 });
         }
 
-        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries { Metadata = xmpNumber, Language = _language, AdobeExtensionLevel = _encryptionVersion.AdobeExtensionLevel }, packer));
+        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries { Metadata = xmpNumber, Language = _language, AdobeExtensionLevel = _encryptionVersion.AdobeExtensionLevel, DisplayDocTitle = _settings.DisplayDocTitle, PageMode = _settings.PageMode }, packer));
         deferred.WriteAll();
 
         // FR-PDF-028 and FR-PDF-029: the last object stream belongs to the bytes that the identifier covers.
@@ -601,6 +656,42 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _security.WriteEncryptionDictionary(values);
         _packer.EndObject();
         _objects.EncryptionHook = _security;
+    }
+
+    // S27.09 to S27.11: the fonts, their writers and the text that every content stream of the document shows.
+    private void CreateText(PdfStreamFilter filter)
+    {
+        PdfDocumentWriterSettings settings = _settings;
+        XmpIdentification? identification = settings.Xmp?.Identification;
+        int part = PdfAPart;
+        bool isAccessible = identification is { PdfUaPart: > 0 } or { Declarations.Count: > 0 };
+        PdfTextSettings text = settings.Text with
+        {
+            PdfAPart = part,
+            RequiresText = isAccessible || identification?.PdfAConformance is "A" or "U" || part == 4,
+            RequiresEmbedding = isAccessible || part > 0,
+            OutlinesNotdef = part >= 2 || identification is { PdfUaPart: > 0 },
+            Diagnostics = settings.Diagnostics,
+        };
+        var trueType = new TrueTypeEmbedder(settings.Diagnostics, filter, settings.CompressionLevel) { PdfAPart = part };
+        var cff = new CffEmbedder(
+            new CffEmbedderSettings
+            {
+                MajorVersion = settings.MajorVersion,
+                MinorVersion = settings.MinorVersion,
+                PdfAPart = part,
+                Compress = filter == PdfStreamFilter.Flate,
+                CompressionLevel = settings.CompressionLevel,
+            },
+            settings.Diagnostics);
+        var embedders = new PdfFontBodyRouter(trueType, cff);
+        _fonts = new PdfFontRegistry(_objects!) { BodyWriter = embedders, MaxWidthElements = part == 1 ? WidthArrayBuilder.MaxPdfA1ArrayElements : null };
+        _text = new PdfTextWriter(_objects!, _fonts, embedders, text);
+        _text.Rasterizer = new RestrictedRunRasterizer(_islands!, _text, text.IslandDpi);
+        trueType.ToUnicodeSource = _text.Unicode.Build;
+        cff.ToUnicodeSource = _text.Unicode.Build;
+        _layers!.Text = _text;
+        _islands!.TextWriter = _text.TryWriteIslandText;
     }
 
     private void RequireOpen()

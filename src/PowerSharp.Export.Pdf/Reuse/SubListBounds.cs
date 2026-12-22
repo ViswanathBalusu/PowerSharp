@@ -7,6 +7,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using Path = PowerSharp.Graphics.Paths.Path;
 
@@ -82,8 +83,8 @@ internal readonly record struct SubListBox(double MinX, double MinY, double MaxX
 /// The rules follow the builder's own bounds (spec 03 FR-DLS-016) without the clips: a fill is the tight bounds of its path under the
 /// transform of its scope; a stroke is the same grown by half the width times the reach of the style (the miter limit for miter joins,
 /// the square root of two for square caps, 1 otherwise) times the largest stretch of the transform, and a hairline by 1 point; an image is
-/// the unit square under its matrix; a drawn sub-list is its own bounds under its matrix. Glyph runs, glyph clips and layers with effects
-/// have no bounds that this class can know yet, so a sub-list that has one gets <see cref="SubListBox.Unbounded"/> and its Form XObject is
+/// the unit square under its matrix; a drawn sub-list is its own bounds under its matrix; a glyph run is the fill, and the stroke if it has one, of its outline. Layers with effects
+/// have no bounds that this class can know, so a sub-list that has one gets <see cref="SubListBox.Unbounded"/> and its Form XObject is
 /// never clipped. Links paint nothing.
 /// </para>
 /// <para>A box is clamped to ±<see cref="Limit"/> points, the real range of PDF 1.4.</para>
@@ -196,9 +197,19 @@ internal static class SubListBounds
                     }
 
                 case Opcode.DrawGlyphRun:
-                case Opcode.PushClipGlyphs:
-                    unbounded = true;
-                    break;
+                    {
+                        DrawGlyphRunView text = command.AsDrawGlyphRun(payloads);
+                        if (page.Resources[text.GlyphRun] is not GlyphRun run)
+                        {
+                            unbounded = true;
+                            break;
+                        }
+
+                        Path outline = GlyphRunGeometry.GetOutline(run);
+                        box = box.Union(text.Stroke is { } line ? OfStroke(outline, page.Resources[line], current) : OfPath(outline, current));
+                        break;
+                    }
+
                 case Opcode.PushLayer:
                     unbounded = command.AsPushLayer(payloads).Parameters.Effects is { IsEmpty: false };
                     break;
