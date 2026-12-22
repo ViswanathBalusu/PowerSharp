@@ -335,7 +335,7 @@
 
 #### T34.06.01 — Shapes by alternative text and placeholders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T34.05.01
 - Spec: FR-LOW-100, FR-LOW-101
@@ -345,7 +345,7 @@
 
 #### T34.06.02 — Text bodies
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T34.05.01
 - Spec: FR-LOW-102..104
@@ -365,7 +365,7 @@
 
 #### T34.06.04 — Alignment delegation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: S09.12
 - Spec: FR-LOW-106
@@ -375,7 +375,7 @@
 
 #### T34.06.05 — Path conversions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: S09.04, S03.03
 - Spec: FR-LOW-107
@@ -407,7 +407,7 @@
 
 #### T34.07.02 — Reading-order extraction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T34.07.01, S09.06
 - Spec: FR-LOW-123

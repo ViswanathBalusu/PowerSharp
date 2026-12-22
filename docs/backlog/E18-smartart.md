@@ -110,7 +110,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.01 — SmartArtFrame and SmartArtDiagram shells
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: none
 - Spec: FR-SMA-001, FR-SMA-006, IR-SMA-001
