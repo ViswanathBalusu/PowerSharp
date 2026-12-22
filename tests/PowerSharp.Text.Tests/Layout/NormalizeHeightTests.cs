@@ -21,15 +21,15 @@ public sealed class NormalizeHeightTests
 
     [TestMethod]
     [Requirement("FR-LYT-298")]
-    [DataRow(TextLayoutRules.PowerPoint, 9f)]
-    [DataRow(TextLayoutRules.Specification, 14f)]
-    public void TheGlyphIsStretched(TextLayoutRules rules, float scale)
+    [DataRow(false, 9f)]
+    [DataRow(true, 14f)]
+    public void TheGlyphIsStretched(bool specification, float scale)
     {
         using FontProvider provider = Provider(s_font);
         FontFace face = Itemizer(provider).Itemize(Paragraph(null, ("a", Style("Latin")))).Items[0].Face!;
 
         // 10 pt: the glyph is 1 pt high, the line ascent 9 pt and the cap height 14 pt.
-        GlyphHeightTransform result = NormalizeHeight.Get(face, 1, 10, 9, rules);
+        GlyphHeightTransform result = NormalizeHeight.Get(face, 1, 10, 9, specification ? TextLayoutRules.Specification : TextLayoutRules.PowerPoint);
 
         Assert.AreEqual(scale, result.ScaleY, 1e-3f);
         Assert.AreEqual(0f, result.RisePt, 1e-3f);

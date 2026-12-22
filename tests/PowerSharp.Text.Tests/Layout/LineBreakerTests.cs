@@ -222,15 +222,15 @@ public sealed class LineBreakerTests
 
     [TestMethod]
     [Requirement("FR-LYT-107")]
-    [DataRow(LineBreakBehavior.PowerPoint)]
-    [DataRow(LineBreakBehavior.Unicode)]
-    public void KinsokuSet_AppliesToTheTextInItsLanguageOnly(LineBreakBehavior behavior)
+    [DataRow(false)]
+    [DataRow(true)]
+    public void KinsokuSet_AppliesToTheTextInItsLanguageOnly(bool unicode)
     {
         using FontProvider provider = Provider(s_font, s_wide);
         var set = new KinsokuSet("ja-JP", "\u5B57", string.Empty);
         ItemizedParagraph paragraph = Itemizer(provider).Itemize(Paragraph(null, ("\u6F22\u5B57", Style("Latin", "Wide", language: "ja-JP")), ("\u6F22\u5B57", Style("Latin", "Wide", language: "zh-CN"))));
 
-        var result = LineBreakOpportunities.Create(paragraph, set, behavior);
+        var result = LineBreakOpportunities.Create(paragraph, set, unicode ? LineBreakBehavior.Unicode : LineBreakBehavior.PowerPoint);
 
         Assert.AreEqual(LineBreakOpportunity.None, result[1]);
         Assert.AreEqual(LineBreakOpportunity.Allowed, result[2]);
@@ -262,7 +262,7 @@ public sealed class LineBreakerTests
         Assert.AreEqual("\u6F22\u5B57|\u4EEE\u300D", Lines(Break("\u6F22\u5B57\u4EEE\u300D", 32)));
         Assert.AreEqual("aaa |bbb.", Lines(Break("aaa bbb.", 33)));
         Assert.AreEqual("aaa bbb.", Lines(Break("aaa bbb.", 33, language: "ja-JP")));
-        Assert.AreEqual("aaa bbb.", Lines(Break("aaa bbb.", 33, options: new TextLayoutOptions { LineBreakBehavior = LineBreakBehavior.Unicode })));
+        Assert.AreEqual("aaa bbb.", Lines(Break("aaa bbb.", 33, options: new TextLayoutOptions { Compatibility = LayoutCompatibility.PowerPoint with { LineBreakBehavior = LineBreakBehavior.Unicode } })));
     }
 
     // ------------------------------------------------------------------ character spacing
@@ -424,7 +424,7 @@ public sealed class LineBreakerTests
         {
             string text = string.Concat(Enumerable.Range(0, random.Next(40)).Select(_ => Alphabet[random.Next(Alphabet.Length)]));
             float width = random.Next(60);
-            var options = new TextLayoutOptions { LineBreakBehavior = round % 2 == 0 ? LineBreakBehavior.PowerPoint : LineBreakBehavior.Unicode };
+            var options = new TextLayoutOptions { Compatibility = LayoutCompatibility.PowerPoint with { LineBreakBehavior = round % 2 == 0 ? LineBreakBehavior.PowerPoint : LineBreakBehavior.Unicode } };
             var style = new LayoutParagraphStyle { RightToLeft = round % 3 == 0, LatinLineBreak = round % 5 == 0, HangingPunctuation = false };
 
             BrokenParagraph result = Break(provider, Paragraph(style, (text, Style("Latin", "Wide") with { SpacingPt = round % 4 })), width, options: options);
@@ -453,7 +453,7 @@ public sealed class LineBreakerTests
     private static BrokenParagraph Break(IFontProvider provider, LineBreaker breaker, ItemizedParagraph paragraph, float width, bool wrap = true, TextLayoutOptions? options = null, ILineTabs? tabs = null)
     {
         options ??= TextLayoutOptions.Default;
-        var opportunities = LineBreakOpportunities.Create(paragraph, null, options.LineBreakBehavior);
+        var opportunities = LineBreakOpportunities.Create(paragraph, null, options.Compatibility.LineBreakBehavior);
         return breaker.Break(new ParagraphShaper(provider).Shape(paragraph), opportunities, LineBreakSettings.Create(paragraph.Source.Style, width, wrap, options, tabs));
     }
 

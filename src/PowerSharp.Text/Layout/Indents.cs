@@ -5,7 +5,7 @@ using System;
 namespace PowerSharp.Text.Layout;
 
 /// <summary>Whose rules tabs, indents, bullets and equal character heights follow where PowerPoint differs from chapter 12.</summary>
-public enum TextLayoutRules
+internal enum TextLayoutRules
 {
     /// <summary>
     /// What PowerPoint does. A hanging indent is also a tab stop. In right-to-left paragraphs left and right tab stops change places. A
