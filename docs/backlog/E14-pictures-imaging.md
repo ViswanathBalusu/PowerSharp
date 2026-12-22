@@ -661,7 +661,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.08.04 — Inherited outline and effects of pictures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T14.08.01, T10.05.03, T10.05.04, T10.05.05
 - Spec: FR-IMG-150, FR-IMG-152
@@ -1418,7 +1418,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.20.01 — Geometry and group mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-570
@@ -1428,7 +1428,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.20.02 — Paint and stroke mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T14.20.01
 - Spec: FR-IMG-570
@@ -1438,7 +1438,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.20.03 — Text mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T14.20.01
 - Spec: FR-IMG-570
@@ -1448,7 +1448,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.20.04 — Raster pieces for unsupported content
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T14.20.02
 - Spec: FR-IMG-571
@@ -1458,7 +1458,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.20.05 — SVG to EMF
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P2
 - Depends on: T14.20.01
@@ -1708,7 +1708,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.24.01 — compressImages operation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-664
@@ -1718,7 +1718,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.24.02 — refreshSvgFallbacks operation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-IMG-666
@@ -1728,7 +1728,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.24.03 — Core picture lint rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-680..681
@@ -1738,7 +1738,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.24.04 — Rendering picture lint and measurements
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T14.24.03
 - Spec: FR-IMG-680, FR-IMG-682
