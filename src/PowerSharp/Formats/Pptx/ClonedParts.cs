@@ -42,6 +42,73 @@ internal sealed class ClonedParts
         return Copy(part, []);
     }
 
+    /// <summary>Adds a part that came with an imported shape, and the parts below it. A part that can be shared, such as a video, is added once for each content.</summary>
+    /// <param name="parts">The parts of the import.</param>
+    /// <param name="name">The name that the part had.</param>
+    /// <param name="done">The parts that the shape has in this save, to which this one is added.</param>
+    /// <param name="drawing">The relationship of the page to the drawing of a SmartArt, for its data part.</param>
+    /// <returns>The name in this save, or <see langword="null"/> when the import did not bring the part.</returns>
+    public PartName? Import(ImportedParts parts, PartName name, Dictionary<PartName, PartName> done, string? drawing = null)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        ArgumentNullException.ThrowIfNull(done);
+        if (done.TryGetValue(name, out PartName known))
+        {
+            return known;
+        }
+
+        if (!parts.TryGet(name, out ImportedPart? part))
+        {
+            return null;
+        }
+
+        bool isShared = !BelongsToOneShape(part.Kind) && part.Relationships.IsEmpty;
+        if (isShared && FindImported(part) is { } same)
+        {
+            done.Add(name, same);
+            return same;
+        }
+
+        PartName copy = Name(part.Kind, name);
+        done.Add(name, copy);
+        var relationships = new RelationshipCollection(copy);
+        foreach (Relationship relationship in part.Relationships)
+        {
+            if (relationship.TargetMode == TargetMode.External)
+            {
+                _ = relationships.Add(relationship.Type, relationship.Target, TargetMode.External, relationship.Id);
+            }
+            else if (relationship.ResolvedTarget is { } target && Import(parts, target, done) is { } below)
+            {
+                _ = relationships.AddInternal(relationship.Type, below, relationship.Id);
+            }
+        }
+
+        byte[]? renamed = drawing is null || part.DrawingRelationshipId is null ? null : part.WithDrawing(drawing);
+        _drafts.Add(copy, new PartDraft(copy, part.Kind, part.ContentType, [.. relationships])
+        {
+            Write = renamed is null ? null : output => output.Write(renamed),
+            Blob = renamed is null ? part.Content : null,
+            ImportedContent = isShared ? part.Id : null,
+        });
+        return copy;
+    }
+
+    private PartName? FindImported(ImportedPart part)
+    {
+        foreach (PartDraft draft in _drafts.Values)
+        {
+            if (draft.ImportedContent == part.Id
+                && draft.Kind == part.Kind
+                && string.Equals(draft.ContentType, part.ContentType, StringComparison.OrdinalIgnoreCase))
+            {
+                return draft.Name;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Gives a part of the save other content.</summary>
     /// <param name="part">The part, which keeps its relationships and content type.</param>
     /// <param name="content">The content.</param>
@@ -70,7 +137,7 @@ internal sealed class ClonedParts
             return part;
         }
 
-        PartName name = Name(draft);
+        PartName name = Name(draft.Kind, draft.Name);
         done.Add(part, name);
         var relationships = new RelationshipCollection(name);
         foreach (Relationship relationship in draft.Relationships)
@@ -92,15 +159,15 @@ internal sealed class ClonedParts
     }
 
     // Embedded objects and controls have no numbered family, so a number is added to the name of the original.
-    private PartName Name(PartDraft draft)
+    private PartName Name(PartKind kind, PartName original)
     {
-        if (PptxPartTable.Get(draft.Kind).Naming == PartNamingFamily.Numbered)
+        string value = original.Value;
+        string extension = Path.GetExtension(value);
+        if (PptxPartTable.Get(kind).Naming == PartNamingFamily.Numbered)
         {
-            return _names.Allocate(draft.Kind);
+            return _names.Allocate(kind, extension.TrimStart('.'));
         }
 
-        string value = draft.Name.Value;
-        string extension = Path.GetExtension(value);
         string stem = value[..^extension.Length].TrimEnd("0123456789".ToCharArray());
         for (int number = 1; ; number++)
         {

@@ -119,6 +119,14 @@ internal sealed class OleObjectReader
         _kept.Copy(from, to, target._kept);
     }
 
+    /// <summary>Gets the graphic data that was kept for an object.</summary>
+    /// <param name="frame">The object.</param>
+    /// <returns>The element, or <see langword="null"/> for an object that was not read here.</returns>
+    public PreservedPayload? GetKept(Shape frame)
+    {
+        return _kept.TryGet(frame, out PreservedPayload? payload, out _) ? payload : null;
+    }
+
     /// <summary>Gets what the first bytes of an embedded part say it is.</summary>
     /// <param name="content">The part.</param>
     /// <returns>The kind.</returns>

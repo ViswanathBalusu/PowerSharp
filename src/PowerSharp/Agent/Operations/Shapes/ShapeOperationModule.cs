@@ -25,6 +25,9 @@ internal sealed class ShapeOperationModule : IOperationModule
         new OperationDescriptor<AddShapeOperation>(
             "addShape", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.AddShapeOperation,
             static () => Schema("addShape"), AddShapeOperations.Validate, AddShapeOperations.Apply),
+        new OperationDescriptor<DuplicateShapeOperation>(
+            "duplicateShape", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.DuplicateShapeOperation,
+            static () => Schema("duplicateShape"), DuplicateShapeOperations.Validate, DuplicateShapeOperations.Apply),
         new OperationDescriptor<SetZOrderOperation>(
             "setZOrder", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.SetZOrderOperation,
             static () => Schema("setZOrder"), ZOrderOperations.Validate, ZOrderOperations.Apply),
@@ -176,6 +179,7 @@ internal sealed class DistributeDirectionConverter() : JsonStringEnumConverter<D
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AddShapeOperation))]
+[JsonSerializable(typeof(DuplicateShapeOperation))]
 [JsonSerializable(typeof(SetZOrderOperation))]
 [JsonSerializable(typeof(SetRotationOperation))]
 [JsonSerializable(typeof(SetFlipOperation))]

@@ -3,6 +3,8 @@
 using System.Collections;
 using System.Reflection;
 using PowerSharp.Equations;
+using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formatting;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
@@ -697,6 +699,9 @@ public sealed class TextCloneTests
         properties.ForceAntialias = true;
         properties.Upright = true;
         properties.CompatibleLineSpacing = true;
+        properties.Scene3D = new Scene3D(new Camera3D(PresetCamera.PerspectiveFront, null, null, null), new LightRig3D(LightRigType.ThreePoint, LightRigDirection.Top, null), null);
+        properties.Text3D = new Text3DSpec.Flat(new Length(635));
+        properties.SetThreeDDetails(ThreeDReadDetails.Empty, ThreeDReadDetails.Empty);
         if (tokens)
         {
             properties.SetVerticalOverflowToken("futureOverflow");

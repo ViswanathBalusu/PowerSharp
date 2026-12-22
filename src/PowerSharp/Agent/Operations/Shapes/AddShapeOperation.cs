@@ -151,7 +151,7 @@ internal static class AddShapeOperations
         CheckMembers(operation, context);
         CheckValues(operation, context);
         PresetShape preset = CheckPreset(operation, context);
-        ShapeCollection? parent = CheckParent(operation, context);
+        ShapeCollection? parent = CheckParent(operation.Parent, "/parent", context);
         SlideSize slide = context.Presentation.SlideSize;
         if (parent is not null && operation.ZIndex is { } index && (index < 0 || index > parent.Count))
         {
@@ -405,7 +405,7 @@ internal static class AddShapeOperations
         return preset;
     }
 
-    private static ShapeCollection? ParentOf(object node)
+    internal static ShapeCollection? ParentOf(object node)
     {
         return node switch
         {
@@ -418,9 +418,9 @@ internal static class AddShapeOperations
         };
     }
 
-    private static ShapeCollection? CheckParent(AddShapeOperation operation, ValidationContext context)
+    internal static ShapeCollection? CheckParent(string parent, string pointer, ValidationContext context)
     {
-        if (!context.TryResolveTarget(operation.Parent, "/parent", out object? node))
+        if (!context.TryResolveTarget(parent, pointer, out object? node))
         {
             return null;
         }
@@ -429,7 +429,7 @@ internal static class AddShapeOperations
         if (shapes is null)
         {
             string found = node is Shape shape ? shape.Kind.ToString() : node.GetType().Name;
-            _ = ShapeOperationErrors.Report(context, "/parent", ShapeOperationErrors.ParentCannotHoldShapes(found, ["slide", "layout", "master", "notes", "group"]));
+            _ = ShapeOperationErrors.Report(context, pointer, ShapeOperationErrors.ParentCannotHoldShapes(found, ["slide", "layout", "master", "notes", "group"]));
         }
 
         return shapes;

@@ -19,20 +19,33 @@ namespace PowerSharp.Formats.Pptx;
 /// </remarks>
 internal sealed class ShapeReadStateCloner : IShapeCloneListener
 {
-    private readonly PptxSourcePackage _source;
-    private SourcePage? _home;
+    private readonly PptxSourcePackage? _source;
+    private readonly Presentation? _importedFrom;
+    private readonly Func<ShapeHome, ShapeHome>? _importedHome;
+    private ShapeHome? _home;
+    private ShapeHome? _cloneHome;
     private TextBodyReadResult? _readText;
     private TextBodyReadResult? _clonedText;
     private Shape? _shape;
     private Shape? _shapeClone;
 
-    /// <summary>Initializes the listener of a loaded presentation.</summary>
-    /// <param name="source">The package the presentation was read from.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
-    public ShapeReadStateCloner(PptxSourcePackage source)
+    /// <summary>Initializes the listener of a presentation.</summary>
+    /// <param name="source">The package the presentation was read from, or <see langword="null"/> for one that was made in memory and got shapes of a loaded one.</param>
+    public ShapeReadStateCloner(PptxSourcePackage? source)
     {
-        ArgumentNullException.ThrowIfNull(source);
         _source = source;
+    }
+
+    /// <summary>Initializes the copier of one import from another presentation (FR-SHP-254).</summary>
+    /// <param name="importedFrom">The presentation of the originals.</param>
+    /// <param name="importedHome">Gives the place in the target presentation that holds the state for a place in the source presentation.</param>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public ShapeReadStateCloner(Presentation importedFrom, Func<ShapeHome, ShapeHome> importedHome)
+    {
+        ArgumentNullException.ThrowIfNull(importedFrom);
+        ArgumentNullException.ThrowIfNull(importedHome);
+        _importedFrom = importedFrom;
+        _importedHome = importedHome;
     }
 
     /// <inheritdoc/>
@@ -48,7 +61,7 @@ internal sealed class ShapeReadStateCloner : IShapeCloneListener
             return null;
         }
 
-        if (source is not null && _source.Pages.TryGetValue(source, out SourcePage? page) && page.Readers.Blips.GetRelationship(relationshipId) is not null)
+        if (source is not null && _source is not null && _source.Pages.TryGetValue(source, out SourcePage? page) && page.Readers.Blips.GetRelationship(relationshipId) is not null)
         {
             return relationshipId;
         }
@@ -56,7 +69,7 @@ internal sealed class ShapeReadStateCloner : IShapeCloneListener
         // Any other page that happens to use the identifier would lead to a part that the content does not mean.
         foreach (Shape shape in source?.Shapes.Descendants() ?? [])
         {
-            if (PageShapeReaders.FindHome(_source, shape) is { } home && home.Readers.Blips.GetRelationship(relationshipId) is not null)
+            if (PageShapeReaders.FindHome(source!.HomePresentation, shape) is { } home && home.Readers.Blips.GetRelationship(relationshipId) is not null)
             {
                 return relationshipId;
             }
@@ -68,7 +81,7 @@ internal sealed class ShapeReadStateCloner : IShapeCloneListener
     /// <inheritdoc/>
     public void OnCompleted()
     {
-        (_home, _shape, _shapeClone, _readText, _clonedText) = (null, null, null, null, null);
+        (_home, _cloneHome, _shape, _shapeClone, _readText, _clonedText) = (null, null, null, null, null, null);
     }
 
     /// <inheritdoc/>
@@ -82,8 +95,7 @@ internal sealed class ShapeReadStateCloner : IShapeCloneListener
         {
             case (Shape from, Shape to):
                 (_shape, _shapeClone, _readText, _clonedText) = (from, to, null, null);
-                _home = PageShapeReaders.FindHome(_source, from);
-                _home?.Readers.CopyToClone(from, to, _home.Layout);
+                StartShape(from, to);
                 return;
             case (TextBody from, TextBody to):
                 StartText(from, to);
@@ -98,6 +110,24 @@ internal sealed class ShapeReadStateCloner : IShapeCloneListener
         if (_readText is { } read)
         {
             _clonedText!.CopyNode(read, source, clone);
+        }
+    }
+
+    private void StartShape(Shape source, Shape clone)
+    {
+        // The copy of a layout or a master gets its shapes before it is attached. It stays in the presentation of the original; only an import has another target, and its clones are attached already.
+        Presentation target = clone.Presentation ?? (_importedFrom is null ? source.Presentation : null) ?? throw new InvalidOperationException("The clone of an imported shape has to be in the target presentation.");
+        _home = PageShapeReaders.FindHome(_importedFrom ?? target, source);
+        _cloneHome = _home is null || _importedHome is null ? _home : _importedHome(_home);
+        if (_home is null)
+        {
+            return;
+        }
+
+        _home.Readers.CopyToClone(source, clone, _home.Layout, _cloneHome!.Readers);
+        if (_cloneHome.Imported is not null)
+        {
+            target.ImportedShapes.AddOrUpdate(clone, _cloneHome);
         }
     }
 
@@ -119,7 +149,7 @@ internal sealed class ShapeReadStateCloner : IShapeCloneListener
         _clonedText = _readText is null ? null : TextBodyReadResult.Create();
         if (_clonedText is not null)
         {
-            _home!.Readers.SetTextDetails(_shapeClone!, _clonedText);
+            _cloneHome!.Readers.SetTextDetails(_shapeClone!, _clonedText);
         }
     }
 }

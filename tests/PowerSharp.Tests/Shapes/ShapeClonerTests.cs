@@ -193,14 +193,12 @@ public sealed class ShapeClonerTests
     {
         ShapeDeck deck = NewShapeXml.CreateDeckForDumps();
         AutoShape shape = AddBox(Root(deck), "a", Full(0, 0, 10, 10));
-        AutoShape foreign = AddBox(new ShapeDeck().Slide.Shapes.Shapes, "f", Full(0, 0, 10, 10));
         long version = deck.Presentation.Version;
 
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => Root(deck).InsertClone<Shape>(0, null!));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Root(deck).InsertClone(2, shape));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Root(deck).InsertClone(-1, shape));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => Root(deck).InsertClone(0, shape, At(long.MaxValue, 0)));
-        _ = Assert.ThrowsExactly<ArgumentException>(() => Root(deck).InsertClone(0, foreign));
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => new GroupShape().Shapes.InsertClone(0, shape));
 
         Assert.AreEqual(version, deck.Presentation.Version);

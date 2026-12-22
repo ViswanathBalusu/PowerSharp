@@ -51,6 +51,26 @@ public sealed class TextImportTests
     }
 
     [TestMethod]
+    public void AWholeBody_OfAnotherDeck_LosesItsJumps_WhenAShapeTakesIt()
+    {
+        using Presentation source = LoadDeck(P(R("see")));
+        using Presentation destination = LoadDeck(P(R("x")));
+        TextBody original = BodyOf(source);
+        original.Paragraphs[0].Runs.Single().Properties.ClickHyperlink = Hyperlink.ToSlide(source.Slides[0]);
+        original.Paragraphs[0].EndProperties.HoverHyperlink = Hyperlink.ToSlide(source.Slides[0]);
+        original.ListStyle.GetOrCreateLevel(2).DefaultRunProperties.ClickHyperlink = Hyperlink.ToSlide(source.Slides[0]);
+
+        ((ITextBodyOwner)destination.Slides[0].Shapes.Shapes[0]).SetTextBody(original.Clone());
+        ((ITextBodyOwner)source.Slides[0].Shapes.Shapes[0]).SetTextBody(original.Clone());
+
+        TextBody imported = BodyOf(destination);
+        Assert.AreEqual(Hyperlink.None, imported.Paragraphs[0].Runs.Single().Properties.ClickHyperlink);
+        Assert.AreEqual(Hyperlink.None, imported.Paragraphs[0].EndProperties.HoverHyperlink);
+        Assert.AreEqual(Hyperlink.None, imported.ListStyle.GetLevel(2)!.DefaultRunProperties.ClickHyperlink);
+        Assert.AreSame(source.Slides[0], BodyOf(source).Paragraphs[0].Runs.Single().Properties.ClickHyperlink!.TargetSlide, "In its own deck nothing changes.");
+    }
+
+    [TestMethod]
     public void AnEmptyNoActionLinkOfAFile_SurvivesARewriteOfTheSlide()
     {
         using Presentation deck = LoadDeck(P("<a:r><a:rPr><a:hlinkClick r:id=\"\" action=\"ppaction://noaction\"/></a:rPr><a:t>a</a:t></a:r>", R("b")));

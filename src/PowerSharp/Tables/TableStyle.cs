@@ -128,6 +128,31 @@ public sealed class TableStyle : ModelNode
         _parts = other._parts;
     }
 
+    /// <summary>
+    /// Copies the style for another presentation, with its identifier. A picture fill, which only a file can bring, is left out with the XML that names its image, because the relationship belongs to the part
+    /// that was read.
+    /// </summary>
+    /// <returns>The detached copy.</returns>
+    internal TableStyle CopyForImport()
+    {
+        var copy = new TableStyle(StyleId, _name);
+        copy.CopyFrom(this);
+        if (_background is { Fill: DirectStyledFill { Fill: Formatting.PictureFill } })
+        {
+            copy._background = _background with { Fill = null };
+        }
+
+        for (int i = 0; i < RegionCount; i++)
+        {
+            if (_parts[i] is { Cell: { Fill: DirectStyledFill { Fill: Formatting.PictureFill } } cell } part)
+            {
+                copy._parts = copy._parts.SetItem(i, part with { Cell = cell with { Fill = null } });
+            }
+        }
+
+        return copy;
+    }
+
     private static void ThrowIfPicture(StyledFill? fill, string name)
     {
         if (fill is DirectStyledFill { Fill: Formatting.PictureFill })

@@ -34,8 +34,10 @@ internal sealed class TextCloneMap
     /// holds the image otherwise, or onto <see langword="null"/> when the copy has none, in which case the copy declares no bullet. It is a pure function of its argument: it can be called more than once for one image.
     /// <see langword="null"/> keeps every image.
     /// </param>
-    internal TextCloneMap(Func<string, string?>? relationshipId = null, Func<ModelNode, ModelNode?>? target = null, Func<ImageReference, ImageReference?>? image = null)
+    /// <param name="payload">Gives what the copy holds for a preserved payload, before its relationship IDs are translated. <see langword="null"/> keeps every payload.</param>
+    internal TextCloneMap(Func<string, string?>? relationshipId = null, Func<ModelNode, ModelNode?>? target = null, Func<ImageReference, ImageReference?>? image = null, Func<PreservedPayload, PreservedPayload>? payload = null)
     {
+        Payload = payload;
         RelationshipId = relationshipId;
         Target = target;
         Image = image;
@@ -46,6 +48,9 @@ internal sealed class TextCloneMap
 
     /// <summary>Gets the translation of slide and custom-show targets of hyperlinks, or <see langword="null"/> to keep them.</summary>
     internal Func<ModelNode, ModelNode?>? Target { get; }
+
+    /// <summary>Gets the change of preserved payloads before their relationship IDs are translated, or <see langword="null"/> to keep them.</summary>
+    internal Func<PreservedPayload, PreservedPayload>? Payload { get; }
 
     /// <summary>Gets the translation of the images of picture bullets, or <see langword="null"/> to keep them.</summary>
     internal Func<ImageReference, ImageReference?>? Image { get; }

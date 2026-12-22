@@ -26,6 +26,7 @@ internal static class ShapeOps
         // Created on first use; an operation that reads them must not count as a change.
         _ = deck.Master.Theme;
         _ = deck.Slide.Comments;
+        _ = deck.Presentation.Images;
         return (deck, a, b, c);
     }
 

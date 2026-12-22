@@ -117,6 +117,16 @@ public sealed partial class OleObjectFrame : GraphicFrame, IPreviewImageOwner, I
         };
     }
 
+    /// <summary>Gives a detached copy the data and the preview of the presentation that it goes to. The preview shows the same as before, so it stays stale if it was.</summary>
+    /// <param name="source">The data.</param>
+    /// <param name="preview">The preview.</param>
+    internal void SetImported(OleObjectSource source, PictureFill? preview)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        _source = source;
+        _preview = preview;
+    }
+
     internal void SetSource(OleObjectSource source)
     {
         ArgumentNullException.ThrowIfNull(source);

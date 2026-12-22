@@ -212,6 +212,15 @@ internal sealed class InkContentPartMapping
         return _preservation.TryGetValue(shape, out preservation);
     }
 
+    /// <summary>Gets the relationship that leads to the InkML part of a shape, or that of the shape it was cloned from.</summary>
+    /// <param name="part">The ink.</param>
+    /// <returns>The identifier in the part that the shape was read from.</returns>
+    internal string GetRelationshipId(ContentPart part)
+    {
+        ArgumentNullException.ThrowIfNull(part);
+        return (_preservation.GetValueOrDefault(part)?.SharedTarget ?? part.Target).RelationshipId;
+    }
+
     /// <summary>Copies what was kept for an ink shape to another one, in this mapping or in that of another write.</summary>
     /// <param name="from">The shape that was read.</param>
     /// <param name="to">The same shape, or its clone; nothing changes when <paramref name="from"/> has no entry.</param>

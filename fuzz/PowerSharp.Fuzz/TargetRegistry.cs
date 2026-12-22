@@ -56,6 +56,7 @@ public sealed class TargetRegistry
             .Register(new PptxReaderTarget())
             .Register(new XliffTarget())
             .Register(new ImageImportTarget())
+            .Register(new ShapeImportTarget())
             .Register(new ThemeLoadTarget())
 
             // PowerSharp.Packaging

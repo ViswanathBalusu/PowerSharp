@@ -16,7 +16,7 @@ using PowerSharp.Themes;
 namespace PowerSharp.Shapes;
 
 /// <summary>
-/// Copies a shape with everything inside it for a place in the same presentation (spec 09 section 6.15, FR-SHP-253, T09.08.06). The constructor makes the detached copy, in the order of the section: the
+/// Copies a shape with everything inside it for a place in the same presentation (spec 09 section 6.15, FR-SHP-253, T09.08.06), or with a <see cref="ShapeImporter"/> in another one (FR-SHP-254). The constructor makes the detached copy, in the order of the section: the
 /// shapes, their content, and the preserved payloads with their relationships remapped. <see cref="ShapeCollection.InsertClone"/> then gives the copy its IDs, calls <see cref="ApplyIdentity"/>, inserts it
 /// and calls <see cref="CopyKeptState"/>.
 /// </summary>
@@ -31,6 +31,7 @@ internal sealed class ShapeCloner
     private readonly SlideBase? _targetPage;
     private readonly TextCloneMap _map;
     private readonly bool _isCheck;
+    private readonly ShapeImporter? _importer;
     private readonly List<(ModelNode Source, ModelNode Clone)> _nodes = [];
     private readonly List<(Shape Source, Shape Clone)> _shapes = [];
 
@@ -44,25 +45,38 @@ internal sealed class ShapeCloner
     {
     }
 
-    private ShapeCloner(Presentation presentation, Shape source, ShapeTree target, bool isCheck)
+    /// <summary>Copies a shape of another presentation. The models are not changed.</summary>
+    /// <param name="importer">What brings along what the shape refers to in its presentation.</param>
+    /// <param name="source">The shape.</param>
+    /// <param name="target">The tree that is to receive the copy.</param>
+    /// <exception cref="InvalidOperationException">The shape cannot be without its presentation.</exception>
+    public ShapeCloner(ShapeImporter importer, Shape source, ShapeTree target)
+        : this(importer.Target, source, target, isCheck: false, importer)
     {
+    }
+
+    private ShapeCloner(Presentation presentation, Shape source, ShapeTree target, bool isCheck, ShapeImporter? importer = null)
+    {
+        _importer = importer;
         _isCheck = isCheck;
         _presentation = presentation;
         _sourcePage = (source.Tree ?? source.IdTree)?.Parent as SlideBase;
         _targetPage = target.Parent as SlideBase;
-        _map = new TextCloneMap(MapRelationship);
+        _map = importer is null ? new TextCloneMap(MapRelationship) : new TextCloneMap(importer.MapRelationship, importer.MapTarget, image => importer.Images.Map(image), importer.MapPayload);
 
         List<Shape> originals = ShapeCollection.ListSubtrees([source]);
         var clones = new Dictionary<Shape, Shape>(originals.Count, ReferenceEqualityComparer.Instance);
         bool onTemplate = _targetPage is SlideLayout or SlideMaster;
         foreach (Shape original in originals)
         {
+            importer?.Enter(original);
             Shape clone = Create(original);
             CopyProperties(original, clone, onTemplate);
             clones.Add(original, clone);
             _shapes.Add((original, clone));
             _nodes.Add((original, clone));
             CopyContent(original, clone);
+            importer?.MapContent(clone);
             if (!ReferenceEquals(original, source))
             {
                 // In paint order, so each child goes behind the siblings that were copied before it.
@@ -73,8 +87,11 @@ internal sealed class ShapeCloner
         // The payloads of a group come after its children, whose insertion moves the anchors.
         foreach ((Shape original, Shape clone) in _shapes)
         {
+            importer?.Enter(original);
             TextCloning.CopyPreserved(original, clone, _map);
         }
+
+        importer?.CarryLinkExtensions(_nodes);
 
         Root = clones[source];
     }
@@ -138,6 +155,12 @@ internal sealed class ShapeCloner
     /// <summary>Copies what is kept beside the model once the copy is in its tree: the image uses of preserved content, its place in the inventory, and what the listeners keep.</summary>
     public void CopyKeptState()
     {
+        if (_importer is not null)
+        {
+            _importer.CopyKeptState(_nodes);
+            return;
+        }
+
         IReadOnlyList<IShapeCloneListener> listeners = _presentation.ShapeCloneListeners;
         foreach ((ModelNode source, ModelNode clone) in _nodes)
         {
@@ -162,6 +185,11 @@ internal sealed class ShapeCloner
     // The relationship on the target page, or null to keep the identifier, which is right on the same page only.
     private string? MapRelationship(string id)
     {
+        if (_importer is not null)
+        {
+            return _importer.MapRelationship(id);
+        }
+
         foreach (IShapeCloneListener listener in _presentation.ShapeCloneListeners)
         {
             // A shape that moves keeps its content as it is, so only a listener that keeps the identifier can carry it.
@@ -209,7 +237,8 @@ internal sealed class ShapeCloner
             PictureFrame when source.GetType() == typeof(PictureFrame) => new PictureFrame(),
             Table table => new Table(table.GraphicDataUri),
             IDetachedCopy copy => copy.CopyContent(),
-            SmartArtFrame smart => smart.Copy(),
+            // The relationships inside the diagram belong to its own parts, which are copied with them.
+            SmartArtFrame smart => smart.Copy(_importer is null ? null : new TextCloneMap(null, _map.Target, _map.Image)),
             InkShape ink => ink.CloneInk(),
             InkActionsShape actions => new InkActionsShape(MapTarget(actions.Target), TextCloning.Remap(actions.Content, _map)),
             UnknownContentPart part => new UnknownContentPart(MapTarget(part.Target), TextCloning.Remap(part.Element, _map)),
@@ -220,7 +249,7 @@ internal sealed class ShapeCloner
     }
 
     // What every shape has, except the ID and the creation ID.
-    private static void CopyProperties(Shape source, Shape clone, bool onTemplate)
+    private void CopyProperties(Shape source, Shape clone, bool onTemplate)
     {
         clone.Name = source.Name;
         clone.AltText = source.AltText;
@@ -234,7 +263,7 @@ internal sealed class ShapeCloner
         }
 
         clone.Locks = source.Locks;
-        clone.CopyHyperlinksFrom(source);
+        clone.CopyHyperlinksFrom(source, _map.Target);
         clone.DeclaredGeometry = source.DeclaredGeometry;
         clone.IsFromFile = source.IsFromFile;
         clone.AlternateContent = source.AlternateContent;
@@ -280,7 +309,7 @@ internal sealed class ShapeCloner
                 break;
             case PictureFrame from:
                 var picture = (PictureFrame)clone;
-                picture.Fill = from.Fill;
+                picture.Fill = _importer is null ? from.Fill : (PictureFill)_importer.Images.Map(from.Fill);
                 picture.PreferRelativeResize = from.PreferRelativeResize;
                 if (EffectiveFrameResolver.Default.Extent.Resolve(from).Source == SourceLevel.BuiltInDefault)
                 {
@@ -334,9 +363,9 @@ internal sealed class ShapeCloner
     private void CopyTable(Table source, Table clone)
     {
         clone.Options = source.Options;
-        clone.Background = source.Background;
-        clone.Effects = source.Effects;
-        clone.LoadStyle(source.Style);
+        clone.Background = source.Background is { } background && _importer is not null ? _importer.Images.Map(background) : source.Background;
+        clone.Effects = _importer is null ? source.Effects : _importer.Images.Map(source.Effects);
+        clone.LoadStyle(_importer is null ? source.Style : _importer.MapStyle(source.Style));
         int first = _nodes.Count;
         foreach (TableColumn column in source.Columns)
         {
@@ -373,6 +402,11 @@ internal sealed class ShapeCloner
         if (source.FormatOrNull is { } format)
         {
             clone.Format.CopyDeclaredFrom(format);
+            if (_importer is not null)
+            {
+                clone.Format.MapImages(_importer.Images.Map);
+            }
+
             CellPropertiesMapping.CopyDetails(format, clone.Format);
             CopyNode(format, clone.Format);
         }

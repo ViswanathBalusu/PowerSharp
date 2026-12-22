@@ -134,6 +134,9 @@ internal static class TextBodyPropertiesCloning
         target.CompatibleLineSpacing = source.CompatibleLineSpacing;
         target.Warp = source.Warp;
         target.Autofit = source.Autofit;
+        target.Scene3D = source.Scene3D;
+        target.Text3D = source.Text3D;
+        target.SetThreeDDetails(source.SceneDetails, source.ShapeDetails);
         TextCloning.CopyPreserved(source, target, map);
     }
 }

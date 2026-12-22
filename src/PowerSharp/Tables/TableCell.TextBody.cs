@@ -48,6 +48,7 @@ public sealed partial class TableCell : ITextBodyOwner
     /// <exception cref="System.InvalidOperationException"><paramref name="body"/> already has an owner; the message names it. Nothing changes.</exception>
     void ITextBodyOwner.SetTextBody(TextBody? body)
     {
+        TextImport.Adopt(body, Presentation);
         if (body is null || PreservedTextBody is null)
         {
             _ = SetChild(ref _textBody, body);

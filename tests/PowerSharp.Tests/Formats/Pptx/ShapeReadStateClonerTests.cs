@@ -28,15 +28,15 @@ public sealed class ShapeReadStateClonerTests
 {
     private const string P = RepairDeck.P;
 
-    private static readonly Dictionary<string, string> s_decks = AreaDecks.Shapes.Concat(ShapeCloneXmlTests.Kinds.Select(static kind => KeyValuePair.Create("one " + kind.Key, kind.Value))).ToDictionary(StringComparer.Ordinal);
+    internal static Dictionary<string, string> DeckShapes { get; } = AreaDecks.Shapes.Concat(ShapeCloneXmlTests.Kinds.Select(static kind => KeyValuePair.Create("one " + kind.Key, kind.Value))).ToDictionary(StringComparer.Ordinal);
 
-    public static IEnumerable<object[]> Decks => s_decks.Keys.Select(static name => new object[] { name });
+    public static IEnumerable<object[]> Decks => DeckShapes.Keys.Select(static name => new object[] { name });
 
     [TestMethod]
     [DynamicData(nameof(Decks))]
     public void AClone_OnTheSamePage_IsSavedAsTheFileHadTheOriginal(string name)
     {
-        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(s_decks[name]));
+        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(DeckShapes[name]));
         Slide slide = deck.Slides[0];
         (XElement[] source, RelationshipCollection read) = ShapesOf(slide);
         Shape[] originals = [.. slide.Shapes.Shapes];
@@ -58,7 +58,7 @@ public sealed class ShapeReadStateClonerTests
     [DynamicData(nameof(Decks))]
     public void AClone_OnAnotherPage_IsSavedAsTheFileHadTheOriginal(string name)
     {
-        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(s_decks[name]));
+        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(DeckShapes[name]));
         (XElement[] source, RelationshipCollection read) = ShapesOf(deck.Slides[0]);
         ShapeCollection target = deck.Slides[1].Shapes.Shapes;
         int before = target.Count;
@@ -80,7 +80,7 @@ public sealed class ShapeReadStateClonerTests
     [DynamicData(nameof(Decks))]
     public void AMove_ToAnotherPage_KeepsTheContent_AndCanBeUndone(string name)
     {
-        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(s_decks[name]));
+        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(DeckShapes[name]));
         (XElement[] source, RelationshipCollection read) = ShapesOf(deck.Slides[0]);
         ShapeCollection target = deck.Slides[1].Shapes.Shapes;
         int before = target.Count;
@@ -124,7 +124,7 @@ public sealed class ShapeReadStateClonerTests
     [TestMethod]
     public void AClone_OnANewPage_BringsItsRelationships_AndOutlivesTheOriginal()
     {
-        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(s_decks["one picture"] + s_decks["math"].Replace("id=\"2\"", "id=\"72\"", StringComparison.Ordinal)));
+        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(DeckShapes["one picture"] + DeckShapes["math"].Replace("id=\"2\"", "id=\"72\"", StringComparison.Ordinal)));
         (XElement[] source, RelationshipCollection read) = ShapesOf(deck.Slides[0]);
         Slide page = RefFixtures.AddSlide(deck);
         page.Layout = deck.Slides[0].Layout;
@@ -149,7 +149,7 @@ public sealed class ShapeReadStateClonerTests
     public void AnEditedClone_IsWrittenIntoItsBlock_AndTheOriginalIsNot(int target)
     {
         const string Creation = "<a:extLst><a:ext uri=\"{FF2B5EF4-FFF2-40B4-BE49-F238E27FC236}\"><a16:creationId xmlns:a16=\"http://schemas.microsoft.com/office/drawing/2014/main\" id=\"{11111111-2222-4333-8444-555555555555}\"/></a:ext></a:extLst>";
-        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(s_decks["math"].Replace(
+        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(DeckShapes["math"].Replace(
             "<p:cNvPr id=\"2\" name=\"S\"/>",
             "<p:cNvPr id=\"2\" name=\"S\">" + Creation + "</p:cNvPr>",
             StringComparison.Ordinal)));
@@ -178,7 +178,7 @@ public sealed class ShapeReadStateClonerTests
     [TestMethod]
     public void AShape_ThatMovesIntoAGroup_KeepsItsBlock()
     {
-        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(s_decks["math"] + s_decks["transform"].Replace(" id=\"", " id=\"4", StringComparison.Ordinal)));
+        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(DeckShapes["math"] + DeckShapes["transform"].Replace(" id=\"", " id=\"4", StringComparison.Ordinal)));
         ShapeCollection root = deck.Slides[0].Shapes.Shapes;
         GroupShape group = root.OfType<GroupShape>().Single();
         root[0].MoveTo(group.Shapes, 1);
@@ -196,7 +196,7 @@ public sealed class ShapeReadStateClonerTests
     [TestMethod]
     public void AGroup_WithABlockInside_IsClonedWithIt()
     {
-        string group = s_decks["transform"].Replace("</p:grpSp>", s_decks["math"].Replace(" id=\"", " id=\"7", StringComparison.Ordinal) + "</p:grpSp>", StringComparison.Ordinal);
+        string group = DeckShapes["transform"].Replace("</p:grpSp>", DeckShapes["math"].Replace(" id=\"", " id=\"7", StringComparison.Ordinal) + "</p:grpSp>", StringComparison.Ordinal);
         using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(group));
         (XElement[] source, RelationshipCollection read) = ShapesOf(deck.Slides[0]);
         foreach (Slide page in new[] { deck.Slides[0], deck.Slides[1] })
@@ -249,7 +249,7 @@ public sealed class ShapeReadStateClonerTests
     [TestMethod]
     public void TwoSaves_OfTheSameDeck_WriteTheSame()
     {
-        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(s_decks["one picture"]));
+        using Presentation deck = PageRoundTrip.Load(AreaDecks.BuildSlide(DeckShapes["one picture"]));
         _ = deck.Slides[1].Shapes.Shapes.InsertClone(0, deck.Slides[0].Shapes.Shapes[0]);
         using var first = new MemoryStream();
         using var second = new MemoryStream();
@@ -263,20 +263,20 @@ public sealed class ShapeReadStateClonerTests
         return [.. element.Descendants().Where(e => e.Name.LocalName == name).Select(e => e.Attribute(attribute)!.Value)];
     }
 
-    private static Presentation SaveAndLoad(Presentation deck)
+    internal static Presentation SaveAndLoad(Presentation deck)
     {
         using var output = new MemoryStream();
         deck.Save(output, DocumentFormat.Pptx);
         return PageRoundTrip.Load(output.ToArray());
     }
 
-    private static (XElement[] Shapes, RelationshipCollection Relationships) ShapesOf(SlideBase page)
+    internal static (XElement[] Shapes, RelationshipCollection Relationships) ShapesOf(SlideBase page)
     {
         XElement[] shapes = [.. PageRoundTrip.ReadSource(page).Descendants(XName.Get("spTree", P)).Single().Elements().Skip(2)];
         return (shapes, page.Presentation!.SourcePackage!.Pages[page].Part.Part.Relationships);
     }
 
-    private static void AssertSame(XElement[] expected, RelationshipCollection expectedRelationships, XElement[] actual, RelationshipCollection actualRelationships, bool areClones)
+    internal static void AssertSame(XElement[] expected, RelationshipCollection expectedRelationships, XElement[] actual, RelationshipCollection actualRelationships, bool areClones)
     {
         Assert.HasCount(expected.Length, actual);
         var differences = new List<string>();
@@ -329,7 +329,7 @@ public sealed class ShapeReadStateClonerTests
         return copy;
     }
 
-    private static void AssertUniqueIds(SlideBase page)
+    internal static void AssertUniqueIds(SlideBase page)
     {
         uint[] ids = [.. page.Shapes.Descendants().Select(static shape => shape.Id)];
         CollectionAssert.AllItemsAreUnique(ids);

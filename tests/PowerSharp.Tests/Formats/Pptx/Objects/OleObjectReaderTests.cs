@@ -31,7 +31,7 @@ public sealed class OleObjectReaderTests
     private static readonly XNamespace s_p = "http://schemas.openxmlformats.org/presentationml/2006/main";
     private static readonly byte[] s_compound = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 1, 2, 3];
 
-    private static byte[] Deck(string child = "<p:embed followColorScheme=\"full\"/>", string? picture = Picture, byte[]? data = null, string? link = null, string attributes = "")
+    internal static byte[] Deck(string child = "<p:embed followColorScheme=\"full\"/>", string? picture = Picture, byte[]? data = null, string? link = null, string attributes = "")
     {
         string open = $"<p:oleObj {attributes} name=\"Sheet_x0041_\" r:id=\"rIdOle\" imgW=\"500\" imgH=\"600\" progId=\"Excel.Sheet.12\" showAsIcon=\"1\">{child}";
         string shape =

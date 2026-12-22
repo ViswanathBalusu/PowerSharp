@@ -101,7 +101,7 @@ internal sealed class PptxReaderTarget : IFuzzTarget
     }
 
     // The load runs in an operation of its own; its limits are those of the run, and the run sees its diagnostics, which the engine tells behaviours apart by.
-    private static LoadOptions OptionsOf(OperationScope scope)
+    internal static LoadOptions OptionsOf(OperationScope scope)
     {
         IDiagnosticsSink sink = DiagnosticsSinks.Callback(diagnostic =>
         {

@@ -14487,3 +14487,34 @@ PowerSharp.SmartArt.SmartArtTransition.ShapeProperties.get -> PowerSharp.SmartAr
 PowerSharp.SmartArt.SmartArtTransition.Text.get -> PowerSharp.RichText.TextBody!
 static PowerSharp.SmartArt.SmartArtNodeKey.operator !=(PowerSharp.SmartArt.SmartArtNodeKey left, PowerSharp.SmartArt.SmartArtNodeKey right) -> bool
 static PowerSharp.SmartArt.SmartArtNodeKey.operator ==(PowerSharp.SmartArt.SmartArtNodeKey left, PowerSharp.SmartArt.SmartArtNodeKey right) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.DuplicateShapeOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.Offset.get -> PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson?
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.Offset.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.ToParent.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.ToParent.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.ZIndex.get -> int?
+PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.ZIndex.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson
+PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson!
+PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.Dx.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.Dx.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.Dy.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.Dy.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.Equals(PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.ShapeOffsetJson() -> void
+static PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation? left, PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation? left, PowerSharp.AgentInterface.Operations.Shapes.DuplicateShapeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson? left, PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson? left, PowerSharp.AgentInterface.Operations.Shapes.ShapeOffsetJson? right) -> bool

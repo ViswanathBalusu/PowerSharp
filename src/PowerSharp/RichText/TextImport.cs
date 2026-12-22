@@ -59,12 +59,42 @@ internal static class TextImport
         Adopt(paragraph.EndProperties, destination);
     }
 
+    /// <summary>Does what <see cref="Adopt(Paragraph, Presentation?)"/> does for a whole body that is about to get an owner, with its list style.</summary>
+    /// <param name="body">A detached body, or <see langword="null"/>.</param>
+    /// <param name="destination">The presentation of the owner, or <see langword="null"/>.</param>
+    internal static void Adopt(TextBody? body, Presentation? destination)
+    {
+        if (body is null || destination is null || body.Parent is not null)
+        {
+            return;
+        }
+
+        foreach (Paragraph paragraph in body.Paragraphs)
+        {
+            Adopt(paragraph, destination);
+        }
+
+        Adopt(body.ListStyle.DefaultLevel, destination);
+        for (int level = 0; level < ListStyle.LevelCount; level++)
+        {
+            Adopt(body.ListStyle.GetLevel(level), destination);
+        }
+    }
+
     /// <summary>Does what <see cref="Adopt(Paragraph, Presentation?)"/> does for one detached item.</summary>
     /// <param name="item">A detached item, or one of a detached paragraph.</param>
     /// <param name="destination">The presentation, or <see langword="null"/>.</param>
     internal static void Adopt(InlineItem item, Presentation? destination)
     {
         if (destination is not null && RunSplitter.PropertiesOf(item) is { } properties)
+        {
+            Adopt(properties, destination);
+        }
+    }
+
+    private static void Adopt(ParagraphProperties? level, Presentation destination)
+    {
+        if (level?.DefaultRunPropertiesOrNull is { } properties)
         {
             Adopt(properties, destination);
         }

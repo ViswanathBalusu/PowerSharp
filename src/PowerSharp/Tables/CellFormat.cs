@@ -371,6 +371,13 @@ public sealed partial class CellFormat : ModelNode
         _ = ModelProperty.Set(this, ref _cell3D, source._cell3D);
     }
 
+    /// <summary>Gives the detached copy of a formatting the images of another presentation; see <see cref="ShapeFormat.MapImages"/>.</summary>
+    /// <param name="mapFill">Gives the fill with the images of the other presentation.</param>
+    internal void MapImages(Func<Fill, Fill> mapFill)
+    {
+        _fill = _fill is null ? null : mapFill(_fill);
+    }
+
     /// <summary>Removes every declared member as one mutation, the direct formatting that <c>ClearDirectFormatting</c> removes (FR-TBL-111). Preserved content stays.</summary>
     internal void ClearDeclared()
     {
