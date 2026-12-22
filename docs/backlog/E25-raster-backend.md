@@ -273,7 +273,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.03.08 — Image paint tiling and flips
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T25.03.01, T25.04.02, T25.04.03, T25.04.06
 - Spec: FR-RAS-138

@@ -259,7 +259,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.04 — Highlight and decorations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.03.02, T24.02.06
 - Spec: FR-SCN-137, FR-SCN-138, FR-SCN-139, FR-SCN-140, RR-SCN-006
@@ -407,7 +407,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.05.04 — SVG preference and metafile sub-lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.05.02
 - Spec: FR-SCN-212

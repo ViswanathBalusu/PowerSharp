@@ -1667,7 +1667,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.28.01 — Fill, outline, effect and underline slots
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.01.06
 - Spec: FR-TXT-086, FR-TXT-088
@@ -1677,7 +1677,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.28.02 — Mapping run fills, outlines, effects and underlines
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.28.01, T11.02.06
 - Spec: SR-TXT-095, SR-TXT-097
