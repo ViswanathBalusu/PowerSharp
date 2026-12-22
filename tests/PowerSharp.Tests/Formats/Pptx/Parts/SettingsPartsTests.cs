@@ -332,7 +332,7 @@ public sealed class SettingsPartsTests
     [TestMethod]
     public void TableStylesHandler_RegistersItsDelegatesTogetherOrNotAtAll()
     {
-        Assert.IsFalse(PptxTableStylesHandlers.Default.IsRegistered);
+        Assert.IsTrue(PptxTableStylesHandlers.Default.IsRegistered);
         Assert.AreEqual(13, PptxTableStylesHandlers.Default.Owner);
         Assert.IsTrue(new PptxTableStylesHandler(13, static (_, _, _) => { }, static (_, _) => { }).IsRegistered);
         Assert.ThrowsExactly<ArgumentException>(() => new PptxTableStylesHandler(13, static (_, _, _) => { }));
@@ -360,7 +360,7 @@ public sealed class SettingsPartsTests
         using Deck deck = new(Package(properties: true, views: true, styles: true));
         PartGraphNode part = deck.Graph.GetNode(PartName.Parse(TableStyles))!;
 
-        TableStylesPartReadResult result = TableStylesPartMapper.Read(deck.Context, deck.Presentation, part);
+        TableStylesPartReadResult result = TableStylesPartMapper.Read(deck.Context, deck.Presentation, part, new PptxTableStylesHandler(13));
 
         Assert.AreEqual(TableStylesOutcome.Preserved, result.Outcome);
         Assert.IsTrue(result.IsPreserved);
@@ -495,7 +495,7 @@ public sealed class SettingsPartsTests
         using OperationScope scope = NewScope(out RecordingDiagnosticsSink sink);
         using var output = new MemoryStream();
 
-        TableStylesPartMapper.Write(new Presentation(), output, scope, TableStyles);
+        TableStylesPartMapper.Write(new Presentation(), output, scope, TableStyles, new PptxTableStylesHandler(13));
 
         XElement root = XDocument.Parse(Encoding.UTF8.GetString(output.ToArray())).Root!;
         Assert.AreEqual(s_a + "tblStyleLst", root.Name);

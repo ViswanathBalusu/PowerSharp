@@ -68,8 +68,8 @@ internal sealed class PptxTableStylesHandler
 /// <summary>The table-styles handler slot that ships: chapter 13 registers its delegates on this line, and nothing else changes (spec 21 section 6.2, AP6).</summary>
 internal static class PptxTableStylesHandlers
 {
-    /// <summary>Gets the shipped slot, owned by chapter 13, without delegates until that chapter registers them.</summary>
-    public static PptxTableStylesHandler Default { get; } = new(owner: 13);
+    /// <summary>Gets the shipped slot, owned by chapter 13, with the delegates of that chapter.</summary>
+    public static PptxTableStylesHandler Default { get; } = new(owner: 13, PowerSharp.Formats.Pptx.Tables.TableStylesPartReader.Read, PowerSharp.Formats.Pptx.Tables.TableStylesPartWriter.Write);
 }
 
 /// <summary>What happened to the table-styles part of a load.</summary>
@@ -199,7 +199,8 @@ internal static class TableStylesPartMapper
         }
 
         handler ??= PptxTableStylesHandlers.Default;
-        if (!handler.IsRegistered)
+        // The delegates get no relationships: a part that has some, such as one with picture fills, is kept as it is.
+        if (!handler.IsRegistered || part.Outgoing.Count > 0)
         {
             return new TableStylesPartReadResult(TableStylesOutcome.Preserved, part);
         }

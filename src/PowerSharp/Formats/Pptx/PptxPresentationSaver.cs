@@ -973,10 +973,17 @@ internal sealed class PptxPresentationSaver
         switch (kind)
         {
             case PartKind.TableStyles:
-                // No mapper reads the table styles yet (E13), so a part that exists is always copied.
-                if (!isLoaded)
+                // A part that was read into the model is written when the model changed it; else it is copied.
+                bool isPreserved = isLoaded && _loaded.Content!.TableStyles!.IsPreserved;
+                bool isChanged = !_presentation.TableStyles.IsAsRead;
+                if (!isLoaded || (!isPreserved && (Force || isChanged)))
                 {
                     AddSettings(kind, name, output => TableStylesPartMapper.Write(_presentation, output, _scope, name.Value, null, _conformance));
+                }
+                else if (isChanged)
+                {
+                    // The part is kept as it is, so the styles of the model are not saved.
+                    _scope.Diagnostics.Report(DiagnosticDescriptors.AlternateContentFallbackDropped, new DiagnosticLocation(PartName: name.Value), deduplicationKey: "PS2112:tableStyles");
                 }
 
                 break;
