@@ -29,7 +29,7 @@ internal sealed class LineReader
     public LineReader(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        Text = text.Contains('\0') ? text.Replace('\0', '�') : text;
+        Text = text.Contains('\0', StringComparison.Ordinal) ? text.Replace('\0', '�') : text;
         _position = Text.Length > 0 && Text[0] == '﻿' ? 1 : 0;
     }
 

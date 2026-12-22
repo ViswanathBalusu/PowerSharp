@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Must fail to build as a library with CA1304, CA1305, CA1307, CA1309 and CA1310 (NFR-NFR-231, T35.14.02). -->
+</Project>

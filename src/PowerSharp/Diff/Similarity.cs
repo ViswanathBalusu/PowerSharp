@@ -146,8 +146,13 @@ internal static class Similarity
         return either == 0 ? 1.0 : (double)both / either;
     }
 
+    /// <summary>Weighs the three parts of a score.</summary>
+    /// <param name="text">The text part, from 0 to 1.</param>
+    /// <param name="geometry">The geometry part.</param>
+    /// <param name="kind">The kind and style part.</param>
+    /// <returns>The weighted sum.</returns>
     // The same expression for the bound and the score, so a pair whose bound is its score is never pruned by rounding.
-    private static double Combine(double text, double geometry, double kind)
+    internal static double Combine(double text, double geometry, double kind)
     {
         return (TextWeight * text) + (GeometryWeight * geometry) + (KindWeight * kind);
     }

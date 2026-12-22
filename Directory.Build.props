@@ -102,6 +102,14 @@
   </ItemGroup>
 
   <!--
+    Culture analyzers (NFR-NFR-231, T35.14.02): CA1304, CA1305, CA1307, CA1309 and CA1310 are errors in libraries.
+    CA1307 is off in every AnalysisLevel preset, so a global analyzer configuration turns the five on.
+  -->
+  <ItemGroup Condition="'$(PowerSharpProjectKind)' == 'library'">
+    <GlobalAnalyzerConfigFiles Include="$(PowerSharpEngDir)Culture.globalconfig" Condition="Exists('$(PowerSharpEngDir)Culture.globalconfig')" />
+  </ItemGroup>
+
+  <!--
     Public API baseline (IR-ARC-004, API10, T01.03.01): every library keeps PublicAPI.Shipped.txt and
     PublicAPI.Unshipped.txt next to its project file. A public member that is not listed is RS0016, a listed
     member that no longer exists is RS0017, both errors. The files must exist for projects under src/

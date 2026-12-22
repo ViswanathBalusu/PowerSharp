@@ -11,6 +11,7 @@ namespace PowerSharp.Eng.Tests.Repository;
 /// every entry of eng/BannedSymbols.txt resolves to a real symbol (FR-ARC-080, NFR-ARC-001, IR-ARC-004).
 /// </summary>
 [TestClass]
+[DoNotParallelize] // The builds of the fixtures share the output of the repository analyzers.
 public sealed partial class ApiGatesTests
 {
     // Libraries under src/ whose kind is "analyzer" (src/Directory.Build.props): Roslyn components without a public API baseline.
@@ -147,6 +148,7 @@ public sealed partial class ApiGatesTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void BannedApi_InALibrary_FailsTheBuildWithRs0030_AndIsNotCheckedInATestProject()
     {
         ProcessResult library = Build("GateBannedApi");
@@ -159,6 +161,7 @@ public sealed partial class ApiGatesTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void TrimUnsafeCall_InALibrary_FailsTheBuildWithIl2026AndIl3050()
     {
         ProcessResult result = Build("GateTrimAnalysis");
@@ -168,6 +171,20 @@ public sealed partial class ApiGatesTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
+    public void CultureSensitiveCall_InALibrary_FailsTheBuildWithEveryCultureRule()
+    {
+        ProcessResult result = Build("GateCulture");
+
+        Assert.AreNotEqual(0, result.ExitCode, result.AllOutput);
+        foreach (string id in new[] { "CA1304", "CA1305", "CA1307", "CA1309", "CA1310" })
+        {
+            StringAssert.Contains(result.AllOutput, "error " + id, StringComparison.Ordinal);
+        }
+    }
+
+    [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void PublicApiBaseline_FailsTheBuildForAnUndeclaredMemberAndForARemovedOne()
     {
         ProcessResult result = Build("GatePublicApi");

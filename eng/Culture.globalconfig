@@ -1,0 +1,10 @@
+# Culture-sensitive APIs need an explicit culture or comparison in library code (NFR-NFR-231, C7).
+# Directory.Build.props adds this file to library projects; warnings are errors there in any case.
+is_global = true
+global_level = 100
+
+dotnet_diagnostic.CA1304.severity = error
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1307.severity = error
+dotnet_diagnostic.CA1309.severity = error
+dotnet_diagnostic.CA1310.severity = error

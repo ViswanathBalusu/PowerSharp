@@ -1,0 +1,62 @@
+# The `culture-matrix` workflow (T35.14.01, NFR-NFR-230, TR-NFR-005): once a night, and on request, the localization corpus
+# is saved, exported and described under en-US, de-DE, tr-TR, ar-SA, ja-JP and th-TH and with invariant globalization, and the
+# output hashes are compared (tests/PowerSharp.Conformance/Localization/CultureMatrixTests.cs). The test starts one child
+# process per globalization mode itself, so the job runs only those tests. It runs on Windows and Linux because their culture
+# data differ (the ICU libraries of the ubuntu image are used).
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party
+# action pinned to a full commit SHA with the release in a comment, no secrets.
+name: culture-matrix
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: culture-matrix-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  culture-matrix:
+    name: culture-matrix (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        # global.json pins the SDK (11, D-112); the tests target net10.0, so the 10 runtime is needed too.
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Restore the NuGet package cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-culture-${{ matrix.os }}-${{ hashFiles('**/packages.lock.json') }}
+          restore-keys: |
+            nuget-culture-${{ matrix.os }}-
+      - name: Run the culture matrix
+        run: dotnet test tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~CultureMatrix"

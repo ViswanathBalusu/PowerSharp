@@ -301,18 +301,33 @@ internal static class SlideMatcher
             }
         }
 
-        if (candidates.Count == 0)
+        foreach ((int r, int c, double score) in Assign(candidates, components, rows.Length, columns.Length))
         {
-            return;
-        }
-
-        foreach (Component component in Component.Collect(candidates, components, rows.Length, columns.Length))
-        {
-            AssignComponent(component, rows, columns, state);
+            state.Pair(rows[r], columns[c], SlideMatchMethod.Similarity, score);
         }
     }
 
-    private static void AssignComponent(Component component, int[] rows, int[] columns, MatchState state)
+    /// <summary>
+    /// Chooses among candidate pairs the assignment with the largest total score, component by component (also used by
+    /// <see cref="ShapeMatcher"/>).
+    /// </summary>
+    /// <param name="candidates">The candidate pairs in row-major order, all with scores that meet the threshold.</param>
+    /// <param name="components">The sets over rows 0 to R-1 and columns R to R+C-1 that the candidates link.</param>
+    /// <param name="rowCount">R.</param>
+    /// <param name="columnCount">C.</param>
+    /// <returns>The chosen pairs, component by component.</returns>
+    internal static List<Candidate> Assign(List<Candidate> candidates, DisjointSets components, int rowCount, int columnCount)
+    {
+        var chosen = new List<Candidate>();
+        foreach (Component component in Component.Collect(candidates, components, rowCount, columnCount))
+        {
+            AssignComponent(component, chosen);
+        }
+
+        return chosen;
+    }
+
+    private static void AssignComponent(Component component, List<Candidate> chosen)
     {
         int height = component.Rows.Count;
         int width = component.Columns.Count;
@@ -331,7 +346,7 @@ internal static class SlideMatcher
             {
                 int row = component.Rows[r];
                 int column = component.Columns[c];
-                state.Pair(rows[row], columns[column], SlideMatchMethod.Similarity, component.ScoreOf(row, column));
+                chosen.Add(new Candidate(row, column, component.ScoreOf(row, column)));
             }
         }
     }
@@ -346,18 +361,7 @@ internal static class SlideMatcher
             foreach (Shape shape in slides[indices[k]].Shapes.Descendants())
             {
                 builder.AddKindToken(KindToken(shape));
-                if (shape is ITextBodyOwner { TextBody: { } body })
-                {
-                    builder.AddText(AgentText.GetText(body));
-                }
-                else if (shape is Table table)
-                {
-                    // The text that the table shows: its cells row by row, without the continuation cells of merged areas.
-                    foreach (TableCell cell in TableText.CellsWithText(table, includeContinuations: false))
-                    {
-                        builder.AddText(AgentText.GetText(cell.TextBody!));
-                    }
-                }
+                AddShapeText(builder, shape);
 
                 // The shape boxes join the grid here once shapes have frames (S09.02, S09.06).
             }
@@ -368,8 +372,29 @@ internal static class SlideMatcher
         return features;
     }
 
-    // The kind of a shape and the type of its placeholder (0 for none) in one token.
-    private static int KindToken(Shape shape)
+    /// <summary>Adds the text a shape itself shows: its text body or the cells of its table, not the text of nested shapes.</summary>
+    /// <param name="builder">The builder.</param>
+    /// <param name="shape">The shape.</param>
+    internal static void AddShapeText(Similarity.FeatureBuilder builder, Shape shape)
+    {
+        if (shape is ITextBodyOwner { TextBody: { } body })
+        {
+            builder.AddText(AgentText.GetText(body));
+        }
+        else if (shape is Table table)
+        {
+            // The text that the table shows: its cells row by row, without the continuation cells of merged areas.
+            foreach (TableCell cell in TableText.CellsWithText(table, includeContinuations: false))
+            {
+                builder.AddText(AgentText.GetText(cell.TextBody!));
+            }
+        }
+    }
+
+    /// <summary>Gets the kind of a shape and the type of its placeholder (0 for none) in one token.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The token.</returns>
+    internal static int KindToken(Shape shape)
     {
         int placeholder = shape.Placeholder is { } declared ? (int)declared.Type + 1 : 0;
         return (((int)shape.Kind + 1) << 16) | (placeholder & 0xFFFF);
@@ -411,6 +436,23 @@ internal static class SlideMatcher
             }
         }
 
+        bool[] moved = new bool[beforeOfAfter.Length];
+        foreach (int j in OutOfOrder(sequence))
+        {
+            moved[j] = true;
+        }
+
+        return moved;
+    }
+
+    /// <summary>
+    /// Gets the values of a sequence of distinct numbers that lie outside its longest increasing run; on a tie the run that ends with the
+    /// smallest numbers is kept (also used by <see cref="ShapeMatcher"/>).
+    /// </summary>
+    /// <param name="sequence">The after positions of pairs, in before order.</param>
+    /// <returns>The positions that moved, ascending.</returns>
+    internal static SortedSet<int> OutOfOrder(List<int> sequence)
+    {
         // Patience sorting: tails[k] is the position in the sequence of the smallest tail of an increasing run of length k + 1.
         int[] tails = new int[sequence.Count];
         int[] previous = new int[sequence.Count];
@@ -440,15 +482,10 @@ internal static class SlideMatcher
             }
         }
 
-        bool[] moved = new bool[beforeOfAfter.Length];
-        for (int j = 0; j < beforeOfAfter.Length; j++)
-        {
-            moved[j] = beforeOfAfter[j] >= 0;
-        }
-
+        var moved = new SortedSet<int>(sequence);
         for (int k = length > 0 ? tails[length - 1] : -1; k >= 0; k = previous[k])
         {
-            moved[sequence[k]] = false;
+            moved.Remove(sequence[k]);
         }
 
         return moved;
@@ -483,7 +520,8 @@ internal static class SlideMatcher
         return [.. changes];
     }
 
-    private readonly record struct Candidate(int Row, int Column, double Score);
+    /// <summary>A pair that meets the threshold.</summary>
+    internal readonly record struct Candidate(int Row, int Column, double Score);
 
     // The partners found so far, with the method and score of each pair indexed by the after slide.
     private sealed class MatchState
@@ -530,7 +568,7 @@ internal static class SlideMatcher
     }
 
     // Union-find with path halving and union by index (the smaller root wins), so the roots do not depend on the order of unions.
-    private sealed class DisjointSets
+    internal sealed class DisjointSets
     {
         private readonly int[] _parent;
 
