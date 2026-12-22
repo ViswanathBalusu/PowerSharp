@@ -17,6 +17,71 @@ internal static class ShapeSchemaConstraints
         SharedSchemaDefinition[] definitions =
         [
             new(
+                "textContent",
+                typeof(PowerSharp.AgentInterface.Operations.Text.TextContentJson),
+                """
+                {
+                  "description": "A string (\\n starts a paragraph, \\v breaks a line) or a list of 1 to 10000 paragraphs.",
+                  "anyOf": [
+                    { "type": "string" },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 10000,
+                      "items": {
+                        "type": "object",
+                        "description": "Exactly one of text and runs.",
+                        "additionalProperties": false,
+                        "properties": {
+                          "text": { "type": "string" },
+                          "runs": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [ "text" ],
+                              "properties": {
+                                "text": { "type": "string" },
+                                "bold": { "type": "boolean" },
+                                "italic": { "type": "boolean" },
+                                "underline": { "type": "boolean" },
+                                "strike": { "type": "boolean" },
+                                "size": { "type": "number", "minimum": 1, "maximum": 4000 },
+                                "font": { "type": "string" },
+                                "link": {
+                                  "type": "object",
+                                  "description": "Exactly one of url, slide and action.",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "url": { "type": "string" },
+                                    "slide": { "type": "string" },
+                                    "action": { "enum": [ "nextSlide", "previousSlide", "firstSlide", "lastSlide", "lastViewed", "endShow" ] },
+                                    "tooltip": { "type": "string" }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "level": { "type": "integer", "minimum": 0, "maximum": 8 },
+                          "bullet": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [ "kind" ],
+                            "properties": {
+                              "kind": { "enum": [ "none", "character", "number" ] },
+                              "char": { "type": "string", "minLength": 1, "maxLength": 8 },
+                              "scheme": { "type": "string" },
+                              "startAt": { "type": "integer", "minimum": 1, "maximum": 32767 }
+                            }
+                          },
+                          "alignment": { "enum": [ "left", "center", "right", "justify", "justifyLow", "distributed", "thaiDistributed" ] }
+                        }
+                      }
+                    }
+                  ]
+                }
+                """),
+            new(
                 "elementRefList",
                 typeof(IReadOnlyList<ElementRef>),
                 """{ "type": "array", "items": { "$ref": "#/$defs/elementRef" } }"""),
@@ -45,6 +110,11 @@ internal static class ShapeSchemaConstraints
 
         SchemaConstraint[] constraints =
         [
+            Example(typeof(AddShapeOperation), """{ "op": "addShape", "parent": "slide:256", "kind": "autoShape", "preset": "roundRect", "bounds": { "x": "1in", "y": "1in", "width": "3in", "height": "1in" }, "text": "Revenue" }"""),
+            new(typeof(AddShapeOperation), "preset", """{ "description": "An ST_ShapeType token; rect by default. For connectors: straightConnector1, bentConnector2 to 5 or curvedConnector2 to 5." }"""),
+            new(typeof(AddShapeOperation), "rotation", """{ "minimum": -3600, "maximum": 3600, "description": "Clockwise degrees." }"""),
+            new(typeof(AddShapeOperation), "zIndex", """{ "minimum": 0, "description": "The position among the shapes of the parent; 0 is the back and the default is the front." }"""),
+            new(typeof(ConnectorTargetJson), "site", """{ "type": [ "integer", "string", "null" ], "pattern": "^auto$", "minimum": 0, "description": "A connection site index, or auto." }"""),
             Example(typeof(SetZOrderOperation), """{ "op": "setZOrder", "targets": [ "slide:256/shape:2" ], "action": "bringToFront" }"""),
             Targets(typeof(SetZOrderOperation)),
             new(typeof(SetZOrderOperation), "index", """{ "minimum": 0, "description": "For moveTo: the position of the backmost target; 0 is the back." }"""),

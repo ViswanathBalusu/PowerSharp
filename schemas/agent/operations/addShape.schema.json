@@ -1,0 +1,473 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json",
+  "title": "addShape",
+  "description": "The Shapes operation addShape: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "addShape",
+      "parent": "slide:256",
+      "kind": "autoShape",
+      "preset": "roundRect",
+      "bounds": {
+        "x": "1in",
+        "y": "1in",
+        "width": "3in",
+        "height": "1in"
+      },
+      "text": "Revenue"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "addShape",
+      "description": "The operation name."
+    },
+    "parent": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "autoShape",
+        "textBox",
+        "line",
+        "connector"
+      ]
+    },
+    "preset": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "An ST_ShapeType token; rect by default. For connectors: straightConnector1, bentConnector2 to 5 or curvedConnector2 to 5."
+    },
+    "bounds": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/boundsValue"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "from": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/pointValue"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "to": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/pointValue"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "start": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "shape": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "site": {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "pattern": "^auto$",
+          "minimum": 0,
+          "description": "A connection site index, or auto."
+        },
+        "x": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "y": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "end": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "shape": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "site": {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "pattern": "^auto$",
+          "minimum": 0,
+          "description": "A connection site index, or auto."
+        },
+        "x": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "y": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "routing": {
+      "enum": [
+        "straight",
+        "elbow",
+        "curved",
+        "smart",
+        null
+      ]
+    },
+    "adjustments": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "rotation": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -3600,
+      "maximum": 3600,
+      "description": "Clockwise degrees."
+    },
+    "flipH": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "flipV": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "altText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "altTitle": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decorative": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "text": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/textContent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "zIndex": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "The position among the shapes of the parent; 0 is the back and the default is the front."
+    },
+    "snap": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tolerance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "parent",
+    "kind"
+  ],
+  "$defs": {
+    "boundsValue": {
+      "type": "object",
+      "description": "A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "y": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "width": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "height": {
+          "$ref": "#/$defs/lengthValue"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    },
+    "pointValue": {
+      "type": "object",
+      "description": "A position on the slide: x is the horizontal and y the vertical position. A percent in x is a percent of the slide width and in y of the slide height.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/lengthValue"
+        },
+        "y": {
+          "$ref": "#/$defs/lengthValue"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
+    },
+    "textContent": {
+      "description": "A string (\\n starts a paragraph, \\v breaks a line) or a list of 1 to 10000 paragraphs.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "description": "Exactly one of text and runs.",
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "runs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "bold": {
+                      "type": "boolean"
+                    },
+                    "italic": {
+                      "type": "boolean"
+                    },
+                    "underline": {
+                      "type": "boolean"
+                    },
+                    "strike": {
+                      "type": "boolean"
+                    },
+                    "size": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 4000
+                    },
+                    "font": {
+                      "type": "string"
+                    },
+                    "link": {
+                      "type": "object",
+                      "description": "Exactly one of url, slide and action.",
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "slide": {
+                          "type": "string"
+                        },
+                        "action": {
+                          "enum": [
+                            "nextSlide",
+                            "previousSlide",
+                            "firstSlide",
+                            "lastSlide",
+                            "lastViewed",
+                            "endShow"
+                          ]
+                        },
+                        "tooltip": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8
+              },
+              "bullet": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "none",
+                      "character",
+                      "number"
+                    ]
+                  },
+                  "char": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8
+                  },
+                  "scheme": {
+                    "type": "string"
+                  },
+                  "startAt": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32767
+                  }
+                }
+              },
+              "alignment": {
+                "enum": [
+                  "left",
+                  "center",
+                  "right",
+                  "justify",
+                  "justifyLow",
+                  "distributed",
+                  "thaiDistributed"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -13057,3 +13057,175 @@ static PowerSharp.PlaceholderPromptTexts.operator ==(PowerSharp.PlaceholderPromp
 PowerSharp.CreateOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
 PowerSharp.CreateOptions.Diagnostics.init -> void
 PowerSharp.PresentationInfo.HasSensitivityLabels.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind.AutoShape = 0 -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind.Connector = 3 -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind.Line = 2 -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind.TextBox = 1 -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.AddShapeOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Adjustments.get -> System.Collections.Generic.IReadOnlyDictionary<string!, long>?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Adjustments.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.AltText.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.AltText.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.AltTitle.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.AltTitle.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Decorative.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Decorative.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Degrees.get -> double?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Degrees.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.End.get -> PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.End.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.FlipH.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.FlipH.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.FlipV.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.FlipV.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.From.get -> PowerSharp.AgentInterface.Operations.PointJson?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.From.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Kind.get -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeKind
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Name.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Parent.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Parent.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Preset.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Preset.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Routing.get -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Routing.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Snap.get -> PowerSharp.AgentInterface.Operations.Shapes.SnapJson?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Snap.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Start.get -> PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Start.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Text.get -> PowerSharp.AgentInterface.Operations.Text.TextContentJson?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.To.get -> PowerSharp.AgentInterface.Operations.PointJson?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.To.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.ZIndex.get -> int?
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.ZIndex.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting.Curved = 2 -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting.Elbow = 1 -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting.Smart = 3 -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting
+PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting.Straight = 0 -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeRouting
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson!
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.ConnectorTargetJson() -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.Equals(PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.Shape.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.Shape.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.Site.get -> int?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.Site.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.X.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.X.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.Y.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.Y.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletJson
+PowerSharp.AgentInterface.Operations.Text.BulletJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.BulletJson!
+PowerSharp.AgentInterface.Operations.Text.BulletJson.BulletJson() -> void
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Character.get -> string?
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Character.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Equals(PowerSharp.AgentInterface.Operations.Text.BulletJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Kind.get -> PowerSharp.AgentInterface.Operations.Text.BulletKindJson
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Scheme.get -> string?
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Scheme.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletJson.StartAt.get -> int?
+PowerSharp.AgentInterface.Operations.Text.BulletJson.StartAt.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletKindJson
+PowerSharp.AgentInterface.Operations.Text.BulletKindJson.Character = 1 -> PowerSharp.AgentInterface.Operations.Text.BulletKindJson
+PowerSharp.AgentInterface.Operations.Text.BulletKindJson.None = 0 -> PowerSharp.AgentInterface.Operations.Text.BulletKindJson
+PowerSharp.AgentInterface.Operations.Text.BulletKindJson.Number = 2 -> PowerSharp.AgentInterface.Operations.Text.BulletKindJson
+PowerSharp.AgentInterface.Operations.Text.TextContentJson
+PowerSharp.AgentInterface.Operations.Text.TextContentJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TextContentJson!
+PowerSharp.AgentInterface.Operations.Text.TextContentJson.Equals(PowerSharp.AgentInterface.Operations.Text.TextContentJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TextContentJson.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextParagraphJson!>?
+PowerSharp.AgentInterface.Operations.Text.TextContentJson.Paragraphs.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextContentJson.Text.get -> string?
+PowerSharp.AgentInterface.Operations.Text.TextContentJson.Text.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextContentJson.TextContentJson() -> void
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TextLinkJson!
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Action.get -> string?
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Action.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Equals(PowerSharp.AgentInterface.Operations.Text.TextLinkJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Slide.get -> string?
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Slide.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.TextLinkJson() -> void
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Tooltip.get -> string?
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Tooltip.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Url.get -> string?
+PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Url.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TextParagraphJson!
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Alignment.get -> PowerSharp.RichText.TextAlignment?
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Alignment.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Bullet.get -> PowerSharp.AgentInterface.Operations.Text.BulletJson?
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Bullet.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Equals(PowerSharp.AgentInterface.Operations.Text.TextParagraphJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Level.get -> int?
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Level.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Runs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextRunJson!>?
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Runs.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Text.get -> string?
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Text.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.TextParagraphJson() -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TextRunJson!
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Bold.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Bold.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Equals(PowerSharp.AgentInterface.Operations.Text.TextRunJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Font.get -> string?
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Font.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Italic.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Italic.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Link.get -> PowerSharp.AgentInterface.Operations.Text.TextLinkJson?
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Link.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Size.get -> double?
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Size.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Strike.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Strike.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Text.get -> string!
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Text.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.TextRunJson() -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Underline.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Underline.init -> void
+override PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.BulletJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.BulletJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.BulletJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TextContentJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TextContentJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TextContentJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TextLinkJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TextLinkJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TextLinkJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TextRunJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TextRunJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TextRunJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation? left, PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation? left, PowerSharp.AgentInterface.Operations.Shapes.AddShapeOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson? left, PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson? left, PowerSharp.AgentInterface.Operations.Shapes.ConnectorTargetJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.BulletJson.operator !=(PowerSharp.AgentInterface.Operations.Text.BulletJson? left, PowerSharp.AgentInterface.Operations.Text.BulletJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.BulletJson.operator ==(PowerSharp.AgentInterface.Operations.Text.BulletJson? left, PowerSharp.AgentInterface.Operations.Text.BulletJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextContentJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextContentJson? left, PowerSharp.AgentInterface.Operations.Text.TextContentJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextContentJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextContentJson? left, PowerSharp.AgentInterface.Operations.Text.TextContentJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextLinkJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextLinkJson? left, PowerSharp.AgentInterface.Operations.Text.TextLinkJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextLinkJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextLinkJson? left, PowerSharp.AgentInterface.Operations.Text.TextLinkJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextParagraphJson? left, PowerSharp.AgentInterface.Operations.Text.TextParagraphJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextParagraphJson? left, PowerSharp.AgentInterface.Operations.Text.TextParagraphJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextRunJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextRunJson? left, PowerSharp.AgentInterface.Operations.Text.TextRunJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextRunJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextRunJson? left, PowerSharp.AgentInterface.Operations.Text.TextRunJson? right) -> bool

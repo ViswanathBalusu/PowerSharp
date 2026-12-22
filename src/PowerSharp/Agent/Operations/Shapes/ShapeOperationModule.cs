@@ -22,6 +22,9 @@ internal sealed class ShapeOperationModule : IOperationModule
 
     public IReadOnlyList<OperationDescriptor> Operations { get; } =
     [
+        new OperationDescriptor<AddShapeOperation>(
+            "addShape", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.AddShapeOperation,
+            static () => Schema("addShape"), AddShapeOperations.Validate, AddShapeOperations.Apply),
         new OperationDescriptor<SetZOrderOperation>(
             "setZOrder", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.SetZOrderOperation,
             static () => Schema("setZOrder"), ZOrderOperations.Validate, ZOrderOperations.Apply),
@@ -172,6 +175,7 @@ internal sealed class BoundsKindConverter() : JsonStringEnumConverter<BoundsKind
 internal sealed class DistributeDirectionConverter() : JsonStringEnumConverter<DistributeDirection>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(AddShapeOperation))]
 [JsonSerializable(typeof(SetZOrderOperation))]
 [JsonSerializable(typeof(SetRotationOperation))]
 [JsonSerializable(typeof(SetFlipOperation))]

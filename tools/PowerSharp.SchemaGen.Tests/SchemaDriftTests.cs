@@ -28,7 +28,7 @@ public sealed class SchemaDriftTests
 
         Assert.AreEqual(Cli.Success, exit, error.ToString());
         Assert.AreEqual(string.Empty, error.ToString());
-        Assert.Contains("are up to date: 14 generated, 1 hand-written.", output.ToString());
+        Assert.Contains("are up to date: 15 generated, 1 hand-written.", output.ToString());
     }
 
     [TestMethod]
@@ -64,7 +64,7 @@ public sealed class SchemaDriftTests
         (int exit, string output, string error) = Check(directory.Path, SchemaSources.Default);
 
         Assert.AreEqual(Cli.Success, exit, error);
-        Assert.AreEqual("The schemas in " + directory.Path + " are up to date: 14 generated, 1 hand-written.\n", output);
+        Assert.AreEqual("The schemas in " + directory.Path + " are up to date: 15 generated, 1 hand-written.\n", output);
         Assert.AreEqual(string.Empty, error);
     }
 
