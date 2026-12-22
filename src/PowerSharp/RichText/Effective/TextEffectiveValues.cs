@@ -52,7 +52,7 @@ public sealed partial class Paragraph
         new("EffectiveParagraphProperties", static paragraph => ParagraphChains.Resolve(TextQuery.Of(paragraph, null), paragraph.GetEffectiveBullet()));
 
     private static readonly EffectiveGroup<Paragraph, EffectiveBullet> s_effectiveBullet =
-        new("EffectiveBullet", static paragraph => BulletResolver.Resolve(paragraph, TextQuery.Of(paragraph, null)));
+        new("EffectiveBullet", static paragraph => NumberingSequencer.Apply(paragraph, BulletResolver.Resolve(paragraph, TextQuery.Of(paragraph, null))));
 
     private static readonly EffectiveGroup<Paragraph, EffectiveRunProperties> s_effectiveEnd =
         new("EffectiveEndProperties", static paragraph => RunChains.Resolve(TextQuery.Of(paragraph, paragraph.EndProperties)));

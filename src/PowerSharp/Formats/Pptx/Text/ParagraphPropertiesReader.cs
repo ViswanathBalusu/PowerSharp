@@ -656,7 +656,8 @@ internal static class ParagraphPropertiesReader
                 return new Bullet.AutoNumber(scheme, startAt);
             }
 
-            TextReadSupport.ReportInvalidValue(_context, _reader, "type");
+            // Once per token and load (FR-TXT-070): without a part in the location, the token is the whole de-duplication key.
+            _context.Scope.Diagnostics.Report(DiagnosticDescriptors.UnknownEnumerationTokenKeptAsUnknown, null, default, token);
             return new Bullet.AutoNumber(AutoNumberScheme.Unknown, startAt, token);
         }
 

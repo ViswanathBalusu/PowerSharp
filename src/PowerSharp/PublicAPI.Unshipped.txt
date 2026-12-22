@@ -12648,3 +12648,30 @@ override PowerSharp.RichText.FieldContext.ToString() -> string!
 static PowerSharp.RichText.FieldContext.For(PowerSharp.SlideBase! page, System.TimeProvider? timeProvider = null) -> PowerSharp.RichText.FieldContext!
 static PowerSharp.RichText.FieldContext.operator !=(PowerSharp.RichText.FieldContext? left, PowerSharp.RichText.FieldContext? right) -> bool
 static PowerSharp.RichText.FieldContext.operator ==(PowerSharp.RichText.FieldContext? left, PowerSharp.RichText.FieldContext? right) -> bool
+PowerSharp.RichText.FieldTextMode
+PowerSharp.RichText.FieldTextMode.Cached = 0 -> PowerSharp.RichText.FieldTextMode
+PowerSharp.RichText.FieldTextMode.Evaluated = 1 -> PowerSharp.RichText.FieldTextMode
+PowerSharp.RichText.Paragraph.ApplyDefaultIndents() -> void
+PowerSharp.RichText.PlainTextOptions
+PowerSharp.RichText.PlainTextOptions.Equals(PowerSharp.RichText.PlainTextOptions? other) -> bool
+PowerSharp.RichText.PlainTextOptions.Fields.get -> PowerSharp.RichText.FieldTextMode
+PowerSharp.RichText.PlainTextOptions.Fields.init -> void
+PowerSharp.RichText.PlainTextOptions.IncludeBullets.get -> bool
+PowerSharp.RichText.PlainTextOptions.IncludeBullets.init -> void
+PowerSharp.RichText.PlainTextOptions.LineBreak.get -> string!
+PowerSharp.RichText.PlainTextOptions.LineBreak.init -> void
+PowerSharp.RichText.PlainTextOptions.Math.get -> PowerSharp.Equations.MathTextMode
+PowerSharp.RichText.PlainTextOptions.Math.init -> void
+PowerSharp.RichText.PlainTextOptions.ParagraphSeparator.get -> string!
+PowerSharp.RichText.PlainTextOptions.ParagraphSeparator.init -> void
+PowerSharp.RichText.PlainTextOptions.PlainTextOptions() -> void
+PowerSharp.RichText.TextBody.GetPlainText(PowerSharp.RichText.PlainTextOptions? options = null) -> string!
+override PowerSharp.RichText.PlainTextOptions.<Clone>$() -> PowerSharp.RichText.PlainTextOptions!
+override PowerSharp.RichText.PlainTextOptions.Equals(object? obj) -> bool
+override PowerSharp.RichText.PlainTextOptions.GetHashCode() -> int
+override PowerSharp.RichText.PlainTextOptions.ToString() -> string!
+override PowerSharp.RichText.PlainTextOptions.Validate() -> void
+override sealed PowerSharp.RichText.PlainTextOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.RichText.PlainTextOptions.Default.get -> PowerSharp.RichText.PlainTextOptions!
+static PowerSharp.RichText.PlainTextOptions.operator !=(PowerSharp.RichText.PlainTextOptions? left, PowerSharp.RichText.PlainTextOptions? right) -> bool
+static PowerSharp.RichText.PlainTextOptions.operator ==(PowerSharp.RichText.PlainTextOptions? left, PowerSharp.RichText.PlainTextOptions? right) -> bool

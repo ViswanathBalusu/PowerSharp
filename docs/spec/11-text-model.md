@@ -890,18 +890,16 @@ The master is the one the slide's layout uses; for layouts and masters it is the
 Numbering is computed per text body (never across shapes or table cells) over paragraphs in order. State per level *l* in 0–8: `counter[l]` (empty or an integer), `scheme[l]`, `start[l]`.
 
 1. For each paragraph *i* with effective level *l*, effective bullet *B* and visibility *V* (section 6.1.3):
-2. If *B* is `AutoNumber(S, A)`:
-   - If *V* is false: no number; counters unchanged.
-   - Else if `counter[l]` is set and `scheme[l] = S` and `start[l] = A`: `counter[l] += 1`.
-   - Else `counter[l] = A`, `scheme[l] = S`, `start[l] = A`.
-   - The paragraph's number is `counter[l]`; clear `counter[d]` for every *d* > *l*.
-3. Else, if *V* is true: clear `counter[d]` for every *d* ≥ *l*. Empty paragraphs without numbering do not break a sequence.
+2. If *B* is `AutoNumber(S, A)`, the paragraph *continues* when `counter[l]` is set, `scheme[l] = S` and `start[l] = A`.
+   - If *V* is false (an empty paragraph): no number; clear `counter[d]` for every *d* > *l*, and `counter[l]` too unless the paragraph continues.
+   - Else, if it continues, `counter[l] += 1`; otherwise `counter[l] = A`, `scheme[l] = S`, `start[l] = A`. The number is `counter[l]`; clear `counter[d]` for every *d* > *l*.
+3. Else clear `counter[d]` for every *d* ≥ *l*, whether the paragraph is empty or not.
 
-So a deeper-level paragraph never resets its parent level, a shallower paragraph restarts every deeper level, and changing the scheme or start value starts a new sequence. TR-TXT-006 checks the algorithm against PowerPoint reference renders; open question 3 covers empty numbered paragraphs.
+So a deeper-level paragraph never resets its parent level, a shallower paragraph restarts every deeper level, and changing the scheme or start value starts a new sequence. These rules follow PowerPoint (D-161) and are checked by TR-TXT-006.
 
 ### 6.3 Autonumber labels
 
-The label is the number in the scheme's counting system plus its punctuation. Punctuation forms: `ParenBoth` = `(x)`, `ParenR` = `x)`, `Period` = `x.`, `Plain` = `x`, `Minus` = `x-`; `Db` (double-byte) forms use full-width digits and U+FF0E for the period. Alphabetic systems use the repeated-letter form above their alphabet size (alphabet *a* of size *k*: value *n* gives letter `a[(n−1) mod k]` repeated `(n−1) div k + 1` times, so 27 is `aa`). Counting algorithms for the East Asian, Thai, Devanagari, Hebrew and Arabic systems follow W3C CSS Counter Styles Level 3 and "Ready-made Counter Styles" for the named style. Rows marked "verify" are confirmed against PowerPoint reference renders in T11.06.04.
+The label is the number in the scheme's counting system plus its punctuation. Punctuation forms: `ParenBoth` = `(x)`, `ParenR` = `x)`, `Period` = `x.`, `Plain` = `x`, `Minus` = `x-`; `Db` (double-byte) forms use full-width digits and U+FF0E for the period. Alphabetic systems use the repeated-letter form above their alphabet size (alphabet *a* of size *k*: value *n* gives letter `a[(n−1) mod k]` repeated `(n−1) div k + 1` times, so 27 is `aa`). The number of an alphabetic system is first reduced to `((n−1) mod P)+1`, where the period *P* is 780 for Latin, Thai and Devanagari letters, 392 for Arabic and Hebrew letters, and 32767 otherwise; "1–32767" in the rows means after that reduction. The rows follow PowerPoint (D-161).
 
 | `ST_TextAutonumberScheme` | Counting system | 1, 2, 3 | Range, then fallback |
 |---|---|---|---|
@@ -910,21 +908,21 @@ The label is the number in the scheme's counting system plus its punctuation. Pu
 | `arabicParenBoth`, `arabicParenR`, `arabicPeriod`, `arabicPlain` | Decimal | (1) 2) 3. 4 | 1–32767 |
 | `romanLcParenBoth`, `romanLcParenR`, `romanLcPeriod` | Lower-case Roman, subtractive; values ≥ 4000 prefix one `m` per thousand | (i) ii) iii. | 1–32767 |
 | `romanUcParenBoth`, `romanUcParenR`, `romanUcPeriod` | Upper-case Roman, as above | (I) II) III. | 1–32767 |
-| `circleNumDbPlain` | Circled digits U+2460–U+2473, then U+3251–U+325F, then U+32B1–U+32BF (verify) | ① ② ③ | 1–50, then decimal |
-| `circleNumWdBlackPlain` | Negative circled digits U+2776–U+277F, then U+24EB–U+24F4 (verify) | ❶ ❷ ❸ | 1–20, then decimal |
-| `circleNumWdWhitePlain` | Circled sans-serif digits U+2780–U+2789 (verify) | ➀ ➁ ➂ | 1–10, then decimal |
+| `circleNumDbPlain` | Circled digits U+2460–U+2473 | ① ② ③ | 1–20, then decimal |
+| `circleNumWdBlackPlain` | Negative circled digits U+2776–U+277F (drawn by PowerPoint in Wingdings) | ❶ ❷ ❸ | repeats every 10 |
+| `circleNumWdWhitePlain` | Circled sans-serif digits U+2780–U+2789 (drawn by PowerPoint in Wingdings) | ➀ ➁ ➂ | repeats every 10 |
 | `arabicDbPeriod`, `arabicDbPlain` | Full-width decimal U+FF10–U+FF19 | １． ２ | 1–32767 |
-| `ea1ChsPeriod`, `ea1ChsPlain` | CSS `simp-chinese-informal` (verify suffix) | 一． 二 | 1–32767 |
-| `ea1ChtPeriod`, `ea1ChtPlain` | CSS `trad-chinese-informal` (verify suffix) | 一． 二 | 1–32767 |
-| `ea1JpnChsDbPeriod` | CSS `japanese-informal` with U+FF0E (verify) | 一． | 1–32767 |
-| `ea1JpnKorPeriod`, `ea1JpnKorPlain` | CSS `japanese-informal` (verify) | 一． 二 | 1–32767 |
-| `arabic1Minus` | Arabic letters in hijāʾī order, repeated letters (verify) | أ- ب- ت- | 1–32767 |
-| `arabic2Minus` | Arabic letters in abjad order, repeated letters (verify) | أ- ب- ج- | 1–32767 |
-| `hebrew2Minus` | Hebrew letters א–ת, repeated letters (verify) | א- ב- ג- | 1–32767 |
+| `ea1ChsPeriod`, `ea1ChsPlain` | CSS `simp-chinese-informal` to 99, then digit by digit with U+25CB as zero; the period is U+002E | 一. 二 | 1–32767 |
+| `ea1ChtPeriod`, `ea1ChtPlain` | CSS `trad-chinese-informal` to 19, then digit by digit with U+25CB as zero; the period is U+002E | 一. 二 | 1–32767 |
+| `ea1JpnChsDbPeriod` | 1–9, then digit by digit with U+25CB as zero; the period is U+FF0E | 一． | 1–32767 |
+| `ea1JpnKorPeriod`, `ea1JpnKorPlain` | 1–9, then digit by digit with U+25CB as zero; the period is U+002E | 一. 二 | 1–32767 |
+| `arabic1Minus` | 28 Arabic letters in hijāʾī order from U+0623, repeated letters | أ- ب- ت- | *P* = 392 |
+| `arabic2Minus` | Arabic letters in abjad order, ending ض غ ظ, repeated letters | أ- ب- ج- | *P* = 392 |
+| `hebrew2Minus` | Hebrew letters א–ת; above 22, one ת per full 22 and then the letter for the rest (23 is תא) | א- ב- ג- | *P* = 392 |
 | `thaiAlphaParenBoth`, `thaiAlphaParenR`, `thaiAlphaPeriod` | Ready-made `thai-alphabetic` letters, repeated letters | (ก) ข) ค. | 1–32767 |
 | `thaiNumParenBoth`, `thaiNumParenR`, `thaiNumPeriod` | Thai digits U+0E50–U+0E59 | (๑) ๒) ๓. | 1–32767 |
-| `hindiAlphaPeriod` | Devanagari consonants (Ready-made `hindi`), repeated letters (verify) | क. ख. ग. | 1–32767 |
-| `hindiAlpha1Period` | Devanagari vowels अ आ इ ई उ ऊ ऋ ए ऐ ओ औ, repeated letters (verify) | अ. आ. इ. | 1–32767 |
+| `hindiAlphaPeriod` | 16 Devanagari vowels U+0905–U+0914, repeated letters | अ. आ. इ. | *P* = 780 |
+| `hindiAlpha1Period` | 34 Devanagari consonants U+0915–U+0939 without U+0929, U+0931 and U+0934, repeated letters | क. ख. ग. | *P* = 780 |
 | `hindiNumPeriod`, `hindiNumParenR` | Devanagari digits U+0966–U+096F | १. २) | 1–32767 |
 
 The label is a logical string; right-to-left schemes are reordered by the bidi algorithm at layout ([12]).
@@ -1358,16 +1356,16 @@ Operation error codes:
 
 1. Namespace for the text model: `PowerSharp.RichText` is proposed because `PowerSharp.Text` belongs to the `PowerSharp.Text` assembly. Decides: E01 API review with D-006.
 2. Answered by T11.03.05 in PowerPoint 2019: it applies `a:pPr/a:defRPr` and ignores `a:defPPr` (register rows 4 and 5, D-160).
-3. Do empty numbered paragraphs consume a number? Proposed default: no (section 6.2). Decides: E11 (T11.06.03) with reference renders.
+3. Closed by T11.06.03: an empty numbered paragraph takes no number, but ends the deeper sequences, and that of its own level if its scheme or start differs (section 6.2). Tracked as D-161.
 4. Non-Gregorian calendars and native digits in date fields (`th-TH`, `ar-SA`, `fa-IR`, `he-IL`). Proposed default: Gregorian with ASCII digits until reference files show otherwise. Decides: E11.
 5. Answered by T11.03.05 in PowerPoint 2019: linked text always has a single underline (register row 3).
 6. Default of `TextOptions.FieldCache`: `SlideNumbers` keeps output deterministic; `All` keeps caches fresh for other readers. Proposed default: `SlideNumbers`. Decides: owner (new decision for `docs/decisions.md`). Tracked as D-030.
 7. Should the Markdown subset map headings to larger sizes instead of literal text? Proposed default: literal text with PS1112. Decides: API review.
 8. Agent text for math switches from U+FFFC to `$…$` when E19 lands, shifting offsets in paragraphs with math. Proposed default: accept it as a documented DeckView schema version change. Decides: E38.
-9. Labels marked "verify" in section 6.3 (East Asian, Arabic, Hebrew, Devanagari, circled-number ranges). Decides: E11 (T11.06.04) with PowerPoint reference renders.
+9. Closed by T11.06.04: section 6.3 records what PowerPoint does. Tracked as D-161.
 10. Should the shape-style level get its own `SourceLevel` member (`ShapeStyle`) instead of `Theme` with a detail? Proposed default: yes. Decides: E01.
 11. Box over which gradient text fills are mapped (RR-TXT-012). Proposed default: the laid-out text bounds of the whole body. Decides: E12/E24 with reference renders.
-12. Body and paragraph readers, found by T11.02.01 and T11.02.03. Warp guides and picture bullets are resolved by T11.29.01: TextBodyProperties.Warp holds the preset with its guides, and a:buBlip maps to Bullet.Picture when the caller gives an image host; without one it is kept raw. Unknown content on autofit and warp elements is dropped, having no node. Bullet.AutoNumber.StartAt cannot tell absent from 1, so writers treat 1 as undeclared. Unknown enum tokens are reported with PS1103, which SR-TXT-167 does not name. Empty bullet colour, spacing, buChar without char and buAutoNum without type declare nothing with PS1103.
+12. Body and paragraph readers, found by T11.02.01 and T11.02.03. Warp guides and picture bullets are resolved by T11.29.01: TextBodyProperties.Warp holds the preset with its guides, and a:buBlip maps to Bullet.Picture when the caller gives an image host; without one it is kept raw. Unknown content on autofit and warp elements is dropped, having no node. Bullet.AutoNumber.StartAt cannot tell absent from 1, so writers treat 1 as undeclared. An unknown autonumber token is reported with PS1109 (FR-TXT-070); other unknown enum tokens in these readers are reported with PS1103, which SR-TXT-167 does not name. Empty bullet colour, spacing, buChar without char and buAutoNum without type declare nothing with PS1103.
 13. Run properties reader, found by T11.02.05. RunProperties has no slot for the hyperlink extensions HyperlinkMapper returns raw, so the reader returns them for the run reader (T11.02.07) to keep; through the a:defRPr delegate they are dropped. Lines, fills, effects and underline line and fill are preserved raw until T11.28.01. TextReadSupport.TryReadClampedInteger reads through the int range, so smtId above 2^31 would clamp wrongly; the run reader reads smtId itself. A clamped spc given as a universal measure reports PS0411 from the value reader rather than PS1103. An empty or unparsable rtl val declares nothing.
 14. Body and paragraph writers, found by T11.02.02 and T11.02.04. SR-TXT-162 asks for the original lexical value of an out-of-range input to be written back; resolved by T11.02.08, whose readers keep the original token while the value stays clamped. S11.02's Transitional and Strict schema validation is untested for want of a schema harness. A newly set bullet replaces a kept a:buBlip since T11.29.01. The readers discard the extension list layout, so nothing supplies it to the writers yet. a:prstTxWarp always gets an a:avLst.
 15. Text bodies, found by T11.02.07. a14 is understood only for chapters 10 and 14 from M2, so a14:m also reports PS0653 and PS2110 although SR-TXT-130 maps it; chapter 11 should own it. Field ids read are not reserved with the presentation's generator, and a repaired field outside a presentation is written with the empty GUID. Unbraced GUIDs count as malformed under SR-TXT-127. Unknown a:p children before pPr or after endParaRPr move between them. mc:AlternateContent inside a:p is no longer written twice (T11.02.08), but a block directly inside a:txBody, a:r, a:fld or a:br still is. MathItems built in code are not written until chapter 19's OMML writer. No shape yet owns a text body, so the shape tree does not call these yet.

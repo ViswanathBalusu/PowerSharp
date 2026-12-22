@@ -425,7 +425,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.01 — Numbering sequence
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.03.04
 - Spec: FR-TXT-067
@@ -435,7 +435,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.02 — Decimal, Latin alphabetic and Roman labels
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-TXT-068
@@ -445,7 +445,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.03 — Sequence verification against PowerPoint
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T11.06.01
 - Spec: TR-TXT-006
@@ -455,7 +455,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.04 — Label verification for marked schemes
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T11.06.05, T11.06.06
 - Spec: TR-TXT-005
@@ -465,7 +465,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.05 — Circled, full-width and East Asian labels
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T11.06.02
 - Spec: FR-TXT-068, FR-TXT-069
@@ -475,7 +475,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.06 — Arabic, Hebrew, Thai and Devanagari labels
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T11.06.02
 - Spec: FR-TXT-068, FR-TXT-069
@@ -485,7 +485,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.07 — Unknown schemes and default indents
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.06.02
 - Spec: FR-TXT-070, FR-TXT-071
@@ -1020,7 +1020,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.16.02 — Plain text
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.16.01, T11.06.02
 - Spec: FR-TXT-321, FR-TXT-322

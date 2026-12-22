@@ -28,10 +28,16 @@ public sealed record EffectiveBullet
     /// <summary>Gets the number that the automatic numbering starts at; 1 for other bullets.</summary>
     public int StartAt { get; internal init; }
 
-    /// <summary>Gets the number of the paragraph in its sequence. Always <see langword="null"/> until the automatic numbering of S11.06.</summary>
+    /// <summary>
+    /// Gets the number of the paragraph in its sequence (spec 11 section 6.2), or <see langword="null"/> when the paragraph shows
+    /// no automatic number.
+    /// </summary>
     public int? Number { get; internal init; }
 
-    /// <summary>Gets the text of the automatic number. Always <see langword="null"/> until the automatic numbering of S11.06.</summary>
+    /// <summary>
+    /// Gets the text of the automatic number with its punctuation (spec 11 section 6.3), a logical string, or
+    /// <see langword="null"/> when <see cref="Number"/> is.
+    /// </summary>
     public string? Label { get; internal init; }
 
     /// <summary>Gets the image, or <see langword="null"/> when the bullet is not a picture.</summary>
