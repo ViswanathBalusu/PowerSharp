@@ -93,7 +93,7 @@ internal static class MathPreservation
     /// Reads the unknown element that the reader is on, counting it as a node, with PS1901 (SR-MTH-011), and leaves the reader on its end.
     /// </summary>
     /// <param name="state">The state of the read.</param>
-    /// <returns>The payload at <c>BeforeChild(0)</c>, or <see langword="null"/> when <c>Math.MaxNodesPerItem</c> was reached (then <see cref="MathReadState.Exceeded"/> is set).</returns>
+    /// <returns>The payload at <c>BeforeChild(0)</c>, or <see langword="null"/> when <c>MathMaxNodesPerItem</c> was reached (then <see cref="MathReadState.Exceeded"/> is set).</returns>
     internal static PreservedPayload? ReadUnknownChild(MathReadState state)
     {
         ArgumentNullException.ThrowIfNull(state);

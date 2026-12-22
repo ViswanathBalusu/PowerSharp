@@ -92,7 +92,7 @@ public sealed class MathDefaultsTests
 
         InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(() => innermost.Base.Add(new MathFraction()));
 
-        StringAssert.Contains(exception.Message, "Math.MaxNestingDepth");
+        StringAssert.Contains(exception.Message, "MathMaxNestingDepth");
         StringAssert.Contains(exception.Message, "64");
         Assert.IsEmpty(innermost.Base.Nodes, "A refused insertion changes nothing.");
     }
@@ -175,7 +175,7 @@ public sealed class MathDefaultsTests
         var wrapper = new MathSuperscript();
         InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(() => wrapper.Base.Add(full));
 
-        StringAssert.Contains(exception.Message, "Math.MaxNestingDepth");
+        StringAssert.Contains(exception.Message, "MathMaxNestingDepth");
         Assert.IsNull(full.Parent, "A refused subtree stays detached and can be inserted elsewhere.");
         var zone = new MathZone();
         zone.Add(full);

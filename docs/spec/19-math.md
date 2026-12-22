@@ -62,7 +62,7 @@ The newest published edition is normative ([ADR-0008](adr/0008-latest-standards-
 1. Each structure has exactly its defined arguments; arguments are never null and may be empty.
 2. Matrices are rectangular: every row has the matrix's column count, and column properties (`m:mcs`) cover exactly that count.
 3. Math run text contains no paragraph or line-break characters and only XML 1.0 characters (the [11] rules).
-4. Nesting depth never exceeds `Math.MaxNestingDepth` (section 8.2).
+4. Nesting depth never exceeds `MathMaxNestingDepth`, and an equation never has more nodes than `MathMaxNodesPerItem` (section 8.2).
 5. Every node has one parent (01 §6.1); builder results are detached until inserted, and inserting a node twice throws.
 6. Declared values are nullable and inherit the OMML defaults of section 6.1; effective values never are.
 
@@ -288,7 +288,7 @@ public sealed record MathLayoutContext(float FontSizePt, MathStyleLevel Style, I
 | FR-MTH-005 | `MathArgument.ArgumentSize` MUST accept −2 to 2 and null; other values MUST throw `ArgumentOutOfRangeException`. | P0 | M4 | U |
 | FR-MTH-006 | Every structure MUST expose its control properties (`m:ctrlPr`) as DrawingML `RunProperties`, created on demand. | P0 | M4 | U |
 | FR-MTH-007 | Matrices MUST stay rectangular: every row MUST have `ColumnCount` cells, and column properties MUST be kept consistent with the column count by every mutation. | P0 | M4 | U |
-| FR-MTH-008 | Insertion that would exceed `Math.MaxNestingDepth` MUST throw `InvalidOperationException` naming the limit. | P0 | M4 | U |
+| FR-MTH-008 | Insertion that would exceed `MathMaxNestingDepth` or `MathMaxNodesPerItem` MUST throw `InvalidOperationException` naming the limit. | P0 | M4 | U |
 | FR-MTH-009 | Math nodes MUST follow single ownership; `Clone()` MUST deep-copy declared values, control properties and preserved content. | P0 | M4 | U |
 | FR-MTH-010 | Every mutation of math content MUST increment `Presentation.Version` once per call and mark the containing text body layout-dirty ([11] FR-TXT-014). | P0 | M4 | U |
 | FR-MTH-011 | A math item's agent text MUST be `$` + canonical LaTeX + `$` for inline math and `$$` + LaTeX + `$$` for display math ([11] §6.5). | P0 | M4 | U |
@@ -438,8 +438,8 @@ Namespaces: `m` = `http://schemas.openxmlformats.org/officeDocument/2006/math` (
 | SR-MTH-003 | `m:oMath` MUST map to `MathZone`, its children to nodes in document order. | P0 | M4 | R |
 | SR-MTH-004 | A shape-level `mc:AlternateContent` whose `mc:Choice Requires="a14"` holds a shape (`p:sp`, or `p:graphicFrame` for tables) with math MUST be read from the Choice, and its `mc:Fallback` MUST be preserved with its relationships, tied to the shape. | P0 | M4 | R |
 | SR-MTH-005 | Writers MUST wrap every shape or graphic frame that contains a math item in `mc:AlternateContent` with `mc:Choice Requires="a14"` (declaring `xmlns:a14`) and the fallback chosen by FR-MTH-213; a shape read without the wrapper MUST be written with it (a documented normalization). | P0 | M4 | R, C |
-| SR-MTH-006 | A `Picture` fallback MUST repeat the shape's non-visual and shape properties with `a:blipFill` (`a:blip r:embed` to the PNG, `a:stretch/a:fillRect`) and a text body of one paragraph holding a single space run with `a:noFill`, as PowerPoint writes it. | P1 | M4 | R |
-| SR-MTH-007 | A `LinearText` fallback MUST repeat the shape with its own fill and a text body in which each math item is replaced by its UnicodeMath text formatted with the math runs' properties. | P1 | M4 | R |
+| SR-MTH-006 | A `Picture` fallback MUST repeat the shape's non-visual and shape properties with `a:blipFill` (`a:blip r:embed` to the PNG, `a:stretch/a:fillRect`) and a text body of one paragraph holding a single space run with `a:noFill`, as PowerPoint writes it: with every lock of `a:spLocks` set except `noGrp` and `noSelect`, and without `p:style` and `useBgFill`. | P1 | M4 | R |
+| SR-MTH-007 | A `LinearText` fallback MUST repeat the shape with its own fill and a text body in which each math item is replaced by its UnicodeMath text formatted with the properties of its first math run that has any. Tables, and shapes of notes pages, always get this fallback instead of a picture; PowerPoint does the same for notes. | P1 | M4 | R |
 | SR-MTH-008 | When the math of a shape is unchanged since load, its preserved fallback MUST be written back verbatim with relationship IDs remapped (01 §6.4). | P0 | M4 | R |
 | SR-MTH-009 | `ST_OnOff` values `on`, `off`, `true`, `false`, `1` and `0` MUST be read, an element without `m:val` MUST read as on, and writers MUST write `1` or `0`. | P0 | M4 | R |
 | SR-MTH-010 | Writers MUST emit each structure as its property element first and its arguments in schema order, writing only declared properties. | P0 | M4 | C |
@@ -466,7 +466,7 @@ Namespaces: `m` = `http://schemas.openxmlformats.org/officeDocument/2006/math` (
 | SR-MTH-034 | `m:rad` (`m:radPr`: `m:degHide`, `m:ctrlPr`; `m:deg`, `m:e`) MUST map to `MathRadical`; default off. | P0 | M4 | R |
 | SR-MTH-035 | `m:sPre` (`m:sPrePr`: `m:ctrlPr`; `m:sub`, `m:sup`, `m:e`) MUST map to `MathPreSubSuperscript`. | P0 | M4 | R |
 | SR-MTH-036 | `m:sSub` (`m:e`, `m:sub`), `m:sSup` (`m:e`, `m:sup`) and `m:sSubSup` (`m:sSubSupPr`: `m:alnScr`, `m:ctrlPr`; `m:e`, `m:sub`, `m:sup`) MUST map to `MathSubscript`, `MathSuperscript` and `MathSubSuperscript`; `m:alnScr` default off. | P0 | M4 | R |
-| SR-MTH-037 | Argument elements `m:e`, `m:num`, `m:den`, `m:fName`, `m:lim`, `m:sub`, `m:sup` and `m:deg` (`m:argPr/m:argSz` −2 to 2, content, trailing `m:ctrlPr`) MUST map to `MathArgument` with its size and control properties. | P0 | M4 | R |
+| SR-MTH-037 | Argument elements `m:e`, `m:num`, `m:den`, `m:fName`, `m:lim`, `m:sub`, `m:sup` and `m:deg` (`m:argPr/m:argSz` −2 to 2, content, trailing `m:ctrlPr`) MUST map to `MathArgument` with its size and control properties. Writers MUST leave out `m:argSz` when the argument has no node or only runs without text, because PowerPoint 16.0 (build 20625) does not open a file that has it there. | P0 | M4 | R |
 | SR-MTH-038 | A structure missing a required argument element MUST be repaired with an empty argument and PS1907. | P1 | M4 | U |
 
 ### 5.3 Runs and values
@@ -779,17 +779,19 @@ The rows come from the [MS-OI29500] entries of §22.1, which mostly describe Wor
 
 | Limit | Default |
 |---|---|
-| `Math.MaxNestingDepth` | 64 |
-| `Math.MaxNodesPerItem` | 100,000 |
-| `Math.MaxMatrixCells` | 10,000 |
-| `Math.MaxLatexLength` | 65,536 characters |
-| `Math.MaxMathMLLength` | 1 MiB |
-| `Math.MaxAssemblyRepetitions` | 1,000 extender repetitions |
+| `MathMaxNestingDepth` | 64 |
+| `MathMaxNodesPerItem` | 100,000 |
+| `MathMaxMatrixCells` | 10,000 |
+| `MathMaxLatexLength` | 65,536 characters |
+| `MathMaxMathMLLength` | 1,048,576 characters |
+| `MathMaxAssemblyRepetitions` | 1,000 extender repetitions |
+
+The limits are in the catalog of chapter 05. A model holds at most these values, whoever builds it; a reader applies the limits of its operation where they are lower. `LatexReadOptions` and `MathMLReadOptions` set the lengths per call.
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-MTH-230 | Readers MUST enforce the limits of section 8.2; content that exceeds them MUST be preserved as `PreservedInline` with PS1904 without failing the presentation. | P0 | M4 | U, F |
-| FR-MTH-231 | The LaTeX parser MUST run in time linear in the input with recursion bounded by `Math.MaxNestingDepth`, and MUST reject macro definitions (`\def`, `\newcommand`, `\renewcommand`, `\let`) with PSA1902. | P0 | M4 | U, F |
+| FR-MTH-231 | The LaTeX parser MUST run in time linear in the input with recursion bounded by `MathMaxNestingDepth`, and MUST reject macro definitions (`\def`, `\newcommand`, `\renewcommand`, `\let`) with PSA1902. | P0 | M4 | U, F |
 | FR-MTH-232 | MathML import MUST prohibit DTDs and external entities and resolve named entities only from the built-in W3C table. | P0 | M6 | U |
 | FR-MTH-233 | The OMML reader, LaTeX parser and MathML importer MUST survive the fuzzing campaign of TR-MTH-009. | P0 | M4 | F |
 
@@ -924,7 +926,7 @@ Operation error codes:
 | PSA1903 | Invalid MathML | Parser message and position |
 | PSA1904 | OMML does not validate | The first schema error |
 | PSA1905 | Target is not a math item | The refs of math items in the target paragraph |
-| PSA1906 | Equation exceeds `Math.MaxNestingDepth` or `Math.MaxNodesPerItem` | The limit |
+| PSA1906 | Equation exceeds `MathMaxNestingDepth` or `MathMaxNodesPerItem` | The limit |
 | PSA1907 | The target cannot contain math (for example chart or SmartArt text) | Text bodies that can |
 
 ### 12.4 Lint rules
@@ -959,7 +961,7 @@ Operation error codes:
 7. Line breaking of long display equations (FR-MTH-190) in 1.0. Proposed default: P2, after 1.0 unless PowerPoint is shown to wrap. Decides: owner. Tracked as D-047.
 8. LaTeX macro definitions stay unsupported for safety and determinism. Decides: API review.
 9. Fallback picture resolution (192 DPI) and bounds (shape bounds). Decides: E19 with PowerPoint files.
-10. Math containers, found by T19.02.01. TextBodyReader still stores math as XML only; wiring the reader needs ReadState to expose its host. While a14 is not understood, PowerPoint's AlternateContent blocks requiring a14 select the fallback, so real equations never reach the reader; making a14 understood belongs with SR-MTH-004 or the chapter 06 milestone switch. Other content under SR-MTH-001 is read as anything but exactly one math child, an empty a14:m included. SR-MTH-009 does not say what an invalid ST_OnOff means; it reads as on with PS1907. A MathItem holds read content and its XML, so editing the content in place is not saved until the S19.03 writer exists. The namespace is PowerSharp.Formats.Pptx.Omml, since one ending in Math would hide System.Math. Math.MaxNodesPerItem is not in the chapter 05 limits catalog.
+10. Math containers, found by T19.02.01. Since T19.04.01 TextBodyReader reads math into the model, and a14 and the math namespaces are understood, so PowerPoint's AlternateContent blocks requiring a14 select the choice. Other content under SR-MTH-001 is read as anything but exactly one math child, an empty a14:m included. SR-MTH-009 does not say what an invalid ST_OnOff means; it reads as on with PS1907. A MathItem holds read content and its XML; an edit of the content drops the XML, and the S19.03 writer then writes the model. The namespace is PowerSharp.Formats.Pptx.Omml, since one ending in Math would hide System.Math.
 11. Math structures, found by T19.02.02 to T19.02.04. Runs no longer count as nesting levels, structures still do. The spec is silent on a missing m:val for a required character (left unset with PS1907) and on line breaks inside m:t (spaces with PS1907). Repeated property elements keep the first with PS1907, unknown children are kept with PS1901, unknown tokens stay raw, and rSp, cSp and cGp are clamped to the int range. PS1907 is reported once per element name, so duplicate m:rPr, a:rPr and w:rPr give one report.
 12. Math runs, found by T19.02.04. SR-MTH-053 keeps Word run content other than w:t, so w:t is read as run text. The model has no position inside joined text, so Word content before the first text goes before child 2 and the rest after it, and a run's w:rPr is kept before child 1, which the S19.03 writer must follow. Unknown children of property elements and runs, and the original tokens of clamped alnAt and argSz, are kept by T19.02.05 (question 13).
 13. Math preservation, found by T19.02.05. Unknown attributes of property elements and of their val children are reported with PS1901 but not kept, since those elements have no node; a decision is needed. Unknown children of property elements other than rPr keep their order but not their place among the known ones. Content that mc:Ignorable marks is dropped before the math reader sees it. An element between two matrix rows and one at the start of the next row share an anchor. Assigning an equal break over a clamped alnAt keeps the token.

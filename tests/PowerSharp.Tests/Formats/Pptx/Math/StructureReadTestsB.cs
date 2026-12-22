@@ -201,7 +201,7 @@ public sealed class StructureReadTestsB
     [Requirement("FR-MTH-230")]
     public void Matrix_BeyondTheCellLimit_IsKeptAsPreservedInlineWithPS1904()
     {
-        // 101 rows of 100 columns is 10,100 cells, more than Math.MaxMatrixCells (10,000).
+        // 101 rows of 100 columns is 10,100 cells, more than MathMaxMatrixCells (10,000).
         var content = new StringBuilder("<m:oMath><m:m>");
         string row = "<m:mr>" + string.Concat(Enumerable.Repeat("<m:e/>", 100)) + "</m:mr>";
         for (int i = 0; i < 101; i++)
@@ -441,7 +441,7 @@ public sealed class StructureReadTestsB
     [Requirement("FR-MTH-008")]
     public void StructuresBeyondTheNestingLimit_AreKeptAsPreservedInlineWithPS1904()
     {
-        // 65 nested radicals: one level more than Math.MaxNestingDepth (64).
+        // 65 nested radicals: one level more than MathMaxNestingDepth (64).
         string xml = string.Concat(Enumerable.Repeat("<m:rad><m:deg/><m:e>", 65)) + Run("x") + string.Concat(Enumerable.Repeat("</m:e></m:rad>", 65));
 
         InlineItem item = Read("<m:oMath>" + xml + "</m:oMath>", out RecordingDiagnosticsSink sink);

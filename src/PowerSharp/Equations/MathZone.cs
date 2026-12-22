@@ -103,6 +103,7 @@ public sealed partial class MathZone : MathContent
     {
         var copy = new MathZone();
         copy._nodes.AppendClonesOf(_nodes);
+        copy.NodeBound = MathNodeCount.Of(copy);
         MathCloning.CopyPreserved(this, copy);
         return copy;
     }

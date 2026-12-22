@@ -14,7 +14,7 @@ public sealed partial class MathMatrix
     /// </summary>
     /// <param name="index">The position of the new row, from 0 to <see cref="RowCount"/> inclusive.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than <see cref="RowCount"/>.</exception>
-    /// <exception cref="InvalidOperationException">The matrix would have more than 10,000 cells (<c>Math.MaxMatrixCells</c>); nothing changes.</exception>
+    /// <exception cref="InvalidOperationException">The matrix would have more than 10,000 cells (<c>MathMaxMatrixCells</c>); nothing changes.</exception>
     public void InsertRow(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -64,7 +64,7 @@ public sealed partial class MathMatrix
     /// </summary>
     /// <param name="index">The position of the new column, from 0 to <see cref="ColumnCount"/> inclusive.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than <see cref="ColumnCount"/>.</exception>
-    /// <exception cref="InvalidOperationException">The matrix would have more than 10,000 cells (<c>Math.MaxMatrixCells</c>); nothing changes.</exception>
+    /// <exception cref="InvalidOperationException">The matrix would have more than 10,000 cells (<c>MathMaxMatrixCells</c>); nothing changes.</exception>
     public void InsertColumn(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
@@ -115,7 +115,7 @@ public sealed partial class MathMatrix
         if ((long)rows * columns > MaximumCells)
         {
             throw new InvalidOperationException(
-                "A matrix has at most " + MaximumCells + " cells (Math.MaxMatrixCells); " + rows + " rows of " + columns + " columns is more.");
+                "A matrix has at most " + MaximumCells + " cells (MathMaxMatrixCells); " + rows + " rows of " + columns + " columns is more.");
         }
     }
 }

@@ -14,7 +14,7 @@ namespace PowerSharp.Equations;
 /// <remarks>
 /// <para>
 /// Every node knows its place in the input: <see cref="Start"/> is the zero-based UTF-16 offset of its first character and <see cref="Length"/>
-/// covers it through its last character. A tree is at most <c>Math.MaxNestingDepth</c> groups deep, so the walks over it may recurse.
+/// covers it through its last character. A tree is at most <c>MathMaxNestingDepth</c> groups deep, so the walks over it may recurse.
 /// </para>
 /// <para>
 /// <see cref="ToString"/> gives a compact canonical form for tests, fuzzing and diagnostics: a braced or implicit group is <c>{…}</c>, an optional

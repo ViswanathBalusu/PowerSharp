@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-78 limits.
+84 limits.
 
 ## Summary
 
@@ -92,6 +92,12 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxRasterLayerDepth](#maxrasterlayerdepth) | levels | 32 | 64 | 128 | Clamp | [25](../spec/25-raster-backend.md) |
 | [MaxRasterLayerPixels](#maxrasterlayerpixels) | pixels per render | 256 Mi | 1 Gi | 4 Gi | Clamp | [25](../spec/25-raster-backend.md) |
 | [MaxEffectRadiusPoints](#maxeffectradiuspoints) | points | 250 | 500 | 1,000 | Clamp | [25](../spec/25-raster-backend.md) |
+| [MathMaxNestingDepth](#mathmaxnestingdepth) | levels | 32 | 64 | 64 | Fail | [19](../spec/19-math.md) |
+| [MathMaxNodesPerItem](#mathmaxnodesperitem) | nodes per equation | 20,000 | 100,000 | 100,000 | Fail | [19](../spec/19-math.md) |
+| [MathMaxMatrixCells](#mathmaxmatrixcells) | cells per matrix | 2,500 | 10,000 | 10,000 | Fail | [19](../spec/19-math.md) |
+| [MathMaxLatexLength](#mathmaxlatexlength) | characters | 65,536 | 65,536 | 65,536 | Fail | [19](../spec/19-math.md) |
+| [MathMaxMathMLLength](#mathmaxmathmllength) | characters | 1,048,576 | 1,048,576 | 1,048,576 | Fail | [19](../spec/19-math.md) |
+| [MathMaxAssemblyRepetitions](#mathmaxassemblyrepetitions) | repetitions | 1,000 | 1,000 | 1,000 | Fail | [19](../spec/19-math.md) |
 
 ## Limits
 
@@ -1030,3 +1036,75 @@ The largest blur, glow or shadow radius in points; a larger radius is clamped to
 - Actions: Clamp
 - Defined by: [25](../spec/25-raster-backend.md)
 - Enforced in: [25](../spec/25-raster-backend.md)
+
+<a id="mathmaxnestingdepth"></a>
+
+### MathMaxNestingDepth
+
+The deepest nesting of structures in one equation.
+
+- Unit: levels
+- Preset values: Untrusted 32, Server (default) 64, TrustedDesktop 64
+- Actions: Fail
+- Defined by: [19](../spec/19-math.md)
+- Enforced in: [19](../spec/19-math.md)
+
+<a id="mathmaxnodesperitem"></a>
+
+### MathMaxNodesPerItem
+
+The most runs, structures and preserved nodes of one equation.
+
+- Unit: nodes per equation
+- Preset values: Untrusted 20,000, Server (default) 100,000, TrustedDesktop 100,000
+- Actions: Fail
+- Defined by: [19](../spec/19-math.md)
+- Enforced in: [19](../spec/19-math.md)
+
+<a id="mathmaxmatrixcells"></a>
+
+### MathMaxMatrixCells
+
+The most cells of one matrix in an equation.
+
+- Unit: cells per matrix
+- Preset values: Untrusted 2,500, Server (default) 10,000, TrustedDesktop 10,000
+- Actions: Fail
+- Defined by: [19](../spec/19-math.md)
+- Enforced in: [19](../spec/19-math.md)
+
+<a id="mathmaxlatexlength"></a>
+
+### MathMaxLatexLength
+
+The longest LaTeX formula that is converted to an equation.
+
+- Unit: characters
+- Preset values: Untrusted 65,536, Server (default) 65,536, TrustedDesktop 65,536
+- Actions: Fail
+- Defined by: [19](../spec/19-math.md)
+- Enforced in: [19](../spec/19-math.md)
+
+<a id="mathmaxmathmllength"></a>
+
+### MathMaxMathMLLength
+
+The longest MathML document that is converted to an equation.
+
+- Unit: characters
+- Preset values: Untrusted 1,048,576, Server (default) 1,048,576, TrustedDesktop 1,048,576
+- Actions: Fail
+- Defined by: [19](../spec/19-math.md)
+- Enforced in: [19](../spec/19-math.md)
+
+<a id="mathmaxassemblyrepetitions"></a>
+
+### MathMaxAssemblyRepetitions
+
+The most repetitions of the extender parts of one stretched math glyph.
+
+- Unit: repetitions
+- Preset values: Untrusted 1,000, Server (default) 1,000, TrustedDesktop 1,000
+- Actions: Fail
+- Defined by: [19](../spec/19-math.md)
+- Enforced in: [19](../spec/19-math.md)

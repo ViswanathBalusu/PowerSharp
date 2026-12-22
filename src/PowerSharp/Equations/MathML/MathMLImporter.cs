@@ -43,10 +43,10 @@ internal sealed class MathMLImporter
         {
             content = importer.Root(math);
         }
-        catch (InvalidOperationException error) when (error.Message.Contains("Math.MaxNestingDepth", StringComparison.Ordinal))
+        catch (InvalidOperationException error) when (error.Message.Contains("MathMaxNestingDepth", StringComparison.Ordinal))
         {
             // One element can give two levels (munderover), which the model refuses itself.
-            importer.Limit("the equation nests deeper than the limit (Math.MaxNestingDepth)");
+            importer.Limit("the equation nests deeper than the limit (MathMaxNestingDepth)");
             throw;
         }
         losses = importer._losses;
@@ -191,7 +191,7 @@ internal sealed class MathMLImporter
     {
         if (++_nodes > MathLimits.MaxNodesPerItem)
         {
-            Limit("the equation has more than " + MathLimits.MaxNodesPerItem.ToString(CultureInfo.InvariantCulture) + " nodes (Math.MaxNodesPerItem)");
+            Limit("the equation has more than " + MathLimits.MaxNodesPerItem.ToString(CultureInfo.InvariantCulture) + " nodes (MathMaxNodesPerItem)");
         }
 
         return node;
@@ -367,7 +367,7 @@ internal sealed class MathMLImporter
     {
         if (++_depth > MathLimits.MaxNestingDepth)
         {
-            Limit("the equation nests deeper than " + MathLimits.MaxNestingDepth.ToString(CultureInfo.InvariantCulture) + " levels (Math.MaxNestingDepth)");
+            Limit("the equation nests deeper than " + MathLimits.MaxNestingDepth.ToString(CultureInfo.InvariantCulture) + " levels (MathMaxNestingDepth)");
         }
     }
 
@@ -908,7 +908,7 @@ internal sealed class MathMLImporter
 
         if ((long)Math.Max(1, rows.Count) * columns > MathLimits.MaxMatrixCells)
         {
-            Limit("the matrix has more than " + MathLimits.MaxMatrixCells.ToString(CultureInfo.InvariantCulture) + " cells (Math.MaxMatrixCells)");
+            Limit("the matrix has more than " + MathLimits.MaxMatrixCells.ToString(CultureInfo.InvariantCulture) + " cells (MathMaxMatrixCells)");
         }
 
         MathMatrix matrix = Count(new MathMatrix(Math.Max(1, rows.Count), columns));

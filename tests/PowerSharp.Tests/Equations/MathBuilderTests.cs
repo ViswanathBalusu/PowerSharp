@@ -858,7 +858,7 @@ public sealed class MathBuilderTests
 
         InvalidOperationException error = Assert.ThrowsExactly<InvalidOperationException>(() => MathBuilder.Sup(fresh, deepest));
         Assert.Contains("64", error.Message);
-        Assert.Contains("Math.MaxNestingDepth", error.Message);
+        Assert.Contains("MathMaxNestingDepth", error.Message);
         Assert.IsNull(deepest.Parent);
         Assert.IsNull(fresh.Parent);
 

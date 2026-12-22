@@ -616,7 +616,7 @@ public sealed class LatexEnvironmentTests
 
         Assert.AreEqual(LatexErrorCodes.Limit, error.Code);
         Assert.AreEqual(0, error.Position);
-        Assert.Contains("Math.MaxMatrixCells", error.Message);
+        Assert.Contains("MathMaxMatrixCells", error.Message);
     }
 
     [TestMethod]

@@ -7,7 +7,7 @@ namespace PowerSharp.Equations;
 
 /// <summary>
 /// The nesting limit of the math model (spec 19 section 3.2 invariant 4, FR-MTH-008): every path that puts nodes into a zone or an
-/// argument checks that the equation stays within <c>Math.MaxNestingDepth</c> levels before it changes anything.
+/// argument checks that the equation stays within <c>MathMaxNestingDepth</c> levels before it changes anything.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -51,7 +51,7 @@ internal static class MathNesting
     }
 
     /// <summary>
-    /// Checks that a detached node fits into <paramref name="owner"/> without exceeding <c>Math.MaxNestingDepth</c> (FR-MTH-008).
+    /// Checks that a detached node fits into <paramref name="owner"/> without exceeding <c>MathMaxNestingDepth</c> (FR-MTH-008).
     /// </summary>
     /// <param name="owner">The zone or argument that receives the node.</param>
     /// <param name="node">The node to insert; it may be the root of a deep subtree.</param>
@@ -90,7 +90,7 @@ internal static class MathNesting
     {
         return new InvalidOperationException(
             "Cannot insert " + node.DiagnosticName + " into " + owner.DiagnosticName + ": the equation would nest more than "
-            + MathLimits.MaxNestingDepth + " levels (Math.MaxNestingDepth).");
+            + MathLimits.MaxNestingDepth + " levels (MathMaxNestingDepth).");
     }
 
     // The height of the subtree, found without recursion. The walk stops once a level beyond the budget is seen, and then returns that level.

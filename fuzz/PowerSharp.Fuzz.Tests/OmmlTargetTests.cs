@@ -38,6 +38,7 @@ public sealed class OmmlTargetTests
     [DataRow("<a14:m><x:other/></a14:m>" + Zone, 1)]
     [DataRow("<a14:m mc:Ignorable=\"fz\"><fz:e xmlns:fz=\"urn:f\"/><m:oMath/></a14:m><a:r><a:t xmlns:fz=\"urn:f\" mc:Ignorable=\"fz\">x</a:t></a:r>", 1)]
     [DataRow("<a:r xmlns:fz=\"urn:f\" mc:Ignorable=\"fz\"><mc:AlternateContent><mc:Choice Requires=\"x\"><a:t>x<fz:e/></a:t></mc:Choice></mc:AlternateContent></a:r>", 0)]
+    [DataRow("<a:r><a:t><mc:AlternateContent><mc:Fallback>x</mc:Fallback></mc:AlternateContent></a:t></a:r>", 0)]
     public void ARun_CountsTheEquations(string xml, int count)
     {
         FuzzRunResult result = Run(xml);

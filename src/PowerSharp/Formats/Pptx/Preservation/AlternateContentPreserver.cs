@@ -845,6 +845,12 @@ internal sealed class AlternateContentPreserver : IMcePreservationSink
         ModelNode target = _recorder.Target;
         int before = target.Preserved.Count;
         _recorder.OnAlternateContent(record, childIndex);
+        if (_recorder.IsInText)
+        {
+            // The recorder kept nothing: the selected branch is text.
+            return;
+        }
+
         PreservedPayload payload = target.Preserved[^1];
         if (target.Preserved.Count <= before || payload.Kind != PreservedKind.AlternateContent)
         {

@@ -17,8 +17,8 @@ namespace PowerSharp.Equations;
 /// <para>
 /// <see cref="PowerSharpException.Code"/> is the operation error code of spec 19 section 12.3: PSA1901 for a syntax error, PSA1902 for an
 /// unsupported command or environment and for a macro definition (<c>\def</c>, <c>\newcommand</c>, <c>\renewcommand</c>, <c>\let</c> and
-/// their relatives, which are always refused), and PSA1906 for input that exceeds a limit of spec 19 section 8.2 (<c>Math.MaxNestingDepth</c>
-/// or <c>Math.MaxLatexLength</c>).
+/// their relatives, which are always refused), and PSA1906 for input that exceeds a limit of spec 19 section 8.2 (<c>MathMaxNestingDepth</c>
+/// or <c>MathMaxLatexLength</c>).
 /// </para>
 /// <para>
 /// Positions count UTF-16 code units from 0, as <see cref="string"/> indexes do. <see cref="PowerSharpException.Location"/> holds the same
@@ -172,6 +172,6 @@ internal static class LatexErrorCodes
     /// <summary>PSA1902: unsupported LaTeX command, environment or macro definition.</summary>
     internal static readonly DiagnosticCode Unsupported = DiagnosticCode.Parse("PSA1902", CultureInfo.InvariantCulture);
 
-    /// <summary>PSA1906: the input exceeds <c>Math.MaxNestingDepth</c> or <c>Math.MaxLatexLength</c>.</summary>
+    /// <summary>PSA1906: the input exceeds <c>MathMaxNestingDepth</c> or <c>MathMaxLatexLength</c>.</summary>
     internal static readonly DiagnosticCode Limit = DiagnosticCode.Parse("PSA1906", CultureInfo.InvariantCulture);
 }

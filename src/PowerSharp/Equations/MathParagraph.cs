@@ -94,6 +94,7 @@ public sealed class MathParagraph : MathContent
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _zones.Count);
         zone.ThrowIfCannotAttachTo(this);
+        MathNodeCount.Reserve(this, MathNodeCount.Of(zone));
         TextBody.MarkLayoutDirty(this);
         _zones.AttachAt(index, zone);
     }
@@ -128,6 +129,7 @@ public sealed class MathParagraph : MathContent
             copy._zones.AttachLast(zone.Clone());
         }
 
+        copy.NodeBound = MathNodeCount.Of(copy);
         MathCloning.CopyPreserved(this, copy);
         return copy;
     }

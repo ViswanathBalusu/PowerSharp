@@ -40,12 +40,6 @@
       "reason": "Chapter 17 section 8 registers eleven chart rendering limits (ChartRenderLimits) that the catalog does not list; MaxPlottedPointsPerChart overlaps MaxChartDataPoints."
     },
     {
-      "chapter": 19,
-      "kind": "Missing",
-      "limit": "*",
-      "reason": "Chapter 19 section 8.2 registers six limits under dotted names (Math.), which the catalog name rule does not allow."
-    },
-    {
       "chapter": 24,
       "kind": "Missing",
       "limit": "*",

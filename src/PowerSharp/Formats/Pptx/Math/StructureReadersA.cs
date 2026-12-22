@@ -306,7 +306,7 @@ internal static class StructureReadersA
 /// <para>
 /// <b>Other children.</b> A child that is neither the property element nor an argument is kept verbatim on the structure with PS1901 at
 /// <see cref="PreservedAnchor.BeforeChild"/> of the number of arguments read before it: the arguments are the known children of a structure, in the order of
-/// <c>MathNode.CollectArguments</c>. It counts as a node against <c>Math.MaxNodesPerItem</c>.
+/// <c>MathNode.CollectArguments</c>. It counts as a node against <c>MathMaxNodesPerItem</c>.
 /// </para>
 /// </remarks>
 internal static class StructureReadSupport

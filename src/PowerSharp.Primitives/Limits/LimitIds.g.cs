@@ -249,6 +249,24 @@ public static class LimitIds
     /// <summary>Gets the identifier of <see cref="ResourceLimits.MaxEffectRadiusPoints"/>.</summary>
     public static readonly LimitId MaxEffectRadiusPoints = new("MaxEffectRadiusPoints");
 
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MathMaxNestingDepth"/>.</summary>
+    public static readonly LimitId MathMaxNestingDepth = new("MathMaxNestingDepth");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MathMaxNodesPerItem"/>.</summary>
+    public static readonly LimitId MathMaxNodesPerItem = new("MathMaxNodesPerItem");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MathMaxMatrixCells"/>.</summary>
+    public static readonly LimitId MathMaxMatrixCells = new("MathMaxMatrixCells");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MathMaxLatexLength"/>.</summary>
+    public static readonly LimitId MathMaxLatexLength = new("MathMaxLatexLength");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MathMaxMathMLLength"/>.</summary>
+    public static readonly LimitId MathMaxMathMLLength = new("MathMaxMathMLLength");
+
+    /// <summary>Gets the identifier of <see cref="ResourceLimits.MathMaxAssemblyRepetitions"/>.</summary>
+    public static readonly LimitId MathMaxAssemblyRepetitions = new("MathMaxAssemblyRepetitions");
+
     /// <summary>Gets the identifiers of all limits, in the order of the catalog.</summary>
     public static IReadOnlyList<LimitId> All { get; } = Array.AsReadOnly<LimitId>(
     [
@@ -330,5 +348,11 @@ public static class LimitIds
         MaxRasterLayerDepth,
         MaxRasterLayerPixels,
         MaxEffectRadiusPoints,
+        MathMaxNestingDepth,
+        MathMaxNodesPerItem,
+        MathMaxMatrixCells,
+        MathMaxLatexLength,
+        MathMaxMathMLLength,
+        MathMaxAssemblyRepetitions,
     ]);
 }

@@ -164,7 +164,7 @@ internal sealed class LatexEnvironmentMapper
                 LatexErrorCodes.Limit,
                 environment,
                 null,
-                "the matrix has " + MessageText.Invariant(cellCount) + " cells; at most " + MessageText.Invariant(MathLimits.MaxMatrixCells) + " are allowed (Math.MaxMatrixCells)");
+                "the matrix has " + MessageText.Invariant(cellCount) + " cells; at most " + MessageText.Invariant(MathLimits.MaxMatrixCells) + " are allowed (MathMaxMatrixCells)");
         }
 
         var cells = new MathSpec[rows, columns];

@@ -578,7 +578,7 @@ public sealed class LatexParserCoreTests
         MathParseException error = Fails(builder.ToString());
 
         Assert.AreEqual(LatexErrorCodes.Limit, error.Code);
-        Assert.Contains("Math.MaxNestingDepth", error.Message);
+        Assert.Contains("MathMaxNestingDepth", error.Message);
     }
 
     [TestMethod]
@@ -622,7 +622,7 @@ public sealed class LatexParserCoreTests
 
         Assert.AreEqual(LatexErrorCodes.Limit, error.Code);
         Assert.AreEqual(LatexParser.DefaultMaxLength, error.Position);
-        Assert.Contains("Math.MaxLatexLength", error.Message);
+        Assert.Contains("MathMaxLatexLength", error.Message);
         Assert.AreEqual(LatexErrorCodes.Limit, Assert.Throws<MathParseException>(() => LatexParser.Parse("abcd", maxLength: 3)).Code);
     }
 

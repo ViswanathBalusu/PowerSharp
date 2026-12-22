@@ -1,37 +1,39 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Primitives.Limits;
+
 namespace PowerSharp.Equations;
 
-/// <summary>
-/// The limits of the math model, with the defaults of spec 19 section 8.2.
-/// </summary>
+/// <summary>The limits of the math model (spec 19 section 8.2): the <see cref="ResourceLimits.Server"/> values of the limit catalog of chapter 05.</summary>
 /// <remarks>
-/// The limit catalog of chapter 05 (<c>eng/limits/limits.json</c>) does not list the limits of chapter 19: their dotted names
-/// (<c>Math.MaxNestingDepth</c>) break its name rule, and the spec scan baseline records the gap (<c>chapter 19, Missing</c>). Until the
-/// catalog registers them, the model enforces these defaults, which are the <c>Server</c> values that chapter 19 states. Readers apply
-/// the same numbers, so that content the model would refuse is preserved instead (FR-MTH-230). <c>Math.MaxAssemblyRepetitions</c> is not here:
-/// it belongs to the layout in <c>PowerSharp.Rendering</c>, <c>StretchyGlyphs.MaxAssemblyRepetitions</c>.
+/// A model has no operation whose limits it could ask, so it holds at most these values, whoever builds it. A reader applies the limits of its operation where they are lower
+/// (<see cref="ForReading"/>), so that content the model would refuse is preserved instead (FR-MTH-230).
 /// </remarks>
 internal static class MathLimits
 {
-    /// <summary>
-    /// The deepest nesting of structures, <c>Math.MaxNestingDepth</c> (spec 19 section 8.2, FR-MTH-008): the number of structures that
-    /// enclose one another, counting a structure and a preserved node as one level and a run as none.
-    /// </summary>
-    internal const int MaxNestingDepth = 64;
-
-    /// <summary>
-    /// The most nodes of one math item, <c>Math.MaxNodesPerItem</c> (spec 19 section 8.2): runs, structures and preserved nodes. The OMML reader preserves an
-    /// <c>a14:m</c> with more as a whole (FR-MTH-230).
-    /// </summary>
-    internal const int MaxNodesPerItem = 100_000;
-
-    /// <summary>The most cells of a matrix, <c>Math.MaxMatrixCells</c> (spec 19 section 8.2).</summary>
-    internal const int MaxMatrixCells = 10_000;
-
-    /// <summary>The longest LaTeX formula, <c>Math.MaxLatexLength</c> (spec 19 section 8.2), in UTF-16 code units; the parser enforces it.</summary>
-    internal const int MaxLatexLength = LatexParser.DefaultMaxLength;
-
-    /// <summary>The largest MathML document, <c>Math.MaxMathMLLength</c> (spec 19 section 8.2), in bytes, for the MathML importer.</summary>
+    /// <summary>The default of <see cref="MathMLReadOptions.MaxLength"/>, which a signature needs as a constant; it is <see cref="ResourceLimits.MathMaxMathMLLength"/>.</summary>
     internal const int MaxMathMLLength = 1_048_576;
+
+    /// <summary>The default length of the formula parsers, which a signature needs as a constant; it is <see cref="ResourceLimits.MathMaxLatexLength"/>.</summary>
+    internal const int MaxLatexLength = 65_536;
+
+    /// <summary>
+    /// Gets the deepest nesting of structures (FR-MTH-008): the number of structures that enclose one another, counting a structure and a preserved node as one level and a run as none.
+    /// </summary>
+    internal static int MaxNestingDepth => ResourceLimits.Server.MathMaxNestingDepth;
+
+    /// <summary>Gets the most nodes of one math item: runs, structures and preserved nodes. <see cref="MathNodeCount"/> enforces it on edits.</summary>
+    internal static int MaxNodesPerItem => ResourceLimits.Server.MathMaxNodesPerItem;
+
+    /// <summary>Gets the most cells of a matrix.</summary>
+    internal static int MaxMatrixCells => ResourceLimits.Server.MathMaxMatrixCells;
+
+    /// <summary>Gets the lower of a limit of an operation and the limit of the model.</summary>
+    /// <param name="configured">The limit of the operation.</param>
+    /// <param name="model">The limit of the model.</param>
+    /// <returns>What the reader applies.</returns>
+    internal static int ForReading(int configured, int model)
+    {
+        return configured < model ? configured : model;
+    }
 }

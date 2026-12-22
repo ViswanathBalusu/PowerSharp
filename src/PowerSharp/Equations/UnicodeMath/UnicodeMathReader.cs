@@ -18,7 +18,7 @@ namespace PowerSharp.Equations;
 internal sealed class UnicodeMathReader
 {
     private const int End = -1;
-    private const int MaxRecursion = 4 * MathLimits.MaxNestingDepth;
+    private static readonly int s_maxRecursion = 4 * MathLimits.MaxNestingDepth;
 
     private readonly string _text;
     private readonly DiagnosticsReporter? _reporter;
@@ -111,9 +111,9 @@ internal sealed class UnicodeMathReader
 
             return content;
         }
-        catch (InvalidOperationException error) when (error.Message.Contains("Math.MaxNestingDepth", StringComparison.Ordinal))
+        catch (InvalidOperationException error) when (error.Message.Contains("MathMaxNestingDepth", StringComparison.Ordinal))
         {
-            reader.Limit("the equation nests deeper than the limit (Math.MaxNestingDepth)");
+            reader.Limit("the equation nests deeper than the limit (MathMaxNestingDepth)");
             throw;
         }
     }
@@ -264,7 +264,7 @@ internal sealed class UnicodeMathReader
     {
         if (++_nodes > MathLimits.MaxNodesPerItem)
         {
-            Limit("the equation has more than the limit of nodes (Math.MaxNodesPerItem)");
+            Limit("the equation has more than the limit of nodes (MathMaxNodesPerItem)");
         }
 
         return node;
@@ -272,9 +272,9 @@ internal sealed class UnicodeMathReader
 
     private void Enter()
     {
-        if (++_depth > MaxRecursion)
+        if (++_depth > s_maxRecursion)
         {
-            Limit("the formula nests deeper than the limit (Math.MaxNestingDepth)");
+            Limit("the formula nests deeper than the limit (MathMaxNestingDepth)");
         }
     }
 
@@ -465,7 +465,7 @@ internal sealed class UnicodeMathReader
 
             if (++levels > MathLimits.MaxNestingDepth)
             {
-                Limit("the equation nests deeper than the limit (Math.MaxNestingDepth)");
+                Limit("the equation nests deeper than the limit (MathMaxNestingDepth)");
             }
         }
     }
@@ -1278,7 +1278,7 @@ internal sealed class UnicodeMathReader
 
             if ((long)rows.Count * columns > MathLimits.MaxMatrixCells)
             {
-                Limit("the matrix has more cells than the limit (Math.MaxMatrixCells)");
+                Limit("the matrix has more cells than the limit (MathMaxMatrixCells)");
             }
 
             MathMatrix matrix = Count(new MathMatrix(rows.Count, columns));

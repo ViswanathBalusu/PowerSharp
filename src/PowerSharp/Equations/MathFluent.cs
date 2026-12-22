@@ -15,7 +15,7 @@ namespace PowerSharp.Equations;
 /// Every method does what the factory of the same name does with the receiver as the base, the body, the operand or the first
 /// argument, and returns the new structure (or, for <c>Then</c>, a zone). The receiver and the other arguments follow the rules of
 /// <see cref="MathBuilder"/>: the receiver must be detached (a receiver that has an owner throws <see cref="InvalidOperationException"/>,
-/// naming the owner), a node may appear only once, the result must stay within <c>Math.MaxNestingDepth</c> (FR-MTH-008), and a call that
+/// naming the owner), a node may appear only once, the result must stay within <c>MathMaxNestingDepth</c> (FR-MTH-008), and a call that
 /// throws leaves the receiver and every argument where they were. A zone as the receiver gives the structure all its nodes and is empty
 /// afterwards. Optional properties stay undeclared (FR-MTH-095). Extensions on a text are not offered: make a run with
 /// <see cref="MathBuilder.Text(string, MathStyle?, MathScript?)"/> first.

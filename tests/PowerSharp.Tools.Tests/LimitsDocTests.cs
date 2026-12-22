@@ -211,7 +211,7 @@ public sealed partial class LimitsDocTests
         }
 
         Assert.AreEqual(LimitsGenerator.EmitReference(catalog, chapters), committed, "docs/reference/limits.md is stale; run `dotnet run tools/CodeGen/Limits.cs`.");
-        StringAssert.Contains(committed, "78 limits.");
+        StringAssert.Contains(committed, "84 limits.");
         foreach (LimitDefinition limit in catalog.Limits)
         {
             StringAssert.Contains(committed, "### " + limit.Name);

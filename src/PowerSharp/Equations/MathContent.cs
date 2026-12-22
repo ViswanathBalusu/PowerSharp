@@ -24,6 +24,9 @@ public abstract class MathContent : ModelNode
     /// <summary>Gets the item that holds this content, or <see langword="null"/> while the content is detached.</summary>
     internal MathItem? Item => Parent as MathItem;
 
+    /// <summary>Gets or sets an upper bound of the number of nodes, for <see cref="MathNodeCount"/>.</summary>
+    internal int NodeBound { get; set; }
+
     /// <summary>
     /// Creates a detached deep copy: the declared values, the zones or nodes with all their content, and the preserved content
     /// (FR-MTH-009). The copy has no owner and shares no node with this content.

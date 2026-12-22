@@ -20,7 +20,7 @@ namespace PowerSharp.Equations;
 /// <para>
 /// A factory validates everything before it takes anything: an argument that is <see langword="null"/>, a node that already has an
 /// owner (<see cref="InvalidOperationException"/>, naming the owner), a node that appears twice, or a result that would nest deeper
-/// than <c>Math.MaxNestingDepth</c> (FR-MTH-008) throws, and then none of the nodes passed in has moved. An empty content
+/// than <c>MathMaxNestingDepth</c> (FR-MTH-008) throws, and then none of the nodes passed in has moved. An empty content
 /// (<c>default(MathSpec)</c>) leaves an argument without nodes.
 /// </para>
 /// <para>
@@ -41,7 +41,7 @@ public static class MathBuilder
     /// <returns>The zone.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="nodes"/> or one of its items is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
-    /// A node has an owner (the message names it), appears twice, or would nest the equation deeper than <c>Math.MaxNestingDepth</c>. No node moves.
+    /// A node has an owner (the message names it), appears twice, or would nest the equation deeper than <c>MathMaxNestingDepth</c>. No node moves.
     /// </exception>
     public static MathZone Zone(params MathNode[] nodes)
     {
@@ -479,7 +479,7 @@ public static class MathBuilder
     /// <returns>The matrix.</returns>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="rows"/> or <paramref name="columns"/> is less than 1, or the matrix would have more than 10,000 cells
-    /// (<c>Math.MaxMatrixCells</c>); <paramref name="cells"/> is not called.
+    /// (<c>MathMaxMatrixCells</c>); <paramref name="cells"/> is not called.
     /// </exception>
     /// <exception cref="InvalidOperationException">A node has an owner (the message names it), appears twice, or would nest too deep. No node moves.</exception>
     public static MathMatrix Matrix(int rows, int columns, Func<int, int, MathSpec>? cells = null)
@@ -570,11 +570,14 @@ public static class MathBuilder
     internal static void Fill(params ReadOnlySpan<Slot> slots)
     {
         var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        int added = 0;
         foreach (Slot slot in slots)
         {
             if (slot.Spec.Node is { } node)
             {
                 CheckNode(slot.Target, node, seen, slot.ParameterName);
+                added += MathNodeCount.Of(node);
+                MathNodeCount.ThrowIfTooMany(slot.Target, added);
             }
             else if (slot.Spec.Zone is { } zone)
             {
@@ -588,6 +591,9 @@ public static class MathBuilder
                 {
                     MathNesting.ThrowIfTooDeep(slot.Target, member);
                 }
+
+                added += MathNodeCount.Of(zone);
+                MathNodeCount.ThrowIfTooMany(slot.Target, added);
             }
         }
 

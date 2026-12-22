@@ -2967,3 +2967,21 @@ PowerSharp.Primitives.Limits.ResourceLimits.MaxTableRows.get -> long
 PowerSharp.Primitives.Limits.ResourceLimits.MaxTableRows.init -> void
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTableColumns -> PowerSharp.Primitives.Limits.LimitId
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxTableRows -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxNestingDepth.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxNestingDepth.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MathMaxNestingDepth -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxNodesPerItem.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxNodesPerItem.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MathMaxNodesPerItem -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxMatrixCells.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxMatrixCells.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MathMaxMatrixCells -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxLatexLength.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxLatexLength.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MathMaxLatexLength -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxMathMLLength.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxMathMLLength.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MathMaxMathMLLength -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxAssemblyRepetitions.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MathMaxAssemblyRepetitions.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MathMaxAssemblyRepetitions -> PowerSharp.Primitives.Limits.LimitId

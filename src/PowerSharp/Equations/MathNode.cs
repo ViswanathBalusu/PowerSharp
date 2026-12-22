@@ -129,7 +129,7 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
     /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">
     /// The node has an owner (the message names it), contains the owner of the list, or would nest the equation deeper than
-    /// <c>Math.MaxNestingDepth</c> (FR-MTH-008).
+    /// <c>MathMaxNestingDepth</c> (FR-MTH-008).
     /// </exception>
     internal void Add(MathNode node)
     {
@@ -143,7 +143,7 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than the number of nodes.</exception>
     /// <exception cref="InvalidOperationException">
     /// The node has an owner (the message names it), contains the owner of the list, or would nest the equation deeper than
-    /// <c>Math.MaxNestingDepth</c> (FR-MTH-008).
+    /// <c>MathMaxNestingDepth</c> (FR-MTH-008).
     /// </exception>
     internal void Insert(int index, MathNode node)
     {
@@ -152,6 +152,7 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
         node.ThrowIfCannotAttachTo(_owner);
         MathNesting.ThrowIfTooDeep(_owner, node);
+        MathNodeCount.Reserve(_owner, MathNodeCount.Of(node));
         TextBody.MarkLayoutDirty(_owner);
         AttachAt(index, node);
     }
@@ -194,6 +195,13 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
 
         // A zone never lies inside the nodes of another zone, so the detached nodes cannot contain this list's owner.
         MathNesting.ThrowIfTooDeep(_owner, source);
+        int added = 0;
+        foreach (MathNode node in source)
+        {
+            added += MathNodeCount.Of(node);
+        }
+
+        MathNodeCount.Reserve(_owner, added);
         var nodes = new List<MathNode>(source);
         source.DetachAll();
         TextBody.MarkLayoutDirty(_owner);
@@ -202,7 +210,7 @@ internal sealed class MathNodeList : ModelCollection<MathNode>
 
     /// <summary>
     /// Appends a deep copy of every node of <paramref name="source"/> to this list of a detached owner, recording nothing. The copy has
-    /// the shape of the source, which is within the nesting limit, so it is not checked again.
+    /// the shape of the source, which is within the limits, so it is not checked again; a zone copies its <see cref="MathContent.NodeBound"/>.
     /// </summary>
     /// <param name="source">The list to copy.</param>
     internal void AppendClonesOf(MathNodeList source)

@@ -40,7 +40,7 @@ internal sealed record LatexMappingWarning(int Position, int Length, string Mess
 /// parenthesis or bracket with everything up to its partner.
 /// </para>
 /// <para>
-/// The mapper builds bottom-up and the model refuses a structure that would nest deeper than <c>Math.MaxNestingDepth</c> (FR-MTH-008); the
+/// The mapper builds bottom-up and the model refuses a structure that would nest deeper than <c>MathMaxNestingDepth</c> (FR-MTH-008); the
 /// mapper turns that refusal into <see cref="MathParseException"/> with PSA1906, at the position of the construct that did not fit. Its own
 /// recursion is bounded as well: the parser limits the groups, and every other level of recursion is a structure of the model.
 /// </para>
@@ -53,7 +53,7 @@ internal sealed class LatexStructureMapper
 {
     // The parser bounds the groups, and every other level of the mapper is a level of the model, which the model bounds at the same number;
     // the margin covers the levels of a formula that mixes both.
-    private const int MaxMappingDepth = (2 * MathLimits.MaxNestingDepth) + 8;
+    private static readonly int s_maxMappingDepth = (2 * MathLimits.MaxNestingDepth) + 8;
 
     private const string Prime = "\u2032";
     private const string DoublePrime = "\u2033";
@@ -99,7 +99,7 @@ internal sealed class LatexStructureMapper
     /// <param name="reporter">The reporter of the operation, or <see langword="null"/>.</param>
     /// <returns>The zone with the nodes of the formula.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="formula"/> or <paramref name="input"/> is <see langword="null"/>.</exception>
-    /// <exception cref="MathParseException">The formula holds a construct that is not mapped (PSA1902), a character that math text cannot hold (PSA1901), or nests deeper than <c>Math.MaxNestingDepth</c> (PSA1906).</exception>
+    /// <exception cref="MathParseException">The formula holds a construct that is not mapped (PSA1902), a character that math text cannot hold (PSA1901), or nests deeper than <c>MathMaxNestingDepth</c> (PSA1906).</exception>
     internal static MathZone Map(LatexGroup formula, string input, DiagnosticsReporter? reporter = null)
     {
         return new LatexStructureMapper(input, reporter).MapFormula(formula);
@@ -820,20 +820,20 @@ internal sealed class LatexStructureMapper
                 LatexErrorCodes.Limit,
                 at,
                 null,
-                "the equation nests deeper than " + MessageText.Invariant(MathLimits.MaxNestingDepth) + " levels (Math.MaxNestingDepth)");
+                "the equation nests deeper than " + MessageText.Invariant(MathLimits.MaxNestingDepth) + " levels (MathMaxNestingDepth)");
             throw new UnreachableException();
         }
     }
 
     private void Enter(LatexSyntax at)
     {
-        if (++_depth > MaxMappingDepth)
+        if (++_depth > s_maxMappingDepth)
         {
             Fail(
                 LatexErrorCodes.Limit,
                 at,
                 null,
-                "the equation nests deeper than " + MessageText.Invariant(MathLimits.MaxNestingDepth) + " levels (Math.MaxNestingDepth)");
+                "the equation nests deeper than " + MessageText.Invariant(MathLimits.MaxNestingDepth) + " levels (MathMaxNestingDepth)");
         }
     }
 

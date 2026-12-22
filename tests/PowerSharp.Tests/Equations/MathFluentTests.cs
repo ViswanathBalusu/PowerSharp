@@ -615,7 +615,7 @@ public sealed class MathFluentTests
         var fresh = new MathRun("y");
 
         InvalidOperationException error = Assert.ThrowsExactly<InvalidOperationException>(() => fresh.Over(deepest));
-        Assert.Contains("Math.MaxNestingDepth", error.Message);
+        Assert.Contains("MathMaxNestingDepth", error.Message);
         Assert.IsNull(deepest.Parent);
         Assert.IsNull(fresh.Parent);
 

@@ -29,7 +29,7 @@ internal enum MathReadOutcome
     /// <summary>The element holds no math child, more than one child, or content other than math: it is kept as a <see cref="PreservedInline"/> with PS1901.</summary>
     OtherContent,
 
-    /// <summary>The math exceeds <c>Math.MaxNestingDepth</c> or <c>Math.MaxNodesPerItem</c>: it is kept as a <see cref="PreservedInline"/> with PS1904 (FR-MTH-230).</summary>
+    /// <summary>The math exceeds <c>MathMaxNestingDepth</c> or <c>MathMaxNodesPerItem</c>: it is kept as a <see cref="PreservedInline"/> with PS1904 (FR-MTH-230).</summary>
     LimitExceeded,
 }
 
@@ -81,7 +81,7 @@ internal enum MathReadOutcome
 /// </para>
 /// <para>
 /// <b>Limits.</b> A preserved node and a structure count one level of nesting each, and a run none, as in the model (FR-MTH-008); the reader stops at
-/// <c>Math.MaxNestingDepth</c> levels, at <c>Math.MaxNodesPerItem</c> nodes and at a matrix grid beyond <c>Math.MaxMatrixCells</c>, so the model never refuses what it
+/// <c>MathMaxNestingDepth</c> levels, at <c>MathMaxNodesPerItem</c> nodes and at a matrix grid beyond <c>MathMaxMatrixCells</c>, so the model never refuses what it
 /// reads and the recursion of the structure readers is bounded by the nesting limit.
 /// </para>
 /// </remarks>
@@ -763,11 +763,11 @@ internal sealed class MathReadState
     /// <summary>Gets a value indicating whether a limit was reached; the readers then skip what is left, and the element is preserved with PS1904.</summary>
     public bool Exceeded { get; private set; }
 
-    /// <summary>Enters one level of nesting for a structure or preserved node, unless that exceeds <c>Math.MaxNestingDepth</c> (then <see cref="Exceeded"/> is set).</summary>
+    /// <summary>Enters one level of nesting for a structure or preserved node, unless that exceeds <c>MathMaxNestingDepth</c> (then <see cref="Exceeded"/> is set).</summary>
     /// <returns><see langword="true"/> when the level was entered; pair it with <see cref="ExitStructure"/>.</returns>
     public bool TryEnterStructure()
     {
-        if (Depth >= MathLimits.MaxNestingDepth)
+        if (Depth >= MathLimits.ForReading(Context.Scope.Limits.MathMaxNestingDepth, MathLimits.MaxNestingDepth))
         {
             Exceeded = true;
             return false;
@@ -777,7 +777,7 @@ internal sealed class MathReadState
         return true;
     }
 
-    /// <summary>Records that a limit other than the nesting depth and the node count was reached, such as <c>Math.MaxMatrixCells</c>; the readers then skip what is left.</summary>
+    /// <summary>Records that a limit other than the nesting depth and the node count was reached, such as <c>MathMaxMatrixCells</c>; the readers then skip what is left.</summary>
     public void MarkExceeded()
     {
         Exceeded = true;
@@ -789,11 +789,11 @@ internal sealed class MathReadState
         Depth--;
     }
 
-    /// <summary>Counts one more node, unless that exceeds <c>Math.MaxNodesPerItem</c> (then <see cref="Exceeded"/> is set).</summary>
+    /// <summary>Counts one more node, unless that exceeds <c>MathMaxNodesPerItem</c> (then <see cref="Exceeded"/> is set).</summary>
     /// <returns><see langword="true"/> when the node was counted.</returns>
     public bool TryCountNode()
     {
-        if (NodeCount >= MathLimits.MaxNodesPerItem)
+        if (NodeCount >= MathLimits.ForReading(Context.Scope.Limits.MathMaxNodesPerItem, MathLimits.MaxNodesPerItem))
         {
             Exceeded = true;
             return false;

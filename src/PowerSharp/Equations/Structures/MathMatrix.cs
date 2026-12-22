@@ -26,8 +26,8 @@ namespace PowerSharp.Equations;
 /// </remarks>
 public sealed partial class MathMatrix : MathNode
 {
-    /// <summary>The most cells a matrix has, the default of <c>Math.MaxMatrixCells</c> (spec 19 section 8.2).</summary>
-    internal const int MaximumCells = MathLimits.MaxMatrixCells;
+    /// <summary>The most cells a matrix has, the default of <c>MathMaxMatrixCells</c> (spec 19 section 8.2).</summary>
+    internal static int MaximumCells => MathLimits.MaxMatrixCells;
 
     /// <summary>The base justification of an <c>m:m</c> without <c>m:baseJc</c> (SR-MTH-030).</summary>
     internal const MathVerticalAlignment DefaultBaseJustification = MathVerticalAlignment.Center;
@@ -65,7 +65,7 @@ public sealed partial class MathMatrix : MathNode
             throw new ArgumentOutOfRangeException(
                 nameof(rows),
                 rows,
-                "A matrix has at most " + MaximumCells + " cells (Math.MaxMatrixCells); " + rows + " rows of " + columns + " columns is more.");
+                "A matrix has at most " + MaximumCells + " cells (MathMaxMatrixCells); " + rows + " rows of " + columns + " columns is more.");
         }
 
         _rowCount = rows;

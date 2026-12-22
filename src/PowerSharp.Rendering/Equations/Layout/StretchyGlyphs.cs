@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.RichText;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Fonts.OpenType.Tables;
@@ -16,8 +17,8 @@ namespace PowerSharp.Rendering.Equations.Layout;
 /// </summary>
 internal static class StretchyGlyphs
 {
-    /// <summary>The most repetitions of the extenders of an assembly, <c>Math.MaxAssemblyRepetitions</c> (chapter 19 section 8.2).</summary>
-    public const int MaxAssemblyRepetitions = 1000;
+    /// <summary>The most repetitions of the extenders of an assembly, <c>MathMaxAssemblyRepetitions</c> (chapter 19 section 8.2).</summary>
+    public static int MaxAssemblyRepetitions => ResourceLimits.Server.MathMaxAssemblyRepetitions;
 
     /// <summary>Stretches a character upwards.</summary>
     /// <param name="context">The context.</param>

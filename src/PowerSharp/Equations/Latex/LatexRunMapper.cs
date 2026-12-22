@@ -413,7 +413,7 @@ internal sealed class LatexRunMapper
     // ------------------------------------------------------------------ helpers
 
     // Every run in the nodes and in the arguments of their structures, depth first and in document order. The tree is at most
-    // Math.MaxNestingDepth deep, and a stack keeps the walk from recursing.
+    // MathMaxNestingDepth deep, and a stack keeps the walk from recursing.
     private static List<MathRun> RunsOf(List<MathNode> nodes)
     {
         var runs = new List<MathRun>();

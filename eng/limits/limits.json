@@ -1013,6 +1013,84 @@
       "defaultAction": "Clamp",
       "owner": 25,
       "enforcedIn": [25]
+    },
+    {
+      "name": "MathMaxNestingDepth",
+      "type": "int",
+      "unit": "levels",
+      "description": "The deepest nesting of structures in one equation.",
+      "untrusted": 32,
+      "server": 64,
+      "trustedDesktop": 64,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 19,
+      "enforcedIn": [19]
+    },
+    {
+      "name": "MathMaxNodesPerItem",
+      "type": "int",
+      "unit": "nodes per equation",
+      "description": "The most runs, structures and preserved nodes of one equation.",
+      "untrusted": 20000,
+      "server": 100000,
+      "trustedDesktop": 100000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 19,
+      "enforcedIn": [19]
+    },
+    {
+      "name": "MathMaxMatrixCells",
+      "type": "int",
+      "unit": "cells per matrix",
+      "description": "The most cells of one matrix in an equation.",
+      "untrusted": 2500,
+      "server": 10000,
+      "trustedDesktop": 10000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 19,
+      "enforcedIn": [19]
+    },
+    {
+      "name": "MathMaxLatexLength",
+      "type": "int",
+      "unit": "characters",
+      "description": "The longest LaTeX formula that is converted to an equation.",
+      "untrusted": 65536,
+      "server": 65536,
+      "trustedDesktop": 65536,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 19,
+      "enforcedIn": [19]
+    },
+    {
+      "name": "MathMaxMathMLLength",
+      "type": "int",
+      "unit": "characters",
+      "description": "The longest MathML document that is converted to an equation.",
+      "untrusted": 1048576,
+      "server": 1048576,
+      "trustedDesktop": 1048576,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 19,
+      "enforcedIn": [19]
+    },
+    {
+      "name": "MathMaxAssemblyRepetitions",
+      "type": "int",
+      "unit": "repetitions",
+      "description": "The most repetitions of the extender parts of one stretched math glyph.",
+      "untrusted": 1000,
+      "server": 1000,
+      "trustedDesktop": 1000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 19,
+      "enforcedIn": [19]
     }
   ]
 }

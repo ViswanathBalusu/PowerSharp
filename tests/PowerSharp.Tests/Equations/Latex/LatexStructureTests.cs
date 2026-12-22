@@ -536,7 +536,7 @@ public sealed class LatexStructureTests
 
         Assert.AreEqual(LatexErrorCodes.Limit, error.Code);
         Assert.AreEqual(7 * @"\binom{".Length, error.Position);
-        Assert.Contains("Math.MaxNestingDepth", error.Message);
+        Assert.Contains("MathMaxNestingDepth", error.Message);
     }
 
     [TestMethod]

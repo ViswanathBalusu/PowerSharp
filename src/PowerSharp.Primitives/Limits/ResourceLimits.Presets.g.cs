@@ -95,6 +95,12 @@ public sealed partial record ResourceLimits
         MaxRasterLayerDepth = 32,
         MaxRasterLayerPixels = 268_435_456L,
         MaxEffectRadiusPoints = 250.0D,
+        MathMaxNestingDepth = 32,
+        MathMaxNodesPerItem = 20_000,
+        MathMaxMatrixCells = 2_500,
+        MathMaxLatexLength = 65_536,
+        MathMaxMathMLLength = 1_048_576,
+        MathMaxAssemblyRepetitions = 1_000,
     };
 
     /// <summary>
@@ -187,6 +193,12 @@ public sealed partial record ResourceLimits
         MaxRasterLayerDepth = 128,
         MaxRasterLayerPixels = 4_294_967_296L,
         MaxEffectRadiusPoints = 1_000.0D,
+        MathMaxNestingDepth = 64,
+        MathMaxNodesPerItem = 100_000,
+        MathMaxMatrixCells = 10_000,
+        MathMaxLatexLength = 65_536,
+        MathMaxMathMLLength = 1_048_576,
+        MathMaxAssemblyRepetitions = 1_000,
     };
 
     /// <summary>The bit of an action rule that is set when the action <see cref="LimitAction.Fail"/> is allowed.</summary>
@@ -267,7 +279,9 @@ public sealed partial record ResourceLimits
         "MaxAlternateContentDepth" or "MaxExtensionsPerList" or "MaxFlatOpcBytes" or
         "MaxMergeSources" or "MaxBatchInputs" or "MaxDisplayListCommands" or
         "MaxDisplayListPathPoints" or "MaxDisplayListResourcesPerKind" or "MaxSubListDepth" or
-        "MaxPerSlideOutputs" =>
+        "MaxPerSlideOutputs" or "MathMaxNestingDepth" or "MathMaxNodesPerItem" or
+        "MathMaxMatrixCells" or "MathMaxLatexLength" or "MathMaxMathMLLength" or
+        "MathMaxAssemblyRepetitions" =>
             AllowsFail,
         "MaxImagePixels" or "MaxImageDimension" or "MaxRenderDimension" =>
             AllowsFail | AllowsClamp | DefaultsToClamp,

@@ -464,6 +464,6 @@ public sealed class LatexDecorationTests
 
         Assert.AreEqual(LatexErrorCodes.Limit, error.Code);
         Assert.AreEqual(0, error.Position % prefix.Length);
-        Assert.Contains("Math.MaxNestingDepth", error.Message);
+        Assert.Contains("MathMaxNestingDepth", error.Message);
     }
 }

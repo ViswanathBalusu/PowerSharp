@@ -18,10 +18,10 @@ namespace PowerSharp.Equations;
 /// <remarks>
 /// <para>
 /// The parser is recursive descent with an explicit depth counter: every construct that nests (a group, an argument, a script, an environment, a
-/// delimited group, a text argument, math inside text) counts one level, and a level beyond <c>Math.MaxNestingDepth</c> fails with PSA1906 before
+/// delimited group, a text argument, math inside text) counts one level, and a level beyond <c>MathMaxNestingDepth</c> fails with PSA1906 before
 /// the stack grows any further, however deep the input asks to go. Every token is read once, with a look-ahead of one token that the tokenizer
 /// remembers, so the time is linear in the input (FR-MTH-231). Input longer than <see cref="DefaultMaxLength"/> characters
-/// (<c>Math.MaxLatexLength</c>, spec 19 section 8.2) or the length the caller sets is refused before it is read.
+/// (<c>MathMaxLatexLength</c>, spec 19 section 8.2) or the length the caller sets is refused before it is read.
 /// </para>
 /// <para>
 /// A command is read by the signature of <see cref="LatexCommands"/>; a command that is not there but in <see cref="LatexSymbols"/> is a symbol
@@ -38,7 +38,7 @@ namespace PowerSharp.Equations;
 /// </remarks>
 internal sealed class LatexParser
 {
-    /// <summary>The longest input accepted by default, <c>Math.MaxLatexLength</c> (spec 19 section 8.2): 65,536 UTF-16 code units.</summary>
+    /// <summary>The longest input accepted by default, <c>MathMaxLatexLength</c> (spec 19 section 8.2): 65,536 UTF-16 code units.</summary>
     internal const int DefaultMaxLength = 65_536;
 
     private static readonly IReadOnlyList<LatexSyntax> s_noItems = [];
@@ -74,7 +74,7 @@ internal sealed class LatexParser
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="maxLength"/> is not positive.</exception>
     /// <exception cref="MathParseException">
     /// The input is not valid LaTeX math (PSA1901), uses an unknown command or environment or defines a macro (PSA1902), or is longer than
-    /// <paramref name="maxLength"/> or nested deeper than <c>Math.MaxNestingDepth</c> (PSA1906).
+    /// <paramref name="maxLength"/> or nested deeper than <c>MathMaxNestingDepth</c> (PSA1906).
     /// </exception>
     internal static LatexGroup Parse(
         string latex,
@@ -94,7 +94,7 @@ internal sealed class LatexParser
                 latex.Length - maxLength,
                 MessageText.Invariant(latex.Length) + " characters",
                 null,
-                "the input is longer than " + MessageText.Invariant(maxLength) + " characters (Math.MaxLatexLength)");
+                "the input is longer than " + MessageText.Invariant(maxLength) + " characters (MathMaxLatexLength)");
         }
 
         var parser = new LatexParser(latex, allowUnknownCommandsAsText, reporter);
@@ -829,7 +829,7 @@ internal sealed class LatexParser
         return token;
     }
 
-    // One more level of nesting; fails with PSA1906 past Math.MaxNestingDepth, before the parser recurses any deeper.
+    // One more level of nesting; fails with PSA1906 past MathMaxNestingDepth, before the parser recurses any deeper.
     private void Enter(LatexToken token)
     {
         if (++_depth > MathLimits.MaxNestingDepth)
@@ -838,7 +838,7 @@ internal sealed class LatexParser
                 LatexErrorCodes.Limit,
                 token,
                 null,
-                "the formula nests deeper than " + MessageText.Invariant(MathLimits.MaxNestingDepth) + " levels (Math.MaxNestingDepth)");
+                "the formula nests deeper than " + MessageText.Invariant(MathLimits.MaxNestingDepth) + " levels (MathMaxNestingDepth)");
         }
     }
 

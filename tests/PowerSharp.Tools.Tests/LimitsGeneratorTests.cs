@@ -252,7 +252,7 @@ public sealed partial class LimitsGeneratorTests
     {
         var catalog = LimitCatalog.Parse(File.ReadAllText(Path.Combine(RepositoryRoot(), "eng", "limits", "limits.json")));
 
-        Assert.AreEqual(78, catalog.Limits.Count);
+        Assert.AreEqual(84, catalog.Limits.Count);
         foreach (string chapter in new[] { "MaxLayoutsPerMaster", "MaxScriptFontsPerCollection", "MaxPreservedBytesPerPart", "MaxMergeSources", "MaxPerSlideOutputs", "MaxDuration", "MemoryBudgetBytes" })
         {
             Assert.IsTrue(catalog.Limits.Any(l => l.Name == chapter), chapter + " is missing from the committed catalog.");
@@ -277,7 +277,7 @@ public sealed partial class LimitsGeneratorTests
             {
                 ownerTable = line.EndsWith("| Owner |", StringComparison.Ordinal);
             }
-            else if (line.StartsWith("| Max", StringComparison.Ordinal) || line.StartsWith("| SmartArtMax", StringComparison.Ordinal) || line.StartsWith("| MemoryBudgetBytes", StringComparison.Ordinal))
+            else if (line.StartsWith("| Max", StringComparison.Ordinal) || line.StartsWith("| SmartArtMax", StringComparison.Ordinal) || line.StartsWith("| MathMax", StringComparison.Ordinal) || line.StartsWith("| MemoryBudgetBytes", StringComparison.Ordinal))
             {
                 string[] cells = [.. line.Trim().Trim('|').Split('|').Select(c => c.Trim())];
                 rows.Add((cells[0], cells, ownerTable));
@@ -324,7 +324,7 @@ public sealed partial class LimitsGeneratorTests
         int exitCode = LimitsGenerator.Run(["--check", "--root", RepositoryRoot()], output, error);
 
         Assert.AreEqual(0, exitCode, error.ToString());
-        StringAssert.Contains(output.ToString(), "78 limits");
+        StringAssert.Contains(output.ToString(), "84 limits");
     }
 
     // The numbers of the spec tables: "2,048", "256 MiB", "4 Mi", "1 M", "60 s" (seconds become milliseconds), "none".

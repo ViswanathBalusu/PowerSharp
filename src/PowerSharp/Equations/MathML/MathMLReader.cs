@@ -66,7 +66,7 @@ internal static class MathMLReader
                 0,
                 "more than " + maxLength.ToString(CultureInfo.InvariantCulture) + " characters",
                 null,
-                "the MathML is longer than the limit (Math.MaxMathMLLength)",
+                "the MathML is longer than the limit (MathMaxMathMLLength)",
                 format: "MathML");
         }
 
@@ -134,7 +134,7 @@ internal static class MathMLReader
                             0,
                             "an element over a limit",
                             null,
-                            "the MathML is nested too deeply or has too many elements or attributes (Math.MaxNodesPerItem)",
+                            "the MathML is nested too deeply or has too many elements or attributes (MathMaxNodesPerItem)",
                             format: "MathML");
                     }
 

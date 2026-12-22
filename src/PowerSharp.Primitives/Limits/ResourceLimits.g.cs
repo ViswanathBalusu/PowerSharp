@@ -563,6 +563,48 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public double MaxEffectRadiusPoints { get; init; } = 500.0D;
 
+    /// <summary>Gets the deepest nesting of structures in one equation.</summary>
+    /// <remarks>
+    /// Unit: levels. Preset values: Untrusted 32, Server (default) 64, TrustedDesktop 64. Actions: Fail.
+    /// Defined by chapter 19; enforced in chapter 19.
+    /// </remarks>
+    public int MathMaxNestingDepth { get; init; } = 64;
+
+    /// <summary>Gets the most runs, structures and preserved nodes of one equation.</summary>
+    /// <remarks>
+    /// Unit: nodes per equation. Preset values: Untrusted 20,000, Server (default) 100,000, TrustedDesktop 100,000. Actions: Fail.
+    /// Defined by chapter 19; enforced in chapter 19.
+    /// </remarks>
+    public int MathMaxNodesPerItem { get; init; } = 100_000;
+
+    /// <summary>Gets the most cells of one matrix in an equation.</summary>
+    /// <remarks>
+    /// Unit: cells per matrix. Preset values: Untrusted 2,500, Server (default) 10,000, TrustedDesktop 10,000. Actions: Fail.
+    /// Defined by chapter 19; enforced in chapter 19.
+    /// </remarks>
+    public int MathMaxMatrixCells { get; init; } = 10_000;
+
+    /// <summary>Gets the longest LaTeX formula that is converted to an equation.</summary>
+    /// <remarks>
+    /// Unit: characters. Preset values: Untrusted 65,536, Server (default) 65,536, TrustedDesktop 65,536. Actions: Fail.
+    /// Defined by chapter 19; enforced in chapter 19.
+    /// </remarks>
+    public int MathMaxLatexLength { get; init; } = 65_536;
+
+    /// <summary>Gets the longest MathML document that is converted to an equation.</summary>
+    /// <remarks>
+    /// Unit: characters. Preset values: Untrusted 1,048,576, Server (default) 1,048,576, TrustedDesktop 1,048,576. Actions: Fail.
+    /// Defined by chapter 19; enforced in chapter 19.
+    /// </remarks>
+    public int MathMaxMathMLLength { get; init; } = 1_048_576;
+
+    /// <summary>Gets the most repetitions of the extender parts of one stretched math glyph.</summary>
+    /// <remarks>
+    /// Unit: repetitions. Preset values: Untrusted 1,000, Server (default) 1,000, TrustedDesktop 1,000. Actions: Fail.
+    /// Defined by chapter 19; enforced in chapter 19.
+    /// </remarks>
+    public int MathMaxAssemblyRepetitions { get; init; } = 1_000;
+
     /// <summary>
     /// Gets the value of one limit by its identifier, in the unit of the limit (uniform access for tooling, diagnostics and
     /// budgets). A ratio is rounded down, a duration is given in milliseconds, rounded up, and a duration
@@ -651,6 +693,12 @@ public sealed partial record ResourceLimits
         "MaxRasterLayerDepth" => MaxRasterLayerDepth,
         "MaxRasterLayerPixels" => MaxRasterLayerPixels,
         "MaxEffectRadiusPoints" => ToLong(MaxEffectRadiusPoints),
+        "MathMaxNestingDepth" => MathMaxNestingDepth,
+        "MathMaxNodesPerItem" => MathMaxNodesPerItem,
+        "MathMaxMatrixCells" => MathMaxMatrixCells,
+        "MathMaxLatexLength" => MathMaxLatexLength,
+        "MathMaxMathMLLength" => MathMaxMathMLLength,
+        "MathMaxAssemblyRepetitions" => MathMaxAssemblyRepetitions,
         _ => throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"'{id.Name}' is not the name of a limit."), nameof(id)),
     };
 
@@ -734,5 +782,11 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxRasterLayerDepth, nameof(MaxRasterLayerDepth));
         RequirePositive(MaxRasterLayerPixels, nameof(MaxRasterLayerPixels));
         RequirePositive(MaxEffectRadiusPoints, nameof(MaxEffectRadiusPoints));
+        RequirePositive(MathMaxNestingDepth, nameof(MathMaxNestingDepth));
+        RequirePositive(MathMaxNodesPerItem, nameof(MathMaxNodesPerItem));
+        RequirePositive(MathMaxMatrixCells, nameof(MathMaxMatrixCells));
+        RequirePositive(MathMaxLatexLength, nameof(MathMaxLatexLength));
+        RequirePositive(MathMaxMathMLLength, nameof(MathMaxMathMLLength));
+        RequirePositive(MathMaxAssemblyRepetitions, nameof(MathMaxAssemblyRepetitions));
     }
 }

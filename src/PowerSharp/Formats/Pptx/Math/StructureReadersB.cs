@@ -22,7 +22,7 @@ namespace PowerSharp.Formats.Pptx.Omml;
 /// without <c>m:mr</c> keeps one empty cell; each of these repairs is reported with PS1907. The column properties of <c>m:mcs</c> are applied in order once the
 /// grid is known: each <c>m:mc</c> declares the alignment (<c>m:mcJc</c>) of <c>m:count</c> columns (1 to 255, 1 when absent). When the counts do not sum to
 /// the column count, the columns beyond the counts declare no alignment and counts beyond the columns are dropped, with PS1907, so the model holds the normalized
-/// column properties that a writer writes (SR-MTH-031). A grid beyond <c>Math.MaxMatrixCells</c> stops the read like the other limits: the item is preserved with
+/// column properties that a writer writes (SR-MTH-031). A grid beyond <c>MathMaxMatrixCells</c> stops the read like the other limits: the item is preserved with
 /// PS1904 (FR-MTH-230).
 /// </para>
 /// </remarks>
@@ -383,10 +383,10 @@ internal static class StructureReadersB
         return cells;
     }
 
-    // Checks that a grid of the given size is within Math.MaxMatrixCells; otherwise the read stops (PS1904).
+    // Checks that a grid of the given size is within MathMaxMatrixCells; otherwise the read stops (PS1904).
     private static bool TryGrow(MathReadState state, int rows, int columns)
     {
-        if ((long)rows * columns <= MathLimits.MaxMatrixCells)
+        if ((long)rows * columns <= MathLimits.ForReading(state.Context.Scope.Limits.MathMaxMatrixCells, MathLimits.MaxMatrixCells))
         {
             return true;
         }

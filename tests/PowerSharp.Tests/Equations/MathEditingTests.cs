@@ -267,8 +267,8 @@ public sealed class MathEditingTests
         InvalidOperationException row = Assert.ThrowsExactly<InvalidOperationException>(() => matrix.InsertRow(0));
         InvalidOperationException column = Assert.ThrowsExactly<InvalidOperationException>(() => matrix.InsertColumn(0));
 
-        StringAssert.Contains(row.Message, "Math.MaxMatrixCells");
-        StringAssert.Contains(column.Message, "Math.MaxMatrixCells");
+        StringAssert.Contains(row.Message, "MathMaxMatrixCells");
+        StringAssert.Contains(column.Message, "MathMaxMatrixCells");
         Assert.AreEqual(100, matrix.RowCount);
         Assert.AreEqual(100, matrix.ColumnCount);
         Assert.AreSame(matrix, matrix[99, 99].Parent);
@@ -548,7 +548,7 @@ public sealed class MathEditingTests
 
         InvalidOperationException tooDeep = Assert.ThrowsExactly<InvalidOperationException>(() => zone.Delimit());
 
-        StringAssert.Contains(tooDeep.Message, "Math.MaxNestingDepth");
+        StringAssert.Contains(tooDeep.Message, "MathMaxNestingDepth");
         Assert.HasCount(1, zone.Nodes);
         Assert.AreSame(outer, zone.Nodes[0], "A refused wrap leaves the zone as it was.");
         Assert.AreSame(zone, outer.Parent);
