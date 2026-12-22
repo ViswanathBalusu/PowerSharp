@@ -129,6 +129,6 @@ internal sealed class ShapeTreeWalker
     private static bool HasEffects(GroupShape group)
     {
         EffectProperties? effects = group.FormatOrNull?.Effects;
-        return effects is not (null or EffectList { IsEmpty: true });
+        return effects is not null && EffectScope.OfGroup(effects) is not EffectList { IsEmpty: true };
     }
 }

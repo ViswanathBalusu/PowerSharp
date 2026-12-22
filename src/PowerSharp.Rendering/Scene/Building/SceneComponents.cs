@@ -14,14 +14,23 @@ namespace PowerSharp.Rendering.Scene;
 /// </remarks>
 internal sealed record SceneComponents
 {
+    private static readonly FillEmitter s_fill = new();
+
     /// <summary>Gets what sessions use.</summary>
     internal static SceneComponents Default { get; } = new()
     {
         Structure = StructureTagger.Instance,
         PageStructure = StructureTagger.Instance,
         Background = new BackgroundEmitter(),
+        BackgroundEffects = new BackgroundEffects(),
         Filter = new HiddenShapeFilter(new PlaceholderFilter()),
-        FillEmitters = [new GradientFillEmitter()],
+        FillEmitters = [s_fill],
+        PictureFill = new PictureFillEmitter(),
+        Fill = s_fill,
+        Picture = new PictureEmitter(),
+        Text = new TextBodyEmitter(),
+        Line = new LineEmitter(),
+        Effects = new EffectLayerEmitter(),
     };
 
     // Pages. Without a background emitter pages are white.
@@ -33,8 +42,10 @@ internal sealed record SceneComponents
 
     internal IBackgroundEffects? BackgroundEffects { get; init; }
 
-    // Fills that are not solid, of backgrounds and shapes.
+    // Fills of backgrounds and shapes.
     internal IReadOnlyList<IFillEmitter> FillEmitters { get; init; } = [];
+
+    internal IPictureFillEmitter? PictureFill { get; init; }
 
     internal IGroupTransformSource Transforms { get; init; } = SlideSpaceTransforms.Instance;
 

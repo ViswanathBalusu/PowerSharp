@@ -1,6 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Defaults;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -128,21 +127,6 @@ public sealed class BackgroundResolutionTests
         _ = scene.Build(slide);
 
         scene.Sink.AssertCodes("PS2405");
-    }
-
-    [TestMethod]
-    public void NotesSlide_WithoutBackground_UsesTheNotesMaster()
-    {
-        using var scene = new TestSceneEnvironment();
-        Slide slide = scene.AddSlide();
-        var notes = new NotesSlide(scene.Presentation);
-        slide.Notes = notes;
-        NotesMaster master = DefaultTemplate.EnsureNotesMaster(scene.Presentation);
-        master.Background.Properties = Solid(0, 255, 0);
-
-        ResolvedBackground? background = BackgroundResolver.Resolve(notes, notes.GetEffectiveTheme());
-
-        Assert.AreEqual(master.Background.Properties.Fill, background!.Fill);
     }
 
     private static BackgroundProperties Solid(byte r, byte g, byte b)

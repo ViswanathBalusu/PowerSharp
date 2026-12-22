@@ -29,14 +29,14 @@ internal sealed class BackgroundEmitter : IBackgroundEmitter
 
     public ColorF? GetPageColor(PageBuildRequest request)
     {
-        ResolvedBackground? background = BackgroundResolver.Resolve(request.Source, request.Colors.Theme);
-        return background is not null && GetOpaqueColor(background, request.Colors) is { } color ? color : s_white;
+        return GetOpaqueColor(request.Source.GetEffectiveBackground(), request.Colors) ?? s_white;
     }
 
     public void Emit(PageBuildState page)
     {
-        ResolvedBackground? background = BackgroundResolver.Resolve(page.Request.Source, page.Colors.Theme);
-        if (background is null || GetOpaqueColor(background, page.Colors) is not null)
+        EffectiveBackground background = page.Request.Source.GetEffectiveBackground();
+        Fill fill = background.Fill.Value;
+        if (fill is NoFill || GetOpaqueColor(background, page.Colors) is not null)
         {
             return;
         }
@@ -50,34 +50,40 @@ internal sealed class BackgroundEmitter : IBackgroundEmitter
             .LineTo(new Vector2(0, size.Height))
             .Close()
             .ToPath();
-        using BuilderScope artifact = builder.Artifact(ArtifactKind.Background);
-        if (background.Effects is { } effects)
+        using var scope = EmissionScope.Open(builder);
+        builder.BeginArtifact(ArtifactKind.Background);
+        if (HasEffects(background))
         {
-            page.Components.BackgroundEffects?.Open(page, effects);
+            page.Components.BackgroundEffects?.Open(page, background.Effects.Value);
         }
 
-        if (background.Fill is SolidFill solid)
+        if (fill is SolidFill solid)
         {
-            ColorF color = page.Colors.Resolve(solid.Color, background.StyleColor);
+            ColorF color = page.Colors.Resolve(solid.Color);
             builder.FillPath(builder.AddPath(outline), builder.AddPaint(new SolidPaint(color)));
             return;
         }
 
-        var area = new FillArea(background.Fill, outline, size, page.Colors.WithStyleColor(background.StyleColor), page.PageElement);
+        var area = new FillArea(fill, outline, size, page.Colors.Theme, page.PageElement);
         if (!page.Components.TryFill(page, area))
         {
             page.ReportOnce(DiagnosticDescriptors.ContributorFallback, "background fill");
         }
     }
 
-    private static ColorF? GetOpaqueColor(ResolvedBackground background, PageColorContext colors)
+    private static ColorF? GetOpaqueColor(EffectiveBackground background, PageColorContext colors)
     {
-        if (background is not { Fill: SolidFill solid, Effects: null })
+        if (background.Fill.Value is not SolidFill solid || HasEffects(background))
         {
             return null;
         }
 
-        ColorF color = colors.Resolve(solid.Color, background.StyleColor);
+        ColorF color = colors.Resolve(solid.Color);
         return color.A >= 1f ? color : null;
+    }
+
+    private static bool HasEffects(EffectiveBackground background)
+    {
+        return background.Effects.Value is not EffectList { IsEmpty: true };
     }
 }

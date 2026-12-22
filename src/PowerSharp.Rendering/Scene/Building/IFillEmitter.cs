@@ -16,7 +16,7 @@ namespace PowerSharp.Rendering.Scene;
 /// <param name="Outline">The outline to fill, in the space of the current transform.</param>
 /// <param name="Box">The size of the box that gradients, patterns and pictures are laid out in; its corner is the origin of the current space.</param>
 /// <param name="Colors">
-/// The theme of the page that is drawn, with the style color that replaces <c>phClr</c>, if any (FR-SCN-050, FR-SCN-072). Every color of the fill
+/// The theme of the page that is drawn (FR-SCN-050). Every color of the fill
 /// is resolved with it.
 /// </param>
 /// <param name="Ref">The canonical ref of what is filled: a shape, or the page for a background.</param>
@@ -34,7 +34,10 @@ internal sealed record FillArea(Fill Fill, Path Outline, SizeF Box, EffectiveThe
     /// <summary>Gets the matrix from the current space to the page, which a fill that does not turn with its shape needs.</summary>
     internal Matrix3x2 ToPage { get; init; } = Matrix3x2.Identity;
 
-    /// <summary>Gets the outline of the whole shape when <see cref="Outline"/> is only one of its paths.</summary>
+    /// <summary>Gets the matrix from the box of the fill to the page, or <see langword="null"/> when it is <see cref="ToPage"/>. They differ when a child shows the fill of its group.</summary>
+    internal Matrix3x2? BoxToPage { get; init; }
+
+    /// <summary>Gets the outline of the whole shape when <see cref="Outline"/> is only one of its paths, in the space of the box.</summary>
     internal Path? Boundary { get; init; }
 }
 

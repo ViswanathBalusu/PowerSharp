@@ -20,10 +20,8 @@ namespace PowerSharp.Pictures;
 /// (FR-IMG-152): their level is <see cref="SourceLevel.Declared"/>, or <see cref="SourceLevel.BuiltInDefault"/> when the picture declares none.
 /// </para>
 /// <para>
-/// <b>Outline and effects are the declared ones.</b> <see cref="Outline"/> and <see cref="Effects"/> are those of <see cref="PictureFrame.Format"/> as
-/// the picture declares them. What a placeholder would inherit, the style of the picture (<c>p:style</c>) and the theme do not count yet; the resolution
-/// of chapter 10 adds them (S10.05). Until then <see langword="null"/> at <see cref="SourceLevel.BuiltInDefault"/> means that the picture itself declares
-/// none, not that it shows none.
+/// <b>Outline and effects.</b> <see cref="Outline"/> and <see cref="Effects"/> are those of <see cref="Shape.GetEffectiveFormat"/>: from the picture,
+/// its placeholders, the style of the picture (<c>p:style</c>) and the theme.
 /// </para>
 /// <para>The object is an immutable snapshot of one version of the presentation and may be shared between threads.</para>
 /// </remarks>
@@ -70,17 +68,12 @@ public sealed record EffectivePicture
     /// </summary>
     public EffectiveValue<ShapeFrame> Transform { get; internal init; }
 
-    /// <summary>
-    /// Gets the outline that the picture declares (<c>a:ln</c>, ECMA-376 Part 1 §20.1.2.2.24), as one unit; <see langword="null"/>, at
-    /// <see cref="SourceLevel.BuiltInDefault"/>, when it declares none. A member of the line that is <see langword="null"/> is not declared. A line whose
-    /// fill is <see cref="Formatting.Fill.None"/> is an explicit "no line". See the remarks of the type for what is not resolved yet.
-    /// </summary>
-    public EffectiveValue<LineProperties?> Outline { get; internal init; }
+    /// <summary>Gets the outline (<c>a:ln</c>, ECMA-376 Part 1 §20.1.2.2.24); each property has a level of its own.</summary>
+    public EffectiveLine Outline { get; internal init; } = null!;
 
     /// <summary>
-    /// Gets the effects that the picture declares (<c>a:effectLst</c> or <c>a:effectDag</c>, ECMA-376 Part 1 §20.1.8.26 and §20.1.8.25), as one unit;
-    /// <see langword="null"/>, at <see cref="SourceLevel.BuiltInDefault"/>, when it declares none. <see cref="EffectList.Empty"/> is an explicit "no
-    /// effects". See the remarks of the type for what is not resolved yet.
+    /// Gets the effects (<c>a:effectLst</c> or <c>a:effectDag</c>, ECMA-376 Part 1 §20.1.8.26 and §20.1.8.25), as one unit;
+    /// <see cref="EffectList.Empty"/> when there are none.
     /// </summary>
-    public EffectiveValue<EffectProperties?> Effects { get; internal init; }
+    public EffectiveValue<EffectProperties> Effects { get; internal init; }
 }

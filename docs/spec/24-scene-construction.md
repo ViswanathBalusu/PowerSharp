@@ -290,16 +290,16 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-091 | Shape geometry MUST be the chapter 09 path list (preset or custom) evaluated for the shape's extents and adjust values; each path MUST keep its own fill mode, stroke flag and fill rule. | P0 | M2 | U |
 | FR-SCN-092 | Path fill modes `lighten`, `lightenLess`, `darken` and `darkenLess` MUST modify the resolved fill colours as section 6.4 defines; `none` MUST suppress the fill of that path; `stroke="0"` MUST suppress its outline. | P0 | M2 | U, V |
 | FR-SCN-093 | Solid fills MUST become `SolidPaint` with the resolved colour and alpha. | P0 | M2 | U |
-| FR-SCN-094 | Linear gradients MUST become `LinearGradientPaint` with the angle and `scaled` semantics of section 6.4; path gradients `circle`, `rect` and `shape` MUST become `RadialGradientPaint`, `RectGradientPaint` and `ShapeGradientPaint` using `a:fillToRect` as the focus and `a:tileRect` as the bounds. | P0 | M2 | U, V |
+| FR-SCN-094 | Linear gradients MUST become `LinearGradientPaint` with the angle and `scaled` semantics of section 6.4; path gradients `circle`, `rect` and `shape` MUST become `RadialGradientPaint`, `RectGradientPaint` and `ShapeGradientPaint` using `a:fillToRect` as the focus and `a:tileRect` as the bounds. Measured on PowerPoint: opaque lists of two stops (0, A), (1, B) or three stops (0, A), (p, B), (1, A) blend per segment in gamma 2.2 light with the share h(t) = (Φ(4t − 2) − Φ(−2)) ÷ (1 − 2Φ(−2)), Φ being the normal distribution, and MUST get extra stops that follow this curve; all other lists blend in sRGB. | P0 | M2 | U, V |
 | FR-SCN-095 | Gradient fills with `rotWithShape="0"` MUST keep the gradient unrotated while the shape rotates. | P0 | M2 | V |
 | FR-SCN-096 | Pattern fills MUST become `PatternPaint` using the chapter 10 definition of the 54 `ST_PresetPatternVal` presets with foreground and background colours. | P0 | M2 | V |
 | FR-SCN-097 | Picture fills of shapes MUST become clipped image draws (stretch) or `ImagePaint` (tile) per section 6.9. | P0 | M2 | V |
 | FR-SCN-098 | `a:grpFill` MUST use the nearest ancestor group's effective fill, evaluated in the group's coordinate space. | P0 | M2 | V |
 | FR-SCN-099 | Outline width MUST be converted to points; width 0 MUST render as a hairline; `a:noFill` lines MUST not be drawn. | P0 | M2 | U |
-| FR-SCN-100 | Preset dashes MUST use the patterns of section 6.5 relative to the line width, and `a:custDash` its `d`/`sp` pairs in 1/1000 percent of the width; dash caps MUST follow the line cap with `CapsOnDashes` true. | P0 | M2 | U, V |
+| FR-SCN-100 | Preset dashes MUST use the patterns of section 6.5 relative to the line width, and `a:custDash` its `d`/`sp` pairs in 1/1000 percent of the width; dash caps MUST follow the line cap with `CapsOnDashes` true, except square caps, which lie only at the ends of the line. | P0 | M2 | U, V |
 | FR-SCN-101 | Line joins (`round`, `bevel`, `miter` with `lim` in 1/1000 percent) and caps (`rnd`, `sq`, `flat`) MUST map to the stroke style. | P0 | M2 | U |
 | FR-SCN-102 | Compound lines `dbl`, `thickThin`, `thinThick` and `tri` MUST be expanded into fills between offset outlines with the ratios of section 6.5. | P0 | M2 | V |
-| FR-SCN-103 | Inset alignment (`algn="in"`) MUST stroke closed paths at double width clipped to the path interior; open paths MUST use centre alignment. | P0 | M2 | V |
+| FR-SCN-103 | Inset alignment (`algn="in"`) MUST stroke closed paths at double width clipped to the path interior; an open path MUST move by half of the width to the right of its direction, as in PowerPoint. | P0 | M2 | V |
 | FR-SCN-104 | Arrowheads (`a:headEnd`, `a:tailEnd`: `triangle`, `stealth`, `diamond`, `oval`, `arrow`, sizes `sm`, `med`, `lg`) MUST be emitted as separate paths with the geometry and line shortening of section 6.5, on open paths only. | P0 | M2 | V |
 | FR-SCN-105 | Gradient and pattern line fills MUST become the stroke paint of the line. | P1 | M2 | V |
 | FR-SCN-106 | Connectors MUST be emitted from the chapter 09 connector geometry like any other shape. | P0 | M2 | V |
@@ -335,7 +335,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-SCN-180 | A shape with effects MUST be emitted as a layer containing its fill, text and outline, with the effect stack of section 6.7 and bounds that include every effect. | P0 | M2 | U, V |
+| FR-SCN-180 | A shape with effects MUST be emitted as a layer containing its fill, text and outline, with the effect stack of section 6.7 and the bounds of the content without its effects, which the backend extends (section 6.7.3). | P0 | M2 | U, V |
 | FR-SCN-181 | `outerShdw`, `innerShdw`, `glow`, `softEdge`, `reflection`, `blur` and `fillOverlay` MUST map to the display-list effects with lengths converted to points and angles to radians. | P0 | M2 | U |
 | FR-SCN-182 | `prstShdw` presets `shdw1`–`shdw20` MUST map to one or two outer shadows with the table of chapter 10 section 6.13. | P1 | M2 | V |
 | FR-SCN-183 | `a:effectDag` MUST be linearized into an effect stack when its graph is a chain or a supported tree, and otherwise approximated by its first supported effects with `PS2404`. | P2 | M4 | V |
@@ -601,11 +601,11 @@ The effective background is found by FR-SCN-070. A `p:bgRef` style colour replac
 
 With round or square caps the dash lengths are the caps' footprints minus the cap extension, so a `sysDot` round-cap line shows round dots.
 
-**6.5.2 Compound lines.** The line width W is split across the normal into bands (line, gap, line…): `dbl` 1 : 1 : 1; `thickThin` 2 : 1 : 1; `thinThick` 1 : 1 : 2; `tri` 1 : 1 : 2 : 1 : 1. Each line band is the region between the outlines offset by its inner and outer distances, filled with the line paint. Ratios are team-calibrated (open question 3).
+**6.5.2 Compound lines.** The line width W is split across the normal into bands (line, gap, line…): `dbl` 1 : 1 : 1; `thickThin` 3 : 1 : 1; `thinThick` 1 : 1 : 3; `tri` 1 : 1 : 2 : 1 : 1. Each line band is the region between the outlines offset by its inner and outer distances, filled with the line paint. Ratios are measured on PowerPoint exports.
 
 **6.5.3 Arrowheads.** Base b = max(W, 1 pt). Widths and lengths: `sm` 2b, `med` 3b, `lg` 5b (independently for `w` and `len`). Shapes, with the tip at the path end and the axis along the end tangent: `triangle` (filled isosceles triangle, base at the length); `stealth` (filled, back notch at 60% of the length); `diamond` (filled rhombus centred on the end); `oval` (filled ellipse centred on the end); `arrow` (open V of two strokes from the tip, stroked with the line width and joins). The line is shortened by the length for `triangle`, by 60% of the length for `stealth`, by W ÷ 2 for `arrow`, and not for `diamond` and `oval`. Factors are team-calibrated (open question 3).
 
-**6.5.4 Inset alignment.** The stroke is drawn at 2W, clipped to the path's interior by its fill rule.
+**6.5.4 Inset alignment.** The stroke is drawn at 2W, clipped to the path's interior by its fill rule. On an open path the line lies on the right side of the path direction: its centre moves by W ÷ 2.
 
 **6.5.5 Hairlines.** Width 0 emits a stroke with width 0 (03 §6.3).
 
@@ -625,11 +625,11 @@ With round or square caps the dash lengths are the caps' footprints minus the ca
 
 ### 6.7 Effects
 
-**6.7.1 Mapping.** `outerShdw`: blur radius `blurRad`, distance `dist`, direction `dir`, scale `sx`/`sy`, skew `kx`/`ky`, alignment `algn` (default `b`), `rotWithShape` (default true), colour. `innerShdw`: `blurRad`, `dist`, `dir`, colour. `glow`: `rad`, colour. `softEdge`: `rad`. `reflection`: `blurRad`, `stA`, `stPos`, `endA`, `endPos`, `dist`, `dir`, `fadeDir`, `sx`, `sy`, `kx`, `ky`, `algn`, `rotWithShape`. `blur`: `rad`, `grow`. `fillOverlay`: fill paint and `blend`. EMU become points, 60,000ths of a degree become radians, 1/100,000 become fractions. Effects with `rotWithShape` false are computed in page orientation.
+**6.7.1 Mapping.** `outerShdw`: blur radius `blurRad`, distance `dist`, direction `dir`, scale `sx`/`sy`, skew `kx`/`ky`, alignment `algn` (default `b`), `rotWithShape` (default true), colour. A skew moves a point by tan(`kx`) or tan(`ky`) times its distance in the unscaled content, so the display list, which skews the scaled content, gets atan(tan(`kx`) ÷ `sy`) and atan(tan(`ky`) ÷ `sx`). `innerShdw`: `blurRad`, `dist`, `dir`, colour; the shade lies on the side that `dir` points to, so the display list gets `dir` + 180°, and it always turns with the shape. `glow`: `rad`, colour. `softEdge`: `rad`. `reflection`: `blurRad`, `stA`, `stPos`, `endA`, `endPos`, `dist`, `dir`, `fadeDir`, `sx`, `sy`, `kx`, `ky`, `algn`, `rotWithShape`. `blur`: `rad`, `grow`. `fillOverlay`: fill paint and `blend`. EMU become points, 60,000ths of a degree become radians, 1/100,000 become fractions. Effects with `rotWithShape` false are computed in page orientation.
 
 **6.7.2 Preset shadows.** The 20 `prstShdw` presets map to one or two outer shadows (some skewed or mirrored) by the measured table of [chapter 10](10-fill-line-effects-3d.md) section 6.13, which `PresetShadowTable` in the core library holds; the method and the values are recorded in `docs/rendering/preset-shadows.md` (ADR-0006 §4).
 
-**6.7.3 Effect bounds.** The layer bounds hint is the union of the content bounds and each effect's extent (section 6.18).
+**6.7.3 Effect bounds.** The layer bounds hint is the bounds of the content (fill and outline), because scale, skew and alignment of shadows and reflections refer to it; the backend adds the extent of each effect. Text or outlines that can leave the box omit the hint.
 
 ### 6.8 3D approximation
 

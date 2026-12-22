@@ -354,7 +354,7 @@ public sealed record EffectiveBackground(EffectiveValue<Fill> Fill, EffectiveVal
 | FR-FMT-098 | Built-in line defaults when no level declares a value MUST be: width 9,525 EMU, cap flat, compound single, alignment center, dash solid, join round, ends none with medium width and length (section 13). | P0 | M1 | U |
 | FR-FMT-099 | A line MUST be visible only when its effective fill is not no-fill. | P0 | M1 | U |
 | FR-FMT-100 | Width 0 MUST render as a hairline of one device pixel ([03](03-display-list.md) §4.4). | P0 | M2 | V |
-| FR-FMT-101 | Inset alignment MUST apply only to closed subpaths; open subpaths stroke centered. | P0 | M2 | V |
+| FR-FMT-101 | Inset alignment MUST keep the line inside closed subpaths and on the right side of the direction of open ones. | P0 | M2 | V |
 | FR-FMT-102 | Enhancement: `LineProperties.IsEquivalentTo(other, context)` MUST compare effective appearance after defaults, so agents can detect identical outlines declared differently. | P2 | M1 | U |
 
 ### 4.8 Effects
@@ -625,7 +625,7 @@ The tile rectangle T is the fill box inset by `tileRect` (ratios of the box size
 
 ### 6.8 Pattern tiles
 
-Each preset is an 8×8 bit mask (1 = foreground). The tile is 8 × 8 cells of 1/96 inch (0.75 pt), anchored at the slide origin and aligned to the page (not rotated or scaled with the shape, section 13). The display list receives a `PatternPaint` whose tile sub-list fills the foreground cells (merged into horizontal runs) over a background rectangle; raster backends cache the 8×8 tile and sample it nearest-neighbour.
+Each preset is an 8×8 bit mask (1 = foreground). The tile is 8 × 8 cells of 1/96 inch (0.75 pt), anchored at the slide origin and aligned to the page (not rotated or scaled with the shape, section 13). The display list receives a `PatternPaint` whose tile sub-list fills the foreground cells (merged into horizontal runs) over a background rectangle; raster backends cache the 8×8 tile and sample it nearest-neighbour. PowerPoint smooths `dnDiag`, `upDiag` and `diagCross`: the cells of the line have a coverage of 234/255 and the cells beside it 64/255.
 
 ### 6.9 Picture fills
 
@@ -651,22 +651,22 @@ Each preset is an 8×8 bit mask (1 = foreground). The tile is 8 × 8 cells of 1/
 | `sysDashDot` | 111010 | 3, 1, 1, 1 |
 | `sysDashDotDot` | 11101010 | 3, 1, 1, 1, 1, 1 |
 
-- Width w is in points; w = 0 is a hairline. Dash multiples use w, or 0.75 pt for hairlines.
-- Caps on dashes: with `rnd` or `sq` caps every dash length d·w becomes max(d·w − w, 0) and every gap s·w becomes s·w + w, so the cap extensions keep the period (a zero-length round dash is a dot of diameter w). `StrokeStyle.CapsOnDashes` is true.
+- Width w is in points; w = 0 is a hairline. Dash multiples use w. A hairline is always solid, as in PowerPoint.
+- Caps on dashes: with `rnd` caps every dash length d·w becomes max(d·w − w, 0) and every gap s·w becomes s·w + w, so the cap extensions keep the period (a zero-length round dash is a dot of diameter w). `StrokeStyle.CapsOnDashes` is true. With `sq` caps the dashes keep their lengths and only the ends of the line get caps (`CapsOnDashes` false).
 - Compound lines split the width into bands from the outer side (left of the path direction) inward:
 
 | Compound | Bands (line, gap, line, …) as fractions of w |
 |---|---|
 | `sng` | 1 |
 | `dbl` | 1/3, 1/3, 1/3 |
-| `thickThin` | 1/2, 1/4, 1/4 |
-| `thinThick` | 1/4, 1/4, 1/2 |
+| `thickThin` | 3/5, 1/5, 1/5 |
+| `thinThick` | 1/5, 1/5, 3/5 |
 | `tri` | 1/6, 1/6, 2/6, 1/6, 1/6 |
 
   Each line band becomes the fill of an offset-outline region ([03](03-display-list.md) §4.4); dashes apply to every band identically.
-- Inset alignment on closed subpaths: stroke 2·w centred and clip to the fill area.
+- Inset alignment on closed subpaths: stroke 2·w centred and clip to the fill area. An open subpath moves by w/2 to the right of its direction.
 - Joins map to `Round`, `Bevel` or `Miter` with limit = `lim` ÷ 100,000 (default 8).
-- Line fills: solid → `SolidPaint`; gradient and pattern → the corresponding paint computed over the shape's fill box.
+- Line fills: solid → `SolidPaint`; gradient → the paint computed over the outside bounds of the stroke; pattern → the page-aligned pattern paint.
 
 ### 6.11 Arrowheads
 
@@ -795,7 +795,7 @@ True 3D rendering of meshes is not planned (P3).
 | RR-FMT-020 | Dash arrays MUST follow the table and the cap compensation of section 6.10. | P0 | M2 | V |
 | RR-FMT-021 | Compound lines MUST render as filled offset-outline bands with the ratios of section 6.10. | P0 | M2 | V |
 | RR-FMT-022 | Inset lines on closed subpaths MUST render as a double-width stroke clipped to the fill area. | P0 | M2 | V |
-| RR-FMT-023 | Gradient and pattern line fills MUST paint the stroke region using the shape's fill box. | P1 | M2 | V |
+| RR-FMT-023 | Gradient and pattern line fills MUST paint the stroke region; a gradient spans the outside bounds of the stroke. | P1 | M2 | V |
 | RR-FMT-024 | Arrowheads MUST follow section 6.11 for geometry, trimming, tangent, placement and paint, and MUST be drawn after the stroke. | P0 | M2 | V |
 | RR-FMT-025 | Sketched lines MUST render by perturbing the flattened outline with deterministic noise seeded by `sd` (amplitude and frequency per sketch type from a team-authored table, two passes for `scribble`); until implemented they MUST render as plain lines with `PS1010`. | P2 | M4 | V |
 | RR-FMT-026 | Effects MUST map to the effect stack of the owner's layer by section 6.12. | P0 | M2 | V |

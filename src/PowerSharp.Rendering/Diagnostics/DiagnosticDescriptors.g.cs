@@ -255,6 +255,15 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("A diagram part shared by several frames was split into per-frame copies."),
         "ps1815");
 
+    /// <summary>PS1816 warning: Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded.</summary>
+    public static readonly DiagnosticDescriptor DiagramEditNotWritten = new(
+        DiagnosticCode.Parse("PS1816"),
+        "DiagramEditNotWritten",
+        DiagnosticSeverity.Warning,
+        DiagnosticCategory.DataLoss,
+        CompositeFormatTemplate.Parse("Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded."),
+        "ps1816");
+
     /// <summary>PS1901 warning: Unknown OMML element or attribute preserved.</summary>
     public static readonly DiagnosticDescriptor UnknownOMMLElementOrAttributePreserved = new(
         DiagnosticCode.Parse("PS1901"),

@@ -785,6 +785,7 @@ The generator verifies this list against every name used in the two definition f
 
 Given current point P₀, radii wR and hR (after path scaling), start angle θ₁ and swing Δ (radians, from 60,000ths of a degree):
 
+0. The radii, angles and points of steps 1–6 are those of the path coordinate space; the Béziers are scaled to the shape afterwards (FR-SHP-130). Scaling the radii first gives other end points when the two scales differ (`cloud` at 2 : 1).
 1. If wR = 0 and hR = 0, do nothing. Otherwise compute the parametric start angle t₁ = atan2(wR·sin θ₁, hR·cos θ₁).
 2. Centre C = P₀ − (wR·cos t₁, hR·sin t₁).
 3. End geometric angle θ₂ = θ₁ + Δ and t₂′ = atan2(wR·sin θ₂, hR·cos θ₂).

@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using PowerSharp.AgentInterface;
+using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
@@ -15,6 +16,8 @@ internal sealed class ElementContext
     private Matrix3x2? _transform;
     private SizeF _size;
     private ShapeOutline? _outline;
+    private EffectiveShapeFormat? _format;
+    private LineProperties? _line;
 
     internal ElementContext(PageBuildState page, Shape shape)
     {
@@ -38,6 +41,12 @@ internal sealed class ElementContext
     /// <summary>Gets the text that the shape shows: its own, or the prompt text of an empty placeholder (FR-SCN-044).</summary>
     internal TextBody? TextBody => PlaceholderFilter.GetShownText(Shape, Page);
 
+    /// <summary>Gets the fill, line and effects after inheritance, with the styles of the page that is drawn. Their colors are resolved with <see cref="PageBuildState.Colors"/>.</summary>
+    internal EffectiveShapeFormat Format => _format ??= Shape.GetEffectiveFormat(Page.Request.Source);
+
+    /// <summary>Gets the line of <see cref="Format"/>; every property but the sketch has a value.</summary>
+    internal LineProperties Line => _line ??= ToProperties(Format.Line);
+
     /// <summary>Gets the matrix, in points, from the local box of the shape to the current space.</summary>
     internal Matrix3x2 Transform
     {
@@ -60,4 +69,19 @@ internal sealed class ElementContext
 
     /// <summary>Gets the geometry in points of the local box, evaluated once for the fill, the line and the text.</summary>
     internal ShapeOutline Outline => _outline ??= ShapeOutline.Of(Shape, Size, Page.CancellationToken);
+
+    private static LineProperties ToProperties(EffectiveLine line)
+    {
+        return new LineProperties(
+            line.Width.Value,
+            line.Cap.Value,
+            line.Compound.Value,
+            line.Alignment.Value,
+            line.Fill.Value,
+            line.Dash.Value,
+            line.Join.Value,
+            line.Head.Value,
+            line.Tail.Value,
+            line.Sketch.Value);
+    }
 }

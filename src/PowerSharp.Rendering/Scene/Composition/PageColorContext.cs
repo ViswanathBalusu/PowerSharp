@@ -22,15 +22,9 @@ internal sealed class PageColorContext
     /// <summary>Gets the effective theme of the page, resolved on first use.</summary>
     internal EffectiveTheme Theme => _theme ??= _page.GetEffectiveTheme();
 
-    /// <summary>Gets the theme of the page with the color that <c>phClr</c> stands for in a style of the theme.</summary>
-    internal EffectiveTheme WithStyleColor(ColorSpec? styleColor)
-    {
-        return styleColor is null ? Theme : Theme.WithPlaceholderColor(styleColor);
-    }
-
     /// <summary>Resolves a color on this page.</summary>
-    internal ColorF Resolve(ColorSpec color, ColorSpec? styleColor = null)
+    internal ColorF Resolve(ColorSpec color)
     {
-        return WithStyleColor(styleColor).Resolve(color);
+        return Theme.Resolve(color);
     }
 }

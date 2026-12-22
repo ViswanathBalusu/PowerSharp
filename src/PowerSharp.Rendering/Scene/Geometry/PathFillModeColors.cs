@@ -28,6 +28,19 @@ internal static class PathFillModeColors
         };
     }
 
+    /// <summary>Gets the black or white that makes a picture darker or lighter as <see cref="Apply"/> does its colors, or <see langword="null"/> when it stays as it is.</summary>
+    internal static ColorF? GetOverlay(PathFillMode mode)
+    {
+        return mode switch
+        {
+            PathFillMode.Darken => new ColorF(0, 0, 0, Strong),
+            PathFillMode.DarkenLess => new ColorF(0, 0, 0, Weak),
+            PathFillMode.Lighten => new ColorF(1, 1, 1, Strong),
+            PathFillMode.LightenLess => new ColorF(1, 1, 1, Weak),
+            _ => null,
+        };
+    }
+
     private static ColorF Blend(ColorF color, float target, float amount)
     {
         return new ColorF(Mix(color.R), Mix(color.G), Mix(color.B), color.A);

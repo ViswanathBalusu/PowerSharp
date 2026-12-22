@@ -35,7 +35,7 @@ internal sealed class GradientFillEmitter : IFillEmitter
             return new SolidPaint(stops[0].Color);
         }
 
-        var rotation = new FillRotation(area.Box, area.ToPage, area.ToPage);
+        var rotation = new FillRotation(area.Box, area.BoxToPage ?? area.ToPage, area.ToPage);
         return gradient.Shading is PathShading shading
             ? PathGradientMapper.Map(gradient, shading, stops, rotation, () => builder.AddPath(area.Boundary ?? area.Outline))
             : LinearGradientMapper.Map(gradient, stops, rotation);

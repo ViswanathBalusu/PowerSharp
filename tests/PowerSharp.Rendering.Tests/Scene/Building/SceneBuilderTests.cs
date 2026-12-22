@@ -131,7 +131,7 @@ public sealed class SceneBuilderTests
     [TestMethod]
     public void Build_PartsWithoutEmitter_LeaveABoxAndOneReportPerPart()
     {
-        using var scene = new TestSceneEnvironment();
+        using var scene = new TestSceneEnvironment { Builder = new SceneBuilder(SceneComponents.Default with { Fill = null, Text = null, Line = null }) };
         Slide slide = scene.AddSlide();
         _ = TestSceneEnvironment.AddBox(slide.Shapes.Shapes, "a");
         TestSceneEnvironment.AddBox(slide.Shapes.Shapes, "b", x: 200).EnsureTextBody().AddParagraph("text");

@@ -13,7 +13,7 @@ namespace PowerSharp.Pictures;
 
 /// <summary>
 /// Resolves <see cref="EffectivePicture"/> (spec 14 section 6.3, FR-IMG-150 to FR-IMG-153, T14.08.01): the frame and the geometry through the resolvers of
-/// chapter 09, which walk the placeholder chain, and the image, the link, the crop, the fill mode, the outline and the effects from the picture alone.
+/// chapter 09, the outline and the effects through those of chapter 10, and the image, the link, the crop and the fill mode from the picture alone.
 /// </summary>
 /// <remarks>
 /// The snapshot is a property group of <see cref="EffectiveCache"/>: any mutation of the presentation makes it stale (FR-ARC-031), and concurrent readers of
@@ -55,27 +55,6 @@ internal sealed class EffectivePictureResolver
         s_pictureOnly,
         ResolutionChain.Reference(static (PictureFrame frame) => frame.Fill.Mode),
         new StretchMode(RelativeRect.None));
-
-    // The outline and the effects have the level of the picture only until the chains of chapter 10 exist (S10.05), which add the placeholders, p:style and the theme.
-    private static readonly ResolutionChain<PictureFrame, LineProperties?> s_outline = ResolutionChain.Create<PictureFrame, PictureFrame, LineProperties?>(
-        "outline",
-        s_pictureOnly,
-        static (PictureFrame frame, [MaybeNullWhen(false)] out LineProperties? value) =>
-        {
-            value = frame.FormatOrNull?.Line;
-            return value is not null;
-        },
-        null);
-
-    private static readonly ResolutionChain<PictureFrame, EffectProperties?> s_effects = ResolutionChain.Create<PictureFrame, PictureFrame, EffectProperties?>(
-        "effects",
-        s_pictureOnly,
-        static (PictureFrame frame, [MaybeNullWhen(false)] out EffectProperties? value) =>
-        {
-            value = frame.FormatOrNull?.Effects;
-            return value is not null;
-        },
-        null);
 
     private readonly EffectiveFrameResolver _frames;
     private readonly EffectiveGeometryResolver _geometries;
@@ -125,6 +104,7 @@ internal sealed class EffectivePictureResolver
             ReportNoSize(frame);
         }
 
+        EffectiveShapeFormat format = frame.GetEffectiveFormat();
         return new EffectivePicture
         {
             Image = s_image.Resolve(frame),
@@ -133,8 +113,8 @@ internal sealed class EffectivePictureResolver
             FillMode = s_fillMode.Resolve(frame),
             Geometry = _geometries.Get(frame),
             Transform = _frames.Get(frame),
-            Outline = s_outline.Resolve(frame),
-            Effects = s_effects.Resolve(frame),
+            Outline = format.Line,
+            Effects = format.Effects,
         };
     }
 }

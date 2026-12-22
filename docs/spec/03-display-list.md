@@ -83,7 +83,7 @@ Scoped commands MUST be balanced; the builder enforces it.
 | `PatternPaint` | tile sub-list ID or tile image ID, tile rect, transform | OOXML `pattFill` (the 54 `ST_PresetPatternVal` presets rendered from hatch definitions in [10](10-fill-line-effects-3d.md)) and EMF hatch brushes |
 | `ImagePaint` | image ID, tile mode (none/tile/flip X/flip Y/flip XY), alignment, scale, transform | OOXML `blipFill` with `tile` |
 
-Stops are `(float offset in [0,1], ColorF color)`, sorted, at least one. Interpolation space defaults to `Srgb` (gamma-encoded, which is how PowerPoint blends stops); `LinearSrgb` exists for SVG/metafile sources that require it.
+Stops are `(float offset in [0,1], ColorF color)`, sorted, at least one. Interpolation space defaults to `Srgb` (gamma-encoded, which is how PowerPoint blends most stops; the scene builder adds stops for the ramps that it blends in light, [24](24-scene-construction.md) FR-SCN-094); `LinearSrgb` exists for SVG/metafile sources that require it.
 
 ### 4.4 Strokes
 

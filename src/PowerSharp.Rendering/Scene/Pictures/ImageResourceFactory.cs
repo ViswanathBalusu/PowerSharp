@@ -1,0 +1,209 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using PowerSharp.Formatting;
+using PowerSharp.Graphics.Geometry;
+using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Images.Effects;
+using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Resources;
+using PowerSharp.Pictures;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Imaging;
+using PowerSharp.Shapes.Geometry;
+using PowerSharp.Themes;
+using DrawnEffect = PowerSharp.Graphics.Images.Effects.ImageEffect;
+using DrawnFormat = PowerSharp.Graphics.Images.ImageFormat;
+using ImageFormat = PowerSharp.Primitives.Imaging.ImageFormat;
+using ModelEffect = PowerSharp.Formatting.ImageEffect;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>Turns the picture of a blip into an image of the display list, with its crop and its effects in document order (FR-SCN-211).</summary>
+/// <remarks>
+/// The builder keeps equal images once, so a page has one image for each picture, crop and chain of effects (RR-SCN-020). An ICC profile stays in
+/// the bytes of the picture, where the materializer finds it.
+/// </remarks>
+internal static class ImageResourceFactory
+{
+    /// <summary>Gets the image, or <see langword="null"/> when the picture is missing or damaged, or a metafile (T24.05.04).</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="blip">The picture and its effects.</param>
+    /// <param name="crop">The part of the picture that is seen, in fractions of its size.</param>
+    /// <param name="colors">The theme that resolves the colors of the effects.</param>
+    /// <param name="mode">The mode of the path that the picture fills.</param>
+    internal static ImageResource? Create(PageBuildState page, Blip blip, RectangleF crop, EffectiveTheme colors, PathFillMode mode = PathFillMode.Normal)
+    {
+        if (blip.Image is not { } reference
+            || !reference.TryResolve(page.Snapshot.Presentation, out PresentationImage? image)
+            || Map(image.Format) is not { } format)
+        {
+            return null;
+        }
+
+        ImageInfo info = image.Info;
+        if (info.PixelWidth <= 0 || info.PixelHeight <= 0)
+        {
+            return null;
+        }
+
+        (double dpiX, double dpiY) = ImageNaturalSize.Resolution(info);
+        var size = new Size2I(info.PixelWidth, info.PixelHeight);
+        ImageColorSpace colorSpace = info.ColorType switch
+        {
+            ImageColorType.Gray or ImageColorType.GrayAlpha => ImageColorSpace.Gray,
+            ImageColorType.Cmyk => ImageColorSpace.Cmyk,
+            _ => ImageColorSpace.Srgb,
+        };
+        var effects = new List<DrawnEffect>(blip.Effects.Count);
+        Map(blip.Effects, effects, new EffectContext(page, colors, size));
+        if (PathFillModeColors.GetOverlay(mode) is { } overlay)
+        {
+            effects.Add(new Graphics.Images.Effects.FillOverlayImageEffect(page.Builder.AddPaint(new SolidPaint(overlay))));
+        }
+
+        return ImageResource.CreateRaster(image.Id, format, size, (float)dpiX, (float)dpiY, colorSpace, crop: crop, effects: ImageEffectChain.Create(effects));
+    }
+
+    private static DrawnFormat? Map(ImageFormat format)
+    {
+        return format switch
+        {
+            ImageFormat.Png => DrawnFormat.Png,
+            ImageFormat.Jpeg => DrawnFormat.Jpeg,
+            ImageFormat.Gif => DrawnFormat.Gif,
+            ImageFormat.Bmp => DrawnFormat.Bmp,
+            ImageFormat.Tiff => DrawnFormat.Tiff,
+            ImageFormat.WebP => DrawnFormat.WebP,
+            ImageFormat.Unknown or ImageFormat.Emf or ImageFormat.Wmf or ImageFormat.Svg or ImageFormat.Pict => null,
+            _ => DrawnFormat.Other,
+        };
+    }
+
+    private static void Map(IReadOnlyList<ModelEffect> declared, List<DrawnEffect> effects, in EffectContext context)
+    {
+        foreach (ModelEffect effect in declared)
+        {
+            if (Map(effect, context) is { } mapped)
+            {
+                effects.Add(mapped);
+            }
+        }
+    }
+
+    private static DrawnEffect? Map(ModelEffect effect, in EffectContext context)
+    {
+        return effect switch
+        {
+            Formatting.AlphaBiLevelEffect bilevel => new Graphics.Images.Effects.AlphaBiLevelEffect(Unit(bilevel.Threshold)),
+            Formatting.AlphaCeilingEffect => new Graphics.Images.Effects.AlphaCeilingEffect(),
+            Formatting.AlphaFloorEffect => new Graphics.Images.Effects.AlphaFloorEffect(),
+            Formatting.AlphaInverseEffect inverse => new Graphics.Images.Effects.AlphaInverseEffect(inverse.Color is { } color ? context.Colors.Resolve(color) : null),
+            Formatting.AlphaModulateEffect modulate => MapModulate(modulate, context),
+            Formatting.AlphaModulateFixedEffect modulate => new Graphics.Images.Effects.AlphaModulateFixedEffect(Math.Max((float)modulate.Amount.ToFraction(), 0)),
+            Formatting.AlphaReplaceEffect replace => new Graphics.Images.Effects.AlphaReplaceEffect(Unit(replace.Alpha)),
+            Formatting.BiLevelEffect bilevel => new Graphics.Images.Effects.BiLevelEffect(Unit(bilevel.Threshold)),
+            Formatting.BlurImageEffect blur => new Graphics.Images.Effects.BlurImageEffect(Math.Max(blur.Radius.ToPagePoints(), 0), blur.Grow),
+            Formatting.ColorChangeEffect change => new Graphics.Images.Effects.ColorChangeEffect(context.Colors.Resolve(change.From), context.Colors.Resolve(change.To), change.UseAlpha),
+            Formatting.ColorReplaceEffect replace => new Graphics.Images.Effects.ColorReplaceEffect(context.Colors.Resolve(replace.Color)),
+            Formatting.DuotoneEffect duotone => new Graphics.Images.Effects.DuotoneEffect(context.Colors.Resolve(duotone.Color1), context.Colors.Resolve(duotone.Color2)),
+            Formatting.FillOverlayImageEffect overlay => context.AddPaint(overlay.Fill) is { } paint
+                ? new Graphics.Images.Effects.FillOverlayImageEffect(paint, EffectStackMapper.Map(overlay.Blend))
+                : null,
+            Formatting.GrayscaleEffect => new Graphics.Images.Effects.GrayscaleEffect(),
+            Formatting.HslEffect hsl => new Graphics.Images.Effects.HslEffect(Hue(hsl.Hue), SignedUnit(hsl.Saturation), SignedUnit(hsl.Luminance)),
+            Formatting.LuminanceEffect luminance => new Graphics.Images.Effects.LuminanceEffect(SignedUnit(luminance.Brightness), SignedUnit(luminance.Contrast)),
+            Formatting.TintEffect tint => new Graphics.Images.Effects.TintEffect(Hue(tint.Hue), SignedUnit(tint.Amount)),
+            _ => null,
+        };
+    }
+
+    /// <summary>Maps the effects of a container, of which only those of images count (FR-FMT-155); the reader reports the others.</summary>
+    private static Graphics.Images.Effects.AlphaModulateEffect? MapModulate(Formatting.AlphaModulateEffect modulate, in EffectContext context)
+    {
+        if (context.Depth >= Graphics.Images.Effects.AlphaModulateEffect.MaxNestingDepth)
+        {
+            return null;
+        }
+
+        var effects = new List<DrawnEffect>();
+        Map(GetImageEffects(modulate.Container), effects, context with { Depth = context.Depth + 1 });
+        return new Graphics.Images.Effects.AlphaModulateEffect(ImageEffectChain.Create(effects));
+    }
+
+    private static List<ModelEffect> GetImageEffects(EffectContainer container)
+    {
+        var effects = new List<ModelEffect>();
+        foreach (DagEffect child in container.Children)
+        {
+            if (child is DagImageEffect image)
+            {
+                effects.Add(image.Effect);
+            }
+            else if (child is DagContainer nested)
+            {
+                // A container limits how deep others nest in it.
+                effects.AddRange(GetImageEffects(nested.Container));
+            }
+        }
+
+        return effects;
+    }
+
+    private static float Unit(Ratio ratio)
+    {
+        return Math.Clamp((float)ratio.ToFraction(), 0, 1);
+    }
+
+    private static float SignedUnit(Ratio ratio)
+    {
+        return Math.Clamp((float)ratio.ToFraction(), -1, 1);
+    }
+
+    private static Angle Hue(Angle hue)
+    {
+        int units = hue.Units % Angle.FullCircleUnits;
+        return new Angle(units < 0 ? units + Angle.FullCircleUnits : units);
+    }
+
+    /// <summary>What the effects of one picture share.</summary>
+    private readonly record struct EffectContext(PageBuildState Page, EffectiveTheme Colors, Size2I Size, int Depth = 0)
+    {
+        /// <summary>Adds the paint of an overlay, which is laid out over the pixels of the whole picture (spec 03 section 4.6).</summary>
+        internal PaintId? AddPaint(Fill fill)
+        {
+            Paint? paint = fill switch
+            {
+                SolidFill solid => SolidPaintMapper.Map(solid.Color, Colors),
+                GradientFill gradient => MapGradient(gradient),
+                PatternFill pattern => PatternPaintMapper.Map(pattern, Page, Colors, Matrix3x2.Identity),
+                _ => null,
+            };
+            return paint is null ? null : Page.Builder.AddPaint(paint);
+        }
+
+        private Paint? MapGradient(GradientFill gradient)
+        {
+            if (GradientStopMapper.Map(gradient, Colors) is not { } stops)
+            {
+                return null;
+            }
+
+            if (stops.IsSolid)
+            {
+                return new SolidPaint(stops[0].Color);
+            }
+
+            var size = new SizeF(Size.Width, Size.Height);
+            PageBuildState page = Page;
+            var rotation = new FillRotation(size, Matrix3x2.Identity, Matrix3x2.Identity);
+            return gradient.Shading is PathShading shading
+                ? PathGradientMapper.Map(gradient, shading, stops, rotation, () => page.Builder.AddPath(ShapeOutline.OfBox(size).Boundary))
+                : LinearGradientMapper.Map(gradient, stops, rotation);
+        }
+    }
+}

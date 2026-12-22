@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Rendering.Scene;
@@ -44,6 +46,15 @@ internal sealed class PageBuildState
 
     /// <summary>Gets the colors that everything on the page is drawn with, inherited content included.</summary>
     internal PageColorContext Colors => Request.Colors;
+
+    /// <summary>Gets the pattern tiles that the display list of the page has.</summary>
+    internal Dictionary<PatternTileKey, SubListId> PatternTiles { get; } = [];
+
+    /// <summary>Gets what makes the input of text layout; its fields show the values of this page.</summary>
+    internal TextLayoutInputBuilder TextInputs => field ??= new TextLayoutInputBuilder(Fields);
+
+    /// <summary>Gets the texts that were drawn, in drawing order.</summary>
+    internal List<SceneText> Texts { get; } = [];
 
     internal CancellationToken CancellationToken { get; }
 
