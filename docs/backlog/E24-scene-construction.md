@@ -205,7 +205,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.08 — Arrowheads and connectors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.06
 - Spec: FR-SCN-104, FR-SCN-106
@@ -249,7 +249,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.03 — Run fills and run outlines
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.03.02, T24.02.04, T24.02.06, T24.05.03
 - Spec: FR-SCN-135, FR-SCN-136
@@ -269,7 +269,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.05 — Bullets and fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.03.02, T24.01.02, T24.05.02
 - Spec: FR-SCN-141, FR-SCN-142, FR-SCN-023
@@ -279,7 +279,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.06 — Vertical text, columns and overflow clipping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.03.02
 - Spec: FR-SCN-132, FR-SCN-133, FR-SCN-134, RR-SCN-018, RR-SCN-003
@@ -333,7 +333,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.04.02 — Preset shadow table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.04.01
 - Spec: FR-SCN-182
@@ -343,7 +343,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.04.03 — Effect bounds and layer isolation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.04.01
 - Spec: FR-SCN-180, RR-SCN-004
@@ -353,7 +353,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.04.04 — Group, picture, table and background effect scoping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.04.01, T24.01.07, T24.01.06
 - Spec: FR-SCN-184, FR-SCN-071
@@ -377,7 +377,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.05.01 — Picture placement and clipped image draws
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.02, T24.04.04
 - Spec: FR-SCN-210, FR-SCN-213, RR-SCN-012, RR-SCN-019, RR-SCN-003
@@ -387,7 +387,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.05.02 — Image resources with crop and effect chains
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.05.01
 - Spec: FR-SCN-211, RR-SCN-020
@@ -397,7 +397,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.05.03 — Picture fills, tiling and picture backgrounds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.05.02, T24.02.05
 - Spec: FR-SCN-097, FR-SCN-214, FR-SCN-074
