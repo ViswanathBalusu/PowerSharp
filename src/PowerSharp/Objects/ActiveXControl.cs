@@ -49,8 +49,9 @@ public sealed class ActiveXControl : ModelNode, IPreviewImageOwner
     private ImmutableArray<ActiveXProperty> _properties;
     private ShapeFrame _frame;
     private PictureFill? _fallback;
+    private readonly Lazy<BlobId>? _binaryData;
 
-    internal ActiveXControl(string name, Guid classId, ActiveXPersistence persistence, ShapeFrame frame, IEnumerable<ActiveXProperty>? properties = null, BlobId? binaryData = null)
+    internal ActiveXControl(string name, Guid classId, ActiveXPersistence persistence, ShapeFrame frame, IEnumerable<ActiveXProperty>? properties = null, Func<BlobId>? binaryData = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         _name = name;
@@ -58,7 +59,7 @@ public sealed class ActiveXControl : ModelNode, IPreviewImageOwner
         Persistence = persistence;
         _frame = frame;
         _properties = properties is null ? [] : [.. properties];
-        BinaryData = binaryData;
+        _binaryData = binaryData is null ? null : new Lazy<BlobId>(binaryData);
     }
 
     /// <summary>Gets or sets the name (<c>p:control@name</c>).</summary>
@@ -82,7 +83,7 @@ public sealed class ActiveXControl : ModelNode, IPreviewImageOwner
     public IReadOnlyList<ActiveXProperty> Properties => _properties;
 
     /// <summary>Gets the binary persistence part, or <see langword="null"/>. It is kept byte for byte.</summary>
-    public BlobId? BinaryData { get; }
+    public BlobId? BinaryData => _binaryData?.Value;
 
     /// <summary>Gets or sets the position and size.</summary>
     public ShapeFrame Frame

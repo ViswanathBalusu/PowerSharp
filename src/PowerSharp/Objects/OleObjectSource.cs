@@ -39,15 +39,24 @@ public enum OleDataKind
 /// <summary>A read-only view of the embedded part of an OLE object.</summary>
 public sealed class OleEmbeddedData
 {
+    private readonly Lazy<BlobId> _data;
+    private readonly Lazy<OleDataKind> _kind;
+
     internal OleEmbeddedData(BlobId data, OleDataKind kind)
+        : this(() => data, () => kind)
     {
-        Data = data;
-        Kind = kind;
     }
 
-    /// <summary>Gets the bytes of the part in the blob store of the presentation.</summary>
-    public BlobId Data { get; }
+    // The part of a loaded file is not read until somebody asks for it (spec 15 section 11, rule 3).
+    internal OleEmbeddedData(Func<BlobId> getData, Func<OleDataKind> getKind)
+    {
+        _data = new Lazy<BlobId>(getData);
+        _kind = new Lazy<OleDataKind>(getKind);
+    }
+
+    /// <summary>Gets the bytes of the part in the blob store of the presentation. The first use of a part of a loaded file reads it once.</summary>
+    public BlobId Data => _data.Value;
 
     /// <summary>Gets what the bytes are.</summary>
-    public OleDataKind Kind { get; }
+    public OleDataKind Kind => _kind.Value;
 }

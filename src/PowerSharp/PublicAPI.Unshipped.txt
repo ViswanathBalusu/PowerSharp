@@ -13563,3 +13563,147 @@ PowerSharp.RichText.FieldCacheUpdate.SlideNumbers = 1 -> PowerSharp.RichText.Fie
 PowerSharp.RichText.FieldCacheUpdate.All = 2 -> PowerSharp.RichText.FieldCacheUpdate
 PowerSharp.RichText.TextOptions.FieldCache.get -> PowerSharp.RichText.FieldCacheUpdate
 PowerSharp.RichText.TextOptions.FieldCache.init -> void
+~override PowerSharp.Media.AudioCdRange.Equals(object obj) -> bool
+~override PowerSharp.Media.AudioCdRange.ToString() -> string
+~override PowerSharp.Media.MediaFade.Equals(object obj) -> bool
+~override PowerSharp.Media.MediaFade.ToString() -> string
+~override PowerSharp.Media.MediaTrim.Equals(object obj) -> bool
+~override PowerSharp.Media.MediaTrim.ToString() -> string
+abstract PowerSharp.Media.MediaFrame.MediaKind.get -> PowerSharp.Media.MediaKind
+override PowerSharp.Media.AudioCdRange.GetHashCode() -> int
+override PowerSharp.Media.AudioFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Media.AudioFrame.MediaKind.get -> PowerSharp.Media.MediaKind
+override PowerSharp.Media.MediaBookmark.Equals(object? obj) -> bool
+override PowerSharp.Media.MediaBookmark.GetHashCode() -> int
+override PowerSharp.Media.MediaBookmark.ToString() -> string!
+override PowerSharp.Media.MediaFade.GetHashCode() -> int
+override PowerSharp.Media.MediaTrim.GetHashCode() -> int
+override PowerSharp.Media.VideoFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+override PowerSharp.Media.VideoFrame.MediaKind.get -> PowerSharp.Media.MediaKind
+PowerSharp.Media.AudioCdRange
+PowerSharp.Media.AudioCdRange.AudioCdRange() -> void
+PowerSharp.Media.AudioCdRange.AudioCdRange(int StartTrack, System.TimeSpan StartTime, int EndTrack, System.TimeSpan EndTime) -> void
+PowerSharp.Media.AudioCdRange.Deconstruct(out int StartTrack, out System.TimeSpan StartTime, out int EndTrack, out System.TimeSpan EndTime) -> void
+PowerSharp.Media.AudioCdRange.EndTime.get -> System.TimeSpan
+PowerSharp.Media.AudioCdRange.EndTime.init -> void
+PowerSharp.Media.AudioCdRange.EndTrack.get -> int
+PowerSharp.Media.AudioCdRange.EndTrack.init -> void
+PowerSharp.Media.AudioCdRange.Equals(PowerSharp.Media.AudioCdRange other) -> bool
+PowerSharp.Media.AudioCdRange.StartTime.get -> System.TimeSpan
+PowerSharp.Media.AudioCdRange.StartTime.init -> void
+PowerSharp.Media.AudioCdRange.StartTrack.get -> int
+PowerSharp.Media.AudioCdRange.StartTrack.init -> void
+PowerSharp.Media.AudioFrame
+PowerSharp.Media.MediaBookmark
+PowerSharp.Media.MediaBookmark.<Clone>$() -> PowerSharp.Media.MediaBookmark!
+PowerSharp.Media.MediaBookmark.Deconstruct(out string! Name, out System.TimeSpan Time) -> void
+PowerSharp.Media.MediaBookmark.Equals(PowerSharp.Media.MediaBookmark? other) -> bool
+PowerSharp.Media.MediaBookmark.MediaBookmark(string! Name, System.TimeSpan Time) -> void
+PowerSharp.Media.MediaBookmark.Name.get -> string!
+PowerSharp.Media.MediaBookmark.Name.init -> void
+PowerSharp.Media.MediaBookmark.Time.get -> System.TimeSpan
+PowerSharp.Media.MediaBookmark.Time.init -> void
+PowerSharp.Media.MediaFade
+PowerSharp.Media.MediaFade.Deconstruct(out System.TimeSpan In, out System.TimeSpan Out) -> void
+PowerSharp.Media.MediaFade.Equals(PowerSharp.Media.MediaFade other) -> bool
+PowerSharp.Media.MediaFade.In.get -> System.TimeSpan
+PowerSharp.Media.MediaFade.In.init -> void
+PowerSharp.Media.MediaFade.MediaFade() -> void
+PowerSharp.Media.MediaFade.MediaFade(System.TimeSpan In, System.TimeSpan Out) -> void
+PowerSharp.Media.MediaFade.Out.get -> System.TimeSpan
+PowerSharp.Media.MediaFade.Out.init -> void
+PowerSharp.Media.MediaFrame
+PowerSharp.Media.MediaFrame.Fade.get -> PowerSharp.Media.MediaFade
+PowerSharp.Media.MediaFrame.Fade.set -> void
+PowerSharp.Media.MediaFrame.Trim.get -> PowerSharp.Media.MediaTrim
+PowerSharp.Media.MediaFrame.Trim.set -> void
+PowerSharp.Media.MediaTrim
+PowerSharp.Media.MediaTrim.Deconstruct(out System.TimeSpan Start, out System.TimeSpan End) -> void
+PowerSharp.Media.MediaTrim.End.get -> System.TimeSpan
+PowerSharp.Media.MediaTrim.End.init -> void
+PowerSharp.Media.MediaTrim.Equals(PowerSharp.Media.MediaTrim other) -> bool
+PowerSharp.Media.MediaTrim.MediaTrim() -> void
+PowerSharp.Media.MediaTrim.MediaTrim(System.TimeSpan Start, System.TimeSpan End) -> void
+PowerSharp.Media.MediaTrim.Start.get -> System.TimeSpan
+PowerSharp.Media.MediaTrim.Start.init -> void
+PowerSharp.Media.VideoFrame
+static PowerSharp.Media.AudioCdRange.operator !=(PowerSharp.Media.AudioCdRange left, PowerSharp.Media.AudioCdRange right) -> bool
+static PowerSharp.Media.AudioCdRange.operator ==(PowerSharp.Media.AudioCdRange left, PowerSharp.Media.AudioCdRange right) -> bool
+static PowerSharp.Media.MediaBookmark.operator !=(PowerSharp.Media.MediaBookmark? left, PowerSharp.Media.MediaBookmark? right) -> bool
+static PowerSharp.Media.MediaBookmark.operator ==(PowerSharp.Media.MediaBookmark? left, PowerSharp.Media.MediaBookmark? right) -> bool
+static PowerSharp.Media.MediaFade.operator !=(PowerSharp.Media.MediaFade left, PowerSharp.Media.MediaFade right) -> bool
+static PowerSharp.Media.MediaFade.operator ==(PowerSharp.Media.MediaFade left, PowerSharp.Media.MediaFade right) -> bool
+static PowerSharp.Media.MediaTrim.operator !=(PowerSharp.Media.MediaTrim left, PowerSharp.Media.MediaTrim right) -> bool
+static PowerSharp.Media.MediaTrim.operator ==(PowerSharp.Media.MediaTrim left, PowerSharp.Media.MediaTrim right) -> bool
+~override PowerSharp.Objects.Box3D.Equals(object obj) -> bool
+~override PowerSharp.Objects.Box3D.ToString() -> string
+override PowerSharp.Objects.Box3D.GetHashCode() -> int
+override PowerSharp.Objects.Model3DInfo.Equals(object? obj) -> bool
+override PowerSharp.Objects.Model3DInfo.GetHashCode() -> int
+override PowerSharp.Objects.Model3DInfo.ToString() -> string!
+override PowerSharp.Objects.OleIconRequest.Equals(object? obj) -> bool
+override PowerSharp.Objects.OleIconRequest.GetHashCode() -> int
+override PowerSharp.Objects.OleIconRequest.ToString() -> string!
+PowerSharp.Objects.Box3D
+PowerSharp.Objects.Box3D.Box3D() -> void
+PowerSharp.Objects.Box3D.Box3D(double MinX, double MinY, double MinZ, double MaxX, double MaxY, double MaxZ) -> void
+PowerSharp.Objects.Box3D.Deconstruct(out double MinX, out double MinY, out double MinZ, out double MaxX, out double MaxY, out double MaxZ) -> void
+PowerSharp.Objects.Box3D.Equals(PowerSharp.Objects.Box3D other) -> bool
+PowerSharp.Objects.Box3D.MaxX.get -> double
+PowerSharp.Objects.Box3D.MaxX.init -> void
+PowerSharp.Objects.Box3D.MaxY.get -> double
+PowerSharp.Objects.Box3D.MaxY.init -> void
+PowerSharp.Objects.Box3D.MaxZ.get -> double
+PowerSharp.Objects.Box3D.MaxZ.init -> void
+PowerSharp.Objects.Box3D.MinX.get -> double
+PowerSharp.Objects.Box3D.MinX.init -> void
+PowerSharp.Objects.Box3D.MinY.get -> double
+PowerSharp.Objects.Box3D.MinY.init -> void
+PowerSharp.Objects.Box3D.MinZ.get -> double
+PowerSharp.Objects.Box3D.MinZ.init -> void
+PowerSharp.Objects.IOleIconRenderer
+PowerSharp.Objects.IOleIconRenderer.RenderIcon(PowerSharp.Objects.OleIconRequest! request) -> System.ReadOnlyMemory<byte>
+PowerSharp.Objects.Model3DInfo
+PowerSharp.Objects.Model3DInfo.<Clone>$() -> PowerSharp.Objects.Model3DInfo!
+PowerSharp.Objects.Model3DInfo.Animations.get -> int
+PowerSharp.Objects.Model3DInfo.Animations.init -> void
+PowerSharp.Objects.Model3DInfo.Bounds.get -> PowerSharp.Objects.Box3D?
+PowerSharp.Objects.Model3DInfo.Bounds.init -> void
+PowerSharp.Objects.Model3DInfo.Deconstruct(out string? Generator, out int Meshes, out int Nodes, out int Materials, out int Animations, out int Images, out System.Collections.Generic.IReadOnlyList<string!>! ExtensionsUsed, out System.Collections.Generic.IReadOnlyList<string!>! ExtensionsRequired, out PowerSharp.Objects.Box3D? Bounds) -> void
+PowerSharp.Objects.Model3DInfo.Equals(PowerSharp.Objects.Model3DInfo? other) -> bool
+PowerSharp.Objects.Model3DInfo.ExtensionsRequired.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Objects.Model3DInfo.ExtensionsRequired.init -> void
+PowerSharp.Objects.Model3DInfo.ExtensionsUsed.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Objects.Model3DInfo.ExtensionsUsed.init -> void
+PowerSharp.Objects.Model3DInfo.Generator.get -> string?
+PowerSharp.Objects.Model3DInfo.Generator.init -> void
+PowerSharp.Objects.Model3DInfo.Images.get -> int
+PowerSharp.Objects.Model3DInfo.Images.init -> void
+PowerSharp.Objects.Model3DInfo.Materials.get -> int
+PowerSharp.Objects.Model3DInfo.Materials.init -> void
+PowerSharp.Objects.Model3DInfo.Meshes.get -> int
+PowerSharp.Objects.Model3DInfo.Meshes.init -> void
+PowerSharp.Objects.Model3DInfo.Model3DInfo(string? Generator, int Meshes, int Nodes, int Materials, int Animations, int Images, System.Collections.Generic.IReadOnlyList<string!>! ExtensionsUsed, System.Collections.Generic.IReadOnlyList<string!>! ExtensionsRequired, PowerSharp.Objects.Box3D? Bounds) -> void
+PowerSharp.Objects.Model3DInfo.Nodes.get -> int
+PowerSharp.Objects.Model3DInfo.Nodes.init -> void
+PowerSharp.Objects.OleIconRequest
+PowerSharp.Objects.OleIconRequest.<Clone>$() -> PowerSharp.Objects.OleIconRequest!
+PowerSharp.Objects.OleIconRequest.Deconstruct(out string! Label, out string? ProgId, out PowerSharp.Primitives.Geometry.Size2D? Size) -> void
+PowerSharp.Objects.OleIconRequest.Equals(PowerSharp.Objects.OleIconRequest? other) -> bool
+PowerSharp.Objects.OleIconRequest.Label.get -> string!
+PowerSharp.Objects.OleIconRequest.Label.init -> void
+PowerSharp.Objects.OleIconRequest.OleIconRequest(string! Label, string? ProgId, PowerSharp.Primitives.Geometry.Size2D? Size) -> void
+PowerSharp.Objects.OleIconRequest.ProgId.get -> string?
+PowerSharp.Objects.OleIconRequest.ProgId.init -> void
+PowerSharp.Objects.OleIconRequest.Size.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Objects.OleIconRequest.Size.init -> void
+PowerSharp.Objects.OleObjectFrame.IsPreviewStale.get -> bool
+PowerSharp.Objects.OleObjectFrame.SetDisplayAsIcon(bool displayAsIcon, PowerSharp.Formatting.PictureFill? preview = null) -> void
+PowerSharp.Presentation.OleIconRenderer.get -> PowerSharp.Objects.IOleIconRenderer?
+PowerSharp.Presentation.OleIconRenderer.set -> void
+static PowerSharp.Objects.Box3D.operator !=(PowerSharp.Objects.Box3D left, PowerSharp.Objects.Box3D right) -> bool
+static PowerSharp.Objects.Box3D.operator ==(PowerSharp.Objects.Box3D left, PowerSharp.Objects.Box3D right) -> bool
+static PowerSharp.Objects.Model3DInfo.operator !=(PowerSharp.Objects.Model3DInfo? left, PowerSharp.Objects.Model3DInfo? right) -> bool
+static PowerSharp.Objects.Model3DInfo.operator ==(PowerSharp.Objects.Model3DInfo? left, PowerSharp.Objects.Model3DInfo? right) -> bool
+static PowerSharp.Objects.OleIconRequest.operator !=(PowerSharp.Objects.OleIconRequest? left, PowerSharp.Objects.OleIconRequest? right) -> bool
+static PowerSharp.Objects.OleIconRequest.operator ==(PowerSharp.Objects.OleIconRequest? left, PowerSharp.Objects.OleIconRequest? right) -> bool

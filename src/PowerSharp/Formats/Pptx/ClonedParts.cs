@@ -42,6 +42,22 @@ internal sealed class ClonedParts
         return Copy(part, []);
     }
 
+    /// <summary>Gives a part of the save other content.</summary>
+    /// <param name="part">The part, which keeps its relationships and content type.</param>
+    /// <param name="content">The content.</param>
+    /// <returns><see langword="false"/> when the part is not in the save.</returns>
+    public bool SetContent(PartName part, byte[] content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (!_drafts.TryGetValue(part, out PartDraft? draft))
+        {
+            return false;
+        }
+
+        _drafts[part] = new PartDraft(part, draft.Kind, draft.ContentType, draft.Relationships) { Source = draft.Source, Write = output => output.Write(content) };
+        return true;
+    }
+
     private PartName Copy(PartName part, Dictionary<PartName, PartName> done)
     {
         if (done.TryGetValue(part, out PartName known))

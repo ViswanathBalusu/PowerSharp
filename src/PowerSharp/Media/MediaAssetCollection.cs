@@ -55,12 +55,6 @@ namespace PowerSharp.Media
     /// </summary>
     public sealed class MediaAssetCollection : IReadOnlyList<MediaAsset>
     {
-        private static readonly (string ContentType, string Extension)[] s_types =
-        [
-            ("video/mp4", "mp4"), ("video/quicktime", "mov"), ("video/x-ms-wmv", "wmv"), ("video/avi", "avi"), ("video/mpeg", "mpeg"),
-            ("audio/mpeg", "mp3"), ("audio/mp4", "m4a"), ("audio/wav", "wav"), ("audio/x-ms-wma", "wma"), ("audio/midi", "mid"), ("audio/aiff", "aiff"),
-        ];
-
         private readonly Presentation _presentation;
         private readonly Lock _gate = new();
         private readonly List<MediaAsset> _assets = [];
@@ -97,27 +91,34 @@ namespace PowerSharp.Media
 
         /// <summary>Adds media read from a stream (from its position to its end), or returns the asset that has the same bytes.</summary>
         /// <param name="data">The media; the stream is not disposed.</param>
-        /// <param name="contentType">The content type, or <see langword="null"/> to take it from <paramref name="fileExtension"/>.</param>
-        /// <param name="fileExtension">The extension, with or without the dot, or <see langword="null"/> to take it from <paramref name="contentType"/>.</param>
+        /// <param name="contentType">The content type, or <see langword="null"/> to take it from the data. It is used for data that is not recognized, or when it names the container of the data.</param>
+        /// <param name="fileExtension">The extension, with or without the dot, or <see langword="null"/> to take it from the data.</param>
         /// <returns>The asset.</returns>
-        /// <exception cref="ArgumentException">No content type is given and the extension does not name one, or the stream is not readable.</exception>
+        /// <exception cref="ArgumentException">No content type is given and the data is not a recognized audio or video container (FR-MED-004), or the stream is not readable.</exception>
         public MediaAsset Add(Stream data, string? contentType = null, string? fileExtension = null)
         {
             ArgumentNullException.ThrowIfNull(data);
-            (string type, string? extension) = Describe(contentType, fileExtension);
             BlobStore store = _presentation.Blobs;
-            return Register(MediaIngestion.Ingest(store, data, StreamAccess.CopyAndRelease), type, extension);
+            BlobId id = MediaIngestion.Ingest(store, data, StreamAccess.CopyAndRelease);
+            byte[] prefix = new byte[Math.Min(MediaSniffer.PrefixLength, store.Get(id).Length)];
+            using (Stream content = store.Get(id).OpenRead())
+            {
+                content.ReadExactly(prefix);
+            }
+
+            (string type, string? extension) = Describe(prefix, contentType, fileExtension);
+            return Register(id, type, extension);
         }
 
         /// <summary>Adds media from memory, or returns the asset that has the same bytes.</summary>
         /// <param name="data">The media; it is copied.</param>
-        /// <param name="contentType">The content type, or <see langword="null"/> to take it from <paramref name="fileExtension"/>.</param>
-        /// <param name="fileExtension">The extension, with or without the dot, or <see langword="null"/> to take it from <paramref name="contentType"/>.</param>
+        /// <param name="contentType">The content type, or <see langword="null"/> to take it from the data. It is used for data that is not recognized, or when it names the container of the data.</param>
+        /// <param name="fileExtension">The extension, with or without the dot, or <see langword="null"/> to take it from the data.</param>
         /// <returns>The asset.</returns>
-        /// <exception cref="ArgumentException">No content type is given and the extension does not name one.</exception>
+        /// <exception cref="ArgumentException">No content type is given and the data is not a recognized audio or video container (FR-MED-004).</exception>
         public MediaAsset Add(ReadOnlyMemory<byte> data, string? contentType = null, string? fileExtension = null)
         {
-            (string type, string? extension) = Describe(contentType, fileExtension);
+            (string type, string? extension) = Describe(data.Span[..Math.Min(MediaSniffer.PrefixLength, data.Length)], contentType, fileExtension);
             return Register(_presentation.Blobs.Add(data.Span), type, extension);
         }
 
@@ -174,17 +175,11 @@ namespace PowerSharp.Media
             }
         }
 
-        private static (string ContentType, string? Extension) Describe(string? contentType, string? fileExtension)
+        private static (string ContentType, string? Extension) Describe(ReadOnlySpan<byte> prefix, string? contentType, string? fileExtension)
         {
             string? extension = fileExtension is { Length: > 0 } ? fileExtension.TrimStart('.') : null;
-            if (string.IsNullOrEmpty(contentType))
-            {
-                contentType = Array.Find(s_types, type => string.Equals(type.Extension, extension, StringComparison.OrdinalIgnoreCase)).ContentType
-                    ?? throw new ArgumentException("Give the content type of the media, or a file extension that names one.", nameof(contentType));
-            }
-
-            extension ??= Array.Find(s_types, type => string.Equals(type.ContentType, contentType, StringComparison.OrdinalIgnoreCase)).Extension;
-            return (contentType, extension);
+            return MediaSniffer.Describe(prefix, contentType, extension)
+                ?? throw new ArgumentException("The data is not an audio or video container that is recognized. Give its content type to add it anyway.", nameof(contentType));
         }
 
         private static BlobId? TryGetId(MediaAsset asset)

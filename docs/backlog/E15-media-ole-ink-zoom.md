@@ -44,7 +44,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.01.02 — Media signature detection
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T15.01.01
 - Spec: FR-MED-003, FR-MED-004
@@ -54,7 +54,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.01.03 — Media frame classes
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T15.01.01, S14.01
 - Spec: IR-MED-001, IR-MED-005, IR-MED-006
@@ -386,7 +386,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.07.02 — Office 2010 form reader
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T15.07.01, T09.02.03
 - Spec: SR-MED-020, SR-MED-021, SR-MED-022, SR-MED-023, SR-MED-024
@@ -426,7 +426,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.07.06 — Display as icon
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T15.07.01
 - Spec: FR-MED-093, FR-MED-099
@@ -530,7 +530,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.09.02 — Control part mapping
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T15.09.01, S21.01
 - Spec: SR-MED-040, SR-MED-041, SR-MED-042
@@ -654,7 +654,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.11.02 — Slide and section zoom mapping
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T15.11.01, T09.02.06
 - Spec: SR-MED-060, SR-MED-061
@@ -684,7 +684,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.11.05 — Target maintenance
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T15.11.01
 - Spec: FR-MED-164, FR-MED-165
@@ -808,7 +808,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.13.02 — Model information
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T15.13.01
 - Spec: FR-MED-202

@@ -23,11 +23,10 @@ public enum OleColorScheme
 }
 
 /// <summary>A graphic frame that holds an OLE object (<c>p:oleObj</c>, spec 15 section 4.7, FR-MED-090).</summary>
-public sealed class OleObjectFrame : GraphicFrame, IPreviewImageOwner, IDetachedCopy
+public sealed partial class OleObjectFrame : GraphicFrame, IPreviewImageOwner, IDetachedCopy
 {
     private string? _progId;
     private string? _objectName;
-    private bool _displayAsIcon;
     private OleObjectSource _source;
     private PictureFill? _preview;
     private string? _previewTitle;
@@ -58,24 +57,21 @@ public sealed class OleObjectFrame : GraphicFrame, IPreviewImageOwner, IDetached
         set => ModelProperty.Set(this, ref _objectName, value);
     }
 
-    /// <summary>Gets or sets whether the object shows as an icon (<c>p:oleObj@showAsIcon</c>). The preview is kept as it is.</summary>
-    public bool DisplayAsIcon
-    {
-        get => _displayAsIcon;
-        set => ModelProperty.Set(this, ref _displayAsIcon, value);
-    }
-
     /// <summary>Gets the embedded data or the link.</summary>
     public OleObjectSource Source => _source;
 
-    /// <summary>Gets or sets the preview picture (<c>p:oleObj/p:pic</c>).</summary>
+    /// <summary>Gets or sets the preview picture (<c>p:oleObj/p:pic</c>). Setting it says that it shows the object as it is now.</summary>
     public PictureFill? Preview
     {
         get => _preview;
-        set => ModelProperty.Set(this, ref _preview, value);
+        set
+        {
+            _isPreviewStale = false;
+            ModelProperty.Set(this, ref _preview, value);
+        }
     }
 
-    /// <summary>Gets or sets the title of the preview picture.</summary>
+    /// <summary>Gets or sets the title of the preview picture (<c>p:pic/p:nvPicPr/p:cNvPr@title</c>, FR-MED-099).</summary>
     public string? PreviewTitle
     {
         get => _previewTitle;
@@ -113,6 +109,7 @@ public sealed class OleObjectFrame : GraphicFrame, IPreviewImageOwner, IDetached
             _progId = _progId,
             _objectName = _objectName,
             _displayAsIcon = _displayAsIcon,
+            _isPreviewStale = _isPreviewStale,
             _preview = _preview,
             _previewTitle = _previewTitle,
             _followColorScheme = _followColorScheme,

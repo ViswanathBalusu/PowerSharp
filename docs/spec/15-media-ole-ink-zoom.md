@@ -475,7 +475,7 @@ PPTX mapping only; PPT and ODP mappings are in [22](22-ppt-binary-io.md) and [23
 | SR-MED-003 | `a:quickTimeFile@r:link` MUST map to linked video and be preserved. | P2 | M4 | R |
 | SR-MED-004 | `a:wavAudioFile` MUST map `r:embed` (audio relationship) and `name` to `EmbeddedWave`. | P0 | M4 | R |
 | SR-MED-005 | `a:audioCd` MUST map `a:st` and `a:end` (`track`, `time`) to `AudioCdRange`. | P1 | M4 | R |
-| SR-MED-006 | `p14:media` in the `p:nvPr` extension list (URI `{DAA4B4D4-6D71-4841-9C94-3DA6EE8BD5CE}`) MUST map `r:embed` or `r:link` (relationship type `http://schemas.microsoft.com/office/2007/relationships/media`) to the frame's source; when it disagrees with the legacy element, `p14:media` wins and `PS1502` is reported. | P0 | M4 | R |
+| SR-MED-006 | `p14:media` in the `p:nvPr` extension list (URI `{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}`) MUST map `r:embed` or `r:link` (relationship type `http://schemas.microsoft.com/office/2007/relationships/media`) to the frame's source; when it disagrees with the legacy element, `p14:media` wins and `PS1502` is reported. | P0 | M4 | R |
 | SR-MED-007 | `p14:trim@st` and `@end` (milliseconds) MUST map to `Trim`. | P0 | M4 | R |
 | SR-MED-008 | `p14:fade@in` and `@out` (milliseconds) MUST map to `Fade`. | P0 | M4 | R |
 | SR-MED-009 | `p14:bmkLst/p14:bmk@name` and `@time` (milliseconds) MUST map to `Bookmarks`. | P1 | M4 | R |

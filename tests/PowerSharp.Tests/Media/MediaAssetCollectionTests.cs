@@ -31,7 +31,7 @@ public sealed class MediaAssetCollectionTests
         using var presentation = Presentation.Create();
 
         MediaAsset first = presentation.Media.Add(Bytes(1), "video/mp4");
-        MediaAsset second = presentation.Media.Add(new MemoryStream(Bytes(1)), fileExtension: ".mp4");
+        MediaAsset second = presentation.Media.Add(new MemoryStream(Bytes(1)), "video/mp4");
         MediaAsset other = presentation.Media.Add(Bytes(2), "audio/mpeg");
 
         Assert.AreSame(first, second);
