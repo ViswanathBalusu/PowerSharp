@@ -5421,10 +5421,22 @@
       "chapter": 25,
       "severity": "info",
       "category": "MinorFormattingLoss",
-      "message": "Pixel format widened or reduced (for example to indexed colour for GIF) for the output format.",
+      "message": "The format {format} does not hold {requested} pixels; {used} was used.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2508"
+    },
+    {
+      "code": "PS2509",
+      "name": "RasterFormatNotSupported",
+      "kind": "diagnostic",
+      "chapter": 25,
+      "severity": "error",
+      "category": "NotImplemented",
+      "message": "Images cannot be written as {format} yet.",
+      "remediation": "Choose another file format, such as PNG or JPEG.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps2509"
     },
     {
       "code": "PS2601",
@@ -10993,6 +11005,18 @@
       "remediation": "A JSON Pointer names the offending location.",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4012"
+    },
+    {
+      "code": "PSA4013",
+      "name": "BrandViolationNotFixed",
+      "kind": "operationError",
+      "chapter": 40,
+      "severity": null,
+      "category": null,
+      "message": "A brand violation was not fixed.",
+      "remediation": "The warning names the rule and the element. Change it with other operations, or raise the tolerance of the kit and apply it again.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa4013"
     },
     {
       "code": "PSA4101",

@@ -11,6 +11,9 @@
       "$ref": "#/$defs/operation-alignShapes"
     },
     {
+      "$ref": "#/$defs/operation-applyBrandKit"
+    },
+    {
       "$ref": "#/$defs/operation-connectShapes"
     },
     {
@@ -452,6 +455,65 @@
       ],
       "title": "alignShapes",
       "description": "The Shapes operation alignShapes: idempotent."
+    },
+    "operation-applyBrandKit": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "applyBrandKit",
+          "kit": {
+            "allowedFonts": [
+              "Aptos"
+            ],
+            "palette": [
+              "accent1",
+              "#1F3864"
+            ],
+            "gridSpacing": 8
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "applyBrandKit",
+          "description": "The operation name."
+        },
+        "kit": {
+          "type": "object",
+          "description": "allowedFonts, palette (#RRGGBB or theme color names), colorTolerance (CIEDE2000, default 3), minFontSize, gridSpacing and snapTolerance in points, logos [imageSha256, required, placements [layout, area, minSize, maxSize]] and titles [layout, bounds, tolerance]; all optional."
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of slides or of elements on slides; every slide when absent."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "kit"
+      ],
+      "title": "applyBrandKit",
+      "description": "The Deck operation applyBrandKit: destructive, idempotent."
     },
     "operation-connectShapes": {
       "type": "object",

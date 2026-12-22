@@ -15,6 +15,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `deck-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json` |
 | `operations/addShape` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json` |
 | `operations/alignShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json` |
+| `operations/applyBrandKit` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json` |
 | `operations/connectShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json` |
 | `operations/deleteElement` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json` |
 | `operations/distributeShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json` |
@@ -37,6 +38,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `deck-view`: The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).
 - `operations/addShape`: The Shapes operation addShape: it changes the presentation and is not idempotent.
 - `operations/alignShapes`: The Shapes operation alignShapes: idempotent.
+- `operations/applyBrandKit`: The Deck operation applyBrandKit: destructive, idempotent.
 - `operations/connectShapes`: The Shapes operation connectShapes: it changes the presentation and is not idempotent.
 - `operations/deleteElement`: The Shapes operation deleteElement: destructive.
 - `operations/distributeShapes`: The Shapes operation distributeShapes: it changes the presentation and is not idempotent.

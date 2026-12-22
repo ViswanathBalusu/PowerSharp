@@ -32,8 +32,14 @@ internal static class BrandContent
         }
     }
 
+    // Whether the shape's locks forbid moving it.
+    internal static bool IsPositionLocked(Shape shape)
+    {
+        return (shape.Locks & ShapeLockFlags.Move) != 0;
+    }
+
     // The runs and fields that have text, with the ref that a finding about them names: their own, else that of the shape.
-    internal static IEnumerable<(string Text, EffectiveRunProperties Properties, ElementRef Ref)> Text(Shape shape, ElementRef shapeRef)
+    internal static IEnumerable<(string Text, EffectiveRunProperties Properties, ElementRef Ref, InlineItem Item)> Text(Shape shape, ElementRef shapeRef)
     {
         foreach (TextBody body in Bodies(shape))
         {
@@ -49,7 +55,7 @@ internal static class BrandContent
                     };
                     if (part is { } known)
                     {
-                        yield return (known.Text, known.Properties, ElementRef.TryOf(item, out ElementRef? reference) ? reference : shapeRef);
+                        yield return (known.Text, known.Properties, ElementRef.TryOf(item, out ElementRef? reference) ? reference : shapeRef, item);
                     }
                 }
             }

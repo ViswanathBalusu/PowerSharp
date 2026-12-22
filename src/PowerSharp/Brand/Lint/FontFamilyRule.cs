@@ -2,7 +2,7 @@
 
 using System;
 using System.Collections.Generic;
-using PowerSharp.Primitives.Unicode;
+using PowerSharp.AgentInterface.Operations.Brand;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
@@ -30,18 +30,17 @@ internal sealed class FontFamilyRule : ILintRule
             context.CancellationToken.ThrowIfCancellationRequested();
             ElementRef shapeRef = shape.Id == 0 ? slide : slide.Append(RefStep.Shape(shape.Id));
             var reported = new HashSet<(ElementRef, string, string)>();
-            foreach ((string text, EffectiveRunProperties run, ElementRef target) in BrandContent.Text(shape, shapeRef))
+            foreach ((string text, EffectiveRunProperties run, ElementRef target, _) in BrandContent.Text(shape, shapeRef))
             {
-                var slots = new FontSlot[text.Length];
-                CoreUnicode.ClassifyFontSlots(text, slots, run.Language, run.AlternateLanguage, run.Symbol is not null);
-                foreach ((FontSlot slot, string name, string typeface) in (ReadOnlySpan<(FontSlot, string, string)>)[
-                    (FontSlot.Latin, "latin", run.Latin.Typeface),
-                    (FontSlot.EastAsian, "eastAsian", run.EastAsian.Typeface),
-                    (FontSlot.ComplexScript, "complexScript", run.ComplexScript.Typeface)])
+                foreach ((_, string name, string typeface) in FontFixer.Disallowed(text, run, allowed))
                 {
-                    if (typeface.Length > 0 && Array.IndexOf(slots, slot) >= 0 && !allowed.Contains(typeface) && reported.Add((target, name, typeface)))
+                    if (reported.Add((target, name, typeface)))
                     {
-                        context.Report(target, "The {slot} typeface is {font}.", [new LintValue("font", typeface), new LintValue("slot", name)]);
+                        context.Report(
+                            target,
+                            "The {slot} typeface is {font}.",
+                            [new LintValue("font", typeface), new LintValue("slot", name)],
+                            context.IsInScope(target) ? [BrandSuggestion.Apply(kit, target)] : null);
                     }
                 }
             }

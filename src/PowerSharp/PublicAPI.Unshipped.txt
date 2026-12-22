@@ -15882,3 +15882,28 @@ PowerSharp.Tables.TableCellBounds.Width.get -> PowerSharp.Primitives.Length
 PowerSharp.Tables.TableCellBounds.Width.init -> void
 static PowerSharp.Tables.TableCellBounds.operator !=(PowerSharp.Tables.TableCellBounds left, PowerSharp.Tables.TableCellBounds right) -> bool
 static PowerSharp.Tables.TableCellBounds.operator ==(PowerSharp.Tables.TableCellBounds left, PowerSharp.Tables.TableCellBounds right) -> bool
+override PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation!
+override PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation
+PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.ApplyBrandKitOperation() -> void
+PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.Equals(PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.Kit.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.Kit.init -> void
+PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.Targets.init -> void
+static PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.operator !=(PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation? left, PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation.operator ==(PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation? left, PowerSharp.AgentInterface.Operations.Brand.ApplyBrandKitOperation? right) -> bool
+PowerSharp.AgentInterface.Tools.BrandReportFormat
+PowerSharp.AgentInterface.Tools.BrandReportFormat.Json = 0 -> PowerSharp.AgentInterface.Tools.BrandReportFormat
+PowerSharp.AgentInterface.Tools.BrandReportFormat.Sarif = 1 -> PowerSharp.AgentInterface.Tools.BrandReportFormat
+PowerSharp.AgentInterface.Tools.CheckBrandKitResult
+PowerSharp.AgentInterface.Tools.CheckBrandKitResult.Report.get -> string?
+PowerSharp.AgentInterface.Tools.CheckBrandKitResult.ErrorCode.get -> string?
+PowerSharp.AgentInterface.Tools.CheckBrandKitResult.JsonPointer.get -> string?
+PowerSharp.AgentInterface.Tools.CheckBrandKitResult.ErrorMessage.get -> string?
+PowerSharp.AgentInterface.Tools.CheckBrandKitTool
+static PowerSharp.AgentInterface.Tools.CheckBrandKitTool.Run(PowerSharp.Presentation! presentation, System.Text.Json.JsonElement kit, PowerSharp.AgentInterface.Tools.BrandReportFormat format = PowerSharp.AgentInterface.Tools.BrandReportFormat.Json, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Tools.CheckBrandKitResult!
+static PowerSharp.AgentInterface.Tools.CheckBrandKitTool.RunFromTemplate(PowerSharp.Presentation! presentation, PowerSharp.Presentation! template, PowerSharp.AgentInterface.Tools.BrandReportFormat format = PowerSharp.AgentInterface.Tools.BrandReportFormat.Json, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Tools.CheckBrandKitResult!

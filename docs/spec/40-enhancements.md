@@ -151,7 +151,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 | FR-ENH-100 | `BrandKit` MUST define allowed font families, a color palette (theme slots and extra colors with tolerance in ΔE2000, default 3.0), minimum font size, spacing grid, logo rules (image hash, allowed positions and sizes) and title rules (position and size per layout). | P1 | M3 | U |
 | FR-ENH-101 | `DeriveBrandKit` MUST build a kit from a template's theme, layouts and master logo pictures. | P1 | M3 | U |
 | FR-ENH-102 | Brand lint rules PSL4001–PSL4009 (section 12) MUST report violations with refs and suggested operations. | P1 | M3 | U |
-| FR-ENH-103 | `applyBrandKit` MUST fix fonts, snap colors to the nearest palette color, snap positions to the grid within tolerance, and reposition titles, reporting each change. | P2 | M4 | U |
+| FR-ENH-103 | `applyBrandKit` MUST fix fonts, snap colors to the nearest palette color, snap positions to the grid within tolerance, and reposition titles, reporting each change. What it cannot or may not fix MUST be warned about with `PSA4013`. | P2 | M4 | U |
 | FR-ENH-104 | Brand kits MUST serialize to and from JSON with a published schema. | P1 | M3 | U |
 
 ### 4.7 EN-07 Slide-size change with reflow
@@ -277,7 +277,8 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 
 - **Similarity for diff matching (FR-ENH-002):** weighted score of text Jaccard similarity on word shingles (0.5), geometry overlap IoU (0.3) and kind/style equality (0.2). Hungarian assignment over the score matrix per slide.
 - **Visual reading order (FR-ENH-221):** cluster shapes into rows by vertical overlap ≥ 50% of the smaller height, order rows top-down, order shapes within a row by x (reversed for RTL), place the title placeholder first, then other placeholders in layout order, then remaining shapes.
-- **Brand-kit derivation (FR-ENH-101):** allowed fonts are the Latin and East Asian theme fonts of the masters; the palette is the twelve theme slots; the minimum size is the smallest first-level default size of the layout body placeholders; the grid is the greatest common divisor of the layout placeholder edge positions in whole points, at least 4 pt; a picture placeholder is not a logo. convert to CIELAB (D65), pick the palette entry with the smallest ΔE2000, snap only when ΔE ≤ the kit tolerance, otherwise report.
+- **Brand-kit derivation (FR-ENH-101):** allowed fonts are the Latin and East Asian theme fonts of the masters; the palette is the twelve theme slots; the minimum size is the smallest first-level default size of the layout body placeholders; the grid is the greatest common divisor of the layout placeholder edge positions in whole points, at least 4 pt; a picture placeholder is not a logo. convert to CIELAB (D65), pick the palette entry with the smallest ΔE2000, snap only when ΔE ≤ the kit tolerance, otherwise report. The suggestion of PSL4002 therefore carries the kit with `colorTolerance` raised to the measured ΔE.
+- **Grid and title fixes (FR-ENH-103):** the grid starts at the top left of the slide. PSL4004 reports an edge more than 0.5 pt (threshold `maxOffsetPt`) from a grid line; a fix moves the edges within the kit's snap tolerance. Titles that a title rule places and glued connectors are not held to the grid. PSL4003 has no automatic fix.
 - **Binding scope rules (FR-ENH-042):** inside `#each`, paths resolve against the current item first, then parents; `@index` is zero-based; `../` walks up one scope.
 - **Pseudo-localization (FR-ENH-142):** map ASCII letters to accented look-alikes, pad with `~` characters to reach the expansion factor, wrap in `[` `]`, keep placeholders and fields intact.
 
@@ -359,7 +360,7 @@ Operations (envelope and validation per [38](38-ai-agent-interface.md)):
 | `importMarkdown` | `markdown`, `template`, `splitOn` | PSA4004 parse failure (with line/column) |
 | `inspectDocument` (read-only tool) | categories | — |
 | `sanitizeDocument` | categories, PII patterns, mask | PSA4005 unknown category |
-| `checkBrandKit` (read-only tool) / `applyBrandKit` | kit JSON or `fromTemplate` | PSA4006 invalid kit |
+| `checkBrandKit` (read-only tool) / `applyBrandKit` | kit JSON or `fromTemplate` | PSA4006 invalid kit, PSA4013 violation not fixed (warning) |
 | `resizeSlides` | size, mode (`scale`/`fit`/`stretch`/`reflow`) | PSA4007 reflow left shapes unplaced (warning) |
 | `exportXliff` / `importXliff` / `pseudoLocalize` | language, unit granularity, factor | PSA4008 malformed XLIFF |
 | `mirrorForRtl` | target language, keep-unmirrored refs | — |

@@ -69,6 +69,16 @@ The Shapes operation alignShapes: idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json","title":"alignShapes","description":"The Shapes operation alignShapes: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"alignShapes","targets":["slide:256/shape:2","slide:256/shape:3"],"alignment":"left"}],"properties":{"op":{"type":"string","const":"alignShapes","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":1,"description":"Refs of shapes that have the same parent."},"alignment":{"enum":["left","center","right","top","middle","bottom"]},"relativeTo":{"enum":["selection","slide","keyShape"]},"keyShape":{"type":["string","null"]},"bounds":{"enum":["frame","rotatedFrame","visual",null]},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets","alignment"]}
 ```
 
+### operations/applyBrandKit 1.0
+
+`https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json`
+
+The Deck operation applyBrandKit: destructive, idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json","title":"applyBrandKit","description":"The Deck operation applyBrandKit: destructive, idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"applyBrandKit","kit":{"allowedFonts":["Aptos"],"palette":["accent1","#1F3864"],"gridSpacing":8}}],"properties":{"op":{"type":"string","const":"applyBrandKit","description":"The operation name."},"kit":{"type":"object","description":"allowedFonts, palette (#RRGGBB or theme color names), colorTolerance (CIEDE2000, default 3), minFontSize, gridSpacing and snapTolerance in points, logos [imageSha256, required, placements [layout, area, minSize, maxSize]] and titles [layout, bounds, tolerance]; all optional."},"targets":{"type":["array","null"],"items":{"type":"string"},"minItems":1,"description":"Refs of slides or of elements on slides; every slide when absent."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","kit"]}
+```
+
 ### operations/connectShapes 1.0
 
 `https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json`
@@ -215,6 +225,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 
 - [addShape](https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json): The Shapes operation addShape: it changes the presentation and is not idempotent.
 - [alignShapes](https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json): The Shapes operation alignShapes: idempotent.
+- [applyBrandKit](https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json): The Deck operation applyBrandKit: destructive, idempotent.
 - [connectShapes](https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json): The Shapes operation connectShapes: it changes the presentation and is not idempotent.
 - [deleteElement](https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json): The Shapes operation deleteElement: destructive.
 - [distributeShapes](https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json): The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
@@ -1721,6 +1732,17 @@ const WrongTargetKindCode = "PSA3804" -> string
 override ToString() -> string
 ```
 
+### PowerSharp.AgentInterface.Operations.Brand
+
+#### ApplyBrandKitOperation
+
+```text
+ApplyBrandKitOperation() -> void
+Kit { get; init; } -> System.Text.Json.JsonElement
+Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>?
+override ToString() -> string
+```
+
 ### PowerSharp.AgentInterface.Operations.Package
 
 #### PreservedContentScopeJson
@@ -2100,6 +2122,31 @@ Text { get; init; } -> string
 TextRunJson() -> void
 Underline { get; init; } -> bool?
 override ToString() -> string
+```
+
+### PowerSharp.AgentInterface.Tools
+
+#### BrandReportFormat
+
+```text
+Json = 0 -> BrandReportFormat
+Sarif = 1 -> BrandReportFormat
+```
+
+#### CheckBrandKitResult
+
+```text
+ErrorCode { get; } -> string?
+ErrorMessage { get; } -> string?
+JsonPointer { get; } -> string?
+Report { get; } -> string?
+```
+
+#### CheckBrandKitTool
+
+```text
+static Run(PowerSharp.Presentation presentation, System.Text.Json.JsonElement kit, BrandReportFormat format = BrandReportFormat.Json, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheckBrandKitResult
+static RunFromTemplate(PowerSharp.Presentation presentation, PowerSharp.Presentation template, BrandReportFormat format = BrandReportFormat.Json, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> CheckBrandKitResult
 ```
 
 ### PowerSharp.AgentInterface.Views
@@ -2979,6 +3026,8 @@ An operation error comes back in the result of an apply with its code, a JSON Po
   Remediation: none written yet.
 - `PSA4012` InvalidDeckAsCodeDocument: The deck-as-code document fails schema validation.
   Remediation: A JSON Pointer names the offending location.
+- `PSA4013` BrandViolationNotFixed: A brand violation was not fixed.
+  Remediation: The warning names the rule and the element. Change it with other operations, or raise the tolerance of the kit and apply it again.
 - `PSA4101` WorkspaceNotFound: The workspace, thread, run, interaction, upload or artifact does not exist for this principal.
   Remediation: Check the ID; list what you own
 - `PSA4102` RunInProgress: The workspace already has a running run.

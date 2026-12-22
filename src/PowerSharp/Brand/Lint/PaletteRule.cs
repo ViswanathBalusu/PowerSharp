@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using PowerSharp.AgentInterface.Operations.Brand;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
@@ -29,12 +30,7 @@ internal sealed class PaletteRule : ILintRule
         }
 
         EffectiveTheme theme = context.Slide.GetEffectiveTheme();
-        var palette = new ColorF[kit.Palette.Count];
-        for (int i = 0; i < palette.Length; i++)
-        {
-            palette[i] = theme.Resolve(kit.Palette[i]);
-        }
-
+        var snapper = new ColorSnapper(kit, theme);
         foreach (Shape shape in BrandContent.Shapes(context.Slide))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
@@ -47,7 +43,7 @@ internal sealed class PaletteRule : ILintRule
                 Check(shapeRef, "line", line?.Fill);
             }
 
-            foreach ((_, EffectiveRunProperties run, ElementRef target) in BrandContent.Text(shape, shapeRef))
+            foreach ((_, EffectiveRunProperties run, ElementRef target, _) in BrandContent.Text(shape, shapeRef))
             {
                 Check(target, "text", run.Fill);
             }
@@ -83,17 +79,7 @@ internal sealed class PaletteRule : ILintRule
                 }
 
                 ColorF resolved = theme.Resolve(spec);
-                int nearest = 0;
-                double deltaE = double.PositiveInfinity;
-                for (int i = 0; i < palette.Length; i++)
-                {
-                    double distance = ColorMetrics.DeltaE2000(resolved, palette[i]);
-                    if (distance < deltaE)
-                    {
-                        (nearest, deltaE) = (i, distance);
-                    }
-                }
-
+                (int nearest, double deltaE) = snapper.Nearest(resolved);
                 if (deltaE <= kit.ColorTolerance)
                 {
                     return;
@@ -105,7 +91,9 @@ internal sealed class PaletteRule : ILintRule
                     context.Report(
                         target,
                         "The {use} color {color} is {deltaE} from the nearest palette color {nearest}.",
-                        [new LintValue("use", use), new LintValue("color", hex), new LintValue("deltaE", Math.Round(deltaE, 2)), new LintValue("nearest", Hex(palette[nearest]))]);
+                        [new LintValue("use", use), new LintValue("color", hex), new LintValue("deltaE", Math.Round(deltaE, 2)), new LintValue("nearest", Hex(snapper.Palette(nearest)))],
+                        // applyBrandKit snaps only within the tolerance, so the suggestion raises it to reach this color.
+                        context.IsInScope(target) ? [BrandSuggestion.Apply(kit with { ColorTolerance = Math.Min(100, Math.Ceiling(deltaE)) }, target)] : null);
                 }
             }
         }

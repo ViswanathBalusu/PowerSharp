@@ -34,5 +34,8 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. ContentRules.All,
         new FontFamilyRule(),
         new PaletteRule(),
+        new LogoLintRule(),
+        new GridLintRule(),
+        new TitlePositionLintRule(),
     ];
 }
