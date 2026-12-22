@@ -584,7 +584,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.10.01 — Clustered geometry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: RR-CHR-020, RR-CHR-021, SR-CHR-030
@@ -594,7 +594,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.10.02 — Stacked and percent-stacked bars
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.10.01
 - Spec: RR-CHR-020
@@ -604,7 +604,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.10.03 — Horizontal bars and date-axis bars
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.10.01
 - Spec: RR-CHR-020, RR-CHR-022
@@ -614,7 +614,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.10.04 — Series lines and inverted negative fills
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.10.02
 - Spec: RR-CHR-023, RR-CHR-024
@@ -637,7 +637,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.01 — Line polylines and blanks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: RR-CHR-040, RR-CHR-043, SR-CHR-031
@@ -647,7 +647,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.02 — Smoothing spline
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.11.01
 - Spec: RR-CHR-041, TR-CHR-031
@@ -657,7 +657,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.03 — Drop lines, hi-low lines and up/down bars
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.11.01
 - Spec: RR-CHR-042
@@ -667,7 +667,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.04 — Area polygons
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: RR-CHR-060, RR-CHR-061, SR-CHR-032
@@ -677,7 +677,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.05 — Scatter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.11.02
 - Spec: RR-CHR-100, SR-CHR-035
@@ -687,7 +687,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.11.06 — Stock
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.11.03
 - Spec: RR-CHR-110, SR-CHR-036
@@ -710,7 +710,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.12.01 — Pie slices and explosion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: RR-CHR-070, RR-CHR-071, RR-CHR-072
@@ -720,7 +720,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.12.02 — Doughnut rings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T17.12.01
 - Spec: RR-CHR-073
@@ -730,7 +730,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.12.03 — Pie-of-pie and bar-of-pie
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T17.12.01
 - Spec: RR-CHR-074, TR-CHR-022
@@ -740,7 +740,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.12.04 — Varied and uniform colors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T17.12.01
 - Spec: RR-CHR-075
@@ -793,7 +793,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.13.04 — Marker symbols
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: RR-CHR-140, RR-CHR-141, RR-CHR-142, SR-CHR-040
