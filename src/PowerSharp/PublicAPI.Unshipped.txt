@@ -13707,3 +13707,694 @@ static PowerSharp.Objects.Model3DInfo.operator !=(PowerSharp.Objects.Model3DInfo
 static PowerSharp.Objects.Model3DInfo.operator ==(PowerSharp.Objects.Model3DInfo? left, PowerSharp.Objects.Model3DInfo? right) -> bool
 static PowerSharp.Objects.OleIconRequest.operator !=(PowerSharp.Objects.OleIconRequest? left, PowerSharp.Objects.OleIconRequest? right) -> bool
 static PowerSharp.Objects.OleIconRequest.operator ==(PowerSharp.Objects.OleIconRequest? left, PowerSharp.Objects.OleIconRequest? right) -> bool
+~override PowerSharp.SmartArt.AlgorithmParameter.Equals(object obj) -> bool
+~override PowerSharp.SmartArt.AlgorithmParameter.ToString() -> string
+~override PowerSharp.SmartArt.Iteration.Equals(object obj) -> bool
+~override PowerSharp.SmartArt.Iteration.ToString() -> string
+override PowerSharp.SmartArt.AlgorithmParameter.GetHashCode() -> int
+override PowerSharp.SmartArt.Constraint.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.Constraint.GetHashCode() -> int
+override PowerSharp.SmartArt.Constraint.ToString() -> string!
+override PowerSharp.SmartArt.DefinitionCategory.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.DefinitionCategory.GetHashCode() -> int
+override PowerSharp.SmartArt.DefinitionCategory.ToString() -> string!
+override PowerSharp.SmartArt.Iteration.GetHashCode() -> int
+override PowerSharp.SmartArt.LayoutVariables.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.LayoutVariables.GetHashCode() -> int
+override PowerSharp.SmartArt.LayoutVariables.ToString() -> string!
+override PowerSharp.SmartArt.LocalizedText.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.LocalizedText.GetHashCode() -> int
+override PowerSharp.SmartArt.LocalizedText.ToString() -> string!
+override PowerSharp.SmartArt.Rule.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.Rule.GetHashCode() -> int
+override PowerSharp.SmartArt.Rule.ToString() -> string!
+override PowerSharp.SmartArt.ShapeAdjustment.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.ShapeAdjustment.GetHashCode() -> int
+override PowerSharp.SmartArt.ShapeAdjustment.ToString() -> string!
+PowerSharp.SmartArt.AlgorithmElement
+PowerSharp.SmartArt.AlgorithmElement.Parameters.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.AlgorithmParameter>!
+PowerSharp.SmartArt.AlgorithmElement.Revision.get -> uint
+PowerSharp.SmartArt.AlgorithmElement.Type.get -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmParameter
+PowerSharp.SmartArt.AlgorithmParameter.AlgorithmParameter() -> void
+PowerSharp.SmartArt.AlgorithmParameter.AlgorithmParameter(PowerSharp.SmartArt.ParameterId Id, string! Value) -> void
+PowerSharp.SmartArt.AlgorithmParameter.Deconstruct(out PowerSharp.SmartArt.ParameterId Id, out string! Value) -> void
+PowerSharp.SmartArt.AlgorithmParameter.Equals(PowerSharp.SmartArt.AlgorithmParameter other) -> bool
+PowerSharp.SmartArt.AlgorithmParameter.Id.get -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.AlgorithmParameter.Id.init -> void
+PowerSharp.SmartArt.AlgorithmParameter.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.AlgorithmParameter.Value.get -> string!
+PowerSharp.SmartArt.AlgorithmParameter.Value.init -> void
+PowerSharp.SmartArt.AlgorithmParameterExtensions
+PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.Composite = 0 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.Connector = 1 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.Cycle = 2 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.HierarchyChild = 3 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.HierarchyRoot = 4 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.Linear = 6 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.Pyramid = 5 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.Snake = 9 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.Space = 7 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.Text = 8 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AlgorithmType.Unknown = 10 -> PowerSharp.SmartArt.AlgorithmType
+PowerSharp.SmartArt.AnimateLevel
+PowerSharp.SmartArt.AnimateLevel.Center = 2 -> PowerSharp.SmartArt.AnimateLevel
+PowerSharp.SmartArt.AnimateLevel.Level = 1 -> PowerSharp.SmartArt.AnimateLevel
+PowerSharp.SmartArt.AnimateLevel.None = 0 -> PowerSharp.SmartArt.AnimateLevel
+PowerSharp.SmartArt.AnimateLevel.Unknown = 3 -> PowerSharp.SmartArt.AnimateLevel
+PowerSharp.SmartArt.AnimateOne
+PowerSharp.SmartArt.AnimateOne.Branch = 2 -> PowerSharp.SmartArt.AnimateOne
+PowerSharp.SmartArt.AnimateOne.None = 0 -> PowerSharp.SmartArt.AnimateOne
+PowerSharp.SmartArt.AnimateOne.One = 1 -> PowerSharp.SmartArt.AnimateOne
+PowerSharp.SmartArt.AnimateOne.Unknown = 3 -> PowerSharp.SmartArt.AnimateOne
+PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.Ancestor = 5 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.AncestorOrSelf = 6 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.Child = 1 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.Descendant = 2 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.DescendantOrSelf = 3 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.Following = 9 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.FollowingSibling = 7 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.None = 12 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.Parent = 4 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.Preceding = 10 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.PrecedingSibling = 8 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.Root = 11 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.Self = 0 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.AxisType.Unknown = 13 -> PowerSharp.SmartArt.AxisType
+PowerSharp.SmartArt.BoolOperator
+PowerSharp.SmartArt.BoolOperator.Equal = 1 -> PowerSharp.SmartArt.BoolOperator
+PowerSharp.SmartArt.BoolOperator.GreaterThanOrEqual = 2 -> PowerSharp.SmartArt.BoolOperator
+PowerSharp.SmartArt.BoolOperator.LessThanOrEqual = 3 -> PowerSharp.SmartArt.BoolOperator
+PowerSharp.SmartArt.BoolOperator.None = 0 -> PowerSharp.SmartArt.BoolOperator
+PowerSharp.SmartArt.BoolOperator.Unknown = 4 -> PowerSharp.SmartArt.BoolOperator
+PowerSharp.SmartArt.ChildOrder
+PowerSharp.SmartArt.ChildOrder.Bottom = 0 -> PowerSharp.SmartArt.ChildOrder
+PowerSharp.SmartArt.ChildOrder.Top = 1 -> PowerSharp.SmartArt.ChildOrder
+PowerSharp.SmartArt.ChildOrder.Unknown = 2 -> PowerSharp.SmartArt.ChildOrder
+PowerSharp.SmartArt.ChooseElement
+PowerSharp.SmartArt.ChooseElement.Branches.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.IfElement!>!
+PowerSharp.SmartArt.ChooseElement.Else.get -> PowerSharp.SmartArt.ElseElement?
+PowerSharp.SmartArt.ChooseElement.Name.get -> string?
+PowerSharp.SmartArt.ColorApplicationMethod
+PowerSharp.SmartArt.ColorApplicationMethod.Cycle = 1 -> PowerSharp.SmartArt.ColorApplicationMethod
+PowerSharp.SmartArt.ColorApplicationMethod.Repeat = 2 -> PowerSharp.SmartArt.ColorApplicationMethod
+PowerSharp.SmartArt.ColorApplicationMethod.Span = 0 -> PowerSharp.SmartArt.ColorApplicationMethod
+PowerSharp.SmartArt.ColorApplicationMethod.Unknown = 3 -> PowerSharp.SmartArt.ColorApplicationMethod
+PowerSharp.SmartArt.Constraint
+PowerSharp.SmartArt.Constraint.<Clone>$() -> PowerSharp.SmartArt.Constraint!
+PowerSharp.SmartArt.Constraint.Constraint(PowerSharp.SmartArt.ConstraintType Type, PowerSharp.SmartArt.ConstraintRelationship For = PowerSharp.SmartArt.ConstraintRelationship.Self, string? ForName = null, PowerSharp.SmartArt.ElementTypeFilter PointType = PowerSharp.SmartArt.ElementTypeFilter.All, PowerSharp.SmartArt.ConstraintType ReferenceType = PowerSharp.SmartArt.ConstraintType.None, PowerSharp.SmartArt.ConstraintRelationship ReferenceFor = PowerSharp.SmartArt.ConstraintRelationship.Self, string? ReferenceForName = null, PowerSharp.SmartArt.ElementTypeFilter ReferencePointType = PowerSharp.SmartArt.ElementTypeFilter.All, PowerSharp.SmartArt.BoolOperator Operator = PowerSharp.SmartArt.BoolOperator.None, double Value = 0, double Factor = 1) -> void
+PowerSharp.SmartArt.Constraint.Deconstruct(out PowerSharp.SmartArt.ConstraintType Type, out PowerSharp.SmartArt.ConstraintRelationship For, out string? ForName, out PowerSharp.SmartArt.ElementTypeFilter PointType, out PowerSharp.SmartArt.ConstraintType ReferenceType, out PowerSharp.SmartArt.ConstraintRelationship ReferenceFor, out string? ReferenceForName, out PowerSharp.SmartArt.ElementTypeFilter ReferencePointType, out PowerSharp.SmartArt.BoolOperator Operator, out double Value, out double Factor) -> void
+PowerSharp.SmartArt.Constraint.Equals(PowerSharp.SmartArt.Constraint? other) -> bool
+PowerSharp.SmartArt.Constraint.Factor.get -> double
+PowerSharp.SmartArt.Constraint.Factor.init -> void
+PowerSharp.SmartArt.Constraint.For.get -> PowerSharp.SmartArt.ConstraintRelationship
+PowerSharp.SmartArt.Constraint.For.init -> void
+PowerSharp.SmartArt.Constraint.ForName.get -> string?
+PowerSharp.SmartArt.Constraint.ForName.init -> void
+PowerSharp.SmartArt.Constraint.Operator.get -> PowerSharp.SmartArt.BoolOperator
+PowerSharp.SmartArt.Constraint.Operator.init -> void
+PowerSharp.SmartArt.Constraint.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.Constraint.ReferenceFor.get -> PowerSharp.SmartArt.ConstraintRelationship
+PowerSharp.SmartArt.Constraint.ReferenceFor.init -> void
+PowerSharp.SmartArt.Constraint.ReferenceForName.get -> string?
+PowerSharp.SmartArt.Constraint.ReferenceForName.init -> void
+PowerSharp.SmartArt.Constraint.ReferencePointType.get -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.Constraint.ReferencePointType.init -> void
+PowerSharp.SmartArt.Constraint.ReferenceType.get -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.Constraint.ReferenceType.init -> void
+PowerSharp.SmartArt.Constraint.Type.get -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.Constraint.Type.init -> void
+PowerSharp.SmartArt.Constraint.Value.get -> double
+PowerSharp.SmartArt.Constraint.Value.init -> void
+PowerSharp.SmartArt.ConstraintListElement
+PowerSharp.SmartArt.ConstraintListElement.Constraints.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.Constraint!>!
+PowerSharp.SmartArt.ConstraintRelationship
+PowerSharp.SmartArt.ConstraintRelationship.Child = 1 -> PowerSharp.SmartArt.ConstraintRelationship
+PowerSharp.SmartArt.ConstraintRelationship.Descendant = 2 -> PowerSharp.SmartArt.ConstraintRelationship
+PowerSharp.SmartArt.ConstraintRelationship.Self = 0 -> PowerSharp.SmartArt.ConstraintRelationship
+PowerSharp.SmartArt.ConstraintRelationship.Unknown = 3 -> PowerSharp.SmartArt.ConstraintRelationship
+PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.AlignmentOffset = 1 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.ArrowheadHeight = 17 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.ArrowheadWidth = 62 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.BeginMargin = 2 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.BeginPadding = 4 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.BendDistance = 3 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.Bottom = 5 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.BottomMargin = 6 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.BottomOffset = 7 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.CenterX = 8 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.CenterXOffset = 9 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.CenterY = 10 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.CenterYOffset = 11 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.ConnectorDistance = 12 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.Diameter = 13 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.EndMargin = 14 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.EndPadding = 15 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.Height = 16 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.HeightOffset = 18 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.Left = 19 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.LeftMargin = 20 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.LeftOffset = 21 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.None = 0 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.PrimaryFontSize = 25 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.PyramidAccentRatio = 26 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.Right = 22 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.RightMargin = 23 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.RightOffset = 24 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.SecondaryFontSize = 27 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.SecondarySiblingSpacing = 29 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.SiblingSpacing = 28 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.Spacing = 30 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.StemThickness = 31 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.Top = 32 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.TopMargin = 33 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.TopOffset = 34 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.Unknown = 64 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserA = 35 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserB = 36 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserC = 37 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserD = 38 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserE = 39 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserF = 40 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserG = 41 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserH = 42 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserI = 43 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserJ = 44 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserK = 45 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserL = 46 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserM = 47 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserN = 48 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserO = 49 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserP = 50 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserQ = 51 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserR = 52 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserS = 53 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserT = 54 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserU = 55 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserV = 56 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserW = 57 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserX = 58 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserY = 59 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.UserZ = 60 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.Width = 61 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.ConstraintType.WidthOffset = 63 -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.DefinitionCategory
+PowerSharp.SmartArt.DefinitionCategory.<Clone>$() -> PowerSharp.SmartArt.DefinitionCategory!
+PowerSharp.SmartArt.DefinitionCategory.Deconstruct(out string! Type, out uint Priority) -> void
+PowerSharp.SmartArt.DefinitionCategory.DefinitionCategory(string! Type, uint Priority) -> void
+PowerSharp.SmartArt.DefinitionCategory.Equals(PowerSharp.SmartArt.DefinitionCategory? other) -> bool
+PowerSharp.SmartArt.DefinitionCategory.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.DefinitionCategory.Priority.get -> uint
+PowerSharp.SmartArt.DefinitionCategory.Priority.init -> void
+PowerSharp.SmartArt.DefinitionCategory.Type.get -> string!
+PowerSharp.SmartArt.DefinitionCategory.Type.init -> void
+PowerSharp.SmartArt.DefinitionPreservation
+PowerSharp.SmartArt.DefinitionPreservation.Payloads.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.PreservedPayload!>!
+PowerSharp.SmartArt.DefinitionPreservation.RawValues.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+PowerSharp.SmartArt.DiagramArrowheadStyle
+PowerSharp.SmartArt.DiagramArrowheadStyle.Arrow = 1 -> PowerSharp.SmartArt.DiagramArrowheadStyle
+PowerSharp.SmartArt.DiagramArrowheadStyle.Automatic = 0 -> PowerSharp.SmartArt.DiagramArrowheadStyle
+PowerSharp.SmartArt.DiagramArrowheadStyle.NoArrow = 2 -> PowerSharp.SmartArt.DiagramArrowheadStyle
+PowerSharp.SmartArt.DiagramArrowheadStyle.Unknown = 3 -> PowerSharp.SmartArt.DiagramArrowheadStyle
+PowerSharp.SmartArt.DiagramAutoTextRotation
+PowerSharp.SmartArt.DiagramAutoTextRotation.Gravity = 2 -> PowerSharp.SmartArt.DiagramAutoTextRotation
+PowerSharp.SmartArt.DiagramAutoTextRotation.None = 0 -> PowerSharp.SmartArt.DiagramAutoTextRotation
+PowerSharp.SmartArt.DiagramAutoTextRotation.Unknown = 3 -> PowerSharp.SmartArt.DiagramAutoTextRotation
+PowerSharp.SmartArt.DiagramAutoTextRotation.Upright = 1 -> PowerSharp.SmartArt.DiagramAutoTextRotation
+PowerSharp.SmartArt.DiagramBendPoint
+PowerSharp.SmartArt.DiagramBendPoint.Begin = 0 -> PowerSharp.SmartArt.DiagramBendPoint
+PowerSharp.SmartArt.DiagramBendPoint.Default = 1 -> PowerSharp.SmartArt.DiagramBendPoint
+PowerSharp.SmartArt.DiagramBendPoint.End = 2 -> PowerSharp.SmartArt.DiagramBendPoint
+PowerSharp.SmartArt.DiagramBendPoint.Unknown = 3 -> PowerSharp.SmartArt.DiagramBendPoint
+PowerSharp.SmartArt.DiagramBreakpoint
+PowerSharp.SmartArt.DiagramBreakpoint.Balanced = 1 -> PowerSharp.SmartArt.DiagramBreakpoint
+PowerSharp.SmartArt.DiagramBreakpoint.EndOfCanvas = 0 -> PowerSharp.SmartArt.DiagramBreakpoint
+PowerSharp.SmartArt.DiagramBreakpoint.Fixed = 2 -> PowerSharp.SmartArt.DiagramBreakpoint
+PowerSharp.SmartArt.DiagramBreakpoint.Unknown = 3 -> PowerSharp.SmartArt.DiagramBreakpoint
+PowerSharp.SmartArt.DiagramCenterShapeMapping
+PowerSharp.SmartArt.DiagramCenterShapeMapping.FirstNode = 1 -> PowerSharp.SmartArt.DiagramCenterShapeMapping
+PowerSharp.SmartArt.DiagramCenterShapeMapping.None = 0 -> PowerSharp.SmartArt.DiagramCenterShapeMapping
+PowerSharp.SmartArt.DiagramCenterShapeMapping.Unknown = 2 -> PowerSharp.SmartArt.DiagramCenterShapeMapping
+PowerSharp.SmartArt.DiagramChildAlignment
+PowerSharp.SmartArt.DiagramChildAlignment.Bottom = 1 -> PowerSharp.SmartArt.DiagramChildAlignment
+PowerSharp.SmartArt.DiagramChildAlignment.Left = 2 -> PowerSharp.SmartArt.DiagramChildAlignment
+PowerSharp.SmartArt.DiagramChildAlignment.Right = 3 -> PowerSharp.SmartArt.DiagramChildAlignment
+PowerSharp.SmartArt.DiagramChildAlignment.Top = 0 -> PowerSharp.SmartArt.DiagramChildAlignment
+PowerSharp.SmartArt.DiagramChildAlignment.Unknown = 4 -> PowerSharp.SmartArt.DiagramChildAlignment
+PowerSharp.SmartArt.DiagramChildDirection
+PowerSharp.SmartArt.DiagramChildDirection.Horizontal = 0 -> PowerSharp.SmartArt.DiagramChildDirection
+PowerSharp.SmartArt.DiagramChildDirection.Unknown = 2 -> PowerSharp.SmartArt.DiagramChildDirection
+PowerSharp.SmartArt.DiagramChildDirection.Vertical = 1 -> PowerSharp.SmartArt.DiagramChildDirection
+PowerSharp.SmartArt.DiagramConnectorDimension
+PowerSharp.SmartArt.DiagramConnectorDimension.Custom = 2 -> PowerSharp.SmartArt.DiagramConnectorDimension
+PowerSharp.SmartArt.DiagramConnectorDimension.OneDimensional = 0 -> PowerSharp.SmartArt.DiagramConnectorDimension
+PowerSharp.SmartArt.DiagramConnectorDimension.TwoDimensional = 1 -> PowerSharp.SmartArt.DiagramConnectorDimension
+PowerSharp.SmartArt.DiagramConnectorDimension.Unknown = 3 -> PowerSharp.SmartArt.DiagramConnectorDimension
+PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.Automatic = 0 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.BottomCenter = 1 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.BottomLeft = 6 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.BottomRight = 7 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.Center = 2 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.MiddleLeft = 3 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.MiddleRight = 4 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.Radial = 10 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.TopCenter = 5 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.TopLeft = 8 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.TopRight = 9 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorPoint.Unknown = 11 -> PowerSharp.SmartArt.DiagramConnectorPoint
+PowerSharp.SmartArt.DiagramConnectorRouting
+PowerSharp.SmartArt.DiagramConnectorRouting.Bend = 1 -> PowerSharp.SmartArt.DiagramConnectorRouting
+PowerSharp.SmartArt.DiagramConnectorRouting.Curve = 2 -> PowerSharp.SmartArt.DiagramConnectorRouting
+PowerSharp.SmartArt.DiagramConnectorRouting.LongCurve = 3 -> PowerSharp.SmartArt.DiagramConnectorRouting
+PowerSharp.SmartArt.DiagramConnectorRouting.Straight = 0 -> PowerSharp.SmartArt.DiagramConnectorRouting
+PowerSharp.SmartArt.DiagramConnectorRouting.Unknown = 4 -> PowerSharp.SmartArt.DiagramConnectorRouting
+PowerSharp.SmartArt.DiagramContinueDirection
+PowerSharp.SmartArt.DiagramContinueDirection.ReverseDirection = 0 -> PowerSharp.SmartArt.DiagramContinueDirection
+PowerSharp.SmartArt.DiagramContinueDirection.SameDirection = 1 -> PowerSharp.SmartArt.DiagramContinueDirection
+PowerSharp.SmartArt.DiagramContinueDirection.Unknown = 2 -> PowerSharp.SmartArt.DiagramContinueDirection
+PowerSharp.SmartArt.DiagramFallbackDimension
+PowerSharp.SmartArt.DiagramFallbackDimension.OneDimensional = 0 -> PowerSharp.SmartArt.DiagramFallbackDimension
+PowerSharp.SmartArt.DiagramFallbackDimension.TwoDimensional = 1 -> PowerSharp.SmartArt.DiagramFallbackDimension
+PowerSharp.SmartArt.DiagramFallbackDimension.Unknown = 2 -> PowerSharp.SmartArt.DiagramFallbackDimension
+PowerSharp.SmartArt.DiagramFlowDirection
+PowerSharp.SmartArt.DiagramFlowDirection.Column = 1 -> PowerSharp.SmartArt.DiagramFlowDirection
+PowerSharp.SmartArt.DiagramFlowDirection.Row = 0 -> PowerSharp.SmartArt.DiagramFlowDirection
+PowerSharp.SmartArt.DiagramFlowDirection.Unknown = 2 -> PowerSharp.SmartArt.DiagramFlowDirection
+PowerSharp.SmartArt.DiagramGrowDirection
+PowerSharp.SmartArt.DiagramGrowDirection.BottomLeft = 2 -> PowerSharp.SmartArt.DiagramGrowDirection
+PowerSharp.SmartArt.DiagramGrowDirection.BottomRight = 3 -> PowerSharp.SmartArt.DiagramGrowDirection
+PowerSharp.SmartArt.DiagramGrowDirection.TopLeft = 0 -> PowerSharp.SmartArt.DiagramGrowDirection
+PowerSharp.SmartArt.DiagramGrowDirection.TopRight = 1 -> PowerSharp.SmartArt.DiagramGrowDirection
+PowerSharp.SmartArt.DiagramGrowDirection.Unknown = 4 -> PowerSharp.SmartArt.DiagramGrowDirection
+PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.BottomCenterChild = 6 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.BottomCenterDescendants = 7 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.BottomLeft = 4 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.BottomRight = 5 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.LeftBottom = 9 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.LeftCenterChild = 10 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.LeftCenterDescendants = 11 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.LeftTop = 8 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.RightBottom = 13 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.RightCenterChild = 14 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.RightCenterDescendants = 15 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.RightTop = 12 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.TopCenterChild = 2 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.TopCenterDescendants = 3 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.TopLeft = 0 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.TopRight = 1 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHierarchyAlignment.Unknown = 16 -> PowerSharp.SmartArt.DiagramHierarchyAlignment
+PowerSharp.SmartArt.DiagramHorizontalAlignment
+PowerSharp.SmartArt.DiagramHorizontalAlignment.Center = 1 -> PowerSharp.SmartArt.DiagramHorizontalAlignment
+PowerSharp.SmartArt.DiagramHorizontalAlignment.Left = 0 -> PowerSharp.SmartArt.DiagramHorizontalAlignment
+PowerSharp.SmartArt.DiagramHorizontalAlignment.None = 3 -> PowerSharp.SmartArt.DiagramHorizontalAlignment
+PowerSharp.SmartArt.DiagramHorizontalAlignment.Right = 2 -> PowerSharp.SmartArt.DiagramHorizontalAlignment
+PowerSharp.SmartArt.DiagramHorizontalAlignment.Unknown = 4 -> PowerSharp.SmartArt.DiagramHorizontalAlignment
+PowerSharp.SmartArt.DiagramLinearDirection
+PowerSharp.SmartArt.DiagramLinearDirection.FromBottom = 3 -> PowerSharp.SmartArt.DiagramLinearDirection
+PowerSharp.SmartArt.DiagramLinearDirection.FromLeft = 0 -> PowerSharp.SmartArt.DiagramLinearDirection
+PowerSharp.SmartArt.DiagramLinearDirection.FromRight = 1 -> PowerSharp.SmartArt.DiagramLinearDirection
+PowerSharp.SmartArt.DiagramLinearDirection.FromTop = 2 -> PowerSharp.SmartArt.DiagramLinearDirection
+PowerSharp.SmartArt.DiagramLinearDirection.Unknown = 4 -> PowerSharp.SmartArt.DiagramLinearDirection
+PowerSharp.SmartArt.DiagramNodeHorizontalAlignment
+PowerSharp.SmartArt.DiagramNodeHorizontalAlignment.Center = 1 -> PowerSharp.SmartArt.DiagramNodeHorizontalAlignment
+PowerSharp.SmartArt.DiagramNodeHorizontalAlignment.Left = 0 -> PowerSharp.SmartArt.DiagramNodeHorizontalAlignment
+PowerSharp.SmartArt.DiagramNodeHorizontalAlignment.Right = 2 -> PowerSharp.SmartArt.DiagramNodeHorizontalAlignment
+PowerSharp.SmartArt.DiagramNodeHorizontalAlignment.Unknown = 3 -> PowerSharp.SmartArt.DiagramNodeHorizontalAlignment
+PowerSharp.SmartArt.DiagramNodeVerticalAlignment
+PowerSharp.SmartArt.DiagramNodeVerticalAlignment.Bottom = 2 -> PowerSharp.SmartArt.DiagramNodeVerticalAlignment
+PowerSharp.SmartArt.DiagramNodeVerticalAlignment.Middle = 1 -> PowerSharp.SmartArt.DiagramNodeVerticalAlignment
+PowerSharp.SmartArt.DiagramNodeVerticalAlignment.Top = 0 -> PowerSharp.SmartArt.DiagramNodeVerticalAlignment
+PowerSharp.SmartArt.DiagramNodeVerticalAlignment.Unknown = 3 -> PowerSharp.SmartArt.DiagramNodeVerticalAlignment
+PowerSharp.SmartArt.DiagramOffset
+PowerSharp.SmartArt.DiagramOffset.Center = 0 -> PowerSharp.SmartArt.DiagramOffset
+PowerSharp.SmartArt.DiagramOffset.Offset = 1 -> PowerSharp.SmartArt.DiagramOffset
+PowerSharp.SmartArt.DiagramOffset.Unknown = 2 -> PowerSharp.SmartArt.DiagramOffset
+PowerSharp.SmartArt.DiagramPyramidAccentPosition
+PowerSharp.SmartArt.DiagramPyramidAccentPosition.After = 1 -> PowerSharp.SmartArt.DiagramPyramidAccentPosition
+PowerSharp.SmartArt.DiagramPyramidAccentPosition.Before = 0 -> PowerSharp.SmartArt.DiagramPyramidAccentPosition
+PowerSharp.SmartArt.DiagramPyramidAccentPosition.Unknown = 2 -> PowerSharp.SmartArt.DiagramPyramidAccentPosition
+PowerSharp.SmartArt.DiagramPyramidAccentTextMargin
+PowerSharp.SmartArt.DiagramPyramidAccentTextMargin.Stack = 1 -> PowerSharp.SmartArt.DiagramPyramidAccentTextMargin
+PowerSharp.SmartArt.DiagramPyramidAccentTextMargin.Step = 0 -> PowerSharp.SmartArt.DiagramPyramidAccentTextMargin
+PowerSharp.SmartArt.DiagramPyramidAccentTextMargin.Unknown = 2 -> PowerSharp.SmartArt.DiagramPyramidAccentTextMargin
+PowerSharp.SmartArt.DiagramRotationPath
+PowerSharp.SmartArt.DiagramRotationPath.AlongPath = 1 -> PowerSharp.SmartArt.DiagramRotationPath
+PowerSharp.SmartArt.DiagramRotationPath.None = 0 -> PowerSharp.SmartArt.DiagramRotationPath
+PowerSharp.SmartArt.DiagramRotationPath.Unknown = 2 -> PowerSharp.SmartArt.DiagramRotationPath
+PowerSharp.SmartArt.DiagramSecondaryChildAlignment
+PowerSharp.SmartArt.DiagramSecondaryChildAlignment.Bottom = 2 -> PowerSharp.SmartArt.DiagramSecondaryChildAlignment
+PowerSharp.SmartArt.DiagramSecondaryChildAlignment.Left = 3 -> PowerSharp.SmartArt.DiagramSecondaryChildAlignment
+PowerSharp.SmartArt.DiagramSecondaryChildAlignment.None = 0 -> PowerSharp.SmartArt.DiagramSecondaryChildAlignment
+PowerSharp.SmartArt.DiagramSecondaryChildAlignment.Right = 4 -> PowerSharp.SmartArt.DiagramSecondaryChildAlignment
+PowerSharp.SmartArt.DiagramSecondaryChildAlignment.Top = 1 -> PowerSharp.SmartArt.DiagramSecondaryChildAlignment
+PowerSharp.SmartArt.DiagramSecondaryChildAlignment.Unknown = 5 -> PowerSharp.SmartArt.DiagramSecondaryChildAlignment
+PowerSharp.SmartArt.DiagramSecondaryLinearDirection
+PowerSharp.SmartArt.DiagramSecondaryLinearDirection.FromBottom = 4 -> PowerSharp.SmartArt.DiagramSecondaryLinearDirection
+PowerSharp.SmartArt.DiagramSecondaryLinearDirection.FromLeft = 1 -> PowerSharp.SmartArt.DiagramSecondaryLinearDirection
+PowerSharp.SmartArt.DiagramSecondaryLinearDirection.FromRight = 2 -> PowerSharp.SmartArt.DiagramSecondaryLinearDirection
+PowerSharp.SmartArt.DiagramSecondaryLinearDirection.FromTop = 3 -> PowerSharp.SmartArt.DiagramSecondaryLinearDirection
+PowerSharp.SmartArt.DiagramSecondaryLinearDirection.None = 0 -> PowerSharp.SmartArt.DiagramSecondaryLinearDirection
+PowerSharp.SmartArt.DiagramSecondaryLinearDirection.Unknown = 5 -> PowerSharp.SmartArt.DiagramSecondaryLinearDirection
+PowerSharp.SmartArt.DiagramStartingElement
+PowerSharp.SmartArt.DiagramStartingElement.Node = 0 -> PowerSharp.SmartArt.DiagramStartingElement
+PowerSharp.SmartArt.DiagramStartingElement.Transition = 1 -> PowerSharp.SmartArt.DiagramStartingElement
+PowerSharp.SmartArt.DiagramStartingElement.Unknown = 2 -> PowerSharp.SmartArt.DiagramStartingElement
+PowerSharp.SmartArt.DiagramTextAlignment
+PowerSharp.SmartArt.DiagramTextAlignment.Center = 1 -> PowerSharp.SmartArt.DiagramTextAlignment
+PowerSharp.SmartArt.DiagramTextAlignment.Left = 0 -> PowerSharp.SmartArt.DiagramTextAlignment
+PowerSharp.SmartArt.DiagramTextAlignment.Right = 2 -> PowerSharp.SmartArt.DiagramTextAlignment
+PowerSharp.SmartArt.DiagramTextAlignment.Unknown = 3 -> PowerSharp.SmartArt.DiagramTextAlignment
+PowerSharp.SmartArt.DiagramTextAnchorHorizontal
+PowerSharp.SmartArt.DiagramTextAnchorHorizontal.Center = 1 -> PowerSharp.SmartArt.DiagramTextAnchorHorizontal
+PowerSharp.SmartArt.DiagramTextAnchorHorizontal.None = 0 -> PowerSharp.SmartArt.DiagramTextAnchorHorizontal
+PowerSharp.SmartArt.DiagramTextAnchorHorizontal.Unknown = 2 -> PowerSharp.SmartArt.DiagramTextAnchorHorizontal
+PowerSharp.SmartArt.DiagramTextAnchorVertical
+PowerSharp.SmartArt.DiagramTextAnchorVertical.Bottom = 2 -> PowerSharp.SmartArt.DiagramTextAnchorVertical
+PowerSharp.SmartArt.DiagramTextAnchorVertical.Middle = 1 -> PowerSharp.SmartArt.DiagramTextAnchorVertical
+PowerSharp.SmartArt.DiagramTextAnchorVertical.Top = 0 -> PowerSharp.SmartArt.DiagramTextAnchorVertical
+PowerSharp.SmartArt.DiagramTextAnchorVertical.Unknown = 3 -> PowerSharp.SmartArt.DiagramTextAnchorVertical
+PowerSharp.SmartArt.DiagramTextBlockDirection
+PowerSharp.SmartArt.DiagramTextBlockDirection.Horizontal = 0 -> PowerSharp.SmartArt.DiagramTextBlockDirection
+PowerSharp.SmartArt.DiagramTextBlockDirection.Unknown = 2 -> PowerSharp.SmartArt.DiagramTextBlockDirection
+PowerSharp.SmartArt.DiagramTextBlockDirection.Vertical = 1 -> PowerSharp.SmartArt.DiagramTextBlockDirection
+PowerSharp.SmartArt.DiagramTextDirection
+PowerSharp.SmartArt.DiagramTextDirection.FromBottom = 1 -> PowerSharp.SmartArt.DiagramTextDirection
+PowerSharp.SmartArt.DiagramTextDirection.FromTop = 0 -> PowerSharp.SmartArt.DiagramTextDirection
+PowerSharp.SmartArt.DiagramTextDirection.Unknown = 2 -> PowerSharp.SmartArt.DiagramTextDirection
+PowerSharp.SmartArt.DiagramVerticalAlignment
+PowerSharp.SmartArt.DiagramVerticalAlignment.Bottom = 2 -> PowerSharp.SmartArt.DiagramVerticalAlignment
+PowerSharp.SmartArt.DiagramVerticalAlignment.Middle = 1 -> PowerSharp.SmartArt.DiagramVerticalAlignment
+PowerSharp.SmartArt.DiagramVerticalAlignment.None = 3 -> PowerSharp.SmartArt.DiagramVerticalAlignment
+PowerSharp.SmartArt.DiagramVerticalAlignment.Top = 0 -> PowerSharp.SmartArt.DiagramVerticalAlignment
+PowerSharp.SmartArt.DiagramVerticalAlignment.Unknown = 4 -> PowerSharp.SmartArt.DiagramVerticalAlignment
+PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.All = 0 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.Assistant = 5 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.Document = 1 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.Node = 2 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.NonAssistant = 6 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.NonNormal = 4 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.Normal = 3 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.ParentTransition = 7 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.Presentation = 8 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.SiblingTransition = 9 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElementTypeFilter.Unknown = 10 -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.ElseElement
+PowerSharp.SmartArt.ElseElement.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LayoutElement!>!
+PowerSharp.SmartArt.ElseElement.Name.get -> string?
+PowerSharp.SmartArt.ElseElement.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.ForEachElement
+PowerSharp.SmartArt.ForEachElement.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LayoutElement!>!
+PowerSharp.SmartArt.ForEachElement.Iteration.get -> PowerSharp.SmartArt.Iteration
+PowerSharp.SmartArt.ForEachElement.Name.get -> string?
+PowerSharp.SmartArt.ForEachElement.Ref.get -> string?
+PowerSharp.SmartArt.FunctionOperator
+PowerSharp.SmartArt.FunctionOperator.Equal = 0 -> PowerSharp.SmartArt.FunctionOperator
+PowerSharp.SmartArt.FunctionOperator.GreaterThan = 2 -> PowerSharp.SmartArt.FunctionOperator
+PowerSharp.SmartArt.FunctionOperator.GreaterThanOrEqual = 4 -> PowerSharp.SmartArt.FunctionOperator
+PowerSharp.SmartArt.FunctionOperator.LessThan = 3 -> PowerSharp.SmartArt.FunctionOperator
+PowerSharp.SmartArt.FunctionOperator.LessThanOrEqual = 5 -> PowerSharp.SmartArt.FunctionOperator
+PowerSharp.SmartArt.FunctionOperator.NotEqual = 1 -> PowerSharp.SmartArt.FunctionOperator
+PowerSharp.SmartArt.FunctionOperator.Unknown = 6 -> PowerSharp.SmartArt.FunctionOperator
+PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.FunctionType.Count = 0 -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.FunctionType.Depth = 6 -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.FunctionType.MaxDepth = 7 -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.FunctionType.Position = 1 -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.FunctionType.PositionEven = 3 -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.FunctionType.PositionOdd = 4 -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.FunctionType.ReversePosition = 2 -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.FunctionType.Unknown = 8 -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.FunctionType.Variable = 5 -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.HueDirection
+PowerSharp.SmartArt.HueDirection.Clockwise = 0 -> PowerSharp.SmartArt.HueDirection
+PowerSharp.SmartArt.HueDirection.CounterClockwise = 1 -> PowerSharp.SmartArt.HueDirection
+PowerSharp.SmartArt.HueDirection.Unknown = 2 -> PowerSharp.SmartArt.HueDirection
+PowerSharp.SmartArt.IfElement
+PowerSharp.SmartArt.IfElement.Argument.get -> PowerSharp.SmartArt.LayoutVariableKind?
+PowerSharp.SmartArt.IfElement.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LayoutElement!>!
+PowerSharp.SmartArt.IfElement.Function.get -> PowerSharp.SmartArt.FunctionType
+PowerSharp.SmartArt.IfElement.Iteration.get -> PowerSharp.SmartArt.Iteration
+PowerSharp.SmartArt.IfElement.Name.get -> string?
+PowerSharp.SmartArt.IfElement.Operator.get -> PowerSharp.SmartArt.FunctionOperator
+PowerSharp.SmartArt.IfElement.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.IfElement.Value.get -> string!
+PowerSharp.SmartArt.Iteration
+PowerSharp.SmartArt.Iteration.Axis.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.AxisType>!
+PowerSharp.SmartArt.Iteration.Count.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.SmartArt.Iteration.Equals(PowerSharp.SmartArt.Iteration other) -> bool
+PowerSharp.SmartArt.Iteration.HideLastTransition.get -> System.Collections.Generic.IReadOnlyList<bool>!
+PowerSharp.SmartArt.Iteration.Iteration() -> void
+PowerSharp.SmartArt.Iteration.Iteration(System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.AxisType>? axis = null, System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ElementTypeFilter>? pointType = null, System.Collections.Generic.IReadOnlyList<bool>? hideLastTransition = null, System.Collections.Generic.IReadOnlyList<int>? start = null, System.Collections.Generic.IReadOnlyList<int>? count = null, System.Collections.Generic.IReadOnlyList<int>? step = null) -> void
+PowerSharp.SmartArt.Iteration.Start.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.SmartArt.Iteration.Step.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.SmartArt.LayoutDefinition
+PowerSharp.SmartArt.LayoutDefinition.Categories.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.DefinitionCategory!>!
+PowerSharp.SmartArt.LayoutDefinition.ColorData.get -> PowerSharp.SmartArt.SampleDataModel?
+PowerSharp.SmartArt.LayoutDefinition.DefaultStyle.get -> string?
+PowerSharp.SmartArt.LayoutDefinition.Descriptions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LocalizedText!>!
+PowerSharp.SmartArt.LayoutDefinition.MinVersion.get -> string?
+PowerSharp.SmartArt.LayoutDefinition.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.LayoutDefinition.Root.get -> PowerSharp.SmartArt.LayoutNode!
+PowerSharp.SmartArt.LayoutDefinition.SampleData.get -> PowerSharp.SmartArt.SampleDataModel?
+PowerSharp.SmartArt.LayoutDefinition.StyleData.get -> PowerSharp.SmartArt.SampleDataModel?
+PowerSharp.SmartArt.LayoutDefinition.Titles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LocalizedText!>!
+PowerSharp.SmartArt.LayoutDefinition.UniqueId.get -> string!
+PowerSharp.SmartArt.LayoutDirection
+PowerSharp.SmartArt.LayoutDirection.Normal = 0 -> PowerSharp.SmartArt.LayoutDirection
+PowerSharp.SmartArt.LayoutDirection.Reversed = 1 -> PowerSharp.SmartArt.LayoutDirection
+PowerSharp.SmartArt.LayoutDirection.Unknown = 2 -> PowerSharp.SmartArt.LayoutDirection
+PowerSharp.SmartArt.LayoutElement
+PowerSharp.SmartArt.LayoutElement.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.LayoutNode
+PowerSharp.SmartArt.LayoutNode.ChildOrder.get -> PowerSharp.SmartArt.ChildOrder
+PowerSharp.SmartArt.LayoutNode.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LayoutElement!>!
+PowerSharp.SmartArt.LayoutNode.MoveWith.get -> string?
+PowerSharp.SmartArt.LayoutNode.Name.get -> string!
+PowerSharp.SmartArt.LayoutNode.StyleLabel.get -> string?
+PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.AnimateLevel = 8 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.AnimateOne = 7 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.BulletEnabled = 4 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.ChildMax = 2 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.ChildPreferred = 3 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.Direction = 5 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.HierarchyBranch = 6 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.None = 0 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.OrgChart = 1 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.ResizeHandles = 9 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariableKind.Unknown = 10 -> PowerSharp.SmartArt.LayoutVariableKind
+PowerSharp.SmartArt.LayoutVariables
+PowerSharp.SmartArt.LayoutVariables.<Clone>$() -> PowerSharp.SmartArt.LayoutVariables!
+PowerSharp.SmartArt.LayoutVariables.AnimateLevel.get -> PowerSharp.SmartArt.AnimateLevel?
+PowerSharp.SmartArt.LayoutVariables.AnimateLevel.init -> void
+PowerSharp.SmartArt.LayoutVariables.AnimateOne.get -> PowerSharp.SmartArt.AnimateOne?
+PowerSharp.SmartArt.LayoutVariables.AnimateOne.init -> void
+PowerSharp.SmartArt.LayoutVariables.BulletEnabled.get -> bool?
+PowerSharp.SmartArt.LayoutVariables.BulletEnabled.init -> void
+PowerSharp.SmartArt.LayoutVariables.ChildMax.get -> int?
+PowerSharp.SmartArt.LayoutVariables.ChildMax.init -> void
+PowerSharp.SmartArt.LayoutVariables.ChildPreferred.get -> int?
+PowerSharp.SmartArt.LayoutVariables.ChildPreferred.init -> void
+PowerSharp.SmartArt.LayoutVariables.Deconstruct(out bool? OrgChart, out int? ChildMax, out int? ChildPreferred, out bool? BulletEnabled, out PowerSharp.SmartArt.LayoutDirection? Direction, out PowerSharp.SmartArt.OrgChartBranchStyle? HierarchyBranch, out PowerSharp.SmartArt.AnimateOne? AnimateOne, out PowerSharp.SmartArt.AnimateLevel? AnimateLevel, out PowerSharp.SmartArt.ResizeHandles? ResizeHandles) -> void
+PowerSharp.SmartArt.LayoutVariables.Direction.get -> PowerSharp.SmartArt.LayoutDirection?
+PowerSharp.SmartArt.LayoutVariables.Direction.init -> void
+PowerSharp.SmartArt.LayoutVariables.Equals(PowerSharp.SmartArt.LayoutVariables? other) -> bool
+PowerSharp.SmartArt.LayoutVariables.HierarchyBranch.get -> PowerSharp.SmartArt.OrgChartBranchStyle?
+PowerSharp.SmartArt.LayoutVariables.HierarchyBranch.init -> void
+PowerSharp.SmartArt.LayoutVariables.LayoutVariables(bool? OrgChart = null, int? ChildMax = null, int? ChildPreferred = null, bool? BulletEnabled = null, PowerSharp.SmartArt.LayoutDirection? Direction = null, PowerSharp.SmartArt.OrgChartBranchStyle? HierarchyBranch = null, PowerSharp.SmartArt.AnimateOne? AnimateOne = null, PowerSharp.SmartArt.AnimateLevel? AnimateLevel = null, PowerSharp.SmartArt.ResizeHandles? ResizeHandles = null) -> void
+PowerSharp.SmartArt.LayoutVariables.OrgChart.get -> bool?
+PowerSharp.SmartArt.LayoutVariables.OrgChart.init -> void
+PowerSharp.SmartArt.LayoutVariables.ResizeHandles.get -> PowerSharp.SmartArt.ResizeHandles?
+PowerSharp.SmartArt.LayoutVariables.ResizeHandles.init -> void
+PowerSharp.SmartArt.LocalizedText
+PowerSharp.SmartArt.LocalizedText.<Clone>$() -> PowerSharp.SmartArt.LocalizedText!
+PowerSharp.SmartArt.LocalizedText.Deconstruct(out string! Language, out string! Value) -> void
+PowerSharp.SmartArt.LocalizedText.Equals(PowerSharp.SmartArt.LocalizedText? other) -> bool
+PowerSharp.SmartArt.LocalizedText.Language.get -> string!
+PowerSharp.SmartArt.LocalizedText.Language.init -> void
+PowerSharp.SmartArt.LocalizedText.LocalizedText(string! Language, string! Value) -> void
+PowerSharp.SmartArt.LocalizedText.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.LocalizedText.Value.get -> string!
+PowerSharp.SmartArt.LocalizedText.Value.init -> void
+PowerSharp.SmartArt.OrgChartBranchStyle
+PowerSharp.SmartArt.OrgChartBranchStyle.BothHanging = 1 -> PowerSharp.SmartArt.OrgChartBranchStyle
+PowerSharp.SmartArt.OrgChartBranchStyle.Initial = 4 -> PowerSharp.SmartArt.OrgChartBranchStyle
+PowerSharp.SmartArt.OrgChartBranchStyle.LeftHanging = 2 -> PowerSharp.SmartArt.OrgChartBranchStyle
+PowerSharp.SmartArt.OrgChartBranchStyle.RightHanging = 3 -> PowerSharp.SmartArt.OrgChartBranchStyle
+PowerSharp.SmartArt.OrgChartBranchStyle.Standard = 0 -> PowerSharp.SmartArt.OrgChartBranchStyle
+PowerSharp.SmartArt.OrgChartBranchStyle.Unknown = 5 -> PowerSharp.SmartArt.OrgChartBranchStyle
+PowerSharp.SmartArt.OutputShapeType
+PowerSharp.SmartArt.OutputShapeType.Connector = 1 -> PowerSharp.SmartArt.OutputShapeType
+PowerSharp.SmartArt.OutputShapeType.None = 0 -> PowerSharp.SmartArt.OutputShapeType
+PowerSharp.SmartArt.OutputShapeType.Unknown = 2 -> PowerSharp.SmartArt.OutputShapeType
+PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.AlignText = 47 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.AspectRatio = 41 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.AutoTextRotation = 30 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.BeginArrowheadStyle = 10 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.BeginPoints = 53 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.BendPoint = 8 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.Breakpoint = 34 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.BreakpointFixedValue = 37 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.CenterShapeMapping = 14 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.ChildAlignment = 3 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.ChildDirection = 2 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.ConnectorDimension = 12 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.ConnectorRouting = 9 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.ContinueDirection = 33 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.DestinationNode = 52 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.EndArrowheadStyle = 11 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.EndPoints = 54 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.Fallback = 17 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.FlowDirection = 32 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.GrowDirection = 31 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.HierarchyAlignment = 36 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.HorizontalAlignment = 0 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.LinearDirection = 5 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.LineSpacingAfterChildParagraph = 45 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.LineSpacingAfterParentParagraph = 43 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.LineSpacingChildren = 44 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.LineSpacingParent = 42 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.NodeHorizontalAlignment = 15 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.NodeVerticalAlignment = 16 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.Offset = 35 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.ParentTextLeftToRightAlignment = 26 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.ParentTextRightToLeftAlignment = 27 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.PyramidAccentBackgroundNode = 49 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.PyramidAccentPosition = 19 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.PyramidAccentTextMargin = 20 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.PyramidAccentTextNode = 50 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.PyramidLevelNode = 48 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.RotationPath = 13 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.RouteShortestDistance = 46 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.SecondaryChildAlignment = 4 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.SecondaryLinearDirection = 6 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.ShapeTextLeftToRightAlignmentChildren = 28 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.ShapeTextRightToLeftAlignmentChildren = 29 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.SourceNode = 51 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.SpanAngle = 40 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.StartAngle = 39 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.StartBulletLevel = 38 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.StartingElement = 7 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.TextAnchorHorizontal = 22 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.TextAnchorHorizontalChildren = 24 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.TextAnchorVertical = 23 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.TextAnchorVerticalChildren = 25 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.TextBlockDirection = 21 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.TextDirection = 18 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.Unknown = 55 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterId.VerticalAlignment = 1 -> PowerSharp.SmartArt.ParameterId
+PowerSharp.SmartArt.ParameterValueKind
+PowerSharp.SmartArt.ParameterValueKind.Boolean = 3 -> PowerSharp.SmartArt.ParameterValueKind
+PowerSharp.SmartArt.ParameterValueKind.ConnectorPointList = 4 -> PowerSharp.SmartArt.ParameterValueKind
+PowerSharp.SmartArt.ParameterValueKind.Enumeration = 0 -> PowerSharp.SmartArt.ParameterValueKind
+PowerSharp.SmartArt.ParameterValueKind.Number = 1 -> PowerSharp.SmartArt.ParameterValueKind
+PowerSharp.SmartArt.ParameterValueKind.Text = 5 -> PowerSharp.SmartArt.ParameterValueKind
+PowerSharp.SmartArt.ParameterValueKind.WholeNumber = 2 -> PowerSharp.SmartArt.ParameterValueKind
+PowerSharp.SmartArt.PresentationOfElement
+PowerSharp.SmartArt.PresentationOfElement.Iteration.get -> PowerSharp.SmartArt.Iteration
+PowerSharp.SmartArt.ResizeHandles
+PowerSharp.SmartArt.ResizeHandles.Exact = 0 -> PowerSharp.SmartArt.ResizeHandles
+PowerSharp.SmartArt.ResizeHandles.Relative = 1 -> PowerSharp.SmartArt.ResizeHandles
+PowerSharp.SmartArt.ResizeHandles.Unknown = 2 -> PowerSharp.SmartArt.ResizeHandles
+PowerSharp.SmartArt.Rule
+PowerSharp.SmartArt.Rule.<Clone>$() -> PowerSharp.SmartArt.Rule!
+PowerSharp.SmartArt.Rule.Deconstruct(out PowerSharp.SmartArt.ConstraintType Type, out PowerSharp.SmartArt.ConstraintRelationship For, out string? ForName, out PowerSharp.SmartArt.ElementTypeFilter PointType, out double Value, out double Factor, out double Max) -> void
+PowerSharp.SmartArt.Rule.Equals(PowerSharp.SmartArt.Rule? other) -> bool
+PowerSharp.SmartArt.Rule.Factor.get -> double
+PowerSharp.SmartArt.Rule.Factor.init -> void
+PowerSharp.SmartArt.Rule.For.get -> PowerSharp.SmartArt.ConstraintRelationship
+PowerSharp.SmartArt.Rule.For.init -> void
+PowerSharp.SmartArt.Rule.ForName.get -> string?
+PowerSharp.SmartArt.Rule.ForName.init -> void
+PowerSharp.SmartArt.Rule.Max.get -> double
+PowerSharp.SmartArt.Rule.Max.init -> void
+PowerSharp.SmartArt.Rule.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.Rule.Rule(PowerSharp.SmartArt.ConstraintType Type, PowerSharp.SmartArt.ConstraintRelationship For = PowerSharp.SmartArt.ConstraintRelationship.Self, string? ForName = null, PowerSharp.SmartArt.ElementTypeFilter PointType = PowerSharp.SmartArt.ElementTypeFilter.All, double Value = NaN, double Factor = NaN, double Max = NaN) -> void
+PowerSharp.SmartArt.Rule.Type.get -> PowerSharp.SmartArt.ConstraintType
+PowerSharp.SmartArt.Rule.Type.init -> void
+PowerSharp.SmartArt.Rule.Value.get -> double
+PowerSharp.SmartArt.Rule.Value.init -> void
+PowerSharp.SmartArt.RuleListElement
+PowerSharp.SmartArt.RuleListElement.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.Rule!>!
+PowerSharp.SmartArt.SampleDataModel
+PowerSharp.SmartArt.SampleDataModel.DataModel.get -> PowerSharp.SmartArt.SmartArtDataModel?
+PowerSharp.SmartArt.SampleDataModel.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.SampleDataModel.UseDefault.get -> bool
+PowerSharp.SmartArt.ShapeAdjustment
+PowerSharp.SmartArt.ShapeAdjustment.<Clone>$() -> PowerSharp.SmartArt.ShapeAdjustment!
+PowerSharp.SmartArt.ShapeAdjustment.Deconstruct(out int Index, out double Value) -> void
+PowerSharp.SmartArt.ShapeAdjustment.Equals(PowerSharp.SmartArt.ShapeAdjustment? other) -> bool
+PowerSharp.SmartArt.ShapeAdjustment.Index.get -> int
+PowerSharp.SmartArt.ShapeAdjustment.Index.init -> void
+PowerSharp.SmartArt.ShapeAdjustment.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.ShapeAdjustment.ShapeAdjustment(int Index, double Value) -> void
+PowerSharp.SmartArt.ShapeAdjustment.Value.get -> double
+PowerSharp.SmartArt.ShapeAdjustment.Value.init -> void
+PowerSharp.SmartArt.ShapeElement
+PowerSharp.SmartArt.ShapeElement.Adjustments.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ShapeAdjustment!>!
+PowerSharp.SmartArt.ShapeElement.BlipRelationshipId.get -> string?
+PowerSharp.SmartArt.ShapeElement.HideGeometry.get -> bool
+PowerSharp.SmartArt.ShapeElement.LockTextEntry.get -> bool
+PowerSharp.SmartArt.ShapeElement.PicturePlaceholder.get -> bool
+PowerSharp.SmartArt.ShapeElement.Rotation.get -> PowerSharp.Primitives.Angle
+PowerSharp.SmartArt.ShapeElement.Type.get -> string!
+PowerSharp.SmartArt.ShapeElement.ZOrderOffset.get -> int
+PowerSharp.SmartArt.VariableListElement
+PowerSharp.SmartArt.VariableListElement.Variables.get -> PowerSharp.SmartArt.LayoutVariables!
+static PowerSharp.SmartArt.AlgorithmParameter.operator !=(PowerSharp.SmartArt.AlgorithmParameter left, PowerSharp.SmartArt.AlgorithmParameter right) -> bool
+static PowerSharp.SmartArt.AlgorithmParameter.operator ==(PowerSharp.SmartArt.AlgorithmParameter left, PowerSharp.SmartArt.AlgorithmParameter right) -> bool
+static PowerSharp.SmartArt.AlgorithmParameterExtensions.GetBoolean(this PowerSharp.SmartArt.AlgorithmElement! algorithm, PowerSharp.SmartArt.ParameterId id, bool defaultValue) -> bool
+static PowerSharp.SmartArt.AlgorithmParameterExtensions.GetConnectorPoints(this PowerSharp.SmartArt.AlgorithmElement! algorithm, PowerSharp.SmartArt.ParameterId id) -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.DiagramConnectorPoint>!
+static PowerSharp.SmartArt.AlgorithmParameterExtensions.GetDouble(this PowerSharp.SmartArt.AlgorithmElement! algorithm, PowerSharp.SmartArt.ParameterId id, double defaultValue) -> double
+static PowerSharp.SmartArt.AlgorithmParameterExtensions.GetEnum<TEnum>(this PowerSharp.SmartArt.AlgorithmElement! algorithm, PowerSharp.SmartArt.ParameterId id, TEnum defaultValue) -> TEnum
+static PowerSharp.SmartArt.AlgorithmParameterExtensions.GetInteger(this PowerSharp.SmartArt.AlgorithmElement! algorithm, PowerSharp.SmartArt.ParameterId id, int defaultValue) -> int
+static PowerSharp.SmartArt.AlgorithmParameterExtensions.GetValueKind(this PowerSharp.SmartArt.ParameterId id) -> PowerSharp.SmartArt.ParameterValueKind
+static PowerSharp.SmartArt.AlgorithmParameterExtensions.TryGetValue(this PowerSharp.SmartArt.AlgorithmElement! algorithm, PowerSharp.SmartArt.ParameterId id, out string? value) -> bool
+static PowerSharp.SmartArt.Constraint.operator !=(PowerSharp.SmartArt.Constraint? left, PowerSharp.SmartArt.Constraint? right) -> bool
+static PowerSharp.SmartArt.Constraint.operator ==(PowerSharp.SmartArt.Constraint? left, PowerSharp.SmartArt.Constraint? right) -> bool
+static PowerSharp.SmartArt.DefinitionCategory.operator !=(PowerSharp.SmartArt.DefinitionCategory? left, PowerSharp.SmartArt.DefinitionCategory? right) -> bool
+static PowerSharp.SmartArt.DefinitionCategory.operator ==(PowerSharp.SmartArt.DefinitionCategory? left, PowerSharp.SmartArt.DefinitionCategory? right) -> bool
+static PowerSharp.SmartArt.DefinitionPreservation.None.get -> PowerSharp.SmartArt.DefinitionPreservation!
+static PowerSharp.SmartArt.Iteration.operator !=(PowerSharp.SmartArt.Iteration left, PowerSharp.SmartArt.Iteration right) -> bool
+static PowerSharp.SmartArt.Iteration.operator ==(PowerSharp.SmartArt.Iteration left, PowerSharp.SmartArt.Iteration right) -> bool
+static PowerSharp.SmartArt.LayoutVariables.operator !=(PowerSharp.SmartArt.LayoutVariables? left, PowerSharp.SmartArt.LayoutVariables? right) -> bool
+static PowerSharp.SmartArt.LayoutVariables.operator ==(PowerSharp.SmartArt.LayoutVariables? left, PowerSharp.SmartArt.LayoutVariables? right) -> bool
+static PowerSharp.SmartArt.LocalizedText.operator !=(PowerSharp.SmartArt.LocalizedText? left, PowerSharp.SmartArt.LocalizedText? right) -> bool
+static PowerSharp.SmartArt.LocalizedText.operator ==(PowerSharp.SmartArt.LocalizedText? left, PowerSharp.SmartArt.LocalizedText? right) -> bool
+static PowerSharp.SmartArt.Rule.operator !=(PowerSharp.SmartArt.Rule? left, PowerSharp.SmartArt.Rule? right) -> bool
+static PowerSharp.SmartArt.Rule.operator ==(PowerSharp.SmartArt.Rule? left, PowerSharp.SmartArt.Rule? right) -> bool
+static PowerSharp.SmartArt.ShapeAdjustment.operator !=(PowerSharp.SmartArt.ShapeAdjustment? left, PowerSharp.SmartArt.ShapeAdjustment? right) -> bool
+static PowerSharp.SmartArt.ShapeAdjustment.operator ==(PowerSharp.SmartArt.ShapeAdjustment? left, PowerSharp.SmartArt.ShapeAdjustment? right) -> bool
+override PowerSharp.SmartArt.DefinitionValidationFinding.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.DefinitionValidationFinding.GetHashCode() -> int
+override PowerSharp.SmartArt.DefinitionValidationFinding.ToString() -> string!
+PowerSharp.SmartArt.DefinitionValidationFinding
+PowerSharp.SmartArt.DefinitionValidationFinding.<Clone>$() -> PowerSharp.SmartArt.DefinitionValidationFinding!
+PowerSharp.SmartArt.DefinitionValidationFinding.Deconstruct(out PowerSharp.SmartArt.DefinitionValidationKind Kind, out string! Path, out string! Message) -> void
+PowerSharp.SmartArt.DefinitionValidationFinding.DefinitionValidationFinding(PowerSharp.SmartArt.DefinitionValidationKind Kind, string! Path, string! Message) -> void
+PowerSharp.SmartArt.DefinitionValidationFinding.Equals(PowerSharp.SmartArt.DefinitionValidationFinding? other) -> bool
+PowerSharp.SmartArt.DefinitionValidationFinding.Kind.get -> PowerSharp.SmartArt.DefinitionValidationKind
+PowerSharp.SmartArt.DefinitionValidationFinding.Kind.init -> void
+PowerSharp.SmartArt.DefinitionValidationFinding.Message.get -> string!
+PowerSharp.SmartArt.DefinitionValidationFinding.Message.init -> void
+PowerSharp.SmartArt.DefinitionValidationFinding.Path.get -> string!
+PowerSharp.SmartArt.DefinitionValidationFinding.Path.init -> void
+PowerSharp.SmartArt.DefinitionValidationKind
+PowerSharp.SmartArt.DefinitionValidationKind.DuplicateLayoutNodeName = 1 -> PowerSharp.SmartArt.DefinitionValidationKind
+PowerSharp.SmartArt.DefinitionValidationKind.InvalidParameter = 3 -> PowerSharp.SmartArt.DefinitionValidationKind
+PowerSharp.SmartArt.DefinitionValidationKind.UnknownAlgorithm = 2 -> PowerSharp.SmartArt.DefinitionValidationKind
+PowerSharp.SmartArt.DefinitionValidationKind.UnknownConstraintName = 4 -> PowerSharp.SmartArt.DefinitionValidationKind
+PowerSharp.SmartArt.DefinitionValidationKind.UnresolvedForEachReference = 0 -> PowerSharp.SmartArt.DefinitionValidationKind
+PowerSharp.SmartArt.DefinitionValidationResult
+PowerSharp.SmartArt.DefinitionValidationResult.Findings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.DefinitionValidationFinding!>!
+PowerSharp.SmartArt.DefinitionValidationResult.IsValid.get -> bool
+PowerSharp.SmartArt.LayoutDefinition.Validate() -> PowerSharp.SmartArt.DefinitionValidationResult!
+static PowerSharp.SmartArt.DefinitionValidationFinding.operator !=(PowerSharp.SmartArt.DefinitionValidationFinding? left, PowerSharp.SmartArt.DefinitionValidationFinding? right) -> bool
+static PowerSharp.SmartArt.DefinitionValidationFinding.operator ==(PowerSharp.SmartArt.DefinitionValidationFinding? left, PowerSharp.SmartArt.DefinitionValidationFinding? right) -> bool

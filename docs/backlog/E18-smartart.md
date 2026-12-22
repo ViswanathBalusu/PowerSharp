@@ -193,7 +193,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.01 — Definition enumerations
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-072, FR-SMA-075
@@ -203,7 +203,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.02 — Layout definition element tree
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T18.03.01
 - Spec: FR-SMA-070, FR-SMA-077, FR-SMA-078
@@ -213,7 +213,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.03 — Iterations, constraints, rules and variables
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T18.03.02
 - Spec: FR-SMA-071, FR-SMA-073, FR-SMA-074
@@ -223,7 +223,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.04 — Typed algorithm parameter accessors
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T18.03.01
 - Spec: FR-SMA-072
@@ -243,7 +243,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.06 — Definition validation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.03.03, T18.03.04
 - Spec: FR-SMA-079
@@ -348,7 +348,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.05.01 — Layout definition header and layout nodes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.03.02
 - Spec: SR-SMA-050, SR-SMA-051, SR-SMA-052, SR-SMA-053
@@ -358,7 +358,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.05.02 — Algorithms, shapes, presOf, forEach and choose
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.05.01, T18.03.03
 - Spec: SR-SMA-054, SR-SMA-055, SR-SMA-056, SR-SMA-057, SR-SMA-058, SR-SMA-062
@@ -368,7 +368,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.05.03 — Constraints, rules and variables
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.05.01, T18.03.03
 - Spec: SR-SMA-059, SR-SMA-060, SR-SMA-061

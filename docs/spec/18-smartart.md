@@ -278,7 +278,7 @@ public sealed class LayoutNode : LayoutElement
 public sealed class AlgorithmElement : LayoutElement
 {
     public AlgorithmType Type { get; }                   // composite, conn, cycle, hierChild, hierRoot, pyra, lin, sp, tx, snake
-    public bool Reverse { get; }                         // @rev
+    public uint Revision { get; }                        // @rev, revision number of the algorithm
     public IReadOnlyList<AlgorithmParameter> Parameters { get; }
 }
 public readonly record struct AlgorithmParameter(ParameterId Id, string Value);   // typed accessors per §6.8
@@ -846,7 +846,7 @@ Namespaces: `dgm` = `http://schemas.openxmlformats.org/drawingml/2006/diagram`, 
 | SR-SMA-051 | `dgm:title` and `dgm:desc` (`@lang`, default empty; `@val`, required) MUST map to `LocalizedText`; `dgm:cat` (`@type` URI, `@pri` unsigned) MUST map to `DefinitionCategory`. | P1 | M4 | R |
 | SR-SMA-052 | `dgm:sampData`, `dgm:styleData` and `dgm:clrData` (`@useDef`, default false, and an optional `dgm:dataModel`) MUST map to `SampleDataModel`. | P2 | M4 | R |
 | SR-SMA-053 | `dgm:layoutNode@name` (default empty), `@styleLbl` (default empty), `@chOrder` (`b` or `t`, default `b`) and `@moveWith` (default empty) MUST map to `LayoutNode`; its children (`alg`, `shape`, `presOf`, `constrLst`, `ruleLst`, `varLst`, `forEach`, `layoutNode`, `choose`, `extLst`) MUST keep document order. | P0 | M4 | R |
-| SR-SMA-054 | `dgm:alg@type` (required) and `@rev` (default false), and each `dgm:param@type` (required `ST_ParameterId`) and `@val` (required) MUST map to `AlgorithmElement` and `AlgorithmParameter`. | P0 | M4 | R |
+| SR-SMA-054 | `dgm:alg@type` (required) and `@rev` (unsigned revision number, default 0), and each `dgm:param@type` (required `ST_ParameterId`) and `@val` (required) MUST map to `AlgorithmElement` and `AlgorithmParameter`. | P0 | M4 | R |
 | SR-SMA-055 | `dgm:shape@rot` (degrees, default 0), `@type` (preset name, `none` or `conn`; default `none`), `@r:blip` (default empty), `@zOrderOff` (default 0), `@hideGeom`, `@lkTxEntry` and `@blipPhldr` (default false), and `dgm:adjLst/dgm:adj` (`@idx` 1-based, `@val`) MUST map to `ShapeElement`. | P0 | M4 | R |
 | SR-SMA-056 | Iteration attributes on `dgm:presOf`, `dgm:forEach` and `dgm:if` MUST map as lists with defaults `axis` = `none`, `ptType` = `all`, `hideLastTrans` = `true`, `st` = `1`, `cnt` = `0` (all) and `step` = `1`. | P0 | M4 | R |
 | SR-SMA-057 | `dgm:forEach@name` and `@ref` (default empty) and its children (`alg`, `shape`, `presOf`, `constrLst`, `ruleLst`, `forEach`, `layoutNode`, `choose`, `extLst`) MUST map to `ForEachElement`. | P0 | M4 | R |
