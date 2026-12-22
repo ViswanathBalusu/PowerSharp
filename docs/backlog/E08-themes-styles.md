@@ -177,7 +177,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.05 — Missing themes and incomplete schemes
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: todo
 - Estimate: S
 - Depends on: T08.02.04, T08.07.03
 - Spec: FR-THM-024, SR-THM-030
@@ -219,7 +219,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.03.01 — Style reference types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T08.01.01
 - Spec: FR-THM-140, IR-THM-002
@@ -229,7 +229,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.03.02 — p:style mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.03.01, S21.01, S21.02, S04.07, S04.08
 - Spec: SR-THM-040..042
@@ -239,7 +239,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.03.03 — Index rules and placeholder-color binding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.03.01, T08.02.04
 - Spec: FR-THM-143, SR-THM-042
@@ -249,7 +249,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.03.04 — Theme font reference resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.02.03, T08.01.02
 - Spec: FR-THM-043, FR-THM-044, FR-THM-146, SR-THM-043
@@ -259,7 +259,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.03.05 — Font reference defaults for text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T08.03.04
 - Spec: FR-THM-144
