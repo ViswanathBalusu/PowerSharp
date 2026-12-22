@@ -523,7 +523,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.07.03 — Operation error mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T05.07.01, T05.04.04
 - Spec: FR-DIA-312, FR-DIA-196
@@ -533,7 +533,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.07.04 — External-link lint rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T05.04.06, T38.04.01
 - Spec: FR-DIA-313
@@ -543,7 +543,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.07.05 — JSON contracts of diagnostics, progress and resource requests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: none
 - Spec: SR-DIA-008

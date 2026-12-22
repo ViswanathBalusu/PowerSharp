@@ -1803,7 +1803,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.29.01 — Wire detection and load options into the entry points
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T21.22.01, T07.15.03, T05.05.02, T06.06.01
 - Spec: FR-PKG-401, FR-DOM-300, FR-DIA-290, FR-PPTX-001
@@ -1813,7 +1813,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.29.02 — Cross-format drop check for writers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T01.05.03
 - Spec: FR-ARC-021

@@ -381,7 +381,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.04.08 — Lint fixture harness
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T38.04.06, T38.03.07
 - Spec: FR-AIX-163, TR-AIX-004
@@ -813,7 +813,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.10.05 — Code catalog
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T38.03.07, T38.04.06
 - Spec: FR-AIX-091
