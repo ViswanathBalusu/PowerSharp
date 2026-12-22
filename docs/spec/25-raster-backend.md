@@ -207,7 +207,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 |---|---|---|---|---|
 | FR-RAS-110 | Strokes MUST be converted to outlines by `PathGeometry` stroke and dash (S03.03) in user space and the outline transformed to device space, with the flattening tolerance scaled by the inverse of the largest transform scale. | P0 | M2 | U |
 | FR-RAS-111 | Hairlines (width 0) MUST be rendered as one-device-pixel-wide centred strokes with flat caps and miter joins regardless of the transform. | P0 | M2 | V |
-| FR-RAS-112 | Strokes whose device width is below one pixel MUST be rendered one pixel wide with their alpha multiplied by the device width. | P1 | M2 | V |
+| FR-RAS-112 | Strokes whose device width is below one pixel MUST be rendered one pixel wide in their full colour, as PowerPoint 16.0 build 20625 draws lines and table borders. | P1 | M2 | V |
 | FR-RAS-113 | Dashes MUST start at the dash offset along the flattened centreline and get caps when `CapsOnDashes` is true (03 §6.3). | P0 | M2 | U |
 | FR-RAS-114 | Miter joins beyond the miter limit MUST fall back to bevel joins. | P0 | M2 | U |
 | FR-RAS-115 | Stroke outlines for the same path, style and transform class MUST be cached within a page. | P2 | M2 | B |
@@ -517,7 +517,7 @@ Rendering does not change a deck, so this chapter adds no operations, `DeckView`
 
 ## 13. Open questions
 
-1. Thin strokes as one pixel with scaled alpha (FR-RAS-112) versus PowerPoint's rendering of sub-pixel lines. E25 verifies by observation.
+1. Thin strokes as one pixel with scaled alpha versus PowerPoint's rendering of sub-pixel lines. Resolved: PowerPoint 16.0 build 20625 does not fade them (FR-RAS-112). It also moves the lines of shapes, but not table borders, onto whole pixels, which the raster backend does not do.
 2. Text rendering without gamma or contrast adjustment (FR-RAS-094) may look lighter than PowerPoint's. E25 decides after visual tests.
 3. Glow formula (section 6.7). Resolved (T24.03.07): measured at five radii and adopted; PowerPoint takes every pixel with alpha above 0 as content. The soft edge is measured (T24.02.08).
 4. Thresholds of the automatic black-and-white heuristic (section 6.8). E25 tunes on the corpus.

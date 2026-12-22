@@ -116,7 +116,7 @@ public sealed class ThumbnailServiceTests
         part.CopyTo(copy);
         using var decoded = RasterImage.Decode(copy.ToArray());
         Assert.AreEqual((256, 144), (decoded.Width, decoded.Height));
-        ReadOnlySpan<byte> middle = decoded.GetRowSpan(72);
+        ReadOnlySpan<byte> middle = decoded.GetRowSpan(72)[(3 * 128)..];
         Assert.IsGreaterThan((byte)200, middle[0]);
         Assert.IsLessThan((byte)60, middle[1], "The first slide that is not hidden");
     }

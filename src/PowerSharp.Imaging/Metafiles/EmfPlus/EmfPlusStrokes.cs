@@ -22,6 +22,9 @@ internal sealed class EmfPlusStrokes
 {
     private const float ShortestDash = 1f / 256f;
 
+    // A pen of one pixel has a width that grows with the picture; only thinner ones are hairlines. The number leaves room for rounding.
+    private const float SmallestWidth = 0.999f;
+
     private readonly MetafileCanvas _canvas;
     private readonly EmfPlusPaints _paints;
 
@@ -49,9 +52,9 @@ internal sealed class EmfPlusStrokes
         linear = pen.Transform with { M31 = 0, M32 = 0 } * linear;
         float scale = GdiPen.MeanScale(linear);
         float width = pen.Width * scale;
-        if (!(width > 1f) || !Matrix3x2.Invert(linear, out Matrix3x2 inverse) || !MappingTransform.IsFinite(inverse))
+        if (!(width >= SmallestWidth) || !Matrix3x2.Invert(linear, out Matrix3x2 inverse) || !MappingTransform.IsFinite(inverse))
         {
-            _canvas.Stroke(device, new StrokeStyle(0f, StrokeCap.Flat, StrokeJoin.Miter, 10f, DashArray(pen, 1f, 0f), Finite(pen.DashOffset)), paint);
+            _canvas.Stroke(device, new StrokeStyle(0f, StrokeCap.Flat, StrokeJoin.Miter, 10f, DashArray(pen, _canvas.PixelLength, 0f), Finite(pen.DashOffset * _canvas.PixelLength)), paint);
             return;
         }
 

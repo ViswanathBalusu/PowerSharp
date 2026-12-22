@@ -137,6 +137,7 @@ public sealed record NotesPageLayout : PageLayoutOptions
 {
     public NotesPageSource Source { get; init; } = NotesPageSource.NotesMaster; // NotesMaster, SlideWithNotes
     public NotesPlacement Notes { get; init; } = NotesPlacement.BelowFull;      // used by SlideWithNotes
+    public bool ContinueLongNotes { get; init; } = true;                        // used by NotesMaster: false cuts long notes off (FR-SCN-283)
     public CommentsPlacement Comments { get; init; } = CommentsPlacement.None;
     public CommentsAreaOptions CommentsArea { get; init; } = new();
 }
@@ -364,7 +365,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-SCN-230 | Graphic frames MUST dispatch on `a:graphicData@uri` to the registered contributor: tables to `Tables`, or to the built-in drawing when it is null, charts and chartex to `Charts`, diagrams to `SmartArt`. | P0 | M2 | U |
-| FR-SCN-231 | When no contributor renders a frame, scene construction MUST use, in order, the frame's `mc:Fallback` picture, the SmartArt cached drawing part (`dsp:drawing`) shapes, or nothing, reporting `PS2405`. | P0 | M2 | U |
+| FR-SCN-231 | When no contributor renders a frame, scene construction MUST use, in order, the frame's `mc:Fallback` picture, the SmartArt cached drawing part (`dsp:drawing`) shapes, or nothing, reporting `PS2405`. The text box of a drawing shape (`dsp:txXfrm`) MUST keep its place when the shape is rotated, and its rotation MUST be added to that of the shape; flips do not change it (measured in PowerPoint 16.0 build 20625). | P0 | M2 | U |
 | FR-SCN-232 | OLE objects MUST draw their preview picture (`p:oleObj/p:pic` or the fallback image), scaled to the frame. | P0 | M2 | V |
 | FR-SCN-233 | Audio and video frames MUST draw their poster picture; audio frames without one MUST draw the team-authored audio icon. | P0 | M2 | V |
 | FR-SCN-234 | Ink content parts MUST be drawn through `SceneContributors.Ink` unless `Ink.HideInk` is true; highlighter (mask) strokes MUST use a Multiply layer, or plain source-over with the stroke's transparency when `InterpretMaskAsOpacity` is true. | P1 | M4 | V |
@@ -390,7 +391,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-280 | `NotesPageLayout` with `Source = NotesMaster` MUST render the notes page as PowerPoint prints it: notes-master background and non-placeholder shapes, then the notes slide's shapes, with the slide-image placeholder showing the slide scene fitted inside its bounds (aspect preserved, centred) and outlined by the placeholder's line. | P0 | M3 | V |
 | FR-SCN-281 | A slide without a notes slide MUST render a notes page generated from the notes master's placeholders with an empty body. | P0 | M3 | U |
 | FR-SCN-282 | Header, footer, date and page-number placeholders of the notes master MUST be drawn on the notes page of a slide without a notes slide when the notes master `p:hf` enables them (an attribute that is absent enables its item; without a `p:hf` only the page number is drawn). The notes page of a slide with a notes slide MUST draw the items that the notes slide itself has, whatever the `p:hf` says. The page number MUST be equal to the slide number. Measured in the notes pages that PowerPoint 16.0 build 20625 exports to PDF (T24.09.03). | P0 | M3 | V |
-| FR-SCN-283 | The notes body MUST be laid out with the notes master body style; text that overflows the body placeholder MUST be clipped for `NotesMaster` pages and reported with `PS2411`. | P0 | M3 | V |
+| FR-SCN-283 | The notes body MUST be laid out with the notes master body style. On `NotesMaster` pages, notes that overflow the body placeholder MUST continue on further pages (`PageRef.SubPage`, section 6.12), as PowerPoint 16.0 build 20625 prints them; with `ContinueLongNotes = false` they MUST be clipped and reported with `PS2411`. | P0 | M3 | V |
 | FR-SCN-284 | `Source = SlideWithNotes` MUST place the slide at the top of the page and the notes text below in an area of the slide width laid out with the notes master body style (section 6.12). | P1 | M3 | V |
 | FR-SCN-285 | `NotesPlacement.BelowFull` MUST grow the page height to fit all notes (continuing on further pages beyond 3× the slide height); `BelowTruncated` MUST use an area half the slide height and truncate with an ellipsis; `None` MUST show the slide only. | P1 | M3 | V |
 
@@ -411,8 +412,8 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 |---|---|---|---|---|
 | FR-SCN-320 | Handout pages MUST draw the handout master background, non-placeholder shapes and, when the handout master `p:hf` enables them, its header, footer, date and page-number placeholders, the page number being the handout page number. | P0 | M3 | V |
 | FR-SCN-321 | Each `HandoutKind` MUST place slide scenes in the grid of section 6.14: one, two (stacked), three (with note lines), four, six and nine per page, horizontal (row-major) or vertical (column-major) order. | P0 | M3 | V |
-| FR-SCN-322 | Each slot MUST fit the slide scene with its aspect ratio preserved and centred; `FrameSlides` MUST outline each slot's slide with a hairline. | P0 | M3 | V |
-| FR-SCN-323 | `HandoutKind.Three` MUST draw ruled note lines to the right of each slide (section 6.14). | P0 | M3 | V |
+| FR-SCN-322 | Each slot MUST fit the slide scene with its aspect ratio preserved and centred; `FrameSlides` MUST outline each slot's slide with a thin line (section 6.14). | P0 | M3 | V |
+| FR-SCN-323 | `HandoutKind.Three` MUST draw ruled note lines to the right of each slide, and below it on a landscape page (section 6.14). | P0 | M3 | V |
 | FR-SCN-324 | `PrintSlideNumbers` MUST print the slide number under each slot. | P1 | M3 | V |
 | FR-SCN-325 | `IncludeCommentPages` MUST append, after the handout pages, pages listing each slide's comments in the comments-area style. | P2 | M3 | V |
 | FR-SCN-326 | Slide scenes on handout and notes pages MUST be the same sub-lists as the slides' own pages so exporters can share them. | P1 | M3 | U |
@@ -422,10 +423,10 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-SCN-340 | `OutputColorMode.Grayscale` and `BlackAndWhite` MUST map every colour of each element by its effective `BlackWhiteMode` with the table of section 6.15. | P1 | M3 | V |
-| FR-SCN-341 | The effective `BlackWhiteMode` of an element MUST be its declared mode, else its group's, else `Automatic`. | P1 | M3 | U |
-| FR-SCN-342 | `Hidden` MUST suppress the element in both modes; `Color` MUST keep its colours in both modes. | P1 | M3 | U |
+| FR-SCN-341 | The effective `BlackWhiteMode` of an element MUST be its declared mode, else `Automatic`. A group's mode is not inherited by its children, also not `Hidden` (measured in PowerPoint 16.0 build 20625). | P1 | M3 | U |
+| FR-SCN-342 | `Hidden` MUST suppress the element in both modes; `Color` MUST keep its colours in both modes, except text on a filled shape in `Grayscale` (section 6.15). | P1 | M3 | U |
 | FR-SCN-343 | Gradient stops, pattern colours, effect colours and text colours MUST be mapped individually; pictures MUST receive a grayscale effect (and the light, inverse or black-and-white variants per the table). | P1 | M3 | V |
-| FR-SCN-344 | Backgrounds MUST be mapped with the master's background `bwMode` semantics: white in `BlackAndWhite`, grayscale in `Grayscale`. | P1 | M3 | V |
+| FR-SCN-344 | Backgrounds MUST be mapped by the `bwMode` of their `p:bg` like fills, and MUST be white in both modes without one (section 6.15). | P1 | M3 | V |
 | FR-SCN-345 | `Color` output mode MUST ignore `bwMode` entirely. | P0 | M2 | U |
 | FR-SCN-346 | `BlackWhiteConversion` MUST be passed to raster outputs that produce 1-bit images (chapter 25) and MUST NOT affect display lists. | P1 | M2 | U |
 | FR-SCN-347 | Enhancement: vision and accessibility renders MUST be able to request colour-vision-deficiency simulation (protanopia, deuteranopia, tritanopia, achromatopsia) and PowerPoint grayscale through chapter 25 raster options, so agents can check meaning that relies on colour (WCAG 1.4.1). | P1 | M2 | V |
@@ -678,6 +679,8 @@ A session keeps shared lists, shape outlines (by geometry, size and adjustments)
 
 Page width = slide width W. The slide scene draws at the top at full size. The notes area starts 0.03 H below the slide, inset 0.05 W on both sides, and lays out the notes body text with the notes master body styles. `BelowFull`: the page height is the slide height plus the notes height plus 0.05 H, at least 1.5 H; a page shows at most 3 H of notes, divided between lines, and the others continue on further pages (`PageRef.SubPage`). `BelowTruncated`: the notes area is 0.5 H high and the last visible line ends with an ellipsis.
 
+`NotesMaster` pages (FR-SCN-283, measured in PowerPoint 16.0 build 20625): the first page shows the lines that fit into the body placeholder. Each further page has the shapes of the notes master and the same page number, but no slide image; the notes continue in an area 54 pt inside the page on all sides, with insets of 7.2 pt left and right and 3.6 pt above and below. Only whole lines move to the next page.
+
 ### 6.13 Comments area
 
 Right placement: area width A (default 180 pt), page width W + A. Bottom placement: area height 0.3 H, page height H + 0.3 H. Content: 8 pt padding; for each comment a 12 pt circular badge (#404040, white number), author in bold 9 pt, date in 8 pt #595959, text in 9 pt, replies indented 12 pt, 6 pt between entries, in the theme minor Latin font. Text that does not fit ends with a line "+ N more". The layout is team-authored.
@@ -686,25 +689,33 @@ Author and date stand on one line, and the text starts on the next one. The date
 
 ### 6.14 Handout grid
 
-Page P (default `p:notesSz`), margins 36 pt, a 36 pt header band when the handout master enables `hdr` or `dt`, a 36 pt footer band when it enables `ftr` or `sldNum`, cell gap 18 pt. Grids (columns × rows): One 1 × 1, Two 1 × 2, Three 1 × 3, Four 2 × 2, Six 2 × 3, Nine 3 × 3. Horizontal order fills rows first; vertical order fills columns first. For Three, slides occupy the left half of each row and ruled lines the right half: hairlines (#808080) every 21.6 pt from 10.8 pt below the slide's top edge to its bottom, starting 18 pt right of the half line. With `PrintSlideNumbers`, cells reserve 12 pt at the bottom for an 8 pt centred number. Layout dimensions are team-authored.
+Page P (default `p:notesSz`) of width W and height H. The cells divide an area of 0.9 W × 0.87 H in the middle of the page without gaps, also when the handout master has a header or a footer. Grids (columns × rows) on a portrait page: One 1 × 1, Two 1 × 2, Three 2 × 3, Four 2 × 2, Six 2 × 3, Nine 3 × 3; on a landscape page: One 1 × 1, Two 2 × 1, Three 3 × 2, Four 2 × 2, Six 3 × 2, Nine 3 × 3. Horizontal order fills rows first; vertical order fills columns first. A slide is centred in its cell and fits into the cell less 0.04 W and 0.07 H; a scale that rounds to 94% to 120% becomes 100%, and one that rounds to 47% to 60% becomes 50%. For Three, the slides take the left column (the upper row on a landscape page) and ruled lines the cell to the right (below): 7 black lines of 0.96 pt, as wide as the slide, at k ÷ 7 of its height for k = 1 to 7. The frame of a slide is a black line of 0.96 pt. All of this is measured in PowerPoint 16.0 build 20625.
+
+With `PrintSlideNumbers`, which PowerPoint does not have, 12 pt below each slide stay free for an 8 pt centred number.
 
 ### 6.15 Black-and-white mapping
 
-L = 0.299 R + 0.587 G + 0.114 B; "gray" means (L, L, L); "light" means 0.5 + L ÷ 2; "inverse" means 1 − L. Team-defined from PowerPoint's Grayscale and Black and White views (open question 5).
+L = 0.2126 R + 0.7152 G + 0.0722 B on the encoded values; "gray" means (L, L, L); "light" means 0.5 + L ÷ 2; "inverse" means 1 − L; "middle gray" is 160 ÷ 255. Alpha is kept. "Fill" includes gradients, patterns and picture fills. Measured in the pages that PowerPoint 16.0 build 20625 prints.
 
 | Mode | Grayscale: fill / line / text / picture | Black and white: fill / line / text / picture |
 |---|---|---|
 | `Color` | unchanged | unchanged |
-| `Automatic` | gray / gray / gray / grayscale | white / black / black / grayscale |
+| `Automatic` | gray / black / black / grayscale | white / black / black / grayscale |
 | `Gray` | gray / gray / gray / grayscale | same |
 | `LightGray` | light / light / light / light grayscale | same |
 | `InverseGray` | inverse / inverse / inverse / inverted grayscale | same |
-| `GrayWhite` | white / gray / gray / grayscale | white / black / black / grayscale |
+| `GrayWhite` | white / middle gray / middle gray / white | same |
 | `BlackGray` | gray / black / black / grayscale | same |
-| `BlackWhite` | white / black / black / grayscale | same |
+| `BlackWhite` | white / black / black / white | same |
 | `Black` | black / black / black / black silhouette | same |
 | `White` | white / white / white / white silhouette | same |
 | `Hidden` | not drawn | not drawn |
+
+- In `Grayscale`, text on a filled shape is gray in every mode, also in `Color`.
+- A fill that becomes white draws no effects. A solid one without a line gets a thin black outline in the modes `Automatic`, `GrayWhite`, `BlackGray` and `BlackWhite`.
+- Tables ignore the mode of their frame: in `BlackAndWhite` their cells are white and their borders and text black.
+- A background without `bwMode` is white in both output modes; with one it is mapped like a fill.
+- Pictures become gray with the weights of the grayscale effect of chapter 10. Known differences: PowerPoint still prints the text of a hidden filled shape in grayscale, and a white glow in black and white.
 
 ### 6.16 Link targets
 
@@ -916,7 +927,7 @@ Area-specific error codes: PSA2401 measurement unavailable (a measuring request 
 2. Shade and tint amounts for `darken`, `darkenLess`, `lighten`, `lightenLess` path fills. Proposed values in section 6.4; E24 calibrates.
 3. Compound-line ratios. Proposed in section 6.5; E24 calibrates. The arrowhead sizes are measured (T24.02.08).
 4. Should thin waves follow the pixel rounding of PowerPoint, which makes their period depend on the resolution? Proposed: no (T24.02.08).
-5. The black-and-white mapping table (section 6.15) is team-defined. E24 verifies against PowerPoint grayscale and black-and-white views.
+5. The black-and-white mapping table (section 6.15) was team-defined. Resolved (T24.13.03): it is measured in PowerPoint 16.0 build 20625. Charts in the mode `Automatic` stay gray, which is an estimate.
 6. Default of an absent `rotWithShape` on gradient and picture fills. Proposed: true. E10 and E24 decide together.
 7. The display list (03 §4.8) has no `Link` structure role, which PDF/UA-2 needs for links. Resolved: both roles exist. The scene emits `Link` commands and no `Link` elements; the PDF export adds these for its annotations.
 8. Heading level for slide titles in tagged output. Proposed: `H1` by default, configurable. Accessibility review decides.
@@ -930,6 +941,6 @@ Area-specific error codes: PSA2401 measurement unavailable (a measuring request 
 16. A reading order that differs from content order (FR-SCN-408 `TitleFirst` and `Visual`) needs a structure-order index on `BeginTag` (03 §4.8), because tags otherwise follow drawing order. Resolved: `StructureTag.ReadingOrder` exists, and `TitleFirst` and `Visual` set it (T24.15.06).
 17. Sharing one immutable sub-list across pages (FR-SCN-260) needs the chapter 03 builder to accept an existing display list as a sub-list resource. Resolved (T24.08.02): `DisplayListBuilder.ImportSubList`.
 18. The content hash of masters and layouts covers declared values, but not chart and SmartArt parts, table style definitions and bullet pictures. Section 6.16 reports no PS2407 for media and custom-show links, while FR-SCN-402 can be read as if it did; section 6.16 is followed. The camera scales about the centre of the shape and clamps points at or behind the eye.
-19. PowerPoint 16.0 build 20625 does not cut off notes that are longer than their placeholder: it continues them on further pages with the same page number and without the slide. FR-SCN-283 asks for clipping and `PS2411`. Proposed: keep the clipping for `NotesMaster` pages until T24.09.05 brings pages with a `SubPage` above 0, then use those.
+19. PowerPoint 16.0 build 20625 does not cut off notes that are longer than their placeholder: it continues them on further pages with the same page number and without the slide. Resolved (T24.09.05): FR-SCN-283 follows PowerPoint, and `ContinueLongNotes = false` keeps the clipping.
 20. An exporter that writes comments as annotations must ask for `CommentsPlacement.None` (FR-SCN-305), but nothing stops a caller who asks for both. Proposed: the exporter overrides the placement and reports it. E27 decides.
 21. How large is the page of a shape without a width or height, such as a level line, with `ShapeImageBounds.Shape` or `Frame`? Proposed: 1 point on that side (T24.14.01).

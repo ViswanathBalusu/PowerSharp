@@ -24,12 +24,6 @@ public sealed class ThinStrokeTests
         return StrokeSurface.Line(points);
     }
 
-    // round(a * b / 255), the product of two 8-bit values in the compositor.
-    private static int Product(int a, int b)
-    {
-        return (int)Math.Floor((a * b / 255.0) + 0.5);
-    }
-
     // ------------------------------------------------------------------ policy
 
     [TestMethod]
@@ -57,45 +51,46 @@ public sealed class ThinStrokeTests
 
         Assert.IsTrue(ThinStrokePolicy.IsThin(0.5f, Matrix3x2.Identity, out width, out factor));
         Assert.AreEqual(1f, width);
-        Assert.AreEqual(128, factor, "127.5 rounds half up");
+        Assert.AreEqual(255, factor, "thin lines do not fade");
 
         Assert.IsTrue(ThinStrokePolicy.IsThin(0.1f, Matrix3x2.CreateScale(4f), out width, out factor));
         Assert.AreEqual(0.25f, width, "one device pixel in user space");
-        Assert.AreEqual(102, factor, "0.4 x 255 = 102");
+        Assert.AreEqual(255, factor);
 
         Assert.IsTrue(ThinStrokePolicy.IsThin(0.999f, Matrix3x2.Identity, out _, out factor));
-        Assert.AreEqual(255, factor, "254.745 rounds to 255");
+        Assert.AreEqual(255, factor);
     }
 
     // ------------------------------------------------------------------ pixels
 
+    /// <summary>Measured in PowerPoint 16.0 build 20625: lines of less than a pixel are one pixel wide and as dark as a line of one pixel.</summary>
     [TestMethod]
-    public void AHalfPixelLine_HasHalfTheCoverageOfAOnePixelLine()
+    [DataRow(0.5f)]
+    [DataRow(0.25f)]
+    [DataRow(0.001f)]
+    public void AThinnerLine_LooksLikeAOnePixelLine(float width)
     {
         Path path = Line(new Vector2(20f, 50f), new Vector2(80f, 50f));
         using var full = new StrokeSurface();
-        using var half = new StrokeSurface();
+        using var thin = new StrokeSurface();
 
         full.Draw(StrokeSurface.Page(path, new StrokeStyle(1f)));
-        half.Draw(StrokeSurface.Page(path, new StrokeStyle(0.5f)));
+        thin.Draw(StrokeSurface.Page(path, new StrokeStyle(width)));
 
-        // Both are the band [20, 80] x [49.5, 50.5]; the thin one is painted with alpha round(0.5 x 255) = 128.
         for (int x = 20; x < 80; x++)
         {
             Assert.AreEqual(255, full.ColumnSum(x), 2, $"column {x}");
-            Assert.AreEqual(full.ColumnSum(x) / 2.0, half.ColumnSum(x), 1.0, $"column {x}");
-            Assert.AreEqual(Product(full.Alpha(x, 49), 128), half.Alpha(x, 49), $"{x},49");
+            Assert.AreEqual(full.Alpha(x, 49), thin.Alpha(x, 49), $"{x},49");
         }
 
-        Assert.AreEqual(full.TotalCoverage() / 2.0, half.TotalCoverage(), 60.0 / 255.0);
+        Assert.AreEqual(full.TotalCoverage(), thin.TotalCoverage());
     }
-
     [TestMethod]
     public void TheSwitchIsAtExactlyOneDevicePixel()
     {
         // A vertical line under diag(4, 0.25), whose det is 1: x = 10.125 maps to 40.5, so a pen of user width 1 is the device band
-        // [38.5, 42.5], and pixel (40, 50) lies inside it. At width 1 (device width 1.0) the stroke is drawn as it is, at full alpha;
-        // just below, it is outlined with width 1 and painted with alpha round(0.99 x 255) = 252.
+        // [38.5, 42.5], and pixel (40, 50) lies inside it. At width 1 (device width 1.0) the stroke is drawn as it is, and
+        // just below, it is outlined with width 1.
         var transform = Matrix3x2.CreateScale(4f, 0.25f);
         Path path = Line(new Vector2(10.125f, 100f), new Vector2(10.125f, 300f));
         using var atOne = new StrokeSurface();
@@ -107,9 +102,9 @@ public sealed class ThinStrokeTests
         above.Draw(StrokeSurface.Page(path, new StrokeStyle(1.01f), transform));
 
         Assert.AreEqual(255, atOne.Alpha(40, 50));
-        Assert.AreEqual(252, below.Alpha(40, 50));
+        Assert.AreEqual(255, below.Alpha(40, 50));
         Assert.AreEqual(255, above.Alpha(40, 50));
-        Assert.AreEqual(Product(atOne.Alpha(38, 50), 252), below.Alpha(38, 50), "the thin stroke has the same band");
+        Assert.AreEqual(atOne.Alpha(38, 50), below.Alpha(38, 50), "the thin stroke has the same band");
     }
 
     [TestMethod]
@@ -118,15 +113,15 @@ public sealed class ThinStrokeTests
         using var surface = new StrokeSurface();
 
         // Under diag(0.5, 2) a horizontal line of width 0.8 is 1.6 pixels tall, but its device width is 0.8 x sqrt(0.5 x 2) = 0.8: it is
-        // thin, outlined with user width 1 (2 pixels tall here) and painted with alpha round(0.8 x 255) = 204. The user line y = 25.25
+        // thin, outlined with user width 1 (2 pixels tall here) . The user line y = 25.25
         // maps to y = 50.5, so the band is [49.5, 51.5]: row 50 full, rows 49 and 51 half.
         surface.Draw(StrokeSurface.Page(Line(new Vector2(40f, 25.25f), new Vector2(160f, 25.25f)), new StrokeStyle(0.8f), Matrix3x2.CreateScale(0.5f, 2f)));
 
         for (int x = 20; x < 80; x++)
         {
-            Assert.AreEqual(204, surface.Alpha(x, 50), $"{x},50");
-            Assert.AreEqual(Product(204, 128), surface.Alpha(x, 49), 1, $"{x},49");
-            Assert.AreEqual(Product(204, 128), surface.Alpha(x, 51), 1, $"{x},51");
+            Assert.AreEqual(255, surface.Alpha(x, 50), $"{x},50");
+            Assert.AreEqual(128, surface.Alpha(x, 49), 1, $"{x},49");
+            Assert.AreEqual(128, surface.Alpha(x, 51), 1, $"{x},51");
             Assert.AreEqual(0, surface.Alpha(x, 48), $"{x},48");
             Assert.AreEqual(0, surface.Alpha(x, 52), $"{x},52");
         }
@@ -143,14 +138,14 @@ public sealed class ThinStrokeTests
         flat.Draw(StrokeSurface.Page(path, new StrokeStyle(0.5f, StrokeCap.Flat)));
 
         // The one-pixel outline is the band [20, 80] x [50, 51]; square caps extend it by half its width, 0.5 pixel, at both ends, so
-        // pixels 19 and 80 of row 50 are half covered: round(round(127.5) x 128 / 255) = 64.
-        Assert.AreEqual(128, square.Alpha(50, 50));
-        Assert.AreEqual(Product(128, 128), square.Alpha(19, 50), 1);
-        Assert.AreEqual(Product(128, 128), square.Alpha(80, 50), 1);
+        // pixels 19 and 80 of row 50 are half covered.
+        Assert.AreEqual(255, square.Alpha(50, 50));
+        Assert.AreEqual(128, square.Alpha(19, 50), 1);
+        Assert.AreEqual(128, square.Alpha(80, 50), 1);
         Assert.AreEqual(0, square.Alpha(18, 50));
         Assert.AreEqual(0, square.Alpha(81, 50));
 
-        Assert.AreEqual(128, flat.Alpha(50, 50));
+        Assert.AreEqual(255, flat.Alpha(50, 50));
         Assert.AreEqual(0, flat.Alpha(19, 50));
         Assert.AreEqual(0, flat.Alpha(80, 50));
     }
@@ -160,13 +155,13 @@ public sealed class ThinStrokeTests
     {
         using var surface = new StrokeSurface();
 
-        // Dashes of 10 on 10 from x = 20: [20, 30], [40, 50], [60, 70], each one pixel tall in row 50 at alpha 128.
+        // Dashes of 10 on 10 from x = 20: [20, 30], [40, 50], [60, 70], each one pixel tall in row 50.
         surface.Draw(StrokeSurface.Page(Line(new Vector2(20f, 50.5f), new Vector2(80f, 50.5f)), new StrokeStyle(0.5f, dashArray: [10f, 10f])));
 
         for (int x = 0; x < StrokeSurface.Size; x++)
         {
             bool inDash = x is (>= 20 and < 30) or (>= 40 and < 50) or (>= 60 and < 70);
-            Assert.AreEqual(inDash ? 128 : 0, surface.ColumnSum(x), $"{x}");
+            Assert.AreEqual(inDash ? 255 : 0, surface.ColumnSum(x), $"{x}");
         }
     }
 
@@ -187,16 +182,5 @@ public sealed class ThinStrokeTests
                 Assert.AreEqual(plain.Alpha(x, y), scaled.Alpha(x, y), 1, $"{x},{y}");
             }
         }
-    }
-
-    [TestMethod]
-    public void AStrokeWhoseFactorRoundsToZeroDrawsNothing()
-    {
-        using var surface = new StrokeSurface();
-
-        // round(0.001 x 255) = round(0.255) = 0.
-        surface.Draw(StrokeSurface.Page(Line(new Vector2(20f, 50f), new Vector2(80f, 50f)), new StrokeStyle(0.001f)));
-
-        Assert.AreEqual(0.0, surface.TotalCoverage());
     }
 }

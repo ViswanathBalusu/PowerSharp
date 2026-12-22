@@ -10,6 +10,7 @@ using PowerSharp.Imaging;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Threading;
 using PowerSharp.Rendering.Scene;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
 
@@ -170,6 +171,18 @@ public sealed class RenderSession : IDisposable
         }
 
         return Build(state => CreateRequest(state, shape, used), ct);
+    }
+
+    /// <summary>Builds the page of a paragraph in the text of a shape (FR-SCN-386).</summary>
+    internal ScenePage BuildParagraphPage(ElementRef shape, Paragraph paragraph, CancellationToken ct)
+    {
+        return Build(
+            state =>
+            {
+                PageBuildRequest request = CreateRequest(state, shape, new ShapePageOptions());
+                return request with { Shape = request.Shape! with { Paragraph = paragraph } };
+            },
+            ct);
     }
 
     private ScenePage Build(Func<State, PageBuildRequest> createRequest, CancellationToken ct)

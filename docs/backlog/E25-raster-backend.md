@@ -163,8 +163,8 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Depends on: T25.02.01
 - Spec: FR-RAS-112
 - Files: src/PowerSharp.Rendering/Raster/Strokes/ThinStrokePolicy.cs, src/PowerSharp.Rendering/Raster/Strokes/StrokeRasterizer.cs
-- Done when: The device width of a stroke is its width × √|det M| of the current transform's 2 × 2 part (the geometric mean of the axis scales); when it is above 0 and below 1 pixel, the stroke is outlined with the user-space width 1 ÷ √|det M| (one device pixel, keeping the style's caps, joins and dashes) and the paint alpha is multiplied by the device width as an 8-bit factor rounded half up; device widths of one pixel or more use the normal outline path.
-- Tests: tests/PowerSharp.Rendering.Tests/Raster/Strokes/ThinStrokeTests.cs asserts that a 0.5-px line integrates to half the coverage of a 1-px line within one 8-bit step, the switch at exactly 1.0 px, the geometric-mean width under an anisotropic scale, and that square caps are kept.
+- Done when: The device width of a stroke is its width × √|det M| of the current transform's 2 × 2 part (the geometric mean of the axis scales); when it is above 0 and below 1 pixel, the stroke is outlined with the user-space width 1 ÷ √|det M| (one device pixel, keeping the style's caps, joins and dashes) in its full colour; device widths of one pixel or more use the normal outline path.
+- Tests: tests/PowerSharp.Rendering.Tests/Raster/Strokes/ThinStrokeTests.cs asserts that a thinner line looks like a 1-px line, the switch at exactly 1.0 px, the geometric-mean width under an anisotropic scale, and that square caps are kept.
 
 #### T25.02.04 — Dashes, caps on dashes and miter fallback
 

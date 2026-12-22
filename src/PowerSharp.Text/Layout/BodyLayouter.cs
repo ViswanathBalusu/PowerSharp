@@ -248,6 +248,11 @@ internal sealed class BodyLayouter
         LayoutParagraphStyle style = paragraph.Paragraph.Source.Style;
         BrokenLine line = narrowed == 0 ? flow.Line : flow.Line with { Area = flow.Line.Area with { EndPt = (float)(flow.Line.Area.EndPt - narrowed) } };
         AlignedLine aligned = LineAligner.Align(paragraph, line, (float)(_width - narrowed), _profile);
+
+        // Measured in PowerPoint: the bullet goes with its line, as far before the text as at the start of the line.
+        double moved = style.RightToLeft
+            ? aligned.LeftPt + aligned.WidthPt - (_width - narrowed - line.Area.StartPt)
+            : aligned.LeftPt - line.Area.StartPt;
         if (shift != 0)
         {
             aligned = aligned with { LeftPt = aligned.LeftPt + shift, Clusters = Array.ConvertAll(aligned.Clusters, c => c with { LeftPt = c.LeftPt + shift }) };
@@ -268,7 +273,7 @@ internal sealed class BodyLayouter
         if (flow.Bullet is { } bullet)
         {
             double left = style.RightToLeft ? _width - narrowed - bullet.StartPt - bullet.WidthPt : bullet.StartPt;
-            AddBullet(bullet, metrics, style, left + shift, top, flow.ParagraphIndex, _lines.Count - 1);
+            AddBullet(bullet, metrics, style, left + moved + shift, top, flow.ParagraphIndex, _lines.Count - 1);
         }
     }
 

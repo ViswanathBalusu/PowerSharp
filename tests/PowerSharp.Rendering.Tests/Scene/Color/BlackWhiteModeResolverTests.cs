@@ -17,24 +17,20 @@ public sealed class BlackWhiteModeResolverTests
 {
     [TestMethod]
     [Requirement("FR-SCN-341")]
-    public void TheMode_ComesFromTheShapeOrTheNearestGroup()
+    public void TheMode_ComesFromTheShapeAndNotFromItsGroup()
     {
         using var scene = new TestSceneEnvironment(slides: 1);
         ShapeCollection shapes = scene.Presentation.Slides[0].Shapes.Shapes;
         var outer = new GroupShape();
         shapes.Add(outer);
-        var inner = new GroupShape();
-        outer.Shapes.Add(inner);
-        AutoShape[] boxes = [.. new[] { inner.Shapes, inner.Shapes, outer.Shapes, shapes }.Select(static (owner, i) => TestSceneEnvironment.AddBox(owner, "b" + i))];
+        AutoShape plain = TestSceneEnvironment.AddBox(outer.Shapes, "plain");
+        AutoShape black = TestSceneEnvironment.AddBox(outer.Shapes, "black");
         outer.BlackWhiteMode = BlackWhiteMode.LightGray;
-        boxes[1].BlackWhiteMode = BlackWhiteMode.Black;
+        black.BlackWhiteMode = BlackWhiteMode.Black;
 
-        Assert.AreEqual(BlackWhiteMode.LightGray, BlackWhiteModeResolver.Resolve(boxes[0]));
-        Assert.AreEqual(BlackWhiteMode.Black, BlackWhiteModeResolver.Resolve(boxes[1]));
-        Assert.AreEqual(BlackWhiteMode.LightGray, BlackWhiteModeResolver.Resolve(boxes[2]));
-        Assert.AreEqual(BlackWhiteMode.Automatic, BlackWhiteModeResolver.Resolve(boxes[3]));
-        inner.BlackWhiteMode = BlackWhiteMode.White;
-        Assert.AreEqual(BlackWhiteMode.White, BlackWhiteModeResolver.Resolve(boxes[0]));
+        Assert.AreEqual(BlackWhiteMode.LightGray, BlackWhiteModeResolver.Resolve(outer));
+        Assert.AreEqual(BlackWhiteMode.Automatic, BlackWhiteModeResolver.Resolve(plain));
+        Assert.AreEqual(BlackWhiteMode.Black, BlackWhiteModeResolver.Resolve(black));
     }
 
     [TestMethod]

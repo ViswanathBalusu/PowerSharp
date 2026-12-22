@@ -8,12 +8,17 @@ using PowerSharp.Graphics.Commands;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>The shape that a page of the kind <see cref="ScenePageKind.ShapeImage"/> shows.</summary>
-internal sealed record ShapePageContent(Shape Shape, ShapePageOptions Options);
+internal sealed record ShapePageContent(Shape Shape, ShapePageOptions Options)
+{
+    /// <summary>Gets the one paragraph of the shape that the page shows, or <see langword="null"/> for the shape.</summary>
+    internal Paragraph? Paragraph { get; init; }
+}
 
 /// <summary>
 /// Builds the page of one shape with its descendants (FR-SCN-380 to FR-SCN-383, FR-SCN-387, FR-SCN-388). The shape is drawn as on its slide; only the matrices

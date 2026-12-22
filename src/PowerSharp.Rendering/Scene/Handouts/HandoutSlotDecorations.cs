@@ -25,10 +25,7 @@ internal static class HandoutSlotDecorations
 
     private static readonly SolidPaint s_black = new(new ColorF(0, 0, 0, 1));
 
-    // A width of 0 is one pixel of the device.
-    private static readonly StrokeStyle s_frame = new(0);
-
-    // Measured in PowerPoint.
+    // Frames and lines for notes; measured in PowerPoint.
     private static readonly StrokeStyle s_line = new(0.96f);
 
     internal static void DrawFrame(DisplayListBuilder builder, RectangleF slide)
@@ -40,7 +37,7 @@ internal static class HandoutSlotDecorations
             .LineTo(new Vector2(slide.X, slide.Bottom))
             .Close()
             .ToPath();
-        builder.StrokePath(builder.AddPath(outline), builder.AddStroke(s_frame), builder.AddPaint(s_black));
+        builder.StrokePath(builder.AddPath(outline), builder.AddStroke(s_line), builder.AddPaint(s_black));
     }
 
     /// <summary>Draws the lines for notes in a rectangle that is as large as the slide.</summary>

@@ -42,13 +42,32 @@ internal sealed class ShapePageTransforms(IGroupTransformSource slide, SlideBase
         Matrix3x2 onSlide = slide.GetShapeTransform(shape, out size);
 
         // Shapes that are made for a part of an element have a place in that element, not on the slide.
-        if (!ReferenceEquals(shape.FindAncestor<SlideBase>(), source))
+        if (!IsOnSlide(shape))
         {
             return onSlide;
         }
 
         Matrix3x2 matrix = onSlide * toPage;
         return new Matrix3x2(Snap(matrix.M11), Snap(matrix.M12), Snap(matrix.M21), Snap(matrix.M22), matrix.M31, matrix.M32);
+    }
+
+    // Only groups place shapes on the slide. A shape of a SmartArt drawing is attached to its frame, whose transform has the page in it already.
+    private bool IsOnSlide(Shape shape)
+    {
+        for (ModelNode? node = shape.Parent; node is not null; node = node.Parent)
+        {
+            if (node is Shape and not GroupShape)
+            {
+                return false;
+            }
+
+            if (node is SlideBase)
+            {
+                return ReferenceEquals(node, source);
+            }
+        }
+
+        return false;
     }
 
     // Turning forth and back leaves a rounding error, and an upright shape is drawn more simply than one that is turned a little.

@@ -39,13 +39,11 @@ internal sealed class ShapeTreeWalker
         _ = page.Budget.IsCommandBudgetSpent();
     }
 
-    /// <summary>Tells whether a group is composited as one: only effects and a black-and-white mode that changes its children need that.</summary>
-    internal static bool NeedsLayer(GroupShape group, RenderOptions options)
+    /// <summary>Tells whether a group is composited as one: only effects need that. Its black-and-white mode does not change its children.</summary>
+    internal static bool NeedsLayer(GroupShape group)
     {
         // An opacity override (SceneOverrides) is a further reason; it comes with the overrides.
-        return HasEffects(group)
-            || (options.ColorMode != OutputColorMode.Color
-                && group.BlackWhiteMode is not (null or BlackWhiteMode.Automatic or BlackWhiteMode.Unknown));
+        return HasEffects(group);
     }
 
     // False means that the page is full.
@@ -115,7 +113,7 @@ internal sealed class ShapeTreeWalker
 
     private void OpenLayer(ElementContext element, GroupShape group)
     {
-        if (!NeedsLayer(group, element.Page.Options))
+        if (!NeedsLayer(group))
         {
             return;
         }

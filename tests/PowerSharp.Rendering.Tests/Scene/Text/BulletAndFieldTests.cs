@@ -44,6 +44,34 @@ public sealed class BulletAndFieldTests
         Assert.IsLessThan(runs[1].Run.Origin.X, runs[0].Run.Origin.X);
     }
 
+    /// <summary>Measured in PowerPoint 16.0 build 20625: the bullet is as far before the text as in a left-aligned paragraph, also with right-to-left text.</summary>
+    [TestMethod]
+    [Requirement("FR-SCN-141")]
+    [DataRow(false, TextAlignment.Right, 36, -36)]
+    [DataRow(false, TextAlignment.Center, 36, -36)]
+    [DataRow(false, TextAlignment.Right, 36, 0)]
+    [DataRow(true, TextAlignment.Left, 36, -36)]
+    [DataRow(true, TextAlignment.Center, 36, -36)]
+    public void ABullet_GoesWithTheAlignedLine(bool isRightToLeft, TextAlignment alignment, int margin, int indent)
+    {
+        using TestSceneEnvironment scene = NewScene();
+        Paragraph paragraph = AddText(scene).Paragraphs[0];
+        _ = paragraph.AppendRun("text", Format());
+        paragraph.Properties.Bullet = new Bullet.Character("\u2022");
+        paragraph.Properties.MarginLeft = Length.FromPoints(margin);
+        paragraph.Properties.Indent = Length.FromPoints(indent);
+        paragraph.Properties.RightToLeft = isRightToLeft;
+        paragraph.Properties.Alignment = isRightToLeft ? TextAlignment.Right : TextAlignment.Left;
+        (GlyphRun Run, ColorF Color)[] start = GetRuns(scene.BuildSlide(0));
+
+        paragraph.Properties.Alignment = alignment;
+        (GlyphRun Run, ColorF Color)[] moved = GetRuns(scene.BuildSlide(0));
+
+        Assert.HasCount(2, moved);
+        Assert.AreNotEqual(start[1].Run.Origin.X, moved[1].Run.Origin.X, 1f);
+        Assert.AreEqual(start[1].Run.Origin.X - start[0].Run.Origin.X, moved[1].Run.Origin.X - moved[0].Run.Origin.X, 0.01f);
+    }
+
     /// <summary>A picture is 11/16 of the bullet size high (spec 12 section 6.11.7), stands on the baseline and keeps its ratio of 8 to 4 pixels.</summary>
     [TestMethod]
     [Requirement("FR-SCN-141")]

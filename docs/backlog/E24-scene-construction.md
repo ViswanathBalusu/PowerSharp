@@ -740,7 +740,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.09.05 — Slide-with-notes placements and continuation pages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.09.01, T24.09.04
 - Spec: FR-SCN-284, FR-SCN-285
@@ -832,22 +832,22 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Depends on: T24.11.01, T24.20.03
 - Spec: FR-SCN-321, FR-SCN-322
 - Files: src/PowerSharp.Rendering/Scene/Handouts/HandoutGrid.cs
-- Done when: Per §6.14 the page has 36 pt margins, a 36 pt header band when `hdr` or `dt` is enabled, a 36 pt footer band when `ftr` or `sldNum` is enabled and an 18 pt cell gap; the grids are One 1 × 1, Two 1 × 2, Three 1 × 3, Four 2 × 2, Six 2 × 3 and Nine 3 × 3 (columns × rows); horizontal kinds fill rows first and vertical kinds columns first; each slot fits the slide scene with its aspect ratio preserved and centred; `RenderPages` with a `HandoutPageLayout` returns one image per handout page.
+- Done when: The cells and grids are those of §6.14, for portrait and landscape pages; horizontal kinds fill rows first and vertical kinds columns first; each slot fits the slide scene with its aspect ratio preserved and centred; `RenderPages` with a `HandoutPageLayout` returns one image per handout page.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Handouts/HandoutGridTests.cs (cell rectangles for all nine kinds on a Letter-size notes page with and without header and footer bands; slide order in `FourVertical` versus `FourHorizontal`; a 4:3 slide centred in a wide cell; the `RenderPages` image count).
 
 #### T24.11.03 — Slot frames, slide numbers and note lines
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.11.02
 - Spec: FR-SCN-322, FR-SCN-323, FR-SCN-324
 - Files: src/PowerSharp.Rendering/Scene/Handouts/HandoutSlotDecorations.cs
-- Done when: `FrameSlides` outlines each slot's slide rectangle with a hairline; `HandoutKind.Three` draws #808080 hairlines every 21.6 pt from 10.8 pt below the slide's top edge down to its bottom edge, starting 18 pt right of the half line; `PrintSlideNumbers` reserves 12 pt at the bottom of each cell and prints the slide number centred in 8 pt.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Handouts/HandoutDecorationTests.cs (width-0 frame strokes; note-line count and positions for a known cell height; slide-number text and position).
+- Done when: `FrameSlides` outlines each slot's slide rectangle with a black line of 0.96 pt; `HandoutKind.Three` draws the 7 lines of §6.14; `PrintSlideNumbers` keeps 12 pt free below each slide and prints the slide number centred in 8 pt.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Handouts/HandoutDecorationTests.cs (frame strokes; note-line count and positions for a known cell height; slide-number text and position).
 
 #### T24.11.04 — Shared slide sub-lists on handout pages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.11.02, T24.08.02
 - Spec: FR-SCN-326, RR-SCN-009
@@ -857,7 +857,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.11.05 — Handout comment pages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T24.11.01, T24.10.02
@@ -979,37 +979,37 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.13.02 — Effective bwMode and the colour-mode switch
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.13.01, T24.01.07
 - Spec: FR-SCN-341, FR-SCN-342, FR-SCN-345
 - Files: src/PowerSharp.Rendering/Scene/Color/BlackWhiteModeResolver.cs
-- Done when: The effective mode of an element is its declared mode, else its nearest group's, else `Automatic`; `Hidden` suppresses the element in `Grayscale` and `BlackAndWhite`; `Color` keeps the element's colours in both modes; `OutputColorMode.Color` ignores `bwMode` entirely.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Color/BlackWhiteModeResolverTests.cs (inheritance through two group levels; `Hidden` in both modes; in `Color` output a deck's debug text is identical with and without its `bwMode` attributes).
+- Done when: The effective mode of an element is its declared mode, else `Automatic`, whatever the mode of its group; `Hidden` suppresses the element in `Grayscale` and `BlackAndWhite`; `Color` keeps the element's colours in both modes; `OutputColorMode.Color` ignores `bwMode` entirely.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Color/BlackWhiteModeResolverTests.cs (no inheritance from groups; `Hidden` in both modes; in `Color` output a deck's debug text is identical with and without its `bwMode` attributes).
 
 #### T24.13.03 — Colour mapping of paints, text and effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.13.02, T24.02.05, T24.03.03, T24.04.01
 - Spec: FR-SCN-340, FR-SCN-343, RR-SCN-010
 - Files: src/PowerSharp.Rendering/Scene/Color/BlackWhiteColorMapper.cs, src/PowerSharp.Rendering/Scene/Color/ColorModeFilter.cs
-- Done when: In `Grayscale` and `BlackAndWhite`, every emitted colour is mapped during emission by the element's effective mode with the §6.15 table (L = 0.299 R + 0.587 G + 0.114 B; gray, light, inverse, white and black) separately for the fill, line and text roles: solid colours, every gradient stop, pattern foreground and background, effect colours (shadow, glow, reflection, fill overlay) and run fills and outlines; alpha is preserved; every backend therefore receives already-mapped colours.
+- Done when: In `Grayscale` and `BlackAndWhite`, every emitted colour is mapped during emission by the element's effective mode with the §6.15 table (L = 0.2126 R + 0.7152 G + 0.0722 B; gray, light, inverse, white and black) separately for the fill, line and text roles: solid colours, every gradient stop, pattern foreground and background, effect colours (shadow, glow, reflection, fill overlay) and run fills and outlines; alpha is preserved; every backend therefore receives already-mapped colours.
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Color/BlackWhiteColorMapperTests.cs (data rows for 11 modes × 2 output modes × 3 roles on a known colour; gradient stops mapped individually; a shadow colour mapped).
 
 #### T24.13.04 — Pictures and backgrounds in black-and-white modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.13.03, T24.05.02, T24.01.06
 - Spec: FR-SCN-343, FR-SCN-344, SR-SCN-007
 - Files: src/PowerSharp.Rendering/Scene/Color/BlackWhiteImageEffects.cs
-- Done when: Pictures receive a grayscale image effect appended to their effect chain, or the light, inverted, black-silhouette or white-silhouette variant the table gives for their mode; backgrounds use the master background `bwMode` semantics, white in `BlackAndWhite` and grayscale in `Grayscale`, honouring `p:bg@bwMode`.
+- Done when: Pictures receive a grayscale image effect appended to their effect chain, or the light, inverted, black-silhouette or white-silhouette variant the table gives for their mode; backgrounds are mapped by their `p:bg@bwMode` and are white without one (FR-SCN-344).
 - Tests: tests/PowerSharp.Rendering.Tests/Scene/Color/BlackWhitePictureTests.cs (the effect chain ends with the expected descriptor per mode; a gradient background in `BlackAndWhite` gives a white `DisplayList.Background`; `Grayscale` background stops are mapped).
 
 #### T24.13.05 — BlackWhiteConversion pass-through and grayscale simulation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.13.02, T24.20.02, S25.09
 - Spec: FR-SCN-346, FR-SCN-347
@@ -1074,7 +1074,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.05 — Paragraph images
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T24.14.01, T24.03.02

@@ -42,7 +42,7 @@ namespace PowerSharp.Rendering.Raster.Strokes;
 /// </para>
 /// <para>
 /// <b>Thin strokes.</b> A stroke whose device width, width × √|det M|, is above 0 and below one pixel is outlined one device pixel wide
-/// with the caps, joins and dashes of its style, and the alpha of its paint is multiplied by its device width as an 8-bit factor
+/// with the caps, joins and dashes of its style and in its full color
 /// (<see cref="ThinStrokePolicy"/>, FR-RAS-112, T25.02.03).
 /// </para>
 /// <para>

@@ -11,6 +11,7 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Tables;
 using PowerSharp.Pictures;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Rendering.Scene;
@@ -31,6 +32,7 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         {
             GroupShape group => OfGroup(element, group),
             Table { Rows.Count: > 0, Columns.Count: > 0 } => OfTable(element),
+            SmartArtFrame { Diagram.Drawing.Shapes.Count: > 0 } smartArt => OfSmartArt(element, smartArt),
             _ => OfShape(element),
         };
     }
@@ -78,6 +80,13 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         }
 
         return new VisualBounds(box, AddEffects(element, EffectScope.OfGroup(element.Format.Effects.Value), visual, new EffectPlacement(element.Transform, element.Size, 0)), null);
+    }
+
+    /// <summary>The shapes of a SmartArt drawing can reach beyond their frame, and are not cut off there.</summary>
+    private static VisualBounds OfSmartArt(ElementContext element, SmartArtFrame frame)
+    {
+        RectangleF box = GetBox(element);
+        return new VisualBounds(box, FrameFallbackChain.GetDrawing(element, frame).Select(static part => part.Shape.Bounds.Visual).Where(static bounds => bounds.IsFinite).Aggregate(box, Unite), null);
     }
 
     /// <summary>A table has the size of its rows and columns, whatever its frame says.</summary>

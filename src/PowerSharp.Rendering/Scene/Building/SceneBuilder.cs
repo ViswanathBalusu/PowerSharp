@@ -37,7 +37,9 @@ internal sealed class SceneBuilder : ISceneBuilder
         ct.ThrowIfCancellationRequested();
         if (request.Shape is { } shape)
         {
-            return ShapeImagePageBuilder.Build(request, shape, _components, ct);
+            return shape.Paragraph is { } paragraph
+                ? ParagraphImageBuilder.Build(request, shape.Shape, paragraph, _components, ct)
+                : ShapeImagePageBuilder.Build(request, shape, _components, ct);
         }
 
         return request is { Page.Kind: ScenePageKind.Slide, Slide: { } slide } && request.Snapshot.KeepsSlides

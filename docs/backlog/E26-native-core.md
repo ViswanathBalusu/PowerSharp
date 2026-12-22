@@ -462,7 +462,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Depends on: T26.06.01, T26.05.06
 - Spec: FR-NAT-063, FR-DLS-028
 - Files: native/crates/ps-raster/src/hairline.rs, native/crates/ps-compose/src/stroke_cmd.rs, native/tests/fixtures/kernels/hairline.txt, tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureWriter.cs
-- Done when: Width-0 strokes render as one-device-pixel centred strokes with flat caps and miter joins built in device space regardless of the transform (FR-RAS-111); strokes whose device width is below one pixel render one pixel wide with alpha multiplied by the device width, computed as the managed backend computes it (FR-RAS-112); `StrokePath` chooses the hairline, thin or outline route with the managed thresholds.
+- Done when: Width-0 strokes render as one-device-pixel centred strokes with flat caps and miter joins built in device space regardless of the transform (FR-RAS-111); strokes whose device width is below one pixel render one pixel wide in their full colour, as the managed backend does (FR-RAS-112); `StrokePath` chooses the hairline, thin or outline route with the managed thresholds.
 - Tests: native/crates/ps-raster/tests/hairline.rs (rotated, scaled, skewed and mirrored hairlines and 0.25 px strokes match `hairline.txt` bit for bit).
 
 #### T26.06.03 — Dashes

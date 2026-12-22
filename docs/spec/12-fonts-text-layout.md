@@ -926,7 +926,7 @@ The first line starts at `marL` + `indent` and later lines at `marL`, both from 
 
 - Size: follows text → the first run's size; percent → percent × the first run's size; points → the value; each scaled by the autofit font scale.
 - Character bullets are shaped with the bullet face (resolved per FR-LYT-071) and coloured with the bullet colour key. Picture bullets are inline images whose height is 11/16 of the bullet size and whose width keeps the image aspect ratio, aligned per calibration `PictureBulletAlignment` (proposed: bottom on the baseline).
-- The bullet starts at `marL` + min(`indent`, 0), at least 0. The text of the first line starts at the later of `marL` + max(`indent`, 0) and the end of the bullet (calibration `BulletOverlapRule`).
+- The bullet starts at `marL` + min(`indent`, 0), at least 0. The text of the first line starts at the later of `marL` + max(`indent`, 0) and the end of the bullet (calibration `BulletOverlapRule`). On a line that alignment moves, the bullet moves with the text and keeps its distance to it, also in right-to-left paragraphs (measured in PowerPoint 16.0 build 20625).
 - In RTL paragraphs the bullet is on the right; bullets never take part in justification and never wrap.
 
 #### 6.11.8 Alignment and justification

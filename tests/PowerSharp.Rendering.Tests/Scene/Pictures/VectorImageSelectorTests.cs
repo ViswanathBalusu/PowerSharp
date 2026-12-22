@@ -9,6 +9,7 @@ using System.Threading;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Imaging;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
@@ -162,6 +163,27 @@ public sealed class VectorImageSelectorTests
         using RasterIsland pixels = Render(scene, new RenderOptions { PreferSvg = preferSvg });
 
         Assert.AreEqual((red, 255 - red, 0), At(pixels, 60, 80));
+    }
+
+    /// <summary>A cell of a hatch is 0.75 points wide on the page, whatever the size of the picture (measured in PowerPoint).</summary>
+    [TestMethod]
+    [Requirement("FR-SCN-212")]
+    public void HatchOfAMetafile_DoesNotGrowWithThePicture()
+    {
+        // The first brush of the file becomes a hatched one: BS_HATCHED and HS_HORIZONTAL in its record, which starts at the 26th number.
+        byte[] data = TestMetafile.Create();
+        data[28 * 4] = 2;
+        using var scene = new TestSceneEnvironment(slides: 1);
+        _ = PictureScene.AddPicture(scene, Metafile(scene, data));
+
+        ScenePage page = scene.BuildSlide(0);
+
+        PatternPaint pattern = page.DisplayList.Resources.Paints.AsSpan().ToArray().OfType<PatternPaint>().Single();
+
+        // A device pixel of the file is 0.72 points and the picture is drawn at 200 / 72 by 100 / 36 of its size.
+        Assert.AreEqual(8f, pattern.TileRect.Width);
+        Assert.AreEqual(0.75f, pattern.Transform.M11 * 0.72f * 200f / TestMetafile.Width, 1e-4f);
+        Assert.AreEqual(0.75f, pattern.Transform.M22 * 0.72f * 100f / TestMetafile.Height, 1e-4f);
     }
 
     /// <summary>For exports that draw metafiles as pixels, the picture is an image that names its format and its crop.</summary>

@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Layers;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
@@ -98,6 +99,46 @@ public sealed class FrameFallbackTests
         Assert.AreEqual(new Vector2(110, 70), Vector2.Transform(Vector2.Zero, push.AsPushTransform(page.DisplayList.Payloads).Transform));
         Assert.AreEqual(version, scene.Presentation.Version);
         scene.Sink.AssertCodes("PS2405");
+    }
+
+    /// <summary>
+    /// Measured in PowerPoint 16.0 build 20625: the box of the text stays where the drawing puts it while the shape turns, the two rotations add up, and flips change
+    /// nothing. The middle of the box is at (100 + 60, 50 + 40).
+    /// </summary>
+    [TestMethod]
+    [DataRow(15, 0, false, false, 15)]
+    [DataRow(15, -15, false, false, 0)]
+    [DataRow(90, -90, false, false, 0)]
+    [DataRow(15, 30, false, false, 45)]
+    [DataRow(30, 0, false, true, 30)]
+    [DataRow(30, 0, true, false, 30)]
+    public void SmartArtText_TurnsWithItsShape(int shape, int text, bool flipHorizontal, bool flipVertical, int expected)
+    {
+        using var scene = new TestSceneEnvironment(slides: 1) { Fonts = PowerSharp.Testing.Fonts.TestFonts.Provider };
+        SmartArtFrame frame = FrameScene.Add(scene.Presentation.Slides[0], new SmartArtFrame(), x: 100, y: 50, width: 300, height: 200);
+        Rect2D box = TestSceneEnvironment.Box(0, 0, 200, 100);
+        var properties = new SmartArtShapeProperties
+        {
+            Transform = new DeclaredTransform(box.Location, box.Size, Angle.FromDegrees(shape), flipHorizontal, flipVertical),
+            Geometry = new PresetGeometry(PresetShape.Rectangle, []),
+        };
+        using var words = new TestSceneEnvironment(slides: 1);
+        AutoShape source = words.Presentation.Slides[0].Shapes.Shapes.AddAutoShape(PresetShape.Rectangle, box, "Beta");
+        source.TextBody!.Properties.Anchor = RichText.TextAnchor.Center;
+        source.TextBody.Paragraphs[0].Properties.Alignment = RichText.TextAlignment.Center;
+        Rect2D area = TestSceneEnvironment.Box(20, 10, 80, 60);
+        var place = new DeclaredTransform(area.Location, area.Size, Angle.FromDegrees(text), null, null);
+        frame.Diagram.LoadDrawing(new SmartArtDrawing([new SmartArtDrawingShape("{1}", "one", properties, text: source.TextBody.Clone(), textTransform: place)]));
+
+        ScenePage page = FrameScene.Build(scene);
+
+        Matrix3x2 matrix = page.DisplayList.Commands.ToArray().Last(static command => command.Opcode == Opcode.PushTransform).AsPushTransform(page.DisplayList.Payloads).Transform;
+        Assert.AreEqual(expected, Math.Atan2(matrix.M12, matrix.M11) * 180 / Math.PI, 0.01);
+        Assert.IsGreaterThan(0f, matrix.GetDeterminant());
+
+        // The text starts left of the middle by half its width, which is less than half the box.
+        var run = (Graphics.Text.GlyphRun)page.DisplayList.Resources.GlyphRuns[page.Commands(Opcode.DrawGlyphRun).Single().AsDrawGlyphRun(page.DisplayList.Payloads).GlyphRun];
+        Assert.IsLessThan(40f, Vector2.Distance(new Vector2(160, 90), Vector2.Transform(new Vector2(run.Origin.X, run.Origin.Y), matrix)));
     }
 
     [TestMethod]

@@ -1211,3 +1211,4 @@ PowerSharp.Rendering.Text.LayoutCapacityEstimator.SampleText.get -> string!
 PowerSharp.Rendering.Text.LayoutCapacityEstimator.SampleText.init -> void
 PowerSharp.Rendering.ElementMarkerLevel.Word = 3 -> PowerSharp.Rendering.ElementMarkerLevel
 PowerSharp.Rendering.ElementMarkerLevel.Letter = 4 -> PowerSharp.Rendering.ElementMarkerLevel
+static PowerSharp.Rendering.RenderingExtensions.RenderToImage(this PowerSharp.RichText.Paragraph! paragraph, PowerSharp.Rendering.Raster.RasterOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!

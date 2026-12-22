@@ -25,7 +25,7 @@ public sealed class HandoutDecorationTests
     [Requirement("FR-SCN-322")]
     [DataRow(true, 2)]
     [DataRow(false, 0)]
-    public void Frames_AreHairlinesAroundTheSlides(bool frames, int expected)
+    public void Frames_AreThinLinesAroundTheSlides(bool frames, int expected)
     {
         ScenePage page = Build(2, new HandoutPageLayout { Kind = HandoutKind.Two, PageSize = s_page, FrameSlides = frames });
 
@@ -33,7 +33,7 @@ public sealed class HandoutDecorationTests
         Assert.HasCount(expected, strokes);
         if (frames)
         {
-            Assert.AreEqual(0f, strokes[0].Width);
+            Assert.AreEqual(0.96f, strokes[0].Width);
             Assert.AreEqual(30f, strokes[0].Bounds.X, 0.1f);
             Assert.AreEqual(68.4f, strokes[0].Bounds.Y, 0.1f);
             Assert.AreEqual(480f, strokes[0].Bounds.Width, 0.1f);

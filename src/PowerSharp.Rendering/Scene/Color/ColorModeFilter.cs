@@ -89,7 +89,7 @@ internal sealed class ColorModeFilter(OutputColorMode output) : DisplayListColor
         }
 
         // Measured: in grayscale the text of a shape with a fill stays readable on it, whatever the mode is.
-        bool isTextGray = output == OutputColorMode.Grayscale && mode != BlackWhiteMode.Color && element.TextBody is not null && element.Format.Fill.Value is not NoFill;
+        bool isTextGray = output == OutputColorMode.Grayscale && element.TextBody is not null && element.Format.Fill.Value is not NoFill;
         return new State(mode, isTextGray, Role: null);
     }
 

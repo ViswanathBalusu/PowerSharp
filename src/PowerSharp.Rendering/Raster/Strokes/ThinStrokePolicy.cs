@@ -8,8 +8,8 @@ using PowerSharp.Rendering.Raster.Compositing;
 namespace PowerSharp.Rendering.Raster.Strokes;
 
 /// <summary>
-/// Strokes thinner than one device pixel (spec 25 section 4.6, FR-RAS-112, T25.02.03): they are outlined one device pixel wide and
-/// their paint alpha is multiplied by their device width, so that a thin line keeps its weight without dropping out between pixels.
+/// Strokes thinner than one device pixel (spec 25 section 4.6, FR-RAS-112, T25.02.03): they are drawn one device pixel wide in their
+/// full color, as PowerPoint 16.0 build 20625 draws lines of 0, 0.125, 0.25 and 0.5 pt at two pixels a point: all four look the same.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,12 +20,16 @@ namespace PowerSharp.Rendering.Raster.Strokes;
 /// <para>
 /// <b>Thin strokes.</b> A stroke whose device width is above 0 and below 1 is outlined with the user-space width 1 ÷ √|det M|
 /// (<see cref="Hairline.UserSpaceWidth(Matrix3x2)"/>), one device pixel, keeping the caps, joins, miter limit and dashes of its
-/// style, and the alpha of its paint is multiplied by the 8-bit factor round(device width × 255), halves rounded up. A device width
-/// of one pixel or more takes the normal outline path; a width of 0 is a hairline (T25.02.02).
+/// style. Without <see cref="s_keepsFullColor"/> the alpha of its paint is multiplied by the 8-bit factor round(device width × 255), halves
+/// rounded up, which keeps the weight of the line instead. A device width of one pixel or more takes the normal outline path; a width of 0
+/// is a hairline (T25.02.02).
 /// </para>
 /// </remarks>
 internal static class ThinStrokePolicy
 {
+    // PowerPoint does not fade thin lines.
+    private static readonly bool s_keepsFullColor = true;
+
     /// <summary>Gets the geometric mean of the axis scales of a transform: √|det M| of its 2 × 2 part.</summary>
     /// <param name="transform">The transform from user space to device space.</param>
     /// <returns>The scale; 0 for a singular matrix, and not finite when the determinant overflows or is not a number.</returns>
@@ -48,7 +52,7 @@ internal static class ThinStrokePolicy
     /// <param name="width">The width of the stroke in user space; 0 (a hairline) is never thin.</param>
     /// <param name="transform">The transform from user space to device space.</param>
     /// <param name="outlineWidth">The user-space width of one device pixel, 1 ÷ √|det M|, when the result is <see langword="true"/>; otherwise <paramref name="width"/>.</param>
-    /// <param name="alphaFactor">The 8-bit factor round(device width × 255), halves up, when the result is <see langword="true"/>; otherwise 255.</param>
+    /// <param name="alphaFactor">The factor for the alpha of the paint: 255, unless thin strokes fade.</param>
     /// <returns><see langword="true"/> when the device width is above 0 and below 1 pixel.</returns>
     internal static bool IsThin(float width, Matrix3x2 transform, out float outlineWidth, out byte alphaFactor)
     {
@@ -61,7 +65,7 @@ internal static class ThinStrokePolicy
         }
 
         outlineWidth = Hairline.UserSpaceWidth(transform);
-        alphaFactor = AlphaFactor(deviceWidth);
+        alphaFactor = s_keepsFullColor ? (byte)255 : AlphaFactor(deviceWidth);
         return true;
     }
 

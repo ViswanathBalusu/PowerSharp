@@ -6,6 +6,7 @@ using System.Numerics;
 using System.Threading;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Imaging;
@@ -93,6 +94,12 @@ internal static class VectorImageSelector
             return;
         }
 
+        if (file.Format is ImageFormat.Emf or ImageFormat.Wmf && VectorImageCache.HasOutputPixels(image))
+        {
+            Matrix3x2 toPage = Matrix3x2.CreateScale(1 / (source.Width * image.Size.Width), 1 / (source.Height * image.Size.Height)) * toDestination;
+            image = page.Request.Caches.VectorImages.Get(page, file, PixelSize(toPage)) ?? image;
+        }
+
         if (!page.VectorImages.TryGetValue(image, out SubListId content))
         {
             content = page.ImportPicture(image.Content);
@@ -144,6 +151,15 @@ internal static class VectorImageSelector
         using BuilderScope clip = builder.Clip(builder.AddPath(ShapeOutline.OfBox(new SizeF(1, 1)).Boundary), FillRule.NonZero);
         builder.DrawList(content, toUnit);
     }
+
+    // The size that a cell of a pattern fill has on the page, in the space of an image that a matrix places there.
+    private static SizeF PixelSize(in Matrix3x2 toPage)
+    {
+        const float Cell = 0.75f;
+        float width = Cell / new Vector2(toPage.M11, toPage.M12).Length();
+        float height = Cell / new Vector2(toPage.M21, toPage.M22).Length();
+        return width > 0 && height > 0 && float.IsFinite(width) && float.IsFinite(height) ? new SizeF(width, height) : new SizeF(Cell, Cell);
+    }
 }
 
 /// <summary>The interpreted vector images of a session. Each is interpreted once; one that cannot be is remembered as <see langword="null"/>.</summary>
@@ -152,14 +168,43 @@ internal sealed class VectorImageCache
     /// <summary>The most images that are kept; more are interpreted again on every page.</summary>
     private const int Capacity = 256;
 
-    private readonly ConcurrentDictionary<BlobId, Lazy<VectorImage?>> _images = [];
+    private static readonly MetafileOptions s_metafileDefaults = new();
 
-    internal VectorImage? Get(PageBuildState page, PresentationImage image)
+    private readonly ConcurrentDictionary<(BlobId Id, SizeF PixelSize), Lazy<VectorImage?>> _images = [];
+
+    /// <summary>Gets a value that tells whether an image has hatches, pattern brushes or thin dashed lines, which are measured in pixels of the output.</summary>
+    internal static bool HasOutputPixels(VectorImage image)
     {
-        BlobId id = image.Id;
+        foreach (Paint paint in image.Content.Resources.Paints.AsSpan())
+        {
+            if (paint is PatternPaint)
+            {
+                return true;
+            }
+        }
+
+        foreach (StrokeStyle stroke in image.Content.Resources.Strokes.AsSpan())
+        {
+            if (stroke is { IsHairline: true, IsDashed: true })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Gets the interpretation of an image.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="image">The file.</param>
+    /// <param name="pixelSize">The size of a pixel of the output in the space of a metafile, or nothing for its natural size.</param>
+    internal VectorImage? Get(PageBuildState page, PresentationImage image, SizeF? pixelSize = null)
+    {
+        SizeF pixel = pixelSize ?? s_metafileDefaults.PixelSize;
+        (BlobId, SizeF) id = (image.Id, pixel);
         if (!_images.TryGetValue(id, out Lazy<VectorImage?>? entry))
         {
-            entry = new Lazy<VectorImage?>(() => Interpret(page, image), LazyThreadSafetyMode.ExecutionAndPublication);
+            entry = new Lazy<VectorImage?>(() => Interpret(page, image, pixel), LazyThreadSafetyMode.ExecutionAndPublication);
             if (_images.Count < Capacity)
             {
                 entry = _images.GetOrAdd(id, entry);
@@ -183,7 +228,7 @@ internal sealed class VectorImageCache
         _images.Clear();
     }
 
-    private static VectorImage? Interpret(PageBuildState page, PresentationImage image)
+    private static VectorImage? Interpret(PageBuildState page, PresentationImage image, SizeF pixelSize)
     {
         if (image.ByteLength > ResourceLimits.Server.MaxXmlPartBytes)
         {
@@ -194,7 +239,13 @@ internal sealed class VectorImageCache
         {
             if (image.Format is ImageFormat.Emf or ImageFormat.Wmf)
             {
-                var options = new MetafileOptions { Fonts = page.Snapshot.Fonts, Blobs = page.Snapshot.Presentation.Blobs, Diagnostics = page.Options.Diagnostics };
+                var options = new MetafileOptions
+                {
+                    Fonts = page.Snapshot.Fonts,
+                    Blobs = page.Snapshot.Presentation.Blobs,
+                    Diagnostics = page.Options.Diagnostics,
+                    PixelSize = pixelSize,
+                };
                 return MetafileInterpreter.Interpret(image.ReadAllBytes().Span, options, page.CancellationToken);
             }
 
