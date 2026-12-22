@@ -6,6 +6,8 @@ using System.Text;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Spreadsheet;
 
 namespace PowerSharp;
 
@@ -158,6 +160,71 @@ internal sealed class LoadContext
                 ],
             },
             DeduplicationKey);
+    }
+
+    /// <summary>
+    /// Reports, as a PS3401 warning, the OLE objects and ActiveX controls that a loader keeps although <see cref="LoadOptions.DropEmbeddedBinaries"/> asks for their removal, so that nobody takes the
+    /// presentation for free of them; nothing when the option is off or there are none.
+    /// </summary>
+    /// <param name="oleObjects">The number of OLE objects and embedded packages that are kept.</param>
+    /// <param name="activeXControls">The number of ActiveX controls that are kept.</param>
+    internal void ReportKeptBinaries(long oleObjects, long activeXControls)
+    {
+        if (!DropEmbeddedBinaries || oleObjects + activeXControls == 0)
+        {
+            return;
+        }
+
+        var builder = new StringBuilder("DropEmbeddedBinaries removed only the VBA project; still in the presentation: ");
+        bool first = true;
+        Append(builder, ref first, oleObjects, "OLE object", "OLE objects");
+        Append(builder, ref first, activeXControls, "ActiveX control", "ActiveX controls");
+        ReportIgnored(builder.Append('.').ToString(), nameof(LoadOptions.DropEmbeddedBinaries));
+    }
+
+    /// <summary>Reports, as one PS3401 warning, the options that were given but that nothing reads for the format yet (<see cref="LoadOptions"/>); nothing when there are none.</summary>
+    internal void ReportOptionsWithoutEffect()
+    {
+        var names = new List<string>();
+        if (DefaultTextLanguage is not null)
+        {
+            names.Add(nameof(LoadOptions.DefaultTextLanguage));
+        }
+
+        if (Options.Fonts != FontOptions.Default)
+        {
+            names.Add(nameof(LoadOptions.Fonts));
+        }
+
+        if (Options.Charts != ChartWorkbookOptions.Default)
+        {
+            names.Add(nameof(LoadOptions.Charts));
+        }
+
+        if (Options.Resources is not null)
+        {
+            names.Add(nameof(LoadOptions.Resources));
+        }
+
+        if (names.Count > 0)
+        {
+            ReportIgnored("These load options have no effect yet: " + string.Join(", ", names) + ".", string.Join(' ', names));
+        }
+    }
+
+    private void ReportIgnored(string message, string options)
+    {
+        DiagnosticDescriptor descriptor = DiagnosticDescriptors.OptionsIgnored;
+        Diagnostics.Report(
+            new Diagnostic
+            {
+                Code = descriptor.Code,
+                Severity = DiagnosticSeverity.Warning,
+                Category = descriptor.Category,
+                Message = message,
+                Arguments = [new KeyValuePair<string, string>("options", options)],
+            },
+            "LoadOptions:" + options);
     }
 
     private static string BuildMessage(DiagnosticDescriptor descriptor, long ole, long activeX, long vba)

@@ -136,6 +136,7 @@ public sealed record LoadOptions : OptionsBase
     /// Gets the language tag (BCP 47, RFC 5646) that text declaring no language of its own is given: it is the effective language of
     /// such text (spec 07 FR-DOM-303, spec 11). The default is <see langword="null"/>, which leaves the language undeclared.
     /// </summary>
+    /// <remarks>Nothing resolves the effective language of text yet: loading a PPTX-family document with this option reports it as a <c>PS3401</c> warning.</remarks>
     public string? DefaultTextLanguage { get; init; }
 
     /// <summary>
@@ -143,6 +144,9 @@ public sealed record LoadOptions : OptionsBase
     /// preview images, and reports the counts once as <c>PS0716</c> (spec 07 FR-DOM-302). The default is <see langword="false"/>:
     /// the payloads are kept as blobs and never executed.
     /// </summary>
+    /// <remarks>
+    /// Loading a PPTX-family document drops the VBA project only. OLE objects and ActiveX controls stay, and a <c>PS3401</c> warning gives their number.
+    /// </remarks>
     public bool DropEmbeddedBinaries { get; init; }
 
     /// <summary>
@@ -183,12 +187,14 @@ public sealed record LoadOptions : OptionsBase
     /// Gets how much of the document the load builds (spec 07 section 3.4, spec 21): <see cref="LoadScope.Full"/> (the default) or
     /// <see cref="LoadScope.PropertiesOnly"/>.
     /// </summary>
+    /// <remarks>Loading a PPTX-family document builds the whole presentation for either value; <see cref="LoadScope.PropertiesOnly"/> saves no time yet.</remarks>
     public LoadScope Scope { get; init; } = LoadScope.Full;
 
     /// <summary>
     /// Gets a value that tells whether a slide part is parsed only when its slide is first used, its raw part staying in the blob store
     /// until then (spec 21 FR-PPTX-035). The default is <see langword="false"/>.
     /// </summary>
+    /// <remarks>The option changes only when the work is done, never what is loaded. Loading a PPTX-family document parses every slide at once whatever it says.</remarks>
     public bool DeferSlideParsing { get; init; }
 
     /// <summary>
@@ -196,6 +202,7 @@ public sealed record LoadOptions : OptionsBase
     /// sequentially. A larger value gives the same model and the same diagnostics order as sequential parsing; where parallelism is not
     /// supported (browser-wasm) the load stays sequential. The value must be at least 1.
     /// </summary>
+    /// <remarks>The option is about speed only. Loading a PPTX-family document parses the slides one after the other whatever it says.</remarks>
     public int MaxDegreeOfParallelism { get; init; } = 1;
 
     /// <summary>

@@ -67,6 +67,9 @@ internal sealed class MceContextStack
     /// <summary>Gets the number of open elements; 0 outside the root element.</summary>
     public int Depth => _count;
 
+    /// <summary>Gets a number that changes whenever a token comes into scope or leaves it.</summary>
+    public long Version { get; private set; }
+
     /// <summary>Gets the <c>xml:lang</c> in scope; the empty string when none is.</summary>
     public string XmlLang => _count == 0 ? string.Empty : _frames[_count - 1].XmlLang;
 
@@ -110,6 +113,7 @@ internal sealed class MceContextStack
         }
 
         Set(kind).Add(name);
+        Version++;
     }
 
     /// <summary>Closes the innermost element's context and takes its tokens out of scope.</summary>
@@ -122,11 +126,15 @@ internal sealed class MceContextStack
         }
 
         ref Frame frame = ref _frames[--_count];
-        _ignorable.Truncate(frame.IgnorableMark);
-        _processContent.Truncate(frame.ProcessContentMark);
-        _mustUnderstand.Truncate(frame.MustUnderstandMark);
-        _preserveElements.Truncate(frame.PreserveElementsMark);
-        _preserveAttributes.Truncate(frame.PreserveAttributesMark);
+        if (_ignorable.Truncate(frame.IgnorableMark)
+            | _processContent.Truncate(frame.ProcessContentMark)
+            | _mustUnderstand.Truncate(frame.MustUnderstandMark)
+            | _preserveElements.Truncate(frame.PreserveElementsMark)
+            | _preserveAttributes.Truncate(frame.PreserveAttributesMark))
+        {
+            Version++;
+        }
+
         frame = default;
     }
 
@@ -249,8 +257,14 @@ internal sealed class MceContextStack
             count++;
         }
 
-        public void Truncate(int mark)
+        // Returns whether a token was taken away.
+        public bool Truncate(int mark)
         {
+            if (_entries.Count == mark)
+            {
+                return false;
+            }
+
             for (int i = _entries.Count - 1; i >= mark; i--)
             {
                 MceName name = _entries[i];
@@ -263,6 +277,7 @@ internal sealed class MceContextStack
             }
 
             _entries.RemoveRange(mark, _entries.Count - mark);
+            return true;
         }
 
         public bool Contains(string namespaceUri, string localName)

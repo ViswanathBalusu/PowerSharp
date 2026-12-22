@@ -84,7 +84,7 @@ internal static class TextCloning
         ParagraphProperties copy = source.Clone();
         if (map is not null)
         {
-            copy.DefaultRunProperties.ApplyMap(map);
+            copy.DefaultRunPropertiesOrNull?.ApplyMap(map);
             RemapPreserved(copy, map);
             if (map.Image is { } translate && copy.Bullet is Bullet.Picture picture)
             {

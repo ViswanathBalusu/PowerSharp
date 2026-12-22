@@ -113,10 +113,10 @@ internal static class ParagraphPropertiesReader
         var values = new PptxValueReader(context, reader);
         ReadAttributes(context, reader, values, target);
 
-        var tracker = new TextReadSupport.ChildTracker();
-        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker.Map);
+        TextReadSupport.ChildTracker? tracker = isEmpty ? null : new TextReadSupport.ChildTracker();
+        using PreservedXmlRecorder.FrameScope frame = recorder is null ? default : recorder.Enter(target, tracker is null ? TextReadSupport.ChildTracker.Empty : tracker.Map);
         _ = recorder?.RecordUnknownAttributes(static (ns, local) => ns.Length == 0 && s_attributes.Contains(local));
-        if (isEmpty)
+        if (tracker is null)
         {
             return;
         }

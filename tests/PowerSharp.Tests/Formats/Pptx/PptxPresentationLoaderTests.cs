@@ -712,6 +712,59 @@ public sealed class PptxPresentationLoaderTests
 
     // ---- helpers ------------------------------------------------------------------------------------------------------------------------------------------------------
 
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-DOM-302")]
+    public void Load_DropEmbeddedBinaries_WarnsAboutTheObjectsThatStay()
+    {
+        OpcBuilder builder = MinimalPptx.CreateBuilder();
+        Testing.Builders.OpcPart slide = builder.Parts.Single(static part => part.PartName == MinimalPptx.SlidePartName);
+        const string Odr = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/";
+        _ = slide.AddRelationship(Odr + "oleObject", "../embeddings/oleObject1.bin", id: "rId61");
+        _ = slide.AddRelationship(Odr + "package", "../embeddings/sheet1.xlsx", id: "rId62");
+        _ = slide.AddRelationship(Odr + "chart", "../charts/chart1.xml", id: "rId63");
+        _ = builder.AddPart("/ppt/embeddings/oleObject1.bin", "application/vnd.openxmlformats-officedocument.oleObject", [1, 2, 3]);
+        _ = builder.AddPart("/ppt/embeddings/sheet1.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", [4, 5]);
+        _ = builder.AddPart("/ppt/embeddings/book1.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", [6]);
+        var chart = new Testing.Builders.OpcPart(
+            "/ppt/charts/chart1.xml",
+            "application/vnd.openxmlformats-officedocument.drawingml.chart+xml",
+            "<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"><c:chart><c:plotArea/></c:chart></c:chartSpace>");
+        _ = chart.AddRelationship(Odr + "package", "../embeddings/book1.xlsx", id: "rId1");
+        _ = builder.AddPart(chart);
+        byte[] package = builder.Build();
+
+        var sink = new RecordingDiagnosticsSink();
+        using (Load(package, new LoadOptions { DropEmbeddedBinaries = true, Diagnostics = new DiagnosticsOptions { Sink = sink } }))
+        {
+            Diagnostic warning = sink.Diagnostics.Single(static diagnostic => diagnostic.Code.ToString() == "PS3401");
+            Assert.AreEqual(DiagnosticSeverity.Warning, warning.Severity);
+            Assert.AreEqual("DropEmbeddedBinaries removed only the VBA project; still in the presentation: 2 OLE objects.", warning.Message);
+        }
+
+        var quiet = new RecordingDiagnosticsSink();
+        using (Load(package, new LoadOptions { Diagnostics = new DiagnosticsOptions { Sink = quiet } }))
+        {
+            Assert.IsFalse(quiet.Diagnostics.Any(static diagnostic => diagnostic.Code.ToString() == "PS3401"));
+        }
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_OptionsThatNothingReads_AreReportedInOneWarning()
+    {
+        var sink = new RecordingDiagnosticsSink();
+
+        using Presentation presentation = Load(
+            MinimalPptx.Build(MinimalPptxVariant.Transitional),
+            new LoadOptions { DefaultTextLanguage = "de-DE", DropEmbeddedBinaries = true, DeferSlideParsing = true, MaxDegreeOfParallelism = 4, Diagnostics = new DiagnosticsOptions { Sink = sink } });
+
+        Diagnostic warning = sink.Diagnostics.Single();
+        Assert.AreEqual("PS3401", warning.Code.ToString());
+        Assert.AreEqual(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.AreEqual("These load options have no effect yet: DefaultTextLanguage.", warning.Message);
+    }
+
     private static Presentation Load(byte[] package, LoadOptions? options = null)
     {
         return PptxPresentationLoader.Load(new MemoryStream(package, writable: false), DocumentFormat.Pptx, options ?? new LoadOptions());

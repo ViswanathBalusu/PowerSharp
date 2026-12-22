@@ -46,6 +46,30 @@ internal sealed class TextBodyReadResult
     /// <summary>Gets the result of a body that was not read: no element present in a source, no hyperlink extensions.</summary>
     public static TextBodyReadResult None { get; } = new(new HashSet<ModelNode>(ReferenceEqualityComparer.Instance), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
 
+    /// <summary>Creates the result of a body that is cloned, which <see cref="CopyNode"/> fills.</summary>
+    /// <returns>An empty result.</returns>
+    internal static TextBodyReadResult Create()
+    {
+        return new TextBodyReadResult(new HashSet<ModelNode>(ReferenceEqualityComparer.Instance), new Dictionary<RunProperties, RunPropertiesReadResult>(ReferenceEqualityComparer.Instance));
+    }
+
+    /// <summary>Takes over what another result holds for a node, for the clone of the node.</summary>
+    /// <param name="read">The result of the body that was cloned.</param>
+    /// <param name="source">The node of that body.</param>
+    /// <param name="clone">The node of the body of this result.</param>
+    internal void CopyNode(TextBodyReadResult read, ModelNode source, ModelNode clone)
+    {
+        if (read._present.Contains(source))
+        {
+            _ = _present.Add(clone);
+        }
+
+        if (source is RunProperties from && clone is RunProperties to && read._hyperlinkExtensions.TryGetValue(from, out RunPropertiesReadResult extensions))
+        {
+            _hyperlinkExtensions[to] = extensions;
+        }
+    }
+
     /// <summary>
     /// Tells whether the optional element of a node was in the source, so that the writer writes it back even when it declares nothing (SR-TXT-122): the
     /// <see cref="ParagraphProperties"/> of an <c>a:pPr</c>, the <see cref="RunProperties"/> of an <c>a:rPr</c> or <c>a:endParaRPr</c>, and a <see cref="TextField"/> whose
@@ -152,7 +176,7 @@ internal static class TextBodyReader
         var paragraphs = new List<Paragraph>();
 
         // The payloads of the body are kept on a holder until the paragraphs are in place: attaching a paragraph would move the anchors of payloads recorded behind it.
-        var holder = new Paragraph();
+        var holder = new PayloadHolder();
         int depth = reader.Depth;
         bool isEmpty = reader.IsEmptyElement;
         var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
@@ -285,7 +309,7 @@ internal static class TextBodyReader
         var items = new List<InlineItem>();
 
         // As for the body: the payloads of the paragraph wait on a holder until the items are attached.
-        var holder = new Paragraph();
+        var holder = new PayloadHolder();
         int depth = reader.Depth;
         bool isEmpty = reader.IsEmptyElement;
         var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
@@ -383,7 +407,7 @@ internal static class TextBodyReader
     }
 
     // An element of a:p that is not mapped: a preserved inline item at its position (FR-TXT-013), which needs a recorder.
-    private static void ReadUnknownItem(ReadState state, Paragraph holder, List<InlineItem> items)
+    private static void ReadUnknownItem(ReadState state, PayloadHolder holder, List<InlineItem> items)
     {
         if (RecordElement(state, holder, keepWithoutRecorder: false) is { } payload)
         {
@@ -393,7 +417,7 @@ internal static class TextBodyReader
 
     // Reads the element that the reader is on as a payload that an item holds: through the recorder, which counts it against the limit of the part and takes it off the
     // holder again, or, when there is none and the element is mapped content, as the raw XML of the input.
-    private static PreservedPayload? RecordElement(ReadState state, Paragraph holder, bool keepWithoutRecorder)
+    private static PreservedPayload? RecordElement(ReadState state, PayloadHolder holder, bool keepWithoutRecorder)
     {
         PptxPartReader reader = state.Reader;
         if (state.Recorder is { } recorder)
@@ -419,39 +443,20 @@ internal static class TextBodyReader
     {
         PptxPartReader reader = state.Reader;
         var run = new Run(string.Empty);
-        string? text = null;
-        bool hasRunProperties = false;
-        bool hasText = false;
-        state.ReadChildren(run, [], (child, index, tracker) =>
-        {
-            switch (child)
-            {
-                case "rPr":
-                    if (state.Claim(ref hasRunProperties))
-                    {
-                        state.ReadRunProperties(run.Properties);
-                        tracker.Add(index);
-                    }
-
-                    return true;
-                case TextName:
-                    if (state.Claim(ref hasText))
-                    {
-                        text = state.ReadText();
-                        tracker.Add(index);
-                    }
-
-                    return true;
-                default:
-                    return false;
-            }
-        });
-
+        string? text = state.ReadRunChildren(run);
         if (text is null)
         {
             // CT_RegularTextRun requires a:t: a run without it is empty text (SR-TXT-123).
             TextReadSupport.ReportInvalidElement(state.Context, reader, TextName);
             text = string.Empty;
+        }
+
+        if (!text.AsSpan().ContainsAnyExceptInRange(' ', '\u2027'))
+        {
+            // Nearly every text: no line break, no character that the model refuses.
+            run.Text = text;
+            items.Add(run);
+            return;
         }
 
         List<string> segments = state.Split(text);
@@ -464,7 +469,7 @@ internal static class TextBodyReader
     {
         var lineBreak = new LineBreak();
         bool hasRunProperties = false;
-        state.ReadChildren(lineBreak, [], (child, index, tracker) =>
+        state.ReadChildren(lineBreak, static (_, _) => false, (child, index, tracker) =>
         {
             if (child == "rPr")
             {
@@ -492,7 +497,7 @@ internal static class TextBodyReader
         bool hasRunProperties = false;
         bool hasParagraphProperties = false;
         bool hasText = false;
-        state.ReadChildren(field, ["id", "type"], (child, index, tracker) =>
+        state.ReadChildren(field, static (ns, local) => ns.Length == 0 && local is "id" or "type", (child, index, tracker) =>
         {
             switch (child)
             {
@@ -592,11 +597,19 @@ internal static class TextBodyReader
         }
     }
 
+    // Holds the payloads of a body or a paragraph while its children are read.
+    private sealed class PayloadHolder : ModelNode;
+
     // The state of the read of one body: the services, what the result keeps and the length of the text so far.
     private sealed class ReadState
     {
         private readonly IHyperlinkReadHost _host;
         private long _textLength;
+        private Func<string, int, TextReadSupport.ChildTracker, bool>? _runChildReader;
+        private Run? _run;
+        private string? _runText;
+        private bool _hasRunProperties;
+        private bool _hasRunText;
 
         public ReadState(PptxReadContext context, PptxPartReader reader, IHyperlinkReadHost host, PreservedXmlRecorder? recorder, IBlipReadHost? imageHost)
         {
@@ -660,8 +673,19 @@ internal static class TextBodyReader
             }
         }
 
+        // Reads the children of a:r, which holds no other a:r, into the run and gives its text, or null without an a:t. Runs are the bulk of a text, so all of them share one handler.
+        public string? ReadRunChildren(Run run)
+        {
+            _run = run;
+            _runText = null;
+            _hasRunProperties = false;
+            _hasRunText = false;
+            ReadChildren(run, static (_, _) => false, _runChildReader ??= ReadRunChild);
+            return _runText;
+        }
+
         // Walks the children of a:r, a:br or a:fld: the handler reads the children it knows and records them in the tracker; the others are preserved at their anchors.
-        public void ReadChildren(ModelNode node, string[] knownAttributes, Func<string, int, TextReadSupport.ChildTracker, bool> handler)
+        public void ReadChildren(ModelNode node, Func<string, string, bool> isKnownAttribute, Func<string, int, TextReadSupport.ChildTracker, bool> handler)
         {
             PptxPartReader reader = Reader;
             int depth = reader.Depth;
@@ -669,7 +693,7 @@ internal static class TextBodyReader
             var parent = new TextReadSupport.ParentElement(reader.NamespaceURI, reader.LocalName);
             var tracker = new TextReadSupport.ChildTracker();
             using PreservedXmlRecorder.FrameScope frame = Recorder is null ? default : Recorder.Enter(node, tracker.Map);
-            _ = Recorder?.RecordUnknownAttributes((ns, local) => ns.Length == 0 && Array.IndexOf(knownAttributes, local) >= 0);
+            _ = Recorder?.RecordUnknownAttributes(isKnownAttribute);
             int index = 0;
             while (!isEmpty && reader.Read())
             {
@@ -806,6 +830,31 @@ internal static class TextBodyReader
             }
 
             return segments;
+        }
+
+        private bool ReadRunChild(string child, int index, TextReadSupport.ChildTracker tracker)
+        {
+            switch (child)
+            {
+                case "rPr":
+                    if (Claim(ref _hasRunProperties))
+                    {
+                        ReadRunProperties(_run!.Properties);
+                        tracker.Add(index);
+                    }
+
+                    return true;
+                case TextName:
+                    if (Claim(ref _hasRunText))
+                    {
+                        _runText = ReadText();
+                        tracker.Add(index);
+                    }
+
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         private static string Take(string text, int start, int end, ref StringBuilder? current)

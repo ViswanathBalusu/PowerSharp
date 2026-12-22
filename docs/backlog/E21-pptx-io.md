@@ -1368,7 +1368,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.22.04 — Comments and custom XML in package load and save
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T21.22.02, T07.16.06, T07.17.04
 - Spec: FR-DOM-170, FR-DOM-204

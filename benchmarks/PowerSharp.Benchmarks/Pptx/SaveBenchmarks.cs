@@ -3,7 +3,6 @@
 using System;
 using System.Globalization;
 using System.IO;
-using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Benchmarks.Pptx;
 
@@ -18,11 +17,6 @@ namespace PowerSharp.Benchmarks.Pptx;
 /// <see cref="Presentation.Save(Stream, DocumentFormat, SaveOptions?)"/> to a reused memory stream, so that the measurement is the writer and not the
 /// file system. Every edited save first renames the slide at <see cref="EditedSlideIndex"/> to a new name, which marks that slide part as changed,
 /// and then saves; the 99 other slides stay verbatim.
-/// </para>
-/// <para>
-/// Until the presentation-level mapping of E21 has landed (S21.04 onward, S21.02 for the writer), loading or saving a PPTX throws
-/// <see cref="FeatureNotSupportedException"/> and so does <see cref="Measure"/>; the nightly budget check reports that as a missing measurement,
-/// not as a pass.
 /// </para>
 /// </remarks>
 public static class SaveBenchmarks
@@ -40,7 +34,6 @@ public static class SaveBenchmarks
     /// <param name="deck">The bytes of the deck.</param>
     /// <returns>The loaded presentation; the caller disposes it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="deck"/> is <see langword="null"/>.</exception>
-    /// <exception cref="FeatureNotSupportedException">The PPTX reader is not wired to the presentation model yet.</exception>
     public static Presentation LoadDeck(byte[] deck)
     {
         ArgumentNullException.ThrowIfNull(deck);
@@ -51,7 +44,6 @@ public static class SaveBenchmarks
     /// <param name="presentation">The loaded presentation of <see cref="LoadDeck"/>.</param>
     /// <param name="target">The stream to write to; it is emptied first.</param>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
-    /// <exception cref="FeatureNotSupportedException">The PPTX writer is not wired to the presentation model yet.</exception>
     public static void SaveUnchanged(Presentation presentation, MemoryStream target)
     {
         ArgumentNullException.ThrowIfNull(presentation);
@@ -65,7 +57,6 @@ public static class SaveBenchmarks
     /// <param name="target">The stream to write to; it is emptied first.</param>
     /// <param name="edit">The number of the edit, which makes the new name differ from the one of the previous edit.</param>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
-    /// <exception cref="FeatureNotSupportedException">The PPTX writer is not wired to the presentation model yet.</exception>
     public static void SaveEdited(Presentation presentation, MemoryStream target, int edit)
     {
         ArgumentNullException.ThrowIfNull(presentation);
@@ -80,7 +71,6 @@ public static class SaveBenchmarks
     /// <param name="iterations">The measured saves of each kind; the median of them is the result.</param>
     /// <returns>The median time of each kind of save, with the budgets.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="warmup"/> is negative or <paramref name="iterations"/> is below 1.</exception>
-    /// <exception cref="FeatureNotSupportedException">The PPTX reader or writer is not wired to the presentation model yet.</exception>
     public static SaveResult Measure(int warmup = 3, int iterations = 15)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(warmup);

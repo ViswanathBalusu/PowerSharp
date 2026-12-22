@@ -259,7 +259,7 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
                     LineBreak lineBreak => lineBreak.Properties,
                     _ => null,
                 };
-                if (properties is null)
+                if (properties is null || !HasLink(properties))
                 {
                     continue;
                 }
@@ -270,9 +270,12 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
                 }
             }
 
-            foreach (HyperlinkUse use in OfProperties(paragraph, paragraph.EndProperties, trigger))
+            if (HasLink(paragraph.EndProperties))
             {
-                yield return use;
+                foreach (HyperlinkUse use in OfProperties(paragraph, paragraph.EndProperties, trigger))
+                {
+                    yield return use;
+                }
             }
         }
     }
@@ -411,6 +414,12 @@ public sealed class HyperlinkQuery : IEnumerable<HyperlinkUse>
     private static bool Wants(HyperlinkTrigger? filter, HyperlinkTrigger trigger)
     {
         return filter is null || filter == trigger;
+    }
+
+    // Asked before OfProperties, whose enumerator is worth allocating only for the few runs with a link: every shape with text passes here when it is inserted.
+    private static bool HasLink(RunProperties properties)
+    {
+        return properties.ClickHyperlink is not null || properties.HoverHyperlink is not null;
     }
 
     private static IEnumerable<HyperlinkUse> OfProperties(ModelNode container, RunProperties properties, HyperlinkTrigger? trigger)

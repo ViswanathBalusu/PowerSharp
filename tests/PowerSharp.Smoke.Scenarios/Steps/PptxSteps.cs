@@ -18,9 +18,9 @@ namespace PowerSharp.Smoke.Scenarios.Steps;
 /// them.
 /// </summary>
 /// <remarks>
-/// Until the presentation-level mapping of E21 has landed, the first save raises <see cref="FeatureNotSupportedException"/>. The step then prints
-/// <c>SMOKE pptx SKIP</c> with the reason and passes, so that the smoke job keeps checking the other steps; once the first save works, every later
-/// failure, including a <see cref="FeatureNotSupportedException"/>, fails the step.
+/// Until <see cref="Presentation.Create"/> gives a new presentation its master, layout and theme (E07), the first save refuses it with an
+/// <see cref="InvalidOperationException"/>. The step then prints <c>SMOKE pptx SKIP</c> with the reason and passes, so that the smoke job keeps
+/// checking the other steps; once the first save works, every later failure fails the step.
 /// </remarks>
 internal static class PptxSteps
 {
@@ -61,7 +61,7 @@ internal static class PptxSteps
             {
                 SaveNew(variant, created);
             }
-            catch (FeatureNotSupportedException exception) when (i == 0)
+            catch (InvalidOperationException exception) when (i == 0)
             {
                 host.WriteLine("SMOKE pptx SKIP " + exception.Message);
                 return;

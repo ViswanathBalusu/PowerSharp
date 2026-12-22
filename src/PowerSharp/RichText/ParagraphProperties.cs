@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.RichText;
@@ -50,16 +51,11 @@ public sealed class ParagraphProperties : ModelNode
     private BulletTypeface? _bulletFont;
     private Bullet? _bullet;
     private TabStopList? _tabStops;
+    private RunProperties? _defaultRunProperties;
 
     /// <summary>Initializes paragraph properties that declare nothing, which is <c>&lt;a:pPr/&gt;</c>.</summary>
     public ParagraphProperties()
-        : this(new RunProperties())
     {
-    }
-
-    private ParagraphProperties(RunProperties defaultRunProperties)
-    {
-        DefaultRunProperties = Adopt(defaultRunProperties);
     }
 
     /// <summary>
@@ -293,7 +289,24 @@ public sealed class ParagraphProperties : ModelNode
     /// Gets the default run properties of the paragraph (<c>a:defRPr</c>), which exist on every property set and take part in
     /// run inheritance (FR-TXT-049). They declare nothing until a value is set.
     /// </summary>
-    public RunProperties DefaultRunProperties { get; }
+    /// <remarks>They are allocated the first time they are read, because most paragraphs declare none. It is safe to read them from several threads, also the first time.</remarks>
+    public RunProperties DefaultRunProperties
+    {
+        get
+        {
+            RunProperties? existing = Volatile.Read(ref _defaultRunProperties);
+            if (existing is not null)
+            {
+                return existing;
+            }
+
+            RunProperties created = Adopt(new RunProperties());
+            return Interlocked.CompareExchange(ref _defaultRunProperties, created, null) ?? created;
+        }
+    }
+
+    /// <summary>Gets <see cref="DefaultRunProperties"/> when they were read or declared before, or <see langword="null"/>, which means that they declare nothing. Does not allocate.</summary>
+    internal RunProperties? DefaultRunPropertiesOrNull => Volatile.Read(ref _defaultRunProperties);
 
     /// <summary>
     /// Replaces the declared tab stops. The list is sorted by position; of several tab stops at one position the last one
@@ -398,7 +411,7 @@ public sealed class ParagraphProperties : ModelNode
     /// <returns>The copy, which has no owner.</returns>
     internal ParagraphProperties Clone()
     {
-        var copy = new ParagraphProperties(DefaultRunProperties.Clone())
+        var copy = new ParagraphProperties
         {
             _level = _level,
             _marginLeft = _marginLeft,
@@ -420,6 +433,10 @@ public sealed class ParagraphProperties : ModelNode
             _bullet = _bullet,
             _tabStops = _tabStops,
         };
+        if (DefaultRunPropertiesOrNull is { } defaultRunProperties)
+        {
+            copy._defaultRunProperties = copy.Adopt(defaultRunProperties.Clone());
+        }
 
         PreservedContent? preserved = PreservedOrNull;
         if (preserved is { Count: > 0 })

@@ -159,7 +159,7 @@ internal sealed class UnreadablePartRepairs
         try
         {
             using Stream content = part.Part.OpenRead();
-            using XmlReader reader = _context.OpenUninterpreted(content, part.Name.Value, ignoreDtd);
+            using XmlReader reader = _context.OpenUninterpreted(content, part.Name.Value, ignoreDtd, part.Part.Length);
             CancellationCheckpoint checkpoint = _context.Scope.CreateCheckpoint(PptxReadContext.CancellationInterval);
             while (reader.Read())
             {

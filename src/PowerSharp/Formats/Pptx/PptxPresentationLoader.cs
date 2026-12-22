@@ -59,6 +59,8 @@ namespace PowerSharp.Formats.Pptx;
 /// </remarks>
 internal sealed class PptxPresentationLoader
 {
+    private const int RootPeekBytes = 1024;
+
     private readonly LoadOptions _options;
     private readonly DocumentFormat _requested;
     private readonly OperationScope _scope;
@@ -569,7 +571,8 @@ internal sealed class PptxPresentationLoader
         try
         {
             using Stream content = part.Part.OpenRead();
-            using XmlReader reader = _context.OpenUninterpreted(content, part.Name.Value);
+            // The root stands in the first bytes, so the reader gets small buffers whatever the length of the part.
+            using XmlReader reader = _context.OpenUninterpreted(content, part.Name.Value, length: Math.Min(part.Part.Length ?? RootPeekBytes, RootPeekBytes));
             if (reader.MoveToContent() != XmlNodeType.Element)
             {
                 return true;
@@ -919,12 +922,43 @@ internal sealed class PptxPresentationLoader
     {
         _content.Dropped = [.. _unreadable.DroppedParts.Where(part => !_content.KeptRaw.Contains(part.Name))];
         _load.ReportDroppedBinaries();
+        ReportOptions();
         _progress!.Complete();
         _scope.Diagnostics.ThrowIfAborted();
         _presentation.SetLoadReport(_report.Build());
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();
         _content.Tracker!.Attach(_presentation);
         _presentation.MarkLoaded();
+    }
+
+    // Options that ask for something the load does not do are reported, so that nobody relies on them. Those that only make a load faster say so in their documentation.
+    private void ReportOptions()
+    {
+        _load.ReportOptionsWithoutEffect();
+        if (!_load.DropEmbeddedBinaries)
+        {
+            return;
+        }
+
+        var objects = new HashSet<PartGraphNode>(ReferenceEqualityComparer.Instance);
+        var controls = new HashSet<PartGraphNode>(ReferenceEqualityComparer.Instance);
+        foreach (DispatchedPart part in _content.Parts!.Parts)
+        {
+            foreach (PartGraphEdge edge in part.Node.Outgoing)
+            {
+                // The workbook of a chart is a package too, but the data of the chart and no embedded object.
+                if (PresentationPartReader.IsKind(edge, PartKind.OleObject) || (PresentationPartReader.IsKind(edge, PartKind.EmbeddedPackage) && part.Kind is not (PartKind.Chart or PartKind.ChartEx)))
+                {
+                    _ = objects.Add(edge.Target);
+                }
+                else if (PresentationPartReader.IsKind(edge, PartKind.ActiveXControl))
+                {
+                    _ = controls.Add(edge.Target);
+                }
+            }
+        }
+
+        _load.ReportKeptBinaries(objects.Count, controls.Count);
     }
 
     // Progress counts each part of the graph once, when the load is done with it.

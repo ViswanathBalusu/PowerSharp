@@ -463,7 +463,11 @@ internal sealed class ShapeCloner
         if (source is not null && clone is not null)
         {
             _nodes.Add((source, clone));
-            _nodes.Add((source.DefaultRunProperties, clone.DefaultRunProperties));
+            // Only when they exist: reading them would create them on the source, which a copy must not change.
+            if (source.DefaultRunPropertiesOrNull is { } defaultRunProperties)
+            {
+                _nodes.Add((defaultRunProperties, clone.DefaultRunProperties));
+            }
         }
     }
 }

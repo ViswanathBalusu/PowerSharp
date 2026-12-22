@@ -131,13 +131,14 @@ internal sealed class PptxReadContext
     /// <param name="stream">The content of the part; the reader does not close it.</param>
     /// <param name="partName">The part name that diagnostics and limit failures name.</param>
     /// <param name="ignoreDtd">Whether a document type declaration is passed over instead of being an <see cref="XmlException"/>.</param>
+    /// <param name="length">How many bytes the part has, when the caller knows; it only sizes the buffers of a short part.</param>
     /// <returns>The reader, positioned before the first node.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> or <paramref name="partName"/> is <see langword="null"/>.</exception>
-    public XmlReader OpenUninterpreted(Stream stream, string partName, bool ignoreDtd = false)
+    public XmlReader OpenUninterpreted(Stream stream, string partName, bool ignoreDtd = false, long? length = null)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(partName);
-        return new NamespaceNormalizingReader(SafeXml.CreateReader(stream, ignoreDtd ? s_dtdIgnoringOptions : s_xmlOptions, Scope, partName));
+        return new NamespaceNormalizingReader(SafeXml.CreateReader(stream, ignoreDtd ? s_dtdIgnoringOptions : s_xmlOptions, Scope, partName, _xmlResources, length));
     }
 
     private PptxPartReader Open(Stream stream, string partName, IMcePreservationSink? sink, bool ownsStream, long? length)

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -280,13 +281,27 @@ internal static class TextReadSupport
     /// </summary>
     internal sealed class ChildTracker
     {
-        private readonly List<int> _mapped = [];
+        private const int BitCount = 64;
+
+        // The positions below 64 are bits, so that the few children of a run or a paragraph need no list.
+        private ulong _bits;
+        private List<int>? _further;
+
+        /// <summary>Gets the map of an element without children, in front of which nothing was mapped.</summary>
+        public static Func<int, int> Empty { get; } = static _ => 0;
 
         /// <summary>Records that the child at a position was mapped into the model. Positions arrive in ascending order.</summary>
         /// <param name="index">The position of the child among the element children.</param>
         public void Add(int index)
         {
-            _mapped.Add(index);
+            if (index < BitCount)
+            {
+                _bits |= 1UL << index;
+            }
+            else
+            {
+                (_further ??= []).Add(index);
+            }
         }
 
         /// <summary>Gives the anchor position of a child: the number of mapped children in front of it.</summary>
@@ -294,13 +309,23 @@ internal static class TextReadSupport
         /// <returns>The number of mapped children at smaller positions.</returns>
         public int Map(int childIndex)
         {
-            int count = 0;
-            while (count < _mapped.Count && _mapped[count] < childIndex)
+            if (childIndex <= 0)
             {
-                count++;
+                return 0;
             }
 
-            return count;
+            if (childIndex < BitCount)
+            {
+                return BitOperations.PopCount(_bits & ((1UL << childIndex) - 1));
+            }
+
+            int further = 0;
+            while (_further is not null && further < _further.Count && _further[further] < childIndex)
+            {
+                further++;
+            }
+
+            return BitOperations.PopCount(_bits) + further;
         }
     }
 }

@@ -16,6 +16,10 @@ public sealed partial class MceXmlReader
     // its parent.
     private bool _deliveringElement;
 
+    // The last scope of a current node, and the version of the contexts it was taken at.
+    private MceScope? _scope;
+    private long _scopeVersion;
+
     /// <summary>
     /// Returns the markup-compatibility values in scope where content goes back: while the reader calls the sink, those of the parent of
     /// the delivered element, <c>mc:ProcessContent</c> wrapper or <c>mc:AlternateContent</c> block, and those of the element a delivered
@@ -31,7 +35,23 @@ public sealed partial class MceXmlReader
     /// </remarks>
     public MceScope GetPreservationScope()
     {
-        bool parent = _deliveringElement;
+        if (_deliveringElement)
+        {
+            return CollectScope(parent: true);
+        }
+
+        // Every element asks for its scope, and nearly all of them share the one of the root: a snapshot serves until a token comes into scope or leaves it.
+        if (_scope is null || _scopeVersion != _contexts.Version)
+        {
+            _scope = CollectScope(parent: false);
+            _scopeVersion = _contexts.Version;
+        }
+
+        return _scope;
+    }
+
+    private MceScope CollectScope(bool parent)
+    {
         return new MceScope(
             Collect(MceAttributeKind.Ignorable, parent),
             Collect(MceAttributeKind.ProcessContent, parent),

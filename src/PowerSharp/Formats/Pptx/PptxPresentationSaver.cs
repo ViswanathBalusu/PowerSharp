@@ -532,13 +532,22 @@ internal sealed class PptxPresentationSaver
             slide => [.. _loaded.RelationshipsOf(_loaded.FindPage(slide)?.Part.Name).Where(relationship => !IsKeptRaw(relationship))],
             [.. _loaded.RelationshipsOf(_loaded.MainName).Where(relationship => !IsKeptRaw(relationship))]);
         bool legacyTouched = false;
+        bool modernTouched = false;
         foreach (SlideCommentParts parts in _comments.Slides)
         {
             if (_commentedSlides.Contains(parts.Slide))
             {
-                legacyTouched |= parts.LegacyPart is not null;
-                AddCommentPart(parts.LegacyPart);
-                AddCommentPart(parts.ModernPart);
+                if (NeedsCommentPart(parts.Slide, parts.LegacyPart, CommentStorage.Legacy))
+                {
+                    legacyTouched = true;
+                    AddCommentPart(parts.LegacyPart);
+                }
+
+                if (NeedsCommentPart(parts.Slide, parts.ModernPart, CommentStorage.Modern))
+                {
+                    AddCommentPart(parts.ModernPart);
+                    modernTouched = true;
+                }
             }
         }
 
@@ -548,10 +557,37 @@ internal sealed class PptxPresentationSaver
             AddCommentPart(legacy);
         }
 
-        if (_comments.ModernAuthorsPart is { } modern && (hasNewAuthor || !_drafts.ContainsKey(modern) || _loaded.IsDirty(modern)))
+        // A modern comment can have an author that only the legacy part of the source names.
+        if (_comments.ModernAuthorsPart is { } modern
+            && (hasNewAuthor
+                || !_drafts.ContainsKey(modern)
+                || _loaded.IsDirty(modern)
+                || (modernTouched && _presentation.CommentAuthors.Any(author => !IsFromPart(author, PartKind.ModernAuthors, PartKind.ModernAuthors)))))
         {
             AddCommentPart(modern);
         }
+    }
+
+    // Whether the comments of a slide in one storage differ from those of the part of the source: an edit in one part leaves the other as it is.
+    private bool NeedsCommentPart(Slide slide, PartName? part, CommentStorage storage)
+    {
+        if (part is not { } name)
+        {
+            return false;
+        }
+
+        if (Force || !_drafts.ContainsKey(name) || !_loaded.HasPart(name) || _loaded.IsDirty(name))
+        {
+            return true;
+        }
+
+        PartKind kind = storage == CommentStorage.Legacy ? PartKind.LegacyComments : PartKind.ModernComments;
+        return slide.Comments.Any(comment =>
+        {
+            CommentStorage target = _settings.CommentStorage == CommentStorage.AsLoaded ? comment.Storage : _settings.CommentStorage;
+            bool isInPart = IsFromPart(comment, kind, kind);
+            return target == storage ? !isInPart || comment.IsAnchorRetargeted : isInPart;
+        });
     }
 
     private bool HasChangedComments(Slide slide)
