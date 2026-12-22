@@ -683,7 +683,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 - Status: todo
 - Estimate: S
-- Depends on: T05.03.07, S24.01
+- Depends on: T05.03.07, T24.01.03
 - Spec: FR-DIA-199
 - Files: tests/PowerSharp.Integration.Tests/Cancellation/ReadOnlyCancellationTests.cs
 - Done when: Cancelling render, export and describe at sampled checkpoints leaves the presentation state, caches and version unchanged, and a following render produces the same output as an uncancelled one.

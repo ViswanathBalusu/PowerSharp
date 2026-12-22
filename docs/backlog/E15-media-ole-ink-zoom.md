@@ -914,7 +914,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 - Status: todo
 - Estimate: S
-- Depends on: S24.01
+- Depends on: T24.07.01
 - Spec: RR-MED-002, FR-MED-082
 - Files: src/PowerSharp.Rendering/Scene/Objects/ObjectPlaceholders.cs
 - Done when: The six team-authored placeholder drawings of chapter 15 §6.13 render as vector content scaled to the frame.

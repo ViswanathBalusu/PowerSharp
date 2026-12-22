@@ -27,7 +27,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S16.01, S16.16, S16.18, S24.01, S03.02, S03.09
+- Depends on: S16.01, S16.16, S16.18, T24.07.01, S03.02, S03.09
 - Spec: FR-CHR-001..009, IR-CHR-005, SR-CHR-007, RR-CHR-001..003, TR-CHR-003, TR-CHR-004
 - Story: As a server developer, I want charts on any slide to go through one deterministic chart pipeline, so that every chart family plugs into the same render input, layout and emission stages.
 - Acceptance criteria:

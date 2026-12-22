@@ -605,7 +605,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 - Status: todo
 - Estimate: S
-- Depends on: T13.07.01, S24.01
+- Depends on: T13.07.01, T24.07.01
 - Spec: RR-TBL-001, RR-TBL-002, RR-TBL-004
 - Files: src/PowerSharp.Rendering/Scene/Tables/TableSceneBuilder.cs
 - Done when: Tables render at the frame offset without rotation, background first, in the drawing order of RR-TBL-002, with table effects on the composite layer.

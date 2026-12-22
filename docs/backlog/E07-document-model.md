@@ -1462,7 +1462,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S24.01, S07.02, S07.06
+- Depends on: T24.01.04, S07.02, S07.06
 - Spec: RR-DOM-001..006, RR-DOM-009..011
 - Story: As a rendering implementer, I want the page composition rules of the document model in scene construction, so that slides draw their master and layout content exactly as PowerPoint does.
 - Acceptance criteria:
@@ -1471,9 +1471,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.22.01 — Slide page composer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
-- Depends on: S24.01
+- Depends on: T24.01.04
 - Spec: RR-DOM-001, RR-DOM-002, RR-DOM-009
 - Files: src/PowerSharp.Rendering/Scenes/PageComposer.cs
 - Done when: Scene construction composes background, master shapes, layout shapes and slide shapes per RR-DOM-001 and RR-DOM-002 on a page of `SlideSize`.
@@ -1481,9 +1481,9 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.22.02 — Placeholder exclusion and empty placeholders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
-- Depends on: T07.22.01
+- Depends on: T07.22.01, T24.01.05
 - Spec: RR-DOM-003, RR-DOM-006
 - Files: src/PowerSharp.Rendering/Scenes/PageComposer.cs
 - Done when: Layout and master placeholders are skipped on slides, empty slide placeholders emit no commands, and header/footer items draw only when present on the slide.

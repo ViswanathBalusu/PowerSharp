@@ -81,7 +81,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.05 — Placeholder visibility, empty placeholders and hidden shapes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.04
 - Spec: FR-SCN-043, FR-SCN-044, FR-SCN-046, SR-SCN-009
@@ -91,7 +91,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.06 — Background resolution and emission
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.04
 - Spec: FR-SCN-070, FR-SCN-071, FR-SCN-072, FR-SCN-073, FR-SCN-075, SR-SCN-007
@@ -111,7 +111,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.08 — Per-page colour map and missing layout or master
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.01.04
 - Spec: FR-SCN-049, FR-SCN-050
@@ -135,7 +135,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.01 — Shape and group transforms
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.07
 - Spec: FR-SCN-090, TR-SCN-004
@@ -145,7 +145,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.02 — Geometry path emission and path fill modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.01
 - Spec: FR-SCN-091, FR-SCN-092, FR-SCN-108, SR-SCN-013, RR-SCN-013
@@ -155,7 +155,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.03 — Solid fills and linear gradients
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.02
 - Spec: FR-SCN-093, FR-SCN-094, SR-SCN-012
@@ -165,7 +165,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.04 — Path gradients and rotWithShape
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.03
 - Spec: FR-SCN-094, FR-SCN-095, SR-SCN-012
@@ -229,7 +229,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.01 — Text box placement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.01
 - Spec: FR-SCN-130, FR-SCN-131, FR-SCN-132, SR-SCN-011
@@ -535,7 +535,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S24.01, S09.01
+- Depends on: T24.01.03, S09.01
 - Spec: FR-SCN-230..238, FR-SCN-148, SR-SCN-016, FR-SCN-512, FR-SCN-362
 - Story: As a rendering developer, I want graphic frames and other embedded objects dispatched to explicit contributors with a fixed fallback chain, so that tables, charts, SmartArt, math, OLE objects, media, ink, zoom objects and 3D models always draw something sensible and failures stay isolated.
 - Acceptance criteria:
@@ -753,7 +753,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S24.01, S07.04
+- Depends on: T24.01.02, S07.04
 - Spec: FR-SCN-300..305
 - Story: As a reviewer exporting a deck, I want slide comments printed beside or below each slide with numbered markers, so that review feedback travels with the exported pages.
 - Acceptance criteria:
@@ -1098,7 +1098,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M3
 - Priority: P0
-- Depends on: S24.03, S03.01
+- Depends on: S03.01
 - Spec: FR-SCN-400..410, SR-SCN-009..010, RR-SCN-015..016, FR-SCN-147, FR-SCN-411, FR-SCN-503
 - Story: As an accessibility engineer, I want links, structure tags and reading order emitted with the scene, so that tagged PDF and HTML exports are navigable and meet PDF/UA-2 and WCAG.
 - Acceptance criteria:
@@ -1122,7 +1122,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 - Status: todo
 - Estimate: S
-- Depends on: T24.15.01, T24.03.02
+- Depends on: T24.15.01, T24.03.02, S24.03
 - Spec: FR-SCN-147, FR-SCN-400, RR-SCN-015
 - Files: src/PowerSharp.Rendering/Scene/Links/LinkRegionEmitter.cs
 - Done when: With `EmitLinks` true, shape click hyperlinks emit one `Link` over the shape's transformed outline, and text hyperlinks emit one `Link` per line over the union of the run's line-box rectangles recorded by T24.03.02; link commands follow the content they cover and precede the next element; with `EmitLinks` false no `Link` is emitted.
@@ -1714,7 +1714,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S24.01, S36.01
+- Depends on: T24.01.03, S36.01
 - Spec: TR-SCN-001, TR-SCN-003..007, TR-SCN-010..011, TR-SCN-015..017
 - Story: As a maintainer, I want systematic display-list snapshot suites for every functional group of chapter 24, so that any change to scene output shows up as a reviewable diff.
 - Acceptance criteria:

@@ -624,7 +624,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S24.01, S24.02, S08.04
+- Depends on: T24.01.08, S24.02, S08.04
 - Spec: RR-THM-001..005, RR-THM-007
 - Story: As a rendering implementer, I want scene construction to use each page's effective theme, so that colors, style-matrix formatting and theme fonts render as in PowerPoint.
 - Acceptance criteria:
@@ -633,9 +633,9 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.10.01 — Page color context in scene construction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
-- Depends on: S24.01, T08.02.04
+- Depends on: T24.01.08, T08.02.04
 - Spec: RR-THM-001
 - Files: src/PowerSharp.Rendering/Scenes/PageColorContext.cs
 - Done when: Scene construction resolves every color with the effective theme of the page being drawn, including inherited master and layout shapes.
