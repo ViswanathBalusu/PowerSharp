@@ -6,6 +6,7 @@ using System.IO;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Parts;
+using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
@@ -55,6 +56,7 @@ internal static class ThemeOverridePartMapper
     /// <param name="sources">What the load remembers about theme parts; it receives the record of the override that was read, or of the part that could not be read.</param>
     /// <param name="tracker">The tracker of the source parts, which registers the override with its part, or <see langword="null"/>.</param>
     /// <param name="report">The report of the load, or <see langword="null"/>.</param>
+    /// <param name="images">The image reader and the presentation of the load, or <see langword="null"/>; with it the targets of the relationships of the part are recorded on the override (<see cref="ThemeRelationshipWiring.Capture"/>).</param>
     /// <returns>The override that was given to the page, or <see langword="null"/> when the page has no override relationship or the part cannot be used (<c>PS0806</c>).</returns>
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="tracker"/> and <paramref name="report"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="page"/> is not a slide, a slide layout or a notes slide.</exception>
@@ -66,7 +68,8 @@ internal static class ThemeOverridePartMapper
         PartGraphNode pagePart,
         ThemePartSources sources,
         SourcePartTracker? tracker = null,
-        LoadReportBuilder? report = null)
+        LoadReportBuilder? report = null,
+        ThemeImages? images = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(page);
@@ -79,7 +82,7 @@ internal static class ThemeOverridePartMapper
             return null;
         }
 
-        ThemeOverride? themeOverride = Read(context, node, sources, tracker, report);
+        ThemeOverride? themeOverride = Read(context, node, sources, tracker, report, images);
         if (themeOverride is not null)
         {
             SetOverride(page, themeOverride);
@@ -94,6 +97,7 @@ internal static class ThemeOverridePartMapper
     /// <param name="sources">What the load remembers about theme parts.</param>
     /// <param name="tracker">The tracker of the source parts, or <see langword="null"/>.</param>
     /// <param name="report">The report of the load, or <see langword="null"/>.</param>
+    /// <param name="images">The image reader and the presentation of the load, or <see langword="null"/>; with it the targets of the relationships of the part are recorded on the override (<see cref="ThemeRelationshipWiring.Capture"/>).</param>
     /// <returns>The override, which has no owner; <see langword="null"/> when the part cannot be used, with <c>PS0806</c>.</returns>
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="tracker"/> and <paramref name="report"/> is <see langword="null"/>.</exception>
     /// <exception cref="CorruptDocumentException">A repair under <see cref="RepairPolicy.Strict"/> (PS0806).</exception>
@@ -103,7 +107,8 @@ internal static class ThemeOverridePartMapper
         PartGraphNode part,
         ThemePartSources sources,
         SourcePartTracker? tracker = null,
-        LoadReportBuilder? report = null)
+        LoadReportBuilder? report = null,
+        ThemeImages? images = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(part);
@@ -129,6 +134,12 @@ internal static class ThemeOverridePartMapper
             return null;
         }
 
+        if (images is not null)
+        {
+            ThemeRelationshipWiring.Capture(ThemeNodes.Of(themeOverride), part, images, sources);
+            ThemeRelationshipTargets.Attach(images.Presentation, ThemeNodes.Of(themeOverride));
+        }
+
         _ = sources.Record(themeOverride, name, [.. part.Part.Relationships]);
         if (tracker is not null && tracker.TryGetPart(name, out _))
         {
@@ -145,9 +156,10 @@ internal static class ThemeOverridePartMapper
     /// <param name="themeOverride">The override of the page, or <see langword="null"/>.</param>
     /// <param name="names">The names of the save; the loaded names are reserved in it already. A new part takes the next free <c>/ppt/theme/themeOverride{n}.xml</c>.</param>
     /// <param name="sources">What the load read, or <see langword="null"/> for a presentation that was not loaded from a package.</param>
+    /// <param name="images">The writer of the image parts of the save, or <see langword="null"/>; with it an override that came from another part gets relationships of its own to its pictures (<see cref="ThemeRelationshipWiring.Plan"/>).</param>
     /// <returns>The part with the writer of its content, or <see langword="null"/> when the page gets no override part.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
-    public static CustomDataPartContent? Plan(ThemeOverride? themeOverride, PartNameAllocator names, ThemePartSources? sources)
+    public static CustomDataPartContent? Plan(ThemeOverride? themeOverride, PartNameAllocator names, ThemePartSources? sources, ImagePartWriter? images = null)
     {
         ArgumentNullException.ThrowIfNull(names);
         if (themeOverride is null || themeOverride.IsEmpty)
@@ -171,12 +183,19 @@ internal static class ThemeOverridePartMapper
             name = names.Allocate(PartKind.ThemeOverride);
         }
 
-        ImmutableArray<Relationship> relationships = ThemePartWiring.KeepReferenced(found?.Relationships ?? default, ThemeRelationshipReferences.Of(themeOverride));
-        var part = new PlannedPart(name, s_contentType, relationships) { Source = owner?.Part };
+        ThemeRelationshipPlan relationships = ThemeRelationshipWiring.Plan(
+            [.. ThemeNodes.Of(themeOverride)],
+            ThemeRelationshipReferences.Of(themeOverride),
+            found,
+            sources,
+            images,
+            ThemeRelationshipTargets.PresentationOf(themeOverride));
+        var part = new PlannedPart(name, s_contentType, relationships.Relationships) { Source = relationships.KeepsSource ? owner?.Part : null };
         string partName = name.Value;
+        Func<string, string?>? relationshipIds = relationships.RelationshipIds;
         return new CustomDataPartContent(
             new PartPlanEntry(part, PartKind.ThemeOverride),
-            (output, scope, conformance) => WritePart(themeOverride, output, scope, partName, conformance));
+            (output, scope, conformance) => WritePart(themeOverride, output, scope, partName, conformance, relationshipIds));
     }
 
     /// <summary>Writes a theme override part: <c>a:themeOverride</c> with the schemes that the override has, in schema order (SR-THM-020).</summary>

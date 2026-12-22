@@ -22,6 +22,11 @@ public sealed partial class NotesSlide
     public ThemeOverride? ThemeOverride
     {
         get => _themeOverride;
-        set => _ = SetChild(ref _themeOverride, value);
+        set
+        {
+            // The images of the override are taken into this presentation first, so that a failure leaves the page as it was.
+            ThemeRelationshipTargets.AttachOverride(HomePresentation, value);
+            _ = SetChild(ref _themeOverride, value);
+        }
     }
 }

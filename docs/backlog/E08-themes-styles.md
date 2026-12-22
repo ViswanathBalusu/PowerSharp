@@ -115,7 +115,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.01.09 — Pictures of themes assigned to another owner
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T08.01.07
 - Spec: FR-THM-002, FR-THM-100, FR-THM-101, SR-THM-020

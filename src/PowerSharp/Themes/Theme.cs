@@ -176,7 +176,8 @@ internal static class ThemeCloning
 {
     /// <summary>
     /// Copies the preserved content of <paramref name="source"/> onto the detached <paramref name="copy"/>; payloads are immutable,
-    /// so the copy shares them (spec 01 section 6.4).
+    /// so the copy shares them (spec 01 section 6.4). The copy also carries the targets of the relationship identifiers in those payloads
+    /// (<see cref="ThemeRelationshipTargets"/>), which the identifiers alone do not name once the copy leaves the part of its source.
     /// </summary>
     /// <param name="source">The node whose preserved content is copied.</param>
     /// <param name="copy">The detached copy.</param>
@@ -184,6 +185,7 @@ internal static class ThemeCloning
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(copy);
+        ThemeRelationshipTargets.Copy(source, copy);
         PreservedContent? preserved = source.PreservedOrNull;
         if (preserved is not { Count: > 0 })
         {

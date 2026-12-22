@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
@@ -33,7 +34,14 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// <para>
 /// <b>Unknown content.</b> Elements that neither the codec nor the model know are kept as <see cref="PreservedPayload"/>s at part level of the
 /// <see cref="CoreProperties"/> (as self-contained XML, so they need no declarations from outside) and written back after the known elements, in
-/// document order. <c>xml:lang</c> of the text elements has no place in the model and is not kept.
+/// document order.
+/// </para>
+/// <para>
+/// <b>Language of the text elements.</b> <c>xml:lang</c> of a text element (FR-PKG-202) has no public property; <see cref="CoreProperties"/> keeps it
+/// as loader state next to the text it described. The writer writes it back while the property still holds that text, so it survives a save
+/// and a change of any other property (FR-PKG-205). When a property gets another text, the tag is not written: it declared the language of the
+/// old text, nobody declared one for the new text, and a missing tag says that truthfully where a stale one would not. Setting the property back
+/// to the loaded text, for example by rolling a transaction back, writes the tag again.
 /// </para>
 /// </remarks>
 internal static class CorePropertiesMapper
@@ -87,6 +95,7 @@ internal static class CorePropertiesMapper
         target.Identifier = Decode(data.Identifier) ?? target.Identifier;
         target.Language = Decode(data.Language) ?? target.Language;
         target.Version = Decode(data.Version) ?? target.Version;
+        MapLanguages(data, target);
         foreach (string fragment in data.PreservedElements)
         {
             MapUnknown(fragment, target);
@@ -135,6 +144,7 @@ internal static class CorePropertiesMapper
             Identifier = Encode(source.Identifier),
             Language = Encode(source.Language),
             Version = Encode(source.Version),
+            ElementLanguages = Languages(source),
             PreservedElements = preserved.Count == 0 ? [] : preserved,
         };
     }
@@ -148,6 +158,73 @@ internal static class CorePropertiesMapper
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(output);
         CorePropertiesCodec.Write(ToData(source), output);
+    }
+
+    // The text elements of the part, by the local name that CorePropertiesData.ElementLanguages uses, with the value the model holds for each.
+    private static (string Element, string? Text)[] TextElements(CoreProperties properties)
+    {
+        return
+        [
+            ("title", properties.Title),
+            ("subject", properties.Subject),
+            ("creator", properties.Creator),
+            ("keywords", properties.Keywords),
+            ("description", properties.Description),
+            ("lastModifiedBy", properties.LastModifiedBy),
+            ("revision", properties.Revision),
+            ("category", properties.Category),
+            ("contentStatus", properties.ContentStatus),
+            ("identifier", properties.Identifier),
+            ("language", properties.Language),
+            ("version", properties.Version),
+        ];
+    }
+
+    // The tag of an element that the part has is the one it carries now; an element the part does not have leaves the model's entry alone.
+    private static void MapLanguages(CorePropertiesData data, CoreProperties target)
+    {
+        (string Element, string? Text)[] loaded = TextElements(target);
+        string?[] present =
+        [
+            data.Title,
+            data.Subject,
+            data.Creator,
+            data.Keywords,
+            data.Description,
+            data.LastModifiedBy,
+            data.Revision,
+            data.Category,
+            data.ContentStatus,
+            data.Identifier,
+            data.Language,
+            data.Version,
+        ];
+        for (int i = 0; i < present.Length; i++)
+        {
+            if (present[i] is null)
+            {
+                continue;
+            }
+
+            string element = loaded[i].Element;
+            string? language = data.ElementLanguages.TryGetValue(element, out string? tag) ? tag : null;
+            target.SetElementLanguage(element, language, loaded[i].Text);
+        }
+    }
+
+    private static IReadOnlyDictionary<string, string> Languages(CoreProperties source)
+    {
+        Dictionary<string, string>? languages = null;
+        foreach ((string element, string? text) in TextElements(source))
+        {
+            if (source.GetElementLanguage(element, text) is { } language)
+            {
+                languages ??= new Dictionary<string, string>(StringComparer.Ordinal);
+                languages[element] = language;
+            }
+        }
+
+        return languages ?? (IReadOnlyDictionary<string, string>)FrozenDictionary<string, string>.Empty;
     }
 
     private static string? Decode(string? text)

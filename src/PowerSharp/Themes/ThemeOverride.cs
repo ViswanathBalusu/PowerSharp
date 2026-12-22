@@ -86,7 +86,11 @@ public sealed class ThemeOverride : ModelNode
     public FormatScheme? Formats
     {
         get => _formats;
-        set => _ = SetChild(ref _formats, value);
+        set
+        {
+            ThemeRelationshipTargets.AttachNode(ThemeRelationshipTargets.PresentationOf(this), value);
+            _ = SetChild(ref _formats, value);
+        }
     }
 
     /// <summary>Gets a value indicating whether all three components are <see langword="null"/>; saving then writes no override part (FR-THM-102).</summary>
@@ -125,6 +129,8 @@ public sealed class ThemeOverride : ModelNode
         FontScheme? fonts = (components & ThemeComponents.Fonts) != 0 ? inherited.Fonts.Clone() : null;
         FormatScheme? formats = (components & ThemeComponents.Formats) != 0 ? inherited.Formats.Clone() : null;
 
+        // The format scheme that was copied carries the targets of its relationships; this override uses the images from now on.
+        ThemeRelationshipTargets.AttachNode(ThemeRelationshipTargets.PresentationOf(this), formats);
         using var batch = ChangeBatch.Begin(this);
         if (colors is not null)
         {

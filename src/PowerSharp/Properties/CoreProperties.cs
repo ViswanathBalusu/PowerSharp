@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 
 namespace PowerSharp;
 
@@ -38,6 +39,7 @@ public sealed class CoreProperties : ModelNode
     private DateTimeOffset? _created;
     private DateTimeOffset? _modified;
     private DateTimeOffset? _lastPrinted;
+    private Dictionary<string, ElementLanguage>? _elementLanguages;
 
     /// <summary>Initializes core properties that declare nothing. <see cref="DocumentProperties"/> creates them.</summary>
     internal CoreProperties()
@@ -212,7 +214,51 @@ public sealed class CoreProperties : ModelNode
             _modified = _modified,
             _lastPrinted = _lastPrinted,
         };
+        if (_elementLanguages is not null)
+        {
+            copy._elementLanguages = new Dictionary<string, ElementLanguage>(_elementLanguages, StringComparer.Ordinal);
+        }
+
         DocumentProperties.CopyPreserved(this, copy);
         return copy;
     }
+
+    /// <summary>
+    /// Records the <c>xml:lang</c> that a text element of the part carried when it was loaded (FR-PKG-202), together with the text it described.
+    /// This is loader state and not a model change: it records no mutation.
+    /// </summary>
+    /// <param name="element">The local name of the element, for example <c>title</c>.</param>
+    /// <param name="language">The <c>xml:lang</c> value, or <see langword="null"/> when the element had none, which removes the entry.</param>
+    /// <param name="text">The text of the element as the model holds it.</param>
+    internal void SetElementLanguage(string element, string? language, string? text)
+    {
+        if (language is null || text is null)
+        {
+            _ = _elementLanguages?.Remove(element);
+            return;
+        }
+
+        _elementLanguages ??= new Dictionary<string, ElementLanguage>(StringComparer.Ordinal);
+        _elementLanguages[element] = new ElementLanguage(language, text);
+    }
+
+    /// <summary>
+    /// Gets the <c>xml:lang</c> to write for a text element. The tag describes the text that was loaded, so it stays only while the text is
+    /// that text: a text the model changed is of a language nobody declared, and a missing tag says so truthfully where a stale one would not.
+    /// Setting the property back to the loaded text (also by rolling a transaction back) brings the tag back.
+    /// </summary>
+    /// <param name="element">The local name of the element.</param>
+    /// <param name="currentText">The text of the property now.</param>
+    /// <returns>The language, or <see langword="null"/> when the element has none to write.</returns>
+    internal string? GetElementLanguage(string element, string? currentText)
+    {
+        return currentText is not null
+            && _elementLanguages is not null
+            && _elementLanguages.TryGetValue(element, out ElementLanguage entry)
+            && string.Equals(entry.Text, currentText, StringComparison.Ordinal)
+            ? entry.Language
+            : null;
+    }
+
+    private readonly record struct ElementLanguage(string Language, string Text);
 }

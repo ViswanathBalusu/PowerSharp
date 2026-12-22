@@ -34,7 +34,11 @@ public sealed partial class HandoutMaster
                 return;
             }
 
-            _ = SetChild(ref _theme, value.Clone());
+            Theme copy = value.Clone();
+
+            // The images that the copy refers to are taken into this presentation first, so that a failure leaves the master as it was.
+            ThemeRelationshipTargets.AttachTheme(HomePresentation, copy);
+            _ = SetChild(ref _theme, copy);
         }
     }
 

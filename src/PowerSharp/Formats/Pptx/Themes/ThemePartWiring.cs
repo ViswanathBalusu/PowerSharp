@@ -8,6 +8,7 @@ using System.IO;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
@@ -149,7 +150,12 @@ internal static class ThemePartWiring
     /// <param name="sources">What the load remembers about the theme parts; it receives one record for every theme that was read.</param>
     /// <param name="tracker">The tracker of the source parts, which registers each theme with its part, or <see langword="null"/>.</param>
     /// <param name="report">The report of the load, or <see langword="null"/>.</param>
-    /// <exception cref="ArgumentNullException">An argument other than <paramref name="tracker"/> and <paramref name="report"/> is <see langword="null"/>.</exception>
+    /// <param name="images">
+    /// The image reader and the presentation of the load, or <see langword="null"/>. With it the load records where the relationships of each theme part lead (an image of a
+    /// background fill, say), so that a copy of the theme that another master gets still names its pictures, and the pictures count as used by the master
+    /// (<see cref="ThemeRelationshipWiring.Capture"/>); without it every identifier stays what the part had.
+    /// </param>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="tracker"/>, <paramref name="report"/> and <paramref name="images"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A master is not a slide master, a notes master or a handout master.</exception>
     /// <exception cref="CorruptDocumentException">A repair under <see cref="RepairPolicy.Strict"/>.</exception>
     /// <exception cref="OperationCanceledException">The operation was cancelled.</exception>
@@ -158,7 +164,8 @@ internal static class ThemePartWiring
         IReadOnlyList<MasterThemeBinding> masters,
         ThemePartSources sources,
         SourcePartTracker? tracker = null,
-        LoadReportBuilder? report = null)
+        LoadReportBuilder? report = null,
+        ThemeImages? images = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(masters);
@@ -191,7 +198,17 @@ internal static class ThemePartWiring
                 continue;
             }
 
+            if (images is not null)
+            {
+                ThemeRelationshipWiring.Capture(ThemeNodes.Of(theme), node, images, sources);
+            }
+
             Theme owned = Assign(master, theme);
+            if (images is not null)
+            {
+                // The master may not be attached to the presentation yet; the images count as used from the moment it is.
+                ThemeRelationshipTargets.Attach(images.Presentation, ThemeNodes.Of(owned));
+            }
             ThemePartReader.CopyExtensionLayouts(theme, owned);
             LoadedThemePart loaded = sources.Record(master, name, [.. node.Part.Relationships]);
             if (loaded.Shared)
@@ -213,10 +230,15 @@ internal static class ThemePartWiring
     /// <param name="masters">The masters that the save writes: the slide masters in order, then the notes master, then the handout master, those that exist.</param>
     /// <param name="names">The names of the save; the loaded names are reserved in it already. New parts take the next free <c>/ppt/theme/theme{n}.xml</c>.</param>
     /// <param name="sources">What the load read, or <see langword="null"/> for a presentation that was not loaded from a package.</param>
+    /// <param name="images">
+    /// The writer of the image parts of the save, or <see langword="null"/>. With it a theme that came from another part (a copy that was assigned to this master, to the notes
+    /// master, or from a master of another presentation) gets relationships of its own to its pictures, with the identifiers its payloads are written with
+    /// (<see cref="ThemeRelationshipWiring.Plan"/>); without it, and for a theme that is saved with the part it was read from, the relationships of the loaded part are kept.
+    /// </param>
     /// <returns>The plan.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="masters"/> or <paramref name="names"/> is <see langword="null"/>, or <paramref name="masters"/> holds <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">A master is not a slide master, a notes master or a handout master, or is listed twice.</exception>
-    public static MasterThemePlan Plan(IReadOnlyList<SlideBase> masters, PartNameAllocator names, ThemePartSources? sources)
+    public static MasterThemePlan Plan(IReadOnlyList<SlideBase> masters, PartNameAllocator names, ThemePartSources? sources, ImagePartWriter? images = null)
     {
         ArgumentNullException.ThrowIfNull(masters);
         ArgumentNullException.ThrowIfNull(names);
@@ -249,12 +271,19 @@ internal static class ThemePartWiring
             // A master that shares its part with an earlier one is saved with a part of its own, which keeps the relationships its content refers to.
             LoadedThemePart? owner = found is { Shared: false } ? found : null;
             PartName name = owner?.Part ?? names.Allocate(PartKind.Theme);
-            ImmutableArray<Relationship> relationships = KeepReferenced(found?.Relationships ?? default, ThemeRelationshipReferences.Of(theme));
-            var part = new PlannedPart(name, s_contentType, relationships) { Source = owner?.Part };
+            ThemeRelationshipPlan relationships = ThemeRelationshipWiring.Plan(
+                [.. ThemeNodes.Of(theme)],
+                ThemeRelationshipReferences.Of(theme),
+                found,
+                sources,
+                images,
+                ((SlideBase)master).HomePresentation);
+            var part = new PlannedPart(name, s_contentType, relationships.Relationships) { Source = relationships.KeepsSource ? owner?.Part : null };
             string partName = name.Value;
+            Func<string, string?>? relationshipIds = relationships.RelationshipIds;
             planned.Add(new CustomDataPartContent(
                 new PartPlanEntry(part, PartKind.Theme),
-                (output, scope, conformance) => WritePart(theme, output, scope, partName, conformance)));
+                (output, scope, conformance) => WritePart(theme, output, scope, partName, conformance, relationshipIds)));
             byMaster.Add(master, name);
         }
 

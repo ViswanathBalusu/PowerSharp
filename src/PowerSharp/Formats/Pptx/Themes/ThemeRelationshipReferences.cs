@@ -26,22 +26,11 @@ internal static class ThemeRelationshipReferences
     {
         ArgumentNullException.ThrowIfNull(theme);
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        AddNode(ids, theme);
-        AddColors(ids, theme.Colors);
-        AddFonts(ids, theme.Fonts);
-        AddFormats(ids, theme.Formats);
-        ObjectDefaults defaults = theme.ObjectDefaults;
-        AddNode(ids, defaults);
-        AddPayload(ids, defaults.Shape);
-        AddPayload(ids, defaults.Line);
-        AddPayload(ids, defaults.Text);
-        foreach (ExtraColorScheme variant in theme.ExtraColorSchemes)
+        foreach (ModelNode node in ThemeNodes.Of(theme))
         {
-            AddNode(ids, variant);
-            AddColors(ids, variant.Colors);
+            AddNode(ids, node);
         }
 
-        AddNode(ids, theme.CustomColors);
         return ids;
     }
 
@@ -53,77 +42,46 @@ internal static class ThemeRelationshipReferences
     {
         ArgumentNullException.ThrowIfNull(themeOverride);
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        AddNode(ids, themeOverride);
-        if (themeOverride.Colors is { } colors)
+        foreach (ModelNode node in ThemeNodes.Of(themeOverride))
         {
-            AddColors(ids, colors);
-        }
-
-        if (themeOverride.Fonts is { } fonts)
-        {
-            AddFonts(ids, fonts);
-        }
-
-        if (themeOverride.Formats is { } formats)
-        {
-            AddFormats(ids, formats);
+            AddNode(ids, node);
         }
 
         return ids;
     }
 
-    private static void AddColors(HashSet<string> ids, ColorScheme scheme)
+    /// <summary>Gets the identifiers, as read, of the relationships that the payloads of one node of a theme or an override refer to, in the order of the payloads.</summary>
+    /// <param name="node">The node (<see cref="ThemeNodes"/>).</param>
+    /// <returns>The identifiers, each once.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="node"/> is <see langword="null"/>.</exception>
+    public static List<string> OfNode(ModelNode node)
     {
-        AddNode(ids, scheme);
-    }
-
-    private static void AddFonts(HashSet<string> ids, FontScheme scheme)
-    {
-        AddNode(ids, scheme);
-        AddNode(ids, scheme.Major);
-        AddNode(ids, scheme.Minor);
-    }
-
-    private static void AddFormats(HashSet<string> ids, FormatScheme scheme)
-    {
-        AddNode(ids, scheme);
-        AddEntries(ids, scheme.FillStyles);
-        AddEntries(ids, scheme.LineStyles);
-        AddEntries(ids, scheme.EffectStyles);
-        AddEntries(ids, scheme.BackgroundFillStyles);
-    }
-
-    private static void AddEntries(HashSet<string> ids, IReadOnlyList<PreservedPayload> entries)
-    {
-        foreach (PreservedPayload entry in entries)
+        ArgumentNullException.ThrowIfNull(node);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var ordered = new List<string>();
+        foreach (PreservedPayload payload in ThemeNodes.PayloadsOf(node))
         {
-            AddPayload(ids, entry);
+            foreach (PreservedRelationshipReference reference in payload.RelationshipReferences)
+            {
+                string id = payload.GetRelationshipId(reference);
+                if (ids.Add(id))
+                {
+                    ordered.Add(id);
+                }
+            }
         }
+
+        return ordered;
     }
 
     private static void AddNode(HashSet<string> ids, ModelNode node)
     {
-        if (node.PreservedOrNull is not { Count: > 0 } preserved)
+        foreach (PreservedPayload payload in ThemeNodes.PayloadsOf(node))
         {
-            return;
-        }
-
-        foreach (PreservedPayload payload in preserved)
-        {
-            AddPayload(ids, payload);
-        }
-    }
-
-    private static void AddPayload(HashSet<string> ids, PreservedPayload? payload)
-    {
-        if (payload is null)
-        {
-            return;
-        }
-
-        foreach (PreservedRelationshipReference reference in payload.RelationshipReferences)
-        {
-            _ = ids.Add(payload.GetRelationshipId(reference));
+            foreach (PreservedRelationshipReference reference in payload.RelationshipReferences)
+            {
+                _ = ids.Add(payload.GetRelationshipId(reference));
+            }
         }
     }
 }
