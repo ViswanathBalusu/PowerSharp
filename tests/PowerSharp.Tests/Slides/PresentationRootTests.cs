@@ -76,7 +76,7 @@ public sealed class PresentationRootTests
     [TestMethod]
     public void Create_CollectionsAreEmptyAndNeverNull()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         Assert.IsNotNull(presentation.Slides);
         Assert.IsNotNull(presentation.Masters);

@@ -12925,3 +12925,9 @@ PowerSharp.RichText.TextSetMode.ClearFormatting = 1 -> PowerSharp.RichText.TextS
 PowerSharp.RichText.TextSetMode.KeepFormatting = 0 -> PowerSharp.RichText.TextSetMode
 static PowerSharp.RichText.TextRange.operator !=(PowerSharp.RichText.TextRange left, PowerSharp.RichText.TextRange right) -> bool
 static PowerSharp.RichText.TextRange.operator ==(PowerSharp.RichText.TextRange left, PowerSharp.RichText.TextRange right) -> bool
+PowerSharp.NotesMaster.NotesStyle.get -> PowerSharp.RichText.ListStyle!
+PowerSharp.Presentation.DefaultTextStyle.get -> PowerSharp.RichText.ListStyle!
+PowerSharp.SlideMaster.BodyStyle.get -> PowerSharp.RichText.ListStyle!
+PowerSharp.SlideMaster.OtherStyle.get -> PowerSharp.RichText.ListStyle!
+PowerSharp.SlideMaster.TextStyles.get -> PowerSharp.RichText.MasterTextStyles!
+PowerSharp.SlideMaster.TitleStyle.get -> PowerSharp.RichText.ListStyle!

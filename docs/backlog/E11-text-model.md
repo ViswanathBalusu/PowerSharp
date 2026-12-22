@@ -319,7 +319,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.04.01 — Master text styles
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.02.04, T11.02.06
 - Spec: SR-TXT-140, SR-TXT-141, FR-TXT-111
@@ -329,7 +329,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.04.02 — Notes style and default text style
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.04.01
 - Spec: SR-TXT-142, SR-TXT-143, FR-TXT-112
@@ -339,7 +339,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.04.03 — Built-in default text styles
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T11.04.02
 - Spec: SR-TXT-144, FR-TXT-071

@@ -23,7 +23,7 @@ public enum ImageUsageRole
 /// A usage is a snapshot: it describes the model when <see cref="PresentationImage.Usages"/> was read and does not follow later edits. A node that holds an image in
 /// several places (a picture frame whose blip has a raster image and an SVG image) has one usage per place.
 /// </remarks>
-/// <param name="Node">The node that references the image: the picture frame, the shape whose fill it is, the page whose background it is, or the node that keeps the preserved content.</param>
+/// <param name="Node">The node that references the image: the picture frame, the shape whose fill it is, the page whose background it is, the master whose text styles have it as a picture bullet, or the node that keeps the preserved content.</param>
 /// <param name="Kind">What kind of content uses the image.</param>
 /// <param name="Role">Which handle of the blip refers to the image.</param>
 /// <param name="RelationshipId">The relationship of preserved content (<see cref="ImageUsageKind.Preserved"/>), or <see langword="null"/> for a model usage.</param>

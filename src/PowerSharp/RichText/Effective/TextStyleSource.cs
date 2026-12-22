@@ -8,8 +8,8 @@ namespace PowerSharp
     public sealed partial class Presentation
     {
         /// <summary>
-        /// Gets or sets where the text chain finds the master, notes and default text styles; <see langword="null"/> means that the presentation has none. The model has no place for the
-        /// styles before T07.10.01 and S11.04, which replace this property by the typed members.
+        /// Gets or sets where the text chain finds the master, notes and default text styles: the styles of the model (<see cref="ModelTextStyleSource"/>), unless a test sets
+        /// another source; <see langword="null"/> means that the presentation has none.
         /// </summary>
         internal ITextStyleSource? TextStyles { get; set; }
 

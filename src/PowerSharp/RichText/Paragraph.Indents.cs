@@ -1,7 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using PowerSharp.Primitives;
-
 namespace PowerSharp.RichText;
 
 /// <content>The default hanging indent.</content>
@@ -27,12 +25,12 @@ public sealed partial class Paragraph
         bool indent = ParagraphChains.Explain(ParagraphProperty.Indent, query).Source == SourceLevel.BuiltInDefault;
         if (margin)
         {
-            Properties.MarginLeft = new Length(228_600 + (457_200L * Level));
+            Properties.MarginLeft = DefaultTextStyles.GetMarginLeft(Level);
         }
 
         if (indent)
         {
-            Properties.Indent = new Length(-228_600);
+            Properties.Indent = DefaultTextStyles.HangingIndent;
         }
     }
 }

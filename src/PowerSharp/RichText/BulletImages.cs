@@ -95,8 +95,8 @@ internal static class BulletImages
     }
 
     /// <summary>
-    /// Lists the picture bullets of the text that a node holds: the body of a text-body owner (a shape or a table cell), a text body, a list style, or the text styles of a master. A
-    /// node that holds no text gives nothing.
+    /// Lists the picture bullets of the text that a node holds: the body of a text-body owner (a shape or a table cell), a text body, a list style, the text styles of a master, or a
+    /// slide master or notes master, whose text styles count. A node that holds no text gives nothing.
     /// </summary>
     /// <param name="host">The node, or <see langword="null"/>.</param>
     /// <returns>The owners of the bullets and their images.</returns>
@@ -108,6 +108,8 @@ internal static class BulletImages
             TextBody body => Of(body),
             ListStyle style => Of(style),
             MasterTextStyles styles => Of(styles),
+            SlideMaster master => Of(master.TextStyles),
+            NotesMaster notes => Of(notes.NotesStyle),
             _ => [],
         };
     }

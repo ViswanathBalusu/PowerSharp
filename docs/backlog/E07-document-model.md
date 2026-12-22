@@ -666,7 +666,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.10.01 — Master and notes text style slots
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: S11.01
 - Spec: FR-DOM-040, FR-DOM-064

@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.RichText;
+
 namespace PowerSharp;
 
 /// <summary>
@@ -7,8 +9,8 @@ namespace PowerSharp;
 /// </summary>
 /// <remarks>
 /// New masters take their IDs from the ID space they share with layouts (FR-DOM-042, T07.01.03). The master-specific members
-/// of spec 07 section 3.4 are added by later tasks: the text styles (T07.10.01), header and footer flags (T07.06.04), dependent slides (E07) and the theme and
-/// color map (chapter 08).
+/// of spec 07 section 3.4 that are not in this file are in its other parts: header and footer flags (T07.06.04) and the theme and color map (chapter 08);
+/// dependent slides are added by a later task of E07.
 /// </remarks>
 public sealed partial class SlideMaster : SlideBase
 {
@@ -22,6 +24,7 @@ public sealed partial class SlideMaster : SlideBase
     {
         Layouts = new LayoutCollection(this);
         Guides = new DrawingGuideCollection(this);
+        TextStyles = Adopt(new MasterTextStyles());
     }
 
     /// <summary>Gets <see cref="PageKind.Master"/>.</summary>
@@ -38,6 +41,21 @@ public sealed partial class SlideMaster : SlideBase
 
     /// <summary>Gets the drawing guides of the master (<c>p15:sldGuideLst</c>, FR-DOM-245). Never <see langword="null"/>; the master owns the collection for its whole life.</summary>
     public DrawingGuideCollection Guides { get; }
+
+    /// <summary>
+    /// Gets the text styles of the master (<c>p:txStyles</c>, spec 11 FR-TXT-111): the text formatting that placeholders of the slides, layouts and the master take when neither they nor their
+    /// layout and master placeholders declare it. Never <see langword="null"/>; the master owns the styles for its whole life, and a style that the file does not hold declares nothing.
+    /// </summary>
+    public MasterTextStyles TextStyles { get; }
+
+    /// <summary>Gets the list style of titles (<c>p:titleStyle</c>, FR-DOM-040), which is <see cref="MasterTextStyles.Title"/> of <see cref="TextStyles"/>.</summary>
+    public ListStyle TitleStyle => TextStyles.Title;
+
+    /// <summary>Gets the list style of bodies (<c>p:bodyStyle</c>, FR-DOM-040), which is <see cref="MasterTextStyles.Body"/> of <see cref="TextStyles"/>.</summary>
+    public ListStyle BodyStyle => TextStyles.Body;
+
+    /// <summary>Gets the list style of other text (<c>p:otherStyle</c>, FR-DOM-040), which is <see cref="MasterTextStyles.Other"/> of <see cref="TextStyles"/>.</summary>
+    public ListStyle OtherStyle => TextStyles.Other;
 
     /// <summary>
     /// Gets or sets a value indicating whether the master stays in the presentation when no slide uses it
