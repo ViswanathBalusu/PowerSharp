@@ -537,7 +537,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.07.04 — Field goldens for every language
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.07.02, T11.07.03
 - Spec: TR-TXT-007
@@ -819,7 +819,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.12.04 — Markdown round-trip properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.12.03
 - Spec: FR-TXT-252, TR-TXT-008
@@ -1687,7 +1687,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.28.03 — Effective fills, outlines and effects
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.28.01, T11.03.04
 - Spec: FR-TXT-086, FR-TXT-088
@@ -1707,7 +1707,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.28.05 — Upgrade of preserved formatting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.28.02, T11.28.04
 - Spec: SR-TXT-095, SR-TXT-097, SR-TXT-027

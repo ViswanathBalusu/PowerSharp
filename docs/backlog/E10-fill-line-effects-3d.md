@@ -1434,7 +1434,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.21.01 — Limits and clamping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S05.02
 - Spec: FR-FMT-300, FR-FMT-303, FR-FMT-305
@@ -1444,7 +1444,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.21.02 — Diagnostic registration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T05.01.01
 - Spec: FR-FMT-301
@@ -1454,7 +1454,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.21.03 — Linked image resolution policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S05.04, T10.01.05
 - Spec: FR-FMT-058, FR-FMT-302
@@ -1464,7 +1464,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.21.04 — Fuzz targets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S36.06, T10.03.05, T10.04.03
 - Spec: TR-FMT-015

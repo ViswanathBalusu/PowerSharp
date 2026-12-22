@@ -1491,7 +1491,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.22.03 — Slide number and date fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T07.22.01, S24.03
 - Spec: RR-DOM-005
@@ -1511,7 +1511,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.22.05 — Layout and master previews
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T07.22.02
 - Spec: RR-DOM-010, RR-DOM-011

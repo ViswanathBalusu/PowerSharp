@@ -513,7 +513,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.07.02 — Load diagnostics in DeckView
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T05.01.03, T38.02.05
 - Spec: FR-DIA-048, FR-DIA-311
@@ -681,7 +681,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.10.03 — Cancellation safety of read-only operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T05.03.07, T24.01.03
 - Spec: FR-DIA-199

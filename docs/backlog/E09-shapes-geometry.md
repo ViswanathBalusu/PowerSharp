@@ -840,7 +840,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.08 — Text inside connectors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T09.02.07
 - Spec: FR-SHP-192
@@ -1108,7 +1108,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.15.02 — setHyperlink for shapes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.01.04, T07.07.02, T07.07.03, T38.16.01
 - Spec: FR-SHP-431, TR-SHP-012
@@ -1118,7 +1118,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.15.03 — setShapeName, setHidden and setLocks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T09.13.02, T09.01.06, T38.16.01
 - Spec: FR-SHP-432, TR-SHP-012

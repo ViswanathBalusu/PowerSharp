@@ -550,7 +550,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.07.04 — First-edition constraints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T21.07.01
 - Spec: FR-PPTX-185
