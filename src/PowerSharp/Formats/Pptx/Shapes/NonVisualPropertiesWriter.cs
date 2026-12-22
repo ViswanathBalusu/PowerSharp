@@ -291,7 +291,7 @@ internal static class NonVisualPropertiesWriter
             writer.WriteBoolean("userDrawn", shape.IsUserDrawn);
         }
 
-        List<PreservedPayload> own = ShapeWriteServices.Resolve(shape, kept?.Application);
+        List<PreservedPayload> own = services.Seams.ApplicationPayloads?.Invoke(shape) ?? ShapeWriteServices.Resolve(shape, kept?.Application);
         services.WriteAttributes(own);
         var children = new PreservedChildWriter(services, own);
         if (shape.Placeholder is { } placeholder)

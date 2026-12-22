@@ -298,7 +298,7 @@ internal sealed class PptxWriteContext { /* part plan, relationship allocator, n
 | `Ppsm` | `application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml` |
 | `Potx` | `application/vnd.openxmlformats-officedocument.presentationml.template.main+xml` |
 | `Potm` | `application/vnd.ms-powerpoint.template.macroEnabled.main+xml` |
-| `PptxFlatXml` | Any of the above, inside `pkg:package` |
+| `PptxFlatXml` | Written with the `Pptx` type inside `pkg:package`, whatever the source variant, as PowerPoint 16.0 does (it refuses the others); read with any of the above |
 
 ### 5.2 Part table
 

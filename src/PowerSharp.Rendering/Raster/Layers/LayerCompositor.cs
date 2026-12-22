@@ -91,10 +91,17 @@ internal static class LayerCompositor
             GroupCompositor.RemoveBackdrop(context, surface, parent, allocation.Bounds);
         }
 
-        content = ApplyEffects(context, in layer, content, Visible(parent, in clip));
+        // The effects work on whole surfaces: of a layer that keeps a part of its pixels, they see that part.
+        if (surface.IsWindowed && layer.Effects is { IsEmpty: false })
+        {
+            content = new LayerContent(surface.ViewWindow(), surface.Window.Offset(allocation.Bounds.Left, allocation.Bounds.Top));
+        }
+
+        Surface unfiltered = content.Surface;
+        content = ApplyEffects(context, in layer, content, Visible(parent, in clip), allocation.Bounds);
         try
         {
-            content = ApplySoftMask(context, executor, in layer, content);
+            content = ApplySoftMask(context, executor, in layer, content, allocation.Bounds);
             if (layer.Composite != CompositeOperator.SourceOver)
             {
                 CompositeOperators.Composite(context, layers, content, parent, opacity, in clip, layer.Blend, layer.Composite);
@@ -111,7 +118,7 @@ internal static class LayerCompositor
         finally
         {
             // An effect that grows the content renders it into a surface of its own; the layer's surface is returned by its allocation.
-            if (!ReferenceEquals(content.Surface, surface))
+            if (!ReferenceEquals(content.Surface, unfiltered))
             {
                 content.Surface.Dispose();
             }
@@ -131,16 +138,17 @@ internal static class LayerCompositor
     /// The content after the effects: the given surface, or a surface rented from the pool when an effect grew the bounds, which the
     /// caller disposes.
     /// </returns>
+    /// <param name="placement">The rectangle of the parent that the layer covers, whose corner the current transform maps to, or <see langword="null"/> for that of <paramref name="content"/>.</param>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
-    internal static LayerContent ApplyEffects(RenderContext context, in LayerParams layer, LayerContent content, LayerRect visible)
+    internal static LayerContent ApplyEffects(RenderContext context, in LayerParams layer, LayerContent content, LayerRect visible, LayerRect? placement = null)
     {
-        return EffectPipeline.Apply(context, in layer, content, visible);
+        return EffectPipeline.Apply(context, in layer, content, visible, placement);
     }
 
     // The rectangle of the parent that a composite can change: the parent surface within the box of the clip.
     private static LayerRect Visible(Surface parent, in ClipView clip)
     {
-        RectClip box = new RectClip(0, 0, parent.Width, parent.Height).Intersect(clip.Box);
+        RectClip box = RectClip.Of(parent.Window).Intersect(clip.Box);
         return box.IsEmpty ? default : new LayerRect(box.Left, box.Top, box.Right, box.Bottom);
     }
 
@@ -152,16 +160,17 @@ internal static class LayerCompositor
     /// <param name="executor">The executor of the render, which draws the sub-list of the mask.</param>
     /// <param name="layer">The parameters of the layer.</param>
     /// <param name="content">The content of the layer after the effects.</param>
+    /// <param name="placement">The rectangle of the parent that the layer covers, whose corner the current transform maps to, or <see langword="null"/> for that of <paramref name="content"/>.</param>
     /// <returns>The content after the mask.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="executor"/> is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
-    internal static LayerContent ApplySoftMask(RenderContext context, CommandExecutor executor, in LayerParams layer, LayerContent content)
+    internal static LayerContent ApplySoftMask(RenderContext context, CommandExecutor executor, in LayerParams layer, LayerContent content, LayerRect? placement = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(executor);
         if (layer.Mask is { } mask)
         {
-            SoftMaskRenderer.Apply(context, executor, mask, content);
+            SoftMaskRenderer.Apply(context, executor, mask, content, placement);
         }
 
         return content;
@@ -190,7 +199,8 @@ internal static class LayerCompositor
         LayerRect bounds = content.Bounds;
         RectClip region = new RectClip(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom)
             .Intersect(clip.Box)
-            .Intersect(new RectClip(0, 0, parent.Width, parent.Height));
+            .Intersect(RectClip.Of(parent.Window))
+            .Intersect(RectClip.Of(content.Surface.Window.Offset(bounds.Left, bounds.Top)));
         if (region.IsEmpty)
         {
             return;
@@ -220,13 +230,13 @@ internal static class LayerCompositor
                 maskRow = mask.GetRow(y);
             }
 
-            Span<byte> sourceRow = source.GetRow(y - bounds.Top);
-            Span<byte> parentRow = parent.GetRow(y);
+            Span<byte> sourceRow = source.GetPixels(region.Left - bounds.Left, y - bounds.Top, region.Width);
+            Span<byte> parentRow = parent.GetPixels(region.Left, y, region.Width);
             for (int x = region.Left; x < region.Right; x += SegmentPixels)
             {
                 int end = Math.Min(x + SegmentPixels, region.Right);
                 ReadOnlySpan<byte> segment = scaled[..0];
-                segment = sourceRow.Slice((x - bounds.Left) * Surface.BytesPerPixel, (end - x) * Surface.BytesPerPixel);
+                segment = sourceRow.Slice((x - region.Left) * Surface.BytesPerPixel, (end - x) * Surface.BytesPerPixel);
                 if (opacity != 255)
                 {
                     // Over zero pixels, source-over gives the source scaled by the coverage: div255(s × opacity) on every channel.
@@ -236,17 +246,17 @@ internal static class LayerCompositor
                     segment = scaled[..length];
                 }
 
-                CompositeSegment(vector, parentRow, segment, x, end, maskRow, mask?.Left ?? 0);
+                CompositeSegment(vector, parentRow[((x - region.Left) * Surface.BytesPerPixel)..], segment, x, end, maskRow, mask?.Left ?? 0);
             }
         }
     }
 
-    // Composites the pixels [x, end) of a row: where the mask has a value, in runs of equal coverage.
+    // Composites the pixels [x, end) of a row, of which parentRow holds the parent from x on: where the mask has a value, in runs of equal coverage.
     private static void CompositeSegment(bool vector, Span<byte> parentRow, ReadOnlySpan<byte> segment, int x, int end, ReadOnlySpan<byte> maskRow, int maskLeft)
     {
         if (maskRow.IsEmpty)
         {
-            SourceOverRow(vector, parentRow.Slice(x * Surface.BytesPerPixel, segment.Length), segment, 255);
+            SourceOverRow(vector, parentRow[..segment.Length], segment, 255);
             return;
         }
 
@@ -265,7 +275,7 @@ internal static class LayerCompositor
             {
                 SourceOverRow(
                     vector,
-                    parentRow.Slice(position * Surface.BytesPerPixel, (runEnd - position) * Surface.BytesPerPixel),
+                    parentRow.Slice((position - start) * Surface.BytesPerPixel, (runEnd - position) * Surface.BytesPerPixel),
                     segment.Slice((position - start) * Surface.BytesPerPixel, (runEnd - position) * Surface.BytesPerPixel),
                     coverage);
             }

@@ -68,6 +68,13 @@ public sealed class TargetRegistry
             .Register(new LabelInfoTarget())
             .Register(new OleNativeTarget())
 
+            // PowerSharp, captions (spec 15)
+            .Register(new WebVttTarget())
+            .Register(new SubRipTarget())
+            .Register(new MediaProbeTarget())
+            .Register(new CompObjTarget())
+            .Register(new OleEmbeddedTarget())
+
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())
             .Register(new CfbTarget())

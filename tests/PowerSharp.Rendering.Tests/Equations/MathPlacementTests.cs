@@ -114,8 +114,55 @@ public sealed class MathPlacementTests
         var placed = (LayoutInline.Object)input.Paragraphs[0].Inlines[0];
         float size = (float)body.Paragraphs[0].GetEffective().DefaultRun.Size.ToPoints();
         Assert.AreEqual(0.38f * size, placed.Metrics.WidthPt, Tolerance);
-        Assert.AreEqual(0.52f * size, placed.Metrics.AscentPt, Tolerance);
-        Assert.AreEqual(0.04f * size, placed.Metrics.DescentPt, Tolerance);
+
+        // The equation is 0.52 em high and 0.04 deep, but like a line of text it is at least as high as the math font: 0.8 and 0.2 em.
+        Assert.AreEqual(0.8f * size, placed.Metrics.AscentPt, Tolerance);
+        Assert.AreEqual(0.2f * size, placed.Metrics.DescentPt, Tolerance);
+    }
+
+    /// <summary>A character that neither the math font nor the font of the run has comes from the font that any text would fall back to.</summary>
+    [TestMethod]
+    [Requirement("FR-MTH-181")]
+    public void AMissingCharacter_ComesFromTheFallbackFont()
+    {
+        FontFace math = MathRunLayoutTests.TestFont.Load(1000, MathTestFont.Table(), new Dictionary<int, ushort> { [0x1D44E] = 4 });
+        FontFace other = MathRunLayoutTests.TestFont.Load(1000, null, new Dictionary<int, ushort> { [0x4E2D] = 9 });
+        var provider = new MathInlineObjectProvider(new FallbackProvider(math, other));
+
+        MathLayoutBox box = provider.Layout(MathItem.FromContent(Zone("a\u4E2D")), 10, 0);
+
+        Assert.AreEqual(3.8f + 4.8f, box.Width, Tolerance);
+    }
+
+    /// <summary>Without a math font and without the font of the run, the letters are still drawn.</summary>
+    [TestMethod]
+    [Requirement("FR-MTH-181")]
+    public void WithoutAnyFontOfTheRun_TheLettersComeFromTheFallbackFont()
+    {
+        FontFace other = MathRunLayoutTests.TestFont.Load(1000, null, new Dictionary<int, ushort> { ['x'] = 9 });
+        var provider = new MathInlineObjectProvider(new FallbackProvider(null, other));
+
+        Assert.AreEqual(4.8f, provider.Layout(MathItem.FromContent(Zone("x")), 10, 0).Width, Tolerance);
+    }
+
+    private sealed class FallbackProvider(FontFace? face, FontFace fallback) : IFontProvider
+    {
+        public long Version => 1;
+
+        public FontResolution Resolve(in FontRequest request)
+        {
+            return new FontResolution(face, request);
+        }
+
+        public FontFace? FindFallback(in FallbackRequest request)
+        {
+            return fallback;
+        }
+
+        public IReadOnlyList<FontFamilyInfo> GetFamilies()
+        {
+            return [];
+        }
     }
 
     private static MathZone Zone(string text)

@@ -14,8 +14,8 @@ public readonly partial struct TextRange
     /// Copies the declared run properties of the first run of <paramref name="source"/> onto this range, and with <paramref name="includeParagraph"/>
     /// also the paragraph properties of the paragraph that the source starts in onto every paragraph the range touches (FR-TXT-243). The runs of
     /// the range declare exactly the formatting of the source afterwards: what the source does not declare inherits. Hyperlinks, bookmarks and
-    /// proofing marks of the target stay as they are. The source may be in another shape, slide or presentation; content that names a
-    /// relationship of another part (a picture fill) is not copied. An empty target range changes no run. The call is one change.
+    /// proofing marks of the target stay as they are. The source may be in another shape, slide or presentation; the images of
+    /// picture fills come along. An empty target range changes no run. The call is one change.
     /// </summary>
     /// <param name="source">The range to copy the formatting from.</param>
     /// <param name="includeParagraph"><see langword="true"/> to copy the paragraph properties too.</param>
@@ -34,15 +34,15 @@ public readonly partial struct TextRange
         (int last, _) = Locate(body, End);
 
         using var batch = ChangeBatch.Begin(body);
-        Format(target => CopyRunFormat(run, target, samePart));
+        Func<ImageReference, ImageReference?>? image = null;
+        if (from.Presentation is { } home && body.Presentation is { } destination && !ReferenceEquals(home, destination))
+        {
+            image = TextImport.Importer(new ImageImporter(home, destination));
+        }
+
+        Format(target => CopyRunFormat(run, target, samePart, image));
         if (paragraphFormat is not null)
         {
-            Func<ImageReference, ImageReference?>? image = null;
-            if (from.Presentation is { } home && body.Presentation is { } destination && !ReferenceEquals(home, destination))
-            {
-                image = TextImport.Importer(new ImageImporter(home, destination));
-            }
-
             for (int k = first; k <= last; k++)
             {
                 CopyParagraphFormat(paragraphFormat, body.Paragraphs[k].Properties, image);
@@ -74,7 +74,7 @@ public readonly partial struct TextRange
         return before ?? paragraph.EndProperties;
     }
 
-    internal static void CopyRunFormat(RunProperties source, RunProperties target, bool samePart)
+    internal static void CopyRunFormat(RunProperties source, RunProperties target, bool samePart, Func<ImageReference, ImageReference?>? image = null)
     {
         target.Size = source.Size;
         target.Bold = source.Bold;
@@ -120,10 +120,11 @@ public readonly partial struct TextRange
         target.Symbol = source.Symbol;
         target.Highlight = source.Highlight;
         target.RightToLeft = source.RightToLeft;
+        target.CopyFormattingFrom(source, image);
         CopyDrawingElements(source, target, samePart);
     }
 
-    // The outline, fill, effects and underline formatting, which are preserved elements until T11.28.01.
+    // An element with an image that a reader without the part kept as raw XML.
     private static void CopyDrawingElements(RunProperties source, RunProperties target, bool samePart)
     {
         var copied = new List<PreservedPayload>();

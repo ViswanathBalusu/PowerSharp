@@ -31,6 +31,22 @@ internal readonly record struct LayerRect(int Left, int Top, int Right, int Bott
     /// <summary>Gets the number of pixels, computed in 64 bits.</summary>
     internal long Area => IsEmpty ? 0L : checked((long)Width * Height);
 
+    /// <summary>Gives the pixels that two rectangles share; the empty default when they share none.</summary>
+    /// <param name="other">The other rectangle.</param>
+    internal LayerRect Intersect(LayerRect other)
+    {
+        var shared = new LayerRect(Math.Max(Left, other.Left), Math.Max(Top, other.Top), Math.Min(Right, other.Right), Math.Min(Bottom, other.Bottom));
+        return shared.IsEmpty ? default : shared;
+    }
+
+    /// <summary>Moves the rectangle by whole pixels.</summary>
+    /// <param name="x">The columns to add.</param>
+    /// <param name="y">The rows to add.</param>
+    internal LayerRect Offset(int x, int y)
+    {
+        return IsEmpty ? default : new LayerRect(checked(Left + x), checked(Top + y), checked(Right + x), checked(Bottom + y));
+    }
+
     /// <summary>Gets the rectangle of a page surface, whose origin is the origin of device space.</summary>
     /// <param name="surface">The page surface.</param>
     /// <returns>The rectangle <c>[0, width) × [0, height)</c>.</returns>
@@ -94,7 +110,7 @@ internal sealed class LayerAllocation : IDisposable
         Surface = surface;
         Opacity = opacity;
         Reason = reason;
-        _pixels = surface is null ? 0L : bounds.Area;
+        _pixels = surface is null ? 0L : surface.Window.Area;
     }
 
     /// <summary>Gets where the content of the layer is drawn.</summary>
@@ -138,7 +154,9 @@ internal sealed class LayerAllocation : IDisposable
 /// <remarks>
 /// <para>
 /// One allocator belongs to one render and one thread: it counts the pixels of the layer surfaces that are live, which is what
-/// <c>MaxRasterLayerPixels</c> limits. The layer handler calls <see cref="Allocate"/> from its <c>PushLayer</c> hook, after the executor
+/// <c>MaxRasterLayerPixels</c> limits. The contexts that draw the pattern tiles of a page share the allocator of the page, so the layers
+/// of the page and those in its tiles count together. A layer in a surface that keeps a part of its pixels only
+/// (<see cref="Surface.Window"/>) keeps the same part, and only the pixels that are kept count. The layer handler calls <see cref="Allocate"/> from its <c>PushLayer</c> hook, after the executor
 /// pushed the layer state (so <see cref="RasterState.LayerDepth"/> counts the new layer), and disposes the returned
 /// <see cref="LayerAllocation"/> when the layer is composited, whatever the outcome of the render.
 /// </para>
@@ -166,15 +184,24 @@ internal sealed class LayerSurfaceAllocator
     /// <param name="context">The context of the render; its state must already hold the layer that is being opened.</param>
     /// <param name="layer">The parameters of the layer.</param>
     /// <param name="parent">The device rectangle of the surface that the layer composites onto: <see cref="LayerRect.OfPage"/> for a top-level layer, the bounds of the layer around it otherwise.</param>
+    /// <param name="parentWindow">The part of the parent whose pixels are kept, or <see langword="null"/> for all of it.</param>
     /// <returns>The allocation; dispose it when the layer closes.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">The surface does not fit in <c>MemoryBudgetBytes</c> (PS0511).</exception>
-    internal LayerAllocation Allocate(RenderContext context, LayerParams layer, LayerRect parent)
+    internal LayerAllocation Allocate(RenderContext context, LayerParams layer, LayerRect parent, LayerRect? parentWindow = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         RasterState state = context.State;
         LayerRect bounds = DeviceBounds(context, layer.Bounds, parent);
-        if (bounds.IsEmpty)
+        LayerRect window = parentWindow ?? parent;
+        if (window != parent && layer.Effects is { IsEmpty: false } effects)
+        {
+            // The effects bring pixels from around the kept ones into them.
+            window = Effects.EffectReach.Grow(context, window, effects).Intersect(parent);
+        }
+
+        LayerRect kept = bounds.Intersect(window);
+        if (kept.IsEmpty)
         {
             return new LayerAllocation(this, LayerPlacement.Empty, default, null, layer.Opacity, LayerFlattenReason.None);
         }
@@ -187,14 +214,14 @@ internal sealed class LayerSurfaceAllocator
             return new LayerAllocation(this, LayerPlacement.Direct, bounds, null, layer.Opacity, LayerFlattenReason.Depth);
         }
 
-        long wouldBeLive = checked(_livePixels + bounds.Area);
+        long wouldBeLive = checked(_livePixels + kept.Area);
         if (wouldBeLive > limits.MaxRasterLayerPixels)
         {
             ReportFlattened(context, nameof(RasterLimits.MaxRasterLayerPixels), limits.MaxRasterLayerPixels, wouldBeLive, "pixels");
             return new LayerAllocation(this, LayerPlacement.Direct, bounds, null, layer.Opacity, LayerFlattenReason.Pixels);
         }
 
-        Surface surface = context.Surfaces.Rent(bounds.Width, bounds.Height);
+        Surface surface = context.Surfaces.Rent(bounds.Width, bounds.Height, kept.Offset(-bounds.Left, -bounds.Top));
         _livePixels = wouldBeLive;
         return new LayerAllocation(this, LayerPlacement.Surface, bounds, surface, layer.Opacity, LayerFlattenReason.None);
     }

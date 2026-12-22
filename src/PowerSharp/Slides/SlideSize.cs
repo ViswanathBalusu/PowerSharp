@@ -49,12 +49,6 @@ public readonly record struct SlideSize(Length Width, Length Height, SlideSizePr
     /// <paramref name="preset"/> or <paramref name="orientation"/> is not a defined value.
     /// </exception>
     /// <exception cref="ArgumentException"><paramref name="preset"/> is <see cref="SlideSizePreset.Custom"/>, which has no dimensions.</exception>
-    /// <exception cref="NotSupportedException">
-    /// <paramref name="preset"/> is <see cref="SlideSizePreset.Ledger"/>, <see cref="SlideSizePreset.A3"/>,
-    /// <see cref="SlideSizePreset.B4Iso"/>, <see cref="SlideSizePreset.B5Iso"/>, <see cref="SlideSizePreset.B4Jis"/>,
-    /// <see cref="SlideSizePreset.B5Jis"/> or <see cref="SlideSizePreset.HagakiCard"/>, whose dimensions are measured from
-    /// reference files before they are supported (spec 07 TR-DOM-013).
-    /// </exception>
     public static SlideSize FromPreset(SlideSizePreset preset, SlideOrientation orientation = SlideOrientation.Landscape)
     {
         if (orientation is not (SlideOrientation.Landscape or SlideOrientation.Portrait))
@@ -70,15 +64,18 @@ public readonly record struct SlideSize(Length Width, Length Height, SlideSizePr
             SlideSizePreset.Slide35mm => (10_287_000L, 6_858_000L),
             SlideSizePreset.Overhead => (9_144_000L, 6_858_000L),
             SlideSizePreset.Banner => (7_315_200L, 914_400L),
+            SlideSizePreset.Ledger => (12_179_300L, 9_134_475L),
+            SlideSizePreset.A3 => (12_801_600L, 9_601_200L),
+            SlideSizePreset.B4Iso => (10_826_750L, 8_120_063L),
+            SlideSizePreset.B5Iso => (7_169_150L, 5_376_863L),
+            SlideSizePreset.B4Jis => (10_972_800L, 8_229_600L),
+            SlideSizePreset.B5Jis => (7_315_200L, 5_486_400L),
+            SlideSizePreset.HagakiCard => (4_572_000L, 2_971_800L),
             SlideSizePreset.Screen16x9 => (9_144_000L, 5_143_500L),
             SlideSizePreset.Screen16x10 => (9_144_000L, 5_715_000L),
             SlideSizePreset.Widescreen => (12_192_000L, 6_858_000L),
             SlideSizePreset.Custom => throw new ArgumentException(
                 "The Custom preset has no dimensions; construct a SlideSize from a width and a height instead.", nameof(preset)),
-            SlideSizePreset.Ledger or SlideSizePreset.A3 or SlideSizePreset.B4Iso or SlideSizePreset.B5Iso
-                or SlideSizePreset.B4Jis or SlideSizePreset.B5Jis or SlideSizePreset.HagakiCard => throw new NotSupportedException(
-                    "The dimensions of the " + preset.ToString() + " preset are not confirmed yet: they are measured from PowerPoint "
-                    + "reference files (spec 07 section 6.4, TR-DOM-013). Construct a SlideSize from a width and a height instead."),
             _ => throw new ArgumentOutOfRangeException(nameof(preset), preset, "The preset is not a defined SlideSizePreset value."),
         };
 

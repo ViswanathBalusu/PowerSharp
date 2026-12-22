@@ -594,7 +594,7 @@ public sealed class RunPropertiesWriteTests
     [DataRow("<a:uLn w=\"9525\"/>", "a:uLn")]
     [DataRow("<a:uFillTx/>", "a:uFillTx")]
     [DataRow("<a:uFill><a:solidFill><a:srgbClr val=\"00B050\"/></a:solidFill></a:uFill>", "a:uFill")]
-    public void LineFillEffectAndUnderlineChildren_TheReaderKept_AreWrittenBackFirst(string child, string name)
+    public void LineFillEffectAndUnderlineChildren_AreWrittenBackFirst(string child, string name)
     {
         string written = RoundTrip("<a:rPr>" + child + "<a:latin typeface=\"A\"/></a:rPr>");
 
@@ -603,12 +603,12 @@ public sealed class RunPropertiesWriteTests
     }
 
     [TestMethod]
-    public void PreservedChildren_StayBetweenTheMappedChildrenWhereTheyStood()
+    public void MappedChildren_AreInSchemaOrder_AndPreservedOnesStayBehindTheChildInFrontOfThem()
     {
         string written = RoundTrip(
-            "<a:rPr><a:ln/><a:solidFill/><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:uLnTx/><a:latin typeface=\"A\"/><a:uFillTx/><x:extra/><a:rtl/><a:effectLst/></a:rPr>");
+            "<a:rPr><a:ln/><a:solidFill/><a:effectLst/><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:uLnTx/><a:uFillTx/><a:latin typeface=\"A\"/><x:extra/><a:rtl/></a:rPr>");
 
-        string[] names = ["<a:ln", "<a:solidFill", "<a:highlight", "<a:uLnTx", "<a:latin", "<a:uFillTx", "<x:extra", "<a:rtl", "<a:effectLst"];
+        string[] names = ["<a:ln", "<a:solidFill", "<a:effectLst", "<a:highlight", "<a:uLnTx", "<a:uFillTx", "<a:latin", "<x:extra", "<a:rtl"];
         int last = -1;
         foreach (string name in names)
         {
@@ -666,7 +666,7 @@ public sealed class RunPropertiesWriteTests
         RunProperties source = Read("<a:rPr foo=\"1\" b=\"1\"><x:extra/><a:ln/><a:latin typeface=\"A\"/>" + ExtLst + "</a:rPr>", NewRelationships(), out _);
         Assert.IsTrue(source.HasPreserved);
 
-        Assert.AreEqual("<a:rPr b=\"1\"><a:latin typeface=\"A\" /></a:rPr>", Write(source, withEmitter: false));
+        Assert.AreEqual("<a:rPr b=\"1\"><a:ln /><a:latin typeface=\"A\" /></a:rPr>", Write(source, withEmitter: false));
     }
 
     // ---- round trips of the reader fixtures (T11.02.05) ------------------------------------------------------------------------------

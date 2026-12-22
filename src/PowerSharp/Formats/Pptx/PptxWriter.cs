@@ -310,9 +310,9 @@ internal static class PptxWriter
     }
 
     /// <summary>
-    /// Finds the variant whose main content type a save writes (section 5.1; FR-PPTX-002, FR-PPTX-160). A variant names itself. Flat OPC XML holds
-    /// any variant (section 5.1), so a flat save keeps the variant of the source when it is one of the six, and writes the presentation variant
-    /// otherwise (spec 21 open question 28).
+    /// Finds the variant whose main content type a save writes (section 5.1; FR-PPTX-002, FR-PPTX-160, FR-PPTX-202). A variant names itself. A flat
+    /// save writes the presentation variant whatever the source: PowerPoint 16.0 writes only that one and refuses a flat document of a template, a
+    /// show or a macro-enabled deck (spec 21 open question 28).
     /// </summary>
     /// <param name="target">The format of the save: one of the six variants or <see cref="DocumentFormat.PptxFlatXml"/>.</param>
     /// <param name="source">The format the presentation was loaded from, or <see cref="DocumentFormat.Unknown"/> for a new one; a source that is flat OPC XML names no variant.</param>
@@ -332,7 +332,7 @@ internal static class PptxWriter
                 nameof(target));
         }
 
-        return PptxVariants.TryGetByFormat(source, out PptxVariant? kept) ? kept : PptxVariants.All[0];
+        return PptxVariants.All[0];
     }
 
     /// <summary>

@@ -674,7 +674,7 @@ public sealed class PicReaderTests
         PictureFrame? replacement = null;
         Run run = Read(
             Pic(NvPicPr(nvPr: "<p:nvPr><a:audioFile r:link=\"rId2\"/></p:nvPr>")) + Pic(NvPicPr("<p:cNvPr id=\"9\" name=\"plain\"/>")),
-            configureReader: reader => reader.MediaFrameFactory = (staging, kind) =>
+            configureReader: reader => reader.MediaFrameFactory = (_, _, staging, kind) =>
             {
                 created.Add(kind);
                 replacement = new PictureFrame { Fill = staging.Fill };
@@ -693,7 +693,7 @@ public sealed class PicReaderTests
     {
         Run run = Read(
             Pic(NvPicPr(nvPr: "<p:nvPr><a:videoFile r:link=\"rId2\"/></p:nvPr>")),
-            configureReader: reader => reader.MediaFrameFactory = static (_, _) => null);
+            configureReader: reader => reader.MediaFrameFactory = static (_, _, _, _) => null);
 
         Assert.AreEqual("Picture 3", run.Frame(0).Name);
         Assert.AreEqual(PictureMediaKind.Video, run.Kept(0).Media);

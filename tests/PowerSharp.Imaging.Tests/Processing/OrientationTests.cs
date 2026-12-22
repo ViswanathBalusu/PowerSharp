@@ -324,7 +324,7 @@ public sealed class OrientationTests
     public void Orient_QuarterTurnAndTranspose_SwapTheResolutionAndKeepTheProfile()
     {
         using var source = RasterImage.Create(3, 2, PixelFormat.Gray8);
-        byte[] profile = [1, 2, 3, 4];
+        IccProfile profile = IccProfile.Srgb;
         source.SetDpi(300, 150);
         source.SetProfile(profile);
 
@@ -334,7 +334,7 @@ public sealed class OrientationTests
             using RasterImage result = ImageGeometry.Orient(source, orientation);
             Assert.AreEqual(swaps ? 150.0 : 300.0, result.DpiX, orientation.ToString());
             Assert.AreEqual(swaps ? 300.0 : 150.0, result.DpiY, orientation.ToString());
-            CollectionAssert.AreEqual(profile, result.Profile.ToArray(), orientation.ToString());
+            Assert.AreSame(profile, result.Profile, orientation.ToString());
         }
     }
 
@@ -458,14 +458,14 @@ public sealed class OrientationTests
         var metadata = new ImageMetadata { Orientation = ExifOrientation.Rotate90, LoopCount = 2 };
         using var source = RasterImage.Create(8, 6, PixelFormat.Rgb24);
         source.SetDpi(200, 100);
-        source.SetProfile(new byte[] { 7 });
+        source.SetProfile(IccProfile.Srgb);
         source.SetMetadata(metadata);
 
         using RasterImage result = ImageGeometry.Crop(source, new PixelRect(2, 1, 3, 4));
 
         Assert.AreEqual(200.0, result.DpiX);
         Assert.AreEqual(100.0, result.DpiY);
-        CollectionAssert.AreEqual(new byte[] { 7 }, result.Profile.ToArray());
+        Assert.AreSame(IccProfile.Srgb, result.Profile);
         Assert.AreSame(metadata, result.Metadata);
         Assert.AreEqual(ExifOrientation.Rotate90, result.Metadata.Orientation);
     }

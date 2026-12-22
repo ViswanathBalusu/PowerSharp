@@ -90,7 +90,14 @@ public sealed class SlideSizeTests
     [DataRow(SlideSizePreset.Screen16x9, 9_144_000L, 5_143_500L)]
     [DataRow(SlideSizePreset.Screen16x10, 9_144_000L, 5_715_000L)]
     [DataRow(SlideSizePreset.Widescreen, 12_192_000L, 6_858_000L)]
-    public void FromPreset_ConfirmedPreset_ReturnsSection64Dimensions(SlideSizePreset preset, long width, long height)
+    [DataRow(SlideSizePreset.Ledger, 12_179_300L, 9_134_475L)]
+    [DataRow(SlideSizePreset.A3, 12_801_600L, 9_601_200L)]
+    [DataRow(SlideSizePreset.B4Iso, 10_826_750L, 8_120_063L)]
+    [DataRow(SlideSizePreset.B5Iso, 7_169_150L, 5_376_863L)]
+    [DataRow(SlideSizePreset.B4Jis, 10_972_800L, 8_229_600L)]
+    [DataRow(SlideSizePreset.B5Jis, 7_315_200L, 5_486_400L)]
+    [DataRow(SlideSizePreset.HagakiCard, 4_572_000L, 2_971_800L)]
+    public void FromPreset_Preset_ReturnsSection64Dimensions(SlideSizePreset preset, long width, long height)
     {
         var landscape = SlideSize.FromPreset(preset);
         var explicitLandscape = SlideSize.FromPreset(preset, SlideOrientation.Landscape);
@@ -102,21 +109,6 @@ public sealed class SlideSizeTests
         Assert.AreEqual(Size(height, width, preset), portrait, "Portrait swaps the width and the height.");
         Assert.AreEqual(SlideOrientation.Portrait, portrait.Orientation);
         Assert.IsTrue(SlideSize.IsSlideExtent(landscape.Width) && SlideSize.IsSlideExtent(landscape.Height));
-    }
-
-    [TestMethod]
-    [DataRow(SlideSizePreset.Ledger)]
-    [DataRow(SlideSizePreset.A3)]
-    [DataRow(SlideSizePreset.B4Iso)]
-    [DataRow(SlideSizePreset.B5Iso)]
-    [DataRow(SlideSizePreset.B4Jis)]
-    [DataRow(SlideSizePreset.B5Jis)]
-    [DataRow(SlideSizePreset.HagakiCard)]
-    public void FromPreset_MeasuredPreset_ThrowsNotSupported(SlideSizePreset preset)
-    {
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => SlideSize.FromPreset(preset));
-        Assert.Contains(preset.ToString(), exception.Message);
-        Assert.ThrowsExactly<NotSupportedException>(() => SlideSize.FromPreset(preset, SlideOrientation.Portrait));
     }
 
     [TestMethod]
@@ -138,26 +130,16 @@ public sealed class SlideSizeTests
     }
 
     [TestMethod]
-    public void FromPreset_EveryPreset_IsCoveredByTheTableOrRefused()
+    public void FromPreset_EveryPresetButCustom_HasDimensions()
     {
-        int confirmed = 0;
-        foreach (SlideSizePreset preset in Enum.GetValues<SlideSizePreset>())
+        SlideSizePreset[] presets = Enum.GetValues<SlideSizePreset>();
+
+        foreach (SlideSizePreset preset in presets.Where(static preset => preset != SlideSizePreset.Custom))
         {
-            try
-            {
-                SlideSize.FromPreset(preset);
-                confirmed++;
-            }
-            catch (NotSupportedException)
-            {
-            }
-            catch (ArgumentException) when (preset == SlideSizePreset.Custom)
-            {
-            }
+            Assert.AreEqual(preset, SlideSize.FromPreset(preset).Preset);
         }
 
-        Assert.AreEqual(9, confirmed);
-        Assert.HasCount(17, Enum.GetValues<SlideSizePreset>());
+        Assert.HasCount(17, presets);
     }
 
     [TestMethod]

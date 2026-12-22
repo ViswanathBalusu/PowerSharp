@@ -114,7 +114,7 @@ public sealed class RentedBuffer<T> : IDisposable, IRentalRecord
         }
 
         _pool.Return(_sequence, _bytes);
-        ArrayPool<T>.Shared.Return(_array, _clearOnReturn);
+        BudgetedBufferPool.GiveBack(_array, _clearOnReturn);
     }
 
     private void ThrowIfReturned()

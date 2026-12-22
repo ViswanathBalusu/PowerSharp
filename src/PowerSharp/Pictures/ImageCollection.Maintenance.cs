@@ -110,6 +110,9 @@ public sealed partial class ImageCollection
                     case ImageUsageKind.PictureBullet:
                         _ = BulletImages.ReplaceAll(usage.Node, old, replacement);
                         break;
+                    case ImageUsageKind.TextFill:
+                        RunImages.ReplaceAll(usage.Node, old, replacement);
+                        break;
                     case ImageUsageKind.Preserved when !ImageUsageTracker.CanRetarget(usage.Node):
                         // The writer of this content does not ask the collection which image a relationship leads to, so a retargeted use would be recorded and not written: the
                         // content would still name the old image while the model said it was unused, and a removal could then lose it. The use stays, and so does the image.

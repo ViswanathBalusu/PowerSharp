@@ -116,7 +116,35 @@ public sealed class XadesVerifierTests
     }
 
     [TestMethod]
-    public void BothSigningCertificateElements_AreMalformed()
+    public void BothSigningCertificateElementsNamingTheSigner_Verify()
+    {
+        var builder = new TestSignatureBuilder { SecondSigningCertificate = RsaCertificate };
+
+        XadesVerification xades = Verify(builder.Build());
+
+        Assert.IsTrue(xades.IsValid, Describe(xades));
+        Assert.IsTrue(xades.IsSigningCertificateV2);
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void SigningCertificateElementsThatDisagree_AreMismatch(bool oldOneIsWrong)
+    {
+        var builder = new TestSignatureBuilder
+        {
+            SecondSigningCertificate = oldOneIsWrong ? OtherRsaCertificate : RsaCertificate,
+            CertificateForDigest = oldOneIsWrong ? RsaCertificate : OtherRsaCertificate,
+        };
+
+        XadesVerification xades = Verify(builder.Build());
+
+        Assert.AreEqual(CertificateDigestStatus.Mismatch, xades.CertificateDigest);
+        Assert.IsFalse(xades.IsValid);
+    }
+
+    [TestMethod]
+    public void AnEmptySecondSigningCertificateElement_IsMalformed()
     {
         string xml = new TestSignatureBuilder().Build().Replace(
             "</xd:SigningCertificateV2>",

@@ -602,7 +602,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.08.03 — Flat OPC acceptance
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T21.08.02, S36.03
 - Spec: FR-PPTX-202
@@ -1038,7 +1038,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.16.02 — M1 corpus round trip
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T21.16.01
 - Spec: TR-PPTX-002
@@ -1048,7 +1048,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.16.03 — PowerPoint acceptance runs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T21.16.02
 - Spec: TR-PPTX-003, TR-PPTX-009

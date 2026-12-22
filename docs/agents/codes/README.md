@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1168 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md).
+1169 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md).
 
 ## PS codes
 
@@ -266,12 +266,12 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1710](../../reference/codes.md#ps1710) | info | Non-finite values or non-positive hierarchy sizes skipped (count reported). | _not written yet_ |
 | [PS1711](../../reference/codes.md#ps1711) | info | 3D view parameters clamped to their schema ranges. | _not written yet_ |
 | [PS1712](../../reference/codes.md#ps1712) | warning | Histogram bin count clamped to MaxHistogramBins. | _not written yet_ |
-| [PS1801](../../reference/codes.md#ps1801) | warning | A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved. | _not written yet_ |
+| [PS1801](../../reference/codes.md#ps1801) | warning | A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved. | _not written yet_ |
 | [PS1802](../../reference/codes.md#ps1802) | warning | Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}. | _not written yet_ |
-| [PS1803](../../reference/codes.md#ps1803) | warning | Duplicate model ID renumbered. | _not written yet_ |
-| [PS1804](../../reference/codes.md#ps1804) | warning | Dangling connection or transition reference removed, or a missing transition point created. | _not written yet_ |
+| [PS1803](../../reference/codes.md#ps1803) | warning | Duplicate model ID renumbered. Points: {points}. | _not written yet_ |
+| [PS1804](../../reference/codes.md#ps1804) | warning | Dangling connection or transition reference removed, or a missing transition point created. Points: {points}. | _not written yet_ |
 | [PS1805](../../reference/codes.md#ps1805) | warning | The layout definition could not be evaluated; the cached drawing (or nothing) is rendered. | _not written yet_ |
-| [PS1806](../../reference/codes.md#ps1806) | warning | Stale or absent drawings omitted on save because no layout service was available (with the count). | _not written yet_ |
+| [PS1806](../../reference/codes.md#ps1806) | warning | {count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available. | _not written yet_ |
 | [PS1807](../../reference/codes.md#ps1807) | info | No drawing part at load; the engine lays the diagram out when it is rendered. | _not written yet_ |
 | [PS1808](../../reference/codes.md#ps1808) | warning | The SmartArt limit {limit} ({value}) was exceeded. | _not written yet_ |
 | [PS1809](../../reference/codes.md#ps1809) | warning | A definition part is missing; the library definition named by the document point was substituted. | _not written yet_ |
@@ -281,7 +281,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1813](../../reference/codes.md#ps1813) | info | Node text does not fit after all rules (node key, overflow in points). | _not written yet_ |
 | [PS1814](../../reference/codes.md#ps1814) | warning | Animation targets of deleted or converted diagram elements were removed. | _not written yet_ |
 | [PS1815](../../reference/codes.md#ps1815) | info | A diagram part shared by several frames was split into per-frame copies. | _not written yet_ |
-| [PS1816](../../reference/codes.md#ps1816) | warning | Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded. | This version cannot write changes to an existing SmartArt diagram yet. Make the change in PowerPoint, or undo it before you save. The placeholder frame names the slide and the shape of the diagram. Reported once per diagram. |
+| [PS1816](../../reference/codes.md#ps1816) | warning | Edits to the SmartArt diagram {frame} could not be written: {reason}. | Change the points of the data model (nodes, text, formats) instead of the shapes of the cached drawing, which a save leaves out after the data model was edited. The placeholder frame names the slide and the shape of the diagram; reason says what was not written. Reported once per diagram. |
 | [PS1901](../../reference/codes.md#ps1901) | warning | Unknown OMML element or attribute preserved. | _not written yet_ |
 | [PS1902](../../reference/codes.md#ps1902) | info | a14:m read without the shape-level mc:AlternateContent; the wrapper is added on save. | _not written yet_ |
 | [PS1903](../../reference/codes.md#ps1903) | info | Fallback picture regenerated because the math changed. | _not written yet_ |
@@ -442,10 +442,10 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2365](../../reference/codes.md#ps2365) | info | Chart workbook dropped; values kept. | _not written yet_ |
 | [PS2366](../../reference/codes.md#ps2366) | warning | Flip dropped. | _not written yet_ |
 | [PS2401](../../reference/codes.md#ps2401) | warning | Layout or master missing; slide rendered without inherited content. | _not written yet_ |
-| [PS2402](../../reference/codes.md#ps2402) | info | Graphic data with an unknown URI and no fallback; nothing drawn. | _not written yet_ |
+| [PS2402](../../reference/codes.md#ps2402) | info | Graphic data with an unknown URI and no fallback; nothing drawn. URI: {uri}. | _not written yet_ |
 | [PS2403](../../reference/codes.md#ps2403) | info | 3D effects approximated (once per page). | _not written yet_ |
 | [PS2404](../../reference/codes.md#ps2404) | info | Effect DAG approximated by an effect stack. | _not written yet_ |
-| [PS2405](../../reference/codes.md#ps2405) | warning | Contributor (table, chart, SmartArt, math, ink, 3D model) unavailable or failed; fallback used. | _not written yet_ |
+| [PS2405](../../reference/codes.md#ps2405) | warning | Contributor (table, chart, SmartArt, math, ink, 3D model) unavailable or failed; fallback used. Contributor: {contributor}; error: {exception}. | _not written yet_ |
 | [PS2406](../../reference/codes.md#ps2406) | info | Link to an excluded or missing slide dropped. | _not written yet_ |
 | [PS2407](../../reference/codes.md#ps2407) | info | Unsafe or unsupported link action dropped (script, program, macro, OLE verb). | _not written yet_ |
 | [PS2408](../../reference/codes.md#ps2408) | warning | Zoom nesting cycle or depth limit cut. | _not written yet_ |
@@ -515,6 +515,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2808](../../reference/codes.md#ps2808) | info | Luminosity mask rasterized. | _not written yet_ |
 | [PS2809](../../reference/codes.md#ps2809) | info | Media not embedded; poster frames drawn. | _not written yet_ |
 | [PS2810](../../reference/codes.md#ps2810) | warning | Subsetting failed; font embedded in full. | _not written yet_ |
+| [PS2811](../../reference/codes.md#ps2811) | info | The XPS option {option} is not written by this version. | Set DocumentOutline to false and Thumbnail to null to say that the package needs neither. |
 | [PS2901](../../reference/codes.md#ps2901) | error | The presentation changed during export. | _not written yet_ |
 | [PS2902](../../reference/codes.md#ps2902) | warning | Callback ID collided and was suffixed. | _not written yet_ |
 | [PS2903](../../reference/codes.md#ps2903) | info | Characters not allowed in XML removed. | _not written yet_ |

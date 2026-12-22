@@ -75,13 +75,13 @@ internal sealed class FitTestDeck : IDisposable
     }
 
     // A TrueType font with the characters U+0020 to U+007E without outlines.
-    private static byte[] CreateFont(string family)
+    internal static byte[] CreateFont(string family, ushort advance = 500)
     {
         const int Glyphs = 96;
         byte[] metrics = new byte[Glyphs * 4];
         for (int i = 0; i < Glyphs; i++)
         {
-            BinaryPrimitives.WriteUInt16BigEndian(metrics.AsSpan(i * 4), 500);
+            BinaryPrimitives.WriteUInt16BigEndian(metrics.AsSpan(i * 4), advance);
         }
 
         (string Tag, byte[] Data)[] tables =

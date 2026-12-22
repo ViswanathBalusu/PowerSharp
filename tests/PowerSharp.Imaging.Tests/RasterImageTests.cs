@@ -126,7 +126,7 @@ public sealed class RasterImageTests
         Assert.AreEqual(40, image.Stride);
         Assert.AreEqual(96.0, image.DpiX);
         Assert.AreEqual(96.0, image.DpiY);
-        Assert.IsTrue(image.Profile.IsEmpty);
+        Assert.IsTrue(image.Profile is null);
         Assert.AreSame(ImageMetadata.Empty, image.Metadata);
         Assert.IsFalse(image.IsDisposed);
     }
@@ -387,10 +387,10 @@ public sealed class RasterImageTests
             LoopCount = 3,
         };
 
-        image.SetProfile(profile);
+        image.SetProfile(IccProfile.Srgb);
         image.SetMetadata(metadata);
 
-        Assert.AreEqual(4, image.Profile.Length);
+        Assert.AreSame(IccProfile.Srgb, image.Profile);
         Assert.AreSame(metadata, image.Metadata);
         Assert.AreEqual(ExifOrientation.Rotate90, image.Metadata.Orientation);
         Assert.AreEqual("Title", image.Metadata.TextEntries[0].Keyword);

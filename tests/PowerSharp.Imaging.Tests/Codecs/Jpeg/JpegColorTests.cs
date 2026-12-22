@@ -493,6 +493,8 @@ public sealed class JpegColorTests
         System.Text.Encoding.ASCII.GetBytes(space).CopyTo(profile, 16);
         profile[0] = 0;
         profile[3] = 200;
+        profile[8] = 4;
+        "acsp"u8.CopyTo(profile.AsSpan(36));
         return profile;
     }
 
@@ -515,7 +517,7 @@ public sealed class JpegColorTests
         Assert.AreEqual(150.0, image.DpiY);
         Assert.AreEqual(ExifOrientation.Rotate90, image.Metadata.Orientation);
         Assert.AreEqual("first|second", string.Join('|', image.Metadata.TextEntries.Select(static e => e.Text)));
-        Assert.IsTrue(image.Profile.IsEmpty);
+        Assert.IsTrue(image.Profile is null);
     }
 
     [TestMethod]
@@ -528,7 +530,7 @@ public sealed class JpegColorTests
 
         using RasterImage image = Decode(file, sink, color: ColorConversion.KeepProfile);
 
-        CollectionAssert.AreEqual(profile, image.Profile.ToArray());
+        CollectionAssert.AreEqual(profile, image.Profile!.Data.ToArray());
         CollectionAssert.AreEqual(profile, image.Metadata.IccProfile.ToArray());
         Assert.IsEmpty(Codes(sink));
         AssertBlocks(image, s_ycbcrGolden, "KeepProfile leaves the pixels as decoded");
@@ -547,7 +549,7 @@ public sealed class JpegColorTests
 
         using RasterImage image = Decode(file, sink, color: color);
 
-        Assert.IsTrue(image.Profile.IsEmpty);
+        Assert.IsTrue(image.Profile is null);
         CollectionAssert.AreEqual(code is null ? Array.Empty<string>() : new[] { code }, Codes(sink));
         AssertBlocks(image, s_ycbcrGolden, "the pixels stay as decoded");
     }
@@ -564,9 +566,9 @@ public sealed class JpegColorTests
         using RasterImage rgb = Decode(file, rgbSink, color: ColorConversion.KeepProfile);
         using RasterImage cmyk = Decode(file, cmykSink, PixelFormat.Cmyk32, ColorConversion.KeepProfile);
 
-        Assert.IsTrue(rgb.Profile.IsEmpty);
+        Assert.IsTrue(rgb.Profile is null);
         CollectionAssert.AreEqual(s_ps1407, Codes(rgbSink));
-        CollectionAssert.AreEqual(profile, cmyk.Profile.ToArray());
+        CollectionAssert.AreEqual(profile, cmyk.Profile!.Data.ToArray());
         Assert.IsEmpty(Codes(cmykSink));
     }
 

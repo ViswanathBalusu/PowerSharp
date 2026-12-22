@@ -104,6 +104,7 @@ internal sealed class GraphicDataUriTable
     /// <summary>The URI of a 3D model (<see cref="GraphicDataKind.Model3D"/>).</summary>
     public const string Model3DUri = "http://schemas.microsoft.com/office/drawing/2017/model3d";
 
+    private const string StrictOleUri = "http://purl.oclc.org/ooxml/officeDocument/oleObject";
     private const string StrictDrawingPrefix = "http://purl.oclc.org/ooxml/drawingml/";
     private const string StrictPresentationPrefix = "http://purl.oclc.org/ooxml/presentationml/";
     private const string TransitionalDrawingPrefix = "http://schemas.openxmlformats.org/drawingml/2006/";
@@ -111,12 +112,18 @@ internal sealed class GraphicDataUriTable
 
     private readonly Dictionary<GraphicDataKind, GraphicDataHandler> _handlers = [];
 
-    // The compatibility vocabulary exists in Transitional only, so it has no Strict form.
+    // The compatibility vocabulary exists in Transitional only, so it has no Strict form. The one of an OLE object does not follow the rule: PowerPoint
+    // 16.0 writes the officeDocument URI in a Strict package and refuses to open one that has the presentationml URI.
     internal static string ToStrictUri(string uri)
     {
         if (string.Equals(uri, LegacyDiagramUri, StringComparison.Ordinal))
         {
             return uri;
+        }
+
+        if (string.Equals(uri, OleUri, StringComparison.Ordinal))
+        {
+            return StrictOleUri;
         }
 
         if (uri.StartsWith(TransitionalDrawingPrefix, StringComparison.Ordinal))
@@ -133,6 +140,11 @@ internal sealed class GraphicDataUriTable
     // namespace of the shared table maps as it is.
     internal static string ToTransitionalUri(string uri)
     {
+        if (string.Equals(uri, StrictOleUri, StringComparison.Ordinal))
+        {
+            return OleUri;
+        }
+
         if (uri.StartsWith(StrictDrawingPrefix, StringComparison.Ordinal))
         {
             return string.Concat(TransitionalDrawingPrefix, uri.AsSpan(StrictDrawingPrefix.Length));

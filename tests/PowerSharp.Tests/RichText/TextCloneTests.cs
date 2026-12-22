@@ -649,6 +649,12 @@ public sealed class TextCloneTests
         properties.ClickHyperlink = Hyperlink.ToUrl("https://example.com/click");
         properties.HoverHyperlink = Hyperlink.NextSlide;
         properties.RightToLeft = true;
+        properties.Fill = Fill.Solid(ColorSpec.FromHex("112233"));
+        properties.Outline = new LineProperties(new Length(9_525), fill: Fill.Solid(ColorSpec.FromHex("445566")));
+        properties.Effects = new EffectList(Glow: new Glow(ColorSpec.FromHex("FF8800"), new Length(63_500)));
+        properties.UnderlineLine = new UnderlineLine.Explicit(new LineProperties(new Length(12_700)));
+        properties.UnderlineFill = new UnderlineFill.Explicit(Fill.Solid(ColorSpec.FromHex("778899")));
+        properties.SetFormattingDetails(new PowerSharp.Formats.Pptx.Text.RunFormattingDetails(FillReadDetails.Empty));
     }
 
     private static void DeclareParagraphProperties(ParagraphProperties properties, bool tokens)

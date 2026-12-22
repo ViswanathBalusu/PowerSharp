@@ -54,10 +54,20 @@ internal sealed class LayerStack
 {
     private const int InitialCapacity = 8;
 
-    private readonly LayerSurfaceAllocator _allocator = new();
+    private readonly LayerSurfaceAllocator _allocator;
     private Frame[]? _frames;
     private int _count;
     private byte _directOpacity = 255;
+
+    /// <summary>Initializes a stack without layers.</summary>
+    /// <param name="allocator">The allocator of the render that the stack draws a part of, or <see langword="null"/> for one of its own.</param>
+    internal LayerStack(LayerSurfaceAllocator? allocator = null)
+    {
+        _allocator = allocator ?? new LayerSurfaceAllocator();
+    }
+
+    /// <summary>Gets the allocator, which counts the layer pixels of the render.</summary>
+    internal LayerSurfaceAllocator Allocator => _allocator;
 
     /// <summary>Gets the number of layers that are open.</summary>
     internal int Depth => _count;
@@ -233,7 +243,7 @@ internal sealed class LayerStack
         Surface current = surface;
         int column = x;
         int row = y;
-        ReadOnlySpan<byte> pixels = current.GetRow(row).Slice(column * Surface.BytesPerPixel, alpha.Length * Surface.BytesPerPixel);
+        ReadOnlySpan<byte> pixels = current.GetPixels(column, row, alpha.Length);
         for (int i = 0; i < alpha.Length; i++)
         {
             alpha[i] = pixels[(i * Surface.BytesPerPixel) + 3];
@@ -244,7 +254,7 @@ internal sealed class LayerStack
             column += bounds.Left;
             row += bounds.Top;
             current = parent;
-            pixels = current.GetRow(row).Slice(column * Surface.BytesPerPixel, alpha.Length * Surface.BytesPerPixel);
+            pixels = current.GetPixels(column, row, alpha.Length);
             for (int i = 0; i < alpha.Length; i++)
             {
                 int a = alpha[i];
@@ -334,7 +344,7 @@ internal sealed class LayerStack
             return;
         }
 
-        LayerAllocation allocation = _allocator.Allocate(context, layer, LayerRect.OfPage(parent));
+        LayerAllocation allocation = _allocator.Allocate(context, layer, LayerRect.OfPage(parent), parent.Window);
         _frames![index].Allocation = allocation;
         LayerRect bounds = allocation.Bounds;
         switch (allocation.Placement)
@@ -350,7 +360,7 @@ internal sealed class LayerStack
                         frame.Backdrop = true;
                     }
 
-                    frame.SavedClip = context.Clips.EnterLayer(new RectClip(0, 0, surface.Width, surface.Height));
+                    frame.SavedClip = context.Clips.EnterLayer(new RectClip(0, 0, surface.Width, surface.Height), RectClip.Of(surface.Window));
                     frame.ClipEntered = true;
                     state.RedirectToLayer(surface, bounds.Left, bounds.Top);
 

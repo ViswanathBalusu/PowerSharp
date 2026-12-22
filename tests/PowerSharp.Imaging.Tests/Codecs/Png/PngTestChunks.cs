@@ -91,6 +91,7 @@ internal static class PngTestChunks
         byte[] profile = new byte[length];
         BinaryPrimitives.WriteUInt32BigEndian(profile, (uint)length);
         Encoding.ASCII.GetBytes(space, profile.AsSpan(16, 4));
+        profile[8] = 4;
         Encoding.ASCII.GetBytes("acsp", profile.AsSpan(36, 4));
         return profile;
     }

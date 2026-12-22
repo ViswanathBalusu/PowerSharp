@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Runtime.CompilerServices;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Testing;
@@ -70,6 +71,34 @@ public sealed class BufferPoolTests
         Assert.AreEqual(10, buffer.Memory.Length);
         Assert.AreEqual(7, buffer.Array[9]);
         Assert.AreEqual(7, buffer.Memory.Span[9]);
+    }
+
+    // The shared pool keeps what it is given for the life of the process, so a large array must not go there.
+    [TestMethod]
+    [DoNotParallelize]
+    public void Rent_ALargeArray_HasItsExactLengthAndIsNotKeptAlive()
+    {
+        (ResourceBudget budget, _) = Create();
+        int length = BudgetedBufferPool.MaxSharedBytes + 1;
+
+        WeakReference array = RentAndReturn(budget, length);
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        Assert.IsFalse(array.IsAlive);
+        Assert.AreEqual(0, budget.GetCharged(LimitIds.MemoryBudgetBytes));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference RentAndReturn(ResourceBudget budget, int length)
+    {
+        RentedBuffer<byte> buffer = budget.Buffers.Rent<byte>(length);
+        Assert.AreEqual(length, buffer.Array.Length);
+        Assert.AreEqual(length, budget.GetCharged(LimitIds.MemoryBudgetBytes));
+        var array = new WeakReference(buffer.Array);
+        buffer.Dispose();
+        return array;
     }
 
     [TestMethod]

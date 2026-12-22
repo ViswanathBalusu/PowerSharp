@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Immutable;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives;
@@ -36,9 +37,8 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// </para>
 /// <para>
 /// <b>Children.</b> In the order of SR-TXT-094: <c>a:ln</c>, the fill choice, the effect choice, <c>a:highlight</c>, <c>a:uLnTx</c> or <c>a:uLn</c>, <c>a:uFillTx</c> or <c>a:uFill</c>,
-/// <c>a:latin</c>, <c>a:ea</c>, <c>a:cs</c>, <c>a:sym</c>, <c>a:hlinkClick</c>, <c>a:hlinkMouseOver</c>, <c>a:rtl</c> and <c>a:extLst</c>. The model maps <c>a:highlight</c>, the four fonts,
-/// the two hyperlinks and <c>a:rtl</c>; <c>a:ln</c>, the fill and effect choices and the underline line and fill are what the reader kept as raw XML until T11.28.02 maps them, and they are
-/// written back in the gaps where they stood (SR-TXT-164). A font is written with <c>typeface</c> and with <c>panose</c>, <c>pitchFamily</c> and <c>charset</c> only when declared; a
+/// <c>a:latin</c>, <c>a:ea</c>, <c>a:cs</c>, <c>a:sym</c>, <c>a:hlinkClick</c>, <c>a:hlinkMouseOver</c>, <c>a:rtl</c> and <c>a:extLst</c>. The outline, the fill, the effects and the
+/// underline line and fill are written by <see cref="RunFormattingMapper"/>; other content that the reader kept is written back in the gaps where it stood (SR-TXT-164). A font is written with <c>typeface</c> and with <c>panose</c>, <c>pitchFamily</c> and <c>charset</c> only when declared; a
 /// <c>pitchFamily</c> or <c>charset</c> above 127 is written as the value minus 256, as <c>xsd:byte</c> needs (SR-TXT-099). <c>a:rtl</c> is written with its <c>val</c>, <c>1</c> or <c>0</c>.
 /// The extension list comes last, with the preserved extensions in their order (SR-TXT-103).
 /// </para>
@@ -76,6 +76,7 @@ internal static class RunPropertiesWriter
     /// <see langword="true"/> to write nothing when the properties declare nothing and, with an emitter, have no preserved content; <see langword="false"/> to write the empty element.
     /// </param>
     /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
+    /// <param name="images">The part that is written, where the relationships of the images of the fill and the effects are added, or <see langword="null"/> to leave out what has an image.</param>
     /// <returns><see langword="true"/> when the element was written; <see langword="false"/> when <paramref name="omitWhenEmpty"/> left it out.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/>, <paramref name="elementName"/>, <paramref name="source"/>, <paramref name="hyperlinkHost"/> or <paramref name="prefix"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The emitter has not written its root, or a payload was not planned.</exception>
@@ -90,14 +91,15 @@ internal static class RunPropertiesWriter
         MacroHyperlinkCleanup? macroCleanup = null,
         ExtensionListLayout? extensionLayout = null,
         bool omitWhenEmpty = false,
-        string prefix = DrawingColorWriter.DefaultPrefix)
+        string prefix = DrawingColorWriter.DefaultPrefix,
+        IBlipWriteHost? images = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(elementName);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(hyperlinkHost);
         ArgumentNullException.ThrowIfNull(prefix);
-        return WriteCore(writer, elementName, source, hyperlinkHost, emitter, hyperlinkExtensions, hyperlinkContainer, macroCleanup, extensionLayout, omitWhenEmpty, prefix);
+        return WriteCore(writer, elementName, source, hyperlinkHost, emitter, hyperlinkExtensions, hyperlinkContainer, macroCleanup, extensionLayout, omitWhenEmpty, prefix, images);
     }
 
     /// <summary>Writes the properties as <see cref="Write"/> does; without a host the hyperlinks of the model are left out.</summary>
@@ -109,6 +111,7 @@ internal static class RunPropertiesWriter
     /// <param name="hyperlinkExtensions">The extensions of the two hyperlinks, or default for none.</param>
     /// <param name="omitWhenEmpty"><see langword="true"/> to write nothing when the properties declare nothing and have no preserved content.</param>
     /// <param name="prefix">The prefix of the DrawingML namespace.</param>
+    /// <param name="images">The part that is written, where the relationships of the images of the fill and the effects are added, or <see langword="null"/> to leave out what has an image.</param>
     /// <returns><see langword="true"/> when the element was written.</returns>
     internal static bool WriteOrSkipLinks(
         PptxXmlWriter writer,
@@ -118,9 +121,10 @@ internal static class RunPropertiesWriter
         PreservedXmlEmitter? emitter,
         RunPropertiesReadResult hyperlinkExtensions,
         bool omitWhenEmpty,
-        string prefix)
+        string prefix,
+        IBlipWriteHost? images = null)
     {
-        return WriteCore(writer, elementName, source, hyperlinkHost, emitter, hyperlinkExtensions, null, null, null, omitWhenEmpty, prefix);
+        return WriteCore(writer, elementName, source, hyperlinkHost, emitter, hyperlinkExtensions, null, null, null, omitWhenEmpty, prefix, images);
     }
 
     private static bool WriteCore(
@@ -134,7 +138,8 @@ internal static class RunPropertiesWriter
         MacroHyperlinkCleanup? macroCleanup,
         ExtensionListLayout? extensionLayout,
         bool omitWhenEmpty,
-        string prefix)
+        string prefix,
+        IBlipWriteHost? images)
     {
         if (omitWhenEmpty && !HasContent(source, emitter))
         {
@@ -146,7 +151,12 @@ internal static class RunPropertiesWriter
         _ = emitter?.WriteAttributes(writer.Writer, source);
 
         var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
+        RunFormattingMapper.Write(writer, prefix, source, RunFormattingSlot.Outline, images, gaps);
+        RunFormattingMapper.Write(writer, prefix, source, RunFormattingSlot.Fill, images, gaps);
+        RunFormattingMapper.Write(writer, prefix, source, RunFormattingSlot.Effects, images, gaps);
         WriteHighlight(writer, prefix, source.Highlight, gaps);
+        RunFormattingMapper.Write(writer, prefix, source, RunFormattingSlot.UnderlineLine, images, gaps);
+        RunFormattingMapper.Write(writer, prefix, source, RunFormattingSlot.UnderlineFill, images, gaps);
         WriteFont(writer, prefix, "latin", source.Latin, gaps);
         WriteFont(writer, prefix, "ea", source.EastAsian, gaps);
         WriteFont(writer, prefix, "cs", source.ComplexScript, gaps);
@@ -164,12 +174,14 @@ internal static class RunPropertiesWriter
     /// <param name="hyperlinkHost">The part that is written, where the relationships of the hyperlinks are added.</param>
     /// <param name="hyperlinkExtensions">The extensions of the two hyperlinks, or default for none.</param>
     /// <param name="extensionLayout">The order of the extensions as read, or <see langword="null"/>.</param>
+    /// <param name="images">The part that is written, where the relationships of the images of the fill and the effects are added, or <see langword="null"/> to leave out what has an image.</param>
     /// <returns>The writer, which leaves the element out when the default run properties declare nothing, have no preserved content and were not in the file (<see cref="RunPropertiesElementWriter"/>).</returns>
     /// <exception cref="ArgumentNullException"><paramref name="hyperlinkHost"/> is <see langword="null"/>.</exception>
     public static RunPropertiesElementWriter CreateElementWriter(
         IHyperlinkWriteHost hyperlinkHost,
         RunPropertiesReadResult hyperlinkExtensions = default,
-        ExtensionListLayout? extensionLayout = null)
+        ExtensionListLayout? extensionLayout = null,
+        IBlipWriteHost? images = null)
     {
         ArgumentNullException.ThrowIfNull(hyperlinkHost);
         return (writer, emitter, prefix, elementName, source) => Write(
@@ -181,10 +193,11 @@ internal static class RunPropertiesWriter
             hyperlinkExtensions,
             extensionLayout: extensionLayout,
             omitWhenEmpty: !ListStyleMapper.WasRead(source),
-            prefix: prefix);
+            prefix: prefix,
+            images: images);
     }
 
-    /// <summary>Registers the namespaces that <see cref="Write"/> uses for the hyperlinks of the properties on the root of the part (FR-PPTX-061).</summary>
+    /// <summary>Registers the namespaces that <see cref="Write"/> uses for the hyperlinks and the formatting of the properties on the root of the part (FR-PPTX-061).</summary>
     /// <param name="namespaces">The namespace set of the part.</param>
     /// <param name="source">The properties that the part holds.</param>
     /// <exception cref="ArgumentNullException"><paramref name="namespaces"/> or <paramref name="source"/> is <see langword="null"/>.</exception>
@@ -194,6 +207,7 @@ internal static class RunPropertiesWriter
         ArgumentNullException.ThrowIfNull(source);
         HyperlinkMapper.RegisterNamespaces(namespaces, source.ClickHyperlink);
         HyperlinkMapper.RegisterNamespaces(namespaces, source.HoverHyperlink);
+        RunFormattingMapper.RegisterNamespaces(namespaces, source);
     }
 
     private static void WriteAttributes(PptxXmlWriter writer, RunProperties source)
@@ -348,6 +362,11 @@ internal static class RunPropertiesWriter
             || source.ComplexScript is not null
             || source.Symbol is not null
             || source.Highlight is not null
+            || source.Fill is not null
+            || source.Outline is not null
+            || source.Effects is not null
+            || source.UnderlineLine is not null
+            || source.UnderlineFill is not null
             || source.ClickHyperlink is not null
             || source.HoverHyperlink is not null
             || source.RightToLeft is not null

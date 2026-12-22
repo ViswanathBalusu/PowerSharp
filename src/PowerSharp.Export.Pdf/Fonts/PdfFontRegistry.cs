@@ -11,16 +11,6 @@ using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Export.Pdf.Fonts;
 
-/// <summary>How the font program of a Type 0 font is embedded (spec 27 FR-PDF-184, FR-PDF-185); with the face it makes the key of <see cref="PdfFontRegistry"/>.</summary>
-internal enum PdfFontEmbedding
-{
-    /// <summary>The program holds the glyphs that the document shows, with glyph IDs kept, under a subset tag.</summary>
-    Subset = 0,
-
-    /// <summary>The complete program, without a subset tag: <c>Embedding = Full</c> or an <c>fsType</c> that forbids subsetting.</summary>
-    Full = 1,
-}
-
 /// <summary>
 /// Writes the objects of one Type 0 font at <c>EndDocument</c>, when the glyphs that every page shows are known: the Type 0 font object
 /// itself under <see cref="PdfFont.ObjectNumber"/>, its descendant CIDFont, the descriptor, the font program and the <c>ToUnicode</c> map. The

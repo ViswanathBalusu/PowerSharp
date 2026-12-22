@@ -39,6 +39,7 @@ internal sealed class RasterState
     private readonly Matrix3x2 _baseTransform;
     private readonly RectangleF _baseClip;
     private readonly Surface _baseTarget;
+    private readonly int _baseSubListDepth;
 
     private Entry[]? _entries;
     private int _count;
@@ -47,11 +48,14 @@ internal sealed class RasterState
     /// <param name="transform">The device transform that the page starts with.</param>
     /// <param name="clipBounds">The device bounds of the page surface, which is the clip before any <c>PushClip</c>.</param>
     /// <param name="target">The page surface.</param>
-    internal RasterState(Matrix3x2 transform, RectangleF clipBounds, Surface target)
+    /// <param name="subListDepth">The sub-lists that are being drawn around the first command.</param>
+    internal RasterState(Matrix3x2 transform, RectangleF clipBounds, Surface target, int subListDepth = 0)
     {
         _baseTransform = transform;
         _baseClip = clipBounds;
         _baseTarget = target;
+        _baseSubListDepth = subListDepth;
+        SubListDepth = subListDepth;
         Transform = transform;
         ClipBounds = clipBounds;
         Target = target;
@@ -201,6 +205,21 @@ internal sealed class RasterState
         ClipBounds = RectangleF.Intersect(local, new RectangleF(0f, 0f, surface.Width, surface.Height)) ?? default;
     }
 
+    /// <summary>
+    /// Redirects drawing to the surface of a soft mask that covers other pixels than the layer, such as those that an effect added around
+    /// it: the transform moves by the corner and the clip bounds are the whole surface.
+    /// </summary>
+    /// <param name="surface">The surface of the mask.</param>
+    /// <param name="originX">The column of the current target that is column 0 of <paramref name="surface"/>.</param>
+    /// <param name="originY">The row of the current target that is row 0 of <paramref name="surface"/>.</param>
+    internal void RedirectToMask(Surface surface, int originX, int originY)
+    {
+        ArgumentNullException.ThrowIfNull(surface);
+        Target = surface;
+        Transform = PaintSpace.Compose(Transform, Matrix3x2.CreateTranslation(-originX, -originY));
+        ClipBounds = new RectangleF(0f, 0f, surface.Width, surface.Height);
+    }
+
     /// <summary>Enters a sub-list drawn by <c>DrawList</c>: pre-multiplies its matrix and keeps the clip and the layer.</summary>
     /// <param name="matrix">The matrix of the <c>DrawList</c> command.</param>
     internal void PushSubList(Matrix3x2 matrix)
@@ -246,7 +265,7 @@ internal sealed class RasterState
         ElementRef = null;
         ClipDepth = 0;
         LayerDepth = 0;
-        SubListDepth = 0;
+        SubListDepth = _baseSubListDepth;
         if (_entries is not null)
         {
             ArrayPool<Entry>.Shared.Return(_entries, clearArray: true);

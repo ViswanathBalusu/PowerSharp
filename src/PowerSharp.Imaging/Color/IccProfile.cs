@@ -4,6 +4,8 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
+using System.Security.Cryptography;
 using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 
@@ -23,10 +25,24 @@ public sealed class IccProfile
     private const int HeaderSize = 128;
     private const uint FileSignature = 0x61637370; // 'acsp'
 
+    private static readonly Lazy<IccProfile> s_srgb = new(static () => Load("sRGB-v4.icc"));
+    private static readonly Lazy<IccProfile> s_srgbV2 = new(static () => Load("sRGB-v2.icc"));
+
+    private readonly Lazy<bool> _isSrgb;
+    private readonly Lazy<string> _contentHash;
+
     private IccProfile(byte[] data)
     {
         Data = data;
+        _isSrgb = new Lazy<bool>(() => SrgbDetector.IsSrgb(this));
+        _contentHash = new Lazy<string>(() => Convert.ToHexString(SHA256.HashData(data)));
     }
+
+    /// <summary>Gets the version 4 sRGB profile of the library, made from IEC 61966-2-1, for embedding in outputs.</summary>
+    public static IccProfile Srgb => s_srgb.Value;
+
+    /// <summary>Gets the version 2 sRGB profile of the library, for outputs that cannot hold version 4, such as PDF/A-1.</summary>
+    public static IccProfile SrgbV2 => s_srgbV2.Value;
 
     /// <summary>Gets the version of the profile.</summary>
     public IccVersion Version { get; private init; }
@@ -58,8 +74,17 @@ public sealed class IccProfile
     /// <summary>Gets the profile ID of the header (an MD5 of the profile), or an empty value when the header states none.</summary>
     public ReadOnlyMemory<byte> Id { get; private init; }
 
+    /// <summary>
+    /// Gets a value that tells whether the profile is an RGB matrix/TRC profile whose primaries, white point and tone curves are within
+    /// 0.5% of those of sRGB, so that its colours need no conversion.
+    /// </summary>
+    public bool IsSrgbEquivalent => _isSrgb.Value;
+
     /// <summary>Gets the bytes of the profile, as many as its header states.</summary>
     public ReadOnlyMemory<byte> Data { get; }
+
+    /// <summary>Gets the SHA-256 of <see cref="Data"/> in hexadecimal digits.</summary>
+    internal string ContentHash => _contentHash.Value;
 
     /// <summary>Gets the copyright text, empty when it has none that can be read.</summary>
     internal string Copyright { get; private set; } = string.Empty;
@@ -189,6 +214,14 @@ public sealed class IccProfile
         profile = result;
         error = null;
         return true;
+    }
+
+    private static IccProfile Load(string name)
+    {
+        using Stream stream = typeof(IccProfile).Assembly.GetManifestResourceStream("PowerSharp.Imaging.Color." + name)!;
+        byte[] data = new byte[stream.Length];
+        stream.ReadExactly(data);
+        return Parse(data);
     }
 
     private bool ReadTags(Dictionary<uint, ReadOnlyMemory<byte>> tags)

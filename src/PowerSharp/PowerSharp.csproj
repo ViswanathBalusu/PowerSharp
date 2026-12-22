@@ -34,6 +34,8 @@
     <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
     <!-- The fast path of PresentationText.Extract in PowerSharp.Conversion runs the PPTX text scanner of this assembly without building the model (T21.13.05, FR-PPTX-262, FR-LOW-127). -->
     <InternalsVisibleTo Include="PowerSharp.Conversion" />
+    <!-- The PDF export reads the characters of the passwords in PdfEncryptionOptions, which SecretValue shows to no public caller (IR-SEC-002). -->
+    <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
   </ItemGroup>
 
   <!--

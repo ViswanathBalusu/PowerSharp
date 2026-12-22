@@ -64,7 +64,8 @@ internal static class EffectPipeline
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The surfaces do not fit in the memory budget.</exception>
-    internal static LayerContent Apply(RenderContext context, in LayerParams layer, LayerContent content, LayerRect visible)
+    /// <param name="placement">The rectangle of the parent that the layer covers, whose corner the current transform maps to, or <see langword="null"/> for that of <paramref name="content"/>, which can be a part of it.</param>
+    internal static LayerContent Apply(RenderContext context, in LayerParams layer, LayerContent content, LayerRect visible, LayerRect? placement = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         if (layer.Effects is not { IsEmpty: false } effects || content.Bounds.IsEmpty)
@@ -73,7 +74,7 @@ internal static class EffectPipeline
         }
 
         var plan = EffectCompositionPlan.Create(effects);
-        if (plan.IsContentOnly || !EffectFrame.TryCreate(context, layer.Bounds, content, out EffectFrame frame))
+        if (plan.IsContentOnly || !EffectFrame.TryCreate(context, layer.Bounds, content, out EffectFrame frame, placement))
         {
             return content;
         }
@@ -463,7 +464,8 @@ internal readonly struct EffectFrame
     /// <param name="content">The content of the layer before its effects; its rectangle is that of the layer surface.</param>
     /// <param name="frame">Receives the frame.</param>
     /// <returns><see langword="false"/> when every pixel of the content is transparent.</returns>
-    internal static bool TryCreate(RenderContext context, RectangleF? hint, LayerContent content, out EffectFrame frame)
+    /// <param name="placement">The rectangle of the layer in the parent, or <see langword="null"/> for that of <paramref name="content"/>.</param>
+    internal static bool TryCreate(RenderContext context, RectangleF? hint, LayerContent content, out EffectFrame frame, LayerRect? placement = null)
     {
         frame = default;
         if (!TryFindAlpha(context, content, out LayerRect box))
@@ -472,8 +474,9 @@ internal readonly struct EffectFrame
         }
 
         Matrix3x2 transform = context.State.Transform;
-        int originX = content.Bounds.Left;
-        int originY = content.Bounds.Top;
+        LayerRect origin = placement ?? content.Bounds;
+        int originX = origin.Left;
+        int originY = origin.Top;
         if (hint is { } rect)
         {
             double x = rect.X;

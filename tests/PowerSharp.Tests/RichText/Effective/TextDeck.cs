@@ -1,9 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Tests.Formats.Pptx.Text;
 using PowerSharp.Tests.Shapes;
 
 namespace PowerSharp.Tests.RichText.Effective;
@@ -65,10 +68,9 @@ internal sealed class TextDeck
 
     public static void SetFill(RunProperties properties, string xml)
     {
-        const string DrawingMl = "http://schemas.openxmlformats.org/drawingml/2006/main";
-        string name = xml.Substring(3, xml.IndexOfAny([' ', '>', '/'], 3) - 3);
-        properties.Preserved.Add(PreservedPayload.CreateXml(
-            PreservedFormat.Ooxml, PreservedKind.Element, PreservedAnchor.AfterChild(0), DrawingMl, name, xml, "a", [new PreservedNamespace("a", DrawingMl)]));
+        using var harness = new TextReadHarness("<a:rPr>" + xml + "</a:rPr>");
+        _ = RunPropertiesReader.Read(harness.Context, harness.Reader, properties, HyperlinkTargets.None, harness.Recorder);
+        harness.Finish();
     }
 
     public static string Solid(string rgb)

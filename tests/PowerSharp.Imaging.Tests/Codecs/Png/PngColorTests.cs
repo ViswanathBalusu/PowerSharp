@@ -186,9 +186,9 @@ public sealed class PngColorTests
 
         CollectionAssert.AreEqual(new byte[] { 128 }, image.GetRowSpan(0).ToArray());
         CollectionAssert.AreEqual(profile, image.Metadata.IccProfile.ToArray());
-        // Converting through the profile waits for the ICC transform of S14.14: the pixels stay and PS1407 says so.
+        // The profile has neither a tone curve nor tables: the pixels stay and PS1407 says so.
         CollectionAssert.AreEqual(s_ps1407, Codes(sink));
-        Assert.IsTrue(image.Profile.IsEmpty);
+        Assert.IsTrue(image.Profile is null);
     }
 
     [TestMethod]
@@ -200,7 +200,7 @@ public sealed class PngColorTests
 
         using RasterImage image = Decode(file, sink, new DecodeOptions { Color = ColorConversion.KeepProfile });
 
-        CollectionAssert.AreEqual(profile, image.Profile.ToArray());
+        CollectionAssert.AreEqual(profile, image.Profile!.Data.ToArray());
         CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, image.GetRowSpan(0).ToArray());
         Assert.AreEqual(0, sink.Diagnostics.Count);
     }

@@ -34,3 +34,369 @@ PowerSharp.Export.Pdf.PdfExtensionContext
 PowerSharp.Export.Pdf.PdfExtensionContext.AddAssociatedFile(string! fileName, string! mediaType, System.ReadOnlyMemory<byte> data, PowerSharp.Export.Pdf.PdfAfRelationship relationship, string? description = null) -> void
 PowerSharp.Export.Pdf.PdfExtensionContext.AddXmpProperty(string! namespaceUri, string! prefix, string! name, string! value) -> void
 PowerSharp.Export.Pdf.PdfExtensionContext.ContentDigestSha256.get -> System.ReadOnlySpan<byte>
+~override PowerSharp.Export.Pdf.PdfCompliance.Equals(object obj) -> bool
+override PowerSharp.Export.Pdf.ColorKeyMask.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.ColorKeyMask.GetHashCode() -> int
+override PowerSharp.Export.Pdf.ColorKeyMask.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfAccessibilityOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfAccessibilityOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfAccessibilityOptions.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfAttachmentOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfAttachmentOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfAttachmentOptions.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfCompliance.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfCompliance.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfCompressionOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfCompressionOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfCompressionOptions.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfEncryptionOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfEncryptionOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfEncryptionOptions.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfExportOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfExportOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfExportOptions.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfFontOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfFontOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfFontOptions.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfImageOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfImageOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfImageOptions.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfMetadataOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfMetadataOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfMetadataOptions.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfNavigationOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfNavigationOptions.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfNavigationOptions.ToString() -> string!
+PowerSharp.Export.Pdf.ColorKeyMask
+PowerSharp.Export.Pdf.ColorKeyMask.<Clone>$() -> PowerSharp.Export.Pdf.ColorKeyMask!
+PowerSharp.Export.Pdf.ColorKeyMask.Color.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Export.Pdf.ColorKeyMask.Color.init -> void
+PowerSharp.Export.Pdf.ColorKeyMask.ColorKeyMask(PowerSharp.Primitives.Colors.ColorF Color, int Tolerance = 0) -> void
+PowerSharp.Export.Pdf.ColorKeyMask.Deconstruct(out PowerSharp.Primitives.Colors.ColorF Color, out int Tolerance) -> void
+PowerSharp.Export.Pdf.ColorKeyMask.Equals(PowerSharp.Export.Pdf.ColorKeyMask? other) -> bool
+PowerSharp.Export.Pdf.ColorKeyMask.Tolerance.get -> int
+PowerSharp.Export.Pdf.ColorKeyMask.Tolerance.init -> void
+PowerSharp.Export.Pdf.PdfAccessibilityOptions
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfAccessibilityOptions!
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.ActualTextForRtl.get -> bool
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.ActualTextForRtl.init -> void
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.Equals(PowerSharp.Export.Pdf.PdfAccessibilityOptions? other) -> bool
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.LayoutAttributes.get -> bool
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.LayoutAttributes.init -> void
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.MathMLForFormulas.get -> bool
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.MathMLForFormulas.init -> void
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.PdfAccessibilityOptions() -> void
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.Tagged.get -> bool
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.Tagged.init -> void
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.TagNotesAsAside.get -> bool
+PowerSharp.Export.Pdf.PdfAccessibilityOptions.TagNotesAsAside.init -> void
+PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A1a = 1 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A1b = 2 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A2a = 3 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A2b = 4 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A2u = 5 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A3a = 6 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A3b = 7 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A3u = 8 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A4 = 9 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A4e = 11 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.A4f = 10 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAPart.None = 0 -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfAttachmentOptions
+PowerSharp.Export.Pdf.PdfAttachmentOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfAttachmentOptions!
+PowerSharp.Export.Pdf.PdfAttachmentOptions.EmbedOleData.get -> bool
+PowerSharp.Export.Pdf.PdfAttachmentOptions.EmbedOleData.init -> void
+PowerSharp.Export.Pdf.PdfAttachmentOptions.Equals(PowerSharp.Export.Pdf.PdfAttachmentOptions? other) -> bool
+PowerSharp.Export.Pdf.PdfAttachmentOptions.FileAttachmentAnnotations.get -> bool
+PowerSharp.Export.Pdf.PdfAttachmentOptions.FileAttachmentAnnotations.init -> void
+PowerSharp.Export.Pdf.PdfAttachmentOptions.PdfAttachmentOptions() -> void
+PowerSharp.Export.Pdf.PdfCompliance
+PowerSharp.Export.Pdf.PdfCompliance.Deconstruct(out PowerSharp.Export.Pdf.PdfVersion Version, out PowerSharp.Export.Pdf.PdfAPart PdfA, out PowerSharp.Export.Pdf.PdfUaPart PdfUa, out PowerSharp.Export.Pdf.WtpdfConformance Wtpdf) -> void
+PowerSharp.Export.Pdf.PdfCompliance.Equals(PowerSharp.Export.Pdf.PdfCompliance other) -> bool
+PowerSharp.Export.Pdf.PdfCompliance.PdfA.get -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfCompliance.PdfA.init -> void
+PowerSharp.Export.Pdf.PdfCompliance.PdfCompliance() -> void
+PowerSharp.Export.Pdf.PdfCompliance.PdfCompliance(PowerSharp.Export.Pdf.PdfVersion Version, PowerSharp.Export.Pdf.PdfAPart PdfA = PowerSharp.Export.Pdf.PdfAPart.None, PowerSharp.Export.Pdf.PdfUaPart PdfUa = PowerSharp.Export.Pdf.PdfUaPart.None, PowerSharp.Export.Pdf.WtpdfConformance Wtpdf = PowerSharp.Export.Pdf.WtpdfConformance.None) -> void
+PowerSharp.Export.Pdf.PdfCompliance.PdfUa.get -> PowerSharp.Export.Pdf.PdfUaPart
+PowerSharp.Export.Pdf.PdfCompliance.PdfUa.init -> void
+PowerSharp.Export.Pdf.PdfCompliance.Version.get -> PowerSharp.Export.Pdf.PdfVersion
+PowerSharp.Export.Pdf.PdfCompliance.Version.init -> void
+PowerSharp.Export.Pdf.PdfCompliance.Wtpdf.get -> PowerSharp.Export.Pdf.WtpdfConformance
+PowerSharp.Export.Pdf.PdfCompliance.Wtpdf.init -> void
+PowerSharp.Export.Pdf.PdfCompressionOptions
+PowerSharp.Export.Pdf.PdfCompressionOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfCompressionOptions!
+PowerSharp.Export.Pdf.PdfCompressionOptions.ContentStreams.get -> PowerSharp.Export.Pdf.PdfStreamCompression
+PowerSharp.Export.Pdf.PdfCompressionOptions.ContentStreams.init -> void
+PowerSharp.Export.Pdf.PdfCompressionOptions.Equals(PowerSharp.Export.Pdf.PdfCompressionOptions? other) -> bool
+PowerSharp.Export.Pdf.PdfCompressionOptions.Level.get -> System.IO.Compression.CompressionLevel
+PowerSharp.Export.Pdf.PdfCompressionOptions.Level.init -> void
+PowerSharp.Export.Pdf.PdfCompressionOptions.MaxObjectsPerObjectStream.get -> int
+PowerSharp.Export.Pdf.PdfCompressionOptions.MaxObjectsPerObjectStream.init -> void
+PowerSharp.Export.Pdf.PdfCompressionOptions.ObjectStreams.get -> bool
+PowerSharp.Export.Pdf.PdfCompressionOptions.ObjectStreams.init -> void
+PowerSharp.Export.Pdf.PdfCompressionOptions.PdfCompressionOptions() -> void
+PowerSharp.Export.Pdf.PdfEncryptionOptions
+PowerSharp.Export.Pdf.PdfEncryptionOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfEncryptionOptions!
+PowerSharp.Export.Pdf.PdfEncryptionOptions.Algorithm.get -> PowerSharp.Export.Pdf.PdfEncryptionAlgorithm
+PowerSharp.Export.Pdf.PdfEncryptionOptions.Algorithm.init -> void
+PowerSharp.Export.Pdf.PdfEncryptionOptions.EncryptMetadata.get -> bool
+PowerSharp.Export.Pdf.PdfEncryptionOptions.EncryptMetadata.init -> void
+PowerSharp.Export.Pdf.PdfEncryptionOptions.Equals(PowerSharp.Export.Pdf.PdfEncryptionOptions? other) -> bool
+PowerSharp.Export.Pdf.PdfEncryptionOptions.OwnerPassword.get -> PowerSharp.Security.SecretValue?
+PowerSharp.Export.Pdf.PdfEncryptionOptions.OwnerPassword.init -> void
+PowerSharp.Export.Pdf.PdfEncryptionOptions.PdfEncryptionOptions() -> void
+PowerSharp.Export.Pdf.PdfEncryptionOptions.Permissions.get -> PowerSharp.Export.Pdf.PdfPermissions
+PowerSharp.Export.Pdf.PdfEncryptionOptions.Permissions.init -> void
+PowerSharp.Export.Pdf.PdfEncryptionOptions.Random.get -> PowerSharp.Export.Pdf.PdfRandomFill?
+PowerSharp.Export.Pdf.PdfEncryptionOptions.Random.init -> void
+PowerSharp.Export.Pdf.PdfEncryptionOptions.UserPassword.get -> PowerSharp.Security.SecretValue?
+PowerSharp.Export.Pdf.PdfEncryptionOptions.UserPassword.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions
+PowerSharp.Export.Pdf.PdfExportOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfExportOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Accessibility.get -> PowerSharp.Export.Pdf.PdfAccessibilityOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Accessibility.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Attachments.get -> PowerSharp.Export.Pdf.PdfAttachmentOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Attachments.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Compliance.get -> PowerSharp.Export.Pdf.PdfCompliance
+PowerSharp.Export.Pdf.PdfExportOptions.Compliance.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Compression.get -> PowerSharp.Export.Pdf.PdfCompressionOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Compression.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Encryption.get -> PowerSharp.Export.Pdf.PdfEncryptionOptions?
+PowerSharp.Export.Pdf.PdfExportOptions.Encryption.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Equals(PowerSharp.Export.Pdf.PdfExportOptions? other) -> bool
+PowerSharp.Export.Pdf.PdfExportOptions.Extension.get -> PowerSharp.Export.Pdf.IPdfExportExtension?
+PowerSharp.Export.Pdf.PdfExportOptions.Extension.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Fonts.get -> PowerSharp.Export.Pdf.PdfFontOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Fonts.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Images.get -> PowerSharp.Export.Pdf.PdfImageOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Images.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Layout.get -> PowerSharp.Rendering.PageLayoutOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Layout.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Metadata.get -> PowerSharp.Export.Pdf.PdfMetadataOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Metadata.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Navigation.get -> PowerSharp.Export.Pdf.PdfNavigationOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Navigation.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.PagePerBuildStep.get -> bool
+PowerSharp.Export.Pdf.PdfExportOptions.PagePerBuildStep.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Pages.get -> PowerSharp.Rendering.Export.ExportPageSelection!
+PowerSharp.Export.Pdf.PdfExportOptions.Pages.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.PdfExportOptions() -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Rendering.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Runtime.get -> PowerSharp.Rendering.Export.ExportRuntimeOptions!
+PowerSharp.Export.Pdf.PdfExportOptions.Runtime.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.SlideFrame.get -> PowerSharp.Rendering.Export.SlideFrameStyle?
+PowerSharp.Export.Pdf.PdfExportOptions.SlideFrame.init -> void
+PowerSharp.Export.Pdf.PdfExportOptions.Validate() -> void
+PowerSharp.Export.Pdf.PdfFontEmbedding
+PowerSharp.Export.Pdf.PdfFontEmbedding.Full = 1 -> PowerSharp.Export.Pdf.PdfFontEmbedding
+PowerSharp.Export.Pdf.PdfFontEmbedding.Subset = 0 -> PowerSharp.Export.Pdf.PdfFontEmbedding
+PowerSharp.Export.Pdf.PdfFontOptions
+PowerSharp.Export.Pdf.PdfFontOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfFontOptions!
+PowerSharp.Export.Pdf.PdfFontOptions.AdditionalCommonFamilies.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Export.Pdf.PdfFontOptions.AdditionalCommonFamilies.init -> void
+PowerSharp.Export.Pdf.PdfFontOptions.ColorGlyphs.get -> bool
+PowerSharp.Export.Pdf.PdfFontOptions.ColorGlyphs.init -> void
+PowerSharp.Export.Pdf.PdfFontOptions.EmbedCommonFontsForAscii.get -> bool
+PowerSharp.Export.Pdf.PdfFontOptions.EmbedCommonFontsForAscii.init -> void
+PowerSharp.Export.Pdf.PdfFontOptions.Embedding.get -> PowerSharp.Export.Pdf.PdfFontEmbedding
+PowerSharp.Export.Pdf.PdfFontOptions.Embedding.init -> void
+PowerSharp.Export.Pdf.PdfFontOptions.Equals(PowerSharp.Export.Pdf.PdfFontOptions? other) -> bool
+PowerSharp.Export.Pdf.PdfFontOptions.PdfFontOptions() -> void
+PowerSharp.Export.Pdf.PdfFontOptions.Restricted.get -> PowerSharp.Export.Pdf.RestrictedFontHandling
+PowerSharp.Export.Pdf.PdfFontOptions.Restricted.init -> void
+PowerSharp.Export.Pdf.PdfFontOptions.SyntheticStyles.get -> PowerSharp.Export.Pdf.SyntheticStyleRendering
+PowerSharp.Export.Pdf.PdfFontOptions.SyntheticStyles.init -> void
+PowerSharp.Export.Pdf.PdfImageCompression
+PowerSharp.Export.Pdf.PdfImageCompression.Auto = 0 -> PowerSharp.Export.Pdf.PdfImageCompression
+PowerSharp.Export.Pdf.PdfImageCompression.Jpeg = 2 -> PowerSharp.Export.Pdf.PdfImageCompression
+PowerSharp.Export.Pdf.PdfImageCompression.Lossless = 1 -> PowerSharp.Export.Pdf.PdfImageCompression
+PowerSharp.Export.Pdf.PdfImageCompression.Smallest = 3 -> PowerSharp.Export.Pdf.PdfImageCompression
+PowerSharp.Export.Pdf.PdfImageOptions
+PowerSharp.Export.Pdf.PdfImageOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfImageOptions!
+PowerSharp.Export.Pdf.PdfImageOptions.Compression.get -> PowerSharp.Export.Pdf.PdfImageCompression
+PowerSharp.Export.Pdf.PdfImageOptions.Compression.init -> void
+PowerSharp.Export.Pdf.PdfImageOptions.Equals(PowerSharp.Export.Pdf.PdfImageOptions? other) -> bool
+PowerSharp.Export.Pdf.PdfImageOptions.InvisibleTextOverIslands.get -> bool
+PowerSharp.Export.Pdf.PdfImageOptions.InvisibleTextOverIslands.init -> void
+PowerSharp.Export.Pdf.PdfImageOptions.JpegQuality.get -> int
+PowerSharp.Export.Pdf.PdfImageOptions.JpegQuality.init -> void
+PowerSharp.Export.Pdf.PdfImageOptions.MetafileRasterDpi.get -> float
+PowerSharp.Export.Pdf.PdfImageOptions.MetafileRasterDpi.init -> void
+PowerSharp.Export.Pdf.PdfImageOptions.MetafilesAsPng.get -> bool
+PowerSharp.Export.Pdf.PdfImageOptions.MetafilesAsPng.init -> void
+PowerSharp.Export.Pdf.PdfImageOptions.PassThroughJpeg.get -> bool
+PowerSharp.Export.Pdf.PdfImageOptions.PassThroughJpeg.init -> void
+PowerSharp.Export.Pdf.PdfImageOptions.PdfImageOptions() -> void
+PowerSharp.Export.Pdf.PdfImageOptions.RasterIslandDpi.get -> float
+PowerSharp.Export.Pdf.PdfImageOptions.RasterIslandDpi.init -> void
+PowerSharp.Export.Pdf.PdfImageOptions.SufficientResolution.get -> float?
+PowerSharp.Export.Pdf.PdfImageOptions.SufficientResolution.init -> void
+PowerSharp.Export.Pdf.PdfImageOptions.TransparentColor.get -> PowerSharp.Export.Pdf.ColorKeyMask?
+PowerSharp.Export.Pdf.PdfImageOptions.TransparentColor.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions
+PowerSharp.Export.Pdf.PdfMetadataOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfMetadataOptions!
+PowerSharp.Export.Pdf.PdfMetadataOptions.Author.get -> string?
+PowerSharp.Export.Pdf.PdfMetadataOptions.Author.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.Created.get -> System.DateTimeOffset?
+PowerSharp.Export.Pdf.PdfMetadataOptions.Created.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.Creator.get -> string?
+PowerSharp.Export.Pdf.PdfMetadataOptions.Creator.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.DocumentId.get -> System.Guid?
+PowerSharp.Export.Pdf.PdfMetadataOptions.DocumentId.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.Equals(PowerSharp.Export.Pdf.PdfMetadataOptions? other) -> bool
+PowerSharp.Export.Pdf.PdfMetadataOptions.IncludeCustomProperties.get -> bool
+PowerSharp.Export.Pdf.PdfMetadataOptions.IncludeCustomProperties.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.Keywords.get -> string?
+PowerSharp.Export.Pdf.PdfMetadataOptions.Keywords.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.Language.get -> string?
+PowerSharp.Export.Pdf.PdfMetadataOptions.Language.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.Modified.get -> System.DateTimeOffset?
+PowerSharp.Export.Pdf.PdfMetadataOptions.Modified.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.PdfMetadataOptions() -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.Producer.get -> string?
+PowerSharp.Export.Pdf.PdfMetadataOptions.Producer.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.Subject.get -> string?
+PowerSharp.Export.Pdf.PdfMetadataOptions.Subject.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.Title.get -> string?
+PowerSharp.Export.Pdf.PdfMetadataOptions.Title.init -> void
+PowerSharp.Export.Pdf.PdfMetadataOptions.WriteXmp.get -> bool
+PowerSharp.Export.Pdf.PdfMetadataOptions.WriteXmp.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions
+PowerSharp.Export.Pdf.PdfNavigationOptions.<Clone>$() -> PowerSharp.Export.Pdf.PdfNavigationOptions!
+PowerSharp.Export.Pdf.PdfNavigationOptions.CommentsAsAnnotations.get -> bool
+PowerSharp.Export.Pdf.PdfNavigationOptions.CommentsAsAnnotations.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.DisplayDocTitle.get -> bool
+PowerSharp.Export.Pdf.PdfNavigationOptions.DisplayDocTitle.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.Equals(PowerSharp.Export.Pdf.PdfNavigationOptions? other) -> bool
+PowerSharp.Export.Pdf.PdfNavigationOptions.Links.get -> bool
+PowerSharp.Export.Pdf.PdfNavigationOptions.Links.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.NamedDestinations.get -> bool
+PowerSharp.Export.Pdf.PdfNavigationOptions.NamedDestinations.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.OutlineFallbackTitle.get -> string!
+PowerSharp.Export.Pdf.PdfNavigationOptions.OutlineFallbackTitle.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.OutlineOpen.get -> bool
+PowerSharp.Export.Pdf.PdfNavigationOptions.OutlineOpen.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.Outlines.get -> PowerSharp.Export.Pdf.PdfOutlineMode
+PowerSharp.Export.Pdf.PdfNavigationOptions.Outlines.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.PageLabels.get -> bool
+PowerSharp.Export.Pdf.PdfNavigationOptions.PageLabels.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.PageMode.get -> PowerSharp.Export.Pdf.PdfPageMode
+PowerSharp.Export.Pdf.PdfNavigationOptions.PageMode.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.PageTransitions.get -> bool
+PowerSharp.Export.Pdf.PdfNavigationOptions.PageTransitions.init -> void
+PowerSharp.Export.Pdf.PdfNavigationOptions.PdfNavigationOptions() -> void
+PowerSharp.Export.Pdf.PdfOutlineMode
+PowerSharp.Export.Pdf.PdfOutlineMode.None = 0 -> PowerSharp.Export.Pdf.PdfOutlineMode
+PowerSharp.Export.Pdf.PdfOutlineMode.SectionsAndSlides = 2 -> PowerSharp.Export.Pdf.PdfOutlineMode
+PowerSharp.Export.Pdf.PdfOutlineMode.Slides = 1 -> PowerSharp.Export.Pdf.PdfOutlineMode
+PowerSharp.Export.Pdf.PdfPageMode
+PowerSharp.Export.Pdf.PdfPageMode.Auto = 0 -> PowerSharp.Export.Pdf.PdfPageMode
+PowerSharp.Export.Pdf.PdfPageMode.FullScreen = 3 -> PowerSharp.Export.Pdf.PdfPageMode
+PowerSharp.Export.Pdf.PdfPageMode.UseNone = 1 -> PowerSharp.Export.Pdf.PdfPageMode
+PowerSharp.Export.Pdf.PdfPageMode.UseOutlines = 2 -> PowerSharp.Export.Pdf.PdfPageMode
+PowerSharp.Export.Pdf.PdfStreamCompression
+PowerSharp.Export.Pdf.PdfStreamCompression.Flate = 1 -> PowerSharp.Export.Pdf.PdfStreamCompression
+PowerSharp.Export.Pdf.PdfStreamCompression.None = 0 -> PowerSharp.Export.Pdf.PdfStreamCompression
+PowerSharp.Export.Pdf.PdfUaPart
+PowerSharp.Export.Pdf.PdfUaPart.None = 0 -> PowerSharp.Export.Pdf.PdfUaPart
+PowerSharp.Export.Pdf.PdfUaPart.Ua1 = 1 -> PowerSharp.Export.Pdf.PdfUaPart
+PowerSharp.Export.Pdf.PdfUaPart.Ua2 = 2 -> PowerSharp.Export.Pdf.PdfUaPart
+PowerSharp.Export.Pdf.PdfVersion
+PowerSharp.Export.Pdf.PdfVersion.Pdf14 = 0 -> PowerSharp.Export.Pdf.PdfVersion
+PowerSharp.Export.Pdf.PdfVersion.Pdf15 = 1 -> PowerSharp.Export.Pdf.PdfVersion
+PowerSharp.Export.Pdf.PdfVersion.Pdf16 = 2 -> PowerSharp.Export.Pdf.PdfVersion
+PowerSharp.Export.Pdf.PdfVersion.Pdf17 = 3 -> PowerSharp.Export.Pdf.PdfVersion
+PowerSharp.Export.Pdf.PdfVersion.Pdf20 = 4 -> PowerSharp.Export.Pdf.PdfVersion
+PowerSharp.Export.Pdf.RestrictedFontHandling
+PowerSharp.Export.Pdf.RestrictedFontHandling.Error = 2 -> PowerSharp.Export.Pdf.RestrictedFontHandling
+PowerSharp.Export.Pdf.RestrictedFontHandling.Outline = 0 -> PowerSharp.Export.Pdf.RestrictedFontHandling
+PowerSharp.Export.Pdf.RestrictedFontHandling.Raster = 1 -> PowerSharp.Export.Pdf.RestrictedFontHandling
+PowerSharp.Export.Pdf.SyntheticStyleRendering
+PowerSharp.Export.Pdf.SyntheticStyleRendering.Outlines = 1 -> PowerSharp.Export.Pdf.SyntheticStyleRendering
+PowerSharp.Export.Pdf.SyntheticStyleRendering.Raster = 2 -> PowerSharp.Export.Pdf.SyntheticStyleRendering
+PowerSharp.Export.Pdf.SyntheticStyleRendering.TextOperators = 0 -> PowerSharp.Export.Pdf.SyntheticStyleRendering
+PowerSharp.Export.Pdf.WtpdfConformance
+PowerSharp.Export.Pdf.WtpdfConformance.Accessibility = 1 -> PowerSharp.Export.Pdf.WtpdfConformance
+PowerSharp.Export.Pdf.WtpdfConformance.AccessibilityAndReuse = 3 -> PowerSharp.Export.Pdf.WtpdfConformance
+PowerSharp.Export.Pdf.WtpdfConformance.None = 0 -> PowerSharp.Export.Pdf.WtpdfConformance
+PowerSharp.Export.Pdf.WtpdfConformance.Reuse = 2 -> PowerSharp.Export.Pdf.WtpdfConformance
+static PowerSharp.Export.Pdf.ColorKeyMask.operator !=(PowerSharp.Export.Pdf.ColorKeyMask? left, PowerSharp.Export.Pdf.ColorKeyMask? right) -> bool
+static PowerSharp.Export.Pdf.ColorKeyMask.operator ==(PowerSharp.Export.Pdf.ColorKeyMask? left, PowerSharp.Export.Pdf.ColorKeyMask? right) -> bool
+static PowerSharp.Export.Pdf.PdfAccessibilityOptions.operator !=(PowerSharp.Export.Pdf.PdfAccessibilityOptions? left, PowerSharp.Export.Pdf.PdfAccessibilityOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfAccessibilityOptions.operator ==(PowerSharp.Export.Pdf.PdfAccessibilityOptions? left, PowerSharp.Export.Pdf.PdfAccessibilityOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfAttachmentOptions.operator !=(PowerSharp.Export.Pdf.PdfAttachmentOptions? left, PowerSharp.Export.Pdf.PdfAttachmentOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfAttachmentOptions.operator ==(PowerSharp.Export.Pdf.PdfAttachmentOptions? left, PowerSharp.Export.Pdf.PdfAttachmentOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfCompliance.operator !=(PowerSharp.Export.Pdf.PdfCompliance left, PowerSharp.Export.Pdf.PdfCompliance right) -> bool
+static PowerSharp.Export.Pdf.PdfCompliance.operator ==(PowerSharp.Export.Pdf.PdfCompliance left, PowerSharp.Export.Pdf.PdfCompliance right) -> bool
+static PowerSharp.Export.Pdf.PdfCompliance.Parse(string! token) -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.Pdf14.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.Pdf15.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.Pdf16.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.Pdf17.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.Pdf20.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA1a.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA1b.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA2a.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA2b.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA2u.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA3a.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA3b.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA3u.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA4.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA4e.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfA4f.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfUa1.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompliance.PdfUa2.get -> PowerSharp.Export.Pdf.PdfCompliance
+static PowerSharp.Export.Pdf.PdfCompressionOptions.operator !=(PowerSharp.Export.Pdf.PdfCompressionOptions? left, PowerSharp.Export.Pdf.PdfCompressionOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfCompressionOptions.operator ==(PowerSharp.Export.Pdf.PdfCompressionOptions? left, PowerSharp.Export.Pdf.PdfCompressionOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfEncryptionOptions.operator !=(PowerSharp.Export.Pdf.PdfEncryptionOptions? left, PowerSharp.Export.Pdf.PdfEncryptionOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfEncryptionOptions.operator ==(PowerSharp.Export.Pdf.PdfEncryptionOptions? left, PowerSharp.Export.Pdf.PdfEncryptionOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfExportOptions.operator !=(PowerSharp.Export.Pdf.PdfExportOptions? left, PowerSharp.Export.Pdf.PdfExportOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfExportOptions.operator ==(PowerSharp.Export.Pdf.PdfExportOptions? left, PowerSharp.Export.Pdf.PdfExportOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfFontOptions.operator !=(PowerSharp.Export.Pdf.PdfFontOptions? left, PowerSharp.Export.Pdf.PdfFontOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfFontOptions.operator ==(PowerSharp.Export.Pdf.PdfFontOptions? left, PowerSharp.Export.Pdf.PdfFontOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfImageOptions.operator !=(PowerSharp.Export.Pdf.PdfImageOptions? left, PowerSharp.Export.Pdf.PdfImageOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfImageOptions.operator ==(PowerSharp.Export.Pdf.PdfImageOptions? left, PowerSharp.Export.Pdf.PdfImageOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfMetadataOptions.operator !=(PowerSharp.Export.Pdf.PdfMetadataOptions? left, PowerSharp.Export.Pdf.PdfMetadataOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfMetadataOptions.operator ==(PowerSharp.Export.Pdf.PdfMetadataOptions? left, PowerSharp.Export.Pdf.PdfMetadataOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfNavigationOptions.operator !=(PowerSharp.Export.Pdf.PdfNavigationOptions? left, PowerSharp.Export.Pdf.PdfNavigationOptions? right) -> bool
+static PowerSharp.Export.Pdf.PdfNavigationOptions.operator ==(PowerSharp.Export.Pdf.PdfNavigationOptions? left, PowerSharp.Export.Pdf.PdfNavigationOptions? right) -> bool
+override PowerSharp.Export.Pdf.PdfProfile.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfProfile.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfProfile.ToString() -> string!
+override PowerSharp.Export.Pdf.PdfProfileRule.Equals(object? obj) -> bool
+override PowerSharp.Export.Pdf.PdfProfileRule.GetHashCode() -> int
+override PowerSharp.Export.Pdf.PdfProfileRule.ToString() -> string!
+PowerSharp.Export.Pdf.PdfProfile
+PowerSharp.Export.Pdf.PdfProfile.<Clone>$() -> PowerSharp.Export.Pdf.PdfProfile!
+PowerSharp.Export.Pdf.PdfProfile.Compliance.get -> PowerSharp.Export.Pdf.PdfCompliance
+PowerSharp.Export.Pdf.PdfProfile.Compliance.init -> void
+PowerSharp.Export.Pdf.PdfProfile.DisabledFeatures.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Export.Pdf.PdfProfileRule!>!
+PowerSharp.Export.Pdf.PdfProfile.DisabledFeatures.init -> void
+PowerSharp.Export.Pdf.PdfProfile.Equals(PowerSharp.Export.Pdf.PdfProfile? other) -> bool
+PowerSharp.Export.Pdf.PdfProfile.ForcedSettings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Export.Pdf.PdfProfileRule!>!
+PowerSharp.Export.Pdf.PdfProfile.ForcedSettings.init -> void
+PowerSharp.Export.Pdf.PdfProfile.PdfA.get -> PowerSharp.Export.Pdf.PdfAPart
+PowerSharp.Export.Pdf.PdfProfile.PdfProfile() -> void
+PowerSharp.Export.Pdf.PdfProfile.PdfUa.get -> PowerSharp.Export.Pdf.PdfUaPart
+PowerSharp.Export.Pdf.PdfProfile.Version.get -> PowerSharp.Export.Pdf.PdfVersion
+PowerSharp.Export.Pdf.PdfProfile.Wtpdf.get -> PowerSharp.Export.Pdf.WtpdfConformance
+PowerSharp.Export.Pdf.PdfProfileRule
+PowerSharp.Export.Pdf.PdfProfileRule.<Clone>$() -> PowerSharp.Export.Pdf.PdfProfileRule!
+PowerSharp.Export.Pdf.PdfProfileRule.ChangesOption.get -> bool
+PowerSharp.Export.Pdf.PdfProfileRule.ChangesOption.init -> void
+PowerSharp.Export.Pdf.PdfProfileRule.Deconstruct(out string! Setting, out string! Value, out string! Reason, out bool ChangesOption) -> void
+PowerSharp.Export.Pdf.PdfProfileRule.Equals(PowerSharp.Export.Pdf.PdfProfileRule? other) -> bool
+PowerSharp.Export.Pdf.PdfProfileRule.PdfProfileRule(string! Setting, string! Value, string! Reason, bool ChangesOption) -> void
+PowerSharp.Export.Pdf.PdfProfileRule.Reason.get -> string!
+PowerSharp.Export.Pdf.PdfProfileRule.Reason.init -> void
+PowerSharp.Export.Pdf.PdfProfileRule.Setting.get -> string!
+PowerSharp.Export.Pdf.PdfProfileRule.Setting.init -> void
+PowerSharp.Export.Pdf.PdfProfileRule.Value.get -> string!
+PowerSharp.Export.Pdf.PdfProfileRule.Value.init -> void
+static PowerSharp.Export.Pdf.PdfProfile.operator !=(PowerSharp.Export.Pdf.PdfProfile? left, PowerSharp.Export.Pdf.PdfProfile? right) -> bool
+static PowerSharp.Export.Pdf.PdfProfile.operator ==(PowerSharp.Export.Pdf.PdfProfile? left, PowerSharp.Export.Pdf.PdfProfile? right) -> bool
+static PowerSharp.Export.Pdf.PdfProfileRule.operator !=(PowerSharp.Export.Pdf.PdfProfileRule? left, PowerSharp.Export.Pdf.PdfProfileRule? right) -> bool
+static PowerSharp.Export.Pdf.PdfProfileRule.operator ==(PowerSharp.Export.Pdf.PdfProfileRule? left, PowerSharp.Export.Pdf.PdfProfileRule? right) -> bool

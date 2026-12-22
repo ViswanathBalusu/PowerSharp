@@ -151,6 +151,34 @@ internal sealed class PartNameAllocator
         return AllocateNumbered(family, _states[family.Index], suffix);
     }
 
+    /// <summary>Gives the new parts of one object the smallest number that is free in the families of all of them (SR-SMA-004), and records the names as taken.</summary>
+    /// <param name="kinds">The kinds of the parts, whose names are numbered and have no extension of their own.</param>
+    /// <returns>The names in the order of <paramref name="kinds"/>.</returns>
+    public ImmutableArray<PartName> AllocateTogether(ReadOnlySpan<PartKind> kinds)
+    {
+        var names = new PartName[kinds.Length];
+        for (int number = 1; ; number++)
+        {
+            bool isFree = true;
+            for (int i = 0; i < kinds.Length && isFree; i++)
+            {
+                Family family = s_familyOfKind[(int)kinds[i]]!;
+                names[i] = PartName.Parse(family.Prefix + number.ToString(CultureInfo.InvariantCulture) + family.Suffix);
+                isFree = !_states[family.Index].Used.Contains(number) && !_names.Contains(names[i]);
+            }
+
+            if (isFree)
+            {
+                foreach (PartName name in names)
+                {
+                    _ = Reserve(name);
+                }
+
+                return ImmutableCollectionsMarshal.AsImmutableArray(names);
+            }
+        }
+    }
+
     /// <summary>
     /// Gives a new modern comment part the smallest free zero-based index of the family and records the name as taken
     /// (<c>/ppt/comments/modernComment_{sldId}_{n:X8}.xml</c>).

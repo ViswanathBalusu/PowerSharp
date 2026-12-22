@@ -170,8 +170,9 @@ internal sealed class SpanCompositor
             return;
         }
 
-        int first = Math.Max(cells.Top, 0);
-        int last = Math.Min(cells.Bottom, target.Height);
+        LayerRect window = target.Window;
+        int first = Math.Max(cells.Top, window.Top);
+        int last = Math.Min(cells.Bottom, window.Bottom);
         Span<byte> bytes = target.Bytes;
         int sinceCheck = 0;
         for (int y = first; y < last; y++)
@@ -247,10 +248,11 @@ internal sealed class SpanCompositor
             return;
         }
 
-        // The run, cut to the surface; 64-bit arithmetic so that a damaged span cannot overflow.
-        long left = Math.Max((long)x, 0L);
-        long right = Math.Min((long)x + length, (long)target.Width);
-        if (y < 0 || y >= target.Height || right <= left)
+        // The run, cut to the pixels of the surface; 64-bit arithmetic so that a damaged span cannot overflow.
+        LayerRect window = target.Window;
+        long left = Math.Max((long)x, (long)window.Left);
+        long right = Math.Min((long)x + length, (long)window.Right);
+        if (y < window.Top || y >= window.Bottom || right <= left)
         {
             SkippedRuns++;
             return;
@@ -258,7 +260,7 @@ internal sealed class SpanCompositor
 
         int start = (int)left;
         int count = (int)(right - left);
-        Span<byte> pixels = bytes.Slice((y * target.StrideBytes) + (start * Surface.BytesPerPixel), count * Surface.BytesPerPixel);
+        Span<byte> pixels = bytes.Slice(((y - window.Top) * target.StrideBytes) + ((start - window.Left) * Surface.BytesPerPixel), count * Surface.BytesPerPixel);
         if (source.Shader is { } shader)
         {
             CompositeShaded(pixels, start, y, coverage, shader);

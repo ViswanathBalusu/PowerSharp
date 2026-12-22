@@ -13,8 +13,8 @@ public sealed class TargetRegistryTests
     private static readonly string[] s_expectedTargets =
     [
         "agent-request", "animation-formula", "binding-template", "cfb", "cff", "cff-charstrings", "crypt-session", "cryptoapi-signature", "css-declarations", "custom-geometry", "data-spaces", "detector", "detector-cfb", "detector-zip", "element-ref", "embedded-programs", "encryption-info", "eot", "flat-opc", "guide-formula", "image-import", "label-info", "markdown", "markdown-blocks", "markdown-inlines",
-        "markdown-link-references", "markdown-subset", "mce", "motion-path", "mtx", "mtx-blocks", "number-format", "ole-native", "opc-content-types", "opc-core-properties", "opc-part-names",
-        "opc-relationships", "pdf-objects", "pptx-reader", "psdl", "safe-xml", "sfnt", "shape-import", "shape-tree", "shaping", "shaping-layout", "signature-xml", "spreadsheet-formula", "svg-path", "text-body", "theme-load", "web-template", "woff", "woff2",
+        "markdown-link-references", "markdown-subset", "mce", "media-probe", "motion-path", "mtx", "mtx-blocks", "number-format", "ole-compobj", "ole-embedded", "ole-native", "opc-content-types", "opc-core-properties", "opc-part-names",
+        "opc-relationships", "pdf-objects", "pptx-reader", "psdl", "safe-xml", "sfnt", "shape-import", "shape-tree", "shaping", "shaping-layout", "signature-xml", "spreadsheet-formula", "subrip", "svg-path", "text-body", "theme-load", "web-template", "webvtt", "woff", "woff2",
         "woff2-tables", "xliff", "zip-differential", "zip-entries", "zip-prescan", "zip-recovery",
     ];
 

@@ -76,6 +76,15 @@ public sealed class SignatureAlgorithmSelectorTests
     }
 
     [TestMethod]
+    public void Auto_NeverChoosesPss()
+    {
+        foreach (int hash in new[] { 256, 384, 512 })
+        {
+            Assert.AreEqual(SignatureKeyKind.RsaPkcs1, SignatureAlgorithmSelector.Select(RsaCertificate, SignatureAlgorithmChoice.Auto, Hash(hash)).Kind);
+        }
+    }
+
+    [TestMethod]
     public void Sha1_IsRefusedForEveryKey()
     {
         foreach (X509Certificate2 certificate in new[] { RsaCertificate, EcCertificate(ECCurve.NamedCurves.nistP256) })

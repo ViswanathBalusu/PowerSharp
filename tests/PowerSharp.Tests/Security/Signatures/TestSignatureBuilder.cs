@@ -98,6 +98,9 @@ internal sealed class TestSignatureBuilder
     /// <summary>Gets a value indicating whether <c>SigningCertificateV2</c> is written instead of <c>SigningCertificate</c>.</summary>
     public bool SigningCertificateV2 { get; set; } = true;
 
+    /// <summary>Gets the certificate of a <c>SigningCertificate</c> written beside <c>SigningCertificateV2</c>, or <see langword="null"/> for none.</summary>
+    public X509Certificate2? SecondSigningCertificate { get; set; }
+
     /// <summary>Gets a value indicating whether a <c>SignatureTimeStamp</c> is written.</summary>
     public bool Timestamp { get; set; }
 
@@ -199,6 +202,8 @@ internal sealed class TestSignatureBuilder
             string certificateElement = SigningCertificateV2 ? "SigningCertificateV2" : "SigningCertificate";
             signedProperties = "<xd:SignedProperties xmlns=\"" + Dsig + "\" xmlns:xd=\"" + Xades + "\" Id=\"idSignedProperties\"><xd:SignedSignatureProperties>"
                 + (SigningTime is null ? string.Empty : "<xd:SigningTime>" + SigningTime + "</xd:SigningTime>")
+                + (SecondSigningCertificate is null ? string.Empty : "<xd:SigningCertificate><xd:Cert><xd:CertDigest><DigestMethod Algorithm=\"" + CertificateDigest + "\"></DigestMethod><DigestValue>"
+                    + Convert.ToBase64String(Hash(CertificateDigest, SecondSigningCertificate.RawData)) + "</DigestValue></xd:CertDigest></xd:Cert></xd:SigningCertificate>")
                 + "<xd:" + certificateElement + "><xd:Cert><xd:CertDigest><DigestMethod Algorithm=\"" + CertificateDigest + "\"></DigestMethod><DigestValue>"
                 + Convert.ToBase64String(Hash(CertificateDigest, digested.RawData)) + "</DigestValue></xd:CertDigest></xd:Cert></xd:" + certificateElement + ">"
                 + "</xd:SignedSignatureProperties></xd:SignedProperties>";

@@ -169,6 +169,76 @@ internal static class ImageHandles
         }
     }
 
+    /// <summary>Gives a fill the images of another presentation.</summary>
+    /// <param name="fill">The fill.</param>
+    /// <param name="map">Gives the image for each image, or <see langword="null"/> when it has none.</param>
+    /// <returns>The fill, <paramref name="fill"/> itself when no image changes, or <see langword="null"/> when an image has no counterpart.</returns>
+    internal static Fill? Map(Fill fill, Func<ImageReference, ImageReference?> map)
+    {
+        if (fill is not PictureFill)
+        {
+            return fill;
+        }
+
+        var handles = new HashSet<ImageReference>();
+        VisitBlips(fill, blip => AddTo(handles, blip));
+        foreach (ImageReference handle in handles)
+        {
+            if (map(handle) is not { } image)
+            {
+                return null;
+            }
+
+            fill = Replace(fill, handle, image);
+        }
+
+        return fill;
+    }
+
+    /// <summary>Gives effects the images of another presentation.</summary>
+    /// <param name="effects">The effects.</param>
+    /// <param name="map">Gives the image for each image, or <see langword="null"/> when it has none.</param>
+    /// <returns>The effects, <paramref name="effects"/> itself when no image changes, or <see langword="null"/> when an image has no counterpart.</returns>
+    internal static EffectProperties? Map(EffectProperties effects, Func<ImageReference, ImageReference?> map)
+    {
+        if (effects is EffectList { FillOverlay: null })
+        {
+            return effects;
+        }
+
+        var handles = new HashSet<ImageReference>();
+        VisitBlips(effects, blip => AddTo(handles, blip), relationship =>
+        {
+            if (relationship.Image is { IsDefault: false } image)
+            {
+                handles.Add(image);
+            }
+        });
+        EffectProperties? result = effects;
+        foreach (ImageReference handle in handles)
+        {
+            if (map(handle) is not { } image)
+            {
+                return null;
+            }
+
+            result = Replace(result, handle, image);
+        }
+
+        return result;
+    }
+
+    private static void AddTo(HashSet<ImageReference> handles, Blip blip)
+    {
+        foreach (ImageReference? handle in new[] { blip.Image, blip.SvgImage, blip.ImageLayer?.Original })
+        {
+            if (handle is { IsDefault: false } image)
+            {
+                handles.Add(image);
+            }
+        }
+    }
+
     /// <summary>Replaces an image in a fill.</summary>
     /// <param name="fill">The fill.</param>
     /// <param name="old">A handle of the image to replace.</param>

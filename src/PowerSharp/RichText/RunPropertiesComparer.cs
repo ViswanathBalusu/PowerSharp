@@ -13,7 +13,7 @@ namespace PowerSharp.RichText;
 
 /// <summary>
 /// Structural equality of declared run properties (spec 11 section 6.7, FR-TXT-271 and FR-TXT-273): scalar members by value, fonts and colours
-/// by their structural equality, hyperlinks by target and action, preserved content (fill, line, effects and extensions) by canonical XML.
+/// by their structural equality, the fill, outline, effects and underline formatting too, hyperlinks by target and action, preserved content (extensions) by canonical XML.
 /// Members named in <see cref="Ignored"/> do not count; by default these are the proofing and smart-tag marks.
 /// </summary>
 internal sealed class RunPropertiesComparer : IEqualityComparer<RunProperties?>
@@ -57,6 +57,11 @@ internal sealed class RunPropertiesComparer : IEqualityComparer<RunProperties?>
         (nameof(RunProperties.ClickHyperlink), static (a, b) => HyperlinkComparer.Instance.Equals(a.ClickHyperlink, b.ClickHyperlink)),
         (nameof(RunProperties.HoverHyperlink), static (a, b) => HyperlinkComparer.Instance.Equals(a.HoverHyperlink, b.HoverHyperlink)),
         (nameof(RunProperties.RightToLeft), static (a, b) => a.RightToLeft == b.RightToLeft),
+        (nameof(RunProperties.Fill), static (a, b) => Equals(a.Fill, b.Fill)),
+        (nameof(RunProperties.Outline), static (a, b) => Equals(a.Outline, b.Outline)),
+        (nameof(RunProperties.Effects), static (a, b) => Equals(a.Effects, b.Effects)),
+        (nameof(RunProperties.UnderlineLine), static (a, b) => Equals(a.UnderlineLine, b.UnderlineLine)),
+        (nameof(RunProperties.UnderlineFill), static (a, b) => Equals(a.UnderlineFill, b.UnderlineFill)),
     ];
 
     private RunPropertiesComparer(IReadOnlySet<string> ignored)

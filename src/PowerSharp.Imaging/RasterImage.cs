@@ -68,13 +68,9 @@ public sealed partial class RasterImage : IDisposable
     public double DpiY { get; private set; } = DefaultDpi;
 
     /// <summary>
-    /// Gets the bytes of the ICC profile that describes the colours of the pixels, or an empty value for sRGB.
+    /// Gets the ICC profile that describes the colours of the pixels, or <see langword="null"/> for sRGB.
     /// </summary>
-    /// <remarks>
-    /// The members of spec 14 section 3.5 type this as <c>IccProfile?</c>; the type arrives with S14.14, and the property is retyped
-    /// then. Until then it carries the raw bytes, which are never interpreted here.
-    /// </remarks>
-    public ReadOnlyMemory<byte> Profile { get; private set; }
+    public IccProfile? Profile { get; private set; }
 
     /// <summary>Gets what the source file states besides the pixels; <see cref="ImageMetadata.Empty"/> when it states nothing.</summary>
     public ImageMetadata Metadata { get; private set; } = ImageMetadata.Empty;
@@ -175,8 +171,8 @@ public sealed partial class RasterImage : IDisposable
         DpiY = ySpecified ? dpiY : (xSpecified ? dpiX : DefaultDpi);
     }
 
-    /// <summary>Sets the colour profile bytes; an empty value means sRGB.</summary>
-    internal void SetProfile(ReadOnlyMemory<byte> profile)
+    /// <summary>Sets the colour profile; <see langword="null"/> means sRGB.</summary>
+    internal void SetProfile(IccProfile? profile)
     {
         Profile = profile;
     }

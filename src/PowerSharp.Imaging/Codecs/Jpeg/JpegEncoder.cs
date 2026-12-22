@@ -98,7 +98,7 @@ internal sealed class JpegEncoder : IImageEncoder
         WriteJfif(writer, image, jpeg);
         if (jpeg.EmbedProfile)
         {
-            WriteProfile(writer, image.Profile.Span, gray, reporter);
+            WriteProfile(writer, image.Profile is { } profile ? profile.Data.Span : default, gray, reporter);
         }
 
         WriteQuantization(writer, quantization);

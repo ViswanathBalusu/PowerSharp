@@ -230,13 +230,13 @@ internal sealed class ImageUsageTracker
 
     /// <summary>
     /// Tells whether the writer of a node follows a retargeted use of preserved content: it asks <see cref="ImageCollection.GetPreservedImage"/> for the image that a relationship of the
-    /// node leads to. Picture frames, shapes and connectors do, through the writers of the blip of their fill. Any other node writes its preserved content as it was read.
+    /// node leads to. Picture frames, shapes, connectors and run properties do, through the writers of the blip of their fill. Any other node writes its preserved content as it was read.
     /// </summary>
     /// <param name="owner">The node that keeps the preserved content.</param>
     /// <returns><see langword="true"/> when <c>ReplaceEverywhere</c> may retarget the use.</returns>
     internal static bool CanRetarget(ModelNode owner)
     {
-        return owner is PictureFrame or AutoShape or Connector;
+        return owner is PictureFrame or AutoShape or Connector or RunProperties;
     }
 
     /// <summary>Gets the fill of a shape's formatting, without creating the formatting object.</summary>
@@ -356,7 +356,7 @@ internal sealed class ImageUsageTracker
                 ImageHandles.Collect(background.Effects, page, ImageUsageKind.Background, uses);
             }
 
-            CollectBullets(page);
+            CollectText(page);
             AddPreserved(page);
             AddPreserved(page.BackgroundOrNull);
             AddPreserved(page.Shapes);
@@ -369,7 +369,7 @@ internal sealed class ImageUsageTracker
 
                 ImageHandles.Collect(GetFormatFill(shape), shape, ImageUsageKind.ShapeFill, uses);
                 ImageHandles.Collect(GetFormatEffects(shape), shape, ImageUsageKind.ShapeFill, uses);
-                CollectBullets(shape);
+                CollectText(shape);
                 if (shape is IPreviewImageOwner preview)
                 {
                     ImageHandles.Collect(preview.PreviewImage, shape, ImageUsageKind.Picture, uses);
@@ -395,7 +395,7 @@ internal sealed class ImageUsageTracker
                         foreach (TableCell cell in row.Cells)
                         {
                             ImageHandles.Collect(cell.FormatOrNull?.Fill, cell, ImageUsageKind.ShapeFill, uses);
-                            CollectBullets(cell);
+                            CollectText(cell);
                             AddPreserved(cell);
                         }
                     }
@@ -416,7 +416,7 @@ internal sealed class ImageUsageTracker
             }
         }
 
-        CollectBullets(_presentation.DefaultTextStyle);
+        CollectText(_presentation.DefaultTextStyle);
 
         // Nodes the walk did not reach, in the order they were recorded; they count while they belong to the presentation.
         foreach (ModelNode owner in preserved.Owners)
@@ -437,13 +437,19 @@ internal sealed class ImageUsageTracker
             }
         }
 
-        // The picture bullets of the text that a node holds: one use for each bullet, and the preserved uses inside a bullet's blip right after it.
-        void CollectBullets(ModelNode host)
+        // The images of the text that a node holds: one use for each picture bullet, with the preserved uses inside its blip right after it, and then those of the runs.
+        void CollectText(ModelNode host)
         {
             foreach ((ParagraphProperties owner, ImageReference image) in BulletImages.OfHost(host))
             {
                 uses.Add((image, new ImageUsage(host, ImageUsageKind.PictureBullet, ImageUsageRole.Image)));
                 AddPreserved(owner);
+            }
+
+            foreach (RunProperties run in RunImages.OfHost(host))
+            {
+                RunImages.Visit(run, fill => ImageHandles.Collect(fill, host, ImageUsageKind.TextFill, uses), effects => ImageHandles.Collect(effects, host, ImageUsageKind.TextFill, uses));
+                AddPreserved(run);
             }
         }
 

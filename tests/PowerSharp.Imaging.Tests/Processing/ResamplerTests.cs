@@ -501,7 +501,7 @@ public sealed class ResamplerTests
     {
         using var source = RasterImage.Create(100, 10, PixelFormat.Rgb24);
         source.SetDpi(300, 150);
-        source.SetProfile(new byte[] { 1, 2, 3 });
+        source.SetProfile(IccProfile.Srgb);
         var metadata = new ImageMetadata { Orientation = ExifOrientation.Rotate90 };
         source.SetMetadata(metadata);
 
@@ -509,7 +509,7 @@ public sealed class ResamplerTests
 
         Assert.AreEqual(150.0, result.DpiX);
         Assert.AreEqual(450.0, result.DpiY);
-        CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, result.Profile.ToArray());
+        Assert.AreSame(IccProfile.Srgb, result.Profile);
         Assert.AreSame(metadata, result.Metadata);
     }
 

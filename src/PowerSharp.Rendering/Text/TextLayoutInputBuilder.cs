@@ -35,6 +35,13 @@ internal interface IInlineObjectMeasurer
     }
 }
 
+/// <summary>An inline object with what it was measured with, so that it can be drawn from the same layout.</summary>
+/// <param name="Item">The object.</param>
+/// <param name="Surrounding">The formatting of the text around it.</param>
+/// <param name="AvailableWidthPt">The width of the lines of its paragraph.</param>
+/// <param name="Style">The style of the text around it.</param>
+internal readonly record struct InlineObjectSource(InlineItem Item, EffectiveRunProperties Surrounding, float AvailableWidthPt, LayoutRunStyle Style);
+
 /// <summary>What a style key of the layout stands for: the formatting that paints the text, and for a bullet its own color.</summary>
 /// <param name="Run">The effective formatting: fill, outline, effects, highlight, the line and fill of an underline and the hyperlinks.</param>
 /// <param name="IsBullet">Whether the key is that of a bullet, which has no highlight, underline or hyperlink.</param>
@@ -65,6 +72,7 @@ internal sealed class TextLayoutInputBuilder
     private readonly List<TextPaintSource> _paints = [];
     private readonly Dictionary<ColorSpec, int> _highlights = [];
     private readonly List<InlineItem> _objects = [];
+    private readonly List<InlineObjectSource> _objectSources = [];
     private readonly List<ImageReference> _pictures = [];
     private EffectiveTheme? _theme;
     private ThemeScriptMap? _majorScripts;
@@ -84,6 +92,9 @@ internal sealed class TextLayoutInputBuilder
 
     /// <summary>Gets what the object handles stand for.</summary>
     internal IReadOnlyList<InlineItem> Objects => _objects;
+
+    /// <summary>Gets what each inline object was measured with, by its ID.</summary>
+    internal IReadOnlyList<InlineObjectSource> ObjectSources => _objectSources;
 
     /// <summary>Gets what the picture handles of bullets stand for.</summary>
     internal IReadOnlyList<ImageReference> Pictures => _pictures;
@@ -225,8 +236,11 @@ internal sealed class TextLayoutInputBuilder
                     break;
                 case MathItem or PreservedInline:
                     EffectiveRunProperties surrounding = previous ?? values.DefaultRun;
-                    inlines[count++] = new LayoutInline.Object(_measurer.Measure(item, surrounding, Math.Max(0, contentWidth - Points(values.MarginLeft) - Points(values.MarginRight) - Math.Max(0, Points(values.Indent)))), _objects.Count, StyleOf(surrounding), offset);
+                    float availableWidth = Math.Max(0, contentWidth - Points(values.MarginLeft) - Points(values.MarginRight) - Math.Max(0, Points(values.Indent)));
+                    LayoutRunStyle objectStyle = StyleOf(surrounding);
+                    inlines[count++] = new LayoutInline.Object(_measurer.Measure(item, surrounding, availableWidth), _objects.Count, objectStyle, offset);
                     _objects.Add(item);
+                    _objectSources.Add(new InlineObjectSource(item, surrounding, availableWidth, objectStyle));
                     break;
                 default:
                     break; // An empty run shows nothing.

@@ -264,8 +264,8 @@ public sealed record PdfAttachmentOptions
 
 public sealed record PdfEncryptionOptions
 {
-    public string UserPassword { get; init; } = "";                              // "" = opens without a password
-    public string? OwnerPassword { get; init; }                                  // null = random 32-byte owner password
+    public SecretValue? UserPassword { get; init; }                              // null = opens without a password; a SecretValue as IR-SEC-002 asks
+    public SecretValue? OwnerPassword { get; init; }                             // null = random 32-byte owner password
     public PdfEncryptionAlgorithm Algorithm { get; init; } = PdfEncryptionAlgorithm.Aes256;
     public PdfPermissions Permissions { get; init; } = PdfPermissions.All;
     public bool EncryptMetadata { get; init; } = true;                           // honoured for AES only

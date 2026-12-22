@@ -469,7 +469,7 @@ internal sealed class TableReader
     }
 
     // The state of the staging frame: the non-visual properties, bwMode, the transform and the payloads, with what the readers of those keep beside the model.
-    internal static void TakeOver(UnknownGraphicFrame staging, GraphicFrame table, NonVisualPropertiesReader? nonVisual, ShapeTransformTable? transforms)
+    internal static void TakeOver(Shape staging, Shape table, NonVisualPropertiesReader? nonVisual, ShapeTransformTable? transforms)
     {
         if (staging.HasId)
         {
@@ -497,7 +497,7 @@ internal sealed class TableReader
         MovePreserved(staging, table);
     }
 
-    internal static void MovePreserved(UnknownGraphicFrame staging, GraphicFrame table)
+    internal static void MovePreserved(Shape staging, Shape table)
     {
         if (staging.PreservedOrNull is not { Count: > 0 } content)
         {

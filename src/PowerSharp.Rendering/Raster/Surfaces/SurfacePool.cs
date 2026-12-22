@@ -142,12 +142,36 @@ internal sealed class SurfacePool : IDisposable
     /// </exception>
     internal Surface Rent(int width, int height)
     {
-        (long stride, long length) = ComputeLayout(width, height, Surface.BytesPerPixel);
+        return Rent(width, height, new LayerRect(0, 0, width, height));
+    }
+
+    /// <summary>Rents a transparent 8-bit surface that keeps the pixels of a part of itself only (<see cref="Surface.Window"/>).</summary>
+    /// <param name="width">The width of the whole surface in pixels; at least 1.</param>
+    /// <param name="height">The height of the whole surface in pixels; at least 1.</param>
+    /// <param name="window">The part whose pixels are kept, not empty and inside the surface. Only its bytes are rented and charged.</param>
+    /// <returns>The surface; dispose it to return it, or leave that to <see cref="Dispose"/> of the pool.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is below 1.</exception>
+    /// <exception cref="ArgumentException"><paramref name="window"/> is empty or not inside the surface.</exception>
+    /// <exception cref="ObjectDisposedException">The pool was ended.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">
+    /// The window is longer than an array can be, or does not fit in <c>MemoryBudgetBytes</c> with the buffers that are rented
+    /// already (PS0511 is reported first). Nothing stays rented.
+    /// </exception>
+    internal Surface Rent(int width, int height, LayerRect window)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
+        if (window.IsEmpty || window.Left < 0 || window.Top < 0 || window.Right > width || window.Bottom > height)
+        {
+            throw new ArgumentException("The window must have pixels and lie inside the surface.", nameof(window));
+        }
+
+        (long stride, long length) = ComputeLayout(window.Width, window.Height, Surface.BytesPerPixel);
         ThrowIfEnded();
         int bytes = CheckArrayLength(length);
         RentedBuffer<byte> buffer = _budget.Buffers.Rent<byte>(bytes);
         buffer.Span.Clear();
-        var surface = new Surface(this, buffer, width, height, checked((int)stride));
+        var surface = new Surface(this, buffer, width, height, window, checked((int)stride));
         Register(surface, bytes);
         return surface;
     }

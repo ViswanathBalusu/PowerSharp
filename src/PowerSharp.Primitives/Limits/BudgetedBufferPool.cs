@@ -13,7 +13,7 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Primitives.Limits;
 
 /// <summary>
-/// The arrays of one operation, rented from <see cref="ArrayPool{T}.Shared"/> and charged against
+/// The arrays of one operation, rented from <see cref="ArrayPool{T}.Shared"/> or, above a size, allocated, and charged against
 /// <see cref="ResourceLimits.MemoryBudgetBytes"/> (spec 05 section 3.3, FR-DIA-163).
 /// </summary>
 /// <remarks>
@@ -24,6 +24,11 @@ namespace PowerSharp.Primitives.Limits;
 /// to a bucket size; the budget is charged for the length of the array that was actually rented.
 /// </para>
 /// <para>
+/// An array of more than <see cref="MaxSharedBytes"/> is allocated at its exact length and left to the garbage collector when it is
+/// returned. The shared pool keeps returned arrays alive for the life of the process, several of each bucket size, so large arrays
+/// would hold memory that no budget counts any more.
+/// </para>
+/// <para>
 /// The pool knows every buffer that was rented and not yet returned. The operation scope returns them with
 /// <see cref="ReturnOutstanding"/> when the operation ends, and reads <see cref="GetOutstanding"/> first to report the leaks. Where
 /// stack capture is on, which is the default in debug builds only, each entry carries the stack of the call that rented the buffer.
@@ -32,6 +37,9 @@ namespace PowerSharp.Primitives.Limits;
 /// </remarks>
 public sealed class BudgetedBufferPool
 {
+    // The most bytes of an array that comes from, and goes back to, the shared pool: 16 MiB, the bucket of a 1920 x 1080 surface.
+    internal const int MaxSharedBytes = 16 * 1024 * 1024;
+
     private readonly ResourceBudget _budget;
     private readonly bool _captureStacks;
     private readonly ConcurrentDictionary<long, IRentalRecord> _outstanding = new();
@@ -88,7 +96,7 @@ public sealed class BudgetedBufferPool
         bool rented = false;
         try
         {
-            array = ArrayPool<T>.Shared.Rent(minimumLength);
+            array = IsShared<T>(minimumLength) ? ArrayPool<T>.Shared.Rent(minimumLength) : GC.AllocateUninitializedArray<T>(minimumLength);
             long actualBytes = array.Length * elementSize;
             if (actualBytes > requestedBytes)
             {
@@ -111,7 +119,7 @@ public sealed class BudgetedBufferPool
             {
                 if (array is not null)
                 {
-                    ArrayPool<T>.Shared.Return(array);
+                    GiveBack(array, clear: false);
                 }
 
                 _budget.Release(LimitIds.MemoryBudgetBytes, chargedBytes);
@@ -155,6 +163,21 @@ public sealed class BudgetedBufferPool
         return returned;
     }
 
+    /// <summary>Gives an array back to the shared pool when it came from there; a larger one is left to the garbage collector.</summary>
+    internal static void GiveBack<T>(T[] array, bool clear)
+    {
+        // The pool rounds a length up to a power of two, and the limit is one for the element sizes that are powers of two; for the
+        // others a rounded array can be above the limit and is then dropped, which is safe.
+        if (IsShared<T>(array.Length))
+        {
+            ArrayPool<T>.Shared.Return(array, clear);
+        }
+        else if (clear)
+        {
+            Array.Clear(array);
+        }
+    }
+
     /// <summary>Forgets a returned rental and releases its bytes; called by <see cref="RentedBuffer{T}"/> before the array goes back.</summary>
     internal void Return(long sequence, long bytes)
     {
@@ -163,6 +186,11 @@ public sealed class BudgetedBufferPool
             _ = Interlocked.Add(ref _outstandingBytes, -bytes);
             _budget.Release(LimitIds.MemoryBudgetBytes, bytes);
         }
+    }
+
+    private static bool IsShared<T>(int length)
+    {
+        return (long)length * Unsafe.SizeOf<T>() <= MaxSharedBytes;
     }
 }
 

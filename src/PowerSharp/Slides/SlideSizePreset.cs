@@ -34,25 +34,25 @@ public enum SlideSizePreset
     /// <summary>Banner (<c>banner</c>): 8 × 1 inches.</summary>
     Banner,
 
-    /// <summary>Ledger paper (<c>ledger</c>). Its dimensions are not yet confirmed; see <see cref="SlideSize.FromPreset"/>.</summary>
+    /// <summary>Ledger paper (<c>ledger</c>): 13.319 × 9.99 inches.</summary>
     Ledger,
 
-    /// <summary>A3 paper (<c>A3</c>). Its dimensions are not yet confirmed; see <see cref="SlideSize.FromPreset"/>.</summary>
+    /// <summary>A3 paper (<c>A3</c>): 14 × 10.5 inches.</summary>
     A3,
 
-    /// <summary>B4 ISO paper (<c>B4ISO</c>). Its dimensions are not yet confirmed; see <see cref="SlideSize.FromPreset"/>.</summary>
+    /// <summary>B4 ISO paper (<c>B4ISO</c>): 11.84 × 8.88 inches.</summary>
     B4Iso,
 
-    /// <summary>B5 ISO paper (<c>B5ISO</c>). Its dimensions are not yet confirmed; see <see cref="SlideSize.FromPreset"/>.</summary>
+    /// <summary>B5 ISO paper (<c>B5ISO</c>): 7.84 × 5.88 inches.</summary>
     B5Iso,
 
-    /// <summary>B4 JIS paper (<c>B4JIS</c>). Its dimensions are not yet confirmed; see <see cref="SlideSize.FromPreset"/>.</summary>
+    /// <summary>B4 JIS paper (<c>B4JIS</c>): 12 × 9 inches.</summary>
     B4Jis,
 
-    /// <summary>B5 JIS paper (<c>B5JIS</c>). Its dimensions are not yet confirmed; see <see cref="SlideSize.FromPreset"/>.</summary>
+    /// <summary>B5 JIS paper (<c>B5JIS</c>): 8 × 6 inches.</summary>
     B5Jis,
 
-    /// <summary>Hagaki postcard (<c>hagakiCard</c>). Its dimensions are not yet confirmed; see <see cref="SlideSize.FromPreset"/>.</summary>
+    /// <summary>Hagaki postcard (<c>hagakiCard</c>): 5 × 3.25 inches.</summary>
     HagakiCard,
 
     /// <summary>On-screen show, 16:9 (<c>screen16x9</c>): 10 × 5.625 inches.</summary>

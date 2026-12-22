@@ -693,33 +693,20 @@ public sealed class RunPropertiesReadTests
         Assert.AreEqual("Element a:hlinkHover BeforeChild(0)", TextReadHarness.Describe(target.Preserved.Single()));
     }
 
-    // ---- children kept until E10 maps them -------------------------------------------------------------------------------------------
+    // ---- formatting (the mapped values are tested in RunFormattingMappingTests) ---------------------------------------------------------
 
     [TestMethod]
-    [DataRow("<a:ln w=\"12700\"><a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill></a:ln>", "a:ln")]
-    [DataRow("<a:noFill/>", "a:noFill")]
-    [DataRow("<a:solidFill><a:srgbClr val=\"FF0000\"/></a:solidFill>", "a:solidFill")]
-    [DataRow("<a:gradFill><a:gsLst><a:gs pos=\"0\"><a:srgbClr val=\"FF0000\"/></a:gs></a:gsLst></a:gradFill>", "a:gradFill")]
-    [DataRow("<a:blipFill><a:blip r:embed=\"rId9\"/></a:blipFill>", "a:blipFill")]
-    [DataRow("<a:pattFill prst=\"pct5\"/>", "a:pattFill")]
-    [DataRow("<a:grpFill/>", "a:grpFill")]
-    [DataRow("<a:effectLst><a:glow rad=\"63500\"/></a:effectLst>", "a:effectLst")]
-    [DataRow("<a:effectDag/>", "a:effectDag")]
-    [DataRow("<a:uLnTx/>", "a:uLnTx")]
-    [DataRow("<a:uLn w=\"9525\"/>", "a:uLn")]
-    [DataRow("<a:uFillTx/>", "a:uFillTx")]
-    [DataRow("<a:uFill><a:solidFill><a:srgbClr val=\"00B050\"/></a:solidFill></a:uFill>", "a:uFill")]
-    public void LineFillEffectAndUnderlineChildren_AreKeptInPlaceAsRawXml(string child, string name)
+    public void APictureFill_WithoutAPartForItsImage_IsKeptAsRawXml()
     {
-        using TextReadHarness harness = new("<a:rPr>" + child + "</a:rPr>");
+        using TextReadHarness harness = new("<a:rPr><a:blipFill><a:blip r:embed=\"rId9\"/></a:blipFill></a:rPr>");
         var target = new RunProperties();
 
         _ = RunPropertiesReader.Read(harness.Context, harness.Reader, target, NewHost(), harness.Recorder);
         harness.Finish();
 
         PreservedPayload payload = target.Preserved.Single();
-        Assert.AreEqual("Element " + name + " BeforeChild(0)", TextReadHarness.Describe(payload));
-        Assert.Contains(name.Substring(2), payload.Text!);
+        Assert.AreEqual("Element a:blipFill BeforeChild(0)", TextReadHarness.Describe(payload));
+        Assert.IsNull(target.Fill);
         harness.Sink.AssertNone();
     }
 
@@ -727,15 +714,15 @@ public sealed class RunPropertiesReadTests
     public void PreservedChildren_AreAnchoredByTheMappedChildrenBeforeThem()
     {
         using TextReadHarness harness = new(
-            "<a:rPr><a:ln/><a:solidFill/><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:uLnTx/><a:latin typeface=\"A\"/><a:uFillTx/><x:extra/><a:rtl/><a:effectLst/></a:rPr>");
+            "<a:rPr><a:ln/><a:solidFill/><a:highlight><a:srgbClr val=\"FFFF00\"/></a:highlight><a:uLnTx/><a:latin typeface=\"A\"/><a:uFillTx/><x:extra/><a:rtl/><x:last/></a:rPr>");
         var target = new RunProperties();
 
         _ = RunPropertiesReader.Read(harness.Context, harness.Reader, target, NewHost(), harness.Recorder);
         harness.Finish();
 
-        // Mapped children: highlight (child 2), latin (4), rtl (7).
+        // Mapped children: ln (child 0), highlight (2), uLnTx (3), latin (4), uFillTx (5), rtl (7). No record holds a solid fill without a color.
         Assert.AreEqual(
-            "Element a:ln BeforeChild(0)|Element a:solidFill BeforeChild(0)|Element a:uLnTx BeforeChild(1)|Element a:uFillTx BeforeChild(2)|Element x:extra BeforeChild(2)|Element a:effectLst BeforeChild(3)",
+            "Element a:solidFill BeforeChild(1)|Element x:extra BeforeChild(5)|Element x:last BeforeChild(6)",
             string.Join("|", TextReadHarness.Describe(target.Preserved)));
         Assert.IsNotNull(target.Highlight);
         Assert.AreEqual("A", target.Latin!.Typeface);

@@ -14,6 +14,7 @@ using PowerSharp.Formats.Pptx.Writer;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Fonts;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Media;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -103,6 +104,8 @@ internal sealed class PptxPresentationSaver
     private HyperlinkPartBindings _links = null!;
     private CustomXmlPlan _customXml = null!;
     private FieldCacheUpdater _fields = null!;
+    private ClonedParts _shapeParts = null!;
+    private SmartArt.SmartArtPartTracker _diagrams = null!;
     private CommentPartsPlan? _comments;
     private MacroPolicyResult? _macros;
     private ImmutableArray<Relationship> _package = [];
@@ -229,6 +232,8 @@ internal sealed class PptxPresentationSaver
             AddAudio = AddSound,
             MacroCleanup = _macros?.Hyperlinks,
         };
+        _shapeParts = new ClonedParts(_drafts, _names, ReadDraft);
+        _diagrams = new SmartArt.SmartArtPartTracker(_scope, _xml, _images.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _links));
         PlanThemes();
         _customXml = CustomXmlMapper.Plan(_presentation, _names, _loaded.Content?.CustomXml);
         foreach (CustomDataPartContent part in _customXml.Parts)
@@ -244,6 +249,7 @@ internal sealed class PptxPresentationSaver
             PlanPage(page);
         }
 
+        _diagrams.ReportOmittedDrawings();
         PartName main = PlanMain();
         PlanPackage(main);
         RedirectImages();
@@ -307,6 +313,14 @@ internal sealed class PptxPresentationSaver
 
             PartKind kind = content.KeptRaw.Contains(part.Name) ? PartKind.Unknown : _loaded.KindOf(part.Name);
             _drafts.Add(part.Name, new PartDraft(part.Name, kind, _loaded.ContentTypeOf(part.Name), StrictNameTranslator.TranslateRelationshipTypes(part.Relationships)) { Source = part.Name });
+        }
+
+        foreach (Relationship relationship in _drafts.Values.SelectMany(static draft => draft.Relationships))
+        {
+            if (relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } && relationship.Type == MediaWriter.MediaRelationshipType && _drafts.TryGetValue(target, out PartDraft? media))
+            {
+                media.IsMedia = true;
+            }
         }
 
         foreach (PartGraphNode dropped in content.Dropped)
@@ -824,7 +838,11 @@ internal sealed class PptxPresentationSaver
         RelationshipCollection relationships = ToCollection(name, customer.Relationships);
         RelationshipBlipWriteHost images = _images.CreateHost(relationships);
         var hyperlinks = new RelationshipHyperlinkHost(relationships, _links);
-        var shapes = new PageShapeWriters(images, hyperlinks, source?.Readers, new ClonedParts(_drafts, _names, ReadDraft)) { FieldText = field => _fields.GetText(page, field) };
+        var shapes = new PageShapeWriters(images, hyperlinks, source?.Readers, _shapeParts)
+        {
+            FieldText = field => _fields.GetText(page, field),
+            Diagrams = _diagrams.ForPage(relationships, _shapeParts),
+        };
         shapes.Seams.CustomData = (services, shape) =>
         {
             if (!shapeCustomerData.TryGetValue(shape, out CustomerDataLinks? links))
@@ -993,15 +1011,23 @@ internal sealed class PptxPresentationSaver
 
         foreach (PartDraft draft in _drafts.Values)
         {
-            if (draft.Kind == PartKind.Audio && draft.IsSourceContent && HasContent(draft, sound.Data.Span))
+            if (draft.Kind == PartKind.Audio && !draft.IsMedia && draft.IsSourceContent && HasContent(draft, sound.Data.Span))
             {
                 _sounds.Add(sound, draft.Name);
                 return draft.Name;
             }
         }
 
+        // A frame with a:wavAudioFile that has the same bytes has written the part already, or uses this one (FR-MED-006).
+        BlobId id = _blobs.Add(sound.Data.Span);
+        if (_drafts.Values.FirstOrDefault(draft => draft.ImportedContent == id && draft.Kind == PartKind.Audio && !draft.IsMedia) is { } added)
+        {
+            _sounds.Add(sound, added.Name);
+            return added.Name;
+        }
+
         PartName name = _names.Allocate(PartKind.Audio, "wav");
-        _drafts.Add(name, new PartDraft(name, PartKind.Audio, WaveContentType, []) { Blob = _blobs.Get(_blobs.Add(sound.Data.Span)) });
+        _drafts.Add(name, new PartDraft(name, PartKind.Audio, WaveContentType, []) { Blob = _blobs.Get(id), ImportedContent = id });
         _sounds.Add(sound, name);
         return name;
     }
@@ -1517,7 +1543,7 @@ internal sealed class PptxPresentationSaver
         return relationship.TargetMode == TargetMode.Internal && (relationship.ResolvedTarget is not { } target || !_drafts.ContainsKey(target));
     }
 
-    private static RelationshipCollection ToCollection(PartName? owner, ImmutableArray<Relationship> relationships)
+    internal static RelationshipCollection ToCollection(PartName? owner, ImmutableArray<Relationship> relationships)
     {
         var collection = new RelationshipCollection(owner);
         foreach (Relationship relationship in relationships)

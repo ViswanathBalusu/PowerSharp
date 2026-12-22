@@ -31,8 +31,7 @@ public sealed class CrossFormatDropTests
         sink.Clear();
         presentation.Save(output, DocumentFormat.Odp, options, table);
 
-        // The load keeps one part of the package (docProps/app.xml); the two added kinds of element, one of them twice, add two.
-        Assert.IsGreaterThanOrEqualTo(1, kept);
+        // The two added kinds of element, one of them twice, add two to what the load keeps of the template.
         Assert.AreEqual(kept + 2, sink.With("PS0102").Count);
 
         int first = sink.Count;

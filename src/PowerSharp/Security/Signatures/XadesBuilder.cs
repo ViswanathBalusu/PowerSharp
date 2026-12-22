@@ -1,14 +1,30 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
+using System.Numerics;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Xml;
 
 namespace PowerSharp.Security.Signatures;
 
+/// <summary>The XAdES property that names the signing certificate in a new signature.</summary>
+internal enum SigningCertificateForm
+{
+    /// <summary>
+    /// <c>SigningCertificate</c> (ETSI TS 101 903), which [MS-OFFCRYPTO] uses and PowerPoint needs: with <c>SigningCertificateV2</c> alone it reports an
+    /// intact presentation as modified.
+    /// </summary>
+    PowerPoint,
+
+    /// <summary><c>SigningCertificateV2</c>, as the baseline signatures of ETSI EN 319 132-1 require (clause 6.3).</summary>
+    Baseline,
+}
+
 /// <summary>
-/// Builds the qualifying properties of a XAdES baseline B-B signature (T32.06.04, FR-SEC-144, SR-SEC-010; ETSI EN 319 132-1 clauses 5.2 and 6.3): the
-/// signing time, the digest of the signing certificate, the claimed role, the format of the two signed objects and the commitment.
+/// Builds the XAdES qualifying properties of a new signature (T32.06.04, FR-SEC-144, SR-SEC-010; ETSI EN 319 132-1 clauses 5.2 and 6.3, TS 101 903
+/// clause 7.2.2): the signing time, the digest of the signing certificate, the claimed role, the format of the two signed objects and the commitment.
 /// </summary>
 internal static class XadesBuilder
 {
@@ -20,6 +36,9 @@ internal static class XadesBuilder
 
     /// <summary>The value of the <c>Id</c> of the reference to the Office object.</summary>
     internal const string OfficeReferenceId = "idOfficeObjectReference";
+
+    /// <summary>The form that new signatures have (D-162). This is the one place to switch it.</summary>
+    internal const SigningCertificateForm CertificateForm = SigningCertificateForm.PowerPoint;
 
     private const string OidUrn = "urn:oid:";
 
@@ -45,8 +64,9 @@ internal static class XadesBuilder
     /// <param name="signature">The <c>Signature</c> element.</param>
     /// <param name="request">The request.</param>
     /// <param name="time">The signing time.</param>
+    /// <param name="form">The property that names the certificate.</param>
     /// <returns>The <c>SignedProperties</c> element, which the signature references.</returns>
-    internal static XmlElement Append(XmlElement signature, SignatureRequest request, DateTimeOffset time)
+    internal static XmlElement Append(XmlElement signature, SignatureRequest request, DateTimeOffset time, SigningCertificateForm form = CertificateForm)
     {
         ArgumentNullException.ThrowIfNull(signature);
         ArgumentNullException.ThrowIfNull(request);
@@ -58,8 +78,7 @@ internal static class XadesBuilder
 
         XmlElement properties = Xades(signed, "SignedSignatureProperties");
         Xades(properties, "SigningTime", SignatureXml.Time(time));
-        XmlElement digest = Xades(Xades(Xades(properties, "SigningCertificateV2"), "Cert"), "CertDigest");
-        SignatureXml.Digest(digest, DigestAlgorithm.Sha256, SHA256.HashData(request.Certificate.RawData));
+        SigningCertificate(properties, request.Certificate, form);
 
         // EN 319 132-1 clause 5.2.6: an empty SignerRoleV2 is not generated.
         if (!string.IsNullOrWhiteSpace(request.SignerRole))
@@ -74,16 +93,35 @@ internal static class XadesBuilder
         if (!string.IsNullOrEmpty(request.CommitmentType))
         {
             XmlElement commitment = Xades(objects, "CommitmentTypeIndication");
-            XmlElement identifier = Xades(Xades(commitment, "CommitmentTypeId"), "Identifier", request.CommitmentType);
+            XmlElement type = Xades(commitment, "CommitmentTypeId");
+            XmlElement identifier = Xades(type, "Identifier", request.CommitmentType);
             if (request.CommitmentType.StartsWith(OidUrn, StringComparison.OrdinalIgnoreCase))
             {
                 identifier.SetAttribute("Qualifier", "OIDAsURN");
             }
 
+            // PowerPoint reports a commitment without a description as a modification (PowerPoint 16.0 build 20625). The identifier describes itself: any
+            // text satisfies it, and the request has none.
+            Xades(type, "Description", request.CommitmentType);
             Xades(commitment, "AllSignedDataObjects");
         }
 
         return signed;
+    }
+
+    private static void SigningCertificate(XmlElement properties, X509Certificate2 certificate, SigningCertificateForm form)
+    {
+        bool baseline = form == SigningCertificateForm.Baseline;
+        XmlElement cert = Xades(Xades(properties, baseline ? "SigningCertificateV2" : "SigningCertificate"), "Cert");
+        SignatureXml.Digest(Xades(cert, "CertDigest"), DigestAlgorithm.Sha256, SHA256.HashData(certificate.RawData));
+
+        // EN 319 132-1 makes IssuerSerialV2 an optional hint; the CertIDType of TS 101 903 requires IssuerSerial.
+        if (!baseline)
+        {
+            XmlElement serial = Xades(cert, "IssuerSerial");
+            SignatureXml.Dsig(serial, "X509IssuerName", DistinguishedNameText.Format(certificate.IssuerName));
+            SignatureXml.Dsig(serial, "X509SerialNumber", new BigInteger(certificate.SerialNumberBytes.Span, isBigEndian: true).ToString(CultureInfo.InvariantCulture));
+        }
     }
 
     private static void Format(XmlElement objects, string reference)

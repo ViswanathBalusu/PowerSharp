@@ -860,7 +860,7 @@ PPTX part names, content types, relationship types, element order and writing ru
 | SR-DOM-090 | `ViewProperties` MUST map to the view properties part `p:viewPr@lastView@showComments` (`ST_ViewType` tokens `sldView`, `sldMasterView`, `notesView`, `handoutView`, `notesMasterView`, `outlineView`, `sldSorterView`, `sldThumbnailView`). | P1 | M1 | R |
 | SR-DOM-091 | `NormalViewProperties` MUST map to `p:normalViewPr@showOutlineIcons@snapVertSplitter@vertBarState@horzBarState@preferSingleView` with `p:restoredLeft@sz@autoAdjust` and `p:restoredTop@sz@autoAdjust`. | P1 | M1 | R |
 | SR-DOM-092 | Slide and notes view properties MUST map to `p:slideViewPr` and `p:notesViewPr` containing `p:cSldViewPr@snapToGrid@snapToObjects@showGuides` with `p:cViewPr@varScale` (`p:scale/a:sx@n@d`, `a:sy@n@d`, `p:origin@x@y`) and `p:guideLst/p:guide@orient@pos`. | P1 | M1 | R |
-| SR-DOM-093 | Outline view properties MUST map to `p:outlineViewPr/p:cViewPr` and `p:sldLst/p:sld@r:id@collapse`; notes-text and sorter views MUST map to `p:notesTextViewPr/p:cViewPr` and `p:sorterViewPr@showFormatting/p:cViewPr`. | P2 | M1 | R |
+| SR-DOM-093 | Outline view properties MUST map to `p:outlineViewPr/p:cViewPr` and `p:sldLst/p:sld@r:id@collapse`; notes-text and sorter views MUST map to `p:notesTextViewPr/p:cViewPr` and `p:sorterViewPr@showFormatting/p:cViewPr`. A `p:guideLst` of the view properties that a presentation-level guide list outranks MUST be written back while the guides of the model are unchanged, if it holds every one of them. | P2 | M1 | R |
 | SR-DOM-094 | `GridSpacing` MUST map to `p:gridSpacing@cx@cy`. | P1 | M1 | R |
 | SR-DOM-095 | `p:guide@pos` in view properties MUST use the unit PowerPoint writes, established by TR-DOM-012 (expected: master units as for `p15:guide`); when a presentation-level `p15` guide list exists, it MUST take precedence and both MUST be written. | P1 | M1 | R |
 
@@ -868,7 +868,7 @@ PPTX part names, content types, relationship types, element order and writing ru
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-DOM-100 | `SlideShowSettings` MUST map to `p:presentationPr/p:showPr@loop@showNarration@showAnimation@useTimings` with one of `p:present`, `p:browse@showScrollbar`, `p:kiosk@restart` (milliseconds, default 300000), one of `p:sldAll`, `p:sldRg@st@end`, `p:custShow@id`, and `p:penClr`. | P0 | M1 | R |
+| SR-DOM-100 | `SlideShowSettings` MUST map to `p:presentationPr/p:showPr@loop@showNarration@showAnimation@useTimings` with one of `p:present`, `p:browse@showScrollbar`, `p:kiosk@restart` (milliseconds, default 300000), one of `p:sldAll`, `p:sldRg@st@end`, `p:custShow@id`, and `p:penClr`. A loaded `p:showPr` that had no mode or no range element MUST be written without it while the model holds the default. | P0 | M1 | R |
 | SR-DOM-101 | `ShowMediaControls`, `LaserColor` and the browse-mode extension MUST map to `p:showPr` extensions `p14:showMediaCtrls` (`{2FDB2607-1784-4EEB-B798-7EB5836EED8A}`), `p14:laserClr` (`{EC167BDD-8182-4AB7-AECC-EB403E3ABB37}`) and `p14:browseMode` (`{F99C55AA-B7CB-42B0-86F8-08522FDF87E8}`) ([MS-PPTX] 2.2.4, 2.2.6). | P1 | M1 | R |
 | SR-DOM-102 | `PrintSettings` MUST map to `p:prnPr@prnWhat@clrMode@hiddenSlides@scaleToFitPaper@frameSlides` (defaults `slides`, `clr`, false, false, false). | P2 | M1 | R |
 | SR-DOM-103 | `p:htmlPubPr`, `p:webPr`, `p:clrMru` and unknown presentation-properties extensions MUST be preserved in place. | P1 | M1 | R |
@@ -930,7 +930,15 @@ Preset dimensions (landscape, EMU) and `ST_SlideSizeType` tokens:
 | `Screen16x9` | `screen16x9` | 9144000 × 5143500 |
 | `Screen16x10` | `screen16x10` | 9144000 × 5715000 |
 | `Widescreen` | none (custom) | 12192000 × 6858000 |
-| `Ledger`, `A3`, `B4Iso`, `B5Iso`, `B4Jis`, `B5Jis`, `HagakiCard` | `ledger`, `A3`, `B4ISO`, `B5ISO`, `B4JIS`, `B5JIS`, `hagakiCard` | Measured from reference files the team creates with PowerPoint (TR-DOM-013) and recorded here before E07 closes |
+| `Ledger` | `ledger` | 12179300 × 9134475 |
+| `A3` | `A3` | 12801600 × 9601200 |
+| `B4Iso` | `B4ISO` | 10826750 × 8120063 |
+| `B5Iso` | `B5ISO` | 7169150 × 5376863 |
+| `B4Jis` | `B4JIS` | 10972800 × 8229600 |
+| `B5Jis` | `B5JIS` | 7315200 × 5486400 |
+| `HagakiCard` | `hagakiCard` | 4572000 × 2971800 |
+
+All rows are measured: PowerPoint 16.0 build 20625 writes these values when `PageSetup.SlideSize` is set to the preset (a new presentation for `Widescreen`), and swaps them for portrait (TR-DOM-013, T07.13.04).
 
 Scaling, with W×H the old size and W′×H′ the new one, sx = W′/W and sy = H′/H:
 

@@ -1,0 +1,96 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using PowerSharp.Rendering;
+using PowerSharp.Rendering.Export;
+
+namespace PowerSharp.Export.Pdf;
+
+/// <summary>The settings of a PDF export (spec 27 section 3.4). The defaults give a PDF 1.7 file with one page for every slide that is not hidden.</summary>
+/// <remarks>
+/// The record is immutable; change a copy with a <c>with</c> expression. An export validates the options before it writes anything. A setting
+/// that the chosen <see cref="Compliance"/> overrides, or that this version of the library cannot apply yet, is reported as <c>PS2702</c>
+/// (info) in <see cref="ExportSummary.Diagnostics"/> of the result.
+/// </remarks>
+public sealed record PdfExportOptions
+{
+    /// <summary>Gets the PDF version and the standards that the file conforms to. The default is <see cref="PdfCompliance.Pdf17"/>.</summary>
+    public PdfCompliance Compliance { get; init; } = PdfCompliance.Pdf17;
+
+    /// <summary>Gets the slides. The default is <see cref="ExportPageSelection.All"/>: every slide that is not hidden.</summary>
+    public ExportPageSelection Pages { get; init; } = ExportPageSelection.All;
+
+    /// <summary>Gets what the pages show: slides, slides with notes or handouts. The default is <see cref="SlidePageLayout.Default"/>.</summary>
+    public PageLayoutOptions Layout { get; init; } = SlidePageLayout.Default;
+
+    /// <summary>
+    /// Gets how slides are drawn, which is the same for every output format. Leave <see cref="RenderOptions.PageLayout"/> at its default and set
+    /// <see cref="Layout"/>.
+    /// </summary>
+    public RenderOptions Rendering { get; init; } = new();
+
+    /// <summary>Gets the frame around every slide page, or <see langword="null"/> (the default) for none.</summary>
+    public SlideFrameStyle? SlideFrame { get; init; }
+
+    /// <summary>Gets a value that tells whether every click step of the animations of a slide gets a page. The default is <see langword="false"/>.</summary>
+    public bool PagePerBuildStep { get; init; }
+
+    /// <summary>Gets the font settings.</summary>
+    public PdfFontOptions Fonts { get; init; } = new();
+
+    /// <summary>Gets the image settings.</summary>
+    public PdfImageOptions Images { get; init; } = new();
+
+    /// <summary>Gets the compression settings.</summary>
+    public PdfCompressionOptions Compression { get; init; } = new();
+
+    /// <summary>Gets the outline, link and viewer settings.</summary>
+    public PdfNavigationOptions Navigation { get; init; } = new();
+
+    /// <summary>Gets the document information.</summary>
+    public PdfMetadataOptions Metadata { get; init; } = new();
+
+    /// <summary>Gets the accessibility settings.</summary>
+    public PdfAccessibilityOptions Accessibility { get; init; } = new();
+
+    /// <summary>Gets what is embedded as files.</summary>
+    public PdfAttachmentOptions Attachments { get; init; } = new();
+
+    /// <summary>Gets the passwords and permissions, or <see langword="null"/> (the default) to write a file that is not encrypted.</summary>
+    public PdfEncryptionOptions? Encryption { get; init; }
+
+    /// <summary>Gets the extension that can add files and metadata, or <see langword="null"/> (the default) for none.</summary>
+    public IPdfExportExtension? Extension { get; init; }
+
+    /// <summary>Gets the settings of the run: diagnostics, progress, parallelism and limits.</summary>
+    public ExportRuntimeOptions Runtime { get; init; } = new();
+
+    /// <summary>Checks every value (IR-PDF-002). An export calls it before it writes anything.</summary>
+    /// <exception cref="ArgumentException">A value is not allowed. <see cref="ArgumentException.ParamName"/> is the name of the property.</exception>
+    public void Validate()
+    {
+        Compliance.Validate();
+        PdfOptionChecks.NotNull(Pages, nameof(Pages));
+        PdfOptionChecks.NotNull(Layout, nameof(Layout));
+        PdfOptionChecks.NotNull(Rendering, nameof(Rendering));
+        PdfOptionChecks.NotNull(Fonts, nameof(Fonts));
+        PdfOptionChecks.NotNull(Images, nameof(Images));
+        PdfOptionChecks.NotNull(Compression, nameof(Compression));
+        PdfOptionChecks.NotNull(Navigation, nameof(Navigation));
+        PdfOptionChecks.NotNull(Metadata, nameof(Metadata));
+        PdfOptionChecks.NotNull(Accessibility, nameof(Accessibility));
+        PdfOptionChecks.NotNull(Attachments, nameof(Attachments));
+        PdfOptionChecks.NotNull(Runtime, nameof(Runtime));
+        if (Rendering.PageLayout != SlidePageLayout.Default && Rendering.PageLayout != Layout)
+        {
+            throw new ArgumentException("The page layout of an export is set with PdfExportOptions.Layout, not with RenderOptions.PageLayout.", nameof(RenderOptions.PageLayout));
+        }
+
+        Fonts.Validate();
+        Images.Validate();
+        Compression.Validate();
+        Navigation.Validate();
+        Metadata.Validate();
+        Encryption?.Validate();
+    }
+}

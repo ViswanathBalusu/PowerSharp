@@ -51,7 +51,6 @@ PowerSharp.Imaging.RasterImage.Height.get -> int
 PowerSharp.Imaging.RasterImage.IsDisposed.get -> bool
 PowerSharp.Imaging.RasterImage.Metadata.get -> PowerSharp.Imaging.ImageMetadata!
 PowerSharp.Imaging.RasterImage.PixelFormat.get -> PowerSharp.Imaging.PixelFormat
-PowerSharp.Imaging.RasterImage.Profile.get -> System.ReadOnlyMemory<byte>
 PowerSharp.Imaging.RasterImage.Stride.get -> int
 PowerSharp.Imaging.RasterImage.Width.get -> int
 static PowerSharp.Imaging.ImageMetadata.Empty.get -> PowerSharp.Imaging.ImageMetadata!
@@ -506,3 +505,14 @@ PowerSharp.Imaging.ImageMaterializerOptions.Limits.get -> PowerSharp.Imaging.Ima
 PowerSharp.Imaging.ImageMaterializerOptions.Limits.init -> void
 static PowerSharp.Imaging.ImageMaterializerOptions.operator !=(PowerSharp.Imaging.ImageMaterializerOptions? left, PowerSharp.Imaging.ImageMaterializerOptions? right) -> bool
 static PowerSharp.Imaging.ImageMaterializerOptions.operator ==(PowerSharp.Imaging.ImageMaterializerOptions? left, PowerSharp.Imaging.ImageMaterializerOptions? right) -> bool
+PowerSharp.Imaging.RasterImage.Profile.get -> PowerSharp.Imaging.IccProfile?
+PowerSharp.Imaging.IccProfile.IsSrgbEquivalent.get -> bool
+PowerSharp.Imaging.IccTransform
+PowerSharp.Imaging.IccTransform.ConvertColor(System.ReadOnlySpan<float> components) -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Imaging.IccTransform.ConvertPixels(System.ReadOnlySpan<byte> source, PowerSharp.Imaging.PixelFormat sourceFormat, System.Span<byte> destination, PowerSharp.Imaging.PixelFormat destinationFormat, int pixelCount) -> void
+PowerSharp.Imaging.IccTransform.ConvertPixels16(System.ReadOnlySpan<ushort> source, int componentsPerPixel, System.Span<byte> destinationRgba, int pixelCount) -> void
+PowerSharp.Imaging.IccTransform.IsIdentity.get -> bool
+static PowerSharp.Imaging.IccProfile.Srgb.get -> PowerSharp.Imaging.IccProfile!
+static PowerSharp.Imaging.IccProfile.SrgbV2.get -> PowerSharp.Imaging.IccProfile!
+static PowerSharp.Imaging.IccTransform.ToSrgb(PowerSharp.Imaging.IccProfile! source, PowerSharp.Imaging.IccRenderingIntent? intent = null) -> PowerSharp.Imaging.IccTransform!
+static PowerSharp.Imaging.IccTransform.TryToSrgb(PowerSharp.Imaging.IccProfile! source, PowerSharp.Imaging.IccRenderingIntent? intent, out PowerSharp.Imaging.IccTransform? transform) -> bool

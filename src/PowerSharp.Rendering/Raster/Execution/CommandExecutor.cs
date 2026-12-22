@@ -315,10 +315,14 @@ internal class CommandExecutor
     /// <param name="context">The context of the render, executing a page.</param>
     /// <param name="subList">The index of the sub-list in the resources of the page.</param>
     /// <param name="target">The surface the sub-list draws into.</param>
+    /// <param name="origin">
+    /// The pixel of the current target that is pixel (0, 0) of <paramref name="target"/>, which the sub-list then fills without the clip
+    /// bounds of the current target, or <see langword="null"/> when the two surfaces have the same origin and extent.
+    /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="target"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The context is not executing a page.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
-    internal void ExecuteSubList(RenderContext context, int subList, Surface target)
+    internal void ExecuteSubList(RenderContext context, int subList, Surface target, (int X, int Y)? origin = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(target);
@@ -333,13 +337,21 @@ internal class CommandExecutor
 
         int savedList = context.SubListIndex;
         int savedCommand = context.CommandIndex;
-        ClipFrame clips = context.Clips.EnterLayer(new RectClip(0, 0, target.Width, target.Height));
+        ClipFrame clips = context.Clips.EnterLayer(new RectClip(0, 0, target.Width, target.Height), RectClip.Of(target.Window));
         Frame[]? frames = null;
         try
         {
             // The sub-list frame pops this entry when it ends, which restores the target.
             state.PushSubList(Matrix3x2.Identity);
-            state.Target = target;
+            if (origin is { } corner)
+            {
+                state.RedirectToMask(target, corner.X, corner.Y);
+            }
+            else
+            {
+                state.Target = target;
+            }
+
             Execute(page, context, ref frames, subList);
         }
         finally
@@ -368,7 +380,7 @@ internal class CommandExecutor
         return HandlerGuards.ClipDeviceBounds(context, path);
     }
 
-    private static void ReportSubListTooDeep(RenderContext context, int subList, int depth)
+    internal static void ReportSubListTooDeep(RenderContext context, int subList, int depth)
     {
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.RasterLayerLimitReached;
         DiagnosticsReporter reporter = context.Diagnostics;

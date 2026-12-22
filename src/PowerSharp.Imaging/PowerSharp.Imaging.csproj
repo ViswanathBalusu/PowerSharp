@@ -16,4 +16,9 @@
     <PackageReference Include="System.Numerics.Tensors" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The sRGB profiles that SrgbProfileBuilder generates (spec 14 FR-IMG-621). -->
+    <EmbeddedResource Include="Color\Resources\*.icc" LogicalName="PowerSharp.Imaging.Color.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

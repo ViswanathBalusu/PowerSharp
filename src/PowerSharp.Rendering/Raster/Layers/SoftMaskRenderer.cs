@@ -73,21 +73,30 @@ internal static class SoftMaskRenderer
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The mask surface does not fit in the memory budget.</exception>
-    internal static void Apply(RenderContext context, CommandExecutor executor, SoftMask mask, LayerContent content)
+    /// <param name="placement">The rectangle of the layer, whose corner the current transform maps to, or <see langword="null"/> for that of <paramref name="content"/>.</param>
+    internal static void Apply(RenderContext context, CommandExecutor executor, SoftMask mask, LayerContent content, LayerRect? placement = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(executor);
         ArgumentNullException.ThrowIfNull(mask);
         Surface layer = content.Surface;
         ArgumentNullException.ThrowIfNull(layer);
-        using Surface rendered = context.Surfaces.Rent(layer.Width, layer.Height);
+
+        // The pixels that the mask is needed for. Inside the layer the mask is drawn as on a surface of the size of the layer; content
+        // that an effect grew beyond the layer gets a mask over its own rectangle.
+        LayerRect whole = placement ?? content.Bounds;
+        LayerRect kept = layer.Window.Offset(content.Bounds.Left, content.Bounds.Top);
+        bool inside = kept.Intersect(whole) == kept;
+        using Surface rendered = inside
+            ? context.Surfaces.Rent(whole.Width, whole.Height, kept.Offset(-whole.Left, -whole.Top))
+            : context.Surfaces.Rent(layer.Width, layer.Height, layer.Window);
         if (mask.Kind == SoftMaskKind.Luminosity)
         {
             (byte red, byte green, byte blue, byte alpha) = PremultipliedBackdrop(mask.BackdropColor ?? new ColorF(0f, 0f, 0f, 1f));
             rendered.Fill(red, green, blue, alpha);
         }
 
-        executor.ExecuteSubList(context, mask.SubList.Index, rendered);
+        executor.ExecuteSubList(context, mask.SubList.Index, rendered, inside ? null : (content.Bounds.Left - whole.Left, content.Bounds.Top - whole.Top));
         Multiply(context, layer, rendered, mask);
     }
 
@@ -108,22 +117,24 @@ internal static class SoftMaskRenderer
         ArgumentNullException.ThrowIfNull(layer);
         ArgumentNullException.ThrowIfNull(rendered);
         ArgumentNullException.ThrowIfNull(mask);
-        if (layer.Width != rendered.Width || layer.Height != rendered.Height)
+        LayerRect window = layer.Window;
+        LayerRect maskWindow = rendered.Window;
+        if (window.Width != maskWindow.Width || window.Height != maskWindow.Height)
         {
             throw new ArgumentException("The mask must be as large as the layer.", nameof(rendered));
         }
 
         bool luminosity = mask.Kind == SoftMaskKind.Luminosity;
         ReadOnlySpan<byte> table = mask.TransferTable;
-        for (int y = 0; y < layer.Height; y++)
+        for (int y = 0; y < window.Height; y++)
         {
             if (y % SpanCompositor.CancellationCheckRows == 0)
             {
                 context.ThrowIfCancellationRequested();
             }
 
-            Span<byte> row = layer.GetRow(y);
-            ReadOnlySpan<byte> maskRow = rendered.GetRow(y);
+            Span<byte> row = layer.GetPixels(window.Left, window.Top + y, window.Width);
+            ReadOnlySpan<byte> maskRow = rendered.GetPixels(maskWindow.Left, maskWindow.Top + y, window.Width);
             for (int i = 0; i < row.Length; i += Surface.BytesPerPixel)
             {
                 byte value = luminosity ? Luminance(maskRow[i], maskRow[i + 1], maskRow[i + 2]) : maskRow[i + 3];

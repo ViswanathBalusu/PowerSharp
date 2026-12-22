@@ -57,13 +57,19 @@ internal sealed class PartDraft
     /// <summary>Gets a value indicating whether the content is that of the source part.</summary>
     public bool IsSourceContent => Write is null && Blob is null;
 
+    /// <summary>
+    /// Gets or sets whether <c>p14:media</c> names the part. PowerPoint 16.0 does not open a file in which such a part is also the sound of <c>a:wavAudioFile</c> or of a hyperlink, so a sound with
+    /// the same bytes gets a part of its own.
+    /// </summary>
+    public bool IsMedia { get; set; }
+
     /// <summary>Gives the same part another name and the relationships that fit it.</summary>
     /// <param name="name">The new name.</param>
     /// <param name="relationships">The relationships.</param>
     /// <returns>The copy.</returns>
     public PartDraft Rename(PartName name, ImmutableArray<Relationship> relationships)
     {
-        return new PartDraft(name, Kind, ContentType, relationships) { Source = Source, Write = Write, Blob = Blob };
+        return new PartDraft(name, Kind, ContentType, relationships) { Source = Source, Write = Write, Blob = Blob, IsMedia = IsMedia };
     }
 
     /// <summary>Gives the draft as a candidate of the part plan.</summary>

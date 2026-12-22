@@ -12,6 +12,7 @@ using System.Xml.Linq;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Media;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Packaging.Opc;
@@ -52,6 +53,9 @@ internal sealed class ImportedPart
 
     /// <summary>Gets the relationship of the page that the data part of a SmartArt names as its drawing (<c>dsp:dataModelExt/@relId</c>), or <see langword="null"/>.</summary>
     public string? DrawingRelationshipId { get; init; }
+
+    /// <summary>Gets or sets whether <c>p14:media</c> names the part.</summary>
+    public bool IsMedia { get; set; }
 
     /// <summary>Gets where <see cref="DrawingRelationshipId"/> stands in the bytes.</summary>
     public int DrawingOffset { get; init; }
@@ -196,9 +200,13 @@ internal sealed class ShapeHomeImport
         {
             CarryPart(target);
             DropsPageLink |= _parts.IsPage(target);
-            if (_parts.TryGet(target, out ImportedPart? part) && part.DrawingRelationshipId is { } drawing)
+            if (_parts.TryGet(target, out ImportedPart? part))
             {
-                _ = Carry(drawing);
+                part.IsMedia |= string.Equals(relationship.Type, MediaWriter.MediaRelationshipType, StringComparison.Ordinal);
+                if (part.DrawingRelationshipId is { } drawing)
+                {
+                    _ = Carry(drawing);
+                }
             }
         }
 

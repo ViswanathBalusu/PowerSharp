@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1168 codes in 38 chapters.
+1169 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -34,7 +34,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 25](#chapter-25) | 11 | [spec 25](../spec/25-raster-backend.md) |
 | [Chapter 26](#chapter-26) | 5 | [spec 26](../spec/26-native-core.md) |
 | [Chapter 27](#chapter-27) | 57 | [spec 27](../spec/27-pdf-export.md) |
-| [Chapter 28](#chapter-28) | 13 | [spec 28](../spec/28-xps-export.md) |
+| [Chapter 28](#chapter-28) | 14 | [spec 28](../spec/28-xps-export.md) |
 | [Chapter 29](#chapter-29) | 22 | [spec 29](../spec/29-svg-emf-export.md) |
 | [Chapter 30](#chapter-30) | 34 | [spec 30](../spec/30-web-exports.md) |
 | [Chapter 31](#chapter-31) | 58 | [spec 31](../spec/31-import.md) |
@@ -6205,7 +6205,7 @@ Requirements: FR-CHR-202
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved.`
+Message: `A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved.`
 
 Arguments: `reason`
 
@@ -6233,7 +6233,9 @@ Requirements: FR-SMA-400, FR-SMA-401, FR-SMA-402, SR-SMA-020
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `Duplicate model ID renumbered.`
+Message: `Duplicate model ID renumbered. Points: {points}.`
+
+Arguments: `points`
 
 Remediation: _not written yet_
 
@@ -6245,7 +6247,9 @@ Requirements: FR-SMA-403
 
 Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
-Message: `Dangling connection or transition reference removed, or a missing transition point created.`
+Message: `Dangling connection or transition reference removed, or a missing transition point created. Points: {points}.`
+
+Arguments: `points`
 
 Remediation: _not written yet_
 
@@ -6269,7 +6273,9 @@ Requirements: RR-SMA-003
 
 Diagnostic, severity warning, category DataLoss, since 1.0.0
 
-Message: `Stale or absent drawings omitted on save because no layout service was available (with the count).`
+Message: `{count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available.`
+
+Arguments: `count`
 
 Remediation: _not written yet_
 
@@ -6387,11 +6393,11 @@ Requirements: SR-SMA-006
 
 Diagnostic, severity warning, category DataLoss, since 1.0.0
 
-Message: `Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded.`
+Message: `Edits to the SmartArt diagram {frame} could not be written: {reason}.`
 
-Arguments: `frame`
+Arguments: `frame`, `reason`
 
-Remediation: This version cannot write changes to an existing SmartArt diagram yet. Make the change in PowerPoint, or undo it before you save. The placeholder frame names the slide and the shape of the diagram. Reported once per diagram.
+Remediation: Change the points of the data model (nodes, text, formats) instead of the shapes of the cached drawing, which a save leaves out after the data model was edited. The placeholder frame names the slide and the shape of the diagram; reason says what was not written. Reported once per diagram.
 
 Requirements: FR-SMA-204
 
@@ -9277,7 +9283,9 @@ Requirements: FR-SCN-049
 
 Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
-Message: `Graphic data with an unknown URI and no fallback; nothing drawn.`
+Message: `Graphic data with an unknown URI and no fallback; nothing drawn. URI: {uri}.`
+
+Arguments: `uri`
 
 Remediation: _not written yet_
 
@@ -9313,7 +9321,9 @@ Requirements: FR-SCN-183
 
 Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
-Message: `Contributor (table, chart, SmartArt, math, ink, 3D model) unavailable or failed; fallback used.`
+Message: `Contributor (table, chart, SmartArt, math, ink, 3D model) unavailable or failed; fallback used. Contributor: {contributor}; error: {exception}.`
+
+Arguments: `contributor`, `exception`
 
 Remediation: _not written yet_
 
@@ -10498,6 +10508,18 @@ Message: `Subsetting failed; font embedded in full.`
 Remediation: _not written yet_
 
 Requirements: FR-XPS-077
+
+<a id="ps2811"></a>
+
+### PS2811 XpsFeatureNotWritten
+
+Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
+
+Message: `The XPS option {option} is not written by this version.`
+
+Arguments: `option`
+
+Remediation: Set DocumentOutline to false and Thumbnail to null to say that the package needs neither.
 
 <a id="psa2801"></a>
 

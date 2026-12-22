@@ -793,6 +793,18 @@ internal sealed class GlyphRunRenderer : IDisposable
             return false;
         }
 
+        // The edges were cut at the draw region; the coverage is needed for the pixels that the surface keeps.
+        RectClip window = context.Clips.Window;
+        double keptLeft = Math.Max(left, (double)window.Left - placement.WholeX);
+        double keptTop = Math.Max(top, (double)window.Top - placement.WholeY);
+        double keptRight = Math.Min(right, (double)window.Right - placement.WholeX);
+        double keptBottom = Math.Min(bottom, (double)window.Bottom - placement.WholeY);
+        if (!(keptRight > keptLeft) || !(keptBottom > keptTop))
+        {
+            return false;
+        }
+
+        box = new HandlerGuards.PixelBox(checked((int)keptLeft), checked((int)keptTop), checked((int)keptRight), checked((int)keptBottom));
         if (aliased)
         {
             AliasedScanConverter.Accumulate(_fixedEdges.Edges, in box, _cells);
@@ -802,9 +814,9 @@ internal sealed class GlyphRunRenderer : IDisposable
             CellAccumulator.Accumulate(_fixedEdges.Edges, in box, _cells);
         }
 
-        // Only a mask of the whole glyph is stored: the box was not cut by the draw region, and the cells have rows and columns.
+        // Only a mask of the whole glyph is stored: the box was not cut by the draw region or the window, and the cells have rows and columns.
         if (cache is not null
-            && left == fullLeft && top == fullTop && right == fullRight && bottom == fullBottom
+            && keptLeft == fullLeft && keptTop == fullTop && keptRight == fullRight && keptBottom == fullBottom
             && _cells.Bottom > _cells.Top && _cells.Right > _cells.Left
             && cache.Accepts((long)(_cells.Right - _cells.Left) * (_cells.Bottom - _cells.Top)))
         {

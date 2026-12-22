@@ -29,4 +29,7 @@ public enum ImageUsageKind
     /// several picture bullets has one usage for each.
     /// </summary>
     PictureBullet = 4,
+
+    /// <summary>A picture fill, an effect or an underline fill of text; the node is the one that holds the text: a shape, a table cell, a master or the default text style.</summary>
+    TextFill = 5,
 }

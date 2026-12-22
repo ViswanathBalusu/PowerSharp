@@ -61,7 +61,8 @@ internal static class CompositeOperators
         LayerRect bounds = content.Bounds;
         RectClip region = new RectClip(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom)
             .Intersect(clip.Box)
-            .Intersect(new RectClip(0, 0, parent.Width, parent.Height));
+            .Intersect(RectClip.Of(parent.Window))
+            .Intersect(RectClip.Of(content.Surface.Window.Offset(bounds.Left, bounds.Top)));
         if (region.IsEmpty)
         {
             return;
@@ -87,8 +88,8 @@ internal static class CompositeOperators
                 continue;
             }
 
-            ReadOnlySpan<byte> sourceRow = source.GetRow(y - bounds.Top);
-            Span<byte> parentRow = parent.GetRow(y);
+            ReadOnlySpan<byte> sourceRow = source.GetPixels(region.Left - bounds.Left, y - bounds.Top, region.Width);
+            Span<byte> parentRow = parent.GetPixels(region.Left, y, region.Width);
             for (int x = region.Left; x < region.Right; x += SegmentPixels)
             {
                 int end = Math.Min(x + SegmentPixels, region.Right);
@@ -106,18 +107,18 @@ internal static class CompositeOperators
                         continue;
                     }
 
-                    int from = (px - bounds.Left) * Surface.BytesPerPixel;
+                    int from = (px - region.Left) * Surface.BytesPerPixel;
                     for (int channel = 0; channel < 4; channel++)
                     {
                         s[channel] = opacity == 255 ? sourceRow[from + channel] : Div255.Multiply(sourceRow[from + channel], opacity);
                     }
 
-                    Span<byte> pixel = parentRow.Slice(px * Surface.BytesPerPixel, Surface.BytesPerPixel);
+                    Span<byte> pixel = parentRow.Slice((px - region.Left) * Surface.BytesPerPixel, Surface.BytesPerPixel);
                     pixel.CopyTo(d);
                     ReadOnlySpan<byte> c0 = default;
                     if (group)
                     {
-                        c0 = under!.GetRow(y + underBounds.Top).Slice((px + underBounds.Left) * Surface.BytesPerPixel, Surface.BytesPerPixel);
+                        c0 = under!.GetPixels(px + underBounds.Left, y + underBounds.Top, 1);
                         for (int channel = 0; channel < 3; channel++)
                         {
                             d[channel] = GroupCompositor.Remove(pixel[channel], c0[channel], 255 - d[3], d[3]);

@@ -10,8 +10,9 @@ namespace PowerSharp.Security.Signatures;
 /// Chooses the algorithm of a new signature from the key and the request (T32.06.02, FR-SEC-141, SR-SEC-011) and computes the signature value.
 /// </summary>
 /// <remarks>
-/// <see cref="SignatureAlgorithmChoice.Auto"/> is RSASSA-PKCS1-v1_5 for an RSA key, RSASSA-PSS for a key that is restricted to it (RFC 8017), and
-/// ECDSA for a key on P-256, P-384 or P-521, always with the hash of the request. SHA-1 is never chosen.
+/// <see cref="SignatureAlgorithmChoice.Auto"/> is RSASSA-PKCS1-v1_5 for an RSA key and ECDSA for a key on P-256, P-384 or P-521, always with the hash
+/// of the request. SHA-1 is never chosen, and neither is RSASSA-PSS, which PowerPoint does not accept: a caller asks for it, also for a key that is
+/// restricted to it (RFC 8017).
 /// </remarks>
 internal static class SignatureAlgorithmSelector
 {
@@ -49,7 +50,7 @@ internal static class SignatureAlgorithmSelector
                     SignatureKeyKind.RsaPkcs1,
                     digest);
             case SignatureAlgorithms.RsaOid when choice == SignatureAlgorithmChoice.RsaPss:
-            case SignatureAlgorithms.RsaPssOid when choice is SignatureAlgorithmChoice.Auto or SignatureAlgorithmChoice.RsaPss:
+            case SignatureAlgorithms.RsaPssOid when choice == SignatureAlgorithmChoice.RsaPss:
                 // RFC 8017 section 9.1.1: the encoded message, one bit shorter than the modulus, holds the hash, a salt of the same length and 2 bytes.
                 RequireRsaSize(certificate, (2 * digest.SizeInBytes) + 2, 1);
                 return new XmlSignatureMethod(

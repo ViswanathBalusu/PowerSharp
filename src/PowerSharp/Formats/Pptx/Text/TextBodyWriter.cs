@@ -545,7 +545,8 @@ internal static class TextBodyWriter
             context.HyperlinkHost,
             context.Emitter,
             context.Details.HyperlinkExtensionsOf(properties),
-            prefix: context.Prefix);
+            prefix: context.Prefix,
+            images: context.ImageHost);
         gaps?.ChildWritten();
     }
 
@@ -644,7 +645,7 @@ internal static class TextBodyWriter
             Details = details;
             Prefix = prefix;
             ImageHost = imageHost;
-            DefaultRunProperties = RunPropertiesWriter.CreateElementWriter(hyperlinkHost);
+            DefaultRunProperties = RunPropertiesWriter.CreateElementWriter(hyperlinkHost, images: imageHost);
         }
 
         public PptxXmlWriter Writer { get; }

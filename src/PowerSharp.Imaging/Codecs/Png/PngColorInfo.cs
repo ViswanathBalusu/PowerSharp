@@ -30,8 +30,7 @@ internal readonly record struct PngCicp(byte Primaries, byte Transfer, byte Matr
 /// mapped to SDR sRGB (<see cref="PngHdrTransform"/>, <see cref="DecodeOptions.ToneMapping"/>); anything else is not supported and the
 /// chunk is ignored with PS1404. Without cICP, a valid iCCP profile is next: its bytes go to <see cref="ImageMetadata.IccProfile"/>, and
 /// <see cref="ColorConversion.KeepProfile"/> attaches them to the image. Converting the pixels through the profile
-/// (<see cref="ColorConversion.ToSrgb"/>) needs the ICC transform of chapter 14 section 4.24, which arrives with S14.14; until then the
-/// pixels are left as they are and PS1407 is reported. Next comes sRGB (the pixels are sRGB). Last, gAMA is applied when
+/// (<see cref="ColorConversion.ToSrgb"/>) is done on the decoded image by <see cref="DecoderColorManagement"/>. Next comes sRGB (the pixels are sRGB). Last, gAMA is applied when
 /// <see cref="DecodeOptions.ApplyPngGamma"/> is set and the value differs from 45455 by more than 1 % (FR-IMG-219, spec 14 section 6.4.3).
 /// cHRM alone is ignored (section 6.4.3).
 /// </para>
@@ -141,12 +140,7 @@ internal sealed class PngColorInfo
 
         if (_icc is not null)
         {
-            if (conversion == ColorConversion.ToSrgb)
-            {
-                // The profile conversion arrives with S14.14; until then the pixels stay as stored.
-                _request.Reporter.Report(DiagnosticDescriptors.IccProfileIgnored, Location(0), deduplicationKey: "iccp");
-            }
-
+            // DecoderColorManagement converts the decoded image through the profile.
             return null;
         }
 

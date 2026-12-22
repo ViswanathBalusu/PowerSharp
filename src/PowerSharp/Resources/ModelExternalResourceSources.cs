@@ -8,6 +8,7 @@ using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formatting;
+using PowerSharp.Media;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Resources;
@@ -68,7 +69,7 @@ internal static class ModelExternalResourceSources
             AddEffects(background.Effects, page, null, items);
         }
 
-        AddBullets(page, null, items);
+        AddText(page, null, items);
 
         foreach (Shape shape in page.Shapes.Descendants())
         {
@@ -77,9 +78,14 @@ internal static class ModelExternalResourceSources
                 AddFill(frame.Fill, frame, null, items);
             }
 
+            if (shape is MediaFrame { Source: LinkedMedia media } played && IsTarget(media.Target.OriginalString))
+            {
+                items.Add(new ExternalResourceInfo(played.MediaKind == MediaKind.Video ? ResourceKind.Video : ResourceKind.Audio, RefOf(played, null), media.Target.OriginalString, null));
+            }
+
             AddFill(ImageUsageTracker.GetFormatFill(shape), shape, null, items);
             AddEffects(ImageUsageTracker.GetFormatEffects(shape), shape, null, items);
-            AddBullets(shape, null, items);
+            AddText(shape, null, items);
             if (shape is Table table)
             {
                 AddTable(table, items);
@@ -99,13 +105,13 @@ internal static class ModelExternalResourceSources
             {
                 // A cell is addressed below its table; the table stands in for a cell that has no address.
                 AddFill(cell.FormatOrNull?.Fill, cell, table, items);
-                AddBullets(cell, table, items);
+                AddText(cell, table, items);
             }
         }
     }
 
-    // The linked pictures of the picture bullets: the bullet holds the image alone, and the link stays with what the reader kept of the blip.
-    private static void AddBullets(ModelNode host, ModelNode? fallback, List<ExternalResourceInfo> items)
+    // The linked pictures of the runs and of the picture bullets: the bullet holds the image alone, and the link stays with what the reader kept of the blip.
+    private static void AddText(ModelNode host, ModelNode? fallback, List<ExternalResourceInfo> items)
     {
         foreach ((ParagraphProperties owner, _) in BulletImages.OfHost(host))
         {
@@ -121,6 +127,11 @@ internal static class ModelExternalResourceSources
                     items.Add(new ExternalResourceInfo(ResourceKind.Image, RefOf(host, fallback), link.OriginalString, null));
                 }
             }
+        }
+
+        foreach (RunProperties run in RunImages.OfHost(host))
+        {
+            RunImages.Visit(run, fill => AddFill(fill, host, fallback, items), effects => AddEffects(effects, host, fallback, items));
         }
     }
 

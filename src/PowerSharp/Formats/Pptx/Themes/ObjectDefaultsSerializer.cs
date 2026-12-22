@@ -95,7 +95,7 @@ internal static class ObjectDefaultsSerializer
                             BodyPropertiesReader.Read(context, reader, content.Body, recorder);
                             break;
                         case "lstStyle":
-                            ReadListStyle(context, reader, recorder, content.ListStyle);
+                            ReadListStyle(context, reader, recorder, content.ListStyle, host);
                             break;
                         case "style":
                             style = ShapeStyleMapper.ReadStyle(context, reader, recorder);
@@ -156,7 +156,7 @@ internal static class ObjectDefaultsSerializer
             writer.StartElement(A, elementName);
             WriteShapeProperties(writer, emitter, content, host);
             BodyPropertiesWriter.Write(writer, content.Body, emitter);
-            WriteListStyle(writer, emitter, scope, list);
+            WriteListStyle(writer, emitter, scope, list, host);
             if (style is not null)
             {
                 WriteStyle(writer, emitter, style);
@@ -251,7 +251,7 @@ internal static class ObjectDefaultsSerializer
         }
     }
 
-    private static void ReadListStyle(PptxReadContext context, PptxPartReader reader, PreservedXmlRecorder recorder, ListStyle list)
+    private static void ReadListStyle(PptxReadContext context, PptxPartReader reader, PreservedXmlRecorder recorder, ListStyle list, IBlipReadHost images)
     {
         using PreservedXmlRecorder.FrameScope frame = recorder.Enter(list, static _ => 0);
         _ = recorder.RecordUnknownAttributes(static (_, _) => false);
@@ -272,8 +272,8 @@ internal static class ObjectDefaultsSerializer
                     reader,
                     properties,
                     recorder,
-                    static (runContext, runReader, runRecorder, target) =>
-                        _ = RunPropertiesReader.Read(runContext, runReader, target, NoHyperlinks.Instance, runRecorder));
+                    (runContext, runReader, runRecorder, target) =>
+                        _ = RunPropertiesReader.Read(runContext, runReader, target, NoHyperlinks.Instance, runRecorder, images));
             }
             else
             {
@@ -361,9 +361,9 @@ internal static class ObjectDefaultsSerializer
         writer.EndElement();
     }
 
-    private static void WriteListStyle(PptxXmlWriter writer, PreservedXmlEmitter emitter, OperationScope scope, ListStyle list)
+    private static void WriteListStyle(PptxXmlWriter writer, PreservedXmlEmitter emitter, OperationScope scope, ListStyle list, IBlipWriteHost images)
     {
-        RunPropertiesElementWriter runs = RunPropertiesWriter.CreateElementWriter(NoHyperlinks.Instance);
+        RunPropertiesElementWriter runs = RunPropertiesWriter.CreateElementWriter(NoHyperlinks.Instance, images: images);
         writer.StartElement(A, "lstStyle");
         WriteKeptAttributes(writer, emitter, list);
         foreach ((string name, ParagraphProperties properties) in Levels(list))

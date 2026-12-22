@@ -178,6 +178,13 @@ internal readonly struct MathStyleLevel : IEquatable<MathStyleLevel>
         return new MathStyleLevel(level, _isDisplay, _isCramped);
     }
 
+    /// <summary>Gets this style, no larger than the text of the equation.</summary>
+    /// <returns>The style with a script level of 0 or more.</returns>
+    public MathStyleLevel NotEnlarged()
+    {
+        return _level < 0 ? new MathStyleLevel(0, _isDisplay, _isCramped) : this;
+    }
+
     /// <summary>Gets the style of an argument by its place in a structure: the style table of chapter 19 §6.6.1.</summary>
     /// <param name="role">The place of the argument.</param>
     /// <returns>The style of the argument, before its own <c>m:argSz</c> is applied.</returns>

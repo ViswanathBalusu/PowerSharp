@@ -48,7 +48,7 @@ public sealed class CopyFormatTests
         Assert.AreEqual(new Bullet.Character("-"), target.Paragraphs[0].Properties.Bullet);
         var run = (Run)target.Paragraphs[0].Items[0];
         Assert.AreEqual(link, run.Properties.ClickHyperlink);
-        Assert.AreEqual("solidFill", run.Properties.Preserved.Single().LocalName);
+        Assert.AreEqual(PowerSharp.Formatting.Fill.Solid(PowerSharp.Primitives.Colors.ColorSpec.FromHex("FF0000")), run.Properties.Fill);
     }
 
     [TestMethod]

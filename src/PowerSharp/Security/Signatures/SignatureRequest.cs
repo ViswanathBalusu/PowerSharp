@@ -9,13 +9,19 @@ namespace PowerSharp.Security;
 /// <summary>Which signature algorithm a new signature uses (FR-SEC-141).</summary>
 public enum SignatureAlgorithmChoice
 {
-    /// <summary>Chosen by the key of the certificate: RSA with PKCS #1 v1.5 padding, or ECDSA.</summary>
+    /// <summary>
+    /// Chosen by the key of the certificate: RSA with PKCS #1 v1.5 padding, or ECDSA. RSA-PSS is never chosen; a certificate whose key is restricted to
+    /// it is refused unless <see cref="RsaPss"/> is asked for.
+    /// </summary>
     Auto,
 
     /// <summary>RSA with PKCS #1 v1.5 padding.</summary>
     RsaPkcs1,
 
-    /// <summary>RSA-PSS.</summary>
+    /// <summary>
+    /// RSA-PSS. PowerPoint does not accept such a signature: it shows an unknown signer and reports the presentation as modified (measured with
+    /// PowerPoint 2019, 16.0 build 20625). PowerSharp verifies it. Use <see cref="Auto"/> for a presentation that PowerPoint users open.
+    /// </summary>
     RsaPss,
 
     /// <summary>ECDSA.</summary>

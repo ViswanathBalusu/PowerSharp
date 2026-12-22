@@ -7,14 +7,17 @@ using System.Xml;
 using PowerSharp.Formats.InkML;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Media;
 using PowerSharp.Formats.Pptx.Objects;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Formats.Pptx.SmartArt;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
+using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Packaging.Opc;
@@ -22,6 +25,7 @@ using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Effective;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp.Formats.Pptx;
 
@@ -54,12 +58,13 @@ internal sealed class PageShapeWriters
         static writers => writers.Seams.RegisterChild(ShapeElementKind.Sp, TextBodyName, writers.WriteTextBody),
         static writers => writers._read.Ink.RegisterWriter(writers.Seams, writers._isCanonical),
         static writers => writers._pictures.Register(writers.Seams),
+        static writers => writers._media.Register(writers.Seams),
         static writers => writers._tables.Register(writers.Seams),
         static writers => writers._read.Zooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.SummaryZooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.Ole.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.Models.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
-        static writers => writers._read.SmartArt.RegisterWriter(writers.Seams),
+        static writers => writers._read.SmartArt.RegisterWriter(writers.Seams, writers._isCanonical),
     ];
 
     private readonly IBlipWriteHost _part;
@@ -71,6 +76,7 @@ internal sealed class PageShapeWriters
     private readonly bool _isCanonical;
     private readonly PageShapeReaders _read = PageShapeReaders.CreateForWrite();
     private readonly PicWriter _pictures;
+    private readonly MediaWriter _media;
     private readonly TableWriter _tables;
 
     /// <summary>Creates the writers of one page part.</summary>
@@ -92,6 +98,7 @@ internal sealed class PageShapeWriters
         _cloned = cloned;
         _isCanonical = isCanonical;
         _pictures = new PicWriter(_blips, _read.Pictures, isCanonical ? static _ => null : GetInheritedFrame);
+        _media = new MediaWriter(isCanonical ? _blips : blips, cloned);
         _tables = new TableWriter(_blips) { TextBodies = new CellTextBodyMapping(null, hyperlinks, listStyleWriter: _listStyles, imageWriteHost: _blips) };
         foreach (Action<PageShapeWriters> register in s_registrations)
         {
@@ -114,6 +121,9 @@ internal sealed class PageShapeWriters
 
     /// <summary>Gets what gives the text that is written for a field of the page, or <see langword="null"/> for the cached text of the model.</summary>
     public Func<TextField, string>? FieldText { get; init; }
+
+    // What writes the parts of the diagrams, or null for a write that has no parts.
+    public SmartArtPartTracker.Page? Diagrams { get; init; }
 
     // SR-IMG-008: the frame that a placeholder has without a transform of its own, which is the one of its placeholder on the layout or, without one, on the master.
     private static ShapeFrame? GetInheritedFrame(Shape shape)
@@ -155,13 +165,19 @@ internal sealed class PageShapeWriters
         PageShapeReaders? home = _source is not null && (_source.Holds(shape) || presentation?.SourcePackage is null)
             ? _source
             : presentation is null ? null : PageShapeReaders.FindHome(presentation, shape)?.Readers;
+        Func<string, string?>? map = home is null ? null : id => RawXmlRelationships.Carry(id, home.Blips, _blips);
+        if (shape is MediaFrame frame)
+        {
+            _ = WriteMedia(frame, home, map);
+        }
+
         if (home is null)
         {
             return;
         }
 
         home.CopyForWrite(shape, _read, PagePartLayout.Empty, mapRelationship: null);
-        _read.State.Carried!.Set(shape, new CarriedShape(null, DeclaredBackgroundFill: false, AlternateContentLayout.Empty, id => RawXmlRelationships.Carry(id, home.Blips, _blips)));
+        _read.State.Carried!.Set(shape, new CarriedShape(null, DeclaredBackgroundFill: false, AlternateContentLayout.Empty, map));
     }
 
     // The part of a shape whose content is new or was edited.
@@ -171,8 +187,30 @@ internal sealed class PageShapeWriters
         {
             InkShape ink => WriteInkPart(ink, home, tree, map),
             OleObjectFrame ole => WriteOlePart(ole, home, map),
+            SmartArtFrame diagram => WriteDiagramParts(diagram, home, map),
+            MediaFrame media => WriteMedia(media, home, map),
             _ => map,
         };
+    }
+
+    private Func<string, string?>? WriteDiagramParts(SmartArtFrame frame, PageShapeReaders? home, Func<string, string?>? map)
+    {
+        Diagrams?.Write(frame, home?.SmartArt, _read.SmartArt, map);
+        return map;
+    }
+
+    // The media elements name the parts themselves, so the relationships of the rest of the shape stay as they are.
+    private Func<string, string?>? WriteMedia(MediaFrame frame, PageShapeReaders? home, Func<string, string?>? map)
+    {
+        // A writer without parts can only compare; what it writes of a frame is what was read.
+        if (_cloned is not null || _isCanonical)
+        {
+            NonVisualPreservation? kept = null;
+            _ = home?.NonVisual.TryGetPreservation(frame, out kept);
+            _media.Prepare(frame, home is not null && home.Media.TryGet(frame, out MediaRead? read) ? read : null, ShapeWriteServices.Resolve(frame, kept?.Application), map);
+        }
+
+        return map;
     }
 
     // An object that was read keeps its part, unless it has another source now.
@@ -332,8 +370,11 @@ internal sealed class PageShapeWriters
         {
             _owner._blips.Emitter = session.Emitter;
             session.Emitter.FieldText = _owner.FieldText;
+            _owner._media.Diagnostics = _owner._isCanonical ? null : session.Writer.Scope.Diagnostics;
+            _owner._media.PartName = session.Writer.PartName;
             _owner.CollectReadState(session, tree);
             _tree.Plan(session, tree);
+            _owner._media.Plan(session.Emitter, tree);
             _owner._tables.Plan(session.Emitter, tree);
             _owner._read.Zooms.Plan(session.Emitter, tree);
             _owner._read.SummaryZooms.Plan(session.Emitter, tree);

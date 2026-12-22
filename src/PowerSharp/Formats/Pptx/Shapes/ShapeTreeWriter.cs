@@ -57,6 +57,9 @@ internal sealed class ShapeTreeWriteSeams
     /// <summary>Gets or sets the writer of the <c>p:custDataLst</c> of <c>p:nvPr</c>, which chapter 07 owns, or <see langword="null"/>.</summary>
     public ShapeChildWriter? CustomData { get; set; }
 
+    /// <summary>Gets or sets the function that gives what to write in <c>p:nvPr</c> instead of what the read kept of it, or <see langword="null"/> for a shape whose kept content is right (media frames).</summary>
+    public Func<Shape, List<PreservedPayload>?>? ApplicationPayloads { get; set; }
+
     /// <summary>
     /// Gets or sets the relationships of the part that the hyperlinks of <c>p:cNvPr</c> are written with, or <see langword="null"/> when the write has none: a shape that holds a
     /// hyperlink then cannot be written.

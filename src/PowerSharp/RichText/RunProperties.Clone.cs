@@ -34,6 +34,11 @@ public sealed partial class RunProperties
         ArgumentNullException.ThrowIfNull(map);
         _clickHyperlink = HyperlinkRetargeting.Retarget(_clickHyperlink, map.Target);
         _hoverHyperlink = HyperlinkRetargeting.Retarget(_hoverHyperlink, map.Target);
+        if (map.Image is { } image)
+        {
+            MapFormattingImages(image);
+        }
+
         TextCloning.RemapPreserved(this, map);
     }
 }

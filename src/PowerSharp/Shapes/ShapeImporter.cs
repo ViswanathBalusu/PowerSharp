@@ -329,7 +329,7 @@ internal sealed class ShapeImporter
     private OleEmbeddedData CopyData(OleEmbeddedData data)
     {
         using Stream content = _source.Blobs.Get(data.Data).OpenRead();
-        return new OleEmbeddedData(Target.Blobs.Add(content), data.Kind) { ContentType = data.ContentType, Extension = data.Extension };
+        return data.CopyTo(Target, Target.Blobs.Add(content));
     }
 
     private void MapDiagram(SmartArtDiagram diagram)

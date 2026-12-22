@@ -41,13 +41,15 @@ internal enum PictureMediaKind
 /// <summary>
 /// Gives the frame class of a <c>p:pic</c> whose <c>p:nvPr</c> holds media (chapter 15, FR-IMG-023). It is called once, after the whole element was read.
 /// </summary>
+/// <param name="services">The services of the shape tree.</param>
+/// <param name="reader">The reader of the part, which has read the element.</param>
 /// <param name="staging">The picture frame that the element was read into: its fill, locks, non-visual properties and everything that was kept for the element are on it.</param>
 /// <param name="kind">What the media elements say; never <see cref="PictureMediaKind.None"/>.</param>
 /// <returns>
 /// The frame to put in the tree, which derives from <see cref="PictureFrame"/> and takes the state of <paramref name="staging"/> over, as the handler of a graphic data kind takes over the
 /// state of its staging frame; or <see langword="null"/> to keep <paramref name="staging"/> as a picture frame.
 /// </returns>
-internal delegate PictureFrame? PictureMediaFrameFactory(PictureFrame staging, PictureMediaKind kind);
+internal delegate PictureFrame? PictureMediaFrameFactory(ShapeReadServices services, PptxPartReader reader, PictureFrame staging, PictureMediaKind kind);
 
 /// <summary>
 /// What <see cref="PicReader"/> kept of one <c>p:pic</c> besides the values that the model holds (spec 14 section 5.1, SR-IMG-001 to SR-IMG-005, FR-IMG-022). The writer of the picture (T14.01.04)
@@ -92,8 +94,8 @@ internal sealed class PicPreservation
 /// <b>Missing fill.</b> A <c>p:pic</c> without <c>p:blipFill</c> keeps the empty fill of a new frame (a blip without an image) and reports PS1423 (SR-IMG-002); the writer repairs the output.
 /// </para>
 /// <para>
-/// <b>Media.</b> When <c>p:nvPr</c> holds a legacy media element or the <c>p14:media</c> extension, the element is a chapter 15 frame (FR-IMG-023). The classes of chapter 15 do not exist yet, so the
-/// frame is a <see cref="PictureFrame"/> with <see cref="PicPreservation.Media"/> set unless an owner set <see cref="MediaFrameFactory"/>, which then creates the derived frame once the element was read.
+/// <b>Media.</b> When <c>p:nvPr</c> holds a legacy media element or the <c>p14:media</c> extension, the element is a chapter 15 frame (FR-IMG-023), which
+/// <see cref="MediaFrameFactory"/> creates once the element was read. Without a factory, or when it declines, the frame is a <see cref="PictureFrame"/> with <see cref="PicPreservation.Media"/> set.
 /// </para>
 /// <para>
 /// <b>Use.</b> <see cref="Register"/> sets the picture factory of the shape-tree seams; a reader serves one part, on one thread, with the blip host of that part.
@@ -210,9 +212,10 @@ internal sealed class PicReader
 
         preservation.Media = GetMediaKind(frame);
         Shape result = frame;
-        if (preservation.Media != PictureMediaKind.None && MediaFrameFactory?.Invoke(frame, preservation.Media) is { } media && !ReferenceEquals(media, frame))
+        if (preservation.Media != PictureMediaKind.None && MediaFrameFactory?.Invoke(services, reader, frame, preservation.Media) is { } media && !ReferenceEquals(media, frame))
         {
             _nonVisual.TransferPreservation(frame, media);
+            _ = services.Preserver?.Bind(media);
             result = media;
         }
 

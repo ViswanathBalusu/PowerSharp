@@ -35,19 +35,19 @@ internal static class RunChains
     private static readonly TextPropertyChain<TextFont?> s_symbol = Optional(RunProperty.Symbol, static run => run.Symbol);
     private static readonly TextPropertyChain<Fill> s_fill = TextChain.Run(
         RunProperty.Fill,
-        ResolutionChain.Reference<RunProperties, Fill>(static run => DeclaredRunFormat.Of(run).Fill),
+        ResolutionChain.Reference<RunProperties, Fill>(static run => run.Fill),
         static _ => TextDefaults.Fill,
         static query => TextChain.FromLevel<Fill>(query.Scope.Table is not null, query.Scope.Table?.Color is { } color ? new SolidFill(color) : null, query.Scope.Table?.Source),
         static query => TextChain.FromLevel(query.Scope.ShapeStyle is not null, query.Scope.ShapeStyle?.Fill, query.Scope.ShapeStyle?.Node));
 
-    private static readonly TextPropertyChain<LineProperties?> s_outline = Optional(RunProperty.Outline, static run => DeclaredRunFormat.Of(run).Outline);
-    private static readonly TextPropertyChain<EffectProperties?> s_effects = Optional(RunProperty.Effects, static run => DeclaredRunFormat.Of(run).Effects);
+    private static readonly TextPropertyChain<LineProperties?> s_outline = Optional(RunProperty.Outline, static run => run.Outline);
+    private static readonly TextPropertyChain<EffectProperties?> s_effects = Optional(RunProperty.Effects, static run => run.Effects);
     private static readonly TextPropertyChain<ColorSpec?> s_highlight = Optional(RunProperty.Highlight, static run => run.Highlight);
     private static readonly TextPropertyChain<UnderlineLine> s_underlineLine = TextChain.Run(
-        RunProperty.UnderlineLine, ResolutionChain.Reference<RunProperties, UnderlineLine>(static run => DeclaredRunFormat.Of(run).UnderlineLine), static _ => TextDefaults.UnderlineLine);
+        RunProperty.UnderlineLine, ResolutionChain.Reference<RunProperties, UnderlineLine>(static run => run.UnderlineLine), static _ => TextDefaults.UnderlineLine);
 
     private static readonly TextPropertyChain<UnderlineFill> s_underlineFill = TextChain.Run(
-        RunProperty.UnderlineFill, ResolutionChain.Reference<RunProperties, UnderlineFill>(static run => DeclaredRunFormat.Of(run).UnderlineFill), static _ => TextDefaults.UnderlineFill);
+        RunProperty.UnderlineFill, ResolutionChain.Reference<RunProperties, UnderlineFill>(static run => run.UnderlineFill), static _ => TextDefaults.UnderlineFill);
 
     private static readonly TextPropertyChain<Hyperlink?> s_clickHyperlink =
         TextChain.Item(RunProperty.ClickHyperlink, TextChain.Optional<RunProperties, Hyperlink>(static run => run.ClickHyperlink), null);

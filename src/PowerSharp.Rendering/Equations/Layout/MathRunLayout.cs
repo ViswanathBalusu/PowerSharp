@@ -102,10 +102,11 @@ internal static class MathRunLayout
     /// <param name="fontSize">The font size in points, above 0.</param>
     /// <param name="convention">The italic convention of letters without <c>m:sty</c>.</param>
     /// <param name="isFunctionName">Whether the run is in an <c>m:fName</c>.</param>
+    /// <param name="scriptLevel">The script level: above 0, the glyphs of the math font are its script forms (OpenType <c>ssty</c>).</param>
     /// <returns>The box and the glyphs.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="text"/> or <paramref name="font"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="fontSize"/> is not finite or not above 0.</exception>
-    public static MathRunLayoutResult Layout(string text, MathScript? script, MathStyle? style, bool isNormalText, MathFontSelection font, float fontSize, MathItalicConvention convention = MathItalicConvention.TeX, bool isFunctionName = false)
+    public static MathRunLayoutResult Layout(string text, MathScript? script, MathStyle? style, bool isNormalText, MathFontSelection font, float fontSize, MathItalicConvention convention = MathItalicConvention.TeX, bool isFunctionName = false, int scriptLevel = 0)
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(font);
@@ -134,7 +135,7 @@ internal static class MathRunLayout
         for (int i = 0; i < display.Length;)
         {
             int codePoint = ReadCodePoint(display, i, out int units);
-            (FontFace face, int drawn) = Choose(codePoint, primary, secondary);
+            (FontFace face, int drawn) = Choose(codePoint, primary, secondary, font.Fallback);
             int start = effective.Length;
             effective.Append(new Rune(drawn));
             int length = effective.Length - start;
@@ -152,7 +153,7 @@ internal static class MathRunLayout
         }
 
         string shapedText = effective.ToString();
-        return Shape(shapedText, stretches, font, fontSize);
+        return Shape(shapedText, stretches, font, fontSize, scriptLevel);
     }
 
     /// <summary>Gets the text that a run draws: its letters in the alphabets that its properties select, or the text itself for normal text.</summary>
@@ -178,8 +179,11 @@ internal static class MathRunLayout
             style = MathStyle.Plain;
         }
 
-        return MathAlphanumerics.MapText(text, script, style, convention);
+        // The hyphen of a formula is a minus sign (MathML Core section 3.2.1.1; PowerPoint draws it so).
+        return MathAlphanumerics.MapText(text, script, style, convention).Replace('-', Minus);
     }
+
+    private const char Minus = '\u2212';
 
     private static int CountLetters(string text)
     {
@@ -210,8 +214,8 @@ internal static class MathRunLayout
     }
 
     // The face and the character to draw for a character: the first face that has it, then the first that has its base character,
-    // and the .notdef of the first face when none has either. Invisible format characters (U+2061 and the like) stay with the first face.
-    private static (FontFace Face, int CodePoint) Choose(int codePoint, FontFace primary, FontFace? secondary)
+    // then the face that the fallback finds, and the .notdef of the first face when none has either. Invisible format characters (U+2061 and the like) stay with the first face.
+    private static (FontFace Face, int CodePoint) Choose(int codePoint, FontFace primary, FontFace? secondary, Func<int, FontFace?>? fallback)
     {
         if (primary.TryGetGlyph(codePoint, out _))
         {
@@ -221,6 +225,11 @@ internal static class MathRunLayout
         if (secondary is not null && secondary.TryGetGlyph(codePoint, out _))
         {
             return (secondary, codePoint);
+        }
+
+        if (codePoint == Minus)
+        {
+            return primary.TryGetGlyph('-', out _) || secondary is null ? (primary, '-') : (secondary, '-');
         }
 
         if (CharUnicodeInfo.GetUnicodeCategory(codePoint) == UnicodeCategory.Format)
@@ -241,10 +250,10 @@ internal static class MathRunLayout
             }
         }
 
-        return (primary, codePoint);
+        return fallback?.Invoke(codePoint) is { } other && other.TryGetGlyph(codePoint, out _) ? (other, codePoint) : (primary, codePoint);
     }
 
-    private static MathRunLayoutResult Shape(string text, List<(FontFace Face, int Start, int Length)> stretches, MathFontSelection font, float fontSize)
+    private static MathRunLayoutResult Shape(string text, List<(FontFace Face, int Start, int Length)> stretches, MathFontSelection font, float fontSize, int scriptLevel)
     {
         var options = new FeatureSettings { DisableLigatures = true };
         var glyphs = new List<MathPlacedGlyph>(text.Length);
@@ -264,19 +273,26 @@ internal static class MathRunLayout
             for (int i = 0; i < ids.Length; i++)
             {
                 GlyphPosition position = positions[i];
+                ushort glyph = ids[i];
+                int advance = position.XAdvance;
+                if (scriptLevel > 0 && ReferenceEquals(face, font.Math?.Face) && face.TryGetMathScriptGlyph(glyph, scriptLevel, out ushort script))
+                {
+                    advance += face.GetGlyphMetrics(script).Advance - face.GetGlyphMetrics(glyph).Advance;
+                    glyph = script;
+                }
 
                 // The shaper's y axis points up and ours points down.
-                glyphs.Add(new MathPlacedGlyph(face, ids[i], penX + (position.XOffset * scale), -position.YOffset * scale, fontSize, clusters[i]));
-                RectangleF bounds = face.GetGlyphMetrics(ids[i]).Bounds;
+                glyphs.Add(new MathPlacedGlyph(face, glyph, penX + (position.XOffset * scale), -position.YOffset * scale, fontSize, clusters[i]));
+                RectangleF bounds = face.GetGlyphMetrics(glyph).Bounds;
                 if (bounds.Width > 0 || bounds.Height > 0)
                 {
                     top = Math.Max(top, (bounds.Y + bounds.Height + position.YOffset) * scale);
                     bottom = Math.Max(bottom, -(bounds.Y + position.YOffset) * scale);
                 }
 
-                penX += position.XAdvance * scale;
+                penX += advance * scale;
                 lastFace = face;
-                lastGlyph = ids[i];
+                lastGlyph = glyph;
             }
         }
 

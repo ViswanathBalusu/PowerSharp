@@ -15828,3 +15828,36 @@ static PowerSharp.Sanitization.PiiRedactionOptions.operator !=(PowerSharp.Saniti
 static PowerSharp.Sanitization.PiiRedactionOptions.operator ==(PowerSharp.Sanitization.PiiRedactionOptions? left, PowerSharp.Sanitization.PiiRedactionOptions? right) -> bool
 static PowerSharp.Sanitization.SanitizeOptions.operator !=(PowerSharp.Sanitization.SanitizeOptions? left, PowerSharp.Sanitization.SanitizeOptions? right) -> bool
 static PowerSharp.Sanitization.SanitizeOptions.operator ==(PowerSharp.Sanitization.SanitizeOptions? left, PowerSharp.Sanitization.SanitizeOptions? right) -> bool
+override PowerSharp.RichText.UnderlineFill.Explicit.<Clone>$() -> PowerSharp.RichText.UnderlineFill.Explicit!
+override PowerSharp.RichText.UnderlineFill.Explicit.Equals(object? obj) -> bool
+override PowerSharp.RichText.UnderlineFill.Explicit.GetHashCode() -> int
+override PowerSharp.RichText.UnderlineFill.Explicit.ToString() -> string!
+override PowerSharp.RichText.UnderlineLine.Explicit.<Clone>$() -> PowerSharp.RichText.UnderlineLine.Explicit!
+override PowerSharp.RichText.UnderlineLine.Explicit.Equals(object? obj) -> bool
+override PowerSharp.RichText.UnderlineLine.Explicit.GetHashCode() -> int
+override PowerSharp.RichText.UnderlineLine.Explicit.ToString() -> string!
+override sealed PowerSharp.RichText.UnderlineFill.Explicit.Equals(PowerSharp.RichText.UnderlineFill? other) -> bool
+override sealed PowerSharp.RichText.UnderlineLine.Explicit.Equals(PowerSharp.RichText.UnderlineLine? other) -> bool
+PowerSharp.Pictures.ImageUsageKind.TextFill = 5 -> PowerSharp.Pictures.ImageUsageKind
+PowerSharp.RichText.RunProperties.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.RichText.RunProperties.Effects.set -> void
+PowerSharp.RichText.RunProperties.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.RichText.RunProperties.Fill.set -> void
+PowerSharp.RichText.RunProperties.Outline.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.RichText.RunProperties.Outline.set -> void
+PowerSharp.RichText.RunProperties.UnderlineFill.get -> PowerSharp.RichText.UnderlineFill?
+PowerSharp.RichText.RunProperties.UnderlineFill.set -> void
+PowerSharp.RichText.RunProperties.UnderlineLine.get -> PowerSharp.RichText.UnderlineLine?
+PowerSharp.RichText.RunProperties.UnderlineLine.set -> void
+PowerSharp.RichText.UnderlineFill.Explicit
+PowerSharp.RichText.UnderlineFill.Explicit.Equals(PowerSharp.RichText.UnderlineFill.Explicit? other) -> bool
+PowerSharp.RichText.UnderlineFill.Explicit.Explicit(PowerSharp.Formatting.Fill! fill) -> void
+PowerSharp.RichText.UnderlineFill.Explicit.Fill.get -> PowerSharp.Formatting.Fill!
+PowerSharp.RichText.UnderlineLine.Explicit
+PowerSharp.RichText.UnderlineLine.Explicit.Equals(PowerSharp.RichText.UnderlineLine.Explicit? other) -> bool
+PowerSharp.RichText.UnderlineLine.Explicit.Explicit(PowerSharp.Formatting.LineProperties! line) -> void
+PowerSharp.RichText.UnderlineLine.Explicit.Line.get -> PowerSharp.Formatting.LineProperties!
+static PowerSharp.RichText.UnderlineFill.Explicit.operator !=(PowerSharp.RichText.UnderlineFill.Explicit? left, PowerSharp.RichText.UnderlineFill.Explicit? right) -> bool
+static PowerSharp.RichText.UnderlineFill.Explicit.operator ==(PowerSharp.RichText.UnderlineFill.Explicit? left, PowerSharp.RichText.UnderlineFill.Explicit? right) -> bool
+static PowerSharp.RichText.UnderlineLine.Explicit.operator !=(PowerSharp.RichText.UnderlineLine.Explicit? left, PowerSharp.RichText.UnderlineLine.Explicit? right) -> bool
+static PowerSharp.RichText.UnderlineLine.Explicit.operator ==(PowerSharp.RichText.UnderlineLine.Explicit? left, PowerSharp.RichText.UnderlineLine.Explicit? right) -> bool

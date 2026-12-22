@@ -2,9 +2,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using PowerSharp.Formats.Pptx.SmartArt;
+using PowerSharp.Media;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Operations;
@@ -20,6 +23,9 @@ internal sealed class ClonedParts
     private readonly Dictionary<PartName, PartDraft> _drafts;
     private readonly PartNameAllocator _names;
     private readonly Func<PartDraft, IBlobSource> _read;
+
+    // The parts that Rewrite replaced, as they were: a clone copies what its original had, not what it has now.
+    private readonly Dictionary<PartName, PartDraft> _originals = [];
 
     /// <summary>Initializes the copier of one save.</summary>
     /// <param name="drafts">The parts of the save, to which the copies are added.</param>
@@ -92,6 +98,7 @@ internal sealed class ClonedParts
             Write = renamed is null ? null : output => output.Write(renamed),
             Blob = renamed is null ? part.Content : null,
             ImportedContent = isShared ? part.Id : null,
+            IsMedia = part.IsMedia,
         });
         return copy;
     }
@@ -102,6 +109,7 @@ internal sealed class ClonedParts
         {
             if (draft.ImportedContent == part.Id
                 && draft.Kind == part.Kind
+                && draft.IsMedia == part.IsMedia
                 && string.Equals(draft.ContentType, part.ContentType, StringComparison.OrdinalIgnoreCase))
             {
                 return draft.Name;
@@ -109,6 +117,69 @@ internal sealed class ClonedParts
         }
 
         return null;
+    }
+
+    /// <summary>Tells whether a part is in the save.</summary>
+    /// <param name="part">The part.</param>
+    /// <returns><see langword="true"/> when it is.</returns>
+    public bool Contains(PartName part)
+    {
+        return _drafts.ContainsKey(part);
+    }
+
+    /// <summary>Gives new parts of one object names with the same number.</summary>
+    /// <param name="kinds">The kinds of the parts.</param>
+    /// <returns>The names.</returns>
+    public ImmutableArray<PartName> AllocateNames(ReadOnlySpan<PartKind> kinds)
+    {
+        return _names.AllocateTogether(kinds);
+    }
+
+    /// <summary>Writes a part from the model. Its relationships keep their identifiers; one goes when the XML that is replaced named it and the new XML does not.</summary>
+    /// <param name="context">The context that the XML is searched in.</param>
+    /// <param name="part">The part, which is in the save.</param>
+    /// <param name="write">Writes the XML and adds the relationships it needs.</param>
+    public void Rewrite(PptxReadContext context, PartName part, Action<Stream, RelationshipCollection> write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        PartDraft draft = _drafts[part];
+        _ = _originals.TryAdd(part, draft);
+        RelationshipCollection relationships = PptxPresentationSaver.ToCollection(part, draft.Relationships);
+        using var output = new MemoryStream();
+        write(output, relationships);
+        byte[] content = output.ToArray();
+        HashSet<string> unused = [];
+        if (draft.Relationships.Length > 0)
+        {
+            var ids = draft.Relationships.Select(static relationship => relationship.Id).ToHashSet(StringComparer.Ordinal);
+            using (Stream before = OpenContent(draft))
+            {
+                unused = RelationshipUse.Find(context, before, part.Value, ids, anyAttribute: false);
+            }
+
+            using var after = new MemoryStream(content, writable: false);
+            unused.ExceptWith(RelationshipUse.Find(context, after, part.Value, ids, anyAttribute: true));
+        }
+
+        _drafts[part] = new PartDraft(part, draft.Kind, draft.ContentType, [.. relationships.Where(relationship => !unused.Contains(relationship.Id))])
+        {
+            Source = draft.Source,
+            Write = stream => stream.Write(content),
+        };
+    }
+
+    /// <summary>Adds a new part that has relationships.</summary>
+    /// <param name="name">The name (<see cref="AllocateNames"/>).</param>
+    /// <param name="kind">The kind of the part.</param>
+    /// <param name="write">Writes the XML and adds the relationships it needs.</param>
+    public void Add(PartName name, PartKind kind, Action<Stream, RelationshipCollection> write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        var relationships = new RelationshipCollection(name);
+        using var output = new MemoryStream();
+        write(output, relationships);
+        byte[] content = output.ToArray();
+        _drafts.Add(name, new PartDraft(name, kind, PptxPartTable.Get(kind).WriteContentType!, [.. relationships]) { Write = stream => stream.Write(content) });
     }
 
     /// <summary>Gives a part of the save other content.</summary>
@@ -149,6 +220,42 @@ internal sealed class ClonedParts
         PartName name = AllocateFor(kind, extension, stem);
         _drafts.Add(name, new PartDraft(name, kind, contentType, []) { Write = output => output.Write(content.Span) });
         return name;
+    }
+
+    /// <summary>
+    /// Gets the one part of a media asset (FR-MED-006): its part of the loaded file, the part that another frame or a sound of a hyperlink added for the same bytes, or a new one. A sound and media with
+    /// the same WAVE bytes have one part each (<see cref="PartDraft.IsMedia"/>).
+    /// </summary>
+    /// <param name="asset">The asset.</param>
+    /// <param name="isSound">Whether <c>a:wavAudioFile</c> names the part.</param>
+    /// <returns>The name of the part.</returns>
+    public PartName AddMedia(MediaAsset asset, bool isSound)
+    {
+        ArgumentNullException.ThrowIfNull(asset);
+        if (asset.PartName is { } own && _drafts.TryGetValue(own, out PartDraft? read) && read.IsSourceContent && CanServe(read, isSound))
+        {
+            return read.Name;
+        }
+
+        BlobId id = asset.Data;
+        foreach (PartDraft draft in _drafts.Values)
+        {
+            if (draft.ImportedContent == id && draft.Kind is PartKind.Audio or PartKind.Video or PartKind.MediaFile && CanServe(draft, isSound))
+            {
+                return draft.Name;
+            }
+        }
+
+        PartKind kind = asset.Kind == MediaKind.Video ? PartKind.Video : PartKind.Audio;
+        PartName name = _names.Allocate(kind, asset.FileExtension is { } extension && extension.All(char.IsAsciiLetterOrDigit) ? extension : null);
+        _drafts.Add(name, new PartDraft(name, kind, asset.ContentType, []) { Blob = asset.Home.Blobs.Get(id), ImportedContent = id, IsMedia = !isSound });
+        return name;
+    }
+
+    // A WAVE part that no p14:media names may be a sound.
+    private static bool CanServe(PartDraft draft, bool isSound)
+    {
+        return isSound ? !draft.IsMedia : draft.IsMedia || !draft.ContentType.Contains("wav", StringComparison.OrdinalIgnoreCase);
     }
 
     private PartName AllocateFor(PartKind kind, string extension, string? stem)
@@ -206,6 +313,7 @@ internal sealed class ClonedParts
             return part;
         }
 
+        draft = _originals.GetValueOrDefault(part) ?? draft;
         PartName name = Name(draft.Kind, draft.Name);
         done.Add(part, name);
         var relationships = new RelationshipCollection(name);

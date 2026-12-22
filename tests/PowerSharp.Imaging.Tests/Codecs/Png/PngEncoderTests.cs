@@ -461,13 +461,13 @@ public sealed class PngEncoderTests
     {
         byte[] profile = PngTestChunks.Profile("RGB ", 300);
         using RasterImage image = CreateCase("rgb-many");
-        image.SetProfile(profile);
+        image.SetProfile(IccProfile.Parse(profile));
 
         byte[] file = Encode(image);
 
         CollectionAssert.AreEqual(s_iccpOrder, ChunkOrder(file));
         using RasterImage decoded = Decode(file, new DecodeOptions { Color = ColorConversion.KeepProfile });
-        CollectionAssert.AreEqual(profile, decoded.Profile.ToArray());
+        CollectionAssert.AreEqual(profile, decoded.Profile!.Data.ToArray());
         CollectionAssert.AreEqual(profile, decoded.Metadata.IccProfile.ToArray());
     }
 
@@ -476,13 +476,13 @@ public sealed class PngEncoderTests
     public void Chunks_ProfileOfAnotherColourSpace_IsNotWritten()
     {
         using RasterImage rgb = CreateCase("rgb-many");
-        rgb.SetProfile(PngTestChunks.Profile("GRAY"));
+        rgb.SetProfile(IccProfile.Parse(PngTestChunks.Profile("GRAY")));
         using RasterImage gray = CreateCase("gray-many-levels");
-        gray.SetProfile(PngTestChunks.Profile("RGB "));
+        gray.SetProfile(IccProfile.Parse(PngTestChunks.Profile("RGB ")));
         using RasterImage matching = CreateCase("gray-many-levels");
-        matching.SetProfile(PngTestChunks.Profile("GRAY"));
+        matching.SetProfile(IccProfile.Parse(PngTestChunks.Profile("GRAY")));
         using RasterImage cmyk = CreateCase("rgb-many");
-        cmyk.SetProfile(PngTestChunks.Profile("CMYK"));
+        cmyk.SetProfile(IccProfile.Parse(PngTestChunks.Profile("CMYK")));
 
         CollectionAssert.AreEqual(s_srgbOrder, ChunkOrder(Encode(rgb)), "rgb image, gray profile: " + string.Join(",", ChunkOrder(Encode(rgb))));
         // An RGB profile on a gray image keeps the profile: the image is written with colour (a palette or RGB), not as gray.

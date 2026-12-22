@@ -37,10 +37,9 @@ namespace PowerSharp.RichText;
 /// <see cref="EffectiveSmartTagClean"/> and <see cref="EffectiveSmartTagId"/> report the declared value or the default (FR-TXT-091).
 /// </para>
 /// <para>
-/// Not here yet: the fill, outline, effects and the underline line and fill, which need the shared types of spec 10; they are added
-/// to this class by T11.28.01 (FR-TXT-086, FR-TXT-088), which also extends <see cref="ClearAll"/>. The class is partial for that
-/// reason. Content of the element that the model does not understand is kept in <see cref="ModelNode.Preserved"/>; no operation
-/// of this class touches it (FR-TXT-092).
+/// <see cref="Fill"/>, <see cref="Outline"/>, <see cref="Effects"/>, <see cref="UnderlineLine"/> and <see cref="UnderlineFill"/> use the shared types of
+/// spec 10 (FR-TXT-086, FR-TXT-088). Content of the element that the model does not understand is kept in <see cref="ModelNode.Preserved"/>; no operation
+/// of this class touches it (FR-TXT-092), except that setting one of these five members replaces the element that a reader without access to its images kept there.
 /// </para>
 /// </remarks>
 public sealed partial class RunProperties : ModelNode
@@ -411,6 +410,12 @@ public sealed partial class RunProperties : ModelNode
         changed |= Reset(ref _clickHyperlink);
         changed |= Reset(ref _hoverHyperlink);
         changed |= Reset(ref _rightToLeft);
+        changed |= Reset(ref _fill);
+        changed |= Reset(ref _outline);
+        changed |= Reset(ref _effects);
+        changed |= Reset(ref _underlineLine);
+        changed |= Reset(ref _underlineFill);
+        changed |= Reset(ref _formattingDetails);
         if (changed)
         {
             OnChanged(ChangeKind.Property);
@@ -510,6 +515,12 @@ public sealed partial class RunProperties : ModelNode
             _clickHyperlink = _clickHyperlink,
             _hoverHyperlink = _hoverHyperlink,
             _rightToLeft = _rightToLeft,
+            _fill = _fill,
+            _outline = _outline,
+            _effects = _effects,
+            _underlineLine = _underlineLine,
+            _underlineFill = _underlineFill,
+            _formattingDetails = _formattingDetails,
         };
 
         PreservedContent? preserved = PreservedOrNull;

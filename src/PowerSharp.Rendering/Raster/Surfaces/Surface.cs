@@ -19,6 +19,12 @@ namespace PowerSharp.Rendering.Raster.Surfaces;
 /// surface and code never needs to write them.
 /// </para>
 /// <para>
+/// <b>Window.</b> A surface can keep the pixels of a part of itself only, its <see cref="Window"/>: the tile of a pattern of which a few
+/// rows are visible, and the layers in it. Its coordinates are those of the whole surface, so what is drawn is the same as on a surface
+/// that keeps every pixel; code clips to the window and reaches the pixels with <see cref="GetPixels"/>. <see cref="GetRow"/> is for
+/// surfaces that keep whole rows from row 0 on. The window of an ordinary surface is the surface.
+/// </para>
+/// <para>
 /// <see cref="Dispose"/> returns the array to the pool and releases its bytes from the budget; it can be called more than once. After
 /// that, every member that reaches the pixels throws <see cref="ObjectDisposedException"/>.
 /// </para>
@@ -33,7 +39,13 @@ internal sealed class Surface : IDisposable
     private int _disposed;
 
     internal Surface(SurfacePool owner, RentedBuffer<byte> buffer, int width, int height, int strideBytes)
+        : this(owner, buffer, width, height, new LayerRect(0, 0, width, height), strideBytes)
     {
+    }
+
+    internal Surface(SurfacePool owner, RentedBuffer<byte> buffer, int width, int height, LayerRect window, int strideBytes)
+    {
+        Window = window;
         _owner = owner;
         _buffer = buffer;
         Width = width;
@@ -47,14 +59,23 @@ internal sealed class Surface : IDisposable
     /// <summary>Gets the height in pixels; at least 1.</summary>
     internal int Height { get; }
 
+    /// <summary>Gets the part of the surface whose pixels are kept, never empty and inside the surface; the whole surface unless it was rented with a window.</summary>
+    internal LayerRect Window { get; }
+
+    /// <summary>Gets a value that tells whether the surface keeps a part of its pixels only.</summary>
+    internal bool IsWindowed => Window.Width != Width || Window.Height != Height;
+
     /// <summary>
-    /// Gets the distance in bytes between the starts of two rows: <see cref="Width"/> × 4 rounded up to a multiple of
-    /// <see cref="SurfacePool.RowAlignment"/>. The first row starts at offset 0 of the buffer.
+    /// Gets the distance in bytes between the starts of two rows: the width of <see cref="Window"/> × 4 rounded up to a multiple of
+    /// <see cref="SurfacePool.RowAlignment"/>. The first row of the window starts at offset 0 of the buffer.
     /// </summary>
     internal int StrideBytes { get; }
 
-    /// <summary>Gets the length of <see cref="Bytes"/>: <see cref="StrideBytes"/> × <see cref="Height"/>.</summary>
+    /// <summary>Gets the length of <see cref="Bytes"/>: <see cref="StrideBytes"/> × the height of <see cref="Window"/>.</summary>
     internal int Length => _buffer.Length;
+
+    /// <summary>Gets a value that tells whether the pixels belong to another surface (<see cref="ViewWindow"/>).</summary>
+    internal bool IsView { get; private init; }
 
     /// <summary>Gets a value that tells whether the surface was returned to the pool.</summary>
     internal bool IsDisposed => Volatile.Read(ref _disposed) != 0;
@@ -75,11 +96,44 @@ internal sealed class Surface : IDisposable
     /// <returns>A span over the row.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="y"/> is outside the surface.</exception>
     /// <exception cref="ObjectDisposedException">The surface was returned.</exception>
+    /// <exception cref="InvalidOperationException">The surface keeps a part of its pixels only (<see cref="IsWindowed"/>).</exception>
     internal Span<byte> GetRow(int y)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(y);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(y, Height);
+        if (IsWindowed)
+        {
+            throw new InvalidOperationException("The surface keeps the pixels of its window only, not whole rows.");
+        }
+
         return Bytes.Slice(checked(y * StrideBytes), checked(Width * BytesPerPixel));
+    }
+
+    /// <summary>Gets the pixels of a part of one row, which must lie inside <see cref="Window"/>.</summary>
+    /// <param name="x">The first column, in the coordinates of the whole surface.</param>
+    /// <param name="y">The row, in the coordinates of the whole surface.</param>
+    /// <param name="count">The number of pixels.</param>
+    /// <returns>A span over <paramref name="count"/> × 4 bytes.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">A pixel is outside the window.</exception>
+    /// <exception cref="ObjectDisposedException">The surface was returned.</exception>
+    internal Span<byte> GetPixels(int x, int y, int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(y, Window.Top);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(y, Window.Bottom);
+        ArgumentOutOfRangeException.ThrowIfLessThan(x, Window.Left);
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(count, Window.Right - x);
+        return Bytes.Slice(checked(((y - Window.Top) * StrideBytes) + ((x - Window.Left) * BytesPerPixel)), checked(count * BytesPerPixel));
+    }
+
+    /// <summary>
+    /// Gives a surface of the size of <see cref="Window"/> over the same pixels, for code that works on whole surfaces. It must not be
+    /// used after this surface was returned, and disposing it returns nothing.
+    /// </summary>
+    /// <returns>The view, whose pixel (0, 0) is the first pixel of the window.</returns>
+    internal Surface ViewWindow()
+    {
+        return new Surface(_owner, _buffer, Window.Width, Window.Height, StrideBytes) { IsView = true };
     }
 
     /// <summary>Sets every byte, padding included, to zero: transparent black.</summary>
@@ -101,9 +155,9 @@ internal sealed class Surface : IDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThan(red, alpha);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(green, alpha);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(blue, alpha);
-        for (int y = 0; y < Height; y++)
+        for (int y = Window.Top; y < Window.Bottom; y++)
         {
-            Span<byte> row = GetRow(y);
+            Span<byte> row = GetPixels(Window.Left, y, Window.Width);
             for (int i = 0; i < row.Length; i += BytesPerPixel)
             {
                 row[i] = red;
@@ -131,7 +185,7 @@ internal sealed class Surface : IDisposable
     /// <summary>Returns the pixels to the pool and releases their bytes from the budget. Only the first call has an effect.</summary>
     public void Dispose()
     {
-        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        if (Interlocked.Exchange(ref _disposed, 1) != 0 || IsView)
         {
             return;
         }

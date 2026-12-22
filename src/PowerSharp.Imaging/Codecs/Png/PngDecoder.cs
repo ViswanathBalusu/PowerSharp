@@ -196,8 +196,16 @@ internal sealed class PngDecoder : IImageDecoder
                     reader.EndOffset);
             }
 
-            Attach(image, request, metadata, color, animation);
-            return image;
+            try
+            {
+                Attach(image, request, metadata, color, isGray, animation);
+                return image;
+            }
+            catch
+            {
+                image.Dispose();
+                throw;
+            }
         }
         finally
         {
@@ -266,16 +274,16 @@ internal sealed class PngDecoder : IImageDecoder
     }
 
     // Puts the resolution, the profile and the metadata of the file on the decoded image.
-    private static void Attach(RasterImage image, DecodeRequest request, PngMetadata metadata, PngColorInfo color, ApngReader animation)
+    private static void Attach(RasterImage image, DecodeRequest request, PngMetadata metadata, PngColorInfo color, bool isGray, ApngReader animation)
     {
         if (metadata.DpiX is not null || metadata.DpiY is not null)
         {
             image.SetDpi(metadata.DpiX ?? double.NaN, metadata.DpiY ?? double.NaN);
         }
 
-        if (request.Options.Color == ColorConversion.KeepProfile && !color.IccProfile.IsEmpty && !color.HasCicp)
+        if (!color.HasCicp)
         {
-            image.SetProfile(color.IccProfile);
+            DecoderColorManagement.Apply(image, color.IccProfile, isGray ? IccColorSpace.Gray : IccColorSpace.Rgb, request, Location);
         }
 
         IReadOnlyList<TimeSpan> delays = animation.GetDelays();

@@ -57,6 +57,7 @@ internal sealed class PageShapeReaders
         static readers => readers.Seams.RegisterChild(ShapeElementKind.Sp, PageShapeWriters.TextBodyName, readers.ReadTextBody),
         static readers => ShapeStyleMapper.Register(readers.Seams),
         static readers => readers.Pictures.Register(readers.Seams),
+        static readers => readers.Media.Register(readers.Pictures),
         static readers => readers.Tables.Register(readers.Seams),
         static readers => readers.Ink.Register(readers.Seams),
         static readers => readers.Zooms.Register(readers.Seams),
@@ -95,6 +96,7 @@ internal sealed class PageShapeReaders
         Blips = blips;
         NonVisual = new NonVisualPropertiesReader(hyperlinks);
         Pictures = new PicReader(NonVisual, blips);
+        Media = new MediaElementReader(NonVisual, Transforms, Geometries, blips, objects);
         Tables = new TableReader(blips, NonVisual, Transforms) { TextBodyReader = new CellTextBodyMapping(hyperlinks, listStyleReader: _listStyles, imageReadHost: blips).Read };
         Ink = new InkContentPartMapping(NonVisual, contentParts ?? (static _ => null), inkParts ?? (static _ => null));
         Zooms = new ZoomMapping(NonVisual, Transforms, blips, objects);
@@ -127,6 +129,9 @@ internal sealed class PageShapeReaders
 
     /// <summary>Gets the reader of the pictures, which keeps what the model cannot hold of them.</summary>
     public PicReader Pictures { get; }
+
+    /// <summary>Gets the reader of audio and video frames.</summary>
+    public MediaElementReader Media { get; }
 
     /// <summary>Gets the reader of the tables.</summary>
     public TableReader Tables { get; }
@@ -273,6 +278,7 @@ internal sealed class PageShapeReaders
         Transforms.CopyRead(from, to, target.Transforms);
         Geometries.CopyRead(from, to, target.Geometries);
         Pictures.CopyPreservation(from, to, target.Pictures);
+        Media.CopyPreservation(from, to, target.Media);
         Ink.CopyPreservation(from, to, target.Ink);
         Zooms.CopyPreservation(from, to, target.Zooms);
         SummaryZooms.CopyPreservation(from, to, target.SummaryZooms);

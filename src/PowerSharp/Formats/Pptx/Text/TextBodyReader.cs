@@ -618,7 +618,7 @@ internal static class TextBodyReader
             Reader = reader;
             _host = host;
             Recorder = recorder;
-            DefaultRunProperties = RunPropertiesReader.CreateElementReader(host);
+            DefaultRunProperties = RunPropertiesReader.CreateElementReader(host, imageHost);
             Settings = TextReaderSettings.For(context);
         }
 
@@ -660,7 +660,7 @@ internal static class TextBodyReader
         // Reads a:rPr or a:endParaRPr into the properties, which were present in the source.
         public void ReadRunProperties(RunProperties target)
         {
-            RunPropertiesReadResult result = RunPropertiesReader.Read(Context, Reader, target, _host, Recorder);
+            RunPropertiesReadResult result = RunPropertiesReader.Read(Context, Reader, target, _host, Recorder, ImageHost);
             _ = Present.Add(target);
             CopyHyperlinkExtensions(target, result);
         }

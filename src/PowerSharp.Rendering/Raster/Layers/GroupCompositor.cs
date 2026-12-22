@@ -81,11 +81,12 @@ internal static class GroupCompositor
     internal static void InitializeBackdrop(Surface layer, Surface parent, LayerRect bounds)
     {
         RequireGeometry(layer, parent, bounds);
-        int bytes = bounds.Width * Surface.BytesPerPixel;
-        for (int y = 0; y < bounds.Height; y++)
+        LayerRect window = layer.Window;
+        int bytes = window.Width * Surface.BytesPerPixel;
+        for (int y = window.Top; y < window.Bottom; y++)
         {
-            Span<byte> row = layer.GetRow(y);
-            parent.GetRow(bounds.Top + y).Slice(bounds.Left * Surface.BytesPerPixel, bytes).CopyTo(row);
+            Span<byte> row = layer.GetPixels(window.Left, y, window.Width);
+            parent.GetPixels(bounds.Left + window.Left, bounds.Top + y, window.Width).CopyTo(row);
             for (int i = 3; i < bytes; i += Surface.BytesPerPixel)
             {
                 row[i] = 0;
@@ -108,16 +109,17 @@ internal static class GroupCompositor
     {
         ArgumentNullException.ThrowIfNull(context);
         RequireGeometry(layer, parent, bounds);
-        int bytes = bounds.Width * Surface.BytesPerPixel;
-        for (int y = 0; y < bounds.Height; y++)
+        LayerRect window = layer.Window;
+        int bytes = window.Width * Surface.BytesPerPixel;
+        for (int y = window.Top; y < window.Bottom; y++)
         {
-            if (y % SpanCompositor.CancellationCheckRows == 0)
+            if ((y - window.Top) % SpanCompositor.CancellationCheckRows == 0)
             {
                 context.ThrowIfCancellationRequested();
             }
 
-            Span<byte> row = layer.GetRow(y);
-            ReadOnlySpan<byte> backdrop = parent.GetRow(bounds.Top + y).Slice(bounds.Left * Surface.BytesPerPixel, bytes);
+            Span<byte> row = layer.GetPixels(window.Left, y, window.Width);
+            ReadOnlySpan<byte> backdrop = parent.GetPixels(bounds.Left + window.Left, bounds.Top + y, window.Width);
             for (int i = 0; i < bytes; i += Surface.BytesPerPixel)
             {
                 int alpha = row[i + 3];

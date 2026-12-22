@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Immutable;
 using System.Xml;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives;
@@ -52,10 +53,8 @@ internal readonly record struct RunPropertiesReadResult(ImmutableArray<string> C
 /// duplicate: the first stays and the second is dropped with PS1103. The children may stand in any order; the writer puts them in the order of SR-TXT-094.
 /// </para>
 /// <para>
-/// <b>Preserved until E10 maps them.</b> <see cref="RunProperties"/> has no slot yet for the outline, the fill, the effects and the underline line and fill (T11.28.01), so <c>a:ln</c>,
-/// the fill choices (<c>a:noFill</c>, <c>a:solidFill</c>, <c>a:gradFill</c>, <c>a:blipFill</c>, <c>a:pattFill</c>, <c>a:grpFill</c>), the effect choices (<c>a:effectLst</c>,
-/// <c>a:effectDag</c>), <c>a:uLnTx</c>, <c>a:uLn</c>, <c>a:uFillTx</c> and <c>a:uFill</c> are kept as raw XML at the position among the mapped children where they stood, together with
-/// every other unknown child and unknown attribute (SR-TXT-163, SR-TXT-164); <c>a:extLst</c> is read by the extension list handler (SR-TXT-103). All of this needs a recorder and is dropped without one.
+/// <b>Formatting.</b> The outline, the fill, the effects and the underline line and fill are mapped by <see cref="RunFormattingMapper"/>, each choice once. Every other unknown child and every unknown attribute is kept
+/// as raw XML at the position among the mapped children where it stood (SR-TXT-163, SR-TXT-164); <c>a:extLst</c> is read by the extension list handler (SR-TXT-103). All of this needs a recorder and is dropped without one.
 /// </para>
 /// <para>
 /// <b>Hyperlink extensions.</b> The extensions of a hyperlink that the mapping does not model are returned in <see cref="RunPropertiesReadResult"/>, because
@@ -79,6 +78,7 @@ internal static class RunPropertiesReader
     /// <param name="target">The properties that receive the declared values; the members that the element does not declare keep their value.</param>
     /// <param name="host">The part that holds the element, for its hyperlinks: its relationships and what they lead to.</param>
     /// <param name="recorder">The recorder of the part, which keeps what no mapper reads on <paramref name="target"/>, or <see langword="null"/> to drop it.</param>
+    /// <param name="images">The part that holds the element, for the images of its fill and effects, or <see langword="null"/> to keep an element that names one as raw XML.</param>
     /// <returns>What the properties cannot hold.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/>, <paramref name="reader"/>, <paramref name="target"/> or <paramref name="host"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of an element.</exception>
@@ -87,13 +87,14 @@ internal static class RunPropertiesReader
         PptxPartReader reader,
         RunProperties target,
         IHyperlinkReadHost host,
-        PreservedXmlRecorder? recorder = null)
+        PreservedXmlRecorder? recorder = null,
+        IBlipReadHost? images = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(host);
-        return ReadOrKeepLinks(context, reader, target, host, recorder);
+        return ReadOrKeepLinks(context, reader, target, host, recorder, images);
     }
 
     /// <summary>Reads the element as <see cref="Read"/> does; without a host its two hyperlinks are kept as raw XML, as an unknown child is.</summary>
@@ -102,8 +103,9 @@ internal static class RunPropertiesReader
     /// <param name="target">The properties that receive the declared values.</param>
     /// <param name="host">The part that holds the element, for its hyperlinks, or <see langword="null"/>.</param>
     /// <param name="recorder">The recorder of the part, or <see langword="null"/>.</param>
+    /// <param name="images">The part that holds the element, for the images of its fill and effects, or <see langword="null"/> to keep an element that names one as raw XML.</param>
     /// <returns>What the model cannot hold of the hyperlinks.</returns>
-    internal static RunPropertiesReadResult ReadOrKeepLinks(PptxReadContext context, PptxPartReader reader, RunProperties target, IHyperlinkReadHost? host, PreservedXmlRecorder? recorder)
+    internal static RunPropertiesReadResult ReadOrKeepLinks(PptxReadContext context, PptxPartReader reader, RunProperties target, IHyperlinkReadHost? host, PreservedXmlRecorder? recorder, IBlipReadHost? images = null)
     {
         _ = reader.MoveToElement();
         if (reader.NodeType != XmlNodeType.Element)
@@ -125,7 +127,7 @@ internal static class RunPropertiesReader
             return RunPropertiesReadResult.None;
         }
 
-        var children = new ChildState(context, reader, values, target, host, recorder, parent, tracker);
+        var children = new ChildState(context, reader, values, target, host, images, recorder, parent, tracker);
         int index = 0;
         while (reader.Read())
         {
@@ -150,12 +152,13 @@ internal static class RunPropertiesReader
 
     /// <summary>Gives the reader of <c>a:defRPr</c> for <see cref="ParagraphPropertiesReader.Read"/>, over the hyperlink host of the part.</summary>
     /// <param name="host">The part that holds the element, for its hyperlinks.</param>
+    /// <param name="images">The part that holds the element, for the images of its fill and effects, or <see langword="null"/> to keep an element that names one as raw XML.</param>
     /// <returns>The reader, which drops the extensions of a hyperlink that the mapping does not model (see <see cref="RunPropertiesReadResult"/>).</returns>
     /// <exception cref="ArgumentNullException"><paramref name="host"/> is <see langword="null"/>.</exception>
-    public static RunPropertiesElementReader CreateElementReader(IHyperlinkReadHost host)
+    public static RunPropertiesElementReader CreateElementReader(IHyperlinkReadHost host, IBlipReadHost? images = null)
     {
         ArgumentNullException.ThrowIfNull(host);
-        return (context, reader, recorder, target) => _ = Read(context, reader, target, host, recorder);
+        return (context, reader, recorder, target) => _ = Read(context, reader, target, host, recorder, images);
     }
 
     private static void ReadAttributes(PptxReadContext context, PptxPartReader reader, PptxValueReader values, RunProperties target)
@@ -338,10 +341,12 @@ internal static class RunPropertiesReader
         private readonly PptxValueReader _values;
         private readonly RunProperties _target;
         private readonly IHyperlinkReadHost? _host;
+        private readonly IBlipReadHost? _images;
         private readonly PreservedXmlRecorder? _recorder;
         private readonly TextReadSupport.ParentElement _parent;
         private readonly TextReadSupport.ChildTracker _tracker;
 
+        private readonly bool[] _hasFormatting = new bool[5];
         private bool _hasHighlight;
         private bool _hasLatin;
         private bool _hasEastAsian;
@@ -359,6 +364,7 @@ internal static class RunPropertiesReader
             PptxValueReader values,
             RunProperties target,
             IHyperlinkReadHost? host,
+            IBlipReadHost? images,
             PreservedXmlRecorder? recorder,
             TextReadSupport.ParentElement parent,
             TextReadSupport.ChildTracker tracker)
@@ -368,6 +374,7 @@ internal static class RunPropertiesReader
             _values = values;
             _target = target;
             _host = host;
+            _images = images;
             _recorder = recorder;
             _parent = parent;
             _tracker = tracker;
@@ -415,7 +422,12 @@ internal static class RunPropertiesReader
 
                         break;
                     default:
-                        // a:ln, the fill and effect choices and the underline line and fill are kept as raw XML until T11.28.02 maps them, with every other child.
+                        if (RunFormattingMapper.SlotOf(_reader) is { } slot)
+                        {
+                            ReadFormatting(index, slot);
+                            return;
+                        }
+
                         break;
                 }
             }
@@ -434,6 +446,20 @@ internal static class RunPropertiesReader
 
             taken = true;
             return true;
+        }
+
+        private void ReadFormatting(int index, RunFormattingSlot slot)
+        {
+            if (!Claim(ref _hasFormatting[(int)slot]))
+            {
+                return;
+            }
+
+            Action? keep = _recorder is null ? null : () => TextReadSupport.Preserve(_recorder, _reader, _parent, index);
+            if (RunFormattingMapper.Read(_context, _reader, _target, _images, keep))
+            {
+                _tracker.Add(index);
+            }
         }
 
         private void ReadHighlight(int index)

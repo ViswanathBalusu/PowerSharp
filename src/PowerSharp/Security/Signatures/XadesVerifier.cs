@@ -32,10 +32,10 @@ internal enum XadesStatus
 /// <summary>The outcome of the signing-certificate digest of the XAdES signed properties.</summary>
 internal enum CertificateDigestStatus
 {
-    /// <summary>A <c>Cert</c> of <c>SigningCertificate</c> or <c>SigningCertificateV2</c> has the digest of the signing certificate.</summary>
+    /// <summary>Each of <c>SigningCertificate</c> and <c>SigningCertificateV2</c> that is present has a <c>Cert</c> with the digest of the signing certificate.</summary>
     Matches,
 
-    /// <summary>No <c>Cert</c> has the digest of the signing certificate.</summary>
+    /// <summary>No <c>Cert</c> of one of the elements has the digest of the signing certificate.</summary>
     Mismatch,
 
     /// <summary>The signed properties have neither <c>SigningCertificate</c> nor <c>SigningCertificateV2</c>.</summary>
@@ -44,7 +44,7 @@ internal enum CertificateDigestStatus
     /// <summary>No <c>Cert</c> matched, and at least one uses a digest the verifier does not compute.</summary>
     UnsupportedDigestMethod,
 
-    /// <summary>Both elements are present, a <c>Cert</c> is not in the form of XAdES, or there are more than <see cref="XadesVerifier.MaxCertificates"/>.</summary>
+    /// <summary>An element occurs twice, a <c>Cert</c> is not in the form of XAdES, or there are more than <see cref="XadesVerifier.MaxCertificates"/>.</summary>
     Malformed,
 
     /// <summary>No signing certificate was given, so the digests were not compared.</summary>
@@ -183,8 +183,10 @@ internal sealed record XadesVerification(XadesStatus Status)
 /// they count only when a verified reference of <c>SignedInfo</c> names that very <c>SignedProperties</c> element (<see cref="SignedInfoVerification"/>).
 /// </para>
 /// <para>
-/// <c>SigningCertificateV2</c> (EN 319 132-1) or the older <c>SigningCertificate</c> lists <c>Cert</c> elements; one of them must carry the digest of
-/// the DER encoding of the signing certificate. The digest is compared in constant time; SHA-1 digests are verified and reported to the policy.
+/// <c>SigningCertificateV2</c> (EN 319 132-1) and the older <c>SigningCertificate</c> list <c>Cert</c> elements; one of them must carry the digest of
+/// the DER encoding of the signing certificate. A signature may hold both (the schema of EN 319 132-1 allows it; its baseline signatures, clause 6.3,
+/// have only the first), and then both must name the certificate. The digest is compared in constant time; SHA-1 digests are verified and reported to
+/// the policy. <c>IssuerSerial</c> is a hint and is not compared: the digest binds the certificate.
 /// </para>
 /// <para>
 /// Each <c>SignatureTimeStamp</c> holds one <c>EncapsulatedTimeStamp</c>: Base64 of a DER RFC 3161 token at most 64 KiB (FR-SEC-230), whose message
@@ -376,20 +378,49 @@ internal static class XadesVerifier
 
     private static CertificateDigestStatus CheckSigningCertificate(XmlElement signatureProperties, X509Certificate2? certificate, List<AlgorithmUse> algorithms, out bool v2)
     {
-        XmlElement? v1Element = Child(signatureProperties, Xades132Namespace, "SigningCertificate");
-        XmlElement? v2Element = Child(signatureProperties, Xades132Namespace, "SigningCertificateV2");
+        XmlElement? v1Element = null;
+        XmlElement? v2Element = null;
+        bool twice = false;
+        for (XmlNode? child = signatureProperties.FirstChild; child is not null; child = child.NextSibling)
+        {
+            if (child is not XmlElement element)
+            {
+                continue;
+            }
+
+            if (Is(element, Xades132Namespace, "SigningCertificate"))
+            {
+                twice |= v1Element is not null;
+                v1Element = element;
+            }
+            else if (Is(element, Xades132Namespace, "SigningCertificateV2"))
+            {
+                twice |= v2Element is not null;
+                v2Element = element;
+            }
+        }
+
         v2 = v2Element is not null;
-        if (v1Element is not null && v2Element is not null)
+        if (twice)
         {
             return CertificateDigestStatus.Malformed;
         }
 
-        XmlElement? list = v2Element ?? v1Element;
-        if (list is null)
+        CertificateDigestStatus? first = v1Element is null ? null : CheckCertificateList(v1Element, certificate, algorithms);
+        CertificateDigestStatus? second = v2Element is null ? null : CheckCertificateList(v2Element, certificate, algorithms);
+        return (first, second) switch
         {
-            return CertificateDigestStatus.Missing;
-        }
+            (null, null) => CertificateDigestStatus.Missing,
+            (null, { } only) => only,
+            ({ } only, null) => only,
+            (CertificateDigestStatus.Malformed, _) or (_, CertificateDigestStatus.Malformed) => CertificateDigestStatus.Malformed,
+            (CertificateDigestStatus.Mismatch, _) or (_, CertificateDigestStatus.Mismatch) => CertificateDigestStatus.Mismatch,
+            ({ } one, { } other) => one == CertificateDigestStatus.Matches ? other : one,
+        };
+    }
 
+    private static CertificateDigestStatus CheckCertificateList(XmlElement list, X509Certificate2? certificate, List<AlgorithmUse> algorithms)
+    {
         var certs = new List<(DigestAlgorithm? Digest, byte[]? Value)>();
         for (XmlNode? child = list.FirstChild; child is not null; child = child.NextSibling)
         {

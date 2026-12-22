@@ -114,7 +114,7 @@ internal static class ShaderFactory
         ArgumentNullException.ThrowIfNull(paint);
         if (paint is PatternPaint pattern)
         {
-            return PatternShader.TryCreate(context, pattern, transform, out source);
+            return PatternShader.TryCreate(context, pattern, transform, out source, area);
         }
 
         if (paint is ShapeGradientPaint shape)

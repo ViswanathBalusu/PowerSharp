@@ -129,7 +129,7 @@ internal sealed class RasterIslandRenderer
             antialias: true,
             interpolationOverride: null,
             _simd,
-            ct)
+            cancellation: ct)
         {
             GlyphMasks = _glyphMasks,
             ImageMaterializer = _options.ImageMaterializer,

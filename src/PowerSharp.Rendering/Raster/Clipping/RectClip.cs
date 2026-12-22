@@ -37,6 +37,13 @@ internal readonly record struct RectClip(int Left, int Top, int Right, int Botto
     /// <summary>Gets the empty rectangle, which contains no pixel.</summary>
     internal static RectClip Empty => default;
 
+    /// <summary>Gives the pixels of a rectangle of layer surfaces as a clip box.</summary>
+    /// <param name="rect">The rectangle.</param>
+    internal static RectClip Of(Surfaces.LayerRect rect)
+    {
+        return new RectClip(rect.Left, rect.Top, rect.Right, rect.Bottom);
+    }
+
     /// <summary>Gets a value that tells whether the rectangle contains no pixel.</summary>
     internal bool IsEmpty => Right <= Left || Bottom <= Top;
 

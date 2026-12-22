@@ -67,7 +67,7 @@ internal sealed class PngEncoder : IImageEncoder
 
         cancellationToken.ThrowIfCancellationRequested();
         RequireSupported(image.PixelFormat);
-        PngProfileKind profile = ClassifyProfile(image.Profile.Span);
+        PngProfileKind profile = ClassifyProfile(image.Profile is { } attached ? attached.Data.Span : default);
         var plan = PngEncodingPlan.Create(image, png, profile, cancellationToken);
 
         output.Write(Signature);
@@ -128,7 +128,7 @@ internal sealed class PngEncoder : IImageEncoder
     {
         if (plan.ProfileFits)
         {
-            WriteProfile(output, image.Profile.Span, options.Level);
+            WriteProfile(output, image.Profile!.Data.Span, options.Level);
         }
         else if (options.WriteSrgbChunk)
         {

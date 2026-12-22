@@ -1389,13 +1389,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("A c:legendEntry@idx lies beyond the entry enumeration."),
         "ps1624");
 
-    /// <summary>PS1801 warning: A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved.</summary>
+    /// <summary>PS1801 warning: A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved.</summary>
     public static readonly DiagnosticDescriptor DiagramPartIsMissingUnreadable = new(
         DiagnosticCode.Parse("PS1801"),
         "DiagramPartIsMissingUnreadable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("A diagram part is missing, unreadable or of the wrong type ({reason}); the frame is kept as an UnknownGraphicFrame with its parts preserved."),
+        CompositeFormatTemplate.Parse("A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved."),
         "ps1801");
 
     /// <summary>PS1802 warning: Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}.</summary>
@@ -1407,22 +1407,22 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}."),
         "ps1802");
 
-    /// <summary>PS1803 warning: Duplicate model ID renumbered.</summary>
+    /// <summary>PS1803 warning: Duplicate model ID renumbered. Points: {points}.</summary>
     public static readonly DiagnosticDescriptor DuplicateModelIDRenumbered = new(
         DiagnosticCode.Parse("PS1803"),
         "DuplicateModelIDRenumbered",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Duplicate model ID renumbered."),
+        CompositeFormatTemplate.Parse("Duplicate model ID renumbered. Points: {points}."),
         "ps1803");
 
-    /// <summary>PS1804 warning: Dangling connection or transition reference removed, or a missing transition point created.</summary>
+    /// <summary>PS1804 warning: Dangling connection or transition reference removed, or a missing transition point created. Points: {points}.</summary>
     public static readonly DiagnosticDescriptor DanglingConnectionOrTransitionReferenceRemoved = new(
         DiagnosticCode.Parse("PS1804"),
         "DanglingConnectionOrTransitionReferenceRemoved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
-        CompositeFormatTemplate.Parse("Dangling connection or transition reference removed, or a missing transition point created."),
+        CompositeFormatTemplate.Parse("Dangling connection or transition reference removed, or a missing transition point created. Points: {points}."),
         "ps1804");
 
     /// <summary>PS1805 warning: The layout definition could not be evaluated; the cached drawing (or nothing) is rendered.</summary>
@@ -1434,13 +1434,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("The layout definition could not be evaluated; the cached drawing (or nothing) is rendered."),
         "ps1805");
 
-    /// <summary>PS1806 warning: Stale or absent drawings omitted on save because no layout service was available (with the count).</summary>
+    /// <summary>PS1806 warning: {count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available.</summary>
     public static readonly DiagnosticDescriptor StaleOrAbsentDrawingsOmitted = new(
         DiagnosticCode.Parse("PS1806"),
         "StaleOrAbsentDrawingsOmitted",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Stale or absent drawings omitted on save because no layout service was available (with the count)."),
+        CompositeFormatTemplate.Parse("{count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available."),
         "ps1806");
 
     /// <summary>PS1807 info: No drawing part at load; the engine lays the diagram out when it is rendered.</summary>
@@ -1524,13 +1524,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("A diagram part shared by several frames was split into per-frame copies."),
         "ps1815");
 
-    /// <summary>PS1816 warning: Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded.</summary>
+    /// <summary>PS1816 warning: Edits to the SmartArt diagram {frame} could not be written: {reason}.</summary>
     public static readonly DiagnosticDescriptor DiagramEditNotWritten = new(
         DiagnosticCode.Parse("PS1816"),
         "DiagramEditNotWritten",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded."),
+        CompositeFormatTemplate.Parse("Edits to the SmartArt diagram {frame} could not be written: {reason}."),
         "ps1816");
 
     /// <summary>PS1901 warning: Unknown OMML element or attribute preserved.</summary>

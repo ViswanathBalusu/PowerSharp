@@ -28,8 +28,8 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 /// <para>
 /// <b>Metadata.</b> The resolution is set from JFIF or Exif (FR-IMG-262); the comments, the orientation and the ICC profile go to
 /// <see cref="RasterImage.Metadata"/>. With <see cref="ColorConversion.KeepProfile"/> a profile whose colour space matches the pixels is
-/// attached to the image. Converting pixels through a profile is not available yet: with <see cref="ColorConversion.ToSrgb"/> (and for a
-/// profile that does not match the pixels) the profile is ignored with PS1407 and the pixels stay as decoded.
+/// attached to the image, and with <see cref="ColorConversion.ToSrgb"/> the pixels are converted through it; a profile that is damaged,
+/// not supported (CMYK) or for another colour space is ignored with PS1407 (<see cref="DecoderColorManagement"/>).
 /// </para>
 /// <para>
 /// <b>Damage and limits.</b> Damaged data, the limits, the budget and cancellation are those of <see cref="JpegScanDecoder"/>; the
@@ -48,8 +48,6 @@ namespace PowerSharp.Imaging.Codecs.Jpeg;
 internal sealed class JpegDecoder : IImageDecoder
 {
     private const int InitialBufferBytes = 64 * 1024;
-    private const int IccColorSpaceOffset = 16;
-    private const int IccHeaderBytes = 128;
 
     private static DiagnosticLocation Location { get; } = new(PartName: nameof(ImageFormat.Jpeg));
 
@@ -137,7 +135,7 @@ internal sealed class JpegDecoder : IImageDecoder
         RasterImage image = context.Finish();
         try
         {
-            Attach(image, request, metadata, format, frame, decoded.ScaleShift);
+            Attach(image, request, metadata, frame, decoded.ScaleShift);
             return image;
         }
         catch
@@ -219,7 +217,7 @@ internal sealed class JpegDecoder : IImageDecoder
 
     // Puts the resolution, the profile and the metadata of the stream on the decoded image. A DCT-scaled image has fewer pixels for the
     // same size on the page, so its resolution is scaled by the ratio of the sizes, as the resampler does.
-    private static void Attach(RasterImage image, DecodeRequest request, JpegMetadata metadata, PixelFormat format, JpegFrame frame, int scaleShift)
+    private static void Attach(RasterImage image, DecodeRequest request, JpegMetadata metadata, JpegFrame frame, int scaleShift)
     {
         metadata.GetDpi(out double? dpiX, out double? dpiY);
         if (dpiX is not null || dpiY is not null)
@@ -230,19 +228,13 @@ internal sealed class JpegDecoder : IImageDecoder
         }
 
         ReadOnlyMemory<byte> profile = metadata.IccProfile;
-        ColorConversion conversion = request.Options.Color;
-        if (!profile.IsEmpty && conversion != ColorConversion.None)
+        IccColorSpace space = frame.Components.Length switch
         {
-            if (conversion == ColorConversion.KeepProfile && MatchesPixels(profile.Span, format))
-            {
-                image.SetProfile(profile);
-            }
-            else
-            {
-                // The conversion through the profile arrives with S14.14, and a profile of another colour space than the pixels cannot be attached.
-                request.Reporter.Report(DiagnosticDescriptors.IccProfileIgnored, Location, deduplicationKey: "icc");
-            }
-        }
+            1 => IccColorSpace.Gray,
+            4 => IccColorSpace.Cmyk,
+            _ => IccColorSpace.Rgb,
+        };
+        DecoderColorManagement.Apply(image, profile, space, request, Location);
 
         IReadOnlyList<string> comments = metadata.Comments;
         if (comments.Count == 0 && metadata.Orientation == ExifOrientation.Unspecified && profile.IsEmpty)
@@ -262,23 +254,5 @@ internal sealed class JpegDecoder : IImageDecoder
             IccProfile = profile,
             TextEntries = text,
         });
-    }
-
-    // The data colour space of an ICC profile (header bytes 16 to 19) against the pixels that were decoded.
-    private static bool MatchesPixels(ReadOnlySpan<byte> profile, PixelFormat format)
-    {
-        if (profile.Length < IccHeaderBytes)
-        {
-            return false;
-        }
-
-        ReadOnlySpan<byte> space = profile.Slice(IccColorSpaceOffset, 4);
-        return format switch
-        {
-            PixelFormat.Gray8 => space.SequenceEqual("GRAY"u8),
-            PixelFormat.Rgb24 or PixelFormat.Rgba32 => space.SequenceEqual("RGB "u8),
-            PixelFormat.Cmyk32 => space.SequenceEqual("CMYK"u8),
-            _ => false,
-        };
     }
 }

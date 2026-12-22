@@ -159,20 +159,14 @@ public sealed class VariantSaveTests
     // ---- flat OPC ---------------------------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
-    [DataRow(DocumentFormat.Pptm, PptmType)]
-    [DataRow(DocumentFormat.Potx, PotxType)]
-    [DataRow(DocumentFormat.Ppsx, PpsxType)]
-    public void ResolveVariant_FlatXml_KeepsTheVariantOfTheSource(DocumentFormat source, string expected)
-    {
-        Assert.AreEqual(expected, PptxWriter.ResolveVariant(DocumentFormat.PptxFlatXml, source).MainContentType);
-    }
-
-    [TestMethod]
+    [DataRow(DocumentFormat.Pptm)]
+    [DataRow(DocumentFormat.Potx)]
+    [DataRow(DocumentFormat.Ppsx)]
     [DataRow(DocumentFormat.Unknown)]
     [DataRow(DocumentFormat.PptxFlatXml)]
     [DataRow(DocumentFormat.Ppt)]
     [DataRow(DocumentFormat.Odp)]
-    public void ResolveVariant_FlatXmlWithoutAVariantOfTheSource_IsThePresentationVariant(DocumentFormat source)
+    public void ResolveVariant_FlatXml_IsThePresentationVariant(DocumentFormat source)
     {
         PptxVariant variant = PptxWriter.ResolveVariant(DocumentFormat.PptxFlatXml, source);
 

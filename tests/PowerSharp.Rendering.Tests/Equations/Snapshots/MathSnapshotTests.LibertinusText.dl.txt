@@ -1,0 +1,822 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 7.2 3.6]
+    PushTransform [1 0 0 1 28.616 47.232]
+      face1 = Face "Libertinus Math" weight 400 stretch Normal style Normal index 0 hash sha256:ded714b0d3808af527438ed7a85f16933133f66a12104c4a83db4cc248888011
+      run1 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "𝑥"
+        glyph 2768 8.28 (0 0) 0 2
+      }
+      paint1 = Solid rgba(1 1 1 1)
+      DrawGlyphRun run1 fill paint1
+      run2 = GlyphRun {
+        face face1
+        em 18
+        origin (13.738 0)
+        text "+2𝑦=𝛼−𝛤"
+        glyph 12 15.664 (0 0) 0 1
+        glyph 19 8.37 (0 0) 1 1
+        glyph 2769 14.72 (0 0) 2 2
+        glyph 30 16.664 (0 0) 4 1
+        glyph 3406 14.116 (0 0) 5 2
+        glyph 2088 15.664 (0 0) 7 1
+        glyph 3382 9.432 (0 0) 8 2
+      }
+      DrawGlyphRun run2 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 187.2 3.6]
+    PushTransform [1 0 0 1 71.7407 47.7036]
+      run3 = GlyphRun {
+        face face1
+        em 14.4
+        origin (0 -8.64)
+        text "𝑎+𝑏"
+        glyph 2746 6.5376 (0 0) 0 2
+        glyph 12 9.3313 (0 0) 2 1
+        glyph 2747 5.76 (0 0) 3 2
+      }
+      DrawGlyphRun run3 fill paint1
+      path1 = M 0 -5.265 L 22.1184 -5.265 L 22.1184 -4.095 L 0 -4.095 Z
+      FillPath path1 paint1 NonZero
+      run4 = GlyphRun {
+        face face1
+        em 14.4
+        origin (8.3232 8.64)
+        text "𝑐"
+        glyph 2748 4.6943 (0 0) 0 2
+      }
+      DrawGlyphRun run4 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:6"
+  PushTransform [1 0 0 1 367.2 3.6]
+    PushTransform [1 0 0 1 79.3152 46.6487]
+      run5 = GlyphRun {
+        face face1
+        em 14.4
+        origin (0.0935 -8.46)
+        text "𝑛"
+        glyph 2758 6.4656 (0 0) 0 2
+      }
+      DrawGlyphRun run5 fill paint1
+      run6 = GlyphRun {
+        face face1
+        em 14.4
+        origin (0 6.84)
+        text "𝑘"
+        glyph 2755 6.192 (0 0) 0 2
+      }
+      DrawGlyphRun run6 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:7"
+  PushTransform [1 0 0 1 547.2 3.6]
+    PushTransform [1 0 0 1 73.7063 46.396]
+      run7 = GlyphRun {
+        face face1
+        em 14.4
+        origin (0 -5.409)
+        text "𝑎"
+        glyph 2746 6.163 (0 0) 0 2
+      }
+      DrawGlyphRun run7 fill paint1
+      run8 = GlyphRun {
+        face face1
+        em 18
+        origin (8.8416 2.108)
+        text "⁄"
+        glyph 1794 0.792 (0 0) 0 1
+      }
+      DrawGlyphRun run8 fill paint1
+      run9 = GlyphRun {
+        face face1
+        em 14.4
+        origin (11.9375 5.9563)
+        text "𝑏"
+        glyph 2747 5.76 (0 0) 0 2
+      }
+      DrawGlyphRun run9 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:8"
+  PushTransform [1 0 0 1 727.2 3.6]
+    PushTransform [1 0 0 1 70.371 47.232]
+      run10 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "𝑎"
+        glyph 2746 7.704 (0 0) 0 2
+      }
+      DrawGlyphRun run10 fill paint1
+      run11 = GlyphRun {
+        face face1
+        em 18
+        origin (8.172 0.477)
+        text "∕"
+        glyph 2091 9.486 (0 0) 0 1
+      }
+      DrawGlyphRun run11 fill paint1
+      run12 = GlyphRun {
+        face face1
+        em 18
+        origin (17.658 0)
+        text "𝑏"
+        glyph 2747 7.2 (0 0) 0 2
+      }
+      DrawGlyphRun run12 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:9"
+  PushTransform [1 0 0 1 7.2 93.6]
+    PushTransform [1 0 0 1 72.515 47.6514]
+      run13 = GlyphRun {
+        face face1
+        em 18
+        origin (0 10.4707)
+        text "√"
+        glyph 4111 12.78 (0 0) 0 1
+      }
+      DrawGlyphRun run13 fill paint1
+      path2 = M 12.78 -19.4634 L 20.5703 -19.4634 L 20.5703 -18.7434 L 12.78 -18.7434 Z
+      FillPath path2 paint1 NonZero
+      run14 = GlyphRun {
+        face face1
+        em 14.4
+        origin (12.78 -8.64)
+        text "𝑥"
+        glyph 2768 6.624 (0 0) 0 2
+      }
+      DrawGlyphRun run14 fill paint1
+      path3 = M 12.78 -5.265 L 20.5703 -5.265 L 20.5703 -4.095 L 12.78 -4.095 Z
+      FillPath path3 paint1 NonZero
+      run15 = GlyphRun {
+        face face1
+        em 14.4
+        origin (13.3271 8.64)
+        text "2"
+        glyph 19 6.696 (0 0) 0 1
+      }
+      DrawGlyphRun run15 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:10"
+  PushTransform [1 0 0 1 187.2 93.6]
+    PushTransform [1 0 0 1 58.451 48.564]
+      run16 = GlyphRun {
+        face face1
+        em 10.8
+        origin (1.53 -6.597)
+        text "3"
+        glyph 20 5.022 (0 0) 0 1
+      }
+      DrawGlyphRun run16 fill paint1
+      run17 = GlyphRun {
+        face face1
+        em 18
+        origin (0 1.548)
+        text "√"
+        glyph 2096 10.926 (0 0) 0 1
+      }
+      DrawGlyphRun run17 fill paint1
+      path4 = M 10.926 -14.886 L 48.698 -14.886 L 48.698 -14.166 L 10.926 -14.166 Z
+      FillPath path4 paint1 NonZero
+      run18 = GlyphRun {
+        face face1
+        em 18
+        origin (10.926 0)
+        text "𝑥+1"
+        glyph 2768 13.738 (0 0) 0 2
+        glyph 12 15.664 (0 0) 2 1
+        glyph 18 8.37 (0 0) 3 1
+      }
+      DrawGlyphRun run18 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:11"
+  PushTransform [1 0 0 1 367.2 93.6]
+    PushTransform [1 0 0 1 76.6243 47.232]
+      DrawGlyphRun run1 fill paint1
+      run19 = GlyphRun {
+        face face1
+        em 14.4
+        origin (8.28 3.78)
+        text "𝑖"
+        glyph 2753 3.2976 (0 0) 0 2
+      }
+      DrawGlyphRun run19 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:12"
+  PushTransform [1 0 0 1 547.2 93.6]
+    PushTransform [1 0 0 1 73.764 48.303]
+      run20 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "𝑓"
+        glyph 2751 7.578 (0 0) 0 2
+      }
+      DrawGlyphRun run20 fill paint1
+      run21 = GlyphRun {
+        face face1
+        em 14.4
+        origin (10.602 -6.75)
+        text "2"
+        glyph 19 6.696 (0 0) 0 1
+      }
+      DrawGlyphRun run21 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:13"
+  PushTransform [1 0 0 1 727.2 93.6]
+    PushTransform [1 0 0 1 74.196 48.555]
+      DrawGlyphRun run1 fill paint1
+      run22 = GlyphRun {
+        face face1
+        em 14.4
+        origin (8.28 4.329)
+        text "𝑖"
+        glyph 2753 3.2976 (0 0) 0 2
+      }
+      DrawGlyphRun run22 fill paint1
+      run23 = GlyphRun {
+        face face1
+        em 14.4
+        origin (9.738 -7.299)
+        text "2"
+        glyph 19 6.696 (0 0) 0 1
+      }
+      DrawGlyphRun run23 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:14"
+  PushTransform [1 0 0 1 7.2 183.6]
+    PushTransform [1 0 0 1 71.5464 48.9583]
+      run24 = GlyphRun {
+        face face1
+        em 14.4
+        origin (1.2205 4.617)
+        text "𝑍"
+        glyph 2745 8.0208 (0 0) 0 2
+      }
+      DrawGlyphRun run24 fill paint1
+      run25 = GlyphRun {
+        face face1
+        em 14.4
+        origin (0.774 -7.587)
+        text "𝐴"
+        glyph 2720 10.1233 (0 0) 0 2
+      }
+      DrawGlyphRun run25 fill paint1
+      run26 = GlyphRun {
+        face face1
+        em 18
+        origin (10.8972 0)
+        text "𝑋"
+        glyph 2743 11.61 (0 0) 0 2
+      }
+      DrawGlyphRun run26 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:15"
+  PushTransform [1 0 0 1 187.2 183.6]
+    PushTransform [1 0 0 1 66.1458 48.0437]
+      run27 = GlyphRun {
+        face face1
+        em 18
+        origin (0 -0.171)
+        text "∑"
+        glyph 2087 15.246 (0 0) 0 1
+      }
+      DrawGlyphRun run27 fill paint1
+      run28 = GlyphRun {
+        face face1
+        em 14.4
+        origin (15.246 4.833)
+        text "0"
+        glyph 17 6.696 (0 0) 0 1
+      }
+      DrawGlyphRun run28 fill paint1
+      run29 = GlyphRun {
+        face face1
+        em 14.4
+        origin (15.246 -9.243)
+        text "𝑛"
+        glyph 2758 6.4656 (0 0) 0 2
+      }
+      DrawGlyphRun run29 fill paint1
+      run30 = GlyphRun {
+        face face1
+        em 18
+        origin (25.0283 0)
+        text "𝑥"
+        glyph 2768 8.28 (0 0) 0 2
+      }
+      DrawGlyphRun run30 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:16"
+  PushTransform [1 0 0 1 367.2 183.6]
+    PushTransform [1 0 0 1 69.3137 48.0437]
+      run31 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0.009)
+        text "∫"
+        glyph 2113 8.91 (0 0) 0 1
+      }
+      DrawGlyphRun run31 fill paint1
+      run32 = GlyphRun {
+        face face1
+        em 14.4
+        origin (6.21 6.021)
+        text "0"
+        glyph 17 6.696 (0 0) 0 1
+      }
+      DrawGlyphRun run32 fill paint1
+      run33 = GlyphRun {
+        face face1
+        em 14.4
+        origin (8.91 -10.431)
+        text "𝑛"
+        glyph 2758 6.4656 (0 0) 0 2
+      }
+      DrawGlyphRun run33 fill paint1
+      run34 = GlyphRun {
+        face face1
+        em 18
+        origin (18.6924 0)
+        text "𝑥"
+        glyph 2768 8.28 (0 0) 0 2
+      }
+      DrawGlyphRun run34 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:17"
+  PushTransform [1 0 0 1 547.2 183.6]
+    PushTransform [1 0 0 1 61.8384 43.776]
+      run35 = GlyphRun {
+        face face1
+        em 18
+        origin (3.6846 0)
+        text "lim"
+        glyph 77 4.752 (0 0) 0 1
+        glyph 74 4.878 (0 0) 1 1
+        glyph 78 14.22 (0 0) 2 1
+      }
+      DrawGlyphRun run35 fill paint1
+      run36 = GlyphRun {
+        face face1
+        em 14.4
+        origin (0 11.196)
+        text "𝑛→∞"
+        glyph 2758 6.7825 (0 0) 0 2
+        glyph 1960 13.1328 (0 0) 2 1
+        glyph 2100 11.304 (0 0) 3 1
+      }
+      DrawGlyphRun run36 fill paint1
+      run37 = GlyphRun {
+        face face1
+        em 18
+        origin (34.2192 0)
+        text "𝑎"
+        glyph 2746 7.704 (0 0) 0 2
+      }
+      DrawGlyphRun run37 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:18"
+  PushTransform [1 0 0 1 727.2 183.6]
+    PushTransform [1 0 0 1 76.968 51.2766]
+      run38 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "="
+        glyph 30 11.664 (0 0) 0 1
+      }
+      DrawGlyphRun run38 fill paint1
+      run39 = GlyphRun {
+        face face1
+        em 14.4
+        origin (2.1887 -11.43)
+        text "𝑑"
+        glyph 2749 6.163 (0 0) 0 2
+      }
+      DrawGlyphRun run39 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:19"
+  PushTransform [1 0 0 1 7.2 273.6]
+    PushTransform [1 0 0 1 71.5933 46.998]
+      run40 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0.216)
+        text "("
+        glyph 3800 7.938 (0 0) 0 1
+      }
+      DrawGlyphRun run40 fill paint1
+      run41 = GlyphRun {
+        face face1
+        em 14.4
+        origin (7.938 -8.64)
+        text "𝑎"
+        glyph 2746 6.163 (0 0) 0 2
+      }
+      DrawGlyphRun run41 fill paint1
+      path5 = M 7.938 -5.265 L 14.4756 -5.265 L 14.4756 -4.095 L 7.938 -4.095 Z
+      FillPath path5 paint1 NonZero
+      run42 = GlyphRun {
+        face face1
+        em 14.4
+        origin (8.082 8.64)
+        text "𝑏"
+        glyph 2747 5.76 (0 0) 0 2
+      }
+      DrawGlyphRun run42 fill paint1
+      run43 = GlyphRun {
+        face face1
+        em 18
+        origin (14.4756 0.216)
+        text ")"
+        glyph 3801 7.938 (0 0) 0 1
+      }
+      DrawGlyphRun run43 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:20"
+  PushTransform [1 0 0 1 187.2 273.6]
+    PushTransform [1 0 0 1 66.672 47.232]
+      run44 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0.234)
+        text "["
+        glyph 60 6.246 (0 0) 0 1
+      }
+      DrawGlyphRun run44 fill paint1
+      run45 = GlyphRun {
+        face face1
+        em 18
+        origin (6.246 0)
+        text "𝑎"
+        glyph 2746 7.704 (0 0) 0 2
+      }
+      DrawGlyphRun run45 fill paint1
+      run46 = GlyphRun {
+        face face1
+        em 18
+        origin (14.418 0.225)
+        text "|"
+        glyph 93 3.78 (0 0) 0 1
+      }
+      DrawGlyphRun run46 fill paint1
+      run47 = GlyphRun {
+        face face1
+        em 18
+        origin (18.198 0)
+        text "𝑏"
+        glyph 2747 7.2 (0 0) 0 2
+      }
+      DrawGlyphRun run47 fill paint1
+      run48 = GlyphRun {
+        face face1
+        em 18
+        origin (26.01 0.234)
+        text "]"
+        glyph 62 6.246 (0 0) 0 1
+      }
+      DrawGlyphRun run48 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:21"
+  PushTransform [1 0 0 1 367.2 273.6]
+    PushTransform [1 0 0 1 51.064 47.43]
+      run49 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0.207)
+        text "{"
+        glyph 4117 7.002 (0 0) 0 1
+      }
+      DrawGlyphRun run49 fill paint1
+      run50 = GlyphRun {
+        face face1
+        em 18
+        origin (7.002 -10.647)
+        text "𝑥,𝑥>0"
+        glyph 2768 9.738 (0 0) 0 2
+        glyph 13 6.96 (0 0) 2 1
+        glyph 2768 14.738 (0 0) 3 2
+        glyph 31 16.664 (0 0) 5 1
+        glyph 17 8.37 (0 0) 6 1
+      }
+      DrawGlyphRun run50 fill paint1
+      run51 = GlyphRun {
+        face face1
+        em 18
+        origin (8.37 9.873)
+        text "0,𝑥=0"
+        glyph 17 8.37 (0 0) 0 1
+        glyph 13 6.96 (0 0) 1 1
+        glyph 2768 14.738 (0 0) 2 2
+        glyph 30 16.664 (0 0) 4 1
+        glyph 17 8.37 (0 0) 5 1
+      }
+      DrawGlyphRun run51 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:22"
+  PushTransform [1 0 0 1 547.2 273.6]
+    PushTransform [1 0 0 1 77.931 47.232]
+      run52 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "𝑥̂"
+        glyph 2768 8.262 (0 0) 0 2
+        glyph 701 0 (0 0) 2 1
+      }
+      DrawGlyphRun run52 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:23"
+  PushTransform [1 0 0 1 727.2 273.6]
+    PushTransform [1 0 0 1 70.587 47.232]
+      run53 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "𝑥𝑦𝑧"
+        glyph 2768 8.28 (0 0) 0 2
+        glyph 2769 7.992 (0 0) 2 2
+        glyph 2770 7.236 (0 0) 4 2
+      }
+      DrawGlyphRun run53 fill paint1
+      run54 = GlyphRun {
+        face face1
+        em 18
+        origin (3.195 -0.072)
+        text "̃"
+        glyph 4214 18.036 (0 0) 0 1
+      }
+      DrawGlyphRun run54 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:24"
+  PushTransform [1 0 0 1 7.2 363.6]
+    PushTransform [1 0 0 1 63.239 47.232]
+      run55 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "𝑥+𝑦"
+        glyph 2768 13.738 (0 0) 0 2
+        glyph 12 15.664 (0 0) 2 1
+        glyph 2769 7.992 (0 0) 3 2
+      }
+      DrawGlyphRun run55 fill paint1
+      path6 = M 0 -12.546 L 39.122 -12.546 L 39.122 -11.826 L 0 -11.826 Z
+      FillPath path6 paint1 NonZero
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:25"
+  PushTransform [1 0 0 1 187.2 363.6]
+    PushTransform [1 0 0 1 63.239 45.54]
+      DrawGlyphRun run55 fill paint1
+      path7 = M 0 6.372 L 39.122 6.372 L 39.122 7.092 L 0 7.092 Z
+      FillPath path7 paint1 NonZero
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:26"
+  PushTransform [1 0 0 1 367.2 363.6]
+    PushTransform [1 0 0 1 37.338 44.451]
+      run56 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "𝑎+𝑏+𝑐+𝑑"
+        glyph 2746 12.172 (0 0) 0 2
+        glyph 12 15.664 (0 0) 2 1
+        glyph 2747 11.812 (0 0) 3 2
+        glyph 12 15.664 (0 0) 5 1
+        glyph 2748 10.84 (0 0) 6 2
+        glyph 12 15.664 (0 0) 8 1
+        glyph 2749 7.704 (0 0) 9 2
+      }
+      DrawGlyphRun run56 fill paint1
+      run57 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0)
+        text "⏟"
+        glyph 4028 5.3618 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4029 13.6777 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4031 5.3438 (0 0) 0 1
+        glyph 4030 7.758 (0 0) 0 1
+      }
+      DrawGlyphRun run57 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:27"
+  PushTransform [1 0 0 1 547.2 363.6]
+    PushTransform [1 0 0 1 56.178 47.43]
+      run58 = GlyphRun {
+        face face1
+        em 18
+        origin (0 0.207)
+        text "("
+        glyph 4135 9.63 (0 0) 0 1
+      }
+      DrawGlyphRun run58 fill paint1
+      run59 = GlyphRun {
+        face face1
+        em 18
+        origin (9.63 -15.138)
+        text "𝑎"
+        glyph 2746 7.704 (0 0) 0 2
+      }
+      DrawGlyphRun run59 fill paint1
+      run60 = GlyphRun {
+        face face1
+        em 18
+        origin (10.296 9.673)
+        text "𝑐"
+        glyph 2748 5.868 (0 0) 0 2
+      }
+      DrawGlyphRun run60 fill paint1
+      run61 = GlyphRun {
+        face face1
+        em 18
+        origin (35.802 -15.138)
+        text "𝑏"
+        glyph 2747 7.2 (0 0) 0 2
+      }
+      DrawGlyphRun run61 fill paint1
+      run62 = GlyphRun {
+        face face1
+        em 14.4
+        origin (36.0647 1.0332)
+        text "𝑑"
+        glyph 2749 6.163 (0 0) 0 2
+      }
+      DrawGlyphRun run62 fill paint1
+      path8 = M 36.0647 4.4082 L 43.3513 4.4082 L 43.3513 5.5781 L 36.0647 5.5781 Z
+      FillPath path8 paint1 NonZero
+      run63 = GlyphRun {
+        face face1
+        em 14.4
+        origin (36.36 18.3132)
+        text "2"
+        glyph 19 6.696 (0 0) 0 1
+      }
+      DrawGlyphRun run63 fill paint1
+      run64 = GlyphRun {
+        face face1
+        em 18
+        origin (43.614 0.207)
+        text ")"
+        glyph 4143 9.63 (0 0) 0 1
+      }
+      DrawGlyphRun run64 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:28"
+  PushTransform [1 0 0 1 727.2 363.6]
+    PushTransform [1 0 0 1 48.321 47.43]
+      run65 = GlyphRun {
+        face face1
+        em 18
+        origin (29.384 -13.095)
+        text "𝑥=𝑎"
+        glyph 2768 14.738 (0 0) 0 2
+        glyph 30 16.664 (0 0) 2 1
+        glyph 2746 7.704 (0 0) 3 2
+      }
+      DrawGlyphRun run65 fill paint1
+      run66 = GlyphRun {
+        face face1
+        em 18
+        origin (0 7.425)
+        text "𝑥+𝑦=𝑏"
+        glyph 2768 13.738 (0 0) 0 2
+        glyph 12 15.664 (0 0) 2 1
+        glyph 2769 14.72 (0 0) 3 2
+        glyph 30 16.664 (0 0) 5 1
+        glyph 2747 7.2 (0 0) 6 2
+      }
+      DrawGlyphRun run66 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:29"
+  PushTransform [1 0 0 1 7.2 453.6]
+    PushTransform [1 0 0 1 62.428 47.232]
+      DrawGlyphRun run10 fill paint1
+      run67 = GlyphRun {
+        face face1
+        em 18
+        origin (13.172 0)
+        text "≔"
+        glyph 2152 15.372 (0 0) 0 1
+      }
+      DrawGlyphRun run67 fill paint1
+      run68 = GlyphRun {
+        face face1
+        em 18
+        origin (33.544 0)
+        text "𝑏"
+        glyph 2747 7.2 (0 0) 0 2
+      }
+      DrawGlyphRun run68 fill paint1
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:30"
+  PushTransform [1 0 0 1 187.2 453.6]
+    PushTransform [1 0 0 1 59.519 45.48]
+      run69 = GlyphRun {
+        face face1
+        em 18
+        origin (3.72 0)
+        text "𝑥+𝑦"
+        glyph 2768 13.738 (0 0) 0 2
+        glyph 12 15.664 (0 0) 2 1
+        glyph 2769 7.992 (0 0) 3 2
+      }
+      DrawGlyphRun run69 fill paint1
+      path9 = M 0 -13.386 L 46.562 -13.386 L 46.562 -12.666 L 0 -12.666 Z
+      FillPath path9 paint1 NonZero
+      path10 = M 0 7.212 L 46.562 7.212 L 46.562 7.932 L 0 7.932 Z
+      FillPath path10 paint1 NonZero
+      path11 = M 0 -13.386 L 0.72 -13.386 L 0.72 7.932 L 0 7.932 Z
+      FillPath path11 paint1 NonZero
+      path12 = M 45.842 -13.386 L 46.562 -13.386 L 46.562 7.932 L 45.842 7.932 Z
+      FillPath path12 paint1 NonZero
+      path13 = M 0 -3.087 L 46.562 -3.087 L 46.562 -2.367 L 0 -2.367 Z
+      FillPath path13 paint1 NonZero
+      path14 = M 0 7.932 L 0 7.5361 L 45.6973 -13.386 L 46.562 -13.386 L 46.562 -12.99 L 0.8647 7.932 Z
+      FillPath path14 paint1 NonZero
+    PopTransform
+  PopTransform
+EndElement
+BeginElement "slide:256/shape:31"
+  PushTransform [1 0 0 1 367.2 453.6]
+    PushTransform [1 0 0 1 57.704 47.232]
+      DrawGlyphRun run10 fill paint1
+      run70 = GlyphRun {
+        face face1
+        em 18
+        origin (42.488 0)
+        text "𝑑"
+        glyph 2749 7.704 (0 0) 0 2
+      }
+      DrawGlyphRun run70 fill paint1
+    PopTransform
+  PopTransform
+EndElement

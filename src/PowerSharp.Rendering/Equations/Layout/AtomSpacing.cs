@@ -90,7 +90,8 @@ internal static class AtomSpacing
             return MathAtomClass.Ord;
         }
 
-        return MathClass.GetAtomClass(codePoint, fenceOpens);
+        // The hyphen of a formula is a minus sign, which is how it is drawn.
+        return MathClass.GetAtomClass(codePoint == '-' ? 0x2212 : codePoint, fenceOpens);
     }
 
     /// <summary>

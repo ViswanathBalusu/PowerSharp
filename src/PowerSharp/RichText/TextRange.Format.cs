@@ -165,44 +165,23 @@ public readonly partial struct TextRange
                 case RunProperty.NoProof:
                     target.NoProof = null;
                     break;
-
-                // These have no typed member yet (T11.28.01): their elements are preserved content.
                 case RunProperty.Fill:
-                    RemoveElements(target, "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill");
+                    target.Fill = null;
                     break;
                 case RunProperty.Outline:
-                    RemoveElements(target, "ln");
+                    target.Outline = null;
                     break;
                 case RunProperty.Effects:
-                    RemoveElements(target, "effectLst", "effectDag");
+                    target.Effects = null;
                     break;
                 case RunProperty.UnderlineLine:
-                    RemoveElements(target, "uLn", "uLnTx");
+                    target.UnderlineLine = null;
                     break;
                 case RunProperty.UnderlineFill:
-                    RemoveElements(target, "uFill", "uFillTx");
+                    target.UnderlineFill = null;
                     break;
                 default:
                     throw new InvalidOperationException("The run property " + property + " cannot be cleared. Add it to TextRange.Clear.");
-            }
-        }
-    }
-
-    private static void RemoveElements(RunProperties target, params ReadOnlySpan<string> localNames)
-    {
-        if (target.PreservedOrNull is not { } preserved)
-        {
-            return;
-        }
-
-        for (int i = preserved.Count - 1; i >= 0; i--)
-        {
-            PreservedPayload payload = preserved[i];
-            if (payload.Kind == PreservedKind.Element
-                && string.Equals(payload.NamespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal)
-                && localNames.Contains(payload.LocalName))
-            {
-                preserved.RemoveAt(i);
             }
         }
     }

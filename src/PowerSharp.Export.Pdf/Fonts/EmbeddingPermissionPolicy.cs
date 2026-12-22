@@ -13,22 +13,6 @@ using PowerSharp.Text.Fonts;
 namespace PowerSharp.Export.Pdf.Fonts;
 
 /// <summary>
-/// What is done with the runs of a font that may not be embedded (spec 27 FR-PDF-195): it stands in for <c>PdfFontOptions.Restricted</c> and
-/// its enum, which S27.03 makes public, as <see cref="PdfFontEmbedding"/> does for <c>PdfFontOptions.Embedding</c>.
-/// </summary>
-internal enum RestrictedFontHandling
-{
-    /// <summary>The glyphs are drawn as filled outline paths in a <c>/Span</c> with ActualText (the default, FR-PDF-197).</summary>
-    Outline = 0,
-
-    /// <summary>The glyphs are drawn as a raster island with the text written invisibly in an embeddable fallback font.</summary>
-    Raster = 1,
-
-    /// <summary>The export fails with <c>PS2717</c>.</summary>
-    Error = 2,
-}
-
-/// <summary>
 /// The embedding permission of a face, from <c>OS/2.fsType</c> (spec 27 section 6.9). The names follow the <c>embedding</c> values of the
 /// export view of the agent interface (<c>installable</c>, <c>editable</c>, <c>previewPrint</c>, <c>restricted</c>, <c>bitmapOnly</c>).
 /// </summary>

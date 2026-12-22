@@ -87,7 +87,8 @@ internal static class BlendCompositor
         LayerRect bounds = content.Bounds;
         RectClip region = new RectClip(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom)
             .Intersect(clip.Box)
-            .Intersect(new RectClip(0, 0, parent.Width, parent.Height));
+            .Intersect(RectClip.Of(parent.Window))
+            .Intersect(RectClip.Of(content.Surface.Window.Offset(bounds.Left, bounds.Top)));
         if (region.IsEmpty)
         {
             return;
@@ -108,8 +109,8 @@ internal static class BlendCompositor
                 continue;
             }
 
-            ReadOnlySpan<byte> sourceRow = source.GetRow(y - bounds.Top);
-            Span<byte> parentRow = parent.GetRow(y);
+            ReadOnlySpan<byte> sourceRow = source.GetPixels(region.Left - bounds.Left, y - bounds.Top, region.Width);
+            Span<byte> parentRow = parent.GetPixels(region.Left, y, region.Width);
             for (int x = region.Left; x < region.Right; x += SegmentPixels)
             {
                 int end = Math.Min(x + SegmentPixels, region.Right);
@@ -123,8 +124,8 @@ internal static class BlendCompositor
                         continue;
                     }
 
-                    int s = (px - bounds.Left) * Surface.BytesPerPixel;
-                    int d = px * Surface.BytesPerPixel;
+                    int s = (px - region.Left) * Surface.BytesPerPixel;
+                    int d = (px - region.Left) * Surface.BytesPerPixel;
                     BlendPixel(
                         mode,
                         parentRow.Slice(d, Surface.BytesPerPixel),

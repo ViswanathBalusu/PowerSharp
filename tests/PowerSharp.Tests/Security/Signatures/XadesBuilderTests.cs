@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
+using System.Numerics;
+using System.Formats.Asn1;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography.Xml;
@@ -58,13 +61,65 @@ public sealed class XadesBuilderTests
         string signed = "//xd:SignedProperties/xd:SignedSignatureProperties";
 
         Assert.AreEqual("2026-12-20T08:05:09Z", Select(signature, signed + "/xd:SigningTime").Single());
-        Assert.AreEqual(Sha256, Select(signature, signed + "/xd:SigningCertificateV2/xd:Cert/xd:CertDigest/ds:DigestMethod/@Algorithm").Single());
+        Assert.AreEqual(Sha256, Select(signature, signed + "/xd:SigningCertificate/xd:Cert/xd:CertDigest/ds:DigestMethod/@Algorithm").Single());
         Assert.AreEqual(
             Convert.ToBase64String(SHA256.HashData(RsaCertificate.RawData)),
-            Select(signature, signed + "/xd:SigningCertificateV2/xd:Cert/xd:CertDigest/ds:DigestValue").Single());
+            Select(signature, signed + "/xd:SigningCertificate/xd:Cert/xd:CertDigest/ds:DigestValue").Single());
+        Assert.IsEmpty(Select(signature, "//xd:SigningCertificateV2"));
+
+        // The test certificate is self-signed with the subject "CN=PowerSharp RSA test signer", or similar: one attribute without characters to escape.
+        Assert.AreEqual(RsaCertificate.Issuer, Select(signature, signed + "/xd:SigningCertificate/xd:Cert/xd:IssuerSerial/ds:X509IssuerName").Single());
+        Assert.AreEqual(
+            new BigInteger(Convert.FromHexString(RsaCertificate.SerialNumber), isBigEndian: true).ToString(CultureInfo.InvariantCulture),
+            Select(signature, signed + "/xd:SigningCertificate/xd:Cert/xd:IssuerSerial/ds:X509SerialNumber").Single());
         Assert.AreEqual("Head of <Finance>", Select(signature, signed + "/xd:SignerRoleV2/xd:ClaimedRoles/xd:ClaimedRole").Single());
         Assert.AreEqual(Approval, Select(signature, "//xd:CommitmentTypeIndication[xd:AllSignedDataObjects]/xd:CommitmentTypeId/xd:Identifier").Single());
+        Assert.AreEqual(Approval, Select(signature, "//xd:CommitmentTypeId/xd:Identifier/following-sibling::xd:Description").Single());
         CollectionAssert.AreEqual(s_objectReferences, Select(signature, "//xd:DataObjectFormat[xd:MimeType]/@ObjectReference"));
+    }
+
+    [TestMethod]
+    public void TheBaselineForm_WritesSigningCertificateV2Alone()
+    {
+        var document = new XmlDocument();
+        XmlElement signature = SignatureXml.Dsig(document, "Signature");
+
+        XadesBuilder.Append(signature, new SignatureRequest(RsaCertificate), SigningTime, SigningCertificateForm.Baseline);
+
+        Assert.AreEqual(
+            Convert.ToBase64String(SHA256.HashData(RsaCertificate.RawData)),
+            Select(document, "//xd:SigningCertificateV2/xd:Cert/xd:CertDigest/ds:DigestValue").Single());
+        Assert.IsEmpty(Select(document, "//xd:SigningCertificate | //xd:IssuerSerial"));
+    }
+
+    private static void Relative(AsnWriter writer, string type, string value, UniversalTagNumber encoding)
+    {
+        using (writer.PushSetOf())
+        using (writer.PushSequence())
+        {
+            writer.WriteObjectIdentifier(type);
+            writer.WriteCharacterString(encoding, value);
+        }
+    }
+
+    // RFC 4514 section 2: the last relative name of the encoding is written first; the characters of clause 2.4 take a backslash; a type without a
+    // short name is its number with the hex of the encoded value (here UTF8String, tag 0x0C, of the one byte 'x').
+    [TestMethod]
+    public void TheIssuerName_IsTheStringOfRfc4514()
+    {
+        // The DER encoding, written by hand in the order C, O, CN, serialNumber.
+        var writer = new AsnWriter(AsnEncodingRules.DER);
+        using (writer.PushSequence())
+        {
+            Relative(writer, "2.5.4.6", "DE", UniversalTagNumber.PrintableString);
+            Relative(writer, "2.5.4.10", " A, B+C \"D\" <E>; F\\ ", UniversalTagNumber.UTF8String);
+            Relative(writer, "2.5.4.3", "#1 \u00fc", UniversalTagNumber.UTF8String);
+            Relative(writer, "2.5.4.5", "x", UniversalTagNumber.UTF8String);
+        }
+
+        string text = DistinguishedNameText.Format(new X500DistinguishedName(writer.Encode()));
+
+        Assert.AreEqual("2.5.4.5=#0C0178,CN=\\#1 \u00fc,O=\\ A\\, B\\+C \\\"D\\\" \\<E\\>\\; F\\\\\\ ,C=DE", text);
     }
 
     [TestMethod]

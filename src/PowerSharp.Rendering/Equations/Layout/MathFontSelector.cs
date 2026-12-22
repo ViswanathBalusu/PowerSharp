@@ -30,6 +30,9 @@ internal sealed record MathFontSelection(MathFontSource Source, MathFontData? Ma
 {
     /// <summary>Gets a value indicating whether the layout must use the degraded constants and synthesized glyphs (<see cref="Source"/> is <see cref="MathFontSource.Degraded"/>).</summary>
     public bool IsDegraded => Math is null;
+
+    /// <summary>Gets what finds a face for a code point that neither font has, or <see langword="null"/>.</summary>
+    public Func<int, FontFace?>? Fallback { get; init; }
 }
 
 /// <summary>

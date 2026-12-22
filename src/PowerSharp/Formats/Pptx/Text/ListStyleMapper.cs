@@ -79,7 +79,7 @@ internal static class ListStyleMapper
     {
         ArgumentNullException.ThrowIfNull(target);
         RunPropertiesElementReader readRun = (runContext, runReader, runRecorder, properties) =>
-            MarkRead(properties, RunPropertiesReader.ReadOrKeepLinks(runContext, runReader, properties, hyperlinks, runRecorder));
+            MarkRead(properties, RunPropertiesReader.ReadOrKeepLinks(runContext, runReader, properties, hyperlinks, runRecorder, images));
         int seen = 0;
         ReadElement(context, reader, target, recorder, ReadLevel);
 
@@ -179,7 +179,8 @@ internal static class ListStyleMapper
                 runEmitter,
                 read?.HyperlinkExtensions ?? default,
                 omitWhenEmpty: read is null,
-                prefix: runPrefix);
+                prefix: runPrefix,
+                images: images);
         }
     }
 

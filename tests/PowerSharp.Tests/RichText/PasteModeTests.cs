@@ -58,7 +58,7 @@ public sealed class PasteModeTests
             Assert.AreEqual(Length.FromPoints(24), declared.Size);
             Assert.IsTrue(declared.Italic);
             Assert.IsFalse(declared.Bold);
-            Assert.AreEqual(before.Fill, DeclaredRunFormat.Of(declared).Fill);
+            Assert.AreEqual(before.Fill, declared.Fill);
         }
 
         Assert.AreEqual(Length.FromPoints(24), paragraph.EndProperties.Size);

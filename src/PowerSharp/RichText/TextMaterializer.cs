@@ -2,17 +2,8 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text;
-using System.Xml;
-using System.Xml.Linq;
-using PowerSharp.Formats.Pptx;
-using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
-using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Primitives.Limits;
-using PowerSharp.Primitives.Operations;
 using PowerSharp.RichText;
 using PowerSharp.Themes;
 
@@ -23,8 +14,8 @@ namespace PowerSharp.RichText
     {
         /// <summary>
         /// Writes the effective paragraph values and the effective values of every run, line break, field and end-of-paragraph mark as declared values,
-        /// so that the paragraph stops depending on its master and layout (FR-TXT-246). Theme fonts become typefaces; scheme colors stay. Effects,
-        /// outlines, gradient and pattern fills and underline lines that are only inherited are not copied yet. The call is one change.
+        /// so that the paragraph stops depending on its master and layout (FR-TXT-246). Theme fonts become typefaces; scheme colors stay.
+        /// The call is one change.
         /// </summary>
         public void Materialize()
         {
@@ -55,8 +46,6 @@ namespace PowerSharp.RichText
     /// </summary>
     internal static class TextMaterializer
     {
-        private const string FillSource = "fill";
-
         internal static void MaterializeAll(ModelNode scope, IEnumerable<TextBody> bodies)
         {
             using var batch = ChangeBatch.Begin(scope);
@@ -210,10 +199,7 @@ namespace PowerSharp.RichText
             target.Kumimoji = values.Kumimoji ? true : target.Kumimoji;
             target.NormalizeHeight = values.NormalizeHeight ? true : target.NormalizeHeight;
             target.NoProof = values.NoProof ? true : target.NoProof;
-            if (!values.HasHyperlinkAppearance)
-            {
-                ApplyFill(target, values.Fill, move);
-            }
+            ApplyFormatting(target, values, move);
         }
 
         private static TextFont Concrete(ResolvedTextFont font)
@@ -238,92 +224,60 @@ namespace PowerSharp.RichText
             var concrete = ColorSpec.FromSrgb(Quantization.ToRgb24(resolved));
             return resolved.A < 1f ? concrete.WithAlpha(PowerSharp.Primitives.Ratio.FromFraction(resolved.A)) : concrete;
         }
-        // The fill has no typed member until T11.28.01, so it is a preserved element.
-        private static void ApplyFill(RunProperties target, Fill fill, TextMove move)
+
+        private static Fill? Concrete(Fill fill, TextMove move)
         {
-            if (fill is not (SolidFill or NoFill))
+            return RunProperties.MapFill(ColorMapping.Map(fill, color => Concrete(color, move)), move.Image);
+        }
+
+        private static LineProperties Concrete(LineProperties line, TextMove move)
+        {
+            return ColorMapping.Map(line, color => Concrete(color, move));
+        }
+
+        // The target is the source or its copy: what it declares itself has its images already, so only an inherited value takes them along.
+        private static void ApplyFormatting(RunProperties target, EffectiveRunProperties values, TextMove move)
+        {
+            if (values.Outline is { } outline)
+            {
+                target.Outline = Concrete(outline, move);
+            }
+
+            if (values.Effects is { } effects)
+            {
+                EffectProperties own = target.Effects ?? RunProperties.MapEffects(effects, move.Image) ?? new EffectList();
+                target.Effects = ColorMapping.Map(own, color => Concrete(color, move));
+            }
+
+            // The link decides the fill and the underline of its text.
+            if (values.HasHyperlinkAppearance)
             {
                 return;
             }
 
-            bool declared = false;
-            if (target.PreservedOrNull is { } preserved)
+            if (target.Fill is not null)
             {
-                foreach (PreservedPayload payload in preserved)
-                {
-                    declared |= IsFill(payload);
-                }
+                target.Fill = ColorMapping.Map(target.Fill, color => Concrete(color, move));
+            }
+            else
+            {
+                target.Fill = Concrete(values.Fill, move);
             }
 
-            // A declared fill comes along as it is, unless the target would give its scheme color another value.
-            ColorSpec? color = fill is SolidFill solid ? Concrete(solid.Color, move) : null;
-            if (declared && (fill is not SolidFill original || color == original.Color))
+            // What follows the text is what no declaration means.
+            if (values.UnderlineLine is UnderlineLine.Explicit { Line: { } line })
             {
-                return;
+                target.UnderlineLine = new UnderlineLine.Explicit(Concrete(line, move));
             }
 
-            PreservedPayload written = WriteFill(color);
-            var kept = new List<PreservedPayload>();
-            var after = new List<PreservedPayload>();
-            if (target.PreservedOrNull is { } held)
+            if ((target.UnderlineFill as UnderlineFill.Explicit)?.Fill is { } declared)
             {
-                foreach (PreservedPayload payload in held)
-                {
-                    // The outline stands in front of the fill (SR-TXT-094).
-                    if (string.Equals(payload.LocalName, "ln", StringComparison.Ordinal))
-                    {
-                        kept.Add(payload);
-                    }
-                    else if (!IsFill(payload))
-                    {
-                        after.Add(payload);
-                    }
-                }
+                target.UnderlineFill = new UnderlineFill.Explicit(ColorMapping.Map(declared, color => Concrete(color, move)));
             }
-
-            target.Preserved.RestorePayloads([.. kept, written, .. after]);
-        }
-
-        private static bool IsFill(PreservedPayload payload)
-        {
-            return payload.Kind == PreservedKind.Element
-                && string.Equals(payload.NamespaceUri, PptxNames.DrawingMl, StringComparison.Ordinal)
-                && payload.LocalName is "noFill" or "solidFill" or "gradFill" or "blipFill" or "pattFill" or "grpFill";
-        }
-
-        // a:solidFill with the color, or a:noFill for no color.
-        private static PreservedPayload WriteFill(ColorSpec? color)
-        {
-            string localName = color is null ? "noFill" : "solidFill";
-            using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
-            using var output = new MemoryStream();
-            var namespaces = new NamespaceOrder("p", PptxNames.PresentationMl);
-            _ = namespaces.UseKnown("a");
-            using (var writer = new PptxXmlWriter(output, scope, FillSource))
+            else if (target.UnderlineFill is null && values.UnderlineFill is UnderlineFill.Explicit { Fill: { } inherited } && Concrete(inherited, move) is { } fill)
             {
-                writer.StartRoot("w", namespaces);
-                writer.StartElement("a", localName);
-                if (color is not null)
-                {
-                    DrawingColorWriter.WriteChoice(writer, color, "a");
-                }
-
-                writer.EndElement();
-                writer.EndElement();
-                writer.Complete();
+                target.UnderlineFill = new UnderlineFill.Explicit(fill);
             }
-
-            output.Position = 0;
-            using var reader = XmlReader.Create(output, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
-            var element = (XElement)XElement.Load(reader).FirstNode!;
-            return PreservedPayload.CreateXml(
-                PreservedFormat.Ooxml,
-                PreservedKind.Element,
-                PreservedAnchor.BeforeChild(0),
-                PptxNames.DrawingMl,
-                localName,
-                element.ToString(System.Xml.Linq.SaveOptions.DisableFormatting),
-                "a");
         }
     }
 }

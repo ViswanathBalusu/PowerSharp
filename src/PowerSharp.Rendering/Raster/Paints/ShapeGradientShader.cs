@@ -255,8 +255,7 @@ internal sealed class ShapeGradientMap : IDisposable
     // The pixels of the surface that is being drawn.
     internal static LayerRect SurfaceArea(RenderContext context)
     {
-        Surface surface = context.State.Target;
-        return new LayerRect(0, 0, surface.Width, surface.Height);
+        return context.State.Target.Window;
     }
 
     // The table indices of the pixels of the window. A first transform runs along the rows: the squared distance to the nearest

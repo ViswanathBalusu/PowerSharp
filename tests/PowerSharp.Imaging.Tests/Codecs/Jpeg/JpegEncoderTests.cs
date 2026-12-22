@@ -611,7 +611,7 @@ public sealed class JpegEncoderTests
     {
         using RasterImage image = Photo(5, 16, 16);
         byte[] profile = Profile("RGB ", 500);
-        image.SetProfile(profile);
+        image.SetProfile(IccProfile.Parse(profile));
 
         ParsedJpeg parsed = Parse(Encode(image, new JpegEncoderOptions()));
 
@@ -630,7 +630,7 @@ public sealed class JpegEncoderTests
     {
         using RasterImage image = Photo(5, 16, 16);
         byte[] profile = Profile("RGB ", 65_519 + 65_519 + 100);
-        image.SetProfile(profile);
+        image.SetProfile(IccProfile.Parse(profile));
 
         ParsedJpeg parsed = Parse(Encode(image, new JpegEncoderOptions()));
 
@@ -656,7 +656,7 @@ public sealed class JpegEncoderTests
 
         Assert.IsFalse(Parse(Encode(image, new JpegEncoderOptions())).Segments.Any(static s => s.Marker == 0xE2));
 
-        image.SetProfile(Profile("RGB ", 300));
+        image.SetProfile(IccProfile.Parse(Profile("RGB ", 300)));
         Assert.IsFalse(Parse(Encode(image, new JpegEncoderOptions(EmbedProfile: false))).Segments.Any(static s => s.Marker == 0xE2));
     }
 
@@ -665,7 +665,7 @@ public sealed class JpegEncoderTests
     public void Encode_ProfileOfAnotherColorSpace_IsNotWrittenAndPS1407IsReported()
     {
         using RasterImage image = GrayPhoto(16, 16);
-        image.SetProfile(Profile("RGB ", 300));
+        image.SetProfile(IccProfile.Parse(Profile("RGB ", 300)));
         var sink = new CollectingDiagnosticsSink();
 
         byte[] file = Encode(image, new JpegEncoderOptions(Diagnostics: sink));
@@ -673,7 +673,7 @@ public sealed class JpegEncoderTests
         Assert.IsFalse(Parse(file).Segments.Any(static s => s.Marker == 0xE2));
         Assert.AreEqual(1, sink.Diagnostics.Count(static d => d.Code.Value == "PS1407"));
 
-        image.SetProfile(Profile("GRAY", 300));
+        image.SetProfile(IccProfile.Parse(Profile("GRAY", 300)));
         Assert.IsTrue(Parse(Encode(image, new JpegEncoderOptions())).Segments.Any(static s => s.Marker == 0xE2));
     }
 
@@ -1149,13 +1149,14 @@ public sealed class JpegEncoderTests
     private static byte[] Profile(string space, int length)
     {
         byte[] profile = new byte[length];
-        for (int i = 128; i < length; i++)
+        for (int i = 132; i < length; i++)
         {
             profile[i] = (byte)(i * 31);
         }
 
         BinaryPrimitives.WriteUInt32BigEndian(profile, (uint)length);
         System.Text.Encoding.ASCII.GetBytes(space).CopyTo(profile, 16);
+        profile[8] = 4;
         "acsp"u8.CopyTo(profile.AsSpan(36));
         return profile;
     }

@@ -195,8 +195,8 @@ public sealed class TextChainTests
     }
 
     [TestMethod]
-    [DataRow("<a:blipFill><a:blip/></a:blipFill>")]
-    [DataRow("<a:solidFill>")]
+    [DataRow("<a:blipFill><a:blip r:embed=\"rId9\"/></a:blipFill>")]
+    [DataRow("<a:solidFill/>")]
     public void AFillThatCannotBeRead_CountsAsNotDeclared(string xml)
     {
         var deck = new TextDeck();

@@ -166,6 +166,15 @@ internal sealed class FillRenderer : IDisposable
             return;
         }
 
+        // The edges were cut at the box of the draw; the coverage is needed for the pixels that the surface keeps.
+        RectClip window = new RectClip(box.Left, box.Top, box.Right, box.Bottom).Intersect(context.Clips.Window);
+        if (window.IsEmpty)
+        {
+            return;
+        }
+
+        var kept = new HandlerGuards.PixelBox(window.Left, window.Top, window.Right, window.Bottom);
+
         // The mask of a clip is built here, by the first fill that has pixels to change (FR-RAS-074); a clip that turns out to leave
         // nothing skips the fill.
         if (!context.Clips.TryResolve(context, out ClipView clip))
@@ -177,11 +186,11 @@ internal sealed class FillRenderer : IDisposable
         bool aliased = AliasedScanConverter.IsAliased(context, clipAntialias: true);
         if (aliased)
         {
-            AliasedScanConverter.Accumulate(_fixedEdges.Edges, in box, _cells);
+            AliasedScanConverter.Accumulate(_fixedEdges.Edges, in kept, _cells);
         }
         else
         {
-            CellAccumulator.Accumulate(_fixedEdges.Edges, in box, _cells);
+            CellAccumulator.Accumulate(_fixedEdges.Edges, in kept, _cells);
         }
 
         Compositor.Composite(context.State.Target, _cells, rule, _spans, in source, context, aliased, clip.Mask, _clippedSpans);

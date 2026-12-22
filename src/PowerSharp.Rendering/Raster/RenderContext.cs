@@ -46,6 +46,7 @@ internal sealed class RenderContext
     private PatternTileRenderer? _patterns;
     private ShapeGradientCache? _shapeGradients;
     private Images.ImageSource? _images;
+    private LayerStack? _layers;
     private bool _sharesImages;
 
     /// <summary>Initializes a context.</summary>
@@ -60,6 +61,7 @@ internal sealed class RenderContext
     /// </param>
     /// <param name="antialias"><see langword="false"/> to sample every edge at pixel centres (<c>RasterOptions.Antialias</c>).</param>
     /// <param name="interpolationOverride">The resampling filter that replaces the one of every image command, or <see langword="null"/> to honour each command (RR-RAS-007).</param>
+    /// <param name="subListDepth">The sub-lists that are being drawn around the first command: 0 for a page, more for a pattern tile.</param>
     /// <param name="cancellation">The token of the caller, checked between commands with the signals of <paramref name="budget"/> (FR-RAS-006).</param>
     /// <param name="simd">The compositing kernels of the backend instance (FR-RAS-046), or <see langword="null"/> to follow the hardware.</param>
     /// <exception cref="ArgumentNullException"><paramref name="surfaces"/>, <paramref name="target"/>, <paramref name="budget"/> or <paramref name="limits"/> is <see langword="null"/>.</exception>
@@ -75,6 +77,7 @@ internal sealed class RenderContext
         bool antialias = true,
         ImageInterpolation? interpolationOverride = null,
         RasterSimd? simd = null,
+        int subListDepth = 0,
         CancellationToken cancellation = default)
     {
         ArgumentNullException.ThrowIfNull(surfaces);
@@ -98,8 +101,8 @@ internal sealed class RenderContext
         InterpolationOverride = interpolationOverride;
         Cancellation = cancellation;
         Simd = simd ?? RasterSimd.Automatic;
-        State = new RasterState(device, new RectangleF(0f, 0f, target.Width, target.Height), target);
-        Clips = new ClipStack(budget, new RectClip(0, 0, target.Width, target.Height));
+        State = new RasterState(device, new RectangleF(0f, 0f, target.Width, target.Height), target, subListDepth);
+        Clips = new ClipStack(budget, new RectClip(0, 0, target.Width, target.Height), RectClip.Of(target.Window));
 
         // Interval 1: Check looks at the signals every time, and the executor calls it once per command.
         _checkpoint = budget.CreateCheckpoint(1);
@@ -226,7 +229,13 @@ internal sealed class RenderContext
     /// Gets the layers that are open: their surfaces, rectangles and the allocator that counts their pixels. Their surfaces return to the
     /// pool at <c>PopLayer</c> or, after a failure, when the page ends (T25.05.01).
     /// </summary>
-    internal LayerStack Layers { get; } = new();
+    internal LayerStack Layers => _layers ??= new LayerStack(SharedLayerPixels);
+
+    /// <summary>
+    /// Gets the allocator that counts the layer pixels of the render that this context draws a part of, such as a pattern tile, so that
+    /// <c>MaxRasterLayerPixels</c> limits them together; <see langword="null"/> for a page.
+    /// </summary>
+    internal LayerSurfaceAllocator? SharedLayerPixels { get; init; }
 
     /// <summary>Gets the display list that is being executed, or <see langword="null"/> between pages.</summary>
     internal DisplayList? Page { get; private set; }

@@ -22,7 +22,8 @@ internal readonly record struct ClipView(RectClip Box, ClipMask? Mask);
 /// <summary>The clip state that a layer hides while it is open and that <see cref="ClipStack.ExitLayer"/> restores (T25.05.01).</summary>
 /// <param name="Floor">The index of the first open clip that was visible.</param>
 /// <param name="BaseBox">The pixels of the surface that drawing went to.</param>
-internal readonly record struct ClipFrame(int Floor, RectClip BaseBox);
+/// <param name="Window">The part of that surface whose pixels are kept.</param>
+internal readonly record struct ClipFrame(int Floor, RectClip BaseBox, RectClip Window);
 
 /// <summary>
 /// The clips of a render: <c>PushClip</c> intersects the current clip with a path under its fill rule and antialias flag, <c>PopClip</c>
@@ -65,7 +66,9 @@ internal sealed class ClipStack : IDisposable
 
     private readonly ResourceBudget _budget;
     private readonly RectClip _pageBox;
+    private readonly RectClip _pageWindow;
     private RectClip _baseBox;
+    private RectClip _window;
     private Node[]? _nodes;
     private int _count;
     private int _floor;
@@ -74,14 +77,23 @@ internal sealed class ClipStack : IDisposable
     /// <summary>Initializes a stack with no clip: every pixel of a box is open.</summary>
     /// <param name="budget">The budget that the buffers of the mask builder are rented from.</param>
     /// <param name="baseBox">The pixels of the surface that drawing goes to.</param>
+    /// <param name="window">The part of the surface whose pixels are kept (<see cref="Surfaces.Surface.Window"/>), or <see langword="null"/> for all of it.</param>
     /// <exception cref="ArgumentNullException"><paramref name="budget"/> is <see langword="null"/>.</exception>
-    internal ClipStack(ResourceBudget budget, RectClip baseBox)
+    internal ClipStack(ResourceBudget budget, RectClip baseBox, RectClip? window = null)
     {
         ArgumentNullException.ThrowIfNull(budget);
         _budget = budget;
         _pageBox = baseBox;
+        _pageWindow = window ?? baseBox;
         _baseBox = baseBox;
+        _window = _pageWindow;
     }
+
+    /// <summary>
+    /// Gets the part of the surface whose pixels are kept. The boxes of the clips are not cut to it, because the edges of a path are cut
+    /// and rounded at the box of a draw: the coverage of a pixel would depend on the window. Masks and coverage cells are kept for it only.
+    /// </summary>
+    internal RectClip Window => _window;
 
     /// <summary>Gets the number of open clips of the surface that drawing goes to (the clips outside an open layer are hidden, see <see cref="EnterLayer"/>).</summary>
     internal int Depth => _count - _floor;
@@ -178,12 +190,14 @@ internal sealed class ClipStack : IDisposable
     /// are in the space of its parent; they cut the layer when it is composited onto the parent.
     /// </summary>
     /// <param name="box">The pixels of the layer surface, <c>[0, width) × [0, height)</c>, or <see cref="RectClip.Empty"/> for a layer whose content is skipped.</param>
+    /// <param name="window">The part of the layer surface whose pixels are kept, or <see langword="null"/> for all of it.</param>
     /// <returns>What <see cref="ExitLayer"/> needs to restore.</returns>
-    internal ClipFrame EnterLayer(RectClip box)
+    internal ClipFrame EnterLayer(RectClip box, RectClip? window = null)
     {
-        var saved = new ClipFrame(_floor, _baseBox);
+        var saved = new ClipFrame(_floor, _baseBox, _window);
         _floor = _count;
         _baseBox = box;
+        _window = window ?? box;
         return saved;
     }
 
@@ -201,6 +215,7 @@ internal sealed class ClipStack : IDisposable
 
         _floor = saved.Floor;
         _baseBox = saved.BaseBox;
+        _window = saved.Window;
     }
 
     /// <summary>Closes clips until no more than <paramref name="depth"/> of them are open on the current surface.</summary>
@@ -281,6 +296,7 @@ internal sealed class ClipStack : IDisposable
         _count = 0;
         _floor = 0;
         _baseBox = _pageBox;
+        _window = _pageWindow;
         _scratch?.Dispose();
         _scratch = null;
     }
@@ -379,6 +395,15 @@ internal sealed class ClipStack : IDisposable
         {
             return false;
         }
+
+        // Only the kept pixels need a mask; the edges were cut at the box of the clip, so their coverage does not depend on the window.
+        box = box.Intersect(_window);
+        if (box.IsEmpty)
+        {
+            return false;
+        }
+
+        pixels = new HandlerGuards.PixelBox(box.Left, box.Top, box.Right, box.Bottom);
 
         // Pixel-centre sampling for a clip without antialiasing, or for a render without it (RR-RAS-011).
         bool aliased = AliasedScanConverter.IsAliased(context, node.Antialias);

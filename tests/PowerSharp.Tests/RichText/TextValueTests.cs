@@ -733,8 +733,8 @@ public sealed class TextValueTests
     [TestMethod]
     public void UnderlineAndAutofitHierarchies_AreClosed()
     {
-        AssertClosed(typeof(UnderlineLine), typeof(UnderlineLine.FollowText));
-        AssertClosed(typeof(UnderlineFill), typeof(UnderlineFill.FollowText));
+        AssertClosed(typeof(UnderlineLine), typeof(UnderlineLine.FollowText), typeof(UnderlineLine.Explicit));
+        AssertClosed(typeof(UnderlineFill), typeof(UnderlineFill.FollowText), typeof(UnderlineFill.Explicit));
         AssertClosed(typeof(Autofit), typeof(Autofit.None), typeof(Autofit.Normal), typeof(Autofit.Shape));
     }
 

@@ -69,14 +69,14 @@ internal static class LineWriter
     private static readonly PptxAttributeOrder s_endOrder = new("type", "w", "len");
     private static readonly PptxAttributeOrder s_extensionOrder = new("uri");
 
-    /// <summary>Tells whether a local name is one of the seven elements that have the type of <c>a:ln</c>.</summary>
+    /// <summary>Tells whether a local name is one of the elements that have the type of <c>a:ln</c>.</summary>
     /// <param name="localName">The local name in the DrawingML namespace.</param>
-    /// <returns><see langword="true"/> for <c>ln</c>, <c>lnL</c>, <c>lnR</c>, <c>lnT</c>, <c>lnB</c>, <c>lnTlToBr</c> and <c>lnBlToTr</c>.</returns>
+    /// <returns><see langword="true"/> for <c>ln</c>, <c>lnL</c>, <c>lnR</c>, <c>lnT</c>, <c>lnB</c>, <c>lnTlToBr</c>, <c>lnBlToTr</c> and <c>uLn</c>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="localName"/> is <see langword="null"/>.</exception>
     public static bool IsLineElementName(string localName)
     {
         ArgumentNullException.ThrowIfNull(localName);
-        return localName is LineName or "lnL" or "lnR" or "lnT" or "lnB" or "lnTlToBr" or "lnBlToTr";
+        return localName is LineName or "lnL" or "lnR" or "lnT" or "lnB" or "lnTlToBr" or "lnBlToTr" or "uLn";
     }
 
     /// <summary>Registers on the root of the part the namespaces that <see cref="Write"/> uses for a line (FR-PPTX-061): <c>a</c>, and what the extensions that the writer maps need.</summary>
