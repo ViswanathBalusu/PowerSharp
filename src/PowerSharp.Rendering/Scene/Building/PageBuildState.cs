@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.RichText;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -34,6 +35,12 @@ internal sealed class PageBuildState
     internal DisplayListBuilder Builder { get; }
 
     internal SceneBudget Budget { get; }
+
+    /// <summary>Gets the parts of elements that contributors reported, in the order of the reports.</summary>
+    internal List<SubElementMetrics> SubElements { get; } = [];
+
+    /// <summary>Gets what the text fields on the page show.</summary>
+    internal FieldContext Fields => Request.Fields;
 
     /// <summary>Gets the colors that everything on the page is drawn with, inherited content included.</summary>
     internal PageColorContext Colors => Request.Colors;

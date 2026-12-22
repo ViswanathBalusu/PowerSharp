@@ -14,10 +14,11 @@ internal static class PageEnumerator
     /// <exception cref="NotSupportedException">The page layout has no pages yet.</exception>
     internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, PageSelection selection)
     {
-        if (snapshot.Options.PageLayout is not SlidePageLayout)
+        PageLayoutOptions layout = snapshot.Options.PageLayout;
+        if (layout is NotesPageLayout)
         {
-            // T24.09.01 adds notes pages and T24.11.01 handout pages.
-            throw new NotSupportedException("Only pages of slides can be listed: notes pages and handout pages are not supported yet.");
+            // T24.09.01 adds notes pages.
+            throw new NotSupportedException("Notes pages cannot be listed yet.");
         }
 
         SlideCollection slides = snapshot.Presentation.Slides;
@@ -32,6 +33,8 @@ internal static class PageEnumerator
             }
         }
 
-        return pages.AsReadOnly();
+        return layout is HandoutPageLayout handout
+            ? HandoutPageBuilder.GetPages(snapshot.Presentation, handout, pages.Count)
+            : pages.AsReadOnly();
     }
 }

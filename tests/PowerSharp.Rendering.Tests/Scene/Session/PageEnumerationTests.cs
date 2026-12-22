@@ -160,10 +160,10 @@ public sealed class PageEnumerationTests
     }
 
     [TestMethod]
-    public void GetPages_NotesAndHandouts_AreNotSupportedYet()
+    public void GetPages_Notes_AreNotSupportedYet()
     {
         using var scene = new TestSceneEnvironment(slides: 1);
-        using RenderSession session = scene.NewSession(new RenderOptions { PageLayout = new HandoutPageLayout() });
+        using RenderSession session = scene.NewSession(new RenderOptions { PageLayout = new NotesPageLayout() });
 
         _ = Assert.ThrowsExactly<NotSupportedException>(() => session.GetPages(PageSelection.AllSlides));
     }

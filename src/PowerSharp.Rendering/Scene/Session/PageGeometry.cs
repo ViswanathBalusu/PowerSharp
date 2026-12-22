@@ -36,6 +36,11 @@ internal static class PageGeometry
         (Length width, Length height) = slideSize
             ? (presentation.SlideSize.Width, presentation.SlideSize.Height)
             : (presentation.NotesSize.Width, presentation.NotesSize.Height);
+        if (page.Kind == ScenePageKind.HandoutPage && snapshot.Options.PageLayout is HandoutPageLayout { PageSize: { } own })
+        {
+            (width, height) = (own.Width, own.Height);
+        }
+
         long usedWidth = Clamp(width);
         long usedHeight = Clamp(height);
         bool isReplaced = width.Emu <= 0 || height.Emu <= 0;
@@ -57,7 +62,9 @@ internal static class PageGeometry
     internal static PageInfo GetInfo(SessionSnapshot snapshot, PageRef page, SlideBase source)
     {
         // Slide.Number counts from the first slide number and includes hidden slides.
-        string label = source is Slide slide ? slide.Number.ToString(CultureInfo.InvariantCulture) : string.Empty;
+        string label = source is Slide slide ? slide.Number.ToString(CultureInfo.InvariantCulture)
+            : page.Kind == ScenePageKind.HandoutPage ? (page.Index + 1).ToString(CultureInfo.InvariantCulture)
+            : string.Empty;
         return new PageInfo(KindOf(page.Kind), page.Index, label, GetDefaultLanguage(snapshot.Presentation), page.Source.ToString());
     }
 

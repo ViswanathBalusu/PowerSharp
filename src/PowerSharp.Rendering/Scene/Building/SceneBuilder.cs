@@ -44,11 +44,14 @@ internal sealed class SceneBuilder : ISceneBuilder
             CommandBudget = Math.Min(snapshot.Options.Limits.MaxCommandsPerPage, ResourceLimits.Server.MaxDisplayListCommands),
         };
         var page = new PageBuildState(request, _components, builder, ct);
+        using var pageScope = EmissionScope.Open(builder);
+        _components.PageStructure?.Open(page);
         RunStage(_components.Background, static (stage, page) => stage.Emit(page), DiagnosticDescriptors.ElementEmissionFailed, "background", page);
         _composer.Compose(page);
         RunStage(_components.Overlay, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ContributorFallback, "overlay", page);
         RunStage(_components.Metrics, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "metrics", page);
         _ = page.Budget.IsCommandBudgetSpent();
+        pageScope.Dispose();
         return new ScenePage(request.Page, builder.Build());
     }
 

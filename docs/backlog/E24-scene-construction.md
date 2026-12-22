@@ -451,7 +451,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.01 — Camera preset table
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SCN-185
@@ -546,7 +546,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.07.01 — Scene contributors and SceneContext
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.03
 - Spec: FR-SCN-230, FR-SCN-238
@@ -647,7 +647,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.08.01 — Content hashing of effective subtrees
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.04, T24.01.08
 - Spec: FR-SCN-261
@@ -763,7 +763,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.10.01 — Comment collection and ordering
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.01.02
 - Spec: FR-SCN-301, FR-SCN-302
@@ -817,7 +817,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.11.01 — Handout page enumeration and master composition
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.02, T24.01.06
 - Spec: FR-SCN-003, FR-SCN-320, FR-SCN-075, SR-SCN-005, SR-SCN-008
@@ -881,7 +881,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.12.01 — RenderOptions record and validation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.01, T24.01.02, T24.01.07
 - Spec: FR-SCN-360, FR-SCN-363
@@ -1110,7 +1110,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.01 — Link target mapping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.02
 - Spec: FR-SCN-400, FR-SCN-401, FR-SCN-402, SR-SCN-010
@@ -1130,7 +1130,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.03 — Structure tagging core
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.03
 - Spec: FR-SCN-403, FR-SCN-410, RR-SCN-016, FR-SCN-503
@@ -1724,7 +1724,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.25.01 — Scene snapshot conventions and suite runner
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.01.03, S03.09
 - Spec: TR-SCN-001

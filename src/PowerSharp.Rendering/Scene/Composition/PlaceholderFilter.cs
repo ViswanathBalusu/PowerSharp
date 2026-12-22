@@ -15,6 +15,12 @@ internal sealed class PlaceholderFilter : IShapeFilter
 {
     public bool IsDrawn(Shape shape, PageBuildState page)
     {
+        // Of the placeholders of the handout master, handout pages have only those for the header and footer items (FR-SCN-320).
+        if (page.Request.Page.Kind == ScenePageKind.HandoutPage && shape.Placeholder is { } marker)
+        {
+            return HandoutPageBuilder.IsPlaceholderDrawn(marker.Type, (page.Request.Source as HandoutMaster)?.HeaderFooter);
+        }
+
         return page.Options.RenderEmptyPlaceholders || !IsEmptyOnPage(shape, page);
     }
 

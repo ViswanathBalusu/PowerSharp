@@ -2,6 +2,9 @@
 
 using System;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
+using PowerSharp.Primitives.Progress;
+using PowerSharp.Primitives.Resources;
 
 namespace PowerSharp.Rendering;
 
@@ -61,4 +64,113 @@ public sealed record RenderOptions
     /// built on several threads: the sink is called for one diagnostic at a time, on the thread that builds the page.
     /// </summary>
     public IDiagnosticsSink? Diagnostics { get; init; }
+
+    /// <summary>Gets the fonts: the sources, the default fonts and the substitution rules (FR-SCN-361). The default is <see cref="FontOptions.Default"/>.</summary>
+    /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
+    public FontOptions Fonts
+    {
+        get;
+        init => field = PageLayoutChecks.NotNull(value, nameof(Fonts));
+    } = FontOptions.Default;
+
+    /// <summary>Gets a value that tells whether text is shaped without ligatures. The default is <see langword="false"/>.</summary>
+    public bool DisableLigatures { get; init; }
+
+    /// <summary>Gets a value that tells whether the SVG form of a picture is drawn when it has one (FR-SCN-364). The default is <see langword="true"/>.</summary>
+    public bool PreferSvg { get; init; } = true;
+
+    /// <summary>Gets a value that tells whether the orientation that a picture file declares is applied (FR-SCN-364). The default is <see langword="false"/>.</summary>
+    public bool ApplyImageOrientation { get; init; }
+
+    /// <summary>Gets what reads linked images and media posters (FR-SCN-365), or <see langword="null"/> (the default) to read none.</summary>
+    public IResourceResolver? Resources { get; init; }
+
+    /// <summary>Gets the clock of date and time fields. The default is <see cref="TimeProvider.System"/>.</summary>
+    /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
+    public TimeProvider Time
+    {
+        get;
+        init => field = PageLayoutChecks.NotNull(value, nameof(Time));
+    } = TimeProvider.System;
+
+    /// <summary>Gets whether pages carry a logical structure. The default is <see cref="StructureMode.None"/>.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not a member of the enumeration.</exception>
+    public StructureMode Structure
+    {
+        get;
+        init
+        {
+            if (value is not (StructureMode.None or StructureMode.Tagged))
+            {
+                throw new ArgumentOutOfRangeException(nameof(Structure), value, "The structure mode is not defined.");
+            }
+
+            field = value;
+        }
+    }
+
+    /// <summary>Gets the order in which the elements of a tagged page are read (FR-SCN-408). The default is <see cref="ReadingOrderMode.Document"/>.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not a member of the enumeration.</exception>
+    public ReadingOrderMode ReadingOrder
+    {
+        get;
+        init
+        {
+            if (value is not (ReadingOrderMode.Document or ReadingOrderMode.TitleFirst or ReadingOrderMode.Visual))
+            {
+                throw new ArgumentOutOfRangeException(nameof(ReadingOrder), value, "The reading order is not defined.");
+            }
+
+            field = value;
+        }
+    }
+
+    /// <summary>Gets the heading level of slide titles in tagged pages, 1 to 6. The default is 1.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is outside 1 to 6.</exception>
+    public int TitleHeadingLevel
+    {
+        get;
+        init
+        {
+            if (value is < 1 or > 6)
+            {
+                throw new ArgumentOutOfRangeException(nameof(TitleHeadingLevel), value, "The heading level must be from 1 to 6.");
+            }
+
+            field = value;
+        }
+    } = 1;
+
+    /// <summary>Gets a value that tells whether hyperlinks become link regions. The default is <see langword="true"/>.</summary>
+    public bool EmitLinks { get; init; } = true;
+
+    /// <summary>Gets a value that tells whether <c>javascript:</c> links are kept (FR-SCN-402). The default is <see langword="false"/>.</summary>
+    public bool AllowScriptLinks { get; init; }
+
+    /// <summary>Gets the most pages that are built at the same time, or <see langword="null"/> (the default) for no limit of its own.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is below 1.</exception>
+    public int? MaxDegreeOfParallelism
+    {
+        get;
+        init
+        {
+            if (value < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(MaxDegreeOfParallelism), value, "The degree of parallelism must be at least 1.");
+            }
+
+            field = value;
+        }
+    }
+
+    /// <summary>Gets what is told how far the building of pages is, or <see langword="null"/> (the default).</summary>
+    public IProgress<ProgressInfo>? Progress { get; init; }
+
+    /// <summary>Gets the renderers of tables, charts, SmartArt, math, ink and 3D models. The default is <see cref="SceneContributors.Default"/>.</summary>
+    /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
+    public SceneContributors Contributors
+    {
+        get;
+        init => field = PageLayoutChecks.NotNull(value, nameof(Contributors));
+    } = SceneContributors.Default;
 }

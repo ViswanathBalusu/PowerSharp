@@ -1501,7 +1501,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.22.04 — Hidden slides in exports
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T07.22.01
 - Spec: RR-DOM-004

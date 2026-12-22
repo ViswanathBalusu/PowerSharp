@@ -113,7 +113,7 @@ public sealed class LinearGradientMapperTests
         GradientStops stops = GradientStopMapper.Map(fill, theme, PathFillMode.Lighten)!;
 
         Assert.AreEqual(0.4f, stops[0].Color.G, 1e-6f);
-        Assert.AreEqual(1f, stops[1].Color.G, 1e-6f);
+        Assert.AreEqual(1f, stops[^1].Color.G, 1e-6f);
         Assert.AreEqual(0.6f, SolidPaintMapper.Map(ColorSpec.FromSrgb(255, 255, 255), theme, PathFillMode.Darken).Color.R, 1e-6f);
     }
 

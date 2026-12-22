@@ -653,7 +653,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.10.03 — Background styles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T08.10.01, T08.04.04
 - Spec: RR-THM-003

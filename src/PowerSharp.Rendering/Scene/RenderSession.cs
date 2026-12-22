@@ -148,6 +148,11 @@ public sealed class RenderSession : IDisposable
             throw new ArgumentException(FormattableString.Invariant($"There is no page {page.Index}, part {page.SubPage}, of '{page.Source}'."), nameof(page));
         }
 
+        if (page.Kind is ScenePageKind.HandoutPage)
+        {
+            return HandoutPageBuilder.FindSource(presentation, page);
+        }
+
         if (page.Kind is not (ScenePageKind.Slide or ScenePageKind.Layout or ScenePageKind.Master or ScenePageKind.NotesMaster or ScenePageKind.HandoutMaster))
         {
             throw new ArgumentException(FormattableString.Invariant($"Pages of the kind {page.Kind} cannot be built."), nameof(page));

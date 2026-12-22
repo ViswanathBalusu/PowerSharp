@@ -1,0 +1,25 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+namespace PowerSharp.Rendering;
+
+/// <summary>
+/// The renderers that draw what scene construction does not draw itself (spec 24 section 3.3). They are composed explicitly; nothing is
+/// discovered. An entry that is <see langword="null"/> is replaced by the fallback of FR-SCN-231.
+/// </summary>
+/// <param name="Tables">Draws tables.</param>
+/// <param name="Charts">Draws charts.</param>
+/// <param name="SmartArt">Draws SmartArt diagrams.</param>
+/// <param name="Math">Draws equations in text.</param>
+/// <param name="Ink">Draws ink.</param>
+/// <param name="Models3D">Draws 3D models.</param>
+public sealed record SceneContributors(
+    IGraphicFrameRenderer? Tables,
+    IGraphicFrameRenderer? Charts,
+    IGraphicFrameRenderer? SmartArt,
+    IInlineMathRenderer? Math,
+    IInkRenderer? Ink,
+    IModel3DRenderer? Models3D)
+{
+    /// <summary>Gets the renderers that are compiled into PowerSharp.Rendering. The tasks that add one set it here.</summary>
+    public static SceneContributors Default { get; } = new(Tables: null, Charts: null, SmartArt: null, Math: null, Ink: null, Models3D: null);
+}

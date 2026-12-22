@@ -148,7 +148,7 @@ public sealed class ShapeTreeWalkerTests
 
         // A group has 4 commands of its own and each box 5.
         const int All = 4 * (4 + 5 + 5);
-        for (int limit = 0; limit <= All; limit++)
+        for (int limit = 1; limit <= All; limit++)
         {
             scene.Sink.Clear();
             ScenePage page = scene.BuildSlide(0, new RenderOptions { Limits = new SceneLimits(MaxCommandsPerPage: limit) });

@@ -567,3 +567,102 @@ static PowerSharp.Rendering.Text.TextCapacity.operator !=(PowerSharp.Rendering.T
 static PowerSharp.Rendering.Text.TextCapacity.operator ==(PowerSharp.Rendering.Text.TextCapacity left, PowerSharp.Rendering.Text.TextCapacity right) -> bool
 static PowerSharp.Rendering.Text.TextLayoutExtensions.EstimateCapacity(this PowerSharp.RichText.TextBody! body, string! sampleText, PowerSharp.Rendering.Text.MeasureOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Text.TextCapacity
 static PowerSharp.Rendering.Text.TextLayoutExtensions.FindMaxFontSize(this PowerSharp.RichText.TextBody! body, PowerSharp.Rendering.Text.FitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.IGraphicFrameRenderer
+PowerSharp.Rendering.IInkRenderer
+PowerSharp.Rendering.IInlineMathRenderer
+PowerSharp.Rendering.IModel3DRenderer
+PowerSharp.Rendering.SubElementMetrics
+override PowerSharp.Rendering.SubElementMetrics.ToString() -> string!
+static PowerSharp.Rendering.SubElementMetrics.operator !=(PowerSharp.Rendering.SubElementMetrics? left, PowerSharp.Rendering.SubElementMetrics? right) -> bool
+static PowerSharp.Rendering.SubElementMetrics.operator ==(PowerSharp.Rendering.SubElementMetrics? left, PowerSharp.Rendering.SubElementMetrics? right) -> bool
+override PowerSharp.Rendering.SubElementMetrics.GetHashCode() -> int
+override PowerSharp.Rendering.SubElementMetrics.Equals(object? obj) -> bool
+PowerSharp.Rendering.SubElementMetrics.Equals(PowerSharp.Rendering.SubElementMetrics? other) -> bool
+PowerSharp.Rendering.SubElementMetrics.<Clone>$() -> PowerSharp.Rendering.SubElementMetrics!
+PowerSharp.Rendering.SubElementMetrics.Deconstruct(out PowerSharp.AgentInterface.ElementRef! Ref, out PowerSharp.Primitives.Geometry.RectangleF GeometryBounds) -> void
+PowerSharp.Rendering.SubElementMetrics.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Rendering.SubElementMetrics.Ref.init -> void
+PowerSharp.Rendering.SubElementMetrics.GeometryBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Rendering.SubElementMetrics.GeometryBounds.init -> void
+PowerSharp.Rendering.SceneContext
+PowerSharp.Rendering.SceneContributors
+override PowerSharp.Rendering.SceneContributors.ToString() -> string!
+static PowerSharp.Rendering.SceneContributors.operator !=(PowerSharp.Rendering.SceneContributors? left, PowerSharp.Rendering.SceneContributors? right) -> bool
+static PowerSharp.Rendering.SceneContributors.operator ==(PowerSharp.Rendering.SceneContributors? left, PowerSharp.Rendering.SceneContributors? right) -> bool
+override PowerSharp.Rendering.SceneContributors.GetHashCode() -> int
+override PowerSharp.Rendering.SceneContributors.Equals(object? obj) -> bool
+PowerSharp.Rendering.SceneContributors.Equals(PowerSharp.Rendering.SceneContributors? other) -> bool
+PowerSharp.Rendering.SceneContributors.<Clone>$() -> PowerSharp.Rendering.SceneContributors!
+PowerSharp.Rendering.SceneContributors.Deconstruct(out PowerSharp.Rendering.IGraphicFrameRenderer? Tables, out PowerSharp.Rendering.IGraphicFrameRenderer? Charts, out PowerSharp.Rendering.IGraphicFrameRenderer? SmartArt, out PowerSharp.Rendering.IInlineMathRenderer? Math, out PowerSharp.Rendering.IInkRenderer? Ink, out PowerSharp.Rendering.IModel3DRenderer? Models3D) -> void
+PowerSharp.Rendering.SceneContributors.Tables.get -> PowerSharp.Rendering.IGraphicFrameRenderer?
+PowerSharp.Rendering.SceneContributors.Tables.init -> void
+PowerSharp.Rendering.SceneContributors.Charts.get -> PowerSharp.Rendering.IGraphicFrameRenderer?
+PowerSharp.Rendering.SceneContributors.Charts.init -> void
+PowerSharp.Rendering.SceneContributors.SmartArt.get -> PowerSharp.Rendering.IGraphicFrameRenderer?
+PowerSharp.Rendering.SceneContributors.SmartArt.init -> void
+PowerSharp.Rendering.SceneContributors.Math.get -> PowerSharp.Rendering.IInlineMathRenderer?
+PowerSharp.Rendering.SceneContributors.Math.init -> void
+PowerSharp.Rendering.SceneContributors.Ink.get -> PowerSharp.Rendering.IInkRenderer?
+PowerSharp.Rendering.SceneContributors.Ink.init -> void
+PowerSharp.Rendering.SceneContributors.Models3D.get -> PowerSharp.Rendering.IModel3DRenderer?
+PowerSharp.Rendering.SceneContributors.Models3D.init -> void
+PowerSharp.Rendering.StructureMode
+PowerSharp.Rendering.StructureMode.None = 0 -> PowerSharp.Rendering.StructureMode
+PowerSharp.Rendering.StructureMode.Tagged = 1 -> PowerSharp.Rendering.StructureMode
+PowerSharp.Rendering.ReadingOrderMode
+PowerSharp.Rendering.ReadingOrderMode.Document = 0 -> PowerSharp.Rendering.ReadingOrderMode
+PowerSharp.Rendering.ReadingOrderMode.TitleFirst = 1 -> PowerSharp.Rendering.ReadingOrderMode
+PowerSharp.Rendering.ReadingOrderMode.Visual = 2 -> PowerSharp.Rendering.ReadingOrderMode
+PowerSharp.Rendering.SceneContributors.SceneContributors(PowerSharp.Rendering.IGraphicFrameRenderer? Tables, PowerSharp.Rendering.IGraphicFrameRenderer? Charts, PowerSharp.Rendering.IGraphicFrameRenderer? SmartArt, PowerSharp.Rendering.IInlineMathRenderer? Math, PowerSharp.Rendering.IInkRenderer? Ink, PowerSharp.Rendering.IModel3DRenderer? Models3D) -> void
+static PowerSharp.Rendering.SceneContributors.Default.get -> PowerSharp.Rendering.SceneContributors!
+PowerSharp.Rendering.SceneContext.FrameTransform.get -> System.Numerics.Matrix3x2
+PowerSharp.Rendering.SceneContext.FrameSize.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Rendering.SceneContext.ElementRef.get -> string!
+PowerSharp.Rendering.SceneContext.Theme.get -> PowerSharp.Themes.EffectiveTheme!
+PowerSharp.Rendering.SceneContext.ColorMap.get -> PowerSharp.Themes.ColorMap!
+PowerSharp.Rendering.SceneContext.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider!
+PowerSharp.Rendering.SceneContext.Options.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Rendering.SceneContext.ColorMode.get -> PowerSharp.Rendering.OutputColorMode
+PowerSharp.Rendering.SceneContext.Structure.get -> PowerSharp.Rendering.StructureMode
+PowerSharp.Rendering.SceneContext.CancellationToken.get -> System.Threading.CancellationToken
+PowerSharp.Rendering.SceneContext.ReportSubElement(PowerSharp.AgentInterface.ElementRef! element, PowerSharp.Primitives.Geometry.RectangleF bounds) -> void
+PowerSharp.Rendering.SubElementMetrics.SubElementMetrics(PowerSharp.AgentInterface.ElementRef! Ref, PowerSharp.Primitives.Geometry.RectangleF GeometryBounds) -> void
+PowerSharp.Rendering.RenderOptions.Fonts.get -> PowerSharp.Primitives.Fonts.FontOptions!
+PowerSharp.Rendering.RenderOptions.Fonts.init -> void
+PowerSharp.Rendering.RenderOptions.DisableLigatures.get -> bool
+PowerSharp.Rendering.RenderOptions.DisableLigatures.init -> void
+PowerSharp.Rendering.RenderOptions.PreferSvg.get -> bool
+PowerSharp.Rendering.RenderOptions.PreferSvg.init -> void
+PowerSharp.Rendering.RenderOptions.ApplyImageOrientation.get -> bool
+PowerSharp.Rendering.RenderOptions.ApplyImageOrientation.init -> void
+PowerSharp.Rendering.RenderOptions.Resources.get -> PowerSharp.Primitives.Resources.IResourceResolver?
+PowerSharp.Rendering.RenderOptions.Resources.init -> void
+PowerSharp.Rendering.RenderOptions.Time.get -> System.TimeProvider!
+PowerSharp.Rendering.RenderOptions.Time.init -> void
+PowerSharp.Rendering.RenderOptions.Structure.get -> PowerSharp.Rendering.StructureMode
+PowerSharp.Rendering.RenderOptions.Structure.init -> void
+PowerSharp.Rendering.RenderOptions.ReadingOrder.get -> PowerSharp.Rendering.ReadingOrderMode
+PowerSharp.Rendering.RenderOptions.ReadingOrder.init -> void
+PowerSharp.Rendering.RenderOptions.TitleHeadingLevel.get -> int
+PowerSharp.Rendering.RenderOptions.TitleHeadingLevel.init -> void
+PowerSharp.Rendering.RenderOptions.EmitLinks.get -> bool
+PowerSharp.Rendering.RenderOptions.EmitLinks.init -> void
+PowerSharp.Rendering.RenderOptions.AllowScriptLinks.get -> bool
+PowerSharp.Rendering.RenderOptions.AllowScriptLinks.init -> void
+PowerSharp.Rendering.RenderOptions.MaxDegreeOfParallelism.get -> int?
+PowerSharp.Rendering.RenderOptions.MaxDegreeOfParallelism.init -> void
+PowerSharp.Rendering.RenderOptions.Progress.get -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
+PowerSharp.Rendering.RenderOptions.Progress.init -> void
+PowerSharp.Rendering.RenderOptions.Contributors.get -> PowerSharp.Rendering.SceneContributors!
+PowerSharp.Rendering.RenderOptions.Contributors.init -> void
+PowerSharp.Rendering.IModel3DRenderer.CanRender(PowerSharp.Shapes.Shape! model) -> bool
+PowerSharp.Rendering.IModel3DRenderer.Render(PowerSharp.Shapes.Shape! model, PowerSharp.Rendering.SceneContext! context, PowerSharp.Graphics.Building.DisplayListBuilder! builder) -> void
+PowerSharp.Rendering.IInlineMathRenderer.CanRender(PowerSharp.Equations.MathContent! math) -> bool
+PowerSharp.Rendering.IInlineMathRenderer.Render(PowerSharp.Equations.MathContent! math, PowerSharp.Rendering.SceneContext! context, PowerSharp.Graphics.Building.DisplayListBuilder! builder) -> void
+PowerSharp.Rendering.IInkRenderer.CanRender(PowerSharp.Objects.InkShape! ink) -> bool
+PowerSharp.Rendering.IInkRenderer.Render(PowerSharp.Objects.InkShape! ink, PowerSharp.Rendering.SceneContext! context, PowerSharp.Graphics.Building.DisplayListBuilder! builder) -> void
+PowerSharp.Rendering.IGraphicFrameRenderer.CanRender(PowerSharp.Shapes.GraphicFrame! frame) -> bool
+PowerSharp.Rendering.IGraphicFrameRenderer.Render(PowerSharp.Shapes.GraphicFrame! frame, PowerSharp.Rendering.SceneContext! context, PowerSharp.Graphics.Building.DisplayListBuilder! builder) -> void
+PowerSharp.Rendering.RenderingLayoutServices
+static PowerSharp.Rendering.RenderingLayoutServices.Create(PowerSharp.Text.Fonts.IFontProvider! fonts) -> PowerSharp.Formats.LayoutServices!
+static PowerSharp.Rendering.RenderingLayoutServices.Default.get -> PowerSharp.Formats.LayoutServices!

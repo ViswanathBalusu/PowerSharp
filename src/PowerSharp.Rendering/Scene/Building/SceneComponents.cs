@@ -17,6 +17,8 @@ internal sealed record SceneComponents
     /// <summary>Gets what sessions use.</summary>
     internal static SceneComponents Default { get; } = new()
     {
+        Structure = StructureTagger.Instance,
+        PageStructure = StructureTagger.Instance,
         Background = new BackgroundEmitter(),
         Filter = new HiddenShapeFilter(new PlaceholderFilter()),
         FillEmitters = [new GradientFillEmitter()],
@@ -26,6 +28,8 @@ internal sealed record SceneComponents
     internal IBackgroundEmitter? Background { get; init; }
 
     internal IShapeFilter? Filter { get; init; }
+
+    internal IPageWrapper? PageStructure { get; init; }
 
     internal IBackgroundEffects? BackgroundEffects { get; init; }
 

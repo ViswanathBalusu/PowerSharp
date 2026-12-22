@@ -30,6 +30,14 @@ internal interface IElementWrapper
     void Open(ElementContext element);
 }
 
+/// <summary>Opens scopes around everything that a page draws, its background included: the structure element of the page.</summary>
+/// <remarks>The caller closes the scopes after the page.</remarks>
+internal interface IPageWrapper
+{
+    /// <summary>Opens the scopes; a page that needs none opens none.</summary>
+    void Open(PageBuildState page);
+}
+
 /// <summary>Decides which shapes are drawn.</summary>
 internal interface IShapeFilter
 {

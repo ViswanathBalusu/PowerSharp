@@ -15,39 +15,39 @@ public sealed record SceneLimits(int MaxGroupDepth = 64, int MaxShapesPerPage = 
     public static SceneLimits Default { get; } = new();
 
     /// <summary>Gets the deepest nesting of groups that is drawn; a group that is not inside another one has depth 1.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value set is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not positive.</exception>
     public int MaxGroupDepth
     {
         get;
-        init => field = (int)NotNegative(value, nameof(MaxGroupDepth));
-    } = (int)NotNegative(MaxGroupDepth, nameof(MaxGroupDepth));
+        init => field = (int)Positive(value, nameof(MaxGroupDepth));
+    } = (int)Positive(MaxGroupDepth, nameof(MaxGroupDepth));
 
     /// <summary>Gets the most shapes of a page, groups and the shapes of its layout and master included.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value set is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not positive.</exception>
     public int MaxShapesPerPage
     {
         get;
-        init => field = (int)NotNegative(value, nameof(MaxShapesPerPage));
-    } = (int)NotNegative(MaxShapesPerPage, nameof(MaxShapesPerPage));
+        init => field = (int)Positive(value, nameof(MaxShapesPerPage));
+    } = (int)Positive(MaxShapesPerPage, nameof(MaxShapesPerPage));
 
     /// <summary>Gets the most display-list commands of a page.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value set is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not positive.</exception>
     public long MaxCommandsPerPage
     {
         get;
-        init => field = NotNegative(value, nameof(MaxCommandsPerPage));
-    } = NotNegative(MaxCommandsPerPage, nameof(MaxCommandsPerPage));
+        init => field = Positive(value, nameof(MaxCommandsPerPage));
+    } = Positive(MaxCommandsPerPage, nameof(MaxCommandsPerPage));
 
     /// <summary>Gets the deepest nesting of slides that zoom frames draw live.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value set is negative.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is not positive.</exception>
     public int MaxZoomDepth
     {
         get;
-        init => field = (int)NotNegative(value, nameof(MaxZoomDepth));
-    } = (int)NotNegative(MaxZoomDepth, nameof(MaxZoomDepth));
+        init => field = (int)Positive(value, nameof(MaxZoomDepth));
+    } = (int)Positive(MaxZoomDepth, nameof(MaxZoomDepth));
 
-    private static long NotNegative(long value, string name)
+    private static long Positive(long value, string name)
     {
-        return value >= 0 ? value : throw new ArgumentOutOfRangeException(name, value, "The limit must not be negative.");
+        return value > 0 ? value : throw new ArgumentOutOfRangeException(name, value, "The limit must be positive.");
     }
 }
