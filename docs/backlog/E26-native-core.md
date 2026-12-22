@@ -108,7 +108,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S26.01, S03.10
+- Depends on: S26.01, T03.10.05
 - Spec: FR-NAT-060, FR-NAT-240..241, SR-NAT-001..005, FR-DLS-083, FR-DLS-087, TR-DLS-001, FR-NAT-075
 - Story: As the native-core implementer, I want a validating decoder for the PSDL binary format, so that the rasterizer only sees well-formed display lists and malformed bytes fail with a status instead of undefined behaviour.
 - Acceptance criteria:
@@ -120,7 +120,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.01 — Header, section table and version checks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.01.01
 - Spec: SR-NAT-001, SR-NAT-002, FR-NAT-240, FR-DLS-082, FR-DLS-086
@@ -130,7 +130,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.02 — Strings, paths, strokes and paints
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T26.02.01
 - Spec: SR-NAT-003, FR-NAT-241, FR-NAT-060
@@ -140,7 +140,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.03 — Images, glyph outlines, glyph runs, sub-lists and annotations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T26.02.02
 - Spec: SR-NAT-003, FR-NAT-060, FR-DLS-084
@@ -150,7 +150,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.04 — Command stream validation and feature set
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.02.03
 - Spec: SR-NAT-004, FR-NAT-060, FR-NAT-073
@@ -160,7 +160,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.05 — Golden files and the load entry point
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.02.04, T26.01.04
 - Spec: SR-NAT-005, TR-NAT-003, FR-NAT-060, TR-DLS-001
@@ -170,7 +170,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.06 — Malformed inputs and mutation sweep
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.02.05
 - Spec: FR-NAT-240, FR-NAT-241, TR-NAT-003, FR-DLS-083
@@ -205,7 +205,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.01 — Surface and image descriptors
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T26.01.04
 - Spec: FR-NAT-025, FR-NAT-026
