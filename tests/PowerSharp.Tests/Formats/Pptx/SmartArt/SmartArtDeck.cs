@@ -4,8 +4,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.SmartArt;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing.Builders;
@@ -113,6 +118,26 @@ internal sealed class SmartArtDeck
     {
         presentation = Load();
         return FrameOf(presentation).Diagram;
+    }
+
+    /// <summary>
+    /// Loads the deck and gives the data model as the reader makes it, below the repair of spec 18 section 8.2, for the tests of the reader and of the
+    /// invariants, whose models are deliberately incomplete. The diagram has the definitions of the loaded one and belongs to no frame of the presentation.
+    /// </summary>
+    /// <param name="presentation">The presentation, which the caller disposes.</param>
+    public SmartArtDiagram LoadAsRead(out Presentation presentation)
+    {
+        SmartArtDiagram loaded = LoadDiagram(out presentation);
+        SmartArtDiagram diagram = new SmartArtFrame().Diagram;
+        diagram.Definitions = loaded.Definitions;
+        using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
+        var context = new PptxReadContext(scope);
+        using var part = new MemoryStream(Encoding.UTF8.GetBytes(DataXml ?? "<dgm:dataModel" + Namespaces + ">" + Data + "</dgm:dataModel>"));
+        using PptxPartReader reader = context.OpenStream(part, "/ppt/diagrams/data1.xml");
+        var targets = new HyperlinkTargets.NoTargets();
+        var content = new DiagramContentReader(context, reader, new DiagramContentReader.Holder(), targets, targets);
+        Assert.IsTrue(content.ReadRoot(DataModelReader.Dgm, "dataModel", () => Assert.IsNull(DataModelReader.Read(content, diagram.Data))));
+        return diagram;
     }
 
     public static SmartArtFrame FrameOf(Presentation presentation)

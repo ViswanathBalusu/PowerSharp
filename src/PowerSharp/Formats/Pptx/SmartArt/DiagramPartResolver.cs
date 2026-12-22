@@ -35,6 +35,9 @@ internal sealed class DiagramPartResolver(
 
     internal LatePartReads Late { get; } = late;
 
+    /// <summary>Gets the ID seed of the presentation, from which the repairs take their new IDs (FR-SMA-026).</summary>
+    internal Guid IdSeed { get; init; }
+
     /// <summary>Finds the four required parts by relationship type and content type.</summary>
     /// <param name="ids">The relationship IDs.</param>
     /// <param name="parts">The parts.</param>

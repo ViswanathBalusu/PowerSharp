@@ -39,7 +39,7 @@ public sealed class DataModelWriterTests
     [DataRow("<dgm:ptLst><dgm:pt modelId=\"1\"><dgm:t><a:bodyPr anchor=\"ctr\"/><a:lstStyle/><a:p><a:pPr lvl=\"1\"/><a:r><a:rPr lang=\"en-US\" sz=\"1200\" b=\"1\"/><a:t>One</a:t></a:r><a:br/><a:r><a:t>Two</a:t></a:r></a:p></dgm:t></dgm:pt></dgm:ptLst><dgm:cxnLst/>", DisplayName = "Text")]
     public void LoadedModel_IsWrittenAsItWasRead(string data)
     {
-        SmartArtDiagram diagram = new SmartArtDeck { Data = data }.LoadDiagram(out Presentation presentation);
+        SmartArtDiagram diagram = new SmartArtDeck { Data = data }.LoadAsRead(out Presentation presentation);
         using (presentation)
         {
             Assert.AreEqual(Normalize(Parse(data)), Normalize(Write(diagram.Data)));
@@ -124,7 +124,7 @@ public sealed class DataModelWriterTests
         return string.Join(' ', model.Descendants(s_dgm + name).Select(static item => (string?)item.Attribute("modelId")));
     }
 
-    private static XElement Write(SmartArtDataModel model)
+    internal static XElement Write(SmartArtDataModel model)
     {
         using var output = new MemoryStream();
         using (var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null)))
@@ -138,13 +138,13 @@ public sealed class DataModelWriterTests
         return XElement.Load(output);
     }
 
-    private static XElement Parse(string data)
+    internal static XElement Parse(string data)
     {
         return XElement.Parse("<dgm:dataModel xmlns:dgm=\"" + SmartArtDeck.Dgm + "\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:dsp=\"" + SmartArtDeck.Dsp + "\" xmlns:x=\"urn:test:x\">" + data + "</dgm:dataModel>");
     }
 
     // Names with their namespaces, attributes in the order of their names, no declarations.
-    private static string Normalize(XElement element)
+    internal static string Normalize(XElement element)
     {
         return new XElement(
             element.Name.LocalName + "." + element.Name.NamespaceName.Split('/', ':')[^1],

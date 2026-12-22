@@ -80,7 +80,9 @@ public sealed class DataPartRelationshipTests
         return new SmartArtDeck
         {
             Data = "<dgm:ptLst><dgm:pt modelId=\"0\" type=\"doc\"/><dgm:pt modelId=\"1\" type=\"pres\"><dgm:prSet presName=\"image\"/><dgm:spPr><a:blipFill>" + blip + "<a:stretch/></a:blipFill></dgm:spPr></dgm:pt>"
-                + "<dgm:pt modelId=\"2\"><dgm:t><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr><a:hlinkClick r:id=\"rId3\"/></a:rPr><a:t>go</a:t></a:r></a:p></dgm:t></dgm:pt></dgm:ptLst>",
+                + "<dgm:pt modelId=\"2\"><dgm:t><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr><a:hlinkClick r:id=\"rId3\"/></a:rPr><a:t>go</a:t></a:r></a:p></dgm:t></dgm:pt>"
+                + "<dgm:pt modelId=\"4\" type=\"parTrans\" cxnId=\"3\"/><dgm:pt modelId=\"5\" type=\"sibTrans\" cxnId=\"3\"/></dgm:ptLst>"
+                + "<dgm:cxnLst><dgm:cxn modelId=\"3\" srcId=\"0\" destId=\"2\" srcOrd=\"0\" destOrd=\"0\" parTransId=\"4\" sibTransId=\"5\"/></dgm:cxnLst>",
             Relate = static (data, _) =>
             {
                 _ = data.AddRelationship(R + "image", "../media/image1.png", id: "rId1");

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Xml;
 using PowerSharp.AgentInterface;
 using PowerSharp.Diagnostics;
@@ -153,6 +154,10 @@ internal sealed class SmartArtFrameReader
             return null;
         }
 
+        // The hash is that of the file, so a repaired diagram counts as changed (FR-SMA-406).
+        Lazy<UInt128> contentHash = CreateContentHash(context, parts.Data, diagram.Data);
+        Repair(context, location, _parts.IdSeed, diagram.Data);
+
         OpcPart? drawingPart = _parts.FindDrawing(context, diagram.Data.DrawingLink?.RelationshipId);
         if (drawingPart is null || drawingPart.Relationships.Count > 0)
         {
@@ -172,7 +177,22 @@ internal sealed class SmartArtFrameReader
             context.Scope.Diagnostics.Report(DiagnosticDescriptors.DiagramPartSharedBySeveralFrames, location, deduplicationKey: Key(location));
         }
 
-        return (frame, new LoadedDiagram(parts, CreateContentHash(context, parts.Data, diagram.Data), shared));
+        return (frame, new LoadedDiagram(parts, contentHash, shared));
+    }
+
+    // Spec 18 section 8.2. Each diagram counts from the seed of the presentation on its own, so that its new IDs do not depend on the other diagrams.
+    private static void Repair(PptxReadContext context, DiagnosticLocation location, Guid seed, SmartArtDataModel data)
+    {
+        var ids = new DeterministicIds(seed);
+        IReadOnlyList<string> points = SmartArtRepair.RepairTree(data, ids);
+        if (points.Count > 0)
+        {
+            context.Scope.Diagnostics.Report(
+                DiagnosticDescriptors.DataModelStructureRepaired,
+                location,
+                [new KeyValuePair<string, string>("points", string.Join(' ', points.Take(20)))],
+                Key(location));
+        }
     }
 
     // Only the save asks for the hash, and it costs as much as the read (NFR-SMA-001), so the save reads the part again. The model of a part with relationships is hashed now,

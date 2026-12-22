@@ -67,7 +67,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.01.04 — Drawing coordinate origin check
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.06.01
 - Spec: SR-SMA-102, TR-SMA-002
@@ -306,7 +306,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.05 — Shared parts and Strict namespaces
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.04.01
 - Spec: SR-SMA-006, SR-SMA-007
@@ -430,7 +430,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.06.02 — Linking drawing shapes to nodes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.06.01, T18.04.03
 - Spec: FR-SMA-029
@@ -618,7 +618,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.01 — Add and insert nodes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.02.04, T18.02.05
 - Spec: FR-SMA-040, FR-SMA-041
@@ -628,7 +628,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.02 — Remove nodes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.09.01
 - Spec: FR-SMA-042, FR-SMA-043, FR-SMA-051
@@ -638,7 +638,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.03 — Move, move up and move down
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.09.01
 - Spec: FR-SMA-044, FR-SMA-045
@@ -648,7 +648,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.04 — Promote and demote
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.09.03
 - Spec: FR-SMA-046, FR-SMA-047
@@ -701,7 +701,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.10.01 — Navigation model and axes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.02.03
 - Spec: FR-SMA-133

@@ -162,6 +162,7 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     public RepairPolicy Repair { get; init; } = RepairPolicy.Repair;
 
+    // For tests of the readers, which compare a SmartArt data model with its part: the load leaves a damaged one as it is.
     /// <summary>
     /// Gets a value that tells whether the loaded presentation records the batches applied to it as reversible change sets for
     /// <c>Undo</c>, <c>Redo</c> and checkpoints (spec 38 section on history). The default is <see langword="false"/>.

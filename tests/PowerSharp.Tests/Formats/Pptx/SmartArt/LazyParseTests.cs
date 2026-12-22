@@ -52,7 +52,7 @@ public sealed class LazyParseTests
     public void EmptyShapeProperties_AreReadLikeThoseWithSeparateTags()
     {
         var deck = new SmartArtDeck { Data = "<dgm:ptLst><dgm:pt modelId=\"1\"><dgm:spPr/></dgm:pt><dgm:pt modelId=\"2\"><dgm:spPr></dgm:spPr></dgm:pt></dgm:ptLst>" };
-        SmartArtDiagram diagram = deck.LoadDiagram(out Presentation presentation);
+        SmartArtDiagram diagram = deck.LoadAsRead(out Presentation presentation);
         using (presentation)
         {
             SmartArtShapeProperties empty = diagram.Data.Points[0].ShapeProperties!;
@@ -74,7 +74,7 @@ public sealed class LazyParseTests
     {
         const string Mce = " xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\" xmlns:x=\"urn:test\" mc:Ignorable=\"x\"";
         var deck = new SmartArtDeck { Data = "<dgm:ptLst><dgm:pt modelId=\"1\"><dgm:" + element + Mce + " x:mark=\"1\"/></dgm:pt></dgm:ptLst>" };
-        SmartArtDiagram diagram = deck.LoadDiagram(out Presentation presentation);
+        SmartArtDiagram diagram = deck.LoadAsRead(out Presentation presentation);
         using (presentation)
         {
             SmartArtPoint point = diagram.Data.Points[0];

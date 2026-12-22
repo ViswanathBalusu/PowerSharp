@@ -66,7 +66,7 @@ public sealed class InvariantTests
             data = data.Replace(list, add + list, System.StringComparison.Ordinal);
         }
 
-        SmartArtDiagram diagram = new SmartArtDeck { Data = data }.LoadDiagram(out Presentation presentation);
+        SmartArtDiagram diagram = new SmartArtDeck { Data = data }.LoadAsRead(out Presentation presentation);
         using (presentation)
         {
             Assert.AreEqual(expected, Format(SmartArtInvariants.Check(diagram)));

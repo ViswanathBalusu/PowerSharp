@@ -9,7 +9,7 @@ using PowerSharp.RichText;
 namespace PowerSharp.SmartArt;
 
 /// <summary>The diagram of a <see cref="SmartArtFrame"/> (<c>dgm:relIds</c>, spec 18 section 3.4).</summary>
-public sealed class SmartArtDiagram : ModelNode
+public sealed partial class SmartArtDiagram : ModelNode
 {
     private SmartArtDrawingState _drawingState = SmartArtDrawingState.Absent;
     private readonly Lock _drawingGate = new();

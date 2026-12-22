@@ -167,7 +167,7 @@ public sealed class DataModelReaderTests
     // The model stays readable after the presentation is disposed.
     private static SmartArtDiagram Load(string data)
     {
-        SmartArtDiagram diagram = new SmartArtDeck { Data = data }.LoadDiagram(out Presentation presentation);
+        SmartArtDiagram diagram = new SmartArtDeck { Data = data }.LoadAsRead(out Presentation presentation);
         presentation.Dispose();
         return diagram;
     }
