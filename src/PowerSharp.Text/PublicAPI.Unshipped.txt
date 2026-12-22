@@ -1289,3 +1289,22 @@ virtual PowerSharp.Text.Layout.LayoutInline.PrintMembers(System.Text.StringBuild
 ~override PowerSharp.Text.Layout.LayoutSpacing.ToString() -> string
 ~override PowerSharp.Text.Layout.LayoutTabStop.Equals(object obj) -> bool
 ~override PowerSharp.Text.Layout.LayoutTabStop.ToString() -> string
+PowerSharp.Text.Layout.LineBreakBehavior
+PowerSharp.Text.Layout.LineBreakBehavior.PowerPoint = 0 -> PowerSharp.Text.Layout.LineBreakBehavior
+PowerSharp.Text.Layout.LineBreakBehavior.Unicode = 1 -> PowerSharp.Text.Layout.LineBreakBehavior
+PowerSharp.Text.Layout.TextLayoutOptions
+PowerSharp.Text.Layout.TextLayoutOptions.<Clone>$() -> PowerSharp.Text.Layout.TextLayoutOptions!
+PowerSharp.Text.Layout.TextLayoutOptions.DisableLigatures.get -> bool
+PowerSharp.Text.Layout.TextLayoutOptions.DisableLigatures.init -> void
+PowerSharp.Text.Layout.TextLayoutOptions.Equals(PowerSharp.Text.Layout.TextLayoutOptions? other) -> bool
+PowerSharp.Text.Layout.TextLayoutOptions.LineBreakBehavior.get -> PowerSharp.Text.Layout.LineBreakBehavior
+PowerSharp.Text.Layout.TextLayoutOptions.LineBreakBehavior.init -> void
+PowerSharp.Text.Layout.TextLayoutOptions.Rules.get -> PowerSharp.Text.Layout.TextLayoutRules
+PowerSharp.Text.Layout.TextLayoutOptions.Rules.init -> void
+PowerSharp.Text.Layout.TextLayoutOptions.TextLayoutOptions() -> void
+override PowerSharp.Text.Layout.TextLayoutOptions.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.TextLayoutOptions.GetHashCode() -> int
+override PowerSharp.Text.Layout.TextLayoutOptions.ToString() -> string!
+static PowerSharp.Text.Layout.TextLayoutOptions.Default.get -> PowerSharp.Text.Layout.TextLayoutOptions!
+static PowerSharp.Text.Layout.TextLayoutOptions.operator !=(PowerSharp.Text.Layout.TextLayoutOptions? left, PowerSharp.Text.Layout.TextLayoutOptions? right) -> bool
+static PowerSharp.Text.Layout.TextLayoutOptions.operator ==(PowerSharp.Text.Layout.TextLayoutOptions? left, PowerSharp.Text.Layout.TextLayoutOptions? right) -> bool

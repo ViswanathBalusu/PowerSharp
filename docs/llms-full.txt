@@ -49,6 +49,16 @@ The JSON that DeckView.ToJson writes: a deterministic description of a presentat
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json","title":"DeckView","description":"The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).","type":"object","properties":{"detail":{"enum":["outline","content","layout","style","full"],"type":"string","description":"The detail level of the view (spec 38 section 5.1)."},"layout":{"type":"string","enum":["available","unavailable"],"description":"Whether a layout provider supplied the layout-derived fields (FR-AIX-213)."},"deck":{"$ref":"#/$defs/deckViewNode"},"version":{"type":"integer","minimum":0,"description":"The presentation version the view shows; pass it back as ifMatchVersion."},"etag":{"type":"string","minLength":1,"description":"The entity tag of the presentation identity and version."}},"required":["detail","layout","deck","version","etag"],"$defs":{"deckViewNode":{"type":"object","description":"A node of a DeckView: the ref of the element it describes, then its fields, whose names the contributors of the detail level define (spec 38 section 5.1).","required":["ref"],"properties":{"ref":{"$ref":"#/$defs/elementRef"}},"additionalProperties":{"$ref":"#/$defs/deckViewValue"}},"deckViewObject":{"type":"object","description":"An object value of a DeckView field; its members are values.","additionalProperties":{"$ref":"#/$defs/deckViewValue"}},"deckViewValue":{"description":"The value of a DeckView field: null, a boolean, a number, a string (a token, document text or a ref), an array of values or an object of values.","anyOf":[{"type":"null"},{"type":"boolean"},{"type":"number"},{"type":"string"},{"type":"array","items":{"$ref":"#/$defs/deckViewValue"}},{"$ref":"#/$defs/deckViewObject"}]},"elementRef":{"type":"string","minLength":1,"description":"The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."}}}
 ```
 
+### operations/addShape 1.0
+
+`https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json`
+
+The Shapes operation addShape: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json","title":"addShape","description":"The Shapes operation addShape: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"addShape","parent":"slide:256","kind":"autoShape","preset":"roundRect","bounds":{"x":"1in","y":"1in","width":"3in","height":"1in"},"text":"Revenue"}],"properties":{"op":{"type":"string","const":"addShape","description":"The operation name."},"parent":{"type":"string"},"kind":{"enum":["autoShape","textBox","line","connector"]},"preset":{"type":["string","null"],"description":"An ST_ShapeType token; rect by default. For connectors: straightConnector1, bentConnector2 to 5 or curvedConnector2 to 5."},"bounds":{"anyOf":[{"$ref":"#/$defs/boundsValue"},{"type":"null"}]},"from":{"anyOf":[{"$ref":"#/$defs/pointValue"},{"type":"null"}]},"to":{"anyOf":[{"$ref":"#/$defs/pointValue"},{"type":"null"}]},"start":{"type":["object","null"],"properties":{"shape":{"type":["string","null"]},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."},"x":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"y":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"end":{"type":["object","null"],"properties":{"shape":{"type":["string","null"]},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."},"x":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"y":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"routing":{"enum":["straight","elbow","curved","smart",null]},"adjustments":{"type":["object","null"],"additionalProperties":{"type":"integer"}},"rotation":{"type":["number","null"],"minimum":-3600,"maximum":3600,"description":"Clockwise degrees."},"flipH":{"type":["boolean","null"]},"flipV":{"type":["boolean","null"]},"name":{"type":["string","null"]},"altText":{"type":["string","null"]},"altTitle":{"type":["string","null"]},"decorative":{"type":["boolean","null"]},"text":{"anyOf":[{"$ref":"#/$defs/textContent"},{"type":"null"}]},"zIndex":{"type":["integer","null"],"minimum":0,"description":"The position among the shapes of the parent; 0 is the back and the default is the front."},"snap":{"type":["object","null"],"properties":{"enabled":{"type":["boolean","null"]},"tolerance":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","parent","kind"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."},"pointValue":{"type":"object","description":"A position on the slide: x is the horizontal and y the vertical position. A percent in x is a percent of the slide width and in y of the slide height.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"}},"required":["x","y"],"additionalProperties":false},"textContent":{"description":"A string (\\n starts a paragraph, \\v breaks a line) or a list of 1 to 10000 paragraphs.","anyOf":[{"type":"string"},{"type":"array","minItems":1,"maxItems":10000,"items":{"type":"object","description":"Exactly one of text and runs.","additionalProperties":false,"properties":{"text":{"type":"string"},"runs":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string"},"bold":{"type":"boolean"},"italic":{"type":"boolean"},"underline":{"type":"boolean"},"strike":{"type":"boolean"},"size":{"type":"number","minimum":1,"maximum":4000},"font":{"type":"string"},"link":{"type":"object","description":"Exactly one of url, slide and action.","additionalProperties":false,"properties":{"url":{"type":"string"},"slide":{"type":"string"},"action":{"enum":["nextSlide","previousSlide","firstSlide","lastSlide","lastViewed","endShow"]},"tooltip":{"type":"string"}}}}}},"level":{"type":"integer","minimum":0,"maximum":8},"bullet":{"type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"enum":["none","character","number"]},"char":{"type":"string","minLength":1,"maxLength":8},"scheme":{"type":"string"},"startAt":{"type":"integer","minimum":1,"maximum":32767}}},"alignment":{"enum":["left","center","right","justify","justifyLow","distributed","thaiDistributed"]}}}}]}}}
+```
+
 ### operations/alignShapes 1.0
 
 `https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json`
@@ -173,6 +183,7 @@ The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writ
 
 The operation named by the `op` member; its schema is the document `operations/{op}`, and `deck-operation` combines them all.
 
+- [addShape](https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json): The Shapes operation addShape: it changes the presentation and is not idempotent.
 - [alignShapes](https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json): The Shapes operation alignShapes: idempotent.
 - [connectShapes](https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json): The Shapes operation connectShapes: it changes the presentation and is not idempotent.
 - [deleteElement](https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json): The Shapes operation deleteElement: destructive.
@@ -1439,6 +1450,51 @@ override ToString() -> string
 
 ### PowerSharp.AgentInterface.Operations.Shapes
 
+#### AddShapeKind
+
+```text
+AutoShape = 0 -> AddShapeKind
+Connector = 3 -> AddShapeKind
+Line = 2 -> AddShapeKind
+TextBox = 1 -> AddShapeKind
+```
+
+#### AddShapeOperation
+
+```text
+AddShapeOperation() -> void
+Adjustments { get; init; } -> System.Collections.Generic.IReadOnlyDictionary<string, long>?
+AltText { get; init; } -> string?
+AltTitle { get; init; } -> string?
+Bounds { get; init; } -> PowerSharp.AgentInterface.Operations.BoundsJson?
+Decorative { get; init; } -> bool?
+Degrees { get; init; } -> double?
+End { get; init; } -> ConnectorTargetJson?
+FlipH { get; init; } -> bool?
+FlipV { get; init; } -> bool?
+From { get; init; } -> PowerSharp.AgentInterface.Operations.PointJson?
+Kind { get; init; } -> AddShapeKind
+Name { get; init; } -> string?
+Parent { get; init; } -> string
+Preset { get; init; } -> string?
+Routing { get; init; } -> AddShapeRouting?
+Snap { get; init; } -> SnapJson?
+Start { get; init; } -> ConnectorTargetJson?
+Text { get; init; } -> PowerSharp.AgentInterface.Operations.Text.TextContentJson?
+To { get; init; } -> PowerSharp.AgentInterface.Operations.PointJson?
+ZIndex { get; init; } -> int?
+override ToString() -> string
+```
+
+#### AddShapeRouting
+
+```text
+Curved = 2 -> AddShapeRouting
+Elbow = 1 -> AddShapeRouting
+Smart = 3 -> AddShapeRouting
+Straight = 0 -> AddShapeRouting
+```
+
 #### AlignShapesOperation
 
 ```text
@@ -1494,6 +1550,17 @@ override ToString() -> string
 ConnectorEndJson() -> void
 Shape { get; init; } -> string
 Site { get; init; } -> int?
+override ToString() -> string
+```
+
+#### ConnectorTargetJson
+
+```text
+ConnectorTargetJson() -> void
+Shape { get; init; } -> string?
+Site { get; init; } -> int?
+X { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+Y { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
 override ToString() -> string
 ```
 
@@ -1652,6 +1719,74 @@ BringToFront = 0 -> ZOrderAction
 MoveTo = 4 -> ZOrderAction
 SendBackward = 3 -> ZOrderAction
 SendToBack = 1 -> ZOrderAction
+```
+
+### PowerSharp.AgentInterface.Operations.Text
+
+#### BulletJson
+
+```text
+BulletJson() -> void
+Character { get; init; } -> string?
+Kind { get; init; } -> BulletKindJson
+Scheme { get; init; } -> string?
+StartAt { get; init; } -> int?
+override ToString() -> string
+```
+
+#### BulletKindJson
+
+```text
+Character = 1 -> BulletKindJson
+None = 0 -> BulletKindJson
+Number = 2 -> BulletKindJson
+```
+
+#### TextContentJson
+
+```text
+Paragraphs { get; init; } -> System.Collections.Generic.IReadOnlyList<TextParagraphJson>?
+Text { get; init; } -> string?
+TextContentJson() -> void
+override ToString() -> string
+```
+
+#### TextLinkJson
+
+```text
+Action { get; init; } -> string?
+Slide { get; init; } -> string?
+TextLinkJson() -> void
+Tooltip { get; init; } -> string?
+Url { get; init; } -> string?
+override ToString() -> string
+```
+
+#### TextParagraphJson
+
+```text
+Alignment { get; init; } -> PowerSharp.RichText.TextAlignment?
+Bullet { get; init; } -> BulletJson?
+Level { get; init; } -> int?
+Runs { get; init; } -> System.Collections.Generic.IReadOnlyList<TextRunJson>?
+Text { get; init; } -> string?
+TextParagraphJson() -> void
+override ToString() -> string
+```
+
+#### TextRunJson
+
+```text
+Bold { get; init; } -> bool?
+Font { get; init; } -> string?
+Italic { get; init; } -> bool?
+Link { get; init; } -> TextLinkJson?
+Size { get; init; } -> double?
+Strike { get; init; } -> bool?
+Text { get; init; } -> string
+TextRunJson() -> void
+Underline { get; init; } -> bool?
+override ToString() -> string
 ```
 
 ### PowerSharp.AgentInterface.Views

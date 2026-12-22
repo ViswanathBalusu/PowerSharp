@@ -13,6 +13,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `apply-result` | 1.0 | generated | `https://schemas.powersharp.dev/agent/apply-result/1.0/apply-result.schema.json` |
 | `deck-operation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json` |
 | `deck-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json` |
+| `operations/addShape` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json` |
 | `operations/alignShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json` |
 | `operations/connectShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json` |
 | `operations/deleteElement` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json` |
@@ -31,6 +32,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `apply-result`: The JSON that ApplyResult.ToJson writes: the outcome of a batch of operations with its errors, diagnostics and lint findings (spec 38 section 6.3).
 - `deck-operation`: One operation of a batch: an object whose op member names the operation and selects its schema.
 - `deck-view`: The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).
+- `operations/addShape`: The Shapes operation addShape: it changes the presentation and is not idempotent.
 - `operations/alignShapes`: The Shapes operation alignShapes: idempotent.
 - `operations/connectShapes`: The Shapes operation connectShapes: it changes the presentation and is not idempotent.
 - `operations/deleteElement`: The Shapes operation deleteElement: destructive.

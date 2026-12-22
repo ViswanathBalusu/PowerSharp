@@ -118,6 +118,54 @@ internal static class CaseMapping
         return Apply(text, Operation.Upper, language);
     }
 
+    /// <summary>Converts text to upper case and tells which character each code unit of the result comes from.</summary>
+    /// <param name="text">The text, UTF-16.</param>
+    /// <param name="language">The language of the text.</param>
+    /// <param name="sources">
+    /// The index in <paramref name="text"/> of the character that each code unit of the result comes from, followed by the length of
+    /// <paramref name="text"/>; empty when nothing changes.
+    /// </param>
+    /// <returns>The converted text; <paramref name="text"/> itself when nothing changes.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+    internal static string ToUpper(string text, UcdCasingLanguage language, out int[] sources)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        PooledBuffer<char> output = new(text.Length + 8);
+        PooledBuffer<int> indexes = new(text.Length + 9);
+        try
+        {
+            for (int i = 0; i < text.Length;)
+            {
+                bool pair = char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]);
+                int length = pair ? 2 : 1;
+                int codePoint = pair ? char.ConvertToUtf32(text[i], text[i + 1]) : text[i];
+                AppendMapped(text, i, length, codePoint, UcdCaseKind.Uppercase, language, ref output);
+                while (indexes.Count < output.Count)
+                {
+                    // A character that keeps its length keeps its offsets, so that the halves of a surrogate pair stay apart.
+                    int unit = indexes.Count;
+                    indexes.Add(pair && unit > 0 && indexes.Span[unit - 1] == i && char.IsLowSurrogate(output.Span[unit]) ? i + 1 : i);
+                }
+
+                i += length;
+            }
+
+            if (output.Span.SequenceEqual(text))
+            {
+                sources = [];
+                return text;
+            }
+
+            indexes.Add(text.Length);
+            sources = indexes.Span.ToArray();
+            return new string(output.Span);
+        }
+        finally
+        {
+            output.Dispose();
+            indexes.Dispose();
+        }
+    }
     private static string Apply(string text, Operation operation, UcdCasingLanguage language)
     {
         ArgumentNullException.ThrowIfNull(text);

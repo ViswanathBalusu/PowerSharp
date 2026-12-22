@@ -214,28 +214,50 @@ namespace PowerSharp.Text.Layout;
 public sealed record TextLayoutInput
 {
     public required SizeF TextRectangle { get; init; }          // points, before insets
-    public required TextBoxSettings Box { get; init; }          // insets, wrap, anchor, anchor-center, vertical type, columns, overflow, rotation, upright, warp, autofit
+    public required TextBoxSettings Box { get; init; }          // insets, wrap, anchor, vertical type, columns, overflow, rotation, upright, warp, autofit
     public required IReadOnlyList<LayoutParagraph> Paragraphs { get; init; }
-    public KinsokuSettings? Kinsoku { get; init; }              // p:kinsoku of the presentation
-    public ITextTransform? Transform { get; init; }             // Enhancement: pseudo-localization and other hooks
-}
+    public KinsokuSet? Kinsoku { get; init; }                   // p:kinsoku of the presentation
+}                                                               // T12.05.08 adds ITextTransform? Transform
 public sealed record LayoutParagraph(LayoutParagraphStyle Style, IReadOnlyList<LayoutInline> Inlines,
     LayoutRunStyle EndStyle, LayoutBullet? Bullet, int SourceIndex);
-public sealed record LayoutRunStyle(                            // effective values from [11], already resolved
-    FontSlotRequests Fonts, float SizePt, bool Bold, bool Italic, TextCaps Caps, float SpacingPt, float KerningMinSizePt,
-    float BaselineShift, string Language, string? AlternateLanguage, UnderlineStyle Underline, StrikeStyle Strike,
-    bool RightToLeft, bool Kumimoji, bool NormalizeHeight, int StyleKey);   // StyleKey: opaque handle the scene builder maps to paints
-public abstract record LayoutInline
+public readonly record struct FontSlotRequest(string Typeface, ThemeScriptMap? Scripts = null);
+public readonly record struct FontSlotRequests(FontSlotRequest Latin, FontSlotRequest EastAsian,
+    FontSlotRequest ComplexScript, FontSlotRequest? Symbol = null);
+public sealed record LayoutRunStyle                             // effective values from [11], already resolved
 {
-    public sealed record Text(string Value, LayoutRunStyle Style, int SourceOffset) : LayoutInline;
-    public sealed record Break(LayoutRunStyle Style, int SourceOffset) : LayoutInline;
-    public sealed record Object(InlineObjectMetrics Metrics, int ObjectId, int SourceOffset) : LayoutInline;   // math, U+FFFC items
+    public required FontSlotRequests Fonts { get; init; }
+    public required float SizePt { get; init; }
+    public bool Bold { get; init; }
+    public bool Italic { get; init; }
+    public LayoutCaps Caps { get; init; }
+    public float SpacingPt { get; init; }
+    public float KerningMinSizePt { get; init; }                // 0: no kerning
+    public float BaselineShift { get; init; }
+    public required string Language { get; init; }
+    public string? AlternateLanguage { get; init; }
+    public UnderlineStyle Underline { get; init; }
+    public StrikeStyle Strike { get; init; }
+    public bool RightToLeft { get; init; }
+    public bool Kumimoji { get; init; }
+    public bool NormalizeHeight { get; init; }
+    public int StyleKey { get; init; }                          // opaque handle the scene builder maps to paints
 }
+public abstract record LayoutInline                             // Style, SourceOffset, SourceLength
+{
+    public sealed record Text(string Value, LayoutRunStyle Style, int SourceOffset, int SourceLength, bool IsField = false) : LayoutInline;
+    public sealed record Break(LayoutRunStyle Style, int SourceOffset) : LayoutInline;
+    public sealed record Object(InlineObjectMetrics Metrics, int ObjectId, LayoutRunStyle Style, int SourceOffset) : LayoutInline;   // math, U+FFFC items
+}
+public readonly record struct InlineObjectMetrics(float WidthPt, float AscentPt, float DescentPt);
+public enum LineBreakBehavior { PowerPoint, Unicode }           // section 6.9
 public sealed record TextLayoutOptions
 {
+    public static TextLayoutOptions Default { get; }
+    public LineBreakBehavior LineBreakBehavior { get; init; } = LineBreakBehavior.PowerPoint;
+    public bool DisableLigatures { get; init; }
+    // Added by their tasks:
     public LayoutCompatibility Compatibility { get; init; } = LayoutCompatibility.PowerPoint;   // calibration set (section 6.21)
     public LineBreakingMode LineBreaking { get; init; } = LineBreakingMode.Greedy;              // Optimal is an Enhancement
-    public bool DisableLigatures { get; init; }
     public bool ColorGlyphs { get; init; } = true;
     public bool RecomputeDirtyAutofit { get; init; } = true;
     public CjkTypography CjkTypography { get; init; } = CjkTypography.PowerPointCompatible;     // Enhancement: Jlreq, Clreq, Klreq
@@ -762,7 +784,14 @@ The Han, Hiragana and Katakana chains are ordered by the run language (`ja` firs
 
 #### 6.9.1 Base classes
 
-UAX #14 classes with the default resolution of AI, SG and XX to AL, and CJ to ID ("normal" line breaking). SA characters (Thai, Lao, Khmer, Myanmar and the other SA scripts) are segmented with a dictionary-based word segmenter (FR-LYT-116); where the dictionary gives no boundary inside a long sequence, breaks fall back to grapheme boundaries.
+`LineBreakBehavior.PowerPoint` (the default) breaks where PowerPoint 16.0 build 20625 was measured to break (T12.05.03):
+
+- Outside East Asian text a line breaks only after spaces, U+002D, U+2013, U+2014 and a soft hyphen, also between digits (`10-|20`), and before a tab. It does not break after `/`, `?`, `!`, `|`, `…` or U+200B.
+- Hangul breaks at spaces only, not between syllables.
+- CJ resolves to NS: small kana and `ー` never start a line.
+- Characters that were not measured follow their UAX #14 class.
+
+`LineBreakBehavior.Unicode` uses the UAX #14 classes with the default resolution of AI, SG and XX to AL, and CJ to ID ("normal" line breaking). SA characters (Thai, Lao, Khmer, Myanmar and the other SA scripts) are segmented with a dictionary-based word segmenter (FR-LYT-116); where the dictionary gives no boundary inside a long sequence, breaks fall back to grapheme boundaries.
 
 #### 6.9.2 Kinsoku
 
@@ -770,16 +799,16 @@ When `p:kinsoku` has an entry whose `lang` matches the run language (by primary 
 
 #### 6.9.3 `eaLnBrk` and `latinLnBrk`
 
-- `eaLnBrk = false`: remove break opportunities between two ID-class characters and between ID characters and adjacent AL, HL or NU characters, so East Asian text breaks only at spaces and explicit opportunities.
-- `latinLnBrk = true`: add a break opportunity between any two grapheme clusters inside AL, HL and NU sequences, except before CM and ZWJ and inside emoji sequences.
+- `eaLnBrk = false`: only the rules about the first and last characters of a line are off; lines still break between ideographs, as in PowerPoint. With `LineBreakBehavior.Unicode`: remove break opportunities between two ID-class characters and between ID characters and adjacent AL, HL or NU characters, so East Asian text breaks only at spaces and explicit opportunities.
+- `latinLnBrk = true`: add a break opportunity between any two grapheme clusters inside AL, HL and NU sequences, and inside Hangul words, except before CM and ZWJ and inside emoji sequences.
 
 #### 6.9.4 Hanging punctuation
 
-With `hangingPunct`, U+3001, U+3002, U+FF0C, U+FF0E, U+002C and U+002E may hang up to one em beyond the end of the line when moving them would otherwise break the line before the preceding character.
+With `hangingPunct`, U+3001, U+3002, U+FF0C, U+FF0E, U+002C and U+002E may hang up to one em beyond the end of the line when moving them would otherwise break the line before the preceding character. One mark hangs at most, and only after an East Asian character or in Japanese text, as in PowerPoint (Chinese and Korean text is assumed to be the same).
 
 #### 6.9.5 Other characters
 
-U+00AD (soft hyphen) is a break opportunity that renders a hyphen-minus when the line breaks there; U+00A0, U+2011, U+202F and U+2060 never break; U+200B is a break opportunity of zero width; a tab is followed by a break opportunity.
+U+00AD (soft hyphen) is a break opportunity that renders a hyphen-minus when the line breaks there; U+00A0, U+2011, U+202F and U+2060 never break; U+200B is a break opportunity of zero width with `LineBreakBehavior.Unicode` only; a line breaks before a tab, not after it.
 
 ### 6.10 Shaping pipeline
 
@@ -857,7 +886,7 @@ Points are used as they are (scaled by the autofit font scale); a percentage is 
 
 #### 6.11.5 Tabs
 
-Tab positions are measured from the start edge of the text area (left for LTR, right for RTL paragraphs). The effective tab stops are followed by implicit stops at every multiple of `defTabSz` beyond the last explicit stop. A tab advances to the next stop after the current pen position: left stops start the following text there, right stops end it there, center stops center it, decimal stops align the first `.` (or the run language's decimal separator from CLDR) there; the "following text" extends to the next tab or line end. If the next stop lies beyond the available width, the line breaks before the tab's following text (calibration `TabBeyondLine`).
+Tab positions are measured from the start edge of the text area (left for LTR, right for RTL paragraphs). The effective tab stops are followed by implicit stops at every multiple of `defTabSz` beyond the last explicit stop. A tab advances to the next stop after the current pen position: left stops start the following text there, right stops end it there, center stops center it, decimal stops align the first `.` (or the run language's decimal separator from CLDR) there; the "following text" extends to the next tab or line end. If the next stop lies beyond the available width, the line breaks before the tab, which then starts the next line (calibration `TabBeyondLine`).
 
 #### 6.11.6 Indents
 
@@ -1300,7 +1329,7 @@ Operation error codes:
 3. Values of the calibration constants of section 6.21. Proposed defaults: the table. Decides: E12 (S12.25) with PowerPoint reference renders (D-010).
 4. Does PowerPoint apply `liga` and `clig` by default? Proposed default: yes. Decides: E12 with reference renders.
 5. Kerning when no level declares `kern` ([11] register row 1). Proposed default: no kerning. Decides: E11/E12 with reference renders.
-6. Japanese line breaking without `p:kinsoku`: CJ as ID ("normal") or NS ("strict")? Proposed default: ID. Decides: E12 with reference renders.
+6. Japanese line breaking without `p:kinsoku`: CJ as ID ("normal") or NS ("strict")? Resolved (T12.05.03, 2026-12-21): NS, as PowerPoint 16.0 breaks lines; `LineBreakBehavior.Unicode` keeps ID.
 7. May callers override `fsType` restrictions? Proposed default: no override API. Decides: owner with counsel (D-011).
 8. Sweep gradients and Porter-Duff composite modes needed by `COLR` v1. Resolved (lead, 2026-11-07): chapter 03 defines `SweepGradientPaint` (FR-DLS-038) and `LayerParams.Composite` with the `COLR` v1 mode mapping (FR-DLS-047, FR-DLS-048); backends without them use raster islands (FR-DLS-079). Backlog: S03.14.
 9. Word lists for SA-script segmentation (FR-LYT-116): ship in `PowerSharp.Text` or in an optional data package. Proposed default: Thai in `PowerSharp.Text`, Lao, Khmer and Myanmar in optional `PowerSharp.Text.Dictionaries`. Decides: owner (new decision for `docs/decisions.md`). Tracked as D-032.

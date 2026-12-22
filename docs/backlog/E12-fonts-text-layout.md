@@ -553,7 +553,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.02 — Itemization, caps and font resolution per item
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.01, T12.02.08, T12.03.06, T12.04.06
 - Spec: FR-LYT-191, FR-LYT-192
@@ -563,7 +563,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.03 — Line breaking and character spacing
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.02, T12.03.05, T12.04.07
 - Spec: FR-LYT-193, FR-LYT-194, FR-LYT-195
