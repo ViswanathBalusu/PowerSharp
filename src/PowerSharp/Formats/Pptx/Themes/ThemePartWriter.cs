@@ -316,10 +316,10 @@ internal static class ThemePartWriter
         private void PlanFormatScheme(FormatScheme scheme)
         {
             Plan(scheme);
-            PlanEntries(scheme.FillStyles);
-            PlanEntries(scheme.LineStyles);
-            PlanEntries(scheme.EffectStyles);
-            PlanEntries(scheme.BackgroundFillStyles);
+            PlanEntries(scheme.Entries(FormatStyleList.Fill));
+            PlanEntries(scheme.Entries(FormatStyleList.Line));
+            PlanEntries(scheme.Entries(FormatStyleList.Effect));
+            PlanEntries(scheme.Entries(FormatStyleList.BackgroundFill));
         }
 
         private void WriteFormatScheme(FormatScheme scheme)
@@ -327,10 +327,10 @@ internal static class ThemePartWriter
             _writer.StartElement(PrefixA, "fmtScheme", s_nameOrder);
             _writer.WriteAttribute(NameAttribute, scheme.Name);
             WriteAttributes(scheme);
-            WriteStyleList(scheme, FormatStyleList.Fill, "fillStyleLst", scheme.FillStyles);
-            WriteStyleList(scheme, FormatStyleList.Line, "lnStyleLst", scheme.LineStyles);
-            WriteStyleList(scheme, FormatStyleList.Effect, "effectStyleLst", scheme.EffectStyles);
-            WriteStyleList(scheme, FormatStyleList.BackgroundFill, "bgFillStyleLst", scheme.BackgroundFillStyles);
+            WriteStyleList(scheme, FormatStyleList.Fill, "fillStyleLst", scheme.Entries(FormatStyleList.Fill));
+            WriteStyleList(scheme, FormatStyleList.Line, "lnStyleLst", scheme.Entries(FormatStyleList.Line));
+            WriteStyleList(scheme, FormatStyleList.Effect, "effectStyleLst", scheme.Entries(FormatStyleList.Effect));
+            WriteStyleList(scheme, FormatStyleList.BackgroundFill, "bgFillStyleLst", scheme.Entries(FormatStyleList.BackgroundFill));
             WriteGaps(scheme, (int)FormatStyleList.BackgroundFill + 1, ThemePartReader.FormatListBase(FormatStyleList.Fill));
             _writer.EndElement();
         }

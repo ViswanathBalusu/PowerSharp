@@ -85,7 +85,11 @@ internal static class ThemeNodes
         switch (node)
         {
             case FormatScheme formats:
-                foreach (IReadOnlyList<PreservedPayload> list in new[] { formats.FillStyles, formats.LineStyles, formats.EffectStyles, formats.BackgroundFillStyles })
+                foreach (IReadOnlyList<PreservedPayload> list in new[]
+                {
+                    formats.Entries(FormatStyleList.Fill), formats.Entries(FormatStyleList.Line),
+                    formats.Entries(FormatStyleList.Effect), formats.Entries(FormatStyleList.BackgroundFill),
+                })
                 {
                     foreach (PreservedPayload entry in list)
                     {

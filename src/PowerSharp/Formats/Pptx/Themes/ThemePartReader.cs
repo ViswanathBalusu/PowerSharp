@@ -24,7 +24,7 @@ namespace PowerSharp.Formats.Pptx.Themes;
 /// <b>Mapping.</b> <c>a:theme@name</c> is <see cref="Theme.Name"/>. <c>a:themeElements</c> holds <c>a:clrScheme</c> (<see cref="Theme.Colors"/>: the name and the twelve slots
 /// <c>a:dk1</c> to <c>a:folHlink</c>, each read with the color choice reader of chapter 04, <see cref="DrawingColorReader"/>), <c>a:fontScheme</c> (<see cref="Theme.Fonts"/>: the name,
 /// and <c>a:majorFont</c> and <c>a:minorFont</c> with <c>a:latin</c>, <c>a:ea</c>, <c>a:cs</c> and the <c>a:font</c> script fonts in file order) and <c>a:fmtScheme</c>
-/// (<see cref="Theme.Formats"/>: the name and the four style lists, whose entries are kept as the XML of the entry element until the types of chapter 10 exist, FR-THM-064).
+/// (<see cref="Theme.Formats"/>: the name and the four style lists, whose entries are kept as the XML of the entry element and read as records when asked for).
 /// <c>a:objectDefaults</c> gives <see cref="Theme.ObjectDefaults"/> (<c>a:spDef</c>, <c>a:lnDef</c>, <c>a:txDef</c>, each kept as its XML), <c>a:extraClrSchemeLst</c> the
 /// <see cref="Theme.ExtraColorSchemes"/> (each <c>a:clrScheme</c> read as above; the optional <c>a:clrMap</c> is preserved on the variant until the color map type exists),
 /// <c>a:custClrLst</c> the <see cref="Theme.CustomColors"/>, and the <c>thm15:themeFamily</c> extension of <c>a:theme/a:extLst</c> (the row <see cref="ThemeFamilyUri"/> of the

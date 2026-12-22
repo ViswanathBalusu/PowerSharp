@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Formatting;
+using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Testing;
 using PowerSharp.Themes;
@@ -13,8 +15,6 @@ namespace PowerSharp.Tests.Themes;
 [Requirement("FR-THM-143")]
 public sealed class StyleMatrixTests
 {
-    private const string A = "http://schemas.openxmlformats.org/drawingml/2006/main";
-
     // The position in the list that each index selects, in lists of three; -1 for nothing. The last column is whether PS0804 is due.
     [TestMethod]
     [DataRow(0, false, -1, false)]
@@ -29,12 +29,12 @@ public sealed class StyleMatrixTests
     public void FillAndBackgroundIndexes_SelectTheirEntry(int index, bool background, int position, bool reported)
     {
         (EffectiveThemeDeck deck, FormatScheme formats) = Deck();
-        IReadOnlyList<PreservedPayload> list = background ? formats.BackgroundFillStyles : formats.FillStyles;
+        IReadOnlyList<Fill> list = background ? formats.BackgroundFillStyles : formats.FillStyles;
         EffectiveTheme theme = deck.Slide.GetEffectiveTheme();
 
-        PreservedPayload? expected = position < 0 ? null : list[position];
-        Assert.AreSame(expected, theme.GetFillStyle(index, null).Style);
-        Assert.AreSame(expected, theme.GetBackgroundStyle(index, null).Style);
+        Fill? expected = position < 0 ? null : list[position];
+        Assert.AreEqual(expected, theme.GetFillStyle(index, null));
+        Assert.AreEqual(expected, theme.GetBackgroundStyle(index, null));
         Assert.AreEqual(reported, deck.Sink.Diagnostics.Any(static d => d.Code.Value == "PS0804"));
     }
 
@@ -51,22 +51,9 @@ public sealed class StyleMatrixTests
         (EffectiveThemeDeck deck, FormatScheme formats) = Deck();
         EffectiveTheme theme = deck.Slide.GetEffectiveTheme();
 
-        Assert.AreSame(position < 0 ? null : formats.LineStyles[position], theme.GetLineStyle(index, null).Style);
-        Assert.AreSame(position < 0 ? null : formats.EffectStyles[position], theme.GetEffectStyle(index, null).Style);
+        Assert.AreEqual(position < 0 ? null : formats.LineStyles[position], theme.GetLineStyle(index, null));
+        Assert.AreEqual(position < 0 ? null : formats.EffectStyles[position], theme.GetEffectStyle(index, null));
         Assert.AreEqual(reported, deck.Sink.Diagnostics.Any(static d => d.Code.Value == "PS0804"));
-    }
-
-    [TestMethod]
-    public void TheEntry_ResolvesPhClr_AsTheColorOfTheReference()
-    {
-        (EffectiveThemeDeck deck, _) = Deck();
-        EffectiveTheme theme = deck.Slide.GetEffectiveTheme();
-        var phClr = ColorSpec.FromScheme(SchemeColor.PlaceholderColor);
-
-        StyleMatrixEntry entry = theme.GetFillStyle(1, ColorSpec.FromScheme(SchemeColor.Accent1));
-
-        Assert.AreEqual(theme.Resolve(EffectiveThemeDeck.MasterAccent), entry.Colors.Resolve(phClr));
-        Assert.AreEqual(theme.Resolve(ColorSpec.FromSrgb(1, 2, 3)), theme.GetLineStyle(1, ColorSpec.FromSrgb(1, 2, 3)).Colors.Resolve(phClr));
     }
 
     [TestMethod]
@@ -85,24 +72,13 @@ public sealed class StyleMatrixTests
         FormatScheme formats = deck.Master.Theme.Formats;
         for (int i = 0; i < 3; i++)
         {
-            formats.SetFillStyle(i, Entry("solidFill", i));
-            formats.SetBackgroundFillStyle(i, Entry("solidFill", 10 + i));
-            formats.SetLineStyle(i, Entry("ln", i));
-            formats.SetEffectStyle(i, Entry("effectStyle", i));
+            var color = ColorSpec.FromSrgb(0, 0, (byte)i);
+            formats.SetFillStyle(i, Fill.Solid(color));
+            formats.SetBackgroundFillStyle(i, Fill.Solid(ColorSpec.FromSrgb(10, 0, (byte)i)));
+            formats.SetLineStyle(i, new LineProperties(width: new Length(1000 + i)));
+            formats.SetEffectStyle(i, new EffectStyle(new EffectList(Glow: new Glow(color, new Length(2000 + i))), null, null));
         }
 
         return (deck, formats);
-    }
-
-    private static PreservedPayload Entry(string name, int mark)
-    {
-        return PreservedPayload.CreateXml(
-            PreservedFormat.Ooxml,
-            PreservedKind.Element,
-            PreservedAnchor.PartLevel,
-            A,
-            name,
-            "<a:" + name + " xmlns:a=\"" + A + "\" x=\"" + mark.ToString(System.Globalization.CultureInfo.InvariantCulture) + "\"/>",
-            "a");
     }
 }

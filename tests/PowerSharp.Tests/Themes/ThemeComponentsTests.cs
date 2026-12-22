@@ -33,10 +33,10 @@ public sealed class ThemeComponentsTests
     /// <summary>The four lists of a format scheme, each with the members that read and change it.</summary>
     private static readonly ListAccess[] s_lists =
     [
-        new("fill", s => s.FillStyles, (s, i, e) => s.SetFillStyle(i, e), (s, e) => s.AddFillStyle(e), (s, i) => s.RemoveFillStyleAt(i)),
-        new("line", s => s.LineStyles, (s, i, e) => s.SetLineStyle(i, e), (s, e) => s.AddLineStyle(e), (s, i) => s.RemoveLineStyleAt(i)),
-        new("effect", s => s.EffectStyles, (s, i, e) => s.SetEffectStyle(i, e), (s, e) => s.AddEffectStyle(e), (s, i) => s.RemoveEffectStyleAt(i)),
-        new("background", s => s.BackgroundFillStyles, (s, i, e) => s.SetBackgroundFillStyle(i, e), (s, e) => s.AddBackgroundFillStyle(e), (s, i) => s.RemoveBackgroundFillStyleAt(i)),
+        new("fill", s => s.Entries(FormatStyleList.Fill), (s, i, e) => s.SetEntry(FormatStyleList.Fill, i, e), (s, e) => s.AddEntry(FormatStyleList.Fill, e), (s, i) => s.RemoveFillStyleAt(i)),
+        new("line", s => s.Entries(FormatStyleList.Line), (s, i, e) => s.SetEntry(FormatStyleList.Line, i, e), (s, e) => s.AddEntry(FormatStyleList.Line, e), (s, i) => s.RemoveLineStyleAt(i)),
+        new("effect", s => s.Entries(FormatStyleList.Effect), (s, i, e) => s.SetEntry(FormatStyleList.Effect, i, e), (s, e) => s.AddEntry(FormatStyleList.Effect, e), (s, i) => s.RemoveEffectStyleAt(i)),
+        new("background", s => s.Entries(FormatStyleList.BackgroundFill), (s, i, e) => s.SetEntry(FormatStyleList.BackgroundFill, i, e), (s, e) => s.AddEntry(FormatStyleList.BackgroundFill, e), (s, i) => s.RemoveBackgroundFillStyleAt(i)),
     ];
 
     // ---- Format scheme ----
@@ -60,23 +60,23 @@ public sealed class ThemeComponentsTests
         }
 
         // Fills and background fills are solid fills of the placeholder color, kept unresolved (FR-THM-063).
-        foreach (PreservedPayload entry in scheme.FillStyles.Concat(scheme.BackgroundFillStyles))
+        foreach (PreservedPayload entry in scheme.Entries(FormatStyleList.Fill).Concat(scheme.Entries(FormatStyleList.BackgroundFill)))
         {
             Assert.AreEqual("solidFill", entry.LocalName);
             Assert.Contains("<a:schemeClr val=\"phClr\"/>", entry.Text!);
         }
 
         // Lines of half a point, one point and one and a half points (6350, 12700 and 19050 EMU).
-        Assert.Contains("w=\"6350\"", scheme.LineStyles[0].Text!);
-        Assert.Contains("w=\"12700\"", scheme.LineStyles[1].Text!);
-        Assert.Contains("w=\"19050\"", scheme.LineStyles[2].Text!);
-        foreach (PreservedPayload entry in scheme.LineStyles)
+        Assert.Contains("w=\"6350\"", scheme.Entries(FormatStyleList.Line)[0].Text!);
+        Assert.Contains("w=\"12700\"", scheme.Entries(FormatStyleList.Line)[1].Text!);
+        Assert.Contains("w=\"19050\"", scheme.Entries(FormatStyleList.Line)[2].Text!);
+        foreach (PreservedPayload entry in scheme.Entries(FormatStyleList.Line))
         {
             Assert.AreEqual("ln", entry.LocalName);
             Assert.Contains("phClr", entry.Text!);
         }
 
-        foreach (PreservedPayload entry in scheme.EffectStyles)
+        foreach (PreservedPayload entry in scheme.Entries(FormatStyleList.Effect))
         {
             Assert.AreEqual("effectStyle", entry.LocalName);
         }
@@ -126,12 +126,12 @@ public sealed class ThemeComponentsTests
         var scheme = new FormatScheme();
         PreservedPayload entry = Entry("onlyHere", "<a:onlyHere xmlns:a=\"" + A + "\"/>");
 
-        scheme.AddEffectStyle(entry);
+        scheme.AddEntry(FormatStyleList.Effect, entry);
 
-        Assert.HasCount(4, scheme.EffectStyles);
-        Assert.HasCount(3, scheme.FillStyles);
-        Assert.HasCount(3, scheme.LineStyles);
-        Assert.HasCount(3, scheme.BackgroundFillStyles);
+        Assert.HasCount(4, scheme.Entries(FormatStyleList.Effect));
+        Assert.HasCount(3, scheme.Entries(FormatStyleList.Fill));
+        Assert.HasCount(3, scheme.Entries(FormatStyleList.Line));
+        Assert.HasCount(3, scheme.Entries(FormatStyleList.BackgroundFill));
     }
 
     [TestMethod]
@@ -165,13 +165,13 @@ public sealed class ThemeComponentsTests
         scheme.AddLoadedStyle(FormatStyleList.Fill, Entry("noFill", "<a:noFill xmlns:a=\"" + A + "\"/>"), null);
         scheme.AddLoadedStyle(FormatStyleList.Line, Entry("ln", "<a:ln xmlns:a=\"" + A + "\"/>"), null);
 
-        Assert.HasCount(2, scheme.FillStyles);
-        Assert.HasCount(1, scheme.LineStyles);
-        Assert.IsEmpty(scheme.EffectStyles);
-        Assert.IsEmpty(scheme.BackgroundFillStyles);
-        Assert.AreEqual("noFill", scheme.FillStyles[1].LocalName);
+        Assert.HasCount(2, scheme.Entries(FormatStyleList.Fill));
+        Assert.HasCount(1, scheme.Entries(FormatStyleList.Line));
+        Assert.IsEmpty(scheme.Entries(FormatStyleList.Effect));
+        Assert.IsEmpty(scheme.Entries(FormatStyleList.BackgroundFill));
+        Assert.AreEqual("noFill", scheme.Entries(FormatStyleList.Fill)[1].LocalName);
         Assert.ThrowsExactly<InvalidOperationException>(() => scheme.RemoveFillStyleAt(0));
-        Assert.HasCount(2, scheme.FillStyles);
+        Assert.HasCount(2, scheme.Entries(FormatStyleList.Fill));
     }
 
     [TestMethod]
@@ -235,10 +235,10 @@ public sealed class ThemeComponentsTests
         var scheme = new FormatScheme();
         const string Text = "<a:gradFill xmlns:a=\"" + A + "\" rotWithShape=\"1\"><a:gsLst><a:gs pos=\"0\"><a:schemeClr val=\"phClr\"><a:tint val=\"50000\"/></a:schemeClr></a:gs></a:gsLst></a:gradFill>";
 
-        scheme.SetFillStyle(1, Entry("gradFill", Text));
+        scheme.SetEntry(FormatStyleList.Fill, 1, Entry("gradFill", Text));
 
-        Assert.AreEqual(Text, scheme.FillStyles[1].Text);
-        Assert.AreEqual("gradFill", scheme.FillStyles[1].LocalName);
+        Assert.AreEqual(Text, scheme.Entries(FormatStyleList.Fill)[1].Text);
+        Assert.AreEqual("gradFill", scheme.Entries(FormatStyleList.Fill)[1].LocalName);
     }
 
     [TestMethod]
@@ -246,31 +246,31 @@ public sealed class ThemeComponentsTests
     {
         var original = new FormatScheme { Name = "Original" };
         PreservedPayload custom = Entry("custom", "<a:custom xmlns:a=\"" + A + "\"/>");
-        original.SetLineStyle(2, custom);
-        original.AddEffectStyle(custom);
+        original.SetEntry(FormatStyleList.Line, 2, custom);
+        original.AddEntry(FormatStyleList.Effect, custom);
         original.Preserved.Add(Element("fmtExt"));
 
         FormatScheme copy = original.Clone();
 
         Assert.IsNull(copy.Parent);
         Assert.AreEqual("Original", copy.Name);
-        Assert.HasCount(3, copy.FillStyles);
-        Assert.HasCount(3, copy.LineStyles);
-        Assert.HasCount(4, copy.EffectStyles);
-        Assert.HasCount(3, copy.BackgroundFillStyles);
-        Assert.AreSame(custom, copy.LineStyles[2]);
+        Assert.HasCount(3, copy.Entries(FormatStyleList.Fill));
+        Assert.HasCount(3, copy.Entries(FormatStyleList.Line));
+        Assert.HasCount(4, copy.Entries(FormatStyleList.Effect));
+        Assert.HasCount(3, copy.Entries(FormatStyleList.BackgroundFill));
+        Assert.AreSame(custom, copy.Entries(FormatStyleList.Line)[2]);
         Assert.HasCount(1, copy.Preserved);
         Assert.AreEqual("fmtExt", copy.Preserved[0].LocalName);
 
         copy.Name = "Copy";
-        copy.AddFillStyle(custom);
+        copy.AddEntry(FormatStyleList.Fill, custom);
         copy.RemoveEffectStyleAt(0);
-        original.SetBackgroundFillStyle(0, custom);
+        original.SetEntry(FormatStyleList.BackgroundFill, 0, custom);
 
         Assert.AreEqual("Original", original.Name);
-        Assert.HasCount(3, original.FillStyles);
-        Assert.HasCount(4, original.EffectStyles);
-        Assert.AreNotSame(custom, copy.BackgroundFillStyles[0]);
+        Assert.HasCount(3, original.Entries(FormatStyleList.Fill));
+        Assert.HasCount(4, original.Entries(FormatStyleList.Effect));
+        Assert.AreNotSame(custom, copy.Entries(FormatStyleList.BackgroundFill)[0]);
     }
 
     // ---- Object defaults ----
@@ -594,8 +594,8 @@ public sealed class ThemeComponentsTests
             ("east asian font", t => t.Fonts.Minor.EastAsian = new ThemeFont("Face EA")),
             ("script font", t => t.Fonts.Minor.SetScriptFont("Jpan", "Gothic")),
             ("format scheme name", t => t.Formats.Name = "Formats"),
-            ("fill style", t => t.Formats.AddFillStyle(Entry("noFill", "<a:noFill xmlns:a=\"" + A + "\"/>"))),
-            ("line style", t => t.Formats.SetLineStyle(0, Entry("ln", "<a:ln xmlns:a=\"" + A + "\"/>"))),
+            ("fill style", t => t.Formats.AddEntry(FormatStyleList.Fill, Entry("noFill", "<a:noFill xmlns:a=\"" + A + "\"/>"))),
+            ("line style", t => t.Formats.SetEntry(FormatStyleList.Line, 0, Entry("ln", "<a:ln xmlns:a=\"" + A + "\"/>"))),
             ("object default", t => t.ObjectDefaults.Shape = Entry("spDef", "<a:spDef xmlns:a=\"" + A + "\"/>")),
             ("extra scheme added", t => t.ExtraColorSchemes.Add(new ColorScheme { Name = "V" })),
             ("custom color", t => t.CustomColors.Add(new CustomColor("c", ColorSpec.FromSrgb(1, 2, 3)))),
@@ -688,7 +688,7 @@ public sealed class ThemeComponentsTests
         copy.Colors.Accent1 = ColorSpec.FromSrgb(2, 2, 2);
         theme.Colors.Clone().Accent1 = ColorSpec.FromSrgb(3, 3, 3);
         theme.Fonts.Clone().Major.Latin = new ThemeFont("Detached");
-        theme.Formats.Clone().AddFillStyle(Entry("noFill", "<a:noFill xmlns:a=\"" + A + "\"/>"));
+        theme.Formats.Clone().AddEntry(FormatStyleList.Fill, Entry("noFill", "<a:noFill xmlns:a=\"" + A + "\"/>"));
 
         Assert.IsNotNull(theme.Family);
         Assert.IsNull(copy.Family);
@@ -750,7 +750,7 @@ public sealed class ThemeComponentsTests
         Assert.IsEmpty(theme.CustomColors);
         Assert.IsEmpty(theme.ExtraColorSchemes);
         Assert.IsNull(theme.Family);
-        Assert.HasCount(3, theme.Formats.FillStyles);
+        Assert.HasCount(3, theme.Formats.Entries(FormatStyleList.Fill));
         Assert.AreEqual("Arial", theme.Fonts.Minor.Latin.Typeface);
     }
 
@@ -760,7 +760,7 @@ public sealed class ThemeComponentsTests
         var original = new Theme { Name = "Original" };
         original.Fonts.Major.Latin = new ThemeFont("Head", "020B0604020202020204", 34, 0);
         original.Fonts.Minor.SetScriptFont("Jpan", "Gothic");
-        original.Formats.SetFillStyle(0, Entry("noFill", "<a:noFill xmlns:a=\"" + A + "\"/>"));
+        original.Formats.SetEntry(FormatStyleList.Fill, 0, Entry("noFill", "<a:noFill xmlns:a=\"" + A + "\"/>"));
         original.ObjectDefaults.Shape = Entry("spDef", "<a:spDef xmlns:a=\"" + A + "\"/>");
         ExtraColorScheme variant = original.ExtraColorSchemes.Add(new ColorScheme { Name = "Dark" });
         variant.Preserved.Add(Element("clrMap"));
@@ -776,7 +776,7 @@ public sealed class ThemeComponentsTests
         Assert.AreEqual(family, copy.Family);
         Assert.AreEqual(original.Fonts.Major.Latin, copy.Fonts.Major.Latin);
         Assert.AreEqual("Gothic", copy.Fonts.Minor.GetScriptFont("Jpan"));
-        Assert.AreEqual("noFill", copy.Formats.FillStyles[0].LocalName);
+        Assert.AreEqual("noFill", copy.Formats.Entries(FormatStyleList.Fill)[0].LocalName);
         Assert.AreEqual("spDef", copy.ObjectDefaults.Shape!.LocalName);
         Assert.HasCount(1, copy.ExtraColorSchemes);
         Assert.AreEqual("Dark", copy.ExtraColorSchemes[0].Name);
@@ -792,14 +792,14 @@ public sealed class ThemeComponentsTests
 
         // The copy is independent in every component.
         copy.Fonts.Minor.SetScriptFont("Hang", "Batang");
-        copy.Formats.AddLineStyle(Entry("ln", "<a:ln xmlns:a=\"" + A + "\"/>"));
+        copy.Formats.AddEntry(FormatStyleList.Line, Entry("ln", "<a:ln xmlns:a=\"" + A + "\"/>"));
         copy.ObjectDefaults.Shape = null;
         copy.ExtraColorSchemes.Add(new ColorScheme { Name = "Light" });
         copy.ExtraColorSchemes[0].Colors.Accent1 = ColorSpec.FromSrgb(1, 1, 1);
         copy.CustomColors.Clear();
 
         Assert.IsNull(original.Fonts.Minor.GetScriptFont("Hang"));
-        Assert.HasCount(3, original.Formats.LineStyles);
+        Assert.HasCount(3, original.Formats.Entries(FormatStyleList.Line));
         Assert.IsNotNull(original.ObjectDefaults.Shape);
         Assert.HasCount(1, original.ExtraColorSchemes);
         Assert.AreNotEqual(ColorSpec.FromSrgb(1, 1, 1), original.ExtraColorSchemes[0].Colors.Accent1);

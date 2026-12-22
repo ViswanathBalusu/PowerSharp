@@ -359,7 +359,7 @@ public sealed class ThemePartWriterTests
         Assert.AreEqual("rId7", blip.Attribute(XName.Get("embed", R))!.Value);
 
         // The model keeps the identifier as read, and a write without a map writes it.
-        PreservedPayload entry = theme.Formats.BackgroundFillStyles[2];
+        PreservedPayload entry = theme.Formats.Entries(FormatStyleList.BackgroundFill)[2];
         Assert.AreEqual("rId1", entry.GetRelationshipId(entry.RelationshipReferences[0]));
         Assert.AreEqual("rId1", Canonical(Write(theme)).Descendants(XName.Get("blip", A)).Single().Attribute(XName.Get("embed", R))!.Value);
 

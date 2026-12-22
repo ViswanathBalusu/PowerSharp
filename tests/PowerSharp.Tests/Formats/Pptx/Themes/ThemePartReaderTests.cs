@@ -261,7 +261,7 @@ public sealed class ThemePartReaderTests
         Assert.AreEqual("Strict", theme.Name);
         Assert.AreEqual(Hex("A1B2C3"), theme.Colors.Accent1);
         Assert.AreEqual("Heading Sans", theme.Fonts.Major.Latin.Typeface);
-        Assert.AreEqual(3, theme.Formats.FillStyles.Count);
+        Assert.AreEqual(3, theme.Formats.Entries(FormatStyleList.Fill).Count);
     }
 
     [TestMethod]
@@ -380,22 +380,22 @@ public sealed class ThemePartReaderTests
         Assert.IsNotNull(theme);
         FormatScheme formats = theme.Formats;
         Assert.AreEqual("Team Formats", formats.Name);
-        CollectionAssert.AreEqual(s_fillNames, formats.FillStyles.Select(static e => e.LocalName).ToArray());
-        CollectionAssert.AreEqual(s_lineWidths, formats.LineStyles.Select(static e => Parse(e).Attribute("w")!.Value).ToArray());
-        Assert.AreEqual(3, formats.EffectStyles.Count);
-        Assert.IsTrue(formats.EffectStyles.All(static e => e.LocalName == "effectStyle"));
-        CollectionAssert.AreEqual(s_backgroundNames, formats.BackgroundFillStyles.Select(static e => e.LocalName).ToArray());
+        CollectionAssert.AreEqual(s_fillNames, formats.Entries(FormatStyleList.Fill).Select(static e => e.LocalName).ToArray());
+        CollectionAssert.AreEqual(s_lineWidths, formats.Entries(FormatStyleList.Line).Select(static e => Parse(e).Attribute("w")!.Value).ToArray());
+        Assert.AreEqual(3, formats.Entries(FormatStyleList.Effect).Count);
+        Assert.IsTrue(formats.Entries(FormatStyleList.Effect).All(static e => e.LocalName == "effectStyle"));
+        CollectionAssert.AreEqual(s_backgroundNames, formats.Entries(FormatStyleList.BackgroundFill).Select(static e => e.LocalName).ToArray());
 
         // phClr stays unresolved (FR-THM-063), and the entries are whole elements of the DrawingML namespace.
-        XElement gradient = Parse(formats.FillStyles[1]);
+        XElement gradient = Parse(formats.Entries(FormatStyleList.Fill)[1]);
         Assert.AreEqual(XName.Get("gradFill", A), gradient.Name);
         Assert.AreEqual(2, gradient.Descendants(XName.Get("schemeClr", A)).Count(static e => e.Attribute("val")!.Value == "phClr"));
-        XElement effect = Parse(formats.EffectStyles[1]);
+        XElement effect = Parse(formats.Entries(FormatStyleList.Effect)[1]);
         Assert.IsNotNull(effect.Element(XName.Get("scene3d", A)));
         Assert.IsNotNull(effect.Element(XName.Get("sp3d", A)));
 
         // The image of the background fill keeps its relationship reference.
-        PreservedPayload blip = formats.BackgroundFillStyles[2];
+        PreservedPayload blip = formats.Entries(FormatStyleList.BackgroundFill)[2];
         Assert.AreEqual(1, blip.RelationshipReferences.Count);
         Assert.AreEqual("rId1", blip.GetRelationshipId(blip.RelationshipReferences[0]));
     }
@@ -409,8 +409,8 @@ public sealed class ThemePartReaderTests
         // a:futureFill stands after two entries of the fill list, whose slots start at 100,000,000: it goes back in front of the third entry.
         PreservedPayload future = Single(theme.Formats, PreservedAnchor.BeforeChild(100_000_002));
         Assert.AreEqual("futureFill", future.LocalName);
-        Assert.AreEqual(3, theme.Formats.FillStyles.Count);
-        Assert.AreEqual("pattFill", theme.Formats.FillStyles[2].LocalName);
+        Assert.AreEqual(3, theme.Formats.Entries(FormatStyleList.Fill).Count);
+        Assert.AreEqual("pattFill", theme.Formats.Entries(FormatStyleList.Fill)[2].LocalName);
     }
 
     [TestMethod]
@@ -421,9 +421,9 @@ public sealed class ThemePartReaderTests
             + "</a:fmtScheme>";
         (Theme? theme, RecordingDiagnosticsSink sink) = ReadTheme(MinimalTheme(formats: formats));
         Assert.IsNotNull(theme);
-        Assert.AreEqual(1, theme.Formats.FillStyles.Count);
-        Assert.AreEqual(3, theme.Formats.LineStyles.Count);
-        Assert.AreEqual(0, theme.Formats.BackgroundFillStyles.Count);
+        Assert.AreEqual(1, theme.Formats.Entries(FormatStyleList.Fill).Count);
+        Assert.AreEqual(3, theme.Formats.Entries(FormatStyleList.Line).Count);
+        Assert.AreEqual(0, theme.Formats.Entries(FormatStyleList.BackgroundFill).Count);
         Assert.AreEqual(2, sink.With("PS0807").Count);
     }
 
@@ -607,7 +607,7 @@ public sealed class ThemePartReaderTests
         (Theme? theme, RecordingDiagnosticsSink sink) = ReadTheme("<a:theme xmlns:a=\"" + A + "\" name=\"Empty\"><a:themeElements/></a:theme>");
         Assert.IsNotNull(theme);
         Assert.AreEqual("Empty", theme.Name);
-        Assert.AreEqual(3, theme.Formats.FillStyles.Count);
+        Assert.AreEqual(3, theme.Formats.Entries(FormatStyleList.Fill).Count);
         sink.AssertCodesInAnyOrder("PS0802", "PS0805");
     }
 
@@ -636,7 +636,7 @@ public sealed class ThemePartReaderTests
         (ThemeOverride? result, _) = ReadOverride(xml);
         Assert.IsNotNull(result);
         Assert.AreEqual("Team Fonts", result.Fonts!.Name);
-        Assert.AreEqual(3, result.Formats!.LineStyles.Count);
+        Assert.AreEqual(3, result.Formats!.Entries(FormatStyleList.Line).Count);
         Assert.AreSame(result, result.Formats.Parent);
         Assert.AreEqual("futureOverride", Single(result, PreservedAnchor.BeforeChild(3)).LocalName);
     }

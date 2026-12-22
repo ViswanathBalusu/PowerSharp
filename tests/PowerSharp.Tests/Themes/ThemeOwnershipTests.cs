@@ -552,7 +552,7 @@ public sealed class ThemeOwnershipTests
         Assert.IsNotNull(themeOverride.Formats);
         Assert.AreEqual(s_masterAccent, themeOverride.Colors.Accent1);
         Assert.AreEqual("Master formats", themeOverride.Formats.Name);
-        Assert.AreEqual(deck.Master.Theme.Formats.FillStyles[0].Text, themeOverride.Formats.FillStyles[0].Text);
+        Assert.AreEqual(deck.Master.Theme.Formats.Entries(FormatStyleList.Fill)[0].Text, themeOverride.Formats.Entries(FormatStyleList.Fill)[0].Text);
         Assert.AreSame(themeOverride, themeOverride.Colors.Parent);
         Assert.AreNotSame(deck.Master.Theme.Colors, themeOverride.Colors);
         Assert.AreNotSame(deck.Master.Theme.Formats, themeOverride.Formats);

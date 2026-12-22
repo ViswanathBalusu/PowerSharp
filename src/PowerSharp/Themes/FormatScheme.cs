@@ -1,9 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Runtime.CompilerServices;
+using PowerSharp.Formats.Pptx.Themes;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 
@@ -16,18 +19,14 @@ namespace PowerSharp.Themes;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Until the types of chapter 10 (fills, lines, effects and 3D properties) are available, every entry is held as preserved XML: a
-/// <see cref="PreservedPayload"/> that holds the entry element exactly as the file wrote it (<c>a:solidFill</c>, <c>a:gradFill</c>,
-/// <c>a:ln</c>, <c>a:effectStyle</c>, ...), with its <c>phClr</c> color references unresolved (FR-THM-064, FR-THM-063). The members of
-/// the lists are the final ones (<see cref="FillStyles"/>, <see cref="SetFillStyle"/>, <see cref="AddFillStyle"/>,
-/// <see cref="RemoveFillStyleAt"/> and the same for lines, effects and background fills); only the type of the entries changes, to the
-/// chapter 10 types, with S08.04. The anchor of an entry payload carries no meaning.
+/// The entries are the records of chapter 10, with their <c>phClr</c> color references unresolved (FR-THM-063). The scheme holds each entry as the XML of its element, which is
+/// written back unchanged until the entry is replaced; a replacement keeps the unknown content of the entry it replaces where both are of the same kind.
 /// </para>
 /// <para>
 /// A new scheme has an empty name and three neutral entries per list that use <c>phClr</c> (a solid fill of the placeholder color,
 /// lines of 0.5, 1 and 1.5 points, and effect styles without effects), so that the lists always hold the three entries that
-/// INV-THM-3 asks for; the designed styles of the default theme come with S08.07. Removing an entry that would leave fewer than
-/// three throws <see cref="InvalidOperationException"/>; a list that a file holds with fewer entries is kept as read (FR-THM-061).
+/// INV-THM-3 asks for. Removing an entry that would leave fewer than three throws <see cref="InvalidOperationException"/>;
+/// a list that a file holds with fewer entries is kept as read (FR-THM-061).
 /// </para>
 /// <para>
 /// The number of entries per list is limited by <c>MaxFormatStylesPerList</c> (1000 unless the reader of a file was given another
@@ -65,19 +64,20 @@ public sealed class FormatScheme : ModelNode
     private readonly List<PreservedPayload> _lines = [];
     private readonly List<PreservedPayload> _effects = [];
     private readonly List<PreservedPayload> _backgrounds = [];
-    private readonly ReadOnlyCollection<PreservedPayload> _fillsView;
-    private readonly ReadOnlyCollection<PreservedPayload> _linesView;
-    private readonly ReadOnlyCollection<PreservedPayload> _effectsView;
-    private readonly ReadOnlyCollection<PreservedPayload> _backgroundsView;
+    private readonly StyleView<Fill> _fillsView;
+    private readonly StyleView<LineProperties> _linesView;
+    private readonly StyleView<EffectStyle> _effectsView;
+    private readonly StyleView<Fill> _backgroundsView;
+    private readonly ConditionalWeakTable<PreservedPayload, FormatStyleEntry> _records = new();
     private string _name = string.Empty;
 
     /// <summary>Initializes a scheme with an empty name and the neutral entries described in the remarks of the type.</summary>
     public FormatScheme()
     {
-        _fillsView = new ReadOnlyCollection<PreservedPayload>(_fills);
-        _linesView = new ReadOnlyCollection<PreservedPayload>(_lines);
-        _effectsView = new ReadOnlyCollection<PreservedPayload>(_effects);
-        _backgroundsView = new ReadOnlyCollection<PreservedPayload>(_backgrounds);
+        _fillsView = new StyleView<Fill>(this, FormatStyleList.Fill);
+        _linesView = new StyleView<LineProperties>(this, FormatStyleList.Line);
+        _effectsView = new StyleView<EffectStyle>(this, FormatStyleList.Effect);
+        _backgroundsView = new StyleView<Fill>(this, FormatStyleList.BackgroundFill);
         _fills.AddRange(s_defaultFills);
         _lines.AddRange(s_defaultLines);
         _effects.AddRange(s_defaultEffects);
@@ -103,16 +103,37 @@ public sealed class FormatScheme : ModelNode
     }
 
     /// <summary>Gets the fill styles (<c>a:fillStyleLst</c>) in file order; style index 1 is the first entry.</summary>
-    public IReadOnlyList<PreservedPayload> FillStyles => _fillsView;
+    public IReadOnlyList<Fill> FillStyles => _fillsView;
 
     /// <summary>Gets the line styles (<c>a:lnStyleLst</c>) in file order.</summary>
-    public IReadOnlyList<PreservedPayload> LineStyles => _linesView;
+    public IReadOnlyList<LineProperties> LineStyles => _linesView;
 
     /// <summary>Gets the effect styles (<c>a:effectStyleLst</c>) in file order.</summary>
-    public IReadOnlyList<PreservedPayload> EffectStyles => _effectsView;
+    public IReadOnlyList<EffectStyle> EffectStyles => _effectsView;
 
     /// <summary>Gets the background fill styles (<c>a:bgFillStyleLst</c>) in file order; style index 1001 is the first entry.</summary>
-    public IReadOnlyList<PreservedPayload> BackgroundFillStyles => _backgroundsView;
+    public IReadOnlyList<Fill> BackgroundFillStyles => _backgroundsView;
+
+    // A list as records: the entries are read when they are asked for.
+    private sealed class StyleView<T>(FormatScheme scheme, FormatStyleList list) : IReadOnlyList<T>
+    {
+        public int Count => scheme.List(list).Count;
+
+        public T this[int index] => (T)scheme.Read(list, index).Value;
+
+        public IEnumerator<T> GetEnumerator()
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                yield return this[i];
+            }
+        }
+
+        IEnumerator IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+    }
 
     /// <summary>Gets or sets the most entries a list may hold (<c>MaxFormatStylesPerList</c>); the readers set it from the limits of the load.</summary>
     internal long MaxStylesPerList { get; set; }
@@ -122,23 +143,23 @@ public sealed class FormatScheme : ModelNode
 
     /// <summary>Replaces the fill style at <paramref name="index"/>.</summary>
     /// <param name="index">The zero-based position.</param>
-    /// <param name="entry">The fill element as XML (see the remarks of the type).</param>
-    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+    /// <param name="fill">The fill.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="fill"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the number of entries.</exception>
-    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an OOXML element payload.</exception>
-    public void SetFillStyle(int index, PreservedPayload entry)
+    /// <exception cref="ArgumentException">A picture of the value is not an image of the presentation of the theme.</exception>
+    public void SetFillStyle(int index, Fill fill)
     {
-        SetEntry(_fills, index, entry);
+        Replace(FormatStyleList.Fill, index, fill);
     }
 
     /// <summary>Appends a fill style.</summary>
-    /// <param name="entry">The fill element as XML.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an OOXML element payload.</exception>
+    /// <param name="fill">The fill.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="fill"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">The list already holds the most entries it may.</exception>
-    public void AddFillStyle(PreservedPayload entry)
+    /// <exception cref="ArgumentException">A picture of the value is not an image of the presentation of the theme.</exception>
+    public void AddFillStyle(Fill fill)
     {
-        AddEntry(_fills, entry);
+        Append(FormatStyleList.Fill, fill);
     }
 
     /// <summary>Removes the fill style at <paramref name="index"/>; the entries after it move one step forward.</summary>
@@ -152,23 +173,23 @@ public sealed class FormatScheme : ModelNode
 
     /// <summary>Replaces the line style at <paramref name="index"/>.</summary>
     /// <param name="index">The zero-based position.</param>
-    /// <param name="entry">The <c>a:ln</c> element as XML.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+    /// <param name="line">The line.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="line"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the number of entries.</exception>
-    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an OOXML element payload.</exception>
-    public void SetLineStyle(int index, PreservedPayload entry)
+    /// <exception cref="ArgumentException">A picture of the value is not an image of the presentation of the theme.</exception>
+    public void SetLineStyle(int index, LineProperties line)
     {
-        SetEntry(_lines, index, entry);
+        Replace(FormatStyleList.Line, index, line);
     }
 
     /// <summary>Appends a line style.</summary>
-    /// <param name="entry">The <c>a:ln</c> element as XML.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an OOXML element payload.</exception>
+    /// <param name="line">The line.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="line"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">The list already holds the most entries it may.</exception>
-    public void AddLineStyle(PreservedPayload entry)
+    /// <exception cref="ArgumentException">A picture of the value is not an image of the presentation of the theme.</exception>
+    public void AddLineStyle(LineProperties line)
     {
-        AddEntry(_lines, entry);
+        Append(FormatStyleList.Line, line);
     }
 
     /// <summary>Removes the line style at <paramref name="index"/>; the entries after it move one step forward.</summary>
@@ -182,23 +203,23 @@ public sealed class FormatScheme : ModelNode
 
     /// <summary>Replaces the effect style at <paramref name="index"/>.</summary>
     /// <param name="index">The zero-based position.</param>
-    /// <param name="entry">The <c>a:effectStyle</c> element as XML.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+    /// <param name="style">The effect style.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="style"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the number of entries.</exception>
-    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an OOXML element payload.</exception>
-    public void SetEffectStyle(int index, PreservedPayload entry)
+    /// <exception cref="ArgumentException">A picture of the value is not an image of the presentation of the theme.</exception>
+    public void SetEffectStyle(int index, EffectStyle style)
     {
-        SetEntry(_effects, index, entry);
+        Replace(FormatStyleList.Effect, index, style);
     }
 
     /// <summary>Appends an effect style.</summary>
-    /// <param name="entry">The <c>a:effectStyle</c> element as XML.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an OOXML element payload.</exception>
+    /// <param name="style">The effect style.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="style"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">The list already holds the most entries it may.</exception>
-    public void AddEffectStyle(PreservedPayload entry)
+    /// <exception cref="ArgumentException">A picture of the value is not an image of the presentation of the theme.</exception>
+    public void AddEffectStyle(EffectStyle style)
     {
-        AddEntry(_effects, entry);
+        Append(FormatStyleList.Effect, style);
     }
 
     /// <summary>Removes the effect style at <paramref name="index"/>; the entries after it move one step forward.</summary>
@@ -212,23 +233,23 @@ public sealed class FormatScheme : ModelNode
 
     /// <summary>Replaces the background fill style at <paramref name="index"/>.</summary>
     /// <param name="index">The zero-based position.</param>
-    /// <param name="entry">The fill element as XML.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
+    /// <param name="fill">The fill.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="fill"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the number of entries.</exception>
-    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an OOXML element payload.</exception>
-    public void SetBackgroundFillStyle(int index, PreservedPayload entry)
+    /// <exception cref="ArgumentException">A picture of the value is not an image of the presentation of the theme.</exception>
+    public void SetBackgroundFillStyle(int index, Fill fill)
     {
-        SetEntry(_backgrounds, index, entry);
+        Replace(FormatStyleList.BackgroundFill, index, fill);
     }
 
     /// <summary>Appends a background fill style.</summary>
-    /// <param name="entry">The fill element as XML.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="entry"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="entry"/> is not an OOXML element payload.</exception>
+    /// <param name="fill">The fill.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="fill"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">The list already holds the most entries it may.</exception>
-    public void AddBackgroundFillStyle(PreservedPayload entry)
+    /// <exception cref="ArgumentException">A picture of the value is not an image of the presentation of the theme.</exception>
+    public void AddBackgroundFillStyle(Fill fill)
     {
-        AddEntry(_backgrounds, entry);
+        Append(FormatStyleList.BackgroundFill, fill);
     }
 
     /// <summary>Removes the background fill style at <paramref name="index"/>; the entries after it move one step forward.</summary>
@@ -289,7 +310,32 @@ public sealed class FormatScheme : ModelNode
     internal void AddLoadedStyle(FormatStyleList list, PreservedPayload entry, DiagnosticsReporter? reporter)
     {
         ValidateEntry(entry);
-        List<PreservedPayload> target = list switch
+        List<PreservedPayload> target = List(list);
+        ThemeEdits.EnsureRoom(this, LimitIds.MaxFormatStylesPerList, MaxStylesPerList, target.Count, reporter);
+        target.Add(entry);
+    }
+
+    /// <summary>Gets the entry elements of a list, as the readers and writers of files use them.</summary>
+    internal IReadOnlyList<PreservedPayload> Entries(FormatStyleList list)
+    {
+        return List(list);
+    }
+
+    /// <summary>Replaces the entry element at a position.</summary>
+    internal void SetEntry(FormatStyleList list, int index, PreservedPayload entry)
+    {
+        SetEntry(List(list), index, entry);
+    }
+
+    /// <summary>Appends an entry element.</summary>
+    internal void AddEntry(FormatStyleList list, PreservedPayload entry)
+    {
+        AddEntry(List(list), entry);
+    }
+
+    private List<PreservedPayload> List(FormatStyleList list)
+    {
+        return list switch
         {
             FormatStyleList.Fill => _fills,
             FormatStyleList.Line => _lines,
@@ -297,8 +343,40 @@ public sealed class FormatScheme : ModelNode
             FormatStyleList.BackgroundFill => _backgrounds,
             _ => throw new ArgumentException("The list is not a member of FormatStyleList.", nameof(list)),
         };
-        ThemeEdits.EnsureRoom(this, LimitIds.MaxFormatStylesPerList, MaxStylesPerList, target.Count, reporter);
-        target.Add(entry);
+    }
+
+    // The records of the entry at a position. They are read once, and again when the targets of the relationships changed.
+    private FormatStyleEntry Read(FormatStyleList list, int index)
+    {
+        PreservedPayload payload = List(list)[index];
+        _ = ThemeRelationshipTargets.TryGet(this, out ThemeTargetSet? targets);
+        if (!_records.TryGetValue(payload, out FormatStyleEntry? entry) || !ReferenceEquals(entry.Targets, targets))
+        {
+            entry = FormatStyleSerializer.Read(this, list, payload);
+            _records.AddOrUpdate(payload, entry);
+        }
+
+        return entry;
+    }
+
+    private void Replace(FormatStyleList list, int index, object value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        List<PreservedPayload> entries = List(list);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, entries.Count);
+        FormatStyleEntry previous = Read(list, index);
+        if (!previous.Value.Equals(value))
+        {
+            SetEntry(entries, index, FormatStyleSerializer.Write(this, value, previous));
+        }
+    }
+
+    private void Append(FormatStyleList list, object value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        ThemeEdits.EnsureRoom(this, LimitIds.MaxFormatStylesPerList, MaxStylesPerList, List(list).Count);
+        AddEntry(List(list), FormatStyleSerializer.Write(this, value, null));
     }
 
     private static PreservedPayload DefaultLine(int width)
