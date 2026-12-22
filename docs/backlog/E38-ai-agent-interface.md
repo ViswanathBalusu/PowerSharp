@@ -923,6 +923,16 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 - Done when: Applying recorded batches to corpus decks yields byte-identical saves across runs and Tier 1 RIDs.
 - Tests: The suite in the nightly determinism job.
 
+#### T38.11.08 — JSON contract of apply results
+
+- Status: in-progress (claude, 2026-12-21)
+- Estimate: S
+- Depends on: T38.11.01, T38.11.02, T38.11.04, T05.07.01
+- Spec: FR-AIX-035
+- Files: src/PowerSharp/Agent/Operations/ApplyResultJson.cs
+- Done when: `ApplyResult` with its diagnostics, lint findings and errors has a source-generated JSON form and a published schema, and reading what was written gives an equal result.
+- Tests: tests/PowerSharp.Tests/Agent/Operations/ApplyResultJsonTests.cs.
+
 ### S38.12 — Layout lint rules
 
 - Status: todo
