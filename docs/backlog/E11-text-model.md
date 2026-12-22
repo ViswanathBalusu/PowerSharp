@@ -445,7 +445,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.03 — Sequence verification against PowerPoint
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.06.01
 - Spec: TR-TXT-006
@@ -455,7 +455,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.04 — Label verification for marked schemes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.06.05, T11.06.06
 - Spec: TR-TXT-005
