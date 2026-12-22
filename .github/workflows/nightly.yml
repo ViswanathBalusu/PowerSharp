@@ -53,6 +53,8 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
   DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  # The large tests that only the nightly run does, such as the Zip64 entries above 4 GiB (T06.12.05).
+  POWERSHARP_NIGHTLY: "1"
 
 defaults:
   run:
@@ -218,7 +220,7 @@ jobs:
             -v "$GITHUB_WORKSPACE:/work" \
             -v "$HOME/.nuget:/root/.nuget" \
             -w /work \
-            -e CI -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_SKIP_FIRST_TIME_EXPERIENCE -e DOTNET_GENERATE_ASPNET_CERTIFICATE \
+            -e CI -e DOTNET_NOLOGO -e DOTNET_CLI_TELEMETRY_OPTOUT -e DOTNET_SKIP_FIRST_TIME_EXPERIENCE -e DOTNET_GENERATE_ASPNET_CERTIFICATE -e POWERSHARP_NIGHTLY \
             "$ALPINE_SDK_IMAGE" tail -f /dev/null
           docker exec "$CONTAINER" uname -m
           docker exec "$CONTAINER" cat /etc/alpine-release

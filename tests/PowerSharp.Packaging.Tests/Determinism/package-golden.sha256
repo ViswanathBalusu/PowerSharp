@@ -1,0 +1,6 @@
+# SHA-256 of the packages of PackageDeterminismTests (T06.12.04, TR-PKG-015): <sha256> <fixed|deflate> <name>. One value for every RID.
+1c79746c307e7327cde5816719a98e358f75253b943c9a7f0f228022bb1745e1 fixed zip-stored
+86b77821648e41a83a0b02f9cfeb1e6f636e4de48c8ee815a73430483ee3df81 deflate zip-deflate6
+515a0d7be3b7ffab8f0e761e34f122038173ff61c5fe978e57a35bdfa870d6f6 fixed flat-opc
+958d52e0bfcb64d7aeb16092a5be8c018a035ad0ed04bd7e1cef6e1d66fa260c fixed cfb-v3
+2b88c93a29276067b9fce24bda8fd4922e8d982fd1e3f9c2f6be2047213d960f fixed cfb-v4
