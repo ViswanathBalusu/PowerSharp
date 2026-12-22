@@ -573,7 +573,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.04 — Tabs and indents
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T12.05.03
 - Spec: FR-LYT-197, FR-LYT-198
@@ -583,7 +583,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.05 — Bullets and automatic-number labels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T12.05.04, T11.06.01, T11.06.02, T11.06.05, T11.06.06
 - Spec: FR-LYT-199
@@ -593,7 +593,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.06 — Line metrics and paragraph spacing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T12.05.03
 - Spec: FR-LYT-200, FR-LYT-201, FR-LYT-205, FR-LYT-208, FR-LYT-209
@@ -603,7 +603,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.07 — Alignment, justification and bidi per line
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T12.05.06, T12.03.03
 - Spec: FR-LYT-202, FR-LYT-203, FR-LYT-206, FR-LYT-212
@@ -613,7 +613,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.08 — Inline objects, transform hook and determinism
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T12.05.07
 - Spec: FR-LYT-207, FR-LYT-210, FR-LYT-211, FR-LYT-214
@@ -833,7 +833,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.03 — Small caps and baseline shift
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T12.05.02
 - Spec: FR-LYT-293, FR-LYT-294
@@ -853,7 +853,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.05 — Normalize height and style keys
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T12.05.02
 - Spec: FR-LYT-298, FR-LYT-299
