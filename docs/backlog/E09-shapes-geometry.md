@@ -551,7 +551,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.07.06 — IDs inside unmodelled shapes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.07.04
 - Spec: FR-SHP-271, FR-SHP-273, FR-SHP-274
