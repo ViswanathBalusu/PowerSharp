@@ -1471,7 +1471,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.22.01 — Slide page composer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.04
 - Spec: RR-DOM-001, RR-DOM-002, RR-DOM-009
@@ -1481,7 +1481,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.22.02 — Placeholder exclusion and empty placeholders
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T07.22.01, T24.01.05
 - Spec: RR-DOM-003, RR-DOM-006

@@ -81,7 +81,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.05 — Placeholder visibility, empty placeholders and hidden shapes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.04
 - Spec: FR-SCN-043, FR-SCN-044, FR-SCN-046, SR-SCN-009
@@ -91,7 +91,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.06 — Background resolution and emission
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.04
 - Spec: FR-SCN-070, FR-SCN-071, FR-SCN-072, FR-SCN-073, FR-SCN-075, SR-SCN-007
@@ -111,7 +111,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.08 — Per-page colour map and missing layout or master
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.01.04
 - Spec: FR-SCN-049, FR-SCN-050
@@ -135,7 +135,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.01 — Shape and group transforms
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.07
 - Spec: FR-SCN-090, TR-SCN-004
@@ -145,7 +145,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.02 — Geometry path emission and path fill modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.02.01
 - Spec: FR-SCN-091, FR-SCN-092, FR-SCN-108, SR-SCN-013, RR-SCN-013
@@ -155,7 +155,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.03 — Solid fills and linear gradients
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.02.02
 - Spec: FR-SCN-093, FR-SCN-094, SR-SCN-012
@@ -165,7 +165,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.04 — Path gradients and rotWithShape
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.02.03
 - Spec: FR-SCN-094, FR-SCN-095, SR-SCN-012
@@ -229,7 +229,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.01 — Text box placement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.02.01
 - Spec: FR-SCN-130, FR-SCN-131, FR-SCN-132, SR-SCN-011

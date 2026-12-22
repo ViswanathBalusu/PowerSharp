@@ -593,7 +593,7 @@ Each line sub-property (width, cap, compound, alignment, fill, dash, join, head,
 - Backgrounds and `useBgFill`: the slide rectangle.
 - Text and table cells use the boxes defined by [11](11-text-model.md) and [13](13-tables.md).
 - `rotWithShape` true (resolved default): the paint lives in shape-local coordinates and rotates and flips with the shape.
-- `rotWithShape` false: direction-dependent parameters (the linear angle and tile orientation) are counter-rotated by the shape's slide-space rotation, so the fill keeps its page orientation; flips still mirror the fill (section 13).
+- `rotWithShape` false: direction-dependent parameters (the linear angle and tile orientation) are counter-rotated by the shape's slide-space rotation, so the fill keeps its page orientation; flips do not mirror the fill, and its box is the upright rectangle around the rotated box (measured; 24 §6.4). `shape` path gradients always turn with the shape.
 
 ### 6.4 Linear gradients
 
@@ -607,7 +607,7 @@ Let the box be (0..w, 0..h), c = (w/2, h/2), θ the angle and u = (cos θ, sin �
 
 Work in unit-square tile coordinates q ∈ [0, 1]² mapped onto the tile rectangle. The focus is F = [l, 1 − r] × [t, 1 − b] from `fillToRect`. Position 0 lies at the focus and position 1 at the far boundary.
 
-- `circle`: t(q) = d(q, F) / d_max, where d is Euclidean distance to F (0 inside) and d_max is the largest distance from F to a unit-square corner. A point focus maps exactly to `RadialGradientPaint(center F, radius d_max)` with transform scale(tile width, tile height), giving PowerPoint's elliptical radial gradients. A focus with area maps to a radial paint centred on F's centre whose stops are remapped to start at F's half-diagonal (approximation).
+- `circle`: circles in page units, not ellipses (measured). They run from the focus point, which divides each axis of the tile rectangle as l : r and t : b, to the circle around the tile rectangle, whose radius is half its diagonal; the centres move with them. This is a two-circle `RadialGradientPaint` ([24](24-scene-construction.md) §6.4). A focus with an area counts as its point.
 - `rect`: `RectGradientPaint(focus F, bounds = unit square)` with the tile transform ([03](03-display-list.md) §6.5 max-norm rule).
 - `shape`: `ShapeGradientPaint(boundary = the shape's path, focus F)` in shape space.
 

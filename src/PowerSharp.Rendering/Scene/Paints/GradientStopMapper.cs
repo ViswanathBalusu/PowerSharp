@@ -1,0 +1,40 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using PowerSharp.Formatting;
+using PowerSharp.Graphics.Paints;
+using PowerSharp.Shapes.Geometry;
+using PowerSharp.Themes;
+using GradientStop = PowerSharp.Graphics.Paints.GradientStop;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>Resolves the stops of gradients (FR-SCN-094, spec 10 section 6.7).</summary>
+internal static class GradientStopMapper
+{
+    /// <summary>Gets the stops of a gradient sorted by position; stops at one position keep their order and make a hard edge.</summary>
+    /// <param name="fill">The gradient.</param>
+    /// <param name="theme">The effective theme of the page that is drawn, with the placeholder color when the fill comes from a style.</param>
+    /// <param name="mode">The mode of the path that is filled.</param>
+    /// <returns>
+    /// The stops, or <see langword="null"/> when the gradient has none and draws nothing. A single stop
+    /// (<see cref="GradientStops.IsSolid"/>) is a solid fill.
+    /// </returns>
+    internal static GradientStops? Map(GradientFill fill, EffectiveTheme theme, PathFillMode mode = PathFillMode.Normal)
+    {
+        IReadOnlyList<Formatting.GradientStop> declared = fill.Stops;
+        if (declared.Count == 0)
+        {
+            return null;
+        }
+
+        var stops = new GradientStop[declared.Count];
+        for (int i = 0; i < stops.Length; i++)
+        {
+            stops[i] = new GradientStop((float)declared[i].Position.ToFraction(), PathFillModeColors.Apply(theme.Resolve(declared[i].Color), mode));
+        }
+
+        return GradientStops.Create(stops);
+    }
+}
