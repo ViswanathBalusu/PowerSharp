@@ -13,7 +13,7 @@ namespace PowerSharp.RichText;
 /// The run properties of the break (<c>a:rPr</c>) set the size of the line it ends. <see cref="Properties"/> is owned by the
 /// break from its creation and is never replaced and never <see langword="null"/>.
 /// </remarks>
-public sealed class LineBreak : InlineItem
+public sealed partial class LineBreak : InlineItem
 {
     /// <summary>Initializes a detached line break.</summary>
     /// <param name="properties">

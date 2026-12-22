@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.Primitives;
+using PowerSharp.RichText;
 using PowerSharp.Spreadsheet;
 
 namespace PowerSharp;
@@ -66,9 +67,15 @@ public sealed record CreateOptions : OptionsBase
     /// </summary>
     public OperationLogOptions OperationLog { get; init; } = OperationLogOptions.Default;
 
+    /// <summary>
+    /// Gets how text is interpreted when the presentation itself does not say it, such as the language of text that declares none (spec 11 section 3.4, FR-TXT-140). The default is
+    /// <see cref="TextOptions.Default"/>.
+    /// </summary>
+    public TextOptions Text { get; init; } = TextOptions.Default;
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Charts"/>, <see cref="History"/> or <see cref="OperationLog"/> is <see langword="null"/>, or a composed options value is invalid.
+    /// <see cref="TimeProvider"/>, <see cref="Charts"/>, <see cref="History"/>, <see cref="OperationLog"/> or <see cref="Text"/> is <see langword="null"/>, or a composed options value is invalid.
     /// </exception>
     public override void Validate()
     {
@@ -82,6 +89,16 @@ public sealed record CreateOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(History), "History is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Text, nameof(Text));
+        try
+        {
+            Text.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Text), "Text is invalid: " + exception.Message);
         }
 
         RequireNotNull(OperationLog, nameof(OperationLog));

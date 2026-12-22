@@ -20,6 +20,9 @@ public enum EffectiveStepState
 
     /// <summary>The level declares the property; its value may itself be <see langword="null"/> where the property is optional.</summary>
     Declared = 2,
+
+    /// <summary>The level holds a value that has no effect by the rules of the property, for example <c>a:defPPr</c> of a list style, which PowerPoint ignores.</summary>
+    Ignored = 3,
 }
 
 /// <summary>
@@ -95,6 +98,9 @@ public readonly record struct EffectiveExplanationStep
                 break;
             case EffectiveStepState.Inherit:
                 text.Append(" inherits");
+                break;
+            case EffectiveStepState.Ignored:
+                text.Append(" declares ").Append(EffectiveText.Value(Value)).Append(" (ignored)");
                 break;
             default:
                 text.Append(Level == SourceLevel.BuiltInDefault ? " " : " declares ").Append(EffectiveText.Value(Value));

@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Primitives.Values;
+using PowerSharp.RichText;
 using PowerSharp.Security;
 using PowerSharp.Spreadsheet;
 using PowerSharp.Vba;
@@ -138,6 +139,12 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     /// <remarks>Nothing resolves the effective language of text yet: loading a PPTX-family document with this option reports it as a <c>PS3401</c> warning.</remarks>
     public string? DefaultTextLanguage { get; init; }
+
+    /// <summary>
+    /// Gets how text is interpreted when the presentation itself does not say it, such as the language of text that declares none (spec 11 section 3.4, FR-TXT-140). The default is
+    /// <see cref="TextOptions.Default"/>. A <see cref="DefaultTextLanguage"/> replaces its default language.
+    /// </summary>
+    public TextOptions Text { get; init; } = TextOptions.Default;
 
     /// <summary>
     /// Gets a value that tells whether the load discards OLE embedded data, ActiveX persistence data and the VBA project, keeps the OLE
@@ -283,6 +290,16 @@ public sealed record LoadOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(OperationLog), "OperationLog is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Text, nameof(Text));
+        try
+        {
+            Text.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Text), "Text is invalid: " + exception.Message);
         }
 
         if (DefaultTextLanguage is { } language && !LanguageTag.IsWellFormed(language))

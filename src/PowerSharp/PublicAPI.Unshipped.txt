@@ -12043,3 +12043,238 @@ static PowerSharp.DateTimeItem.Auto(PowerSharp.RichText.FieldType field, string?
 static PowerSharp.DateTimeItem.Fixed(string! text) -> PowerSharp.DateTimeItem!
 static PowerSharp.DateTimeItem.operator !=(PowerSharp.DateTimeItem? left, PowerSharp.DateTimeItem? right) -> bool
 static PowerSharp.DateTimeItem.operator ==(PowerSharp.DateTimeItem? left, PowerSharp.DateTimeItem? right) -> bool
+PowerSharp.CreateOptions.Text.get -> PowerSharp.RichText.TextOptions!
+PowerSharp.CreateOptions.Text.init -> void
+PowerSharp.EffectiveStepState.Ignored = 3 -> PowerSharp.EffectiveStepState
+PowerSharp.LoadOptions.Text.get -> PowerSharp.RichText.TextOptions!
+PowerSharp.LoadOptions.Text.init -> void
+PowerSharp.RichText.BulletKind
+PowerSharp.RichText.BulletKind.AutoNumber = 2 -> PowerSharp.RichText.BulletKind
+PowerSharp.RichText.BulletKind.Character = 1 -> PowerSharp.RichText.BulletKind
+PowerSharp.RichText.BulletKind.None = 0 -> PowerSharp.RichText.BulletKind
+PowerSharp.RichText.BulletKind.Picture = 3 -> PowerSharp.RichText.BulletKind
+PowerSharp.RichText.EffectiveBullet
+PowerSharp.RichText.EffectiveBullet.<Clone>$() -> PowerSharp.RichText.EffectiveBullet!
+PowerSharp.RichText.EffectiveBullet.Character.get -> string?
+PowerSharp.RichText.EffectiveBullet.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.RichText.EffectiveBullet.ColorFollowsText.get -> bool
+PowerSharp.RichText.EffectiveBullet.Equals(PowerSharp.RichText.EffectiveBullet? other) -> bool
+PowerSharp.RichText.EffectiveBullet.Font.get -> PowerSharp.RichText.ResolvedTextFont?
+PowerSharp.RichText.EffectiveBullet.FontFollowsText.get -> bool
+PowerSharp.RichText.EffectiveBullet.IsVisible.get -> bool
+PowerSharp.RichText.EffectiveBullet.Kind.get -> PowerSharp.RichText.BulletKind
+PowerSharp.RichText.EffectiveBullet.Label.get -> string?
+PowerSharp.RichText.EffectiveBullet.Number.get -> int?
+PowerSharp.RichText.EffectiveBullet.Picture.get -> PowerSharp.Pictures.ImageReference?
+PowerSharp.RichText.EffectiveBullet.Scheme.get -> PowerSharp.RichText.AutoNumberScheme?
+PowerSharp.RichText.EffectiveBullet.Size.get -> PowerSharp.RichText.BulletSize!
+PowerSharp.RichText.EffectiveBullet.StartAt.get -> int
+PowerSharp.RichText.EffectiveParagraphProperties
+PowerSharp.RichText.EffectiveParagraphProperties.<Clone>$() -> PowerSharp.RichText.EffectiveParagraphProperties!
+PowerSharp.RichText.EffectiveParagraphProperties.Alignment.get -> PowerSharp.RichText.TextAlignment
+PowerSharp.RichText.EffectiveParagraphProperties.Bullet.get -> PowerSharp.RichText.EffectiveBullet!
+PowerSharp.RichText.EffectiveParagraphProperties.DefaultRun.get -> PowerSharp.RichText.EffectiveRunProperties!
+PowerSharp.RichText.EffectiveParagraphProperties.DefaultTabSize.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveParagraphProperties.EastAsianLineBreak.get -> bool
+PowerSharp.RichText.EffectiveParagraphProperties.Equals(PowerSharp.RichText.EffectiveParagraphProperties? other) -> bool
+PowerSharp.RichText.EffectiveParagraphProperties.Explain(PowerSharp.RichText.ParagraphProperty property) -> PowerSharp.EffectiveExplanation!
+PowerSharp.RichText.EffectiveParagraphProperties.FontAlignment.get -> PowerSharp.RichText.FontAlignment
+PowerSharp.RichText.EffectiveParagraphProperties.HangingPunctuation.get -> bool
+PowerSharp.RichText.EffectiveParagraphProperties.Indent.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveParagraphProperties.LatinLineBreak.get -> bool
+PowerSharp.RichText.EffectiveParagraphProperties.Level.get -> int
+PowerSharp.RichText.EffectiveParagraphProperties.LineSpacing.get -> PowerSharp.RichText.TextSpacing
+PowerSharp.RichText.EffectiveParagraphProperties.MarginLeft.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveParagraphProperties.MarginRight.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveParagraphProperties.RightToLeft.get -> bool
+PowerSharp.RichText.EffectiveParagraphProperties.SpaceAfter.get -> PowerSharp.RichText.TextSpacing
+PowerSharp.RichText.EffectiveParagraphProperties.SpaceBefore.get -> PowerSharp.RichText.TextSpacing
+PowerSharp.RichText.EffectiveParagraphProperties.TabStops.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TabStop>!
+PowerSharp.RichText.EffectiveRunProperties
+PowerSharp.RichText.EffectiveRunProperties.<Clone>$() -> PowerSharp.RichText.EffectiveRunProperties!
+PowerSharp.RichText.EffectiveRunProperties.AlternateLanguage.get -> string?
+PowerSharp.RichText.EffectiveRunProperties.Baseline.get -> PowerSharp.Primitives.Ratio
+PowerSharp.RichText.EffectiveRunProperties.Bold.get -> bool
+PowerSharp.RichText.EffectiveRunProperties.Caps.get -> PowerSharp.RichText.TextCaps
+PowerSharp.RichText.EffectiveRunProperties.ClickHyperlink.get -> PowerSharp.Hyperlink?
+PowerSharp.RichText.EffectiveRunProperties.ComplexScript.get -> PowerSharp.RichText.ResolvedTextFont!
+PowerSharp.RichText.EffectiveRunProperties.EastAsian.get -> PowerSharp.RichText.ResolvedTextFont!
+PowerSharp.RichText.EffectiveRunProperties.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.RichText.EffectiveRunProperties.Equals(PowerSharp.RichText.EffectiveRunProperties? other) -> bool
+PowerSharp.RichText.EffectiveRunProperties.Explain(PowerSharp.RichText.RunProperty property) -> PowerSharp.EffectiveExplanation!
+PowerSharp.RichText.EffectiveRunProperties.Fill.get -> PowerSharp.Formatting.Fill!
+PowerSharp.RichText.EffectiveRunProperties.Highlight.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.RichText.EffectiveRunProperties.HoverHyperlink.get -> PowerSharp.Hyperlink?
+PowerSharp.RichText.EffectiveRunProperties.Italic.get -> bool
+PowerSharp.RichText.EffectiveRunProperties.KerningMinSize.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveRunProperties.Kumimoji.get -> bool
+PowerSharp.RichText.EffectiveRunProperties.Language.get -> string!
+PowerSharp.RichText.EffectiveRunProperties.Latin.get -> PowerSharp.RichText.ResolvedTextFont!
+PowerSharp.RichText.EffectiveRunProperties.NoProof.get -> bool
+PowerSharp.RichText.EffectiveRunProperties.NormalizeHeight.get -> bool
+PowerSharp.RichText.EffectiveRunProperties.Outline.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.RichText.EffectiveRunProperties.RightToLeft.get -> bool
+PowerSharp.RichText.EffectiveRunProperties.Size.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveRunProperties.Spacing.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveRunProperties.Strike.get -> PowerSharp.RichText.TextStrike
+PowerSharp.RichText.EffectiveRunProperties.Symbol.get -> PowerSharp.RichText.ResolvedTextFont?
+PowerSharp.RichText.EffectiveRunProperties.Underline.get -> PowerSharp.RichText.TextUnderline
+PowerSharp.RichText.EffectiveRunProperties.UnderlineFill.get -> PowerSharp.RichText.UnderlineFill!
+PowerSharp.RichText.EffectiveRunProperties.UnderlineLine.get -> PowerSharp.RichText.UnderlineLine!
+PowerSharp.RichText.EffectiveTextBodyProperties
+PowerSharp.RichText.EffectiveTextBodyProperties.<Clone>$() -> PowerSharp.RichText.EffectiveTextBodyProperties!
+PowerSharp.RichText.EffectiveTextBodyProperties.Anchor.get -> PowerSharp.RichText.TextAnchor
+PowerSharp.RichText.EffectiveTextBodyProperties.AnchorCenter.get -> bool
+PowerSharp.RichText.EffectiveTextBodyProperties.Autofit.get -> PowerSharp.RichText.Autofit!
+PowerSharp.RichText.EffectiveTextBodyProperties.ColumnCount.get -> int
+PowerSharp.RichText.EffectiveTextBodyProperties.ColumnSpacing.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveTextBodyProperties.CompatibleLineSpacing.get -> bool
+PowerSharp.RichText.EffectiveTextBodyProperties.Equals(PowerSharp.RichText.EffectiveTextBodyProperties? other) -> bool
+PowerSharp.RichText.EffectiveTextBodyProperties.Explain(PowerSharp.RichText.TextBodyProperty property) -> PowerSharp.EffectiveExplanation!
+PowerSharp.RichText.EffectiveTextBodyProperties.ForceAntialias.get -> bool
+PowerSharp.RichText.EffectiveTextBodyProperties.FromWordArt.get -> bool
+PowerSharp.RichText.EffectiveTextBodyProperties.HorizontalOverflow.get -> PowerSharp.RichText.TextHorizontalOverflow
+PowerSharp.RichText.EffectiveTextBodyProperties.InsetBottom.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveTextBodyProperties.InsetLeft.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveTextBodyProperties.InsetRight.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveTextBodyProperties.InsetTop.get -> PowerSharp.Primitives.Length
+PowerSharp.RichText.EffectiveTextBodyProperties.RightToLeftColumns.get -> bool
+PowerSharp.RichText.EffectiveTextBodyProperties.Rotation.get -> PowerSharp.Primitives.Angle
+PowerSharp.RichText.EffectiveTextBodyProperties.SpaceFirstLastParagraph.get -> bool
+PowerSharp.RichText.EffectiveTextBodyProperties.Upright.get -> bool
+PowerSharp.RichText.EffectiveTextBodyProperties.VerticalOverflow.get -> PowerSharp.RichText.TextVerticalOverflow
+PowerSharp.RichText.EffectiveTextBodyProperties.VerticalType.get -> PowerSharp.RichText.VerticalTextKind
+PowerSharp.RichText.EffectiveTextBodyProperties.Warp.get -> PowerSharp.RichText.TextWarp?
+PowerSharp.RichText.EffectiveTextBodyProperties.Wrap.get -> PowerSharp.RichText.TextWrapping
+PowerSharp.RichText.LineBreak.GetEffective() -> PowerSharp.RichText.EffectiveRunProperties!
+PowerSharp.RichText.ListStyle.Materialize(int level, PowerSharp.Shapes.Shape! context) -> PowerSharp.RichText.EffectiveParagraphProperties!
+PowerSharp.RichText.ListStyle.Materialize(int level, PowerSharp.SlideBase! context) -> PowerSharp.RichText.EffectiveParagraphProperties!
+PowerSharp.RichText.Paragraph.GetEffective() -> PowerSharp.RichText.EffectiveParagraphProperties!
+PowerSharp.RichText.Paragraph.GetEffectiveBullet() -> PowerSharp.RichText.EffectiveBullet!
+PowerSharp.RichText.Paragraph.GetEffectiveEndProperties() -> PowerSharp.RichText.EffectiveRunProperties!
+PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.Alignment = 3 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.Bullet = 14 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.BulletColor = 15 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.BulletFont = 17 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.BulletSize = 16 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.DefaultTabSize = 4 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.EastAsianLineBreak = 6 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.FontAlignment = 9 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.HangingPunctuation = 8 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.Indent = 2 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.LatinLineBreak = 7 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.LineSpacing = 10 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.MarginLeft = 0 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.MarginRight = 1 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.RightToLeft = 5 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.SpaceAfter = 12 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.SpaceBefore = 11 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ParagraphProperty.TabStops = 13 -> PowerSharp.RichText.ParagraphProperty
+PowerSharp.RichText.ResolvedTextFont
+PowerSharp.RichText.ResolvedTextFont.<Clone>$() -> PowerSharp.RichText.ResolvedTextFont!
+PowerSharp.RichText.ResolvedTextFont.Declared.get -> PowerSharp.RichText.TextFont!
+PowerSharp.RichText.ResolvedTextFont.Declared.init -> void
+PowerSharp.RichText.ResolvedTextFont.Deconstruct(out string! Typeface, out PowerSharp.RichText.TextFont! Declared, out PowerSharp.RichText.ThemeFontRef? ThemeReference, out PowerSharp.SourceLevel Source) -> void
+PowerSharp.RichText.ResolvedTextFont.Equals(PowerSharp.RichText.ResolvedTextFont? other) -> bool
+PowerSharp.RichText.ResolvedTextFont.ResolvedTextFont(string! Typeface, PowerSharp.RichText.TextFont! Declared, PowerSharp.RichText.ThemeFontRef? ThemeReference, PowerSharp.SourceLevel Source) -> void
+PowerSharp.RichText.ResolvedTextFont.Source.get -> PowerSharp.SourceLevel
+PowerSharp.RichText.ResolvedTextFont.Source.init -> void
+PowerSharp.RichText.ResolvedTextFont.ThemeReference.get -> PowerSharp.RichText.ThemeFontRef?
+PowerSharp.RichText.ResolvedTextFont.ThemeReference.init -> void
+PowerSharp.RichText.ResolvedTextFont.Typeface.get -> string!
+PowerSharp.RichText.ResolvedTextFont.Typeface.init -> void
+PowerSharp.RichText.Run.GetEffective() -> PowerSharp.RichText.EffectiveRunProperties!
+PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.AlternateLanguage = 10 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Baseline = 8 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Bold = 1 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Caps = 5 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.ClickHyperlink = 21 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.ComplexScript = 13 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.EastAsian = 12 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Effects = 17 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Fill = 15 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Highlight = 18 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.HoverHyperlink = 22 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Italic = 2 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.KerningMinSize = 7 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Kumimoji = 24 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Language = 9 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Latin = 11 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.NoProof = 26 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.NormalizeHeight = 25 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Outline = 16 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.RightToLeft = 23 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Size = 0 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Spacing = 6 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Strike = 4 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Symbol = 14 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.Underline = 3 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.UnderlineFill = 20 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.RunProperty.UnderlineLine = 19 -> PowerSharp.RichText.RunProperty
+PowerSharp.RichText.TextBody.GetEffective() -> PowerSharp.RichText.EffectiveTextBodyProperties!
+PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.Anchor = 14 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.AnchorCenter = 15 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.Autofit = 20 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.ColumnCount = 10 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.ColumnSpacing = 11 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.CompatibleLineSpacing = 18 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.ForceAntialias = 16 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.FromWordArt = 13 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.HorizontalOverflow = 3 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.InsetBottom = 9 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.InsetLeft = 6 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.InsetRight = 8 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.InsetTop = 7 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.RightToLeftColumns = 12 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.Rotation = 0 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.SpaceFirstLastParagraph = 1 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.Upright = 17 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.VerticalOverflow = 2 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.VerticalType = 4 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.Warp = 19 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextBodyProperty.Wrap = 5 -> PowerSharp.RichText.TextBodyProperty
+PowerSharp.RichText.TextExplanationJson
+PowerSharp.RichText.TextField.GetEffective() -> PowerSharp.RichText.EffectiveRunProperties!
+PowerSharp.RichText.TextOptions
+PowerSharp.RichText.TextOptions.DefaultLanguage.get -> string!
+PowerSharp.RichText.TextOptions.DefaultLanguage.init -> void
+PowerSharp.RichText.TextOptions.Equals(PowerSharp.RichText.TextOptions? other) -> bool
+PowerSharp.RichText.TextOptions.TextOptions() -> void
+override PowerSharp.RichText.EffectiveBullet.Equals(object? obj) -> bool
+override PowerSharp.RichText.EffectiveBullet.GetHashCode() -> int
+override PowerSharp.RichText.EffectiveBullet.ToString() -> string!
+override PowerSharp.RichText.EffectiveParagraphProperties.Equals(object? obj) -> bool
+override PowerSharp.RichText.EffectiveParagraphProperties.GetHashCode() -> int
+override PowerSharp.RichText.EffectiveParagraphProperties.ToString() -> string!
+override PowerSharp.RichText.EffectiveRunProperties.Equals(object? obj) -> bool
+override PowerSharp.RichText.EffectiveRunProperties.GetHashCode() -> int
+override PowerSharp.RichText.EffectiveRunProperties.ToString() -> string!
+override PowerSharp.RichText.EffectiveTextBodyProperties.Equals(object? obj) -> bool
+override PowerSharp.RichText.EffectiveTextBodyProperties.GetHashCode() -> int
+override PowerSharp.RichText.EffectiveTextBodyProperties.ToString() -> string!
+override PowerSharp.RichText.ResolvedTextFont.Equals(object? obj) -> bool
+override PowerSharp.RichText.ResolvedTextFont.GetHashCode() -> int
+override PowerSharp.RichText.ResolvedTextFont.ToString() -> string!
+override PowerSharp.RichText.TextOptions.<Clone>$() -> PowerSharp.RichText.TextOptions!
+override PowerSharp.RichText.TextOptions.Equals(object? obj) -> bool
+override PowerSharp.RichText.TextOptions.GetHashCode() -> int
+override PowerSharp.RichText.TextOptions.ToString() -> string!
+override PowerSharp.RichText.TextOptions.Validate() -> void
+override sealed PowerSharp.RichText.TextOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.RichText.EffectiveBullet.operator !=(PowerSharp.RichText.EffectiveBullet? left, PowerSharp.RichText.EffectiveBullet? right) -> bool
+static PowerSharp.RichText.EffectiveBullet.operator ==(PowerSharp.RichText.EffectiveBullet? left, PowerSharp.RichText.EffectiveBullet? right) -> bool
+static PowerSharp.RichText.EffectiveParagraphProperties.operator !=(PowerSharp.RichText.EffectiveParagraphProperties? left, PowerSharp.RichText.EffectiveParagraphProperties? right) -> bool
+static PowerSharp.RichText.EffectiveParagraphProperties.operator ==(PowerSharp.RichText.EffectiveParagraphProperties? left, PowerSharp.RichText.EffectiveParagraphProperties? right) -> bool
+static PowerSharp.RichText.EffectiveRunProperties.operator !=(PowerSharp.RichText.EffectiveRunProperties? left, PowerSharp.RichText.EffectiveRunProperties? right) -> bool
+static PowerSharp.RichText.EffectiveRunProperties.operator ==(PowerSharp.RichText.EffectiveRunProperties? left, PowerSharp.RichText.EffectiveRunProperties? right) -> bool
+static PowerSharp.RichText.EffectiveTextBodyProperties.operator !=(PowerSharp.RichText.EffectiveTextBodyProperties? left, PowerSharp.RichText.EffectiveTextBodyProperties? right) -> bool
+static PowerSharp.RichText.EffectiveTextBodyProperties.operator ==(PowerSharp.RichText.EffectiveTextBodyProperties? left, PowerSharp.RichText.EffectiveTextBodyProperties? right) -> bool
+static PowerSharp.RichText.ResolvedTextFont.operator !=(PowerSharp.RichText.ResolvedTextFont? left, PowerSharp.RichText.ResolvedTextFont? right) -> bool
+static PowerSharp.RichText.ResolvedTextFont.operator ==(PowerSharp.RichText.ResolvedTextFont? left, PowerSharp.RichText.ResolvedTextFont? right) -> bool
+static PowerSharp.RichText.TextExplanationJson.Serialize(PowerSharp.EffectiveExplanation! explanation) -> string!
+static PowerSharp.RichText.TextOptions.Default.get -> PowerSharp.RichText.TextOptions!
+static PowerSharp.RichText.TextOptions.operator !=(PowerSharp.RichText.TextOptions? left, PowerSharp.RichText.TextOptions? right) -> bool
+static PowerSharp.RichText.TextOptions.operator ==(PowerSharp.RichText.TextOptions? left, PowerSharp.RichText.TextOptions? right) -> bool

@@ -812,12 +812,13 @@ public sealed class TextCloneTests
 
     // The node types whose declared fields a clone has to cover: the model nodes of PowerSharp.RichText and the math item, which is an
     // inline item declared in PowerSharp.Equations. MasterTextStyles is not part of a text body; the cloner of masters copies it.
+    // TextQuery is what a lookup of effective values is made for: it lives during the lookup, is never attached to a body and never cloned.
     private static IEnumerable<Type> NodeTypes()
     {
         return typeof(TextBody).Assembly.GetTypes()
             .Where(static type => typeof(ModelNode).IsAssignableFrom(type) && !type.IsAbstract && !type.IsNested
                 && (type.Namespace == "PowerSharp.RichText" || type == typeof(MathItem))
-                && type != typeof(MasterTextStyles))
+                && type != typeof(MasterTextStyles) && type != typeof(PowerSharp.RichText.TextQuery))
             .OrderBy(static type => type.Name, StringComparer.Ordinal);
     }
 

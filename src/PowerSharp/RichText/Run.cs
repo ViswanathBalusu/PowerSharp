@@ -21,7 +21,7 @@ namespace PowerSharp.RichText;
 /// declares nothing until a value is set.
 /// </para>
 /// </remarks>
-public sealed class Run : InlineItem
+public sealed partial class Run : InlineItem
 {
     private string _text;
 

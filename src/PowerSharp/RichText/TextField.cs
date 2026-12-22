@@ -24,7 +24,7 @@ namespace PowerSharp.RichText;
 /// never <see langword="null"/>.
 /// </para>
 /// </remarks>
-public sealed class TextField : InlineItem
+public sealed partial class TextField : InlineItem
 {
     private Guid? _id;
     private FieldType _type;

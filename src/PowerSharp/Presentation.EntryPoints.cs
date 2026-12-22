@@ -1,14 +1,18 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Formats;
+using PowerSharp.Formats.Pptx;
 using PowerSharp.OutOfScope;
+using PowerSharp.Packaging.Detection;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.RichText;
 
 namespace PowerSharp;
 
@@ -16,8 +20,8 @@ namespace PowerSharp;
 // Inspect, Save, SaveAsync and disposal (T01.09.02).
 //
 // Load and Save choose a format, look up its reader or writer in the built-in FormatTable and call it; formats are
-// never discovered by reflection. The format of a load is LoadOptions.Format when given, otherwise the extension of the
-// path. Until content detection (spec 06 FR-PKG-401) is in place, loading a stream needs LoadOptions.Format. The format
+// never discovered by reflection. The format of a load is detected from the content (spec 06 FR-PKG-401);
+// LoadOptions.Format, or the extension of the path, is a hint that a wrong content overrides with PS0719. The format
 // of a save is the extension of the path or the format the caller passes. A format without a reader or writer raises
 // UnsupportedFormatException; a format whose reader or writer has not landed yet raises FeatureNotSupportedException.
 //
@@ -68,6 +72,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         var presentation = new Presentation(DeterministicIds.ForCreate(effective));
         presentation.ApplyCommentCreateOptions(effective);
         presentation.InitializeProperties(effective);
+        presentation.TextOptions = effective.Text;
         if (effective.EnableHistory)
         {
             presentation.EnableHistory(effective.History);
@@ -98,8 +103,8 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or <paramref name="options"/> is invalid.</exception>
     /// <exception cref="UnsupportedFormatException">
-    /// <see cref="LoadOptions.Format"/> is not given and the extension of <paramref name="path"/> names no native format,
-    /// or no reader is registered for the format.
+    /// The content is no presentation format and neither <see cref="LoadOptions.Format"/> nor the extension of <paramref name="path"/>
+    /// names one, or no reader is registered for the format.
     /// </exception>
     /// <exception cref="FeatureNotSupportedException">The reader of the format is not implemented yet.</exception>
     /// <exception cref="IOException">The file cannot be opened or read.</exception>
@@ -115,17 +120,16 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// hold are read from it when they are needed; a stream that cannot seek is copied first (PS0551).
     /// </param>
     /// <param name="options">
-    /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is required until content
-    /// detection (spec 06 FR-PKG-401) is in place.
+    /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is a hint; without it the format is
+    /// detected from the content.
     /// </param>
     /// <returns>The loaded presentation.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read, or <paramref name="options"/> is invalid.</exception>
-    /// <exception cref="UnsupportedFormatException">No reader is registered for the format.</exception>
-    /// <exception cref="FeatureNotSupportedException">
-    /// <see cref="LoadOptions.Format"/> is not given (content detection is not implemented yet), or the reader of the
-    /// format is not implemented yet.
+    /// <exception cref="UnsupportedFormatException">
+    /// The content is no presentation format and no <see cref="LoadOptions.Format"/> is given, or no reader is registered for the format.
     /// </exception>
+    /// <exception cref="FeatureNotSupportedException">The reader of the format is not implemented yet.</exception>
     public static Presentation Load(Stream stream, LoadOptions? options = null)
     {
         return Load(stream, options, FormatTable.BuiltIn);
@@ -134,16 +138,15 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// <summary>Loads the presentation stored in <paramref name="data"/>.</summary>
     /// <param name="data">The bytes of the document. They are read, not copied, when they are backed by an array, and must not change until the presentation is disposed unless <see cref="LoadOptions.SourceAccess"/> asks for a copy.</param>
     /// <param name="options">
-    /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is required until content
-    /// detection (spec 06 FR-PKG-401) is in place.
+    /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is a hint; without it the format is
+    /// detected from the content.
     /// </param>
     /// <returns>The loaded presentation.</returns>
     /// <exception cref="ArgumentException"><paramref name="options"/> is invalid.</exception>
-    /// <exception cref="UnsupportedFormatException">No reader is registered for the format.</exception>
-    /// <exception cref="FeatureNotSupportedException">
-    /// <see cref="LoadOptions.Format"/> is not given (content detection is not implemented yet), or the reader of the
-    /// format is not implemented yet.
+    /// <exception cref="UnsupportedFormatException">
+    /// The content is no presentation format and no <see cref="LoadOptions.Format"/> is given, or no reader is registered for the format.
     /// </exception>
+    /// <exception cref="FeatureNotSupportedException">The reader of the format is not implemented yet.</exception>
     public static Presentation Load(ReadOnlyMemory<byte> data, LoadOptions? options = null)
     {
         return Load(data, options, FormatTable.BuiltIn);
@@ -156,18 +159,17 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     /// hold are read from it when they are needed; a stream that cannot seek is copied first (PS0551).
     /// </param>
     /// <param name="options">
-    /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is required until content
-    /// detection (spec 06 FR-PKG-401) is in place.
+    /// The options, or <see langword="null"/> for the defaults. <see cref="LoadOptions.Format"/> is a hint; without it the format is
+    /// detected from the content.
     /// </param>
     /// <param name="cancellationToken">A token that cancels the load.</param>
     /// <returns>A task that completes with the loaded presentation.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read, or <paramref name="options"/> is invalid.</exception>
-    /// <exception cref="UnsupportedFormatException">No reader is registered for the format.</exception>
-    /// <exception cref="FeatureNotSupportedException">
-    /// <see cref="LoadOptions.Format"/> is not given (content detection is not implemented yet), or the reader of the
-    /// format is not implemented yet.
+    /// <exception cref="UnsupportedFormatException">
+    /// The content is no presentation format and no <see cref="LoadOptions.Format"/> is given, or no reader is registered for the format.
     /// </exception>
+    /// <exception cref="FeatureNotSupportedException">The reader of the format is not implemented yet.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
     public static ValueTask<Presentation> LoadAsync(Stream stream, LoadOptions? options = null, CancellationToken cancellationToken = default)
     {
@@ -345,13 +347,15 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         ArgumentException.ThrowIfNullOrEmpty(path);
         ArgumentNullException.ThrowIfNull(formats);
         LoadOptions effective = Resolve(options);
-        DocumentFormat format = effective.Format ?? FormatFromPath(path, "load");
-        IPresentationReader reader = formats.GetReader(format);
         var stream = SourceFileStream.Open(path);
         Presentation presentation;
         try
         {
-            presentation = reader.Read(stream, format, effective);
+            DocumentFormat extension = FormatTable.FromExtension(path);
+            DocumentFormat? hint = effective.Format ?? (extension == DocumentFormat.Unknown ? null : extension);
+            DetectionResult detection = FormatDetector.Detect(stream);
+            DocumentFormat format = ResolveFormat(hint, detection, effective) ?? FormatFromPath(path, "load");
+            presentation = formats.GetReader(format).Read(stream, format, effective);
         }
         catch
         {
@@ -373,8 +377,14 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         RequireReadable(stream);
         ArgumentNullException.ThrowIfNull(formats);
         LoadOptions effective = Resolve(options);
-        DocumentFormat format = effective.Format ?? throw DetectionNotImplemented("load");
-        return WithHistory(formats.GetReader(format).Read(stream, format, effective), effective);
+        DetectionResult detection = FormatDetector.Detect(stream);
+        Stream source = detection.Replay ?? stream;
+        DocumentFormat format = ResolveFormat(effective.Format, detection, effective) ?? ThrowUnrecognized(detection, effective);
+        Presentation presentation = formats.GetReader(format).Read(source, format, effective);
+
+        // The replay of a stream that cannot seek returns its buffer; the caller's stream stays open. Its content was copied by the reader.
+        detection.Replay?.Dispose();
+        return WithHistory(presentation, effective);
     }
 
     /// <summary>Loads <paramref name="data"/> with the readers of <paramref name="formats"/>.</summary>
@@ -402,20 +412,46 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         RequireReadable(stream);
         ArgumentNullException.ThrowIfNull(formats);
         LoadOptions effective = Resolve(options);
-        DocumentFormat format = effective.Format ?? throw DetectionNotImplemented("load");
-        IPresentationReader reader = formats.GetReader(format);
         if (cancellationToken.IsCancellationRequested)
         {
             return ValueTask.FromCanceled<Presentation>(cancellationToken);
         }
 
-        ValueTask<Presentation> read = reader.ReadAsync(stream, format, effective, cancellationToken);
-        return effective.EnableHistory || effective.EnableOperationLog ? ReadWithHistoryAsync(read, effective) : read;
+        if (!stream.CanSeek)
+        {
+            return LoadUnseekableAsync(stream, effective, formats, cancellationToken);
+        }
+
+        DetectionResult detection = FormatDetector.Detect(stream);
+        DocumentFormat format = ResolveFormat(effective.Format, detection, effective) ?? ThrowUnrecognized(detection, effective);
+        ValueTask<Presentation> read = formats.GetReader(format).ReadAsync(stream, format, effective, cancellationToken);
+        return NeedsNothingAfterRead(effective) ? read : ReadWithHistoryAsync(read, effective);
+    }
+
+    private static bool NeedsNothingAfterRead(LoadOptions options)
+    {
+        return !options.EnableHistory && !options.EnableOperationLog && options.DefaultTextLanguage is null && ReferenceEquals(options.Text, TextOptions.Default);
+    }
+
+    // A stream that cannot seek may refuse synchronous reads, so the prefix that detection looks at is read asynchronously and replayed.
+    private static async ValueTask<Presentation> LoadUnseekableAsync(Stream stream, LoadOptions options, FormatTable formats, CancellationToken cancellationToken)
+    {
+        byte[] head = new byte[FormatDetector.MaxPrefixBytes];
+        int length = await stream.ReadAtLeastAsync(head, head.Length, throwOnEndOfStream: false, cancellationToken).ConfigureAwait(false);
+        DetectionResult detection = FormatDetector.Detect(head.AsSpan(0, length));
+        DocumentFormat format = ResolveFormat(options.Format, detection, options) ?? ThrowUnrecognized(detection, options);
+        var replay = new PrefixedStream(head.AsMemory(0, length), stream);
+        await using (replay.ConfigureAwait(false))
+        {
+            Presentation presentation = await formats.GetReader(format).ReadAsync(replay, format, options, cancellationToken).ConfigureAwait(false);
+            return WithHistory(presentation, options);
+        }
     }
 
     // History and the operation log start when the load is complete, so that the work of the reader is not part of them (spec 38 section 6.5, spec 40 FR-ENH-260).
     private static Presentation WithHistory(Presentation presentation, LoadOptions options)
     {
+        presentation.TextOptions = options.DefaultTextLanguage is { } language ? options.Text with { DefaultLanguage = language } : options.Text;
         if (options.EnableHistory)
         {
             presentation.EnableHistory(options.History);
@@ -447,6 +483,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         SaveOptions effective = Resolve(options);
         DocumentFormat format = FormatFromPath(path, "save");
         IPresentationWriter writer = formats.GetWriter(format);
+        ReportPreservedContentDroppedBy(format, effective);
 
         string target = Path.GetFullPath(path);
         string temporary = TemporaryPathFor(target);
@@ -479,7 +516,9 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         RequireWritable(stream);
         ArgumentNullException.ThrowIfNull(formats);
         SaveOptions effective = Resolve(options);
-        formats.GetWriter(format).Write(this, stream, format, effective);
+        IPresentationWriter writer = formats.GetWriter(format);
+        ReportPreservedContentDroppedBy(format, effective);
+        writer.Write(this, stream, format, effective);
     }
 
     /// <summary>Saves the presentation to <paramref name="stream"/> asynchronously with the writers of <paramref name="formats"/>.</summary>
@@ -501,6 +540,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
             return ValueTask.FromCanceled(cancellationToken);
         }
 
+        ReportPreservedContentDroppedBy(format, effective);
         return writer.WriteAsync(this, stream, format, effective, cancellationToken);
     }
 
@@ -621,15 +661,37 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         return format;
     }
 
-    private static FeatureNotSupportedException DetectionNotImplemented(string operation)
+    // The format a load reads the content as, or null when neither the content nor the hint names one. The content wins over the hint with
+    // PS0719, except within one reader's family, where the reader checks the variant itself (spec 21, PS2118).
+    private static DocumentFormat? ResolveFormat(DocumentFormat? hint, DetectionResult detection, LoadOptions options)
     {
-        string remedy = operation == "load"
-            ? "Set LoadOptions.Format, or load a path whose extension names the format."
-            : "Pass a path whose extension names the format.";
-        return new FeatureNotSupportedException(
-            operation == "save" ? FormatErrorCodes.Write : FormatErrorCodes.Read,
-            FormattableString.Invariant(
-            $"Cannot {operation} a stream without a format: detecting the format from the content (spec 06 FR-PKG-401) is not implemented yet. {remedy}"));
+        DocumentFormat? detected = FormatHint.FromDetected(detection.Format);
+        if (detected is not { } actual || actual == DocumentFormat.Unknown)
+        {
+            // An encrypted container does not say what it holds: the container names the family.
+            return hint ?? detection.Format switch
+            {
+                DetectedFormat.EncryptedOoxml => DocumentFormat.Pptx,
+                DetectedFormat.EncryptedPpt => DocumentFormat.Ppt,
+                _ => null,
+            };
+        }
+
+        return hint is { } expected && (PptxVariants.IsPptxFamily(expected) && PptxVariants.IsPptxFamily(actual))
+            ? expected
+            : FormatHint.Resolve(hint, actual, options.Diagnostics.CreateReporter());
+    }
+
+    [DoesNotReturn]
+    private static DocumentFormat ThrowUnrecognized(DetectionResult detection, LoadOptions options)
+    {
+        string content = detection.Format == DetectedFormat.Unknown ? "detection recognized no format" : "it is " + detection.Format.ToString();
+        string message = "Cannot load the content: it is not a presentation format that PowerSharp reads (" + content + "). Set LoadOptions.Format when the format is known.";
+        var exception = new UnsupportedFormatException(FormatErrorCodes.Read, message);
+        options.Diagnostics.CreateReporter().ReportAndThrow(
+            new Diagnostic { Code = FormatErrorCodes.Read, Severity = DiagnosticSeverity.Error, Category = DiagnosticCategory.Compatibility, Message = message },
+            exception);
+        throw exception;
     }
 
     private static void RequireReadable(Stream stream)
