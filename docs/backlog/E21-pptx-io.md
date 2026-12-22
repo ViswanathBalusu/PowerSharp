@@ -498,7 +498,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.06.04 — Strict and first-edition read fixtures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T21.06.02, S21.04, T21.22.01
 - Spec: FR-PPTX-180
@@ -1378,7 +1378,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.22.05 — Slide selection and part naming on save
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T21.22.02, T21.09.06
 - Spec: FR-PPTX-009, FR-PPTX-063, FR-PPTX-221
@@ -1388,7 +1388,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.22.06 — Load report and complete preserved-content inventory
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T21.22.01
 - Spec: FR-PPTX-110, FR-PPTX-242
@@ -1410,7 +1410,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.23.01 — Canonical node writer for alternate content
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T21.22.03, T10.26.02
 - Spec: FR-PPTX-106, SR-PPTX-041, SR-SHP-071, SR-SHP-072
@@ -1420,7 +1420,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.23.02 — Page guide lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T21.04.07
 - Spec: SR-DOM-013, SR-DOM-027, SR-DOM-028, TR-DOM-012
@@ -1430,7 +1430,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.23.03 — Unknown content of elements without a node
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T21.03.01
 - Spec: FR-PPTX-100, FR-PPTX-101, SR-TXT-163, SR-TXT-164
