@@ -72,7 +72,27 @@ internal sealed partial class LintJsonContext : JsonSerializerContext
         /// <inheritdoc/>
         public override LintValueMap Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
-            throw new NotSupportedException("Lint findings are written, never read.");
+            if (reader.TokenType != JsonTokenType.StartObject)
+            {
+                throw new JsonException("Lint values are a JSON object.");
+            }
+
+            var values = new List<LintValue>();
+            while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+            {
+                string name = reader.GetString()!;
+                _ = reader.Read();
+                try
+                {
+                    values.Add(reader.TokenType == JsonTokenType.Number ? new LintValue(name, reader.GetDouble()) : new LintValue(name, reader.GetString()!));
+                }
+                catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+                {
+                    throw new JsonException("A lint value has a name or a value that is not allowed.", exception);
+                }
+            }
+
+            return new LintValueMap(values);
         }
 
         /// <inheritdoc/>

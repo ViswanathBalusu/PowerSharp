@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json",
+  "title": "DeckOperation",
+  "description": "One operation of a batch: an object whose op member names the operation and selects its schema.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/operation-alignShapes"
+    },
+    {
+      "$ref": "#/$defs/operation-distributeShapes"
+    },
+    {
+      "$ref": "#/$defs/operation-setFlip"
+    },
+    {
+      "$ref": "#/$defs/operation-setRotation"
+    },
+    {
+      "$ref": "#/$defs/operation-setZOrder"
+    }
+  ],
+  "$defs": {
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    },
+    "operation-alignShapes": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "alignShapes",
+          "targets": [
+            "slide:256/shape:2",
+            "slide:256/shape:3"
+          ],
+          "alignment": "left"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "alignShapes",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of shapes that have the same parent."
+        },
+        "alignment": {
+          "enum": [
+            "left",
+            "center",
+            "right",
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        "relativeTo": {
+          "enum": [
+            "selection",
+            "slide",
+            "keyShape"
+          ]
+        },
+        "keyShape": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bounds": {
+          "enum": [
+            "frame",
+            "rotatedFrame",
+            "visual",
+            null
+          ]
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets",
+        "alignment"
+      ],
+      "title": "alignShapes",
+      "description": "The Shapes operation alignShapes: idempotent."
+    },
+    "operation-distributeShapes": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "distributeShapes",
+          "targets": [
+            "slide:256/shape:2",
+            "slide:256/shape:3",
+            "slide:256/shape:4"
+          ],
+          "direction": "horizontal",
+          "relativeTo": "slide"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "distributeShapes",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of shapes that have the same parent."
+        },
+        "direction": {
+          "enum": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        "relativeTo": {
+          "enum": [
+            "selection",
+            "slide"
+          ],
+          "description": "What the shapes are distributed against."
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bounds": {
+          "enum": [
+            "frame",
+            "rotatedFrame",
+            "visual",
+            null
+          ]
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets",
+        "direction"
+      ],
+      "title": "distributeShapes",
+      "description": "The Shapes operation distributeShapes: it changes the presentation and is not idempotent."
+    },
+    "operation-setFlip": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setFlip",
+          "target": "slide:256/shape:2",
+          "horizontal": true,
+          "toggle": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setFlip",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "horizontal": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vertical": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "toggle": {
+          "type": "boolean"
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setFlip",
+      "description": "The Shapes operation setFlip: it changes the presentation and is not idempotent."
+    },
+    "operation-setRotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setRotation",
+          "target": "slide:256/shape:2",
+          "degrees": 45
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setRotation",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "degrees": {
+          "type": "number",
+          "minimum": -3600,
+          "maximum": 3600,
+          "description": "Clockwise degrees; the result is normalized to 0 up to 360."
+        },
+        "relative": {
+          "type": "boolean"
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target",
+        "degrees"
+      ],
+      "title": "setRotation",
+      "description": "The Shapes operation setRotation: it changes the presentation and is not idempotent."
+    },
+    "operation-setZOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setZOrder",
+          "targets": [
+            "slide:256/shape:2"
+          ],
+          "action": "bringToFront"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setZOrder",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of shapes that have the same parent."
+        },
+        "action": {
+          "enum": [
+            "bringToFront",
+            "sendToBack",
+            "bringForward",
+            "sendBackward",
+            "moveTo"
+          ]
+        },
+        "index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "For moveTo: the position of the backmost target; 0 is the back."
+        },
+        "step": {
+          "enum": [
+            "nextOverlapping",
+            "onePosition"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets",
+        "action"
+      ],
+      "title": "setZOrder",
+      "description": "The Shapes operation setZOrder: it changes the presentation and is not idempotent."
+    }
+  }
+}

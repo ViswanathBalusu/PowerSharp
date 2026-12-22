@@ -11890,3 +11890,113 @@ virtual PowerSharp.Tables.StyledLine.PrintMembers(System.Text.StringBuilder! bui
 virtual PowerSharp.Tables.TableFontStyle.EqualityContract.get -> System.Type!
 virtual PowerSharp.Tables.TableFontStyle.Equals(PowerSharp.Tables.TableFontStyle? other) -> bool
 virtual PowerSharp.Tables.TableFontStyle.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.AgentInterface.Operations.ApplyResult.ToJson(PowerSharp.AgentInterface.Operations.OperationRegistry! registry) -> string!
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.AlignShapesOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Alignment.get -> PowerSharp.Shapes.ShapeAlignment
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Alignment.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Bounds.get -> PowerSharp.Shapes.BoundsKind?
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.KeyShape.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.KeyShape.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.RelativeTo.get -> PowerSharp.Shapes.AlignReference
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.RelativeTo.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Bounds.get -> PowerSharp.Shapes.BoundsKind?
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Direction.get -> PowerSharp.Shapes.DistributeDirection
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Direction.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.DistributeShapesOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.RelativeTo.get -> PowerSharp.Shapes.AlignReference
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.RelativeTo.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Spacing.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Spacing.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Horizontal.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Horizontal.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.SetFlipOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Toggle.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Toggle.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Vertical.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Vertical.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.Degrees.get -> double
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.Degrees.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.Relative.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.Relative.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.SetRotationOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Action.get -> PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Action.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Index.get -> int?
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Index.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.SetZOrderOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Step.get -> PowerSharp.Shapes.ZOrderStep
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Step.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction
+PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction.BringForward = 2 -> PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction
+PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction.BringToFront = 0 -> PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction
+PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction.MoveTo = 4 -> PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction
+PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction.SendBackward = 3 -> PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction
+PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction.SendToBack = 1 -> PowerSharp.AgentInterface.Operations.Shapes.ZOrderAction
+PowerSharp.Shapes.DistributeOptions.Spacing.get -> PowerSharp.Primitives.Length?
+PowerSharp.Shapes.DistributeOptions.Spacing.init -> void
+override PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.ApplyResult.FromJson(string! json, PowerSharp.AgentInterface.Operations.OperationRegistry! registry) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+static PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation? left, PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation? left, PowerSharp.AgentInterface.Operations.Shapes.AlignShapesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation? left, PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation? left, PowerSharp.AgentInterface.Operations.Shapes.DistributeShapesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetFlipOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetRotationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetZOrderOperation? right) -> bool

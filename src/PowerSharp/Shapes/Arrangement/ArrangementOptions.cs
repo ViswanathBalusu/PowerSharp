@@ -68,4 +68,10 @@ public sealed record DistributeOptions
 
     /// <summary>Gets what is measured; <see cref="BoundsKind.RotatedFrame"/> when <see langword="null"/> (FR-SHP-232).</summary>
     public BoundsKind? Bounds { get; init; }
+
+    /// <summary>
+    /// Gets the gap between consecutive shapes, or <see langword="null"/> for equal gaps (FR-SHP-235). With the selection the first shape stays; with the slide
+    /// the shapes are centred on it. A negative gap overlaps the shapes.
+    /// </summary>
+    public Primitives.Length? Spacing { get; init; }
 }

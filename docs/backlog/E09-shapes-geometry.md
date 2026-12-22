@@ -902,7 +902,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.12.05 — Fixed-spacing distribution
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: T09.12.04
 - Spec: FR-SHP-235
@@ -912,7 +912,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.12.06 — Arrangement inside groups
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.12.02, T09.12.04
 - Spec: FR-SHP-236
@@ -1036,7 +1036,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.14.02 — setRotation and setFlip
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.06.05, T38.16.01
 - Spec: FR-SHP-415, FR-SHP-416, TR-SHP-012
@@ -1046,7 +1046,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.14.03 — setZOrder
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.10.03, T38.16.01
 - Spec: FR-SHP-417, TR-SHP-012
@@ -1076,7 +1076,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.14.06 — alignShapes and distributeShapes
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.12.06, T38.16.01
 - Spec: FR-SHP-424, FR-SHP-425, TR-SHP-012

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json",
+  "title": "distributeShapes",
+  "description": "The Shapes operation distributeShapes: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "distributeShapes",
+      "targets": [
+        "slide:256/shape:2",
+        "slide:256/shape:3",
+        "slide:256/shape:4"
+      ],
+      "direction": "horizontal",
+      "relativeTo": "slide"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "distributeShapes",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Refs of shapes that have the same parent."
+    },
+    "direction": {
+      "enum": [
+        "horizontal",
+        "vertical"
+      ]
+    },
+    "relativeTo": {
+      "enum": [
+        "selection",
+        "slide"
+      ],
+      "description": "What the shapes are distributed against."
+    },
+    "spacing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lengthValue"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bounds": {
+      "enum": [
+        "frame",
+        "rotatedFrame",
+        "visual",
+        null
+      ]
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "targets",
+    "direction"
+  ],
+  "$defs": {
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    }
+  }
+}

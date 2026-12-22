@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json",
+  "title": "alignShapes",
+  "description": "The Shapes operation alignShapes: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "alignShapes",
+      "targets": [
+        "slide:256/shape:2",
+        "slide:256/shape:3"
+      ],
+      "alignment": "left"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "alignShapes",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Refs of shapes that have the same parent."
+    },
+    "alignment": {
+      "enum": [
+        "left",
+        "center",
+        "right",
+        "top",
+        "middle",
+        "bottom"
+      ]
+    },
+    "relativeTo": {
+      "enum": [
+        "selection",
+        "slide",
+        "keyShape"
+      ]
+    },
+    "keyShape": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "bounds": {
+      "enum": [
+        "frame",
+        "rotatedFrame",
+        "visual",
+        null
+      ]
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "targets",
+    "alignment"
+  ]
+}

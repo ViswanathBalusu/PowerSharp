@@ -450,7 +450,8 @@ internal static class SchemaGenerator
             _ = usedDefinitions.Add(definition.Name);
             var reference = new JsonObject { ["$ref"] = DefsPrefix + definition.Name };
             target = reference;
-            if (node is JsonObject original && IsNullable(original))
+            // The exporter says nothing about a type with a converter of its own, so its nullability is the member's.
+            if (node is JsonObject original ? IsNullable(original) : context.PropertyInfo is { IsGetNullable: true })
             {
                 target = new JsonObject { ["anyOf"] = new JsonArray(reference, new JsonObject { ["type"] = "null" }) };
             }
@@ -522,11 +523,17 @@ internal static class SchemaSources
     /// <c>presentation-text</c> is the one hand-written schema (spec 34 section 6.7, T34.07.07); it leaves this list when a generated
     /// contract replaces it.
     /// </summary>
+    public static SchemaContract ApplyResult { get; } = new(
+        "apply-result",
+        "ApplyResult",
+        "The JSON that ApplyResult.ToJson writes: the outcome of a batch of operations with its errors, diagnostics and lint findings (spec 38 section 6.3).",
+        ApplyResultJsonContext.Default.ApplyResultContract);
+
     public static SchemaInput Default { get; } = new()
     {
-        Contracts = [DeckView],
+        Contracts = [DeckView, ApplyResult],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = SchemaConstraints.Core,
+        Constraints = ShapeSchemaConstraints.AddTo(SchemaConstraints.Core),
         HandWritten = ["presentation-text.schema.json"],
     };
 }

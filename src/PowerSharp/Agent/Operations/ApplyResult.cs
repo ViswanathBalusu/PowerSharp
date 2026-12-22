@@ -73,6 +73,29 @@ public sealed class OperationResult
         HasMoreDiagnostics = diagnostics?.HasMore ?? false;
     }
 
+    // For a result that is read from JSON.
+    internal OperationResult(
+        int index,
+        string op,
+        string? id,
+        OperationStatus status,
+        IReadOnlyList<ElementRef> created,
+        IReadOnlyList<ElementRef> changed,
+        IReadOnlyList<ElementRef> deleted,
+        IReadOnlyList<OperationDiagnostic> diagnostics,
+        bool hasMoreDiagnostics)
+    {
+        Index = index;
+        Op = op;
+        Id = id;
+        Status = status;
+        Created = created;
+        Changed = changed;
+        Deleted = deleted;
+        Diagnostics = diagnostics;
+        HasMoreDiagnostics = hasMoreDiagnostics;
+    }
+
     /// <summary>Gets the zero-based index of the operation in the batch.</summary>
     public int Index { get; }
 
@@ -127,7 +150,7 @@ public sealed class OperationResult
 /// The compact DeckView diff of <see cref="ApplyOptions.ReturnDiff"/> is not part of the result yet; the task that delivers the diff adds it.
 /// </para>
 /// </remarks>
-public sealed class ApplyResult
+public sealed partial class ApplyResult
 {
     /// <summary>Creates a result.</summary>
     /// <param name="status">The status.</param>

@@ -67,6 +67,20 @@ public sealed class OperationDiagnostic
     /// <summary>Gets what to do about it: the hint of the warning, or else the remediation of the code in the registry; <see langword="null"/> when neither exists.</summary>
     public string? Hint { get; }
 
+    // For a result that is read from JSON.
+    internal static OperationDiagnostic Restore(
+        string code,
+        DiagnosticSeverity severity,
+        string message,
+        string? reference,
+        string? jsonPointer,
+        IReadOnlyList<string> expected,
+        string? found,
+        string? hint)
+    {
+        return new OperationDiagnostic(code, severity, message, reference, jsonPointer, expected, found, hint);
+    }
+
     /// <summary>Returns the code, where it is and the message.</summary>
     /// <returns>The text, independent of the current culture.</returns>
     public override string ToString()

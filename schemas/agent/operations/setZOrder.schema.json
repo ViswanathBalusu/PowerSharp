@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json",
+  "title": "setZOrder",
+  "description": "The Shapes operation setZOrder: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setZOrder",
+      "targets": [
+        "slide:256/shape:2"
+      ],
+      "action": "bringToFront"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setZOrder",
+      "description": "The operation name."
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "description": "Refs of shapes that have the same parent."
+    },
+    "action": {
+      "enum": [
+        "bringToFront",
+        "sendToBack",
+        "bringForward",
+        "sendBackward",
+        "moveTo"
+      ]
+    },
+    "index": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "For moveTo: the position of the backmost target; 0 is the back."
+    },
+    "step": {
+      "enum": [
+        "nextOverlapping",
+        "onePosition"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "targets",
+    "action"
+  ]
+}

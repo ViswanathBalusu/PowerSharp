@@ -10,13 +10,22 @@ namespace PowerSharp.Shapes.Arrangement;
 /// <summary>Alignment by translation only (spec 09 section 6.13, FR-SHP-230..232, FR-SHP-236).</summary>
 internal static class Aligner
 {
+    /// <summary>The translations that an alignment makes; computed without changing anything.</summary>
+    internal readonly record struct Plan(ArrangementTargets? Targets, IReadOnlyList<(Shape Shape, Length X, Length Y)> Moves);
+
     public static void Align(ShapeTree tree, IReadOnlyList<Shape> shapes, ShapeAlignment alignment, AlignOptions options)
+    {
+        Plan plan = CreatePlan(tree, shapes, alignment, options);
+        plan.Targets?.Move(plan.Moves);
+    }
+
+    public static Plan CreatePlan(ShapeTree tree, IReadOnlyList<Shape> shapes, ShapeAlignment alignment, AlignOptions options)
     {
         ModelProperty.ThrowIfUndefined(alignment, nameof(alignment));
         ModelProperty.ThrowIfUndefined(options.RelativeTo, nameof(options));
         if (ArrangementTargets.Create(tree, shapes, options.Bounds) is not { } targets)
         {
-            return;
+            return new Plan(null, []);
         }
 
         Shape? key = options.RelativeTo == AlignReference.KeyShape ? FindKey(shapes, options.KeyShape) : null;
@@ -46,7 +55,7 @@ internal static class Aligner
             moves.Add((shapes[i], horizontal ? delta : Length.Zero, horizontal ? Length.Zero : delta));
         }
 
-        targets.Move(moves);
+        return new Plan(targets, moves);
     }
 
     private static Shape FindKey(IReadOnlyList<Shape> shapes, Shape? key)

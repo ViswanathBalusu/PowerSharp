@@ -20,13 +20,9 @@ namespace PowerSharp.AgentInterface.Operations;
 /// Modules of other assemblies (importers, area packages, spec 31 FR-IMP-470) are not listed here; a host adds them with
 /// <see cref="OperationRegistryBuilder.Add(IOperationModule)"/>.
 /// </para>
-/// <para>
-/// The list is empty until the first operation task registers its module, and a core registry without operations is valid: every
-/// <c>op</c> is then unknown (<c>PSA3807</c>).
-/// </para>
 /// </remarks>
 internal static class CoreOperationModules
 {
     /// <summary>Gets the modules, in a fixed order; each name is unique and each operation name is unique across the modules.</summary>
-    internal static IOperationModule[] All { get; } = [];
+    internal static IOperationModule[] All { get; } = [Shapes.ShapeOperationModule.Instance];
 }

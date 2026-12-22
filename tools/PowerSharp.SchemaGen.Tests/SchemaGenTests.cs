@@ -33,12 +33,14 @@ public sealed class SchemaGenTests
     {
         IReadOnlyList<SchemaDocument> documents = SchemaGenerator.Generate(SchemaSources.Default);
 
-        Assert.HasCount(1, documents);
-        Assert.AreEqual("deck-view.schema.json", documents[0].Path);
-        Assert.AreEqual("https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json", documents[0].Id);
-        JsonElement root = Parse(documents[0].Text);
+        // The two contracts, the five shape operations and the combined operation document.
+        Assert.HasCount(8, documents);
+        SchemaDocument view = Find(documents, "deck-view");
+        Assert.AreEqual("deck-view.schema.json", view.Path);
+        Assert.AreEqual("https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json", view.Id);
+        JsonElement root = Parse(view.Text);
         Assert.AreEqual("https://json-schema.org/draft/2020-12/schema", root.GetProperty("$schema").GetString());
-        Assert.AreEqual(documents[0].Id, root.GetProperty("$id").GetString());
+        Assert.AreEqual(view.Id, root.GetProperty("$id").GetString());
     }
 
     [TestMethod]
@@ -388,8 +390,8 @@ public sealed class SchemaGenTests
         string file = Path.Combine(directory.Path, "out", "deck-view.schema.json");
         byte[] bytes = File.ReadAllBytes(file);
         Assert.AreNotEqual(0xEF, bytes[0], "no byte order mark");
-        Assert.AreEqual(SchemaGenerator.Generate(SchemaSources.Default)[0].Text, Encoding.UTF8.GetString(bytes));
-        Assert.AreEqual("deck-view.schema.json  https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json\n", output.ToString());
+        Assert.AreEqual(Find(SchemaGenerator.Generate(SchemaSources.Default), "deck-view").Text, Encoding.UTF8.GetString(bytes));
+        Assert.Contains("deck-view.schema.json  https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json\n", output.ToString());
     }
 
     [TestMethod]

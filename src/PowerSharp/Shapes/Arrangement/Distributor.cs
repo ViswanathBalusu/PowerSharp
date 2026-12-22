@@ -12,6 +12,13 @@ internal static class Distributor
 {
     public static void Distribute(ShapeTree tree, IReadOnlyList<Shape> shapes, DistributeDirection direction, DistributeOptions options)
     {
+        Aligner.Plan plan = CreatePlan(tree, shapes, direction, options);
+        plan.Targets?.Move(plan.Moves);
+    }
+
+    /// <summary>The translations that a distribution makes; computed without changing anything.</summary>
+    public static Aligner.Plan CreatePlan(ShapeTree tree, IReadOnlyList<Shape> shapes, DistributeDirection direction, DistributeOptions options)
+    {
         ModelProperty.ThrowIfUndefined(direction, nameof(direction));
         ModelProperty.ThrowIfUndefined(options.RelativeTo, nameof(options));
         if (options.RelativeTo == AlignReference.KeyShape)
@@ -21,14 +28,15 @@ internal static class Distributor
 
         if (ArrangementTargets.Create(tree, shapes, options.Bounds) is not { } targets)
         {
-            return;
+            return new Aligner.Plan(null, []);
         }
 
         bool page = options.RelativeTo == AlignReference.Slide;
         int count = shapes.Count;
-        if (!page && count < 3)
+        Length? spacing = options.Spacing;
+        if (!page && spacing is null && count < 3)
         {
-            return;
+            return new Aligner.Plan(null, []);
         }
 
         bool horizontal = direction == DistributeDirection.Horizontal;
@@ -59,11 +67,17 @@ internal static class Distributor
         // One shape on the page is centred: it starts half the free space after the leading edge.
         double gap = count > 1 ? (end - start - sizes) / (count - 1) : 0;
         double before = count > 1 ? 0 : (end - start - sizes) / 2.0;
+        if (spacing is { } fixedGap)
+        {
+            // From the first shape, or with the whole run centred on the page (FR-SHP-235).
+            gap = fixedGap.Emu;
+            before = page ? (end - start - sizes - ((count - 1) * gap)) / 2.0 : 0;
+        }
         var moves = new List<(Shape, Length, Length)>(count);
         for (int i = 0; i < count; i++)
         {
-            // With the selection the outer shapes stay, also when rounding would say otherwise.
-            if (page || (i > 0 && i < count - 1))
+            // With the selection the outer shapes stay, also when rounding would say otherwise; a fixed gap keeps only the first.
+            if (page || (i > 0 && (spacing is not null || i < count - 1)))
             {
                 Length delta = ArrangementTargets.Round(start + before + (i * gap) - items[i].Lead);
                 moves.Add((items[i].Shape, horizontal ? delta : Length.Zero, horizontal ? Length.Zero : delta));
@@ -72,7 +86,7 @@ internal static class Distributor
             before += items[i].Size;
         }
 
-        targets.Move(moves);
+        return new Aligner.Plan(targets, moves);
     }
 
     private static (double Lead, double Trail) Edges(Rect2D bounds, bool horizontal)
