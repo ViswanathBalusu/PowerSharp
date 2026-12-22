@@ -959,7 +959,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.13.01 — Wu quantizer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-590

@@ -894,7 +894,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.14.01 — Searchable text and scope traversal
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.16.01
 - Spec: FR-TXT-290, FR-TXT-294, FR-TXT-295, FR-TXT-296
