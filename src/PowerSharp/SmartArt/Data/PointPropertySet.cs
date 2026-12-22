@@ -39,7 +39,7 @@ public sealed class PointPropertySet : ModelNode
     public string? PresentationAssociationId
     {
         get => _presentationAssociationId;
-        internal set => ModelProperty.Set(this, ref _presentationAssociationId, value);
+        internal set => SmartArtDataModel.SetIndexed(this, ref _presentationAssociationId, value);
     }
 
     /// <summary>Gets the name of the layout node that a presentation point is an instance of (<c>presName</c>).</summary>

@@ -14459,3 +14459,31 @@ PowerSharp.Security.SignatureRequest.TimestampClient.init -> void
 static PowerSharp.Security.SignatureRequest.operator !=(PowerSharp.Security.SignatureRequest? left, PowerSharp.Security.SignatureRequest? right) -> bool
 static PowerSharp.Security.SignatureRequest.operator ==(PowerSharp.Security.SignatureRequest? left, PowerSharp.Security.SignatureRequest? right) -> bool
 PowerSharp.SlideBase.GetEffectiveBackground() -> PowerSharp.Formatting.EffectiveBackground!
+~override PowerSharp.SmartArt.SmartArtNodeKey.Equals(object obj) -> bool
+override PowerSharp.SmartArt.SmartArtNodeKey.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtNodeKey.ToString() -> string!
+PowerSharp.SmartArt.SmartArtDiagram.FindNode(PowerSharp.SmartArt.SmartArtNodeKey key) -> PowerSharp.SmartArt.SmartArtNode?
+PowerSharp.SmartArt.SmartArtDiagram.FindNodeByModelId(string! modelId) -> PowerSharp.SmartArt.SmartArtNode?
+PowerSharp.SmartArt.SmartArtNode.Key.get -> PowerSharp.SmartArt.SmartArtNodeKey
+PowerSharp.SmartArt.SmartArtNode.ParentTransition.get -> PowerSharp.SmartArt.SmartArtTransition?
+PowerSharp.SmartArt.SmartArtNode.Picture.get -> PowerSharp.SmartArt.SmartArtNodePicture?
+PowerSharp.SmartArt.SmartArtNode.SiblingTransition.get -> PowerSharp.SmartArt.SmartArtTransition?
+PowerSharp.SmartArt.SmartArtNode.Text.get -> PowerSharp.RichText.TextBody!
+PowerSharp.SmartArt.SmartArtNodeKey
+PowerSharp.SmartArt.SmartArtNodeKey.Deconstruct(out long Value) -> void
+PowerSharp.SmartArt.SmartArtNodeKey.Equals(PowerSharp.SmartArt.SmartArtNodeKey other) -> bool
+PowerSharp.SmartArt.SmartArtNodeKey.SmartArtNodeKey() -> void
+PowerSharp.SmartArt.SmartArtNodeKey.SmartArtNodeKey(long Value) -> void
+PowerSharp.SmartArt.SmartArtNodeKey.Value.get -> long
+PowerSharp.SmartArt.SmartArtNodeKey.Value.init -> void
+PowerSharp.SmartArt.SmartArtNodePicture
+PowerSharp.SmartArt.SmartArtNodePicture.Fill.get -> PowerSharp.Formatting.PictureFill!
+PowerSharp.SmartArt.SmartArtNodePicture.Image.get -> PowerSharp.Pictures.ImageReference?
+PowerSharp.SmartArt.SmartArtNodePicture.PresentationName.get -> string?
+PowerSharp.SmartArt.SmartArtTransition
+PowerSharp.SmartArt.SmartArtTransition.GetDrawingShapes() -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtDrawingShape!>!
+PowerSharp.SmartArt.SmartArtTransition.ModelId.get -> string!
+PowerSharp.SmartArt.SmartArtTransition.ShapeProperties.get -> PowerSharp.SmartArt.SmartArtShapeProperties?
+PowerSharp.SmartArt.SmartArtTransition.Text.get -> PowerSharp.RichText.TextBody!
+static PowerSharp.SmartArt.SmartArtNodeKey.operator !=(PowerSharp.SmartArt.SmartArtNodeKey left, PowerSharp.SmartArt.SmartArtNodeKey right) -> bool
+static PowerSharp.SmartArt.SmartArtNodeKey.operator ==(PowerSharp.SmartArt.SmartArtNodeKey left, PowerSharp.SmartArt.SmartArtNodeKey right) -> bool

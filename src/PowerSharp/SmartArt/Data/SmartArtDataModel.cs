@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Threading;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formatting;
+using PowerSharp.RichText;
 
 namespace PowerSharp.SmartArt;
 
@@ -139,18 +140,48 @@ public sealed class SmartArtDataModel : ModelNode
         _ = ModelProperty.Set(node, ref field, value);
     }
 
+    // Spec 18 section 3.6. The keys belong to the points, so that a node keeps its key wherever it is; only nodes of the tree are found.
+    internal SmartArtNodeKey? FindKey(SmartArtNode node)
+    {
+        return Index.GetKeys(PointList.Items).ByNode.TryGetValue(node.Point, out SmartArtNodeKey key) ? key : null;
+    }
+
+    internal SmartArtNode? FindNode(SmartArtNodeKey key)
+    {
+        return Index.GetKeys(PointList.Items).ByKey.TryGetValue(key, out SmartArtPoint? point) ? InTree(point) : null;
+    }
+
+    internal SmartArtNode? FindNode(string modelId)
+    {
+        return FindPoint(modelId) is { IsNode: true } point ? InTree(point) : null;
+    }
+
+    // The presentation point whose layout node has blipPhldr shows the picture (FR-SMA-030). Its picture fill tells it without the layout definition.
+    internal SmartArtNodePicture? FindPicture(SmartArtPoint node)
+    {
+        foreach (SmartArtPoint point in Index.GetPresentationPoints(PointList.Items, node.ModelId))
+        {
+            if (point.ShapeProperties?.Fill is PictureFill fill)
+            {
+                return new SmartArtNodePicture(point, fill);
+            }
+        }
+
+        return null;
+    }
+
     internal void InvalidateIndex()
     {
         _index = null;
     }
 
     // Relationship IDs inside the model belong to the data part, which is copied with its relationships, so they stay as they are.
-    internal SmartArtDataModel Copy()
+    internal SmartArtDataModel Copy(TextCloneMap? map = null)
     {
         var copy = new SmartArtDataModel();
         foreach (SmartArtPoint point in PointList.Items)
         {
-            copy.PointList.Items.AttachLastForRead(point.Copy());
+            copy.PointList.Items.AttachLastForRead(point.Copy(map));
         }
 
         foreach (SmartArtConnection connection in ConnectionList.Items)
@@ -169,8 +200,13 @@ public sealed class SmartArtDataModel : ModelNode
         return copy;
     }
 
+    private SmartArtNode? InTree(SmartArtPoint point)
+    {
+        return Tree.Find(point.Node) is null ? null : point.Node;
+    }
+
     // A rollback restores the member without its setter, so it must restore the index as well.
-    private void OnIndexedChanging()
+    internal void OnIndexedChanging()
     {
         ModelJournal.UnversionedFieldChanging(this, ref _index);
         _index = null;
@@ -180,6 +216,8 @@ public sealed class SmartArtDataModel : ModelNode
     {
         // Built on first use.
         internal NodeTreeIndex? Tree;
+        private NodeKeys? _keys;
+        private Dictionary<string, List<SmartArtPoint>>? _presentationPoints;
 
         internal DataModelIndex(ModelCollection<SmartArtPoint> points, ModelCollection<SmartArtConnection> connections)
         {
@@ -206,15 +244,73 @@ public sealed class SmartArtDataModel : ModelNode
 
         internal Dictionary<string, List<SmartArtConnection>> Incoming { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-        private static void Add(Dictionary<string, List<SmartArtConnection>> map, string id, SmartArtConnection connection)
+        internal NodeKeys GetKeys(ModelCollection<SmartArtPoint> points)
         {
-            if (!map.TryGetValue(id, out List<SmartArtConnection>? list))
+            NodeKeys? keys = Volatile.Read(ref _keys);
+            if (keys is null)
+            {
+                keys = new NodeKeys(points);
+                Volatile.Write(ref _keys, keys);
+            }
+
+            return keys;
+        }
+
+        // The presentation points that presAssocID assigns to a data point, in the order of ptLst.
+        internal List<SmartArtPoint> GetPresentationPoints(ModelCollection<SmartArtPoint> points, string modelId)
+        {
+            Dictionary<string, List<SmartArtPoint>>? map = Volatile.Read(ref _presentationPoints);
+            if (map is null)
+            {
+                map = new Dictionary<string, List<SmartArtPoint>>(StringComparer.OrdinalIgnoreCase);
+                foreach (SmartArtPoint point in points)
+                {
+                    if (point.Type == PointType.Presentation && point.PropertySet?.PresentationAssociationId is { } id)
+                    {
+                        Add(map, id, point);
+                    }
+                }
+
+                Volatile.Write(ref _presentationPoints, map);
+            }
+
+            return map.TryGetValue(modelId, out List<SmartArtPoint>? found) ? found : [];
+        }
+
+        private static void Add<T>(Dictionary<string, List<T>> map, string id, T item)
+        {
+            if (!map.TryGetValue(id, out List<T>? list))
             {
                 map.Add(id, list = []);
             }
 
-            list.Add(connection);
+            list.Add(item);
         }
+    }
+
+    private sealed class NodeKeys
+    {
+        // A point whose key is taken gets the next free one upward, in the order of ptLst.
+        internal NodeKeys(ModelCollection<SmartArtPoint> points)
+        {
+            foreach (SmartArtPoint point in points)
+            {
+                if (point.IsNode && point.Type != PointType.Document)
+                {
+                    var key = SmartArtNodeKey.FromModelId(point.ModelId);
+                    while (!ByKey.TryAdd(key, point))
+                    {
+                        key = new SmartArtNodeKey(key.Value + 1);
+                    }
+
+                    ByNode.Add(point, key);
+                }
+            }
+        }
+
+        internal Dictionary<SmartArtNodeKey, SmartArtPoint> ByKey { get; } = [];
+
+        internal Dictionary<SmartArtPoint, SmartArtNodeKey> ByNode { get; } = new(ReferenceEqualityComparer.Instance);
     }
 }
 

@@ -1,8 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Linq;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Formats.Pptx.Objects;
 
 namespace PowerSharp.Tests.Formats.Pptx.SmartArt;
 
@@ -28,6 +32,16 @@ public sealed class FrameReaderTests
         Assert.AreEqual(SmartArtDrawingState.Fresh, frame.Diagram.DrawingState);
         Assert.HasCount(1, frame.Diagram.Drawing!.Shapes);
         Assert.AreEqual(string.Empty, deck.SmartArtCodes);
+    }
+
+    [TestMethod]
+    public void NamespacesOfTheParts_AreNotReportedAsForeign()
+    {
+        var deck = new SmartArtDeck { Data = "<dgm:ptLst/>" + SmartArtDeck.Link };
+        using Presentation presentation = deck.Load();
+
+        Assert.IsFalse(deck.Diagnostics.Any(static diagnostic => diagnostic.Message.Contains("diagram", StringComparison.Ordinal)));
+        Assert.IsFalse(deck.Diagnostics.Any(static diagnostic => diagnostic.Location?.PartName == "/ppt/diagrams/drawing1.xml"));
     }
 
     [TestMethod]
@@ -116,6 +130,21 @@ public sealed class FrameReaderTests
         using Presentation again = SmartArtDeck.Reload(presentation);
 
         Assert.HasCount(2, ((SmartArtFrame)again.Slides[0].Shapes.Shapes[1]).Diagram.Data.Points);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Integration)]
+    public void DeckSavedByPowerPoint_IsReadWhole()
+    {
+        var sink = new CollectingDiagnosticsSink();
+        using Presentation presentation = PageRoundTrip.Load(ObjectDecks.Fixture("smartart-row"), new LoadOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
+        SmartArtDiagram diagram = SmartArtDeck.FrameOf(presentation).Diagram;
+
+        Assert.IsEmpty(sink.Diagnostics);
+        Assert.AreEqual("Alpha Beta Gamma", string.Join(' ', diagram.Nodes.Select(static node => node.Text.GetPlainText())));
+        Assert.AreEqual("2976 2032992 4063007", string.Join(' ', diagram.Nodes.Select(static node => node.GetDrawingShapes().Single().Transform!.Offset!.Value.X.Emu)));
+        Assert.IsTrue(diagram.Nodes.All(static node => node.ParentTransition is not null && node.SiblingTransition is not null));
+        Assert.IsFalse(diagram.Data.Points.Any(static point => point.HasPreserved));
     }
 
     private static void AssertOpaque(SmartArtDeck deck, string code)

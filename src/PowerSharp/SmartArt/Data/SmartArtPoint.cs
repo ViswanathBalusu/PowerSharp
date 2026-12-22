@@ -21,6 +21,10 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
     private SmartArtShapeProperties? _shapeProperties;
     private TextBody? _textBody;
     private SmartArtNode? _node;
+    private SmartArtTransition? _transition;
+
+    // The body of a point without dgm:t that somebody read. It becomes the text of the point when it is changed.
+    private TextBody? _emptyText;
 
     internal SmartArtPoint(string modelId, string? typeToken = null)
     {
@@ -69,7 +73,14 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
     public PointPropertySet? PropertySet
     {
         get => _propertySet;
-        internal set => SetChild(ref _propertySet, value);
+        internal set
+        {
+            if (!ReferenceEquals(_propertySet, value))
+            {
+                DataModel?.OnIndexedChanging();
+                _ = SetChild(ref _propertySet, value);
+            }
+        }
     }
 
     /// <summary>Gets the shape properties (<c>dgm:spPr</c>), or <see langword="null"/> when the element is absent.</summary>
@@ -105,6 +116,42 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
         }
     }
 
+    // The one transition object of the point.
+    internal SmartArtTransition Transition
+    {
+        get
+        {
+            if (Volatile.Read(ref _transition) is { } existing)
+            {
+                return existing;
+            }
+
+            var created = new SmartArtTransition(this);
+            return Interlocked.CompareExchange(ref _transition, created, null) ?? created;
+        }
+    }
+
+    // The text, or an empty body that is not part of the file (FR-SMA-024).
+    internal TextBody TextOrEmpty
+    {
+        get
+        {
+            if (_textBody is { } text)
+            {
+                return text;
+            }
+
+            if (Volatile.Read(ref _emptyText) is { } existing)
+            {
+                return existing;
+            }
+
+            TextBody created = Adopt(TextBody.CreateFor(this));
+            created.MarkLayoutClean();
+            return Interlocked.CompareExchange(ref _emptyText, created, null) ?? created;
+        }
+    }
+
     internal SmartArtDataModel? DataModel => FindAncestor<SmartArtDataModel>();
 
     internal override string DiagnosticName => "the SmartArt point " + _modelId;
@@ -119,7 +166,21 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
         SetChild(ref _textBody, body);
     }
 
-    internal SmartArtPoint Copy()
+    // The change records itself, so these fields only follow it; a rollback restores them.
+    internal void OnTextChanged()
+    {
+        if (_textBody is null && _emptyText is not null)
+        {
+            ModelJournal.UnversionedFieldChanging(this, ref _textBody);
+            ModelJournal.UnversionedFieldChanging(this, ref _emptyText);
+            _textBody = _emptyText;
+            _emptyText = null;
+        }
+
+        FindAncestor<SmartArtDiagram>()?.MarkStale(SmartArtStaleReason.Text);
+    }
+
+    internal SmartArtPoint Copy(TextCloneMap? map = null)
     {
         var copy = new SmartArtPoint(_modelId, _typeToken)
         {
@@ -127,7 +188,7 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
             PropertySet = _propertySet?.Copy(),
             ShapeProperties = _shapeProperties?.Copy(),
         };
-        copy.SetTextBody(_textBody?.Clone());
+        copy.SetTextBody(_textBody?.Clone(map));
         ShapeFormat.CopyPreserved(this, copy);
         return copy;
     }

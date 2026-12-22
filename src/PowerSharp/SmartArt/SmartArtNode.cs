@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using PowerSharp.RichText;
 
 namespace PowerSharp.SmartArt;
 
@@ -19,6 +21,11 @@ public sealed class SmartArtNode
 
     /// <summary>Gets the model ID as written, an integer or a GUID.</summary>
     public string ModelId => Point.ModelId;
+
+    /// <summary>Gets the key that names the node in its diagram.</summary>
+    /// <exception cref="InvalidOperationException">The node is the document node, which is addressed by its frame, or was removed from its diagram.</exception>
+    public SmartArtNodeKey Key => Point.DataModel?.FindKey(this)
+        ?? throw new InvalidOperationException("The node " + ModelId + " has no key: it is the document node or was removed from its diagram.");
 
     /// <summary>Gets what the node is.</summary>
     public SmartArtNodeKind Kind => Point.Type switch
@@ -47,6 +54,23 @@ public sealed class SmartArtNode
 
     /// <summary>Gets the zero-based position among the siblings.</summary>
     public int Position => Place?.Position ?? 0;
+
+    /// <summary>Gets the text; an empty body when the file has none. Changing it adds the text to the node (FR-SMA-024).</summary>
+    public TextBody Text => Point.TextOrEmpty;
+
+    /// <summary>
+    /// Gets the picture that the layout shows for the node, or <see langword="null"/> when it shows none or its picture shape is empty
+    /// (FR-SMA-030).
+    /// </summary>
+    public SmartArtNodePicture? Picture => Point.DataModel?.FindPicture(Point);
+
+    /// <summary>Gets the transition to the parent, or <see langword="null"/> when the file has none, as for the document node.</summary>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public SmartArtTransition? ParentTransition => Place?.Connection?.ParentTransition?.Transition;
+
+    /// <summary>Gets the transition to the next sibling, or <see langword="null"/> when the file has none, as for the document node.</summary>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public SmartArtTransition? SiblingTransition => Place?.Connection?.SiblingTransition?.Transition;
 
     internal SmartArtPoint Point { get; }
 

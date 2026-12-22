@@ -1389,3 +1389,4 @@ Accessibility of the frame is covered by the generic rules: PSL3810 (missing alt
 10. Whether `ConvertToShapes` lives on the core frame type with an optional service (as specified) or only in `PowerSharp.Rendering`. Proposed default: core with optional service. Decides: API review.
 11. Default tagging mode for PDF/UA-2 output. Proposed default: `Figure` with alt text (the alt-text candidate when the author gave none), `StructuredList` opt-in until veraPDF and screen-reader tests (TR-SMA-022) show it reads better. Decides: owner with the E27 owner. Tracked as D-045.
 12. The state of a SmartArt drawing can be marked stale, but nothing does so until the editing tasks, also not on resize (section 6.9).
+13. The parts of a diagram are loaded with the page, because PS1801 keeps the frame opaque. `ParentTransition` and `SiblingTransition` can be null, and `Picture` is null for an empty picture placeholder until definitions are attached. No task raises PS1807 yet.

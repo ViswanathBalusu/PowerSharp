@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using PowerSharp.RichText;
 
 namespace PowerSharp.SmartArt;
 
@@ -50,6 +51,24 @@ public sealed class SmartArtDiagram : ModelNode
         return Data.Tree.All;
     }
 
+    /// <summary>Returns the node with a key.</summary>
+    /// <param name="key">The key (<see cref="SmartArtNode.Key"/>).</param>
+    /// <returns>The node, or <see langword="null"/> when there is none. The document node has no key.</returns>
+    public SmartArtNode? FindNode(SmartArtNodeKey key)
+    {
+        return Data.FindNode(key);
+    }
+
+    /// <summary>Returns the node with a model ID, the document node included.</summary>
+    /// <param name="modelId">The model ID, compared without regard to case.</param>
+    /// <returns>The node, or <see langword="null"/> when there is none.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="modelId"/> is <see langword="null"/>.</exception>
+    public SmartArtNode? FindNodeByModelId(string modelId)
+    {
+        ArgumentNullException.ThrowIfNull(modelId);
+        return Data.FindNode(modelId);
+    }
+
     // What the reader found. A diagram with a drawing is fresh, one without has none.
     internal void Load(SmartArtDrawing? drawing)
     {
@@ -88,15 +107,15 @@ public sealed class SmartArtDiagram : ModelNode
         }
     }
 
-    internal SmartArtDiagram Copy()
+    internal SmartArtDiagram Copy(TextCloneMap? map = null)
     {
-        var copy = new SmartArtDiagram(Data.Copy())
+        var copy = new SmartArtDiagram(Data.Copy(map))
         {
             _drawingState = _drawingState,
         };
         if (_drawing is not null)
         {
-            copy.LoadDrawing(_drawing.Copy());
+            copy.LoadDrawing(_drawing.Copy(map));
         }
 
         return copy;

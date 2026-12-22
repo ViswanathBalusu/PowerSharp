@@ -82,6 +82,14 @@ internal sealed class SmartArtFrameReader
         _kept.Copy(from, to, target._kept);
     }
 
+    /// <summary>Gets the graphic data that was kept for a frame.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <returns>The element, or <see langword="null"/> for a frame that was not read here.</returns>
+    public PreservedPayload? GetKept(Shape frame)
+    {
+        return _kept.TryGet(frame, out PreservedPayload? payload, out _) ? payload : null;
+    }
+
     private bool Write(ShapeWriteServices services, Shape shape)
     {
         if (shape is not SmartArtFrame || !_kept.TryGet(shape, out PreservedPayload? graphicData, out _))

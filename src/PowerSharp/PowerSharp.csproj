@@ -10,6 +10,10 @@
     <ProjectReference Include="..\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
   </ItemGroup>
 
+  <!-- XxHash32 of the node keys of SmartArt diagrams (spec 18 section 3.6, spec 02 section 2.1, T18.02.04). -->
+  <ItemGroup>
+    <PackageReference Include="System.IO.Hashing" />
+  </ItemGroup>
   <!-- XML digital signatures of OPC packages (spec 32 section 4.7, spec 02 section 2.1): the canonicalization transforms of the manifest references (T32.05.02). -->
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.Xml" />
@@ -17,6 +21,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="PowerSharp.Tests" />
+    <!-- The security steps of the NativeAOT smoke app (T32.13.05). -->
+    <InternalsVisibleTo Include="PowerSharp.Aot.Smoke" />
     <!-- The math layout of PowerSharp.Rendering reads the atom classes of the generated MathClass table (T19.13.01, FR-MTH-183); its tests name the same types. -->
     <InternalsVisibleTo Include="PowerSharp.Rendering" />
     <InternalsVisibleTo Include="PowerSharp.Rendering.Tests" />

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Immutable;
 using System.Xml;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -60,6 +61,9 @@ internal sealed class DiagramContentReader
         /// <summary>It was read, and the anchors of kept content do not count it: an extension list, or content that is kept apart.</summary>
         Uncounted,
     }
+
+    /// <summary>Gets the namespaces of the two parts, which the readers model.</summary>
+    public static ImmutableArray<string> Namespaces { get; } = [DataModelReader.Dgm, DataModelExtensions.Dsp];
 
     public PptxReadContext Context { get; }
 

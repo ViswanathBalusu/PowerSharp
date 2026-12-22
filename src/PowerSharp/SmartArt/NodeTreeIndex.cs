@@ -27,7 +27,7 @@ internal sealed class NodeTreeIndex
         }
 
         var parented = new HashSet<SmartArtPoint>(ReferenceEqualityComparer.Instance);
-        var children = new Dictionary<SmartArtPoint, List<(uint Order, SmartArtNode Node)>>(ReferenceEqualityComparer.Instance);
+        var children = new Dictionary<SmartArtPoint, List<(SmartArtConnection Connection, SmartArtNode Node)>>(ReferenceEqualityComparer.Instance);
         foreach (SmartArtConnection connection in data.Connections)
         {
             if (connection.Type == ConnectionType.ParentOf
@@ -35,33 +35,34 @@ internal sealed class NodeTreeIndex
                 && connection.Destination is { IsNode: true, Type: not PointType.Document } destination
                 && parented.Add(destination))
             {
-                if (!children.TryGetValue(source, out List<(uint Order, SmartArtNode Node)>? list))
+                if (!children.TryGetValue(source, out List<(SmartArtConnection Connection, SmartArtNode Node)>? list))
                 {
                     children.Add(source, list = []);
                 }
 
-                list.Add((connection.SourceOrder, destination.Node));
+                list.Add((connection, destination.Node));
             }
         }
 
         var all = new List<SmartArtNode>();
-        var pending = new Stack<(SmartArtNode Node, SmartArtNode? Parent, int Level, int Position)>();
-        pending.Push((Document, null, 0, 0));
-        while (pending.TryPop(out (SmartArtNode Node, SmartArtNode? Parent, int Level, int Position) next))
+        var pending = new Stack<(SmartArtNode Node, SmartArtNode? Parent, SmartArtConnection? Connection, int Level, int Position)>();
+        pending.Push((Document, null, null, 0, 0));
+        while (pending.TryPop(out (SmartArtNode Node, SmartArtNode? Parent, SmartArtConnection? Connection, int Level, int Position) next))
         {
             // OrderBy is stable, so ties keep the order of cxnLst.
-            ReadOnlyCollection<SmartArtNode> own = children.TryGetValue(next.Node.Point, out List<(uint Order, SmartArtNode Node)>? list)
-                ? Array.AsReadOnly(list.OrderBy(static child => child.Order).Select(static child => child.Node).ToArray())
-                : ReadOnlyCollection<SmartArtNode>.Empty;
-            _places.Add(next.Node, new NodePlace(next.Parent, own, next.Level, next.Position));
+            (SmartArtConnection Connection, SmartArtNode Node)[] ordered = children.TryGetValue(next.Node.Point, out List<(SmartArtConnection Connection, SmartArtNode Node)>? list)
+                ? [.. list.OrderBy(static child => child.Connection.SourceOrder)]
+                : [];
+            ReadOnlyCollection<SmartArtNode> own = Array.AsReadOnly(Array.ConvertAll(ordered, static child => child.Node));
+            _places.Add(next.Node, new NodePlace(next.Parent, next.Connection, own, next.Level, next.Position));
             if (next.Parent is not null)
             {
                 all.Add(next.Node);
             }
 
-            for (int i = own.Count - 1; i >= 0; i--)
+            for (int i = ordered.Length - 1; i >= 0; i--)
             {
-                pending.Push((own[i], next.Node, next.Level + 1, i));
+                pending.Push((ordered[i].Node, next.Node, ordered[i].Connection, next.Level + 1, i));
             }
         }
 
@@ -78,5 +79,6 @@ internal sealed class NodeTreeIndex
         return _places.GetValueOrDefault(node);
     }
 
-    internal sealed record NodePlace(SmartArtNode? Parent, IReadOnlyList<SmartArtNode> Children, int Level, int Position);
+    // Connection is the parOf connection to the parent.
+    internal sealed record NodePlace(SmartArtNode? Parent, SmartArtConnection? Connection, IReadOnlyList<SmartArtNode> Children, int Level, int Position);
 }

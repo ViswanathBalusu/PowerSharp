@@ -72,9 +72,9 @@ public sealed class SmartArtDrawingShape : ModelNode
 
     internal override string DiagnosticName => "the SmartArt drawing shape " + ModelId;
 
-    internal SmartArtDrawingShape Copy()
+    internal SmartArtDrawingShape Copy(TextCloneMap? map = null)
     {
-        var copy = new SmartArtDrawingShape(ModelId, Name, Properties.Copy(), _style?.Copy(), _text?.Clone(), TextTransform)
+        var copy = new SmartArtDrawingShape(ModelId, Name, Properties.Copy(), _style?.Copy(), _text?.Clone(map), TextTransform)
         {
             NonVisualProperties = NonVisualProperties,
         };

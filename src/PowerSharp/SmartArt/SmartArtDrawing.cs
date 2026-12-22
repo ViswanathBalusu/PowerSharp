@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Formatting;
+using PowerSharp.RichText;
 
 namespace PowerSharp.SmartArt;
 
@@ -62,12 +63,12 @@ public sealed class SmartArtDrawing : ModelNode
         return result.AsReadOnly();
     }
 
-    internal SmartArtDrawing Copy()
+    internal SmartArtDrawing Copy(TextCloneMap? map = null)
     {
         var shapes = new List<SmartArtDrawingShape>(_shapes.Count);
         foreach (SmartArtDrawingShape shape in _shapes)
         {
-            shapes.Add(shape.Copy());
+            shapes.Add(shape.Copy(map));
         }
 
         var copy = new SmartArtDrawing(shapes);

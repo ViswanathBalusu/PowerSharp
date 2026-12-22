@@ -130,7 +130,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.03 — Node tree view
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T18.02.02
 - Spec: FR-SMA-021, FR-SMA-022, FR-SMA-023
@@ -140,7 +140,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.04 — Node keys and model ID allocation
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T18.02.03
 - Spec: FR-SMA-025, FR-SMA-026, FR-SMA-027
@@ -150,7 +150,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.05 — Node text, transitions and pictures
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T18.02.03
 - Spec: FR-SMA-024, FR-SMA-028, FR-SMA-030, FR-SMA-031
@@ -266,7 +266,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.01 — Graphic data reader and part resolution
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T18.02.01
 - Spec: SR-SMA-001, SR-SMA-002, SR-SMA-005
@@ -276,7 +276,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.02 — Data model point reader
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T18.02.02, T18.04.01
 - Spec: SR-SMA-020, SR-SMA-021, SR-SMA-022, SR-SMA-023, SR-SMA-024, SR-SMA-025, SR-SMA-026, SR-SMA-027
@@ -286,7 +286,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.03 — Connections, background and extension reader
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T18.04.02
 - Spec: SR-SMA-028, SR-SMA-029, SR-SMA-030, SR-SMA-031
@@ -296,7 +296,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.04 — Images and hyperlinks in the data part
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T18.04.02
 - Spec: SR-SMA-032, FR-SMA-031
@@ -420,7 +420,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.06.01 — Drawing part reader
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T18.02.06, T18.04.01
 - Spec: SR-SMA-100, SR-SMA-101, SR-SMA-103, SR-SMA-104, SR-SMA-105, SR-SMA-106
