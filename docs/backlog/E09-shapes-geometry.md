@@ -770,7 +770,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.01 — Connection end resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.03.07, T09.02.02
 - Spec: FR-SHP-180, FR-SHP-181, FR-SHP-182, FR-SHP-188
@@ -780,7 +780,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.11.02 — Straight connector geometry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T09.11.01
 - Spec: FR-SHP-183

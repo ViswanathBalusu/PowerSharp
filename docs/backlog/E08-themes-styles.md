@@ -281,7 +281,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.04.01 — Typed fill and background fill lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: S10.01
 - Spec: FR-THM-060, FR-THM-063, FR-THM-141
@@ -291,7 +291,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.04.02 — Typed line style list
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: S10.02, T08.04.01
 - Spec: FR-THM-060, FR-THM-142
@@ -301,7 +301,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.04.03 — Typed effect styles with 3D
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: S10.03, S10.04, T08.04.01
 - Spec: FR-THM-062
@@ -311,7 +311,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.04.04 — Background style references
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.04.01, T08.03.03
 - Spec: FR-THM-145
@@ -321,7 +321,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.04.05 — Format scheme editing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.04.03
 - Spec: FR-THM-060, FR-THM-061
