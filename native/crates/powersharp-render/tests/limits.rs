@@ -338,9 +338,8 @@ fn a_page_target_one_pixel_above_max_pixels_fails_before_any_callback() {
     );
     assert_eq!(GET_IMAGE_CALLS.load(Ordering::SeqCst), 0);
 
-    // Exactly at the limit the call goes on (and stops at the missing renderer).
-    assert_eq!(render(&ctx, false, 10, 10), PS_ERR_UNSUPPORTED);
-    assert_eq!(render(&ctx, false, 1, 100), PS_ERR_UNSUPPORTED);
+    assert_eq!(render(&ctx, false, 10, 10), PS_OK);
+    assert_eq!(render(&ctx, false, 1, 100), PS_OK);
 }
 
 #[test]
@@ -359,7 +358,7 @@ fn an_island_target_above_max_island_pixels_fails_and_a_page_of_that_size_does_n
         "{message}"
     );
     assert_eq!(render(&ctx, true, 5, 10), PS_ERR_UNSUPPORTED);
-    assert_eq!(render(&ctx, false, 51, 1), PS_ERR_UNSUPPORTED);
+    assert_eq!(render(&ctx, false, 51, 1), PS_OK);
 }
 
 // ----- memory budget -----

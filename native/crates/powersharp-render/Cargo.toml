@@ -18,4 +18,5 @@ workspace = true
 [dependencies]
 ps-dl.workspace = true
 ps-compose.workspace = true
+ps-geom.workspace = true
 ps-raster.workspace = true

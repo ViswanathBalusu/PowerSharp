@@ -23,7 +23,7 @@
 //! A context is used by one call at a time; the binding serializes the calls of a context. [`acquire`] enforces it: it
 //! swaps the in-use flag of the context, so a call from a second thread and a call that a callback makes on its own context
 //! fail with `PS_ERR_INVALID_ARGUMENT` and the message "context in use", and it hands out the only access to the scratch
-//! state: the path sink and the glyph outlines. Only `last_error` works on a context in use.
+//! state: the path sink, the glyph outlines, the drawing buffers and the worker threads. Only `last_error` works on a context in use.
 
 use core::cell::UnsafeCell;
 use core::fmt;
@@ -31,6 +31,7 @@ use core::marker::PhantomData;
 use core::ptr;
 use core::sync::atomic::{AtomicBool, Ordering};
 
+use ps_compose::{Pool, Scratch};
 use ps_raster::{Budget, Charge};
 
 use crate::abi_types::PsContextOptions;
@@ -43,7 +44,7 @@ use crate::path_sink::PsPathSink;
 /// The limits and options of a context, copied from [`PsContextOptions`] (FR-NAT-072, FR-NAT-152).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Limits {
-    /// Threads a render may use, including the calling one (FR-NAT-068).
+    /// Threads a render may use, including the calling one (FR-NAT-068); 0 is taken as 1.
     pub max_threads: u32,
     /// Largest target in pixels.
     pub max_pixels: u64,
@@ -120,9 +121,12 @@ pub struct PsContext {
     in_use: AtomicBool,
     sink: PsPathSink,
     glyphs: UnsafeCell<GlyphCache>,
+    scratch: UnsafeCell<Scratch>,
+    /// The worker threads (FR-NAT-069). Dropping the context ends and joins them.
+    pool: UnsafeCell<Pool>,
 }
 
-// SAFETY: `sink` and `glyphs` are the only fields that are not `Sync`. They are reached through `InUse` alone, of which one
+// SAFETY: `sink`, `glyphs`, `scratch` and `pool` are the only fields that are not `Sync`. They are reached through `InUse` alone, of which one
 // exists at a time (`in_use`) and which stays on its thread; the swap and the store of the flag order the accesses of
 // one holder before those of the next. The functions of the path sink are called on the thread of the callback, which is
 // that of the holder (the ABI contract).
@@ -175,13 +179,40 @@ impl<'a> InUse<'a> {
         )
     }
 
+    /// The drawing buffers and the glyph outlines.
+    pub const fn drawing(&mut self) -> (&mut Scratch, &GlyphCache) {
+        // SAFETY: as for `parts`; the two are different fields.
+        unsafe {
+            (
+                &mut *self.context.scratch.get(),
+                &*self.context.glyphs.get(),
+            )
+        }
+    }
+
+    /// The worker threads. A call may give them work after its last callback only (FR-NAT-029).
+    pub const fn pool(&mut self) -> &mut Pool {
+        // SAFETY: as for `parts`.
+        unsafe { &mut *self.context.pool.get() }
+    }
+
+    /// Frees the drawing buffers and the glyph outlines; whether that freed accounted memory.
+    fn free_memory(&mut self) -> bool {
+        let budget = self.context.budget();
+        let used = budget.used();
+        self.drawing().0.release(budget);
+        self.clear_glyphs();
+        budget.used() < used
+    }
+
     /// Discards the glyph outlines; whether that freed memory.
     pub fn clear_glyphs(&mut self) -> bool {
         let budget = self.context.budget();
         self.parts().0.clear(budget)
     }
 
-    /// Pays for a buffer, for which it discards the glyph outlines when the budget does not allow it otherwise.
+    /// Pays for a buffer, for which it discards the glyph outlines and the drawing buffers when the budget does not allow it
+    /// otherwise.
     ///
     /// # Errors
     ///
@@ -189,7 +220,7 @@ impl<'a> InUse<'a> {
     pub fn charge(&mut self, bytes: usize, what: &str) -> Result<Charge<'a>, Error> {
         let budget = self.context.budget();
         match budget.charge(bytes) {
-            Err(_) if self.clear_glyphs() => budget.charge(bytes),
+            Err(_) if self.free_memory() => budget.charge(bytes),
             result => result,
         }
         .map_err(|error| limits::budget_error(error, what))
@@ -244,6 +275,8 @@ impl PsContext {
             in_use: AtomicBool::new(false),
             sink: PsPathSink::new(),
             glyphs: UnsafeCell::new(GlyphCache::new()),
+            scratch: UnsafeCell::new(Scratch::new()),
+            pool: UnsafeCell::new(Pool::new(limits.max_threads)),
         }
     }
 
@@ -377,6 +410,8 @@ pub unsafe fn destroy(ctx: *mut PsContext) {
     // SAFETY: the tag says `ctx` is a live context made by `create`, which the caller owns and no one else uses.
     let mut owned = unsafe { Box::from_raw(ctx) };
     owned.retire();
+    // Waits for the worker threads before the memory is freed.
+    drop(owned);
 }
 
 #[cfg(test)]
@@ -421,6 +456,45 @@ mod tests {
             );
             destroy(out);
         }
+    }
+
+    #[test]
+    fn the_workers_of_a_context_are_joined_by_destroy() {
+        use core::sync::atomic::AtomicUsize;
+
+        static ENDED: AtomicUsize = AtomicUsize::new(0);
+        struct Ended;
+        impl Drop for Ended {
+            fn drop(&mut self) {
+                ENDED.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+        std::thread_local! {
+            static LOCAL: Ended = const { Ended };
+        }
+        let mut out: *mut PsContext = ptr::null_mut();
+        // Each of the four threads has a task that waits for the others.
+        let barrier = std::sync::Barrier::new(4);
+
+        // SAFETY: valid options and out; the context is used by one call at a time and destroyed once.
+        unsafe {
+            create(&options(), &mut out).expect("valid options");
+            let mut held = acquire(out).expect("a live context");
+            assert_eq!(held.pool().worker_count(), 0);
+            let caller = std::thread::current().id();
+            held.pool().run(4, &|_| {
+                if std::thread::current().id() != caller {
+                    LOCAL.with(|_| ());
+                }
+                barrier.wait();
+            });
+            assert_eq!(held.pool().worker_count(), 3);
+            drop(held);
+            assert_eq!(ENDED.load(Ordering::SeqCst), 0);
+            destroy(out);
+        }
+
+        assert_eq!(ENDED.load(Ordering::SeqCst), 3);
     }
 
     #[test]

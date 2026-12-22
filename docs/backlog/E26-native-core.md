@@ -403,7 +403,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.05 — Clip stack, masks and glyph clips
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T26.05.04, T26.03.03
 - Spec: FR-NAT-062
@@ -413,7 +413,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.06 — Span compositing and command executor
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T26.05.05
 - Spec: FR-NAT-061, RR-NAT-001, FR-NAT-073
@@ -447,7 +447,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.06.01 — Stroker matching PathGeometry
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T26.05.02
 - Spec: FR-NAT-063, FR-DLS-026
@@ -764,7 +764,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.10.02 — Context worker pool
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T26.03.06
 - Spec: FR-NAT-069, FR-NAT-029, FR-NAT-033

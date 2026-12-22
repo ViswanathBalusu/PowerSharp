@@ -22,9 +22,6 @@
 //! - [`ffi`]: `entry`, which turns a `Result` into a status and records the message, and the `last_error` implementation.
 //! - [`version`]: ABI version constants and the `version()` string.
 
-// Edges of the crate graph declared by T26.01.01; later stories replace this line with real uses.
-use ps_compose as _;
-
 pub mod abi_types;
 pub mod api;
 pub mod callbacks;

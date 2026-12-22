@@ -293,6 +293,8 @@ struct Walk<'a> {
     /// The glyph outlines that are not in the list; `None` when it has them all.
     outlines: Option<Requests<'a, u32>>,
     work: u64,
+    /// The level of the sub-list that `DrawList` commands reached.
+    depth: u32,
 }
 
 impl Walk<'_> {
@@ -485,6 +487,10 @@ impl Walk<'_> {
                 sub_list,
                 ref transform,
             } => {
+                // The managed backend skips deeper sub-lists with a diagnostic, which the core cannot report.
+                let level = self.depth.saturating_add(1);
+                self.limits.check_sub_list_level(level)?;
+                self.depth = level;
                 let transform = compose(transform, &state.transform);
                 self.sub_list(
                     sub_list,
@@ -492,7 +498,9 @@ impl Walk<'_> {
                         transform,
                         ..*state
                     },
-                )
+                )?;
+                self.depth = level.saturating_sub(1);
+                Ok(())
             }
             _ => Ok(()),
         }
@@ -707,7 +715,7 @@ impl Needs<'_> {
 ///
 /// # Errors
 ///
-/// `PS_ERR_UNSUPPORTED` for layers beyond `max_layer_depth` or `max_layer_pixels` and for more than [`MAX_WORK`] commands,
+/// `PS_ERR_UNSUPPORTED` for layers beyond `max_layer_depth` or `max_layer_pixels`, for sub-lists beyond `max_layer_depth` and for more than [`MAX_WORK`] commands,
 /// `PS_ERR_CANCELLED`, and `PS_ERR_LIMIT` or `PS_ERR_OUT_OF_MEMORY` when the memory for the requests cannot be had.
 pub fn scan<'a>(
     list: &'a DisplayList,
@@ -729,6 +737,7 @@ pub fn scan<'a>(
         requests: Requests::new(budget),
         outlines: requests_outlines.then(|| Requests::new(budget)),
         work: 0,
+        depth: 0,
     };
     let state = State::of_surface(*device, width, height);
     walk.stream(list.page_commands(), state, extent)?;

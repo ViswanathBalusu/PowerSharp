@@ -11,6 +11,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+ps-dl.workspace = true
 ps-geom.workspace = true
 ps-image.workspace = true
 ps-paint.workspace = true

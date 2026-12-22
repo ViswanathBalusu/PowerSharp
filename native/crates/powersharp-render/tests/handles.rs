@@ -578,7 +578,7 @@ fn a_wrong_kind_or_foreign_context_pointer_never_reaches_the_rendering_stubs() {
 }
 
 #[test]
-fn rendering_entries_with_valid_handles_still_report_unsupported_with_a_message() {
+fn an_island_with_valid_handles_still_reports_unsupported_with_a_message() {
     let api = table();
     let ctx = create_context();
     let (status, list) = load_list(ctx, &list_bytes());
@@ -595,10 +595,10 @@ fn rendering_entries_with_valid_handles_still_report_unsupported_with_a_message(
 
     // SAFETY: valid handles, parameters and callbacks, and a valid 2 x 2 target.
     let rendered = unsafe {
-        (api.render_page)(
+        (api.render_island)(
             ctx,
             list,
-            &calls::PAGE_PARAMS,
+            &calls::ISLAND_PARAMS,
             &calls::callbacks(),
             &mut target,
             ptr::null_mut(),
@@ -606,7 +606,7 @@ fn rendering_entries_with_valid_handles_still_report_unsupported_with_a_message(
     };
 
     assert_eq!(rendered, PS_ERR_UNSUPPORTED);
-    assert!(last_error_text(ctx).contains("render_page"));
+    assert!(last_error_text(ctx).contains("render_island"));
     // SAFETY: each handle is released once.
     unsafe {
         (api.display_list_release)(list);

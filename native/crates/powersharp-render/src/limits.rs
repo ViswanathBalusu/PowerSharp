@@ -162,6 +162,22 @@ impl ResolvedLimits {
             "island target",
         )
     }
+
+    /// Refuses a level of `DrawList` commands above `max_layer_depth`, which the managed backend takes for them too.
+    ///
+    /// # Errors
+    ///
+    /// `PS_ERR_UNSUPPORTED` with the token [`TOKEN_MAX_LAYER_DEPTH`].
+    pub fn check_sub_list_level(&self, level: u32) -> Result<(), Error> {
+        if level > self.max_layer_depth {
+            return Err(unsupported_layer(
+                TOKEN_MAX_LAYER_DEPTH,
+                u64::from(level),
+                u64::from(self.max_layer_depth),
+            ));
+        }
+        Ok(())
+    }
 }
 
 fn check(token: &str, requested: u64, allowed: u64, what: &str) -> Result<(), Error> {

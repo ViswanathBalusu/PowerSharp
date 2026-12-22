@@ -17,24 +17,92 @@ pub const TOLERANCE: f32 = 0.1;
 /// The most lines of one curve.
 pub const MAX_STEPS: u32 = 1024;
 
+/// How close the lines of a curve are to it.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Accuracy {
+    /// The largest distance.
+    pub(crate) tolerance: f32,
+    /// The most lines, which may exceed the distance.
+    pub(crate) max_steps: u32,
+}
+
+const DEVICE: Accuracy = Accuracy {
+    tolerance: TOLERANCE,
+    max_steps: MAX_STEPS,
+};
+
 /// The number of lines of a quadratic curve.
 #[must_use]
 pub fn quadratic_steps(p0: Point, p1: Point, p2: Point) -> u32 {
-    steps(0.25, second_difference(p0, p1, p2))
+    DEVICE.quadratic_steps(p0, p1, p2)
 }
 
 /// The number of lines of a cubic curve.
 #[must_use]
 pub fn cubic_steps(p0: Point, p1: Point, p2: Point, p3: Point) -> u32 {
-    let first = second_difference(p0, p1, p2);
-    let second = second_difference(p1, p2, p3);
-    // `f64::max` would drop a NaN.
-    let largest = if first.is_nan() || first > second {
-        first
-    } else {
-        second
-    };
-    steps(0.75, largest)
+    DEVICE.cubic_steps(p0, p1, p2, p3)
+}
+
+impl Accuracy {
+    fn quadratic_steps(self, p0: Point, p1: Point, p2: Point) -> u32 {
+        self.steps(0.25, second_difference(p0, p1, p2))
+    }
+
+    fn cubic_steps(self, p0: Point, p1: Point, p2: Point, p3: Point) -> u32 {
+        let first = second_difference(p0, p1, p2);
+        let second = second_difference(p1, p2, p3);
+        // `f64::max` would drop a NaN.
+        let largest = if first.is_nan() || first > second {
+            first
+        } else {
+            second
+        };
+        self.steps(0.75, largest)
+    }
+
+    fn steps(self, factor: f64, difference: f64) -> u32 {
+        let n = (factor * difference / f64::from(self.tolerance))
+            .sqrt()
+            .ceil();
+        if n.is_nan() || difference.is_infinite() {
+            return 1;
+        }
+        // The conversion saturates.
+        (n as u32).clamp(1, self.max_steps)
+    }
+
+    /// Passes the ends of the lines of a quadratic curve to `sink`.
+    pub(crate) fn quadratic<E>(
+        self,
+        [p0, p1, p2]: [Point; 3],
+        mut sink: impl FnMut(Point) -> Result<(), E>,
+    ) -> Result<(), E> {
+        let n = self.quadratic_steps(p0, p1, p2);
+        let [a, b, c] = [p0, p1, p2].map(|point| point.map(f64::from));
+        for i in 1..n {
+            let t = f64::from(i) / f64::from(n);
+            let point = lerp(lerp(a, b, t), lerp(b, c, t), t);
+            sink(point.map(|value| value as f32))?;
+        }
+        sink(p2)
+    }
+
+    /// Passes the ends of the lines of a cubic curve to `sink`.
+    pub(crate) fn cubic<E>(
+        self,
+        [p0, p1, p2, p3]: [Point; 4],
+        mut sink: impl FnMut(Point) -> Result<(), E>,
+    ) -> Result<(), E> {
+        let n = self.cubic_steps(p0, p1, p2, p3);
+        let [a, b, c, d] = [p0, p1, p2, p3].map(|point| point.map(f64::from));
+        for i in 1..n {
+            let t = f64::from(i) / f64::from(n);
+            let (ab, bc, cd) = (lerp(a, b, t), lerp(b, c, t), lerp(c, d, t));
+            let point = lerp(lerp(ab, bc, t), lerp(bc, cd, t), t);
+            sink(point.map(|value| value as f32))?;
+        }
+        sink(p3)
+    }
 }
 
 /// The length of p0 - 2 * p1 + p2.
@@ -43,15 +111,6 @@ fn second_difference(p0: Point, p1: Point, p2: Point) -> f64 {
     let dx = (x0 - (2.0 * x1)) + x2;
     let dy = (y0 - (2.0 * y1)) + y2;
     ((dx * dx) + (dy * dy)).sqrt()
-}
-
-fn steps(factor: f64, difference: f64) -> u32 {
-    let n = (factor * difference / f64::from(TOLERANCE)).sqrt().ceil();
-    if n.is_nan() || difference.is_infinite() {
-        return 1;
-    }
-    // The conversion saturates.
-    (n as u32).clamp(1, MAX_STEPS)
 }
 
 /// The point at `t` of the line from `a` to `b`.
@@ -126,25 +185,10 @@ impl<E, F: FnMut(Edge) -> Result<(), E>> Pen<F> {
     }
 
     fn quadratic(&mut self, p1: Point, p2: Point) -> Result<(), E> {
-        let n = quadratic_steps(self.current, p1, p2);
-        let [a, b, c] = [self.current, p1, p2].map(|point| point.map(f64::from));
-        for i in 1..n {
-            let t = f64::from(i) / f64::from(n);
-            let point = lerp(lerp(a, b, t), lerp(b, c, t), t);
-            self.line(point.map(|value| value as f32))?;
-        }
-        self.line(p2)
+        DEVICE.quadratic([self.current, p1, p2], |point| self.line(point))
     }
 
     fn cubic(&mut self, p1: Point, p2: Point, p3: Point) -> Result<(), E> {
-        let n = cubic_steps(self.current, p1, p2, p3);
-        let [a, b, c, d] = [self.current, p1, p2, p3].map(|point| point.map(f64::from));
-        for i in 1..n {
-            let t = f64::from(i) / f64::from(n);
-            let (ab, bc, cd) = (lerp(a, b, t), lerp(b, c, t), lerp(c, d, t));
-            let point = lerp(lerp(ab, bc, t), lerp(bc, cd, t), t);
-            self.line(point.map(|value| value as f32))?;
-        }
-        self.line(p3)
+        DEVICE.cubic([self.current, p1, p2, p3], |point| self.line(point))
     }
 }

@@ -22,7 +22,7 @@ use powersharp_render::abi_types::{
 use scene::{OPTIONS, Scene, on_target, table};
 use support::*;
 
-/// What `render_page` returns after the prefetch while nothing rasterizes.
+/// What `render_page` returns after the prefetch of a list with images, which are not drawn yet.
 const DONE: PsStatus = PS_ERR_UNSUPPORTED;
 
 static PIXEL: [u8; 4] = [0; 4];

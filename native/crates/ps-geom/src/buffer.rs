@@ -5,7 +5,7 @@ use core::ops::{Deref, DerefMut};
 
 use crate::budget::{Budget, BudgetError};
 
-/// The capacity of the first allocation.
+/// The capacity of the first allocation for a buffer that grows item by item.
 const FIRST_CAPACITY: usize = 256;
 
 /// An array of one context. Clearing it keeps the memory, and [`Buffer::release`] gives it back. Every call must pass the
@@ -50,15 +50,62 @@ impl<T> Buffer<T> {
     ///
     /// The refusal of the budget or the allocator when the buffer has to grow; the items stay.
     pub fn push(&mut self, budget: &Budget, item: T) -> Result<(), BudgetError> {
-        if self.items.len() == self.items.capacity() {
-            self.grow(budget, self.items.capacity().saturating_mul(2))?;
-        }
+        self.reserve_one(budget)?;
         self.items.push(item);
+        Ok(())
+    }
+
+    /// Makes room for one more item.
+    ///
+    /// # Errors
+    ///
+    /// As [`Buffer::push`].
+    pub fn reserve_one(&mut self, budget: &Budget) -> Result<(), BudgetError> {
+        if self.items.len() == self.items.capacity() {
+            let capacity = self.items.capacity().saturating_mul(2);
+            self.grow(budget, capacity.max(FIRST_CAPACITY))?;
+        }
         Ok(())
     }
 
     /// Removes the last item.
     pub fn pop(&mut self) -> Option<T> {
+        self.items.pop()
+    }
+
+    /// A buffer with the items of a slice and no room for more.
+    ///
+    /// # Errors
+    ///
+    /// The refusal of the budget or the allocator.
+    pub fn copy_of(budget: &Budget, items: &[T]) -> Result<Self, BudgetError>
+    where
+        T: Copy,
+    {
+        let mut buffer = Self::new();
+        if !items.is_empty() {
+            buffer.grow(budget, items.len())?;
+            buffer.items.extend_from_slice(items);
+        }
+        Ok(buffer)
+    }
+
+    /// Inserts an item before the one at `index`, or at the end when there is none.
+    ///
+    /// # Errors
+    ///
+    /// As [`Buffer::push`].
+    pub fn insert(&mut self, budget: &Budget, index: usize, item: T) -> Result<(), BudgetError> {
+        self.push(budget, item)?;
+        if let Some(tail) = self.items.get_mut(index..) {
+            tail.rotate_right(1);
+        }
+        Ok(())
+    }
+
+    /// Removes the item at `index` and closes the gap.
+    pub fn remove(&mut self, index: usize) -> Option<T> {
+        self.items.get_mut(index..)?.rotate_left(1);
         self.items.pop()
     }
 
@@ -81,7 +128,6 @@ impl<T> Buffer<T> {
 
     /// Pays for the larger allocation before the smaller one is given back, because both exist while the items move.
     fn grow(&mut self, budget: &Budget, capacity: usize) -> Result<(), BudgetError> {
-        let capacity = capacity.max(FIRST_CAPACITY);
         let bytes = capacity
             .checked_mul(size_of::<T>())
             .and_then(|bytes| u64::try_from(bytes).ok())

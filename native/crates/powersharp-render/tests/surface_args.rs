@@ -127,7 +127,7 @@ fn a_valid_target_passes_validation_and_is_not_written() {
     let page = fixture.render_page(&mut target);
     let island = fixture.render_island(&mut target);
 
-    assert_eq!((page, island), (NOT_IMPLEMENTED, NOT_IMPLEMENTED));
+    assert_eq!((page, island), (PS_OK, NOT_IMPLEMENTED));
     assert!(fixture.last_error().contains("not implemented"));
     assert!(pixels.iter().all(|byte| *byte == 0x7E));
     assert_eq!(target.stride, 16, "the description is not modified");
@@ -165,7 +165,7 @@ fn null_pixels_are_refused_unless_width_or_height_is_zero() {
 
     for (width, height) in [(0, 5), (5, 0), (0, 0)] {
         let mut empty = desc(ptr::null_mut(), width, height, 20, PS_FORMAT_RGBA8_PREMUL);
-        assert_eq!(fixture.render_page(&mut empty), NOT_IMPLEMENTED);
+        assert_eq!(fixture.render_page(&mut empty), PS_OK);
     }
 }
 
@@ -179,7 +179,7 @@ fn a_stride_below_width_times_four_is_an_invalid_argument() {
     assert!(fixture.last_error().contains("stride 15"));
 
     let mut exact = desc(pixels.as_mut_ptr(), 4, 2, 16, PS_FORMAT_RGBA8_PREMUL);
-    assert_eq!(fixture.render_page(&mut exact), NOT_IMPLEMENTED);
+    assert_eq!(fixture.render_page(&mut exact), PS_OK);
 }
 
 #[test]

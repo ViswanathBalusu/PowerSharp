@@ -27,7 +27,7 @@ use powersharp_render::prefetch::ImageRequest;
 use scene::{OPTIONS, Scene, on_target, table};
 use support::*;
 
-/// What `render_page` returns after the prefetch while nothing rasterizes.
+/// What `render_page` returns after the prefetch of a list with images, which are not drawn yet.
 const DONE: PsStatus = PS_ERR_UNSUPPORTED;
 
 type Size = (u32, u32, u32);
@@ -542,7 +542,7 @@ fn a_render_call_charges_the_display_list_while_it_runs() {
         })
     };
 
-    assert_eq!(render(&large), DONE);
+    assert_eq!(render(&large), PS_OK);
     // SAFETY: the context is live.
     assert_eq!(unsafe { &*large.ctx }.budget().used(), 0);
     assert_eq!(render(&other), PS_ERR_LIMIT);

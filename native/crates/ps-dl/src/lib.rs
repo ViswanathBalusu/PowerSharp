@@ -19,6 +19,7 @@ mod model;
 mod paints;
 mod paths;
 mod reader;
+mod segments;
 mod strings;
 mod strokes;
 mod sublists;
@@ -30,10 +31,10 @@ pub use error::{Error, ErrorKind, LimitInfo, Place, Stream};
 pub use features::FeatureSet;
 pub use header::{KNOWN_MINOR, MAJOR, SECTION_KINDS, SectionInfo, SectionKind};
 pub use model::*;
+pub use segments::Segments;
 
 use alloc::Memory;
 use header::Layout;
-use ps_geom as _;
 use strings::Strings;
 use sublists::Graph;
 
