@@ -3751,7 +3751,9 @@ Requirements: SR-LYT-005, SR-LYT-011
 
 Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
-Message: `Synthetic bold or italic used.`
+Message: `The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized.`
+
+Arguments: `slot`, `used`, `requested`
 
 Remediation: _not written yet_
 

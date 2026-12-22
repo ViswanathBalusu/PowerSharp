@@ -2001,7 +2001,7 @@
       "chapter": 12,
       "severity": "info",
       "category": "UnexpectedContent",
-      "message": "Synthetic bold or italic used.",
+      "message": "The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized.",
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1207"

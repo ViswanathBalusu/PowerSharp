@@ -760,7 +760,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.11.01 — Warp preset definitions
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-LYT-280
@@ -843,7 +843,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.04 — Synthetic bold and oblique
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T12.02.05
 - Spec: FR-LYT-295, FR-LYT-296, RR-LYT-008
@@ -947,7 +947,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.14.01 — Face and outline caches
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.01.08
 - Spec: FR-LYT-410, FR-LYT-411
@@ -957,7 +957,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.14.02 — Shaping cache
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T12.04.07
 - Spec: FR-LYT-412

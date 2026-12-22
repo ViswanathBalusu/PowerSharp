@@ -32,6 +32,7 @@ public sealed partial class ApiGatesTests
     }
 
     [TestMethod]
+    [Timeout(PackableRepository.SlowTimeout)] // It runs the SDK, which takes most of the default limit on a busy machine.
     public void BannedSymbols_EveryEntryIsReportedAsRs0030OnItsProbeLine()
     {
         ProcessResult result = Build("BannedApiProbe");

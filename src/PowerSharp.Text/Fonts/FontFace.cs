@@ -6,6 +6,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Numerics;
 using System.Threading;
+using PowerSharp.Text.Caching;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives;
@@ -384,6 +385,18 @@ public sealed partial class FontFace : IFontFaceRef
     public GlyphOutline GetOutline(ushort glyphId, in VariationCoordinates coordinates = default)
     {
         RequireGlyph(glyphId);
+        return OutlineCache is { } cache ? cache.GetFontUnits(this, glyphId, coordinates) : ReadOutline(glyphId, coordinates);
+    }
+
+    /// <summary>Gets or sets the outline cache of the provider that opened the face; <see langword="null"/> for a face loaded by itself.</summary>
+    internal OutlineCache? OutlineCache { get; set; }
+
+    /// <summary>Gets the metric overrides of the load options, or <see langword="null"/>.</summary>
+    internal FontMetricOverrides? MetricOverrides => _overrides;
+
+    /// <summary>Reads an outline from the font tables, past the cache. The glyph ID has been checked.</summary>
+    internal GlyphOutline ReadOutline(ushort glyphId, in VariationCoordinates coordinates)
+    {
         if (!coordinates.IsDefault && TryGetVariedGlyph(glyphId, coordinates, out VariedGlyph varied))
         {
             return varied.Outline;
@@ -523,7 +536,9 @@ public sealed partial class FontFace : IFontFaceRef
     GraphicsPath IFontFaceRef.GetOutline(uint glyphId)
     {
         RequireGlyph(glyphId);
-        return PathTransform.Transform(GetOutline((ushort)glyphId).Path, Matrix3x2.CreateScale(1f / UnitsPerEm));
+        return OutlineCache is { } cache
+            ? cache.GetEmUnits(this, (ushort)glyphId)
+            : PathTransform.Transform(GetOutline((ushort)glyphId).Path, Matrix3x2.CreateScale(1f / UnitsPerEm));
     }
 
     /// <inheritdoc />

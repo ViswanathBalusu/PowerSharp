@@ -176,7 +176,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1204](../../reference/codes.md#ps1204) | warning | Glyph {codePoint} missing in every available face; .notdef drawn. | _not written yet_ |
 | [PS1205](../../reference/codes.md#ps1205) | warning | Font not embedded because of its fsType. | _not written yet_ |
 | [PS1206](../../reference/codes.md#ps1206) | warning | Embedded font data undecodable or missing; preserved, not used. | _not written yet_ |
-| [PS1207](../../reference/codes.md#ps1207) | info | Synthetic bold or italic used. | _not written yet_ |
+| [PS1207](../../reference/codes.md#ps1207) | info | The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized. | _not written yet_ |
 | [PS1208](../../reference/codes.md#ps1208) | info | Text of a script without a dedicated shaper shaped by the default shaper. | _not written yet_ |
 | [PS1209](../../reference/codes.md#ps1209) | info | Font discovery stopped at Font.MaxFilesScanned. | _not written yet_ |
 | [PS1210](../../reference/codes.md#ps1210) | info | Named instance of a variable font not found; default instance used. | _not written yet_ |

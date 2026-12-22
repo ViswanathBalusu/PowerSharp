@@ -687,13 +687,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Embedded font data undecodable or missing; preserved, not used."),
         "ps1206");
 
-    /// <summary>PS1207 info: Synthetic bold or italic used.</summary>
+    /// <summary>PS1207 info: The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized.</summary>
     public static readonly DiagnosticDescriptor SyntheticBoldOrItalicUsed = new(
         DiagnosticCode.Parse("PS1207"),
         "SyntheticBoldOrItalicUsed",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
-        CompositeFormatTemplate.Parse("Synthetic bold or italic used."),
+        CompositeFormatTemplate.Parse("The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized."),
         "ps1207");
 
     /// <summary>PS1208 info: Text of a script without a dedicated shaper shaped by the default shaper.</summary>

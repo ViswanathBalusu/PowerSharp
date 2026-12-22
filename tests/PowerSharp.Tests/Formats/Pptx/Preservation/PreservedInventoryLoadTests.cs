@@ -64,6 +64,7 @@ public sealed class PreservedInventoryLoadTests
     }
 
     [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // It reads every deck of the corpus, so it grows with it.
     public void Load_TeamAuthoredDecks_ListEveryNodeThatKeepsContent()
     {
         CorpusFile[] decks = [.. Corpus.Query("format:pptx and not malformed").Where(static file => file.Id.StartsWith("team-authored/", StringComparison.Ordinal) && file.IsCached)];

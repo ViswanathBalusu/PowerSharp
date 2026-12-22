@@ -1,12 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 using System.Threading;
+using PowerSharp.Text.Caching;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Text.Fonts.Discovery;
@@ -138,6 +138,7 @@ public sealed class FontProvider : IFontProvider, IDisposable
         foreach (FontFace face in faces)
         {
             ArgumentNullException.ThrowIfNull(face, nameof(faces));
+            face.OutlineCache ??= _core.Outlines;
             builder.AddFace(face, FontIndexOrigin.Document);
         }
 
@@ -146,12 +147,13 @@ public sealed class FontProvider : IFontProvider, IDisposable
     }
 
     /// <summary>
-    /// Drops the faces that the provider has opened (FR-LYT-048), so that the next use reads them again. The result of a resolution does
-    /// not change, only the memory that it takes. A provider made by <see cref="WithDocumentFonts"/> shares the cache of its base.
+    /// Drops the faces that the provider has opened and the outlines and shaping results cached for them (FR-LYT-048, FR-LYT-414), so
+    /// that the next use reads them again. The result of a resolution does not change, only the memory that it takes. A provider made by
+    /// <see cref="WithDocumentFonts"/> shares the caches of its base.
     /// </summary>
     public void ClearCaches()
     {
-        _core.Faces.Clear();
+        _core.Clear();
     }
 
     /// <summary>
@@ -171,7 +173,7 @@ public sealed class FontProvider : IFontProvider, IDisposable
         if (_root is null)
         {
             _core.Disposed = true;
-            _core.Faces.Clear();
+            _core.Clear();
         }
     }
 
@@ -293,10 +295,17 @@ public sealed class FontProvider : IFontProvider, IDisposable
     internal FontFace? OpenFace(FontIndexEntry entry)
     {
         ThrowIfDisposed();
-        ConcurrentDictionary<FontIndexEntry, Lazy<FontFace?>> faces = _core.Faces;
-        Lazy<FontFace?> lazy = faces.GetOrAdd(entry, static e => new Lazy<FontFace?>(e.OpenFace, LazyThreadSafetyMode.ExecutionAndPublication));
-        return lazy.Value;
+        FontFace? face = _core.Faces.GetOrOpen(entry);
+        if (face is not null)
+        {
+            face.OutlineCache ??= _core.Outlines;
+        }
+
+        return face;
     }
+
+    /// <summary>Gets the shaping cache that layout shapes through (FR-LYT-412).</summary>
+    internal ShapingCache Shaping => _core.Shaping;
 
     private static int Difference(FontIndexEntry entry, bool bold, bool italic)
     {
@@ -392,7 +401,18 @@ public sealed class FontProvider : IFontProvider, IDisposable
 
         internal DiagnosticsReporter Reporter { get; }
 
-        internal ConcurrentDictionary<FontIndexEntry, Lazy<FontFace?>> Faces { get; } = new();
+        internal FaceCache Faces { get; } = new();
+
+        internal OutlineCache Outlines { get; } = new();
+
+        internal ShapingCache Shaping { get; } = new();
+
+        internal void Clear()
+        {
+            Faces.Clear();
+            Outlines.Clear();
+            Shaping.Clear();
+        }
 
         internal bool Disposed
         {
