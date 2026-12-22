@@ -258,7 +258,7 @@ internal sealed class OleObjectReader
                     return false;
             }
         });
-        if (GetSource(relationshipId, isLink, updates) is not { } source)
+        if (GetSource(relationshipId, isLink, updates, progId, name) is not { } source)
         {
             return null;
         }
@@ -281,7 +281,7 @@ internal sealed class OleObjectReader
         return (frame, new Kept(Capture(frame), preview?.Details, relationshipId));
     }
 
-    private OleObjectSource? GetSource(string? relationshipId, bool isLink, bool updates)
+    private OleObjectSource? GetSource(string? relationshipId, bool isLink, bool updates, string? progId, string? objectName)
     {
         if (relationshipId is null || _blips!.GetRelationship(relationshipId) is not { } relationship)
         {
@@ -305,6 +305,9 @@ internal sealed class OleObjectReader
         })
         {
             ContentType = part.ContentType,
+            ProgId = progId,
+            ObjectName = objectName,
+            Home = _bindings.Presentation,
             Extension = Path.GetExtension(name.Value).TrimStart('.') is { Length: > 0 } extension ? extension : null,
         });
     }

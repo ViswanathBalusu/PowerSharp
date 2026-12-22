@@ -44,7 +44,7 @@ internal static class OleObjectWriter
         }
 
         IBlobSource content = frame.Presentation!.Blobs.Get(data.Data);
-        bool isPackage = data.Kind == OleDataKind.OoxmlPackage;
+        bool isPackage = data.SignatureKind == OleDataKind.OoxmlPackage;
         (string stem, string extension, string contentType) = isPackage ? DescribePackage(data, frame.ProgId) : ("oleObject", "bin", CompoundFileContentType);
         PartName name = parts.Add(isPackage ? PartKind.EmbeddedPackage : PartKind.OleObject, contentType, extension, content, Embeddings + stem);
         return new Relationship(string.Empty, isPackage ? PackageRelationshipType : OleObjectRelationshipType, name.Value, TargetMode.Internal) { ResolvedTarget = name };

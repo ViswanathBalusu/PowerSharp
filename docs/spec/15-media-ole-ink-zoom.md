@@ -113,6 +113,7 @@ public sealed record EmbeddedMedia(MediaAsset Asset) : MediaSource;
 public sealed record LinkedMedia(Uri Target) : MediaSource;
 public sealed record CdAudio(AudioCdRange Range) : MediaSource;
 public sealed record EmbeddedWave(MediaAsset Asset, string? Name) : MediaSource;     // a:wavAudioFile
+public sealed record MissingMedia(string? Target) : MediaSource;      // only read: the part or relationship is missing (PS1501)
 public readonly record struct AudioCdRange(int StartTrack, TimeSpan StartTime, int EndTrack, TimeSpan EndTime);
 public readonly record struct MediaTrim(TimeSpan Start, TimeSpan End);              // End: amount trimmed from the end
 public readonly record struct MediaFade(TimeSpan In, TimeSpan Out);
@@ -124,6 +125,7 @@ public readonly record struct MediaVolume(Ratio Level, bool Muted)
 {
     public static MediaVolume Mute { get; }   public static MediaVolume Low { get; }
     public static MediaVolume Medium { get; } public static MediaVolume Loud { get; }
+    public MediaVolumePreset NearestPreset { get; }           // Mute, Low, Medium, Loud; for display only
 }
 
 public interface IMediaTimingService                          // implemented by chapter 20, registered on the presentation
@@ -316,7 +318,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 | FR-MED-003 | Adding media MUST detect the container from its signature (MP4/MOV, M4A, MP3, WAV, AVI, WMV/WMA/ASF, MPEG, OGG, FLAC, AIFF, MIDI) and set the content type and extension, or use the caller's content type when the signature is unknown. | P0 | M4 | U |
 | FR-MED-004 | Data that is not a recognized audio or video container MUST be rejected unless the caller supplies a content type. | P1 | M4 | U |
 | FR-MED-005 | `MediaAsset.OpenRead` MUST stream the data without copying it into memory. | P0 | M4 | U |
-| FR-MED-006 | Saving MUST write each media part once with its content type, even when several frames reference it. | P0 | M4 | R |
+| FR-MED-006 | Saving MUST write each media part once with its content type, even when several frames reference it. WAVE bytes that are both media of `p14:media` and a sound of `a:wavAudioFile` or of a hyperlink MUST get one part for each use: PowerPoint 16.0 (build 20625, measured) does not open a file in which one part has both. | P0 | M4 | R |
 | FR-MED-007 | `RemoveUnused` MUST drop assets no frame, transition or hyperlink sound references. | P1 | M4 | U |
 | FR-MED-008 | Media used by transition and hyperlink sounds ([20](20-animation-transitions.md), [07](07-document-model.md)) MUST be the same `MediaAsset` instances. | P1 | M4 | U |
 
@@ -331,7 +333,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 | FR-MED-024 | `Fade` MUST map to `p14:fade` (fade-in and fade-out durations). | P0 | M4 | R |
 | FR-MED-025 | Bookmarks MUST map to `p14:bmkLst/p14:bmk` with name and time, kept sorted by time, and MUST stay valid targets for media-bookmark animation triggers ([20](20-animation-transitions.md)). | P1 | M4 | R |
 | FR-MED-026 | The poster frame of a video and the icon of an audio frame MUST be the frame's picture fill ([14](14-pictures-imaging.md)); replacing it MUST not touch the media. | P0 | M4 | U |
-| FR-MED-027 | Replacing a frame's media MUST keep the frame, poster, playback, trim (clamped to the new duration when known) and captions, and drop bookmarks beyond the new duration. | P1 | M4 | U |
+| FR-MED-027 | Replacing a frame's media MUST keep the frame, poster, playback, trim (clamped to the new duration when known) and captions, and drop bookmarks beyond the new duration. Setting `MediaFrame.Source` is the replacement. | P1 | M4 | U |
 | FR-MED-028 | Switching between embedded and linked sources MUST update both the legacy media element and `p14:media` relationships. | P1 | M4 | U |
 | FR-MED-029 | Linked media targets MUST be stored as written, resolved only through `IResourceResolver`, and never fetched implicitly (constraint C3). | P0 | M4 | U |
 | FR-MED-030 | `IsNarration` and `Origin` MUST identify narration audio and slide-recording or screen-recording media from their markup (section 13), and the recordings MUST be preserved with their timing ([20](20-animation-transitions.md)). | P1 | M4 | R |
@@ -485,7 +487,7 @@ PPTX mapping only; PPT and ODP mappings are in [22](22-ppt-binary-io.md) and [23
 | SR-MED-001 | `a:videoFile@r:link` MUST map through a relationship of type `http://schemas.openxmlformats.org/officeDocument/2006/relationships/video`: an internal target is embedded media, `TargetMode="External"` is linked media. | P0 | M4 | R |
 | SR-MED-002 | `a:audioFile@r:link` MUST map the same way through the `…/relationships/audio` type. | P0 | M4 | R |
 | SR-MED-003 | `a:quickTimeFile@r:link` MUST map to linked video and be preserved. | P2 | M4 | R |
-| SR-MED-004 | `a:wavAudioFile` MUST map `r:embed` (audio relationship) and `name` to `EmbeddedWave`. | P0 | M4 | R |
+| SR-MED-004 | `a:wavAudioFile` MUST map `r:embed` (audio relationship) and `name` to `EmbeddedWave`. It MUST NOT be written next to `p14:media`, which PowerPoint 16.0 (build 20625, measured) does not open: an `EmbeddedWave` with trim, fade, bookmarks or captions is written as `a:audioFile` with `p14:media`, and a name that is lost is reported (`PS0102`). | P0 | M4 | R |
 | SR-MED-005 | `a:audioCd` MUST map `a:st` and `a:end` (`track`, `time`) to `AudioCdRange`. | P1 | M4 | R |
 | SR-MED-006 | `p14:media` in the `p:nvPr` extension list (URI `{DAA4B4D4-6D71-4841-9C94-3DE7FCFB9230}`) MUST map `r:embed` or `r:link` (relationship type `http://schemas.microsoft.com/office/2007/relationships/media`) to the frame's source; when it disagrees with the legacy element, `p14:media` wins and `PS1502` is reported. | P0 | M4 | R |
 | SR-MED-007 | `p14:trim@st` and `@end` (milliseconds) MUST map to `Trim`. | P0 | M4 | R |
@@ -493,7 +495,7 @@ PPTX mapping only; PPT and ODP mappings are in [22](22-ppt-binary-io.md) and [23
 | SR-MED-009 | `p14:bmkLst/p14:bmk@name` and `@time` (milliseconds) MUST map to `Bookmarks`. | P1 | M4 | R |
 | SR-MED-010 | The media frame's `p:blipFill` MUST map to the poster or icon through [14](14-pictures-imaging.md); new frames MUST carry `a:hlinkClick` with `action="ppaction://media"` and an empty `r:id`. | P0 | M4 | R |
 | SR-MED-011 | Media parts MUST be written as `/ppt/media/media{n}.{ext}` with content types by container (`video/mp4`, `video/quicktime`, `video/x-ms-wmv`, `video/avi`, `video/mpeg`, `audio/mpeg`, `audio/mp4`, `audio/wav`, `audio/x-ms-wma`, `audio/midi`, `audio/aiff`), keeping the content type read from the file for existing parts. | P0 | M4 | R |
-| SR-MED-012 | New media frames MUST reference the same part through both the legacy element relationship and the `p14:media` relationship, as PowerPoint writes them. | P0 | M4 | R |
+| SR-MED-012 | New media frames MUST reference the same part through both the legacy element relationship and the `p14:media` relationship. PowerPoint 16.0 (build 20625, measured) does so for audio; for embedded video it writes a legacy relationship with the external target `NULL`, which readers MUST NOT take for a disagreement (SR-MED-006) or a missing part. | P0 | M4 | R |
 | SR-MED-013 | Caption tracks MUST map to the caption-track markup of [MS-PPTX] with WebVTT parts (content type `text/vtt`), preserving markup this chapter does not model. | P1 | M4 | R |
 | SR-MED-014 | Timing-tree elements of media (`p:audio`, `p:video`, `p:cMediaNode`) MUST be read and written only by [20](20-animation-transitions.md); this chapter's facade goes through `IMediaTimingService`. | P0 | M4 | A |
 

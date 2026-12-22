@@ -23,7 +23,7 @@ public sealed class OleObjectWriterTests
     private const string OleType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/oleObject";
     private const string PackageType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/package";
 
-    private static readonly byte[] s_compound = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 9, 8, 7];
+    private static readonly byte[] s_compound = CompoundFileBytes.WithStream(9, 8, 7);
     private static readonly byte[] s_package = [0x50, 0x4B, 3, 4, 5, 6, 7, 8];
     private static readonly XNamespace s_a = "http://schemas.openxmlformats.org/drawingml/2006/main";
     private static readonly XNamespace s_p = "http://schemas.openxmlformats.org/presentationml/2006/main";

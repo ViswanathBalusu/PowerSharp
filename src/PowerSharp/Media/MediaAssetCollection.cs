@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Media;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Resources;
@@ -58,6 +59,7 @@ namespace PowerSharp.Media
         private readonly Presentation _presentation;
         private readonly Lock _gate = new();
         private readonly List<MediaAsset> _assets = [];
+        private readonly Dictionary<PartName, MediaAsset> _byPart = [];
         private bool _packageRead;
         private long _soundVersion = -1;
 
@@ -98,6 +100,12 @@ namespace PowerSharp.Media
         public MediaAsset Add(Stream data, string? contentType = null, string? fileExtension = null)
         {
             ArgumentNullException.ThrowIfNull(data);
+            (BlobId id, string type, string? extension) = Ingest(data, contentType, fileExtension);
+            return Register(id, type, extension);
+        }
+
+        private (BlobId Id, string ContentType, string? Extension) Ingest(Stream data, string? contentType, string? fileExtension)
+        {
             BlobStore store = _presentation.Blobs;
             BlobId id = MediaIngestion.Ingest(store, data, StreamAccess.CopyAndRelease);
             byte[] prefix = new byte[Math.Min(MediaSniffer.PrefixLength, store.Get(id).Length)];
@@ -107,7 +115,7 @@ namespace PowerSharp.Media
             }
 
             (string type, string? extension) = Describe(prefix, contentType, fileExtension);
-            return Register(id, type, extension);
+            return (id, type, extension);
         }
 
         /// <summary>Adds media from memory, or returns the asset that has the same bytes.</summary>
@@ -173,6 +181,83 @@ namespace PowerSharp.Media
                     return true;
                 });
             }
+        }
+
+        /// <summary>Adds media for a frame of one kind, or returns the asset that has the same bytes; nothing is added when it is of the other kind.</summary>
+        /// <param name="data">The media.</param>
+        /// <param name="contentType">The content type, or <see langword="null"/>.</param>
+        /// <param name="kind">The kind.</param>
+        /// <returns>The asset.</returns>
+        /// <exception cref="ArgumentException">The media is of the other kind, or its type is not known.</exception>
+        internal MediaAsset Add(ReadOnlyMemory<byte> data, string? contentType, MediaKind kind)
+        {
+            (string type, string? extension) = Describe(data.Span[..Math.Min(MediaSniffer.PrefixLength, data.Length)], contentType, null);
+            CheckKind(type, kind, nameof(data));
+            return Register(_presentation.Blobs.Add(data.Span), type, extension);
+        }
+
+        /// <summary>Adds media for a frame of one kind from a stream, or returns the asset that has the same bytes; nothing is added when it is of the other kind.</summary>
+        /// <param name="data">The media, from the position of the stream.</param>
+        /// <param name="contentType">The content type, or <see langword="null"/>.</param>
+        /// <param name="kind">The kind.</param>
+        /// <returns>The asset.</returns>
+        /// <exception cref="ArgumentException">The media is of the other kind, or its type is not known, or the stream is not readable.</exception>
+        internal MediaAsset Add(Stream data, string? contentType, MediaKind kind)
+        {
+            ArgumentNullException.ThrowIfNull(data);
+            (BlobId id, string type, string? extension) = Ingest(data, contentType, null);
+            CheckKind(type, kind, nameof(data));
+            return Register(id, type, extension);
+        }
+
+        /// <summary>Gets the asset of a part of the loaded file. A part whose content another part has as well gives the one asset of both.</summary>
+        /// <param name="name">The name of the part.</param>
+        /// <returns>The asset, or <see langword="null"/> when the file has no such part.</returns>
+        internal MediaAsset? GetByPart(PartName name)
+        {
+            _ = Snapshot();
+            lock (_gate)
+            {
+                if (_byPart.TryGetValue(name, out MediaAsset? known))
+                {
+                    return known;
+                }
+
+                if (_presentation.SourcePackage is not { } source || source.Package.GetPart(name) is not { } part)
+                {
+                    return null;
+                }
+
+                // A media part with a content type of another kind, such as application/octet-stream, is in the collection from its first use on.
+                MediaAsset asset;
+                if (source.Content.Binaries is { } registrar && registrar.TryGet(name, out RegisteredBinaryPart? registered))
+                {
+                    asset = AddPartLocked(registrar, registered!, part.Length ?? _presentation.Blobs.Get(registrar.GetBlobId(registered!)).Length);
+                }
+                else
+                {
+                    using Stream content = part.OpenRead();
+                    asset = AddLocked(_presentation.Blobs.Add(content), part.ContentType, ExtensionOf(name));
+                }
+
+                _byPart[name] = asset;
+                return asset;
+            }
+        }
+
+        private static void CheckKind(string contentType, MediaKind kind, string paramName)
+        {
+            if (MediaAsset.KindOf(contentType) != kind)
+            {
+                throw new ArgumentException("The media is " + contentType + ", which the frame does not play.", paramName);
+            }
+        }
+
+        private static string? ExtensionOf(PartName part)
+        {
+            string name = part.Value;
+            int dot = name.LastIndexOf('.');
+            return dot > name.LastIndexOf('/') ? name[(dot + 1)..] : null;
         }
 
         private static (string ContentType, string? Extension) Describe(ReadOnlySpan<byte> prefix, string? contentType, string? fileExtension)
@@ -278,17 +363,21 @@ namespace PowerSharp.Media
                     continue;
                 }
 
-                string name = part.Name.Value;
-                int dot = name.LastIndexOf('.');
-                var asset = new MediaAsset(_presentation, registrar, part, length, type, dot > name.LastIndexOf('/') ? name[(dot + 1)..] : null);
-                if (_assets.Exists(other => other.Length == length && TryGetId(other) is { } id && id == TryGetId(asset)))
-                {
-                    continue;
-                }
-
-                asset.AttachTo(_presentation);
-                _assets.Add(asset);
+                _byPart[part.Name] = AddPartLocked(registrar, part, length);
             }
+        }
+
+        private MediaAsset AddPartLocked(BinaryPartRegistrar registrar, RegisteredBinaryPart part, long length)
+        {
+            var asset = new MediaAsset(_presentation, registrar, part, length, part.ContentType, ExtensionOf(part.Name));
+            if (_assets.Find(other => other.Length == length && TryGetId(other) is { } id && id == TryGetId(asset)) is { } same)
+            {
+                return same;
+            }
+
+            asset.AttachTo(_presentation);
+            _assets.Add(asset);
+            return asset;
         }
     }
 }

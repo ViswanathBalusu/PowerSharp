@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Xml;
 
 namespace PowerSharp.Media;
 
@@ -55,18 +56,33 @@ public abstract partial class MediaFrame
     public IReadOnlyList<MediaBookmark> Bookmarks => _bookmarks;
 
     /// <summary>Gets the duration of the embedded media, or <see langword="null"/> when it is not known: media that was not probed, and media outside the file.</summary>
-    internal TimeSpan? KnownDuration => _source.EmbeddedAsset?.Duration;
+    internal TimeSpan? KnownDuration => Source.EmbeddedAsset?.Duration;
+
+    /// <summary>Takes the times of a file, which are kept also when they do not fit the media.</summary>
+    /// <param name="trim">The trim.</param>
+    /// <param name="fade">The fade.</param>
+    /// <param name="bookmarks">The bookmarks, sorted by time.</param>
+    internal void SetTimesFromFile(MediaTrim trim, MediaFade fade, ReadOnlyCollection<MediaBookmark> bookmarks)
+    {
+        _trim = trim;
+        _fade = fade;
+        _bookmarks = bookmarks;
+    }
 
     /// <summary>Adds a bookmark.</summary>
     /// <param name="name">The name, by which animations find the bookmark; names that differ in case are different.</param>
     /// <param name="time">The time from the start of the media, before trimming.</param>
     /// <returns>The bookmark.</returns>
-    /// <exception cref="ArgumentException"><paramref name="name"/> is empty or the name of another bookmark of the frame.</exception>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is empty, has a character that XML does not allow, or is the name of another bookmark of the frame.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="time"/> is negative, or after the end of the media, when its duration is known.</exception>
     public MediaBookmark AddBookmark(string name, TimeSpan time)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
         ArgumentOutOfRangeException.ThrowIfLessThan(time, TimeSpan.Zero);
+        if (!IsXmlText(name))
+        {
+            throw new ArgumentException("The name has a character that a file cannot hold.", nameof(name));
+        }
         if (KnownDuration is { } duration)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(time, duration);
@@ -106,5 +122,18 @@ public abstract partial class MediaFrame
         }
 
         ModelProperty.Set(this, ref _bookmarks, new ReadOnlyCollection<MediaBookmark>(bookmarks));
+    }
+
+    private static bool IsXmlText(string text)
+    {
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (!XmlConvert.IsXmlChar(text[i]) && !(i + 1 < text.Length && XmlConvert.IsXmlSurrogatePair(text[++i], text[i - 1])))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

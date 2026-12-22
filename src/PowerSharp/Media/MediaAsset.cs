@@ -2,7 +2,10 @@
 
 using System;
 using System.IO;
+using System.Threading;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.Media;
@@ -27,6 +30,7 @@ public sealed class MediaAsset : ModelNode
     private readonly BinaryPartRegistrar? _registrar;
     private readonly RegisteredBinaryPart? _part;
     private readonly BlobId _id;
+    private MediaProbeInfo? _probe;
 
     internal MediaAsset(Presentation home, BlobId id, long length, string contentType, string? fileExtension)
     {
@@ -51,7 +55,7 @@ public sealed class MediaAsset : ModelNode
     public string ContentType { get; }
 
     /// <summary>Gets whether the asset is sound or video, from its content type.</summary>
-    public MediaKind Kind => ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase) ? MediaKind.Video : MediaKind.Audio;
+    public MediaKind Kind => KindOf(ContentType);
 
     /// <summary>Gets the number of bytes.</summary>
     public long Length { get; }
@@ -62,11 +66,52 @@ public sealed class MediaAsset : ModelNode
     /// <summary>Gets the presentation whose <see cref="PowerSharp.Presentation.Media"/> made the asset.</summary>
     internal Presentation Home => _home;
 
+    /// <summary>
+    /// Gets the duration, size and codecs that the headers of the content give (FR-MED-080, FR-MED-081): at most 4 MiB are read and nothing is decoded. A partial result is reported as <c>PS1511</c>.
+    /// The first use of a part of a loaded file brings it into the blob store once.
+    /// </summary>
+    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    public MediaProbeInfo? Probe
+    {
+        get
+        {
+            if (_probe is not null)
+            {
+                return _probe;
+            }
+
+            // The stream of a package part cannot seek to headers at the end, the stream of the store can.
+            using Stream content = _home.Blobs.Get(Data).OpenRead();
+            MediaProbeInfo probe = MediaProbe.Read(content);
+            if (Interlocked.CompareExchange(ref _probe, probe, null) is null)
+            {
+                Duration ??= probe.Duration;
+                if (probe.IsPartial)
+                {
+                    _home.EditDiagnostics?.Report(DiagnosticDescriptors.MediaProbingIncomplete);
+                }
+            }
+
+            return _probe;
+        }
+    }
+
     /// <summary>Gets or sets the duration that a probe of the bytes found, or <see langword="null"/> when it is not known.</summary>
     internal TimeSpan? Duration { get; set; }
 
     /// <summary>Gets a value indicating whether the asset is a part of the loaded file.</summary>
     internal bool IsFromPackage => _part is not null;
+
+    /// <summary>Gets the name of the part of the loaded file, or <see langword="null"/> for media that was added.</summary>
+    internal PartName? PartName => _part?.Name;
+
+    /// <summary>Gets what a content type is: video, or sound for every other one.</summary>
+    /// <param name="contentType">The content type.</param>
+    /// <returns>The kind.</returns>
+    internal static MediaKind KindOf(string contentType)
+    {
+        return contentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase) ? MediaKind.Video : MediaKind.Audio;
+    }
 
     /// <summary>Opens the bytes for reading, without copying them into memory (FR-MED-005).</summary>
     /// <returns>A stream that the caller disposes.</returns>

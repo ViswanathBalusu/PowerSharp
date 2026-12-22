@@ -98,51 +98,87 @@ public sealed record EmbeddedWave(MediaAsset Asset, string? Name) : MediaSource
     }
 }
 
+/// <summary>
+/// Media that the file names but does not hold: its relationship or its part is missing (FR-MED-032). The frame shows its picture, and the file is written as it was read. Only a load makes this
+/// source; set another one to repair the frame.
+/// </summary>
+/// <param name="Target">What the file names: the part or the relationship, or <see langword="null"/> when it names nothing.</param>
+public sealed record MissingMedia(string? Target) : MediaSource;
+
 /// <content>The source of the frame (T15.01.04).</content>
 public abstract partial class MediaFrame : IMediaUser
 {
-    private MediaSource _source;
+    // What was read, until another source is set; a frame has one of the two.
+    private Lazy<MediaSource>? _read;
+    private MediaSource? _source;
 
     /// <summary>
-    /// Gets or sets where the media comes from. Setting it replaces the source as a whole, so a frame that was embedded and gets a <see cref="LinkedMedia"/> no longer refers to the asset (FR-MED-028);
-    /// the picture, the times and the bookmarks stay.
+    /// Gets or sets where the media comes from. Setting it replaces the source as a whole, so a frame that was embedded and gets a <see cref="LinkedMedia"/> no longer refers to the asset (FR-MED-028).
+    /// The picture, the playback and the captions stay. When the duration of the new media is known, the trim and the fade are shortened to it, and the bookmarks after its end are removed (FR-MED-027).
     /// </summary>
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The frame cannot play the source: a video is embedded or linked. Or the asset belongs to another presentation.</exception>
+    /// <exception cref="ArgumentException">
+    /// The frame cannot play the source: a video is embedded or linked, and <see cref="MissingMedia"/> is only read. Or the asset belongs to another presentation.
+    /// </exception>
     public MediaSource Source
     {
-        get => _source;
+        get => _source ?? _read!.Value;
         set
         {
+            ArgumentNullException.ThrowIfNull(value);
+            if (value.Equals(Source))
+            {
+                return;
+            }
+
             CheckSource(value, nameof(value));
             if (Presentation is { } presentation && value.EmbeddedAsset is { } asset && !ReferenceEquals(asset.Home, presentation))
             {
                 throw new ArgumentException("The media belongs to another presentation. Add it to Presentation.Media first.", nameof(value));
             }
 
-            ModelProperty.Set(this, ref _source, value);
+            Replace(value);
         }
     }
 
-    System.Collections.Generic.IEnumerable<BlobId> IMediaUser.UsedMedia => _source.EmbeddedAsset is { } asset ? [asset.Data] : [];
+    /// <summary>Gets whether <see cref="Source"/> is not the one that was read: the frame is new, or another source was set.</summary>
+    internal bool IsSourceReplaced => _source is not null;
+
+    // The media of the loaded file stays in the collection anyway, and is not looked at here.
+    System.Collections.Generic.IEnumerable<BlobId> IMediaUser.UsedMedia
+        => (_source ?? (_read is { IsValueCreated: true } read ? read.Value : null))?.EmbeddedAsset is { IsFromPackage: false } asset ? [asset.Data] : [];
 
     /// <summary>Gives a detached copy the asset of the presentation that it goes to.</summary>
     /// <param name="media">The media of that presentation.</param>
     internal void ImportMedia(MediaAssetCollection media)
     {
-        if (_source.EmbeddedAsset is not { } asset)
+        MediaSource own = Source;
+        if (own.EmbeddedAsset is { } asset)
         {
-            return;
+            using System.IO.Stream content = asset.OpenRead();
+            MediaAsset copy = media.Add(content, asset.ContentType, asset.FileExtension);
+            own = own is EmbeddedWave wave && copy.Kind == MediaKind.Audio ? new EmbeddedWave(copy, wave.Name) : new EmbeddedMedia(copy);
         }
 
-        using System.IO.Stream content = asset.OpenRead();
-        MediaAsset own = media.Add(content, asset.ContentType, asset.FileExtension);
-        _source = _source is EmbeddedWave wave ? new EmbeddedWave(own, wave.Name) : new EmbeddedMedia(own);
+        // The frame is still written as it was read; the value only must not hold the other presentation.
+        if (_source is null)
+        {
+            _read = new Lazy<MediaSource>(own);
+        }
+        else
+        {
+            _source = own;
+        }
     }
 
     private void CheckSource(MediaSource source, string name)
     {
         ArgumentNullException.ThrowIfNull(source, name);
+        if (source is MissingMedia)
+        {
+            throw new ArgumentException("Missing media is what a load finds; it cannot be set.", name);
+        }
+
         if (MediaKind == MediaKind.Video && source is CdAudio or EmbeddedWave)
         {
             throw new ArgumentException("A video is embedded or linked.", name);

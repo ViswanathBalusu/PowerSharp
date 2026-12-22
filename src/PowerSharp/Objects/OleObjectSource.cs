@@ -1,7 +1,6 @@
 
 
 using System;
-using PowerSharp.Primitives.Blobs;
 
 namespace PowerSharp.Objects;
 
@@ -49,35 +48,4 @@ public enum OleDataKind
 
     /// <summary>An OOXML package.</summary>
     OoxmlPackage = 2,
-}
-
-/// <summary>A read-only view of the embedded part of an OLE object.</summary>
-public sealed class OleEmbeddedData
-{
-    private readonly Lazy<BlobId> _data;
-    private readonly Lazy<OleDataKind> _kind;
-
-    internal OleEmbeddedData(BlobId data, OleDataKind kind)
-        : this(() => data, () => kind)
-    {
-    }
-
-    // The part of a loaded file is not read until somebody asks for it (spec 15 section 11, rule 3).
-    internal OleEmbeddedData(Func<BlobId> getData, Func<OleDataKind> getKind)
-    {
-        _data = new Lazy<BlobId>(getData);
-        _kind = new Lazy<OleDataKind>(getKind);
-    }
-
-    /// <summary>Gets the bytes of the part in the blob store of the presentation. The first use of a part of a loaded file reads it once.</summary>
-    public BlobId Data => _data.Value;
-
-    /// <summary>Gets the content type of an embedded package, when it is known.</summary>
-    internal string? ContentType { get; init; }
-
-    /// <summary>Gets the extension of the part of an embedded package without a dot, when it is known.</summary>
-    internal string? Extension { get; init; }
-
-    /// <summary>Gets what the bytes are.</summary>
-    public OleDataKind Kind => _kind.Value;
 }

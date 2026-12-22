@@ -322,7 +322,7 @@ public sealed class ShapeImporterTests
         var deck = new SmartArtDeck
         {
             Data = "<dgm:ptLst><dgm:pt modelId=\"0\" type=\"doc\"/><dgm:pt modelId=\"1\"><dgm:spPr><a:blipFill><a:blip r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></a:blipFill></dgm:spPr><dgm:t>"
-                + LinkedText + "</dgm:t></dgm:pt></dgm:ptLst><dgm:cxnLst/><dgm:bg/><dgm:whole/>" + SmartArtDeck.Link,
+                + LinkedText + "</dgm:t></dgm:pt>" + SmartArtDeck.Transitions + "</dgm:ptLst><dgm:cxnLst>" + SmartArtDeck.Connection + "</dgm:cxnLst><dgm:bg/><dgm:whole/>" + SmartArtDeck.Link,
             Shapes = "<dsp:sp modelId=\"1\"><dsp:nvSpPr><dsp:cNvPr id=\"0\" name=\"\"/><dsp:cNvSpPr/></dsp:nvSpPr><dsp:spPr/><dsp:txBody>" + LinkedText + "</dsp:txBody></dsp:sp>",
             Relate = static (data, drawing) =>
             {
@@ -386,7 +386,7 @@ public sealed class ShapeImporterTests
             OleEmbeddedData data = ((EmbeddedOle)frame.Source).Data;
             Assert.AreEqual(OleDataKind.CompoundFile, data.Kind);
             using Stream content = presentation.Blobs.Get(data.Data).OpenRead();
-            CollectionAssert.AreEqual(new byte[] { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 1, 2, 3 }, ReadAll(content));
+            CollectionAssert.AreEqual(CompoundFileBytes.WithStream(1, 2, 3), ReadAll(content));
             Assert.IsNotNull(presentation.Images.Find(frame.Preview!.Blip.Image!.Value));
             Assert.IsFalse(frame.IsPreviewStale);
         }

@@ -29,7 +29,7 @@ public sealed class OleObjectReaderTests
 
     private static readonly XNamespace s_a = "http://schemas.openxmlformats.org/drawingml/2006/main";
     private static readonly XNamespace s_p = "http://schemas.openxmlformats.org/presentationml/2006/main";
-    private static readonly byte[] s_compound = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 1, 2, 3];
+    private static readonly byte[] s_compound = CompoundFileBytes.WithStream(1, 2, 3);
 
     internal static byte[] Deck(string child = "<p:embed followColorScheme=\"full\"/>", string? picture = Picture, byte[]? data = null, string? link = null, string attributes = "")
     {

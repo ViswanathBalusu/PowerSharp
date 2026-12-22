@@ -15,6 +15,9 @@ namespace PowerSharp.Security.Risk;
 /// <param name="DataPrefix">The first bytes of the packaged file, at most <see cref="Ole10NativeReader.MaxDataPrefixBytes"/>.</param>
 internal sealed record Ole10NativePackage(string Label, string SourcePath, string TemporaryPath, long DataLength, ReadOnlyMemory<byte> DataPrefix)
 {
+    /// <summary>Gets where the data of the packaged file starts in the stream.</summary>
+    public long DataOffset { get; init; }
+
     /// <summary>Gets the four bytes between the source path and the temporary path, whose meaning is unknown (<c>00 00 03 00</c> in the observed files).</summary>
     public ReadOnlyMemory<byte> UnknownBytes { get; init; }
 
@@ -117,7 +120,7 @@ internal static class Ole10NativeReader
         }
 
         stream.Position = dataStart + dataLength;
-        var package = new Ole10NativePackage(label!, sourcePath, temporaryPath, dataLength, prefix) { UnknownBytes = unknown };
+        var package = new Ole10NativePackage(label!, sourcePath, temporaryPath, dataLength, prefix) { UnknownBytes = unknown, DataOffset = dataStart };
 
         string? unicodePath = ReadPrefixed(stream, word, Encoding.Unicode, sizeof(char), end);
         string? unicodeLabel = unicodePath is null ? null : ReadPrefixed(stream, word, Encoding.Unicode, sizeof(char), end);

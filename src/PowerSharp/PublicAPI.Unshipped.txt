@@ -15156,3 +15156,218 @@ static PowerSharp.SmartArt.ColorList.operator !=(PowerSharp.SmartArt.ColorList? 
 static PowerSharp.SmartArt.ColorList.operator ==(PowerSharp.SmartArt.ColorList? left, PowerSharp.SmartArt.ColorList? right) -> bool
 static PowerSharp.SmartArt.QuickStyleLabel.operator !=(PowerSharp.SmartArt.QuickStyleLabel? left, PowerSharp.SmartArt.QuickStyleLabel? right) -> bool
 static PowerSharp.SmartArt.QuickStyleLabel.operator ==(PowerSharp.SmartArt.QuickStyleLabel? left, PowerSharp.SmartArt.QuickStyleLabel? right) -> bool
+override PowerSharp.Media.WebVttCue.Equals(object? obj) -> bool
+override PowerSharp.Media.WebVttCue.GetHashCode() -> int
+override PowerSharp.Media.WebVttCue.ToString() -> string!
+override PowerSharp.Media.WebVttError.Equals(object? obj) -> bool
+override PowerSharp.Media.WebVttError.GetHashCode() -> int
+override PowerSharp.Media.WebVttError.ToString() -> string!
+PowerSharp.Media.CaptionTrack
+PowerSharp.Media.CaptionTrack.Data.get -> PowerSharp.Primitives.Blobs.BlobId
+PowerSharp.Media.CaptionTrack.GetPlainText() -> string!
+PowerSharp.Media.CaptionTrack.Id.get -> System.Guid
+PowerSharp.Media.CaptionTrack.Label.get -> string!
+PowerSharp.Media.CaptionTrack.Label.set -> void
+PowerSharp.Media.CaptionTrack.Language.get -> string?
+PowerSharp.Media.CaptionTrack.Language.set -> void
+PowerSharp.Media.CaptionTrack.OpenRead() -> System.IO.Stream!
+PowerSharp.Media.CaptionTrack.Parse() -> PowerSharp.Media.WebVttDocument!
+PowerSharp.Media.CaptionTrackCollection
+PowerSharp.Media.CaptionTrackCollection.AddSrt(System.IO.Stream! srt, string! label, string? language = null) -> PowerSharp.Media.CaptionTrack!
+PowerSharp.Media.CaptionTrackCollection.AddWebVtt(System.IO.Stream! webVtt, string! label, string? language = null) -> PowerSharp.Media.CaptionTrack!
+PowerSharp.Media.CaptionTrackCollection.Remove(PowerSharp.Media.CaptionTrack! track) -> void
+PowerSharp.Media.VideoFrame.Captions.get -> PowerSharp.Media.CaptionTrackCollection!
+PowerSharp.Media.WebVttCue
+PowerSharp.Media.WebVttCue.<Clone>$() -> PowerSharp.Media.WebVttCue!
+PowerSharp.Media.WebVttCue.Deconstruct(out string! Identifier, out System.TimeSpan Start, out System.TimeSpan End, out string! Settings, out string! Text) -> void
+PowerSharp.Media.WebVttCue.End.get -> System.TimeSpan
+PowerSharp.Media.WebVttCue.End.init -> void
+PowerSharp.Media.WebVttCue.Equals(PowerSharp.Media.WebVttCue? other) -> bool
+PowerSharp.Media.WebVttCue.GetPlainText() -> string!
+PowerSharp.Media.WebVttCue.Identifier.get -> string!
+PowerSharp.Media.WebVttCue.Identifier.init -> void
+PowerSharp.Media.WebVttCue.Settings.get -> string!
+PowerSharp.Media.WebVttCue.Settings.init -> void
+PowerSharp.Media.WebVttCue.Start.get -> System.TimeSpan
+PowerSharp.Media.WebVttCue.Start.init -> void
+PowerSharp.Media.WebVttCue.Text.get -> string!
+PowerSharp.Media.WebVttCue.Text.init -> void
+PowerSharp.Media.WebVttCue.WebVttCue(string! Identifier, System.TimeSpan Start, System.TimeSpan End, string! Settings, string! Text) -> void
+PowerSharp.Media.WebVttDocument
+PowerSharp.Media.WebVttDocument.Cues.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Media.WebVttCue!>!
+PowerSharp.Media.WebVttDocument.Errors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Media.WebVttError!>!
+PowerSharp.Media.WebVttDocument.GetPlainText() -> string!
+PowerSharp.Media.WebVttDocument.IsValid.get -> bool
+PowerSharp.Media.WebVttDocument.Regions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Media.WebVttDocument.StyleSheets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Media.WebVttError
+PowerSharp.Media.WebVttError.<Clone>$() -> PowerSharp.Media.WebVttError!
+PowerSharp.Media.WebVttError.Deconstruct(out int Line, out string! Message) -> void
+PowerSharp.Media.WebVttError.Equals(PowerSharp.Media.WebVttError? other) -> bool
+PowerSharp.Media.WebVttError.Line.get -> int
+PowerSharp.Media.WebVttError.Line.init -> void
+PowerSharp.Media.WebVttError.Message.get -> string!
+PowerSharp.Media.WebVttError.Message.init -> void
+PowerSharp.Media.WebVttError.WebVttError(int Line, string! Message) -> void
+static PowerSharp.Media.WebVttCue.operator !=(PowerSharp.Media.WebVttCue? left, PowerSharp.Media.WebVttCue? right) -> bool
+static PowerSharp.Media.WebVttCue.operator ==(PowerSharp.Media.WebVttCue? left, PowerSharp.Media.WebVttCue? right) -> bool
+static PowerSharp.Media.WebVttDocument.Parse(System.ReadOnlySpan<byte> data) -> PowerSharp.Media.WebVttDocument!
+static PowerSharp.Media.WebVttError.operator !=(PowerSharp.Media.WebVttError? left, PowerSharp.Media.WebVttError? right) -> bool
+static PowerSharp.Media.WebVttError.operator ==(PowerSharp.Media.WebVttError? left, PowerSharp.Media.WebVttError? right) -> bool
+override PowerSharp.Media.MediaProbeInfo.Equals(object? obj) -> bool
+override PowerSharp.Media.MediaProbeInfo.GetHashCode() -> int
+override PowerSharp.Media.MediaProbeInfo.ToString() -> string!
+PowerSharp.Media.MediaAsset.Probe.get -> PowerSharp.Media.MediaProbeInfo?
+PowerSharp.Media.MediaProbeInfo
+PowerSharp.Media.MediaProbeInfo.<Clone>$() -> PowerSharp.Media.MediaProbeInfo!
+PowerSharp.Media.MediaProbeInfo.AudioChannels.get -> int?
+PowerSharp.Media.MediaProbeInfo.AudioChannels.init -> void
+PowerSharp.Media.MediaProbeInfo.AudioCodec.get -> string?
+PowerSharp.Media.MediaProbeInfo.AudioCodec.init -> void
+PowerSharp.Media.MediaProbeInfo.AudioSampleRate.get -> int?
+PowerSharp.Media.MediaProbeInfo.AudioSampleRate.init -> void
+PowerSharp.Media.MediaProbeInfo.Duration.get -> System.TimeSpan?
+PowerSharp.Media.MediaProbeInfo.Duration.init -> void
+PowerSharp.Media.MediaProbeInfo.Equals(PowerSharp.Media.MediaProbeInfo? other) -> bool
+PowerSharp.Media.MediaProbeInfo.FrameRate.get -> double?
+PowerSharp.Media.MediaProbeInfo.FrameRate.init -> void
+PowerSharp.Media.MediaProbeInfo.IsPartial.get -> bool
+PowerSharp.Media.MediaProbeInfo.IsPartial.init -> void
+PowerSharp.Media.MediaProbeInfo.MediaProbeInfo() -> void
+PowerSharp.Media.MediaProbeInfo.VideoCodec.get -> string?
+PowerSharp.Media.MediaProbeInfo.VideoCodec.init -> void
+PowerSharp.Media.MediaProbeInfo.VideoHeight.get -> int?
+PowerSharp.Media.MediaProbeInfo.VideoHeight.init -> void
+PowerSharp.Media.MediaProbeInfo.VideoWidth.get -> int?
+PowerSharp.Media.MediaProbeInfo.VideoWidth.init -> void
+static PowerSharp.Media.MediaProbeInfo.operator !=(PowerSharp.Media.MediaProbeInfo? left, PowerSharp.Media.MediaProbeInfo? right) -> bool
+static PowerSharp.Media.MediaProbeInfo.operator ==(PowerSharp.Media.MediaProbeInfo? left, PowerSharp.Media.MediaProbeInfo? right) -> bool
+override PowerSharp.Objects.OleEmbeddingRequest.Equals(object? obj) -> bool
+override PowerSharp.Objects.OleEmbeddingRequest.GetHashCode() -> int
+override PowerSharp.Objects.OleEmbeddingRequest.ToString() -> string!
+override PowerSharp.Objects.OlePackageInfo.Equals(object? obj) -> bool
+override PowerSharp.Objects.OlePackageInfo.GetHashCode() -> int
+override PowerSharp.Objects.OlePackageInfo.ToString() -> string!
+PowerSharp.Objects.OleEmbeddedData.ClassId.get -> System.Guid?
+PowerSharp.Objects.OleEmbeddedData.FileExtension.get -> string?
+PowerSharp.Objects.OleEmbeddedData.FileName.get -> string?
+PowerSharp.Objects.OleEmbeddedData.OpenNativeData() -> System.IO.Stream!
+PowerSharp.Objects.OleEmbeddedData.Package.get -> PowerSharp.Objects.OlePackageInfo?
+PowerSharp.Objects.OleEmbeddedData.UserType.get -> string?
+PowerSharp.Objects.OleEmbeddingRequest
+PowerSharp.Objects.OleEmbeddingRequest.<Clone>$() -> PowerSharp.Objects.OleEmbeddingRequest!
+PowerSharp.Objects.OleEmbeddingRequest.ContentType.get -> string?
+PowerSharp.Objects.OleEmbeddingRequest.ContentType.init -> void
+PowerSharp.Objects.OleEmbeddingRequest.Data.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Objects.OleEmbeddingRequest.Data.init -> void
+PowerSharp.Objects.OleEmbeddingRequest.Deconstruct(out System.ReadOnlyMemory<byte> Data, out string! FileName, out string? ProgId, out string? ContentType) -> void
+PowerSharp.Objects.OleEmbeddingRequest.Equals(PowerSharp.Objects.OleEmbeddingRequest? other) -> bool
+PowerSharp.Objects.OleEmbeddingRequest.FileName.get -> string!
+PowerSharp.Objects.OleEmbeddingRequest.FileName.init -> void
+PowerSharp.Objects.OleEmbeddingRequest.OleEmbeddingRequest(System.ReadOnlyMemory<byte> Data, string! FileName, string? ProgId = null, string? ContentType = null) -> void
+PowerSharp.Objects.OleEmbeddingRequest.ProgId.get -> string?
+PowerSharp.Objects.OleEmbeddingRequest.ProgId.init -> void
+PowerSharp.Objects.OleObjectFrame.ReplaceData(PowerSharp.Objects.OleEmbeddingRequest! request, PowerSharp.Objects.OlePreviewPolicy preview = PowerSharp.Objects.OlePreviewPolicy.Keep) -> void
+PowerSharp.Objects.OlePackageInfo
+PowerSharp.Objects.OlePackageInfo.<Clone>$() -> PowerSharp.Objects.OlePackageInfo!
+PowerSharp.Objects.OlePackageInfo.DataLength.get -> long
+PowerSharp.Objects.OlePackageInfo.DataLength.init -> void
+PowerSharp.Objects.OlePackageInfo.Deconstruct(out string! Label, out string? SourcePath, out string? TempPath, out long DataLength) -> void
+PowerSharp.Objects.OlePackageInfo.Equals(PowerSharp.Objects.OlePackageInfo? other) -> bool
+PowerSharp.Objects.OlePackageInfo.Label.get -> string!
+PowerSharp.Objects.OlePackageInfo.Label.init -> void
+PowerSharp.Objects.OlePackageInfo.OlePackageInfo(string! Label, string? SourcePath, string? TempPath, long DataLength) -> void
+PowerSharp.Objects.OlePackageInfo.SourcePath.get -> string?
+PowerSharp.Objects.OlePackageInfo.SourcePath.init -> void
+PowerSharp.Objects.OlePackageInfo.TempPath.get -> string?
+PowerSharp.Objects.OlePackageInfo.TempPath.init -> void
+PowerSharp.Objects.OlePreviewPolicy
+PowerSharp.Objects.OlePreviewPolicy.Keep = 0 -> PowerSharp.Objects.OlePreviewPolicy
+PowerSharp.Objects.OlePreviewPolicy.Replace = 1 -> PowerSharp.Objects.OlePreviewPolicy
+PowerSharp.Shapes.ShapeCollection.AddOleObject(PowerSharp.Objects.OleEmbeddingRequest! request, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.Formatting.PictureFill? preview = null) -> PowerSharp.Objects.OleObjectFrame!
+PowerSharp.Shapes.ShapeCollection.AddOleObject(System.Uri! link, string! progId, PowerSharp.Primitives.Geometry.Rect2D bounds, bool updateAutomatically = false, PowerSharp.Formatting.PictureFill? preview = null) -> PowerSharp.Objects.OleObjectFrame!
+static PowerSharp.Objects.OleEmbeddingRequest.operator !=(PowerSharp.Objects.OleEmbeddingRequest? left, PowerSharp.Objects.OleEmbeddingRequest? right) -> bool
+static PowerSharp.Objects.OleEmbeddingRequest.operator ==(PowerSharp.Objects.OleEmbeddingRequest? left, PowerSharp.Objects.OleEmbeddingRequest? right) -> bool
+static PowerSharp.Objects.OlePackageInfo.operator !=(PowerSharp.Objects.OlePackageInfo? left, PowerSharp.Objects.OlePackageInfo? right) -> bool
+static PowerSharp.Objects.OlePackageInfo.operator ==(PowerSharp.Objects.OlePackageInfo? left, PowerSharp.Objects.OlePackageInfo? right) -> bool
+PowerSharp.Media.IMediaTimingService
+PowerSharp.Media.IMediaTimingService.GetPlayback(PowerSharp.Media.MediaFrame! frame) -> PowerSharp.Media.MediaPlayback!
+PowerSharp.Media.IMediaTimingService.IsNarration(PowerSharp.Media.MediaFrame! frame) -> bool
+PowerSharp.Media.IMediaTimingService.SetPlayback(PowerSharp.Media.MediaFrame! frame, PowerSharp.Media.MediaPlayback! playback) -> void
+~override PowerSharp.Media.MediaVolume.Equals(object obj) -> bool
+~override PowerSharp.Media.MediaVolume.ToString() -> string
+override PowerSharp.Media.MediaPlayback.Equals(object? obj) -> bool
+override PowerSharp.Media.MediaPlayback.GetHashCode() -> int
+override PowerSharp.Media.MediaPlayback.ToString() -> string!
+override PowerSharp.Media.MediaVolume.GetHashCode() -> int
+override PowerSharp.Media.MissingMedia.<Clone>$() -> PowerSharp.Media.MissingMedia!
+override PowerSharp.Media.MissingMedia.Equals(object? obj) -> bool
+override PowerSharp.Media.MissingMedia.GetHashCode() -> int
+override PowerSharp.Media.MissingMedia.ToString() -> string!
+override sealed PowerSharp.Media.MissingMedia.Equals(PowerSharp.Media.MediaSource? other) -> bool
+PowerSharp.Media.MediaFrame.Playback.get -> PowerSharp.Media.MediaPlayback!
+PowerSharp.Media.MediaFrame.Playback.set -> void
+PowerSharp.Media.MediaPlayback
+PowerSharp.Media.MediaPlayback.<Clone>$() -> PowerSharp.Media.MediaPlayback!
+PowerSharp.Media.MediaPlayback.Deconstruct(out PowerSharp.Media.MediaStart Start, out PowerSharp.Media.MediaVolume Volume, out bool Loop, out bool Rewind, out bool HideWhenNotPlaying, out int PlayAcrossSlides, out bool FullScreen) -> void
+PowerSharp.Media.MediaPlayback.Equals(PowerSharp.Media.MediaPlayback? other) -> bool
+PowerSharp.Media.MediaPlayback.FullScreen.get -> bool
+PowerSharp.Media.MediaPlayback.FullScreen.init -> void
+PowerSharp.Media.MediaPlayback.HideWhenNotPlaying.get -> bool
+PowerSharp.Media.MediaPlayback.HideWhenNotPlaying.init -> void
+PowerSharp.Media.MediaPlayback.Loop.get -> bool
+PowerSharp.Media.MediaPlayback.Loop.init -> void
+PowerSharp.Media.MediaPlayback.MediaPlayback(PowerSharp.Media.MediaStart Start, PowerSharp.Media.MediaVolume Volume, bool Loop, bool Rewind, bool HideWhenNotPlaying, int PlayAcrossSlides, bool FullScreen) -> void
+PowerSharp.Media.MediaPlayback.PlayAcrossSlides.get -> int
+PowerSharp.Media.MediaPlayback.PlayAcrossSlides.init -> void
+PowerSharp.Media.MediaPlayback.Rewind.get -> bool
+PowerSharp.Media.MediaPlayback.Rewind.init -> void
+PowerSharp.Media.MediaPlayback.Start.get -> PowerSharp.Media.MediaStart
+PowerSharp.Media.MediaPlayback.Start.init -> void
+PowerSharp.Media.MediaPlayback.Volume.get -> PowerSharp.Media.MediaVolume
+PowerSharp.Media.MediaPlayback.Volume.init -> void
+PowerSharp.Media.MediaStart
+PowerSharp.Media.MediaStart.Automatically = 1 -> PowerSharp.Media.MediaStart
+PowerSharp.Media.MediaStart.Custom = 3 -> PowerSharp.Media.MediaStart
+PowerSharp.Media.MediaStart.InClickSequence = 0 -> PowerSharp.Media.MediaStart
+PowerSharp.Media.MediaStart.WhenClicked = 2 -> PowerSharp.Media.MediaStart
+PowerSharp.Media.MediaVolume
+PowerSharp.Media.MediaVolume.Deconstruct(out PowerSharp.Primitives.Ratio Level, out bool Muted) -> void
+PowerSharp.Media.MediaVolume.Equals(PowerSharp.Media.MediaVolume other) -> bool
+PowerSharp.Media.MediaVolume.Level.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Media.MediaVolume.Level.init -> void
+PowerSharp.Media.MediaVolume.MediaVolume() -> void
+PowerSharp.Media.MediaVolume.MediaVolume(PowerSharp.Primitives.Ratio Level, bool Muted) -> void
+PowerSharp.Media.MediaVolume.Muted.get -> bool
+PowerSharp.Media.MediaVolume.Muted.init -> void
+PowerSharp.Media.MediaVolume.NearestPreset.get -> PowerSharp.Media.MediaVolumePreset
+PowerSharp.Media.MediaVolumePreset
+PowerSharp.Media.MediaVolumePreset.Loud = 3 -> PowerSharp.Media.MediaVolumePreset
+PowerSharp.Media.MediaVolumePreset.Low = 1 -> PowerSharp.Media.MediaVolumePreset
+PowerSharp.Media.MediaVolumePreset.Medium = 2 -> PowerSharp.Media.MediaVolumePreset
+PowerSharp.Media.MediaVolumePreset.Mute = 0 -> PowerSharp.Media.MediaVolumePreset
+PowerSharp.Media.MissingMedia
+PowerSharp.Media.MissingMedia.Deconstruct(out string? Target) -> void
+PowerSharp.Media.MissingMedia.Equals(PowerSharp.Media.MissingMedia? other) -> bool
+PowerSharp.Media.MissingMedia.MissingMedia(string? Target) -> void
+PowerSharp.Media.MissingMedia.Target.get -> string?
+PowerSharp.Media.MissingMedia.Target.init -> void
+PowerSharp.Presentation.MediaTimingService.get -> PowerSharp.Media.IMediaTimingService?
+PowerSharp.Presentation.MediaTimingService.set -> void
+PowerSharp.Shapes.ShapeCollection.AddAudio(PowerSharp.Media.MediaSource! source, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.Pictures.ImageReference? icon = null) -> PowerSharp.Media.AudioFrame!
+PowerSharp.Shapes.ShapeCollection.AddAudio(System.IO.Stream! audio, PowerSharp.Primitives.Geometry.Rect2D bounds, string? contentType = null, PowerSharp.Pictures.ImageReference? icon = null) -> PowerSharp.Media.AudioFrame!
+PowerSharp.Shapes.ShapeCollection.AddAudio(System.ReadOnlyMemory<byte> audio, PowerSharp.Primitives.Geometry.Rect2D bounds, string? contentType = null, PowerSharp.Pictures.ImageReference? icon = null) -> PowerSharp.Media.AudioFrame!
+PowerSharp.Shapes.ShapeCollection.AddVideo(PowerSharp.Media.MediaSource! source, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.Pictures.ImageReference? poster = null) -> PowerSharp.Media.VideoFrame!
+PowerSharp.Shapes.ShapeCollection.AddVideo(System.IO.Stream! video, PowerSharp.Primitives.Geometry.Rect2D bounds, string? contentType = null, PowerSharp.Pictures.ImageReference? poster = null) -> PowerSharp.Media.VideoFrame!
+PowerSharp.Shapes.ShapeCollection.AddVideo(System.ReadOnlyMemory<byte> video, PowerSharp.Primitives.Geometry.Rect2D bounds, string? contentType = null, PowerSharp.Pictures.ImageReference? poster = null) -> PowerSharp.Media.VideoFrame!
+static PowerSharp.Media.MediaPlayback.Default.get -> PowerSharp.Media.MediaPlayback!
+static PowerSharp.Media.MediaPlayback.operator !=(PowerSharp.Media.MediaPlayback? left, PowerSharp.Media.MediaPlayback? right) -> bool
+static PowerSharp.Media.MediaPlayback.operator ==(PowerSharp.Media.MediaPlayback? left, PowerSharp.Media.MediaPlayback? right) -> bool
+static PowerSharp.Media.MediaVolume.Loud.get -> PowerSharp.Media.MediaVolume
+static PowerSharp.Media.MediaVolume.Low.get -> PowerSharp.Media.MediaVolume
+static PowerSharp.Media.MediaVolume.Medium.get -> PowerSharp.Media.MediaVolume
+static PowerSharp.Media.MediaVolume.Mute.get -> PowerSharp.Media.MediaVolume
+static PowerSharp.Media.MediaVolume.operator !=(PowerSharp.Media.MediaVolume left, PowerSharp.Media.MediaVolume right) -> bool
+static PowerSharp.Media.MediaVolume.operator ==(PowerSharp.Media.MediaVolume left, PowerSharp.Media.MediaVolume right) -> bool
+static PowerSharp.Media.MissingMedia.operator !=(PowerSharp.Media.MissingMedia? left, PowerSharp.Media.MissingMedia? right) -> bool
+static PowerSharp.Media.MissingMedia.operator ==(PowerSharp.Media.MissingMedia? left, PowerSharp.Media.MissingMedia? right) -> bool
