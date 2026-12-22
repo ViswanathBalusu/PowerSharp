@@ -951,3 +951,48 @@ override PowerSharp.Rendering.ElementMetrics.GetHashCode() -> int
 override PowerSharp.Rendering.ElementMetrics.ToString() -> string!
 static PowerSharp.Rendering.ElementMetrics.operator !=(PowerSharp.Rendering.ElementMetrics? left, PowerSharp.Rendering.ElementMetrics? right) -> bool
 static PowerSharp.Rendering.ElementMetrics.operator ==(PowerSharp.Rendering.ElementMetrics? left, PowerSharp.Rendering.ElementMetrics? right) -> bool
+static PowerSharp.Rendering.RenderingExtensions.BuildDisplayList(this PowerSharp.Slide! slide, PowerSharp.Rendering.RenderOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Graphics.DisplayList!
+static PowerSharp.Rendering.RenderingExtensions.BuildScene(this PowerSharp.Slide! slide, PowerSharp.Rendering.RenderOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.ScenePage!
+static PowerSharp.Rendering.RenderingExtensions.RenderToImage(this PowerSharp.Slide! slide, PowerSharp.Rendering.Raster.RasterOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!
+static PowerSharp.Rendering.RenderingExtensions.RenderPages(this PowerSharp.Presentation! presentation, PowerSharp.Rendering.PageSelection! selection, PowerSharp.Rendering.Raster.RasterOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IEnumerable<PowerSharp.Rendering.Raster.RenderedImage!>!
+override PowerSharp.Rendering.ShapeImageOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.ShapeImageOptions.GetHashCode() -> int
+override PowerSharp.Rendering.ShapeImageOptions.ToString() -> string!
+override PowerSharp.Rendering.ShapePageOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.ShapePageOptions.GetHashCode() -> int
+override PowerSharp.Rendering.ShapePageOptions.ToString() -> string!
+PowerSharp.Rendering.RenderSession.BuildShapePage(PowerSharp.AgentInterface.ElementRef! shape, PowerSharp.Rendering.ShapePageOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.ScenePage!
+PowerSharp.Rendering.ShapeImageBounds
+PowerSharp.Rendering.ShapeImageBounds.Appearance = 2 -> PowerSharp.Rendering.ShapeImageBounds
+PowerSharp.Rendering.ShapeImageBounds.Frame = 3 -> PowerSharp.Rendering.ShapeImageBounds
+PowerSharp.Rendering.ShapeImageBounds.Shape = 1 -> PowerSharp.Rendering.ShapeImageBounds
+PowerSharp.Rendering.ShapeImageBounds.Slide = 0 -> PowerSharp.Rendering.ShapeImageBounds
+PowerSharp.Rendering.ShapeImageOptions
+PowerSharp.Rendering.ShapeImageOptions.<Clone>$() -> PowerSharp.Rendering.ShapeImageOptions!
+PowerSharp.Rendering.ShapeImageOptions.Bounds.get -> PowerSharp.Rendering.ShapeImageBounds
+PowerSharp.Rendering.ShapeImageOptions.Bounds.init -> void
+PowerSharp.Rendering.ShapeImageOptions.Deconstruct(out PowerSharp.Rendering.ShapeImageBounds Bounds, out bool IncludeBackground, out PowerSharp.Rendering.Raster.RasterOptions? Raster) -> void
+PowerSharp.Rendering.ShapeImageOptions.Equals(PowerSharp.Rendering.ShapeImageOptions? other) -> bool
+PowerSharp.Rendering.ShapeImageOptions.IncludeBackground.get -> bool
+PowerSharp.Rendering.ShapeImageOptions.IncludeBackground.init -> void
+PowerSharp.Rendering.ShapeImageOptions.Raster.get -> PowerSharp.Rendering.Raster.RasterOptions?
+PowerSharp.Rendering.ShapeImageOptions.Raster.init -> void
+PowerSharp.Rendering.ShapeImageOptions.ShapeImageOptions(PowerSharp.Rendering.ShapeImageBounds Bounds = PowerSharp.Rendering.ShapeImageBounds.Shape, bool IncludeBackground = false, PowerSharp.Rendering.Raster.RasterOptions? Raster = null) -> void
+PowerSharp.Rendering.ShapePageOptions
+PowerSharp.Rendering.ShapePageOptions.<Clone>$() -> PowerSharp.Rendering.ShapePageOptions!
+PowerSharp.Rendering.ShapePageOptions.ApplyRotation.get -> bool
+PowerSharp.Rendering.ShapePageOptions.ApplyRotation.init -> void
+PowerSharp.Rendering.ShapePageOptions.Bounds.get -> PowerSharp.Rendering.ShapeImageBounds
+PowerSharp.Rendering.ShapePageOptions.Bounds.init -> void
+PowerSharp.Rendering.ShapePageOptions.Deconstruct(out PowerSharp.Rendering.ShapeImageBounds Bounds, out bool IncludeBackground, out bool ApplyRotation) -> void
+PowerSharp.Rendering.ShapePageOptions.Equals(PowerSharp.Rendering.ShapePageOptions? other) -> bool
+PowerSharp.Rendering.ShapePageOptions.IncludeBackground.get -> bool
+PowerSharp.Rendering.ShapePageOptions.IncludeBackground.init -> void
+PowerSharp.Rendering.ShapePageOptions.ShapePageOptions(PowerSharp.Rendering.ShapeImageBounds Bounds = PowerSharp.Rendering.ShapeImageBounds.Appearance, bool IncludeBackground = false, bool ApplyRotation = true) -> void
+static PowerSharp.Rendering.RenderingExtensions.BuildDisplayList(this PowerSharp.Shapes.Shape! shape, PowerSharp.Rendering.ShapePageOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Graphics.DisplayList!
+static PowerSharp.Rendering.RenderingExtensions.BuildScene(this PowerSharp.Shapes.Shape! shape, PowerSharp.Rendering.ShapePageOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.ScenePage!
+static PowerSharp.Rendering.RenderingExtensions.RenderToImage(this PowerSharp.Shapes.Shape! shape, PowerSharp.Rendering.ShapeImageOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!
+static PowerSharp.Rendering.ShapeImageOptions.operator !=(PowerSharp.Rendering.ShapeImageOptions? left, PowerSharp.Rendering.ShapeImageOptions? right) -> bool
+static PowerSharp.Rendering.ShapeImageOptions.operator ==(PowerSharp.Rendering.ShapeImageOptions? left, PowerSharp.Rendering.ShapeImageOptions? right) -> bool
+static PowerSharp.Rendering.ShapePageOptions.operator !=(PowerSharp.Rendering.ShapePageOptions? left, PowerSharp.Rendering.ShapePageOptions? right) -> bool
+static PowerSharp.Rendering.ShapePageOptions.operator ==(PowerSharp.Rendering.ShapePageOptions? left, PowerSharp.Rendering.ShapePageOptions? right) -> bool

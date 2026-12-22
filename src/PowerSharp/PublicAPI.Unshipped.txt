@@ -17179,3 +17179,174 @@ PowerSharp.AgentInterface.Contracts.PptxSaveRequest.MathFallback.get -> PowerSha
 PowerSharp.AgentInterface.Contracts.PptxSaveRequest.MathFallback.init -> void
 static PowerSharp.Equations.MathItem.FromUnicodeMath(string! text, bool display = false) -> PowerSharp.Equations.MathItem!
 static PowerSharp.Equations.MathConverter.ParseUnicodeMath(string! text, bool display) -> PowerSharp.Equations.MathContent!
+PowerSharp.Pictures.ImageOrientationMode.ReencodePixels = 1 -> PowerSharp.Pictures.ImageOrientationMode
+PowerSharp.Pictures.ImageOrientationMode.Ignore = 2 -> PowerSharp.Pictures.ImageOrientationMode
+override PowerSharp.Pictures.AddPictureOptions.Equals(object? obj) -> bool
+override PowerSharp.Pictures.AddPictureOptions.GetHashCode() -> int
+override PowerSharp.Pictures.AddPictureOptions.ToString() -> string!
+PowerSharp.Pictures.AddPictureOptions.<Clone>$() -> PowerSharp.Pictures.AddPictureOptions!
+PowerSharp.Pictures.AddPictureOptions.AddPictureOptions() -> void
+PowerSharp.Pictures.AddPictureOptions.Equals(PowerSharp.Pictures.AddPictureOptions? other) -> bool
+PowerSharp.Pictures.AddPictureOptions
+static PowerSharp.Pictures.AddPictureOptions.operator !=(PowerSharp.Pictures.AddPictureOptions? left, PowerSharp.Pictures.AddPictureOptions? right) -> bool
+static PowerSharp.Pictures.AddPictureOptions.operator ==(PowerSharp.Pictures.AddPictureOptions? left, PowerSharp.Pictures.AddPictureOptions? right) -> bool
+PowerSharp.Pictures.AddPictureOptions.Orientation.get -> PowerSharp.Pictures.ImageOrientationMode
+PowerSharp.Pictures.AddPictureOptions.Orientation.init -> void
+PowerSharp.Pictures.AddPictureOptions.Transcoder.get -> PowerSharp.Pictures.IImageTranscoder?
+PowerSharp.Pictures.AddPictureOptions.Transcoder.init -> void
+PowerSharp.Pictures.ImageOrientationMode
+PowerSharp.Pictures.ImageOrientationMode.BakeIntoFrame = 0 -> PowerSharp.Pictures.ImageOrientationMode
+PowerSharp.Pictures.PictureFit.Contain = 1 -> PowerSharp.Pictures.PictureFit
+PowerSharp.Pictures.PictureFit.Cover = 2 -> PowerSharp.Pictures.PictureFit
+PowerSharp.Pictures.PictureFit.Stretch = 3 -> PowerSharp.Pictures.PictureFit
+PowerSharp.Pictures.PictureFit
+PowerSharp.Pictures.PictureFit.Natural = 0 -> PowerSharp.Pictures.PictureFit
+PowerSharp.Pictures.PictureFrame.SetCrop(PowerSharp.Pictures.CropInsets crop) -> void
+PowerSharp.Pictures.PictureFrame.CropToFill(PowerSharp.Pictures.FocalPoint? focus = null) -> void
+PowerSharp.Pictures.PictureFrame.CropToFit() -> void
+PowerSharp.Pictures.PictureFrame.SetRelativeScale(PowerSharp.Pictures.ScaleFactors scale) -> void
+PowerSharp.Pictures.PictureFrame.ReplaceImage(PowerSharp.Pictures.ImageReference image, PowerSharp.Pictures.ReplaceImageOptions? options = null) -> void
+PowerSharp.Pictures.PictureFrame.CropToAspectRatio(double aspect, PowerSharp.Pictures.FocalPoint? focus = null) -> void
+PowerSharp.Pictures.PictureFrame.CropToShape(PowerSharp.Shapes.Geometry.PresetShape preset) -> void
+PowerSharp.Pictures.PictureFrame.ResetCrop() -> void
+PowerSharp.Pictures.PictureFrame.ResetSize(PowerSharp.Pictures.ResetSizeMode mode = PowerSharp.Pictures.ResetSizeMode.NaturalSize) -> void
+PowerSharp.Shapes.ShapeCollection.InsertPicture(PowerSharp.Shapes.Shape! placeholder, PowerSharp.Pictures.ImageReference image, PowerSharp.Pictures.AddPictureOptions? options = null) -> PowerSharp.Pictures.PictureFrame!
+PowerSharp.Pictures.ReplaceImageFit.Contain = 1 -> PowerSharp.Pictures.ReplaceImageFit
+PowerSharp.Pictures.ReplaceImageFit.Stretch = 2 -> PowerSharp.Pictures.ReplaceImageFit
+PowerSharp.Pictures.ReplaceImageFit.KeepCrop = 3 -> PowerSharp.Pictures.ReplaceImageFit
+override PowerSharp.Pictures.ReplaceImageOptions.Equals(object? obj) -> bool
+override PowerSharp.Pictures.ReplaceImageOptions.GetHashCode() -> int
+override PowerSharp.Pictures.ReplaceImageOptions.ToString() -> string!
+PowerSharp.Pictures.ReplaceImageOptions.<Clone>$() -> PowerSharp.Pictures.ReplaceImageOptions!
+PowerSharp.Pictures.ReplaceImageOptions.Equals(PowerSharp.Pictures.ReplaceImageOptions? other) -> bool
+PowerSharp.Pictures.ReplaceImageOptions.ReplaceImageOptions() -> void
+PowerSharp.Pictures.ReplaceImageOptions
+static PowerSharp.Pictures.ReplaceImageOptions.operator !=(PowerSharp.Pictures.ReplaceImageOptions? left, PowerSharp.Pictures.ReplaceImageOptions? right) -> bool
+static PowerSharp.Pictures.ReplaceImageOptions.operator ==(PowerSharp.Pictures.ReplaceImageOptions? left, PowerSharp.Pictures.ReplaceImageOptions? right) -> bool
+PowerSharp.Pictures.ReplaceImageOptions.Fit.get -> PowerSharp.Pictures.ReplaceImageFit
+PowerSharp.Pictures.ReplaceImageOptions.Fit.init -> void
+PowerSharp.Pictures.ReplaceImageOptions.Focus.get -> PowerSharp.Pictures.FocalPoint?
+PowerSharp.Pictures.ReplaceImageOptions.Focus.init -> void
+PowerSharp.Pictures.ReplaceImageFit
+PowerSharp.Pictures.ReplaceImageFit.Cover = 0 -> PowerSharp.Pictures.ReplaceImageFit
+PowerSharp.Pictures.ResetSizeMode.NaturalSizeFitToSlide = 1 -> PowerSharp.Pictures.ResetSizeMode
+PowerSharp.Pictures.ResetSizeMode.KeepWidth = 2 -> PowerSharp.Pictures.ResetSizeMode
+PowerSharp.Pictures.ResetSizeMode.KeepHeight = 3 -> PowerSharp.Pictures.ResetSizeMode
+PowerSharp.Pictures.ResetSizeMode
+PowerSharp.Pictures.ResetSizeMode.NaturalSize = 0 -> PowerSharp.Pictures.ResetSizeMode
+PowerSharp.Pictures.IImageTranscoder
+PowerSharp.Pictures.IImageTranscoder.Transcode(System.ReadOnlyMemory<byte> data, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
+PowerSharp.Pictures.IImageTranscoder.Reorient(System.ReadOnlyMemory<byte> data, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
+PowerSharp.Shapes.ShapeCollection.AddPicture(PowerSharp.Pictures.ImageReference image, PowerSharp.Primitives.Geometry.Rect2D? bounds = null, PowerSharp.Pictures.PictureFit? fit = null, PowerSharp.Pictures.FocalPoint? focus = null, PowerSharp.Pictures.AddPictureOptions? options = null) -> PowerSharp.Pictures.PictureFrame!
+override PowerSharp.SmartArt.CustomPlacement.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.CustomPlacement.GetHashCode() -> int
+override PowerSharp.SmartArt.CustomPlacement.ToString() -> string!
+override PowerSharp.SmartArt.SmartArtEffectiveFormat.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtEffectiveFormat.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtEffectiveFormat.ToString() -> string!
+override PowerSharp.SmartArt.SmartArtEffectiveText.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.SmartArtEffectiveText.GetHashCode() -> int
+override PowerSharp.SmartArt.SmartArtEffectiveText.ToString() -> string!
+PowerSharp.SmartArt.CustomPlacement
+PowerSharp.SmartArt.CustomPlacement.<Clone>$() -> PowerSharp.SmartArt.CustomPlacement!
+PowerSharp.SmartArt.CustomPlacement.Angle.get -> PowerSharp.Primitives.Angle?
+PowerSharp.SmartArt.CustomPlacement.Angle.init -> void
+PowerSharp.SmartArt.CustomPlacement.CustomPlacement(PowerSharp.Primitives.Length? SizeX = null, PowerSharp.Primitives.Length? SizeY = null, PowerSharp.Primitives.Ratio? ScaleX = null, PowerSharp.Primitives.Ratio? ScaleY = null, PowerSharp.Primitives.Ratio? LinearFactorX = null, PowerSharp.Primitives.Ratio? LinearFactorY = null, PowerSharp.Primitives.Ratio? NeighborFactorX = null, PowerSharp.Primitives.Ratio? NeighborFactorY = null, PowerSharp.Primitives.Ratio? RadialScale = null, PowerSharp.Primitives.Ratio? RadialIncrement = null, PowerSharp.Primitives.Angle? Angle = null, bool? FlipHorizontal = null, bool? FlipVertical = null, bool? CustomText = null) -> void
+PowerSharp.SmartArt.CustomPlacement.CustomText.get -> bool?
+PowerSharp.SmartArt.CustomPlacement.CustomText.init -> void
+PowerSharp.SmartArt.CustomPlacement.Deconstruct(out PowerSharp.Primitives.Length? SizeX, out PowerSharp.Primitives.Length? SizeY, out PowerSharp.Primitives.Ratio? ScaleX, out PowerSharp.Primitives.Ratio? ScaleY, out PowerSharp.Primitives.Ratio? LinearFactorX, out PowerSharp.Primitives.Ratio? LinearFactorY, out PowerSharp.Primitives.Ratio? NeighborFactorX, out PowerSharp.Primitives.Ratio? NeighborFactorY, out PowerSharp.Primitives.Ratio? RadialScale, out PowerSharp.Primitives.Ratio? RadialIncrement, out PowerSharp.Primitives.Angle? Angle, out bool? FlipHorizontal, out bool? FlipVertical, out bool? CustomText) -> void
+PowerSharp.SmartArt.CustomPlacement.Equals(PowerSharp.SmartArt.CustomPlacement? other) -> bool
+PowerSharp.SmartArt.CustomPlacement.FlipHorizontal.get -> bool?
+PowerSharp.SmartArt.CustomPlacement.FlipHorizontal.init -> void
+PowerSharp.SmartArt.CustomPlacement.FlipVertical.get -> bool?
+PowerSharp.SmartArt.CustomPlacement.FlipVertical.init -> void
+PowerSharp.SmartArt.CustomPlacement.LinearFactorX.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.SmartArt.CustomPlacement.LinearFactorX.init -> void
+PowerSharp.SmartArt.CustomPlacement.LinearFactorY.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.SmartArt.CustomPlacement.LinearFactorY.init -> void
+PowerSharp.SmartArt.CustomPlacement.NeighborFactorX.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.SmartArt.CustomPlacement.NeighborFactorX.init -> void
+PowerSharp.SmartArt.CustomPlacement.NeighborFactorY.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.SmartArt.CustomPlacement.NeighborFactorY.init -> void
+PowerSharp.SmartArt.CustomPlacement.RadialIncrement.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.SmartArt.CustomPlacement.RadialIncrement.init -> void
+PowerSharp.SmartArt.CustomPlacement.RadialScale.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.SmartArt.CustomPlacement.RadialScale.init -> void
+PowerSharp.SmartArt.CustomPlacement.ScaleX.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.SmartArt.CustomPlacement.ScaleX.init -> void
+PowerSharp.SmartArt.CustomPlacement.ScaleY.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.SmartArt.CustomPlacement.ScaleY.init -> void
+PowerSharp.SmartArt.CustomPlacement.SizeX.get -> PowerSharp.Primitives.Length?
+PowerSharp.SmartArt.CustomPlacement.SizeX.init -> void
+PowerSharp.SmartArt.CustomPlacement.SizeY.get -> PowerSharp.Primitives.Length?
+PowerSharp.SmartArt.CustomPlacement.SizeY.init -> void
+PowerSharp.SmartArt.SmartArtBackground.GetEffective() -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.SmartArt.SmartArtEffectiveFormat
+PowerSharp.SmartArt.SmartArtEffectiveFormat.<Clone>$() -> PowerSharp.SmartArt.SmartArtEffectiveFormat!
+PowerSharp.SmartArt.SmartArtEffectiveFormat.Deconstruct(out PowerSharp.Formatting.EffectiveShapeFormat! Shape, out PowerSharp.SmartArt.SmartArtEffectiveText! Text) -> void
+PowerSharp.SmartArt.SmartArtEffectiveFormat.Equals(PowerSharp.SmartArt.SmartArtEffectiveFormat? other) -> bool
+PowerSharp.SmartArt.SmartArtEffectiveFormat.Shape.get -> PowerSharp.Formatting.EffectiveShapeFormat!
+PowerSharp.SmartArt.SmartArtEffectiveFormat.Shape.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveFormat.SmartArtEffectiveFormat(PowerSharp.Formatting.EffectiveShapeFormat! Shape, PowerSharp.SmartArt.SmartArtEffectiveText! Text) -> void
+PowerSharp.SmartArt.SmartArtEffectiveFormat.Text.get -> PowerSharp.SmartArt.SmartArtEffectiveText!
+PowerSharp.SmartArt.SmartArtEffectiveFormat.Text.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText
+PowerSharp.SmartArt.SmartArtEffectiveText.<Clone>$() -> PowerSharp.SmartArt.SmartArtEffectiveText!
+PowerSharp.SmartArt.SmartArtEffectiveText.Bold.get -> PowerSharp.EffectiveValue<bool>
+PowerSharp.SmartArt.SmartArtEffectiveText.Bold.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.ComplexScript.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.ResolvedTextFont!>
+PowerSharp.SmartArt.SmartArtEffectiveText.ComplexScript.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.Deconstruct(out PowerSharp.EffectiveValue<PowerSharp.RichText.ResolvedTextFont!> Latin, out PowerSharp.EffectiveValue<PowerSharp.RichText.ResolvedTextFont!> EastAsian, out PowerSharp.EffectiveValue<PowerSharp.RichText.ResolvedTextFont!> ComplexScript, out PowerSharp.EffectiveValue<PowerSharp.Primitives.Length> Size, out PowerSharp.EffectiveValue<bool> Bold, out PowerSharp.EffectiveValue<bool> Italic, out PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!> Fill, out PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?> Outline, out PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties?> Effects, out PowerSharp.EffectiveValue<PowerSharp.RichText.Text3DSpec?> ThreeD) -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.EastAsian.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.ResolvedTextFont!>
+PowerSharp.SmartArt.SmartArtEffectiveText.EastAsian.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.Effects.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties?>
+PowerSharp.SmartArt.SmartArtEffectiveText.Effects.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.Equals(PowerSharp.SmartArt.SmartArtEffectiveText? other) -> bool
+PowerSharp.SmartArt.SmartArtEffectiveText.Fill.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!>
+PowerSharp.SmartArt.SmartArtEffectiveText.Fill.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.Italic.get -> PowerSharp.EffectiveValue<bool>
+PowerSharp.SmartArt.SmartArtEffectiveText.Italic.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.Latin.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.ResolvedTextFont!>
+PowerSharp.SmartArt.SmartArtEffectiveText.Latin.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.Outline.get -> PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?>
+PowerSharp.SmartArt.SmartArtEffectiveText.Outline.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.Size.get -> PowerSharp.EffectiveValue<PowerSharp.Primitives.Length>
+PowerSharp.SmartArt.SmartArtEffectiveText.Size.init -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.SmartArtEffectiveText(PowerSharp.EffectiveValue<PowerSharp.RichText.ResolvedTextFont!> Latin, PowerSharp.EffectiveValue<PowerSharp.RichText.ResolvedTextFont!> EastAsian, PowerSharp.EffectiveValue<PowerSharp.RichText.ResolvedTextFont!> ComplexScript, PowerSharp.EffectiveValue<PowerSharp.Primitives.Length> Size, PowerSharp.EffectiveValue<bool> Bold, PowerSharp.EffectiveValue<bool> Italic, PowerSharp.EffectiveValue<PowerSharp.Formatting.Fill!> Fill, PowerSharp.EffectiveValue<PowerSharp.Formatting.LineProperties?> Outline, PowerSharp.EffectiveValue<PowerSharp.Formatting.EffectProperties?> Effects, PowerSharp.EffectiveValue<PowerSharp.RichText.Text3DSpec?> ThreeD) -> void
+PowerSharp.SmartArt.SmartArtEffectiveText.ThreeD.get -> PowerSharp.EffectiveValue<PowerSharp.RichText.Text3DSpec?>
+PowerSharp.SmartArt.SmartArtEffectiveText.ThreeD.init -> void
+PowerSharp.SmartArt.SmartArtNode.Format.get -> PowerSharp.SmartArt.SmartArtNodeFormat!
+PowerSharp.SmartArt.SmartArtNodeFormat
+PowerSharp.SmartArt.SmartArtNodeFormat.GetShape(string! presentationName) -> PowerSharp.SmartArt.SmartArtShapeFormat?
+PowerSharp.SmartArt.SmartArtNodeFormat.HasOverrides.get -> bool
+PowerSharp.SmartArt.SmartArtNodeFormat.Primary.get -> PowerSharp.SmartArt.SmartArtShapeFormat!
+PowerSharp.SmartArt.SmartArtNodeFormat.Reset() -> void
+PowerSharp.SmartArt.SmartArtNodeFormat.Shapes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtShapeFormat!>!
+PowerSharp.SmartArt.SmartArtShapeFormat
+PowerSharp.SmartArt.SmartArtShapeFormat.ClearGeometry() -> void
+PowerSharp.SmartArt.SmartArtShapeFormat.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.SmartArt.SmartArtShapeFormat.Effects.set -> void
+PowerSharp.SmartArt.SmartArtShapeFormat.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.SmartArt.SmartArtShapeFormat.Fill.set -> void
+PowerSharp.SmartArt.SmartArtShapeFormat.Geometry.get -> PowerSharp.Shapes.Geometry.ShapeGeometry?
+PowerSharp.SmartArt.SmartArtShapeFormat.GetEffective() -> PowerSharp.SmartArt.SmartArtEffectiveFormat!
+PowerSharp.SmartArt.SmartArtShapeFormat.Line.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.SmartArt.SmartArtShapeFormat.Line.set -> void
+PowerSharp.SmartArt.SmartArtShapeFormat.Placement.get -> PowerSharp.SmartArt.CustomPlacement!
+PowerSharp.SmartArt.SmartArtShapeFormat.Placement.set -> void
+PowerSharp.SmartArt.SmartArtShapeFormat.PresentationName.get -> string!
+PowerSharp.SmartArt.SmartArtShapeFormat.Scene3D.get -> PowerSharp.Formatting.Scene3D?
+PowerSharp.SmartArt.SmartArtShapeFormat.Scene3D.set -> void
+PowerSharp.SmartArt.SmartArtShapeFormat.SetGeometry(PowerSharp.Shapes.Geometry.PresetShape preset) -> void
+PowerSharp.SmartArt.SmartArtShapeFormat.Shape3D.get -> PowerSharp.Formatting.Shape3D?
+PowerSharp.SmartArt.SmartArtShapeFormat.Shape3D.set -> void
+PowerSharp.SmartArt.SmartArtShapeFormat.StyleLabel.get -> string?
+PowerSharp.SourceLevel.ColorsDefinition = 13 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.PresentationPoint = 12 -> PowerSharp.SourceLevel
+PowerSharp.SourceLevel.QuickStyle = 14 -> PowerSharp.SourceLevel
+static PowerSharp.SmartArt.CustomPlacement.operator !=(PowerSharp.SmartArt.CustomPlacement? left, PowerSharp.SmartArt.CustomPlacement? right) -> bool
+static PowerSharp.SmartArt.CustomPlacement.operator ==(PowerSharp.SmartArt.CustomPlacement? left, PowerSharp.SmartArt.CustomPlacement? right) -> bool
+static PowerSharp.SmartArt.SmartArtEffectiveFormat.operator !=(PowerSharp.SmartArt.SmartArtEffectiveFormat? left, PowerSharp.SmartArt.SmartArtEffectiveFormat? right) -> bool
+static PowerSharp.SmartArt.SmartArtEffectiveFormat.operator ==(PowerSharp.SmartArt.SmartArtEffectiveFormat? left, PowerSharp.SmartArt.SmartArtEffectiveFormat? right) -> bool
+static PowerSharp.SmartArt.SmartArtEffectiveText.operator !=(PowerSharp.SmartArt.SmartArtEffectiveText? left, PowerSharp.SmartArt.SmartArtEffectiveText? right) -> bool
+static PowerSharp.SmartArt.SmartArtEffectiveText.operator ==(PowerSharp.SmartArt.SmartArtEffectiveText? left, PowerSharp.SmartArt.SmartArtEffectiveText? right) -> bool

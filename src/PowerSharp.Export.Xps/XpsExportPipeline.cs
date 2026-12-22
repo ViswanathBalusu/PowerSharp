@@ -38,13 +38,12 @@ internal static class XpsExportPipeline
     {
         options.Validate();
         ct.ThrowIfCancellationRequested();
-        ExportSupport.ThrowIfLayoutNotDrawn(options.Layout);
         var collector = new CollectingDiagnosticsSink();
         IDiagnosticsSink sink = ExportSupport.Sink(collector, options.Runtime.Diagnostics, options.Rendering.Diagnostics);
         var reporter = new DiagnosticsReporter(sink);
-        RenderOptions rendering = options.Rendering with { PageLayout = options.Layout, Diagnostics = sink };
-        using var session = RenderSession.Create(presentation, rendering);
-        IReadOnlyList<PageRef> pages = ExportSupport.GetPages(session, presentation, options.Pages, options.Rendering.IncludeHiddenSlides);
+        using var scene = new ExportPageSource(presentation, options.Rendering with { Diagnostics = sink }, options.Layout);
+        RenderSession session = scene.Session;
+        IReadOnlyList<PageRef> pages = scene.GetPages(options.Pages);
         if (pages.Count == 0)
         {
             XpsDiagnostics.ThrowNoPages(reporter);
@@ -76,9 +75,9 @@ internal static class XpsExportPipeline
         var framed = new List<DisplayList>();
         if (shared is not null)
         {
-            foreach (ScenePage page in ExportSupport.BuildPages(session, pages, degree, ct))
+            foreach (ScenePage page in scene.Build(pages, degree, ct))
             {
-                DisplayList list = Frame(page.DisplayList, options, reporter);
+                DisplayList list = Frame(page, options, reporter);
                 shared.CountUses(list);
                 framed.Add(list);
             }
@@ -204,16 +203,19 @@ internal static class XpsExportPipeline
                 yield break;
             }
 
-            foreach (ScenePage page in ExportSupport.BuildPages(session, pages, degree, ct))
+            foreach (ScenePage page in scene.Build(pages, degree, ct))
             {
-                yield return Frame(page.DisplayList, options, reporter);
+                yield return Frame(page, options, reporter);
             }
         }
     }
 
-    private static DisplayList Frame(DisplayList page, XpsExportOptions options, DiagnosticsReporter reporter)
+    private static DisplayList Frame(ScenePage page, XpsExportOptions options, DiagnosticsReporter reporter)
     {
-        return options.SlideFrame is { } style ? SlideFrameDecorator.AddFrame(page, style, reporter, options.Runtime.Limits) : page;
+        // Only a page that is one slide has the frame of the slide.
+        return options.SlideFrame is { } style && page.Page.Kind == ScenePageKind.Slide
+            ? SlideFrameDecorator.AddFrame(page.DisplayList, style, reporter, options.Runtime.Limits)
+            : page.DisplayList;
     }
 
     private static XpsHeldPage WritePage(

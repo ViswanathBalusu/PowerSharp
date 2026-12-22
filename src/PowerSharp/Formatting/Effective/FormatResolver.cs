@@ -60,6 +60,12 @@ internal sealed class FormatQuery : ModelNode
     }
 
     /// <summary>Makes the query of declared formatting that no shape owns: it has no placeholders and no style.</summary>
+    // For a format whose inherited values and style are resolved by another area, such as the shapes of a diagram (spec 18 section 6.5).
+    internal static FormatQuery OfStyle(ModelNode? own, ModelNode? inherited, ShapeStyleReference? style, Fill? fill, LineProperties? line, EffectStyle? effect)
+    {
+        return new FormatQuery { Own = own, Layout = inherited, Style = style, StyleFill = fill, StyleLine = line, StyleEffect = effect };
+    }
+
     internal static FormatQuery Of(ModelNode format)
     {
         return new FormatQuery { Own = format };

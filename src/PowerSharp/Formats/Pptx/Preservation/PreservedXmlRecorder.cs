@@ -146,6 +146,15 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     /// <summary>Gets <see cref="OnUnhandledChild"/> as the callback that <see cref="PptxElementHandlerTable.ReadChildren"/> takes; the same instance every time.</summary>
     public PptxUnhandledChildHandler UnhandledChild { get; }
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the reader is in the text of an element, such as <c>a:t</c>. The text of the selected branch of an <c>mc:AlternateContent</c> block there is text of the
+    /// element, so the block is not kept: written as well, it would add its text again at every load.
+    /// </summary>
+    internal bool IsInText { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether a block was left out since the caller reset it (<see cref="IsInText"/>).</summary>
+    internal bool HasLeftOutBlock { get; set; }
+
     private Frame Current => _frames[^1];
 
     /// <summary>
@@ -349,6 +358,12 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     public void OnAlternateContent(AlternateContentRecord record, int childIndex)
     {
         FlushPending();
+        if (IsInText)
+        {
+            HasLeftOutBlock = true;
+            return;
+        }
+
         _adapter.AddAlternateContent(record, AnchorIndex(childIndex), CreatePlacement(isIgnored: false));
         _report?.AddPreserved(PreservedContentKind.AlternateContent);
     }

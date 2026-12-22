@@ -144,7 +144,14 @@ internal sealed partial class PsdlTextInterpreter
                 Close();
                 break;
             case "Link":
-                throw Fail(keyword, "link targets have no text form yet: LinkTarget does not exist (spec 03 section 4.8)");
+                {
+                    PathId region = ReadPathName();
+                    LinkId link = ReadNamed(_links, NameKind.Link, "a link name", "link1");
+                    ExpectEndOfLine();
+                    Builder.Link(region, link);
+                    break;
+                }
+
             case "BeginArtifact":
                 {
                     Commands.ArtifactKind kind = ReadEnum(s_artifactKinds, PsdlNames.Of, "artifact kind");

@@ -2,7 +2,7 @@
 
 SVG export of slides and presentations (chapter 29 of the PowerSharp specification).
 
-> **Status: pre-release.** The API may still change. Not available yet: the export of single shapes (`Shape.SaveAsSvg` throws `NotSupportedException`), links between slides, and the EMF writer.
+> **Status: pre-release.** The API may still change. Not available yet: links between slides and the EMF writer.
 
 ## Install
 
@@ -27,7 +27,7 @@ using (var file = File.Create("slide1.svg"))
 string svg = presentation.Slides[0].ToSvgString(SvgExportOptions.Default with { Profile = SvgProfile.Svg11 });
 ```
 
-`Presentation.SaveAsSvg(IExportOutput, SvgDeckOptions?)` writes one file for each slide.
+`Presentation.SaveAsSvg(IExportOutput, SvgDeckOptions?)` writes one file for each slide, and `Shape.SaveAsSvg` writes one shape.
 
 Parts of a slide that SVG cannot express are written as PNG pictures. With `DeleteCroppedAreas` (the default) no file holds the hidden parts of cropped pictures.
 

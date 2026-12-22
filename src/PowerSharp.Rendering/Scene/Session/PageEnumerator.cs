@@ -19,17 +19,19 @@ internal static class PageEnumerator
         SlideCollection slides = snapshot.Presentation.Slides;
         bool withHidden = snapshot.Options.IncludeHiddenSlides || selection.IncludeHidden;
         var pages = new List<PageRef>();
+        var shown = new List<int>();
         foreach (int index in selection.Resolve(slides.Count, nameof(selection)))
         {
             Slide slide = slides[index];
             if (withHidden || !slide.Hidden)
             {
+                shown.Add(index);
                 Add(slide, index);
             }
         }
 
         return layout is HandoutPageLayout handout
-            ? HandoutPageBuilder.GetPages(snapshot.Presentation, handout, pages.Count)
+            ? HandoutPageBuilder.GetPages(snapshot, handout, shown)
             : pages.AsReadOnly();
 
         void Add(Slide slide, int index)

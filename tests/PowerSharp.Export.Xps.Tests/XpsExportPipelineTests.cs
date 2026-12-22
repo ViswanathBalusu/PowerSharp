@@ -79,14 +79,12 @@ public sealed class XpsExportPipelineTests
     }
 
     [TestMethod]
-    public void Export_HandoutLayout_IsRefusedAndWritesNothing()
+    public void Export_NotesAndHandoutLayouts_WriteTheirPages()
     {
-        using Presentation presentation = XpsTestPackage.Deck(2);
-        using var output = new MemoryStream();
+        using Presentation presentation = XpsTestPackage.Deck(3);
 
-        _ = Assert.ThrowsExactly<NotSupportedException>(() => presentation.SaveAsXps(output, s_plain with { Layout = new PowerSharp.Rendering.HandoutPageLayout() }));
-
-        Assert.AreEqual(0L, output.Length);
+        Assert.AreEqual(3, XpsTestPackage.Check(Export(presentation, s_plain with { Layout = new PowerSharp.Rendering.NotesPageLayout() })));
+        Assert.AreEqual(1, XpsTestPackage.Check(Export(presentation, s_plain with { Layout = new PowerSharp.Rendering.HandoutPageLayout() })));
     }
 
     private static byte[] Export(Presentation presentation, XpsExportOptions options)

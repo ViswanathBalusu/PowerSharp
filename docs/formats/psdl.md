@@ -1,13 +1,13 @@
 # PSDL binary format
 
-The binary form of a display list, version 1.1 (major version 1, minor version 1; a list that uses nothing of minor version 1 is written as version 1.0). It is what the managed encoder (`PsdlWriter`) writes, what the managed decoder (`PsdlReader`) reads, what the golden files under `tests/fixtures/psdl/` contain and what the Rust core decodes in `display_list_load`
+The binary form of a display list, version 1.2 (major version 1, minor version 2; a list is written with the lowest minor version that holds it, section 11). It is what the managed encoder (`PsdlWriter`) writes, what the managed decoder (`PsdlReader`) reads, what the golden files under `tests/fixtures/psdl/` contain and what the Rust core decodes in `display_list_load`
 ([spec 03](../spec/03-display-list.md) section 8; FR-DLS-080 to FR-DLS-087, TR-DLS-001, TR-DLS-004, TR-DLS-006; tasks T03.10.01 to T03.10.07 and T26.02.01 to T26.02.07). The text form of the same lists is [psdl-text.md](psdl-text.md).
 
 The words MUST, SHOULD and MAY are used as in RFC 2119. "Encoder" means the one canonical byte sequence that a display list has. "Decoder" means anything that reads the format, managed or native; a decoder accepts exactly the files that this document allows, and rejects every other byte sequence without reading outside its buffer (FR-DLS-083).
 
 Review status: written for the sign-off of the owner of E26, which is acceptance criterion 1 of story S03.10. The sign-off is recorded in the pull request, not in this file.
 
-Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `LinkTarget` resource. `GlyphRun.SyntheticStyle` (FR-DLS-063) is encoded in `GLYPH_RUNS` (T03.07.07). Their records are final here; the encoder writes them as the types land. `SweepGradientPaint` and `LayerParams.Composite` are encoded by minor version 1 of this format (sections 5.6, 5.9 and 11, task T03.14.05).
+Status of the types the format names: every construct below exists in `PowerSharp.Graphics`. `GlyphRun.SyntheticStyle` (FR-DLS-063) is encoded in `GLYPH_RUNS` (T03.07.07). `SweepGradientPaint` and `LayerParams.Composite` are encoded by minor version 1 of this format (sections 5.6, 5.9 and 11, task T03.14.05); `LinkTarget.ScreenTip` and the table and list attributes of `StructureTag` by minor version 2 (section 5.10).
 
 ## 1. Principles
 
@@ -173,11 +173,11 @@ Kinds are assigned in ascending order of the table, so a new kind is always appe
 | 15 | `GLYPH_OUTLINES` | yes | a glyph outline path | 24 | 5.8 |
 | 16 | `GLYPH_RUNS` | yes | a glyph run: range of glyphs | 24 | 5.8 |
 | 17 | `GLYPHS` | yes | one glyph: outline and matrix | 32 | 5.8 |
-| 18 | `LAYERS` | yes | the parameters of a layer | 40 in minor version 0, 44 in minor version 1 | 5.9 |
+| 18 | `LAYERS` | yes | the parameters of a layer | 40 in minor version 0, 44 from minor version 1 on | 5.9 |
 | 19 | `EFFECTS` | yes | one layer effect | 56 | 5.9 |
 | 20 | `MASKS` | yes | a soft mask | 288 | 5.9 |
-| 21 | `LINKS` | yes | a link target | 16 | 5.10 |
-| 22 | `TAGS` | yes | a structure tag | 48 | 5.10 |
+| 21 | `LINKS` | yes | a link target | 16 before minor version 2, 20 in minor version 2 | 5.10 |
+| 22 | `TAGS` | yes | a structure tag | 48 before minor version 2, 60 in minor version 2 | 5.10 |
 | 23 | `ELEMENTS` | yes | an element annotation | 4 | 5.10 |
 | 24 | `BOUNDS` | no | the bounds of one page command | 16 | 5.11 |
 | 25 | `RUN_INFO` | no | the managed description of a glyph run | 72 | 5.12 |
@@ -480,7 +480,7 @@ Checks of a layer: the clip path, mask and effect ranges are valid; has_bounds a
 
 ### 5.10 Links and structure: LINKS (kind 21), TAGS (kind 22), ELEMENTS (kind 23), ASSOCIATED_CONTENT (kind 28), CONTENT_BYTES (kind 29)
 
-`LINKS` has one record per link target in `LinkId` order, stride 16:
+`LINKS` has one record per link target in `LinkId` order, stride 16 in a file of minor version 0 or 1 and stride 20 in a file of minor version 2:
 
 | Offset | Type | Field | Meaning |
 |---|---|---|---|
@@ -490,8 +490,9 @@ Checks of a layer: the clip path, mask and effect ranges are valid; has_bounds a
 | 4 | `u32` | a | Uri: the URI (`string`); Page: the zero-based page index (at most 2147483647); NamedAction: unused, 0; Email: the address (`string`) |
 | 8 | `u32` | b | Email: the subject (`string`) or NONE; 0 for the other kinds |
 | 12 | `u32` | reserved | |
+| 16 | `u32` | screen_tip | minor version 2: the index of the screen tip in `STRING_INDEX` plus 1, or 0 for none |
 
-`TAGS` has one record per structure tag in `TagId` order, stride 48. A text attribute that is absent is NONE; an empty alternate text is the empty string (absence is not the empty string):
+`TAGS` has one record per structure tag in `TagId` order, stride 48 in a file of minor version 0 or 1 and stride 60 in a file of minor version 2. A text attribute that is absent is NONE; an empty alternate text is the empty string (absence is not the empty string):
 
 | Offset | Type | Field | Meaning |
 |---|---|---|---|
@@ -506,6 +507,13 @@ Checks of a layer: the clip path, mask and effect ranges are valid; has_bounds a
 | 36 | `i32` | order | the reading-order index of FR-DLS-104; 0 when bit 1 of flags is 0 |
 | 40 | `u32` | content_first | range of the tag's associated content in `ASSOCIATED_CONTENT` |
 | 44 | `u32` | content_count | 0 for none |
+| 48 | `u8` | header_scope | minor version 2: 0 when not given, else 1 more than the `TableHeaderScope` (1 Row, 2 Column, 3 Both) |
+| 49 | `u8` | list_numbering | minor version 2: 0 when not given, else 1 more than the `ListNumbering` (1 None, 2 Disc, 3 Circle, 4 Square, 5 Decimal, 6 UpperRoman, 7 LowerRoman, 8 UpperAlpha, 9 LowerAlpha) |
+| 50 | `u16` | reserved | minor version 2 |
+| 52 | `u32` | row_span | minor version 2: the rows that a cell takes, at most 2147483647; 0 when not given |
+| 56 | `u32` | column_span | minor version 2: the columns that a cell takes, at most 2147483647; 0 when not given |
+
+A `LINKS` record of stride 16 has no screen tip and a `TAGS` record of stride 48 has none of the last attributes, in a file of any minor version. A longer record in a file of minor version 0 or 1 is read, and a value other than 0 in one of these fields is malformed there.
 
 `ASSOCIATED_CONTENT` has one record per item, stride 16, and the items of the tags tile it in tag order; `CONTENT_BYTES` holds the bytes of all items, back to back (stride 1):
 
@@ -672,9 +680,9 @@ The other arrays (dashes, stops, glyphs, effects, strings, bytes) have no limit 
 
 These rules turn a display list into its one byte sequence (FR-DLS-083, T03.10.02, T03.10.03).
 
-1. The header is `PSDL`, 1, the minor version, flags 0 and the number of sections written. The minor version is the lowest that holds the list: 1 when a paint is a sweep gradient or a layer has a composite operator other than SourceOver, 0 otherwise (section 11).
+1. The header is `PSDL`, 1, the minor version, flags 0 and the number of sections written. The minor version is the lowest that holds the list: 2 when a link target has a screen tip or a structure tag has a header scope, a span or a list numbering, else 1 when a paint is a sweep gradient or a layer has a composite operator other than SourceOver, 0 otherwise (section 11).
 2. The sections are written in ascending kind order, each at the next multiple of 8 after the previous one, with zero padding, and the file is padded to a multiple of 8. A section with no records is not written; `PAGE` is always written. The required bit is set for kinds 1 to 23 and clear for kinds 24 to 29.
-3. Every array has its exact stride from section 4 for the file's minor version (`LAYERS`: 40 in minor version 0, 44 in minor version 1, with `composite` 0 for a SourceOver layer).
+3. Every array has its exact stride from section 4 for the file's minor version (`LAYERS`: 40 in minor version 0, 44 from minor version 1 on, with `composite` 0 for a SourceOver layer; `LINKS`: 16, and 20 from minor version 2 on; `TAGS`: 48, and 60 from minor version 2 on).
 4. Resource tables are written in resource-ID order, so a list is encoded as it is numbered. Slices of other arrays are written in the order of their owners (section 3.2): dashes by stroke, stops by paint, glyphs by run, layer effects by layer, associated content by tag. Path verbs and points are written for the paths first and then for the embedded outlines, in outline order. Image effects are laid out depth first (section 5.7).
 5. `LAYERS` and `ELEMENTS` have one record per `PushLayer` and `BeginElement` command, in stream order (the page stream first, then the sub-list streams in `SubListId` order). `MASKS` has one record per layer that has a mask, in layer order.
 6. The strings are the distinct strings (compared by their UTF-8 bytes) that the other sections refer to, sorted by their UTF-8 bytes in ascending unsigned byte order (lexicographically: the first differing byte decides, and a string that is a prefix of another sorts before it), so the table does not depend on the order of the walk. The strings are stored back to back in that order, so each offset is the sum of the lengths before it. The empty string, when used, sorts first and has offset 0.
@@ -687,7 +695,7 @@ Two lists that are equal (same commands, same tables in the same order, same ima
 
 ## 11. Versioning
 
-This document describes major version 1, minor version 1. The decoder of this document knows minors 0 and 1 (`KNOWN_MINOR` = 1). Besides the rules below, a value that a minor version later than the file's defines (paint kind 7, or a `composite` other than SourceOver, in a file of minor version 0) is malformed, because it does not exist in the file's version (section 9.2).
+This document describes major version 1, minor version 2. The decoder of this document knows minors 0 to 2 (`KNOWN_MINOR` = 2). Besides the rules below, a value that a minor version later than the file's defines (paint kind 7, or a `composite` other than SourceOver, in a file of minor version 0, or a screen tip in one of minor version 1) is malformed, because it does not exist in the file's version (section 9.2).
 
 * **Major version.** It changes when a layout changes incompatibly: the header, the section table, the array header, the meaning or size of an existing field or opcode payload, the tiling rules. A decoder rejects any other major version as an unsupported version.
 * **Minor version.** It increases for additions that an older decoder can recognize: fields appended to a record (the stride grows and the new bytes are at the end), new optional sections, new required sections, new enumeration members and new opcodes. Defaults are 0, so an encoder that has nothing to say in a new field writes 0 and an older file means the same as a newer file with zeros. The encoder writes the lowest minor version that holds what it writes, so a list that uses nothing new stays readable by older decoders.
@@ -701,6 +709,12 @@ Minor version 1 (task T03.14.05, FR-DLS-087) adds, without a layout change:
 * `LAYERS` gains `composite` (`CompositeOperator`, values SourceOver 0 to PlusLighter 12, section 3.3) as a byte at record offset 40, followed by three reserved bytes, and the stride becomes 44 (section 5.9); a layer record of stride 40 means SourceOver.
 * The golden files of the conformance scenes with a sweep gradient or a composite operator (`tests/fixtures/psdl/paint-sweep-*.psdl`, `composite-operator-*.psdl` except `composite-operator-source-over.psdl`, `composite-clip-glyphs-gradient.psdl` and `glyph-gradient-fill.psdl`) are files of minor version 1; every other golden file is unchanged and of minor version 0.
 * Associated content of structure tags (`ASSOCIATED_CONTENT`, `CONTENT_BYTES`) and the reading-order index and roles `Link` and `Annot` of tags are part of version 1.0 (kinds 22, 28 and 29); the encoder writes them and the managed decoder reads them back (T03.15.02, FR-DLS-101, FR-DLS-104), and the debug text lists each item by media type, length and SHA-256 (`psdl-text.md` section 5.7). The sections are optional and only written when a tag has an item (`CONTENT_BYTES` only when an item has bytes).
+
+Minor version 2 (task T24.15.02, for FR-PDF-237, FR-PDF-337 and FR-PDF-338) adds, without a layout change:
+
+* `LINKS` gains `screen_tip` as a `u32` at record offset 16, and the stride becomes 20 (section 5.10).
+* `TAGS` gains `header_scope`, `list_numbering`, `row_span` and `column_span` at record offsets 48 to 59, and the stride becomes 60 (section 5.10).
+* The golden file of the conformance scene `structure-links-and-attributes` is a file of minor version 2; every other golden file is unchanged. Link targets without a screen tip need no new minor version: their record was part of version 1.0 and is written there.
 
 ## 12. Example
 

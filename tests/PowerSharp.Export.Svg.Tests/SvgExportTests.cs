@@ -128,14 +128,6 @@ public sealed class SvgExportTests
     }
 
     [TestMethod]
-    public void SaveAsSvg_Shape_IsNotSupportedYet()
-    {
-        using Presentation presentation = ExportDecks.Shapes(1);
-
-        _ = Assert.ThrowsExactly<NotSupportedException>(() => presentation.Slides[0].Shapes.Shapes[0].SaveAsSvg(new MemoryStream()));
-    }
-
-    [TestMethod]
     public void PageExporter_WritesTheSlideOfItsPosition()
     {
         using Presentation presentation = ExportDecks.Shapes(2);

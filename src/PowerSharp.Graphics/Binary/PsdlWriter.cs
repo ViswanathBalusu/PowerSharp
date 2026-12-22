@@ -41,7 +41,7 @@ namespace PowerSharp.Graphics.Binary;
 /// <para>
 /// <b>What is written.</b> The page description, the command streams of the page and of every sub-list (opcode byte plus payload), and every
 /// resource of the list, including resources that no command reaches: paths, strokes, paints with their gradient stops, images with their
-/// effect chains and handles, glyph runs, layers with their effect stacks and soft masks, structure tags with their associated content,
+/// effect chains and handles, glyph runs, layers with their effect stacks and soft masks, structure tags with their associated content, link targets,
 /// element annotations and, when the list has them, the command bounds. Glyph runs are stored the way the native side draws them: an outline
 /// path per distinct (face, glyph) in em units, shared by every glyph that uses it, and a matrix per glyph from
 /// <see cref="GlyphRunGeometry.GetGlyphTransforms(GlyphRun)"/> (the outlines have the synthetic bold of the run applied and the matrices its oblique skew); the optional glyph-run information keeps the face identity, glyph IDs,
@@ -51,11 +51,8 @@ namespace PowerSharp.Graphics.Binary;
 /// <para>
 /// <b>Minor versions.</b> The writer puts the lowest minor version that holds what it writes in the header (docs/formats/psdl.md section
 /// 11): 0 for a list that uses nothing newer, so its bytes are those of version 1.0, and 1 for a list with a sweep gradient (paint kind 7)
-/// or a layer whose composite operator is not source-over (the <c>composite</c> byte of a 44-byte <c>LAYERS</c> record, FR-DLS-087).
-/// </para>
-/// <para>
-/// <b>Not written yet.</b> Link targets have no resource type yet; a list that holds them cannot be written and the call throws
-/// <see cref="NotSupportedException"/> before it writes anything.
+/// or a layer whose composite operator is not source-over (the <c>composite</c> byte of a 44-byte <c>LAYERS</c> record, FR-DLS-087), and 2 for a
+/// list with a screen tip of a link or a header scope, a span or a list numbering of a structure tag.
 /// </para>
 /// <para>
 /// The writer keeps no state between calls and does not change the list, so any number of threads may write the same list at once.
@@ -69,17 +66,20 @@ public static class PsdlWriter
     // (FR-CMP-006), and readers find the version in the file.
     internal const ushort MajorVersion = 1;
 
-    internal const ushort MinorVersion = 1;
+    internal const ushort MinorVersion = 2;
 
     // The minor version that adds sweep gradients (PAINTS kind 7) and the composite operator of a layer (LAYERS byte 40, stride 44); task
     // T03.14.05, FR-DLS-087.
     internal const ushort SweepAndCompositeMinorVersion = 1;
 
+    // The minor version that adds the screen tip of a link (LINKS byte 16, stride 20) and the table and list attributes of a structure tag (TAGS
+    // bytes 48 to 59, stride 60).
+    internal const ushort TipAndTableMinorVersion = 2;
+
     /// <summary>Writes the binary form of a display list to a buffer writer, with the default options.</summary>
     /// <param name="list">The display list.</param>
     /// <param name="output">The destination; the bytes of the file are appended to what it already holds.</param>
     /// <exception cref="ArgumentNullException"><paramref name="list"/> or <paramref name="output"/> is <see langword="null"/>.</exception>
-    /// <exception cref="NotSupportedException">The list has link targets, which the encoder does not write yet (see the remarks); nothing is written.</exception>
     /// <exception cref="InvalidOperationException">
     /// An array of the list is too large for the 32-bit counts of the format, or a resource-table entry is not of the type that its table
     /// holds (an image entry that is not an <see cref="ImageResource"/>, a glyph-run entry that is not a <see cref="GlyphRun"/>, a tag entry
@@ -96,7 +96,6 @@ public static class PsdlWriter
     /// <param name="options">The image handles to store and whether the glyph-run information is written.</param>
     /// <exception cref="ArgumentNullException"><paramref name="list"/>, <paramref name="output"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The image handle table of <paramref name="options"/> was created for another display list.</exception>
-    /// <exception cref="NotSupportedException">The list has link targets, which the encoder does not write yet (see the remarks); nothing is written.</exception>
     /// <exception cref="InvalidOperationException">
     /// An array of the list is too large for the 32-bit counts of the format, or a resource-table entry is not of the type that its table
     /// holds; nothing is written.
@@ -277,7 +276,10 @@ public static class PsdlWriter
         private const uint LayerStrideMinor1 = 44;
         private const uint EffectStride = 56;
         private const uint MaskStride = 288;
-        private const uint TagStride = 48;
+        private const uint LinkStrideMinor0 = 16;
+        private const uint LinkStrideMinor2 = 20;
+        private const uint TagStrideMinor0 = 48;
+        private const uint TagStrideMinor2 = 60;
         private const uint ElementStride = 4;
         private const uint BoundsStride = 16;
         private const uint RunInfoStride = 72;
@@ -305,6 +307,7 @@ public static class PsdlWriter
         private readonly Paint[] _paints;
         private readonly ImageResource[] _images;
         private readonly GlyphRun[] _runs;
+        private readonly LinkTarget[] _links;
         private readonly StructureTag[] _tags;
 
         // The geometry whose verbs and points fill PATH_VERBS and PATH_POINTS, in tiling order: the paths of the list in PathId order,
@@ -343,15 +346,10 @@ public static class PsdlWriter
             _handles = options.ImageHandles;
             _includeRunInfo = options.IncludeGlyphRunInfo;
 
-            if (list.Resources.LinkCount != 0)
-            {
-                throw new NotSupportedException(
-                    "The binary form of link targets is written when the LinkTarget type exists (spec 03 section 4.8, docs/formats/psdl.md section 5.10); this display list has link targets.");
-            }
-
             _paints = TypedPaints(list);
             _images = Typed<ImageResource>(list.Resources.Images.AsSpan(), "image", nameof(ImageResource));
             _runs = Typed<GlyphRun>(list.Resources.GlyphRuns.AsSpan(), "glyph-run", nameof(GlyphRun));
+            _links = Typed<LinkTarget>(list.Resources.Links.AsSpan(), "link target", nameof(LinkTarget));
             _tags = Typed<StructureTag>(list.Resources.Tags.AsSpan(), "structure tag", nameof(StructureTag));
 
             // Command streams (sections 5.1 and 5.2), and the layers and element refs they number, in stream order.
@@ -461,7 +459,8 @@ public static class PsdlWriter
 
             _contentCount = ToCount(contentItems, "associated content items");
             _contentByteCount = ToCount(contentBytes, "bytes of associated content");
-            _minor = UsesMinorVersion1(_paints, _layers) ? SweepAndCompositeMinorVersion : (ushort)0;
+            _minor = UsesMinorVersion2(_links, _tags) ? TipAndTableMinorVersion
+                : UsesMinorVersion1(_paints, _layers) ? SweepAndCompositeMinorVersion : (ushort)0;
 
             // Ascending kind order; a section without records is left out, except PAGE (docs/formats/psdl.md section 10 rule 2).
             _sections.Add(new Section(PsdlSectionKind.Page, 1, PageStride));
@@ -484,7 +483,8 @@ public static class PsdlWriter
             AddIfNotEmpty(PsdlSectionKind.Layers, ToCount(_layers.Count, "layers"), _minor == 0 ? LayerStrideMinor0 : LayerStrideMinor1);
             AddIfNotEmpty(PsdlSectionKind.Effects, _effectCount, EffectStride);
             AddIfNotEmpty(PsdlSectionKind.Masks, _maskCount, MaskStride);
-            AddIfNotEmpty(PsdlSectionKind.Tags, (uint)_tags.Length, TagStride);
+            AddIfNotEmpty(PsdlSectionKind.Links, (uint)_links.Length, _minor < TipAndTableMinorVersion ? LinkStrideMinor0 : LinkStrideMinor2);
+            AddIfNotEmpty(PsdlSectionKind.Tags, (uint)_tags.Length, _minor < TipAndTableMinorVersion ? TagStrideMinor0 : TagStrideMinor2);
             AddIfNotEmpty(PsdlSectionKind.Elements, ToCount(_elementRefs.Count, "element annotations"), ElementStride);
             AddIfNotEmpty(PsdlSectionKind.Bounds, (uint)list.CommandBounds.Length, BoundsStride);
             if (_includeRunInfo)
@@ -593,6 +593,12 @@ public static class PsdlWriter
             };
         }
 
+        // Whether the list needs minor version 2: a screen tip, or an attribute of a table cell or a list.
+        private static bool UsesMinorVersion2(LinkTarget[] links, StructureTag[] tags)
+        {
+            return Array.Exists(links, static link => link.ScreenTip is not null) || Array.Exists(tags, static tag => tag.HasTableOrListAttributes);
+        }
+
         // Whether the list needs minor version 1 (docs/formats/psdl.md section 11): a sweep gradient, or a layer whose composite operator is not
         // the default. Anything else is written as version 1.0, byte for byte as before minor version 1 existed.
         private static bool UsesMinorVersion1(Paint[] paints, List<LayerParams> layers)
@@ -686,6 +692,14 @@ public static class PsdlWriter
             foreach (string elementRef in _elementRefs)
             {
                 _strings.Add(elementRef);
+            }
+
+            foreach (LinkTarget link in _links)
+            {
+                _strings.AddOptional(link.Uri);
+                _strings.AddOptional(link.EmailAddress);
+                _strings.AddOptional(link.EmailSubject);
+                _strings.AddOptional(link.ScreenTip);
             }
 
             foreach (StructureTag tag in _tags)
@@ -864,6 +878,9 @@ public static class PsdlWriter
                         }
                     }
 
+                    break;
+                case PsdlSectionKind.Links:
+                    WriteLinks(ref writer);
                     break;
                 case PsdlSectionKind.Tags:
                     WriteTags(ref writer);
@@ -1473,7 +1490,30 @@ public static class PsdlWriter
             }
         }
 
-        // TAGS: one record of 48 bytes per structure tag in TagId order; the associated content ranges tile ASSOCIATED_CONTENT (section 5.10).
+        // LINKS: one record per link target in LinkId order (section 5.10). The screen tip is a string index plus 1, so that 0 means none.
+        private void WriteLinks(ref PsdlSectionWriter writer)
+        {
+            foreach (LinkTarget link in _links)
+            {
+                writer.WriteU8((byte)link.Kind);
+                writer.WriteU8((byte)link.Action.GetValueOrDefault());
+                writer.WriteU16(0);
+                writer.WriteU32(link.Kind switch
+                {
+                    LinkTargetKind.Uri => _strings.IndexOf(link.Uri!),
+                    LinkTargetKind.Email => _strings.IndexOf(link.EmailAddress!),
+                    _ => (uint)link.PageIndex.GetValueOrDefault(),
+                });
+                writer.WriteU32(link.Kind == LinkTargetKind.Email ? _strings.IndexOrNone(link.EmailSubject) : 0);
+                writer.WriteU32(0);
+                if (_minor >= TipAndTableMinorVersion)
+                {
+                    writer.WriteU32(link.ScreenTip is { } tip ? _strings.IndexOf(tip) + 1 : 0);
+                }
+            }
+        }
+
+        // TAGS: one record of 48 bytes, 60 since minor version 2, per structure tag in TagId order; the associated content ranges tile ASSOCIATED_CONTENT (section 5.10).
         private void WriteTags(ref PsdlSectionWriter writer)
         {
             uint contentFirst = 0;
@@ -1501,6 +1541,15 @@ public static class PsdlWriter
                 writer.WriteU32(contentFirst);
                 writer.WriteU32(contentCount);
                 contentFirst += contentCount;
+                if (_minor >= TipAndTableMinorVersion)
+                {
+                    // 0 means that an attribute is not given.
+                    writer.WriteU8(tag.HeaderScope is { } scope ? (byte)(scope + 1) : (byte)0);
+                    writer.WriteU8(tag.ListNumbering is { } numbering ? (byte)(numbering + 1) : (byte)0);
+                    writer.WriteU16(0);
+                    writer.WriteU32((uint)tag.RowSpan.GetValueOrDefault());
+                    writer.WriteU32((uint)tag.ColumnSpan.GetValueOrDefault());
+                }
             }
         }
 

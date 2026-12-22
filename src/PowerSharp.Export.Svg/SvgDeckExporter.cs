@@ -23,12 +23,11 @@ internal static class SvgDeckExporter
     {
         options.Validate();
         ct.ThrowIfCancellationRequested();
-        ExportSupport.ThrowIfLayoutNotDrawn(options.Layout);
         SvgExportOptions svg = options.Svg;
         using var writer = SvgDocumentWriter.Start(presentation, svg, options.Layout, options.SharedResources);
         return writer.Guard(() =>
         {
-            IReadOnlyList<PageRef> pages = ExportSupport.GetPages(writer.Session, presentation, options.Pages, svg.Rendering.IncludeHiddenSlides);
+            IReadOnlyList<PageRef> pages = writer.Scene.GetPages(options.Pages);
             if (pages.Count == 0)
             {
                 SvgExportException.Throw(writer.Reporter, DiagnosticDescriptors.SelectionProducesNoPages3, "The presentation has no slide to export.");
@@ -40,14 +39,16 @@ internal static class SvgDeckExporter
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             long bytes = 0;
             using var document = new MemoryStream();
-            foreach (ScenePage page in ExportSupport.BuildPages(writer.Session, pages, degree, ct))
+            foreach (ScenePage page in writer.Scene.Build(pages, degree, ct))
             {
                 ct.ThrowIfCancellationRequested();
                 writer.ThrowIfChanged();
-                Slide slide = presentation.Slides[page.Page.Index];
-                int number = slide.Number;
+
+                // A handout page has a number of its own.
+                Slide? slide = page.Page.Kind == ScenePageKind.HandoutPage ? null : presentation.Slides[page.Page.Index];
+                int number = slide?.Number ?? page.Page.Index + 1;
                 document.SetLength(0);
-                _ = writer.WritePage(page, document, slide.GetTitle(), number, declaration: true, ct);
+                _ = writer.WritePage(page, document, slide is null ? FormattableString.Invariant($"Page {number}") : slide.GetTitle(), number, declaration: true, ct);
                 string name = Unique(names, options.FileName(number));
                 using (Stream file = output.CreateFile(name, MediaType))
                 {

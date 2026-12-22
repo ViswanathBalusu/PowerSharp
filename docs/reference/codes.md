@@ -4447,7 +4447,9 @@ Requirements: FR-IMG-391, FR-IMG-395
 
 Diagnostic, severity info, category DataLoss, since 1.0.0
 
-Message: `Unsupported metafile feature approximated or skipped (ROP, flood fill, compositing mode, effects).`
+Message: `Unsupported metafile feature approximated or skipped: {feature}.`
+
+Arguments: `feature`
 
 Remediation: _not written yet_
 
@@ -6871,7 +6873,7 @@ Remediation: The refs of math items in the target paragraph
 
 Operation error, since 1.0.0
 
-Message: `Equation exceeds Math.MaxNestingDepth or Math.MaxNodesPerItem.`
+Message: `Equation exceeds MathMaxNestingDepth or MathMaxNodesPerItem.`
 
 Remediation: The limit
 

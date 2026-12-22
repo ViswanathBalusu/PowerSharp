@@ -282,25 +282,30 @@ public sealed class PathBoundsTests
     [TestMethod]
     public void Bounds_AreIdenticalWhenAskedConcurrently()
     {
-        for (int round = 0; round < 50; round++)
-        {
-            Path path = PathSampling.RandomPath(new Random(round), 100);
-            RectangleF expected = PathBounds.Compute(path);
-            var results = new RectangleF[16];
-            using var start = new Barrier(results.Length);
+        // The same threads read every path: a thread per reader and round takes most of the time limit on a busy computer.
+        const int Readers = 16;
+        Path[] paths = [.. Enumerable.Range(0, 50).Select(static round => PathSampling.RandomPath(new Random(round), 100))];
+        RectangleF[] expected = [.. paths.Select(static path => PathBounds.Compute(path))];
+        var results = new RectangleF[paths.Length, Readers];
+        using var start = new Barrier(Readers);
 
-            // Threads of their own: Parallel.For waits for the pool of a busy process to give it a thread for each reader.
-            Thread[] readers = [.. Enumerable.Range(0, results.Length).Select(i => new Thread(() =>
+        // Threads of their own: Parallel.For waits for the pool of a busy process to give it a thread for each reader.
+        Thread[] readers = [.. Enumerable.Range(0, Readers).Select(i => new Thread(() =>
+        {
+            for (int round = 0; round < paths.Length; round++)
             {
                 start.SignalAndWait();
-                results[i] = path.Bounds;
-            }))];
-            Array.ForEach(readers, static reader => reader.Start());
-            Array.ForEach(readers, static reader => reader.Join());
+                results[round, i] = paths[round].Bounds;
+            }
+        }))];
+        Array.ForEach(readers, static reader => reader.Start());
+        Array.ForEach(readers, static reader => reader.Join());
 
-            foreach (RectangleF result in results)
+        for (int round = 0; round < paths.Length; round++)
+        {
+            for (int i = 0; i < Readers; i++)
             {
-                Assert.AreEqual(expected, result);
+                Assert.AreEqual(expected[round], results[round, i]);
             }
         }
     }

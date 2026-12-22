@@ -21,6 +21,12 @@ internal sealed class PlaceholderFilter : IShapeFilter
             return HandoutPageBuilder.IsPlaceholderDrawn(marker.Type, (page.Request.Source as HandoutMaster)?.HeaderFooter);
         }
 
+        // A notes page without a notes slide is drawn from the placeholders of the notes master (FR-SCN-281).
+        if (page.Request is { Page.Kind: ScenePageKind.NotesPage, Source: NotesMaster master } && shape.Placeholder is { } generated)
+        {
+            return NotesHeaderFooter.IsPlaceholderDrawn(generated.Type, master.HeaderFooter);
+        }
+
         return page.Options.RenderEmptyPlaceholders || !IsEmptyOnPage(shape, page);
     }
 
@@ -60,7 +66,7 @@ internal sealed class PlaceholderFilter : IShapeFilter
     private static bool IsEmptyOnPage(Shape shape, PageBuildState page)
     {
         return page.Request.Source is Slide or NotesSlide
-            && shape is AutoShape { Placeholder: not null } placeholder
+            && shape is AutoShape { Placeholder.Type: not PlaceholderType.SlideImage } placeholder
             && (placeholder.TextBody is not { } body || !HasContent(body))
             && placeholder.FormatOrNull?.Fill is not PictureFill;
     }

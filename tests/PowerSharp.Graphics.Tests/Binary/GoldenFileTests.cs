@@ -151,18 +151,19 @@ public sealed class GoldenFileTests
 
     [TestMethod]
     [Requirement("TR-DLS-001")]
-    public void EveryGoldenFile_StartsWithTheHeaderOfVersionOnePointZeroOrOnePointOne()
+    public void EveryGoldenFile_StartsWithTheHeaderOfAKnownVersion()
     {
         foreach (string path in Directory.EnumerateFiles(GoldenDirectory, "*" + Extension))
         {
             byte[] file = File.ReadAllBytes(path);
 
             // docs/formats/psdl.md section 3.1: magic "PSDL", major u16, minor u16, flags u32, section count u32, all little-endian. The
-            // minor version is 1 for the scenes with a sweep gradient or a composite operator (T03.14.05) and 0 for the others.
+            // minor version is 1 for the scenes with a sweep gradient or a composite operator (T03.14.05), 2 for those with a screen tip or
+            // the attributes of table cells and lists, and 0 for the others.
             Assert.IsGreaterThanOrEqualTo(16, file.Length, path);
             CollectionAssert.AreEqual("PSDL"u8.ToArray(), file.AsSpan(0, 4).ToArray(), path);
             Assert.AreEqual((ushort)1, BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(4)), path);
-            Assert.IsLessThanOrEqualTo((ushort)1, BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(6)), path);
+            Assert.IsLessThanOrEqualTo((ushort)2, BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(6)), path);
             Assert.AreEqual(0u, BinaryPrimitives.ReadUInt32LittleEndian(file.AsSpan(8)), path);
             Assert.AreEqual(0, file.Length % 8, "Every section is 8-byte aligned, so the file is too: " + path);
         }

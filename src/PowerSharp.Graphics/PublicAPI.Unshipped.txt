@@ -1878,7 +1878,6 @@ PowerSharp.Graphics.Building.DisplayListBuilder.AddTag(PowerSharp.Graphics.Tags.
 PowerSharp.Graphics.Tags.StructureRole.Annot = 24 -> PowerSharp.Graphics.Tags.StructureRole
 PowerSharp.Graphics.Tags.StructureRole.Link = 23 -> PowerSharp.Graphics.Tags.StructureRole
 PowerSharp.Graphics.Tags.StructureTag.ReadingOrder.get -> int?
-PowerSharp.Graphics.Tags.StructureTag.StructureTag(PowerSharp.Graphics.Tags.StructureRole role, string? alternateText = null, string? actualText = null, string? language = null, string? title = null, PowerSharp.Primitives.Geometry.RectangleF? boundingBox = null, System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Tags.AssociatedContent!>? associatedContent = null, int? readingOrder = null) -> void
 static PowerSharp.Graphics.Tags.StructureTag.OrderSiblings(System.ReadOnlySpan<PowerSharp.Graphics.Tags.StructureTag!> siblings) -> System.Collections.Immutable.ImmutableArray<int>
 static PowerSharp.Graphics.Tags.StructureTag.RequireUniqueReadingOrder(System.ReadOnlySpan<PowerSharp.Graphics.Tags.StructureTag!> siblings) -> void
 PowerSharp.Graphics.Binary.PsdlWriter
@@ -1914,3 +1913,52 @@ PowerSharp.Graphics.Building.DisplayListBuilder.CloseScopesTo(int depth) -> void
 PowerSharp.Graphics.Building.DisplayListBuilder.CommandBudget.get -> long?
 PowerSharp.Graphics.Building.DisplayListBuilder.CommandBudget.init -> void
 PowerSharp.Graphics.Building.DisplayListBuilder.IsCommandBudgetSpent.get -> bool
+PowerSharp.Graphics.Tags.StructureTag.StructureTag(PowerSharp.Graphics.Tags.StructureRole role, string? alternateText = null, string? actualText = null, string? language = null, string? title = null, PowerSharp.Primitives.Geometry.RectangleF? boundingBox = null, System.Collections.Generic.IEnumerable<PowerSharp.Graphics.Tags.AssociatedContent!>? associatedContent = null, int? readingOrder = null, PowerSharp.Graphics.Tags.TableHeaderScope? headerScope = null, int? rowSpan = null, int? columnSpan = null, PowerSharp.Graphics.Tags.ListNumbering? listNumbering = null) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.AddLink(PowerSharp.Graphics.Tags.LinkTarget! link) -> PowerSharp.Graphics.Resources.LinkId
+PowerSharp.Graphics.Tags.LinkTargetKind
+PowerSharp.Graphics.Tags.LinkTargetKind.Uri = 0 -> PowerSharp.Graphics.Tags.LinkTargetKind
+PowerSharp.Graphics.Tags.LinkTargetKind.Page = 1 -> PowerSharp.Graphics.Tags.LinkTargetKind
+PowerSharp.Graphics.Tags.LinkTargetKind.NamedAction = 2 -> PowerSharp.Graphics.Tags.LinkTargetKind
+PowerSharp.Graphics.Tags.LinkTargetKind.Email = 3 -> PowerSharp.Graphics.Tags.LinkTargetKind
+PowerSharp.Graphics.Tags.NamedAction
+PowerSharp.Graphics.Tags.NamedAction.NextPage = 0 -> PowerSharp.Graphics.Tags.NamedAction
+PowerSharp.Graphics.Tags.NamedAction.PreviousPage = 1 -> PowerSharp.Graphics.Tags.NamedAction
+PowerSharp.Graphics.Tags.NamedAction.FirstPage = 2 -> PowerSharp.Graphics.Tags.NamedAction
+PowerSharp.Graphics.Tags.NamedAction.LastPage = 3 -> PowerSharp.Graphics.Tags.NamedAction
+PowerSharp.Graphics.Tags.NamedAction.EndShow = 4 -> PowerSharp.Graphics.Tags.NamedAction
+PowerSharp.Graphics.Tags.TableHeaderScope
+PowerSharp.Graphics.Tags.TableHeaderScope.Row = 0 -> PowerSharp.Graphics.Tags.TableHeaderScope
+PowerSharp.Graphics.Tags.TableHeaderScope.Column = 1 -> PowerSharp.Graphics.Tags.TableHeaderScope
+PowerSharp.Graphics.Tags.TableHeaderScope.Both = 2 -> PowerSharp.Graphics.Tags.TableHeaderScope
+PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.ListNumbering.None = 0 -> PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.ListNumbering.Disc = 1 -> PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.ListNumbering.Circle = 2 -> PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.ListNumbering.Square = 3 -> PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.ListNumbering.Decimal = 4 -> PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.ListNumbering.UpperRoman = 5 -> PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.ListNumbering.LowerRoman = 6 -> PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.ListNumbering.UpperAlpha = 7 -> PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.ListNumbering.LowerAlpha = 8 -> PowerSharp.Graphics.Tags.ListNumbering
+PowerSharp.Graphics.Tags.LinkTarget
+PowerSharp.Graphics.Tags.LinkTarget.Kind.get -> PowerSharp.Graphics.Tags.LinkTargetKind
+PowerSharp.Graphics.Tags.LinkTarget.Uri.get -> string?
+PowerSharp.Graphics.Tags.LinkTarget.PageIndex.get -> int?
+PowerSharp.Graphics.Tags.LinkTarget.Action.get -> PowerSharp.Graphics.Tags.NamedAction?
+PowerSharp.Graphics.Tags.LinkTarget.EmailAddress.get -> string?
+PowerSharp.Graphics.Tags.LinkTarget.EmailSubject.get -> string?
+PowerSharp.Graphics.Tags.LinkTarget.ScreenTip.get -> string?
+PowerSharp.Graphics.Tags.LinkTarget.Equals(PowerSharp.Graphics.Tags.LinkTarget? other) -> bool
+override PowerSharp.Graphics.Tags.LinkTarget.Equals(object? obj) -> bool
+override PowerSharp.Graphics.Tags.LinkTarget.GetHashCode() -> int
+override PowerSharp.Graphics.Tags.LinkTarget.ToString() -> string!
+static PowerSharp.Graphics.Tags.LinkTarget.operator ==(PowerSharp.Graphics.Tags.LinkTarget? left, PowerSharp.Graphics.Tags.LinkTarget? right) -> bool
+static PowerSharp.Graphics.Tags.LinkTarget.operator !=(PowerSharp.Graphics.Tags.LinkTarget? left, PowerSharp.Graphics.Tags.LinkTarget? right) -> bool
+static PowerSharp.Graphics.Tags.LinkTarget.ToUri(string! uri, string? screenTip = null) -> PowerSharp.Graphics.Tags.LinkTarget!
+static PowerSharp.Graphics.Tags.LinkTarget.ToPage(int pageIndex, string? screenTip = null) -> PowerSharp.Graphics.Tags.LinkTarget!
+static PowerSharp.Graphics.Tags.LinkTarget.ToAction(PowerSharp.Graphics.Tags.NamedAction action, string? screenTip = null) -> PowerSharp.Graphics.Tags.LinkTarget!
+static PowerSharp.Graphics.Tags.LinkTarget.ToEmail(string! address, string? subject = null, string? screenTip = null) -> PowerSharp.Graphics.Tags.LinkTarget!
+PowerSharp.Graphics.Tags.StructureTag.HeaderScope.get -> PowerSharp.Graphics.Tags.TableHeaderScope?
+PowerSharp.Graphics.Tags.StructureTag.RowSpan.get -> int?
+PowerSharp.Graphics.Tags.StructureTag.ColumnSpan.get -> int?
+PowerSharp.Graphics.Tags.StructureTag.ListNumbering.get -> PowerSharp.Graphics.Tags.ListNumbering?

@@ -286,7 +286,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.06.02 — Effect routing by mode and profile
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T29.06.01, T29.05.03
 - Spec: FR-SVG-044, FR-SVG-045
@@ -527,7 +527,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.11.04 — Security scan of whole exports and scripted pictures
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T29.11.03, T29.07.01, T29.02.03
 - Spec: TR-SVG-005

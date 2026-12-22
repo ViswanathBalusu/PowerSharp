@@ -28,7 +28,8 @@ public sealed class NotesPageEnumerationTests
 
         PageRef[] expected = [.. scene.Presentation.Slides.Select(static slide => new PageRef(ScenePageKind.NotesPage, slide.Index, ElementRef.Of(slide)))];
         CollectionAssert.AreEqual(expected, session.GetPages(PageSelection.AllSlides).ToArray());
-        _ = Assert.ThrowsExactly<NotSupportedException>(() => session.BuildPage(expected[0]));
+        using RenderSession below = scene.NewSession(s_below);
+        _ = Assert.ThrowsExactly<NotSupportedException>(() => below.BuildPage(expected[0]));
     }
 
     [TestMethod]

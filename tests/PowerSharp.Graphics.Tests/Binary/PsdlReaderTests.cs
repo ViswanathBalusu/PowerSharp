@@ -148,7 +148,8 @@ public sealed class PsdlReaderTests
             string text = DisplayListTextWriter.ToText(original);
             bool usesMinor1 = text.Contains("SweepGradient ", StringComparison.Ordinal)
                 || text.Split('\n').Any(static line => line.TrimStart().StartsWith("PushLayer ", StringComparison.Ordinal) && line.Contains(" composite ", StringComparison.Ordinal));
-            Assert.AreEqual(usesMinor1 ? 1 : 0, (int)BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(6)), info.Name);
+            bool usesMinor2 = text.Split('\n').Any(static line => (line.Contains("= Tag ", StringComparison.Ordinal) && line.Contains(" scope ", StringComparison.Ordinal)) || (line.Contains("link", StringComparison.Ordinal) && line.Contains(" tip ", StringComparison.Ordinal)));
+            Assert.AreEqual(usesMinor2 ? 2 : usesMinor1 ? 1 : 0, (int)BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(6)), info.Name);
             minorVersion1 += usesMinor1 ? 1 : 0;
         }
 
@@ -289,26 +290,26 @@ public sealed class PsdlReaderTests
     [TestMethod]
     public void ANewerMinorVersion_IsRead_AndMakesUnknownValuesUnsupported()
     {
-        // The decoder knows minor versions 0 and 1 (T03.14.05); minor 2 is the first that it does not know.
+        // The decoder knows the minor versions 0 to 2 (docs/formats/psdl.md section 11); minor 3 is the first that it does not know.
         byte[] newer = Example();
-        newer[6] = 3;
+        newer[6] = 4;
         byte[] newerOpcode = Example();
-        newerOpcode[6] = 2;
+        newerOpcode[6] = 3;
         newerOpcode[FillPathOpcode] = 20;
         byte[] currentOpcode = Example();
-        currentOpcode[6] = 1;
+        currentOpcode[6] = 2;
         currentOpcode[FillPathOpcode] = 20;
         byte[] newerPaint = Example();
-        newerPaint[6] = 2;
+        newerPaint[6] = 3;
         newerPaint[PaintRecord] = 8;
         byte[] currentPaint = Example();
-        currentPaint[6] = 1;
+        currentPaint[6] = 2;
         currentPaint[PaintRecord] = 8;
         byte[] newerFlags = Example();
-        newerFlags[6] = 2;
+        newerFlags[6] = 3;
         newerFlags[8] = 1;
         byte[] currentFlags = Example();
-        currentFlags[6] = 1;
+        currentFlags[6] = 2;
         currentFlags[8] = 1;
 
         Assert.AreEqual(1, PsdlReader.Read(newer).CommandCount);
@@ -398,14 +399,28 @@ public sealed class PsdlReaderTests
     }
 
     [TestMethod]
-    public void LinkTargets_AreUnsupported()
+    public void ADamagedLinkTarget_IsMalformedAtItsField()
+    {
+        // One link to page 2 (docs/formats/psdl.md section 5.10).
+        byte[] good = LinkFile(1, 0, 0, 0, 2, 0, 0, 0);
+        int record = FindSection(good, 21) + 8;
+
+        Assert.AreEqual(LinkTarget.ToPage(2), PsdlReader.Read(good).Resources.Links.AsSpan()[0]);
+        AssertRejected(LinkFile(4, 0, 0, 0, 2, 0, 0, 0), "Malformed", record);
+        AssertRejected(LinkFile(1, 1, 0, 0, 2, 0, 0, 0), "Malformed", record + 1);
+        AssertRejected(LinkFile(1, 0, 0, 1, 2, 0, 0, 0), "Malformed", record + 3);
+        AssertRejected(LinkFile(1, 0, 0, 0, 2, 0, 0, 0x80), "Malformed", record);
+        AssertRejected(LinkFile(2, 5, 0, 0, 0, 0, 0, 0), "Malformed", record + 1);
+        AssertRejected(LinkFile(2, 4, 0, 0, 1, 0, 0, 0), "Malformed", record + 4);
+        AssertRejected(LinkFile(0, 0, 0, 0, 99, 0, 0, 0), "Malformed", record + 4);
+    }
+
+    private static byte[] LinkFile(params byte[] start)
     {
         List<SectionData> sections = Split(Example());
-        sections.Add(new SectionData(21, 1, [1, 0, 0, 0, 16, 0, 0, 0, .. new byte[16]]));
+        sections.Add(new SectionData(21, 1, [1, 0, 0, 0, 16, 0, 0, 0, .. start, .. new byte[8]]));
         sections.Sort(static (a, b) => a.Kind.CompareTo(b.Kind));
-        byte[] file = Assemble(sections);
-
-        AssertRejected(file, "Unsupported", FindSection(file, 21) + 8);
+        return Assemble(sections);
     }
 
     [TestMethod]

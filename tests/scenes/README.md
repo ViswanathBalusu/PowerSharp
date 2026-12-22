@@ -10,7 +10,7 @@ text file, so a change to a scene is a reviewable diff.
 | Path | What |
 |---|---|
 | `scenes.json` | The manifest: one entry per scene. |
-| `<category>/<name>.dl.txt` | A scene, in the canonical text that `DisplayListTextWriter` writes. Categories: `fill`, `stroke`, `paint`, `image`, `composite`, `effects`, `glyph`. |
+| `<category>/<name>.dl.txt` | A scene, in the canonical text that `DisplayListTextWriter` writes. Categories: `fill`, `stroke`, `paint`, `image`, `composite`, `effects`, `glyph`, `structure`. |
 | `assets/` | The images that scenes name with `@name`. |
 | `golden/` | The golden images and their hashes, written by the tool of T25.13.01 (not by hand). |
 

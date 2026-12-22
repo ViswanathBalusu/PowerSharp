@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1172 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md).
+1173 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -190,13 +190,13 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1218](../../reference/codes.md#ps1218) | warning | Unknown text-warp preset; text laid out unwarped. | _not written yet_ |
 | [PS1219](../../reference/codes.md#ps1219) | info | Fallback face {face} used for a cluster (script {script}, origin {origin}). | _not written yet_ |
 | [PS1220](../../reference/codes.md#ps1220) | warning | Shaping operation limit exceeded; text shaped without layout features. | _not written yet_ |
-| [PS1301](../../reference/codes.md#ps1301) | warning | Grid inconsistency repaired (cell count per row, spans beyond the grid). | _not written yet_ |
-| [PS1302](../../reference/codes.md#ps1302) | warning | Invalid merge markup repaired. | _not written yet_ |
-| [PS1303](../../reference/codes.md#ps1303) | warning | Table style ID not found; no style applied. | _not written yet_ |
-| [PS1304](../../reference/codes.md#ps1304) | warning | Frame width differs from the sum of column widths; grid used. | _not written yet_ |
-| [PS1305](../../reference/codes.md#ps1305) | info | Built-in style definition supplied from the PowerSharp catalog. | _not written yet_ |
-| [PS1306](../../reference/codes.md#ps1306) | info | Row heights and frame extent not recomputed at save (no layout service). | _not written yet_ |
-| [PS1307](../../reference/codes.md#ps1307) | warning | Cell without a text body; empty body created. | _not written yet_ |
+| [PS1301](../../reference/codes.md#ps1301) | warning | Grid inconsistency repaired (cell count per row, spans beyond the grid). | A table row had too few or too many cells, or a span reached beyond the grid; the reader repaired it. Save the file to keep the repair, or fix the producer. |
+| [PS1302](../../reference/codes.md#ps1302) | warning | Invalid merge markup repaired. | The merge markup of a table contradicted itself; the reader kept the consistent areas and unmerged the rest. Check the merged cells and save. |
+| [PS1303](../../reference/codes.md#ps1303) | warning | Table style ID not found; no style applied. | The table names a style ID that neither the file nor the built-in catalog defines, so no style applies. Assign another table style or add its definition. |
+| [PS1304](../../reference/codes.md#ps1304) | warning | Frame width differs from the sum of column widths; grid used. | The frame of a table is not as wide as the sum of its columns; the columns are used. Set the column widths or save to give the frame the width of the grid. |
+| [PS1305](../../reference/codes.md#ps1305) | info | Built-in style definition supplied from the PowerSharp catalog. | The file used a built-in table style without defining it, and PowerSharp supplied the definition. No action is needed. |
+| [PS1306](../../reference/codes.md#ps1306) | info | Row heights and frame extent not recomputed at save (no layout service). | The presentation was saved without a layout service, so row heights and the frame are as stored. Save with the layout services of PowerSharp.Rendering to recompute them. |
+| [PS1307](../../reference/codes.md#ps1307) | warning | Cell without a text body; empty body created. | A table cell had no text body, and an empty one was made. No action is needed unless the producer must write valid files. |
 | [PS1401](../../reference/codes.md#ps1401) | warning | Image relationship dangling or image part missing or empty. | _not written yet_ |
 | [PS1402](../../reference/codes.md#ps1402) | warning | Image data truncated or corrupt; partial decode. | _not written yet_ |
 | [PS1403](../../reference/codes.md#ps1403) | warning | PNG chunk CRC mismatch. | _not written yet_ |
@@ -739,17 +739,18 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1205](../../reference/codes.md#psa1205) | operation error | Font data exceeds Font.MaxFileSize. | The limit |
 | [PSA1206](../../reference/codes.md#psa1206) | operation error | Typeface is not embedded. | The embedded typefaces |
 | [PSA1207](../../reference/codes.md#psa1207) | operation error | Text does not fit at minSize (warning). | Overflow in points at minSize; split the slide or shorten the text |
-| [PSA1301](../../reference/codes.md#psa1301) | operation error | Cell address out of range. | Gives the table's row and column counts |
-| [PSA1302](../../reference/codes.md#psa1302) | operation error | Range partially overlaps an existing merged area. | Names the area; suggests allowSplitting: true |
-| [PSA1303](../../reference/codes.md#psa1303) | operation error | Data block exceeds the table. | Gives the block and table sizes; suggests extend: true |
-| [PSA1304](../../reference/codes.md#psa1304) | operation error | Cannot delete every row or column. | Suggests deleteElement on the table |
-| [PSA1305](../../reference/codes.md#psa1305) | operation error | Unknown table style. | Lists the nearest built-in style names |
-| [PSA1306](../../reference/codes.md#psa1306) | operation error | Invalid split counts. | States the limits |
-| [PSA1307](../../reference/codes.md#psa1307) | operation error | Target is not a table or table cell. | Names the target kind |
-| [PSA1308](../../reference/codes.md#psa1308) | operation error | Merge range must be rectangular and contain at least two cells. | _not written yet_ |
-| [PSA1309](../../reference/codes.md#psa1309) | operation error | Table size limit exceeded. | Gives the limit |
-| [PSA1310](../../reference/codes.md#psa1310) | operation error | Width or height out of range. | Gives the range |
-| [PSA1311](../../reference/codes.md#psa1311) | operation error | Auto-fit needs the rendering layout services. | Names the package to reference |
+| [PSA1301](../../reference/codes.md#psa1301) | operation error | Cell address out of range. | A row, column or range lies outside the table. Use zero-based indexes below the row and column counts that the error gives. |
+| [PSA1302](../../reference/codes.md#psa1302) | operation error | Range partially overlaps an existing merged area. | The range overlaps a merged area without containing it. Extend the range to contain the whole area that the error names, or set allowSplitting to true to unmerge it first. |
+| [PSA1303](../../reference/codes.md#psa1303) | operation error | Data block exceeds the table. | No table style has this name or ID. Use one of the names that the error lists, or the style ID in braces. |
+| [PSA1304](../../reference/codes.md#psa1304) | operation error | Cannot delete every row or column. | The delete would remove every row or column, and a table has at least one of each. Delete the table shape with deleteElement instead. |
+| [PSA1305](../../reference/codes.md#psa1305) | operation error | Unknown table style. | More than one table style has this name. Give the style ID in braces instead. |
+| [PSA1306](../../reference/codes.md#psa1306) | operation error | Invalid split counts. | The split counts are not valid for this cell. Give columns and rows from 1 to 100 that leave each new cell wider than 4 EMU. |
+| [PSA1307](../../reference/codes.md#psa1307) | operation error | Target is not a table or table cell. | The target is not a table or a table cell, as the operation needs; the error names what it is. Use a ref from the DeckView. |
+| [PSA1308](../../reference/codes.md#psa1308) | operation error | Merge range must be rectangular and contain at least two cells. | A merge needs a rectangle of at least two cells. Give range with rowSpan and columnSpan, or two corner cells as from and to. |
+| [PSA1309](../../reference/codes.md#psa1309) | operation error | Table size limit exceeded. | The table would exceed a limit on rows, columns or cells, which the error gives. Add fewer, or split the data over several tables. |
+| [PSA1310](../../reference/codes.md#psa1310) | operation error | Width or height out of range. | A width or height is out of range. Give a positive size that leaves room for the other columns when keepTableWidth is true, and exactly one of the size and equal. |
+| [PSA1311](../../reference/codes.md#psa1311) | operation error | Auto-fit needs the rendering layout services. | Auto-fit measures text, which needs the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Create(). |
+| [PSA1312](../../reference/codes.md#psa1312) | operation error | Cells still overflow after auto-fit. | A word is wider than its cell, or the table is still higher than the target, after autoFitTable; the operation succeeded. Give more room, use the mode both, lower minFontSize or shorten the text. |
 | [PSA1401](../../reference/codes.md#psa1401) | operation error | The image header cannot be decoded. | _not written yet_ |
 | [PSA1402](../../reference/codes.md#psa1402) | operation error | The image source cannot be resolved. | _not written yet_ |
 | [PSA1403](../../reference/codes.md#psa1403) | operation error | The image exceeds a resource limit. | _not written yet_ |
@@ -827,7 +828,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1903](../../reference/codes.md#psa1903) | operation error | Invalid MathML. | Parser message and position |
 | [PSA1904](../../reference/codes.md#psa1904) | operation error | OMML does not validate. | The first schema error |
 | [PSA1905](../../reference/codes.md#psa1905) | operation error | Target is not a math item. | The refs of math items in the target paragraph |
-| [PSA1906](../../reference/codes.md#psa1906) | operation error | Equation exceeds Math.MaxNestingDepth or Math.MaxNodesPerItem. | The limit |
+| [PSA1906](../../reference/codes.md#psa1906) | operation error | Equation exceeds MathMaxNestingDepth or MathMaxNodesPerItem. | The limit |
 | [PSA1907](../../reference/codes.md#psa1907) | operation error | The target cannot contain math (for example chart or SmartArt text). | Text bodies that can |
 | [PSA2001](../../reference/codes.md#psa2001) | operation error | Unknown effect preset name, alias or (class, preset ID). | _not written yet_ |
 | [PSA2002](../../reference/codes.md#psa2002) | operation error | Subtype or direction not valid for the preset (expected list in expected). | _not written yet_ |

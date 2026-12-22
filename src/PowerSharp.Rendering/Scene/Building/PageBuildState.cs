@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Threading;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Resources;
@@ -10,6 +11,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
+using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -79,6 +81,17 @@ internal sealed class PageBuildState
     /// <summary>Gets where the elements of the page are; asked for when all content is drawn.</summary>
     internal SceneMetrics Metrics => field ??= new SceneMetrics(Elements.Elements);
 
+    /// <summary>
+    /// Gets or sets the matrix from the slide of a notes page to the page, set when the slide is drawn (FR-SCN-280); <see langword="null"/> without a picture of the slide.
+    /// </summary>
+    internal Matrix3x2? SlideImageTransform { get; set; }
+
+    /// <summary>Gets the matrix from the slide to the page, which moves only the page of one shape.</summary>
+    internal Matrix3x2 SlideToPage { get; init; } = Matrix3x2.Identity;
+
+    /// <summary>Gets or sets how the notes of a notes page overflow their placeholder, or <see langword="null"/> when they fit (FR-SCN-283).</summary>
+    internal OverflowInfo? NotesOverflow { get; set; }
+
     internal CancellationToken CancellationToken { get; }
 
     /// <summary>Gets the ref of the element that the page shows.</summary>
@@ -90,7 +103,7 @@ internal sealed class PageBuildState
     /// <summary>Makes a state with a builder of its own for content that other pages share. It keeps its diagnostics.</summary>
     internal PageBuildState Detach()
     {
-        var builder = new DisplayListBuilder(PageGeometry.GetSize(Snapshot, Request.Page), PageGeometry.GetInfo(Snapshot, Request.Page, Request.Source), background: null, Snapshot.Reporter)
+        var builder = new DisplayListBuilder(PageGeometry.GetSize(Request), PageGeometry.GetInfo(Request), background: null, Snapshot.Reporter)
         {
             CommandBudget = Builder.CommandBudget,
         };

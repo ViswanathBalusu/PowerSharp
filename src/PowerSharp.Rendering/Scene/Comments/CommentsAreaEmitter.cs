@@ -19,7 +19,7 @@ internal sealed class CommentsAreaEmitter : IPageStage
 
     public void Run(PageBuildState page)
     {
-        if (CommentsAreaLayout.Find(page.Snapshot, page.Request.Page) is not { } area || page.Request.Source is not Slide slide || page.Budget.IsCommandBudgetSpent())
+        if (CommentsAreaLayout.Find(page.Snapshot, page.Request.Page) is not { } area || page.Request.Slide is not { } slide || page.Budget.IsCommandBudgetSpent())
         {
             return;
         }

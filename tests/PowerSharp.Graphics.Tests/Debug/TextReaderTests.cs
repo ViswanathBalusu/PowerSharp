@@ -31,7 +31,7 @@ public sealed class TextReaderTests
     [TestMethod]
     public void Example_OfTheGrammarDocument_IsReadAndWrittenBackUnchanged()
     {
-        string text = WithoutLink(ReadDocumentExample());
+        string text = ReadDocumentExample();
 
         DisplayList list = DisplayListTextReader.Read(text, new BoxResolver());
 
@@ -492,10 +492,17 @@ public sealed class TextReaderTests
     }
 
     [TestMethod]
-    public void LinksAreReportedAsNotSupportedYet()
+    public void AWrongLinkDefinition_IsReportedWhereItIs()
     {
-        DisplayListTextException link = Fails(Header + "link1 = Url \"x\"\n", 5, 9);
-        StringAssert.Contains(link.Detail, "LinkTarget");
+        Fails(Header + "link1 = Url \"x\"\n", 5, 9);
+        Fails(Header + "link1 = Uri \"\"\n", 5, 13);
+        Fails(Header + "link1 = Page -1\n", 5, 14);
+        Fails(Header + "link1 = NamedAction Nowhere\n", 5, 21);
+        Fails(Header + "link1 = Page 1 subject \"x\"\n", 5, 16);
+        Fails(Header + "link1 = Page 1\nlink1 = Page 2\n", 6, 1);
+        Fails(Header + "path1 = M 0 0 L 1 1 L 2 0 Z\nLink path1 link1\n", 6, 12);
+        Fails(Header + "tag1 = Tag TD rowspan 0\n", 5, 23);
+        Fails(Header + "tag1 = Tag TH scope Row scope Row\n", 5, 25);
     }
 
     [TestMethod]
@@ -571,7 +578,7 @@ public sealed class TextReaderTests
     [TestMethod]
     public void EveryPrefixOfTheExample_ReadsOrIsAnErrorWithAPosition()
     {
-        string text = WithoutLink(ReadDocumentExample());
+        string text = ReadDocumentExample();
         var resolver = new BoxResolver();
 
         for (int length = 0; length < text.Length; length++)
@@ -675,29 +682,6 @@ public sealed class TextReaderTests
         int close = document.IndexOf("\n```", open + 4, StringComparison.Ordinal);
         Assert.IsTrue(open > 0 && close > open, "The example must be a fenced block.");
         return string.Concat(document.AsSpan(open + 4, close - (open + 4)), "\n");
-    }
-
-    // The example uses a link target, whose type does not exist yet. Without it the same commands are written: the link lines go.
-    private static string WithoutLink(string example)
-    {
-        var text = new StringBuilder();
-        foreach (string line in example.Split('\n'))
-        {
-            if (line.Length == 0)
-            {
-                continue;
-            }
-
-            if (line.StartsWith("link1 = ", StringComparison.Ordinal) || line.StartsWith("Link ", StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            text.Append(line).Append('\n');
-        }
-
-        // path6 is only used by the link.
-        return text.ToString().Replace("path6 = M 60 60 L 120 60 L 120 100 L 60 100 Z\n", string.Empty, StringComparison.Ordinal);
     }
 
     private static string FindRepositoryFile(string relativePath)

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.AgentInterface;
 
 namespace PowerSharp.Rendering.Scene;
@@ -12,6 +13,8 @@ namespace PowerSharp.Rendering.Scene;
 /// </summary>
 internal static class HandoutPageBuilder
 {
+    private static readonly HandoutPageLayout s_default = new();
+
     /// <summary>Gets how many slides a page of a kind shows.</summary>
     internal static int SlotsPerPage(HandoutKind kind)
     {
@@ -26,18 +29,46 @@ internal static class HandoutPageBuilder
         };
     }
 
-    /// <summary>Lists the ⌈slides ÷ slots⌉ pages that show a number of slides.</summary>
-    internal static IReadOnlyList<PageRef> GetPages(Presentation presentation, HandoutPageLayout layout, int slideCount)
+    /// <summary>Lists the ⌈slides ÷ slots⌉ pages that show slides.</summary>
+    /// <param name="snapshot">The session.</param>
+    /// <param name="layout">The layout of the pages.</param>
+    /// <param name="slides">The indexes of the slides, in the order of the pages.</param>
+    internal static IReadOnlyList<PageRef> GetPages(SessionSnapshot snapshot, HandoutPageLayout layout, IReadOnlyList<int> slides)
     {
-        ElementRef source = SourceRefOf(presentation.HandoutMaster);
+        ElementRef source = SourceRefOf(snapshot.Presentation.HandoutMaster);
         int slots = SlotsPerPage(layout.Kind);
-        var pages = new PageRef[(slideCount + slots - 1) / slots];
+        bool isDefault = slides.SequenceEqual(DefaultSlides(snapshot));
+        var pages = new PageRef[(slides.Count + slots - 1) / slots];
         for (int i = 0; i < pages.Length; i++)
         {
-            pages[i] = new PageRef(ScenePageKind.HandoutPage, i, source);
+            pages[i] = new PageRef(ScenePageKind.HandoutPage, i, source)
+            {
+                Slides = isDefault ? null : new HandoutSlides([.. slides.Skip(i * slots).Take(slots)]),
+            };
         }
 
         return Array.AsReadOnly(pages);
+    }
+
+    /// <summary>Gets the slides that a handout page shows.</summary>
+    internal static IReadOnlyList<Slide> FindSlides(SessionSnapshot snapshot, PageRef page)
+    {
+        SlideCollection slides = snapshot.Presentation.Slides;
+        int slots = SlotsPerPage(LayoutOf(snapshot.Options).Kind);
+        IEnumerable<int> indexes = page.Slides is { } own ? own.Indexes : DefaultSlides(snapshot).Skip(page.Index * slots).Take(slots);
+        return [.. indexes.Where(index => index < slides.Count).Select(index => slides[index])];
+    }
+
+    /// <summary>Gets the layout of handout pages; a session with another page layout draws them with the default one.</summary>
+    internal static HandoutPageLayout LayoutOf(RenderOptions options)
+    {
+        return options.PageLayout as HandoutPageLayout ?? s_default;
+    }
+
+    private static IEnumerable<int> DefaultSlides(SessionSnapshot snapshot)
+    {
+        SlideCollection slides = snapshot.Presentation.Slides;
+        return Enumerable.Range(0, slides.Count).Where(index => snapshot.Options.IncludeHiddenSlides || !slides[index].Hidden);
     }
 
     /// <summary>Gets the master that a handout page is drawn from.</summary>
@@ -76,5 +107,32 @@ internal static class HandoutPageBuilder
     private static ElementRef SourceRefOf(HandoutMaster? master)
     {
         return master is null ? ElementRef.Deck : ElementRef.Of(master);
+    }
+}
+
+/// <summary>The indexes of the slides of one handout page; two are equal when they have the same slides in the same order.</summary>
+internal sealed class HandoutSlides(IReadOnlyList<int> indexes) : IEquatable<HandoutSlides>
+{
+    internal IReadOnlyList<int> Indexes { get; } = indexes;
+
+    public bool Equals(HandoutSlides? other)
+    {
+        return other is not null && Indexes.SequenceEqual(other.Indexes);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as HandoutSlides);
+    }
+
+    public override int GetHashCode()
+    {
+        var hash = default(HashCode);
+        foreach (int index in Indexes)
+        {
+            hash.Add(index);
+        }
+
+        return hash.ToHashCode();
     }
 }

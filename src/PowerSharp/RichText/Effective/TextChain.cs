@@ -98,6 +98,11 @@ internal sealed class TextScope
     private static TextScope Create(TextBody body)
     {
         ModelNode? owner = body.Owner;
+        if (owner is SmartArt.SmartArtPoint point)
+        {
+            return SmartArt.SmartArtTextStyleResolver.Scope(body, point);
+        }
+
         var shape = owner as Shape;
         bool isCell = owner is not null && shape is null;
         SlideBase? page = null;

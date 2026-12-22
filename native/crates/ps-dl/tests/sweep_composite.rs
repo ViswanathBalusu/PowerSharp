@@ -138,7 +138,7 @@ fn every_composite_operator_decodes() {
 fn a_bad_operator_field_is_malformed() {
     for value in [13, 255] {
         layer_file(1, 44, layer_1_1(value)).assert_error(ErrorKind::Decode, LAYERS, 40);
-        layer_file(2, 44, layer_1_1(value)).assert_error(ErrorKind::Unsupported, LAYERS, 40);
+        layer_file(3, 44, layer_1_1(value)).assert_error(ErrorKind::Unsupported, LAYERS, 40);
     }
     for at in 41..44 {
         let mut file = layer_file(1, 44, layer_1_1(1));

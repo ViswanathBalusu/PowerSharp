@@ -130,7 +130,7 @@ public sealed partial class SmartArtDiagram
     }
 
     // The points of a node whose layout node has a trait. A node that has none can be newer than the presentation points, which are built then.
-    private List<SmartArtPoint> FindPresentationPoints(Func<(AlgorithmType? Algorithm, bool HoldsPicture), bool> trait, Func<IEnumerable<SmartArtPoint>> candidates)
+    private List<SmartArtPoint> FindPresentationPoints(Func<(AlgorithmType? Algorithm, bool HoldsPicture, bool HidesGeometry), bool> trait, Func<IEnumerable<SmartArtPoint>> candidates)
     {
         if (Definitions?.Layout is not { } layout)
         {
@@ -152,7 +152,7 @@ public sealed partial class SmartArtDiagram
         }
     }
 
-    private static HashSet<string> NamesOf(LayoutNode root, Func<(AlgorithmType? Algorithm, bool HoldsPicture), bool> trait)
+    internal static HashSet<string> NamesOf(LayoutNode root, Func<(AlgorithmType? Algorithm, bool HoldsPicture, bool HidesGeometry), bool> trait)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
         var pending = new Stack<(LayoutElement Element, LayoutNode Owner)>();
@@ -172,8 +172,8 @@ public sealed partial class SmartArtDiagram
                 case ChooseElement choose:
                     children = [.. choose.Branches.SelectMany(static branch => branch.Children), .. choose.Else?.Children ?? []];
                     break;
-                case AlgorithmElement algorithm when trait((algorithm.Type, false)):
-                case ShapeElement shape when trait((null, shape.PicturePlaceholder)):
+                case AlgorithmElement algorithm when trait((algorithm.Type, false, false)):
+                case ShapeElement shape when trait((null, shape.PicturePlaceholder, shape.HideGeometry)):
                     _ = names.Add(owner.Name);
                     break;
             }

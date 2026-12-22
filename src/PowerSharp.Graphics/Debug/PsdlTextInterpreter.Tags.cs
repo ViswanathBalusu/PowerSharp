@@ -15,6 +15,67 @@ internal sealed partial class PsdlTextInterpreter
 {
     private static readonly StructureRole[] s_structureRoles = Enum.GetValues<StructureRole>();
 
+    private static readonly NamedAction[] s_namedActions = Enum.GetValues<NamedAction>();
+    private static readonly TableHeaderScope[] s_headerScopes = Enum.GetValues<TableHeaderScope>();
+    private static readonly ListNumbering[] s_listNumberings = Enum.GetValues<ListNumbering>();
+
+    private LinkId ReadLinkDefinition()
+    {
+        PsdlToken kind = Next();
+        _anchor = kind;
+        string word = kind.Kind == PsdlTokenKind.Word ? Text(kind) : string.Empty;
+        PsdlToken value = Peek();
+        string text = string.Empty;
+        string? subject = null;
+        int page = 0;
+        NamedAction action = default;
+        switch (word)
+        {
+            case "Uri":
+                text = ReadString();
+                if (text.Length == 0)
+                {
+                    throw Fail(value, "the URI of a link target must not be empty");
+                }
+
+                break;
+            case "Page":
+                page = ReadInt32(0, int.MaxValue, "page index");
+                break;
+            case "NamedAction":
+                action = ReadEnum(s_namedActions, PsdlNames.Of, "named action");
+                break;
+            case "Email":
+                text = ReadString();
+                if (IsWord(Peek(), "subject"))
+                {
+                    Next();
+                    subject = ReadString();
+                }
+
+                break;
+            default:
+                throw Fail(kind, "expected 'Uri', 'Page', 'NamedAction' or 'Email' after the link name, found " + Describe(kind));
+        }
+
+        string? tip = null;
+        if (IsWord(Peek(), "tip"))
+        {
+            Next();
+            tip = ReadString();
+        }
+
+        ExpectEndOfLine();
+        _anchor = kind;
+        return Builder.AddLink(word switch
+        {
+            "Uri" => LinkTarget.ToUri(text, tip),
+            "Page" => LinkTarget.ToPage(page, tip),
+            "NamedAction" => LinkTarget.ToAction(action, tip),
+            _ => LinkTarget.ToEmail(text, subject, tip),
+        });
+    }
+
     private TagId ReadTagName()
     {
         return ReadNamed(_tags, NameKind.Tag, "a tag name", "tag1");
@@ -36,6 +97,10 @@ internal sealed partial class PsdlTextInterpreter
         string? title = null;
         RectangleF? boundingBox = null;
         int? readingOrder = null;
+        TableHeaderScope? headerScope = null;
+        int? rowSpan = null;
+        int? columnSpan = null;
+        ListNumbering? listNumbering = null;
         PsdlToken languageToken = default;
         PsdlToken boxToken = default;
         PsdlToken orderToken = default;
@@ -78,6 +143,26 @@ internal sealed partial class PsdlTextInterpreter
                     orderToken = Peek();
                     readingOrder = ReadInt32(0, int.MaxValue, "reading-order index");
                     break;
+                case "scope":
+                    RequireOnce((seen & 64) == 0, clause);
+                    seen |= 64;
+                    headerScope = ReadEnum(s_headerScopes, PsdlNames.Of, "header scope");
+                    break;
+                case "rowspan":
+                    RequireOnce((seen & 128) == 0, clause);
+                    seen |= 128;
+                    rowSpan = ReadInt32(1, int.MaxValue, "row span");
+                    break;
+                case "colspan":
+                    RequireOnce((seen & 256) == 0, clause);
+                    seen |= 256;
+                    columnSpan = ReadInt32(1, int.MaxValue, "column span");
+                    break;
+                case "numbering":
+                    RequireOnce((seen & 512) == 0, clause);
+                    seen |= 512;
+                    listNumbering = ReadEnum(s_listNumberings, PsdlNames.Of, "list numbering");
+                    break;
                 case "content":
                     items.Add(ReadAssociatedContent());
                     break;
@@ -90,7 +175,7 @@ internal sealed partial class PsdlTextInterpreter
         StructureTag tag;
         try
         {
-            tag = new StructureTag(role, alternateText, actualText, language, title, boundingBox, items, readingOrder);
+            tag = new StructureTag(role, alternateText, actualText, language, title, boundingBox, items, readingOrder, headerScope, rowSpan, columnSpan, listNumbering);
         }
         catch (ArgumentException exception)
         {

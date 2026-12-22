@@ -29,6 +29,7 @@ internal sealed record SceneComponents
         PictureFill = new PictureFillEmitter(),
         Fill = s_fill,
         Picture = new PictureEmitter(),
+        SlideImage = new SlideImageEmitter(),
         Text = new TextBodyEmitter(),
         Line = new LineEmitter(),
         Effects = new EffectLayerEmitter(),
@@ -75,6 +76,9 @@ internal sealed record SceneComponents
 
     // Shapes, text boxes, connectors and pictures.
     internal IElementPart? Fill { get; init; }
+
+    /// <summary>Gets what draws the slide in its placeholder on a notes page, between the fill and the line.</summary>
+    internal IElementPart? SlideImage { get; init; }
 
     internal IElementPart? Text { get; init; }
 

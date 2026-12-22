@@ -39,6 +39,7 @@ internal sealed class PsdlTextEmitter
     private readonly int[] _imageNames;
     private readonly int[] _runNames;
     private readonly int[] _subListNames;
+    private readonly int[] _linkNames;
     private readonly int[] _tagNames;
     private readonly Dictionary<FontFaceIdentity, int> _faceNames = [];
     private int _pathCount;
@@ -47,6 +48,7 @@ internal sealed class PsdlTextEmitter
     private int _imageCount;
     private int _runCount;
     private int _subListCount;
+    private int _linkCount;
     private int _tagCount;
     private int _indent;
     private int _nesting;
@@ -61,6 +63,7 @@ internal sealed class PsdlTextEmitter
         _imageNames = new int[list.Resources.ImageCount];
         _runNames = new int[list.Resources.GlyphRunCount];
         _subListNames = new int[list.Resources.SubListCount];
+        _linkNames = new int[list.Resources.LinkCount];
         _tagNames = new int[list.Resources.TagCount];
     }
 
@@ -288,7 +291,18 @@ internal sealed class PsdlTextEmitter
                 return true;
 
             case Opcode.Link:
-                throw new NotSupportedException("The text form of link targets is written when LinkTarget exists (spec 03 section 4.8); this display list has a Link command.");
+                {
+                    LinkView view = command.AsLink();
+                    int region = EnsurePath(view.Region);
+                    int link = EnsureLink(view.Target);
+                    StartLine();
+                    _out.Append("Link path");
+                    AppendInteger(region);
+                    _out.Append(" link");
+                    AppendInteger(link);
+                    _out.EndLine();
+                    return false;
+                }
 
             case Opcode.BeginElement:
                 StartLine();
@@ -1190,6 +1204,62 @@ internal sealed class PsdlTextEmitter
         return name;
     }
 
+    // A link target (section 5.7).
+    private int EnsureLink(LinkId id)
+    {
+        int name = _linkNames[id.Index];
+        if (name != 0)
+        {
+            return name;
+        }
+
+        if (_list.Resources[id] is not LinkTarget link)
+        {
+            throw new InvalidOperationException("The link-target table holds an entry that is not a LinkTarget, so it has no text form.");
+        }
+
+        name = ++_linkCount;
+        _linkNames[id.Index] = name;
+        StartLine();
+        _out.Append("link");
+        AppendInteger(name);
+        _out.Append(" = ");
+        switch (link.Kind)
+        {
+            case LinkTargetKind.Uri:
+                _out.Append("Uri ");
+                AppendString(link.Uri!);
+                break;
+            case LinkTargetKind.Page:
+                _out.Append("Page");
+                AppendIntegerToken(link.PageIndex!.Value);
+                break;
+            case LinkTargetKind.NamedAction:
+                _out.Append("NamedAction ");
+                _out.Append(PsdlNames.Of(link.Action!.Value));
+                break;
+            default:
+                _out.Append("Email ");
+                AppendString(link.EmailAddress!);
+                if (link.EmailSubject is { } subject)
+                {
+                    _out.Append(" subject ");
+                    AppendString(subject);
+                }
+
+                break;
+        }
+
+        if (link.ScreenTip is { } tip)
+        {
+            _out.Append(" tip ");
+            AppendString(tip);
+        }
+
+        _out.EndLine();
+        return name;
+    }
+
     // A structure tag (section 5.7): the role, the attributes that are present and one clause per associated content item. The bytes of an
     // item stay out of the text; its media type, its length and its SHA-256 identify them.
     private int EnsureTag(TagId id)
@@ -1246,6 +1316,30 @@ internal sealed class PsdlTextEmitter
         {
             _out.Append(" order");
             AppendIntegerToken(order);
+        }
+
+        if (tag.HeaderScope is { } scope)
+        {
+            _out.Append(" scope ");
+            _out.Append(PsdlNames.Of(scope));
+        }
+
+        if (tag.RowSpan is { } rows)
+        {
+            _out.Append(" rowspan");
+            AppendIntegerToken(rows);
+        }
+
+        if (tag.ColumnSpan is { } columns)
+        {
+            _out.Append(" colspan");
+            AppendIntegerToken(columns);
+        }
+
+        if (tag.ListNumbering is { } numbering)
+        {
+            _out.Append(" numbering ");
+            _out.Append(PsdlNames.Of(numbering));
         }
 
         foreach (AssociatedContent item in tag.AssociatedContent)

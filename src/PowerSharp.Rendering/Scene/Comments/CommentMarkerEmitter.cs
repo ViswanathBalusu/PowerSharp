@@ -18,9 +18,16 @@ internal sealed class CommentMarkerEmitter : IPageStage
     public void Run(PageBuildState page)
     {
         if (CommentsAreaLayout.Find(page.Snapshot, page.Request.Page) is not { Options: { MarkersOnSlide: true } options }
-            || page.Request.Source is not Slide slide
+            || page.Request.Slide is not { } slide
             || page.Budget.IsCommandBudgetSpent()
             || CommentCollector.Collect(slide, options) is not { Count: > 0 } entries)
+        {
+            return;
+        }
+
+        // On a notes page the anchors are on the picture of the slide; the markers keep their size.
+        Matrix3x2? toPage = page.Request.Page.Kind == ScenePageKind.NotesPage ? page.SlideImageTransform : Matrix3x2.Identity;
+        if (toPage is not { } transform)
         {
             return;
         }
@@ -29,7 +36,7 @@ internal sealed class CommentMarkerEmitter : IPageStage
         var painter = new CommentTextPainter(page);
         foreach (CommentEntry entry in entries)
         {
-            painter.DrawBadge(entry.Number, GetCenter(entry.Comment));
+            painter.DrawBadge(entry.Number, Vector2.Transform(GetCenter(entry.Comment), transform));
         }
     }
 

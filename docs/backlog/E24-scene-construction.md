@@ -710,7 +710,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.09.02 — Notes page from the notes master
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.09.01, T24.08.02, T24.20.03
 - Spec: FR-SCN-280, FR-SCN-075, FR-SCN-326, SR-SCN-008, RR-SCN-009
@@ -720,17 +720,17 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.09.03 — Generated notes pages and notes header and footer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.09.02
 - Spec: FR-SCN-281, FR-SCN-282, SR-SCN-005, SR-SCN-008
 - Files: src/PowerSharp.Rendering/Scene/Notes/GeneratedNotesPage.cs, src/PowerSharp.Rendering/Scene/Notes/NotesHeaderFooter.cs
-- Done when: A slide without a notes slide renders a page generated from the notes master's placeholders (slide image, empty body, header and footer items); the notes master's `hdr`, `dt`, `ftr` and `sldNum` placeholders are drawn when `p:hf@hdr`, `@dt`, `@ftr` and `@sldNum` enable them (an absent `p:hf` enables all), with the page number equal to the slide number.
-- Tests: tests/PowerSharp.Rendering.Tests/Scene/Notes/NotesHeaderFooterTests.cs (a slide without notes; `p:hf ftr="0"` hides the footer; an absent `p:hf` shows all four items; the seventh slide with `firstSlideNum="5"` prints page number 11).
+- Done when: A slide without a notes slide renders a page generated from the notes master's placeholders (slide image, empty body, header and footer items); the notes master's `hdr`, `dt`, `ftr` and `sldNum` placeholders are drawn when `p:hf@hdr`, `@dt`, `@ftr` and `@sldNum` enable them (an absent `p:hf` enables only the page number, as measured), with the page number equal to the slide number; a notes slide shows its own items.
+- Tests: tests/PowerSharp.Rendering.Tests/Scene/Notes/NotesHeaderFooterTests.cs (a slide without notes; `p:hf ftr="0"` hides the footer; an absent `p:hf` shows only the page number; the seventh slide with `firstSlideNum="5"` prints page number 11).
 
 #### T24.09.04 — Notes body layout and overflow clipping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.09.02, T24.03.06
 - Spec: FR-SCN-283
@@ -773,7 +773,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.10.02 — Comments area layout and page extension
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.10.01, T24.03.02
 - Spec: FR-SCN-300, FR-SCN-303
@@ -793,7 +793,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.10.04 — Comments area artifacts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.10.02, T24.10.03
 - Spec: FR-SCN-305
@@ -827,7 +827,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.11.02 — Handout grids for all kinds and orders
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.11.01, T24.20.03
 - Spec: FR-SCN-321, FR-SCN-322
@@ -1034,7 +1034,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.01 — Shape image pages for the three bounds kinds
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.05, T24.16.01
 - Spec: FR-SCN-380, FR-SCN-381, FR-SCN-383
@@ -1044,7 +1044,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.02 — Background inclusion and transparency
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.14.01, T24.01.06
 - Spec: FR-SCN-382
@@ -1085,7 +1085,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.06 — Vector shape pages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.14.01, T24.14.02
 - Spec: FR-SCN-387, FR-SCN-388
@@ -1443,7 +1443,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.01 — BuildDisplayList and BuildScene for slides and shapes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.14.06
 - Spec: FR-SCN-490, FR-SCN-494, FR-SCN-495
@@ -1453,7 +1453,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.02 — RenderToImage through backend selection
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.20.01
 - Spec: FR-SCN-491
@@ -1463,7 +1463,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.03 — Page layouts in RenderPages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.20.02
 - Spec: FR-SCN-492
@@ -1473,7 +1473,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.04 — Exporter page source
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T24.20.01
 - Spec: FR-SCN-493, FR-SCN-494

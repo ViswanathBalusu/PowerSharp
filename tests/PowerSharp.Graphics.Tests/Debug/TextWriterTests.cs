@@ -416,10 +416,10 @@ public sealed class TextWriterTests
         Assert.ThrowsExactly<ArgumentNullException>(() => DisplayListTextWriter.Write(list, (IBufferWriter<char>)null!));
     }
 
-    // ------------------------------------------------------------------ constructs that have no text form yet
+    // ------------------------------------------------------------------ resources of a wrong type
 
     [TestMethod]
-    public void ALinkCommand_ThrowsNotSupportedUntilItsTypeExists_AndATagEntryThatIsNotAStructureTagCannotBeWritten()
+    public void ALinkEntryThatIsNotALinkTarget_AndATagEntryThatIsNotAStructureTag_CannotBeWritten()
     {
         var builder = new DisplayListBuilder(new SizeF(10f, 10f));
         PathId region = builder.AddPath(Rect(0f, 0f, 1f, 1f));
@@ -432,7 +432,7 @@ public sealed class TextWriterTests
         tagged.EndTag();
         DisplayList withTag = tagged.Build();
 
-        Assert.ThrowsExactly<NotSupportedException>(() => DisplayListTextWriter.ToText(withLink));
+        Assert.ThrowsExactly<InvalidOperationException>(() => DisplayListTextWriter.ToText(withLink));
         Assert.ThrowsExactly<InvalidOperationException>(() => DisplayListTextWriter.ToText(withTag));
     }
 

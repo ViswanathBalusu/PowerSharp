@@ -99,14 +99,27 @@ public sealed class SvgDeckExporterTests
     }
 
     [TestMethod]
-    public void SaveAsSvg_HandoutLayout_IsRefusedAndWritesNothing()
+    public void SaveAsSvg_HandoutLayout_NumbersThePages()
     {
         using Presentation presentation = ExportDecks.Shapes(3);
         var output = new MemoryExportOutput();
 
-        _ = Assert.ThrowsExactly<NotSupportedException>(() => presentation.SaveAsSvg(output, new SvgDeckOptions { Layout = new HandoutPageLayout() }));
+        SvgDeckExportResult result = presentation.SaveAsSvg(output, new SvgDeckOptions { Layout = new HandoutPageLayout { Kind = HandoutKind.Two } });
 
-        Assert.AreEqual(0, output.Files.Count);
+        Assert.AreEqual("slide-1.svg,slide-2.svg", string.Join(",", result.Files));
+        Assert.AreEqual("0 0 540 720", (string?)XDocument.Load(new MemoryStream(Read(output, "slide-2.svg"))).Root!.Attribute("viewBox"));
+    }
+
+    [TestMethod]
+    public void SaveAsSvg_NotesLayout_WritesOneFileForEachSlide()
+    {
+        using Presentation presentation = ExportDecks.Shapes(2);
+        var output = new MemoryExportOutput();
+
+        SvgDeckExportResult result = presentation.SaveAsSvg(output, new SvgDeckOptions { Layout = new NotesPageLayout() });
+
+        Assert.AreEqual("slide-1.svg,slide-2.svg", string.Join(",", result.Files));
+        Assert.AreEqual("0 0 540 720", (string?)XDocument.Load(new MemoryStream(Read(output, "slide-1.svg"))).Root!.Attribute("viewBox"));
     }
 
     private static byte[] Read(MemoryExportOutput output, string path)

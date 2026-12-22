@@ -28,7 +28,7 @@ namespace PowerSharp.Pictures;
 /// </para>
 /// <para>
 /// The editing members of spec 14 section 3.3 (<c>ReplaceImage</c>, the crop methods, <c>ResetSize</c> and <c>SetRelativeScale</c>) are
-/// added by the tasks of story S14.06; the geometry, the transform and the other common shape members come from chapter 09 (FR-IMG-008).
+/// in the other parts of this class (story S14.09); the geometry, the transform and the other common shape members come from chapter 09 (FR-IMG-008).
 /// </para>
 /// </remarks>
 [ModelHierarchy]
@@ -195,14 +195,14 @@ public partial class PictureFrame : Shape
     }
 
     /// <summary>
-    /// Names the frame "Picture N" with N its shape ID, as PowerPoint names inserted pictures (FR-IMG-009). The API that inserts a
+    /// Names the frame "Picture N" with N its shape ID less one, as PowerPoint names inserted pictures (FR-IMG-009). The API that inserts a
     /// new picture calls it after the tree gave the frame its ID; a frame without an ID keeps its name.
     /// </summary>
     internal void ApplyDefaultName()
     {
         if (Id != 0)
         {
-            Name = DefaultNamePrefix + Id.ToString(CultureInfo.InvariantCulture);
+            Name = DefaultNamePrefix + (Id - 1).ToString(CultureInfo.InvariantCulture);
         }
     }
 

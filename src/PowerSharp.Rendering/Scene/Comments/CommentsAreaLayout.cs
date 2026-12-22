@@ -42,9 +42,12 @@ internal sealed record CommentsAreaLayout(RectangleF Bounds, IReadOnlyList<Comme
     /// <summary>Gets the comments area of a page and its options, or <see langword="null"/> when the page has none.</summary>
     internal static (CommentsPlacement Placement, CommentsAreaOptions Options)? Find(SessionSnapshot snapshot, PageRef page)
     {
-        return page.Kind == ScenePageKind.Slide && snapshot.Options.PageLayout is SlidePageLayout { Comments: not CommentsPlacement.None } layout
-            ? (layout.Comments, layout.CommentsArea)
-            : null;
+        return (page.Kind, snapshot.Options.PageLayout) switch
+        {
+            (ScenePageKind.Slide, SlidePageLayout { Comments: not CommentsPlacement.None } layout) => (layout.Comments, layout.CommentsArea),
+            (ScenePageKind.NotesPage, NotesPageLayout { Comments: not CommentsPlacement.None } layout) when page.SubPage == 0 => (layout.Comments, layout.CommentsArea),
+            _ => null,
+        };
     }
 
     /// <summary>Gets where the area of a slide of a size is.</summary>

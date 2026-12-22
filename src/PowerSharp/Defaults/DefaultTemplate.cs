@@ -189,11 +189,20 @@ internal static class DefaultTemplate
             return existing;
         }
 
+        NotesMaster master = CreateNotesMaster(presentation);
+        _ = presentation.SetNotesMaster(master);
+        return master;
+    }
+
+    /// <summary>Creates the default notes master for a presentation without adding it, which leaves the presentation unchanged.</summary>
+    /// <param name="presentation">The presentation, whose notes size the master fits.</param>
+    /// <returns>The detached notes master.</returns>
+    internal static NotesMaster CreateNotesMaster(Presentation presentation)
+    {
         var master = new NotesMaster(presentation);
         ReadNotesPage(presentation, master, PageSchema.NotesMaster, "notesMaster1.xml");
         DefaultTextStyles.ApplyTo(master);
         master.Theme = BuiltInThemes.Default;
-        _ = presentation.SetNotesMaster(master);
         return master;
     }
 

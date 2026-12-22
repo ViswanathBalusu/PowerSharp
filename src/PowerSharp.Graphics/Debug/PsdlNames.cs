@@ -51,6 +51,13 @@ internal static class PsdlNames
         "Figure", "Caption", "Formula", "Note", "Link", "Annot",
     ];
 
+    private static readonly string[] s_namedActions = ["NextPage", "PreviousPage", "FirstPage", "LastPage", "EndShow"];
+    private static readonly string[] s_tableHeaderScopes = ["Row", "Column", "Both"];
+    private static readonly string[] s_listNumberings =
+    [
+        "None", "Disc", "Circle", "Square", "Decimal", "UpperRoman", "LowerRoman", "UpperAlpha", "LowerAlpha",
+    ];
+
     private static readonly string[] s_glyphOrientations = ["Horizontal", "Vertical"];
     private static readonly string[] s_fontFaceStyles = ["Normal", "Italic", "Oblique"];
 
@@ -143,6 +150,21 @@ internal static class PsdlNames
     internal static string Of(StructureRole value)
     {
         return Pick(s_structureRoles, (int)value, 0, nameof(StructureRole));
+    }
+
+    internal static string Of(NamedAction value)
+    {
+        return Pick(s_namedActions, (int)value, 0, nameof(NamedAction));
+    }
+
+    internal static string Of(TableHeaderScope value)
+    {
+        return Pick(s_tableHeaderScopes, (int)value, 0, nameof(TableHeaderScope));
+    }
+
+    internal static string Of(ListNumbering value)
+    {
+        return Pick(s_listNumberings, (int)value, 0, nameof(ListNumbering));
     }
 
     internal static string Of(GlyphOrientation value)

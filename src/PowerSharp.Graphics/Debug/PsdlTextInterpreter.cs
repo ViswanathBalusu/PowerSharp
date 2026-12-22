@@ -41,6 +41,7 @@ internal sealed partial class PsdlTextInterpreter
     private readonly Dictionary<string, IFontFaceRef> _fontFaces = new(StringComparer.Ordinal);
     private readonly Dictionary<string, GlyphRunId> _runs = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SubListId> _subLists = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, LinkId> _links = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TagId> _tags = new(StringComparer.Ordinal);
     private readonly List<Frame> _frames = [];
     private readonly PathBuilder _pathBuilder = new();
@@ -431,6 +432,7 @@ internal sealed partial class PsdlTextInterpreter
             NameKind.Face => _fontFaces.ContainsKey(name),
             NameKind.Run => _runs.ContainsKey(name),
             NameKind.Sub => _subLists.ContainsKey(name),
+            NameKind.Link => _links.ContainsKey(name),
             NameKind.Tag => _tags.ContainsKey(name),
             _ => false,
         };
@@ -474,11 +476,8 @@ internal sealed partial class PsdlTextInterpreter
                 OpenSubListBlock(nameToken, name);
                 break;
             case NameKind.Link:
-                {
-                    PsdlToken keyword = Next();
-                    throw Fail(keyword, "link targets have no text form yet: LinkTarget does not exist (spec 03 section 4.8)");
-                }
-
+                _links.Add(name, ReadLinkDefinition());
+                break;
             default:
                 _tags.Add(name, ReadTagDefinition());
                 break;

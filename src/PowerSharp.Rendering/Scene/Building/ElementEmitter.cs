@@ -112,7 +112,7 @@ internal sealed class ElementEmitter
         Slot line = new("line", _components.Line);
         return kind switch
         {
-            ShapeKind.AutoShape or ShapeKind.TextBox => [fill with { Decorates = HasFill }, line with { Decorates = HasLine }, new("text", _components.Text, HasText)],
+            ShapeKind.AutoShape or ShapeKind.TextBox => [fill with { Decorates = HasFill }, new("slide image", _components.SlideImage, SlideImageEmitter.IsSlideImage), line with { Decorates = HasLine }, new("text", _components.Text, HasText)],
             ShapeKind.Connector => [line],
             ShapeKind.Picture => [fill, new("picture", _components.Picture), line],
             ShapeKind.Audio or ShapeKind.Video or ShapeKind.CameraFeed => [fill, new("media", _components.Media), line],

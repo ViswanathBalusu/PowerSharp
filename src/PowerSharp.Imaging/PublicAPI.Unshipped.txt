@@ -685,3 +685,27 @@ override PowerSharp.Imaging.Svg.SvgGlyphOptions.GetHashCode() -> int
 override PowerSharp.Imaging.Svg.SvgGlyphOptions.ToString() -> string!
 static PowerSharp.Imaging.Svg.SvgGlyphOptions.operator !=(PowerSharp.Imaging.Svg.SvgGlyphOptions? left, PowerSharp.Imaging.Svg.SvgGlyphOptions? right) -> bool
 static PowerSharp.Imaging.Svg.SvgGlyphOptions.operator ==(PowerSharp.Imaging.Svg.SvgGlyphOptions? left, PowerSharp.Imaging.Svg.SvgGlyphOptions? right) -> bool
+override PowerSharp.Imaging.Metafiles.MetafileOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.Metafiles.MetafileOptions.GetHashCode() -> int
+override PowerSharp.Imaging.Metafiles.MetafileOptions.ToString() -> string!
+PowerSharp.Imaging.Metafiles.MetafileInterpreter
+PowerSharp.Imaging.Metafiles.MetafileOptions
+PowerSharp.Imaging.Metafiles.MetafileOptions.<Clone>$() -> PowerSharp.Imaging.Metafiles.MetafileOptions!
+PowerSharp.Imaging.Metafiles.MetafileOptions.Blobs.get -> PowerSharp.Primitives.Blobs.BlobStore?
+PowerSharp.Imaging.Metafiles.MetafileOptions.Blobs.init -> void
+PowerSharp.Imaging.Metafiles.MetafileOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Imaging.Metafiles.MetafileOptions.Diagnostics.init -> void
+PowerSharp.Imaging.Metafiles.MetafileOptions.Equals(PowerSharp.Imaging.Metafiles.MetafileOptions? other) -> bool
+PowerSharp.Imaging.Metafiles.MetafileOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Imaging.Metafiles.MetafileOptions.Fonts.init -> void
+PowerSharp.Imaging.Metafiles.MetafileOptions.Limits.get -> PowerSharp.Imaging.ImageLimits!
+PowerSharp.Imaging.Metafiles.MetafileOptions.Limits.init -> void
+PowerSharp.Imaging.Metafiles.MetafileOptions.MetafileOptions() -> void
+PowerSharp.Imaging.Metafiles.MetafileOptions.Preference.get -> PowerSharp.Imaging.Metafiles.MetafileRecordPreference
+PowerSharp.Imaging.Metafiles.MetafileOptions.Preference.init -> void
+PowerSharp.Imaging.Metafiles.MetafileRecordPreference
+PowerSharp.Imaging.Metafiles.MetafileRecordPreference.Emf = 1 -> PowerSharp.Imaging.Metafiles.MetafileRecordPreference
+PowerSharp.Imaging.Metafiles.MetafileRecordPreference.EmfPlusWhenPresent = 0 -> PowerSharp.Imaging.Metafiles.MetafileRecordPreference
+static PowerSharp.Imaging.Metafiles.MetafileInterpreter.Interpret(System.ReadOnlySpan<byte> data, PowerSharp.Imaging.Metafiles.MetafileOptions! options, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Imaging.VectorImage!
+static PowerSharp.Imaging.Metafiles.MetafileOptions.operator !=(PowerSharp.Imaging.Metafiles.MetafileOptions? left, PowerSharp.Imaging.Metafiles.MetafileOptions? right) -> bool
+static PowerSharp.Imaging.Metafiles.MetafileOptions.operator ==(PowerSharp.Imaging.Metafiles.MetafileOptions? left, PowerSharp.Imaging.Metafiles.MetafileOptions? right) -> bool

@@ -34,6 +34,10 @@ namespace PowerSharp.Graphics.Tags;
 /// <see cref="OrderSiblings"/> checks it and returns the reading sequence.
 /// </para>
 /// <para>
+/// <see cref="HeaderScope"/>, <see cref="RowSpan"/> and <see cref="ColumnSpan"/> are for the cells of tables and <see cref="ListNumbering"/> is for lists;
+/// exporters ignore them on other roles.
+/// </para>
+/// <para>
 /// A tag is immutable and compares by value; strings compare ordinally and floating-point fields by their bit pattern. Equal tags have
 /// equal hash codes.
 /// </para>
@@ -49,7 +53,14 @@ public sealed class StructureTag : IEquatable<StructureTag>
     /// <param name="boundingBox">The bounding box in page space (points), finite with a size that is not negative, or <see langword="null"/> for none.</param>
     /// <param name="associatedContent">The associated content items in order, or <see langword="null"/> for none; the sequence is copied.</param>
     /// <param name="readingOrder">The reading-order index among the sibling structure elements, zero or more, or <see langword="null"/> for none (FR-DLS-104).</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="role"/> is not a defined value, <paramref name="boundingBox"/> is not finite or has a negative size, or <paramref name="readingOrder"/> is negative.</exception>
+    /// <param name="headerScope">Which cells a header cell describes, or <see langword="null"/> when that is not given.</param>
+    /// <param name="rowSpan">The number of rows that a cell takes, one or more, or <see langword="null"/> when that is not given, which means one.</param>
+    /// <param name="columnSpan">The number of columns that a cell takes, one or more, or <see langword="null"/> when that is not given, which means one.</param>
+    /// <param name="listNumbering">What the labels of a list are, or <see langword="null"/> when that is not given.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="role"/>, <paramref name="headerScope"/> or <paramref name="listNumbering"/> is not a defined value, <paramref name="boundingBox"/> is not
+    /// finite or has a negative size, <paramref name="readingOrder"/> is negative, or <paramref name="rowSpan"/> or <paramref name="columnSpan"/> is below 1.
+    /// </exception>
     /// <exception cref="ArgumentException"><paramref name="language"/> is not a well-formed BCP 47 tag, or <paramref name="associatedContent"/> holds a <see langword="null"/> item.</exception>
     public StructureTag(
         StructureRole role,
@@ -59,7 +70,11 @@ public sealed class StructureTag : IEquatable<StructureTag>
         string? title = null,
         RectangleF? boundingBox = null,
         IEnumerable<AssociatedContent>? associatedContent = null,
-        int? readingOrder = null)
+        int? readingOrder = null,
+        TableHeaderScope? headerScope = null,
+        int? rowSpan = null,
+        int? columnSpan = null,
+        ListNumbering? listNumbering = null)
     {
         if ((uint)role > (uint)StructureRole.Annot)
         {
@@ -83,6 +98,26 @@ public sealed class StructureTag : IEquatable<StructureTag>
             throw new ArgumentOutOfRangeException(nameof(readingOrder), readingOrder, "The reading-order index must not be negative; pass null for none.");
         }
 
+        if (headerScope is { } scope && (uint)scope > (uint)TableHeaderScope.Both)
+        {
+            throw new ArgumentOutOfRangeException(nameof(headerScope), (int)scope, "The value is not a defined TableHeaderScope.");
+        }
+
+        if (listNumbering is { } numbering && (uint)numbering > (uint)Tags.ListNumbering.LowerAlpha)
+        {
+            throw new ArgumentOutOfRangeException(nameof(listNumbering), (int)numbering, "The value is not a defined ListNumbering.");
+        }
+
+        if (rowSpan is < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rowSpan), rowSpan, "A cell takes at least one row; pass null when the span is not given.");
+        }
+
+        if (columnSpan is < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(columnSpan), columnSpan, "A cell takes at least one column; pass null when the span is not given.");
+        }
+
         ImmutableArray<AssociatedContent> items = associatedContent is null ? [] : [.. associatedContent];
         long bytes = 0;
         foreach (AssociatedContent item in items)
@@ -104,6 +139,10 @@ public sealed class StructureTag : IEquatable<StructureTag>
         AssociatedContent = items;
         AssociatedContentBytes = bytes;
         ReadingOrder = readingOrder;
+        HeaderScope = headerScope;
+        RowSpan = rowSpan;
+        ColumnSpan = columnSpan;
+        ListNumbering = listNumbering;
     }
 
     /// <summary>Gets the role of the structure element.</summary>
@@ -132,6 +171,21 @@ public sealed class StructureTag : IEquatable<StructureTag>
     /// (FR-DLS-104). Exporters order siblings by it and use drawing order for the siblings that have none.
     /// </summary>
     public int? ReadingOrder { get; }
+
+    /// <summary>Gets which cells a header cell of a table describes, or <see langword="null"/> when that is not given.</summary>
+    public TableHeaderScope? HeaderScope { get; }
+
+    /// <summary>Gets the number of rows that a cell of a table takes, or <see langword="null"/> when that is not given, which means one.</summary>
+    public int? RowSpan { get; }
+
+    /// <summary>Gets the number of columns that a cell of a table takes, or <see langword="null"/> when that is not given, which means one.</summary>
+    public int? ColumnSpan { get; }
+
+    /// <summary>Gets what the labels of a list are, or <see langword="null"/> when that is not given.</summary>
+    public ListNumbering? ListNumbering { get; }
+
+    /// <summary>Gets whether the tag has an attribute that version 1.2 of the binary form added.</summary>
+    internal bool HasTableOrListAttributes => HeaderScope is not null || RowSpan is not null || ColumnSpan is not null || ListNumbering is not null;
 
     /// <summary>Gets the number of bytes of all associated content items together.</summary>
     internal long AssociatedContentBytes { get; }
@@ -249,6 +303,10 @@ public sealed class StructureTag : IEquatable<StructureTag>
             || !string.Equals(Title, other.Title, StringComparison.Ordinal)
             || !SameBox(BoundingBox, other.BoundingBox)
             || ReadingOrder != other.ReadingOrder
+            || HeaderScope != other.HeaderScope
+            || RowSpan != other.RowSpan
+            || ColumnSpan != other.ColumnSpan
+            || ListNumbering != other.ListNumbering
             || AssociatedContent.Length != other.AssociatedContent.Length)
         {
             return false;
@@ -289,6 +347,10 @@ public sealed class StructureTag : IEquatable<StructureTag>
         }
 
         hash.Add(ReadingOrder);
+        hash.Add(HeaderScope);
+        hash.Add(RowSpan);
+        hash.Add(ColumnSpan);
+        hash.Add(ListNumbering);
         foreach (AssociatedContent item in AssociatedContent)
         {
             hash.Add(item);

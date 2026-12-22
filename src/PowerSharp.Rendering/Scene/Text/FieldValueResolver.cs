@@ -15,7 +15,14 @@ internal static class FieldValueResolver
     {
         var context = FieldContext.For(request.Source, request.Snapshot.Options.Time);
 
-        // The number of a handout page is its own.
-        return request.Page.Kind == ScenePageKind.HandoutPage ? context with { SlideNumber = request.Page.Index + 1 } : context;
+        return request.Page.Kind switch
+        {
+            // The number of a handout page is its own.
+            ScenePageKind.HandoutPage => context with { SlideNumber = request.Page.Index + 1 },
+
+            // A notes page has the number of its slide, also when it is drawn from the notes master (FR-SCN-282).
+            ScenePageKind.NotesPage when request.Slide is { Number: >= 0 and var number } => context with { SlideNumber = number },
+            _ => context,
+        };
     }
 }

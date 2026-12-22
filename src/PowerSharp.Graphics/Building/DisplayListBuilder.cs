@@ -839,6 +839,17 @@ public sealed partial class DisplayListBuilder
         return _resources.AddGlyphRun(glyphRun);
     }
 
+    /// <summary>Adds a link target to the resources of the page and returns its ID, for <see cref="Link"/>.</summary>
+    /// <param name="link">The link target.</param>
+    /// <returns>The ID of the target.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="link"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">The page already holds the most link targets (FR-DLS-017).</exception>
+    public LinkId AddLink(LinkTarget link)
+    {
+        ArgumentNullException.ThrowIfNull(link);
+        return _resources.AddLink(link);
+    }
+
     /// <summary>Adds a structure tag to the resources of the page and returns its ID.</summary>
     /// <param name="tag">The structure tag; it is immutable and validated when it is created.</param>
     /// <returns>The ID of the tag; every call stores a new tag, because each <see cref="BeginTag"/> scope is its own structure element.</returns>
@@ -854,10 +865,8 @@ public sealed partial class DisplayListBuilder
         return _resources.AddTag(tag);
     }
 
-    // The resource types below are defined by later stories (T03.06.01 images, T03.07.02 glyph runs, link targets of spec 03 section
-    // 4.8). Until then the builder keeps whatever the caller hands over and only issues IDs for it, so that the existence checks work;
-    // the story that defines the type replaces object by it and makes the method public. A structure tag that arrives as an object (a
-    // tag imported from another list, a tag of a rewritten list) is checked like one added with AddTag(StructureTag).
+    // The tables of a display list are typed as object, so resources that are copied from another list arrive as objects. A structure tag
+    // that does is checked like one added with AddTag(StructureTag).
     internal ImageId AddImage(object image)
     {
         ArgumentNullException.ThrowIfNull(image);

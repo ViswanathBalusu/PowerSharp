@@ -430,7 +430,7 @@ public sealed class PictureFrameModelTests
         frame.ApplyDefaultName();
 
         Assert.AreEqual(3u, frame.Id);
-        Assert.AreEqual("Picture 3", frame.Name);
+        Assert.AreEqual("Picture 2", frame.Name, "PowerPoint names a picture after its ID less one.");
         Assert.ThrowsExactly<ArgumentNullException>(() => PictureFrame.CreateNew(null!));
     }
 

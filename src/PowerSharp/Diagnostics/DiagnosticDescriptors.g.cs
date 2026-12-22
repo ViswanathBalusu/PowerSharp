@@ -948,13 +948,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Malformed metafile record skipped."),
         "ps1408");
 
-    /// <summary>PS1409 info: Unsupported metafile feature approximated or skipped (ROP, flood fill, compositing mode, effects).</summary>
+    /// <summary>PS1409 info: Unsupported metafile feature approximated or skipped: {feature}.</summary>
     public static readonly DiagnosticDescriptor MetafileFeatureApproximated = new(
         DiagnosticCode.Parse("PS1409"),
         "MetafileFeatureApproximated",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Unsupported metafile feature approximated or skipped (ROP, flood fill, compositing mode, effects)."),
+        CompositeFormatTemplate.Parse("Unsupported metafile feature approximated or skipped: {feature}."),
         "ps1409");
 
     /// <summary>PS1410 info: Unsupported SVG feature ignored (filter primitive, foreignObject, missing namespace, SVG 2 feature).</summary>

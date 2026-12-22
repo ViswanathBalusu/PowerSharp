@@ -61,6 +61,13 @@ public sealed class SmartArtBackground : ModelNode
         set => SetEffects(Whole, value);
     }
 
+    /// <summary>Returns the effective formatting: the fill and the effects behind the diagram and the line around it, declared or none.</summary>
+    /// <returns>The effective formatting.</returns>
+    public EffectiveShapeFormat GetEffective()
+    {
+        return SmartArtEffectiveValues.Get(this);
+    }
+
     // The [10] formatting of the two elements; each also keeps the unknown content of its element.
     internal ShapeFormat Area { get; }
 

@@ -166,8 +166,7 @@ internal sealed partial class DisplayListComparison
         return (a is null && b is null) || Fail(leaf, a is null ? "none" : "a sub-list", b is null ? "none" : "a sub-list");
     }
 
-    // Links and structure tags are still placeholder types of the display list (spec 03 section 4.8), so their contents are compared with
-    // Equals and shown with ToString until the types define the fields.
+    // Links and structure tags are compared as a whole with Equals and shown with ToString.
     private bool LinkRef(LinkId a, LinkId b, string leaf)
     {
         object left = _left.Resources[a];

@@ -59,4 +59,13 @@ public enum SourceLevel
 
     /// <summary>The background of the page supplies the value (spec 10, FR-FMT-207).</summary>
     Background = 11,
+
+    /// <summary>The formatting of a presentation point of a SmartArt diagram.</summary>
+    PresentationPoint = 12,
+
+    /// <summary>A color of the colors definition of a SmartArt diagram.</summary>
+    ColorsDefinition = 13,
+
+    /// <summary>A reference or a value of the quick-style definition of a SmartArt diagram.</summary>
+    QuickStyle = 14,
 }

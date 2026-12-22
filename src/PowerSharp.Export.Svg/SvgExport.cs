@@ -38,22 +38,29 @@ public static class SvgExport
         return SvgDocumentWriter.WriteSlide(slide, output, options ?? SvgExportOptions.Default, declaration: true, ct);
     }
 
-    /// <summary>Writes a shape as an SVG document. Shape pages are not supported yet (T29.12.01).</summary>
-    /// <param name="shape">The shape.</param>
-    /// <param name="output">The stream.</param>
-    /// <param name="options">The options.</param>
+    /// <summary>
+    /// Writes one shape, with the shapes and the text in it, as an SVG document without a background (FR-SVG-100). The page is the visual bounds of the shape with its effects, or with
+    /// <see cref="SvgShapeExportOptions.UseFrameSize"/> its frame.
+    /// </summary>
+    /// <param name="shape">The shape, on a slide, layout or master of a presentation. A hidden shape is written too.</param>
+    /// <param name="output">The stream; it is not closed.</param>
+    /// <param name="options">The options; <see langword="null"/> for <see cref="SvgExportOptions.Default"/>.</param>
     /// <param name="ct">Cancels the export.</param>
     /// <returns>The result.</returns>
-    /// <exception cref="NotSupportedException">Always.</exception>
+    /// <exception cref="ArgumentException">The shape is not part of a presentation, or the stream is not writable.</exception>
+    /// <exception cref="SvgExportException">The export failed, for example with <c>PS2901</c> when the presentation changed.</exception>
+    /// <exception cref="NotSupportedException">The shape uses a construct that cannot be written yet.</exception>
     public static SvgExportResult SaveAsSvg(this Shape shape, Stream output, SvgExportOptions? options = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(shape);
         ArgumentNullException.ThrowIfNull(output);
-        options?.Validate();
-        ct.ThrowIfCancellationRequested();
-        throw new NotSupportedException("A single shape cannot be exported to SVG yet; it needs the shape pages of T29.12.01.");
-    }
+        if (!output.CanWrite)
+        {
+            throw new ArgumentException("The stream is not writable.", nameof(output));
+        }
 
+        return SvgDocumentWriter.WriteShape(shape, output, options ?? SvgExportOptions.Default, ct);
+    }
     /// <summary>Writes the pages of a presentation as one SVG file each.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="output">Receives the files.</param>

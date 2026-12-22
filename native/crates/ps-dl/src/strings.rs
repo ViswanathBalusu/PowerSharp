@@ -54,6 +54,19 @@ impl<'a> Strings<'a> {
         }
     }
 
+    /// Notes that the field at `at` names a string by its index plus 1, or none with 0. Returns whether it names one.
+    pub(crate) fn plus_one(&mut self, record: &Reader<'_>, at: usize) -> Result<bool, Error> {
+        let Some(string) = record.u32(at)?.checked_sub(1) else {
+            return Ok(false);
+        };
+        let named = usize::try_from(string)
+            .ok()
+            .and_then(|string| self.named.get_mut(string))
+            .ok_or_else(|| record.malformed(at, "the index names no entry of its table"))?;
+        *named = true;
+        Ok(true)
+    }
+
     /// Validates every string that a field named.
     pub(crate) fn finish(self, memory: &mut Memory) -> Result<(), Error> {
         let mut ranges = memory.vec(self.index.count, &self.index)?;

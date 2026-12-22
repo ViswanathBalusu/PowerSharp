@@ -83,6 +83,9 @@ public sealed partial class SmartArtNode
 
     private NodeTreeIndex.NodePlace? Place => Point.DataModel?.Tree.Find(this);
 
+    /// <summary>Gets the formatting overrides of the node on its presentation points.</summary>
+    public SmartArtNodeFormat Format => new(this);
+
     /// <summary>
     /// Returns the shapes of the cached drawing that show the node, in z-order (FR-SMA-029). They may be out of date: see
     /// <see cref="SmartArtDiagram.DrawingState"/>.

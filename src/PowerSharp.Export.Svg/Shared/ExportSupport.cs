@@ -3,12 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
 using PowerSharp.Primitives.Diagnostics;
-using PowerSharp.Rendering;
-using PowerSharp.Rendering.Export;
-using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Shared;
 
@@ -30,74 +25,6 @@ internal static class ExportSupport
         }
 
         return sinks.Count == 1 ? collector : DiagnosticsSinks.Composite([.. sinks]);
-    }
-
-    // Builds the pages in order. With a degree above 1 up to that many pages are built ahead on the thread pool; the pages come out in the
-    // order of the list, and at most `degree` display lists are alive beside the one the caller holds (spec 27 section 3.3).
-    public static IEnumerable<ScenePage> BuildPages(RenderSession session, IReadOnlyList<PageRef> pages, int degree, CancellationToken ct)
-    {
-        if (degree <= 1 || pages.Count <= 1)
-        {
-            foreach (PageRef page in pages)
-            {
-                yield return session.BuildPage(page, ct);
-            }
-
-            yield break;
-        }
-
-        var pending = new Queue<Task<ScenePage>>();
-        try
-        {
-            int next = 0;
-            while (next < pages.Count || pending.Count > 0)
-            {
-                while (next < pages.Count && pending.Count < degree)
-                {
-                    PageRef page = pages[next++];
-                    pending.Enqueue(Task.Run(() => session.BuildPage(page, ct), ct));
-                }
-
-                yield return pending.Dequeue().GetAwaiter().GetResult();
-            }
-        }
-        finally
-        {
-            // Builds that are still running end before the session is disposed; their results and failures are not wanted.
-            if (pending.Count > 0)
-            {
-                Task all = Task.WhenAll(pending);
-                ((IAsyncResult)all).AsyncWaitHandle.WaitOne();
-                _ = all.Exception;
-            }
-        }
-    }
-
-    // Scene construction lists notes and handout pages but does not draw them: such a layout is refused rather than exported as blank pages.
-    public static void ThrowIfLayoutNotDrawn(PageLayoutOptions layout)
-    {
-        if (layout is HandoutPageLayout or NotesPageLayout)
-        {
-            throw new NotSupportedException("Notes pages and handout pages cannot be drawn yet; they need the page layouts of S24.09 and S24.11.");
-        }
-    }
-
-    // The 0-based positions of the selection, as the selection of the render session.
-    public static IReadOnlyList<PageRef> GetPages(RenderSession session, Presentation presentation, ExportPageSelection selection, bool includeHidden)
-    {
-        IReadOnlyList<int> positions = (includeHidden ? selection with { IncludeHidden = true } : selection).Resolve(presentation);
-        if (positions.Count == 0)
-        {
-            return [];
-        }
-
-        int[] indices = new int[positions.Count];
-        for (int i = 0; i < indices.Length; i++)
-        {
-            indices[i] = positions[i] - 1;
-        }
-
-        return session.GetPages(PageSelection.Slides(indices) with { IncludeHidden = true });
     }
 }
 

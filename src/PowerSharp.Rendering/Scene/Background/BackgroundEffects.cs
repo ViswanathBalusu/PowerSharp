@@ -11,7 +11,7 @@ internal sealed class BackgroundEffects : IBackgroundEffects
 {
     public void Open(PageBuildState page, EffectProperties effects)
     {
-        SizeF size = PageGeometry.GetSize(page.Snapshot, page.Request.Page);
+        SizeF size = PageGeometry.GetSize(page.Request);
         var placement = new EffectPlacement(Matrix3x2.Identity, size, 0);
         _ = new EffectScope(page, placement, () => ShapeOutline.OfBox(size).Boundary, page.PageElement).Open(effects, hasBounds: true);
     }

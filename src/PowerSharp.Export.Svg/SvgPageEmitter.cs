@@ -311,14 +311,15 @@ internal sealed class SvgPageEmitter
     /// <param name="writer">The writer, with the start tag of the root element open.</param>
     /// <param name="idPrefix">The ID prefix of the export; <see cref="WriteTitle"/> must use the same.</param>
     /// <param name="accessibility">The <c>Accessibility</c> option; with <see langword="false"/> nothing is written.</param>
+    /// <param name="roleDescription">The <c>aria-roledescription</c>, or <see langword="null"/> for a slide.</param>
     /// <returns>The writer.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The root, and only it, is not open.</exception>
-    public static SvgXmlWriter WriteRootAccessibility(SvgXmlWriter writer, string idPrefix, bool accessibility)
+    public static SvgXmlWriter WriteRootAccessibility(SvgXmlWriter writer, string idPrefix, bool accessibility, string? roleDescription = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(idPrefix);
-        return accessibility ? SvgAccessibilityWriter.WriteRootAttributes(writer, idPrefix) : writer;
+        return accessibility ? SvgAccessibilityWriter.WriteRootAttributes(writer, idPrefix, roleDescription) : writer;
     }
 
     /// <summary>

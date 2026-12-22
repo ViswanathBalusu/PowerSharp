@@ -9,6 +9,7 @@ using PowerSharp.Rendering.Raster.Backends;
 using PowerSharp.Rendering.Raster.Output;
 using PowerSharp.Rendering.Raster.Output.Encoding;
 using PowerSharp.Rendering.Raster.Output.Tiff;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Rendering.Raster;
 
@@ -41,7 +42,7 @@ public static class RasterExportExtensions
         RasterOptions raster = options ?? new RasterOptions();
         raster.Validate();
         ct.ThrowIfCancellationRequested();
-        using var export = new Export(presentation, raster, render ?? new RenderOptions());
+        using var export = new RasterDispatch(presentation, raster, render ?? new RenderOptions());
         IReadOnlyList<PageRef> pages = export.Session.GetPages(PageSelection.AllSlides);
         PageScheduler.Run(
             pages.Count,
@@ -86,7 +87,7 @@ public static class RasterExportExtensions
         TiffOptions tiff = options ?? new TiffOptions();
         var raster = tiff.ToRasterOptions();
         ct.ThrowIfCancellationRequested();
-        using var export = new Export(presentation, raster, tiff.Render);
+        using var export = new RasterDispatch(presentation, raster, tiff.Render);
         IReadOnlyList<PageRef> selected = export.Session.GetPages(pages ?? PageSelection.AllSlides);
         if (selected.Count == 0)
         {
@@ -106,54 +107,5 @@ public static class RasterExportExtensions
             raster,
             output,
             ct);
-    }
-
-    // What both exports share: the session that builds the pages and the engine that draws them.
-    private sealed class Export : IDisposable
-    {
-        private readonly RasterOptions _raster;
-        private readonly RasterBackendOptions _backend;
-        private readonly IRasterEngine _engine;
-
-        internal Export(Presentation presentation, RasterOptions raster, RenderOptions scene)
-        {
-            if (RasterSimulation.RequiresGrayscaleScene(raster))
-            {
-                scene = scene with { ColorMode = OutputColorMode.Grayscale };
-            }
-
-            RasterBackendOptions given = raster.BackendOptions ?? RasterBackendOptions.Default;
-            var diagnostics = new DiagnosticsReporter(given.Diagnostics ?? scene.Diagnostics ?? DiagnosticsSinks.Null);
-            RasterEncoder.RequireSupported(raster.Format, diagnostics);
-            Session = RenderSession.Create(presentation, scene);
-            try
-            {
-                _backend = given with
-                {
-                    ImageMaterializer = given.ImageMaterializer ?? Session.ImageMaterializer,
-                    Diagnostics = given.Diagnostics ?? scene.Diagnostics,
-                };
-                _raster = raster with { BackendOptions = _backend };
-                _engine = RasterBackendSelector.Select(_raster, diagnostics);
-            }
-            catch
-            {
-                Session.Dispose();
-                throw;
-            }
-        }
-
-        internal RenderSession Session { get; }
-
-        public void Dispose()
-        {
-            _engine.Dispose();
-            Session.Dispose();
-        }
-
-        internal RenderedImage Render(PageRef page, CancellationToken ct)
-        {
-            return RasterPipeline.Render(Session.BuildPage(page, ct).DisplayList, _raster, _engine, _backend, Session.PresentationVersion, ct);
-        }
     }
 }

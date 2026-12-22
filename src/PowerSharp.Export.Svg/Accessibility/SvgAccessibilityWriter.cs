@@ -104,17 +104,18 @@ internal static class SvgAccessibilityWriter
     /// <summary>Adds the accessibility attributes of the root to its open start tag (FR-SVG-083).</summary>
     /// <param name="writer">The writer, with the start tag of the root element open.</param>
     /// <param name="idPrefix">The ID prefix of the export, or empty; <see cref="WriteTitle"/> must use the same.</param>
+    /// <param name="roleDescription">The <c>aria-roledescription</c>, or <see langword="null"/> for a slide.</param>
     /// <returns>The writer.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="writer"/> has not exactly one element open.</exception>
-    public static SvgXmlWriter WriteRootAttributes(SvgXmlWriter writer, string idPrefix)
+    public static SvgXmlWriter WriteRootAttributes(SvgXmlWriter writer, string idPrefix, string? roleDescription = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(idPrefix);
         RequireRoot(writer);
         return writer
             .Attribute("role", DocumentRole)
-            .Attribute("aria-roledescription", SlideRoleDescription)
+            .Attribute("aria-roledescription", roleDescription ?? SlideRoleDescription)
             .Attribute("aria-labelledby", TitleId(idPrefix));
     }
 

@@ -34,6 +34,21 @@ public sealed class SaveAsImagesTests
         return (pages, streams);
     }
 
+    /// <summary>A notes page is 540 × 720 points, which are 720 × 960 pixels at 96 dpi.</summary>
+    [TestMethod]
+    public void NotesPagesAndHandouts_AreSaved()
+    {
+        using var scene = new TestSceneEnvironment(slides: 3);
+
+        (List<PageRef> notes, List<MemoryStream> streams) = Save(scene, render: new RenderOptions { PageLayout = new NotesPageLayout() });
+        (List<PageRef> handouts, _) = Save(scene, render: new RenderOptions { PageLayout = new HandoutPageLayout { Kind = HandoutKind.Two } });
+
+        Assert.AreEqual("NotesPage0 NotesPage1 NotesPage2", string.Join(' ', notes.Select(static page => page.Kind.ToString() + page.Index)));
+        Assert.AreEqual("HandoutPage0 HandoutPage1", string.Join(' ', handouts.Select(static page => page.Kind.ToString() + page.Index)));
+        using var image = RasterImage.Decode(streams[0].ToArray());
+        Assert.AreEqual((720, 960), (image.Width, image.Height));
+    }
+
     [TestMethod]
     [DataRow(1)]
     [DataRow(4)]

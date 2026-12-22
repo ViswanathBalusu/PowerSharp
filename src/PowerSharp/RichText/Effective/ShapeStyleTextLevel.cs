@@ -12,7 +12,7 @@ namespace PowerSharp.RichText;
 /// </summary>
 internal sealed class ShapeStyleTextLevel
 {
-    private ShapeStyleTextLevel(ShapeFontDefaults defaults, ModelNode? node)
+    internal ShapeStyleTextLevel(ShapeFontDefaults defaults, ModelNode? node)
     {
         Latin = ToFont(defaults.Latin);
         EastAsian = ToFont(defaults.EastAsian);

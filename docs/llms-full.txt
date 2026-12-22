@@ -3657,7 +3657,7 @@ An operation error comes back in the result of an apply with its code, a JSON Po
   Remediation: The first schema error
 - `PSA1905` TargetIsNotMathItem: Target is not a math item.
   Remediation: The refs of math items in the target paragraph
-- `PSA1906` EquationExceedsMathMaxNestingDepthOrMath: Equation exceeds Math.MaxNestingDepth or Math.MaxNodesPerItem.
+- `PSA1906` EquationExceedsMathMaxNestingDepthOrMath: Equation exceeds MathMaxNestingDepth or MathMaxNodesPerItem.
   Remediation: The limit
 - `PSA1907` TargetCannotContainMath: The target cannot contain math (for example chart or SmartArt text).
   Remediation: Text bodies that can

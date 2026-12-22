@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.RichText;
 
@@ -12,6 +13,22 @@ namespace PowerSharp.Rendering.Scene;
 /// <param name="Source">The model page that <see cref="PageRef.Source"/> names; its type fits <see cref="PageRef.Kind"/>.</param>
 internal sealed record PageBuildRequest(SessionSnapshot Snapshot, SessionCaches Caches, PageRef Page, SlideBase Source)
 {
+    /// <summary>
+    /// Gets the slide that the page is about: the slide itself, or that of a notes page, whose <see cref="Source"/> is the notes slide or, when the slide has none,
+    /// the notes master. It is <see langword="null"/> for the other pages.
+    /// </summary>
+    internal Slide? Slide
+    {
+        get => field ?? Source as Slide;
+        init;
+    }
+
+    /// <summary>Gets the one shape of <see cref="Source"/> that the page shows, or <see langword="null"/> for a page with all of its content.</summary>
+    internal ShapePageContent? Shape { get; init; }
+
+    /// <summary>Gets the slides that a handout page shows, in the order of its places.</summary>
+    internal IReadOnlyList<Slide> Slides { get; init; } = [];
+
     /// <summary>
     /// Gets what the text fields of the page show. Content of the layout and master has the values of the page it is drawn on; the number of a
     /// handout page is its own.

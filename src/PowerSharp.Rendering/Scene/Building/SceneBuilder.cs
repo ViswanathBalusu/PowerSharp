@@ -35,31 +35,47 @@ internal sealed class SceneBuilder : ISceneBuilder
     public ScenePage Build(PageBuildRequest request, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        SessionSnapshot snapshot = request.Snapshot;
-        PageInfo info = PageGeometry.GetInfo(snapshot, request.Page, request.Source);
-        SizeF size = PageGeometry.GetPageSize(snapshot, request.Page);
-        ColorF? color = _components.Background is { } background ? background.GetPageColor(request) : s_white;
-        var builder = new DisplayListBuilder(size, info, color, snapshot.Reporter)
+        if (request.Shape is { } shape)
         {
-            CommandBudget = Math.Min(snapshot.Options.Limits.MaxCommandsPerPage, ResourceLimits.Server.MaxDisplayListCommands),
-        };
+            return ShapeImagePageBuilder.Build(request, shape, _components, ct);
+        }
+
+        DisplayListBuilder builder = CreateBuilder(request, PageGeometry.GetPageSize(request.Snapshot, request.Page), GetPageColor(_components, request));
         var page = new PageBuildState(request, _components, builder, ct);
-        using var pageScope = EmissionScope.Open(builder);
         _components.PageStructure?.Open(page);
         RunStage(_components.Background, static (stage, page) => stage.Emit(page), DiagnosticDescriptors.ElementEmissionFailed, "background", page);
         _composer.Compose(page);
         RunStage(_components.Comments, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "comments", page);
         RunStage(_components.CommentMarkers, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "comment markers", page);
-
-        // The overlay gets the final metrics.
-        RunStage(_components.Metrics, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "metrics", page);
-        RunStage(_components.Overlay, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ContributorFallback, "overlay", page);
-        _ = page.Budget.IsCommandBudgetSpent();
-        pageScope.Dispose();
-        return new ScenePage(request.Page, builder.Build(), page.Metrics) { Links = page.LinkAreas };
+        return Finish(page);
     }
 
-    private static void RunStage<T>(T? stage, Action<T, PageBuildState> run, DiagnosticDescriptor onFailure, string name, PageBuildState page)
+    /// <summary>Gets the color of a page behind its background.</summary>
+    internal static ColorF? GetPageColor(SceneComponents components, PageBuildRequest request)
+    {
+        return components.Background is { } background ? background.GetPageColor(request) : s_white;
+    }
+
+    internal static DisplayListBuilder CreateBuilder(PageBuildRequest request, SizeF size, ColorF? color)
+    {
+        SessionSnapshot snapshot = request.Snapshot;
+        return new DisplayListBuilder(size, PageGeometry.GetInfo(request), color, snapshot.Reporter)
+        {
+            CommandBudget = Math.Min(snapshot.Options.Limits.MaxCommandsPerPage, ResourceLimits.Server.MaxDisplayListCommands),
+        };
+    }
+
+    /// <summary>Draws the overlay over the content of a page, which gets the final metrics, and closes the page.</summary>
+    internal static ScenePage Finish(PageBuildState page)
+    {
+        RunStage(page.Components.Metrics, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ElementEmissionFailed, "metrics", page);
+        RunStage(page.Components.Overlay, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ContributorFallback, "overlay", page);
+        _ = page.Budget.IsCommandBudgetSpent();
+        page.Builder.CloseScopesTo(0);
+        return new ScenePage(page.Request.Page, page.Builder.Build(), page.Metrics) { Links = page.LinkAreas };
+    }
+
+    internal static void RunStage<T>(T? stage, Action<T, PageBuildState> run, DiagnosticDescriptor onFailure, string name, PageBuildState page)
         where T : class
     {
         if (stage is null)

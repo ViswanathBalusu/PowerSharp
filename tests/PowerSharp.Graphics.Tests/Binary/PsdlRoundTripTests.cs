@@ -185,7 +185,7 @@ public sealed class PsdlRoundTripTests
     {
         byte[] file = Encode(SweepCompositeList());
         byte[] newer = (byte[])file.Clone();
-        newer[6] = 2;
+        newer[6] = 3;
         List<SectionData> sections = Split(file);
         int index = sections.FindIndex(static s => s.Kind == KindLayers);
         byte[] body = sections[index].Body;
@@ -200,7 +200,7 @@ public sealed class PsdlRoundTripTests
         }
 
         sections[index] = sections[index] with { Body = [.. longer] };
-        byte[] longerFile = Assemble(sections, 2);
+        byte[] longerFile = Assemble(sections, 3);
         byte[] nonZero = (byte[])longerFile.Clone();
         int appended = FindSection(longerFile, KindLayers) + 8 + 44;
         nonZero[appended + 1] = 3;
@@ -233,7 +233,7 @@ public sealed class PsdlRoundTripTests
         int composite = FindSection(current, KindLayers) + 8 + 40;
         current[composite] = 13;
         byte[] newer = (byte[])current.Clone();
-        newer[6] = 2;
+        newer[6] = 3;
         byte[] reserved = Encode(LayerList([CompositeOperator.Xor]));
         reserved[composite + 2] = 1;
 
@@ -249,7 +249,7 @@ public sealed class PsdlRoundTripTests
         int paint = FindSection(current, KindPaints) + 8;
         current[paint] = 8;
         byte[] newer = (byte[])current.Clone();
-        newer[6] = 2;
+        newer[6] = 3;
 
         AssertRejected(current, "Malformed", paint);
         AssertRejected(newer, "Unsupported", paint);

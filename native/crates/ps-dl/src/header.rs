@@ -7,7 +7,7 @@ use crate::reader::{Reader, WireEnum, first_non_zero, wire_enum};
 /// The major version this decoder reads.
 pub const MAJOR: u16 = 1;
 /// The highest minor version whose additions this decoder knows (section 11).
-pub const KNOWN_MINOR: u16 = 1;
+pub const KNOWN_MINOR: u16 = 2;
 /// The number of section kinds.
 pub const SECTION_KINDS: usize = 29;
 
@@ -16,6 +16,10 @@ const ENTRY_LENGTH: usize = 24;
 const ARRAY_HEADER_LENGTH: u64 = 8;
 /// The size of a `LAYERS` record of minor version 0, which has no composite operator.
 pub(crate) const LAYER_RECORD_1_0: u32 = 40;
+/// The size of a `LINKS` record before minor version 2, which added the screen tip.
+pub(crate) const LINK_RECORD_1_0: u32 = 16;
+/// The size of a `TAGS` record before minor version 2, which added the attributes of table cells and lists.
+pub(crate) const TAG_RECORD_1_0: u32 = 48;
 
 wire_enum! {
     /// The section kinds of section 4.
@@ -109,13 +113,14 @@ impl SectionKind {
             Self::Commands | Self::StringBytes | Self::PathVerbs | Self::ContentBytes => 1,
             Self::SubLists => 12,
             Self::StringIndex | Self::PathPoints => 8,
-            Self::Paths | Self::Links | Self::Bounds | Self::AssociatedContent => 16,
+            Self::Paths | Self::Bounds | Self::AssociatedContent => 16,
             Self::Strokes | Self::GlyphOutlines | Self::GlyphRuns | Self::GlyphInfo => 24,
             Self::Dashes | Self::Elements => 4,
             Self::Paints => 80,
-            Self::GradientStops => 20,
+            Self::GradientStops | Self::Links => 20,
             Self::Images => 128,
-            Self::ImageEffects | Self::Tags => 48,
+            Self::ImageEffects => 48,
+            Self::Tags => 60,
             Self::Glyphs => 32,
             Self::Layers => 44,
             Self::Masks => 288,
@@ -128,6 +133,8 @@ impl SectionKind {
     const fn first_record_size(self) -> u32 {
         match self {
             Self::Layers => LAYER_RECORD_1_0,
+            Self::Links => LINK_RECORD_1_0,
+            Self::Tags => TAG_RECORD_1_0,
             _ => self.record_size(),
         }
     }

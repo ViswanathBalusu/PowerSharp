@@ -1,0 +1,32 @@
+psdl 1.2
+section PAGE 1 x 56
+section COMMANDS 56 x 1
+section STRING_INDEX 3 x 8
+section STRING_BYTES 57 x 1
+section PATHS 2 x 16
+section PATH_VERBS 15 x 1
+section PATH_POINTS 12 x 8
+section PAINTS 2 x 80
+section LINKS 2 x 20
+section TAGS 3 x 60
+section BOUNDS 10 x 16
+page Slide 0 size 42f00000 42700000 background 3f800000 3f800000 3f800000 3f800000
+paths 2
+path 0 verbs 0+5 01114 points 0+4 41400000 41400000 42400000 41400000 42400000 42100000 41400000 42100000
+path 1 verbs 5+10 0111401114 points 4+8 42700000 41400000 42d80000 41400000 42d80000 42100000 42700000 42100000 42700000 42280000 42b40000 42280000 42b40000 42580000 42700000 42580000
+paints 2
+paint 0 Solid 3e4cc000 3eccc000 3f4cd000 3f800000
+paint 1 Solid 3f4cd000 3e4cc000 3e4cc000 3f800000
+links 2
+tags 3
+page commands 10
+  BeginTag 0
+    BeginTag 1
+      FillPath path 0 paint 0 NonZero
+      Link path 0 link 0
+    EndTag
+  EndTag
+  BeginTag 2
+    FillPath path 1 paint 1 NonZero
+    Link path 1 link 1
+  EndTag

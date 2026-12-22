@@ -234,6 +234,9 @@ internal static class EffectiveText
             SourceLevel.PresentationDefault => "PresentationDefault",
             SourceLevel.Theme => "Theme",
             SourceLevel.BuiltInDefault => "BuiltInDefault",
+            SourceLevel.PresentationPoint => "PresentationPoint",
+            SourceLevel.ColorsDefinition => "ColorsDefinition",
+            SourceLevel.QuickStyle => "QuickStyle",
             _ => ((int)level).ToString(CultureInfo.InvariantCulture),
         };
     }

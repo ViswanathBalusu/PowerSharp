@@ -718,8 +718,36 @@ internal static class TextBodyReader
             }
         }
 
-        // Reads the content of a:t with every white-space character (SR-TXT-124), counting it against MaxTextLength. An element inside is not text: it is skipped with PS1103.
+        // Reads the content of a:t with every white-space character (SR-TXT-124), counting it against MaxTextLength. An element inside is not text: it is skipped with PS1103. Of an
+        // mc:AlternateContent block the text of the selected branch is taken, and the block itself is dropped, also with PS1103.
         public string ReadText()
+        {
+            if (Recorder is not { } recorder)
+            {
+                return ReadTextContent();
+            }
+
+            recorder.IsInText = true;
+            recorder.HasLeftOutBlock = false;
+            string text;
+            try
+            {
+                text = ReadTextContent();
+            }
+            finally
+            {
+                recorder.IsInText = false;
+            }
+
+            if (recorder.HasLeftOutBlock)
+            {
+                TextReadSupport.ReportInvalidElement(Context, Reader, "blockInText");
+            }
+
+            return text;
+        }
+
+        private string ReadTextContent()
         {
             PptxPartReader reader = Reader;
             if (reader.IsEmptyElement)

@@ -13,6 +13,7 @@ The scenes of `tests/scenes` ([README](../../tests/scenes/README.md)) are the pa
 - [Layers, masks and clips](#layers-masks-and-clips) (`composite`) and [composite operators](#composite-operators) (`composite`)
 - [Effects](#effects) (`effects`)
 - [Glyph runs](#glyph-runs) (`glyph`)
+- [Links and structure](#links-and-structure) (`structure`)
 - [Adding a scene](#adding-a-scene)
 
 ## How the consumers use the scenes
@@ -211,11 +212,19 @@ Glyph scenes use the synthetic box face (`BoxGlyphFontFace`), whose glyphs are b
 | `glyph-size-tiny` | 160 x 56 | Glyphs at 4 pt (sub-pixel boxes at fractional origins, dark on light and light on dark) keep the coverage of their outlines and do not snap to pixels or drop out. | 6.1 |
 | `glyph-size-huge` | 520 x 440 | Glyphs at 400 pt keep every notch of their outlines exact, fill with a gradient and stroke without precision loss or tiling artifacts. | 6.1, 6.3 |
 
+## Links and structure
+
+Links and structure tags mark content; they never draw.
+
+| Scene | Page (pt) | What it checks | Rule |
+|---|---|---|---|
+| `structure-links-and-attributes` | 120 x 60 | Link regions, a screen tip, a header scope, cell spans and a list numbering change no pixel, and a decoder reads the fields of minor version 2 of the binary form; class `integer-exact`. | 4.8, FR-DLS-086 |
+
 ## Adding a scene
 
 Follow the steps of [tests/scenes/README.md](../../tests/scenes/README.md): write the scene, add its entry to `scenes.json`, and run `SceneLibraryTests` once with `POWERSHARP_UPDATE_SNAPSHOTS=1` so the file is rewritten in canonical form. Then:
 
-1. Pick the category (the folder) by the area of the rule: `fill`, `stroke`, `paint`, `image`, `composite`, `effects` or `glyph`. The file is `<category>/<name>.dl.txt` and the name starts with the category (`paint-sweep-...`).
+1. Pick the category (the folder) by the area of the rule: `fill`, `stroke`, `paint`, `image`, `composite`, `effects`, `glyph` or `structure`. The file is `<category>/<name>.dl.txt` and the name starts with the category (`paint-sweep-...`).
 2. Keep one rule per scene or one feature per cell of the page, so that a failure points at one thing, and keep the page small; list `dpis` explicitly only when a raster at 300 DPI would be too large.
 3. Choose the tolerance class: `parity` unless every pixel is free of rounding differences, which only a scene of pixel-aligned axis-parallel shapes can claim (`integer-exact`).
 4. Add a row to the table of its area on this page, in the form ``| `name` | W x H | what it checks | rule |``: the page size must be the manifest's, a scene of class `integer-exact` says so, and a scene with fewer resolutions names them (`DPIs 72, 96`). `SceneLibraryTests` fails when the catalog and the manifest disagree.

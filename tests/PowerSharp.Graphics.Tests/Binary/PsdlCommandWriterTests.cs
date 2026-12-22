@@ -720,20 +720,18 @@ public sealed class PsdlCommandWriterTests
         }
     }
 
-    // ------------------------------------------------------------------ what the encoder does not write yet (sweep gradients and composite
-    // operators, minor version 1, are tested in PsdlRoundTripTests)
+    // ------------------------------------------------------------------ resources of a wrong type
 
     [TestMethod]
-    public void LinkTargets_AreNotSupportedUntilTheirTypeExists()
+    public void ALinkEntryThatIsNotALinkTarget_IsRejected()
     {
         var builder = new DisplayListBuilder(new SizeF(10f, 10f));
         builder.Link(builder.AddPath(Triangle()), builder.AddLink(new object()));
         DisplayList list = builder.Build();
         var output = new ArrayBufferWriter<byte>();
 
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => PsdlWriter.Write(list, output));
+        _ = Assert.ThrowsExactly<InvalidOperationException>(() => PsdlWriter.Write(list, output));
 
-        Assert.Contains("link targets", exception.Message);
         Assert.AreEqual(0, output.WrittenCount);
     }
 

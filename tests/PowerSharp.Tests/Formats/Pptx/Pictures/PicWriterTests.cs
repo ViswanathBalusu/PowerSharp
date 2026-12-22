@@ -524,7 +524,7 @@ public sealed class PicWriterTests
         // ECMA-376 19.3.1.37 and what PowerPoint writes for an inserted picture: SR-IMG-007 and FR-IMG-009.
         AssertXml(
             Element(
-                "<p:pic><p:nvPicPr><p:cNvPr id=\"2\" name=\"Picture 2\"/><p:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>"
+                "<p:pic><p:nvPicPr><p:cNvPr id=\"2\" name=\"Picture 1\"/><p:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>"
                 + "<p:blipFill><a:blip r:embed=\"rId1\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>"
                 + "<p:spPr><a:xfrm><a:off x=\"914400\" y=\"457200\"/><a:ext cx=\"1905000\" cy=\"952500\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr></p:pic>"),
             Shapes(written).Single(),

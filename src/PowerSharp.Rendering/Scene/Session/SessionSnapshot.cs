@@ -22,7 +22,24 @@ internal sealed class SessionSnapshot
         Reporter = new DiagnosticsReporter(options.Diagnostics ?? DiagnosticsSinks.Null);
     }
 
+    private SessionSnapshot(SessionSnapshot session, RenderOptions options)
+    {
+        Presentation = session.Presentation;
+        Version = session.Version;
+        Options = options;
+        Fonts = session.Fonts;
+        Reporter = session.Reporter;
+    }
+
     internal Presentation Presentation { get; }
+
+    /// <summary>
+    /// Gets the snapshot for slides that are drawn on notes pages and handouts: the same session, without what belongs to the page around them: comments,
+    /// the overlay and the structure.
+    /// </summary>
+    internal SessionSnapshot ForSlideImages => field ??= new SessionSnapshot(
+        this,
+        Options with { PageLayout = SlidePageLayout.Default, Overlay = null, Structure = StructureMode.None });
 
     /// <summary>Gets the version that was captured.</summary>
     internal long Version { get; }

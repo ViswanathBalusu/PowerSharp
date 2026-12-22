@@ -136,7 +136,7 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
     }
 
     /// <summary>Gets the rectangle around the turned box of an element.</summary>
-    private static RectangleF GetBox(ElementContext element)
+    internal static RectangleF GetBox(ElementContext element)
     {
         return PathTransform.Transform(TableScene.GetRectangle(element.Size), element.Transform).Bounds;
     }

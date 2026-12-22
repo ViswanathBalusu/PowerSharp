@@ -133,6 +133,7 @@ public static class PsdlReader
         private Paint[] _paints = [];
         private object[] _images = [];
         private object[] _glyphRuns = [];
+        private object[] _links = [];
         private object[] _tags = [];
         private string[] _elements = [];
         private RectangleF[] _bounds = [];
@@ -222,7 +223,7 @@ public static class PsdlReader
                 Table<ImageId, object>(_images),
                 Table<GlyphRunId, object>(_glyphRuns),
                 Table<SubListId, SubList>(subLists),
-                ResourceTable<LinkId, object>.EmptyInstance,
+                Table<LinkId, object>(_links),
                 Table<TagId, object>(_tags));
             return new DisplayList(_pageSize, _background, _info, pageCommands, _bounds, resources, pagePayloads);
         }
@@ -250,9 +251,16 @@ public static class PsdlReader
 
         // The smallest stride of a record array: the record size of minor version 0. LAYERS grew from 40 to 44 bytes in minor version 1, and a
         // 40-byte record, which every file of minor version 0 has, means the composite operator SourceOver (docs/formats/psdl.md section 11).
+        // LINKS and TAGS grew in minor version 2.
         private static int MinimumSize(PsdlSectionKind kind)
         {
-            return kind == PsdlSectionKind.Layers ? 40 : KnownSize(kind);
+            return kind switch
+            {
+                PsdlSectionKind.Layers => 40,
+                PsdlSectionKind.Links => 16,
+                PsdlSectionKind.Tags => 48,
+                _ => KnownSize(kind),
+            };
         }
 
         // The record size that docs/formats/psdl.md section 4 gives each kind in the newest minor version that this decoder knows.
@@ -280,8 +288,8 @@ public static class PsdlReader
                 PsdlSectionKind.Layers => 44,
                 PsdlSectionKind.Effects => 56,
                 PsdlSectionKind.Masks => 288,
-                PsdlSectionKind.Links => 16,
-                PsdlSectionKind.Tags => 48,
+                PsdlSectionKind.Links => 20,
+                PsdlSectionKind.Tags => 60,
                 PsdlSectionKind.Elements => 4,
                 PsdlSectionKind.Bounds => 16,
                 PsdlSectionKind.RunInfo => 72,
@@ -577,8 +585,12 @@ public static class PsdlReader
                 return allowNone ? null : throw Fail(PsdlErrorClass.Malformed, fieldOffset, field + " is NONE, which this field does not allow");
             }
 
+            return GetStringAt(_v.Index(fieldOffset, Section(PsdlSectionKind.StringIndex).Count, "STRING_INDEX"));
+        }
+
+        private string GetStringAt(int i)
+        {
             PsdlSection index = Section(PsdlSectionKind.StringIndex);
-            int i = _v.Index(fieldOffset, index.Count, "STRING_INDEX");
             if (_strings[i] is { } cached)
             {
                 return cached;
@@ -1796,13 +1808,92 @@ public static class PsdlReader
 
         // ---------------------------------------------------------------- links, tags, element annotations and bounds (sections 5.10 and 5.11)
 
-        private readonly void ReadLinks()
+        private void ReadLinks()
         {
             PsdlSection links = Section(PsdlSectionKind.Links);
-            if (links.Count != 0)
+            _links = new object[links.Count];
+            for (int i = 0; i < links.Count; i++)
             {
-                throw Fail(PsdlErrorClass.Unsupported, links.Record(0), "the file has link targets, which the managed model cannot represent until the LinkTarget type exists (spec 03 section 4.8)");
+                long r = links.Record(i);
+                var kind = (LinkTargetKind)_v.Enum(r, 3, "LinkKind");
+                NamedAction action = default;
+                if (kind == LinkTargetKind.NamedAction)
+                {
+                    action = (NamedAction)_v.Enum(r + 1, 4, "NamedAction");
+                    _v.Zero(r + 4, 4, "a field that a named action does not use");
+                }
+                else
+                {
+                    _v.Zero(r + 1, 1, "the named action of another link target");
+                }
+
+                _v.Zero(r + 2, 2, "a reserved field of LINKS");
+                if (kind != LinkTargetKind.Email)
+                {
+                    _v.Zero(r + 8, 4, "the subject of a link target that is no e-mail");
+                }
+
+                _v.Zero(r + 12, 4, "a reserved field of LINKS");
+                string? tip = links.Stride >= 20 ? GetScreenTip(r + 16) : null;
+                try
+                {
+                    _links[i] = kind switch
+                    {
+                        LinkTargetKind.Uri => LinkTarget.ToUri(RequireString(r + 4, "the URI of a link"), tip),
+                        LinkTargetKind.Page => LinkTarget.ToPage(_v.I32(r + 4), tip),
+                        LinkTargetKind.NamedAction => LinkTarget.ToAction(action, tip),
+                        _ => LinkTarget.ToEmail(RequireString(r + 4, "the address of a link"), GetString(r + 8, true, "the subject of a link"), tip),
+                    };
+                }
+                catch (ArgumentException e)
+                {
+                    throw Fail(PsdlErrorClass.Malformed, r, $"link target {i} is invalid: {e.Message}");
+                }
             }
+        }
+
+        // A string index plus 1, or 0 for none.
+        private string? GetScreenTip(long offset)
+        {
+            uint value = _v.U32(offset);
+            if (value == 0)
+            {
+                return null;
+            }
+
+            RequireMinorVersion2(offset, "a screen tip");
+            int count = Section(PsdlSectionKind.StringIndex).Count;
+            return value > (uint)count
+                ? throw Fail(PsdlErrorClass.Malformed, offset, $"the screen tip is string {value - 1}, but STRING_INDEX has {count} records")
+                : GetStringAt((int)value - 1);
+        }
+
+        private readonly void RequireMinorVersion2(long offset, string what)
+        {
+            if (_v.FileMinor < PsdlWriter.TipAndTableMinorVersion)
+            {
+                throw Fail(PsdlErrorClass.Malformed, offset, $"the record has {what}, which minor version {PsdlWriter.TipAndTableMinorVersion} defines; the file is of minor version {_v.FileMinor}");
+            }
+        }
+
+        // The attributes of table cells and lists that minor version 2 appended to a tag; 0 means that one is not given.
+        private readonly (TableHeaderScope? Scope, ListNumbering? Numbering, int? Rows, int? Columns) ReadTableAttributes(long offset)
+        {
+            byte scope = _v.Enum(offset, 3, "TableHeaderScope");
+            byte numbering = _v.Enum(offset + 1, 9, "ListNumbering");
+            _v.Zero(offset + 2, 2, "a reserved field of TAGS");
+            int rows = _v.I32(offset + 4);
+            int columns = _v.I32(offset + 8);
+            if (scope != 0 || numbering != 0 || rows != 0 || columns != 0)
+            {
+                RequireMinorVersion2(offset, "an attribute of a table cell or a list");
+            }
+
+            return (
+                scope == 0 ? null : (TableHeaderScope)(scope - 1),
+                numbering == 0 ? null : (ListNumbering)(numbering - 1),
+                rows == 0 ? null : rows,
+                columns == 0 ? null : columns);
         }
 
         private void ReadTags()
@@ -1848,6 +1939,7 @@ public static class PsdlReader
                     _v.Zero(r + 36, 4, "the reading order of a tag without one");
                 }
 
+                (TableHeaderScope? Scope, ListNumbering? Numbering, int? Rows, int? Columns) table = tags.Stride >= 60 ? ReadTableAttributes(r + 48) : default;
                 uint contentFirst = _v.U32(r + 40);
                 uint contentCount = _v.U32(r + 44);
                 Tile(ref contentCursor, contentFirst, contentCount, content, r + 40, "associated content", "ASSOCIATED_CONTENT");
@@ -1882,7 +1974,7 @@ public static class PsdlReader
 
                 try
                 {
-                    _tags[i] = new StructureTag(role, alternateText, actualText, language, title, boundingBox, items, order);
+                    _tags[i] = new StructureTag(role, alternateText, actualText, language, title, boundingBox, items, order, table.Scope, table.Rows, table.Columns, table.Numbering);
                 }
                 catch (ArgumentException e)
                 {

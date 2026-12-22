@@ -38,10 +38,16 @@ internal sealed class TextBodyEmitter : IElementPart
             TextWarpEngine.ReportUnknown(element, body);
         }
 
+        bool isNotes = NotesBodyEmitter.IsNotesBody(element);
+        if (isNotes)
+        {
+            input = NotesBodyEmitter.CutOverflow(input);
+        }
+
         TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken);
         Matrix3x2 transform = layout.FrameTransform * placement.RectangleTransform;
-        Emit(element, new SceneText(element.Ref, body, layout, transform, GetLinks(body, layout)), IsStacked(input.Box.VerticalType), layout.Overflow.ClipRectangle);
+        Emit(element, new SceneText(element.Ref, body, layout, transform, GetLinks(body, layout)), IsStacked(input.Box.VerticalType), isNotes ? NotesBodyEmitter.GetClip(element, layout) : layout.Overflow.ClipRectangle);
     }
 
     /// <summary>Draws text that is laid out.</summary>

@@ -11,7 +11,7 @@ internal static class StructureContext
     /// <summary>Gets the title of the structure element of a page: the slide title on one line, else "Slide N" (FR-SCN-403).</summary>
     internal static string PageTitle(PageBuildRequest request)
     {
-        SlideBase source = request.Source;
+        SlideBase source = request.Slide ?? request.Source;
         if (source.GetTitle() is { } title && !string.IsNullOrWhiteSpace(title))
         {
             return title.ReplaceLineEndings(" ").Replace('\v', ' ');
@@ -34,6 +34,12 @@ internal static class StructureContext
     internal static bool IsInArtifact(Shape shape, PageBuildState page)
     {
         if (shape.FindAncestor<SlideBase>() is { } owner && !ReferenceEquals(owner, page.Request.Source))
+        {
+            return true;
+        }
+
+        // A generated notes page is drawn from the notes master itself; its graphics are repeated content all the same.
+        if (page.Request is { Page.Kind: ScenePageKind.NotesPage, Source: NotesMaster } && shape.Placeholder is null)
         {
             return true;
         }

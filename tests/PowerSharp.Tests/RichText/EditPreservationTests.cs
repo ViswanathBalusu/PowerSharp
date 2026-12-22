@@ -163,6 +163,31 @@ public sealed class EditPreservationTests
         Assert.AreEqual("1 brave world 2", AgentText.GetText(BodyOf(saved)));
     }
 
+    // The schema allows no element in a:t. The text of the selected branch is text of the run, and the block is not kept beside it, where every save would add its text once more.
+    [TestMethod]
+    [DataRow("<a:r><a:t><mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Fallback>x</mc:Fallback></mc:AlternateContent></a:t></a:r>", "x")]
+    [DataRow("<a:r><a:t>a<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Choice Requires=\"v9\" xmlns:v9=\"urn:test:v9\">c</mc:Choice><mc:Fallback>x</mc:Fallback></mc:AlternateContent>b</a:t></a:r>", "axb")]
+    [DataRow("<a:fld id=\"{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}\" type=\"x\"><a:t><mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Fallback>x</mc:Fallback></mc:AlternateContent></a:t></a:fld>", "x")]
+    [DataRow("<mc:AlternateContent xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\"><mc:Fallback><a:r><a:t><mc:AlternateContent><mc:Fallback>x</mc:Fallback></mc:AlternateContent></a:t></a:r></mc:Fallback></mc:AlternateContent>", "x")]
+    public void ABlockInsideTheTextOfARun_DoesNotGrowTheText(string item, string text)
+    {
+        Presentation deck = LoadDeck(P(item));
+        string? first = null;
+        for (int i = 0; i < 3; i++)
+        {
+            Assert.AreEqual(text, AgentText.GetText(BodyOf(deck)), "Load " + i);
+            deck.Slides[0].Name = "change " + i;
+            Presentation saved = SaveAndLoad(deck);
+            deck.Dispose();
+            deck = saved;
+            string written = Plain(Paragraphs(deck)[0]);
+            first ??= written;
+            Assert.AreEqual(first, written, "Save " + i);
+        }
+
+        deck.Dispose();
+    }
+
     [TestMethod]
     public void ASplitLink_KeepsItsExtensionsOnBothHalves()
     {

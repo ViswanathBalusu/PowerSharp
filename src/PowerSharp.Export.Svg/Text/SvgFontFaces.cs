@@ -121,6 +121,14 @@ internal sealed class SvgFontFaces
 
     private bool IsWoff2 => _mode != SvgFontMode.EmbedWoff;
 
+    /// <summary>Tells whether the current page writes text with a face.</summary>
+    /// <param name="font">A face of this registry.</param>
+    /// <returns><see langword="true"/> when it does.</returns>
+    public bool IsOnPage(SvgFontFace font)
+    {
+        return _onPage.Contains(font);
+    }
+
     /// <summary>Starts a page, which declares the fonts that it uses itself.</summary>
     public void BeginPage()
     {

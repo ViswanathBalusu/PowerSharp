@@ -38,11 +38,21 @@ internal sealed class SlidePageComposer
             case SlideLayout layout:
                 EmitInherited(MasterContentVisibility.Of(layout).ShowsMaster ? layout.Master : null, page);
                 break;
+            case NotesSlide notes:
+                EmitInherited(notes.ShowMasterShapes ? page.Snapshot.Presentation.NotesMaster : null, page);
+                break;
+            case NotesMaster master when page.Request.Page.Kind == ScenePageKind.NotesPage:
+                GeneratedNotesPage.Compose(master, page, EmitInherited, _walker);
+                return;
             default:
                 break;
         }
 
         _walker.Walk(source.Shapes.Shapes, page, skipPlaceholders: false);
+        if (page.Request.Page.Kind == ScenePageKind.HandoutPage)
+        {
+            HandoutGrid.Emit(page);
+        }
     }
 
     // Repeated content is an artifact: it is not part of the reading order of the page.

@@ -2,7 +2,6 @@
 
 using System;
 using System.Threading;
-using PowerSharp.AgentInterface;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Text.Fonts;
@@ -21,17 +20,10 @@ internal static class ThumbnailRenderer
     {
         ArgumentNullException.ThrowIfNull(slide);
         ArgumentOutOfRangeException.ThrowIfLessThan(maxLongEdge, 1);
-        if (slide.Presentation is not { } presentation)
-        {
-            throw new ArgumentException("The slide is not in a presentation.", nameof(slide));
-        }
-
-        using var session = RenderSession.Create(presentation, new RenderOptions(), fonts);
-        ScenePage page = session.BuildPage(new PageRef(ScenePageKind.Slide, slide.Index, ElementRef.Of(slide)), ct);
-        (int width, int height) = GetSize(page.DisplayList.PageSize, maxLongEdge);
-        var options = new RasterOptions { Width = width, Height = height, PreserveAspectRatio = false };
-        var backend = new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = session.ImageMaterializer });
-        return backend.Render(page.DisplayList, options, ct);
+        (Presentation presentation, PageRef page) = SlidePages.Find(slide);
+        (int width, int height) = GetSize(PageGeometry.GetSlideSize(presentation), maxLongEdge);
+        using var dispatch = new RasterDispatch(presentation, new RasterOptions { Width = width, Height = height, PreserveAspectRatio = false }, new RenderOptions(), fonts);
+        return dispatch.Render(page, ct);
     }
 
     /// <summary>Gets the size in pixels: the shorter side is rounded half to even and at least 1.</summary>

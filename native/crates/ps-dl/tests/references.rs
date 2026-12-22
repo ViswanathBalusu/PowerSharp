@@ -493,6 +493,51 @@ fn every_link_kind_is_accepted() {
     assert_eq!(file.decode().unwrap().counts.links, 3);
 }
 
+#[test]
+fn minor_version_2_adds_screen_tips_and_the_attributes_of_cells_and_lists() {
+    let link = |tip: u32| Bytes::new().u8(1).zeros(3).u32(2).zeros(8).u32(tip);
+    // A row header over two rows and three columns, with a list numbering.
+    let cell = |scope: u8, numbering: u8, rows: u32, columns: u32| {
+        Bytes::new()
+            .zeros(4)
+            .u32(NONE)
+            .u32(NONE)
+            .u32(NONE)
+            .u32(NONE)
+            .zeros(28)
+            .u8(scope)
+            .u8(numbering)
+            .zeros(2)
+            .u32(rows)
+            .u32(columns)
+    };
+    let build = |minor: u16, tip: u32, tag: Bytes| {
+        let mut file = File::full();
+        file.minor = minor;
+        file.put(LINKS, 20, link(tip));
+        file.put(TAGS, 60, tag);
+        file
+    };
+
+    build(2, 2, cell(1, 5, 2, 3)).decode().unwrap();
+    build(2, 1, cell(3, 9, 1, i32::MAX as u32))
+        .decode()
+        .unwrap();
+    build(1, 0, cell(0, 0, 0, 0)).decode().unwrap();
+    for (minor, tip, tag, section, at) in [
+        (1, 1, cell(0, 0, 0, 0), LINKS, 16),
+        (2, 3, cell(0, 0, 0, 0), LINKS, 16),
+        (1, 0, cell(1, 0, 0, 0), TAGS, 48),
+        (1, 0, cell(0, 0, 0, 2), TAGS, 48),
+        (2, 0, cell(4, 0, 0, 0), TAGS, 48),
+        (2, 0, cell(0, 10, 0, 0), TAGS, 49),
+        (2, 0, cell(0, 0, 1 << 31, 0), TAGS, 52),
+        (2, 0, cell(0, 0, 0, 1 << 31), TAGS, 56),
+    ] {
+        build(minor, tip, tag).assert_error(ErrorKind::Decode, section, at);
+    }
+}
+
 // ----- the sub-list graph -----
 
 /// `count` sub-lists; each one draws the next.

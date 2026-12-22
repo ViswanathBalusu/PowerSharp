@@ -9,6 +9,7 @@ using PowerSharp.Export.Shared;
 using PowerSharp.Export.Svg.Diagnostics;
 using PowerSharp.Export.Svg.Effects;
 using PowerSharp.Export.Svg.Images;
+using PowerSharp.Export.Svg.ShapeExport;
 using PowerSharp.Export.Svg.Text;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
@@ -18,6 +19,8 @@ using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
+using PowerSharp.Shapes;
+using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Export.Svg;
 
@@ -35,11 +38,12 @@ internal sealed class SvgDocumentWriter : IDisposable
     private readonly IDiagnosticsSink _sink;
     private readonly SvgEventAttributes _events;
     private readonly bool _shareResources;
+    private readonly Func<FontFace, bool>? _fontsByName;
     private readonly SvgResourceWriter? _resources;
     private readonly SvgSharedImages? _sharedImages;
     private SvgFontFaces _fonts;
 
-    private SvgDocumentWriter(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout, bool shareResources)
+    private SvgDocumentWriter(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout, bool shareResources, Func<FontFace, bool>? fontsByName)
     {
         _presentation = presentation;
         _options = options;
@@ -48,23 +52,29 @@ internal sealed class SvgDocumentWriter : IDisposable
         Reporter = new DiagnosticsReporter(_sink);
         _events = new SvgEventAttributes(options.AllowEventAttributes, Reporter);
         _shareResources = shareResources;
+        _fontsByName = fontsByName;
         _resources = options.Resources is { } output ? new SvgResourceWriter(output, options.ResourceUrl, shareResources) : null;
         _sharedImages = shareResources && options.Images == SvgResourceMode.External ? new SvgSharedImages() : null;
         _fonts = CreateFonts();
 
         // The callback of a span needs the markers of the runs (FR-SVG-086).
         ElementMarkerLevel markers = options.Callbacks?.OnTextSpan is null ? options.Rendering.ElementMarkers : ElementMarkerLevel.Run;
-        Session = RenderSession.Create(presentation, options.Rendering with { PageLayout = layout, Diagnostics = _sink, ElementMarkers = markers, CroppedVectorsAsImages = options.DeleteCroppedAreas });
+        Scene = new ExportPageSource(presentation, options.Rendering with { Diagnostics = _sink, ElementMarkers = markers, CroppedVectorsAsImages = options.DeleteCroppedAreas }, layout);
     }
 
-    public RenderSession Session { get; }
+    public ExportPageSource Scene { get; }
+
+    public RenderSession Session => Scene.Session;
 
     public DiagnosticsReporter Reporter { get; }
 
-    // shareResources: the pages of a deck use the same image and font files (FR-SVG-052, FR-SVG-064).
-    public static SvgDocumentWriter Start(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout, bool shareResources = false)
+    public IDiagnosticsSink Sink => _sink;
+
+    // shareResources: the pages of a deck use the same image and font files (FR-SVG-052, FR-SVG-064). fontsByName: the faces that are named and not
+    // carried (FR-WEB-073).
+    public static SvgDocumentWriter Start(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout, bool shareResources = false, Func<FontFace, bool>? fontsByName = null)
     {
-        return new SvgDocumentWriter(presentation, options, layout, shareResources);
+        return new SvgDocumentWriter(presentation, options, layout, shareResources, fontsByName);
     }
 
     public static SvgExportResult WriteSlide(Slide slide, Stream output, SvgExportOptions options, bool declaration, CancellationToken ct)
@@ -76,10 +86,32 @@ internal sealed class SvgDocumentWriter : IDisposable
         return writer.Guard(() =>
         {
             var selection = ExportPageSelection.FromRefs([ElementRef.Of(slide)]);
-            IReadOnlyList<PageRef> pages = ExportSupport.GetPages(writer.Session, presentation, selection, includeHidden: true);
+            IReadOnlyList<PageRef> pages = writer.Scene.GetPages(selection with { IncludeHidden = true });
             ScenePage page = writer.Session.BuildPage(pages[0], ct);
             using var document = new MemoryStream();
             SvgExportStatistics statistics = writer.WritePage(page, document, slide.GetTitle(), slide.Number, declaration, ct);
+            document.WriteTo(output);
+            return new SvgExportResult(writer.Summarize(1, document.Length), null, statistics);
+        });
+    }
+
+    // FR-SVG-100: one shape, on the page that scene construction makes for it.
+    public static SvgExportResult WriteShape(Shape shape, Stream output, SvgExportOptions options, CancellationToken ct)
+    {
+        options.Validate();
+        ct.ThrowIfCancellationRequested();
+        if (shape.Presentation is not { } presentation || !ElementRef.TryOf(shape, out ElementRef? reference))
+        {
+            throw new ArgumentException("The shape is not on a slide, layout or master of a presentation.", nameof(shape));
+        }
+
+        using SvgDocumentWriter writer = Start(presentation, options, SlidePageLayout.Default);
+        return writer.Guard(() =>
+        {
+            ScenePage page = writer.Session.BuildShapePage(reference, ShapeExportBounds.PageOptions(options.ShapeExport), ct);
+            using var document = new MemoryStream();
+            string? title = string.IsNullOrEmpty(shape.AltTextTitle) ? shape.Name : shape.AltTextTitle;
+            SvgExportStatistics statistics = writer.WritePage(page, document, title, 1, declaration: true, ct, roleDescription: "shape");
             document.WriteTo(output);
             return new SvgExportResult(writer.Summarize(1, document.Length), null, statistics);
         });
@@ -124,7 +156,8 @@ internal sealed class SvgDocumentWriter : IDisposable
         bool declaration,
         CancellationToken ct,
         SvgFontFaces? hostFonts = null,
-        string? idPrefix = null)
+        string? idPrefix = null,
+        string? roleDescription = null)
     {
         idPrefix ??= _options.IdPrefix;
         DisplayList list = page.DisplayList;
@@ -200,7 +233,7 @@ internal sealed class SvgDocumentWriter : IDisposable
             list.PageSize.Height,
             _options.Responsive,
             _presentation.Properties.Core.Language);
-        _ = SvgPageEmitter.WriteRootAccessibility(writer, idPrefix, _options.Accessibility);
+        _ = SvgPageEmitter.WriteRootAccessibility(writer, idPrefix, _options.Accessibility, roleDescription);
         _ = SvgPageEmitter.WriteTitle(writer, idPrefix, _options.Accessibility, title, Math.Max(number, 1));
         definitions.WriteTo(writer, hostFonts is not null || _fonts.PageFontCount == 0 ? null : output => _fonts.WriteStyle(output, _options.Profile, _resources));
         body.ReplayTo(writer);
@@ -235,11 +268,11 @@ internal sealed class SvgDocumentWriter : IDisposable
 
     public void Dispose()
     {
-        Session.Dispose();
+        Scene.Dispose();
     }
 
     private SvgFontFaces CreateFonts()
     {
-        return new SvgFontFaces(_options.IdPrefix, _options.Fonts, Reporter, _shareResources);
+        return new SvgFontFaces(_options.IdPrefix, _options.Fonts, Reporter, _shareResources, _fontsByName);
     }
 }

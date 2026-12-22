@@ -280,7 +280,7 @@ public sealed class ContentHashTests
     // ------------------------------------------------------------------ constructs without a text form
 
     [TestMethod]
-    public void AListWithALinkOrAForeignTagEntry_HasNoHashYet_AndSaysSoOnEveryRead()
+    public void AListWithAForeignLinkOrTagEntry_HasNoHash_AndSaysSoOnEveryRead()
     {
         var builder = new DisplayListBuilder(new SizeF(10f, 10f));
         PathId region = builder.AddPath(Rect(0f, 0f, 1f, 1f));
@@ -293,8 +293,8 @@ public sealed class ContentHashTests
         tagged.EndTag();
         DisplayList withTag = tagged.Build();
 
-        Assert.ThrowsExactly<NotSupportedException>(() => withLink.ContentHash);
-        Assert.ThrowsExactly<NotSupportedException>(() => withLink.ContentHash);
+        Assert.ThrowsExactly<InvalidOperationException>(() => withLink.ContentHash);
+        Assert.ThrowsExactly<InvalidOperationException>(() => withLink.ContentHash);
         Assert.ThrowsExactly<InvalidOperationException>(() => withTag.ContentHash);
     }
 

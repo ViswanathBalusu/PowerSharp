@@ -5,7 +5,7 @@ The debug and golden text form of a display list, version 1. It is what `Display
 
 The words MUST, SHOULD and MAY are used as in RFC 2119. "Writer" means the canonical form: the one and only text that a display list has. "Reader" means what the parser accepts, which is more than the writer produces so that scenes can be written by hand (FR-DLS-092).
 
-Status of the types the format names: every construct below exists in `PowerSharp.Graphics` except the `Link` resource (`LinkTarget` of spec 03 section 4.8, still a placeholder in `DisplayList.Resources`). `StructureTag` with its associated content, its reading-order index and the roles `Link` and `Annot` is implemented (stories S03.15), and so are the `bold` and `oblique` clauses of a glyph run, which carry `GlyphRun.SyntheticStyle` (FR-DLS-063, T03.07.07). The grammar of the link is final here; the writer and the reader implement it as its type lands.
+Status of the types the format names: every construct below exists in `PowerSharp.Graphics`. `StructureTag` with its associated content, its reading-order index and the roles `Link` and `Annot` is implemented (stories S03.15), and so are the `bold` and `oblique` clauses of a glyph run, which carry `GlyphRun.SyntheticStyle` (FR-DLS-063, T03.07.07).
 
 ## 1. Principles
 
@@ -249,13 +249,16 @@ glyph-orientation = "Horizontal" | "Vertical" ;
 vertical-form     = "Upright" | "Rotated90" ;
 
 link-def = link-name , "=" , ( "Uri" , string | "Page" , integer
-         | "NamedAction" , named-action | "Email" , string , [ "subject" , string ] ) , NL ;
+         | "NamedAction" , named-action | "Email" , string , [ "subject" , string ] ) , [ "tip" , string ] , NL ;
 named-action = "NextPage" | "PreviousPage" | "FirstPage" | "LastPage" | "EndShow" ;
 
 tag-def = tag-name , "=" , "Tag" , structure-role ,
           { "alt" , string | "actual" , string | "lang" , string | "title" , string
-          | "bbox" , rect | "order" , integer
+          | "bbox" , rect | "order" , integer | "scope" , header-scope | "rowspan" , integer | "colspan" , integer
+          | "numbering" , list-numbering
           | "content" , string , [ "name" , string ] , ( "length" , integer , digest | "text" , string | bytes ) } , NL ;
+header-scope   = "Row" | "Column" | "Both" ;
+list-numbering = "None" | "Disc" | "Circle" | "Square" | "Decimal" | "UpperRoman" | "LowerRoman" | "UpperAlpha" | "LowerAlpha" ;
 structure-role = "Document" | "Part" | "Sect" | "H1" | "H2" | "H3" | "H4" | "H5" | "H6" | "P" | "Span"
                | "L" | "LI" | "Lbl" | "LBody" | "Table" | "TR" | "TH" | "TD" | "Figure" | "Caption"
                | "Formula" | "Note" | "Link" | "Annot" ;
@@ -265,9 +268,9 @@ structure-role = "Document" | "Part" | "Sect" | "H1" | "H2" | "H3" | "H4" | "H5"
 
 **Glyph run.** The `GlyphRun` block has one clause per line, then one `glyph` line per glyph. Required: `face`, `em` (greater than 0), `origin` and `text` (the source text, possibly `""`). Defaults, which the writer omits: `orientation Horizontal`, `bidi 0` (0 to 125), no `lang` (a BCP 47 tag), `bold 0`, `oblique 0`, and the form `Upright`. `bold` is the synthetic stroke width in em units and `oblique` the skew angle in radians (FR-DLS-063). A glyph line is `glyph <id> <advance> (<dx> <dy>) <cluster start> <cluster length> [Rotated90]`: the glyph ID, the advance along the run's baseline direction in points, the offset in points, the UTF-16 range of the source text and, in vertical runs, the glyph form. Clusters are written exactly as stored (FR-DLS-062).
 
-**Link** (`LinkTarget`, spec 03 section 4.8): `link1 = Uri "https://example.com/"`, `Page 3` (zero-based index), `NamedAction EndShow`, `Email "a@example.com" subject "Hello"`.
+**Link** (`LinkTarget`, spec 03 section 4.8): `link1 = Uri "https://example.com/"`, `Page 3` (zero-based index), `NamedAction EndShow`, `Email "a@example.com" subject "Hello"`. A screen tip follows as `tip "..."` when the target has one; no `tip` clause is none.
 
-**Tag** (`StructureTag`, FR-DLS-101, FR-DLS-104): the role and the attributes that are present, in the order `alt`, `actual`, `lang`, `title`, `bbox`, `order` (the reading-order index), then each associated content item as `content "<media type>" [name "<name>"] length <n> sha256:<64 hex>`: the media type, the byte length and the SHA-256 of the bytes. The bytes themselves stay out of the text, so snapshots stay small and a payload is never compared character by character; two items with the same media type, name and bytes give the same text. Absence is not the empty string: `alt ""` is an empty alternate text, no `alt` clause is none. The text of a list without tags is unchanged.
+**Tag** (`StructureTag`, FR-DLS-101, FR-DLS-104): the role and the attributes that are present, in the order `alt`, `actual`, `lang`, `title`, `bbox`, `order` (the reading-order index), `scope` (which cells a header cell describes), `rowspan` and `colspan` (at least 1), `numbering` (what the labels of a list are), then each associated content item as `content "<media type>" [name "<name>"] length <n> sha256:<64 hex>`: the media type, the byte length and the SHA-256 of the bytes. The bytes themselves stay out of the text, so snapshots stay small and a payload is never compared character by character; two items with the same media type, name and bytes give the same text. Absence is not the empty string: `alt ""` is an empty alternate text, no `alt` clause is none. The text of a list without tags is unchanged.
 
 The reader accepts two more forms of an item, for hand-written scenes: `text "<string>"` (the bytes are the UTF-8 encoding of the string) and `hex:<bytes>` (`hex:` alone is an empty item); the next write turns them into the canonical `length` form. A canonical item has no bytes in the text, so the reader asks the caller's content lookup (`DisplayListTextReader.Read(..., contentLookup)`) for the bytes of the digest; it is an error at the digest when there is no lookup, when the lookup does not know the digest, and (at the length, or at the digest) when the bytes it returns do not have the stated length or SHA-256. The limits of chapter 05 for associated content (1 MiB per item and 4 MiB per tag) apply to every form, and an item above them is rejected with the builder's diagnostic, never truncated.
 

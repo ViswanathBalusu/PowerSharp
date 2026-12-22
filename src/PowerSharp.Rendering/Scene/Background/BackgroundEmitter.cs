@@ -41,7 +41,7 @@ internal sealed class BackgroundEmitter : IBackgroundEmitter
             return;
         }
 
-        SizeF size = PageGeometry.GetSize(page.Snapshot, page.Request.Page);
+        SizeF size = PageGeometry.GetSize(page.Request);
         DisplayListBuilder builder = page.Builder;
         var outline = new PathBuilder()
             .MoveTo(Vector2.Zero)

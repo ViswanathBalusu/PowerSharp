@@ -1,0 +1,23 @@
+psdl-text 1
+page Slide 0 "structure-links-and-attributes"
+size 120 60
+background rgba(1 1 1 1)
+tag1 = Tag Table
+BeginTag tag1
+  tag2 = Tag TH scope Both rowspan 2 colspan 3
+  BeginTag tag2
+    path1 = M 12 12 L 48 12 L 48 36 L 12 36 Z
+    paint1 = Solid rgba(0.2 0.4 0.8 1)
+    FillPath path1 paint1 NonZero
+    link1 = Uri "https://example.com/" tip "Example"
+    Link path1 link1
+  EndTag
+EndTag
+tag3 = Tag L order 1 numbering Decimal
+BeginTag tag3
+  path2 = M 60 12 L 108 12 L 108 36 L 60 36 Z M 60 42 L 90 42 L 90 54 L 60 54 Z
+  paint2 = Solid rgba(0.8 0.2 0.2 1)
+  FillPath path2 paint2 NonZero
+  link2 = Page 2
+  Link path2 link2
+EndTag

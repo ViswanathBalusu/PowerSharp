@@ -100,8 +100,8 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
 
         if (fill.Source == SourceLevel.Background)
         {
-            size = PageGeometry.GetSize(page.Snapshot, page.Request.Page);
-            return Matrix3x2.Identity;
+            size = PageGeometry.GetSize(page.Request);
+            return page.SlideToPage;
         }
 
         size = element.Size;

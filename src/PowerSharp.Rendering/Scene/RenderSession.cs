@@ -3,11 +3,14 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 using PowerSharp.AgentInterface;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Threading;
 using PowerSharp.Rendering.Scene;
+using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering;
@@ -113,17 +116,50 @@ public sealed class RenderSession : IDisposable
         return pages;
     }
 
-    /// <summary>Builds one page. Slides, layouts, masters, the notes master and the handout master can be built, hidden slides included.</summary>
+    /// <summary>
+    /// Builds one page. Slides, layouts, masters, the notes master, the handout master, notes pages and handout pages can be built, hidden slides included.
+    /// </summary>
     /// <param name="page">The page. Its source must be a page of the presentation that fits its kind.</param>
     /// <param name="ct">A token that cancels the build.</param>
     /// <returns>The page.</returns>
     /// <exception cref="ArgumentException"><paramref name="page"/> names no page of the presentation, or one of a kind that cannot be built.</exception>
     /// <exception cref="InvalidOperationException">The presentation changed after the session was created; the message names both versions.</exception>
-    /// <exception cref="NotSupportedException"><paramref name="page"/> is a notes page, which cannot be drawn yet.</exception>
+    /// <exception cref="NotSupportedException"><paramref name="page"/> is a notes page of <see cref="NotesPageSource.SlideWithNotes"/>, which cannot be drawn yet.</exception>
     /// <exception cref="ObjectDisposedException">The session or the presentation was disposed.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.DiagnosticAbortedException">The sink of <see cref="RenderOptions.Diagnostics"/> asked to stop.</exception>
     public ScenePage BuildPage(PageRef page, CancellationToken ct = default)
+    {
+        return Build(state => CreateRequest(state, page), ct);
+    }
+
+    /// <summary>
+    /// Builds a page that shows one shape and the shapes in it, drawn as on their slide (FR-SCN-387), for example to export it as a vector picture. The elements, links and
+    /// metrics of the page are those of the shape, in points of the page.
+    /// </summary>
+    /// <param name="shape">The ref of a shape or group on a slide, layout or master. A hidden shape is drawn too; hidden shapes in it are left out.</param>
+    /// <param name="options">What the page shows, or <see langword="null"/> for the defaults: the shape with its line and effects, without a background.</param>
+    /// <param name="ct">A token that cancels the build.</param>
+    /// <returns>The page, of the kind <see cref="ScenePageKind.ShapeImage"/>. A side that would be 0, as of a level line, is 1 point.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="shape"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="shape"/> names no shape of the presentation, or <paramref name="options"/> has unknown bounds.</exception>
+    /// <exception cref="InvalidOperationException">The presentation changed after the session was created; the message names both versions.</exception>
+    /// <exception cref="ObjectDisposedException">The session or the presentation was disposed.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.DiagnosticAbortedException">The sink of <see cref="RenderOptions.Diagnostics"/> asked to stop.</exception>
+    public ScenePage BuildShapePage(ElementRef shape, ShapePageOptions? options = null, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        ShapePageOptions used = options ?? new ShapePageOptions();
+        if (!Enum.IsDefined(used.Bounds))
+        {
+            throw new ArgumentException(FormattableString.Invariant($"There are no bounds of the kind {used.Bounds}."), nameof(options));
+        }
+
+        return Build(state => CreateRequest(state, shape, used), ct);
+    }
+
+    private ScenePage Build(Func<State, PageBuildRequest> createRequest, CancellationToken ct)
     {
         State? state = Volatile.Read(ref _state);
         ObjectDisposedException.ThrowIf(state is null, this);
@@ -131,7 +167,7 @@ public sealed class RenderSession : IDisposable
         ct.ThrowIfCancellationRequested();
         snapshot.ThrowIfStale();
         snapshot.Reporter.ThrowIfAborted();
-        var request = new PageBuildRequest(snapshot, state.Caches, page, FindSource(snapshot.Presentation, page));
+        PageBuildRequest request = createRequest(state);
         ScenePage result;
         try
         {
@@ -151,6 +187,50 @@ public sealed class RenderSession : IDisposable
     }
 
     /// <summary>
+    /// Builds pages in the order of a list, each when it is asked for. With a degree above 1, that many pages are built ahead on the thread pool, and no more
+    /// finished pages wait than that.
+    /// </summary>
+    internal IEnumerable<ScenePage> BuildPages(IReadOnlyList<PageRef> pages, int? maxDegreeOfParallelism, CancellationToken ct)
+    {
+        int degree = Math.Min(ParallelismPolicy.EffectiveDegree(maxDegreeOfParallelism), pages.Count);
+        if (degree <= 1)
+        {
+            foreach (PageRef page in pages)
+            {
+                yield return BuildPage(page, ct);
+            }
+
+            yield break;
+        }
+
+        var pending = new Queue<Task<ScenePage>>();
+        try
+        {
+            int next = 0;
+            while (next < pages.Count || pending.Count > 0)
+            {
+                while (next < pages.Count && pending.Count < degree)
+                {
+                    PageRef page = pages[next++];
+                    pending.Enqueue(Task.Run(() => BuildPage(page, ct), ct));
+                }
+
+                yield return pending.Dequeue().GetAwaiter().GetResult();
+            }
+        }
+        finally
+        {
+            // Builds that still run end before the session is disposed; nobody wants their pages and failures.
+            if (pending.Count > 0)
+            {
+                Task all = Task.WhenAll(pending);
+                ((IAsyncResult)all).AsyncWaitHandle.WaitOne();
+                _ = all.Exception;
+            }
+        }
+    }
+
+    /// <summary>
     /// Releases the caches of the session and ends its diagnostics. Builds that run on other threads finish; later ones throw
     /// <see cref="ObjectDisposedException"/>. Calling it more than once does nothing.
     /// </summary>
@@ -165,17 +245,44 @@ public sealed class RenderSession : IDisposable
         }
     }
 
-    private static SlideBase FindSource(Presentation presentation, PageRef page)
+    private static PageBuildRequest CreateRequest(State state, PageRef page)
     {
+        SessionSnapshot snapshot = state.Snapshot;
+        SlideBase source = FindSource(snapshot, page);
+        if (page.Kind is ScenePageKind.NotesPage)
+        {
+            var slide = (Slide)source;
+            return new PageBuildRequest(snapshot, state.Caches, page, GeneratedNotesPage.FindSource(slide, snapshot.Presentation)) { Slide = slide };
+        }
+
+        var request = new PageBuildRequest(snapshot, state.Caches, page, source);
+        return page.Kind is ScenePageKind.HandoutPage ? request with { Slides = HandoutPageBuilder.FindSlides(snapshot, page) } : request;
+    }
+
+    private static PageBuildRequest CreateRequest(State state, ElementRef reference, ShapePageOptions options)
+    {
+        if (reference.Resolve(state.Snapshot.Presentation).Node is not Shape shape || shape.FindAncestor<SlideBase>() is not { } source)
+        {
+            throw new ArgumentException(FormattableString.Invariant($"'{reference}' is not a shape of the presentation."), nameof(reference));
+        }
+
+        var page = new PageRef(ScenePageKind.ShapeImage, (source as Slide)?.Index ?? 0, reference);
+        return new PageBuildRequest(state.Snapshot, state.Caches, page, source) { Shape = new ShapePageContent(shape, options) };
+    }
+
+    // The slide of a notes page, and of the others the page that they are drawn from.
+    private static SlideBase FindSource(SessionSnapshot snapshot, PageRef page)
+    {
+        Presentation presentation = snapshot.Presentation;
         if (page.Source is null)
         {
             throw new ArgumentException("The page has no source.", nameof(page));
         }
 
-        if (page.Kind is ScenePageKind.NotesPage)
+        if (page.Kind is ScenePageKind.NotesPage && snapshot.Options.PageLayout is NotesPageLayout { Source: NotesPageSource.SlideWithNotes })
         {
-            // T24.09.02 and T24.09.04 draw them.
-            throw new NotSupportedException("Notes pages cannot be drawn yet.");
+            // T24.09.05 draws them.
+            throw new NotSupportedException("Notes pages of the source SlideWithNotes cannot be drawn yet; use NotesPageSource.NotesMaster.");
         }
 
         if (page.Index < 0 || page.SubPage != 0)
@@ -188,15 +295,17 @@ public sealed class RenderSession : IDisposable
             return HandoutPageBuilder.FindSource(presentation, page);
         }
 
-        if (page.Kind is not (ScenePageKind.Slide or ScenePageKind.Layout or ScenePageKind.Master or ScenePageKind.NotesMaster or ScenePageKind.HandoutMaster))
+        if (page.Kind is not (ScenePageKind.Slide or ScenePageKind.NotesPage or ScenePageKind.Layout or ScenePageKind.Master or ScenePageKind.NotesMaster or ScenePageKind.HandoutMaster))
         {
-            throw new ArgumentException(FormattableString.Invariant($"Pages of the kind {page.Kind} cannot be built."), nameof(page));
+            throw new ArgumentException(page.Kind is ScenePageKind.ShapeImage
+                ? "The page of a shape is built by BuildShapePage."
+                : FormattableString.Invariant($"Pages of the kind {page.Kind} cannot be built."), nameof(page));
         }
 
         RefResolution resolution = page.Source.Resolve(presentation);
         return (page.Kind, resolution.Node) switch
         {
-            (ScenePageKind.Slide, Slide slide) => slide,
+            (ScenePageKind.Slide or ScenePageKind.NotesPage, Slide slide) => slide,
             (ScenePageKind.Layout, SlideLayout layout) => layout,
             (ScenePageKind.Master, SlideMaster master) => master,
             (ScenePageKind.NotesMaster, NotesMaster notesMaster) => notesMaster,
