@@ -67,17 +67,36 @@ public readonly record struct Iteration
     /// <summary>Gets the <c>step</c> list.</summary>
     public IReadOnlyList<int> Step => _step ?? s_one;
 
+    // The lists that were given, each null for the schema default.
+    internal IReadOnlyList<AxisType>? DeclaredAxis => _axis;
+
+    internal IReadOnlyList<ElementTypeFilter>? DeclaredPointType => _pointType;
+
+    internal IReadOnlyList<bool>? DeclaredHideLastTransition => _hideLastTransition;
+
+    internal IReadOnlyList<int>? DeclaredStart => _start;
+
+    internal IReadOnlyList<int>? DeclaredCount => _count;
+
+    internal IReadOnlyList<int>? DeclaredStep => _step;
+
     // Parses the attributes as written (null when absent). A value that cannot be expressed, an unknown token or an entry that
     // is no number, goes to raw under the attribute name; a list with a bad number or boolean keeps the default.
     internal static Iteration Parse(
         string? axis, string? pointType, string? hideLastTransition, string? start, string? count, string? step, IDictionary<string, string> raw)
     {
+        int[]? counts = Values<int>(count, "cnt", TryParseUnsigned, raw);
+        if (counts is not null && Array.IndexOf(counts, int.MaxValue) >= 0)
+        {
+            raw["cnt"] = count!;
+        }
+
         return new Iteration(
             Tokens<AxisType>(axis, "axis", AxisType.Unknown, raw),
             Tokens<ElementTypeFilter>(pointType, "ptType", ElementTypeFilter.Unknown, raw),
             Values<bool>(hideLastTransition, "hideLastTrans", DiagramTokens.TryParseBoolean, raw),
             Values<int>(start, "st", DiagramTokens.TryParseInteger, raw),
-            Values<int>(count, "cnt", TryParseUnsigned, raw),
+            counts,
             Values<int>(step, "step", DiagramTokens.TryParseInteger, raw));
     }
 

@@ -58,9 +58,11 @@ internal static class ThreeDWriter
     /// <param name="details">What the reader kept beside the scene (<see cref="ThreeDSceneReadResult.Details"/>), or <see langword="null"/> for a scene that was not read.</param>
     /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
     /// <param name="blipHost">The part that is written, for the relationships in what the element keeps as raw XML, or <see langword="null"/> when it was read without a part.</param>
+    /// <param name="elementPrefix">The prefix of the element itself when it is not one of DrawingML (<c>dgm:scene3d</c>, <c>dgm:sp3d</c>), or <see langword="null"/>.</param>
+    /// <param name="writeAttributes">Writes more attributes of the element, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when an element was written.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> or <paramref name="prefix"/> is <see langword="null"/>.</exception>
-    public static bool WriteScene(PptxXmlWriter writer, Scene3D? scene, ThreeDReadDetails? details = null, string prefix = DrawingColorWriter.DefaultPrefix, IBlipWriteHost? blipHost = null)
+    public static bool WriteScene(PptxXmlWriter writer, Scene3D? scene, ThreeDReadDetails? details = null, string prefix = DrawingColorWriter.DefaultPrefix, IBlipWriteHost? blipHost = null, string? elementPrefix = null, Action? writeAttributes = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(prefix);
@@ -70,7 +72,8 @@ internal static class ThreeDWriter
         }
 
         ThreeDReadDetails read = (details ?? ThreeDReadDetails.Empty).Bind(blipHost);
-        writer.StartElement(prefix, ThreeDReader.SceneName);
+        writer.StartElement(elementPrefix ?? prefix, ThreeDReader.SceneName);
+        writeAttributes?.Invoke();
         if (!(read.IsChildAbsent(ThreeDReader.CameraName) && scene.Camera.Equals(ThreeDReader.ImpliedCamera)))
         {
             WriteCamera(writer, scene.Camera, read, prefix);
@@ -97,9 +100,11 @@ internal static class ThreeDWriter
     /// <param name="details">What the reader kept beside the format (<see cref="ThreeDShapeReadResult.Details"/>), or <see langword="null"/> for a format that was not read.</param>
     /// <param name="prefix">The prefix of the DrawingML namespace, which the root of the part declares.</param>
     /// <param name="blipHost">The part that is written, for the relationships in what the element keeps as raw XML, or <see langword="null"/> when it was read without a part.</param>
+    /// <param name="elementPrefix">The prefix of the element itself when it is not one of DrawingML (<c>dgm:scene3d</c>, <c>dgm:sp3d</c>), or <see langword="null"/>.</param>
+    /// <param name="writeAttributes">Writes more attributes of the element, or <see langword="null"/>.</param>
     /// <returns><see langword="true"/> when an element was written.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> or <paramref name="prefix"/> is <see langword="null"/>.</exception>
-    public static bool WriteShape(PptxXmlWriter writer, Shape3D? shape, ThreeDReadDetails? details = null, string prefix = DrawingColorWriter.DefaultPrefix, IBlipWriteHost? blipHost = null)
+    public static bool WriteShape(PptxXmlWriter writer, Shape3D? shape, ThreeDReadDetails? details = null, string prefix = DrawingColorWriter.DefaultPrefix, IBlipWriteHost? blipHost = null, string? elementPrefix = null, Action? writeAttributes = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(prefix);
@@ -109,7 +114,7 @@ internal static class ThreeDWriter
         }
 
         ThreeDReadDetails read = (details ?? ThreeDReadDetails.Empty).Bind(blipHost);
-        writer.StartElement(prefix, ThreeDReader.ShapeName, s_shapeOrder);
+        writer.StartElement(elementPrefix ?? prefix, ThreeDReader.ShapeName, s_shapeOrder);
         if (shape.Z is { } z)
         {
             writer.WriteCoordinate("z", z, CoordinateType.Coordinate);
@@ -134,6 +139,7 @@ internal static class ThreeDWriter
             }
         }
 
+        writeAttributes?.Invoke();
         if (shape.Top is { } top)
         {
             WriteBevel(writer, ThreeDReader.TopBevelName, top, read, prefix);

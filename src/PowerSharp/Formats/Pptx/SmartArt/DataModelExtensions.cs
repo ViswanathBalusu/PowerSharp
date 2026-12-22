@@ -13,6 +13,9 @@ internal static class DataModelExtensions
     /// <summary>The namespace of the drawing part, which is also the URI of the extension.</summary>
     internal const string Dsp = "http://schemas.microsoft.com/office/drawing/2008/diagram";
 
+    /// <summary>The version that <c>dsp:dataModelExt@minVer</c> names (SR-SMA-122).</summary>
+    internal const string MinimumVersion = "http://schemas.openxmlformats.org/drawingml/2006/diagram";
+
     private const string ElementName = "dataModelExt";
 
     /// <summary>Gets the handler of the extension list; every other extension stays as it is.</summary>
@@ -28,7 +31,7 @@ internal static class DataModelExtensions
                 [18],
                 Read,
                 Write,
-                static owner => ((SmartArtDataModel)owner).DrawingLink is not null),
+                static owner => ((Owner)owner).Link is not null),
         ]));
 
     // The reader is on a:ext.
@@ -54,7 +57,7 @@ internal static class DataModelExtensions
 
     private static void Write(PptxXmlWriter writer, object owner)
     {
-        SmartArtDrawingLink link = ((SmartArtDataModel)owner).DrawingLink!;
+        SmartArtDrawingLink link = ((Owner)owner).Link!;
         writer.StartElement("dsp", ElementName);
         if (link.RelationshipId is { } id)
         {
@@ -68,4 +71,8 @@ internal static class DataModelExtensions
 
         writer.EndElement();
     }
+
+    /// <summary>What the write of the list gets for its owner. The link belongs to the save, which decides whether there is a drawing and what the page calls it.</summary>
+    /// <param name="Link">The link, or <see langword="null"/> without a drawing.</param>
+    internal sealed record Owner(SmartArtDrawingLink? Link);
 }

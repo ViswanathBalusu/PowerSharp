@@ -202,6 +202,23 @@ internal sealed class DiagramContentReader
         return properties;
     }
 
+    /// <summary>Reads a transform of its own element (<c>dsp:txXfrm</c>).</summary>
+    /// <returns>Properties that only have the transform, with what the element keeps beside it.</returns>
+    public SmartArtShapeProperties ReadTransform()
+    {
+        var holder = new AutoShape();
+        var transforms = new ShapeTransformTable();
+        using (Recorder.Enter(holder))
+        {
+            transforms.SetRead(holder, TransformReader.ReadTransform(Context, Reader, Recorder));
+        }
+
+        _ = transforms.TryGetEntry(holder, out ShapeTransformTable.Entry? entry);
+        var properties = new SmartArtShapeProperties { Transform = entry?.ReadTransform, ReadDetails = new SmartArtShapeReadDetails(entry, null) };
+        ShapeFormat.CopyPreserved(holder, properties);
+        return properties;
+    }
+
     /// <summary>Reads an <c>a:CT_ShapeStyle</c>.</summary>
     /// <returns>The style.</returns>
     public ShapeStyleReference ReadStyle()

@@ -75,9 +75,14 @@ internal static class NodeFactory
 
     internal static SmartArtPoint CreateTransition(PointType type, string connectionId, DeterministicIds ids, string? language, SmartArtDataModel data)
     {
+        return CreateTransition(type, connectionId, ModelIdAllocator.Allocate(ids, data), language);
+    }
+
+    internal static SmartArtPoint CreateTransition(PointType type, string connectionId, string modelId, string? language)
+    {
         var text = new TextBody();
         text.Paragraphs[0].EndProperties.Language = language;
-        var point = new SmartArtPoint(ModelIdAllocator.Allocate(ids, data), type)
+        var point = new SmartArtPoint(modelId, type)
         {
             ConnectionId = connectionId,
             PropertySet = new PointPropertySet(),

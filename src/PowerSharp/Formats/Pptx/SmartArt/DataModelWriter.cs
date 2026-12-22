@@ -47,39 +47,17 @@ internal sealed class DataModelWriter
 
     private readonly SmartArtDataModel _model;
     private readonly PptxXmlWriter _writer;
-    private readonly PreservedXmlEmitter _emitter;
-    private readonly ShapeWriteServices _services;
-    private readonly ShapeFormatWriter _formats;
-    private readonly ListStyleElementWriter _listStyles;
-    private readonly IBlipWriteHost _images;
-    private readonly IHyperlinkWriteHost _hyperlinks;
+    private readonly DiagramContentWriter _content;
+    private readonly SmartArtDrawingLink? _link;
     private readonly bool _isCanonical;
 
-    // The mapping of chapters 09 and 10 writes a shape and the tables of its part, so each formatting is on a shape that only lives for this write.
-    private readonly ShapeTransformTable _transforms = new();
-    private readonly ShapeGeometryTable _geometries = new();
-    private readonly Dictionary<ModelNode, AutoShape> _shapes = new(ReferenceEqualityComparer.Instance);
-
-    private DataModelWriter(SmartArtDataModel model, PptxXmlWriter writer, IBlipWriteHost images, IHyperlinkWriteHost hyperlinks, bool isCanonical)
+    private DataModelWriter(SmartArtDataModel model, PptxXmlWriter writer, IBlipWriteHost images, IHyperlinkWriteHost hyperlinks, SmartArtDrawingLink? link, bool isCanonical)
     {
         _model = model;
-        _isCanonical = isCanonical;
         _writer = writer;
-        _images = images;
-        _hyperlinks = hyperlinks;
-        _formats = new ShapeFormatWriter(images);
-        _listStyles = ListStyleMapper.CreateWriter(hyperlinks, images);
-        _emitter = new PreservedXmlEmitter(writer.Scope, readContext: null, writer.PartName);
-        var seams = new ShapeTreeWriteSeams();
-        var state = new ShapeReadState { Transforms = _transforms, Geometries = _geometries };
-        var session = new PageWriteSession(
-            writer,
-            _emitter,
-            AlternateContentLayout.Empty.PrepareSave(CommonSlideDataMapper.DefaultCanonical, writer.Scope, writer.PartName),
-            ExtensionListHandler.Default,
-            PagePartLayout.Empty,
-            new ShapeTreeWriter(seams, state));
-        _services = new ShapeWriteServices(session, seams, state);
+        _link = link;
+        _isCanonical = isCanonical;
+        _content = new DiagramContentWriter(writer, images, hyperlinks, Prefix, DataModelReader.Dgm);
     }
 
     /// <summary>Writes the part.</summary>
@@ -87,13 +65,14 @@ internal sealed class DataModelWriter
     /// <param name="model">The data model.</param>
     /// <param name="images">Makes the image relationships of the part.</param>
     /// <param name="hyperlinks">Makes the hyperlink relationships of the part.</param>
-    public static void Write(PptxXmlWriter writer, SmartArtDataModel model, IBlipWriteHost images, IHyperlinkWriteHost hyperlinks)
+    /// <param name="link">The link to the drawing part that is written with this part, or <see langword="null"/> without one (SR-SMA-122).</param>
+    public static void Write(PptxXmlWriter writer, SmartArtDataModel model, IBlipWriteHost images, IHyperlinkWriteHost hyperlinks, SmartArtDrawingLink? link)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(images);
         ArgumentNullException.ThrowIfNull(hyperlinks);
-        new DataModelWriter(model, writer, images, hyperlinks, isCanonical: false).Write();
+        new DataModelWriter(model, writer, images, hyperlinks, link, isCanonical: false).Write();
     }
 
     /// <summary>
@@ -109,7 +88,7 @@ internal sealed class DataModelWriter
         using (var scope = new OperationScope(limits, new DiagnosticsReporter(DiagnosticsSinks.Null)))
         using (var writer = new PptxXmlWriter(output, scope, "/ppt/diagrams/canonical.xml"))
         {
-            new DataModelWriter(model, writer, CanonicalNodeWriter.ImageHost.Instance, TextBodyWriter.CanonicalHyperlinkHost.Instance, isCanonical: true).Write();
+            new DataModelWriter(model, writer, CanonicalNodeWriter.ImageHost.Instance, TextBodyWriter.CanonicalHyperlinkHost.Instance, model.DrawingLink, isCanonical: true).Write();
             writer.Complete();
         }
 
@@ -120,26 +99,26 @@ internal sealed class DataModelWriter
     {
         var namespaces = new NamespaceOrder(Prefix, DataModelReader.Dgm);
         _ = namespaces.UseKnown(A);
-        if (_model.DrawingLink is not null)
+        if (_link is not null)
         {
             _ = namespaces.Use(DspPrefix, DataModelExtensions.Dsp);
         }
 
         Prepare(namespaces);
-        _emitter.StartRoot(_writer, "dataModel", namespaces);
-        List<PreservedPayload> own = WriteAttributes(_model);
-        var children = new PreservedChildWriter(_services, own);
+        _content.Emitter.StartRoot(_writer, "dataModel", namespaces);
+        List<PreservedPayload> own = _content.WriteAttributes(_model);
+        var children = new PreservedChildWriter(_content.Services, own);
         (IEnumerable<SmartArtPoint> points, IEnumerable<SmartArtConnection> connections) = GetOrder();
-        WriteChild(children, () => WriteList("ptLst", _model.PointList, points, WritePoint));
+        DiagramContentWriter.WriteChild(children, () => WriteList("ptLst", _model.PointList, points, WritePoint));
         if (_model.ConnectionList.IsDeclared || _model.Connections.Count > 0)
         {
-            WriteChild(children, () => WriteList("cxnLst", _model.ConnectionList, connections, WriteConnection));
+            DiagramContentWriter.WriteChild(children, () => WriteList("cxnLst", _model.ConnectionList, connections, WriteConnection));
         }
 
         WriteFormat(children, "bg", _model.Background.Area, _model.Background.IsAreaDeclared);
         WriteFormat(children, "whole", _model.Background.Whole, _model.Background.IsWholeDeclared);
         children.Before(0, counting: true);
-        _ = DataModelExtensions.Handler.Write(_writer, Prefix, DataModelReader.Dgm, "dataModel", _model, own, _model.ExtensionLayout, WritePayload, A);
+        _ = DataModelExtensions.Handler.Write(_writer, Prefix, DataModelReader.Dgm, "dataModel", new DataModelExtensions.Owner(_link), own, _model.ExtensionLayout, _content.WritePayload, A);
         children.Finish();
         _writer.EndElement();
     }
@@ -191,104 +170,49 @@ internal sealed class DataModelWriter
     // Everything that the root must declare is known before it is written.
     private void Prepare(NamespaceOrder namespaces)
     {
-        Plan(_model);
-        Plan(_model.PointList);
-        Plan(_model.ConnectionList);
+        _content.Plan(_model);
+        _content.Plan(_model.PointList);
+        _content.Plan(_model.ConnectionList);
         foreach (SmartArtPoint point in _model.PointList.Items)
         {
-            Plan(point);
+            _content.Plan(point);
             if (point.PropertySet is { } set)
             {
-                Plan(set);
-                Plan(set.Style);
-                Plan(set.LayoutVariables);
+                _content.Plan(set);
+                _content.Plan(set.Style);
+                _content.Plan(set.LayoutVariables);
                 foreach (PointLayoutVariable variable in set.LayoutVariables?.Variables ?? [])
                 {
-                    Plan(variable);
+                    _content.Plan(variable);
                 }
             }
 
             if (point.ShapeProperties is { } properties)
             {
-                PrepareShape(namespaces, point, properties);
+                _content.PrepareShape(namespaces, point, properties);
             }
 
             if (point.TextBody is { } text)
             {
-                TextBodyWriter.Plan(_emitter, text);
-                TextBodyWriter.RegisterNamespaces(namespaces, text);
+                _content.PrepareText(namespaces, text);
             }
         }
 
         foreach (SmartArtConnection connection in _model.ConnectionList.Items)
         {
-            Plan(connection);
+            _content.Plan(connection);
         }
 
-        PrepareFormat(namespaces, _model.Background.Area, _model.Background.Area);
-        PrepareFormat(namespaces, _model.Background.Whole, _model.Background.Whole);
-    }
-
-    private void Plan(ModelNode? node)
-    {
-        if (node is { HasPreserved: true })
-        {
-            _ = _emitter.Plan(node);
-        }
-    }
-
-    private AutoShape PrepareFormat(NamespaceOrder namespaces, ModelNode key, ShapeFormat format)
-    {
-        var shape = new AutoShape();
-        shape.Format.CopyStateFrom(format);
-        Plan(shape.Format);
-        ShapeFormatWriter.RegisterNamespaces(namespaces, shape);
-        _shapes.Add(key, shape);
-        return shape;
-    }
-
-    private void PrepareShape(NamespaceOrder namespaces, SmartArtPoint point, SmartArtShapeProperties properties)
-    {
-        AutoShape shape = PrepareFormat(namespaces, point, properties.Format);
-        ShapeFormat.CopyPreserved(properties, shape);
-        Plan(shape);
-        if (properties.ReadDetails is { Transform: { ReadTransform: { } readTransform } transform })
-        {
-            _transforms.SetRead(shape, new TransformRead(readTransform, transform.Preserved));
-        }
-
-        if (properties.ReadDetails?.Geometry is { } geometry)
-        {
-            if (geometry.CustomRead is { } custom)
-            {
-                _geometries.SetRead(shape, custom);
-            }
-            else if (geometry.ReadGeometry is PresetGeometry preset)
-            {
-                _geometries.SetRead(shape, new PresetGeometryRead(preset, geometry.Preserved, geometry.AdjustmentListPreserved));
-            }
-
-            if (!geometry.PropertiesPreserved.IsDefault)
-            {
-                _geometries.SetPropertiesRead(shape, geometry.PropertiesPreserved);
-            }
-        }
-
-        // The tables set what was read; the model has the last word.
-        shape.DeclaredTransform = properties.Transform;
-        shape.DeclaredGeometry = properties.Geometry;
-        if (properties.BlackWhiteModeToken is { } token)
-        {
-            shape.SetBlackWhiteModeFromToken(token);
-        }
+        _content.PrepareFormat(namespaces, _model.Background.Area, _model.Background.Area);
+        _content.PrepareFormat(namespaces, _model.Background.Whole, _model.Background.Whole);
     }
 
     private void WriteList<T>(string name, DataModelList<T> list, IEnumerable<T> items, Action<T> write)
         where T : ModelNode
     {
         _writer.StartElement(Prefix, name);
-        List<PreservedPayload> own = WriteAttributes(list);
-        var children = new PreservedChildWriter(_services, own);
+        List<PreservedPayload> own = _content.WriteAttributes(list);
+        var children = new PreservedChildWriter(_content.Services, own);
         foreach (T item in items)
         {
             children.Before(0, counting: true);
@@ -306,27 +230,25 @@ internal sealed class DataModelWriter
         _writer.WriteAttribute("modelId", point.ModelId);
         WriteString("type", point.TypeToken);
         WriteString("cxnId", point.ConnectionId);
-        List<PreservedPayload> own = WriteAttributes(point);
-        var children = new PreservedChildWriter(_services, own);
+        List<PreservedPayload> own = _content.WriteAttributes(point);
+        var children = new PreservedChildWriter(_content.Services, own);
         if (point.PropertySet is { } set)
         {
-            WriteChild(children, () => WritePropertySet(set));
+            DiagramContentWriter.WriteChild(children, () => WritePropertySet(set));
         }
 
         if (point.ShapeProperties is not null)
         {
-            WriteChild(children, () => WriteShapeProperties("spPr", _shapes[point]));
+            DiagramContentWriter.WriteChild(children, () => _content.WriteShapeProperties("spPr", point));
         }
 
         if (point.TextBody is { } text)
         {
-            WriteChild(
-                children,
-                () => TextBodyWriter.Write(_writer, _writer.Scope, _writer.PartName, Prefix, text, _hyperlinks, _emitter, _isCanonical ? null : point.TextDetails, _listStyles, elementName: "t", imageHost: _images));
+            DiagramContentWriter.WriteChild(children, () => _content.WriteText("t", text, _isCanonical ? null : point.TextDetails));
         }
 
         children.Before(0, counting: true);
-        WriteExtensions("pt", point, own);
+        _content.WriteExtensions("pt", point, own);
         children.Finish();
         _writer.EndElement();
     }
@@ -343,10 +265,10 @@ internal sealed class DataModelWriter
         WriteString("parTransId", connection.ParentTransitionId);
         WriteString("sibTransId", connection.SiblingTransitionId);
         WriteString("presId", connection.PresentationId);
-        List<PreservedPayload> own = WriteAttributes(connection);
-        var children = new PreservedChildWriter(_services, own);
+        List<PreservedPayload> own = _content.WriteAttributes(connection);
+        var children = new PreservedChildWriter(_content.Services, own);
         children.Before(0, counting: true);
-        WriteExtensions("cxn", connection, own);
+        _content.WriteExtensions("cxn", connection, own);
         children.Finish();
         _writer.EndElement();
     }
@@ -386,16 +308,16 @@ internal sealed class DataModelWriter
             WritePercentage("custRadScaleInc", placement.RadialIncrement);
         }
 
-        List<PreservedPayload> own = WriteAttributes(set);
-        var children = new PreservedChildWriter(_services, own);
+        List<PreservedPayload> own = _content.WriteAttributes(set);
+        var children = new PreservedChildWriter(_content.Services, own);
         if (set.LayoutVariables is { } variables)
         {
-            WriteChild(children, () => WriteVariables(variables));
+            DiagramContentWriter.WriteChild(children, () => WriteVariables(variables));
         }
 
         if (set.Style is { } style)
         {
-            WriteChild(children, () => ShapeStyleMapper.WriteStyle(_services, Prefix, style));
+            DiagramContentWriter.WriteChild(children, () => _content.WriteStyle(style));
         }
 
         children.Finish();
@@ -405,15 +327,15 @@ internal sealed class DataModelWriter
     private void WriteVariables(PointLayoutVariables variables)
     {
         _writer.StartElement(Prefix, "presLayoutVars");
-        List<PreservedPayload> own = WriteAttributes(variables);
-        var children = new PreservedChildWriter(_services, own);
+        List<PreservedPayload> own = _content.WriteAttributes(variables);
+        var children = new PreservedChildWriter(_content.Services, own);
         foreach (PointLayoutVariable variable in variables.Variables)
         {
-            WriteChild(children, () =>
+            DiagramContentWriter.WriteChild(children, () =>
             {
                 _writer.StartElement(Prefix, variable.Name, s_valueOrder);
                 WriteString("val", variable.Value);
-                new PreservedChildWriter(_services, WriteAttributes(variable)).Finish();
+                new PreservedChildWriter(_content.Services, _content.WriteAttributes(variable)).Finish();
                 _writer.EndElement();
             });
         }
@@ -426,54 +348,8 @@ internal sealed class DataModelWriter
     {
         if (isDeclared || format is not { Fill: null, Line: null, Effects: null, HasPreserved: false })
         {
-            WriteChild(children, () => WriteShapeProperties(name, _shapes[format]));
+            DiagramContentWriter.WriteChild(children, () => _content.WriteShapeProperties(name, format));
         }
-    }
-
-    // Also dgm:bg and dgm:whole, whose children are some of those of a:CT_ShapeProperties.
-    private void WriteShapeProperties(string name, AutoShape shape)
-    {
-        _writer.StartElement(Prefix, name, s_formatOrder);
-        WriteString("bwMode", shape.BlackWhiteModeToken);
-        GeometryMapping.WriteAttributes(_services, shape);
-        ShapeFormatWriter.WriteAttributes(_services, shape);
-        if (shape.DeclaredTransform is { } transform)
-        {
-            TransformWriter.Write(_services, A, "xfrm", shape, transform);
-        }
-
-        _ = GeometryMapping.WriteContent(_services, shape, _formats.WriteContent, addDefault: false);
-        _writer.EndElement();
-    }
-
-    private void WriteExtensions(string parent, ModelNode owner, List<PreservedPayload> own)
-    {
-        _ = ExtensionListHandler.Default.Write(_writer, Prefix, DataModelReader.Dgm, parent, owner, own, layout: null, WritePayload, A);
-    }
-
-    private static void WriteChild(PreservedChildWriter children, Action write)
-    {
-        children.Before(0, counting: true);
-        write();
-        children.After(counting: true);
-    }
-
-    // The unknown attributes of an element; the result is everything that its node keeps.
-    private List<PreservedPayload> WriteAttributes(ModelNode node)
-    {
-        if (!node.HasPreserved)
-        {
-            return [];
-        }
-
-        List<PreservedPayload> own = [.. node.Preserved];
-        _services.WriteAttributes(own);
-        return own;
-    }
-
-    private void WritePayload(PptxXmlWriter writer, PreservedPayload payload)
-    {
-        _services.WritePayload(payload);
     }
 
     private void WriteString(string name, string? value)

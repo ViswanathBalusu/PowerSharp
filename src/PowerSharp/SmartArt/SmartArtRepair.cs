@@ -4,16 +4,262 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using PowerSharp.Formatting;
 
 namespace PowerSharp.SmartArt;
 
 /// <summary>
-/// Repairs the node tree of a damaged data model: the document point (FR-SMA-400), <c>parOf</c> cycles (FR-SMA-401), and nodes without
-/// a parent or with several (FR-SMA-402). Only the model changes.
+/// Repairs a damaged data model (spec 18 section 8.2), only the model: duplicate model IDs (FR-SMA-403, <see cref="RepairIds"/>), then the node tree,
+/// that is, the document point (FR-SMA-400), <c>parOf</c> cycles (FR-SMA-401) and nodes without a parent or with several (FR-SMA-402,
+/// <see cref="RepairTree"/>), then what refers to nothing (FR-SMA-404, <see cref="RepairReferences"/>). Each step takes time in proportion to the model.
 /// </summary>
 internal static class SmartArtRepair
 {
-    /// <summary>Repairs a model that was just read.</summary>
+    /// <summary>
+    /// Gives every later holder of a model ID a new one; points and connections share the IDs, and the points come first. References keep naming the
+    /// first holder, except that the transition points of a connection that lost its ID to a point follow it.
+    /// </summary>
+    /// <param name="data">A model that was just read.</param>
+    /// <param name="ids">What gives the new IDs.</param>
+    /// <returns>The new model IDs; empty when nothing was wrong.</returns>
+    public static IReadOnlyList<string> RepairIds(SmartArtDataModel data, DeterministicIds ids)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(ids);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        SmartArtPoint[] points = [.. data.Points.Where(point => !seen.Add(point.ModelId))];
+        var connections = new List<(SmartArtConnection Connection, SmartArtPoint[] Followers)>();
+        var connectionIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (SmartArtConnection connection in data.Connections)
+        {
+            bool first = connectionIds.Add(connection.ModelId);
+            if (seen.Add(connection.ModelId))
+            {
+                continue;
+            }
+
+            SmartArtPoint[] followers = !first
+                ? []
+                : [.. new[] { connection.ParentTransition, connection.SiblingTransition }
+                    .OfType<SmartArtPoint>()
+                    .Where(point => string.Equals(point.ConnectionId, connection.ModelId, StringComparison.OrdinalIgnoreCase))];
+            connections.Add((connection, followers));
+        }
+
+        if (points.Length == 0 && connections.Count == 0)
+        {
+            return [];
+        }
+
+        string kind = ModelIdAllocator.Kind(data);
+        var affected = new List<string>();
+        foreach (SmartArtPoint point in points)
+        {
+            point.ModelId = ModelIdAllocator.Allocate(ids, kind, seen);
+            affected.Add(point.ModelId);
+        }
+
+        foreach ((SmartArtConnection connection, SmartArtPoint[] followers) in connections)
+        {
+            connection.ModelId = ModelIdAllocator.Allocate(ids, kind, seen);
+            affected.Add(connection.ModelId);
+            foreach (SmartArtPoint follower in followers)
+            {
+                follower.ConnectionId = connection.ModelId;
+            }
+        }
+
+        return affected;
+    }
+
+    /// <summary>
+    /// Gives every <c>parOf</c> connection its two transition points, removes the transition points that no connection has and the connections that lead to
+    /// no point, and closes the gaps in the order of siblings. It expects unique IDs and a sound node tree.
+    /// </summary>
+    /// <param name="data">The model.</param>
+    /// <param name="ids">What gives new transition points their IDs.</param>
+    /// <returns>The model IDs of what was removed, created or renumbered, without repetitions; empty when nothing was wrong.</returns>
+    public static IReadOnlyList<string> RepairReferences(SmartArtDataModel data, DeterministicIds ids)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        ArgumentNullException.ThrowIfNull(ids);
+        var affected = new List<string>();
+        var used = new HashSet<string>(data.Points.Select(static point => point.ModelId), StringComparer.OrdinalIgnoreCase);
+        used.UnionWith(data.Connections.Select(static connection => connection.ModelId));
+
+        // Everything is found before anything changes, because a change throws the index of the model away.
+        var resolved = new List<(SmartArtConnection Connection, SmartArtPoint? Source, SmartArtPoint? Destination)>(data.Connections.Count);
+        resolved.AddRange(data.Connections.Select(static connection => (connection, connection.Source, connection.Destination)));
+
+        var claimed = new HashSet<SmartArtPoint>(ReferenceEqualityComparer.Instance);
+        var wanted = new List<(SmartArtConnection Connection, PointType Type, SmartArtPoint? Named, bool Create)>();
+        foreach ((SmartArtConnection connection, SmartArtPoint? source, SmartArtPoint? destination) in resolved)
+        {
+            if (connection.Type != ConnectionType.ParentOf || source is null || destination is null)
+            {
+                continue;
+            }
+
+            Claim(connection, PointType.ParentTransition, connection.ParentTransitionId, source.IsNode && destination.IsNode);
+            Claim(connection, PointType.SiblingTransition, connection.SiblingTransitionId, source.IsNode && destination.IsNode);
+        }
+
+        // Only now, so that no connection takes a transition point that is another one\u0027s by both of its references.
+        var spare = new Dictionary<(PointType, string), Queue<SmartArtPoint>>();
+        foreach (SmartArtPoint point in data.Points)
+        {
+            if (point.IsTransition && point.ConnectionId is { } owner && !claimed.Contains(point))
+            {
+                (PointType, string) key = (point.Type, owner.ToUpperInvariant());
+                if (!spare.TryGetValue(key, out Queue<SmartArtPoint>? queue))
+                {
+                    spare.Add(key, queue = new Queue<SmartArtPoint>());
+                }
+
+                queue.Enqueue(point);
+            }
+        }
+
+        var assigned = new List<(SmartArtConnection Connection, PointType Type, SmartArtPoint Point)>();
+        var missing = new List<(SmartArtConnection Connection, PointType Type)>();
+        foreach ((SmartArtConnection connection, PointType type, SmartArtPoint? named, bool create) in wanted)
+        {
+            if (named is not null && claimed.Add(named))
+            {
+                assigned.Add((connection, type, named));
+                continue;
+            }
+
+            SmartArtPoint? found = null;
+            if (spare.TryGetValue((type, connection.ModelId.ToUpperInvariant()), out Queue<SmartArtPoint>? queue))
+            {
+                while (found is null && queue.TryDequeue(out SmartArtPoint? next))
+                {
+                    found = claimed.Add(next) ? next : null;
+                }
+            }
+
+            if (found is not null)
+            {
+                assigned.Add((connection, type, found));
+            }
+            else if (create)
+            {
+                missing.Add((connection, type));
+            }
+        }
+
+        var orphans = new HashSet<SmartArtPoint>(ReferenceEqualityComparer.Instance);
+        orphans.UnionWith(data.Points.Where(point => point.IsTransition && !claimed.Contains(point)));
+        var dangling = new HashSet<SmartArtConnection>(ReferenceEqualityComparer.Instance);
+        foreach ((SmartArtConnection connection, SmartArtPoint? source, SmartArtPoint? destination) in resolved)
+        {
+            if (source is null || destination is null || orphans.Contains(source) || orphans.Contains(destination))
+            {
+                _ = dangling.Add(connection);
+                affected.Add(connection.ModelId);
+            }
+        }
+
+        affected.AddRange(orphans.Select(static point => point.ModelId).Order(StringComparer.Ordinal));
+
+        var created = new List<SmartArtPoint>();
+        if (missing.Count > 0)
+        {
+            string kind = ModelIdAllocator.Kind(data);
+            foreach ((SmartArtConnection connection, PointType type) in missing)
+            {
+                // The ID that the connection names is kept when it is free; 0 is the default, which names nothing.
+                string? id = type == PointType.ParentTransition ? connection.ParentTransitionId : connection.SiblingTransitionId;
+                if (id is null or "" or "0" || !used.Add(id))
+                {
+                    id = ModelIdAllocator.Allocate(ids, kind, used);
+                }
+
+                SmartArtPoint point = NodeFactory.CreateTransition(type, connection.ModelId, id, null);
+                created.Add(point);
+                assigned.Add((connection, type, point));
+                affected.Add(id);
+            }
+        }
+
+        foreach ((SmartArtConnection connection, PointType type, SmartArtPoint point) in assigned)
+        {
+            if (!string.Equals(point.ConnectionId, connection.ModelId, StringComparison.OrdinalIgnoreCase))
+            {
+                point.ConnectionId = connection.ModelId;
+                affected.Add(point.ModelId);
+            }
+
+            string? before = type == PointType.ParentTransition ? connection.ParentTransitionId : connection.SiblingTransitionId;
+            if (!string.Equals(before, point.ModelId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (type == PointType.ParentTransition)
+                {
+                    connection.ParentTransitionId = point.ModelId;
+                }
+                else
+                {
+                    connection.SiblingTransitionId = point.ModelId;
+                }
+
+                affected.Add(connection.ModelId);
+            }
+        }
+
+        var children = new Dictionary<SmartArtPoint, List<SmartArtConnection>>(ReferenceEqualityComparer.Instance);
+        foreach ((SmartArtConnection connection, SmartArtPoint? source, _) in resolved)
+        {
+            if (connection.Type == ConnectionType.ParentOf && !dangling.Contains(connection))
+            {
+                if (!children.TryGetValue(source!, out List<SmartArtConnection>? list))
+                {
+                    children.Add(source!, list = []);
+                }
+
+                list.Add(connection);
+            }
+        }
+
+        foreach (List<SmartArtConnection> siblings in children.Values)
+        {
+            uint order = 0;
+            foreach (SmartArtConnection connection in siblings.OrderBy(static connection => connection.SourceOrder))
+            {
+                if (connection.SourceOrder != order)
+                {
+                    connection.SourceOrder = order;
+                    affected.Add(connection.ModelId);
+                }
+
+                order++;
+            }
+        }
+
+        Detach(data.ConnectionList.Items, dangling);
+        Detach(data.PointList.Items, orphans);
+
+        foreach (SmartArtPoint point in created)
+        {
+            data.PointList.Items.AttachLast(point);
+        }
+
+        return [.. affected.Distinct(StringComparer.OrdinalIgnoreCase)];
+
+        // A transition point that names the connection that names it is taken at once.
+        void Claim(SmartArtConnection connection, PointType type, string? id, bool create)
+        {
+            SmartArtPoint? named = id is not null && data.FindPoint(id) is { } point && point.Type == type ? point : null;
+            if (named is null
+                || !string.Equals(named.ConnectionId, connection.ModelId, StringComparison.OrdinalIgnoreCase)
+                || !claimed.Add(named))
+            {
+                wanted.Add((connection, type, named, create));
+            }
+        }
+    }
+
+    /// <summary>Repairs the node tree of a model that was just read.</summary>
     /// <param name="data">The model.</param>
     /// <param name="ids">What gives new connections and transition points their IDs.</param>
     /// <returns>The model IDs of the points that were repaired, without repetitions; empty when nothing was wrong.</returns>
@@ -51,7 +297,7 @@ internal static class SmartArtRepair
             }
         }
 
-        // A point that repeats the ID of an earlier one cannot be referred to; it is left to the repair of duplicate IDs.
+        // A point that repeats the ID of an earlier one cannot be referred to; RepairIds, which runs first, leaves none.
         SmartArtPoint[] nodes = [.. data.Points.Where(point => point.IsNode && !ReferenceEquals(point, document) && ReferenceEquals(data.FindPoint(point.ModelId), point))];
         var parents = new Dictionary<SmartArtPoint, SmartArtConnection>(ReferenceEqualityComparer.Instance);
         foreach (SmartArtPoint node in nodes)
@@ -186,21 +432,8 @@ internal static class SmartArtRepair
             }
         }
 
-        for (int i = data.Connections.Count - 1; i >= 0; i--)
-        {
-            if (removed.Contains(data.Connections[i]))
-            {
-                _ = data.ConnectionList.Items.DetachAt(i);
-            }
-        }
-
-        for (int i = data.Points.Count - 1; i >= 0; i--)
-        {
-            if (unused.Contains(data.Points[i]))
-            {
-                _ = data.PointList.Items.DetachAt(i);
-            }
-        }
+        Detach(data.ConnectionList.Items, removed);
+        Detach(data.PointList.Items, unused);
 
         foreach (SmartArtPoint point in created)
         {
@@ -213,6 +446,19 @@ internal static class SmartArtRepair
         }
 
         return [.. affected.Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    // From the end, so that the items before keep their places.
+    private static void Detach<T>(DataModelList<T>.ItemCollection items, HashSet<T> removed)
+        where T : ModelNode
+    {
+        for (int i = items.Count - 1; i >= 0 && removed.Count > 0; i--)
+        {
+            if (removed.Contains(items[i]))
+            {
+                _ = items.DetachAt(i);
+            }
+        }
     }
 
     // The first document point stays; later ones become nodes. A model without one gets one with a free integer ID.

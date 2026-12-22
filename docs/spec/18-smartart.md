@@ -361,7 +361,10 @@ public sealed class ColorStyleLabel
     public ColorList TextFill { get; }    // txFillClrLst
     public ColorList TextEffect { get; }  // txEffectClrLst
 }
-public sealed record ColorList(ColorApplicationMethod Method, HueDirection HueDirection, IReadOnlyList<ColorSpec> Colors);
+public sealed record ColorList(ColorApplicationMethod Method, HueDirection HueDirection, IReadOnlyList<ColorSpec> Colors)
+{
+    public bool IsDeclared { get; init; }   // false for a list that the label does not have; true by default
+}
 public enum ColorApplicationMethod { Span, Cycle, Repeat, Unknown }
 public enum HueDirection { Clockwise, CounterClockwise, Unknown }
 
@@ -377,10 +380,10 @@ public sealed class QuickStyleDefinition
     public QuickStyleLabel? GetLabel(string name);
 }
 public sealed record QuickStyleLabel(string Name, Scene3D? Scene, Shape3D? Shape3D,
-    Text3D? TextProperties, ShapeStyleReference? Style);   // dgm:scene3d, dgm:sp3d, dgm:txPr, dgm:style
+    Text3DSpec? TextProperties, ShapeStyleReference? Style);   // dgm:scene3d, dgm:sp3d, dgm:txPr, dgm:style
 ```
 
-`ColorSpec`, `Scene3D`, `Shape3D`, `Text3D` and `ShapeStyleReference` are the [08] and [10] types for `EG_ColorChoice`, `a:scene3d`, `a:sp3d`, `a:sp3d`/`a:flatTx` and `a:style`. Every enumeration has an `Unknown` member that keeps the raw token for round-trip (01 §6.2).
+`ColorSpec`, `Scene3D`, `Shape3D`, `Text3DSpec` and `ShapeStyleReference` are the [08] and [10] types for `EG_ColorChoice`, `a:scene3d`, `a:sp3d`, `a:sp3d`/`a:flatTx` and `a:style`. Every enumeration has an `Unknown` member that keeps the raw token for round-trip (01 §6.2).
 
 ### 3.6 Node keys
 
@@ -415,7 +418,7 @@ public sealed class SmartArtDrawingShape
 }
 ```
 
-The drawing is a cache. Editing goes through the data model; `SmartArtDrawingShape` members are read-only. Setting a drawing shape's preset type in the typed API is done with `SmartArtShapeFormat.SetGeometry` on the presentation point it shows.
+The drawing is a cache. Editing goes through the data model; `SmartArtDrawingShape` has no setters; its text and style are nodes that can be changed, which section 6.9 writes while the drawing is fresh. Setting a drawing shape's preset type in the typed API is done with `SmartArtShapeFormat.SetGeometry` on the presentation point it shows.
 
 ### 3.8 Built-in identity tables
 
@@ -945,7 +948,7 @@ Navigation model. For a point P, its ordered child sequence is, for each child n
 
 Point filters: `all` (no filter), `doc`, `node` (node or assistant), `norm` (node, not assistant), `nonNorm` (anything that is not a normal node), `asst`, `nonAsst` (anything that is not an assistant), `parTrans`, `sibTrans`, `pres`.
 
-Selection. An iteration with k steps (k = the longest attribute list; a shorter list repeats its last entry, and an absent attribute uses its default) starts from the set {context point}. Step i maps each point of the current set to the axis result, filters it with `ptType[i]`, drops the last `sibTrans` of each sibling sequence when `hideLastTrans[i]` is true, and then picks positions from that ordered list X of length n: the start index is `st − 1` for `st` ≥ 1 and `n + st` for `st` ≤ −1 (`st` = 0 is treated as 1); the walk moves by `step` (negative steps walk backwards) and stops after `cnt` picks (0 = no limit) or at the list end. The step's result is the union of the picks in document order without duplicates.
+Selection. An iteration with k steps (k = the longest attribute list; a shorter list repeats its last entry, and an absent attribute uses its default) starts from the set {context point}. Step i maps each point of the current set to the axis result, filters it with `ptType[i]`, drops the last `sibTrans` of each sibling sequence when `hideLastTrans[i]` is true, and then picks positions from that ordered list X of length n: the start index is `st − 1` for `st` ≥ 1 and `n + st` for `st` ≤ −1 (`st` = 0 is treated as 1); the walk moves by `step` (negative steps walk backwards) and stops after `cnt` picks (0 = no limit) or at the list end. The step's result is the union of the picks in document order without duplicates; the result of the last step is in reverse document order when its `step` is negative, because a backwards walk instantiates in the order of the walk. A `step` of 0 is treated as 1. The axes `self` and `none` walk no sibling sequence, so `hideLastTrans` removes nothing from them. All selections of one build together walk at most 10,000,000 points; beyond that the build stops with PS1808.
 
 Instantiation (pseudocode; R is the current presentation point):
 
@@ -959,12 +962,15 @@ Process(elements, P, R):
     for e in elements (document order):
         alg, shape, constrLst, ruleLst, varLst  -> attach to R
         presOf                                  -> for s in Select(P, e.iteration): add presOf(s -> R)
+                                                   (a presOf whose axis is none adds nothing, except at the root layout node)
         layoutNode                              -> Build(e, P, R)
-        forEach                                 -> body = e.ref ? named(e.ref).children : e.children
-                                                   for s in Select(P, e.iteration): Process(body, s, R)
+        forEach                                 -> t = e.ref ? named(e.ref) : e          (an unresolved ref: t = e)
+                                                   for s in Select(P, t.iteration): Process(t.children, s, R)
         choose                                  -> first if with Evaluate(if, P, R) true, else the else branch:
                                                    Process(branch.children, P, R)
 ```
+
+A `forEach@ref` stands for the named `forEach` with its iteration attributes and children; attributes on the referring element are not used. A cycle is a `forEach` expanded for a point for which it is already being expanded; it is skipped and reported once with PS1811. A build also stops with PS1808 when it has processed 1,000,000 layout elements, loop passes and `presOf` links, or attached 1,000,000 constraints and rules.
 
 `presStyleIdx` and `presStyleCnt` are assigned after the build: presentation points sharing a style label are numbered in presentation-tree pre-order within the diagram, and the count is the number of points with that label.
 
@@ -1074,9 +1080,9 @@ switch (DrawingState, policy):
 report PS1806 once with the count of omitted drawings
 ```
 
-PowerPoint lays out a diagram from its data and layout parts when the drawing is missing (to be confirmed per layout family by TR-SMA-017); consumers without a layout engine then show nothing for that frame, which is why `Regenerate` is the default and the rendering package registers the service by default.
+PowerPoint lays out a diagram from its data and layout parts when it opens a file, whether or not the file has a drawing (observed with two layouts, see the [engine notes](../smartart/engine-notes.md); to be confirmed per layout family by TR-SMA-017); consumers without a layout engine then show nothing for that frame, which is why `Regenerate` is the default and the rendering package registers the service by default.
 
-Until the save writes edited diagrams (T18.07.04), a diagram whose data model differs from what was loaded is saved as it was loaded, and PS1816 is reported once per frame. The comparison is one of content, so an edit that was taken back is not reported.
+Save compares the content of each loaded diagram with its parts and writes only the parts that differ; the comparison is one of content, so an edit that was taken back changes nothing. Every other part is copied byte for byte: a diagram without edits keeps all of its parts, also a drawing that is damaged or over a limit, and is not counted in PS1806. The data part of an edited or repaired diagram is written from the model. A repair (section 8.2) does not make the drawing stale. When an edit made the drawing stale, or the drawing of an edited diagram cannot be read, the drawing counts as stale or absent in the rules above. Edited shapes of a fresh drawing are written into the drawing part; when that drawing is omitted, PS1816 reports them, once per frame. Such edits reach only programs that draw the cache, because PowerPoint lays the diagram out from the data part ([engine notes](../smartart/engine-notes.md)).
 
 ### 6.10 Organization-chart branch styles
 
@@ -1149,12 +1155,12 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 
 | Code | Severity | When |
 |---|---|---|
-| PS1801 | Warning | A diagram part is missing, unreadable or of the wrong type; the frame is kept as an `UnknownGraphicFrame` with its parts preserved |
+| PS1801 | Warning | A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an `UnknownGraphicFrame`; an unreadable drawing or definition is missing from the diagram. The parts are preserved |
 | PS1802 | Warning | Data model structure repaired: no or several document points, a `parOf` cycle, an orphan node, a missing `ptLst` |
 | PS1803 | Warning | Duplicate model ID renumbered |
 | PS1804 | Warning | Dangling connection or transition reference removed, or a missing transition point created |
 | PS1805 | Warning | The layout definition could not be evaluated; the cached drawing (or nothing) is rendered |
-| PS1806 | Warning | Stale or absent drawings omitted on save because no layout service was available (with the count) |
+| PS1806 | Warning | {count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available |
 | PS1807 | Info | No drawing part at load; the engine lays the diagram out when it is rendered |
 | PS1808 | Warning | A SmartArt limit was exceeded (limit name and value) |
 | PS1809 | Warning | A definition part is missing; the library definition named by the document point was substituted |
@@ -1164,7 +1170,7 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 | PS1813 | Info | Node text does not fit after all rules (node key, overflow in points) |
 | PS1814 | Warning | Animation targets of deleted or converted diagram elements were removed |
 | PS1815 | Info | A diagram part shared by several frames was split into per-frame copies |
-| PS1816 | Warning | Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded |
+| PS1816 | Warning | Edits to the SmartArt diagram {frame} could not be written: {reason} |
 
 ### 8.2 Repair
 
@@ -1176,7 +1182,7 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 | FR-SMA-403 | Later duplicates of a model ID MUST get new deterministic IDs, with ambiguous references resolved to the first holder, reporting PS1803. | P0 | M4 | U |
 | FR-SMA-404 | Connections to missing points MUST be removed, missing transition points created, orphan transition points removed and `srcOrd` gaps renumbered, reporting PS1804. | P0 | M4 | U |
 | FR-SMA-405 | A missing layout, colors or quick-style part MUST be replaced by the library definition named in the document point's property set when available (PS1809), and otherwise the frame MUST fall back as in SR-SMA-001. | P1 | M4 | U |
-| FR-SMA-406 | Repairs MUST change only the model; a repaired diagram MUST no longer be eligible for verbatim part copy. | P1 | M4 | R |
+| FR-SMA-406 | Repairs MUST change only the model; a repaired diagram MUST no longer be eligible for verbatim part copy. With `RepairPolicy.Strict` ([07] FR-DOM-304), a data model that needs a repair reported with PS1802, PS1803 or PS1804 MUST make the load throw `CorruptDocumentException` instead. | P1 | M4 | R |
 
 ### 8.3 Limits
 
@@ -1246,7 +1252,7 @@ Corpus (`corpus/smartart/`, licensed per S36.02): team-created PowerPoint files 
 | `SmartArt.ISmartArt`, `SmartArt.SmartArt` | `SmartArtFrame` with `SmartArtDiagram` (`Nodes`, `GetAllNodes`, `Layout`/`SetLayout`, `QuickStyle`/`SetQuickStyle`, `ColorStyle`/`SetColorStyle`, `IsReversed`/`SetReversed`); `ShapeCollection.AddSmartArt` | FR-SMA-001..010, FR-SMA-054..057, FR-SMA-311 | P0 | Graphic-frame members (bounds, name, alt text, hyperlinks) come from [09] |
 | `SmartArt.ISmartArtNode`, `SmartArt.SmartArtNode` | `SmartArtNode` (`Children`, `GetDrawingShapes`, `Text`, `IsAssistant`/`SetAssistant`, `Level`, `Position`/`MoveTo`, `IsHidden`, `BranchStyle`/`SetBranchStyle`, `Format`, `Remove`) | FR-SMA-020..031, FR-SMA-040..049, FR-SMA-060..066, FR-SMA-230..234 | P0 | Bullet fill: secondary presentation points through `Format.GetShape(presName)` |
 | `SmartArt.ISmartArtNodeCollection`, `SmartArt.SmartArtNodeCollection` | `IReadOnlyList<SmartArtNode>` (`SmartArtDiagram.Nodes`, `SmartArtNode.Children`) with `AddNode`, `InsertNode`, `RemoveNode`, `AddChild`, `InsertChild` | FR-SMA-040..043 | P0 | Add-by-position maps to `InsertNode`/`InsertChild` |
-| `SmartArt.ISmartArtShape`, `SmartArt.SmartArtShape` | `SmartArtDrawingShape` (read-only cache); shape type through `SmartArtShapeFormat.SetGeometry`; text through the node's `Text` | FR-SMA-029, FR-SMA-062, SR-SMA-100..107 | P1 | Drawing shapes are derived; edits go to the data model |
+| `SmartArt.ISmartArtShape`, `SmartArt.SmartArtShape` | `SmartArtDrawingShape` (cache; edits belong to the data model); shape type through `SmartArtShapeFormat.SetGeometry`; text through the node's `Text` | FR-SMA-029, FR-SMA-062, SR-SMA-100..107 | P1 | Drawing shapes are derived; edits go to the data model |
 | `SmartArt.ISmartArtShapeCollection`, `SmartArt.SmartArtShapeCollection` | `IReadOnlyList<SmartArtDrawingShape>` from `SmartArtNode.GetDrawingShapes()` and `SmartArtDrawing.Shapes` | FR-SMA-029 | P1 | |
 | `SmartArt.OrganizationChartLayoutType` | `OrgChartBranchStyle` (`Standard`, `BothHanging`, `LeftHanging`, `RightHanging`, `Initial`) | FR-SMA-230..234, FR-SMA-318 | P1 | Spelling corrected (`Standard`) |
 | `SmartArt.SmartArtColorType` | `SmartArtColorStyle` (38 members) and `ColorsDefinition` | FR-SMA-090, FR-SMA-093, FR-SMA-098, FR-SMA-110..118 | P1 | Identifier table in section 3.8 |
@@ -1388,7 +1394,7 @@ Accessibility of the frame is covered by the generic rules: PSL3810 (missing alt
 6. Node addressing in [38]. Proposed: `node:` takes the node key of section 3.6, and `node#<n>` is added as an input alias. Decides: API review with the E38 owner. Resolved (lead, 2026-11-07): adopted in [38](38-ai-agent-interface.md) §4.1 (`node:` key, `node#n` alias, FR-AIX-210).
 7. Promote semantics. Proposed default: outline semantics (following siblings become children), matching the PowerPoint text pane; to be confirmed by TR-SMA-007 against PowerPoint. Decides: E18 with API review.
 8. Composition of the 1.0 layout subset (section 3.8). Proposed default: the 32 layouts listed. Decides: owner. Tracked as D-044.
-9. Exact `dsp:cNvPr` and extension content PowerPoint writes in drawing parts (SR-SMA-107). Proposed default: copy the observed form. Decides: E18.
+9. Exact `dsp:cNvPr` and extension content PowerPoint writes in drawing parts (SR-SMA-107). Settled by T18.06.05: `id="0"` and an empty name everywhere, and no extension list ([engine notes](../smartart/engine-notes.md)).
 10. Whether `ConvertToShapes` lives on the core frame type with an optional service (as specified) or only in `PowerSharp.Rendering`. Proposed default: core with optional service. Decides: API review.
 11. Default tagging mode for PDF/UA-2 output. Proposed default: `Figure` with alt text (the alt-text candidate when the author gave none), `StructuredList` opt-in until veraPDF and screen-reader tests (TR-SMA-022) show it reads better. Decides: owner with the E27 owner. Tracked as D-045.
 12. The state of a SmartArt drawing can be marked stale, but nothing does so until the editing tasks, also not on resize (section 6.9).

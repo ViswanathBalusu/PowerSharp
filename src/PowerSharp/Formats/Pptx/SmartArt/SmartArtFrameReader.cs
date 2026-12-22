@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
 using System.Xml;
@@ -25,12 +26,16 @@ namespace PowerSharp.Formats.Pptx.SmartArt;
 /// diagram that can be read, so it is read with the page; the drawing and the definitions are read when somebody asks for them (NFR-SMA-001). A diagram that cannot be read leaves the frame an <see cref="UnknownGraphicFrame"/> and loses nothing.
 /// </summary>
 /// <remarks>
-/// The writer writes the graphic data as it was read, and the save copies the parts. Until T18.07.04 writes the data part of a changed diagram, a change of the model is lost and reported as PS1816.
+/// The writer writes the graphic data as it was read; <see cref="SmartArtPartTracker"/> copies the parts or writes them. A write without parts reports a changed diagram as PS1816.
 /// </remarks>
 internal sealed class SmartArtFrameReader
 {
     private readonly DiagramPartResolver? _parts;
     private readonly KeptGraphicData<LoadedDiagram> _kept;
+
+    // For the writer: the frames whose parts are in the save, with the relationships of the new ones.
+    private readonly Dictionary<Shape, DiagramRelationshipIds?> _written = new(ReferenceEqualityComparer.Instance);
+    private bool _isCanonical;
 
     /// <summary>Initializes the reader of one page.</summary>
     /// <param name="nonVisual">The reader of the non-visual properties of the page.</param>
@@ -55,9 +60,11 @@ internal sealed class SmartArtFrameReader
 
     /// <summary>Registers the writer.</summary>
     /// <param name="seams">The seams of the shape-tree write.</param>
-    public void RegisterWriter(ShapeTreeWriteSeams seams)
+    /// <param name="isCanonical">Whether the write is a hash of the page, which the content of a diagram is not part of.</param>
+    public void RegisterWriter(ShapeTreeWriteSeams seams, bool isCanonical)
     {
         ArgumentNullException.ThrowIfNull(seams);
+        _isCanonical = isCanonical;
         ShapeChildWriter? previous = seams.GraphicData;
         seams.GraphicData = previous is null ? Write : (services, shape) => previous(services, shape) || Write(services, shape);
     }
@@ -83,13 +90,29 @@ internal sealed class SmartArtFrameReader
     public void CopyPreservation(Shape from, Shape to, SmartArtFrameReader target)
     {
         ArgumentNullException.ThrowIfNull(target);
-        if (target != this && _kept.TryGet(from, out _, out LoadedDiagram? loaded))
-        {
-            // The copy can outlive the package that the hash is read from.
-            _ = loaded.ContentHash.Value;
-        }
-
         _kept.Copy(from, to, target._kept);
+        if (target != this && _kept.TryGet(from, out PreservedPayload? payload, out LoadedDiagram? loaded))
+        {
+            // The copy can outlive the package that the hashes are read from.
+            UInt128 contentHash = loaded.ContentHash.Value;
+            ImmutableArray<UInt128> shapeHashes = loaded.ShapeHashes.Value;
+            if (from is SmartArtFrame { Diagram: { } source } && to is SmartArtFrame { Diagram: { } copy })
+            {
+                // An import drops the links to slides from the model and from the parts alike, which is no edit of the diagram.
+                ResourceLimits limits = ResourceLimits.Server;
+                if (DataModelWriter.GetContentHash(source.Data, limits) == contentHash)
+                {
+                    contentHash = DataModelWriter.GetContentHash(copy.Data, limits);
+                }
+
+                if (GetShapeHashes(source.DrawingIfRead, limits).SequenceEqual(shapeHashes) && copy.DrawingIfRead is { } drawing)
+                {
+                    shapeHashes = GetShapeHashes(drawing, limits);
+                }
+            }
+
+            target._kept.Set(to, payload, loaded with { ContentHash = new Lazy<UInt128>(contentHash), ShapeHashes = new Lazy<ImmutableArray<UInt128>>(shapeHashes) });
+        }
     }
 
     /// <summary>Gets the graphic data that was kept for a frame.</summary>
@@ -108,20 +131,48 @@ internal sealed class SmartArtFrameReader
         return _kept.TryGet(frame, out _, out LoadedDiagram? loaded) ? loaded.Shared : null;
     }
 
+    /// <summary>Gets what the load kept of the diagram of a frame.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <returns>The state, or <see langword="null"/> for a frame that was not read here.</returns>
+    public LoadedDiagram? GetLoaded(Shape frame)
+    {
+        return _kept.TryGet(frame, out _, out LoadedDiagram? loaded) ? loaded : null;
+    }
+
+    /// <summary>Tells the writer that the parts of a frame are in the save.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="ids">The relationships of the page to the parts of a new diagram, or <see langword="null"/> for one that was read.</param>
+    public void SetWritten(Shape frame, DiagramRelationshipIds? ids)
+    {
+        _written[frame] = ids;
+    }
+
     private bool Write(ShapeWriteServices services, Shape shape)
     {
-        if (shape is not SmartArtFrame frame || !_kept.TryGet(shape, out PreservedPayload? graphicData, out LoadedDiagram? loaded))
+        if (shape is not SmartArtFrame frame)
         {
             return false;
         }
 
-        OperationScope scope = services.Writer.Scope;
-        if (DataModelWriter.GetContentHash(frame.Diagram.Data, scope.Limits) != loaded.ContentHash.Value)
+        bool isWritten = _written.TryGetValue(shape, out DiagramRelationshipIds? ids);
+        if (_kept.TryGet(shape, out PreservedPayload? graphicData, out LoadedDiagram? loaded))
         {
-            ReportNotWritten(scope, services.Writer.PartName, frame);
+            OperationScope scope = services.Writer.Scope;
+            if (!_isCanonical && !isWritten && DataModelWriter.GetContentHash(frame.Diagram.Data, scope.Limits) != loaded.ContentHash.Value)
+            {
+                SmartArtPartTracker.ReportNotWritten(scope, services.Writer.PartName, frame, "this write has no diagram parts");
+            }
+
+            services.WritePayload(graphicData);
+            return true;
         }
 
-        services.WritePayload(graphicData);
+        if (ids is null && !_isCanonical)
+        {
+            return false;
+        }
+
+        SmartArtFrameWriter.WriteGraphicData(services, ids);
         return true;
     }
 
@@ -133,7 +184,8 @@ internal sealed class SmartArtFrameReader
 
     private (GraphicFrame Frame, LoadedDiagram Loaded)? TryLoad(PptxReadContext context, PptxPartReader graphicData, DiagnosticLocation location)
     {
-        if (!_parts!.TryResolve(ReadRelationshipIds(graphicData), out DiagramParts? parts, out string? failed))
+        DiagramRelationshipIds ids = ReadRelationshipIds(graphicData);
+        if (!_parts!.TryResolve(ids, out DiagramParts? parts, out string? failed))
         {
             ReportUnreadable(context, location, "r:" + failed + " of dgm:relIds does not lead to a part of its kind");
             return null;
@@ -156,42 +208,53 @@ internal sealed class SmartArtFrameReader
 
         // The hash is that of the file, so a repaired diagram counts as changed (FR-SMA-406).
         Lazy<UInt128> contentHash = CreateContentHash(context, parts.Data, diagram.Data);
-        Repair(context, location, _parts.IdSeed, diagram.Data);
+        Repair(context, location, _parts, diagram.Data);
 
-        OpcPart? drawingPart = _parts.FindDrawing(context, diagram.Data.DrawingLink?.RelationshipId);
+        OpcPart? drawingPart = _parts.FindDrawing(context, diagram.Data.DrawingLink?.RelationshipId, out string? drawingId);
+        Lazy<ImmutableArray<UInt128>> shapeHashes;
         if (drawingPart is null || drawingPart.Relationships.Count > 0)
         {
             // The images and hyperlinks of a drawing become part of the presentation, which only the load can do.
             diagram.Load(drawingPart is null ? null : ReadDrawing(context, drawingPart, frame));
+            shapeHashes = new Lazy<ImmutableArray<UInt128>>(GetShapeHashes(diagram.Drawing, context.Scope.Limits));
         }
         else
         {
             LatePartReads late = _parts.Late;
             diagram.LoadLater(() => late.Run(own => ReadDrawing(own, drawingPart, frame)));
+            shapeHashes = new Lazy<ImmutableArray<UInt128>>(() => late.RunSilently(own => GetShapeHashes(ReadDrawing(own, drawingPart, new SmartArtFrame()), own.Scope.Limits)));
         }
 
-        diagram.Definitions = CreateDefinitions(_parts.Late, parts.Layout);
+        diagram.Definitions = CreateDefinitions(_parts.Late, parts);
         IReadOnlySet<PartName>? shared = _parts.Claim(parts, drawingPart);
         if (shared is not null)
         {
             context.Scope.Diagnostics.Report(DiagnosticDescriptors.DiagramPartSharedBySeveralFrames, location, deduplicationKey: Key(location));
         }
 
-        return (frame, new LoadedDiagram(parts, contentHash, shared));
+        return (frame, new LoadedDiagram(parts, ids, drawingId, contentHash, shapeHashes, shared));
     }
 
     // Spec 18 section 8.2. Each diagram counts from the seed of the presentation on its own, so that its new IDs do not depend on the other diagrams.
-    private static void Repair(PptxReadContext context, DiagnosticLocation location, Guid seed, SmartArtDataModel data)
+    private static void Repair(PptxReadContext context, DiagnosticLocation location, DiagramPartResolver parts, SmartArtDataModel data)
     {
-        var ids = new DeterministicIds(seed);
-        IReadOnlyList<string> points = SmartArtRepair.RepairTree(data, ids);
-        if (points.Count > 0)
+        var ids = new DeterministicIds(parts.IdSeed);
+        Report(DiagnosticDescriptors.DuplicateModelIDRenumbered, SmartArtRepair.RepairIds(data, ids));
+        Report(DiagnosticDescriptors.DataModelStructureRepaired, SmartArtRepair.RepairTree(data, ids));
+        Report(DiagnosticDescriptors.DanglingConnectionOrTransitionReferenceRemoved, SmartArtRepair.RepairReferences(data, ids));
+
+        // One diagnostic per kind of repair and diagram, with the first of the affected IDs.
+        void Report(DiagnosticDescriptor descriptor, IReadOnlyList<string> affected)
         {
-            context.Scope.Diagnostics.Report(
-                DiagnosticDescriptors.DataModelStructureRepaired,
-                location,
-                [new KeyValuePair<string, string>("points", string.Join(' ', points.Take(20)))],
-                Key(location));
+            if (affected.Count > 0)
+            {
+                parts.MarkChanged();
+                context.Scope.Diagnostics.Report(
+                    descriptor,
+                    location,
+                    [new KeyValuePair<string, string>("points", string.Join(' ', affected.Take(20)))],
+                    Key(location) + ":" + descriptor.Code.ToString());
+            }
         }
     }
 
@@ -212,6 +275,11 @@ internal sealed class SmartArtFrameReader
             _ = TryReadPart(own, part, frame, DataModelReader.Dgm, "dataModel", content => _ = DataModelReader.Read(content, frame.Diagram.Data));
             return DataModelWriter.GetContentHash(frame.Diagram.Data, limits);
         }));
+    }
+
+    private static ImmutableArray<UInt128> GetShapeHashes(SmartArtDrawing? drawing, ResourceLimits limits)
+    {
+        return drawing is null ? [] : DrawingPartWriter.GetShapeHashes(drawing, limits);
     }
 
     // The drawing is a cache, so a diagram whose drawing cannot be read is one without a drawing. The save keeps the part.
@@ -241,14 +309,23 @@ internal sealed class SmartArtFrameReader
     }
 
     // The definitions are parsed when somebody asks for them, so that a deck that is only read or copied does not pay for them (NFR-SMA-001).
-    private static SmartArtDefinitions CreateDefinitions(LatePartReads late, OpcPart layout)
+    private static SmartArtDefinitions CreateDefinitions(LatePartReads late, DiagramParts parts)
     {
-        return new SmartArtDefinitions(() => late.Run(context =>
+        return new SmartArtDefinitions(
+            () => ReadDefinition(late, parts.Layout, "layout", LayoutDefinitionReader.Read),
+            () => ReadDefinition(late, parts.QuickStyle, "quick-style", QuickStyleDefinitionReader.Read),
+            () => ReadDefinition(late, parts.Colors, "colors", ColorsDefinitionReader.Read));
+    }
+
+    private static T? ReadDefinition<T>(LatePartReads late, OpcPart part, string kind, Func<PptxReadContext, OpcPart, T?> read)
+        where T : class
+    {
+        return late.Run(context =>
         {
-            LayoutDefinition? definition;
+            T? definition;
             try
             {
-                definition = LayoutDefinitionReader.Read(context, layout);
+                definition = read(context, part);
             }
             catch (XmlException)
             {
@@ -257,11 +334,11 @@ internal sealed class SmartArtFrameReader
 
             if (definition is null)
             {
-                ReportUnreadable(context, new DiagnosticLocation(PartName: layout.Name.Value), layout.Name.Value + " is not a readable layout definition");
+                ReportUnreadable(context, new DiagnosticLocation(PartName: part.Name.Value), part.Name.Value + " is not a readable " + kind + " definition");
             }
 
             return definition;
-        }));
+        });
     }
 
     // The attributes of the first dgm:relIds. The reader gives Strict names as Transitional ones.
@@ -312,19 +389,6 @@ internal sealed class SmartArtFrameReader
             Key(location));
     }
 
-    private static void ReportNotWritten(OperationScope scope, string partName, SmartArtFrame frame)
-    {
-        // A frame of a part that is no page of the deck has no ref.
-        string? reference = ElementRef.TryOf(frame, out ElementRef? found) ? found.ToString() : null;
-        string name = reference ?? string.Create(CultureInfo.InvariantCulture, $"{partName}#{frame.Id}");
-        scope.Diagnostics.Report(
-            DiagnosticDescriptors.DiagramEditNotWritten,
-            new DiagnosticLocation(PartName: partName),
-            [new KeyValuePair<string, string>("frame", name)],
-            "PS1816:" + name,
-            reference);
-    }
-
     // Each frame is reported on its own.
     private static string Key(DiagnosticLocation location)
     {
@@ -334,6 +398,10 @@ internal sealed class SmartArtFrameReader
 
 /// <summary>What the load keeps of a diagram beside its model.</summary>
 /// <param name="Parts">Its parts.</param>
+/// <param name="Ids">The relationships of the page to them.</param>
+/// <param name="DrawingId">The relationship of the page to the drawing, or <see langword="null"/>.</param>
 /// <param name="ContentHash">The hash of the data model as it was read (<see cref="DataModelWriter.GetContentHash"/>), which tells whether it was changed since.</param>
+/// <param name="ShapeHashes">The hashes of the shapes of the drawing as they were read (<see cref="DrawingPartWriter.GetShapeHashes"/>), or none without a readable drawing.</param>
 /// <param name="Shared">The parts that an earlier frame has as well, or <see langword="null"/>.</param>
-internal sealed record LoadedDiagram(DiagramParts Parts, Lazy<UInt128> ContentHash, IReadOnlySet<PartName>? Shared);
+internal sealed record LoadedDiagram(
+    DiagramParts Parts, DiagramRelationshipIds Ids, string? DrawingId, Lazy<UInt128> ContentHash, Lazy<ImmutableArray<UInt128>> ShapeHashes, IReadOnlySet<PartName>? Shared);

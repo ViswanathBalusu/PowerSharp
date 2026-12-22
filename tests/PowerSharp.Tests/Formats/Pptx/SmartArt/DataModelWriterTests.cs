@@ -52,7 +52,7 @@ public sealed class DataModelWriterTests
         SmartArtDiagram diagram = new SmartArtDeck
         {
             Data = "<dgm:ptLst><dgm:pt modelId=\"5\"/><dgm:pt modelId=\"0\" type=\"doc\"/></dgm:ptLst><dgm:cxnLst><dgm:cxn modelId=\"2\" srcId=\"0\" destId=\"5\" srcOrd=\"0\" destOrd=\"0\"/></dgm:cxnLst>",
-        }.LoadDiagram(out Presentation presentation);
+        }.LoadAsRead(out Presentation presentation);
         using (presentation)
         {
             diagram.Data.PointList.Items.AttachLast(new SmartArtPoint("6", PointType.Node));
@@ -73,7 +73,7 @@ public sealed class DataModelWriterTests
         SmartArtDiagram diagram = new SmartArtDeck
         {
             Data = "<dgm:ptLst><dgm:pt modelId=\"0\" type=\"doc\"/><dgm:pt modelId=\"1\"/></dgm:ptLst><dgm:cxnLst><dgm:cxn modelId=\"2\" srcId=\"0\" destId=\"1\" srcOrd=\"0\" destOrd=\"0\"/></dgm:cxnLst>",
-        }.LoadDiagram(out Presentation presentation);
+        }.LoadAsRead(out Presentation presentation);
         using (presentation)
         {
             diagram.Nodes[0].Text.SetText("New");
@@ -130,7 +130,7 @@ public sealed class DataModelWriterTests
         using (var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null)))
         using (var writer = new PptxXmlWriter(output, scope, "/ppt/diagrams/data1.xml"))
         {
-            DataModelWriter.Write(writer, model, CanonicalNodeWriter.ImageHost.Instance, TextBodyWriter.CanonicalHyperlinkHost.Instance);
+            DataModelWriter.Write(writer, model, CanonicalNodeWriter.ImageHost.Instance, TextBodyWriter.CanonicalHyperlinkHost.Instance, model.DrawingLink);
             writer.Complete();
         }
 

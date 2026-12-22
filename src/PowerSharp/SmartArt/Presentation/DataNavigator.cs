@@ -77,11 +77,38 @@ internal sealed class DataNavigator
         return _places.TryGetValue(point, out Place? place) ? place.Children.AsReadOnly() : [];
     }
 
+    /// <summary>Returns the place of a point of the node tree in document order; a point outside it comes last.</summary>
+    /// <param name="point">The point.</param>
+    /// <returns>The index.</returns>
+    internal int OrderOf(SmartArtPoint point)
+    {
+        return _places.TryGetValue(point, out Place? place) ? place.Index : int.MaxValue;
+    }
+
+    /// <summary>Tells whether a point is the sibling transition of the last child of its parent.</summary>
+    /// <param name="point">The point.</param>
+    /// <returns><see langword="true"/> when it ends a child sequence.</returns>
+    internal bool IsLastSiblingTransition(SmartArtPoint point)
+    {
+        return point.Type == PointType.SiblingTransition
+            && _places.TryGetValue(point, out Place? place)
+            && place.Position == place.Parent!.Children.Count - 1;
+    }
+
     /// <summary>Returns the points of an axis, in document order; the ancestors and the preceding points come nearest first.</summary>
     /// <param name="context">The context point.</param>
     /// <param name="axis">The axis.</param>
     /// <returns>The points. Outside the node tree only <c>self</c>, <c>none</c> and <c>root</c> give any.</returns>
     internal IReadOnlyList<SmartArtPoint> Select(SmartArtPoint context, AxisType axis)
+    {
+        return [.. Walk(context, axis)];
+    }
+
+    /// <summary>Returns what <see cref="Select"/> returns, one point at a time, so that a selection can stop early.</summary>
+    /// <param name="context">The context point.</param>
+    /// <param name="axis">The axis.</param>
+    /// <returns>The points.</returns>
+    internal IEnumerable<SmartArtPoint> Walk(SmartArtPoint context, AxisType axis)
     {
         ArgumentNullException.ThrowIfNull(context);
         if (axis is AxisType.Self or AxisType.None)
@@ -103,17 +130,38 @@ internal sealed class DataNavigator
         return axis switch
         {
             AxisType.Child => place.Children.AsReadOnly(),
-            AxisType.Descendant => _order.GetRange(place.Index + 1, place.End - place.Index - 1),
-            AxisType.DescendantOrSelf => _order.GetRange(place.Index, place.End - place.Index),
+            AxisType.Descendant => Range(place.Index + 1, place.End),
+            AxisType.DescendantOrSelf => Range(place.Index, place.End),
             AxisType.Parent => place.Parent is { } parent ? [_order[parent.Index]] : [],
-            AxisType.Ancestor => [.. Ancestors(place)],
-            AxisType.AncestorOrSelf => [context, .. Ancestors(place)],
-            AxisType.FollowingSibling => [.. siblings.Skip(place.Position + 1)],
-            AxisType.PrecedingSibling => [.. siblings.Take(place.Position).Reverse()],
-            AxisType.Following => _order.GetRange(place.End, _order.Count - place.End),
+            AxisType.Ancestor => Ancestors(place),
+            AxisType.AncestorOrSelf => Ancestors(place).Prepend(context),
+            AxisType.FollowingSibling => Span(siblings, place.Position + 1, siblings.Count, 1),
+            AxisType.PrecedingSibling => Span(siblings, place.Position - 1, -1, -1),
+            AxisType.Following => Range(place.End, _order.Count),
             AxisType.Preceding => Preceding(place),
             _ => [],
         };
+    }
+
+    /// <summary>Returns the number of ancestors of a point of the node tree.</summary>
+    /// <param name="point">The point.</param>
+    /// <returns>The depth; 0 for the document point and for a point outside the tree.</returns>
+    internal int DepthOf(SmartArtPoint point)
+    {
+        return _places.TryGetValue(point, out Place? place) ? place.Depth : 0;
+    }
+
+    private IEnumerable<SmartArtPoint> Range(int from, int to)
+    {
+        return Span(_order, from, to, 1);
+    }
+
+    private static IEnumerable<SmartArtPoint> Span(List<SmartArtPoint> points, int from, int to, int step)
+    {
+        for (int i = from; step > 0 ? i < to : i > to; i += step)
+        {
+            yield return points[i];
+        }
     }
 
     private IEnumerable<SmartArtPoint> Ancestors(Place place)
@@ -124,19 +172,16 @@ internal sealed class DataNavigator
         }
     }
 
-    private List<SmartArtPoint> Preceding(Place place)
+    private IEnumerable<SmartArtPoint> Preceding(Place place)
     {
         var ancestors = new HashSet<SmartArtPoint>(Ancestors(place), ReferenceEqualityComparer.Instance);
-        var found = new List<SmartArtPoint>();
         for (int i = place.Index - 1; i >= 0; i--)
         {
             if (!ancestors.Contains(_order[i]))
             {
-                found.Add(_order[i]);
+                yield return _order[i];
             }
         }
-
-        return found;
     }
 
     // Position is the one in the child sequence of the parent; End is the index after the last point below this one.
@@ -149,6 +194,8 @@ internal sealed class DataNavigator
         internal int Position { get; } = position;
 
         internal int End { get; set; } = index + 1;
+
+        internal int Depth { get; } = parent is null ? 0 : parent.Depth + 1;
 
         internal List<SmartArtPoint> Children { get; } = [];
     }

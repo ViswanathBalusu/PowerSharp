@@ -115,6 +115,15 @@ internal sealed class KeptGraphicData<TState>
         }
     }
 
+    /// <summary>Keeps the graphic data of a frame, in the place of what was kept before.</summary>
+    /// <param name="frame">The frame.</param>
+    /// <param name="payload">The element.</param>
+    /// <param name="state">The values as read.</param>
+    public void Set(Shape frame, PreservedPayload payload, TState state)
+    {
+        _kept[frame] = (payload, state);
+    }
+
     /// <summary>Gets what was kept for a frame.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="payload">The element.</param>

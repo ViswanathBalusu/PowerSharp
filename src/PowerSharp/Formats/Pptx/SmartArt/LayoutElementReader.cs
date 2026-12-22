@@ -19,7 +19,7 @@ internal static class LayoutElementReader
     public static LayoutNode ReadNode(DefinitionElementReader parent)
     {
         DefinitionElementReader element = parent.Child("name", "styleLbl", "chOrder", "moveWith");
-        string name = element.Text("name") ?? string.Empty;
+        string name = element.Optional("name") ?? string.Empty;
         string? styleLabel = element.Optional("styleLbl");
         ChildOrder childOrder = element.Token("chOrder", ChildOrder.Bottom);
         string? moveWith = element.Optional("moveWith");
@@ -94,22 +94,33 @@ internal static class LayoutElementReader
         double degrees = element.Number("rot", 0);
         Angle rotation = default;
 
-        // An angle is a 32-bit count of 1/60,000 degree; a rotation beyond it stays as written.
+        // An angle is a 32-bit count of 1/60,000 degree; a rotation beyond it, or between two units, stays as written.
         if (double.Abs(degrees) <= int.MaxValue / 60000)
         {
             rotation = Angle.FromDegrees(degrees);
         }
-        else
+
+        if (!rotation.Degrees.Equals(degrees) && !element.Raw.ContainsKey("rot"))
         {
             element.Raw["rot"] = element.Text("rot")!;
         }
 
         string type = element.Text("type") ?? "none";
+        if (type == "none" && element.Text("type") is not null)
+        {
+            element.Raw["type"] = type;
+        }
+
         int zOrderOffset = element.Integer("zOrderOff", 0);
         bool hideGeometry = element.Boolean("hideGeom", false);
         bool lockTextEntry = element.Boolean("lkTxEntry", false);
         bool picturePlaceholder = element.Boolean("blipPhldr", false);
         string? blip = element.Reader.GetAttribute("blip", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
+        if (blip is { Length: 0 })
+        {
+            element.Raw["r:blip"] = blip;
+        }
+
         var adjustments = new List<ShapeAdjustment>();
         bool hasList = false;
         element.Children(name =>
@@ -120,7 +131,7 @@ internal static class LayoutElementReader
             }
 
             hasList = true;
-            element.Wrapped(child =>
+            element.Wrapped("adjLst", child =>
             {
                 if (child != "adj")
                 {

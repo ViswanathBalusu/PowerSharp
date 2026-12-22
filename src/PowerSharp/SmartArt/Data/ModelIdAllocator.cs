@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 
 namespace PowerSharp.SmartArt;
 
@@ -15,7 +16,7 @@ internal static class ModelIdAllocator
     {
         ArgumentNullException.ThrowIfNull(ids);
         ArgumentNullException.ThrowIfNull(data);
-        string kind = "smartArt:" + data.Tree.Document?.ModelId.ToUpperInvariant();
+        string kind = Kind(data);
         while (true)
         {
             // The same file gives the same seed after a reload, so an ID of an earlier session can come again.
@@ -25,5 +26,33 @@ internal static class ModelIdAllocator
                 return id;
             }
         }
+    }
+
+    /// <summary>Allocates many IDs without a look into the model, whose index a change of the model throws away.</summary>
+    /// <param name="ids">The identifier service.</param>
+    /// <param name="kind">The result of <see cref="Kind"/> for the model before the first change.</param>
+    /// <param name="used">The IDs that are taken, compared without case; the new one is added.</param>
+    /// <returns>A GUID in braces and upper case.</returns>
+    internal static string Allocate(DeterministicIds ids, string kind, HashSet<string> used)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        ArgumentNullException.ThrowIfNull(used);
+        while (true)
+        {
+            string id = ids.NewGuid(kind).ToString("B").ToUpperInvariant();
+            if (used.Add(id))
+            {
+                return id;
+            }
+        }
+    }
+
+    /// <summary>Gets the name of the counter of a diagram.</summary>
+    /// <param name="data">The data model.</param>
+    /// <returns>The name.</returns>
+    internal static string Kind(SmartArtDataModel data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return "smartArt:" + data.Tree.Document?.ModelId.ToUpperInvariant();
     }
 }

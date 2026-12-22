@@ -72,7 +72,7 @@ public sealed class ConnectionReaderTests
 
     private static SmartArtDataModel Load(string content)
     {
-        SmartArtDiagram diagram = new SmartArtDeck { Data = content }.LoadDiagram(out Presentation presentation);
+        SmartArtDiagram diagram = new SmartArtDeck { Data = content }.LoadAsRead(out Presentation presentation);
         presentation.Dispose();
         return diagram.Data;
     }

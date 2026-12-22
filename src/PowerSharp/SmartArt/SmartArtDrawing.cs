@@ -9,13 +9,14 @@ using PowerSharp.RichText;
 namespace PowerSharp.SmartArt;
 
 /// <summary>
-/// The cached drawing of a diagram (<c>dsp:drawing</c>, spec 18 section 3.7, SR-SMA-100): the shapes of the last layout. It is read-only;
+/// The cached drawing of a diagram (<c>dsp:drawing</c>, spec 18 section 3.7, SR-SMA-100): the shapes of the last layout. Shapes cannot be added or removed;
 /// <see cref="SmartArtDiagram.DrawingState"/> says whether it still shows the content of the diagram.
 /// </summary>
 public sealed class SmartArtDrawing : ModelNode
 {
     private readonly ShapeList _shapes;
     private readonly GroupNode _group;
+    private readonly GroupNode _root;
 
     // The positions of the shapes of each model ID, built on first use. The shapes do not change after the drawing is attached.
     private Dictionary<string, List<int>>? _positions;
@@ -24,6 +25,7 @@ public sealed class SmartArtDrawing : ModelNode
     {
         ArgumentNullException.ThrowIfNull(shapes);
         _group = Adopt(new GroupNode());
+        _root = Adopt(new GroupNode());
         _shapes = new ShapeList(this);
         foreach (SmartArtDrawingShape shape in shapes)
         {
@@ -38,6 +40,9 @@ public sealed class SmartArtDrawing : ModelNode
     public PreservedContent? GroupProperties => _group.HasPreserved ? _group.Preserved : null;
 
     internal ModelNode GroupPropertiesNode => _group;
+
+    // What dsp:drawing keeps around dsp:spTree; the drawing itself keeps what the tree has.
+    internal ModelNode RootNode => _root;
 
     internal override string DiagnosticName => "the drawing of a SmartArt diagram";
 
@@ -73,6 +78,7 @@ public sealed class SmartArtDrawing : ModelNode
 
         var copy = new SmartArtDrawing(shapes);
         ShapeFormat.CopyPreserved(_group, copy._group);
+        ShapeFormat.CopyPreserved(_root, copy._root);
         ShapeFormat.CopyPreserved(this, copy);
         return copy;
     }

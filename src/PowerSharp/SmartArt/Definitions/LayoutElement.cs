@@ -47,11 +47,14 @@ public sealed class DefinitionPreservation
     public IReadOnlyList<PreservedPayload> Payloads { get; }
 
     /// <summary>
-    /// Gets the values, as written, of the attributes whose value the model holds as <c>Unknown</c> or a default. The key is
+    /// Gets the values, as written, of the attributes whose value the model holds as <c>Unknown</c> or a default, declared defaults included. The key is
     /// the attribute name, such as <c>op</c>; an attribute of a child element that has no object of its own is <c>element/attribute</c>, such as <c>dir/val</c>.
     /// A writer writes such a value instead of the one of the model.
     /// </summary>
     public IReadOnlyDictionary<string, string> RawValues { get; }
+
+    // The child elements without an object of their own that the file has, such as an empty dgm:catLst.
+    internal IReadOnlyList<string> Wrappers { get; init; } = [];
 }
 
 // Copies a list so that nothing can change a definition after it is built.

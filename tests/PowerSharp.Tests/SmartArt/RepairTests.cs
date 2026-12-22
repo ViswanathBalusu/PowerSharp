@@ -97,8 +97,8 @@ public sealed class RepairTests
     {
         string[] pairs = connections.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
         string transitions = string.Concat(pairs.Select(static (_, i) => $"<dgm:pt modelId=\"p{i}\" type=\"parTrans\" cxnId=\"c{i}\"/><dgm:pt modelId=\"s{i}\" type=\"sibTrans\" cxnId=\"c{i}\"/>"));
-        string list = string.Concat(pairs.Select(static (pair, i) =>
-            $"<dgm:cxn modelId=\"c{i}\" srcId=\"{pair.Split('>')[0]}\" destId=\"{pair.Split('>')[1]}\" srcOrd=\"{i}\" destOrd=\"0\" parTransId=\"p{i}\" sibTransId=\"s{i}\"/>"));
+        string list = string.Concat(pairs.Select((pair, i) =>
+            $"<dgm:cxn modelId=\"c{i}\" srcId=\"{pair.Split('>')[0]}\" destId=\"{pair.Split('>')[1]}\" srcOrd=\"{pairs.Take(i).Count(each => each.Split('>')[0] == pair.Split('>')[0])}\" destOrd=\"0\" parTransId=\"p{i}\" sibTransId=\"s{i}\"/>"));
         return "<dgm:ptLst>" + points + transitions + "</dgm:ptLst><dgm:cxnLst>" + list + "</dgm:cxnLst>";
     }
 }

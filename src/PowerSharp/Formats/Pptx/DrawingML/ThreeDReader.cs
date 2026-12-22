@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Xml;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.SmartArt;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formatting;
 using PowerSharp.Packaging.Mce;
@@ -265,7 +266,7 @@ internal static class ThreeDReader
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
         _ = reader.MoveToElement();
-        if (!IsScene3D(reader))
+        if (!IsElement(reader, SceneName))
         {
             throw new ArgumentException("The reader must be on the start tag of a:scene3d.", nameof(reader));
         }
@@ -324,6 +325,14 @@ internal static class ThreeDReader
         return new ThreeDSceneReadResult(new Scene3D(camera ?? ImpliedCamera, lightRig ?? ImpliedLightRig, backdrop), details.Build());
     }
 
+    // The diagram definitions have the two elements in their own namespace, with the content of DrawingML (SR-SMA-091, SR-SMA-092).
+    private static bool IsElement(PptxPartReader reader, string localName)
+    {
+        return reader.NodeType == XmlNodeType.Element
+            && string.Equals(reader.LocalName, localName, StringComparison.Ordinal)
+            && (TextReadSupport.IsDrawingMl(reader) || string.Equals(reader.NamespaceURI, DefinitionElementReader.DiagramNamespace, StringComparison.Ordinal));
+    }
+
     /// <summary>Reads the <c>a:sp3d</c> element that the reader is on (SR-FMT-104, SR-FMT-105).</summary>
     /// <param name="context">The read context of the load.</param>
     /// <param name="reader">The reader, on the start tag of <c>a:sp3d</c>. On return it is on the end tag of the element, or on its start tag when the element is empty.</param>
@@ -336,7 +345,7 @@ internal static class ThreeDReader
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
         _ = reader.MoveToElement();
-        if (!IsShape3D(reader))
+        if (!IsElement(reader, ShapeName))
         {
             throw new ArgumentException("The reader must be on the start tag of a:sp3d.", nameof(reader));
         }

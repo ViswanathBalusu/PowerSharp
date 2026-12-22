@@ -15088,3 +15088,71 @@ PowerSharp.SlideSizeScaling
 PowerSharp.SlideSizeScaling.DoNotScale = 0 -> PowerSharp.SlideSizeScaling
 PowerSharp.SlideSizeScaling.EnsureFit = 1 -> PowerSharp.SlideSizeScaling
 PowerSharp.SlideSizeScaling.Maximize = 2 -> PowerSharp.SlideSizeScaling
+override PowerSharp.SmartArt.ColorList.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.ColorList.GetHashCode() -> int
+override PowerSharp.SmartArt.ColorList.ToString() -> string!
+override PowerSharp.SmartArt.QuickStyleLabel.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.QuickStyleLabel.GetHashCode() -> int
+override PowerSharp.SmartArt.QuickStyleLabel.ToString() -> string!
+PowerSharp.SmartArt.ColorList
+PowerSharp.SmartArt.ColorList.<Clone>$() -> PowerSharp.SmartArt.ColorList!
+PowerSharp.SmartArt.ColorList.ColorList(PowerSharp.SmartArt.ColorApplicationMethod Method, PowerSharp.SmartArt.HueDirection HueDirection, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorSpec!>! Colors) -> void
+PowerSharp.SmartArt.ColorList.Colors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorSpec!>!
+PowerSharp.SmartArt.ColorList.Colors.init -> void
+PowerSharp.SmartArt.ColorList.Deconstruct(out PowerSharp.SmartArt.ColorApplicationMethod Method, out PowerSharp.SmartArt.HueDirection HueDirection, out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.ColorSpec!>! Colors) -> void
+PowerSharp.SmartArt.ColorList.Equals(PowerSharp.SmartArt.ColorList? other) -> bool
+PowerSharp.SmartArt.ColorList.HueDirection.get -> PowerSharp.SmartArt.HueDirection
+PowerSharp.SmartArt.ColorList.HueDirection.init -> void
+PowerSharp.SmartArt.ColorList.IsDeclared.get -> bool
+PowerSharp.SmartArt.ColorList.IsDeclared.init -> void
+PowerSharp.SmartArt.ColorList.Method.get -> PowerSharp.SmartArt.ColorApplicationMethod
+PowerSharp.SmartArt.ColorList.Method.init -> void
+PowerSharp.SmartArt.ColorList.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.ColorsDefinition
+PowerSharp.SmartArt.ColorsDefinition.Categories.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.DefinitionCategory!>!
+PowerSharp.SmartArt.ColorsDefinition.Descriptions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LocalizedText!>!
+PowerSharp.SmartArt.ColorsDefinition.GetLabel(string! name) -> PowerSharp.SmartArt.ColorStyleLabel?
+PowerSharp.SmartArt.ColorsDefinition.Labels.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ColorStyleLabel!>!
+PowerSharp.SmartArt.ColorsDefinition.MinVersion.get -> string?
+PowerSharp.SmartArt.ColorsDefinition.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.ColorsDefinition.Titles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LocalizedText!>!
+PowerSharp.SmartArt.ColorsDefinition.UniqueId.get -> string!
+PowerSharp.SmartArt.ColorStyleLabel
+PowerSharp.SmartArt.ColorStyleLabel.Effect.get -> PowerSharp.SmartArt.ColorList!
+PowerSharp.SmartArt.ColorStyleLabel.Fill.get -> PowerSharp.SmartArt.ColorList!
+PowerSharp.SmartArt.ColorStyleLabel.Line.get -> PowerSharp.SmartArt.ColorList!
+PowerSharp.SmartArt.ColorStyleLabel.Name.get -> string!
+PowerSharp.SmartArt.ColorStyleLabel.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.ColorStyleLabel.TextEffect.get -> PowerSharp.SmartArt.ColorList!
+PowerSharp.SmartArt.ColorStyleLabel.TextFill.get -> PowerSharp.SmartArt.ColorList!
+PowerSharp.SmartArt.ColorStyleLabel.TextLine.get -> PowerSharp.SmartArt.ColorList!
+PowerSharp.SmartArt.QuickStyleDefinition
+PowerSharp.SmartArt.QuickStyleDefinition.Categories.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.DefinitionCategory!>!
+PowerSharp.SmartArt.QuickStyleDefinition.Descriptions.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LocalizedText!>!
+PowerSharp.SmartArt.QuickStyleDefinition.GetLabel(string! name) -> PowerSharp.SmartArt.QuickStyleLabel?
+PowerSharp.SmartArt.QuickStyleDefinition.Labels.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.QuickStyleLabel!>!
+PowerSharp.SmartArt.QuickStyleDefinition.MinVersion.get -> string?
+PowerSharp.SmartArt.QuickStyleDefinition.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.QuickStyleDefinition.Scene.get -> PowerSharp.Formatting.Scene3D?
+PowerSharp.SmartArt.QuickStyleDefinition.Titles.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.LocalizedText!>!
+PowerSharp.SmartArt.QuickStyleDefinition.UniqueId.get -> string!
+PowerSharp.SmartArt.QuickStyleLabel
+PowerSharp.SmartArt.QuickStyleLabel.<Clone>$() -> PowerSharp.SmartArt.QuickStyleLabel!
+PowerSharp.SmartArt.QuickStyleLabel.Deconstruct(out string! Name, out PowerSharp.Formatting.Scene3D? Scene, out PowerSharp.Formatting.Shape3D? Shape3D, out PowerSharp.RichText.Text3DSpec? TextProperties, out PowerSharp.Themes.ShapeStyleReference? Style) -> void
+PowerSharp.SmartArt.QuickStyleLabel.Equals(PowerSharp.SmartArt.QuickStyleLabel? other) -> bool
+PowerSharp.SmartArt.QuickStyleLabel.Name.get -> string!
+PowerSharp.SmartArt.QuickStyleLabel.Name.init -> void
+PowerSharp.SmartArt.QuickStyleLabel.Preservation.get -> PowerSharp.SmartArt.DefinitionPreservation!
+PowerSharp.SmartArt.QuickStyleLabel.QuickStyleLabel(string! Name, PowerSharp.Formatting.Scene3D? Scene = null, PowerSharp.Formatting.Shape3D? Shape3D = null, PowerSharp.RichText.Text3DSpec? TextProperties = null, PowerSharp.Themes.ShapeStyleReference? Style = null) -> void
+PowerSharp.SmartArt.QuickStyleLabel.Scene.get -> PowerSharp.Formatting.Scene3D?
+PowerSharp.SmartArt.QuickStyleLabel.Scene.init -> void
+PowerSharp.SmartArt.QuickStyleLabel.Shape3D.get -> PowerSharp.Formatting.Shape3D?
+PowerSharp.SmartArt.QuickStyleLabel.Shape3D.init -> void
+PowerSharp.SmartArt.QuickStyleLabel.Style.get -> PowerSharp.Themes.ShapeStyleReference?
+PowerSharp.SmartArt.QuickStyleLabel.Style.init -> void
+PowerSharp.SmartArt.QuickStyleLabel.TextProperties.get -> PowerSharp.RichText.Text3DSpec?
+PowerSharp.SmartArt.QuickStyleLabel.TextProperties.init -> void
+static PowerSharp.SmartArt.ColorList.operator !=(PowerSharp.SmartArt.ColorList? left, PowerSharp.SmartArt.ColorList? right) -> bool
+static PowerSharp.SmartArt.ColorList.operator ==(PowerSharp.SmartArt.ColorList? left, PowerSharp.SmartArt.ColorList? right) -> bool
+static PowerSharp.SmartArt.QuickStyleLabel.operator !=(PowerSharp.SmartArt.QuickStyleLabel? left, PowerSharp.SmartArt.QuickStyleLabel? right) -> bool
+static PowerSharp.SmartArt.QuickStyleLabel.operator ==(PowerSharp.SmartArt.QuickStyleLabel? left, PowerSharp.SmartArt.QuickStyleLabel? right) -> bool

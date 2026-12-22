@@ -1,8 +1,5 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System;
-using System.Collections.Generic;
-using System.Xml;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives;
 using PowerSharp.SmartArt;
@@ -25,49 +22,24 @@ internal static class LayoutDefinitionReader
     public static LayoutDefinition? Read(PptxReadContext context, PptxPartReader reader)
     {
         var element = DefinitionElementReader.Root(context, reader);
-        if (reader.MoveToContent() != XmlNodeType.Element
-            || reader.NamespaceURI != DefinitionElementReader.DiagramNamespace
-            || reader.LocalName != "layoutDef")
+        if (!element.TryStart("layoutDef"))
         {
-            element.Recorder.Complete();
             return null;
         }
 
         element.Attributes("uniqueId", "minVer", "defStyle");
-        string uniqueId = element.Text("uniqueId") ?? string.Empty;
+        string uniqueId = element.Optional("uniqueId") ?? string.Empty;
         string? minVersion = element.Text("minVer");
         string? defaultStyle = element.Optional("defStyle");
-        var titles = new List<LocalizedText>();
-        var descriptions = new List<LocalizedText>();
-        var categories = new List<DefinitionCategory>();
+        var header = new DefinitionHeaderReader(element);
         SampleDataModel? sampleData = null;
         SampleDataModel? styleData = null;
         SampleDataModel? colorData = null;
         LayoutNode? root = null;
-        bool hasCategories = false;
         element.Children(name =>
         {
             switch (name)
             {
-                case "title":
-                    titles.Add(ReadText(element));
-                    return true;
-                case "desc":
-                    descriptions.Add(ReadText(element));
-                    return true;
-                case "catLst" when !hasCategories:
-                    hasCategories = true;
-                    element.Wrapped(child =>
-                    {
-                        if (child != "cat")
-                        {
-                            return false;
-                        }
-
-                        categories.Add(ReadCategory(element));
-                        return true;
-                    });
-                    return true;
                 case "sampData" when sampleData is null:
                     sampleData = ReadSampleData(element);
                     return true;
@@ -81,16 +53,9 @@ internal static class LayoutDefinitionReader
                     root = LayoutElementReader.ReadNode(element);
                     return true;
                 default:
-                    return false;
+                    return header.TryRead(name);
             }
         });
-
-        while (reader.Read())
-        {
-        }
-
-        DefinitionPreservation preservation = element.Close();
-        element.Recorder.Complete();
 
         // The schema requires the root node; a part without one is read as an empty node, which draws nothing.
         return new LayoutDefinition(root ?? new LayoutNode())
@@ -98,32 +63,14 @@ internal static class LayoutDefinitionReader
             UniqueId = uniqueId,
             MinVersion = minVersion,
             DefaultStyle = defaultStyle,
-            Titles = titles,
-            Descriptions = descriptions,
-            Categories = categories,
+            Titles = header.Titles,
+            Descriptions = header.Descriptions,
+            Categories = header.Categories,
             SampleData = sampleData,
             StyleData = styleData,
             ColorData = colorData,
-            Preservation = preservation,
+            Preservation = element.CloseRoot(),
         };
-    }
-
-    private static LocalizedText ReadText(DefinitionElementReader parent)
-    {
-        DefinitionElementReader element = parent.Child("lang", "val");
-        string language = element.Text("lang") ?? string.Empty;
-        string value = element.Text("val") ?? string.Empty;
-        element.Leaf();
-        return new LocalizedText(language, value) { Preservation = element.Close() };
-    }
-
-    private static DefinitionCategory ReadCategory(DefinitionElementReader parent)
-    {
-        DefinitionElementReader element = parent.Child("type", "pri");
-        string type = element.Text("type") ?? string.Empty;
-        uint priority = element.Unsigned("pri", 0);
-        element.Leaf();
-        return new DefinitionCategory(type, priority) { Preservation = element.Close() };
     }
 
     // The data model of the sample data is kept as it is (FR-SMA-078); the engine does not use it for document content.

@@ -26,6 +26,11 @@ internal sealed class SmartArtDeck
     public const string Dsp = "http://schemas.microsoft.com/office/drawing/2008/diagram";
     public const string DrawingRelationship = "http://schemas.microsoft.com/office/2007/relationships/diagramDrawing";
     public const string Link = "<dgm:extLst><a:ext uri=\"" + Dsp + "\"><dsp:dataModelExt relId=\"rId35\" minVer=\"http://schemas.openxmlformats.org/drawingml/2006/diagram\"/></a:ext></dgm:extLst>";
+    /// <summary>The transition points of <see cref="Connection"/>.</summary>
+    public const string Transitions = "<dgm:pt modelId=\"3\" type=\"parTrans\" cxnId=\"2\"/><dgm:pt modelId=\"4\" type=\"sibTrans\" cxnId=\"2\"/>";
+
+    /// <summary>The connection that puts the node 1 below the document point 0.</summary>
+    public const string Connection = "<dgm:cxn modelId=\"2\" srcId=\"0\" destId=\"1\" srcOrd=\"0\" destOrd=\"0\" parTransId=\"3\" sibTransId=\"4\"/>";
     public const string Ids = "r:dm=\"rId31\" r:lo=\"rId32\" r:qs=\"rId33\" r:cs=\"rId34\"";
 
     private const string Namespaces = " xmlns:dgm=\"" + Dgm + "\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\" xmlns:dsp=\"" + Dsp + "\" xmlns:x=\"urn:test:x\"";
@@ -42,7 +47,7 @@ internal sealed class SmartArtDeck
     public string SmartArtCodes => string.Join(' ', Diagnostics.Select(static diagnostic => diagnostic.Code.ToString()).Where(static code => code.StartsWith("PS18", StringComparison.Ordinal)));
 
     /// <summary>Gets or sets the content of <c>dgm:dataModel</c>.</summary>
-    public string Data { get; set; } = "<dgm:ptLst><dgm:pt modelId=\"0\" type=\"doc\"/><dgm:pt modelId=\"1\"/></dgm:ptLst><dgm:cxnLst><dgm:cxn modelId=\"2\" srcId=\"0\" destId=\"1\" srcOrd=\"0\" destOrd=\"0\"/></dgm:cxnLst>" + Link;
+    public string Data { get; set; } = "<dgm:ptLst><dgm:pt modelId=\"0\" type=\"doc\"/><dgm:pt modelId=\"1\"/>" + Transitions + "</dgm:ptLst><dgm:cxnLst>" + Connection + "</dgm:cxnLst>" + Link;
 
     public string? DataXml { get; set; }
 
@@ -102,7 +107,7 @@ internal sealed class SmartArtDeck
             }
         }
 
-        _ = builder.AddPart("/ppt/media/image1.png", "image/png", Png());
+        _ = builder.AddPart("/ppt/media/image1.png", "image/png", Png(1));
         MoreParts?.Invoke(builder, page);
         return builder.Build();
     }
@@ -152,13 +157,14 @@ internal sealed class SmartArtDeck
         return PageRoundTrip.Load(output.ToArray());
     }
 
-    // The signature and header of a PNG of one pixel.
-    private static byte[] Png()
+    /// <summary>Gets the signature and header of a PNG that is one pixel high.</summary>
+    /// <param name="width">The width, by which the tests tell images apart.</param>
+    public static byte[] Png(byte width)
     {
         return
         [
             0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
-            0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R', 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 13, (byte)'I', (byte)'H', (byte)'D', (byte)'R', 0, 0, 0, width, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0, 0, 0, 0,
             0, 0, 0, 0, (byte)'I', (byte)'E', (byte)'N', (byte)'D', 0, 0, 0, 0,
         ];
     }

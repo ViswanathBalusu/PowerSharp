@@ -27,7 +27,7 @@ public sealed class FrameReaderTests
         Assert.AreEqual((7u, "Diagram", "alt"), (frame.Id, frame.Name, frame.AltText));
         Assert.AreEqual(3000, frame.DeclaredTransform!.Extent!.Value.Width.Emu);
         Assert.HasCount(1, frame.Preserved);
-        Assert.HasCount(2, frame.Diagram.Data.Points);
+        Assert.HasCount(4, frame.Diagram.Data.Points);
         Assert.AreEqual("1", frame.Diagram.Nodes[0].ModelId);
         Assert.AreEqual(SmartArtDrawingState.Fresh, frame.Diagram.DrawingState);
         Assert.HasCount(1, frame.Diagram.Drawing!.Shapes);
@@ -132,7 +132,7 @@ public sealed class FrameReaderTests
 
         Assert.AreEqual("Renamed", frame.Name);
         Assert.HasCount(1, frame.Preserved);
-        Assert.HasCount(2, frame.Diagram.Data.Points);
+        Assert.HasCount(4, frame.Diagram.Data.Points);
         Assert.AreEqual(SmartArtDrawingState.Fresh, frame.Diagram.DrawingState);
     }
 
@@ -146,7 +146,7 @@ public sealed class FrameReaderTests
 
         using Presentation again = SmartArtDeck.Reload(presentation);
 
-        Assert.HasCount(2, ((SmartArtFrame)again.Slides[0].Shapes.Shapes[1]).Diagram.Data.Points);
+        Assert.HasCount(4, ((SmartArtFrame)again.Slides[0].Shapes.Shapes[1]).Diagram.Data.Points);
     }
 
     [TestMethod]

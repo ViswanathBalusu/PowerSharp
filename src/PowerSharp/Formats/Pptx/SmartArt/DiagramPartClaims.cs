@@ -22,6 +22,13 @@ internal sealed class DiagramPartClaims(Action<PartName> markChanged)
         return _claimed.Contains(part);
     }
 
+    /// <summary>Marks a page as one that the next save writes.</summary>
+    /// <param name="page">The page.</param>
+    public void MarkChanged(PartName page)
+    {
+        markChanged(page);
+    }
+
     /// <summary>Claims the parts of a frame.</summary>
     /// <param name="page">The page that shows the frame.</param>
     /// <param name="parts">The parts of its diagram.</param>

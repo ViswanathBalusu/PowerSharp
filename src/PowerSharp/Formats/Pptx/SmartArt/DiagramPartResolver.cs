@@ -72,14 +72,22 @@ internal sealed class DiagramPartResolver(
         return claims.Claim(page, drawing is null ? required : [.. required, drawing.Name]);
     }
 
+    /// <summary>Marks the page as one that the next save writes, because a repair changed a diagram (FR-SMA-406).</summary>
+    public void MarkChanged()
+    {
+        claims.MarkChanged(page);
+    }
+
     /// <summary>
     /// Finds the drawing: the one that the data part names, or else the only one of the page that no data part names and no earlier frame has.
     /// </summary>
     /// <param name="context">The context to read other data parts in.</param>
     /// <param name="drawingId">The relationship ID that the data part names, or <see langword="null"/>.</param>
+    /// <param name="foundId">The relationship of the page that leads to the part that was found, or <paramref name="drawingId"/>.</param>
     /// <returns>The drawing part, or <see langword="null"/> when the diagram has none.</returns>
-    public OpcPart? FindDrawing(PptxReadContext context, string? drawingId)
+    public OpcPart? FindDrawing(PptxReadContext context, string? drawingId, out string? foundId)
     {
+        foundId = drawingId;
         if (drawingId is not null && FindPart(drawingId, PartKind.DiagramDrawing) is { } named)
         {
             return named;
@@ -87,6 +95,7 @@ internal sealed class DiagramPartResolver(
 
         _claims ??= FindClaims(context);
         OpcPart? found = null;
+        string? unnamedId = null;
         foreach (Relationship relationship in relationships)
         {
             if (IsOfKind(relationship, PartKind.DiagramDrawing) && !_claims.Contains(relationship.Id))
@@ -97,10 +106,17 @@ internal sealed class DiagramPartResolver(
                 }
 
                 found = FindPart(relationship.Id, PartKind.DiagramDrawing);
+                unnamedId = relationship.Id;
             }
         }
 
-        return found is not null && claims.IsClaimed(found.Name) ? null : found;
+        if (found is null || claims.IsClaimed(found.Name))
+        {
+            return null;
+        }
+
+        foundId = unnamedId;
+        return found;
     }
 
     private static bool IsOfKind(Relationship relationship, PartKind kind)

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.SmartArt;
 
@@ -75,8 +76,8 @@ public sealed class ConstraintModelTests
         Assert.AreEqual("2147483647 0 3", Join(iteration.Count));
         Assert.AreEqual("1", Join(iteration.Step));
 
-        // The count beyond Int32 is capped; nothing else is lost.
-        Assert.IsEmpty(raw);
+        // The count beyond Int32 is capped, so its text is kept.
+        Assert.AreEqual("4294967295 0 3", raw.Single().Value);
     }
 
     [TestMethod]

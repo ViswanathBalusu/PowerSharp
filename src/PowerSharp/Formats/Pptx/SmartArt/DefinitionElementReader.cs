@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Xml;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.SmartArt;
 
@@ -21,33 +23,62 @@ internal sealed class DefinitionElementReader
     private readonly Holder _holder;
     private readonly PreservedXmlRecorder.FrameScope? _frame;
     private Dictionary<string, string>? _raw;
+    private List<string>? _wrapped;
 
-    private DefinitionElementReader(PptxPartReader reader, PreservedXmlRecorder recorder, Holder holder, bool enter)
+    private DefinitionElementReader(PptxReadContext context, PptxPartReader reader, PreservedXmlRecorder recorder, Holder holder, bool enter)
     {
+        Context = context;
         Reader = reader;
         Recorder = recorder;
         _holder = holder;
         _frame = enter ? recorder.Enter(holder) : null;
     }
 
+    public PptxReadContext Context { get; }
+
     public PptxPartReader Reader { get; }
 
     public PreservedXmlRecorder Recorder { get; }
 
-    /// <summary>Gets the values that the model cannot express, keyed by attribute.</summary>
+    /// <summary>Gets the values that the model cannot express, and declared defaults, keyed by attribute.</summary>
     public IDictionary<string, string> Raw => _raw ??= new Dictionary<string, string>(StringComparer.Ordinal);
 
     /// <summary>Starts the root element; the recorder attaches to the reader, so call it before the first node is read.</summary>
     public static DefinitionElementReader Root(PptxReadContext context, PptxPartReader reader)
     {
         var holder = new Holder();
-        return new DefinitionElementReader(reader, new PreservedXmlRecorder(reader, holder, context.Scope), holder, enter: false);
+        return new DefinitionElementReader(context, reader, new PreservedXmlRecorder(reader, holder, context.Scope), holder, enter: false);
+    }
+
+    /// <summary>Moves to the root element of a definition.</summary>
+    /// <returns><see langword="false"/> when the root is another element.</returns>
+    public bool TryStart(string localName)
+    {
+        if (Reader.MoveToContent() == XmlNodeType.Element && Reader.NamespaceURI == DiagramNamespace && Reader.LocalName == localName)
+        {
+            return true;
+        }
+
+        Recorder.Complete();
+        return false;
+    }
+
+    /// <summary>Ends the root element: reads the rest of the part, where damage counts as well, and returns what the root keeps.</summary>
+    public DefinitionPreservation CloseRoot()
+    {
+        while (Reader.Read())
+        {
+        }
+
+        DefinitionPreservation kept = Close();
+        Recorder.Complete();
+        return kept;
     }
 
     /// <summary>Starts the element that the reader is on and keeps the attributes that are not <paramref name="known"/>.</summary>
     public DefinitionElementReader Child(params ReadOnlySpan<string> known)
     {
-        var element = new DefinitionElementReader(Reader, Recorder, new Holder(), enter: true);
+        var element = new DefinitionElementReader(Context, Reader, Recorder, new Holder(), enter: true);
         element.Attributes(known);
         return element;
     }
@@ -63,6 +94,12 @@ internal sealed class DefinitionElementReader
     /// <summary>Visits the children of the element the reader is on. A child that <paramref name="visit"/> does not read is preserved.</summary>
     public void Children(Func<string, bool> visit)
     {
+        ChildrenOfAny((namespaceUri, name) => namespaceUri == DiagramNamespace && visit(name));
+    }
+
+    /// <summary>Visits the children of the element the reader is on, whatever their namespace. A child that <paramref name="visit"/> does not read is preserved.</summary>
+    public void ChildrenOfAny(Func<string, string, bool> visit)
+    {
         if (Reader.IsEmptyElement)
         {
             return;
@@ -73,7 +110,7 @@ internal sealed class DefinitionElementReader
         int depth = Reader.Depth;
         for (int index = 0; FillReader.NextChild(Reader, depth); index++)
         {
-            if (Reader.NamespaceURI != DiagramNamespace || !visit(Reader.LocalName))
+            if (!visit(Reader.NamespaceURI, Reader.LocalName))
             {
                 Recorder.OnUnhandledChild(
                     new PptxUnhandledChild(PartKind.DiagramLayout, namespaceUri, localName, Reader.NamespaceURI, Reader.LocalName, index, 0), Reader);
@@ -82,31 +119,49 @@ internal sealed class DefinitionElementReader
     }
 
     /// <summary>
-    /// Visits the children of a list element that has no object of its own, such as <c>catLst</c>: what is unknown in it goes to
-    /// this element, and its place in the file is kept with the payload.
+    /// Reads a child element that has no object of its own, such as <c>catLst</c>: what is unknown in it goes to this element, with the path of the child and the number of
+    /// its children in front that were read (<see cref="ValueElementContent"/>).
     /// </summary>
-    public void Wrapped(Func<string, bool> visit)
+    /// <param name="path">The path of the child in this element.</param>
+    /// <param name="visit">Reads a child of the diagram namespace.</param>
+    /// <param name="known">The attributes that are read.</param>
+    public void Wrapped(string path, Func<string, bool> visit, params string[] known)
     {
-        Attributes();
-        Unknowns(visit);
+        WrappedOfAny(path, (namespaceUri, name) => namespaceUri == DiagramNamespace && visit(name), known);
     }
 
-    /// <summary>The children of <see cref="Wrapped"/>, for an element whose attributes are already handled.</summary>
-    public void Unknowns(Func<string, bool> visit)
+    /// <summary>Does what <see cref="Wrapped"/> does for children of any namespace.</summary>
+    public void WrappedOfAny(string path, Func<string, string, bool> visit, params string[] known)
     {
+        (_wrapped ??= []).Add(path);
+        ValueElementContent.ReadAttributes(Recorder, path, known);
         if (Reader.IsEmptyElement)
         {
             return;
         }
 
         int depth = Reader.Depth;
-        for (int index = 0; FillReader.NextChild(Reader, depth); index++)
+        int position = 0;
+        while (FillReader.NextChild(Reader, depth))
         {
-            if (Reader.NamespaceURI != DiagramNamespace || !visit(Reader.LocalName))
+            if (visit(Reader.NamespaceURI, Reader.LocalName))
             {
-                _ = Recorder.RecordElement(PreservedAnchor.BeforeChild(index));
+                position++;
+            }
+            else
+            {
+                ValueElementContent.ReadChild(Recorder, path, position);
             }
         }
+    }
+
+    /// <summary>
+    /// Keeps the unknown attributes of a child element of DrawingML content, such as <c>dgm:sp3d</c>, whose content another reader reads next.
+    /// </summary>
+    public void WrappedAttributes(string path, params string[] known)
+    {
+        ValueElementContent.ReadAttributes(Recorder, path, known);
+        _ = Reader.MoveToElement();
     }
 
     /// <summary>Reads an element with attributes only: its unknown content goes to its own preservation data.</summary>
@@ -124,6 +179,11 @@ internal sealed class DefinitionElementReader
     public string? Optional(string name)
     {
         string? value = Reader.GetAttribute(name);
+        if (value is { Length: 0 })
+        {
+            Raw[name] = value;
+        }
+
         return string.IsNullOrEmpty(value) ? null : value;
     }
 
@@ -137,7 +197,7 @@ internal sealed class DefinitionElementReader
         }
 
         TEnum value = DiagramTokens.Parse<TEnum>(text);
-        if (!IsKnown(value))
+        if (!IsKnown(value) || EqualityComparer<TEnum>.Default.Equals(value, absent))
         {
             Raw[key ?? name] = text;
         }
@@ -153,7 +213,7 @@ internal sealed class DefinitionElementReader
             return absent;
         }
 
-        if (DiagramTokens.TryParseBoolean(text, out bool value))
+        if (DiagramTokens.TryParseBoolean(text, out bool value) && value != absent)
         {
             return value;
         }
@@ -170,7 +230,7 @@ internal sealed class DefinitionElementReader
             return absent;
         }
 
-        if (DiagramTokens.TryParseInteger(text, out int value))
+        if (DiagramTokens.TryParseInteger(text, out int value) && value != absent)
         {
             return value;
         }
@@ -187,7 +247,7 @@ internal sealed class DefinitionElementReader
             return absent;
         }
 
-        if (uint.TryParse(text.AsSpan().Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out uint value))
+        if (uint.TryParse(text.AsSpan().Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out uint value) && value != absent)
         {
             return value;
         }
@@ -204,7 +264,7 @@ internal sealed class DefinitionElementReader
             return absent;
         }
 
-        if (DiagramTokens.TryParseDouble(text, out double value))
+        if (DiagramTokens.TryParseDouble(text, out double value) && !value.Equals(absent))
         {
             return value;
         }
@@ -217,8 +277,8 @@ internal sealed class DefinitionElementReader
     public DefinitionPreservation Close()
     {
         _frame?.Dispose();
-        return _holder.HasPreserved || _raw is { Count: > 0 }
-            ? new DefinitionPreservation(_holder.HasPreserved ? _holder.Preserved : null, _raw)
+        return _holder.HasPreserved || _raw is { Count: > 0 } || _wrapped is not null
+            ? new DefinitionPreservation(_holder.HasPreserved ? _holder.Preserved : null, _raw) { Wrappers = _wrapped ?? [] }
             : DefinitionPreservation.None;
     }
 

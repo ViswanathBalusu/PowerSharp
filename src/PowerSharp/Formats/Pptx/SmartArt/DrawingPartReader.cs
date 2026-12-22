@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -31,10 +32,14 @@ internal sealed class DrawingPartReader
 
     // The number of shapes in front of each child of dsp:spTree. A group stands for all its shapes.
     private readonly List<int> _before = [];
+    private readonly DiagramContentReader.Holder _root = new();
     private readonly DiagramContentReader.Holder _tree = new();
     private readonly DiagramContentReader.Holder _group = new();
     private readonly DiagramContentReader _content;
     private readonly long _maxShapes;
+
+    // The outermost group that is being read.
+    private PreservedPayload? _outerGroup;
 
     private DrawingPartReader(DiagramContentReader content)
     {
@@ -50,7 +55,7 @@ internal sealed class DrawingPartReader
     {
         var reader = new DrawingPartReader(content);
         bool hasTree = false;
-        content.ReadElement(reader._tree, static (_, _) => false, (namespaceUri, name) =>
+        content.ReadElement(reader._root, static (_, _) => false, (namespaceUri, name) =>
         {
             if (hasTree || namespaceUri != Dsp || name != "spTree")
             {
@@ -63,6 +68,7 @@ internal sealed class DrawingPartReader
         });
         limit = reader._shapes.Count > reader._maxShapes ? new DiagramLimit(nameof(ResourceLimits.MaxShapesPerSlide), reader._maxShapes) : null;
         var drawing = new SmartArtDrawing(reader._shapes);
+        ShapeFormat.CopyPreserved(reader._root, drawing.RootNode);
         ShapeFormat.CopyPreserved(reader._tree, drawing);
         ShapeFormat.CopyPreserved(reader._group, drawing.GroupPropertiesNode);
         return drawing;
@@ -94,7 +100,9 @@ internal sealed class DrawingPartReader
                         DiagnosticLocation location = _content.Reader.CurrentLocation();
                         PreservedPayload group = _content.RecordDetached().WithAnchor(PreservedAnchor.BeforeChild(_shapes.Count));
                         _tree.Preserved.Add(group);
+                        _outerGroup = group;
                         _content.ReadAgain(group, location, content => ReadGroup(content, null));
+                        _outerGroup = null;
                         return ChildResult.Uncounted;
                     case "extLst" when !hasExtensions:
                         hasExtensions = true;
@@ -158,7 +166,9 @@ internal sealed class DrawingPartReader
         SmartArtShapeProperties? properties = null;
         ShapeStyleReference? style = null;
         TextBody? text = null;
+        TextBodyReadResult? textDetails = null;
         DeclaredTransform? textTransform = null;
+        SmartArtShapeProperties? textPlacement = null;
         bool hasExtensions = false;
         content.ReadElement(kept, values.IsRead, (namespaceUri, name) =>
         {
@@ -174,10 +184,11 @@ internal sealed class DrawingPartReader
                     style = content.ReadStyle();
                     return ChildResult.Read;
                 case "txBody" when text is null:
-                    text = content.ReadText(out _);
+                    text = content.ReadText(out textDetails);
                     return ChildResult.Read;
                 case "txXfrm" when textTransform is null:
-                    textTransform = TransformReader.ReadTransform(content.Context, content.Reader, content.Recorder).Transform;
+                    textPlacement = content.ReadTransform();
+                    textTransform = textPlacement.Transform;
                     return ChildResult.Read;
                 case "extLst" when !hasExtensions:
                     hasExtensions = true;
@@ -197,7 +208,13 @@ internal sealed class DrawingPartReader
         }
 
         string shapeName = nonVisual is null ? string.Empty : RawShapeIds.Find(nonVisual).Select(static id => id.Name).FirstOrDefault() ?? string.Empty;
-        var shape = new SmartArtDrawingShape(modelId, shapeName, properties, style, text, textTransform) { NonVisualProperties = nonVisual };
+        var shape = new SmartArtDrawingShape(modelId, shapeName, properties, style, text, textTransform) 
+        {
+            NonVisualProperties = nonVisual,
+            Group = _outerGroup,
+            TextDetails = textDetails,
+            TextPlacement = textPlacement,
+        };
         ShapeFormat.CopyPreserved(kept, shape);
         _shapes.Add(shape);
     }

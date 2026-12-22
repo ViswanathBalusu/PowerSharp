@@ -116,7 +116,7 @@ public sealed class NodeTextTests
             Assert.AreSame(sibling, diagram.Nodes[0].SiblingTransition);
             Assert.AreEqual("10", diagram.Nodes[0].ParentTransition!.ModelId);
             Assert.AreEqual(string.Empty, diagram.Nodes[0].ParentTransition!.Text.GetPlainText());
-            Assert.IsNull(diagram.Nodes[1].SiblingTransition, "The connection names no transition.");
+            Assert.AreEqual(string.Empty, diagram.Nodes[1].SiblingTransition!.Text.GetPlainText(), "The load creates what a connection lacks.");
             Assert.IsNull(diagram.Document.ParentTransition);
         }
     }

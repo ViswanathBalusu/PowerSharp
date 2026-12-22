@@ -98,9 +98,8 @@ internal static class ConstraintReader
     // A variable is an element with a val. It has no object of its own: what it keeps goes to the list, its raw value under name/val.
     private static T Variable<T>(DefinitionElementReader list, System.Func<DefinitionElementReader, T> read)
     {
-        list.Attributes("val");
         T value = read(list);
-        list.Unknowns(static _ => false);
+        list.Wrapped(list.Reader.LocalName, static _ => false, "val");
         return value;
     }
 
