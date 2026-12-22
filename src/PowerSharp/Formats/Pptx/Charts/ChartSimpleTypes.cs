@@ -82,6 +82,44 @@ internal static class ChartSimpleTypes
     /// <summary>Gets the tokens of <c>ST_LayoutMode</c>.</summary>
     public static ImmutableArray<(string Token, LayoutMode Value)> LayoutModes { get; } = [("edge", LayoutMode.Edge), ("factor", LayoutMode.Factor)];
 
+    /// <summary>Gets the tokens of <c>ST_MarkerStyle</c>.</summary>
+    public static ImmutableArray<(string Token, MarkerSymbol Value)> MarkerSymbols { get; } =
+    [
+        ("auto", MarkerSymbol.Auto), ("circle", MarkerSymbol.Circle), ("dash", MarkerSymbol.Dash), ("diamond", MarkerSymbol.Diamond), ("dot", MarkerSymbol.Dot), ("none", MarkerSymbol.None),
+        ("picture", MarkerSymbol.Picture), ("plus", MarkerSymbol.Plus), ("square", MarkerSymbol.Square), ("star", MarkerSymbol.Star), ("triangle", MarkerSymbol.Triangle), ("x", MarkerSymbol.X),
+    ];
+
+    /// <summary>Gets the tokens of <c>ST_PictureFormat</c>.</summary>
+    public static ImmutableArray<(string Token, PictureFormat Value)> PictureFormats { get; } =
+        [("stretch", PictureFormat.Stretch), ("stack", PictureFormat.Stack), ("stackScale", PictureFormat.StackScale)];
+
+    /// <summary>Gets the tokens of <c>ST_DLblPos</c>.</summary>
+    public static ImmutableArray<(string Token, DataLabelPosition Value)> LabelPositions { get; } =
+    [
+        ("bestFit", DataLabelPosition.BestFit), ("b", DataLabelPosition.Bottom), ("ctr", DataLabelPosition.Center), ("inBase", DataLabelPosition.InsideBase), ("inEnd", DataLabelPosition.InsideEnd),
+        ("l", DataLabelPosition.Left), ("outEnd", DataLabelPosition.OutsideEnd), ("r", DataLabelPosition.Right), ("t", DataLabelPosition.Top),
+    ];
+
+    /// <summary>Gets the tokens of <c>ST_TrendlineType</c>.</summary>
+    public static ImmutableArray<(string Token, TrendlineType Value)> TrendlineTypes { get; } =
+    [
+        ("exp", TrendlineType.Exponential), ("linear", TrendlineType.Linear), ("log", TrendlineType.Logarithmic), ("movingAvg", TrendlineType.MovingAverage), ("poly", TrendlineType.Polynomial),
+        ("power", TrendlineType.Power),
+    ];
+
+    /// <summary>Gets the tokens of <c>ST_ErrDir</c>.</summary>
+    public static ImmutableArray<(string Token, ErrorBarDirection Value)> ErrorBarDirections { get; } = [("x", ErrorBarDirection.X), ("y", ErrorBarDirection.Y)];
+
+    /// <summary>Gets the tokens of <c>ST_ErrBarType</c>.</summary>
+    public static ImmutableArray<(string Token, ErrorBarType Value)> ErrorBarTypes { get; } = [("both", ErrorBarType.Both), ("minus", ErrorBarType.Minus), ("plus", ErrorBarType.Plus)];
+
+    /// <summary>Gets the tokens of <c>ST_ErrValType</c>.</summary>
+    public static ImmutableArray<(string Token, ErrorBarValueType Value)> ErrorBarValueTypes { get; } =
+    [
+        ("cust", ErrorBarValueType.Custom), ("fixedVal", ErrorBarValueType.Fixed), ("percentage", ErrorBarValueType.Percentage), ("stdDev", ErrorBarValueType.StandardDeviation),
+        ("stdErr", ErrorBarValueType.StandardError),
+    ];
+
     /// <summary>Reads an <c>xsd:boolean</c>.</summary>
     /// <param name="text">The text.</param>
     /// <returns>The value, or <see langword="null"/> for text that is none.</returns>

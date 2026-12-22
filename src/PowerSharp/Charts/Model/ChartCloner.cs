@@ -35,6 +35,7 @@ internal sealed class ChartCloner(TextCloneMap? text = null, Action<ShapeFormat>
     {
         var copy = (T)source.Copy(this);
         copy.ReadChildren = source.ReadChildren;
+        copy.ReadExtensions = source.ReadExtensions;
         copy.CopyKeptChildren(source, this);
         TextCloning.CopyPreserved(source, copy, text);
         return copy;

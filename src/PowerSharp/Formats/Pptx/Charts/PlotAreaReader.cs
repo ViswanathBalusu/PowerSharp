@@ -54,6 +54,7 @@ internal static class PlotAreaReader
             }
         });
         SeriesIndexRepair.Repair(content, plotArea);
+        LabelPositionRules.Check(content, plotArea);
         AxisReferenceResolver.Resolve(content, plotArea);
     }
 

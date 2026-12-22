@@ -64,7 +64,7 @@ public sealed class ErrorBars : ChartElement
     }
 
     /// <summary>Gets the direction.</summary>
-    public ErrorBarDirection Direction { get; }
+    public ErrorBarDirection Direction { get; private set; }
 
     /// <summary>Gets or sets which sides the bars have.</summary>
     public ErrorBarType Type
@@ -150,6 +150,13 @@ public sealed class ErrorBars : ChartElement
         {
             throw new ArgumentOutOfRangeException(nameof(value), value, "The value must be a finite number that is not negative.");
         }
+    }
+
+    /// <summary>Takes the direction of the file.</summary>
+    /// <param name="direction">The direction.</param>
+    internal void LoadDirection(ErrorBarDirection direction)
+    {
+        Direction = direction;
     }
 
     internal void LoadCustomValues(ChartValues? plus, ChartValues? minus)

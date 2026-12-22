@@ -2,7 +2,6 @@
 
 using System;
 using PowerSharp.Charts;
-using PowerSharp.Primitives.Values;
 
 namespace PowerSharp.Formats.Pptx.Charts;
 
@@ -52,15 +51,7 @@ internal static class AxisWriter
         ChartGroupWriter.AddLines(children, "majorGridlines", axis.MajorGridlines);
         ChartGroupWriter.AddLines(children, "minorGridlines", axis.MinorGridlines);
         ChartTitleMapper.Add(children, "title", axis.Title);
-        if (axis.NumberFormat is { } format)
-        {
-            children.Inline("numFmt", ChartSchema.Empty, null, xml =>
-            {
-                xml.WriteAttribute("formatCode", OoxmlValues.EncodeXstring(format.FormatCode));
-                xml.WriteAttribute("sourceLinked", ChartValueFormatter.Format(format.SourceLinked));
-            });
-        }
-
+        ChartNumberFormatMapper.Add(children, axis.NumberFormat);
         if (axis.MajorTickMark != TickMark.Cross || children.WasRead("majorTickMark"))
         {
             children.Token("majorTickMark", axis.MajorTickMark, ChartSimpleTypes.TickMarks);

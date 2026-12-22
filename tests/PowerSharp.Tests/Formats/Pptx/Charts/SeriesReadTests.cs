@@ -45,7 +45,7 @@ public sealed class SeriesReadTests
         ChartSeries series = deck.LoadChart().Series.Single();
 
         Assert.IsTrue(series.HasPreserved);
-        Assert.AreEqual("idx order tx spPr explosion", string.Join(' ', series.ReadChildren));
+        Assert.AreEqual("idx order tx spPr explosion dLbls", string.Join(' ', series.ReadChildren));
         Assert.AreEqual("explosion", string.Join(' ', series.KeptChildren.Keys));
         Assert.IsNotNull(series.Format.Line);
         Assert.AreEqual(string.Empty, deck.Codes);
@@ -56,6 +56,7 @@ public sealed class SeriesReadTests
     [DataRow("0/0 0/0 1/1", "0/0 1/1 2/2", 2)]
     [DataRow("5/7 5/7 5/7", "5/7 0/8 1/9", 4)]
     [DataRow("-/- 0/0", "0/0 1/1", 2)]
+    [DataRow("x/x 0/0", "0/0 1/1", 2)]
     public void DuplicateAndMissingNumbers_GetNewOnes(string file, string expected, int repairs)
     {
         string series = string.Concat(file.Split(' ').Select(static item => item.Split('/')).Select(static item => "<c:ser>"

@@ -19,17 +19,17 @@ public sealed class SeriesRoundTripTests
     private const string Head = "<c:idx val=\"4\"/><c:order val=\"2\"/>";
     private const string Line = "<c:spPr><a:ln w=\"12700\"/></c:spPr>";
 
-    // Kept content of each place; its order is that of the schema.
-    private const string Decorations = "<c:dPt><c:idx val=\"0\"/></c:dPt><c:dPt><c:idx val=\"2\"/></c:dPt><c:dLbls/><c:trendline/><c:errBars/>";
+    // The parts of each place; their order is that of the schema.
+    private const string Decorations = "<c:dPt><c:idx val=\"0\"/><c:bubble3D val=\"0\"/></c:dPt><c:dPt><c:idx val=\"2\"/><c:bubble3D val=\"0\"/></c:dPt>" + ChartDetails.Labels + ChartDetails.Trendline + ChartDetails.ErrorBars;
     private const string Extension = "<c:extLst><c:ext uri=\"{1}\"><x:e/></c:ext></c:extLst>";
 
     [TestMethod]
     [DataRow("barChart", Head + Line + "<c:invertIfNegative val=\"1\"/>" + Decorations + "<c:shape val=\"cylinder\"/>" + Extension)]
     [DataRow("lineChart", Head + Line + Decorations + "<c:smooth val=\"1\"/>" + Extension)]
     [DataRow("areaChart", Head + Line + Decorations + Extension)]
-    [DataRow("pieChart", Head + Line + "<c:explosion val=\"12\"/><c:dPt><c:idx val=\"0\"/></c:dPt><c:dLbls/>" + Extension)]
+    [DataRow("pieChart", Head + Line + "<c:explosion val=\"12\"/><c:dPt><c:idx val=\"0\"/><c:bubble3D val=\"0\"/></c:dPt>" + ChartDetails.Labels + Extension)]
     [DataRow("doughnutChart", Head + "<c:explosion val=\"0\"/>")]
-    [DataRow("radarChart", Head + Line + "<c:dLbls/>")]
+    [DataRow("radarChart", Head + Line + ChartDetails.Labels)]
     [DataRow("scatterChart", Head + Line + Decorations + "<c:smooth val=\"0\"/>")]
     [DataRow("bubbleChart", Head + Line + "<c:invertIfNegative val=\"0\"/>" + Decorations + "<c:bubble3D val=\"1\"/>")]
     [DataRow("surfaceChart", Head + Line + Extension)]

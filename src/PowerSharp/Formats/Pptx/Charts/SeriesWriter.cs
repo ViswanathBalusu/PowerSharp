@@ -26,11 +26,21 @@ internal static class SeriesWriter
     /// <param name="children">The children of the chart group.</param>
     /// <param name="series">The series.</param>
     /// <param name="kind">The kind of the group, which gives the type of the element.</param>
-    public static void Add(ChartChildren children, ChartSeries series, ChartGroupKind kind)
+    /// <param name="name">The name of the element, which has another prefix when a filter hides the series.</param>
+    public static void Add(ChartChildren children, ChartSeries series, ChartGroupKind kind, string name = "ser")
     {
         ArgumentNullException.ThrowIfNull(children);
         ArgumentNullException.ThrowIfNull(series);
-        children.Element("ser", series, GetSchema(kind), own => AddContent(own, series, kind));
+        children.Element(name, series, GetSchema(kind), own => AddContent(own, series, kind));
+    }
+
+    /// <summary>Tells whether a series can have a child element.</summary>
+    /// <param name="kind">The kind of the group.</param>
+    /// <param name="name">The local name of the child.</param>
+    /// <returns><see langword="true"/> when the type of the series has it.</returns>
+    public static bool Allows(ChartGroupKind kind, string name)
+    {
+        return GetSchema(kind).GetRank(name) >= 0;
     }
 
     private static ChartSchema GetSchema(ChartGroupKind kind)
@@ -81,7 +91,7 @@ internal static class SeriesWriter
                 break;
         }
 
-        ChartElementWriters.SeriesDetails(children, series);
+        ChartElementWriters.SeriesDetails(children, series, kind);
         ChartElementWriters.Categories(children, series);
         ChartElementWriters.Values(children, series);
         ChartElementWriters.BubbleSizes(children, series);

@@ -87,8 +87,8 @@ public sealed class DataSourceReadTests
 
     [TestMethod]
     [Requirement("FR-CHM-900")]
-    [DataRow("<c:ptCount val=\"2000000000\"/>")]
-    [DataRow("<c:pt idx=\"2000000000\"><c:v>1</c:v></c:pt>")]
+    [DataRow("<c:ptCount val=\"1000000\"/>")]
+    [DataRow("<c:pt idx=\"1000000\"><c:v>1</c:v></c:pt>")]
     [DataRow("<c:ptCount val=\"11\"/><c:pt idx=\"0\"><c:v>1</c:v></c:pt>")]
     public void TooManyPoints_LeaveTheChartUnread(string cache)
     {
@@ -106,6 +106,55 @@ public sealed class DataSourceReadTests
         // The categories and values of a series are the same points.
         ChartDeck deck = Deck("<c:cat><c:strLit><c:ptCount val=\"10\"/></c:strLit></c:cat><c:val><c:numLit><c:ptCount val=\"10\"/></c:numLit></c:val>");
         Assert.IsTrue(deck.LoadChart(Limits).IsReadable);
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-900")]
+    [DataRow("<c:val><c:numLit><c:ptCount val=\"{0}\"/></c:numLit></c:val>")]
+    [DataRow("<c:val><c:numLit><c:ptCount val=\"{0}\"/></c:numLit></c:val><c:cat><c:strLit><c:ptCount val=\"5\"/></c:strLit></c:cat>")]
+    [DataRow("<c:val><c:numLit><c:pt idx=\"{1}\"><c:v>1</c:v></c:pt></c:numLit></c:val>")]
+    [DataRow("<c:cat><c:strLit><c:ptCount val=\"{0}\"/></c:strLit></c:cat>")]
+    [DataRow("<c:errBars><c:errValType val=\"cust\"/><c:plus><c:numLit><c:ptCount val=\"{0}\"/></c:numLit></c:plus></c:errBars>")]
+    public void TooManyPointsOfADimension_KeepThePart(string xml)
+    {
+        AssertLimit(xml, 5, ResourceLimits.Server with { MaxChartDimensionPoints = 5 }, "MaxChartDimensionPoints");
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-900")]
+    [DataRow("<c:tx><c:v>{2}</c:v></c:tx>")]
+    [DataRow("<c:cat><c:strLit><c:pt idx=\"0\"><c:v>{2}</c:v></c:pt></c:strLit></c:cat>")]
+    [DataRow("<c:cat><c:strRef><c:f>{2}</c:f></c:strRef></c:cat>")]
+    [DataRow("<c:val><c:numLit><c:formatCode>{2}</c:formatCode></c:numLit></c:val>")]
+    public void TextThatIsTooLong_KeepsThePart(string xml)
+    {
+        AssertLimit(xml, 5, ResourceLimits.Server with { MaxChartCacheTextLength = 5 }, "MaxChartCacheTextLength");
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHM-900")]
+    public void TooManySeries_KeepThePart()
+    {
+        var limits = new LoadOptions { Limits = ResourceLimits.Server with { MaxChartSeries = 1 } };
+        Assert.IsTrue(new ChartDeck().LoadChart(limits).IsReadable);
+        const string Group = "<c:barChart>" + ChartDeck.Series + ChartDeck.AxisIds + "</c:barChart>";
+        var deck = new ChartDeck { PlotArea = Group + Group + ChartDeck.Axes };
+        Assert.IsFalse(deck.LoadChart(limits).IsReadable);
+        Assert.Contains("MaxChartSeries", deck.Diagnostics.Single(static diagnostic => diagnostic.Code.ToString() == "PS1625").Message);
+    }
+
+    // The placeholders are a number of points, the index of the last one and a text of that length.
+    private static void AssertLimit(string xml, int most, ResourceLimits limits, string name)
+    {
+        Assert.IsTrue(Deck(Fill(most)).LoadChart(new LoadOptions { Limits = limits }).IsReadable);
+        ChartDeck deck = Deck(Fill(most + 1));
+        Assert.IsFalse(deck.LoadChart(new LoadOptions { Limits = limits }).IsReadable);
+        Assert.Contains(name, deck.Diagnostics.Single(static diagnostic => diagnostic.Code.ToString() == "PS1625").Message);
+
+        string Fill(int count)
+        {
+            return string.Format(System.Globalization.CultureInfo.InvariantCulture, xml, count, count - 1, new string('0', count));
+        }
     }
 
     private static LoadOptions Limits { get; } = new() { Limits = ResourceLimits.Server with { MaxChartDataPoints = 10 } };

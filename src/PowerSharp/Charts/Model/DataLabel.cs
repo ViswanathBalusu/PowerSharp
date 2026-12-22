@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Formats.Pptx.Charts;
 using PowerSharp.RichText;
 
 namespace PowerSharp.Charts;
@@ -14,10 +15,11 @@ public sealed class DataLabel : DataLabelProperties, ISparseChartElement
     internal DataLabel(int index)
     {
         Index = index;
+        CellFieldList = new ChartElementList<DataLabelCellField>(this);
     }
 
     /// <summary>Gets the index of the point.</summary>
-    public int Index { get; }
+    public int Index { get; private set; }
 
     /// <summary>Gets or sets the distance from the automatic position, or <see langword="null"/>.</summary>
     /// <exception cref="ArgumentException">The layout has the target <see cref="LayoutTarget.Inner"/>, or is not valid.</exception>
@@ -33,6 +35,12 @@ public sealed class DataLabel : DataLabelProperties, ISparseChartElement
 
     /// <summary>Gets the text that replaces the automatic one, with fields for its parts, or <see langword="null"/>.</summary>
     public ChartText? Text => _text;
+
+    /// <summary>Gets the layout in the label's extension, which has the size (spec 16 table 5.9), as it was read.</summary>
+    internal ManualLayout? ReadSizeLayout { get; set; }
+
+    /// <summary>Gets the cells that the fields of the type <c>CELLREF</c> in the text show.</summary>
+    internal ChartElementList<DataLabelCellField> CellFieldList { get; }
 
     long ISparseChartElement.Key => Index;
 
@@ -56,6 +64,31 @@ public sealed class DataLabel : DataLabelProperties, ISparseChartElement
         SetPart(ref _text, null);
     }
 
+    /// <summary>Gets the type of a field that shows a part of the label in <see cref="Text"/>.</summary>
+    /// <param name="field">The part.</param>
+    /// <returns>The type, for a new <see cref="TextField"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="field"/> is no defined value.</exception>
+    public static FieldType GetFieldType(DataLabelField field)
+    {
+        ModelProperty.ThrowIfUndefined(field, nameof(field));
+        return DataLabelFieldMapper.GetFieldType(field);
+    }
+
+    /// <summary>Gets the part of the label that a field in <see cref="Text"/> shows.</summary>
+    /// <param name="type">The type of the field.</param>
+    /// <returns>The part, or <see langword="null"/> for a field of another type.</returns>
+    public static DataLabelField? GetField(FieldType type)
+    {
+        return DataLabelFieldMapper.GetField(type);
+    }
+
+    /// <summary>Takes the index of the file.</summary>
+    /// <param name="index">The index.</param>
+    internal void LoadIndex(int index)
+    {
+        Index = index;
+    }
+
     internal ChartText EnsureText()
     {
         if (_text is null)
@@ -68,9 +101,28 @@ public sealed class DataLabel : DataLabelProperties, ISparseChartElement
 
     internal override ChartElement Copy(ChartCloner cloner)
     {
-        var copy = new DataLabel(Index) { _layout = _layout };
+        var copy = new DataLabel(Index) { _layout = _layout, ReadSizeLayout = ReadSizeLayout };
         CopyProperties(copy, cloner);
         copy._text = cloner.Child(copy, _text);
+        cloner.Copy(CellFieldList, copy.CellFieldList);
         return copy;
+    }
+}
+
+/// <summary>The cell that a field in the text of a data label shows.</summary>
+internal sealed class DataLabelCellField : ChartElement
+{
+    /// <summary>Gets or sets the identifier of the field, a GUID.</summary>
+    public string FieldId { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the reference to the cell.</summary>
+    public string Formula { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the text that the file has for the cell, or <see langword="null"/>.</summary>
+    public Formats.Pptx.Charts.StringCache? Cache { get; set; }
+
+    internal override ChartElement Copy(ChartCloner cloner)
+    {
+        return new DataLabelCellField { FieldId = FieldId, Formula = Formula, Cache = Cache };
     }
 }

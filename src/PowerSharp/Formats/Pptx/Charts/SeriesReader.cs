@@ -1,13 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Charts;
 
 namespace PowerSharp.Formats.Pptx.Charts;
 
 /// <summary>
-/// Reads <c>c:ser</c> (tables 5.4.4 and 5.4.5, SR-CHM-034). The points, the labels, the trendlines and the error bars are kept until their mappers exist (S16.10, S16.11), as are the children
-/// that the series type does not allow.
+/// Reads <c>c:ser</c> (tables 5.4.4 and 5.4.5, SR-CHM-034). The children that the series type does not allow are kept.
 /// </summary>
 internal static class SeriesReader
 {
@@ -31,15 +31,24 @@ internal static class SeriesReader
         BarShape? shape = null;
         bool bubble3D = false;
         long points = 0;
+        var pointFormats = new Dictionary<int, DataPointFormat>();
         content.ReadElement(series, name =>
         {
             switch (name)
             {
                 case "idx":
-                    series.SetIndex(content.ReadIndex(series) ?? Missing);
+                    if (content.ReadIndex(series) is { } index)
+                    {
+                        series.SetIndex(index);
+                    }
+
                     return true;
                 case "order":
-                    series.Order = content.ReadIndex(series) ?? Missing;
+                    if (content.ReadIndex(series) is { } order)
+                    {
+                        series.Order = order;
+                    }
+
                     return true;
                 case "tx":
                     ChartTextSourceReader.Read(content, series.Name);
@@ -73,12 +82,41 @@ internal static class SeriesReader
                     bubble3D = content.ReadBoolean(series);
                     return true;
                 default:
-                    return false;
+                    return SeriesWriter.Allows(kind, name) && ReadDetail(name);
             }
         });
+        series.PointFormatList.Load(pointFormats.Values);
         content.UsePoints(points);
         series.LoadProperties(smooth, invert, explosion, shape, bubble3D);
         return series;
+
+        // What several kinds of series have.
+        bool ReadDetail(string name)
+        {
+            switch (name)
+            {
+                case "marker":
+                    series.LoadMarker(MarkerMapper.Read(content));
+                    return true;
+                case "pictureOptions":
+                    series.PictureOptions = PictureOptionsMapper.Read(content, series);
+                    return true;
+                case "dPt":
+                    DataPointMapper.Read(content, pointFormats);
+                    return true;
+                case "dLbls":
+                    series.LoadDataLabels(DataLabelReader.Read(content, kind, isSeries: true));
+                    return true;
+                case "trendline":
+                    series.TrendlineList.AttachLastForRead(TrendlineMapper.Read(content));
+                    return true;
+                case "errBars":
+                    points = Math.Max(points, ErrorBarsMapper.Read(content, series));
+                    return true;
+                default:
+                    return false;
+            }
+        }
 
         void ReadValues(ChartValues values)
         {

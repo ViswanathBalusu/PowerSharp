@@ -18,7 +18,7 @@ public sealed class DataPointFormat : ChartElement, ISparseChartElement
     }
 
     /// <summary>Gets the index of the point.</summary>
-    public int Index { get; }
+    public int Index { get; private set; }
 
     /// <summary>Gets the format.</summary>
     public ChartElementFormat Format => Part(ref _format, static () => new ChartElementFormat());
@@ -96,6 +96,13 @@ public sealed class DataPointFormat : ChartElement, ISparseChartElement
     public void ClearMarker()
     {
         SetPart(ref _marker, null);
+    }
+
+    /// <summary>Takes the index of the file.</summary>
+    /// <param name="index">The index.</param>
+    internal void LoadIndex(int index)
+    {
+        Index = index;
     }
 
     internal void Load(Marker? marker, int? explosion, bool? invertIfNegative, bool? bubble3D, PictureOptions? pictureOptions)

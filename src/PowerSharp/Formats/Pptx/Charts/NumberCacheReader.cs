@@ -180,6 +180,6 @@ internal sealed class CacheIndex(ChartReadContext content)
 
     private bool Fits(long count)
     {
-        return content.CheckPoints(count * _levels);
+        return content.CheckDimension(count) && content.CheckPoints(count * _levels);
     }
 }

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using System.Threading;
 using PowerSharp.AgentInterface;
 
@@ -54,6 +55,9 @@ public abstract class ChartElement : ModelNode
     /// that was not read. Children that no mapper reads yet are in <see cref="ModelNode.Preserved"/> as well.
     /// </summary>
     internal ImmutableArray<string> ReadChildren { get; set; } = [];
+
+    /// <summary>Gets or sets the URIs of the extensions of the element in the order of the file, with an empty text for each that has no mapping and is preserved content.</summary>
+    internal ImmutableArray<string> ReadExtensions { get; set; } = [];
 
     /// <summary>Gets what the file keeps beside the values that this element took from children without a node of their own, by the local name of the child. Most elements have none.</summary>
     internal IReadOnlyDictionary<string, KeptChartContent> KeptChildren => _keptChildren ?? s_noKeptChildren;
@@ -210,9 +214,12 @@ public abstract class ChartElement : ModelNode
 /// </summary>
 internal sealed class KeptChartContent : ChartElement
 {
+    /// <summary>Gets or sets a text of the element that the model does not show, such as the range of a formula that an extension holds.</summary>
+    internal string? Text { get; set; }
+
     internal override ChartElement Copy(ChartCloner cloner)
     {
-        return new KeptChartContent();
+        return new KeptChartContent { Text = Text };
     }
 }
 
@@ -301,6 +308,16 @@ internal sealed class SparseChartElements<T>(ChartElement owner)
 
         _items.AttachAt(~index, item);
         return true;
+    }
+
+    /// <summary>Takes the overrides of a file, which can be in any order.</summary>
+    /// <param name="items">The overrides, each with a position of its own.</param>
+    public void Load(IEnumerable<T> items)
+    {
+        foreach (T item in items.OrderBy(static item => item.Key))
+        {
+            _items.AttachLastForRead(item);
+        }
     }
 
     public void Remove(long key)

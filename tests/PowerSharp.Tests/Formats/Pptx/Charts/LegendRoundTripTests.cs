@@ -66,7 +66,8 @@ public sealed class LegendRoundTripTests
     [DataRow("2", Two, "PS1624")]
     [DataRow("1", Two, "")]
     [DataRow("9", "<c:surfaceChart>" + ChartDeck.Series + ChartDeck.AxisIds + "<c:axId val=\"3\"/></c:surfaceChart>" + ChartDeck.Axes + "<c:serAx><c:axId val=\"3\"/><c:crossAx val=\"2\"/></c:serAx>", "")]
-    [DataRow("1", "<c:barChart><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:trendline><c:trendlineType val=\"linear\"/></c:trendline></c:ser>" + ChartDeck.AxisIds + "</c:barChart>" + ChartDeck.Axes, "")]
+    [DataRow("2", "<c:barChart><c:varyColors val=\"0\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:trendline><c:trendlineType val=\"linear\"/></c:trendline></c:ser>" + ChartDeck.AxisIds + "</c:barChart>" + ChartDeck.Axes, "PS1624")]
+    [DataRow("1", "<c:barChart><c:varyColors val=\"0\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:trendline><c:trendlineType val=\"linear\"/></c:trendline></c:ser>" + ChartDeck.AxisIds + "</c:barChart>" + ChartDeck.Axes, "")]
     public void AnEntryThatTheLegendDoesNotHave_IsKeptAndReported(string index, string plotArea, string codes)
     {
         string xml = "<c:legend><c:legendPos val=\"r\"/><c:legendEntry><c:idx val=\"" + index + "\"/><c:delete val=\"1\"/></c:legendEntry><c:overlay val=\"0\"/></c:legend>";
@@ -74,6 +75,21 @@ public sealed class LegendRoundTripTests
         Chart chart = deck.LoadChart();
         Assert.AreEqual(codes, deck.Codes);
         Assert.AreEqual(xml, Write(chart));
+    }
+
+    [TestMethod]
+    [DataRow("4", "")]
+    [DataRow("5", "PS1624")]
+    public void TheBandsOfASurface_ComeFromADeclaredScale(string index, string codes)
+    {
+        const string Surface = "<c:surfaceChart>" + ChartDeck.Series + ChartDeck.AxisIds + "</c:surfaceChart><c:catAx><c:axId val=\"1\"/><c:crossAx val=\"2\"/></c:catAx>"
+            + "<c:valAx><c:axId val=\"2\"/><c:scaling><c:max val=\"9\"/><c:min val=\"0\"/></c:scaling><c:numFmt formatCode=\"0.0\" sourceLinked=\"0\"/><c:crossAx val=\"1\"/><c:majorUnit val=\"2\"/></c:valAx>";
+        ChartDeck deck = Deck("<c:legend><c:legendEntry><c:idx val=\"" + index + "\"/><c:delete val=\"1\"/></c:legendEntry></c:legend>", Surface);
+        System.Collections.Generic.IReadOnlyList<LegendItem> entries = deck.LoadChart().Legend!.GetEntries();
+        Assert.HasCount(5, entries);
+        Assert.AreEqual((LegendItemSource.SurfaceBand, "0.0-2.0"), (entries[0].Source, entries[0].Text));
+        Assert.AreEqual("8.0-9.0", entries[4].Text);
+        Assert.AreEqual(codes, deck.Codes);
     }
 
     [TestMethod]

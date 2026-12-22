@@ -38,7 +38,7 @@ internal static class ChartStyleBlockWriter
 
     private static void Write(ChartXmlWriter writer, Chart chart)
     {
-        KeptChartContent? kept = chart.KeptChildren.GetValueOrDefault("style");
+        KeptChartContent? kept = chart.KeptChildren.GetValueOrDefault("style") ?? chart.KeptChildren.GetValueOrDefault("c14:style");
         string fallback = chart.StyleToken ?? ChartValueFormatter.Format(chart.Style.Number);
         if (writer.IsPlanning)
         {

@@ -39,7 +39,7 @@ public sealed class PlotAreaRoundTripTests
     }
 
     [TestMethod]
-    [DataRow("<c:barChart><c:barDir val=\"bar\"/><c:grouping val=\"stacked\"/>" + Vary + Bar + "<c:dLbls/><c:gapWidth val=\"70\"/><c:overlap val=\"100\"/><c:serLines>" + Lines + "</c:serLines><c:serLines/>" + Ids + "</c:barChart>" + Axes)]
+    [DataRow("<c:barChart><c:barDir val=\"bar\"/><c:grouping val=\"stacked\"/>" + Vary + Bar + ChartDetails.Labels + "<c:gapWidth val=\"70\"/><c:overlap val=\"100\"/><c:serLines>" + Lines + "</c:serLines><c:serLines/>" + Ids + "</c:barChart>" + Axes)]
     [DataRow("<c:bar3DChart><c:barDir val=\"col\"/><c:grouping val=\"standard\"/>" + Vary + Bar + "<c:gapWidth val=\"150\"/><c:gapDepth val=\"30\"/><c:shape val=\"cone\"/>" + Ids + Third + "</c:bar3DChart>" + Axes + SeriesAxis)]
     [DataRow("<c:lineChart><c:grouping val=\"percentStacked\"/>" + Vary + Line + "<c:dropLines/><c:hiLowLines>" + Lines + "</c:hiLowLines><c:upDownBars><c:gapWidth val=\"60\"/><c:upBars>" + Lines + "</c:upBars><c:downBars/></c:upDownBars><c:marker val=\"1\"/><c:smooth val=\"0\"/>" + Ids + "</c:lineChart>" + Axes)]
     [DataRow("<c:line3DChart><c:grouping val=\"standard\"/>" + Vary + S + "<c:dropLines/><c:gapDepth val=\"20\"/>" + Ids + Third + "</c:line3DChart>" + Axes + SeriesAxis)]

@@ -20488,3 +20488,13 @@ static PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.operator ==(
 static PowerSharp.AgentInterface.Operations.Text.TextWarpJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextWarpJson? left, PowerSharp.AgentInterface.Operations.Text.TextWarpJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Text.TextWarpJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextWarpJson? left, PowerSharp.AgentInterface.Operations.Text.TextWarpJson? right) -> bool
 PowerSharp.Animation.EffectType.Compress = 28 -> PowerSharp.Animation.EffectType
+PowerSharp.Charts.DataLabelField
+PowerSharp.Charts.DataLabelField.Value = 0 -> PowerSharp.Charts.DataLabelField
+PowerSharp.Charts.DataLabelField.SeriesName = 1 -> PowerSharp.Charts.DataLabelField
+PowerSharp.Charts.DataLabelField.CategoryName = 2 -> PowerSharp.Charts.DataLabelField
+PowerSharp.Charts.DataLabelField.Percentage = 3 -> PowerSharp.Charts.DataLabelField
+PowerSharp.Charts.DataLabelField.BubbleSize = 4 -> PowerSharp.Charts.DataLabelField
+PowerSharp.Charts.DataLabelField.CellRange = 5 -> PowerSharp.Charts.DataLabelField
+PowerSharp.Charts.DataLabelField.CellReference = 6 -> PowerSharp.Charts.DataLabelField
+static PowerSharp.Charts.DataLabel.GetField(PowerSharp.RichText.FieldType type) -> PowerSharp.Charts.DataLabelField?
+static PowerSharp.Charts.DataLabel.GetFieldType(PowerSharp.Charts.DataLabelField field) -> PowerSharp.RichText.FieldType

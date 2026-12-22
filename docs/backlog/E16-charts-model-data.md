@@ -661,7 +661,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.09.02 — Titles read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.09.01
 - Spec: SR-CHM-070, FR-CHM-120, FR-CHM-122
@@ -671,7 +671,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.09.03 — Legend read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.09.01
 - Spec: SR-CHM-071, FR-CHM-123, FR-CHM-124
@@ -681,7 +681,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.09.04 — Manual layout read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.09.01
 - Spec: SR-CHM-072, FR-CHM-125, FR-CHM-126, FR-CHM-127
@@ -704,64 +704,64 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.10.01 — Data point overrides read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.06.01
 - Spec: SR-CHM-050, FR-CHM-091, FR-CHM-092
 - Files: src/PowerSharp/Formats/Pptx/Charts/DataPointMapper.cs
 - Done when: `c:dPt` maps to `DataPointFormat` by `c:idx` with the members of table 5.6.1; a `c:dPt` holding only `c:idx` is dropped on read; a repeated index keeps the first element with PS1602; the writer emits overrides in ascending index with children in the order `c:idx`, `c:invertIfNegative`, `c:marker`, `c:bubble3D`, `c:explosion`, `c:spPr`, `c:pictureOptions`, `c:extLst`, and never writes an override without a declared property.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataPointRoundTripTests.cs; fixtures corpus/charts/mapping/points/{dpt-fill.pptx, dpt-explosion-pie.pptx, dpt-invert.pptx, dpt-empty.pptx, dpt-duplicate.pptx, dpt-bubble3d.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataPointRoundTripTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 #### T16.10.02 — Markers read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.06.01
 - Spec: SR-CHM-051, FR-CHM-180, FR-CHM-181
 - Files: src/PowerSharp/Formats/Pptx/Charts/MarkerMapper.cs
 - Done when: `c:marker` (`CT_Marker`) maps symbol (absent Auto), size (absent null, clamped to 2–72 with PS1602) and format on series and points, and is never confused with the 2D line group's `c:marker` (`CT_Boolean`); the writer emits `c:symbol`, `c:size`, `c:spPr` and `c:extLst` when declared or read.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/MarkerRoundTripTests.cs; fixtures corpus/charts/mapping/points/{markers-all-symbols.pptx, marker-size-clamp.pptx, picture-marker.pptx, line-group-marker-false.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/MarkerRoundTripTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 #### T16.10.03 — Data label settings read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: SR-CHM-052, FR-CHM-140, FR-CHM-141, FR-CHM-142, FR-CHM-144, FR-CHM-145
 - Files: src/PowerSharp/Formats/Pptx/Charts/DataLabelReader.cs
 - Done when: `c:dLbls` and `c:dLbl` map to `DataLabelSettings` and `DataLabel` as table 5.6.2 states, each shared element to its nullable member and the `c:delete` choice to `IsDeleted`; series-level `c:dLbl` children form `Labels` by index, and `c:dLbl` children of a group-level `c:dLbls` are preserved; `c:separator` keeps its whitespace; pie-family `c:showLeaderLines` and `c:leaderLines` map to the leader-line members.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataLabelReadTests.cs compares golden dumps; fixtures corpus/charts/mapping/labels/{group-labels.pptx, series-labels.pptx, point-label-override.pptx, deleted-series-undeleted-point.pptx, separator-newline.pptx, pie-leader-lines.pptx, group-dlbl-children.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataLabelReadTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 #### T16.10.04 — Data label writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.10.03, T16.06.01
 - Spec: SR-CHM-052, SR-CHM-131
 - Files: src/PowerSharp/Formats/Pptx/Charts/DataLabelWriter.cs
 - Done when: The writer emits `c:dLbl` children first in ascending index, then `c:delete` or the shared elements in the order of SR-CHM-052, always writing the six `c:show…` flags with their effective values in non-deleted elements; a `c:dLbl` writes `c:idx`, `c:layout` and `c:tx` before the shared elements and no leader-line elements.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataLabelRoundTripTests.cs over the T16.10.03 fixtures, plus edits that set a separator, delete a point label and add a number format, asserting golden XML.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataLabelRoundTripTests.cs over chart parts built in the test (decks never go into git), with edits that set a separator, delete a point label and add a number format, asserting the XML.
 
 #### T16.10.05 — Label position validity
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.10.04, T16.16.01
 - Spec: SR-CHM-053, FR-CHM-143
 - Files: src/PowerSharp/Formats/Pptx/Charts/LabelPositionRules.cs
 - Done when: `c:dLblPos` is read for every chart type; a position outside the set `ChartKindCapabilities` allows for the series' kind and grouping is kept as declared, ignored by effective values and reported with PS1617, and the writer omits it; the allowed sets match the observations recorded by T16.16.01.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/LabelPositionTests.cs is table-driven over every kind and position; fixtures corpus/charts/mapping/labels/{line-outend-invalid.pptx, stacked-bar-outsideend-invalid.pptx, pie-bestfit.pptx, area-position-any.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/LabelPositionTests.cs is table-driven over every kind and position; the charts are chart parts built in the test (decks never go into git).
 
 #### T16.10.06 — Rich label text and field runs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.10.04, T16.09.01, T16.16.01
 - Spec: SR-CHM-054, FR-CHM-146
 - Files: src/PowerSharp/Formats/Pptx/Charts/DataLabelFieldMapper.cs
 - Done when: `c:dLbl/c:tx/c:rich` maps to `DataLabel.Text`, its `a:fld` runs of types `VALUE`, `SERIESNAME`, `CATEGORYNAME`, `PERCENTAGE`, `BUBBLESIZE`, `CELLRANGE` and `CELLREF` mapping to `DataLabelField` members (tokens as confirmed by T16.16.01, other tokens kept raw); field `id` GUIDs are preserved and new field runs get GUIDs derived from the part name, series index, point index and field position.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataLabelFieldTests.cs; fixtures corpus/charts/mapping/labels/{rich-fields-all.pptx, rich-unknown-field.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataLabelFieldTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 ### S16.11 — Office chart extensions c14, c15, c16, c16r2, c16r3
 
@@ -866,63 +866,63 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.12.01 — Trendlines read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.09.02
 - Spec: SR-CHM-055, FR-CHM-160, FR-CHM-161
 - Files: src/PowerSharp/Formats/Pptx/Charts/TrendlineMapper.cs
 - Done when: `c:trendline` maps in file order as table 5.6.3 states (name, format, type, order and period clamped with PS1602, forward, backward, intercept, display flags, and the label through the title mapper with its number format); the writer emits `c:order` only for polynomial and `c:period` only for moving-average trendlines (or when read), `c:intercept` only when set, and `c:dispRSqr` and `c:dispEq` always.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/TrendlineRoundTripTests.cs; fixtures corpus/charts/mapping/decorations/{trendline-each-type.pptx, trendline-order-clamp.pptx, trendline-label-layout.pptx, two-trendlines.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/TrendlineRoundTripTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 #### T16.12.02 — Error bars read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.07.05
 - Spec: SR-CHM-056, FR-CHM-162, FR-CHM-163
 - Files: src/PowerSharp/Formats/Pptx/Charts/ErrorBarsMapper.cs
 - Done when: `c:errBars` maps direction (absent Y), type, value type, end caps, value and the custom `c:plus` and `c:minus` dimensions through the data-source mapper; a second element in the same direction is preserved with PS1602; the writer emits `c:errDir` for area, scatter and bubble series and whenever it was read, and omits it for bar and line series otherwise.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ErrorBarsRoundTripTests.cs; fixtures corpus/charts/mapping/decorations/{errbars-fixed.pptx, errbars-custom-ref.pptx, errbars-custom-literal.pptx, scatter-xy-errbars.pptx, errbars-duplicate-direction.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ErrorBarsRoundTripTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 #### T16.12.03 — Up/down bars and chart lines read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.06.01
 - Spec: SR-CHM-056, FR-CHM-164, FR-CHM-165
-- Files: src/PowerSharp/Formats/Pptx/Charts/ChartLinesMapper.cs
+- Files: src/PowerSharp/Formats/Pptx/Charts/ChartGroupReader.cs, src/PowerSharp/Formats/Pptx/Charts/ChartGroupWriter.cs, src/PowerSharp/Formats/Pptx/Charts/AxisReader.cs, src/PowerSharp/Formats/Pptx/Charts/AxisWriter.cs, src/PowerSharp/Formats/Pptx/Charts/DataLabelReader.cs, src/PowerSharp/Formats/Pptx/Charts/DataLabelWriter.cs
 - Done when: `c:upDownBars` (gap width, up-bar and down-bar formats), `c:dropLines`, `c:hiLowLines`, `c:serLines` (the first mapped, later ones preserved), gridlines and leader lines map as table 5.6.5 states, the element's presence creating the `ChartLines`; they are written only where the owning element's schema allows them.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartLinesRoundTripTests.cs; fixtures corpus/charts/mapping/decorations/{stock-updown-hilo.pptx, line-drop-lines.pptx, stacked-bar-series-lines.pptx, ofpie-series-lines.pptx, repeated-serlines.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartLinesRoundTripTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 #### T16.12.04 — 3D view, walls and floor read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.06.01
 - Spec: SR-CHM-024, FR-CHM-182, FR-CHM-183
 - Files: src/PowerSharp/Formats/Pptx/Charts/View3DMapper.cs
 - Done when: `c:view3D` maps with the ranges of table 5.3.3 (percentage forms accepted, values outside clamped with PS1602), and `c:floor`, `c:sideWall` and `c:backWall` map to `ChartSurface` with `c:thickness` read in integer and percentage forms; the writer emits them when read or declared and never invents them for 2D charts.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/View3DRoundTripTests.cs; fixtures corpus/charts/mapping/decorations/{view3d-full.pptx, view3d-out-of-range.pptx, walls-thickness-percent.pptx, walls-on-2d-chart.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/View3DRoundTripTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 #### T16.12.05 — Data table read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T16.06.01
 - Spec: SR-CHM-036, FR-CHM-184
-- Files: src/PowerSharp/Formats/Pptx/Charts/DataTableMapper.cs
+- Files: src/PowerSharp/Formats/Pptx/Charts/PlotAreaReader.cs, src/PowerSharp/Formats/Pptx/Charts/PlotAreaWriter.cs
 - Done when: `c:dTable` maps as table 5.4.6 states (absent flags false, a flag element without `val` true, format and text through S16.09) and the writer emits all four flags explicitly.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataTableRoundTripTests.cs; fixtures corpus/charts/mapping/decorations/{data-table-all.pptx, data-table-flags-absent.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataTableRoundTripTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 #### T16.12.06 — Picture options read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T16.06.01, T16.16.01
 - Spec: SR-CHM-051, FR-CHM-185
 - Files: src/PowerSharp/Formats/Pptx/Charts/PictureOptionsMapper.cs
 - Done when: `c:pictureOptions` maps on series, points, walls and floor with the defaults confirmed by T16.16.01 (apply flags absent true, format absent Stretch, stack unit absent 1), a stack unit not greater than 0 being replaced by 1 with PS1602, and is written in the order `c:applyToFront`, `c:applyToSides`, `c:applyToEnd`, `c:pictureFormat`, `c:pictureStackUnit`.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/PictureOptionsRoundTripTests.cs; fixtures corpus/charts/mapping/decorations/{picture-fill-stack.pptx, picture-stack-unit-zero.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/PictureOptionsRoundTripTests.cs; the charts are chart parts built in the test (decks never go into git).
 
 ### S16.13 — Chart style and color style parts, numbered styles and palettes
 
@@ -2399,7 +2399,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Estimate: M
 - Depends on: none
 - Spec: TR-CHM-018
-- Files: fuzz/Charts/ChartXmlFuzzTarget.cs, fuzz/Charts/ChartExFuzzTarget.cs, fuzz/Charts/ChartStyleFuzzTarget.cs, fuzz/Charts/WorkbookPackageFuzzTarget.cs, fuzz/Charts/FormulaFuzzTarget.cs, fuzz/Charts/NumberFormatFuzzTarget.cs, fuzz/Charts/Seeds/README.md
+- Files: fuzz/PowerSharp.Fuzz/Targets/ChartTarget.cs, fuzz/Charts/ChartExFuzzTarget.cs, fuzz/Charts/ChartStyleFuzzTarget.cs, fuzz/Charts/WorkbookPackageFuzzTarget.cs, fuzz/Charts/FormulaFuzzTarget.cs, fuzz/Charts/NumberFormatFuzzTarget.cs, fuzz/Charts/Seeds/README.md
 - Done when: Targets for chart XML, chartEx XML, style parts, workbook packages, formulas and number-format codes run in the S36.06 harness with seed corpora taken from the mapping and workbook fixtures and oracles for crashes, hangs, unbounded allocation and round-trip stability, and run clean for the nightly time box; findings become regression inputs.
 - Tests: The smoke runner executes each target for 60 seconds in CI.
 

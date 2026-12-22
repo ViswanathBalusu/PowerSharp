@@ -87,9 +87,9 @@ public sealed class ChartWriterSkeletonTests
     [DataRow("<c:pieChart x:kept=\"1\"><c:varyColors val=\"1\" x:kept=\"2\"/><x:a/><c:ser><c:idx val=\"0\"/><x:b/><c:order val=\"0\"/><x:c/></c:ser><x:d/></c:pieChart>", DisplayName = "attributes and gaps")]
     [DataRow("<c:pieChart><c:varyColors val=\"1\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/></c:ser><x:a/><c:ser><c:idx val=\"1\"/><c:order val=\"1\"/></c:ser><x:b/></c:pieChart>", DisplayName = "between repeated children")]
     [DataRow("<c:pieChart><c:varyColors val=\"1\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:extLst><c:ext uri=\"{B}\"><x:b/></c:ext><c:ext uri=\"{A}\"><x:a/></c:ext></c:extLst></c:ser><c:extLst><c:ext uri=\"{C}\"/></c:extLst></c:pieChart>", DisplayName = "extensions")]
-    [DataRow("<c:pieChart><c:varyColors val=\"1\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:dPt><c:idx val=\"0\"/></c:dPt><c:dPt><c:idx val=\"1\"/></c:dPt></c:ser><c:firstSliceAng val=\"9\"><x:a/></c:firstSliceAng></c:pieChart>", DisplayName = "leaf with content, known elements")]
+    [DataRow("<c:pieChart><c:varyColors val=\"1\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><c:dPt><c:idx val=\"0\"/><c:explosion val=\"1\"/></c:dPt><c:dPt><c:idx val=\"1\"/><c:explosion val=\"2\"/></c:dPt></c:ser><c:firstSliceAng val=\"9\"><x:a/></c:firstSliceAng></c:pieChart>", DisplayName = "leaf with content, known elements")]
     [DataRow("<mc:AlternateContent><mc:Choice Requires=\"x\"><x:a/></mc:Choice><mc:Fallback>" + Group + "</mc:Fallback></mc:AlternateContent>", DisplayName = "a block around a group")]
-    [DataRow("<c:pieChart><c:varyColors val=\"1\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><mc:AlternateContent><mc:Choice Requires=\"x\"><x:a/></mc:Choice><mc:Fallback><c:dLbls/></mc:Fallback></mc:AlternateContent></c:ser></c:pieChart>", DisplayName = "a block around a kept element")]
+    [DataRow("<c:pieChart><c:varyColors val=\"1\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/><mc:AlternateContent><mc:Choice Requires=\"x\"><x:a/></mc:Choice><mc:Fallback>" + ChartDetails.Labels + "</mc:Fallback></mc:AlternateContent></c:ser></c:pieChart>", DisplayName = "a block around an element of a series")]
     public void KeptContent_GoesBackToItsPlace(string plotArea)
     {
         Assert.AreEqual(ChartWriting.Space(plotArea), RoundTrip(plotArea));
@@ -98,8 +98,8 @@ public sealed class ChartWriterSkeletonTests
     [TestMethod]
     public void Children_HaveTheOrderOfTheSchema_WhateverTheFileHad()
     {
-        string read = "<c:spPr><a:noFill/></c:spPr><c:pieChart><c:firstSliceAng val=\"9\"/><c:ser><c:order val=\"0\"/><c:idx val=\"0\"/></c:ser><c:dLbls/><x:a/><c:varyColors val=\"0\"/></c:pieChart><c:layout/>";
-        string written = "<c:layout/><c:pieChart><c:varyColors val=\"0\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/></c:ser><c:dLbls/><x:a/><c:firstSliceAng val=\"9\"/></c:pieChart><c:spPr><a:noFill/></c:spPr>";
+        string read = "<c:spPr><a:noFill/></c:spPr><c:pieChart><c:firstSliceAng val=\"9\"/><c:ser><c:order val=\"0\"/><c:idx val=\"0\"/></c:ser><c:dLbls><c:showVal val=\"1\"/></c:dLbls><x:a/><c:varyColors val=\"0\"/></c:pieChart><c:layout/>";
+        string written = "<c:layout/><c:pieChart><c:varyColors val=\"0\"/><c:ser><c:idx val=\"0\"/><c:order val=\"0\"/></c:ser>" + ChartDetails.Labels + "<x:a/><c:firstSliceAng val=\"9\"/></c:pieChart><c:spPr><a:noFill/></c:spPr>";
         Assert.AreEqual(ChartWriting.Space(written), RoundTrip(read));
     }
 
@@ -120,13 +120,5 @@ public sealed class ChartWriterSkeletonTests
         var deck = new ChartDeck { Space = "<c:chart><c:plotArea>" + Group + "</c:plotArea></c:chart><c:userShapes r:id=\"rId5\"/>" };
         string xml = ChartWriting.Write(deck.LoadChart(), mapRelationship: static id => id == "rId5" ? "rId9" : null);
         Assert.AreEqual("<c:userShapes r:id=\"rId9\"/>", ChartWriting.Element(xml, "userShapes"));
-    }
-
-    [TestMethod]
-    public void WhatHasNoWriterYet_IsRefused()
-    {
-        Chart chart = new ChartDeck { PlotArea = Group }.LoadChart();
-        chart.View3D.RotationX = 30;
-        _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => ChartWriting.Write(chart));
     }
 }

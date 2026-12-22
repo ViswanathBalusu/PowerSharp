@@ -95,21 +95,38 @@ internal static class ChartElementWriters
     /// <param name="labels">The labels, or <see langword="null"/>.</param>
     public static void DataLabels(ChartChildren children, DataLabelSettings? labels)
     {
-        children.Refuse("dLbls", labels is not null, "T16.10.04");
+        DataLabelWriter.Add(children, labels);
     }
 
-    /// <summary>Adds the points, marker, labels, trendlines, error bars and picture options of a series (S16.10, S16.12).</summary>
+    /// <summary>Adds the points, marker, labels, trendlines, error bars and picture options of a series (S16.10, S16.12), as far as the type of the series has them.</summary>
     /// <param name="children">The children of <c>c:ser</c>.</param>
     /// <param name="series">The series.</param>
-    public static void SeriesDetails(ChartChildren children, ChartSeries series)
+    /// <param name="kind">The kind of the group.</param>
+    public static void SeriesDetails(ChartChildren children, ChartSeries series, ChartGroupKind kind)
     {
-        children.Refuse("marker", series.Marker is not null, "T16.10.02");
-        children.Refuse("pictureOptions", series.PictureOptions is not null, "T16.12.06");
-        children.Refuse("dPt", series.PointFormats.Count > 0, "T16.10.01");
-        DataLabels(children, series.DataLabels);
-        children.Refuse("trendline", series.TrendlineList.Count > 0, "T16.12.01");
-        children.Refuse("errBars", series.ErrorBarList.Count > 0, "T16.12.02");
-        children.Refuse("extLst (the inverted fill color)", series.InvertedFillColor is not null, "T16.11.03");
+        if (SeriesWriter.Allows(kind, "marker"))
+        {
+            MarkerMapper.Add(children, series.Marker);
+        }
+
+        if (SeriesWriter.Allows(kind, "pictureOptions"))
+        {
+            PictureOptionsMapper.Add(children, series.PictureOptions);
+        }
+
+        if (SeriesWriter.Allows(kind, "dPt"))
+        {
+            DataPointMapper.Add(children, series);
+            DataLabels(children, series.DataLabels);
+        }
+
+        if (SeriesWriter.Allows(kind, "trendline"))
+        {
+            TrendlineMapper.Add(children, series);
+            ErrorBarsMapper.Add(children, series);
+        }
+
+        children.Refuse("pictureOptions of a bubble series", kind == ChartGroupKind.Bubble && series.PictureOptions is not null, "SR-CHM-131");
     }
 
     /// <summary>Adds the <c>c:view3D</c> (T16.12.04).</summary>
@@ -117,8 +134,7 @@ internal static class ChartElementWriters
     /// <param name="view">The view.</param>
     public static void View3D(ChartChildren children, View3D view)
     {
-        bool isSet = view.RotationX is not null || view.RotationY is not null || view.HeightPercent is not null || view.DepthPercent is not null || view.RightAngleAxes is not null || view.Perspective is not null;
-        children.Refuse("view3D", isSet, "T16.12.04");
+        View3DMapper.Add(children, view);
     }
 
     /// <summary>Adds the floor or a wall of a 3D chart (T16.12.04).</summary>
@@ -127,14 +143,6 @@ internal static class ChartElementWriters
     /// <param name="surface">The surface.</param>
     public static void Surface(ChartChildren children, string name, ChartSurface surface)
     {
-        children.Refuse(name, surface.Thickness is not null || surface.PictureOptions is not null || surface.Format.IsDeclared, "T16.12.04");
-    }
-
-    /// <summary>Refuses the options of <c>c16r3:dataDisplayOptions16</c> (T16.11.07).</summary>
-    /// <param name="children">The children of <c>c:chart</c>.</param>
-    /// <param name="chart">The chart.</param>
-    public static void Refuse16R3(ChartChildren children, Chart chart)
-    {
-        children.Refuse("extLst (the display of #N/A)", chart.DisplayNotAvailableAsBlank is not null, "T16.11.07");
+        View3DMapper.AddSurface(children, name, surface);
     }
 }

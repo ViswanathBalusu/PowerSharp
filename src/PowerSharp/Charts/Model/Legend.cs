@@ -127,7 +127,7 @@ public sealed class Legend : ChartElement
     internal SparseChartElements<LegendEntry> OverrideList => _overrides;
 
     /// <summary>Gets the entries in the order of the legend, the deleted ones included (spec 16 section 6.6).</summary>
-    /// <returns>The entries. Those of the bands of a surface are missing: the scale of the value axis decides them, which the rendering computes.</returns>
+    /// <returns>The entries. Those of the bands of a surface are there only when the value axis declares its bounds and its major unit: an automatic scale depends on the size of the chart, so the rendering computes it.</returns>
     public IReadOnlyList<LegendItem> GetEntries()
     {
         return ChartOrNull is { } chart ? LegendEntryEnumerator.GetEntries(chart, this) : [];

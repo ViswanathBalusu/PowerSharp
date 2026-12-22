@@ -676,6 +676,8 @@ public sealed class DataLabel : ChartElement             // c:dLbl
     public void ClearText();
     // The same nullable flags, separator, position, number format, formats and callout shape as DataLabelSettings.
     public string GetText();                             // effective label text, section 6.13
+    public static FieldType GetFieldType(DataLabelField field);  // the a:fld type of a field
+    public static DataLabelField? GetField(FieldType type);      // null for a type that is no field of a label
 }
 
 public enum DataLabelPosition { BestFit, Bottom, Center, InsideBase, InsideEnd, Left, OutsideEnd, Right, Top }
@@ -1985,7 +1987,7 @@ A dimension (section 3.1) holds a reference with its cache, a literal, or nothin
 | `c:errDir@val` (`x`, `y`) | `ErrorBars.Direction` (`X`, `Y`) | Absent: `Y` |
 | `c:errBarType@val` (`both`, `minus`, `plus`) | `ErrorBars.Type` (`Both`, `Minus`, `Plus`) | Element required. `val` default `both` |
 | `c:errValType@val` (`cust`, `fixedVal`, `percentage`, `stdDev`, `stdErr`) | `ErrorBars.ValueType` (`Custom`, `Fixed`, `Percentage`, `StandardDeviation`, `StandardError`) | Element required. `val` default `fixedVal` |
-| `c:noEndCap@val` | `ErrorBars.NoEndCap` | Absent: false |
+| `c:noEndCap@val` | `ErrorBars.NoEndCap` | Absent: false. `c:val` is not written for the standard error unless it was read or set, as in PowerPoint |
 | `c:plus`, `c:minus` | `ErrorBars.Plus`, `ErrorBars.Minus` | `cust` only. Section 5.5 |
 | `c:val@val` (`xsd:double`) | `ErrorBars.Value` | Absent: 0. Amount for `fixedVal`, `percentage` and `stdDev` |
 | `c:spPr` | `ErrorBars.Format` | Absent: automatic |
@@ -2944,8 +2946,8 @@ Matching rules:
    - clustered bars: Center, InsideEnd, InsideBase, OutsideEnd
    - stacked bars: Center, InsideEnd, InsideBase
    - line, scatter, bubble: Center, Left, Right, Top, Bottom
-   - pie: BestFit, Center, InsideEnd, OutsideEnd
-   - area, doughnut, radar, surface, 3D kinds and extended charts: none, so the label sits at the default position (verified by TR-CHM-007).
+   - pie, also in 3D, and of-pie: BestFit, Center, InsideEnd, OutsideEnd (measured in PowerPoint 16.0)
+   - area, doughnut, radar, surface, the other 3D kinds and extended charts: none, so the label sits at the default position (verified by TR-CHM-007).
 
 ### 6.5 Combination rules and axis groups
 
@@ -2987,7 +2989,7 @@ Matching rules:
    Entry text is the category label.
 2. **Series-based legend.** Otherwise the legend lists series in plot order (`Chart.Series`); entry text is the effective series name.
 3. **Trendlines.** For each series in plot order, one entry per trendline in order, with its effective name.
-4. **Surface charts.** One entry per value band, with text "a-b" formatted with the value axis's format.
+4. **Surface charts.** One entry per value band, with text "a-b" formatted with the value axis's format. The model lists the bands when the value axis declares its minimum, maximum and major unit; otherwise they follow from the automatic scale, which depends on the layout, so the renderer passes them, and the reader does not report an entry index with PS1624.
 5. **Extended charts.**
    - Waterfall lists Increase, Decrease and Total.
    - Treemap and sunburst list top-level branches.
@@ -4120,7 +4122,7 @@ Not applicable. Chart layout and rendering, including the computed layout of the
 | PS1622 | TableRangeAdjusted | info | A data edit resized a table part | Old and new ranges reported |
 | PS1623 | IterativeCalculationIgnored | warning | The workbook requests iterative calculation | Cycles treated as circular references |
 | PS1624 | LegendEntryIndexOutOfRange | warning | A `c:legendEntry@idx` lies beyond the entry enumeration | Preserved, ignored |
-| PS1625 | ChartLimitExceeded | warning | A chart has more points than `MaxChartDataPoints` allows | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
+| PS1625 | ChartLimitExceeded | warning | A chart has more series, points, points in one dimension or characters in one cached text than `MaxChartSeries`, `MaxChartDataPoints`, `MaxChartDimensionPoints` or `MaxChartCacheTextLength` allows; the message names the limit | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
 
 Codes PS1619, PS1621 and PS1626–PS1699 are reserved for this chapter.
 
@@ -4144,7 +4146,7 @@ Every exception derives from `PowerSharpException` ([01](01-architecture.md) §1
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-CHM-900 | Chart limits MUST be enforced and configurable through the resource limits of [05]: series per chart (default 1,024), points per dimension (1,048,576), points per chart (8,000,000), cache text length (32,767 characters), extended hierarchy levels (32) and user shapes per chart (10,000); exceeding a limit through the API MUST throw `ResourceLimitExceededException` naming it, and a chart part of a file that exceeds one MUST be reported with PS1625, not read, and kept as it is, so that one chart does not stop the presentation from loading. | P0 | M4 | U, F |
+| FR-CHM-900 | Chart limits MUST be enforced and configurable through the resource limits of [05]: series per chart (default 1,024), points per dimension (1,048,576), points per chart (1,000,000), cache text length (32,767 characters), extended hierarchy levels (32) and user shapes per chart (10,000); exceeding a limit through the API MUST throw `ResourceLimitExceededException` naming it, and a chart part of a file that exceeds one MUST be reported with PS1625, not read, and kept as it is, so that one chart does not stop the presentation from loading. | P0 | M4 | U, F |
 | FR-CHM-901 | Workbook limits MUST be enforced: package size and decompression ratio through [05] and [06], `MaxCells`, 1,048,576 rows and 16,384 columns, `MaxFormulaLength`, 64 levels of function nesting, 255 arguments per call and `MaxEvaluationDepth`. | P0 | M4 | U, F |
 | FR-CHM-902 | External workbooks and linked data MUST be resolved only through the `IResourceResolver` of [05]; without a resolver, operations that need linked data MUST report PS1609 and keep the caches. | P0 | M4 | U |
 | FR-CHM-903 | Formula evaluation MUST NOT perform I/O, network access, process creation or code execution; functions that would need them MUST evaluate to `#NAME?` (section 6.11). | P0 | M4 | U |

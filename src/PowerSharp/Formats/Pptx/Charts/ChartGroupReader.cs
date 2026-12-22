@@ -72,16 +72,26 @@ internal static class ChartGroupReader
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(group);
         ImmutableArray<uint>.Builder axisIds = ImmutableArray.CreateBuilder<uint>();
+        content.GroupKind = group.Kind;
         bool hasAxes = ChartKindCapabilities.GetAxisCount(group.Kind).Maximum > 0;
         content.ReadElement(group, name =>
         {
             switch (name)
             {
                 case "ser":
+                    if (!content.AddSeries())
+                    {
+                        // The model is dropped, so nothing is lost here.
+                        return true;
+                    }
+
                     group.SeriesList.AttachLastForRead(SeriesReader.Read(content, group.Kind));
                     return true;
                 case "varyColors" when group.Kind is not (ChartGroupKind.Stock or ChartGroupKind.Surface or ChartGroupKind.Surface3D):
                     group.VaryColors = content.ReadBoolean(group);
+                    return true;
+                case "dLbls" when group.Kind is not (ChartGroupKind.Surface or ChartGroupKind.Surface3D):
+                    group.LoadDataLabels(DataLabelReader.Read(content, group.Kind, isSeries: false));
                     return true;
                 case "axId" when hasAxes:
                     axisIds.Add(content.ReadUnsigned(group) ?? 0);
@@ -90,8 +100,9 @@ internal static class ChartGroupReader
                     return ReadOwn(content, group, name);
             }
         });
+        content.GroupKind = null;
         group.AxisIds = axisIds.ToImmutable();
-        if (group.Kind == ChartGroupKind.Stock && group.SeriesList.Count is < 3 or > 4)
+        if (group.Kind == ChartGroupKind.Stock && group.Series.Count is < 3 or > 4)
         {
             content.Report(ChartDiagnostics.InvalidChartValue);
         }

@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Charts;
+using PowerSharp.Formats.Pptx.Charts.Extensions;
 using PowerSharp.Primitives.Values;
 
 namespace PowerSharp.Formats.Pptx.Charts;
@@ -13,6 +15,7 @@ namespace PowerSharp.Formats.Pptx.Charts;
 /// </remarks>
 internal static class DataSourceWriter
 {
+    private static readonly string[] s_references = ["numRef", "strRef", "multiLvlStrRef"];
     private static readonly ChartSchema s_source = new("numRef|numLit|strRef|strLit|multiLvlStrRef");
     private static readonly ChartSchema s_numberReference = new("f", "numCache");
     private static readonly ChartSchema s_textReference = new("f", "strCache");
@@ -40,7 +43,7 @@ internal static class DataSourceWriter
                 case ChartSourceElement.NumberReference:
                     own.Inline("numRef", s_numberReference, reference =>
                     {
-                        reference.Content("f", formula);
+                        AddFormula(reference, values, kept, formula);
                         CacheWriter.AddNumbers(reference, "numCache", content, kept);
                     });
                     break;
@@ -50,7 +53,7 @@ internal static class DataSourceWriter
                 case ChartSourceElement.StringReference:
                     own.Inline("strRef", s_textReference, reference =>
                     {
-                        reference.Content("f", formula);
+                        AddFormula(reference, values, kept, formula);
                         CacheWriter.AddTexts(reference, "strCache", content, kept);
                     });
                     break;
@@ -60,7 +63,7 @@ internal static class DataSourceWriter
                 case ChartSourceElement.MultiLevelReference:
                     own.Inline("multiLvlStrRef", s_levelReference, reference =>
                     {
-                        reference.Content("f", formula);
+                        AddFormula(reference, values, kept, formula);
                         CacheWriter.AddLevels(reference, content, kept);
                     });
                     break;
@@ -80,9 +83,31 @@ internal static class DataSourceWriter
         ChartValueContent content = text.ReadContent ?? ChartValueContent.OfTexts(text.Formula, text.HasCache ? 1 : 0, text.HasCache ? [text.PlainText] : []);
         children.Inline("strRef", s_textReference, reference =>
         {
-            reference.Content("f", text.Formula ?? string.Empty);
+            AddFormula(reference, text, text.ReadContent is null ? null : text, text.Formula ?? string.Empty);
             CacheWriter.AddTexts(reference, "strCache", content, text.ReadContent is null ? null : text);
         });
+    }
+
+    // PowerPoint writes the formula of a hidden series only in the extension of the reference. The range that an unedited reference has there as well stays.
+    private static void AddFormula(ChartChildren reference, ChartElement owner, ChartElement? kept, string formula)
+    {
+        bool isHidden = owner.Parent is ChartSeries { IsFiltered: true };
+        bool hadFormula = reference.WasRead("f");
+        string? read = null;
+        foreach (string name in s_references)
+        {
+            read ??= C15SeriesExtensions.GetFormula(kept?.KeptChildren.GetValueOrDefault(name));
+        }
+
+        if (!isHidden || hadFormula)
+        {
+            reference.Content("f", formula);
+            reference.ReferenceFormula = hadFormula ? read : null;
+        }
+        else
+        {
+            reference.ReferenceFormula = formula;
+        }
     }
 
     // The element of the file, or the one that fits an edited content.

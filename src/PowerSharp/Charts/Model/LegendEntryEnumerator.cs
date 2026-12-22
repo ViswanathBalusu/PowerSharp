@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Spreadsheet;
 
 namespace PowerSharp.Charts;
 
@@ -11,8 +12,9 @@ internal static class LegendEntryEnumerator
     /// <summary>Lists the entries.</summary>
     /// <param name="chart">The chart.</param>
     /// <param name="legend">The legend whose overrides tell the deleted entries, or <see langword="null"/>.</param>
+    /// <param name="bands">The bands that the rendering computed for a surface, or <see langword="null"/> for those that the value axis declares.</param>
     /// <returns>The entries, without the bands of a surface.</returns>
-    public static IReadOnlyList<LegendItem> GetEntries(Chart chart, Legend? legend)
+    public static IReadOnlyList<LegendItem> GetEntries(Chart chart, Legend? legend, SurfaceBands? bands = null)
     {
         ArgumentNullException.ThrowIfNull(chart);
         List<LegendItem> entries = [];
@@ -45,7 +47,7 @@ internal static class LegendEntryEnumerator
         }
         else if (first.Kind is ChartGroupKind.Surface or ChartGroupKind.Surface3D)
         {
-            // The scale of the value axis gives the bands.
+            AddBands(series[0], bands ?? FindDeclaredBands(first));
         }
         else if (IsPointBased(series))
         {
@@ -74,11 +76,57 @@ internal static class LegendEntryEnumerator
 
         return entries.AsReadOnly();
 
+        void AddBands(ChartSeries item, SurfaceBands? scale)
+        {
+            if (scale is not { Count: > 0 } known)
+            {
+                return;
+            }
+
+            var code = NumberFormatCode.Parse(GetValueFormat(item));
+            for (int index = 0; index < known.Count; index++)
+            {
+                Add(LegendItemSource.SurfaceBand, item, null, null, Text(known.GetBound(index)) + "-" + Text(known.GetBound(index + 1)));
+            }
+
+            string Text(double value)
+            {
+                return NumberFormatter.Format(value, code, NumberFormatContext.Default with { DateSystem = chart.Date1904 ? DateSystem.Excel1904 : DateSystem.Excel1900 }).Text;
+            }
+        }
+
         void Add(LegendItemSource source, ChartSeries item, int? point, int? trendline, string text)
         {
             int index = entries.Count;
             entries.Add(new LegendItem(index, source, item.Index, point, trendline, text, legend?.OverrideList.Find(index) is { IsDeleted: true }));
         }
+    }
+
+    /// <summary>Gets the bands of a surface whose value axis declares its scale.</summary>
+    /// <param name="group">The group.</param>
+    /// <returns>The bands, or <see langword="null"/> when the scale is automatic in part, or logarithmic.</returns>
+    public static SurfaceBands? FindDeclaredBands(ChartGroup group)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        return FindValueAxis(group) is { MajorUnit: { } unit, Scaling: { Minimum: { } minimum, Maximum: { } maximum, LogBase: null } } ? new SurfaceBands(minimum, maximum, unit) : null;
+    }
+
+    private static ChartAxis? FindValueAxis(ChartGroup group)
+    {
+        foreach (ChartAxis axis in group.Axes)
+        {
+            if (axis.Kind == AxisKind.Value)
+            {
+                return axis;
+            }
+        }
+
+        return null;
+    }
+
+    private static string GetValueFormat(ChartSeries series)
+    {
+        return FindValueAxis(series.Group)?.NumberFormat is { SourceLinked: false } format ? format.FormatCode : series.Values.FormatCode ?? "General";
     }
 
     // The points are listed when the only group is of the pie family, and when the only series has a color for each point.
@@ -92,7 +140,7 @@ internal static class LegendEntryEnumerator
 
         if (series.Count == 1)
         {
-            return IsPieFamily(group.Kind) || group.VariesColors;
+            return ChartKindCapabilities.IsPieFamily(group.Kind) || group.VariesColors;
         }
 
         foreach (ChartSeries item in series)
@@ -103,11 +151,35 @@ internal static class LegendEntryEnumerator
             }
         }
 
-        return IsPieFamily(group.Kind);
+        return ChartKindCapabilities.IsPieFamily(group.Kind);
+    }
+}
+
+/// <summary>The bands of a surface: from the minimum of the value axis, one for each major unit (spec 17 section 6.9.10).</summary>
+/// <param name="Minimum">The minimum of the axis.</param>
+/// <param name="Maximum">The maximum of the axis.</param>
+/// <param name="MajorUnit">The major unit.</param>
+internal readonly record struct SurfaceBands(double Minimum, double Maximum, double MajorUnit)
+{
+    // A legend with more entries shows nothing, and a file can ask for any number.
+    private const int MaxCount = 1000;
+
+    /// <summary>Gets the number of bands, or 0 when the scale has none or too many.</summary>
+    public int Count
+    {
+        get
+        {
+            // A last band that is only the rounding of the division is none.
+            double count = Math.Ceiling(((Maximum - Minimum) / MajorUnit) - 1e-9);
+            return count is > 0 and <= MaxCount ? (int)count : 0;
+        }
     }
 
-    private static bool IsPieFamily(ChartGroupKind kind)
+    /// <summary>Gets where a band starts, which is where the one before it ends.</summary>
+    /// <param name="index">The index of the band.</param>
+    /// <returns>The value.</returns>
+    public double GetBound(int index)
     {
-        return kind is ChartGroupKind.Pie or ChartGroupKind.Pie3D or ChartGroupKind.Doughnut or ChartGroupKind.OfPie;
+        return index >= Count ? Maximum : Minimum + (index * MajorUnit);
     }
 }

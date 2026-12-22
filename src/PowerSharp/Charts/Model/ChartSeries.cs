@@ -63,6 +63,7 @@ public sealed partial class ChartSeries : ChartElement
         HierarchyFormats = new SparseChartElements<HierarchyLevelFormat>(this);
         _trendlines = new ChartElementList<Trendline>(this);
         _errorBars = new ChartElementList<ErrorBars>(this);
+        RepeatedErrorBarList = new ChartElementList<ErrorBars>(this);
     }
 
     /// <summary>Gets the group that draws the series.</summary>
@@ -235,6 +236,9 @@ public sealed partial class ChartSeries : ChartElement
     internal ChartElementList<Trendline> TrendlineList => _trendlines;
 
     internal ChartElementList<ErrorBars> ErrorBarList => _errorBars;
+
+    /// <summary>Gets the error bars of the file in a direction that has some already. Nothing uses them, but a save writes them (SR-CHM-056).</summary>
+    internal ChartElementList<ErrorBars> RepeatedErrorBarList { get; }
 
     /// <summary>Gets or sets the subtotals of a waterfall (<c>cx:subtotals</c>).</summary>
     internal ImmutableSortedSet<int> Subtotals
@@ -482,6 +486,7 @@ public sealed partial class ChartSeries : ChartElement
         HierarchyFormats.CopyTo(copy.HierarchyFormats, cloner);
         cloner.Copy(_trendlines, copy._trendlines);
         cloner.Copy(_errorBars, copy._errorBars);
+        cloner.Copy(RepeatedErrorBarList, copy.RepeatedErrorBarList);
         return copy;
     }
 

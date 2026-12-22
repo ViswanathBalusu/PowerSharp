@@ -12,6 +12,7 @@ namespace PowerSharp.Formats.Pptx.Charts;
 /// </remarks>
 internal static class ManualLayoutMapper
 {
+    private const string Layout = "layout";
     private const string Manual = "manualLayout";
 
     private static readonly ChartSchema s_layout = new(Manual);
@@ -87,21 +88,22 @@ internal static class ManualLayoutMapper
     /// <summary>Adds <c>c:layout</c>.</summary>
     /// <param name="children">The children of the owner.</param>
     /// <param name="layout">The layout, or <see langword="null"/> for an automatic one.</param>
-    public static void Add(ChartChildren children, ManualLayout? layout)
+    /// <param name="name">The name of the element, which data labels also have in their extension.</param>
+    public static void Add(ChartChildren children, ManualLayout? layout, string name = Layout)
     {
         ArgumentNullException.ThrowIfNull(children);
         if (layout is null)
         {
             // An element that had no manual layout is content of the file; one that had is gone with the layout.
-            if (children.WasRead("layout") && !children.HasKept(Manual))
+            if (children.WasRead(name) && !children.HasKept(Manual))
             {
-                children.Inline("layout", s_layout, null);
+                children.Inline(name, s_layout, null);
             }
 
             return;
         }
 
-        children.Inline("layout", s_layout, own => own.Inline(Manual, s_manual, manual =>
+        children.Inline(name, s_layout, own => own.Inline(Manual, s_manual, manual =>
         {
             if (layout.Target != LayoutTarget.Outer || manual.WasRead("layoutTarget"))
             {

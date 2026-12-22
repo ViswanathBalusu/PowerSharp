@@ -148,11 +148,10 @@ internal static class LegendMapper
         }
     }
 
-    // The bands of a surface chart come from the scale of its axis, and trendlines are kept without being read until S16.12; their entries are not known here.
+    // The bands of a surface chart are known only when its value axis declares the scale.
     private static bool IsEnumerable(Chart chart)
     {
         return chart.Series.Count > 0
-            && chart.PlotArea.Groups.All(static group => group.Kind is not (ChartGroupKind.Surface or ChartGroupKind.Surface3D))
-            && chart.Series.All(static series => series.Preserved.All(static payload => payload.LocalName != "trendline"));
+            && chart.PlotArea.Groups.All(static group => group.Kind is not (ChartGroupKind.Surface or ChartGroupKind.Surface3D) || LegendEntryEnumerator.FindDeclaredBands(group) is { Count: > 0 });
     }
 }

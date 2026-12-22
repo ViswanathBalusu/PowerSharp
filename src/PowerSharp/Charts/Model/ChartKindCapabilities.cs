@@ -69,7 +69,7 @@ internal static class ChartKindCapabilities
         {
             ChartGroupKind.Bar => isStacked ? s_stackedBar : s_clusteredBar,
             ChartGroupKind.Line or ChartGroupKind.Scatter or ChartGroupKind.Bubble or ChartGroupKind.Stock => s_point,
-            ChartGroupKind.Pie or ChartGroupKind.OfPie => s_pie,
+            ChartGroupKind.Pie or ChartGroupKind.Pie3D or ChartGroupKind.OfPie => s_pie,
             _ => [],
         };
     }
@@ -135,6 +135,14 @@ internal static class ChartKindCapabilities
 
         string list = allowed.Count == 0 ? "none; leave the position null" : string.Join(", ", allowed);
         throw new ArgumentException("The position " + value + " is not allowed for data labels of a chart group of the kind " + group.Kind + ". Allowed: " + list + ".", nameof(position));
+    }
+
+    /// <summary>Tells whether a kind belongs to the pie family.</summary>
+    /// <param name="kind">The kind.</param>
+    /// <returns><see langword="true"/> for pie, doughnut and of-pie groups.</returns>
+    internal static bool IsPieFamily(ChartGroupKind kind)
+    {
+        return kind is ChartGroupKind.Pie or ChartGroupKind.Pie3D or ChartGroupKind.Doughnut or ChartGroupKind.OfPie;
     }
 
     internal static bool IsStacked(ChartGroup group)

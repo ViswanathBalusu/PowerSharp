@@ -2,7 +2,6 @@
 
 using System;
 using PowerSharp.Charts;
-using PowerSharp.Primitives.Values;
 
 namespace PowerSharp.Formats.Pptx.Charts;
 
@@ -44,7 +43,8 @@ internal static class AxisReader
                     axis.LoadTitle(ChartTitleMapper.Read(content));
                     return true;
                 case "numFmt":
-                    return ReadNumberFormat(content, axis);
+                    axis.NumberFormat = ChartNumberFormatMapper.Read(content, axis);
+                    return axis.NumberFormat is not null;
                 case "majorTickMark":
                     axis.MajorTickMark = content.ReadToken(axis, ChartSimpleTypes.TickMarks, TickMark.Cross);
                     return true;
@@ -70,25 +70,5 @@ internal static class AxisReader
             }
         });
         return axis;
-    }
-
-    // Without its required code the element says nothing, and is kept.
-    private static bool ReadNumberFormat(ChartReadContext content, ChartAxis axis)
-    {
-        if (content.Reader.GetAttribute("formatCode") is not { } code)
-        {
-            content.Report(ChartDiagnostics.InvalidChartValue);
-            return false;
-        }
-
-        bool? isLinked = content.Reader.GetAttribute("sourceLinked") is { } text ? ChartSimpleTypes.ParseBoolean(text) : false;
-        if (isLinked is null)
-        {
-            content.Report(ChartDiagnostics.InvalidChartValue);
-        }
-
-        axis.NumberFormat = new AxisNumberFormat(OoxmlValues.DecodeXstring(code).Value, isLinked ?? false);
-        content.ReadInto(axis, isKnownAttribute: static (namespaceUri, name) => namespaceUri.Length == 0 && name is "formatCode" or "sourceLinked");
-        return true;
     }
 }

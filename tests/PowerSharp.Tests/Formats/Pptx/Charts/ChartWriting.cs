@@ -36,7 +36,7 @@ internal static class ChartWriting
     /// <summary>Gets the text of the first element with a name, without the declarations of its namespaces.</summary>
     public static string Element(string xml, string name)
     {
-        var root = XElement.Parse(xml);
+        var root = XElement.Parse(xml, System.Xml.Linq.LoadOptions.PreserveWhitespace);
         return Plain(root.DescendantsAndSelf().First(element => element.Name.LocalName == name));
     }
 
@@ -98,6 +98,10 @@ internal static class ChartWriting
             "" => string.Empty,
             ChartDeck.C => "c:",
             ChartDeck.C14 => "c14:",
+            ChartDeck.Cx => "cx:",
+            ChartExNamespaces.C15 => "c15:",
+            ChartExNamespaces.C16 => "c16:",
+            ChartExNamespaces.C16R3 => "c16r3:",
             Mc => "mc:",
             RepairDeck.A => "a:",
             RepairDeck.R => "r:",

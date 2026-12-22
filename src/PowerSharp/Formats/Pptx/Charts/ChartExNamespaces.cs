@@ -20,6 +20,9 @@ internal static class ChartExNamespaces
     /// <summary>The Office 2016 chart namespace (<c>c16</c>).</summary>
     public const string C16 = "http://schemas.microsoft.com/office/drawing/2014/chart";
 
+    /// <summary>The third chart namespace of Office 2016 (<c>c16r3</c>), which is reached only through extension lists.</summary>
+    public const string C16R3 = "http://schemas.microsoft.com/office/drawing/2017/03/chart";
+
     /// <summary>The namespace of chart style parts (<c>cs</c>).</summary>
     public const string Cs = "http://schemas.microsoft.com/office/drawing/2012/chartStyle";
 
@@ -48,6 +51,29 @@ internal static class ChartExNamespaces
         "http://schemas.microsoft.com/office/drawing/2016/5/13/chartex",
         "http://schemas.microsoft.com/office/drawing/2016/5/14/chartex",
     ];
+
+    /// <summary>Gets the name of an element as the readers and writers of chart parts use it: the local name in the namespace of the part, and the name with its usual prefix in the namespaces that can stand in it.</summary>
+    /// <param name="root">The namespace of the part.</param>
+    /// <param name="namespaceUri">The namespace of the element.</param>
+    /// <param name="localName">The local name.</param>
+    /// <returns>The name, or <see langword="null"/> for an element of another namespace.</returns>
+    public static string? GetName(string root, string namespaceUri, string localName)
+    {
+        if (namespaceUri == root)
+        {
+            return localName;
+        }
+
+        return namespaceUri switch
+        {
+            C => "c:" + localName,
+            C14 => "c14:" + localName,
+            C15 => "c15:" + localName,
+            C16 => "c16:" + localName,
+            PptxNames.DrawingMl => "a:" + localName,
+            _ => null,
+        };
+    }
 
     /// <summary>Gets what the <c>mc:Choice</c> of a chart that was read without a block requires.</summary>
     /// <param name="layout">The layout of the chart, or <see langword="null"/>.</param>

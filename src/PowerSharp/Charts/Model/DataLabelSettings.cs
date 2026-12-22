@@ -6,6 +6,31 @@ using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Charts;
 
+/// <summary>A part of a data label that a field in its text shows (spec 16 section 3.10).</summary>
+public enum DataLabelField
+{
+    /// <summary>The value.</summary>
+    Value = 0,
+
+    /// <summary>The name of the series.</summary>
+    SeriesName = 1,
+
+    /// <summary>The name of the category, or the X value.</summary>
+    CategoryName = 2,
+
+    /// <summary>The share of the sum of the series.</summary>
+    Percentage = 3,
+
+    /// <summary>The size of the bubble.</summary>
+    BubbleSize = 4,
+
+    /// <summary>The cell of the point in <see cref="DataLabelSettings.ValueFromCellsRange"/>.</summary>
+    CellRange = 5,
+
+    /// <summary>The value of a cell.</summary>
+    CellReference = 6,
+}
+
 /// <summary>Where a data label is (<c>c:dLblPos</c>). Each kind of chart allows some of them (spec 16 section 6.4).</summary>
 public enum DataLabelPosition
 {
@@ -160,6 +185,11 @@ public abstract class DataLabelProperties : ChartElement
     public ChartTextFormat TextFormat => Part(ref _textFormat, static () => new ChartTextFormat());
 
     /// <summary>Takes the position of the file, whether or not the kind of the group has it.</summary>
+    /// <summary>Gets a value indicating whether a member other than <see cref="IsDeleted"/> is declared.</summary>
+    internal bool IsAnyDeclared =>
+        _showLegendKey is not null || _showValue is not null || _showCategoryName is not null || _showSeriesName is not null || _showPercentage is not null || _showBubbleSize is not null || _showValueFromCells is not null
+        || _separator is not null || _position is not null || _numberFormat is not null || _calloutShape is not null || _format is { IsDeclared: true } || _textFormat is { IsPresent: true };
+
     internal void LoadPosition(DataLabelPosition? position)
     {
         _position = position;

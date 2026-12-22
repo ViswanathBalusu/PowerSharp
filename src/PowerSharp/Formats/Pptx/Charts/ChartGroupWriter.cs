@@ -87,7 +87,11 @@ internal static class ChartGroupWriter
 
         foreach (ChartSeries series in group.SeriesList)
         {
-            SeriesWriter.Add(children, series, group.Kind);
+            // Those that a filter hides are in the extensions of the group.
+            if (!series.IsFiltered)
+            {
+                SeriesWriter.Add(children, series, group.Kind);
+            }
         }
 
         ChartElementWriters.DataLabels(children, group.DataLabels);

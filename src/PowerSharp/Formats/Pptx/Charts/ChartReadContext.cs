@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.Xml;
 using PowerSharp.Charts;
+using PowerSharp.Formats.Pptx.Charts.Extensions;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -42,12 +43,14 @@ internal sealed class ChartReadContext
         "pt", "lvl", "ser", "axId", "bandFmt", "secondPiePt", "valAx", "catAx", "dateAx", "serAx", "dPt", "trendline", "errBars", "legendEntry", "dLbl",
         "barChart", "bar3DChart", "lineChart", "line3DChart", "stockChart", "areaChart", "area3DChart", "pieChart", "pie3DChart", "doughnutChart", "ofPieChart", "radarChart", "scatterChart",
         "surfaceChart", "surface3DChart", "bubbleChart",
+        "c15:dlblFTEntry", "data", "numDim", "strDim", "series", "axis", "dataPt", "dataLabel", "dataLabelHidden",
     };
 
     private readonly List<ModelNode> _nodes = [];
     private readonly ChartShapePropertiesReader _formats;
     private readonly ListStyleElementReader _listStyles;
     private long _pointsLeft;
+    private int _seriesCount;
 
     /// <summary>Initializes the context of one part.</summary>
     /// <param name="context">The read context.</param>
@@ -56,7 +59,8 @@ internal sealed class ChartReadContext
     /// <param name="images">The images of the part.</param>
     /// <param name="hyperlinks">The hyperlinks of the part.</param>
     /// <param name="absentBoolean">What a <c>CT_Boolean</c> without a value means (SR-CHM-130).</param>
-    public ChartReadContext(PptxReadContext context, PptxPartReader reader, ChartPartSet parts, IBlipReadHost images, IHyperlinkReadHost hyperlinks, bool absentBoolean = true)
+    /// <param name="rootNamespace">The namespace of the part.</param>
+    public ChartReadContext(PptxReadContext context, PptxPartReader reader, ChartPartSet parts, IBlipReadHost images, IHyperlinkReadHost hyperlinks, bool absentBoolean = true, string rootNamespace = ChartExNamespaces.C)
     {
         Context = context;
         Reader = reader;
@@ -64,6 +68,7 @@ internal sealed class ChartReadContext
         Images = images;
         Hyperlinks = hyperlinks;
         AbsentBoolean = absentBoolean;
+        RootNamespace = rootNamespace;
         Recorder = new PreservedXmlRecorder(reader, new KeptChartContent(), context.Scope);
         _formats = new ChartShapePropertiesReader(this);
         _listStyles = ListStyleMapper.CreateReader(hyperlinks, images);
@@ -90,8 +95,17 @@ internal sealed class ChartReadContext
     /// <summary>Gets what a <c>CT_Boolean</c> without a value means.</summary>
     public bool AbsentBoolean { get; }
 
-    /// <summary>Gets a value indicating whether the chart has more points than <see cref="ResourceLimits.MaxChartDataPoints"/>. What was read is incomplete then, so the caller keeps the part and drops the model.</summary>
+    /// <summary>Gets a value indicating whether the chart is over one of its limits (FR-CHM-900). What was read is incomplete then, so the caller keeps the part and drops the model.</summary>
     public bool IsLimitExceeded { get; private set; }
+
+    /// <summary>Gets the namespace of the part, whose elements have names without a prefix here.</summary>
+    public string RootNamespace { get; }
+
+    /// <summary>Gets or sets the chart that is read.</summary>
+    public Chart? Chart { get; set; }
+
+    /// <summary>Gets or sets the kind of the chart group that is read, or <see langword="null"/> outside of one.</summary>
+    public ChartGroupKind? GroupKind { get; set; }
 
     /// <summary>Gets the nodes that were read and hold preserved content.</summary>
     public ImmutableArray<ModelNode> PreservedHolders => [.. _nodes.FindAll(static node => node.HasPreserved)];
@@ -110,13 +124,9 @@ internal sealed class ChartReadContext
 
         string parent = Reader.LocalName;
         var names = new List<string>();
-        ReadChildren(node, isKnownAttribute, (namespaceUri, name) =>
+        ReadChildren(node, isKnownAttribute, (namespaceUri, localName) =>
         {
-            if (namespaceUri == ChartExNamespaces.C14)
-            {
-                name = "c14:" + name;
-            }
-            else if (namespaceUri != ChartExNamespaces.C)
+            if (ChartExNamespaces.GetName(RootNamespace, namespaceUri, localName) is not { } name)
             {
                 return ChildResult.Unread;
             }
@@ -170,7 +180,7 @@ internal sealed class ChartReadContext
     /// <param name="key">The name that the rest is kept by, or <see langword="null"/> for the local name of the element.</param>
     public void ReadInto(ChartElement owner, ChildReader? readChild = null, Func<string, string, bool>? isKnownAttribute = null, bool isAlwaysKept = false, string? key = null)
     {
-        string name = key ?? Reader.LocalName;
+        string name = key ?? CurrentName;
         if (!isAlwaysKept && Reader.IsEmptyElement && Recorder.HasNothingToKeep(isKnownAttribute ?? (static (_, _) => false)))
         {
             return;
@@ -276,6 +286,19 @@ internal sealed class ChartReadContext
         return value;
     }
 
+    /// <summary>Reads a leaf with a number that cannot be negative.</summary>
+    /// <param name="owner">The node of the parent element.</param>
+    /// <returns>The value, or 0 for a negative number and for one that is missing or no number, which is reported.</returns>
+    public double ReadAmount(ChartElement owner)
+    {
+        if (PeekDouble() is < 0)
+        {
+            Report(ChartDiagnostics.InvalidChartValue);
+        }
+
+        return ReadDouble(owner) is >= 0 and { } amount ? amount : 0;
+    }
+
     /// <summary>Reads a leaf with a token.</summary>
     /// <typeparam name="T">The type of the enumeration.</typeparam>
     /// <param name="owner">The node of the parent element.</param>
@@ -319,17 +342,17 @@ internal sealed class ChartReadContext
     {
         if (Recorder.HasNothingToKeep(static (_, _) => false))
         {
-            return DocPropertiesXml.ReadText(Reader);
+            return ReadData();
         }
 
-        string name = Reader.LocalName;
+        string name = CurrentName;
         var kept = new KeptChartContent();
         _nodes.Add(kept);
         owner.KeepChild(name, kept);
         using (Recorder.Enter(kept))
         {
             _ = Recorder.RecordUnknownAttributes(static (_, _) => false);
-            return DocPropertiesXml.ReadText(Reader);
+            return ReadData();
         }
     }
 
@@ -353,7 +376,7 @@ internal sealed class ChartReadContext
                     return ChildResult.Unread;
                 }
 
-                value = DocPropertiesXml.ReadText(Reader);
+                value = ReadData();
                 return ChildResult.Read;
             });
         }
@@ -365,7 +388,7 @@ internal sealed class ChartReadContext
                 if (value is null && IsValue(child.Namespace, child.LocalName))
                 {
                     valueIndex = child.ChildIndex;
-                    value = DocPropertiesXml.ReadText(reader);
+                    value = ReadData();
                     return;
                 }
 
@@ -415,19 +438,22 @@ internal sealed class ChartReadContext
     /// <returns><see langword="false"/> when they do not, which ends the reading of the values of the chart and is reported once.</returns>
     public bool CheckPoints(long count)
     {
-        if (count > _pointsLeft && !IsLimitExceeded)
-        {
-            IsLimitExceeded = true;
-            Reader.Report(
-                ChartDiagnostics.ChartLimitExceeded,
-                [
-                    new KeyValuePair<string, string>("limit", nameof(ResourceLimits.MaxChartDataPoints)),
-                    new KeyValuePair<string, string>("value", Context.Scope.Limits.MaxChartDataPoints.ToString(CultureInfo.InvariantCulture)),
-                ],
-                "limit:" + Parts.Chart.Name.Value);
-        }
+        return Check(count <= _pointsLeft, nameof(ResourceLimits.MaxChartDataPoints), Context.Scope.Limits.MaxChartDataPoints);
+    }
 
-        return !IsLimitExceeded;
+    /// <summary>Checks the points of one dimension, or of one level of its categories, against <see cref="ResourceLimits.MaxChartDimensionPoints"/>. Call it before there is memory for them.</summary>
+    /// <param name="count">The number of points.</param>
+    /// <returns><see langword="false"/> when a limit is exceeded.</returns>
+    public bool CheckDimension(long count)
+    {
+        return Check(count <= Context.Scope.Limits.MaxChartDimensionPoints, nameof(ResourceLimits.MaxChartDimensionPoints), Context.Scope.Limits.MaxChartDimensionPoints);
+    }
+
+    /// <summary>Counts a series before it is read, against <see cref="ResourceLimits.MaxChartSeries"/>.</summary>
+    /// <returns><see langword="false"/> when a limit is exceeded, so that the series need not be read.</returns>
+    public bool AddSeries()
+    {
+        return Check(++_seriesCount <= Context.Scope.Limits.MaxChartSeries, nameof(ResourceLimits.MaxChartSeries), Context.Scope.Limits.MaxChartSeries);
     }
 
     /// <summary>Counts the points of a series: those of its longest dimension.</summary>
@@ -492,15 +518,77 @@ internal sealed class ChartReadContext
     /// <summary>Keeps the extension list that the reader is on, on the node being read.</summary>
     /// <param name="owner">The node.</param>
     /// <param name="parent">The local name of its element.</param>
-    private void ReadExtensions(ModelNode owner, string parent)
+    // Goes through the list in the order of the file. What the registry has no mapping for is kept as it is.
+    private void ReadExtensions(ChartElement owner, string parent)
     {
-        _ = ExtensionListHandler.Default.Read(Context, Reader, Recorder, ChartExNamespaces.C, parent, owner);
+        List<string> order = [.. owner.ReadExtensions];
+        _ = s_noRows.ReadChildren(Context, Reader, PartKind.Unknown, owner, (in child, reader) =>
+        {
+            if (child.Namespace != RootNamespace || child.LocalName != PptxNames.Ext)
+            {
+                return;
+            }
+
+            ChartExtension? extension = ChartExtensionRegistry.Find(parent, reader.GetAttribute("uri"));
+            if (extension is null || extension.NamespaceUri == ChartExNamespaces.C16R3)
+            {
+                PreservedPayload payload = Recorder.RecordExtension();
+                order.Add(string.Empty);
+                if (extension is not null && Chart is { } chart && C16Extensions.ReadDisplay(payload) is { } display)
+                {
+                    chart.DisplayNotAvailableAsBlank = display;
+                }
+
+                return;
+            }
+
+            var kept = new KeptChartContent();
+            KeptChartContent[] earlier = [.. ChartExtensionRegistry.GetKept(owner, extension.Uri)];
+            ReadElement(kept, name => (extension.IsRepeatable || !Array.Exists(earlier, other => other.WasRead(name))) && extension.Read(this, owner, kept, name), static (namespaceUri, name) => namespaceUri.Length == 0 && name == "uri");
+            owner.KeepChild(ChartExtensionRegistry.GetKey(extension.Uri, earlier.Length), kept);
+            order.Add(extension.Uri);
+        });
+        owner.ReadExtensions = [.. order];
+    }
+
+    /// <summary>Reads an element whose content is only kept.</summary>
+    /// <param name="owner">The node that keeps the content.</param>
+    /// <returns><see langword="true"/>.</returns>
+    public bool ReadEmpty(ChartElement owner)
+    {
+        ReadInto(owner);
+        return true;
+    }
+
+    // The text of a point, a name, a formula or a number format.
+    private string ReadData()
+    {
+        string text = DocPropertiesXml.ReadText(Reader);
+        int limit = Context.Scope.Limits.MaxChartCacheTextLength;
+        return Check(text.Length <= limit, nameof(ResourceLimits.MaxChartCacheTextLength), limit) ? text : string.Empty;
+    }
+
+    // One limit is reported for a chart: the first, since nothing behind it is used.
+    private bool Check(bool isWithin, string limit, long value)
+    {
+        if (!isWithin && !IsLimitExceeded)
+        {
+            IsLimitExceeded = true;
+            Reader.Report(
+                ChartDiagnostics.ChartLimitExceeded,
+                [new KeyValuePair<string, string>("limit", limit), new KeyValuePair<string, string>("value", value.ToString(CultureInfo.InvariantCulture))],
+                "limit:" + Parts.Chart.Name.Value);
+        }
+
+        return !IsLimitExceeded;
     }
 
     private void ReadLeaf(ChartElement owner)
     {
         ReadInto(owner, isKnownAttribute: static (namespaceUri, name) => namespaceUri.Length == 0 && name == "val");
     }
+
+    private string CurrentName => ChartExNamespaces.GetName(RootNamespace, Reader.NamespaceURI, Reader.LocalName) ?? Reader.LocalName;
 
     private string? GetValue()
     {

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Charts;
+using PowerSharp.Formats.Pptx.Charts.Extensions;
 
 namespace PowerSharp.Formats.Pptx.Charts;
 
@@ -69,6 +70,7 @@ internal static class DataSourceReader
         ArgumentNullException.ThrowIfNull(content);
         string formula = string.Empty;
         var cache = new StringCache(0, hasLevels ? [] : [[]]);
+        string element = content.Reader.LocalName;
         content.ReadInto(owner, name =>
         {
             if (name == "f")
@@ -85,7 +87,7 @@ internal static class DataSourceReader
 
             return false;
         });
-        return (formula, cache);
+        return (GetFormula(owner, formula, element), cache);
     }
 
     /// <summary>Makes the content of a reference or literal of texts.</summary>
@@ -136,6 +138,12 @@ internal static class DataSourceReader
                     return false;
             }
         });
-        return OfNumbers(formula, cache, ChartSourceElement.NumberReference);
+        return OfNumbers(GetFormula(values, formula, "numRef"), cache, ChartSourceElement.NumberReference);
+    }
+
+    // The formulas of a series that a filter hides stand only in the extensions of its references.
+    private static string GetFormula(ChartElement owner, string formula, string element)
+    {
+        return formula.Length > 0 ? formula : C15SeriesExtensions.GetFormula(owner.KeptChildren.GetValueOrDefault(element)) ?? formula;
     }
 }

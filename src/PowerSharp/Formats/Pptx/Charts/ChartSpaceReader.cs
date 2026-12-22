@@ -21,6 +21,7 @@ internal static class ChartSpaceReader
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(chart);
+        content.Chart = chart;
         var style = new ChartStyleBlockReader(content);
         bool hasChart = false;
         content.ReadElement(chart, name =>
@@ -84,6 +85,18 @@ internal static class ChartSpaceReader
                         return true;
                     case "autoTitleDeleted":
                         chart.AutoTitleDeleted = content.ReadBoolean(chart);
+                        return true;
+                    case "view3D":
+                        View3DMapper.Read(content, chart.View3D);
+                        return true;
+                    case "floor":
+                        View3DMapper.ReadSurface(content, chart.Floor);
+                        return true;
+                    case "sideWall":
+                        View3DMapper.ReadSurface(content, chart.SideWall);
+                        return true;
+                    case "backWall":
+                        View3DMapper.ReadSurface(content, chart.BackWall);
                         return true;
                     case "plotArea":
                         PlotAreaReader.Read(content, chart.PlotArea);

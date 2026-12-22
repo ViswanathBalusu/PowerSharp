@@ -7,6 +7,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using PowerSharp.Charts;
+using PowerSharp.Formats.Pptx.Charts.Extensions;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -33,27 +34,36 @@ internal sealed class ChartXmlWriter
     /// <summary>The prefix of the chart namespace.</summary>
     public const string Prefix = "c";
 
+    private const string ExtendedPrefix = "cx";
     private const string Root = "chartSpace";
 
     private readonly PptxXmlWriter _xml;
+    private readonly string _prefix;
     private readonly DiagramContentWriter _content;
-    private readonly NamespaceOrder _namespaces = new(Prefix, ChartExNamespaces.C);
+    private readonly NamespaceOrder _namespaces;
 
     /// <summary>Initializes the writer of one part.</summary>
     /// <param name="xml">The writer of the part, before its root.</param>
     /// <param name="images">Makes the image relationships of the part.</param>
     /// <param name="hyperlinks">Makes the hyperlink relationships of the part.</param>
     /// <param name="mapRelationship">Gives the identifier to write for a relationship that kept content names, or <see langword="null"/> when they are those of the read.</param>
-    public ChartXmlWriter(PptxXmlWriter xml, IBlipWriteHost images, IHyperlinkWriteHost hyperlinks, Func<string, string?>? mapRelationship = null)
+    /// <param name="isExtended">Whether the part is one of an extended chart.</param>
+    public ChartXmlWriter(PptxXmlWriter xml, IBlipWriteHost images, IHyperlinkWriteHost hyperlinks, Func<string, string?>? mapRelationship = null, bool isExtended = false)
     {
         ArgumentNullException.ThrowIfNull(xml);
         _xml = xml;
-        _content = new DiagramContentWriter(xml, images, hyperlinks, Prefix, ChartExNamespaces.C);
+        _prefix = isExtended ? ExtendedPrefix : Prefix;
+        RootNamespace = isExtended ? ChartExNamespaces.Cx : ChartExNamespaces.C;
+        _namespaces = new NamespaceOrder(_prefix, RootNamespace);
+        _content = new DiagramContentWriter(xml, images, hyperlinks, _prefix, RootNamespace);
         _content.Emitter.MapRelationship = mapRelationship;
     }
 
     /// <summary>Gets the writer of the part.</summary>
     public PptxXmlWriter Xml => _xml;
+
+    /// <summary>Gets the namespace of the part, whose elements have names without a prefix here.</summary>
+    public string RootNamespace { get; }
 
     /// <summary>Gets a value indicating whether this is the pass that writes nothing.</summary>
     public bool IsPlanning { get; private set; } = true;
@@ -94,8 +104,14 @@ internal sealed class ChartXmlWriter
         if (IsPlanning)
         {
             _content.Plan(node);
+            if (name.StartsWith("a:", StringComparison.Ordinal))
+            {
+                Use("a");
+            }
+
             children?.Invoke(list);
             list.Write([]);
+            WriteExtensions(name, node, leaves, list, []);
             return;
         }
 
@@ -105,19 +121,131 @@ internal sealed class ChartXmlWriter
         }
         else
         {
-            _xml.StartElement(Prefix, name);
+            Start(name);
         }
 
         attributes?.Invoke(_xml);
         List<PreservedPayload> kept = node is null ? [] : _content.WriteAttributes(node);
         children?.Invoke(list);
         list.Write(kept);
-        if (node is not null)
+        WriteExtensions(name, node, leaves, list, kept);
+        _xml.EndElement();
+    }
+
+    /// <summary>Starts an element whose name has a prefix, or the one of the part.</summary>
+    internal void Start(string name)
+    {
+        int colon = name.IndexOf(':', StringComparison.Ordinal);
+        _xml.StartElement(colon < 0 ? _prefix : name[..colon], name[(colon + 1)..]);
+    }
+
+    // The extensions of the file keep their order; the new ones follow in the order of the registry (SR-CHM-080).
+    private void WriteExtensions(string name, ChartElement? node, ChartElement? leaves, ChartChildren list, List<PreservedPayload> kept)
+    {
+        ImmutableArray<ChartExtension> extensions = RootNamespace == ChartExNamespaces.C ? ChartExtensionRegistry.GetExtensions(name) : [];
+        PreservedPayload[] all = [.. kept.Where(static payload => payload.Kind == PreservedKind.Extension)];
+        if (extensions.IsEmpty && all.Length == 0)
         {
-            _ = ExtensionListHandler.Default.Write(_xml, Prefix, ChartExNamespaces.C, name, node, kept, layout: null, _content.WritePayload);
+            return;
         }
 
-        _xml.EndElement();
+        ChartElement? owner = node is null or KeptChartContent ? leaves ?? node : node;
+        var preserved = new Queue<PreservedPayload>(all);
+        var filtered = new Queue<ChartSeries>(owner is ChartGroup group ? group.FilteredSeries : []);
+        List<Action> writes = [];
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (string uri in node?.ReadExtensions ?? [])
+        {
+            if (uri.Length == 0)
+            {
+                AddPreserved();
+            }
+            else if (extensions.FirstOrDefault(extension => extension.Uri == uri) is { } extension)
+            {
+                int occurrence = counts.GetValueOrDefault(uri);
+                counts[uri] = occurrence + 1;
+                AddExtension(extension, occurrence);
+            }
+        }
+
+        while (preserved.Count > 0)
+        {
+            AddPreserved();
+        }
+
+        foreach (ChartExtension extension in extensions)
+        {
+            if (!counts.ContainsKey(extension.Uri))
+            {
+                AddExtension(extension, null);
+            }
+
+            while (extension.IsRepeatable && filtered.Count > 0)
+            {
+                AddExtension(extension, null);
+            }
+        }
+
+        if (writes.Count == 0)
+        {
+            return;
+        }
+
+        if (!IsPlanning)
+        {
+            Start(PptxNames.ExtLst);
+        }
+
+        foreach (Action write in writes)
+        {
+            write();
+        }
+
+        if (!IsPlanning)
+        {
+            _xml.EndElement();
+        }
+
+        void AddPreserved()
+        {
+            if (preserved.TryDequeue(out PreservedPayload? payload) && !(owner is Chart chart && C16Extensions.ReadDisplay(payload) is { } display && display != chart.DisplayNotAvailableAsBlank))
+            {
+                writes.Add(() => WritePayload(payload));
+            }
+        }
+
+        void AddExtension(ChartExtension extension, int? occurrence)
+        {
+            KeptChartContent[] siblings = node is null ? [] : [.. ChartExtensionRegistry.GetKept(node, extension.Uri)];
+            KeptChartContent? own = occurrence is { } index && index < siblings.Length ? siblings[index] : null;
+            bool takesSeries = extension.IsRepeatable && (own is null || !own.ReadChildren.IsEmpty);
+            var target = new ChartExtensionTarget(this, owner, list.ReferenceFormula, takesSeries && filtered.TryDequeue(out ChartSeries? series) ? series : null, all);
+            var content = new ChartChildren(this, own, own, extension.Schema);
+            Fill(content);
+            if (content.IsEmpty && own is not { HasPreserved: true } && own is not { ReadChildren.IsEmpty: true })
+            {
+                return;
+            }
+
+            writes.Add(() => WriteElement(PptxNames.Ext, own, own, extension.Schema, Fill, xml =>
+            {
+                xml.WriteAttribute("uri", extension.Uri);
+                if (xml.Writer.LookupPrefix(extension.NamespaceUri) != extension.Prefix)
+                {
+                    xml.Writer.WriteAttributeString("xmlns", extension.Prefix, null, extension.NamespaceUri);
+                }
+            }));
+
+            // A child stays in the extension that had it, and a new one goes into the first.
+            void Fill(ChartChildren children)
+            {
+                extension.Write(children, target);
+                if (!extension.IsRepeatable && siblings.Length > 1)
+                {
+                    children.Remove(child => !children.WasRead(child) && (own != siblings[0] || Array.Exists(siblings, other => other.WasRead(child))));
+                }
+            }
+        }
     }
 
     /// <summary>Writes an element whose content is the attribute <c>val</c>.</summary>
@@ -253,6 +381,12 @@ internal sealed class ChartChildren
     /// <summary>Gets the writer of the part.</summary>
     public ChartXmlWriter Writer => _writer;
 
+    /// <summary>Gets a value indicating whether no child was added.</summary>
+    public bool IsEmpty => _items.Count == 0;
+
+    /// <summary>Gets or sets the formula of a reference that its extension holds, or <see langword="null"/>.</summary>
+    public string? ReferenceFormula { get; set; }
+
     /// <summary>Tells whether the read put a child into the model.</summary>
     /// <param name="name">The local name.</param>
     /// <returns><see langword="true"/> when the file had the child.</returns>
@@ -326,7 +460,7 @@ internal sealed class ChartChildren
         {
             if (!_writer.IsPlanning)
             {
-                _writer.Xml.StartElement(ChartXmlWriter.Prefix, name);
+                _writer.Start(name);
                 _writer.Xml.WriteText(text);
                 _writer.Xml.EndElement();
             }
@@ -453,7 +587,14 @@ internal sealed class ChartChildren
         }
     }
 
-    private KeptChartContent? FindKept(string name)
+    /// <summary>Takes back the children whose names a function selects.</summary>
+    internal void Remove(Func<string, bool> selects)
+    {
+        _ = _items.RemoveAll(item => selects(item.Name));
+    }
+
+    /// <summary>Gets what the read kept of a child that has no node of its own.</summary>
+    internal KeptChartContent? FindKept(string name)
     {
         return _leaves?.KeptChildren.GetValueOrDefault(name);
     }
@@ -512,14 +653,9 @@ internal sealed class ChartChildren
         return result;
     }
 
-    private static string? GetName(PreservedPayload payload)
+    private string? GetName(PreservedPayload payload)
     {
-        return payload.NamespaceUri switch
-        {
-            ChartExNamespaces.C => payload.LocalName,
-            ChartExNamespaces.C14 => "c14:" + payload.LocalName,
-            _ => null,
-        };
+        return ChartExNamespaces.GetName(_writer.RootNamespace, payload.NamespaceUri ?? string.Empty, payload.LocalName ?? string.Empty);
     }
 
     // Before is how many children of the same place come in front of the content.
