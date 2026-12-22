@@ -322,8 +322,14 @@ public static class MetafileInterpreter
 {
     public static VectorImage Interpret(ReadOnlySpan<byte> data, MetafileOptions options, CancellationToken ct = default);
 }
-public sealed record MetafileOptions(IFontProvider Fonts, ImageLimits Limits, IDiagnosticsSink? Diagnostics = null,
-    MetafileRecordPreference Preference = MetafileRecordPreference.EmfPlusWhenPresent);
+public sealed record MetafileOptions
+{
+    public IFontProvider? Fonts { get; init; }                     // null: text is left out with PS1409
+    public BlobStore? Blobs { get; init; }                         // holds the bitmaps of the records; null: they are left out with PS1409
+    public ImageLimits Limits { get; init; }
+    public IDiagnosticsSink? Diagnostics { get; init; }
+    public MetafileRecordPreference Preference { get; init; }      // EmfPlusWhenPresent (default) or Emf
+}
 
 public sealed class SvgDocument
 {
@@ -723,9 +729,9 @@ public sealed record ImageLimits(                                  // views of t
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-IMG-450 | EMF+ records MUST be read from EMR_COMMENT records with the `EMF+` identifier, assembling continued object records (TotalObjectSize) before use. | P0 | M2 | U, F |
+| FR-IMG-450 | EMF+ records MUST be read from EMR_COMMENT records with the `EMF+` identifier, assembling continued object records (TotalObjectSize) before use. In files of GDI+ TotalObjectSize follows DataSize and the last part has the continuation flag as well, unlike [MS-EMFPLUS] section 2.3.5.1, so an object is complete when TotalObjectSize bytes have arrived. | P0 | M2 | U, F |
 | FR-IMG-451 | When an EmfPlusHeader is present, the interpreter MUST render EMF+ records and skip EMF drawing records, except EMF records that follow an EmfPlusGetDC record until the next EMF+ record, for both dual and EMF+-only metafiles. | P0 | M2 | U, V |
-| FR-IMG-452 | If EMF+ playback fails fatally in a dual metafile, the interpreter MUST discard the partial result and play the EMF records instead, reporting `PS1418`. | P0 | M2 | U |
+| FR-IMG-452 | If EMF+ playback fails fatally in a dual metafile (a damaged object, or until FR-IMG-458 is done a DrawString record), the interpreter MUST discard the partial result and play the EMF records instead, reporting `PS1418`. In an EMF+-only file the record MUST be left out with `PS1408` or `PS1409`. | P0 | M2 | U |
 | FR-IMG-453 | The EMF+ object table (64 entries) MUST hold brushes, pens, paths, regions, images, fonts, string formats, image attributes and custom line caps, replacing an entry when an object with the same ID arrives. | P0 | M2 | U |
 | FR-IMG-454 | Brushes MUST support solid colour, the 53 hatch styles, texture (transform, wrap mode), linear gradient (blend factors or preset colours, wrap mode, transform) and path gradient (centre colour, surround colours, focus scales, blend), mapped to display-list paints per section 6.8.2. | P0 | M2 | U, V |
 | FR-IMG-455 | Pens MUST support width and unit, transform, start and end caps including anchor caps and custom or adjustable-arrow caps, joins including MiterClipped, miter limit, dash style, custom dash, dash offset, dash cap, compound arrays and inset alignment. | P0 | M2 | U, V |
@@ -1023,11 +1029,11 @@ Effective resolution for lint and compression: with crop fractions l, r, t, b, i
 
 **6.7.2 Mapping modes.** Page space maps to device space as x_d = (x_p − WO_x) × VE_x ÷ WE_x + VO_x (likewise y). Fixed modes set the extents from the device resolution: MM_TEXT (1 unit = 1 device pixel, y down), MM_LOMETRIC (0.1 mm), MM_HIMETRIC (0.01 mm), MM_LOENGLISH (0.01 in), MM_HIENGLISH (0.001 in), MM_TWIPS (1/1440 in), all metric modes with y up. MM_ISOTROPIC reduces the larger of |VE_x ÷ WE_x| and |VE_y ÷ WE_y| to the smaller, keeping signs and the viewport origin. MM_ANISOTROPIC uses the extents as given. World space maps to page space by the world transform.
 
-**6.7.3 Pens.** Cosmetic pens and pens of width 0 become hairlines (stroke width 0). Geometric pens are stroked in page space and the outline transformed to device space, so non-uniform scaling produces the correct elliptical pen. PS_INSIDEFRAME insets closed figures (Rectangle, RoundRect, Ellipse, Chord, Pie) by half the pen width. Cosmetic dash patterns are 18-6 (dash), 3-3 (dot), 9-6-3-6 (dash-dot) and 9-3-3-3-3-3 (dash-dot-dot) reference-device pixels; geometric patterns are 3-1, 1-1, 3-1-1-1 and 3-1-1-1-1-1 times the width; PS_ALTERNATE is 1-1 device pixel; PS_USERSTYLE uses its entries in logical units. Each dash gets the pen's end cap. These lengths follow observed GDI output and are verified by TR-IMG-010.
+**6.7.3 Pens.** Cosmetic pens and pens of width 0 become hairlines (stroke width 0). Geometric pens are stroked in page space and the outline transformed to device space, so non-uniform scaling produces the correct elliptical pen. PS_INSIDEFRAME insets closed figures (Rectangle, RoundRect, Ellipse, Chord, Pie) by half the pen width. A Rectangle with a pen of EMR_CREATEPEN has mitred corners, although such a pen joins other lines round; a pen of EMR_EXTCREATEPEN keeps its join (measured with GDI). Cosmetic dash patterns are 18-6 (dash), 3-3 (dot), 9-6-3-6 (dash-dot) and 9-3-3-3-3-3 (dash-dot-dot) reference-device pixels; geometric patterns are 3-1, 1-1, 3-1-1-1 and 3-1-1-1-1-1 times the width, with the caps inside of these lengths; PS_ALTERNATE is 1-1 device pixel; PS_USERSTYLE uses its entries in logical units. Each dash gets the pen's end cap. These lengths follow observed GDI output and are verified by TR-IMG-010.
 
 **6.7.4 Paths.** While a path bracket is open, drawing records append figures in device space instead of drawing. EndPath closes the bracket. FillPath fills with the current brush and fill mode; StrokePath strokes with the current pen; StrokeAndFillPath fills then strokes; FlattenPath converts curves to lines at 0.25 device-pixel tolerance; WidenPath replaces the path with its stroke outline; SelectClipPath combines the path with the clip; AbortPath discards it. Records that are invalid inside a bracket are ignored.
 
-**6.7.5 Clipping.** The clip is a region in device space, initially unbounded. RGN_AND intersects; RGN_COPY replaces (an empty region resets to unbounded); RGN_DIFF subtracts (intersection with the complement, expressed as an even-odd path of a bounding rectangle plus the subtracted region); RGN_OR, RGN_XOR and EMF+ Union and Complement use a soft-mask layer whose content draws the combined region, which is exact for any input. `PathGeometry` boolean union (S03.13, M4) MAY later replace the mask for RGN_OR and Union. Rectangle-only regions use exact rectangle arithmetic. Each clip change closes the current clip scope and opens one for the new region. The meta region intersects every clip. RestoreDC restores the clip.
+**6.7.5 Clipping.** The clip is a region in device space, initially unbounded. The region data of EMR_EXTSELECTCLIPRGN is in device units, although [MS-EMF] calls it logical; that of the region drawing records is logical (measured with GDI). RGN_AND intersects; RGN_COPY replaces (an empty region resets to unbounded); RGN_DIFF subtracts (intersection with the complement, expressed as an even-odd path of a bounding rectangle plus the subtracted region); RGN_OR, RGN_XOR and EMF+ Union and Complement use a soft-mask layer whose content draws the combined region, which is exact for any input. `PathGeometry` boolean union (S03.13, M4) MAY later replace the mask for RGN_OR and Union. Rectangle-only regions use exact rectangle arithmetic. Each clip change closes the current clip scope and opens one for the new region. The meta region intersects every clip. RestoreDC restores the clip.
 
 **6.7.6 Text.** The font comes from LOGFONT through the chapter 12 font provider with substitution. Height h < 0 is the em height; h > 0 is the cell height, em = h × unitsPerEm ÷ (winAscent + winDescent); h = 0 means 12 pt. Width w ≠ 0 scales glyphs horizontally by w ÷ (xAvgCharWidth scaled to the em). Weight ≥ 600 selects bold (synthetic when no bold face exists); italic selects italic or synthetic oblique. Escapement rotates the baseline counterclockwise by escapement ÷ 10 degrees about the reference point. ANSI records decode through the code page of the font's charset (0: 1252, 128: 932, 129: 949, 134: 936, 136: 950, 161: 1253, 162: 1254, 177: 1255, 178: 1256, 186: 1257, 204: 1251, 222: 874, 238: 1250, 255: 437); SYMBOL_CHARSET (2) and symbol-encoded fonts map code points below 0x100 to U+F000 + code. With ETO_GLYPH_INDEX the string holds glyph IDs. Otherwise text is shaped by chapter 12; with a dx array, each cluster starts at the sum of the dx values of the characters before it (ETO_PDY gives dx, dy pairs). Alignment: TA_LEFT, TA_CENTER, TA_RIGHT against the advance sum; TA_TOP, TA_BASELINE, TA_BOTTOM against the font ascent and descent; TA_UPDATECP uses and advances the current position. ETO_OPAQUE fills the record rectangle with the background colour first; OPAQUE background mode fills the text cell box; ETO_CLIPPED clips to the rectangle; ETO_RTLREADING sets right-to-left base direction. Underline and strikeout are paths from the font's `post` and `OS/2` metrics.
 
@@ -1048,13 +1054,13 @@ Effective resolution for lint and compression: with crop fractions l, r, t, b, i
 | 0x00AA0029 (destination unchanged) | — | Nothing |
 | Others | — | SRCCOPY with `PS1409` |
 
-MaskBlt uses the mask as alpha for the foreground operation. PlgBlt maps the unit square to the parallelogram given by its three points. TransparentBlt turns pixels equal to the key colour transparent.
+A DIB of one bit whose palette is exactly black and white takes the text colour for 0 bits and the background colour for 1 bits in META_DIBBITBLT, META_DIBSTRETCHBLT and a META_DIBCREATEPATTERNBRUSH of style BS_PATTERN, but not in META_STRETCHDIB (measured with GDI). MaskBlt uses the mask as alpha for the foreground operation. PlgBlt maps the unit square to the parallelogram given by its three points. TransparentBlt turns pixels equal to the key colour transparent.
 
 ### 6.8 EMF+ playback
 
 **6.8.1 Units.** Page units convert to device pixels with the header's DpiX and DpiY: Pixel 1, Point Dpi ÷ 72, Inch Dpi, Document Dpi ÷ 300, Millimetre Dpi ÷ 25.4, Display as Pixel for video reference devices and Dpi ÷ 100 otherwise, World as the page unit. EMF+ device space is the EMF reference device space, so 6.7.1 maps it to points.
 
-**6.8.2 Brushes to paints.** Solid → `SolidPaint`. Hatch → `PatternPaint` with an 8×8 device-pixel tile; the 53 tile bitmaps are authored by the team from the [MS-EMFPLUS] HatchStyle descriptions. Texture → `ImagePaint` (Tile, TileFlipX, TileFlipY, TileFlipXY; Clamp as no tiling) with the brush transform. Linear gradient → `LinearGradientPaint` on the rectangle and transform; blend factors become stops lerp(start, end, factor) at their positions, preset colours become stops; Tile → repeat, TileFlipXY → reflect, Clamp → pad; gamma correction selects `LinearSrgb` interpolation. Path gradient with one surround colour → `ShapeGradientPaint` on the boundary with the focus at the centre point scaled by the focus scales; with several surround colours → an image computed by barycentric interpolation on the boundary polygon's fan triangulation (P2; until then the mean surround colour).
+**6.8.2 Brushes to paints.** Solid → `SolidPaint`. Hatch → `PatternPaint` with an 8×8 device-pixel tile; the 53 tile bitmaps are authored by the team from the [MS-EMFPLUS] HatchStyle descriptions. Texture → `ImagePaint` (Tile, TileFlipX, TileFlipY, TileFlipXY; Clamp as no tiling) with the brush transform. Linear gradient → `LinearGradientPaint` from the left to the right edge of the rectangle, then the transform ([MS-EMFPLUS] describes a diagonal between corners; GDI+ draws and writes the horizontal line); blend factors become stops lerp(start, end, factor) at their positions, preset colours become stops; Tile → repeat, TileFlipXY → reflect, Clamp → pad; gamma correction selects `LinearSrgb` interpolation. Path gradient with one surround colour → `ShapeGradientPaint` on the boundary with the focus at the centre point scaled by the focus scales; with several surround colours → an image computed by barycentric interpolation on the boundary polygon's fan triangulation (P2; until then the mean surround colour).
 
 **6.8.3 Cardinal splines.** With tension τ (default 0.5), segment P_i → P_i+1 becomes a cubic with controls P_i + (τ ÷ 3)(P_i+1 − P_i−1) and P_i+1 − (τ ÷ 3)(P_i+2 − P_i); open curves duplicate the end points, closed curves wrap. τ = 0.5 gives a Catmull–Rom spline.
 
@@ -1157,7 +1163,7 @@ These rules govern what the imaging components hand to scene construction and ba
 | RR-IMG-005 | Hatched brushes MUST be emitted as `PatternPaint` tiles of 8×8 reference-device pixels (scaled to points), with the background colour drawn under the hatch only in OPAQUE background mode. | P0 | M2 | V |
 | RR-IMG-006 | OPAQUE background mode MUST also fill the gaps of dashed cosmetic pens and text cell boxes with the background colour. | P1 | M2 | V |
 | RR-IMG-007 | ALTERNATE and WINDING polygon fill modes MUST map to `EvenOdd` and `NonZero`. | P0 | M2 | U |
-| RR-IMG-008 | Arc, chord and pie directions MUST follow the arc direction in device space (counterclockwise by default), so mirrored transforms mirror the arc as GDI does. | P0 | M2 | V |
+| RR-IMG-008 | Arc, chord and pie directions MUST follow the arc direction (counterclockwise by default): in the logical space of an EMF, so that a mirrored transform mirrors the arc, and on the device for a WMF, whatever its mapping. Measured by playing both kinds with GDI under mirrored extents. | P0 | M2 | V |
 | RR-IMG-009 | Metafile bitmaps MUST become image resources keyed by the SHA-256 of their decoded DIB bytes, so repeated bitmaps share one resource. | P1 | M2 | U |
 | RR-IMG-010 | SVG elements MUST be emitted in document order; a group MUST become a layer only when it needs opacity below 1, a blend mode, isolation, a mask or a filter, and otherwise only its transform. | P0 | M2 | U |
 | RR-IMG-011 | SVG gradients with `color-interpolation: linearRGB` MUST use `LinearSrgb` interpolation; all other gradients MUST use `Srgb`. | P1 | M2 | U |
@@ -1189,7 +1195,7 @@ These rules govern what the imaging components hand to scene construction and ba
 | PS1406 | ImageUndecodable | warning | Image could not be decoded at render time; placeholder drawn |
 | PS1407 | IccProfileIgnored | info | ICC profile invalid or unsupported; treated as sRGB |
 | PS1408 | MetafileRecordMalformed | warning | Malformed metafile record skipped |
-| PS1409 | MetafileFeatureApproximated | info | Unsupported metafile feature approximated or skipped (ROP, flood fill, compositing mode, effects) |
+| PS1409 | MetafileFeatureApproximated | info | Unsupported metafile feature approximated or skipped: {feature} (ROP, flood fill, compositing mode, effects) |
 | PS1410 | SvgFeatureIgnored | info | Unsupported SVG feature ignored (filter primitive, foreignObject, missing namespace, SVG 2 feature) |
 | PS1411 | SvgReferenceCycle | warning | SVG reference cycle or self-reference |
 | PS1412 | ExternalImageResourceBlocked | info | External resource blocked (no resolver, policy denial, linked ICC profile) |

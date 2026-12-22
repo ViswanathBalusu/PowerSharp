@@ -407,7 +407,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.05.04 — SVG preference and metafile sub-lists
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.05.02
 - Spec: FR-SCN-212

@@ -392,7 +392,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.05.01 — Record reader, header, frame mapping, mapping modes and device-context state
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: none
 - Spec: FR-IMG-390..395, FR-IMG-407, RR-IMG-001..002
@@ -402,7 +402,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.05.02 — Pens and brushes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.05.01
 - Spec: FR-IMG-396..397, RR-IMG-003, RR-IMG-005..006
@@ -412,7 +412,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.05.03 — Drawing and path-bracket records
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.05.02
 - Spec: FR-IMG-398..399, RR-IMG-007..008
@@ -422,7 +422,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.05.04 — Clipping and regions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.05.03
 - Spec: FR-IMG-400
@@ -442,7 +442,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.05.06 — Bitmap, alpha-blend, gradient and palette records
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.05.03
 - Spec: FR-IMG-402..405, FR-IMG-408, RR-IMG-009
@@ -452,7 +452,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.05.07 — EMF+ playback and dual-mode handling
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T14.05.04, T14.05.05, T14.05.06
 - Spec: FR-IMG-406, FR-IMG-450..457, FR-IMG-459..462, RR-IMG-030, RR-IMG-032
@@ -462,7 +462,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.05.08 — WMF interpreter
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.05.02, T14.05.05
 - Spec: FR-IMG-480..484

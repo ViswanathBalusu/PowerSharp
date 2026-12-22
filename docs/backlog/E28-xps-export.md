@@ -419,7 +419,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.08.03 — Vector images and metafiles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T28.08.02
 - Spec: FR-XPS-085
