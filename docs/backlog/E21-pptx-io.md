@@ -1440,7 +1440,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.23.04 — Alternate content around page and shape properties
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T10.26.02
 - Spec: FR-PPTX-106, SR-PPTX-041, SR-FMT-040, SR-IMG-001, SR-SHP-003

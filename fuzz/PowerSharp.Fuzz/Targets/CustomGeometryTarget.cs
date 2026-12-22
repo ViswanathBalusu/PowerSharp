@@ -33,7 +33,9 @@ internal sealed class CustomGeometryTarget : IFuzzTarget
         "<a:custGeom><a:avLst/><a:gdLst><a:gd name=\"x\" fmla=\"*/ 1099511627776 1099511627776 3\"/><a:gd name=\"y\" fmla=\"*/ x x x\"/><a:gd name=\"z\" fmla=\"*/ y y y\"/></a:gdLst><a:ahLst/><a:cxnLst/><a:pathLst><a:path><a:moveTo><a:pt x=\"z\" y=\"z\"/></a:moveTo><a:lnTo><a:pt x=\"1\" y=\"1\"/></a:lnTo></a:path><a:path><a:moveTo><a:pt x=\"1\" y=\"1\"/></a:moveTo></a:path></a:pathLst></a:custGeom>",
         "<a:custGeom><a:avLst><a:gd name=\"adj\" fmla=\"+- adj 0 0\"/></a:avLst><a:gdLst><a:gd name=\"g1\" fmla=\"+- g2 0 0\"/><a:gd name=\"g2\" fmla=\"+- g1 0 0\"/><a:gd name=\"g3\" fmla=\"+- g3 1 nowhere\"/><a:gd name=\"w\" fmla=\"val 7\"/><a:gd name=\"bad\" fmla=\"nope 1\"/></a:gdLst><a:pathLst><a:path w=\"-5\" h=\"x\"><a:moveTo><a:pt x=\"g1\" y=\"unknown\"/></a:moveTo></a:path></a:pathLst></a:custGeom>",
         "<a:prstGeom prst=\"roundRect\"><a:avLst><a:gd name=\"adj\" fmla=\"val 16667\"/></a:avLst></a:prstGeom>",
-        "<a:custGeom><a:pathLst><mc:AlternateContent><mc:Choice Requires=\"a14\"><a:path/></mc:Choice><mc:Fallback><a:path><a:close/></a:path></mc:Fallback></mc:AlternateContent><x:path a=\"1\"/></a:pathLst><x:extra/></a:custGeom>");
+        "<a:custGeom><a:pathLst><mc:AlternateContent><mc:Choice Requires=\"a14\"><a:path/></mc:Choice><mc:Fallback><a:path><a:close/></a:path></mc:Fallback></mc:AlternateContent><x:path a=\"1\"/></a:pathLst><x:extra/></a:custGeom>",
+        "<mc:AlternateContent><mc:Choice Requires=\"a16\"><a:prstGeom prst=\"roundRect\"><a:avLst><mc:AlternateContent><mc:Choice Requires=\"a16\"><a:gd name=\"adj\" fmla=\"val 5\"/></mc:Choice></mc:AlternateContent></a:avLst></a:prstGeom></mc:Choice><mc:Fallback><a:noFill/></mc:Fallback></mc:AlternateContent><a:ln/>",
+        "<a:custGeom><mc:AlternateContent><mc:Choice Requires=\"a16\"><a:pathLst><a:path><mc:AlternateContent><mc:Choice Requires=\"x\"/><mc:Fallback><a:close/></mc:Fallback></mc:AlternateContent></a:path></a:pathLst></mc:Choice><mc:Fallback/></mc:AlternateContent></a:custGeom>");
 
     /// <inheritdoc />
     public IReadOnlyList<string> Dictionary { get; } =
@@ -44,7 +46,7 @@ internal sealed class CustomGeometryTarget : IFuzzTarget
         "fill=\"none\"", "fill=\"norm\"", "fill=\"lighten\"", "fill=\"darken\"", "stroke=\"0\"", "extrusionOk=\"0\"", "<a:moveTo>", "</a:moveTo>", "<a:lnTo>", "</a:lnTo>", "<a:arcTo", "wR=\"", "hR=\"", "stAng=\"", "swAng=\"",
         "<a:quadBezTo>", "</a:quadBezTo>", "<a:cubicBezTo>", "</a:cubicBezTo>", "<a:close/>", "<a:pt x=\"", "\" y=\"", "\"/>", "*/ ", "+- ", "+/ ", "?: ", "abs ", "at2 ", "cat2 ", "cos ", "max ", "min ", "mod ", "pin ", "sat2 ",
         "sin ", "sqrt ", "tan ", "val ", " w ", " h ", " ss ", " ls ", " hc ", " vc ", " wd2 ", " hd2 ", " cd4 ", " 3cd4 ", " cd2 ", " adj", " x1", " y1", " g1", "1099511627776", "1099511627777", "-1099511627776", "2147483647", "-2147483648",
-        "4294967296", "0", "-1", "21600000", "5400000", "<mc:AlternateContent>", "</mc:AlternateContent>", "<mc:Choice Requires=\"a14\">", "</mc:Choice>", "<mc:Fallback>", "</mc:Fallback>", "<x:unknown>", "</x:unknown>",
+        "4294967296", "0", "-1", "21600000", "5400000", "<mc:AlternateContent>", "</mc:AlternateContent>", "<mc:Choice Requires=\"a14\">", "<mc:Choice Requires=\"a16\">", "</mc:Choice>", "<mc:Fallback>", "</mc:Fallback>", "<x:unknown>", "</x:unknown>",
         "<a:extLst>", "<a:ext uri=\"", "<![CDATA[", "]]>", "<!--", "-->", "&#0;", "&#xD800;", "/>",
     ];
 
@@ -109,13 +111,6 @@ internal sealed class CustomGeometryTarget : IFuzzTarget
             throw WrittenPartHasNoTree(written);
         }
 
-        // Known gap (reported with T09.17.04): an mc:AlternateContent block anywhere in the shape properties (below an element of the geometry, or below p:spPr itself) is recorded with the element that holds
-        // it while the reader maps the elements of its selected branch as well, so every write adds the branch once more. The readers track blocks among the shapes of a tree only, and PowerPoint writes
-        // them nowhere else. Such a part is read, written and evaluated, and its fixed point is not judged.
-        if (ShapeTreeFuzz.HasUntrackedBlock(part))
-        {
-            return new FuzzRunResult(elements, "mc-in-shape-properties");
-        }
         List<FuzzShapeEntry> secondShapes = ShapeTreeFuzz.Describe(second);
         if (secondShapes.Count != firstShapes.Count)
         {

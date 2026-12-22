@@ -41,6 +41,7 @@ internal sealed class ShapeTreeTarget : IFuzzTarget
         Tree("<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"Frame\"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"10\" cy=\"10\"/></p:xfrm><a:graphic><a:graphicData uri=\"urn:fuzz:data\"><x:payload/></a:graphicData></a:graphic></p:graphicFrame>"
             + "<p:pic><p:nvPicPr><p:cNvPr id=\"3\" name=\"Pic\"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed=\"rId2\"/></p:blipFill><p:spPr/></p:pic><p:contentPart r:id=\"rId3\"/><x:unknown id=\"4\"><x:child/></x:unknown>"),
         Tree("<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"Free\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"914400\" cy=\"457200\"/></a:xfrm><a:custGeom><a:avLst><a:gd name=\"adj\" fmla=\"val 50000\"/></a:avLst><a:gdLst><a:gd name=\"x1\" fmla=\"*/ w adj 100000\"/></a:gdLst><a:ahLst/><a:cxnLst><a:cxn ang=\"0\"><a:pos x=\"x1\" y=\"vc\"/></a:cxn></a:cxnLst><a:rect l=\"l\" t=\"t\" r=\"r\" b=\"b\"/><a:pathLst><a:path w=\"100\" h=\"100\"><a:moveTo><a:pt x=\"0\" y=\"0\"/></a:moveTo><a:lnTo><a:pt x=\"100\" y=\"0\"/></a:lnTo><a:lnTo><a:pt x=\"100\" y=\"100\"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom></p:spPr></p:sp>"),
+        Tree("<mc:AlternateContent><mc:Choice Requires=\"a16\">" + Shape(2, "Chosen") + "</mc:Choice><mc:Fallback/></mc:AlternateContent><p:sp><p:nvSpPr><mc:AlternateContent><mc:Choice Requires=\"a16\"><p:cNvPr id=\"3\" name=\"N\"/></mc:Choice></mc:AlternateContent><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><mc:AlternateContent><mc:Choice Requires=\"a16\"><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9\" cy=\"9\"/></a:xfrm></mc:Choice></mc:AlternateContent></p:spPr></p:sp>"),
         "<p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>" + Shape(0, "Zero") + Shape(0, "ZeroAgain") + Shape(1, "Root") + Shape(2147483647, "Max") + Shape(4294967295, "Over") + "<p:extLst><p:ext uri=\"{AAA}\"><x:e/></p:ext></p:extLst></p:spTree>");
 
     /// <inheritdoc />
@@ -50,7 +51,7 @@ internal sealed class ShapeTreeTarget : IFuzzTarget
         "<p:graphicFrame>", "</p:graphicFrame>", "<p:contentPart r:id=\"rId1\"/>", "<p14:contentPart r:id=\"rId2\"/>", "<p:nvSpPr>", "<p:nvCxnSpPr>", "<p:nvPicPr>", "<p:nvGraphicFramePr>", "<p:cNvPr id=\"", "<p:cNvPr",
         "<p:cNvSpPr txBox=\"1\"/>", "<p:cNvGrpSpPr/>", "<p:cNvCxnSpPr>", "<p:nvPr>", "<p:ph type=\"title\"/>", "<p:spPr>", "</p:spPr>", "<p:spPr/>", "<p:style>", "<p:txBody>", "<p:xfrm>", "<p:extLst>", "<p:ext uri=\"",
         "<a:xfrm>", "<a:off x=\"0\" y=\"0\"/>", "<a:ext cx=\"914400\" cy=\"457200\"/>", "<a:chOff", "<a:chExt", "<a:prstGeom prst=\"rect\">", "<a:custGeom>", "<a:avLst/>", "<a:graphic>", "<a:graphicData uri=\"",
-        "<a:stCxn id=\"", "<a:endCxn id=\"", "<mc:AlternateContent>", "</mc:AlternateContent>", "<mc:Choice Requires=\"a14\">", "<mc:Choice Requires=\"p14\">", "<mc:Choice Requires=\"x\">", "</mc:Choice>", "<mc:Fallback>",
+        "<a:stCxn id=\"", "<a:endCxn id=\"", "<mc:AlternateContent>", "</mc:AlternateContent>", "<mc:Choice Requires=\"a14\">", "<mc:Choice Requires=\"p14\">", "<mc:Choice Requires=\"a16\">", "<mc:Choice Requires=\"x\">", "</mc:Choice>", "<mc:Fallback>",
         "</mc:Fallback>", "<x:unknown>", "</x:unknown>", "id=\"", "name=\"", "id=\"0\"", "id=\"1\"", "id=\"2\"", "id=\"3\"", "id=\"4\"", "id=\"2147483647\"", "id=\"2147483648\"", "id=\"4294967295\"", "id=\"-1\"", "id=\"1.5\"",
         "name=\"\"", "descr=\"", "hidden=\"1\"", "useBgFill=\"1\"", "bwMode=\"auto\"", "rot=\"-1\"", "flipH=\"1\"", "uri=\"http://schemas.openxmlformats.org/drawingml/2006/table\"",
         "uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"", "r:id=\"rId1\"", "r:embed=\"rId2\"", "<![CDATA[", "]]>", "<!--", "-->", "&#13;", "&#0;", "&#xD800;", "/>",
@@ -84,13 +85,7 @@ internal sealed class ShapeTreeTarget : IFuzzTarget
         JudgeTree(first, firstShapes, scope);
 
         // The first write, and the second read of what was written: the part is XML that the safe reader accepts and holds the same shapes.
-        // Known gap (reported with T09.17.05): a shape that has several non-visual property elements keeps the unknown attributes of each, and the writer emits them all, so an attribute that two of them have
-        // makes the writer throw an XmlException ("duplicate attribute name") and not a PowerSharpException. PowerPoint writes one element per shape. Such a tree is read and judged, but not written.
-        byte[]? written = TryWrite(scope, first);
-        if (written is null)
-        {
-            return new FuzzRunResult(first.ShapeCount, "write-duplicate-attribute");
-        }
+        byte[] written = ShapeTreeFuzz.Write(scope, first);
         FuzzShapeTreeReading? second;
         try
         {
@@ -106,14 +101,6 @@ internal sealed class ShapeTreeTarget : IFuzzTarget
             throw WrittenPartHasNoTree(written);
         }
 
-        // Known gap (reported with T09.17.05): an mc:AlternateContent block anywhere but among the shapes of a tree or a group (below the non-visual properties of a shape, below p:spPr, in a branch of another
-        // block) is recorded with the element that holds it while the reader maps the elements of its selected branch as well, so every write adds the branch once more. PowerPoint writes blocks among the
-        // shapes only. Such a part is read, written and read again, and its fixed point is not judged.
-        if (ShapeTreeFuzz.HasUntrackedBlock(part, "spTree", "grpSp"))
-        {
-            return new FuzzRunResult(first.ShapeCount, "mc-outside-shape-list");
-        }
-
         List<FuzzShapeEntry> secondShapes = ShapeTreeFuzz.Describe(second);
         JudgeTree(second, secondShapes, scope);
         string firstDump = ShapeTreeFuzz.Render(firstShapes);
@@ -124,12 +111,7 @@ internal sealed class ShapeTreeTarget : IFuzzTarget
         }
 
         // The second write is the first: a tree that was read and written once is a fixed point.
-        byte[]? rewritten = TryWrite(scope, second);
-        if (rewritten is null)
-        {
-            return new FuzzRunResult(first.ShapeCount, "write-duplicate-attribute");
-        }
-
+        byte[] rewritten = ShapeTreeFuzz.Write(scope, second);
         string firstForm = ShapeTreeFuzz.Canonical(written);
         string secondForm = ShapeTreeFuzz.Canonical(rewritten);
         if (!string.Equals(firstForm, secondForm, StringComparison.Ordinal))
@@ -138,18 +120,6 @@ internal sealed class ShapeTreeTarget : IFuzzTarget
         }
 
         return new FuzzRunResult(first.ShapeCount, TextInput.Ok, ZipFuzz.HashOf(firstDump + "\n" + firstForm));
-    }
-
-    private static byte[]? TryWrite(OperationScope scope, FuzzShapeTreeReading reading)
-    {
-        try
-        {
-            return ShapeTreeFuzz.Write(scope, reading);
-        }
-        catch (XmlException exception) when (exception.Message.Contains("duplicate attribute", StringComparison.Ordinal))
-        {
-            return null;
-        }
     }
 
     private static string Shape(long id, string name)

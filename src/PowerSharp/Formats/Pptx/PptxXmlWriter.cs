@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives;
@@ -125,7 +126,7 @@ internal sealed class PptxXmlWriter : IDisposable
         _partName = partName;
         Conformance = conformance;
         Syntax = conformance == OoxmlConformance.Strict ? OoxmlValueSyntax.Strict : OoxmlValueSyntax.Transitional;
-        _writer = SafeXml.CreateWriter(output, SafeXmlWriterOptions.Default);
+        _writer = new BranchTrackingXmlWriter(SafeXml.CreateWriter(output, SafeXmlWriterOptions.Default));
     }
 
     /// <summary>Gets the conformance class that the values are formatted for.</summary>
@@ -134,7 +135,10 @@ internal sealed class PptxXmlWriter : IDisposable
     /// <summary>Gets the value syntax of the conformance class: Strict for Strict, Transitional for the others.</summary>
     public OoxmlValueSyntax Syntax { get; }
 
-    /// <summary>Gets the framework writer, for code that copies preserved XML into the part; the checks of this class do not see what is written through it.</summary>
+    /// <summary>
+    /// Gets the XML writer, for code that copies preserved XML into the part; the checks of this class do not see what is written through it. It is a
+    /// <see cref="BranchTrackingXmlWriter"/> over the framework writer, so that an <c>mc:AlternateContent</c> block and the content read from it are written once.
+    /// </summary>
     public XmlWriter Writer => _writer;
 
     /// <summary>Gets the number of elements that are open.</summary>

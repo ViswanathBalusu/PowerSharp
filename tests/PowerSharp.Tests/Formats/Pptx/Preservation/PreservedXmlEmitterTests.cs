@@ -2,6 +2,7 @@
 
 using System.Text;
 using System.Xml;
+using System.Xml.Linq;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Mce;
@@ -328,6 +329,24 @@ public sealed class PreservedXmlEmitterTests
         StringAssert.Contains(xml, "<p:cSld xmlns:u1=\"" + U + "\" u1:foo=\"1\" />");
         using XmlReader reader = ReadTo(xml, "cSld");
         Assert.AreEqual("1", reader.GetAttribute("foo", U));
+    }
+
+    [TestMethod]
+    public void AttributePayloads_OfTheSameName_AreWrittenOnce_WithTheFirstValue()
+    {
+        // Two payloads without a namespace and two in one namespace with different prefixes; XML allows each name once on an element.
+        var element = new TestNode("cSld");
+        element.Preserved.Add(Attribute(null, "na", "1", null));
+        element.Preserved.Add(Attribute("urn:e", "na", "2", "e", [new PreservedNamespace("e", "urn:e")]));
+        element.Preserved.Add(Attribute(null, "na", "3", null));
+        element.Preserved.Add(Attribute("urn:e", "na", "4", "f", [new PreservedNamespace("f", "urn:e")]));
+
+        string xml = Write(new PreservedXmlEmitter(NewScope()), new TestNode("slide"), element);
+
+        XElement written = XDocument.Parse(xml).Descendants(XName.Get("cSld", P)).Single();
+        Assert.AreEqual("1", (string?)written.Attribute("na"));
+        Assert.AreEqual("2", (string?)written.Attribute(XName.Get("na", "urn:e")));
+        Assert.AreEqual(2, written.Attributes().Count(static attribute => !attribute.IsNamespaceDeclaration));
     }
 
     [TestMethod]

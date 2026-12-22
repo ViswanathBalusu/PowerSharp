@@ -34,11 +34,12 @@ internal sealed class TextBodyTarget : IFuzzTarget
     private const string R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private const string Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     private const string A14 = "http://schemas.microsoft.com/office/drawing/2010/main";
+    private const string A16 = "http://schemas.microsoft.com/office/drawing/2014/main";
     private const string M = "http://schemas.openxmlformats.org/officeDocument/2006/math";
 
     // The root that the input is put under: the prefixes that a slide part declares, and one for unknown content.
     private const string RootStart =
-        "<a:txBody xmlns:a=\"" + A + "\" xmlns:p=\"" + P + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:a14=\"" + A14 + "\" xmlns:m=\"" + M + "\" xmlns:x=\"urn:fuzz:x\">";
+        "<a:txBody xmlns:a=\"" + A + "\" xmlns:p=\"" + P + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:a14=\"" + A14 + "\" xmlns:a16=\"" + A16 + "\" xmlns:m=\"" + M + "\" xmlns:x=\"urn:fuzz:x\">";
 
     private const string RootEnd = "</a:txBody>";
 
@@ -62,6 +63,7 @@ internal sealed class TextBodyTarget : IFuzzTarget
         "<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>line one&#13;&#10;line two&#8232;line three&#11;line four</a:t></a:r><a:r><a:t xml:space=\"preserve\">  spaced  </a:t></a:r><a:r><a:t/></a:r><a:r/></a:p></p:txBody>",
         "<p:txBody xmlns:x=\"urn:fuzz:x\" x:attr=\"1\"><a:bodyPr x:flag=\"yes\"><a:spAutoFit/><a:extLst><a:ext uri=\"{AAA}\"><x:inner/></a:ext></a:extLst></a:bodyPr><a:lstStyle/><x:between>kept</x:between><a:p x:p=\"1\"><a:pPr><a:extLst/></a:pPr><x:item/><a:r x:r=\"2\"><a:t>one</a:t><x:after/></a:r></a:p></p:txBody>",
         "<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:t>before</a:t></a:r><mc:AlternateContent><mc:Choice Requires=\"a14\"><a:r><a:t>choice</a:t></a:r></mc:Choice><mc:Fallback><a:r><a:t>fallback</a:t></a:r><a:br/></mc:Fallback></mc:AlternateContent><a:r><a:t>after</a:t></a:r></a:p></p:txBody>",
+        "<p:txBody><a:bodyPr><mc:AlternateContent><mc:Choice Requires=\"a16\"><a:spAutoFit/></mc:Choice><mc:Fallback><a:noAutofit/></mc:Fallback></mc:AlternateContent></a:bodyPr><a:lstStyle/><mc:AlternateContent><mc:Choice Requires=\"a16\"><a:p><a:r><a:rPr><mc:AlternateContent><mc:Choice Requires=\"x\"/><mc:Fallback><a:latin typeface=\"Arial\"/></mc:Fallback></mc:AlternateContent></a:rPr><a:t>one</a:t></a:r></a:p></mc:Choice><mc:Fallback><a:p/></mc:Fallback></mc:AlternateContent></p:txBody>",
         "<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a14:m><m:oMathPara><m:oMath><m:r><m:t>x=1</m:t></m:r></m:oMath></m:oMathPara></a14:m><a:r><a:t>text</a:t></a:r></a:p></p:txBody>",
         "<a:txBody xmlns:a=\"" + AStrict + "\"><a:bodyPr><a:normAutofit fontScale=\"92.5%\"/></a:bodyPr><a:lstStyle/><a:p><a:pPr><a:lnSpc><a:spcPct val=\"90%\"/></a:lnSpc><a:spcBef><a:spcPts val=\"600\"/></a:spcBef><a:tabLst><a:tab pos=\"914400\" algn=\"l\"/></a:tabLst></a:pPr><a:r><a:rPr baseline=\"30%\" spc=\"-50\" u=\"sng\" strike=\"sngStrike\"><a:effectLst><a:glow rad=\"63500\"><a:srgbClr val=\"4F81BD\"><a:alpha val=\"40%\"/></a:srgbClr></a:glow></a:effectLst></a:rPr><a:t>strict</a:t></a:r></a:p></a:txBody>",
         "<p:txBody><a:bodyPr rot=\"0\" vert=\"horz\" numCol=\"2\" spcCol=\"91440\" rtlCol=\"0\" upright=\"1\"><a:prstTxWarp prst=\"textWave1\"><a:avLst><a:gd name=\"adj1\" fmla=\"val 12500\"/></a:avLst></a:prstTxWarp><a:scene3d><a:camera prst=\"orthographicFront\"/><a:lightRig rig=\"threePt\" dir=\"t\"/></a:scene3d><a:flatTx z=\"0\"/></a:bodyPr><a:lstStyle/><a:p><a:pPr rtl=\"1\" eaLnBrk=\"0\" latinLnBrk=\"1\" hangingPunct=\"1\" fontAlgn=\"base\"><a:spcAft><a:spcPct val=\"20000\"/></a:spcAft><a:buClr><a:srgbClr val=\"FF0000\"/></a:buClr><a:buSzPts val=\"1400\"/></a:pPr><a:r><a:t>&#1605;&#1585;&#1581;&#1576;&#1575; &#x1F600; &#x4E2D;&#x6587;</a:t></a:r></a:p></p:txBody>");
@@ -72,7 +74,7 @@ internal sealed class TextBodyTarget : IFuzzTarget
         "<p:txBody>", "</p:txBody>", "<a:txBody>", "<a:bodyPr", "<a:bodyPr/>", "<a:lstStyle/>", "<a:lstStyle>", "</a:lstStyle>", "<a:p>", "</a:p>", "<a:p/>", "<a:pPr", "</a:pPr>", "<a:r>", "</a:r>",
         "<a:rPr", "</a:rPr>", "<a:t>", "</a:t>", "<a:br/>", "<a:br>", "</a:br>", "<a:fld id=\"{", "type=\"slidenum\"", "type=\"datetime1\"", "</a:fld>", "<a:endParaRPr", "<a:defRPr", "<a:lvl1pPr", "<a:lvl9pPr",
         "<a:hlinkClick r:id=\"rId1\"", "<a:hlinkMouseOver r:id=\"rId2\"", "<a:snd r:embed=\"rId3\"", "action=\"ppaction://hlinksldjump\"", "action=\"ppaction://hlinkfile\"", "<a14:m>", "</a14:m>",
-        "<mc:AlternateContent>", "</mc:AlternateContent>", "<mc:Choice Requires=\"a14\">", "<mc:Choice Requires=\"x\">", "</mc:Choice>", "<mc:Fallback>", "</mc:Fallback>", "<x:unknown>", "</x:unknown>",
+        "<mc:AlternateContent>", "</mc:AlternateContent>", "<mc:Choice Requires=\"a14\">", "<mc:Choice Requires=\"a16\">", "<mc:Choice Requires=\"x\">", "</mc:Choice>", "<mc:Fallback>", "</mc:Fallback>", "<x:unknown>", "</x:unknown>",
         "x:attr=\"1\"", "xmlns:a=\"" + AStrict + "\"", "xml:space=\"preserve\"", "lang=\"en-US\"", "sz=\"2400\"", "sz=\"-1\"", "sz=\"99999999\"", "b=\"1\"", "i=\"true\"", "u=\"sng\"", "algn=\"ctr\"", "lvl=\"8\"", "lvl=\"9\"",
         "marL=\"-1\"", "indent=\"2147483647\"", "wrap=\"none\"", "anchor=\"ctr\"", "val=\"92.5%\"", "val=\"100000\"", "<a:spcPct val=\"", "<a:spcPts val=\"", "<a:buChar char=\"", "<a:buAutoNum type=\"",
         "<a:solidFill>", "<a:srgbClr val=\"", "<a:schemeClr val=\"", "<a:latin typeface=\"", "<a:normAutofit", "<a:spAutoFit/>", "<a:prstTxWarp prst=\"", "<a:extLst>", "<a:ext uri=\"",
@@ -115,8 +117,6 @@ internal sealed class TextBodyTarget : IFuzzTarget
         var writtenRelationships = new RelationshipCollection(PartName.Parse(PartText));
         byte[] written = WritePart(scope, first, firstDetails, NewHost(writtenRelationships), writeClass, prefix);
 
-        bool blockOutsideParagraph = HasBlockOutsideParagraphs(part) || HasBlockOutsideParagraphs(written);
-
         // The second read: what the writer wrote must be a part that the safe reader accepts and that holds what the first read held.
         string firstDump = Dump(first);
         TextBody? second;
@@ -136,15 +136,6 @@ internal sealed class TextBodyTarget : IFuzzTarget
         }
 
         JudgeBody(second, scope);
-
-        // Known gap (reported with T11.25.03): an mc:AlternateContent block anywhere but among the items of a paragraph (below the body, the run properties, the body properties, an element
-        // of the paragraph that is dropped as a duplicate), and a block in a branch of another, is recorded with the element that holds it while the reader maps its selected branch as
-        // well, so every write adds the branch once more (SR-TXT-165 leaves such a block untracked, and a block that holds no element is written as recorded together with the block
-        // nested in it). Such a part is read and written, and its fixed point is not judged.
-        if (blockOutsideParagraph)
-        {
-            return new FuzzRunResult(first.Paragraphs.Count, "mc-outside-paragraph");
-        }
 
         string secondDump = Dump(second);
         if (!string.Equals(firstDump, secondDump, StringComparison.Ordinal))
@@ -272,67 +263,6 @@ internal sealed class TextBodyTarget : IFuzzTarget
         }
 
         return text.ToString();
-    }
-
-    // Tells whether the part has an mc:AlternateContent block whose nearest ancestor outside the markup compatibility namespace is not a paragraph, or that is in the branch of another.
-    private static bool HasBlockOutsideParagraphs(byte[] part)
-    {
-        try
-        {
-            return FindBlockOutsideParagraphs(part);
-        }
-        catch (XmlException)
-        {
-            // The safe reader recovers what the framework reader refuses (a reference to a character that XML forbids): the part cannot be looked at, and the block is not found.
-            return false;
-        }
-    }
-
-    private static bool FindBlockOutsideParagraphs(byte[] part)
-    {
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
-        using var stream = new MemoryStream(part, writable: false);
-        using var reader = XmlReader.Create(stream, settings);
-        var ancestors = new List<(string Namespace, string Name)>();
-        while (reader.Read())
-        {
-            if (reader.NodeType == XmlNodeType.EndElement)
-            {
-                ancestors.RemoveAt(ancestors.Count - 1);
-                continue;
-            }
-
-            if (reader.NodeType != XmlNodeType.Element)
-            {
-                continue;
-            }
-
-            if (string.Equals(reader.NamespaceURI, Mc, StringComparison.Ordinal) && string.Equals(reader.LocalName, "AlternateContent", StringComparison.Ordinal))
-            {
-                int parent = ancestors.Count - 1;
-                while (parent >= 0 && string.Equals(ancestors[parent].Namespace, Mc, StringComparison.Ordinal))
-                {
-                    parent--;
-                }
-
-                if (parent < 0 || !string.Equals(ancestors[parent].Name, "p", StringComparison.Ordinal) || ancestors.Exists(IsAlternateContent))
-                {
-                    return true;
-                }
-            }
-
-            if (!reader.IsEmptyElement)
-            {
-                ancestors.Add((reader.NamespaceURI, reader.LocalName));
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsAlternateContent((string Namespace, string Name) element)
-    {
-        return string.Equals(element.Namespace, Mc, StringComparison.Ordinal) && string.Equals(element.Name, "AlternateContent", StringComparison.Ordinal);
     }
 
     private static byte[] Wrap(ReadOnlySpan<byte> input)

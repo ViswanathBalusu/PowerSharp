@@ -8,6 +8,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Values;
@@ -86,7 +87,7 @@ internal sealed class TextBodyReadResult
 /// <c>a:endParaRPr</c> with <see cref="RunPropertiesReader"/> into <see cref="Paragraph.EndProperties"/> (SR-TXT-129); a second one of either is dropped with PS1103. Whether each was
 /// present is kept in <see cref="TextBodyReadResult.WasPresent"/>, so that it is written back even when it declares nothing (SR-TXT-122). The inline items are read in document order
 /// (SR-TXT-131): <c>a:r</c> a <see cref="Run"/> (SR-TXT-123; a missing <c>a:t</c> reads as empty text with PS1103), <c>a:br</c> a <see cref="LineBreak"/> (SR-TXT-126), <c>a:fld</c> a
-/// <see cref="TextField"/> (SR-TXT-127), <c>a14:m</c> a <see cref="MathItem"/> that holds the element as read (SR-TXT-130), and any other element a <see cref="PreservedInline"/> that
+/// <see cref="TextField"/> (SR-TXT-127), <c>a14:m</c> a <see cref="MathItem"/> that holds the math and the element as read (SR-TXT-130, <see cref="MathReader"/>), and any other element a <see cref="PreservedInline"/> that
 /// holds it verbatim at its position (FR-TXT-013), which needs a recorder and is dropped without one.
 /// </para>
 /// <para>
@@ -350,7 +351,7 @@ internal static class TextBodyReader
                 else if (string.Equals(reader.NamespaceURI, MathItem.ElementNamespace, StringComparison.Ordinal)
                     && string.Equals(reader.LocalName, MathItem.ElementName, StringComparison.Ordinal))
                 {
-                    items.Add(new MathItem(RecordElement(state, holder, keepWithoutRecorder: true)!));
+                    items.Add(state.ReadMath(RecordElement(state, holder, keepWithoutRecorder: true)!));
                 }
                 else
                 {
@@ -376,8 +377,8 @@ internal static class TextBodyReader
             paragraph.InsertItem(paragraph.Items.Count, item);
         }
 
-        MovePayloads(holder, paragraph);
         alternates?.Complete();
+        MovePayloads(holder, paragraph);
         return paragraph;
     }
 
@@ -619,6 +620,12 @@ internal static class TextBodyReader
         public IBlipReadHost? ImageHost { get; }
 
         public RunPropertiesElementReader DefaultRunProperties { get; }
+
+        // The equation of an a14:m element (SR-MTH-001): the item with its math, or the element as a preserved item when it holds none.
+        public InlineItem ReadMath(PreservedPayload element)
+        {
+            return MathReader.Read(Context, element, _host, Reader.PartName ?? string.Empty);
+        }
 
         public HashSet<ModelNode> Present { get; } = new(ReferenceEqualityComparer.Instance);
 

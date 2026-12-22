@@ -127,7 +127,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         _reader = reader;
         _report = report;
         _adapter = new McePreservationAdapter(reader.Mce, target, scope, reader.PartName);
-        var frame = new Frame(target, null);
+        var frame = new Frame(target, null, 1);
         _frames.Add(frame);
         _adapter.SetTarget(target, frame.MapDelivery);
         UnhandledChild = OnUnhandledChild;
@@ -170,7 +170,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             FlushPending();
         }
 
-        var frame = new Frame(target, childIndexMap);
+        var frame = new Frame(target, childIndexMap, Math.Max(1, _reader.Path.Depth));
         _frames.Add(frame);
         _adapter.SetTarget(target, frame.MapDelivery);
         if (forNewTarget)
@@ -314,7 +314,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     public void OnIgnoredElement(string rawXml, int childIndex)
     {
         FlushPending();
-        _adapter.OnIgnoredElement(rawXml, childIndex);
+        _adapter.AddIgnoredElement(rawXml, AnchorIndex(childIndex), CreatePlacement(isIgnored: true));
         _report?.AddPreserved(PreservedContentKind.Element);
     }
 
@@ -342,7 +342,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     public void OnAlternateContent(AlternateContentRecord record, int childIndex)
     {
         FlushPending();
-        _adapter.OnAlternateContent(record, childIndex);
+        _adapter.AddAlternateContent(record, AnchorIndex(childIndex), CreatePlacement(isIgnored: false));
         _report?.AddPreserved(PreservedContentKind.AlternateContent);
     }
 
@@ -352,6 +352,33 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         FlushPending();
         _adapter.OnProcessContentWrapper(rawStartTag, childIndex);
         _report?.AddPreserved(PreservedContentKind.Element);
+    }
+
+    // The child index that the anchor of what markup compatibility leaves out counts: the position in the element of the frame. Below a child of that element, which a mapper reads
+    // without a frame of its own, it is the position of that child, so that the payload is written in front of it and placed inside it (PreservedPlacement).
+    private int AnchorIndex(int childIndex)
+    {
+        int level = Current.Level;
+        return _reader.Path.Depth > level ? _reader.Path.GetChildCount(level) - 1 : childIndex;
+    }
+
+    // Where the reader delivers content that markup compatibility leaves out: inside the innermost open element, behind the children it has had so far. The reader calls the sink inside
+    // the read that moves past the content, after the end of the element before it has left the path.
+    private PreservedPlacement? CreatePlacement(bool isIgnored)
+    {
+        ElementPath path = _reader.Path;
+        if (path.Depth == 0)
+        {
+            return null;
+        }
+
+        return new PreservedPlacement
+        {
+            Path = path.GetSteps(Math.Min(Current.Level, path.Depth)),
+            ChildIndex = path.GetChildCount(path.Depth),
+            Siblings = path.TallyChildren(),
+            IsIgnored = isIgnored,
+        };
     }
 
     // Ends the frame at the depth, and any frame entered after it that was not ended; the frame before it is current again.
@@ -679,14 +706,18 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         private readonly List<int> _recorded = [];
         private int _containerDepth = -1;
 
-        public Frame(ModelNode target, Func<int, int>? map)
+        public Frame(ModelNode target, Func<int, int>? map, int level)
         {
             Target = target;
+            Level = level;
             _map = map;
             MapDelivery = MapIndex;
         }
 
         public ModelNode Target { get; }
+
+        // The level of the element that the frame was entered for in the path of the reader, 1 for the root.
+        public int Level { get; }
 
         // The map that the adapter applies to the child index of what markup compatibility leaves out.
         public Func<int, int> MapDelivery { get; }

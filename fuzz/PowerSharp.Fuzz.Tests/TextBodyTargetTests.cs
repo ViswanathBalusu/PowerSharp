@@ -128,23 +128,23 @@ public sealed class TextBodyTargetTests
     }
 
     [TestMethod]
-    public void AlternateContentOutsideAParagraph_IsReadAndWritten_AndItsFixedPointIsNotJudged()
+    public void AlternateContentOutsideAParagraph_IsWrittenOnce_AndItsFixedPointIsJudged()
     {
-        // The known gap of the target: a block below the body is written with its branches and its selected paragraph again, so the second read holds one more.
+        // A block below the body is recorded and its selected paragraph is mapped; the writer writes one of them (spec 21 section 6.3), so the second read holds as many.
         FuzzRunResult result = Run(Head + "<mc:AlternateContent><mc:Choice Requires=\"x\"><a:p/></mc:Choice><mc:Fallback><a:p/></mc:Fallback></mc:AlternateContent></p:txBody>");
 
-        Assert.AreEqual("mc-outside-paragraph", result.Outcome);
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
     }
 
     [TestMethod]
     [DataRow("<a:p><mc:AlternateContent><mc:Fallback><mc:AlternateContent></mc:AlternateContent></mc:Fallback></mc:AlternateContent></a:p>", DisplayName = "a block in the branch of another")]
     [DataRow("<a:p><a:pPr></a:pPr><a:pPr><mc:AlternateContent><mc:Fallback><a:r/></mc:Fallback></mc:AlternateContent></a:pPr></a:p>", DisplayName = "a block in a paragraph element that is dropped")]
-    public void AlternateContentThatTheParagraphDoesNotTrack_IsReadAndWritten_AndItsFixedPointIsNotJudged(string paragraph)
+    public void AlternateContentThatTheParagraphDoesNotTrack_IsWrittenOnce_AndItsFixedPointIsJudged(string paragraph)
     {
-        // Found by the campaign: the written part holds the block of the input in a place where the next read records it again, which the writer then writes once more.
+        // Found by the campaign: the next read records the block again, which must not add another copy.
         FuzzRunResult result = Run(Head + paragraph + "</p:txBody>");
 
-        Assert.AreEqual("mc-outside-paragraph", result.Outcome);
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
     }
 
     [TestMethod]

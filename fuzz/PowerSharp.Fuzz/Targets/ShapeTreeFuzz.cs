@@ -62,10 +62,11 @@ internal static class ShapeTreeFuzz
     private const string Mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     private const string P14 = "http://schemas.microsoft.com/office/powerpoint/2010/main";
     private const string A14 = "http://schemas.microsoft.com/office/drawing/2010/main";
+    private const string A16 = "http://schemas.microsoft.com/office/drawing/2014/main";
 
     // The part around the tree: the prefixes of a slide part and one for unknown content.
     private const string RootStart =
-        "<p:sld xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:p14=\"" + P14 + "\" xmlns:a14=\"" + A14 + "\" xmlns:x=\"urn:fuzz:x\"><p:cSld>";
+        "<p:sld xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:p14=\"" + P14 + "\" xmlns:a14=\"" + A14 + "\" xmlns:a16=\"" + A16 + "\" xmlns:x=\"urn:fuzz:x\"><p:cSld>";
 
     private const string RootEnd = "</p:cSld></p:sld>";
 
@@ -128,8 +129,13 @@ internal static class ShapeTreeFuzz
         GeometryMapping.Register(seams, transforms, geometries, null, reportMissingTransform: false);
 
         ShapeTreeReadResult result = new ShapeTreeReader(context, reader, recorder, preserver, seams).Read(tree);
-        while (reader.Read())
+
+        // What follows the tree in the part, such as a second p:spTree, is not content of the tree: the page mapper keeps it on the page.
+        using (recorder.Enter(new ShapeTree()))
         {
+            while (reader.Read())
+            {
+            }
         }
 
         AlternateContentLayout blocks = preserver.Complete(CommonSlideDataMapper.DefaultCanonical);
@@ -285,75 +291,6 @@ internal static class ShapeTreeFuzz
         }
 
         return text.ToString();
-    }
-
-    /// <summary>
-    /// Tells whether a part has an <c>mc:AlternateContent</c> block that the readers do not track: one whose nearest ancestor outside the markup-compatibility namespace is not one of the given elements of
-    /// PresentationML, or that is in a branch of another block. The readers track the blocks among the shapes of a tree or a group; a block anywhere else is recorded with the element that holds it while the
-    /// reader maps the elements of its selected branch as well, so every write adds the branch once more.
-    /// </summary>
-    /// <param name="part">The part.</param>
-    /// <param name="trackedParents">The local names of the elements of PresentationML that hold tracked blocks; none to find every block.</param>
-    /// <returns>
-    /// <see langword="true"/> when there is such a block. <see langword="true"/> also when the framework reader cannot read the part (it is stricter than the reader of the library) and the part
-    /// mentions a block, so that the answer errs on the side of not judging.
-    /// </returns>
-    public static bool HasUntrackedBlock(byte[] part, params string[] trackedParents)
-    {
-        try
-        {
-            // The safe reader of the library recovers a character that XML 1.0 forbids as U+FFFD (PS0692); the framework reader is told to let it pass, so that the part can be looked at.
-            var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CheckCharacters = false };
-            using var stream = new MemoryStream(part, writable: false);
-            using var reader = XmlReader.Create(stream, settings);
-            var open = new List<(string Namespace, string Name)>();
-            while (reader.Read())
-            {
-                if (reader.NodeType == XmlNodeType.EndElement)
-                {
-                    open.RemoveAt(open.Count - 1);
-                    continue;
-                }
-
-                if (reader.NodeType != XmlNodeType.Element)
-                {
-                    continue;
-                }
-
-                if (IsBlock(reader.NamespaceURI, reader.LocalName))
-                {
-                    int parent = open.Count - 1;
-                    while (parent >= 0 && string.Equals(open[parent].Namespace, Mc, StringComparison.Ordinal))
-                    {
-                        parent--;
-                    }
-
-                    if (parent < 0
-                        || !string.Equals(open[parent].Namespace, P, StringComparison.Ordinal)
-                        || Array.IndexOf(trackedParents, open[parent].Name) < 0
-                        || open.Exists(static element => IsBlock(element.Namespace, element.Name)))
-                    {
-                        return true;
-                    }
-                }
-
-                if (!reader.IsEmptyElement)
-                {
-                    open.Add((reader.NamespaceURI, reader.LocalName));
-                }
-            }
-        }
-        catch (XmlException)
-        {
-            return Encoding.UTF8.GetString(part).Contains("AlternateContent", StringComparison.Ordinal);
-        }
-
-        return false;
-    }
-
-    private static bool IsBlock(string namespaceUri, string localName)
-    {
-        return string.Equals(namespaceUri, Mc, StringComparison.Ordinal) && string.Equals(localName, "AlternateContent", StringComparison.Ordinal);
     }
 
     private static void Collect(FuzzShapeTreeReading reading, ShapeCollection shapes, int depth, List<FuzzShapeEntry> entries)

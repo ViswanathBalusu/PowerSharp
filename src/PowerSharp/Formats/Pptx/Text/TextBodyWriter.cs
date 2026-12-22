@@ -207,6 +207,8 @@ internal static class TextBodyWriter
         var context = new WriteContext(writer, scope, partName, hyperlinkHost, emitter, details ?? TextBodyReadResult.None, prefix, imageHost);
         writer.StartElement(elementPrefix, elementName);
         _ = emitter?.WriteAttributes(writer.Writer, source);
+        var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
+        gaps.Ahead();
         BodyPropertiesWriter.Write(writer, source.Properties, emitter, prefix: prefix);
         if (listStyle is not null)
         {
@@ -217,7 +219,6 @@ internal static class TextBodyWriter
             WritePreservedListStyle(writer, emitter, prefix, source.ListStyle);
         }
 
-        var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
         foreach (Paragraph paragraph in source.Paragraphs)
         {
             gaps.BeforeChild();
@@ -323,15 +324,17 @@ internal static class TextBodyWriter
         PreservedXmlEmitter? emitter = context.Emitter;
         writer.StartElement(context.Prefix, "p");
         _ = emitter?.WriteAttributes(writer.Writer, paragraph);
-        if (context.Details.WasPresent(paragraph.Properties) || HasContent(paragraph.Properties, emitter))
-        {
-            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", paragraph.Properties, emitter, context.DefaultRunProperties, prefix: context.Prefix, images: context.ImageHost);
-        }
 
         // The mc:AlternateContent blocks whose selected branch the items came from are written once (SR-TXT-165).
         var alternates = TextPreservation.ParagraphAlternateWrite.Prepare(paragraph, emitter, context.Scope, context.PartName);
         var gaps = new TextWriteSupport.ChildGaps(
             writer, emitter, paragraph, alternates is null ? null : payload => alternates.WritePayload(writer, payload, item => WriteItem(context, item)));
+        gaps.Ahead(alternates is null ? null : alternates.Handles);
+        if (context.Details.WasPresent(paragraph.Properties) || HasContent(paragraph.Properties, emitter))
+        {
+            ParagraphPropertiesWriter.Write(writer, context.Scope, context.PartName, "pPr", paragraph.Properties, emitter, context.DefaultRunProperties, prefix: context.Prefix, images: context.ImageHost);
+        }
+
         foreach (InlineItem item in paragraph.Items)
         {
             gaps.BeforeChild();

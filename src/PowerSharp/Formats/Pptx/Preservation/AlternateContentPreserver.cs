@@ -10,9 +10,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formatting;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Pptx.Preservation;
 
@@ -202,7 +204,7 @@ internal static class PptxAlternateContentWriters
 /// <summary>What the writer does with a recorded <c>mc:AlternateContent</c> block (spec 21 section 6.3 steps 4 to 7).</summary>
 internal enum AlternateContentAction
 {
-    /// <summary>The block is written as recorded, byte for byte (step 4, SR-PPTX-041): its content is unchanged, it had none (PS2111), or its extent could not be tracked.</summary>
+    /// <summary>The block is written as recorded, byte for byte (step 4, SR-PPTX-041): its content is unchanged, or it had none (PS2111).</summary>
     WriteRecorded = 0,
 
     /// <summary>The content changed and the owning chapter's writer writes the construct (step 5).</summary>
@@ -216,6 +218,12 @@ internal enum AlternateContentAction
 
     /// <summary>The payload of the block was taken off its node, so the block is no longer in the model and is not written; what it produced is written as any other content.</summary>
     Detached,
+
+    /// <summary>
+    /// The block is not one of the shapes of a tree or a group, so the model has no node for what its branch holds: the writer of the part decides by what the mappers write behind it,
+    /// as recorded when that is the content of the branch and regenerated or dropped when it is not (steps 4, 6 and 7, <see cref="BranchTrackingXmlWriter"/>).
+    /// </summary>
+    WriteInPlace,
 }
 
 /// <summary>One thing that the selected branch of a block produced at the level of the block: a model node, a preserved payload or a nested block.</summary>
@@ -232,6 +240,10 @@ internal readonly record struct AlternateContentItem(ModelNode Container, ModelN
 internal sealed class AlternateContentBlock
 {
     private const string MceUri = PptxNames.MarkupCompatibility;
+    private const string PowerPoint2010Uri = "http://schemas.microsoft.com/office/powerpoint/2010/main";
+
+    // The IDs of the shapes in the selected branch, at any depth.
+    private readonly HashSet<uint> _declaredIds = [];
 
     private readonly List<AlternateContentItem> _pending = [];
 
@@ -262,7 +274,10 @@ internal sealed class AlternateContentBlock
             out ImmutableArray<string> required,
             out ImmutableArray<PreservedNamespace> selectedRequires,
             out string? contentNamespace,
-            out string? contentLocalName);
+            out string? contentLocalName,
+            out ImmutableArray<(string NamespaceUri, string LocalName)> content,
+            _declaredIds);
+        ContentElements = content;
         ChoiceCount = choices;
         FallbackCount = fallbacks;
         RequiredNamespaces = required;
@@ -320,6 +335,9 @@ internal sealed class AlternateContentBlock
     /// <summary>Gets the local name of the first element of the selected branch, or <see langword="null"/> when the branch has none.</summary>
     public string? ContentLocalName { get; }
 
+    /// <summary>Gets the names of the elements of the selected branch, in document order.</summary>
+    public ImmutableArray<(string NamespaceUri, string LocalName)> ContentElements { get; }
+
     /// <summary>Gets what the selected branch produced at the level of the block, in document order; set when the part is complete.</summary>
     public ImmutableArray<AlternateContentItem> Items { get; private set; } = [];
 
@@ -368,10 +386,13 @@ internal sealed class AlternateContentBlock
     internal void Seal(PptxNodeContentWriter? canonical)
     {
         ImmutableArray<AlternateContentItem>.Builder items = ImmutableArray.CreateBuilder<AlternateContentItem>(_pending.Count);
+        var nodes = new HashSet<ModelNode>(ReferenceEqualityComparer.Instance);
         foreach (AlternateContentItem item in _pending)
         {
             bool atLevel = item.Node is { } node ? ReferenceEquals(node.Parent, Container) : ReferenceEquals(item.Container, Container);
-            if (atLevel)
+
+            // A reader that enters a frame for a node and again for an element inside it announces the node each time; the block holds it once.
+            if (atLevel && (item.Node is null || nodes.Add(item.Node)))
             {
                 items.Add(item);
             }
@@ -379,7 +400,65 @@ internal sealed class AlternateContentBlock
 
         _pending.Clear();
         Items = items.ToImmutable();
-        Hash = AlternateContentHash.Compute(this, present: null, canonical);
+        Hash = HasRepairedId() ? [] : AlternateContentHash.Compute(this, present: null, canonical);
+    }
+
+    // Whether a shape of the block has an ID that the block does not declare: the reader gave it one because it had none or that of another shape (spec 09 section 6.14). Written as recorded, the
+    // block would lose the new ID or repeat the old one (FR-SHP-273), so it has no hash and counts as changed. A repair takes IDs above every ID that the branches of the blocks declare.
+    private bool HasRepairedId()
+    {
+        foreach (AlternateContentItem item in Items)
+        {
+            if (item.Node is Shape shape && (IsRepaired(shape) || (shape is GroupShape group && HasRepairedId(group))))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool HasRepairedId(GroupShape group)
+    {
+        foreach (Shape shape in group.Shapes)
+        {
+            if (IsRepaired(shape) || (shape is GroupShape inner && HasRepairedId(inner)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // A shape that is written from its own raw XML, or with the container of its ID as raw XML because no reader took that, has no ID of the model in the part.
+    private bool IsRepaired(Shape shape)
+    {
+        if (shape is UnknownShape or UnknownContentPart || _declaredIds.Contains(shape.Id))
+        {
+            return false;
+        }
+
+        if (shape.PreservedOrNull is { } content)
+        {
+            foreach (PreservedPayload payload in content)
+            {
+                if (payload.Kind == PreservedKind.Element
+                    && payload.LocalName is "nvSpPr" or "nvGrpSpPr" or "nvCxnSpPr" or "nvPicPr" or "nvGraphicFramePr" or "nvContentPartPr"
+                    && IsShapeNamespace(payload.NamespaceUri))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    // The non-visual properties of a content part are in the namespace of PowerPoint 2010, those of every other shape in that of PresentationML.
+    private static bool IsShapeNamespace(string? namespaceUri)
+    {
+        return namespaceUri is PptxNames.PresentationMl or PowerPoint2010Uri;
     }
 
     // Reads the branches of the block: how many choices and fallbacks, the namespaces their Requires name, and the first element of the selected branch.
@@ -392,8 +471,11 @@ internal sealed class AlternateContentBlock
         out ImmutableArray<string> required,
         out ImmutableArray<PreservedNamespace> selectedRequires,
         out string? contentNamespace,
-        out string? contentLocalName)
+        out string? contentLocalName,
+        out ImmutableArray<(string NamespaceUri, string LocalName)> content,
+        HashSet<uint> ids)
     {
+        var elements = new List<(string NamespaceUri, string LocalName)>();
         choices = 0;
         fallbacks = 0;
         contentNamespace = null;
@@ -436,14 +518,26 @@ internal sealed class AlternateContentBlock
                         fallbacks++;
                     }
                 }
-                else if (reader.Depth == 2 && inSelected && contentLocalName is null)
+
+                if (reader.Depth >= 2
+                    && inSelected
+                    && string.Equals(reader.LocalName, "cNvPr", StringComparison.Ordinal)
+                    && IsShapeNamespace(reader.NamespaceURI)
+                    && uint.TryParse(reader.GetAttribute("id"), NumberStyles.Integer, CultureInfo.InvariantCulture, out uint id))
                 {
-                    contentNamespace = reader.NamespaceURI;
-                    contentLocalName = reader.LocalName;
+                    _ = ids.Add(id);
+                }
+
+                if (reader.Depth == 2 && inSelected)
+                {
+                    elements.Add((reader.NamespaceURI, reader.LocalName));
+                    contentNamespace ??= reader.NamespaceURI;
+                    contentLocalName ??= reader.LocalName;
                 }
             }
         }
 
+        content = [.. elements];
         required = [.. namespaces];
         selectedRequires = [.. selectedPairs];
     }
@@ -826,6 +920,11 @@ internal sealed class AlternateContentPreserver : IMcePreservationSink
 /// the node of the block; a payload while that node holds it; a nested block while its payload is held.
 /// </para>
 /// <para>
+/// <b>Blocks elsewhere.</b> These decisions need the nodes of a branch. A block that is not in the shape list of a tree or a group (inside the properties of a shape, for example), one
+/// that also holds the properties of the group itself, and one whose extent was not tracked have content that no item stands for; they are <see cref="AlternateContentAction.WriteInPlace"/>: what they hold
+/// is neither covered nor left out of the plan, and the emitter writes the block once by comparing what the mappers write (<see cref="BranchTrackingXmlWriter"/>).
+/// </para>
+/// <para>
 /// <b>Writing.</b> The part writer plans the payloads of each node through <see cref="Plan"/> instead of <see cref="PreservedXmlEmitter.Plan(ModelNode)"/>,
 /// writes the gaps of each node through <see cref="WriteGap"/> instead of <see cref="PreservedXmlEmitter.WriteGap"/>, and skips a known child for which
 /// <see cref="IsCovered(ModelNode)"/> is true: a block that is written (as recorded, by its owner or regenerated) writes its items itself, in its place, so
@@ -922,7 +1021,7 @@ internal sealed class AlternateContentSave
                 continue;
             }
 
-            if (_layout.TryGetBlock(payload, out AlternateContentBlock? block) && _actions[block!] != AlternateContentAction.WriteRecorded)
+            if (_layout.TryGetBlock(payload, out AlternateContentBlock? block) && _actions[block!] is not (AlternateContentAction.WriteRecorded or AlternateContentAction.WriteInPlace))
             {
                 continue;
             }
@@ -1055,6 +1154,47 @@ internal sealed class AlternateContentSave
         }
     }
 
+    // Whether the branch of a block, or of one nested in it, holds elements that the mappers write and no item stands for. Outside the shape list of a tree or a group, every element needs
+    // an item of its own: a node, a nested block, or a payload of its name (the payloads of what lies deeper in a mapped element are items too, and stand for nothing here). In a shape
+    // list, an element without an item is a shape that the reader dropped, or a property of the group. An item that is a node of another kind (the tree of a page) does not
+    // count, because its writer does not ask whether it is covered.
+    private static bool HasUnboundContent(AlternateContentBlock block)
+    {
+        bool inShapeList = block.Payload.Mce?.Placement is not { } placement
+            || placement.Parent.Is(PptxNames.PresentationMl, PptxNames.SpTree)
+            || placement.Parent.Is(PptxNames.PresentationMl, "grpSp");
+        List<(string NamespaceUri, string LocalName)> elements = [.. block.ContentElements];
+        int nodes = 0;
+        foreach (AlternateContentItem item in block.Items)
+        {
+            if (item.Node is ShapeTree or SlideBackground || (item.Block is { } nested && HasUnboundContent(nested)))
+            {
+                return true;
+            }
+
+            if (item.Payload is { } payload)
+            {
+                _ = elements.Remove((payload.NamespaceUri ?? string.Empty, payload.LocalName));
+            }
+            else if (item.Block is not null)
+            {
+                _ = elements.Remove((PptxNames.MarkupCompatibility, PptxNames.AlternateContent));
+            }
+            else
+            {
+                nodes++;
+            }
+        }
+
+        return inShapeList ? elements.Exists(IsListProperty) : elements.Count > nodes;
+    }
+
+    private static bool IsListProperty((string NamespaceUri, string LocalName) element)
+    {
+        return string.Equals(element.NamespaceUri, PptxNames.PresentationMl, StringComparison.Ordinal)
+            && element.LocalName is "nvGrpSpPr" or "grpSpPr" or PptxNames.ExtLst;
+    }
+
     private AlternateContentAction Decide(AlternateContentBlock block, PptxNodeContentWriter? canonical)
     {
         if (!block.Container.Preserved.Contains(block.Payload))
@@ -1062,8 +1202,19 @@ internal sealed class AlternateContentSave
             return AlternateContentAction.Detached;
         }
 
-        if (!block.IsResolved || !block.IsTracked || block.Items.IsEmpty)
+        if (!block.IsResolved)
         {
+            return AlternateContentAction.WriteRecorded;
+        }
+
+        if (!block.IsTracked || HasUnboundContent(block))
+        {
+            return AlternateContentAction.WriteInPlace;
+        }
+
+        if (block.Items.IsEmpty)
+        {
+            // Shapes that the reader dropped: nothing in the model repeats what the block holds.
             return AlternateContentAction.WriteRecorded;
         }
 
@@ -1092,7 +1243,9 @@ internal sealed class AlternateContentSave
         switch (_actions[block])
         {
             case AlternateContentAction.WriteRecorded:
-                return Current(block.Container, block.Payload) is { } payload && emitter.WritePayload(writer, payload);
+                return Current(block.Container, block.Payload) is { } payload && emitter.WriteRecorded(writer, payload);
+            case AlternateContentAction.WriteInPlace:
+                return Current(block.Container, block.Payload) is { } placed && emitter.WritePayload(writer, placed);
             case AlternateContentAction.WriteOwner:
                 _ = _table.TryGet(block, out PptxAlternateContentRow? row);
                 row!.Write!(writer, emitter.Mce, block.Record, PresentNodes(block));

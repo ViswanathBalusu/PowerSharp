@@ -456,12 +456,12 @@ public sealed class PreservationInjectionTests
     [TestMethod]
     public void RequiresPrefixDeclaredOnlyForTheChoice_IsStillDeclaredOnTheRootOfTheOutput()
     {
-        // Spec 21 open question 17: a prefix that only mc:Choice@Requires uses is not a prefix of any payload, so the emitter does not know that the block needs it.
-        // The input declares p14 (understood) on the root and uses it nowhere else.
+        // Spec 21 open question 17: a prefix that only mc:Choice@Requires uses is not a prefix of a name in the block, but the block needs its declaration all the same.
+        // The input declares p14 (understood) on the root and uses it nowhere else; the root of the output declares the prefixes in the order in which the content needs them (section 6.8).
         const string P14 = "http://schemas.microsoft.com/office/powerpoint/2010/main";
         string xml = T(
             Declaration
-            + "<p:synFlat {p} {a} {r} {mc} {e} xmlns:p14='" + P14 + "' v='1'>"
+            + "<p:synFlat {p} {a} {r} {mc} xmlns:p14='" + P14 + "' {e} v='1'>"
             + "<mc:AlternateContent {mc}><mc:Choice Requires='p14'><p:item v='55' {p} /></mc:Choice></mc:AlternateContent>"
             + "<p:item v='10'><p:extLst><p:ext uri='" + SyntheticNames.KnownUri + "'><e:known n='a' /></p:ext></p:extLst></p:item>"
             + "<p:item v='20' />"
@@ -469,13 +469,6 @@ public sealed class PreservationInjectionTests
             + "<p:extLst><p:ext uri='" + SyntheticNames.KnownUri + "'><e:known n='r' /></p:ext></p:extLst></p:synFlat>");
 
         string written = Encoding.UTF8.GetString(SyntheticPartKinds.Write(SyntheticPartKinds.Read(SyntheticKind.Flat, xml)));
-
-        XElement choice = XDocument.Parse(written).Descendants(XName.Get("Choice", SyntheticNames.Mc)).Single();
-        string requires = (string)choice.Attribute("Requires")!;
-        if (choice.GetNamespaceOfPrefix(requires) is null)
-        {
-            Assert.Inconclusive("Known failure, spec 21 open question 17: the prefix '" + requires + "' of mc:Choice@Requires is not declared in the output, because only payload prefixes are declared on the root.");
-        }
 
         Assert.AreEqual(xml, written);
     }

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using PowerSharp.Formats.Pptx.Preservation;
 
 namespace PowerSharp;
 
@@ -137,6 +138,9 @@ public sealed class PreservedMceContext
     /// or <see cref="NoChoice"/>; <see langword="null"/> when the payload is not an alternate-content block.
     /// </summary>
     public int? SelectedChoice { get; }
+
+    /// <summary>Gets where the payload stood in its part, beyond its anchor, or <see langword="null"/> when the reader did not keep it. Every copy of the payload shares it.</summary>
+    internal PreservedPlacement? Placement { get; init; }
 
     private static string[] CopyTokens(IEnumerable<string>? tokens, string parameterName)
     {

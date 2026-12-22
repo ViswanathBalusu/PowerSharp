@@ -33,8 +33,8 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// <b>Writing</b> (<see cref="ParagraphAlternateWrite"/>), as the strategy of spec 21 section 6.3 does for the blocks of a part. When the items in front of which the block stands
 /// still hash as they did, the block is written as recorded, byte for byte, and those items are not written again (step 4). Otherwise the bound items that the paragraph still holds are
 /// written in the selected <c>mc:Choice</c> with its <c>Requires</c>, the stale branches dropped, or, when the fallback was selected, without the block (step 6, PS2112 and PS0654 from the
-/// markup-compatibility writer); a block none of whose items is left is dropped (step 7). An untracked block is dropped and its content written as any other content, with PS2112: written
-/// as recorded, it would repeat what the paragraph maps. A copied paragraph shares the payload, and the binding with it, but not the items: its block is written as recorded when the
+/// markup-compatibility writer); a block none of whose items is left is dropped (step 7). An untracked block is left to the writer of the part, which writes it in place of its content while that is
+/// still the content of its branch, and the content in its place once it is not (<see cref="BranchTrackingXmlWriter"/>). A copied paragraph shares the payload, and the binding with it, but not the items: its block is written as recorded when the
 /// items at its place hash as the bound ones did, and dropped otherwise.
 /// </para>
 /// </remarks>
@@ -202,6 +202,12 @@ internal static class TextPreservation
                     continue;
                 }
 
+                if (payload.Mce.Placement is { } placement && !string.Equals(placement.Parent.LocalName, "p", StringComparison.Ordinal))
+                {
+                    // A block inside an element that the paragraph dropped (a second a:pPr): the next children of a:p are not its branch.
+                    continue;
+                }
+
                 if (_open is not null)
                 {
                     // A block in the branch of another: the elements that the outer branch shows are no longer its own, so it is not tracked.
@@ -228,6 +234,7 @@ internal static class TextPreservation
         /// <param name="before">The number of items before the element was read.</param>
         public void AfterElement(List<InlineItem> items, int before)
         {
+            int known = _known;
             _known = _holder.PreservedOrNull?.Count ?? 0;
             if (_open is null)
             {
@@ -238,6 +245,12 @@ internal static class TextPreservation
             {
                 // A branch element that is not an item (a:pPr, a:endParaRPr, a duplicate that was dropped) is mapped elsewhere.
                 _open.IsTracked = false;
+            }
+
+            // Content that markup compatibility left out inside the element, such as a block in a run: it is in the text of the block too.
+            for (int i = known; i < _known; i++)
+            {
+                _open.Inner.Add(_holder.Preserved[i]);
             }
 
             for (int i = before; i < items.Count; i++)
@@ -251,9 +264,41 @@ internal static class TextPreservation
             }
         }
 
+        // Takes the blocks out that stood in a second a:pPr or a:endParaRPr: the element is dropped, and its blocks with it, as everything else in it.
+        private void RemoveDropped()
+        {
+            if (_holder.PreservedOrNull is not { } content)
+            {
+                return;
+            }
+
+            for (int i = content.Count - 1; i >= 0; i--)
+            {
+                if (content[i].Kind == PreservedKind.AlternateContent && content[i].Mce?.Placement is { } placement && IsInDroppedElement(placement))
+                {
+                    content.RemoveAt(i);
+                }
+            }
+        }
+
+        // The first of these elements has a node of its own, which takes the payloads; only what stands in a further one comes to the paragraph.
+        private static bool IsInDroppedElement(PreservedPlacement placement)
+        {
+            for (int i = placement.Path.Length - 2; i >= 0; i--)
+            {
+                if (string.Equals(placement.Path[i].LocalName, "p", StringComparison.Ordinal))
+                {
+                    return placement.Path[i + 1].LocalName is "pPr" or "endParaRPr";
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Keeps the bindings beside their blocks, with the canonical hash of the bound items; call it once the items are in the paragraph.</summary>
         public void Complete()
         {
+            RemoveDropped();
             foreach (AlternateBinding binding in _bindings)
             {
                 if (binding.IsTracked && binding.Items.Count > 0)
@@ -323,6 +368,14 @@ internal static class TextPreservation
             return _skipped.ContainsKey(item);
         }
 
+        /// <summary>Tells whether <see cref="WritePayload"/> handles a payload, so that it must not be handed over before the items.</summary>
+        /// <param name="payload">The payload.</param>
+        /// <returns><see langword="true"/> for a bound block and for content that a block written as recorded holds in its text.</returns>
+        public bool Handles(PreservedPayload payload)
+        {
+            return Contains(_inner, payload) || _decisions.Exists(decision => decision.Payload.IsSameEntryAs(payload));
+        }
+
         /// <summary>Writes a payload of the paragraph as decided: a bound block, or nothing for content that a block written as recorded holds in its text.</summary>
         /// <param name="writer">The part writer, in the content of <c>a:p</c>.</param>
         /// <param name="payload">The payload, from the gap that is written.</param>
@@ -345,7 +398,8 @@ internal static class TextPreservation
                 switch (decision.Action)
                 {
                     case AlternateContentAction.WriteRecorded:
-                        return false;
+                        _ = _emitter.WriteRecorded(writer.Writer, payload);
+                        return true;
                     case AlternateContentAction.Regenerate:
                         Regenerate(writer, payload, decision, writeItem);
                         return true;
@@ -361,8 +415,7 @@ internal static class TextPreservation
         {
             if (!binding.IsTracked)
             {
-                _decisions.Add(new Decision(payload, AlternateContentAction.Drop, []));
-                ReportDropped(payload);
+                // The writer of the part compares what is written behind the block with its branch (BranchTrackingXmlWriter).
                 return;
             }
 

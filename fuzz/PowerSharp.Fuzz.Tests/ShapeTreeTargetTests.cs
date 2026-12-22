@@ -149,12 +149,55 @@ public sealed class ShapeTreeTargetTests
     }
 
     [TestMethod]
-    public void AlternateContentBelowAShape_IsReadAndWritten_AndItsFixedPointIsNotJudged()
+    public void AlternateContentBelowAShape_IsWrittenOnce_AndItsFixedPointIsJudged()
     {
-        // The known gap of the target: a block below the non-visual properties of a shape is recorded and its selected element is mapped, so the written part holds it twice.
+        // A block below the non-visual properties of a shape is recorded and its selected element is mapped; the writer writes one of them (spec 21 section 6.3).
         FuzzRunResult result = Run(Tree("<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"S\"/><p:cNvSpPr/><mc:AlternateContent><mc:Fallback><p:nvPr/></mc:Fallback></mc:AlternateContent><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>"));
 
-        Assert.AreEqual("mc-outside-shape-list", result.Outcome);
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
+    }
+
+    [TestMethod]
+    public void SeveralNonVisualProperties_WithTheSameUnknownAttribute_AreWrittenWithOneOfThem()
+    {
+        const string NonVisual = "<p:nvSpPr><p:cNvPr id=\"2\" na=\"Free\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>";
+
+        FuzzRunResult result = Run(Tree("<p:sp>" + NonVisual + NonVisual + NonVisual + "<p:spPr/></p:sp>"));
+
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
+        Assert.AreEqual(1, result.Elements);
+    }
+
+    [TestMethod]
+    public void AlternateContentBehindTheTree_IsNotContentOfTheTree()
+    {
+        // Found by the target: the block of a second p:spTree was written into the first one.
+        string block = "<mc:AlternateContent><mc:Fallback>" + Shape(2) + "</mc:Fallback></mc:AlternateContent>";
+
+        foreach (string input in new[] { Tree(string.Empty) + Tree(block), Tree(string.Empty) + block })
+        {
+            FuzzRunResult result = Run(input);
+
+            Assert.AreEqual(TextInput.Ok, result.Outcome);
+            Assert.AreEqual(0, result.Elements);
+        }
+    }
+
+    [TestMethod]
+    public void AShapeWithoutAnIdInABlock_KeepsTheIdThatTheReaderGivesIt()
+    {
+        const string NoId = "<p:sp><p:nvSpPr><p:cNvPr name=\"S\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>";
+
+        FuzzRunResult result = Run(Tree("<mc:AlternateContent><mc:Fallback>" + NoId + "</mc:Fallback></mc:AlternateContent>" + NoId));
+
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
+        Assert.AreEqual(2, result.Elements);
+
+        // An element of that name in no namespace is unknown content, not where the ID stands.
+        result = Run(Tree("<mc:AlternateContent><mc:Choice Requires=\"a16\"><p:sp><nvSpPr/></p:sp></mc:Choice></mc:AlternateContent>" + NoId));
+
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
+        Assert.AreEqual(2, result.Elements);
     }
 
     [TestMethod]

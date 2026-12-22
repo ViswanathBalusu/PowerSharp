@@ -128,6 +128,8 @@ internal static class TextWriteSupport
         private readonly Func<PreservedPayload, bool>? _intercept;
         private int _nextGap;
         private int _children;
+        private bool _ahead;
+        private Func<PreservedPayload, bool>? _except;
 
         /// <summary>Initializes the walk.</summary>
         /// <param name="writer">The part writer, in the content of the element (after its attributes).</param>
@@ -143,6 +145,38 @@ internal static class TextWriteSupport
             _emitter = emitter;
             _node = node;
             _intercept = intercept;
+        }
+
+        /// <summary>
+        /// Hands over what markup compatibility kept in front of the first mapped child, before the children that the element writes without this walk: a block in that gap can stand
+        /// in place of one of them (<c>a:bodyPr</c> of a text body, <c>a:pPr</c> of a paragraph). The emitter writes each at its place (<see cref="PreservedXmlEmitter.IsAhead"/>); the walk passes over them.
+        /// </summary>
+        /// <param name="except">Tells which of them stay with the walk, or <see langword="null"/> for none.</param>
+        public void Ahead(Func<PreservedPayload, bool>? except = null)
+        {
+            if (_emitter is null || !_node.HasPreserved)
+            {
+                return;
+            }
+
+            _except = except;
+            _emitter.IsAhead = true;
+            try
+            {
+                foreach (PreservedPayload payload in _node.Preserved.GetInGap(0))
+                {
+                    if (IsHandedOverAhead(payload))
+                    {
+                        _ = _emitter.WritePayload(_writer.Writer, payload);
+                    }
+                }
+            }
+            finally
+            {
+                _emitter.IsAhead = false;
+            }
+
+            _ahead = true;
         }
 
         /// <summary>Writes the preserved content that sits in front of the mapped child that is about to be written. Calling it again for the same child writes nothing more.</summary>
@@ -166,6 +200,11 @@ internal static class TextWriteSupport
             }
 
             Through(Math.Max(_children, LastGap()));
+        }
+
+        private bool IsHandedOverAhead(PreservedPayload payload)
+        {
+            return (payload.Kind == PreservedKind.AlternateContent || payload.Mce?.Placement is { IsIgnored: true }) && _except?.Invoke(payload) != true;
         }
 
         private int LastGap()
@@ -199,7 +238,7 @@ internal static class TextWriteSupport
 
             while (_nextGap <= gap)
             {
-                if (_intercept is null)
+                if (_intercept is null && !(_ahead && _nextGap == 0))
                 {
                     _ = _emitter.WriteGap(_writer.Writer, _node, _nextGap);
                 }
@@ -207,7 +246,7 @@ internal static class TextWriteSupport
                 {
                     foreach (PreservedPayload payload in _node.Preserved.GetInGap(_nextGap))
                     {
-                        if (payload.Kind != PreservedKind.Attribute && !_intercept(payload))
+                        if (payload.Kind != PreservedKind.Attribute && !(_ahead && _nextGap == 0 && IsHandedOverAhead(payload)) && _intercept?.Invoke(payload) != true)
                         {
                             _ = _emitter.WritePayload(_writer.Writer, payload);
                         }

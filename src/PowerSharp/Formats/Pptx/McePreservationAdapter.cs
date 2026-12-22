@@ -33,7 +33,7 @@ namespace PowerSharp.Formats.Pptx;
 /// </para>
 /// <para>
 /// <b>Namespaces.</b> <see cref="PreservedPayload.Namespaces"/> lists the declarations made outside the text that it needs: for an
-/// attribute, its own prefix; for a block, <see cref="AlternateContentRecord.NamespaceContext"/>; for an ignored element or a wrapper, the
+/// attribute, its own prefix; for a block, <see cref="AlternateContentRecord.NamespaceContext"/> and, as for an ignored element or a wrapper, the
 /// prefixes that markup-compatibility values in the text use (<c>mc:Ignorable</c>, <c>mc:ProcessContent</c>, <c>mc:MustUnderstand</c>,
 /// <c>mc:PreserveElements</c>, <c>mc:PreserveAttributes</c> and <c>Requires</c> of <c>mc:Choice</c>) and that the text does not declare,
 /// as the reader resolves them. Then come the prefixes of the tokens of the MCE context. Each prefix is declared once.
@@ -115,10 +115,20 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     /// <exception cref="ArgumentException"><paramref name="rawXml"/> is not a well-formed element.</exception>
     public void OnIgnoredElement(string rawXml, int childIndex)
     {
+        AddIgnoredElement(rawXml, childIndex, placement: null);
+    }
+
+    /// <summary>Adds an element that the reader left out (<see cref="OnIgnoredElement"/>) with the place where it stood.</summary>
+    /// <param name="rawXml">The element as XML.</param>
+    /// <param name="childIndex">The child index that the map of the target takes.</param>
+    /// <param name="placement">Where the element stood, or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentException"><paramref name="rawXml"/> is not a well-formed element.</exception>
+    public void AddIgnoredElement(string rawXml, int childIndex, Preservation.PreservedPlacement? placement)
+    {
         ArgumentNullException.ThrowIfNull(rawXml);
         Count(rawXml);
         Fragment fragment = Inspect(rawXml, scanValues: true, nameof(rawXml));
-        Add(PreservedKind.Element, Anchor(childIndex), fragment, rawXml, fragment.Needed, selectedChoice: null, _reader.GetPreservationScope());
+        Add(PreservedKind.Element, Anchor(childIndex), fragment, rawXml, fragment.Needed, selectedChoice: null, _reader.GetPreservationScope(), placement: placement);
     }
 
     /// <inheritdoc />
@@ -194,11 +204,21 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
     /// <exception cref="ArgumentException">The raw XML of <paramref name="record"/> is not a well-formed element.</exception>
     public void OnAlternateContent(AlternateContentRecord record, int childIndex)
     {
+        AddAlternateContent(record, childIndex, placement: null);
+    }
+
+    /// <summary>Adds an <c>mc:AlternateContent</c> block (<see cref="OnAlternateContent"/>) with the place where it stood.</summary>
+    /// <param name="record">The block.</param>
+    /// <param name="childIndex">The child index that the map of the target takes.</param>
+    /// <param name="placement">Where the block stood, or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentException">The raw XML of <paramref name="record"/> is not a well-formed element.</exception>
+    public void AddAlternateContent(AlternateContentRecord record, int childIndex, Preservation.PreservedPlacement? placement)
+    {
         ArgumentNullException.ThrowIfNull(record);
         ArgumentNullException.ThrowIfNull(record.RawXml);
         ArgumentNullException.ThrowIfNull(record.NamespaceContext);
         Count(record.RawXml);
-        Fragment fragment = Inspect(record.RawXml, scanValues: false, nameof(record));
+        Fragment fragment = Inspect(record.RawXml, scanValues: true, nameof(record));
         var needed = new List<PreservedNamespace>(record.NamespaceContext.Count);
         var prefixes = new HashSet<string>(StringComparer.Ordinal);
         foreach (KeyValuePair<string, string> declaration in record.NamespaceContext)
@@ -209,7 +229,17 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
             }
         }
 
-        Add(PreservedKind.AlternateContent, Anchor(childIndex), fragment, record.RawXml, needed, record.SelectedChoice, _reader.GetPreservationScope());
+        // A reader that cannot list its declarations gives the default namespace only, so a prefix that only a value names (Requires of an mc:Choice, mc:Ignorable) comes from the
+        // values of the text, as for an ignored element.
+        foreach (PreservedNamespace declaration in fragment.Needed)
+        {
+            if (prefixes.Add(declaration.Prefix))
+            {
+                needed.Add(declaration);
+            }
+        }
+
+        Add(PreservedKind.AlternateContent, Anchor(childIndex), fragment, record.RawXml, needed, record.SelectedChoice, _reader.GetPreservationScope(), placement: placement);
     }
 
     /// <inheritdoc />
@@ -539,7 +569,8 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
         List<PreservedNamespace> needed,
         int? selectedChoice,
         MceScope scope,
-        string? extensionUri = null)
+        string? extensionUri = null,
+        Preservation.PreservedPlacement? placement = null)
     {
         var namespaces = new List<PreservedNamespace>(needed);
 
@@ -566,7 +597,7 @@ internal sealed class McePreservationAdapter : IMcePreservationSink
 
         bool hasContext = ignorable.Count + processContent.Count + mustUnderstand.Count + preserveElements.Count + preserveAttributes.Count > 0;
         PreservedMceContext? mce = hasContext || selectedChoice is not null
-            ? new PreservedMceContext(ignorable, processContent, mustUnderstand, preserveElements, preserveAttributes, selectedChoice)
+            ? new PreservedMceContext(ignorable, processContent, mustUnderstand, preserveElements, preserveAttributes, selectedChoice) { Placement = placement }
             : null;
         var payload = PreservedPayload.CreateXml(
             PreservedFormat.Ooxml,

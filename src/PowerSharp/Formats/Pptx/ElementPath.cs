@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
 
@@ -66,7 +67,18 @@ internal sealed class ElementPath
         ArgumentNullException.ThrowIfNull(localName);
         ArgumentNullException.ThrowIfNull(prefix);
 
-        int index = _depth == 0 ? 1 : _frames[_depth - 1].Children.Count(namespaceUri, localName);
+        int index = 1;
+        if (_depth != 0)
+        {
+            Frame parent = _frames[_depth - 1];
+            index = parent.Children.Count(namespaceUri, localName);
+            parent.ChildCount++;
+            if (parent.Tally is { } tally)
+            {
+                tally.Count = parent.ChildCount;
+            }
+        }
+
         if (_depth == _frames.Length)
         {
             Array.Resize(ref _frames, _frames.Length * 2);
@@ -77,8 +89,53 @@ internal sealed class ElementPath
         frame.LocalName = localName;
         frame.Prefix = prefix;
         frame.Index = index;
+        frame.ChildCount = 0;
+        frame.Tally = null;
         frame.Children.Clear();
         _depth++;
+    }
+
+    /// <summary>Gets the number of child elements that the open element at a level has had so far, the open one included.</summary>
+    /// <param name="level">The level of the element, 1 for the root.</param>
+    /// <returns>The number.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">No element is open at the level.</exception>
+    public int GetChildCount(int level)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(level, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(level, _depth);
+        return _frames[level - 1].ChildCount;
+    }
+
+    /// <summary>Gets the count of the child elements of the innermost open element, which goes on as more of them are read and holds their number once the element has ended.</summary>
+    /// <returns>The count.</returns>
+    /// <exception cref="InvalidOperationException">No element is open.</exception>
+    public ElementTally TallyChildren()
+    {
+        if (_depth == 0)
+        {
+            throw new InvalidOperationException("No element is open.");
+        }
+
+        Frame frame = _frames[_depth - 1];
+        return frame.Tally ??= new ElementTally { Count = frame.ChildCount };
+    }
+
+    /// <summary>Gets the open elements from a level to the innermost one.</summary>
+    /// <param name="level">The level of the first element, 1 for the root.</param>
+    /// <returns>The elements, the outermost first.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">No element is open at the level.</exception>
+    public ImmutableArray<ElementStep> GetSteps(int level)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(level, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(level, _depth);
+        ImmutableArray<ElementStep>.Builder steps = ImmutableArray.CreateBuilder<ElementStep>(_depth - level + 1);
+        for (int i = level - 1; i < _depth; i++)
+        {
+            Frame frame = _frames[i];
+            steps.Add(new ElementStep(frame.NamespaceUri, frame.LocalName, frame.Index));
+        }
+
+        return steps.MoveToImmutable();
     }
 
     /// <summary>Closes the innermost open element. Nothing happens when none is open.</summary>
@@ -147,6 +204,8 @@ internal sealed class ElementPath
         public string LocalName = string.Empty;
         public string Prefix = string.Empty;
         public int Index;
+        public int ChildCount;
+        public ElementTally? Tally;
         public readonly SiblingCounter Children = new();
     }
 
@@ -226,4 +285,27 @@ internal sealed class ElementPath
             return 1;
         }
     }
+}
+
+/// <summary>One step of an <see cref="ElementPath"/>: an element by its expanded name and its position among the siblings of that name.</summary>
+/// <param name="NamespaceUri">The namespace URI, empty for none.</param>
+/// <param name="LocalName">The local name.</param>
+/// <param name="Index">The position among the siblings of the name, counted from 1.</param>
+internal readonly record struct ElementStep(string NamespaceUri, string LocalName, int Index)
+{
+    /// <summary>Tells whether the step names an element with the expanded name.</summary>
+    /// <param name="namespaceUri">The namespace URI.</param>
+    /// <param name="localName">The local name.</param>
+    /// <returns><see langword="true"/> when both are equal.</returns>
+    public bool Is(string namespaceUri, string localName)
+    {
+        return string.Equals(LocalName, localName, StringComparison.Ordinal) && string.Equals(NamespaceUri, namespaceUri, StringComparison.Ordinal);
+    }
+}
+
+/// <summary>The number of child elements of one element of a part, which grows while the element is read (<see cref="ElementPath.TallyChildren"/>).</summary>
+internal sealed class ElementTally
+{
+    /// <summary>Gets or sets the number of child elements.</summary>
+    public int Count { get; set; }
 }

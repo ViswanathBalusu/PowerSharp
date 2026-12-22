@@ -156,12 +156,12 @@ public sealed class CustomGeometryTargetTests
     }
 
     [TestMethod]
-    public void AlternateContentInTheGeometry_IsReadAndWritten_AndItsFixedPointIsNotJudged()
+    public void AlternateContentInTheGeometry_IsWrittenOnce_AndItsFixedPointIsJudged()
     {
-        // The known gap of the target: the branch that is selected is mapped and recorded, so the written part holds it twice.
+        // The selected branch is mapped and the block is recorded; the writer writes one of them (spec 21 section 6.3), so the second read and write are the first.
         FuzzRunResult result = Run("<a:custGeom><a:pathLst><mc:AlternateContent><mc:Choice Requires=\"x\"><a:path/></mc:Choice><mc:Fallback><a:path><a:close/></a:path></mc:Fallback></mc:AlternateContent></a:pathLst></a:custGeom>");
 
-        Assert.AreEqual("mc-in-shape-properties", result.Outcome);
+        Assert.AreEqual(TextInput.Ok, result.Outcome);
     }
 
     [TestMethod]

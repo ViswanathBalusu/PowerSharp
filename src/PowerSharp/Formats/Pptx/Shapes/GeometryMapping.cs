@@ -51,7 +51,8 @@ internal delegate bool ShapePropertiesChildReader(ShapeReadServices services, Pp
 /// </para>
 /// <para>
 /// <b>Limits of the seam.</b> The anchors of children that chapter 10 reads are not known to the writer: a kept child that stood after one of them is written after the content that chapter 10 writes, and a kept
-/// child that stood in front of <c>a:xfrm</c> is written behind it.
+/// child that stood in front of <c>a:xfrm</c> is written behind it. An <c>mc:AlternateContent</c> block and an element in an ignored namespace are handed to the writer of the part in front of all children instead, and that writer finds
+/// their place among the children of this mapping and those of chapter 10 (<see cref="BranchTrackingXmlWriter"/>).
 /// </para>
 /// </remarks>
 internal static class GeometryMapping
@@ -158,6 +159,8 @@ internal static class GeometryMapping
         ShapeGeometryTable.Entry? entry = null;
         _ = services.State.Geometries?.TryGetEntry(shape, out entry);
         List<PreservedPayload> kept = ShapeWriteServices.Resolve(shape, Own(entry));
+        bool hasChildren = HasChildren(kept);
+        _ = kept.RemoveAll(payload => IsAhead(services, payload));
         var children = new PreservedChildWriter(services, kept);
 
         // The transform was written in front of the content; the read counted it as a known child when the file had one.
@@ -175,7 +178,7 @@ internal static class GeometryMapping
         }
 
         children.Finish();
-        return wrote || HasChildren(kept);
+        return wrote || hasChildren;
     }
 
     /// <summary>Writes the geometry element of a shape, when it has one.</summary>
@@ -213,7 +216,10 @@ internal static class GeometryMapping
         return false;
     }
 
-    /// <summary>Writes the attributes that the read kept on <c>p:spPr</c> into its start tag, behind the ones the writer wrote.</summary>
+    /// <summary>
+    /// Writes the attributes that the read kept on <c>p:spPr</c> into its start tag, behind the ones the writer wrote, and then hands over the <c>mc:AlternateContent</c> blocks and ignored
+    /// elements that stood among its children.
+    /// </summary>
     /// <param name="services">The services of the write.</param>
     /// <param name="shape">The shape.</param>
     /// <exception cref="ArgumentNullException"><paramref name="services"/> or <paramref name="shape"/> is <see langword="null"/>.</exception>
@@ -223,7 +229,38 @@ internal static class GeometryMapping
         ArgumentNullException.ThrowIfNull(shape);
         ShapeGeometryTable.Entry? entry = null;
         _ = services.State.Geometries?.TryGetEntry(shape, out entry);
-        services.WriteAttributes(ShapeWriteServices.Resolve(shape, Own(entry)));
+        List<PreservedPayload> own = ShapeWriteServices.Resolve(shape, Own(entry));
+        services.WriteAttributes(own);
+        PreservedXmlEmitter emitter = services.Session.Emitter;
+        emitter.IsAhead = true;
+        try
+        {
+            foreach (PreservedPayload payload in own)
+            {
+                if (IsAhead(services, payload))
+                {
+                    services.WritePayload(payload);
+                }
+            }
+        }
+        finally
+        {
+            emitter.IsAhead = false;
+        }
+    }
+
+    // Chapter 10 reads and writes children of its own, so the place of what markup compatibility kept among them is not known here; and a block in front of the first child can hold a:xfrm, which is
+    // written before the content. These are handed over before all children (spec 21 section 6.3). What the save decided for a block with items of its own, it writes where the anchor says.
+    private static bool IsAhead(ShapeWriteServices services, PreservedPayload payload)
+    {
+        if (payload.Kind != PreservedKind.AlternateContent)
+        {
+            return payload.Mce?.Placement is { IsIgnored: true };
+        }
+
+        return payload.Anchor == PreservedAnchor.BeforeChild(0)
+            || !services.Session.Layout.AlternateContent.TryGetBlock(payload, out AlternateContentBlock? block)
+            || services.Session.Save.GetAction(block!) is AlternateContentAction.WriteInPlace or AlternateContentAction.WriteRecorded;
     }
 
     private static ImmutableArray<PreservedPayload> Own(ShapeGeometryTable.Entry? entry)
@@ -256,6 +293,7 @@ internal static class GeometryMapping
         private readonly bool _reportMissingTransform;
         private readonly ShapeChildTracker _tracker = new();
         private readonly List<PreservedPayload> _own = [];
+        private int _collected;
         private bool _transformSeen;
         private bool _geometrySeen;
 
@@ -297,10 +335,10 @@ internal static class GeometryMapping
                     _shape.SetBlackWhiteModeFromToken(token);
                 }
 
-                int before = _shape.Preserved.Count;
+                _collected = _shape.Preserved.Count;
                 _ = _services.Recorder.RecordUnknownAttributes(s_isKnownAttribute);
-                Collect(before);
                 _ = s_noRows.ReadChildren(_services.Context, _reader, PartKind.Unknown, s_owner, OnChild);
+                Collect();
             }
 
             if (!_transformSeen && _reportMissingTransform)
@@ -314,6 +352,8 @@ internal static class GeometryMapping
 
         private void OnChild(in PptxUnhandledChild child, PptxPartReader reader)
         {
+            // What markup compatibility kept in front of the child (an ignored element, an mc:AlternateContent block) stands between the children of p:spPr.
+            Collect();
             bool known = false;
             if (string.Equals(child.Namespace, A, StringComparison.Ordinal))
             {
@@ -343,11 +383,12 @@ internal static class GeometryMapping
             known = known || (_content is not null && _content(_services, reader, _shape));
             if (!known)
             {
-                int before = _shape.Preserved.Count;
                 _services.Unhandled(in child, reader);
-                Collect(before);
+                Collect();
             }
 
+            // The payloads that the reader of a child left on the shape belong to that child.
+            _collected = _shape.Preserved.Count;
             _tracker.Add(known);
         }
 
@@ -373,16 +414,17 @@ internal static class GeometryMapping
                 _shape.Preserved.Add(payload);
             }
 
-            Collect(before);
+            _collected = before;
+            Collect();
         }
 
-        // The payloads that the shape gained since count are the element's own.
-        private void Collect(int before)
+        // The payloads that the shape gained since the last child are the element's own.
+        private void Collect()
         {
             PreservedContent content = _shape.Preserved;
-            for (int i = before; i < content.Count; i++)
+            for (; _collected < content.Count; _collected++)
             {
-                _own.Add(content[i]);
+                _own.Add(content[_collected]);
             }
         }
     }

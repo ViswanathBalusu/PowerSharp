@@ -6,7 +6,9 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Xml;
+using PowerSharp.Diagnostics;
 using PowerSharp.Packaging.Mce;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 
 namespace PowerSharp.Formats.Pptx.Preservation;
@@ -59,6 +61,17 @@ namespace PowerSharp.Formats.Pptx.Preservation;
 /// of a gap between two known children come as <see cref="PreservedContent.GetInGap"/> gives them. Payloads of another format than
 /// <see cref="PreservedFormat.Ooxml"/> are not written (FR-ARC-021).
 /// </para>
+/// <para>
+/// <b><c>mc:AlternateContent</c> blocks.</b> The mappers read the selected branch of a block into the model, so writing the block and what the mappers write would put the content in the
+/// part twice. Through the writer of a <see cref="PptxXmlWriter"/>, a block is written in place of the content that follows it when that is still the content of its branch, and is
+/// left out or regenerated around the content, with PS2112, when it is not (<see cref="BranchTrackingXmlWriter"/>, spec 21 section 6.3). <see cref="WriteRecorded"/> writes a block as its text for a
+/// writer that leaves the content of the branch out itself. Any other writer gets every block as its text.
+/// </para>
+/// <para>
+/// <b>Duplicate attributes.</b> Two payloads can name the same attribute, when the reader takes several elements for one node, and a payload can name one that the mapper
+/// writes. An element has an attribute once: the first one written is kept, as the first of duplicate relationships is (spec 21 section 6.10, PS2106), and the others are left out. The same holds for
+/// the declarations that the payloads need.
+/// </para>
 /// <para>One emitter serves one part and one thread. It neither starts a process nor uses the network.</para>
 /// </remarks>
 internal sealed class PreservedXmlEmitter
@@ -87,6 +100,8 @@ internal sealed class PreservedXmlEmitter
     private readonly List<PlannedPayload> _order = [];
     private readonly Dictionary<(string Prefix, string NamespaceUri), string> _renamed = [];
     private readonly HashSet<string> _renamedPrefixes = new(StringComparer.Ordinal);
+    private readonly DiagnosticsReporter _diagnostics;
+    private readonly string? _partName;
     private bool _needsMce;
     private bool _rootWritten;
 
@@ -102,6 +117,8 @@ internal sealed class PreservedXmlEmitter
     {
         ArgumentNullException.ThrowIfNull(scope);
         Mce = new MceWriter(scope, readContext, partName);
+        _diagnostics = scope.Diagnostics;
+        _partName = partName;
     }
 
     /// <summary>
@@ -113,6 +130,12 @@ internal sealed class PreservedXmlEmitter
 
     /// <summary>Gets the number of payloads planned.</summary>
     public int PlannedCount => _order.Count;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the payloads that are written belong among the children that follow rather than where the writer is: for a mapper that knows no place for them,
+    /// because another mapper writes those children. The blocks and ignored elements then wait for their position in the open element (<see cref="BranchTrackingXmlWriter"/>).
+    /// </summary>
+    public bool IsAhead { get; set; }
 
     /// <summary>Gets a value indicating whether the root has been written; nothing can be planned after that.</summary>
     public bool IsRootWritten => _rootWritten;
@@ -264,7 +287,7 @@ internal sealed class PreservedXmlEmitter
     /// </summary>
     /// <param name="writer">The writer, in the start tag of the node's element, after the attributes that the mapper writes.</param>
     /// <param name="node">The node.</param>
-    /// <returns>The number of attributes written.</returns>
+    /// <returns>The number of attributes written; an attribute that the element already has is left out.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The root has not been written by this emitter, or a payload was not planned.</exception>
     public int WriteAttributes(XmlWriter writer, ModelNode node)
@@ -298,6 +321,7 @@ internal sealed class PreservedXmlEmitter
             }
         }
 
+        RemoveDuplicates(writer, plans);
         WriteLocalDeclarations(writer, plans);
         foreach (PlannedPayload plan in plans)
         {
@@ -364,7 +388,10 @@ internal sealed class PreservedXmlEmitter
     /// </summary>
     /// <param name="writer">The writer.</param>
     /// <param name="payload">The payload.</param>
-    /// <returns><see langword="true"/> when the payload was written; <see langword="false"/> for one that the emitter does not write (see <see cref="Plan(PreservedPayload)"/>).</returns>
+    /// <returns>
+    /// <see langword="true"/> when the payload was written; <see langword="false"/> for one that the emitter does not write (see <see cref="Plan(PreservedPayload)"/>) and for an
+    /// attribute that the element already has.
+    /// </returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The root has not been written by this emitter, or the payload was not planned.</exception>
     public bool WritePayload(XmlWriter writer, PreservedPayload payload)
@@ -380,14 +407,43 @@ internal sealed class PreservedXmlEmitter
         PlannedPayload plan = GetPlan(payload);
         if (payload.Kind == PreservedKind.Attribute)
         {
-            WriteLocalDeclarations(writer, [plan]);
+            List<PlannedPayload> plans = [plan];
+            RemoveDuplicates(writer, plans);
+            if (plans.Count == 0)
+            {
+                return false;
+            }
+
+            WriteLocalDeclarations(writer, plans);
             WriteAttribute(writer, plan);
         }
         else
         {
-            writer.WriteRaw(plan.Text);
+            WriteText(writer, plan, inPlace: true);
         }
 
+        return true;
+    }
+
+    /// <summary>
+    /// Writes a planned <c>mc:AlternateContent</c> block as its text, for a writer that leaves out the content that it read from the block (spec 21 section 6.3 write step 4).
+    /// </summary>
+    /// <param name="writer">The writer.</param>
+    /// <param name="payload">The payload.</param>
+    /// <returns><see langword="true"/> when the payload was written.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The root has not been written by this emitter, or the payload was not planned.</exception>
+    public bool WriteRecorded(XmlWriter writer, PreservedPayload payload)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        ArgumentNullException.ThrowIfNull(payload);
+        ThrowIfRootNotWritten();
+        if (!IsWritten(payload) || payload.Kind == PreservedKind.Attribute)
+        {
+            return false;
+        }
+
+        WriteText(writer, GetPlan(payload), inPlace: false);
         return true;
     }
 
@@ -419,12 +475,71 @@ internal sealed class PreservedXmlEmitter
         {
             if (IsWritten(payload) && payload.Kind != PreservedKind.Attribute)
             {
-                writer.WriteRaw(GetPlan(payload).Text);
+                WriteText(writer, GetPlan(payload), inPlace: true);
                 count++;
             }
         }
 
         return count;
+    }
+
+    // Writes the text of an element, an extension or a block. A block whose branch the mappers read goes to the tracking writer with what it needs to compare and to regenerate it; it, and
+    // an element that markup compatibility left out, can belong deeper than the writer is, which their placement tells.
+    private void WriteText(XmlWriter writer, PlannedPayload plan, bool inPlace)
+    {
+        if (writer is not BranchTrackingXmlWriter tracking)
+        {
+            writer.WriteRaw(plan.Text);
+            return;
+        }
+
+        PreservedMceContext? context = plan.Payload.Mce;
+        bool isBlock = plan.Payload.Kind == PreservedKind.AlternateContent && context?.SelectedChoice is not null;
+        bool hasBranch = isBlock && context!.SelectedChoice != PreservedMceContext.NoChoice;
+        if (hasBranch && inPlace)
+        {
+            tracking.WriteBlock(plan.Block ??= CreateBlock(plan), context!.Placement, IsAhead);
+        }
+        else if (hasBranch)
+        {
+            tracking.WriteElement(plan.Text, tracking.IsCounting || IsAhead ? (plan.Block ??= CreateBlock(plan)).ElementCount : 1, IsAhead ? context!.Placement : null, IsAhead);
+        }
+        else
+        {
+            bool isHidden = isBlock || context?.Placement is { IsIgnored: true };
+            tracking.WriteElement(plan.Text, isHidden ? 0 : 1, isHidden ? context?.Placement : null, IsAhead);
+        }
+    }
+
+    private InPlaceBlock CreateBlock(PlannedPayload plan)
+    {
+        int selected = plan.Payload.Mce!.SelectedChoice!.Value;
+        return new InPlaceBlock(
+            plan.Text,
+            CreateParserContext(plan.Payload),
+            selected,
+            (writer, content) => Mce.WriteEditedAlternateContent(
+                writer,
+                new AlternateContentRecord(plan.Text, selected, []),
+                AlternateContentWritePolicy.Drop,
+                output => output.WriteRaw(content)),
+            () => _diagnostics.Report(
+                DiagnosticDescriptors.AlternateContentFallbackDropped,
+                new DiagnosticLocation(PartName: _partName),
+                deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"PS2112:payload:{_order.IndexOf(plan)}")));
+    }
+
+    // Leaves out the attributes that the open element or an attribute in front of them in the list has already. Attributes of one name differ in their prefix at most, which is
+    // not part of the name.
+    private static void RemoveDuplicates(XmlWriter writer, List<PlannedPayload> plans)
+    {
+        var tracking = writer as BranchTrackingXmlWriter;
+        var names = new HashSet<(string NamespaceUri, string LocalName)>();
+        _ = plans.RemoveAll(plan =>
+        {
+            string namespaceUri = plan.Payload.NamespaceUri ?? string.Empty;
+            return tracking?.HasAttribute(namespaceUri, plan.Payload.LocalName) == true || !names.Add((namespaceUri, plan.Payload.LocalName));
+        });
     }
 
     // Declares on the open element, once each, what attribute payloads need and the root does not declare. The default namespace is not declared
@@ -436,7 +551,9 @@ internal sealed class PreservedXmlEmitter
         {
             foreach (PreservedNamespace declaration in plan.Locals)
             {
-                if (declaration.Prefix.Length != 0 && (declared ??= new HashSet<string>(StringComparer.Ordinal)).Add(declaration.Prefix))
+                if (declaration.Prefix.Length != 0
+                    && (writer as BranchTrackingXmlWriter)?.HasAttribute(XmlnsUri, declaration.Prefix) != true
+                    && (declared ??= new HashSet<string>(StringComparer.Ordinal)).Add(declaration.Prefix))
                 {
                     writer.WriteAttributeString(XmlnsPrefix, declaration.Prefix, XmlnsUri, declaration.NamespaceUri);
                 }
@@ -689,6 +806,9 @@ internal sealed class PreservedXmlEmitter
         }
 
         public PreservedPayload Payload { get; }
+
+        // What the tracking writer needs of a block, made when the block is written first.
+        public InPlaceBlock? Block { get; set; }
 
         // The prefixed names of the text in first-seen order, as (prefix, namespace).
         public List<PreservedNamespace> Names { get; } = [];
