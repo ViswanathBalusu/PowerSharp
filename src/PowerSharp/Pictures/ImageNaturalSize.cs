@@ -42,10 +42,17 @@ internal static class ImageNaturalSize
             return null;
         }
 
-        // When only one axis states a resolution it applies to both (spec 14 section 6.1).
-        double dpiX = IsValidDpi(info.DpiX) ? info.DpiX : IsValidDpi(info.DpiY) ? info.DpiY : DefaultDpi;
-        double dpiY = IsValidDpi(info.DpiY) ? info.DpiY : dpiX;
+        (double dpiX, double dpiY) = Resolution(info);
         return new Size2D(PixelsToLength(info.PixelWidth, dpiX), PixelsToLength(info.PixelHeight, dpiY));
+    }
+
+    /// <summary>Gets the resolution of a raster image: what one axis alone states applies to both, and none gives 96 DPI (spec 14 section 6.1).</summary>
+    /// <param name="info">The header facts.</param>
+    /// <returns>The pixels per inch of the two axes.</returns>
+    internal static (double X, double Y) Resolution(ImageInfo info)
+    {
+        double dpiX = IsValidDpi(info.DpiX) ? info.DpiX : IsValidDpi(info.DpiY) ? info.DpiY : DefaultDpi;
+        return (dpiX, IsValidDpi(info.DpiY) ? info.DpiY : dpiX);
     }
 
     private static bool IsValidDpi(double dpi)

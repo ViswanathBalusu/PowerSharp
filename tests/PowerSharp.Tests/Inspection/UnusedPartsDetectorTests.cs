@@ -101,15 +101,6 @@ public sealed class UnusedPartsDetectorTests
     }
 
     [TestMethod]
-    public void WithoutASlideToLayoutBinding_NoMasterAndNoLayoutIsReported()
-    {
-        using var presentation = Presentation.Create();
-        _ = BuildDeck(presentation);
-
-        Assert.IsEmpty(UnusedPartsDetector.Detect(presentation, InspectionOptions.Default));
-    }
-
-    [TestMethod]
     public void ThePartAndSizeOfAMasterOrLayout_ComeFromTheLocator()
     {
         using var presentation = Presentation.Create();

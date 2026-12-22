@@ -44,9 +44,8 @@ internal readonly record struct PartLocation(string PartName, long? Bytes);
 /// models. Without a package no media finding is made.
 /// </para>
 /// <para>
-/// <b>Slide to layout.</b> The model has no binding from a slide to its layout yet (spec 07 FR-DOM-028, T07.09.01). Until it has, the detector cannot
-/// know which layouts are used, so it reports no master and no layout rather than calling used ones unused; a caller that knows the binding passes it
-/// as <c>layoutOf</c>, and <see cref="DefaultLayoutResolver"/> is the one place to change when the model gets it.
+/// <b>Slide to layout.</b> A slide is bound to its layout by the model (<see cref="Slide.Layout"/>); a slide without one uses no layout. A caller that knows the bindings
+/// better passes them as <c>layoutOf</c>.
 /// </para>
 /// </remarks>
 internal static class UnusedPartsDetector
@@ -54,15 +53,12 @@ internal static class UnusedPartsDetector
     private const string MediaFolder = "/ppt/media/";
     private const string DocumentPropertiesFolder = "/docProps/";
 
-    // The model has no slide-to-layout binding yet (T07.09.01). When Slide gets one, return it here and every caller is correct.
-    private static SlideLayoutResolver? DefaultLayoutResolver => null;
-
     /// <summary>
     /// Finds the unused masters, layouts and media of a deck. Only the unused categories of <paramref name="options"/> are inspected.
     /// </summary>
     /// <param name="presentation">The deck.</param>
     /// <param name="options">The options; only <see cref="InspectionOptions.Categories"/> is used.</param>
-    /// <returns>The findings; empty when nothing is found, which is always the case until the model binds slides to layouts and a package is given.</returns>
+    /// <returns>The findings; empty when nothing is found.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
     internal static IReadOnlyList<InspectionFinding> Detect(Presentation presentation, InspectionOptions options)
     {
@@ -83,7 +79,7 @@ internal static class UnusedPartsDetector
     /// </summary>
     /// <param name="presentation">The deck.</param>
     /// <param name="options">The options; only <see cref="InspectionOptions.Categories"/> is used.</param>
-    /// <param name="layoutOf">The layout of a slide, or <see langword="null"/> for the model's own binding (none yet: no master and no layout is reported).</param>
+    /// <param name="layoutOf">The layout of a slide, or <see langword="null"/> for the model's own binding.</param>
     /// <param name="locate">Finds the part and size of a master or layout, or <see langword="null"/> to report them without a part name and size.</param>
     /// <param name="package">The open package, for the unused media, or <see langword="null"/> for no media finding. No payload is read from it.</param>
     /// <returns>The findings: unused masters, then unused layouts, then unused media; empty when nothing is found.</returns>
@@ -102,10 +98,9 @@ internal static class UnusedPartsDetector
 
         bool wantMasters = wanted.Contains(InspectionCategory.UnusedMasters);
         bool wantLayouts = wanted.Contains(InspectionCategory.UnusedLayouts);
-        SlideLayoutResolver? resolver = layoutOf ?? DefaultLayoutResolver;
-        if ((wantMasters || wantLayouts) && resolver is not null)
+        if (wantMasters || wantLayouts)
         {
-            DetectMastersAndLayouts(presentation, resolver, locate, wantMasters, wantLayouts, findings);
+            DetectMastersAndLayouts(presentation, layoutOf ?? (static slide => slide.Layout), locate, wantMasters, wantLayouts, findings);
         }
 
         if (package is not null && wanted.Contains(InspectionCategory.UnusedMedia))

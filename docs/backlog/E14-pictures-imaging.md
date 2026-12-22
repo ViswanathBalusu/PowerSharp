@@ -641,7 +641,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.08.02 — Natural size and effective resolution
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T14.08.01
 - Spec: FR-IMG-005..006, FR-IMG-150
@@ -651,7 +651,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.08.03 — Empty picture placeholders as targets
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T14.08.01
 - Spec: FR-IMG-154

@@ -12024,3 +12024,22 @@ override PowerSharp.Shapes.RerouteOptions.GetHashCode() -> int
 override PowerSharp.Shapes.RerouteOptions.ToString() -> string!
 static PowerSharp.Shapes.RerouteOptions.operator !=(PowerSharp.Shapes.RerouteOptions? left, PowerSharp.Shapes.RerouteOptions? right) -> bool
 static PowerSharp.Shapes.RerouteOptions.operator ==(PowerSharp.Shapes.RerouteOptions? left, PowerSharp.Shapes.RerouteOptions? right) -> bool
+PowerSharp.DateTimeItem
+PowerSharp.DateTimeItem.<Clone>$() -> PowerSharp.DateTimeItem!
+PowerSharp.DateTimeItem.Equals(PowerSharp.DateTimeItem? other) -> bool
+PowerSharp.DateTimeItem.Field.get -> PowerSharp.RichText.FieldType?
+PowerSharp.DateTimeItem.Language.get -> string?
+PowerSharp.DateTimeItem.Text.get -> string?
+PowerSharp.SlideHeaderFooter.DateTime.get -> PowerSharp.DateTimeItem?
+PowerSharp.SlideHeaderFooter.DateTime.set -> void
+PowerSharp.SlideHeaderFooter.FooterText.get -> string?
+PowerSharp.SlideHeaderFooter.FooterText.set -> void
+PowerSharp.SlideHeaderFooter.HeaderText.get -> string?
+PowerSharp.SlideHeaderFooter.HeaderText.set -> void
+override PowerSharp.DateTimeItem.Equals(object? obj) -> bool
+override PowerSharp.DateTimeItem.GetHashCode() -> int
+override PowerSharp.DateTimeItem.ToString() -> string!
+static PowerSharp.DateTimeItem.Auto(PowerSharp.RichText.FieldType field, string? language = null) -> PowerSharp.DateTimeItem!
+static PowerSharp.DateTimeItem.Fixed(string! text) -> PowerSharp.DateTimeItem!
+static PowerSharp.DateTimeItem.operator !=(PowerSharp.DateTimeItem? left, PowerSharp.DateTimeItem? right) -> bool
+static PowerSharp.DateTimeItem.operator ==(PowerSharp.DateTimeItem? left, PowerSharp.DateTimeItem? right) -> bool

@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Text;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 
@@ -39,8 +41,7 @@ namespace PowerSharp;
 /// </para>
 /// <para>
 /// <b>Limits of the current model.</b> A slide that was loaded knows its layout; one that the model made has none until the slide factory (T07.09.01), so
-/// <c>SetXxxVisible(true)</c> throws on it, while its visibility and hiding work. The shape types that carry a text body (<c>TextBody</c> of a text shape, chapter 11) are not yet on <see cref="AutoShape"/>, so a copy of an
-/// <see cref="AutoShape"/> placeholder takes no text with it; both limits end with those tasks without a change to this type.
+/// <c>SetXxxVisible(true)</c> throws on it, while its visibility and hiding work. Only an <see cref="AutoShape"/> placeholder can be copied.
 /// </para>
 /// </remarks>
 public sealed class SlideHeaderFooter
@@ -119,6 +120,186 @@ public sealed class SlideHeaderFooter
         SetVisible(PlaceholderType.Header, visible);
     }
 
+    /// <summary>
+    /// Gets or sets the plain text of the footer placeholder (FR-DOM-123, FR-DOM-129), lines separated by LF, or <see langword="null"/> when the page shows no footer. Setting a
+    /// text shows the footer first when needed and keeps the formatting of the text it replaces; setting <see langword="null"/> hides the footer.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The footer is to be shown and no page offers it, or its placeholder cannot hold text.</exception>
+    /// <exception cref="ArgumentException">The text holds a character that XML 1.0 does not allow or an unpaired surrogate.</exception>
+    public string? FooterText
+    {
+        get => GetText(PlaceholderType.Footer);
+        set => SetText(PlaceholderType.Footer, value);
+    }
+
+    /// <summary>Gets or sets the plain text of the header placeholder of a notes slide, like <see cref="FooterText"/> (FR-DOM-123, FR-DOM-126).</summary>
+    /// <exception cref="InvalidOperationException">The page is a slide, which has no header item; or as for <see cref="FooterText"/>.</exception>
+    /// <exception cref="ArgumentException">As for <see cref="FooterText"/>.</exception>
+    public string? HeaderText
+    {
+        get
+        {
+            RequireHeaderSupport();
+            return GetText(PlaceholderType.Header);
+        }
+
+        set
+        {
+            RequireHeaderSupport();
+            SetText(PlaceholderType.Header, value);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the content of the date-and-time placeholder (FR-DOM-124), or <see langword="null"/> when the page shows no date. A placeholder with a date field reads as
+    /// <see cref="DateTimeItem.Auto"/>, any other as <see cref="DateTimeItem.Fixed"/> with its plain text. Setting an item shows the date first when needed; an automatic item
+    /// writes one field with the value of now from the presentation's <see cref="TimeProvider"/> in its local time zone. Setting <see langword="null"/> hides the date.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The date is to be shown and no page offers it, or its placeholder cannot hold text.</exception>
+    /// <exception cref="ArgumentException">A fixed text holds a character that XML 1.0 does not allow or an unpaired surrogate.</exception>
+    public DateTimeItem? DateTime
+    {
+        get
+        {
+            List<Shape> present = Find(PlaceholderType.DateTime);
+            if (present.Count == 0)
+            {
+                return null;
+            }
+
+            TextField? found = Fields(present[0]).FirstOrDefault(static f => f.Type.Kind == FieldKind.DateTime);
+            return found is null ? DateTimeItem.Fixed(GetText(PlaceholderType.DateTime)!) : DateTimeItem.Read(found.Type, found.Properties.Language);
+        }
+
+        set
+        {
+            if (value is null)
+            {
+                SetVisible(PlaceholderType.DateTime, visible: false);
+                return;
+            }
+
+            if (value.Field is not { } type)
+            {
+                SetText(PlaceholderType.DateTime, value.Text);
+                return;
+            }
+
+            string cached = DateTimeItem.Format(type, _page.HomePresentation.TimeProvider.GetLocalNow());
+            Fill(PlaceholderType.DateTime, (paragraph, format) =>
+            {
+                TextField written = paragraph.AppendField(type, format);
+                written.CachedText = cached;
+                if (value.Language is { } language && !string.Equals(written.Properties.Language, language, StringComparison.Ordinal))
+                {
+                    written.Properties.SetLanguageFromFile(language);
+                }
+            });
+        }
+    }
+
+    private static IEnumerable<TextField> Fields(Shape shape)
+    {
+        return shape is ITextBodyOwner { TextBody: { } body } ? body.Paragraphs.SelectMany(static p => p.Items).OfType<TextField>() : [];
+    }
+
+    private string? GetText(PlaceholderType type)
+    {
+        List<Shape> present = Find(type);
+        if (present.Count == 0)
+        {
+            return null;
+        }
+
+        if (present[0] is not ITextBodyOwner { TextBody: { } body })
+        {
+            return string.Empty;
+        }
+
+        var text = new StringBuilder();
+        for (int i = 0; i < body.Paragraphs.Count; i++)
+        {
+            if (i > 0)
+            {
+                _ = text.Append('\n');
+            }
+
+            foreach (InlineItem item in body.Paragraphs[i].Items)
+            {
+                _ = item switch
+                {
+                    Run run => text.Append(run.Text),
+                    LineBreak => text.Append('\n'),
+                    TextField field => text.Append(field.CachedText),
+                    _ => text,
+                };
+            }
+        }
+
+        return text.ToString();
+    }
+
+    private void SetText(PlaceholderType type, string? value)
+    {
+        if (value is null)
+        {
+            SetVisible(type, visible: false);
+            return;
+        }
+
+        string[] lines = value.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Split('\n');
+        foreach (string line in lines)
+        {
+            TextValidation.ThrowIfInvalidParagraphText(line, nameof(value));
+        }
+
+        Fill(type, (first, format) =>
+        {
+            var body = (TextBody)first.Parent!;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                Paragraph paragraph = i == 0 ? first : body.AddParagraph();
+                paragraph.AppendParagraphText(lines[i], format ?? new RunProperties());
+            }
+        });
+    }
+
+    // Shows the item when the page lacks it and replaces the text of each of its placeholders, as one change. The first paragraph keeps its properties, and the new
+    // content gets those of the first run or field it replaces.
+    private void Fill(PlaceholderType type, Action<Paragraph, RunProperties?> fill)
+    {
+        List<Shape> present = Find(type);
+        if (present.Count > 0 && !present.Exists(static s => s is ITextBodyOwner))
+        {
+            throw new InvalidOperationException("The " + HeaderFooterItems.DisplayName(type) + " of " + _page.DiagnosticName + " cannot hold text.");
+        }
+
+        using var batch = ChangeBatch.Begin(_page);
+        SetVisible(type, visible: true);
+        foreach (ITextBodyOwner owner in Find(type).OfType<ITextBodyOwner>())
+        {
+            TextBody body = TextBodyOwner.Ensure(owner);
+            RunProperties? format = body.Paragraphs.SelectMany(static p => p.Items).Select(static i => i switch
+            {
+                Run run => run.Properties,
+                TextField field => field.Properties,
+                _ => null,
+            }).FirstOrDefault(static p => p is not null);
+            while (body.Paragraphs.Count > 1)
+            {
+                body.RemoveParagraphAt(body.Paragraphs.Count - 1);
+            }
+
+            Paragraph first = body.Paragraphs[0];
+            while (first.Items.Count > 0)
+            {
+                first.RemoveItemAt(first.Items.Count - 1);
+            }
+
+            fill(first, format);
+        }
+    }
+
     private void RequireHeaderSupport()
     {
         if (_page is not NotesSlide)
@@ -168,6 +349,13 @@ public sealed class SlideHeaderFooter
         _page.Shapes.Shapes.Add(copy);
         copy.Name = HeaderFooterItems.NameOfCopy(source.Name, type, copy.Id);
         HeaderFooterItems.CopyText(source, copy);
+        if (type == PlaceholderType.SlideNumber && copy is ITextBodyOwner owner && !Fields(copy).Any(static f => f.Type.Kind == FieldKind.SlideNumber))
+        {
+            // A visible slide number holds a slidenum field (FR-DOM-125), also when its source holds none.
+            TextBody body = TextBodyOwner.Ensure(owner);
+            TextField field = body.Paragraphs[body.Paragraphs.Count - 1].AppendField(FieldType.SlideNumber);
+            field.CachedText = _page is Slide { Number: >= 0 } slide ? slide.Number.ToString(CultureInfo.InvariantCulture) : "\u2039#\u203a";
+        }
     }
 
     private void Hide(List<Shape> present)

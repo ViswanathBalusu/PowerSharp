@@ -63,7 +63,7 @@ internal sealed class ImageUses
 /// in the order it was recorded. The order depends on the document alone, so it is the same for every order in which the document was built, and after a save and a load.
 /// </para>
 /// <para>
-/// The notes slides have no place on the model until T07.11.01 links them to their slides; <see cref="EnumeratePages"/> lists where they join.
+/// The notes slides are those of the slides of the presentation; the notes of a removed slide leave with it.
 /// </para>
 /// </remarks>
 internal sealed class ImageUsageTracker
@@ -268,7 +268,7 @@ internal sealed class ImageUsageTracker
         };
     }
 
-    // The pages in the order of FR-IMG-040. The notes slides belong between the masters and the notes master; the model links them to their slides in T07.11.01. The inventory of external
+    // The pages in the order of FR-IMG-040. The notes slides, which their slides own, come between the masters and the notes master. The inventory of external
     // resources (T05.16.01) lists in the same order, so that a link and an image of one page come out in one sequence.
     internal static IEnumerable<SlideBase> EnumeratePages(Presentation presentation)
     {
@@ -285,6 +285,14 @@ internal sealed class ImageUsageTracker
         foreach (SlideMaster master in presentation.Masters)
         {
             yield return master;
+        }
+
+        foreach (Slide slide in presentation.Slides)
+        {
+            if (slide.Notes is { } notes)
+            {
+                yield return notes;
+            }
         }
 
         if (presentation.NotesMaster is { } notesMaster)
