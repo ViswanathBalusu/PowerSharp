@@ -11,7 +11,7 @@ namespace PowerSharp.Text.Layout;
 /// <summary>
 /// The vertical transform of one glyph: its height above the baseline, in points and upwards, becomes <c>y * ScaleY + RisePt</c>.
 /// </summary>
-internal readonly record struct GlyphHeightTransform(float ScaleY, float RisePt)
+public readonly record struct GlyphHeightTransform(float ScaleY, float RisePt)
 {
     internal static GlyphHeightTransform None { get; } = new(1, 0);
 }

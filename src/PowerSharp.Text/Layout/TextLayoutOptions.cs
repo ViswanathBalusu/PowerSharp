@@ -3,7 +3,7 @@
 namespace PowerSharp.Text.Layout;
 
 /// <summary>Where lines may break between two characters (chapter 12 section 6.9).</summary>
-public enum LineBreakBehavior
+internal enum LineBreakBehavior
 {
     /// <summary>
     /// The opportunities that PowerPoint uses. Outside East Asian text a line breaks after a space, a hyphen-minus, an en dash and an em
@@ -25,11 +25,8 @@ public sealed record TextLayoutOptions
     /// <summary>Gets the default options.</summary>
     public static TextLayoutOptions Default { get; } = new();
 
-    /// <summary>Gets where lines may break.</summary>
-    public LineBreakBehavior LineBreakBehavior { get; init; }
-
-    /// <summary>Gets whose rules tabs, indents, bullets and equal character heights follow.</summary>
-    public TextLayoutRules Rules { get; init; }
+    /// <summary>Gets the constants and rules that place lines and characters: like PowerPoint, or by the fonts.</summary>
+    public LayoutCompatibility Compatibility { get; init; } = LayoutCompatibility.PowerPoint;
 
     /// <summary>Gets a value indicating whether optional ligatures are off in all text.</summary>
     public bool DisableLigatures { get; init; }

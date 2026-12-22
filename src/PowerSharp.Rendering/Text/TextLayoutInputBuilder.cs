@@ -221,7 +221,11 @@ internal sealed class TextLayoutInputBuilder
 
         EffectiveRunProperties end = paragraph.GetEffectiveEndProperties();
         LayoutBullet? bullet = values.Bullet.IsVisible ? BuildBullet(paragraph, values.Bullet, first ?? end) : null;
-        return new LayoutParagraph(BuildParagraphStyle(values), inlines, StyleOf(end), bullet, index);
+        return new LayoutParagraph(BuildParagraphStyle(values), inlines, StyleOf(end), bullet, index)
+        {
+            // PowerPoint always writes the language when it writes a:endParaRPr.
+            HasEndStyle = paragraph.EndProperties is { Language: not null } or { Size: not null } or { Latin: not null },
+        };
     }
 
     private static LayoutParagraphStyle BuildParagraphStyle(EffectiveParagraphProperties values)

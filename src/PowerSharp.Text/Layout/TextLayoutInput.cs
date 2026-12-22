@@ -25,6 +25,9 @@ public sealed record TextLayoutInput
 
     /// <summary>Gets the characters that must not start or end a line (<c>p:kinsoku</c>), or <see langword="null"/>.</summary>
     public KinsokuSet? Kinsoku { get; init; }
+
+    /// <summary>Gets a transform of the text that is laid out, or <see langword="null"/>.</summary>
+    public ITextTransform? Transform { get; init; }
 }
 
 /// <summary>How text is placed in its box. The defaults are those of a shape that declares nothing.</summary>
@@ -119,7 +122,14 @@ public sealed record LayoutWarp(string Preset, IReadOnlyList<KeyValuePair<string
 /// <param name="EndStyle">The formatting of the paragraph end, which gives an empty paragraph its height.</param>
 /// <param name="Bullet">The bullet, or <see langword="null"/> when none is shown.</param>
 /// <param name="SourceIndex">The index of the paragraph in its text body.</param>
-public sealed record LayoutParagraph(LayoutParagraphStyle Style, IReadOnlyList<LayoutInline> Inlines, LayoutRunStyle EndStyle, LayoutBullet? Bullet, int SourceIndex);
+public sealed record LayoutParagraph(LayoutParagraphStyle Style, IReadOnlyList<LayoutInline> Inlines, LayoutRunStyle EndStyle, LayoutBullet? Bullet, int SourceIndex)
+{
+    /// <summary>
+    /// Gets a value indicating whether the paragraph mark has formatting of its own (<c>a:endParaRPr</c>). Its font then takes part in the
+    /// metrics of the last line; without it the mark is like the text before it.
+    /// </summary>
+    public bool HasEndStyle { get; init; }
+}
 
 /// <summary>One piece of the content of a paragraph: <see cref="Text"/>, <see cref="Break"/> or <see cref="Object"/>.</summary>
 [ModelHierarchy]

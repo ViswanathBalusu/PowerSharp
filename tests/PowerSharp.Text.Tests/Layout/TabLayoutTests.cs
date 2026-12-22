@@ -17,6 +17,8 @@ public sealed class TabLayoutTests
 {
     private static readonly byte[] s_font = Font("Latin", null, ("abcdefgh0123456789", 500), (".,", 200), (" ", 250), ("\u05D0\u05D1", 500));
 
+    private static readonly TextLayoutOptions s_specification = new() { Compatibility = LayoutCompatibility.PowerPoint with { Rules = TextLayoutRules.Specification } };
+
     [TestMethod]
     [Requirement("FR-LYT-197")]
     public void DefaultStopsAreMultiplesFromTheStartEdge_NotFromTheMargin()
@@ -80,7 +82,7 @@ public sealed class TabLayoutTests
         Assert.AreEqual(20f, X(result, 0), 1e-3f);
         Assert.AreEqual(60f, X(result, 2), 1e-3f);
         Assert.AreEqual(100f, X(result, 4), 1e-3f);
-        Assert.AreEqual(72f, X(Break("a\tb\tc", style, 300, options: new TextLayoutOptions { Rules = TextLayoutRules.Specification }), 4), 1e-3f);
+        Assert.AreEqual(72f, X(Break("a\tb\tc", style, 300, options: s_specification), 4), 1e-3f);
     }
 
     [TestMethod]
@@ -108,7 +110,7 @@ public sealed class TabLayoutTests
 
         Assert.AreEqual(90f, X(Break(text, left, 300), 2), 1e-3f);
         Assert.AreEqual(100f, X(Break(text, right, 300), 2), 1e-3f);
-        Assert.AreEqual(100f, X(Break(text, left, 300, options: new TextLayoutOptions { Rules = TextLayoutRules.Specification }), 2), 1e-3f);
+        Assert.AreEqual(100f, X(Break(text, left, 300, options: s_specification), 2), 1e-3f);
         Assert.AreEqual(72f, X(Break(text, new LayoutParagraphStyle { RightToLeft = true }, 300), 2), 1e-3f);
     }
 
@@ -131,8 +133,31 @@ public sealed class TabLayoutTests
     {
         BrokenParagraph result = Break("ab\tcd", Stop(300, LayoutTabAlignment.Left), 200);
 
-        Assert.IsGreaterThan(1, result.Lines.Count);
-        Assert.AreEqual("cd", result.Paragraph.Text[result.Lines[^1].Start..result.Lines[^1].End]);
+        // Measured: the text, the tab and the text after it stand on three lines.
+        Assert.AreEqual("ab|\t|cd", string.Join('|', result.Lines.Select(line => result.Paragraph.Text[line.Start..line.End])));
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-197")]
+    [DataRow(LayoutTabAlignment.Center, "a\tabcdefgh")]
+    [DataRow(LayoutTabAlignment.Decimal, "a\t1.2345678")]
+    public void TextOfAStopInsideTheLineThatWouldPassTheEnd_MovesBackAndEndsThere(LayoutTabAlignment alignment, string text)
+    {
+        // The stop is 10 pt before the end; the text is 40 pt or 42 pt wide.
+        BrokenParagraph result = Break(text, Stop(190, alignment), 200);
+        BrokenParagraph specification = Break(text, Stop(190, alignment), 200, options: s_specification);
+
+        Assert.HasCount(1, result.Lines);
+        Assert.AreEqual(200f, result.Lines[0].WidthPt, 1e-3f);
+        Assert.IsGreaterThan(1, specification.Lines.Count);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-197")]
+    public void TextOfACenteredStopThatDoesNotFitBehindTheTab_Wraps()
+    {
+        // 5 pt before the tab and 50 pt after it on a line of 50 pt.
+        Assert.IsGreaterThan(1, Break("a\tabcdefghab", Stop(40, LayoutTabAlignment.Center), 50).Lines.Count);
     }
 
     private static LayoutParagraphStyle Stop(float position, LayoutTabAlignment alignment)
@@ -146,9 +171,9 @@ public sealed class TabLayoutTests
         using FontProvider provider = Provider(s_font);
         ItemizedParagraph paragraph = Itemizer(provider).Itemize(Paragraph(style, (text, Style("Latin", language: language))));
         var shaper = new ParagraphShaper(provider);
-        LineAreas areas = Indents.Create(style, width, null, options.Rules);
-        var settings = new LineBreakSettings(areas, Wrap: true, HangingPunctuation: false, options.LineBreakBehavior, new TabLayout(paragraph, areas, wrap: true, options.Rules));
-        return new LineBreaker(shaper).Break(shaper.Shape(paragraph), LineBreakOpportunities.Create(paragraph, null, options.LineBreakBehavior), settings);
+        LineAreas areas = Indents.Create(style, width, null, options.Compatibility.Rules);
+        var settings = new LineBreakSettings(areas, Wrap: true, HangingPunctuation: false, options.Compatibility.LineBreakBehavior, new TabLayout(paragraph, areas, wrap: true, options.Compatibility.Rules));
+        return new LineBreaker(shaper).Break(shaper.Shape(paragraph), LineBreakOpportunities.Create(paragraph, null, options.Compatibility.LineBreakBehavior), settings);
     }
 
     // Where the character starts on the first line, from the start edge.

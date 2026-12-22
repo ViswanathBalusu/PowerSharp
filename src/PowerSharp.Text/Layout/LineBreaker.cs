@@ -12,7 +12,7 @@ namespace PowerSharp.Text.Layout;
 #pragma warning disable PSR003 // Float points, the unit that layout computes in (spec 12 section 3.4).
 
 /// <summary>Why a line ends.</summary>
-internal enum LineEndReason
+public enum LineEndReason
 {
     /// <summary>The paragraph ends.</summary>
     ParagraphEnd = 0,
@@ -55,7 +55,11 @@ internal readonly record struct LineAreas(LineArea First, LineArea Following)
 /// <param name="StopPt">The position in points from the start edge of the text area.</param>
 /// <param name="Alignment">How the text after the tab stands at the stop.</param>
 /// <param name="DecimalSeparator">The character that a decimal stop aligns.</param>
-internal readonly record struct LineTabStop(float StopPt, LayoutTabAlignment Alignment, char DecimalSeparator = '.');
+internal readonly record struct LineTabStop(float StopPt, LayoutTabAlignment Alignment, char DecimalSeparator = '.')
+{
+    /// <summary>Gets the position that the text of a centered or decimal stop does not pass as long as it can move back towards the tab.</summary>
+    internal float LimitPt { get; init; } = float.PositiveInfinity;
+}
 
 /// <summary>Finds the tab stops while lines break (FR-LYT-197). The tab layout implements it.</summary>
 internal interface ILineTabs
@@ -78,7 +82,7 @@ internal readonly record struct LineBreakSettings(LineAreas Areas, bool Wrap, bo
     /// <summary>Creates the settings of a paragraph.</summary>
     internal static LineBreakSettings Create(LayoutParagraphStyle style, float columnWidth, bool wrap, TextLayoutOptions? options = null, ILineTabs? tabs = null)
     {
-        return new LineBreakSettings(LineAreas.Create(style, columnWidth), wrap, style.HangingPunctuation, (options ?? TextLayoutOptions.Default).LineBreakBehavior, tabs);
+        return new LineBreakSettings(LineAreas.Create(style, columnWidth), wrap, style.HangingPunctuation, (options ?? TextLayoutOptions.Default).Compatibility.LineBreakBehavior, tabs);
     }
 }
 
@@ -272,7 +276,13 @@ internal sealed class LineBreaker
                 LayoutTabAlignment.Decimal => _beforeSeparator,
                 _ => 0,
             };
-            Position = Math.Max(_tabPosition, _stop.StopPt - before) + _text;
+            float start = _stop.StopPt - before;
+            if (_stop.Alignment is LayoutTabAlignment.Center or LayoutTabAlignment.Decimal)
+            {
+                start = Math.Min(start, _stop.LimitPt - _text);
+            }
+
+            Position = Math.Max(_tabPosition, start) + _text;
         }
     }
 

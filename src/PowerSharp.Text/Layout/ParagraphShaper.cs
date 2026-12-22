@@ -84,17 +84,26 @@ internal sealed class ParagraphShaper
     private readonly ShapingCache? _cache;
     private readonly DiagnosticsReporter? _reporter;
     private readonly bool _disableLigatures;
+    private readonly LayoutCompatibility _profile;
 
     /// <summary>Initializes a shaper.</summary>
     /// <param name="provider">The provider of the faces; its shaping cache is used when it has one.</param>
     /// <param name="reporter">The reporter that receives PS1207 for synthesized styles, or <see langword="null"/>.</param>
     /// <param name="disableLigatures">Whether optional ligatures are off (<see cref="TextLayoutOptions.DisableLigatures"/>).</param>
-    internal ParagraphShaper(IFontProvider provider, DiagnosticsReporter? reporter = null, bool disableLigatures = false)
+    /// <param name="profile">The compatibility profile, which says what a cell of horizontal digits in vertical text holds; <see langword="null"/> for that of PowerPoint.</param>
+    internal ParagraphShaper(IFontProvider provider, DiagnosticsReporter? reporter = null, bool disableLigatures = false, LayoutCompatibility? profile = null)
     {
         ArgumentNullException.ThrowIfNull(provider);
         _cache = (provider as FontProvider)?.Shaping;
         _reporter = reporter;
         _disableLigatures = disableLigatures;
+        _profile = profile ?? LayoutCompatibility.PowerPoint;
+    }
+
+    /// <summary>Gets the em size in points that an item is shaped at; it is greater than 0.</summary>
+    internal static float GetEmSize(LayoutItem item, float fontScale)
+    {
+        return Math.Max(item.GetEmSize(fontScale), MinEmSize);
     }
 
     /// <summary>Shapes a paragraph.</summary>
@@ -140,7 +149,7 @@ internal sealed class ParagraphShaper
             return new ShapedPiece(itemIndex, start, end, null);
         }
 
-        float emSize = Math.Max(item.GetEmSize(fontScale), MinEmSize);
+        float emSize = GetEmSize(item, fontScale);
         if (item.Face is not { } face)
         {
             var graphemes = new Unicode.GraphemeEnumerator(paragraph.Text.AsSpan(start, end - start));
@@ -170,7 +179,13 @@ internal sealed class ParagraphShaper
             glyphs = Shape(paragraph.Text, item.Start, item.Length, start, end - start, request);
         }
 
+        int firstCluster = clusters.Count;
         AddClusters(clusters, paragraph, itemIndex, pieceIndex, start, end, glyphs, offsets, offsetBase, emSize, synthetic, fontScale);
+        if (item.Orientation == LayoutItemOrientation.HorizontalInVertical)
+        {
+            TateChuYoko.JoinCells(clusters, firstCluster, (float)TateChuYoko.GetCellHeight(face, emSize, _profile), _profile.TateChuYokoDigits);
+        }
+
         return new ShapedPiece(itemIndex, start, end, glyphs, synthetic);
     }
 
@@ -185,7 +200,7 @@ internal sealed class ParagraphShaper
             return null;
         }
 
-        float emSize = Math.Max(item.GetEmSize(fontScale), MinEmSize);
+        float emSize = GetEmSize(item, fontScale);
         ShapedText glyphs = Shape("-", 0, 1, 0, 1, CreateRequest(item, face, emSize));
         SyntheticSelection synthetic = SelectSynthetic(item, face);
         float advance = 0;

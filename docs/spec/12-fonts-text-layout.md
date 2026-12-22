@@ -217,9 +217,20 @@ public sealed record TextLayoutInput
     public required TextBoxSettings Box { get; init; }          // insets, wrap, anchor, vertical type, columns, overflow, rotation, upright, warp, autofit
     public required IReadOnlyList<LayoutParagraph> Paragraphs { get; init; }
     public KinsokuSet? Kinsoku { get; init; }                   // p:kinsoku of the presentation
-}                                                               // T12.05.08 adds ITextTransform? Transform
+    public ITextTransform? Transform { get; init; }             // FR-LYT-210
+}
+public interface ITextTransform { TransformedText Transform(string text, string language); }
+public sealed class TransformedText                             // the text to lay out and the original offset of each code unit
+{
+    public TransformedText(string text, IReadOnlyList<int> sourceOffsets);
+    public string Text { get; }
+    public IReadOnlyList<int> SourceOffsets { get; }
+}
 public sealed record LayoutParagraph(LayoutParagraphStyle Style, IReadOnlyList<LayoutInline> Inlines,
-    LayoutRunStyle EndStyle, LayoutBullet? Bullet, int SourceIndex);
+    LayoutRunStyle EndStyle, LayoutBullet? Bullet, int SourceIndex)
+{
+    public bool HasEndStyle { get; init; }                      // the paragraph mark has properties of its own (section 6.11.2)
+}
 public readonly record struct FontSlotRequest(string Typeface, ThemeScriptMap? Scripts = null);
 public readonly record struct FontSlotRequests(FontSlotRequest Latin, FontSlotRequest EastAsian,
     FontSlotRequest ComplexScript, FontSlotRequest? Symbol = null);
@@ -249,14 +260,17 @@ public abstract record LayoutInline                             // Style, Source
     public sealed record Object(InlineObjectMetrics Metrics, int ObjectId, LayoutRunStyle Style, int SourceOffset) : LayoutInline;   // math, U+FFFC items
 }
 public readonly record struct InlineObjectMetrics(float WidthPt, float AscentPt, float DescentPt);
-public enum LineBreakBehavior { PowerPoint, Unicode }           // section 6.9
+public sealed record LayoutCompatibility                        // the constants and rules of section 6.21; no public members but the two profiles
+{
+    public static LayoutCompatibility PowerPoint { get; }
+    public static LayoutCompatibility Typographic { get; }      // line heights and baselines of the fonts, UAX #14 line breaks
+}
 public sealed record TextLayoutOptions
 {
     public static TextLayoutOptions Default { get; }
-    public LineBreakBehavior LineBreakBehavior { get; init; } = LineBreakBehavior.PowerPoint;
+    public LayoutCompatibility Compatibility { get; init; } = LayoutCompatibility.PowerPoint;
     public bool DisableLigatures { get; init; }
     // Added by their tasks:
-    public LayoutCompatibility Compatibility { get; init; } = LayoutCompatibility.PowerPoint;   // calibration set (section 6.21)
     public LineBreakingMode LineBreaking { get; init; } = LineBreakingMode.Greedy;              // Optimal is an Enhancement
     public bool ColorGlyphs { get; init; } = true;
     public bool RecomputeDirtyAutofit { get; init; } = true;
@@ -482,15 +496,15 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-200 | Line heights MUST follow the PowerPoint-compatible metrics model of section 6.11.2 (font metric source, percentage and exact spacing, first-line placement). | P0 | M2 | V |
 | FR-LYT-201 | Space before and after MUST follow section 6.11.4, including the PowerPoint behaviour for the first and last paragraph and `spcFirstLastPara`. | P0 | M2 | V |
 | FR-LYT-202 | Alignment `l`, `ctr` and `r` MUST position each line within the available width; alignment is absolute in RTL paragraphs per the [11] deviation register. | P0 | M2 | V |
-| FR-LYT-203 | Justification MUST follow section 6.11.8: `just` distributes space at word separators and between CJK clusters except on a paragraph's last line and lines ending in a line break; `dist` distributes between all clusters on every line; `thaiDist` distributes between Thai clusters; `justLow` behaves like `just` until kashida justification is implemented (P2). | P0 | M2 | V |
+| FR-LYT-203 | Justification MUST follow section 6.11.8, with the PowerPoint rules by default and the typographic rules (lines before a line break keep their width, `justLow` behaves like `just`) under `LayoutCompatibility.Typographic`. | P0 | M2 | V |
 | FR-LYT-204 | Enhancement: `JustificationQuality.High` MUST add bounded glyph-advance and letter-spacing adjustments to reduce rivers, off by default. | P2 | M7 | V |
-| FR-LYT-205 | Runs of different sizes or fonts on one line MUST be aligned by the effective `fontAlgn` (baseline, top, center, bottom) using `BASE` data when present (section 6.11.9). | P1 | M2 | V |
+| FR-LYT-205 | Runs of different sizes or fonts on one line MUST be aligned by the effective `fontAlgn` (baseline, top, center, bottom) as section 6.11.9 says, using `BASE` data under `LayoutCompatibility.Typographic` only. | P1 | M2 | V |
 | FR-LYT-206 | Bidi reordering MUST happen per line after line breaking, producing glyph runs in visual order; RTL paragraphs measure tabs and bullets from the right. | P0 | M2 | U, V |
 | FR-LYT-207 | Inline objects MUST be unbreakable clusters with the width, ascent and descent their provider reports, aligned on the baseline. | P0 | M4 | U |
 | FR-LYT-208 | A line break item MUST end the line; a line that contains only a break MUST take its height from the break's run style. | P0 | M2 | U, V |
 | FR-LYT-209 | An empty paragraph MUST take one line whose height comes from its end-of-paragraph style ([11] RR-TXT-002). | P0 | M2 | V |
 | FR-LYT-210 | Enhancement: `ITextTransform` MUST let callers transform paragraph text before layout (pseudo-localization of chapter 40, overflow testing) and MUST provide an offset map so measurement results refer to model offsets. | P1 | M2 | U |
-| FR-LYT-211 | Runs with `kumimoji` in vertical text MUST lay out runs of up to four ASCII digits horizontally within one vertical em (tate-chu-yoko). | P2 | M2 | V |
+| FR-LYT-211 | In `eaVert` and `mongolianVert` text, runs with `kumimoji` MUST set ASCII digits side by side in cells of at most two digits ("345" gives "34" and "5"), centred on the column; a cell is as high as the typographic ascent, descent and line gap of the font (measured with Arial at 20 pt). `LayoutCompatibility.Typographic` uses four digits and one em (tate-chu-yoko). | P2 | M2 | V |
 | FR-LYT-212 | With `hangingPunct`, the characters of section 6.9.4 at a line end MUST be allowed to hang outside the available width instead of being moved to the next line. | P1 | M2 | V |
 | FR-LYT-213 | Enhancement: `CjkTypography.Jlreq`, `Clreq` and `Klreq` MUST apply punctuation-width adjustment, line-start and line-end adjustment and inter-script spacing from the W3C requirements documents; the default stays `PowerPointCompatible`. | P2 | M7 | V |
 | FR-LYT-214 | Identical `TextLayoutInput`, options and font files MUST produce bit-identical `TextLayout` on every RID. | P0 | M2 | U |
@@ -784,14 +798,14 @@ The Han, Hiragana and Katakana chains are ordered by the run language (`ja` firs
 
 #### 6.9.1 Base classes
 
-`LineBreakBehavior.PowerPoint` (the default) breaks where PowerPoint 16.0 build 20625 was measured to break (T12.05.03):
+`LayoutCompatibility.PowerPoint` (the default) breaks where PowerPoint 16.0 build 20625 was measured to break (T12.05.03):
 
 - Outside East Asian text a line breaks only after spaces, U+002D, U+2013, U+2014 and a soft hyphen, also between digits (`10-|20`), and before a tab. It does not break after `/`, `?`, `!`, `|`, `…` or U+200B.
 - Hangul breaks at spaces only, not between syllables.
 - CJ resolves to NS: small kana and `ー` never start a line.
 - Characters that were not measured follow their UAX #14 class.
 
-`LineBreakBehavior.Unicode` uses the UAX #14 classes with the default resolution of AI, SG and XX to AL, and CJ to ID ("normal" line breaking). SA characters (Thai, Lao, Khmer, Myanmar and the other SA scripts) are segmented with a dictionary-based word segmenter (FR-LYT-116); where the dictionary gives no boundary inside a long sequence, breaks fall back to grapheme boundaries.
+`LayoutCompatibility.Typographic` uses the UAX #14 classes with the default resolution of AI, SG and XX to AL, and CJ to ID ("normal" line breaking). SA characters (Thai, Lao, Khmer, Myanmar and the other SA scripts) are segmented with a dictionary-based word segmenter (FR-LYT-116); where the dictionary gives no boundary inside a long sequence, breaks fall back to grapheme boundaries.
 
 #### 6.9.2 Kinsoku
 
@@ -799,7 +813,7 @@ When `p:kinsoku` has an entry whose `lang` matches the run language (by primary 
 
 #### 6.9.3 `eaLnBrk` and `latinLnBrk`
 
-- `eaLnBrk = false`: only the rules about the first and last characters of a line are off; lines still break between ideographs, as in PowerPoint. With `LineBreakBehavior.Unicode`: remove break opportunities between two ID-class characters and between ID characters and adjacent AL, HL or NU characters, so East Asian text breaks only at spaces and explicit opportunities.
+- `eaLnBrk = false`: only the rules about the first and last characters of a line are off; lines still break between ideographs, as in PowerPoint. With `LayoutCompatibility.Typographic`: remove break opportunities between two ID-class characters and between ID characters and adjacent AL, HL or NU characters, so East Asian text breaks only at spaces and explicit opportunities.
 - `latinLnBrk = true`: add a break opportunity between any two grapheme clusters inside AL, HL and NU sequences, and inside Hangul words, except before CM and ZWJ and inside emoji sequences.
 
 #### 6.9.4 Hanging punctuation
@@ -808,7 +822,7 @@ With `hangingPunct`, U+3001, U+3002, U+FF0C, U+FF0E, U+002C and U+002E may hang 
 
 #### 6.9.5 Other characters
 
-U+00AD (soft hyphen) is a break opportunity that renders a hyphen-minus when the line breaks there; U+00A0, U+2011, U+202F and U+2060 never break; U+200B is a break opportunity of zero width with `LineBreakBehavior.Unicode` only; a line breaks before a tab, not after it.
+U+00AD (soft hyphen) is a break opportunity that renders a hyphen-minus when the line breaks there; U+00A0, U+2011, U+202F and U+2060 never break; U+200B is a break opportunity of zero width with `LayoutCompatibility.Typographic` only; a line breaks before a tab, not after it.
 
 ### 6.10 Shaping pipeline
 
@@ -870,10 +884,13 @@ When GPOS leaves a mark unpositioned, marks with canonical combining class 230 (
 
 #### 6.11.2 Line metrics
 
-For each segment of a line with em size *s* (after autofit scaling and baseline scaling), ascent *A* = *s* × ascender / upm and descent *D* = *s* × |descender| / upm, where ascender and descender come from the calibration constant `LineMetricsSource` (proposed: `OS/2` `usWinAscent`/`usWinDescent` when both are positive, else `hhea`). The single line height is H₁ = max *A* + max *D* over the line's segments; a line that holds only a break or an empty paragraph uses that item's style.
+The size of a line is H₁ = 1.2 × the largest font size on it (after autofit scaling; superscript, subscript and small capitals count with their full size), whatever the fonts are. The ascent *A* and descent *D* of a face are the `OS/2` typographic ascender plus line gap and the typographic descender when `USE_TYPO_METRICS` is set, else `usWinAscent` and `usWinDescent`, else those of `hhea`. For each segment of size *s* they are scaled to share the single line: *A*′ = 1.2 · *s* · *A* / (*A* + *D*) and *D*′ = 1.2 · *s* · *D* / (*A* + *D*). With several segments the maxima of *A*′ and *D*′ are scaled again so that they sum to H₁. Measured in PowerPoint 16.0 build 20625 (T12.05.06).
 
-- Percentage spacing *p* (effective line spacing minus any `lnSpcReduction`): the line box height is H₁ × *p*, and the baseline lies at box top + max *A* + (*p* − 1) × H₁, so extra or reduced leading goes above the line, including the first line (calibration `PercentSpacingPlacement`).
-- Point spacing *q*: the line box height is *q*, and the baseline lies at box top + *q* − max *D* (calibration `ExactSpacingBaseline`).
+- The line box height is *p* × H₁ for percentage spacing *p* (after `lnSpcReduction`) and *q* for point spacing *q*.
+- The baseline lies at 0.75 × box − max(0, *D*′ − 0.25 × H₁) below the box top. When the box is at most H₁, or 0.25 × box < *D*′, it is at least box − *D*′ below it.
+- The text ends at the last baseline + *D*′: extra spacing below the last baseline does not count for the content height.
+- A line break, or a paragraph mark with properties of its own (`a:endParaRPr`), adds the proportions of its font at the size of the text before it. On a line without text its own size counts.
+- `LayoutCompatibility.Typographic` uses H₁ = max *A* + max *D* of the fonts instead.
 - Line boxes stack without gaps inside a paragraph.
 
 #### 6.11.3 Character spacing
@@ -882,11 +899,11 @@ For each segment of a line with em size *s* (after autofit scaling and baseline 
 
 #### 6.11.4 Space before and after
 
-Points are used as they are (scaled by the autofit font scale); a percentage is a fraction of H₁ of the paragraph's first line (space before) or last line (space after) (calibration `SpacePercentBase`). The first paragraph's space before and the last paragraph's space after are applied unless calibration `HonorSpaceFirstLastParagraph` says PowerPoint ignores them when `spcFirstLastPara` is false.
+Points are used as they are (scaled by the autofit font scale). A percentage is a fraction of H₁ of the paragraph's first line (space before) or last line (space after), whatever the line spacing. Space after and the space before the next paragraph add up. The first paragraph's space before and the last paragraph's space after apply only with `spcFirstLastPara="1"` (measured, T12.05.06).
 
 #### 6.11.5 Tabs
 
-Tab positions are measured from the start edge of the text area (left for LTR, right for RTL paragraphs). The effective tab stops are followed by implicit stops at every multiple of `defTabSz` beyond the last explicit stop. In a paragraph with a negative `indent`, `marL` is also a left stop, and the implicit stops begin after it. In a right-to-left paragraph explicit `l` and `r` stops exchange their meaning; implicit stops do not. A tab advances to the next stop after the current pen position: left stops start the following text there, right stops end it there, center stops center it, decimal stops align the decimal separator of the run language there (in German "1.234,5" the comma); the "following text" extends to the next tab or line end. A right, center or decimal stop beyond the end of the line ends the following text at the end of the line. If the next stop lies beyond the available width, the line breaks before the tab, which then starts the next line (calibration `TabBeyondLine`).
+Tab positions are measured from the start edge of the text area (left for LTR, right for RTL paragraphs). The effective tab stops are followed by implicit stops at every multiple of `defTabSz` beyond the last explicit stop. In a paragraph with a negative `indent`, `marL` is also a left stop, and the implicit stops begin after it. In a right-to-left paragraph explicit `l` and `r` stops exchange their meaning; implicit stops do not. A tab advances to the next stop after the current pen position: left stops start the following text there, right stops end it there, center stops center it, decimal stops align the decimal separator of the run language there (in German "1.234,5" the comma); the "following text" extends to the next tab or line end. A right, center or decimal stop beyond the end of the line ends the following text at the end of the line. A center or decimal stop inside the line whose text would pass the end of the line moves the text back so that it ends there; the text wraps only when it does not fit behind the tab. A left stop beyond the line puts the text before the tab, the tab and the text after it on three lines (calibration `TabBeyondLine`).
 
 #### 6.11.6 Indents
 
@@ -901,15 +918,18 @@ The first line starts at `marL` + `indent` and later lines at `marL`, both from 
 
 #### 6.11.8 Alignment and justification
 
-- `l`, `ctr`, `r`: position the line's content width (without hanging white space) within the available width.
-- `just`: lines other than the paragraph's last line and lines ending with a line break are widened to the available width by distributing the extra space equally over expansion opportunities: U+0020, U+00A0 and U+3000, and, when the line has fewer than two such opportunities or contains ID-class text, the boundaries between ID-class clusters.
-- `dist`: every line, including the last, distributes the extra space equally between all grapheme clusters.
-- `thaiDist`: every line distributes the extra space between Thai grapheme clusters, then other clusters.
-- `justLow`: as `just`; kashida insertion for Arabic is P2.
+- `l`, `ctr`, `r`: the content without the white space at its end is placed in the available width, also on the last line. Left and right are absolute in right-to-left paragraphs.
+- `just`: every line but the last is widened, including lines that end with a line break. A last line at whose end punctuation hangs is widened too. There is a gap after U+0020 and U+00A0, and before and after East Asian characters (U+3000 is one of them). First each space grows to at most 0.5 em, by need when the extra space is too small; the rest is shared equally by all gaps. After a tab only the text behind the last tab is widened.
+- `dist`: every line, with gaps between all clusters and the same first step. Letters of complex scripts stay together. A last line without a gap is centred.
+- `thaiDist`: the same lines as `just`. A line with letters of complex scripts shares the space equally between letters and spaces; other lines widen spaces only.
+- `justLow`: as `just`, but only spaces are widened, and lines with Thai or Hebrew text stay as they are. Kashida insertion for Arabic (`justLow` and `thaiDist`) is P2; until then spaces are widened.
+- Punctuation that hangs stands wholly behind the end of a justified line. In other lines the text keeps its start.
+
+The rules were measured in PowerPoint 16.0 build 20625 (T12.05.07). `LayoutCompatibility.Typographic` leaves lines before a line break as they are and treats `justLow` like `just`.
 
 #### 6.11.9 Mixed sizes on one line
 
-With `fontAlgn` `auto` or `base`, segments share the roman baseline. With `t`, segment tops (baseline − *A*) align with the tallest segment's top; with `b`, bottoms align; with `ctr`, centres align. When the faces have `BASE` tables, ideographic and hanging baselines are aligned to the roman baseline of the line's dominant face.
+With `fontAlgn` `auto` or `base`, segments share the roman baseline. With `t`, tops align; with `ctr`, middles align; with `b`, the middles of the descents align, not the bottoms. PowerPoint does not use `BASE` tables; `LayoutCompatibility.Typographic` moves the baselines of scripts to the roman baseline with them.
 
 ### 6.12 Text box layout
 
@@ -1096,11 +1116,22 @@ Each constant is measured in S12.25 on team-authored reference decks rendered by
 
 | Constant | Proposed value | Measured by |
 |---|---|---|
-| `LineMetricsSource` | `OS/2` win ascent and descent when both are positive, else `hhea` | Baseline positions of single-line bodies for 20 common fonts |
-| `PercentSpacingPlacement` | Extra or reduced leading above each line, including the first | Bodies at 70 %, 90 %, 100 %, 150 %, 200 % |
-| `ExactSpacingBaseline` | Baseline at box top + *q* − max descent | Bodies with exact spacing 12–72 pt |
-| `SpacePercentBase` | Single line height of the first or last line | Space before and after in percent |
-| `HonorSpaceFirstLastParagraph` | Apply both | First-paragraph space before, last-paragraph space after |
+| `LineMetrics` | `NormalizedFontHeight`: section 6.11.2 (measured) | Line boxes and baselines of 32 fonts |
+| `SingleLineHeight` | 1.2 of the largest font size (measured) | Line boxes of 32 fonts |
+| `BaselineFraction` | 0.75 of the line box (measured) | Percentage and exact line spacing |
+| `LineEndMarkHasMetrics` | true (measured) | Breaks and paragraph marks in other fonts and sizes |
+| `UseBaseTable` | false (measured) | Han text of Yu Gothic, MS Gothic and SimSun beside Latin text |
+| `SpacePercentBase` | Single line height of the first or last line (measured; a rule, not a key of the file) | Space before and after in percent |
+| `HonorSpaceFirstLastParagraph` | true (measured) | First-paragraph space before, last-paragraph space after |
+| `LineBreakBehavior` | `PowerPoint`: section 6.9 (measured) | Text boxes of different widths |
+| `Rules` | `PowerPoint`: tabs, indents, bullets and equal character heights as sections 6.11.5 to 6.11.7 say (measured) | T12.05.04, T12.05.05, T12.12.05 |
+| `JustifyLinesBeforeBreaks` | true (measured) | Justified lines before a break |
+| `JustifyLastLineWithHangingPunctuation` | true (measured) | Justified last lines |
+| `JustifyLowLikeJustify` | false (measured) | `justLow` with ideographs |
+| `JustifySpaceFill` | 0.5 em (measured) | Justified ideographs with spaces |
+| `DistributeComplexScripts` | false (measured) | `dist` with Thai, Arabic and Hebrew |
+| `TateChuYokoDigits` | 2 (measured) | `kumimoji` runs |
+| `TateChuYokoCell` | `TypographicLineHeight` (measured with one font) | `kumimoji` runs |
 | `SuperSubScale` | 2/3 | Superscript and subscript at ±30 % and ±50 % |
 | `SmallCapsScale` | 0.8 | Small caps in fonts without `smcp` |
 | `SyntheticBoldStrength` | 1/24 em | Bold of a family without a bold face |
@@ -1329,7 +1360,7 @@ Operation error codes:
 3. Values of the calibration constants of section 6.21. Proposed defaults: the table. Decides: E12 (S12.25) with PowerPoint reference renders (D-010).
 4. Does PowerPoint apply `liga` and `clig` by default? Proposed default: yes. Decides: E12 with reference renders.
 5. Kerning when no level declares `kern` ([11] register row 1). Proposed default: no kerning. Decides: E11/E12 with reference renders.
-6. Japanese line breaking without `p:kinsoku`: CJ as ID ("normal") or NS ("strict")? Resolved (T12.05.03, 2026-12-21): NS, as PowerPoint 16.0 breaks lines; `LineBreakBehavior.Unicode` keeps ID.
+6. Japanese line breaking without `p:kinsoku`: CJ as ID ("normal") or NS ("strict")? Resolved (T12.05.03, 2026-12-21): NS, as PowerPoint 16.0 breaks lines; `LayoutCompatibility.Typographic` keeps ID.
 7. May callers override `fsType` restrictions? Proposed default: no override API. Decides: owner with counsel (D-011).
 8. Sweep gradients and Porter-Duff composite modes needed by `COLR` v1. Resolved (lead, 2026-11-07): chapter 03 defines `SweepGradientPaint` (FR-DLS-038) and `LayerParams.Composite` with the `COLR` v1 mode mapping (FR-DLS-047, FR-DLS-048); backends without them use raster islands (FR-DLS-079). Backlog: S03.14.
 9. Word lists for SA-script segmentation (FR-LYT-116): ship in `PowerSharp.Text` or in an optional data package. Proposed default: Thai in `PowerSharp.Text`, Lao, Khmer and Myanmar in optional `PowerSharp.Text.Dictionaries`. Decides: owner (new decision for `docs/decisions.md`). Tracked as D-032.

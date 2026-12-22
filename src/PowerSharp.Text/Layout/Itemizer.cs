@@ -56,12 +56,13 @@ internal sealed class Itemizer
     /// <summary>Itemizes a paragraph.</summary>
     /// <param name="paragraph">The paragraph.</param>
     /// <param name="verticalType">The text direction of the body: it decides which characters stand upright.</param>
+    /// <param name="transform">A transform of the text of the runs, or <see langword="null"/>.</param>
     /// <returns>The text, levels and items of the paragraph.</returns>
-    internal ItemizedParagraph Itemize(LayoutParagraph paragraph, LayoutVerticalType verticalType = LayoutVerticalType.Horizontal)
+    internal ItemizedParagraph Itemize(LayoutParagraph paragraph, LayoutVerticalType verticalType = LayoutVerticalType.Horizontal, ITextTransform? transform = null)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
         var reduced = new List<(int Start, int Length)>();
-        InlineSpan[] spans = BuildText(paragraph, reduced, out string text);
+        InlineSpan[] spans = BuildText(paragraph, transform, reduced, out string text);
         var bidi = BidiParagraph.Create(text, paragraph.Style.RightToLeft ? BidiDirection.RightToLeft : BidiDirection.LeftToRight, GetEmbeddings(spans));
         IReadOnlyList<ScriptRun> scripts = ScriptItemizer.Itemize(text);
         var items = new List<LayoutItem>();
@@ -121,7 +122,7 @@ internal sealed class Itemizer
         };
     }
 
-    private InlineSpan[] BuildText(LayoutParagraph paragraph, List<(int Start, int Length)> reduced, out string text)
+    private InlineSpan[] BuildText(LayoutParagraph paragraph, ITextTransform? transform, List<(int Start, int Length)> reduced, out string text)
     {
         var spans = new InlineSpan[paragraph.Inlines.Count];
         var all = new StringBuilder();
@@ -134,6 +135,8 @@ internal sealed class Itemizer
             {
                 case LayoutInline.Text run:
                     string value = run.Value;
+                    TransformedText? transformed = value.Length == 0 ? null : transform?.Transform(value, run.Style.Language);
+                    value = transformed?.Text ?? value;
                     if (run.Style.Caps == LayoutCaps.All)
                     {
                         value = CapsTransform.ToCapitals(value, run.Style.Language, out map);
@@ -143,6 +146,7 @@ internal sealed class Itemizer
                         value = SynthesizeSmallCaps(value, run.Style, start, reduced, out map);
                     }
 
+                    map = transformed is null ? map : TransformedText.Join(transformed.CreateMap(run.Value.Length), map);
                     _ = all.Append(value);
                     break;
                 case LayoutInline.Object:
@@ -301,9 +305,9 @@ internal sealed class Itemizer
             int position = start;
             while (position < end)
             {
-                Traits traits = GetTraits(position, run.Segment.Face);
+                Traits traits = GetTraits(position, run.Segment.Face, span.Inline.Style.Kumimoji);
                 int next = GraphemeEnd(position, end);
-                while (next < end && traits.Kind == LayoutItemKind.Text && GetTraits(next, run.Segment.Face) == traits)
+                while (next < end && traits.Kind == LayoutItemKind.Text && GetTraits(next, run.Segment.Face, span.Inline.Style.Kumimoji) == traits)
                 {
                     next = GraphemeEnd(next, end);
                 }
@@ -345,7 +349,7 @@ internal sealed class Itemizer
             return position + GraphemeEnumerator.NextBoundary(text.AsSpan(position, end - position), 0);
         }
 
-        private Traits GetTraits(int position, FontFace? face)
+        private Traits GetTraits(int position, FontFace? face, bool kumimoji)
         {
             while (_script + 1 < scripts.Count && scripts[_script + 1].Start <= position)
             {
@@ -364,16 +368,21 @@ internal sealed class Itemizer
                 _ => LayoutItemKind.Text,
             };
             bool isReduced = _reduced < reduced.Count && reduced[_reduced].Start <= position;
-            return new Traits(kind, bidi.Levels[position], _script, isReduced, GetOrientation(position, face));
+            return new Traits(kind, bidi.Levels[position], _script, isReduced, GetOrientation(position, face, kumimoji));
         }
 
-        private LayoutItemOrientation GetOrientation(int position, FontFace? face)
+        private LayoutItemOrientation GetOrientation(int position, FontFace? face, bool kumimoji)
         {
             switch (verticalType)
             {
                 case LayoutVerticalType.WordArtVertical or LayoutVerticalType.WordArtVerticalRtl:
                     return LayoutItemOrientation.Upright;
                 case LayoutVerticalType.EastAsianVertical or LayoutVerticalType.MongolianVertical:
+                    if (kumimoji && TateChuYoko.IsDigit(text[position]) && GraphemeEnd(position, text.Length) == position + 1)
+                    {
+                        return LayoutItemOrientation.HorizontalInVertical;
+                    }
+
                     int codePoint = GraphemeEnumerator.Decode(text, position, out int length);
                     bool alternate = VerticalOrientation.UsesVerticalAlternate(codePoint) && HasVerticalGlyph(face, position, length);
                     return VerticalOrientation.IsUpright(codePoint, alternate) ? LayoutItemOrientation.Upright : LayoutItemOrientation.Sideways;

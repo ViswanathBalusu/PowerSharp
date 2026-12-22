@@ -36,6 +36,9 @@ internal enum LayoutItemOrientation
 
     /// <summary>The item is shaped like horizontal text and rotated 90 degrees clockwise in a vertical line.</summary>
     Sideways = 2,
+
+    /// <summary>Digits that stand side by side in the cells of a vertical line (<see cref="TateChuYoko"/>).</summary>
+    HorizontalInVertical = 3,
 }
 
 /// <summary>The characters that replace those of an item because its symbol font was replaced by a Unicode font (FR-LYT-072).</summary>

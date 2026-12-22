@@ -1,0 +1,19 @@
+{
+  "$comment": "Layout constants of PowerPoint (spec 12 section 6.21). Measured with PowerPoint 16.0 build 20625 (Windows, Office Home and Business 2019) on text boxes made for the purpose: line boxes from TextRange.BoundTop and BoundHeight (exact to 0.005 pt), baselines from renders at 4 pixels per point (error 0.125 pt), positions along the line from TextRange.BoundLeft (error 0.02 pt). LineMetricsTests and AlignmentTests hold the measured cases.",
+  "LineMetrics": "NormalizedFontHeight",
+  "SingleLineHeight": 1.2,
+  "BaselineFraction": 0.75,
+  "LineEndMarkHasMetrics": true,
+  "UseBaseTable": false,
+  "HonorSpaceFirstLastParagraph": true,
+  "AnchorJustDist": "Bottom",
+  "LineBreakBehavior": "PowerPoint",
+  "Rules": "PowerPoint",
+  "JustifyLinesBeforeBreaks": true,
+  "JustifyLastLineWithHangingPunctuation": true,
+  "JustifyLowLikeJustify": false,
+  "JustifySpaceFill": 0.5,
+  "DistributeComplexScripts": false,
+  "TateChuYokoDigits": 2,
+  "TateChuYokoCell": "TypographicLineHeight"
+}

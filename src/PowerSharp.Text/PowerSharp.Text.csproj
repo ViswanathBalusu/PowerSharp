@@ -18,6 +18,11 @@
     <EmbeddedResource Include="Fonts\Data\WingdingsToUnicode.json" LogicalName="PowerSharp.Text.Fonts.WingdingsToUnicode.json" />
   </ItemGroup>
 
+  <!-- The layout constants of the PowerPoint profile (T12.05.06, section 6.21), read by LayoutCompatibility. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Layout\Compatibility\PowerPoint.json" LogicalName="PowerSharp.Text.Layout.Compatibility.PowerPoint.json" />
+  </ItemGroup>
+
   <!--
     The word lists of the dictionary-based segmenter for Thai, Lao, Khmer and Myanmar (T12.08.08, FR-LYT-116): compact tries that
     tools/UnicodeGen/DictionaryGen.cs generates from the pinned ICU dictionaries of eng/dictionaries/, read by DictionarySegmenter.

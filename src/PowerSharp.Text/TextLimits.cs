@@ -107,6 +107,9 @@ internal static class TextLimits
     /// <summary>Gets the identifier of <c>Font.MaxDecompressedSize</c>.</summary>
     internal static LimitId FontMaxDecompressedSizeId => s_all[7].Id;
 
+    /// <summary>Gets the identifier of <c>Layout.MaxLinesPerBody</c>.</summary>
+    internal static LimitId LayoutMaxLinesPerBodyId => s_all[11].Id;
+
     /// <summary>Gets every limit of chapter 12 section 8.2 in the order of the table, with its default.</summary>
     internal static IReadOnlyList<TextLimit> All => s_all;
 

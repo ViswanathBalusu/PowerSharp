@@ -1289,18 +1289,11 @@ virtual PowerSharp.Text.Layout.LayoutInline.PrintMembers(System.Text.StringBuild
 ~override PowerSharp.Text.Layout.LayoutSpacing.ToString() -> string
 ~override PowerSharp.Text.Layout.LayoutTabStop.Equals(object obj) -> bool
 ~override PowerSharp.Text.Layout.LayoutTabStop.ToString() -> string
-PowerSharp.Text.Layout.LineBreakBehavior
-PowerSharp.Text.Layout.LineBreakBehavior.PowerPoint = 0 -> PowerSharp.Text.Layout.LineBreakBehavior
-PowerSharp.Text.Layout.LineBreakBehavior.Unicode = 1 -> PowerSharp.Text.Layout.LineBreakBehavior
 PowerSharp.Text.Layout.TextLayoutOptions
 PowerSharp.Text.Layout.TextLayoutOptions.<Clone>$() -> PowerSharp.Text.Layout.TextLayoutOptions!
 PowerSharp.Text.Layout.TextLayoutOptions.DisableLigatures.get -> bool
 PowerSharp.Text.Layout.TextLayoutOptions.DisableLigatures.init -> void
 PowerSharp.Text.Layout.TextLayoutOptions.Equals(PowerSharp.Text.Layout.TextLayoutOptions? other) -> bool
-PowerSharp.Text.Layout.TextLayoutOptions.LineBreakBehavior.get -> PowerSharp.Text.Layout.LineBreakBehavior
-PowerSharp.Text.Layout.TextLayoutOptions.LineBreakBehavior.init -> void
-PowerSharp.Text.Layout.TextLayoutOptions.Rules.get -> PowerSharp.Text.Layout.TextLayoutRules
-PowerSharp.Text.Layout.TextLayoutOptions.Rules.init -> void
 PowerSharp.Text.Layout.TextLayoutOptions.TextLayoutOptions() -> void
 override PowerSharp.Text.Layout.TextLayoutOptions.Equals(object? obj) -> bool
 override PowerSharp.Text.Layout.TextLayoutOptions.GetHashCode() -> int
@@ -1308,6 +1301,176 @@ override PowerSharp.Text.Layout.TextLayoutOptions.ToString() -> string!
 static PowerSharp.Text.Layout.TextLayoutOptions.Default.get -> PowerSharp.Text.Layout.TextLayoutOptions!
 static PowerSharp.Text.Layout.TextLayoutOptions.operator !=(PowerSharp.Text.Layout.TextLayoutOptions? left, PowerSharp.Text.Layout.TextLayoutOptions? right) -> bool
 static PowerSharp.Text.Layout.TextLayoutOptions.operator ==(PowerSharp.Text.Layout.TextLayoutOptions? left, PowerSharp.Text.Layout.TextLayoutOptions? right) -> bool
-PowerSharp.Text.Layout.TextLayoutRules
-PowerSharp.Text.Layout.TextLayoutRules.PowerPoint = 0 -> PowerSharp.Text.Layout.TextLayoutRules
-PowerSharp.Text.Layout.TextLayoutRules.Specification = 1 -> PowerSharp.Text.Layout.TextLayoutRules
+override PowerSharp.Text.Layout.LayoutCompatibility.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutCompatibility.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutCompatibility.ToString() -> string!
+PowerSharp.Text.Layout.LayoutCompatibility
+PowerSharp.Text.Layout.LayoutCompatibility.<Clone>$() -> PowerSharp.Text.Layout.LayoutCompatibility!
+PowerSharp.Text.Layout.LayoutCompatibility.Equals(PowerSharp.Text.Layout.LayoutCompatibility? other) -> bool
+PowerSharp.Text.Layout.LayoutParagraph.HasEndStyle.get -> bool
+PowerSharp.Text.Layout.LayoutParagraph.HasEndStyle.init -> void
+PowerSharp.Text.Layout.TextLayoutOptions.Compatibility.get -> PowerSharp.Text.Layout.LayoutCompatibility!
+PowerSharp.Text.Layout.TextLayoutOptions.Compatibility.init -> void
+static PowerSharp.Text.Layout.LayoutCompatibility.operator !=(PowerSharp.Text.Layout.LayoutCompatibility? left, PowerSharp.Text.Layout.LayoutCompatibility? right) -> bool
+static PowerSharp.Text.Layout.LayoutCompatibility.operator ==(PowerSharp.Text.Layout.LayoutCompatibility? left, PowerSharp.Text.Layout.LayoutCompatibility? right) -> bool
+static PowerSharp.Text.Layout.LayoutCompatibility.PowerPoint.get -> PowerSharp.Text.Layout.LayoutCompatibility!
+static PowerSharp.Text.Layout.LayoutCompatibility.Typographic.get -> PowerSharp.Text.Layout.LayoutCompatibility!
+~override PowerSharp.Text.Layout.GlyphHeightTransform.Equals(object obj) -> bool
+~override PowerSharp.Text.Layout.GlyphHeightTransform.ToString() -> string
+~override PowerSharp.Text.Layout.TextHitTestResult.Equals(object obj) -> bool
+~override PowerSharp.Text.Layout.TextHitTestResult.ToString() -> string
+override PowerSharp.Text.Layout.GlyphHeightTransform.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutLine.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.LayoutLine.GetHashCode() -> int
+override PowerSharp.Text.Layout.LayoutLine.ToString() -> string!
+override PowerSharp.Text.Layout.PositionedBullet.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.PositionedBullet.GetHashCode() -> int
+override PowerSharp.Text.Layout.PositionedBullet.ToString() -> string!
+override PowerSharp.Text.Layout.PositionedGlyphRun.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.PositionedGlyphRun.GetHashCode() -> int
+override PowerSharp.Text.Layout.PositionedGlyphRun.ToString() -> string!
+override PowerSharp.Text.Layout.PositionedInlineObject.Equals(object? obj) -> bool
+override PowerSharp.Text.Layout.PositionedInlineObject.GetHashCode() -> int
+override PowerSharp.Text.Layout.PositionedInlineObject.ToString() -> string!
+override PowerSharp.Text.Layout.TextHitTestResult.GetHashCode() -> int
+PowerSharp.Text.Layout.GlyphHeightTransform
+PowerSharp.Text.Layout.GlyphHeightTransform.Deconstruct(out float ScaleY, out float RisePt) -> void
+PowerSharp.Text.Layout.GlyphHeightTransform.Equals(PowerSharp.Text.Layout.GlyphHeightTransform other) -> bool
+PowerSharp.Text.Layout.GlyphHeightTransform.GlyphHeightTransform() -> void
+PowerSharp.Text.Layout.GlyphHeightTransform.GlyphHeightTransform(float ScaleY, float RisePt) -> void
+PowerSharp.Text.Layout.GlyphHeightTransform.RisePt.get -> float
+PowerSharp.Text.Layout.GlyphHeightTransform.RisePt.init -> void
+PowerSharp.Text.Layout.GlyphHeightTransform.ScaleY.get -> float
+PowerSharp.Text.Layout.GlyphHeightTransform.ScaleY.init -> void
+PowerSharp.Text.Layout.ITextTransform
+PowerSharp.Text.Layout.ITextTransform.Transform(string! text, string! language) -> PowerSharp.Text.Layout.TransformedText!
+PowerSharp.Text.Layout.LayoutLine
+PowerSharp.Text.Layout.LayoutLine.<Clone>$() -> PowerSharp.Text.Layout.LayoutLine!
+PowerSharp.Text.Layout.LayoutLine.AscentPt.get -> float
+PowerSharp.Text.Layout.LayoutLine.AscentPt.init -> void
+PowerSharp.Text.Layout.LayoutLine.BaselinePt.get -> float
+PowerSharp.Text.Layout.LayoutLine.BaselinePt.init -> void
+PowerSharp.Text.Layout.LayoutLine.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Text.Layout.LayoutLine.Bounds.init -> void
+PowerSharp.Text.Layout.LayoutLine.Deconstruct(out int ParagraphIndex, out int Start, out int Length, out PowerSharp.Primitives.Geometry.RectangleF Bounds, out float BaselinePt, out float AscentPt, out float DescentPt, out PowerSharp.Text.Layout.LineEndReason EndReason) -> void
+PowerSharp.Text.Layout.LayoutLine.DescentPt.get -> float
+PowerSharp.Text.Layout.LayoutLine.DescentPt.init -> void
+PowerSharp.Text.Layout.LayoutLine.EndReason.get -> PowerSharp.Text.Layout.LineEndReason
+PowerSharp.Text.Layout.LayoutLine.EndReason.init -> void
+PowerSharp.Text.Layout.LayoutLine.Equals(PowerSharp.Text.Layout.LayoutLine? other) -> bool
+PowerSharp.Text.Layout.LayoutLine.LayoutLine(int ParagraphIndex, int Start, int Length, PowerSharp.Primitives.Geometry.RectangleF Bounds, float BaselinePt, float AscentPt, float DescentPt, PowerSharp.Text.Layout.LineEndReason EndReason) -> void
+PowerSharp.Text.Layout.LayoutLine.Length.get -> int
+PowerSharp.Text.Layout.LayoutLine.Length.init -> void
+PowerSharp.Text.Layout.LayoutLine.ParagraphIndex.get -> int
+PowerSharp.Text.Layout.LayoutLine.ParagraphIndex.init -> void
+PowerSharp.Text.Layout.LayoutLine.Start.get -> int
+PowerSharp.Text.Layout.LayoutLine.Start.init -> void
+PowerSharp.Text.Layout.LineEndReason
+PowerSharp.Text.Layout.LineEndReason.Emergency = 3 -> PowerSharp.Text.Layout.LineEndReason
+PowerSharp.Text.Layout.LineEndReason.LineBreak = 2 -> PowerSharp.Text.Layout.LineEndReason
+PowerSharp.Text.Layout.LineEndReason.Opportunity = 1 -> PowerSharp.Text.Layout.LineEndReason
+PowerSharp.Text.Layout.LineEndReason.ParagraphEnd = 0 -> PowerSharp.Text.Layout.LineEndReason
+PowerSharp.Text.Layout.PositionedBullet
+PowerSharp.Text.Layout.PositionedBullet.<Clone>$() -> PowerSharp.Text.Layout.PositionedBullet!
+PowerSharp.Text.Layout.PositionedBullet.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Text.Layout.PositionedBullet.Bounds.init -> void
+PowerSharp.Text.Layout.PositionedBullet.Deconstruct(out int ParagraphIndex, out int LineIndex, out PowerSharp.Primitives.Geometry.RectangleF Bounds, out int StyleKey, out int PictureId, out System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.PositionedGlyphRun!>! GlyphRuns) -> void
+PowerSharp.Text.Layout.PositionedBullet.Equals(PowerSharp.Text.Layout.PositionedBullet? other) -> bool
+PowerSharp.Text.Layout.PositionedBullet.GlyphRuns.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.PositionedGlyphRun!>!
+PowerSharp.Text.Layout.PositionedBullet.GlyphRuns.init -> void
+PowerSharp.Text.Layout.PositionedBullet.LineIndex.get -> int
+PowerSharp.Text.Layout.PositionedBullet.LineIndex.init -> void
+PowerSharp.Text.Layout.PositionedBullet.ParagraphIndex.get -> int
+PowerSharp.Text.Layout.PositionedBullet.ParagraphIndex.init -> void
+PowerSharp.Text.Layout.PositionedBullet.PictureId.get -> int
+PowerSharp.Text.Layout.PositionedBullet.PictureId.init -> void
+PowerSharp.Text.Layout.PositionedBullet.PositionedBullet(int ParagraphIndex, int LineIndex, PowerSharp.Primitives.Geometry.RectangleF Bounds, int StyleKey, int PictureId, System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.PositionedGlyphRun!>! GlyphRuns) -> void
+PowerSharp.Text.Layout.PositionedBullet.StyleKey.get -> int
+PowerSharp.Text.Layout.PositionedBullet.StyleKey.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun
+PowerSharp.Text.Layout.PositionedGlyphRun.<Clone>$() -> PowerSharp.Text.Layout.PositionedGlyphRun!
+PowerSharp.Text.Layout.PositionedGlyphRun.Coordinates.get -> PowerSharp.Text.Fonts.VariationCoordinates
+PowerSharp.Text.Layout.PositionedGlyphRun.Coordinates.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.Deconstruct(out PowerSharp.Graphics.Text.GlyphRun! Run, out int ParagraphIndex, out int LineIndex, out int Start, out int Length, out PowerSharp.Text.Layout.LayoutRunStyle! Style) -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.Equals(PowerSharp.Text.Layout.PositionedGlyphRun? other) -> bool
+PowerSharp.Text.Layout.PositionedGlyphRun.HeightTransforms.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.GlyphHeightTransform>?
+PowerSharp.Text.Layout.PositionedGlyphRun.HeightTransforms.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.IsUpright.get -> bool
+PowerSharp.Text.Layout.PositionedGlyphRun.IsUpright.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.Length.get -> int
+PowerSharp.Text.Layout.PositionedGlyphRun.Length.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.LineIndex.get -> int
+PowerSharp.Text.Layout.PositionedGlyphRun.LineIndex.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.ParagraphIndex.get -> int
+PowerSharp.Text.Layout.PositionedGlyphRun.ParagraphIndex.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.PositionedGlyphRun(PowerSharp.Graphics.Text.GlyphRun! Run, int ParagraphIndex, int LineIndex, int Start, int Length, PowerSharp.Text.Layout.LayoutRunStyle! Style) -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.Run.get -> PowerSharp.Graphics.Text.GlyphRun!
+PowerSharp.Text.Layout.PositionedGlyphRun.Run.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.Start.get -> int
+PowerSharp.Text.Layout.PositionedGlyphRun.Start.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.Style.get -> PowerSharp.Text.Layout.LayoutRunStyle!
+PowerSharp.Text.Layout.PositionedGlyphRun.Style.init -> void
+PowerSharp.Text.Layout.PositionedInlineObject
+PowerSharp.Text.Layout.PositionedInlineObject.<Clone>$() -> PowerSharp.Text.Layout.PositionedInlineObject!
+PowerSharp.Text.Layout.PositionedInlineObject.BaselinePt.get -> float
+PowerSharp.Text.Layout.PositionedInlineObject.BaselinePt.init -> void
+PowerSharp.Text.Layout.PositionedInlineObject.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Text.Layout.PositionedInlineObject.Bounds.init -> void
+PowerSharp.Text.Layout.PositionedInlineObject.Deconstruct(out int ObjectId, out int ParagraphIndex, out int LineIndex, out PowerSharp.Primitives.Geometry.RectangleF Bounds, out float BaselinePt, out float Scale) -> void
+PowerSharp.Text.Layout.PositionedInlineObject.Equals(PowerSharp.Text.Layout.PositionedInlineObject? other) -> bool
+PowerSharp.Text.Layout.PositionedInlineObject.LineIndex.get -> int
+PowerSharp.Text.Layout.PositionedInlineObject.LineIndex.init -> void
+PowerSharp.Text.Layout.PositionedInlineObject.ObjectId.get -> int
+PowerSharp.Text.Layout.PositionedInlineObject.ObjectId.init -> void
+PowerSharp.Text.Layout.PositionedInlineObject.ParagraphIndex.get -> int
+PowerSharp.Text.Layout.PositionedInlineObject.ParagraphIndex.init -> void
+PowerSharp.Text.Layout.PositionedInlineObject.PositionedInlineObject(int ObjectId, int ParagraphIndex, int LineIndex, PowerSharp.Primitives.Geometry.RectangleF Bounds, float BaselinePt, float Scale) -> void
+PowerSharp.Text.Layout.PositionedInlineObject.Scale.get -> float
+PowerSharp.Text.Layout.PositionedInlineObject.Scale.init -> void
+PowerSharp.Text.Layout.TextHitTestResult
+PowerSharp.Text.Layout.TextHitTestResult.CaretOffset.get -> int
+PowerSharp.Text.Layout.TextHitTestResult.Deconstruct(out int ParagraphIndex, out int LineIndex, out int Start, out int Length, out bool IsTrailing, out bool IsInside) -> void
+PowerSharp.Text.Layout.TextHitTestResult.Equals(PowerSharp.Text.Layout.TextHitTestResult other) -> bool
+PowerSharp.Text.Layout.TextHitTestResult.IsInside.get -> bool
+PowerSharp.Text.Layout.TextHitTestResult.IsInside.init -> void
+PowerSharp.Text.Layout.TextHitTestResult.IsTrailing.get -> bool
+PowerSharp.Text.Layout.TextHitTestResult.IsTrailing.init -> void
+PowerSharp.Text.Layout.TextHitTestResult.Length.get -> int
+PowerSharp.Text.Layout.TextHitTestResult.Length.init -> void
+PowerSharp.Text.Layout.TextHitTestResult.LineIndex.get -> int
+PowerSharp.Text.Layout.TextHitTestResult.LineIndex.init -> void
+PowerSharp.Text.Layout.TextHitTestResult.ParagraphIndex.get -> int
+PowerSharp.Text.Layout.TextHitTestResult.ParagraphIndex.init -> void
+PowerSharp.Text.Layout.TextHitTestResult.Start.get -> int
+PowerSharp.Text.Layout.TextHitTestResult.Start.init -> void
+PowerSharp.Text.Layout.TextHitTestResult.TextHitTestResult() -> void
+PowerSharp.Text.Layout.TextHitTestResult.TextHitTestResult(int ParagraphIndex, int LineIndex, int Start, int Length, bool IsTrailing, bool IsInside) -> void
+PowerSharp.Text.Layout.TextLayout
+PowerSharp.Text.Layout.TextLayout.Bullets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.PositionedBullet!>!
+PowerSharp.Text.Layout.TextLayout.ContentBounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Text.Layout.TextLayout.GetRangeRectangles(int paragraph, int start, int length) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Geometry.RectangleF>!
+PowerSharp.Text.Layout.TextLayout.GlyphRuns.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.PositionedGlyphRun!>!
+PowerSharp.Text.Layout.TextLayout.HitTest(PowerSharp.Primitives.Geometry.PointF point) -> PowerSharp.Text.Layout.TextHitTestResult
+PowerSharp.Text.Layout.TextLayout.InlineObjects.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.PositionedInlineObject!>!
+PowerSharp.Text.Layout.TextLayout.Lines.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.LayoutLine!>!
+PowerSharp.Text.Layout.TextLayoutEngine
+PowerSharp.Text.Layout.TextLayoutInput.Transform.get -> PowerSharp.Text.Layout.ITextTransform?
+PowerSharp.Text.Layout.TextLayoutInput.Transform.init -> void
+PowerSharp.Text.Layout.TransformedText
+PowerSharp.Text.Layout.TransformedText.SourceOffsets.get -> System.Collections.Generic.IReadOnlyList<int>!
+PowerSharp.Text.Layout.TransformedText.Text.get -> string!
+PowerSharp.Text.Layout.TransformedText.TransformedText(string! text, System.Collections.Generic.IReadOnlyList<int>! sourceOffsets) -> void
+static PowerSharp.Text.Layout.GlyphHeightTransform.operator !=(PowerSharp.Text.Layout.GlyphHeightTransform left, PowerSharp.Text.Layout.GlyphHeightTransform right) -> bool
+static PowerSharp.Text.Layout.GlyphHeightTransform.operator ==(PowerSharp.Text.Layout.GlyphHeightTransform left, PowerSharp.Text.Layout.GlyphHeightTransform right) -> bool
+static PowerSharp.Text.Layout.LayoutLine.operator !=(PowerSharp.Text.Layout.LayoutLine? left, PowerSharp.Text.Layout.LayoutLine? right) -> bool
+static PowerSharp.Text.Layout.LayoutLine.operator ==(PowerSharp.Text.Layout.LayoutLine? left, PowerSharp.Text.Layout.LayoutLine? right) -> bool
+static PowerSharp.Text.Layout.PositionedBullet.operator !=(PowerSharp.Text.Layout.PositionedBullet? left, PowerSharp.Text.Layout.PositionedBullet? right) -> bool
+static PowerSharp.Text.Layout.PositionedBullet.operator ==(PowerSharp.Text.Layout.PositionedBullet? left, PowerSharp.Text.Layout.PositionedBullet? right) -> bool
+static PowerSharp.Text.Layout.PositionedGlyphRun.operator !=(PowerSharp.Text.Layout.PositionedGlyphRun? left, PowerSharp.Text.Layout.PositionedGlyphRun? right) -> bool
+static PowerSharp.Text.Layout.PositionedGlyphRun.operator ==(PowerSharp.Text.Layout.PositionedGlyphRun? left, PowerSharp.Text.Layout.PositionedGlyphRun? right) -> bool
+static PowerSharp.Text.Layout.PositionedInlineObject.operator !=(PowerSharp.Text.Layout.PositionedInlineObject? left, PowerSharp.Text.Layout.PositionedInlineObject? right) -> bool
+static PowerSharp.Text.Layout.PositionedInlineObject.operator ==(PowerSharp.Text.Layout.PositionedInlineObject? left, PowerSharp.Text.Layout.PositionedInlineObject? right) -> bool
+static PowerSharp.Text.Layout.TextHitTestResult.operator !=(PowerSharp.Text.Layout.TextHitTestResult left, PowerSharp.Text.Layout.TextHitTestResult right) -> bool
+static PowerSharp.Text.Layout.TextHitTestResult.operator ==(PowerSharp.Text.Layout.TextHitTestResult left, PowerSharp.Text.Layout.TextHitTestResult right) -> bool
+static PowerSharp.Text.Layout.TextLayoutEngine.Layout(PowerSharp.Text.Layout.TextLayoutInput! input, PowerSharp.Text.Fonts.IFontProvider! fonts, PowerSharp.Text.Layout.TextLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Text.Layout.TextLayout!
+PowerSharp.Text.Layout.TextLayout.FrameTransform.get -> System.Numerics.Matrix3x2

@@ -307,6 +307,9 @@ public sealed class FontProvider : IFontProvider, IDisposable
     /// <summary>Gets the shaping cache that layout shapes through (FR-LYT-412).</summary>
     internal ShapingCache Shaping => _core.Shaping;
 
+    /// <summary>Gets the reporter of the diagnostics of the provider; text layout reports there too.</summary>
+    internal DiagnosticsReporter Reporter => _core.Reporter;
+
     private static int Difference(FontIndexEntry entry, bool bold, bool italic)
     {
         return (entry.IsBold == bold ? 0 : 1) + (entry.IsItalic == italic ? 0 : 1);

@@ -593,7 +593,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.06 — Line metrics and paragraph spacing
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.03
 - Spec: FR-LYT-200, FR-LYT-201, FR-LYT-205, FR-LYT-208, FR-LYT-209
@@ -603,7 +603,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.07 — Alignment, justification and bidi per line
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.06, T12.03.03
 - Spec: FR-LYT-202, FR-LYT-203, FR-LYT-206, FR-LYT-212
@@ -613,7 +613,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.08 — Inline objects, transform hook and determinism
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.07
 - Spec: FR-LYT-207, FR-LYT-210, FR-LYT-211, FR-LYT-214

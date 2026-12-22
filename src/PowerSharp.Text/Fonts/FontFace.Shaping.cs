@@ -16,6 +16,7 @@ public sealed partial class FontFace
     private readonly Lock _layoutLock = new();
     private LayoutTables? _layoutTables;
     private KernTableHolder? _kernTable;
+    private BaseTableHolder? _baseTable;
 
     /// <summary>Gets the <c>GDEF</c> table, read on first use; <see langword="null"/> when the face has none or it is unusable (PS1202).</summary>
     internal GdefTable? Gdef => GetLayoutTables().Gdef;
@@ -31,6 +32,9 @@ public sealed partial class FontFace
     /// the face has none or it is unusable (PS1202).
     /// </summary>
     internal KernTable? Kern => GetKernTable();
+
+    /// <summary>Gets the <c>BASE</c> table, read on first use (chapter 12 section 6.11.9); <see langword="null"/> when the face has none or it is unusable (PS1202).</summary>
+    internal BaseTable? Base => GetBaseTable();
 
     /// <summary>
     /// Gets the advance of a glyph in font units, the value <see cref="GetGlyphMetrics"/> gives, without computing the glyph bounds when
@@ -116,8 +120,33 @@ public sealed partial class FontFace
         }
     }
 
+    private BaseTable? GetBaseTable()
+    {
+        BaseTableHolder? holder = Volatile.Read(ref _baseTable);
+        if (holder is not null)
+        {
+            return holder.Table;
+        }
+
+        lock (_layoutLock)
+        {
+            // Read under the lock, so that the faults of a damaged table are reported once.
+            holder = _baseTable;
+            if (holder is null)
+            {
+                holder = new BaseTableHolder(_directory.Contains(BaseTag.Table) ? BaseTable.Load(Checked(BaseTag.Table), _reporter) : null);
+                Volatile.Write(ref _baseTable, holder);
+            }
+
+            return holder.Table;
+        }
+    }
+
     /// <summary>The OpenType layout tables of the face that shaping has read so far.</summary>
     private sealed record LayoutTables(GdefTable? Gdef, GsubTable? Gsub, GposTable? Gpos);
+
+    /// <summary>The <c>BASE</c> table once read, <see langword="null"/> inside when the face has none.</summary>
+    private sealed record BaseTableHolder(BaseTable? Table);
 
     /// <summary>The legacy <c>kern</c> table once read, <see langword="null"/> inside when the face has none.</summary>
     private sealed record KernTableHolder(KernTable? Table);

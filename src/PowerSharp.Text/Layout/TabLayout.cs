@@ -109,9 +109,11 @@ internal sealed class TabLayout : ILineTabs
             }
         }
 
+        // PowerPoint: text that would pass the end of the line moves back and ends there.
+        float limit = _wrap && _rules == TextLayoutRules.PowerPoint ? _endPt : float.PositiveInfinity;
         return alignment == LayoutTabAlignment.Decimal
-            ? new LineTabStop(stop.PositionPt, alignment, DecimalSeparatorOf(LanguageAfter(textIndex)))
-            : new LineTabStop(stop.PositionPt, alignment);
+            ? new LineTabStop(stop.PositionPt, alignment, DecimalSeparatorOf(LanguageAfter(textIndex))) { LimitPt = limit }
+            : new LineTabStop(stop.PositionPt, alignment) { LimitPt = limit };
     }
 
     // The language of the text that the tab moves, which starts behind the tab.
