@@ -31,20 +31,6 @@ public sealed class NiceNumbersTests
     }
 
     [TestMethod]
-    public void The_next_step_follows_the_mantissas()
-    {
-        double step = 0.1;
-        double[] steps = new double[6];
-        for (int i = 0; i < steps.Length; i++)
-        {
-            step = NiceNumbers.NextStep(step, s_mantissas);
-            steps[i] = step;
-        }
-
-        CollectionAssert.AreEqual(new[] { 0.2, 0.5, 1, 2, 5, 10 }, steps);
-    }
-
-    [TestMethod]
     [DataRow(-0.07, 0.02, -0.08, -0.06)]
     [DataRow(0.3, 0.1, 0.3, 0.3)]
     [DataRow(-0.3, 0.1, -0.3, -0.3)]

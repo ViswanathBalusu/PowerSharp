@@ -9,6 +9,8 @@ namespace PowerSharp.Rendering.Charts.Axes;
 /// <summary>The scale of a date axis (spec 17 section 6.3.6). Dates are serial numbers of the date system of the chart.</summary>
 internal static class DateAxisScaler
 {
+    private const double DaysPerYear = 365.25;
+
     /// <summary>Gets a value indicating whether a category axis is laid out as a date axis (FR-CHR-043).</summary>
     /// <param name="auto">Whether the axis takes its kind from its categories (<c>c:auto</c>).</param>
     /// <param name="categoryCount">The number of categories.</param>
@@ -29,7 +31,7 @@ internal static class DateAxisScaler
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(parameters);
         int[] days = DistinctDays(dates, calendar);
-        TimeUnit baseUnit = options.BaseTimeUnit ?? BaseUnitOf(days, calendar);
+        TimeUnit baseUnit = options.BaseTimeUnit ?? BaseUnitOf(days, options, parameters);
         double? fixedMinimum = options.HasInconsistentBounds ? null : options.Minimum;
         double? fixedMaximum = options.HasInconsistentBounds ? null : options.Maximum;
         int first = calendar.Truncate(fixedMinimum ?? (days.Length > 0 ? days[0] : 1), baseUnit);
@@ -42,14 +44,14 @@ internal static class DateAxisScaler
 
         (int major, TimeUnit majorUnit) = options.MajorUnit is >= 1 and <= int.MaxValue
             ? ((int)options.MajorUnit.Value, Coarser(options.MajorTimeUnit ?? baseUnit, baseUnit))
-            : AutomaticMajor(first, last, baseUnit, LinearAxisScaler.IntervalBudget(extent, parameters), calendar, parameters);
+            : AutomaticMajor(first, last, baseUnit, extent, calendar, parameters);
         bool hasMinor = options.MinorUnit is >= 1 and <= int.MaxValue;
         return new AxisScale(first, last, major, hasMinor ? Math.Floor(options.MinorUnit!.Value) : 1)
         {
             IsReversed = options.IsReversed,
             BaseTimeUnit = baseUnit,
             MajorTimeUnit = majorUnit,
-            MinorTimeUnit = hasMinor ? Coarser(options.MinorTimeUnit ?? baseUnit, baseUnit) : baseUnit,
+            MinorTimeUnit = hasMinor ? Coarser(options.MinorTimeUnit ?? baseUnit, baseUnit) : majorUnit,
             DisplayUnitDivisor = options.DisplayUnitDivisor,
             MinimumIsAuto = fixedMinimum is null,
             MaximumIsAuto = fixedMaximum is null,
@@ -117,44 +119,58 @@ internal static class DateAxisScaler
         return [.. days];
     }
 
-    private static TimeUnit BaseUnitOf(int[] days, DateSerialCalendar calendar)
+    // The smallest distance of two dates decides; a finer fixed major unit goes before it.
+    private static TimeUnit BaseUnitOf(int[] days, AxisScaleOptions options, AxisScalingParameters parameters)
     {
         if (days.Length < 2)
         {
             return TimeUnit.Days;
         }
 
-        bool years = true;
-        foreach (int day in days)
+        int gap = int.MaxValue;
+        for (int i = 1; i < days.Length; i++)
         {
-            if (calendar.Truncate(day, TimeUnit.Months) != day)
-            {
-                return TimeUnit.Days;
-            }
-
-            years &= calendar.Truncate(day, TimeUnit.Years) == day;
+            gap = Math.Min(gap, days[i] - days[i - 1]);
         }
 
-        return years ? TimeUnit.Years : TimeUnit.Months;
+        TimeUnit unit = gap >= parameters.MinDaysOfYearBase ? TimeUnit.Years : gap >= parameters.MinDaysOfMonthBase ? TimeUnit.Months : TimeUnit.Days;
+        return options.MajorUnit is >= 1 and <= int.MaxValue && options.MajorTimeUnit is { } major && major < unit ? major : unit;
     }
 
-    private static (int Major, TimeUnit Unit) AutomaticMajor(int first, int last, TimeUnit baseUnit, int budget, DateSerialCalendar calendar, AxisScalingParameters parameters)
+    // The number of labels that fit side by side decides the unit, the number that fit when they are rotated decides how many units a label is from the next.
+    private static (int Major, TimeUnit Unit) AutomaticMajor(int first, int last, TimeUnit baseUnit, AxisExtent extent, DateSerialCalendar calendar, AxisScalingParameters parameters)
     {
-        (int Major, TimeUnit Unit) widest = (1, baseUnit);
-        for (TimeUnit unit = baseUnit; unit <= TimeUnit.Years; unit++)
+        int slots = calendar.UnitIndex(last, baseUnit) - calendar.UnitIndex(first, baseUnit) + 1;
+        double sideBySide = Math.Floor((extent.Length / Math.Max(extent.LabelExtent, parameters.MinDateLabelEm * extent.FontSize)) + 1e-9);
+        double labels = Math.Max(1, Math.Floor((extent.Length / (parameters.MinDateSpacingEm * extent.FontSize)) + 1e-9));
+        bool hasRoom = sideBySide >= 1;
+        if (baseUnit == TimeUnit.Years)
         {
-            int span = calendar.UnitIndex(last, unit) - calendar.UnitIndex(first, unit);
-            foreach (int candidate in unit switch { TimeUnit.Days => parameters.DayUnits, TimeUnit.Months => parameters.MonthUnits, _ => parameters.YearUnits })
-            {
-                widest = (candidate, unit);
-                if ((span / candidate) + 1 <= budget)
-                {
-                    return widest;
-                }
-            }
+            return (Units(slots, labels), TimeUnit.Years);
         }
 
-        return widest;
+        if (hasRoom && slots >= parameters.SlotsPerLabelForYears * sideBySide)
+        {
+            return (Units(baseUnit == TimeUnit.Days ? (last - first) / DaysPerYear : slots / 12.0, labels), TimeUnit.Years);
+        }
+
+        if (baseUnit == TimeUnit.Months)
+        {
+            return (Units(slots, labels), TimeUnit.Months);
+        }
+
+        if (hasRoom && slots >= parameters.DaysPerLabelForMonths * sideBySide)
+        {
+            return (Units((last - first) * 12 / DaysPerYear, labels), TimeUnit.Months);
+        }
+
+        int days = slots <= labels ? 1 : slots <= 2 * labels ? 2 : Units((double)slots / parameters.DaysPerWeek, labels) * parameters.DaysPerWeek;
+        return (days, TimeUnit.Days);
+    }
+
+    private static int Units(double span, double labels)
+    {
+        return (int)Math.Max(1, Math.Ceiling((span / labels) - 1e-9));
     }
 
     // A tick cannot be finer than a slot.

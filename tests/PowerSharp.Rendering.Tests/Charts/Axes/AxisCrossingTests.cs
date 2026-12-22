@@ -27,9 +27,10 @@ public sealed class AxisCrossingTests
     }
 
     [TestMethod]
-    public void A_logarithmic_and_a_date_axis_have_no_zero()
+    public void A_logarithmic_axis_is_crossed_at_1_and_a_date_axis_at_its_start()
     {
-        Assert.AreEqual(0.1, AxisCrossing.OnValues(AxisCrosses.AutoZero, null, new AxisScale(0.1, 100, 10, 10, 10)));
+        Assert.AreEqual(1, AxisCrossing.OnValues(AxisCrosses.AutoZero, null, new AxisScale(0.1, 100, 10, 10, 10)));
+        Assert.AreEqual(5, AxisCrossing.OnValues(AxisCrosses.AutoZero, null, new AxisScale(5, 500, 10, 10, 10)));
         Assert.AreEqual(45_000, AxisCrossing.OnValues(AxisCrosses.AutoZero, null, new AxisScale(45_000, 45_030, 7, 1, BaseTimeUnit: TimeUnit.Days)));
     }
 

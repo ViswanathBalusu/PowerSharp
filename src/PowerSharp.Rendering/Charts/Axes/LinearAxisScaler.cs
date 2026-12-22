@@ -4,7 +4,7 @@ using System;
 
 namespace PowerSharp.Rendering.Charts.Axes;
 
-/// <summary>The scale of a linear value axis (spec 17 sections 6.3.2 to 6.3.4).</summary>
+/// <summary>The scale of a linear value axis (spec 17 sections 6.3.2 to 6.3.4). The rules are measured with PowerPoint.</summary>
 internal static class LinearAxisScaler
 {
     // A range below this share of its values has no 15-digit tick values of its own, so the data counts as constant.
@@ -15,118 +15,147 @@ internal static class LinearAxisScaler
     /// <param name="options">What the chart fixes. Bounds that do not enclose a range count as automatic (FR-CHR-037); the caller reports them.</param>
     /// <param name="extent">The room of the axis.</param>
     /// <param name="parameters">The constants.</param>
-    internal static AxisScale Scale(DataRange? data, AxisScaleOptions options, AxisExtent extent, AxisScalingParameters parameters)
+    /// <param name="kind">What the values are.</param>
+    internal static AxisScale Scale(DataRange? data, AxisScaleOptions options, AxisExtent extent, AxisScalingParameters parameters, AxisRangeKind kind = AxisRangeKind.Values)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(parameters);
         double? fixedMinimum = options.HasInconsistentBounds ? null : Bound(options.Minimum);
         double? fixedMaximum = options.HasInconsistentBounds ? null : Bound(options.Maximum);
         double? fixedMajor = Unit(options.MajorUnit);
-        int budget = IntervalBudget(extent, parameters);
-        DataRange target = Target(data, fixedMinimum, fixedMaximum, parameters);
-        double[] mantissas = [.. parameters.NiceMantissas];
+        double? fixedMinor = Unit(options.MinorUnit);
+        DataRange target = Target(data, fixedMinimum, fixedMaximum, kind, parameters);
 
-        double major = fixedMajor ?? NiceNumbers.StepAtLeast(RawStep(target, budget), mantissas);
+        double major = fixedMajor ?? AutomaticMajor(target, fixedMinor, IntervalBudget(extent, parameters), parameters);
         DataRange bounds = RoundBounds(target, major, fixedMinimum, fixedMaximum);
-        for (int i = 0; fixedMajor is null && i < parameters.MaxRoundingIterations && Intervals(bounds, major) > budget; i++)
+        double minor = fixedMinor ?? NiceNumbers.Round15(major / parameters.MinorDivisions);
+        if (extent.IsHorizontal && fixedMajor is null)
         {
-            major = NiceNumbers.NextStep(major, mantissas);
+            // Long numbers need more room.
+            int budget = IntervalBudget(extent, parameters, IntegerDigits(target));
+            major = AutomaticMajor(target, fixedMinor, budget, parameters);
             bounds = RoundBounds(target, major, fixedMinimum, fixedMaximum);
+            minor = fixedMinor ?? NiceNumbers.Round15(major / parameters.MinorDivisions);
+            major = WithoutCollisions(bounds, major, extent, parameters);
         }
 
-        return new AxisScale(bounds.Minimum, bounds.Maximum, major, Unit(options.MinorUnit) ?? NiceNumbers.Round15(major / parameters.MinorDivisions))
+        return new AxisScale(bounds.Minimum, bounds.Maximum, major, minor)
         {
             IsReversed = options.IsReversed,
             DisplayUnitDivisor = options.DisplayUnitDivisor,
             MinimumIsAuto = fixedMinimum is null,
             MaximumIsAuto = fixedMaximum is null,
             MajorUnitIsAuto = fixedMajor is null,
-            MinorUnitIsAuto = Unit(options.MinorUnit) is null,
+            MinorUnitIsAuto = fixedMinor is null,
         };
     }
 
-    /// <summary>Scales the axis of a group that is stacked to 100 percent: 0 to 1, or from −1 when a value is negative (FR-CHR-039).</summary>
-    /// <param name="data">The range of the shares, or <see langword="null"/> when there are none.</param>
-    /// <param name="options">What the chart fixes.</param>
+    /// <summary>Gets the most major intervals that an axis has room for, at least 1 (section 6.3.3 step 1).</summary>
     /// <param name="extent">The room of the axis.</param>
     /// <param name="parameters">The constants.</param>
-    internal static AxisScale ScalePercent(DataRange? data, AxisScaleOptions options, AxisExtent extent, AxisScalingParameters parameters)
+    /// <param name="integerDigits">The number of digits before the decimal separator of the largest value of a horizontal axis.</param>
+    internal static int IntervalBudget(AxisExtent extent, AxisScalingParameters parameters, int integerDigits = 1)
     {
-        ArgumentNullException.ThrowIfNull(options);
-        AxisScaleOptions usable = options.HasInconsistentBounds ? options with { Minimum = null, Maximum = null } : options;
-        double minimum = usable.Minimum ?? (data is { Minimum: < 0 } ? -1 : 0);
-        double maximum = usable.Maximum ?? 1;
-        AxisScale scale = minimum < maximum
-            ? Scale(data, usable with { Minimum = minimum, Maximum = maximum }, extent, parameters)
-            : Scale(data, usable, extent, parameters);
-        return scale with { MinimumIsAuto = usable.Minimum is null, MaximumIsAuto = usable.Maximum is null };
-    }
-
-    /// <summary>Gets the most major intervals that an axis has room for, at least 1 (section 6.3.3 step 1).</summary>
-    internal static int IntervalBudget(AxisExtent extent, AxisScalingParameters parameters)
-    {
-        double spacing = extent.IsHorizontal
-            ? extent.LabelExtent + (parameters.MinMajorSpacingExtraEm * extent.FontSize)
-            : extent.LabelExtent * parameters.MinMajorSpacingLineHeights;
-        double intervals = Math.Floor(extent.Length / spacing);
+        double intervals = extent.IsHorizontal
+            ? extent.Length / (extent.FontSize * Math.Max(parameters.MinHorizontalSpacingEm, (parameters.HorizontalSpacingPerDigitEm * integerDigits) + parameters.HorizontalSpacingOffsetEm))
+            : (extent.Length / extent.LabelExtent) - parameters.ReservedLabelHeights;
+        intervals = Math.Floor(intervals + 1e-9);
         return intervals >= 1 ? (int)Math.Min(intervals, NiceNumbers.MaxTicks) : 1;
     }
 
     /// <summary>Gets the bounds before they are rounded to the major unit (section 6.3.2, with the fixed bounds in place of the data).</summary>
-    internal static DataRange Target(DataRange? data, double? fixedMinimum, double? fixedMaximum, AxisScalingParameters parameters)
+    internal static DataRange Target(DataRange? data, double? fixedMinimum, double? fixedMaximum, AxisRangeKind kind, AxisScalingParameters parameters)
     {
-        DataRange plotted = data ?? new DataRange(0, 0);
+        // Without values the axis is that of the value 1.
+        DataRange plotted = data ?? new DataRange(1, 1);
         double low = fixedMinimum ?? plotted.Minimum;
         double high = fixedMaximum ?? plotted.Maximum;
-        if (high < low)
+        if (fixedMinimum is not null && high <= low)
         {
-            // All data lies beyond the fixed bound, which then stands for the data as well.
-            low = fixedMinimum ?? high;
-            high = fixedMaximum ?? low;
+            // All data lies beyond the fixed bound. The axis then goes to twice that bound.
+            return new DataRange(low, low > 0 ? 2 * low : low < 0 ? 0 : 1);
         }
 
-        return new DataRange(fixedMinimum ?? -AutomaticMaximum(-high, -low, isMirrored: true, parameters), fixedMaximum ?? AutomaticMaximum(low, high, isMirrored: false, parameters));
-    }
+        if (fixedMaximum is not null && low >= high)
+        {
+            return new DataRange(high < 0 ? 2 * high : high > 0 ? 0 : -1, high);
+        }
 
-    private static double AutomaticMaximum(double low, double high, bool isMirrored, AxisScalingParameters parameters)
-    {
         double range = high - low;
         if (range <= ConstantTolerance * Math.Max(Math.Abs(low), Math.Abs(high)))
         {
             // Constant data: from zero to beyond the value, and 0 to 1 for zero.
-            return high switch
+            if (high == 0)
             {
-                > 0 => high * (1 + parameters.HeadroomFraction),
-                < 0 => 0,
-                _ => isMirrored ? 0 : 1,
-            };
+                return new DataRange(fixedMinimum ?? 0, fixedMaximum ?? 1);
+            }
+
+            low = Math.Min(low, 0);
+            high = Math.Max(high, 0);
+            range = high - low;
         }
 
-        return high > 0 ? high + (parameters.HeadroomFraction * range)
-            : range > parameters.ZeroBaselineRatio * -low ? 0
-            : high + (parameters.NarrowRangeExtension * range);
+        double extension = range * (kind == AxisRangeKind.Coordinates ? parameters.CoordinateRangeExtension : parameters.NarrowRangeExtension);
+        bool reachesZero = range > parameters.ZeroBaselineRatio * Math.Max(Math.Abs(low), Math.Abs(high)) * (1 + ConstantTolerance);
+        double bottom = low < 0 ? low : reachesZero ? 0 : low - extension;
+        double top = high > 0 ? high : reachesZero ? 0 : high + extension;
+
+        // The headroom is a share of the distance to the other end of the axis; coordinates away from zero measure it on the data.
+        bool ofData = kind == AxisRangeKind.Coordinates && !reachesZero;
+        double headroom = kind is AxisRangeKind.Radius or AxisRangeKind.Shares ? 0 : parameters.HeadroomFraction;
+        double maximum = high > 0 ? high + (headroom * (high - (fixedMinimum ?? (ofData ? low : bottom)))) : top;
+        double minimum = low < 0 ? low - (headroom * ((fixedMaximum ?? (ofData ? high : top)) - low)) : bottom;
+        return new DataRange(fixedMinimum ?? minimum, fixedMaximum ?? maximum);
     }
 
-    private static double RawStep(DataRange target, int budget)
+    private static double AutomaticMajor(DataRange target, double? fixedMinor, int budget, AxisScalingParameters parameters)
     {
-        double step = (target.Maximum / budget) - (target.Minimum / budget);
-
-        // The fixed bound can equal the automatic one. The step then follows the size of the bound.
-        return step > 0 ? step : Math.Max(Math.Abs(target.Maximum), 1) / budget;
+        int intervals = Math.Min(budget, parameters.MaxIntervals);
+        double step = Math.Max((target.Maximum / intervals) - (target.Minimum / intervals), double.Epsilon);
+        return Math.Max(NiceNumbers.StepAtLeast(step, [.. parameters.NiceMantissas]), fixedMinor ?? 0);
     }
 
+    // An automatic bound is a whole number of units from the fixed one, and a multiple of the unit when both are automatic.
     private static DataRange RoundBounds(DataRange target, double major, double? fixedMinimum, double? fixedMaximum)
     {
-        double minimum = fixedMinimum ?? NiceNumbers.Floor(target.Minimum, major);
-        double maximum = fixedMaximum ?? NiceNumbers.Ceiling(target.Maximum, major);
-        return minimum < maximum ? new DataRange(minimum, maximum)
-            : fixedMaximum is null ? new DataRange(minimum, minimum + major)
-            : new DataRange(maximum - major, maximum);
+        double minimum = fixedMinimum
+            ?? (fixedMaximum is { } top ? NiceNumbers.Round15(top - NiceNumbers.Ceiling(top - target.Minimum, major)) : NiceNumbers.Floor(target.Minimum, major));
+        double maximum = fixedMaximum
+            ?? (fixedMinimum is { } bottom ? NiceNumbers.Round15(bottom + NiceNumbers.Ceiling(target.Maximum - bottom, major)) : NiceNumbers.Ceiling(target.Maximum, major));
+        return new DataRange(minimum, maximum);
     }
 
-    private static double Intervals(DataRange bounds, double major)
+    private static int IntegerDigits(DataRange target)
     {
-        return Math.Round((bounds.Maximum / major) - (bounds.Minimum / major), 6);
+        double size = Math.Max(Math.Abs(target.Minimum), Math.Abs(target.Maximum));
+        return size < 10 ? 1 : (int)Math.Floor(Math.Log10(size) + 1e-12) + 1;
+    }
+
+    private static double WithoutCollisions(DataRange bounds, double major, AxisExtent extent, AxisScalingParameters parameters)
+    {
+        if (extent.LabelWidth is not { } measure)
+        {
+            return major;
+        }
+
+        double widest = 0;
+        foreach (double tick in NiceNumbers.Ticks(bounds.Minimum, bounds.Maximum, major))
+        {
+            // Beyond two decimal places the label counts as if it had two.
+            widest = Math.Max(widest, Math.Min(measure(tick), measure(Math.Truncate(tick)) + (parameters.MaxFractionWidthEm * extent.FontSize)));
+        }
+
+        double room = extent.Length - (parameters.HorizontalMarginEm * extent.FontSize) - (widest / 2);
+        double share = major / (bounds.Maximum - bounds.Minimum);
+
+        // Beyond one interval there is only the label of the minimum left.
+        while (share <= 1 && room * share < widest)
+        {
+            major *= 2;
+            share *= 2;
+        }
+
+        return major;
     }
 
     private static double? Bound(double? value)

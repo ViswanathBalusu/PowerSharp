@@ -38,12 +38,6 @@ internal static class NiceNumbers
         }
     }
 
-    /// <summary>Gets the next larger step after <paramref name="step"/>.</summary>
-    internal static double NextStep(double step, ReadOnlySpan<double> mantissas)
-    {
-        return StepAtLeast(step * (1 + (WholeTolerance * 100)), mantissas);
-    }
-
     /// <summary>Rounds down to a multiple of <paramref name="unit"/>. A value that is a multiple but for its last digits counts as one.</summary>
     internal static double Floor(double value, double unit)
     {

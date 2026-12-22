@@ -57,7 +57,20 @@ public sealed class AxisSetBuilderTests
         Assert.AreEqual(1, percent.Maximum);
         Assert.IsTrue(percent.MaximumIsAuto);
         AxisGroupInput mixed = new([new AxisSeriesInput(new double[] { 10 }), new AxisSeriesInput(new double[] { -5 })], false, AxisStacking.Percent);
-        Assert.AreEqual(-1, Build(new AxisSetInput([mixed], new CategoryAxisInput(s_axis), s_axis)).PrimaryValue.Scale!.Minimum);
+        Assert.AreEqual(-0.4, Build(new AxisSetInput([mixed], new CategoryAxisInput(s_axis), s_axis)).PrimaryValue.Scale!.Minimum);
+    }
+
+    [TestMethod]
+    public void Scatter_and_radar_charts_extend_less()
+    {
+        AxisSeriesInput series = new(new double[] { 95, 100 }, new double[] { 2019, 2021 });
+        AxisSetInput input = new([new AxisGroupInput([series])], new CategoryAxisInput(s_axis, CategoryScaleKind.Value), s_axis);
+        AxisSet scatter = Build(input);
+        Assert.AreEqual(2018.5, scatter.PrimaryCategory.Scale!.Minimum);
+        Assert.AreEqual(2021.5, scatter.PrimaryCategory.Scale.Maximum);
+        AxisScale radar = Build(input with { PrimaryCategory = new CategoryAxisInput(s_axis), IsRadar = true }).PrimaryValue.Scale!;
+        Assert.AreEqual(92, radar.Minimum);
+        Assert.AreEqual(100, radar.Maximum);
     }
 
     [TestMethod]

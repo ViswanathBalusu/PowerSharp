@@ -42,7 +42,8 @@ internal sealed record AxisSeriesInput(ReadOnlyMemory<double> Values, ReadOnlyMe
 /// <param name="Series">The visible series.</param>
 /// <param name="IsSecondary">Whether the group plots on the secondary axes.</param>
 /// <param name="Stacking">How the series add up.</param>
-internal sealed record AxisGroupInput(IReadOnlyList<AxisSeriesInput> Series, bool IsSecondary = false, AxisStacking Stacking = AxisStacking.None);
+/// <param name="StacksBySign">Whether positive and negative values add up apart: they do for bars, not for lines and areas.</param>
+internal sealed record AxisGroupInput(IReadOnlyList<AxisSeriesInput> Series, bool IsSecondary = false, AxisStacking Stacking = AxisStacking.None, bool StacksBySign = true);
 
 /// <summary>One axis of the chart.</summary>
 /// <param name="Options">What the chart fixes.</param>
@@ -64,6 +65,7 @@ internal sealed record CategoryAxisInput(AxisInput Axis, CategoryScaleKind Kind 
 /// <param name="SecondaryValue">The secondary Y axis, or <see langword="null"/>.</param>
 /// <param name="SeriesAxis">The depth axis of a 3D chart, or <see langword="null"/>.</param>
 /// <param name="Calendar">The date system.</param>
+/// <param name="IsRadar">Whether the value axis is the radius of a radar chart.</param>
 internal sealed record AxisSetInput(
     IReadOnlyList<AxisGroupInput> Groups,
     CategoryAxisInput PrimaryCategory,
@@ -71,7 +73,8 @@ internal sealed record AxisSetInput(
     CategoryAxisInput? SecondaryCategory = null,
     AxisInput? SecondaryValue = null,
     AxisInput? SeriesAxis = null,
-    DateSerialCalendar Calendar = default);
+    DateSerialCalendar Calendar = default,
+    bool IsRadar = false);
 
 /// <summary>An axis with its scale.</summary>
 /// <param name="Role">The role.</param>
@@ -150,7 +153,7 @@ internal static class AxisSetBuilder
                     }
                 }
 
-                return Numeric(role, axis.Axis, values, parameters);
+                return Numeric(role, axis.Axis, values, AxisRangeKind.Coordinates, parameters);
             default:
                 int count = 0;
                 foreach (AxisGroupInput group in input.Groups)
@@ -193,19 +196,22 @@ internal static class AxisSetBuilder
             }
 
             isPercent |= group.Stacking == AxisStacking.Percent;
-            values.Add(group.Stacking == AxisStacking.Percent ? StackedRangeCalculator.Percent(stack) : StackedRangeCalculator.Stacked(stack));
+            values.Add(group.Stacking == AxisStacking.Percent ? StackedRangeCalculator.Percent(stack, group.StacksBySign) : StackedRangeCalculator.Stacked(stack, group.StacksBySign));
         }
 
-        return isPercent && axis.Options.LogBase is null
-            ? new ResolvedAxis(role, LinearAxisScaler.ScalePercent(values.Range, axis.Options, axis.Extent, parameters), 0, axis.IsDeleted, 0, axis.Options.HasInconsistentBounds)
-            : Numeric(role, axis, values, parameters);
+        CategoryAxisInput category = isSecondary ? input.SecondaryCategory ?? input.PrimaryCategory : input.PrimaryCategory;
+        AxisRangeKind kind = isPercent ? AxisRangeKind.Shares
+            : input.IsRadar ? AxisRangeKind.Radius
+            : category.Kind == CategoryScaleKind.Value ? AxisRangeKind.Coordinates
+            : AxisRangeKind.Values;
+        return Numeric(role, axis, values, kind, parameters);
     }
 
-    private static ResolvedAxis Numeric(AxisRole role, AxisInput axis, Accumulator values, AxisScalingParameters parameters)
+    private static ResolvedAxis Numeric(AxisRole role, AxisInput axis, Accumulator values, AxisRangeKind kind, AxisScalingParameters parameters)
     {
         AxisScale scale = axis.Options.LogBase is null
-            ? LinearAxisScaler.Scale(values.Range, axis.Options, axis.Extent, parameters)
-            : LogAxisScaler.Scale(values.Range, axis.Options);
+            ? LinearAxisScaler.Scale(values.Range, axis.Options, axis.Extent, parameters, kind)
+            : LogAxisScaler.Scale(values.Range, axis.Options, axis.Extent, parameters);
         return new ResolvedAxis(role, scale, 0, axis.IsDeleted, values.Dropped, axis.Options.HasInconsistentBounds);
     }
 

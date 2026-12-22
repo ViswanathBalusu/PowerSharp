@@ -212,14 +212,23 @@ public sealed record AxisScalingParameters
     public double ZeroBaselineRatio { get; init; } = 1.0 / 6.0;       // 16.667 % rule
     public double HeadroomFraction { get; init; } = 0.05;
     public double NarrowRangeExtension { get; init; } = 0.5;
+    public double CoordinateRangeExtension { get; init; } = 0.05;     // scatter and bubble axes
     public IReadOnlyList<double> NiceMantissas { get; init; } = [1, 2, 5];
-    public double MinMajorSpacingLineHeights { get; init; } = 2.0;     // vertical value axes
-    public double MinMajorSpacingExtraEm { get; init; } = 1.0;         // horizontal value axes
+    public int MaxIntervals { get; init; } = 10;
+    public int ReservedLabelHeights { get; init; } = 2;               // vertical value axes
+    public double MinHorizontalSpacingEm { get; init; } = 4.2;        // horizontal value axes, down to MaxFractionWidthEm
+    public double HorizontalSpacingPerDigitEm { get; init; } = 0.7;
+    public double HorizontalSpacingOffsetEm { get; init; } = -0.1;
+    public double HorizontalMarginEm { get; init; } = 1.5;
+    public double MaxFractionWidthEm { get; init; } = 1.39;
     public int MinorDivisions { get; init; } = 5;
-    public int MaxRoundingIterations { get; init; } = 3;
-    public IReadOnlyList<int> DayUnits { get; init; } = [1, 2, 3, 7, 14];
-    public IReadOnlyList<int> MonthUnits { get; init; } = [1, 2, 3, 6];
-    public IReadOnlyList<int> YearUnits { get; init; } = [1, 2, 5, 10, 20, 50, 100];
+    public double MinDateSpacingEm { get; init; } = 1.34;             // date axes, down to MinDaysOfYearBase
+    public double MinDateLabelEm { get; init; } = 1.15;
+    public int DaysPerLabelForMonths { get; init; } = 15;
+    public int SlotsPerLabelForYears { get; init; } = 181;
+    public int DaysPerWeek { get; init; } = 7;
+    public int MinDaysOfMonthBase { get; init; } = 28;
+    public int MinDaysOfYearBase { get; init; } = 365;
 }
 
 public sealed record ChartStrings   // localizable default texts; English defaults
@@ -348,18 +357,18 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CHR-030 | Automatic value-axis scaling MUST implement section 6.3 with every constant taken from `AxisScalingParameters`; constants are observed PowerPoint behaviour and MUST be confirmed by TR-CHR-020. | P0 | M4 | U |
-| FR-CHR-031 | When the minimum is automatic and all plotted values are non-negative, the axis minimum MUST be zero if the data range exceeds `ZeroBaselineRatio` (1/6) of the data maximum, and otherwise MUST be the data minimum less `NarrowRangeExtension` (1/2) of the range, floored to the major unit. | P0 | M4 | U |
-| FR-CHR-032 | The mirror rule MUST apply to all non-positive data: the axis maximum MUST be zero if the range exceeds 1/6 of the absolute data minimum, otherwise the data maximum plus half the range, ceiled to the major unit. | P0 | M4 | U |
-| FR-CHR-033 | An automatic maximum on the positive side MUST be the data maximum plus `HeadroomFraction` (5%) of the data range, ceiled to the major unit; an automatic minimum on the negative side MUST be computed symmetrically. | P0 | M4 | U |
-| FR-CHR-034 | An automatic major unit MUST be the smallest value m·10^k with m in `NiceMantissas` ({1, 2, 5}) for which the number of major intervals does not exceed the interval budget derived from axis length and label extent (section 6.3.3). | P0 | M4 | U |
-| FR-CHR-035 | Rounding the minimum and maximum to the major unit MUST be repeated with a recomputed major unit, at most `MaxRoundingIterations` times, until the interval budget holds. | P0 | M4 | U |
+| FR-CHR-031 | When the minimum is automatic and all plotted values are non-negative, the axis minimum MUST be zero if the data range exceeds `ZeroBaselineRatio` (1/6) of the data maximum, and otherwise MUST be the data minimum less `NarrowRangeExtension` (1/2) of the range, or less `CoordinateRangeExtension` (5%) on both axes of scatter and bubble charts, floored to the major unit. | P0 | M4 | U |
+| FR-CHR-032 | The mirror rule MUST apply to all non-positive data: the axis maximum MUST be zero if the range exceeds 1/6 of the absolute data minimum, otherwise the data maximum plus the extension of FR-CHR-031, ceiled to the major unit. | P0 | M4 | U |
+| FR-CHR-033 | An automatic maximum on the positive side MUST be the data maximum plus `HeadroomFraction` (5%) of the distance from the data maximum to the unrounded axis minimum (section 6.3.2), ceiled to the major unit; an automatic minimum on the negative side MUST be computed symmetrically. The radius axis of a radar chart and percent-stacked axes MUST have no headroom. | P0 | M4 | U |
+| FR-CHR-034 | An automatic major unit MUST be the smallest value m·10^k with m in `NiceMantissas` ({1, 2, 5}) for which the unrounded axis range has no more major intervals than the interval budget, which is derived from the axis length and the label font and is at most `MaxIntervals` (10) (section 6.3.3). | P0 | M4 | U |
+| FR-CHR-035 | The minimum and maximum MUST be rounded to the major unit once; the major unit MUST NOT be recomputed when rounding adds an interval beyond the budget. | P0 | M4 | U |
 | FR-CHR-036 | An automatic minor unit MUST be the major unit divided by `MinorDivisions` (5). | P0 | M4 | U |
-| FR-CHR-037 | Fixed `c:min`, `c:max`, `c:majorUnit` and `c:minorUnit` MUST be honoured; with only one bound fixed the other MUST be computed relative to it; a fixed minimum not below a fixed maximum MUST be reported with `PS1704` and both treated as automatic. | P0 | M4 | U |
-| FR-CHR-038 | Degenerate data MUST be scaled as section 6.3.4 states: no plotted values gives 0 to 1; all values equal and positive gives 0 to the headroom-ceiled value; all zero gives 0 to 1; all equal and negative gives the mirror. | P0 | M4 | U |
-| FR-CHR-039 | Stacked groups MUST scale on the per-category sums of positive values and of negative values separately; percent-stacked groups MUST scale on the fixed range 0 to 1, or −1 to 1 when any value is negative. | P0 | M4 | U |
+| FR-CHR-037 | Fixed `c:min`, `c:max`, `c:majorUnit` and `c:minorUnit` MUST be honoured; with only one bound fixed the other MUST be a whole number of major units away from it; a fixed minor unit larger than the automatic major unit MUST replace that unit; a fixed minimum not below a fixed maximum MUST be reported with `PS1704` and both treated as automatic. | P0 | M4 | U |
+| FR-CHR-038 | Degenerate data MUST be scaled as section 6.3.4 states: no plotted values gives 0 to 1.2; all values equal and positive gives 0 to the headroom-ceiled value; all zero gives 0 to 1; all equal and negative gives the mirror. | P0 | M4 | U |
+| FR-CHR-039 | Stacked groups MUST scale on all per-category partial sums, where bars add positive and negative values separately and lines and areas add them together; percent-stacked groups MUST scale on the partial sums of the shares, without headroom. | P0 | M4 | U |
 | FR-CHR-040 | Display units MUST divide tick-label values by the unit's divisor (built-in or `c:custUnit`) without changing the scale, and MUST show the display-units label when `c:dispUnitsLbl` is present. | P0 | M4 | V |
-| FR-CHR-041 | Logarithmic axes MUST scale by whole powers of `logBase` (2 to 1000) between the smallest and largest positive values, MUST ignore non-positive values with `PS1702`, and MUST treat a major unit as a multiplicative factor (default `logBase`). | P0 | M4 | U |
-| FR-CHR-042 | Date axes MUST choose an automatic base unit (days, months or years) from the plotted dates, an automatic major unit from the candidate lists, and automatic bounds equal to the first and last date, as section 6.3.6 states. | P0 | M4 | U |
+| FR-CHR-041 | Logarithmic axes MUST scale by whole powers of `logBase` (2 to 1000) that enclose the smallest and largest positive values and 1, MUST ignore non-positive values with `PS1702`, and MUST treat a major unit as a multiplicative factor (default: the smallest power of `logBase` that fits the interval budget). | P0 | M4 | U |
+| FR-CHR-042 | Date axes MUST choose an automatic base unit (days, months or years) from the smallest distance of the plotted dates, an automatic major unit from the axis length and the label size, and automatic bounds equal to the first and last date, as section 6.3.6 states. | P0 | M4 | U |
 | FR-CHR-043 | A category axis with `c:auto` true whose categories are all dates MUST be laid out as a date axis; otherwise it MUST be laid out as a text axis. | P0 | M4 | U |
 | FR-CHR-044 | Category positions MUST follow `c:crossBetween`: `between` centers category i in slot i of n equal slots; `midCat` places category i on tick i of n − 1 equal intervals (one category is centered). | P0 | M4 | U |
 | FR-CHR-045 | `c:orientation maxMin` MUST reverse the axis direction for scale, categories, tick labels and the side on which the crossing axis meets it. | P0 | M4 | V |
@@ -378,7 +387,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-053 | An explicit `a:bodyPr rot` on axis text MUST be used as the label angle with no automatic rotation; automatic skipping MUST still apply when `c:tickLblSkip` is absent. | P0 | M4 | V |
 | FR-CHR-054 | An explicit `c:tickLblSkip` or `c:tickMarkSkip` MUST be used as given, even when labels then overlap. | P0 | M4 | U |
 | FR-CHR-055 | Vertical category axes (bar charts) MUST keep labels horizontal, wrap them within `MaxCategoryBandFraction` of the chart width, and skip labels when their stacked height exceeds the slot. | P0 | M4 | V |
-| FR-CHR-056 | Value-axis labels MUST never be skipped automatically; when they cannot fit, the major-unit budget of FR-CHR-034 MUST provide fewer intervals instead. | P0 | M4 | U |
+| FR-CHR-056 | Value-axis labels MUST never be skipped automatically; when they cannot fit, the major unit of FR-CHR-034 MUST be larger instead (section 6.3.3). | P0 | M4 | U |
 | FR-CHR-057 | Multi-level category axes MUST draw one label row per level, innermost next to the axis, with outer labels centered over the span of their child categories and divider lines between groups, as section 6.5.3 states. | P0 | M4 | V |
 | FR-CHR-058 | With `c:noMultiLvlLbl` true, a multi-level category axis MUST draw a single row whose label text joins the level texts outermost first with one space. | P2 | M4 | U |
 | FR-CHR-059 | `c:lblAlgn` (`ctr`, `l`, `r`) and `c:lblOffset` (0 to 1000, percent of the default gap) MUST position category labels. | P1 | M4 | U |
@@ -657,10 +666,16 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `ZeroBaselineRatio` | AxisScaling | 1/6 | 6.3.2 |
 | `HeadroomFraction` | AxisScaling | 0.05 | 6.3.2 |
 | `NarrowRangeExtension` | AxisScaling | 0.5 | 6.3.2 |
+| `CoordinateRangeExtension` | AxisScaling | 0.05 | 6.3.2 (scatter and bubble axes) |
 | `NiceMantissas` | AxisScaling | 1, 2, 5 | 6.3.3 |
-| `MinMajorSpacingLineHeights` | AxisScaling | 2.0 line heights | 6.3.3 (vertical value axes) |
-| `MinMajorSpacingExtraEm` | AxisScaling | widest label + 1 em | 6.3.3 (horizontal value axes) |
+| `MaxIntervals` | AxisScaling | 10 | 6.3.3 |
+| `ReservedLabelHeights` | AxisScaling | 2 | 6.3.3 (vertical value axes) |
+| `MinHorizontalSpacingEm`, `HorizontalSpacingPerDigitEm`, `HorizontalSpacingOffsetEm` | AxisScaling | 4.2 em, 0.7 em, −0.1 em | 6.3.3 (horizontal value axes) |
+| `HorizontalMarginEm`, `MaxFractionWidthEm` | AxisScaling | 1.5 em, 1.39 em | 6.3.3 (label collisions) |
 | `MinorDivisions` | AxisScaling | 5 | 6.3.3 |
+| `MinDateSpacingEm`, `MinDateLabelEm` | AxisScaling | 1.34 em, 1.15 em | 6.3.6 |
+| `DaysPerLabelForMonths`, `SlotsPerLabelForYears`, `DaysPerWeek` | AxisScaling | 15, 181, 7 | 6.3.6 |
+| `MinDaysOfMonthBase`, `MinDaysOfYearBase` | AxisScaling | 28, 365 | 6.3.6 |
 | `ChartAreaPadding` | Layout | 5 pt | 6.2 |
 | `ElementGap` | Layout | 4 pt | 6.2 |
 | `PlotAreaPadding` | Layout | 4 pt | 6.2 |
@@ -746,48 +761,55 @@ Pie, doughnut, of-pie, radar, treemap, sunburst, funnel and region-map charts ha
 
 #### 6.3.1 Inputs
 
-For each value axis: the plotted finite values of all visible series of the chart groups bound to it (for stacked groups, the per-category positive sums and negative sums; for percent-stacked groups, the fixed range of FR-CHR-039; for stock up/down bars and hi-low lines, all series values; for bubble charts, x or y values only), the fixed bounds and units, the axis length L in points along its direction, and the label extent E (line height for vertical axes, widest formatted label for horizontal ones, from the previous pass; the first pass formats the data minimum and maximum).
+The rules of this section are measured: about 8,000 generated charts were opened in PowerPoint 16.0 build 20625 and their axes read through the object model. `AxisScalingCorpusTests` keeps a part of the readings.
+
+For each value axis: the plotted finite values of all visible series of the chart groups bound to it (for stacked and percent-stacked groups, the partial sums of FR-CHR-039; for stock up/down bars and hi-low lines, all series values; for bubble charts, x or y values only), the fixed bounds and units, the length L, the size em of the label font and, for vertical axes, its line height h.
+
+L is the length of the plot area together with its axis labels: the chart area less a margin of 11 pt on each side, the title and the legend. The category labels and a manual layout do not change it. For a date axis L is the length of the axis itself.
 
 #### 6.3.2 Automatic bounds (linear)
 
-Let dmin and dmax be the data minimum and maximum, r = dmax − dmin.
+Let dmin and dmax be the data minimum and maximum, r = dmax − dmin, H = `HeadroomFraction`, X = `NarrowRangeExtension` (`CoordinateRangeExtension` for scatter and bubble charts), Z = `ZeroBaselineRatio`. The targets tmin and tmax are:
 
-| Case | Automatic minimum | Automatic maximum |
+| Case | tmin | tmax |
 |---|---|---|
-| dmin ≥ 0 and r > `ZeroBaselineRatio` × dmax | 0 | ceil(dmax + `HeadroomFraction` × r) |
-| dmin ≥ 0 and r ≤ `ZeroBaselineRatio` × dmax | floor(dmin − `NarrowRangeExtension` × r) | ceil(dmax + `HeadroomFraction` × r) |
-| dmax ≤ 0 and r > `ZeroBaselineRatio` × abs(dmin) | floor(dmin − `HeadroomFraction` × r) | 0 |
-| dmax ≤ 0 and r ≤ `ZeroBaselineRatio` × abs(dmin) | floor(dmin − `HeadroomFraction` × r) | ceil(dmax + `NarrowRangeExtension` × r) |
-| dmin < 0 < dmax | floor(dmin − `HeadroomFraction` × r) | ceil(dmax + `HeadroomFraction` × r) |
+| dmin ≥ 0 and r > Z × dmax | 0 | dmax + H × dmax |
+| dmin ≥ 0 and r ≤ Z × dmax | dmin − X × r | dmax + H × (dmax − tmin) |
+| dmax ≤ 0 and r > Z × abs(dmin) | dmin − H × abs(dmin) | 0 |
+| dmax ≤ 0 and r ≤ Z × abs(dmin) | dmin − H × (tmax − dmin) | dmax + X × r |
+| dmin < 0 < dmax | dmin − H × r | dmax + H × r |
 
-floor and ceil round to a multiple of the major unit (6.3.3). With a fixed minimum m, dmin is replaced by m in the range used for the maximum, and the zero rule is skipped; with a fixed maximum, symmetrically.
+In the two narrow cases of scatter and bubble charts the headroom is H × r. H is 0 for the radius of a radar chart and for percent-stacked axes. The bounds are floor(tmin) and ceil(tmax) to a multiple of the major unit (6.3.3).
+
+A fixed bound replaces the data bound and the target on its side, and the headroom of the other side is measured from it. The automatic bound is then the fixed one plus or minus the smallest whole number of major units that reaches its target (data 10 to 87 with a fixed minimum of 13: 13 to 93).
 
 #### 6.3.3 Major and minor units
 
-1. Interval budget N = max(1, floor(L / S)), where S = `MinMajorSpacingLineHeights` × E for vertical axes and S = E + `MinMajorSpacingExtraEm` × em for horizontal value axes.
-2. Raw step s0 = (tmax − tmin) / N, where tmin and tmax are the unrounded targets of 6.3.2.
-3. Major unit u = smallest m × 10^k ≥ s0 with m in `NiceMantissas` (Heckbert-style nice numbers; k may be negative).
-4. Round bounds with u; if (max − min) / u > N, take the next nice step and round again; stop after `MaxRoundingIterations`.
+1. Interval budget N, at least 1: floor(L / h) − `ReservedLabelHeights` for vertical axes; floor(L / S) for horizontal value axes, where S = max(`MinHorizontalSpacingEm`, `HorizontalSpacingPerDigitEm` × d + `HorizontalSpacingOffsetEm`) × em and d is the number of integer digits of the target with the larger magnitude.
+2. Raw step s0 = (tmax − tmin) / min(N, `MaxIntervals`).
+3. Major unit u = smallest m × 10^k ≥ s0 with m in `NiceMantissas` (Heckbert-style nice numbers; k may be negative), or the fixed minor unit if that is larger.
+4. Round the bounds with u once. This may add an interval (−1 to 87 gives −10 to 100 in steps of 10).
 5. Minor unit = u / `MinorDivisions`.
-6. Tick values are min + i × u computed as (i × mantissa + start) × 10^k in integer arithmetic where possible, then rounded to 15 significant digits.
+6. On a horizontal axis with an automatic u: while (L − `HorizontalMarginEm` × em − w / 2) × u / (max − min) < w and u ≤ max − min, double u, where w is the width of the widest label; of a fraction at most `MaxFractionWidthEm` counts. Bounds and minor unit stay.
+7. Tick values are min + i × u computed as (i × mantissa + start) × 10^k in integer arithmetic where possible, then rounded to 15 significant digits.
 
 #### 6.3.4 Degenerate data
 
-No plotted values: 0 to 1. All values equal to v: v > 0 gives 0 to ceil(v × (1 + `HeadroomFraction`)); v = 0 gives 0 to 1; v < 0 gives floor(v × (1 + `HeadroomFraction`)) to 0. A fixed bound always wins; if it makes the range empty, the other bound is moved by one major unit.
+No plotted values: 0 to 1.2, as for the value 1. All values equal to v: v > 0 gives 0 to ceil(v × (1 + `HeadroomFraction`)); v = 0 gives 0 to 1; v < 0 gives floor(v × (1 + `HeadroomFraction`)) to 0. A fixed bound always wins. If all data lies beyond a fixed minimum m, the target of the maximum is 2 × m for m > 0, 0 for m < 0 and 1 for m = 0; a fixed maximum is the mirror.
 
 #### 6.3.5 Logarithmic axes
 
 - Base b = `logBase` (2 to 1000). Plotted values ≤ 0 are dropped (PS1702).
-- Automatic minimum b^floor(log_b(min)), maximum b^ceil(log_b(max)); equal exponents give a maximum of minimum × b.
-- Major unit is a factor (default b): major ticks at min × u^i. Automatic minor ticks at j × b^n for integers j = 2 … b − 1 when b ≤ 10 and is an integer, none otherwise; an explicit minor unit equal to b is the same, other explicit minor units are approximated by linear subdivision of each major interval (open question 3).
-- `autoZero` crossing on a log axis crosses at the axis minimum.
+- Automatic minimum b^min(0, floor(log_b(min))), maximum b^max(0, ceil(log_b(max))), so that the axis contains 1; equal exponents give a maximum of minimum × b.
+- Major unit is a factor: major ticks at min × u^i. The automatic one is b^k with k = ceil(p / N), where p is the number of powers between the bounds and N the interval budget of 6.3.3 without `MaxIntervals`. The automatic minor unit equals the major unit. Automatic minor ticks at j × b^n for integers j = 2 … b − 1 when b ≤ 10 and is an integer, none otherwise; an explicit minor unit equal to b is the same, other explicit minor units are approximated by linear subdivision of each major interval (open question 3).
+- `autoZero` crossing on a log axis crosses at 1, clamped to the bounds.
 
 #### 6.3.6 Date axes
 
 - Values are date serials in the workbook's date system ([16]).
-- Automatic base unit: years if every date is 1 January and consecutive distinct dates differ by at least 365 days; else months if every date is the first of a month and differences are at least 28 days; else days.
+- Automatic base unit, from the smallest distance of two distinct dates: years from `MinDaysOfYearBase` days, months from `MinDaysOfMonthBase` days, else days. A fixed major unit in a finer time unit makes that unit the base.
 - Automatic bounds: the first and last date, truncated to the base unit (no headroom).
-- Automatic major unit: the smallest candidate, trying `DayUnits` (base days), then `MonthUnits`, then `YearUnits`, whose label count fits the interval budget of 6.3.3; the major time unit is the unit of that candidate. Minor unit: the base unit.
+- Automatic major unit: n is the number of slots, K = floor(L / max(w, `MinDateLabelEm` × em)) the number of labels that fit side by side, with w the width of the widest line that a label can have in this format, and M = max(1, floor(L / (`MinDateSpacingEm` × em))) the number of rotated labels. If K ≥ 1 and n ≥ `SlotsPerLabelForYears` × K, the unit is ceil(years / M) years. Otherwise, with a base of days, if K ≥ 1 and n ≥ `DaysPerLabelForMonths` × K, it is ceil(months / M) months, else 1 day, 2 days or the smallest multiple of `DaysPerWeek` days for which n / unit ≤ M; with a base of months or years it is ceil(n / M) base units. Years and months are the days between the bounds divided by 365.25 and 30.4375. The automatic minor unit is one of the major time unit.
 - Slots are one base unit wide; bars are centered on their date; categories with equal dates share a slot.
 
 #### 6.3.7 Category axes
@@ -800,7 +822,7 @@ The position where axis A meets its crossing axis B is a value on B's scale:
 
 | `c:crosses` on A | B is a value axis | B is a category axis |
 |---|---|---|
-| `autoZero` | 0 when min ≤ 0 ≤ max; else min when min > 0; else max | the first category boundary (`between`) or first category (`midCat`) |
+| `autoZero` | 0 when min ≤ 0 ≤ max; else min when min > 0; else max; on a log axis 1, clamped to the bounds | the first category boundary (`between`) or first category (`midCat`) |
 | `min` | B's minimum | the first category edge |
 | `max` | B's maximum | the last category edge |
 | `c:crossesAt` v | v clamped to [min, max] | category number v (1-based) clamped to [1, n] |
@@ -1516,7 +1538,7 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 5. Bevel geometry for 3D bars with `a:sp3d`. Proposed default: face shading only (RR-CHR-157). Decides: owner (fidelity versus cost), E17. Tracked as D-039.
 6. Treemap child order: size-descending versus data order. Proposed default: descending, stable. Decides: E17 after corpus observation.
 7. `c:noMultiLvlLbl` rendering. Proposed default: one row, level texts joined outermost first with a space (FR-CHR-058). Decides: E17 after corpus observation.
-8. Whether bubble radii extend automatic axis bounds. Proposed default: no, bubbles are clipped. Decides: E17 after corpus observation.
+8. How far bubble radii extend automatic axis bounds. PowerPoint does extend them (values 0 to 10 gave −2 to 12), but the rule is not determined. Default until then: no extension, bubbles are clipped. Decides: E17 after more measurements.
 9. Shape of the DeckView layout-provider hook (`DescribeOptions.LayoutProvider`) and of `MarkScope.ChartElements`. Proposed default: as section 12. Decides: API review with the E38 owner.
 10. Default snapshot format for PPTX chartEx fallback pictures. Proposed default: PNG at 192 DPI; EMF for PPT OLE presentations. Decides: owner, with E16 and E22. Tracked as D-040.
 11. Localized default strings (`ChartStrings`) beyond English. Proposed default: English only in 1.0, callers pass translations. Decides: owner. Tracked as D-041.
@@ -1524,3 +1546,4 @@ All rules are in the rendering package, use `ChartLayout` (FR-CHR-177), and are 
 13. Whether hidden chart data tables default to on for PDF/UA and HTML exports. Proposed default: `Auto` (on for backends with structure tags), switchable per export. Decides: owner. Tracked as D-042.
 14. Shape of the `charts` render-option object for agent tools (the readability hook itself is fixed by [16] as `IChartReadabilityScorer`). Proposed default: the three-member `charts` object of section 12.3. Decides: API review with the E38 owner.
 15. `LegendItemSource` members `Branch` and `ColorScale`, which this chapter draws, must exist in [16]'s enum. Proposed default: [16] adds them. Decides: E16 owner.
+16. Remaining differences of axis scales from PowerPoint. In `AxisScalingCorpusTests` 542 of 545 readings used to find the rules and 531 of 545 later ones match; every linear vertical axis of a chart that is not stacked does. The rest are horizontal value axes whose labels nearly collide (69 of 80 match), date axes near a change of the unit, and vertical axes whose budget is within rounding of a whole number. What PowerPoint draws for a fixed minimum above a fixed maximum is not measured either. Proposed default: accept. Decides: E17 with the render comparison.

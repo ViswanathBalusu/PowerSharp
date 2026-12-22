@@ -21,8 +21,8 @@ internal static class AxisCrossing
             AxisCrosses.Maximum => crossed.Maximum,
             AxisCrosses.Value when crossesAt is { } value && !double.IsNaN(value) => Clamp(value, crossed),
 
-            // Zero has no place on a logarithmic or a date axis, and Clamp puts it at the near end of a linear one that does not reach it.
-            _ => crossed.LogBase is null && crossed.BaseTimeUnit is null ? Clamp(0, crossed) : crossed.Minimum,
+            // PowerPoint takes 1 on a logarithmic axis. Clamp puts zero at the near end of a linear one that does not reach it.
+            _ => crossed.BaseTimeUnit is null ? Clamp(crossed.LogBase is null ? 0 : 1, crossed) : crossed.Minimum,
         };
     }
 

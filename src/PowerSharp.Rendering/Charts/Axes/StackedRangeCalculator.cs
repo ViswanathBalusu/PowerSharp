@@ -5,86 +5,85 @@ using System.Collections.Generic;
 
 namespace PowerSharp.Rendering.Charts.Axes;
 
-/// <summary>The range that a stacked group scales on: the sums of the positive and of the negative values of every category (FR-CHR-039).</summary>
+/// <summary>
+/// The range that a stacked group scales on: every partial sum of every category, from the first series on (FR-CHR-039).
+/// Bars add positive and negative values apart; lines and areas add them together.
+/// </summary>
 internal static class StackedRangeCalculator
 {
     /// <summary>Gets the range of the sums, or <see langword="null"/> when no value is plottable.</summary>
     /// <param name="series">The values of every series by category. NaN is a blank; a series may be shorter than the others.</param>
-    internal static DataRange? Stacked(IReadOnlyList<ReadOnlyMemory<double>> series)
+    /// <param name="bySign">Whether positive and negative values add up apart, as bars do.</param>
+    internal static DataRange? Stacked(IReadOnlyList<ReadOnlyMemory<double>> series, bool bySign = true)
     {
-        ArgumentNullException.ThrowIfNull(series);
-        DataRange? range = null;
-        for (int category = 0; category < CategoryCount(series); category++)
-        {
-            (double positive, double negative, bool any) = Sums(series, category);
-            if (any)
-            {
-                // A category with values of one sign only spans from the axis' zero, which the scaling rules add where it belongs.
-                range = DataRange.Include(range, positive > 0 || negative == 0 ? positive : negative);
-                range = DataRange.Include(range, negative < 0 ? negative : positive);
-            }
-        }
-
-        return range;
+        return Range(series, bySign, isPercent: false);
     }
 
-    /// <summary>Gets the range of the shares (0 to 1, or down to −1) of a group that is stacked to 100 percent, or <see langword="null"/> when no value is plottable.</summary>
+    /// <summary>Gets the range of the shares of a group that is stacked to 100 percent, or <see langword="null"/> when no value is plottable. A share is a part of the sum of the sizes of the category.</summary>
     /// <param name="series">The values of every series by category. NaN is a blank; a series may be shorter than the others.</param>
-    internal static DataRange? Percent(IReadOnlyList<ReadOnlyMemory<double>> series)
+    /// <param name="bySign">Whether positive and negative values add up apart, as bars do.</param>
+    internal static DataRange? Percent(IReadOnlyList<ReadOnlyMemory<double>> series, bool bySign = true)
+    {
+        return Range(series, bySign, isPercent: true);
+    }
+
+    private static DataRange? Range(IReadOnlyList<ReadOnlyMemory<double>> series, bool bySign, bool isPercent)
     {
         ArgumentNullException.ThrowIfNull(series);
+        int categories = 0;
+        foreach (ReadOnlyMemory<double> values in series)
+        {
+            categories = Math.Max(categories, values.Length);
+        }
+
         DataRange? range = null;
-        for (int category = 0; category < CategoryCount(series); category++)
+        for (int category = 0; category < categories; category++)
         {
-            (double positive, double negative, bool any) = Sums(series, category);
-            if (any)
+            double total = isPercent ? Total(series, category) : 1;
+            double positive = 0;
+            double negative = 0;
+            foreach (ReadOnlyMemory<double> values in series)
             {
-                double total = positive - negative;
-                range = DataRange.Include(range, total > 0 ? positive / total : 0);
-                range = DataRange.Include(range, total > 0 ? negative / total : 0);
+                if (category >= values.Length || !DataRange.IsPlottable(values.Span[category]))
+                {
+                    continue;
+                }
+
+                double value = total > 0 ? values.Span[category] / total : 0;
+                if (value >= 0 || !bySign)
+                {
+                    positive = Clamp(positive + value);
+                    range = DataRange.Include(range, positive);
+                }
+                else
+                {
+                    negative = Clamp(negative + value);
+                    range = DataRange.Include(range, negative);
+                }
             }
         }
 
-        return range;
+        // Shares add up to 1 but for the last digits.
+        return isPercent && range is { } shares ? new DataRange(Math.Round(shares.Minimum, 12), Math.Round(shares.Maximum, 12)) : range;
     }
 
-    private static int CategoryCount(IReadOnlyList<ReadOnlyMemory<double>> series)
+    private static double Total(IReadOnlyList<ReadOnlyMemory<double>> series, int category)
     {
-        int count = 0;
+        double total = 0;
         foreach (ReadOnlyMemory<double> values in series)
         {
-            count = Math.Max(count, values.Length);
+            if (category < values.Length && DataRange.IsPlottable(values.Span[category]))
+            {
+                total = Clamp(total + Math.Abs(values.Span[category]));
+            }
         }
 
-        return count;
+        return total;
     }
 
-    private static (double Positive, double Negative, bool Any) Sums(IReadOnlyList<ReadOnlyMemory<double>> series, int category)
+    // Kept inside the plottable sizes, so that a sum of huge values neither overflows nor drops the category.
+    private static double Clamp(double sum)
     {
-        double positive = 0;
-        double negative = 0;
-        bool any = false;
-        foreach (ReadOnlyMemory<double> values in series)
-        {
-            if (category >= values.Length || !DataRange.IsPlottable(values.Span[category]))
-            {
-                continue;
-            }
-
-            any = true;
-            double value = values.Span[category];
-
-            // Kept inside the plottable sizes, so that a sum of huge values neither overflows nor drops the category.
-            if (value > 0)
-            {
-                positive = Math.Min(positive + value, DataRange.MaxMagnitude);
-            }
-            else
-            {
-                negative = Math.Max(negative + value, -DataRange.MaxMagnitude);
-            }
-        }
-
-        return (positive, negative, any);
+        return Math.Clamp(sum, -DataRange.MaxMagnitude, DataRange.MaxMagnitude);
     }
 }

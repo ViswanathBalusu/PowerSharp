@@ -12,17 +12,25 @@ public sealed class StackedRangeTests
     [TestMethod]
     public void Positive_and_negative_values_add_up_separately()
     {
-        // Sums by category: 10 and -5; 15 and -20; 74 and 0.
+        // Partial sums by category: 10 and -5; -20 and 15; 30 and 74.
         Assert.AreEqual(new DataRange(-20, 74), StackedRangeCalculator.Stacked([V(10, -20, 30), V(-5, 15, 44)]));
-        Assert.AreEqual(new DataRange(15, 74), StackedRangeCalculator.Stacked([V(10, 20, 30), V(5, 15, 44)]));
-        Assert.AreEqual(new DataRange(-74, -15), StackedRangeCalculator.Stacked([V(-10, -20, -30), V(-5, -15, -44)]));
+        Assert.AreEqual(new DataRange(10, 74), StackedRangeCalculator.Stacked([V(10, 20, 30), V(5, 15, 44)]));
+        Assert.AreEqual(new DataRange(-74, -10), StackedRangeCalculator.Stacked([V(-10, -20, -30), V(-5, -15, -44)]));
+    }
+
+    [TestMethod]
+    public void Lines_and_areas_add_positive_and_negative_values_together()
+    {
+        // Partial sums: 10 and 5; -20 and -5; 30 and 74. Shares: 30/40 and 20/40.
+        Assert.AreEqual(new DataRange(-20, 74), StackedRangeCalculator.Stacked([V(10, -20, 30), V(-5, 15, 44)], bySign: false));
+        Assert.AreEqual(new DataRange(0.5, 0.75), StackedRangeCalculator.Percent([V(30), V(-10)], bySign: false));
     }
 
     [TestMethod]
     public void Shares_are_of_the_sum_of_the_sizes()
     {
         Assert.AreEqual(new DataRange(-0.75, 1), StackedRangeCalculator.Percent([V(10, 5), V(-30, 5)]));
-        Assert.AreEqual(new DataRange(0, 1), StackedRangeCalculator.Percent([V(10, 5), V(30, 5)]));
+        Assert.AreEqual(new DataRange(0.25, 1), StackedRangeCalculator.Percent([V(10, 5), V(30, 5)]));
         Assert.AreEqual(new DataRange(0, 0), StackedRangeCalculator.Percent([V(0)]));
     }
 

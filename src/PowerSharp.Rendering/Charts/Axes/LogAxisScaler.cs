@@ -36,15 +36,20 @@ internal static class LogAxisScaler
     /// <summary>Scales an axis.</summary>
     /// <param name="data">The range of the positive values, or <see langword="null"/> when there are none.</param>
     /// <param name="options">What the chart fixes, with a <see cref="AxisScaleOptions.LogBase"/>. Bounds that are not positive or do not enclose a range count as automatic.</param>
-    internal static AxisScale Scale(DataRange? data, AxisScaleOptions options)
+    /// <param name="extent">The room of the axis.</param>
+    /// <param name="parameters">The constants.</param>
+    internal static AxisScale Scale(DataRange? data, AxisScaleOptions options, AxisExtent extent, AxisScalingParameters parameters)
     {
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(parameters);
         double logBase = Math.Clamp(options.LogBase is { } value && !double.IsNaN(value) ? value : 10, 2, 1000);
         double? fixedMinimum = options.HasInconsistentBounds ? null : Bound(options.Minimum);
         double? fixedMaximum = options.HasInconsistentBounds ? null : Bound(options.Maximum);
         DataRange plotted = data ?? new DataRange(1, logBase);
-        double minimum = fixedMinimum ?? Power(logBase, Math.Floor(Exponent(Math.Min(plotted.Minimum, fixedMaximum ?? double.MaxValue), logBase)));
-        double maximum = fixedMaximum ?? Power(logBase, Math.Ceiling(Exponent(plotted.Maximum, logBase)));
+
+        // An automatic axis always contains 1, where the bars start.
+        double minimum = fixedMinimum ?? Power(logBase, Math.Min(0, Math.Floor(Exponent(Math.Min(plotted.Minimum, fixedMaximum ?? double.MaxValue), logBase))));
+        double maximum = fixedMaximum ?? Power(logBase, Math.Max(0, Math.Ceiling(Exponent(plotted.Maximum, logBase))));
         if (!(maximum > minimum))
         {
             if (fixedMaximum is null)
@@ -57,7 +62,10 @@ internal static class LogAxisScaler
             }
         }
 
-        return new AxisScale(minimum, maximum, Factor(options.MajorUnit) ?? logBase, Factor(options.MinorUnit) ?? logBase, logBase)
+        // The major unit is the smallest power of the base that leaves room for the labels, and the minor unit equals it.
+        double powers = Math.Ceiling(Exponent(maximum, logBase) - Exponent(minimum, logBase) - ExponentTolerance);
+        double major = Factor(options.MajorUnit) ?? Power(logBase, Math.Max(1, Math.Ceiling(powers / LinearAxisScaler.IntervalBudget(extent, parameters))));
+        return new AxisScale(minimum, maximum, major, Factor(options.MinorUnit) ?? major, logBase)
         {
             IsReversed = options.IsReversed,
             DisplayUnitDivisor = options.DisplayUnitDivisor,
