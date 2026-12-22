@@ -13231,3 +13231,165 @@ static PowerSharp.AgentInterface.Operations.Text.TextRunJson.operator !=(PowerSh
 static PowerSharp.AgentInterface.Operations.Text.TextRunJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextRunJson? left, PowerSharp.AgentInterface.Operations.Text.TextRunJson? right) -> bool
 PowerSharp.SlideLayout.DependentSlides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
 PowerSharp.SlideMaster.DependentSlides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
+PowerSharp.SmartArt.ConnectionType
+PowerSharp.SmartArt.ConnectionType.ParentOf = 0 -> PowerSharp.SmartArt.ConnectionType
+PowerSharp.SmartArt.ConnectionType.PresentationOf = 1 -> PowerSharp.SmartArt.ConnectionType
+PowerSharp.SmartArt.ConnectionType.PresentationParentOf = 2 -> PowerSharp.SmartArt.ConnectionType
+PowerSharp.SmartArt.ConnectionType.Unknown = 4 -> PowerSharp.SmartArt.ConnectionType
+PowerSharp.SmartArt.ConnectionType.UnknownRelationship = 3 -> PowerSharp.SmartArt.ConnectionType
+PowerSharp.SmartArt.PointCustomPlacement
+PowerSharp.SmartArt.PointCustomPlacement.<Clone>$() -> PowerSharp.SmartArt.PointCustomPlacement!
+PowerSharp.SmartArt.PointCustomPlacement.Angle.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.Angle.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.CustomText.get -> bool?
+PowerSharp.SmartArt.PointCustomPlacement.CustomText.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.Equals(PowerSharp.SmartArt.PointCustomPlacement? other) -> bool
+PowerSharp.SmartArt.PointCustomPlacement.FlipHorizontal.get -> bool?
+PowerSharp.SmartArt.PointCustomPlacement.FlipHorizontal.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.FlipVertical.get -> bool?
+PowerSharp.SmartArt.PointCustomPlacement.FlipVertical.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.LinearFactorX.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.LinearFactorX.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.LinearFactorY.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.LinearFactorY.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.NeighborFactorX.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.NeighborFactorX.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.NeighborFactorY.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.NeighborFactorY.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.PointCustomPlacement() -> void
+PowerSharp.SmartArt.PointCustomPlacement.RadialIncrement.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.RadialIncrement.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.RadialScale.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.RadialScale.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.ScaleX.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.ScaleX.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.ScaleY.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.ScaleY.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.SizeX.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.SizeX.init -> void
+PowerSharp.SmartArt.PointCustomPlacement.SizeY.get -> int?
+PowerSharp.SmartArt.PointCustomPlacement.SizeY.init -> void
+PowerSharp.SmartArt.PointLayoutVariable
+PowerSharp.SmartArt.PointLayoutVariable.Name.get -> string!
+PowerSharp.SmartArt.PointLayoutVariable.Value.get -> string?
+PowerSharp.SmartArt.PointLayoutVariables
+PowerSharp.SmartArt.PointLayoutVariables.Find(string! name) -> PowerSharp.SmartArt.PointLayoutVariable?
+PowerSharp.SmartArt.PointLayoutVariables.Variables.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.PointLayoutVariable!>!
+PowerSharp.SmartArt.PointPropertySet
+PowerSharp.SmartArt.PointPropertySet.Coherent3DOff.get -> bool?
+PowerSharp.SmartArt.PointPropertySet.ColorsCategoryId.get -> string?
+PowerSharp.SmartArt.PointPropertySet.ColorsTypeId.get -> string?
+PowerSharp.SmartArt.PointPropertySet.CustomPlacement.get -> PowerSharp.SmartArt.PointCustomPlacement?
+PowerSharp.SmartArt.PointPropertySet.IsPlaceholder.get -> bool?
+PowerSharp.SmartArt.PointPropertySet.LayoutCategoryId.get -> string?
+PowerSharp.SmartArt.PointPropertySet.LayoutTypeId.get -> string?
+PowerSharp.SmartArt.PointPropertySet.LayoutVariables.get -> PowerSharp.SmartArt.PointLayoutVariables?
+PowerSharp.SmartArt.PointPropertySet.PlaceholderText.get -> string?
+PowerSharp.SmartArt.PointPropertySet.PresentationAssociationId.get -> string?
+PowerSharp.SmartArt.PointPropertySet.PresentationName.get -> string?
+PowerSharp.SmartArt.PointPropertySet.QuickStyleCategoryId.get -> string?
+PowerSharp.SmartArt.PointPropertySet.QuickStyleTypeId.get -> string?
+PowerSharp.SmartArt.PointPropertySet.Style.get -> PowerSharp.Themes.ShapeStyleReference?
+PowerSharp.SmartArt.PointPropertySet.StyleCount.get -> int?
+PowerSharp.SmartArt.PointPropertySet.StyleIndex.get -> int?
+PowerSharp.SmartArt.PointPropertySet.StyleLabel.get -> string?
+PowerSharp.SmartArt.PointType
+PowerSharp.SmartArt.PointType.Assistant = 1 -> PowerSharp.SmartArt.PointType
+PowerSharp.SmartArt.PointType.Document = 2 -> PowerSharp.SmartArt.PointType
+PowerSharp.SmartArt.PointType.Node = 0 -> PowerSharp.SmartArt.PointType
+PowerSharp.SmartArt.PointType.ParentTransition = 4 -> PowerSharp.SmartArt.PointType
+PowerSharp.SmartArt.PointType.Presentation = 3 -> PowerSharp.SmartArt.PointType
+PowerSharp.SmartArt.PointType.SiblingTransition = 5 -> PowerSharp.SmartArt.PointType
+PowerSharp.SmartArt.PointType.Unknown = 6 -> PowerSharp.SmartArt.PointType
+PowerSharp.SmartArt.SmartArtBackground
+PowerSharp.SmartArt.SmartArtBackground.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.SmartArt.SmartArtBackground.Effects.set -> void
+PowerSharp.SmartArt.SmartArtBackground.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.SmartArt.SmartArtBackground.Fill.set -> void
+PowerSharp.SmartArt.SmartArtBackground.Line.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.SmartArt.SmartArtBackground.Line.set -> void
+PowerSharp.SmartArt.SmartArtBackground.LineEffects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.SmartArt.SmartArtBackground.LineEffects.set -> void
+PowerSharp.SmartArt.SmartArtConnection
+PowerSharp.SmartArt.SmartArtConnection.Destination.get -> PowerSharp.SmartArt.SmartArtPoint?
+PowerSharp.SmartArt.SmartArtConnection.DestinationId.get -> string!
+PowerSharp.SmartArt.SmartArtConnection.DestinationOrder.get -> uint
+PowerSharp.SmartArt.SmartArtConnection.ModelId.get -> string!
+PowerSharp.SmartArt.SmartArtConnection.ParentTransition.get -> PowerSharp.SmartArt.SmartArtPoint?
+PowerSharp.SmartArt.SmartArtConnection.ParentTransitionId.get -> string?
+PowerSharp.SmartArt.SmartArtConnection.PresentationId.get -> string?
+PowerSharp.SmartArt.SmartArtConnection.SiblingTransition.get -> PowerSharp.SmartArt.SmartArtPoint?
+PowerSharp.SmartArt.SmartArtConnection.SiblingTransitionId.get -> string?
+PowerSharp.SmartArt.SmartArtConnection.Source.get -> PowerSharp.SmartArt.SmartArtPoint?
+PowerSharp.SmartArt.SmartArtConnection.SourceId.get -> string!
+PowerSharp.SmartArt.SmartArtConnection.SourceOrder.get -> uint
+PowerSharp.SmartArt.SmartArtConnection.Type.get -> PowerSharp.SmartArt.ConnectionType
+PowerSharp.SmartArt.SmartArtConnection.TypeToken.get -> string?
+PowerSharp.SmartArt.SmartArtDataModel
+PowerSharp.SmartArt.SmartArtDataModel.Connections.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtConnection!>!
+PowerSharp.SmartArt.SmartArtDataModel.FindConnection(string! modelId) -> PowerSharp.SmartArt.SmartArtConnection?
+PowerSharp.SmartArt.SmartArtDataModel.FindPoint(string! modelId) -> PowerSharp.SmartArt.SmartArtPoint?
+PowerSharp.SmartArt.SmartArtDataModel.GetConnectionsFrom(string! modelId) -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtConnection!>!
+PowerSharp.SmartArt.SmartArtDataModel.GetConnectionsTo(string! modelId) -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtConnection!>!
+PowerSharp.SmartArt.SmartArtDataModel.Points.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtPoint!>!
+PowerSharp.SmartArt.SmartArtDiagram.Background.get -> PowerSharp.SmartArt.SmartArtBackground!
+PowerSharp.SmartArt.SmartArtDiagram.Data.get -> PowerSharp.SmartArt.SmartArtDataModel!
+PowerSharp.SmartArt.SmartArtDiagram.Drawing.get -> PowerSharp.SmartArt.SmartArtDrawing?
+PowerSharp.SmartArt.SmartArtDrawing
+PowerSharp.SmartArt.SmartArtDrawing.GroupProperties.get -> PowerSharp.PreservedContent?
+PowerSharp.SmartArt.SmartArtDrawing.Shapes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtDrawingShape!>!
+PowerSharp.SmartArt.SmartArtDrawingShape
+PowerSharp.SmartArt.SmartArtDrawingShape.Geometry.get -> PowerSharp.Shapes.Geometry.ShapeGeometry?
+PowerSharp.SmartArt.SmartArtDrawingShape.ModelId.get -> string!
+PowerSharp.SmartArt.SmartArtDrawingShape.Name.get -> string!
+PowerSharp.SmartArt.SmartArtDrawingShape.Properties.get -> PowerSharp.SmartArt.SmartArtShapeProperties!
+PowerSharp.SmartArt.SmartArtDrawingShape.Style.get -> PowerSharp.Themes.ShapeStyleReference?
+PowerSharp.SmartArt.SmartArtDrawingShape.Text.get -> PowerSharp.RichText.TextBody?
+PowerSharp.SmartArt.SmartArtDrawingShape.TextTransform.get -> PowerSharp.Shapes.DeclaredTransform?
+PowerSharp.SmartArt.SmartArtDrawingShape.Transform.get -> PowerSharp.Shapes.DeclaredTransform?
+PowerSharp.SmartArt.SmartArtPoint
+PowerSharp.SmartArt.SmartArtPoint.ConnectionId.get -> string?
+PowerSharp.SmartArt.SmartArtPoint.ModelId.get -> string!
+PowerSharp.SmartArt.SmartArtPoint.OwningConnection.get -> PowerSharp.SmartArt.SmartArtConnection?
+PowerSharp.SmartArt.SmartArtPoint.PropertySet.get -> PowerSharp.SmartArt.PointPropertySet?
+PowerSharp.SmartArt.SmartArtPoint.ShapeProperties.get -> PowerSharp.SmartArt.SmartArtShapeProperties?
+PowerSharp.SmartArt.SmartArtPoint.TextBody.get -> PowerSharp.RichText.TextBody?
+PowerSharp.SmartArt.SmartArtPoint.Type.get -> PowerSharp.SmartArt.PointType
+PowerSharp.SmartArt.SmartArtPoint.TypeToken.get -> string?
+PowerSharp.SmartArt.SmartArtShapeProperties
+PowerSharp.SmartArt.SmartArtShapeProperties.BlackWhiteMode.get -> PowerSharp.Shapes.BlackWhiteMode?
+PowerSharp.SmartArt.SmartArtShapeProperties.Effects.get -> PowerSharp.Formatting.EffectProperties?
+PowerSharp.SmartArt.SmartArtShapeProperties.Fill.get -> PowerSharp.Formatting.Fill?
+PowerSharp.SmartArt.SmartArtShapeProperties.Geometry.get -> PowerSharp.Shapes.Geometry.ShapeGeometry?
+PowerSharp.SmartArt.SmartArtShapeProperties.Line.get -> PowerSharp.Formatting.LineProperties?
+PowerSharp.SmartArt.SmartArtShapeProperties.Scene3D.get -> PowerSharp.Formatting.Scene3D?
+PowerSharp.SmartArt.SmartArtShapeProperties.Shape3D.get -> PowerSharp.Formatting.Shape3D?
+PowerSharp.SmartArt.SmartArtShapeProperties.Transform.get -> PowerSharp.Shapes.DeclaredTransform?
+override PowerSharp.SmartArt.PointCustomPlacement.Equals(object? obj) -> bool
+override PowerSharp.SmartArt.PointCustomPlacement.GetHashCode() -> int
+override PowerSharp.SmartArt.PointCustomPlacement.ToString() -> string!
+static PowerSharp.SmartArt.PointCustomPlacement.operator !=(PowerSharp.SmartArt.PointCustomPlacement? left, PowerSharp.SmartArt.PointCustomPlacement? right) -> bool
+static PowerSharp.SmartArt.PointCustomPlacement.operator ==(PowerSharp.SmartArt.PointCustomPlacement? left, PowerSharp.SmartArt.PointCustomPlacement? right) -> bool
+PowerSharp.SmartArt.SmartArtDiagram.Document.get -> PowerSharp.SmartArt.SmartArtNode!
+PowerSharp.SmartArt.SmartArtDiagram.GetAllNodes() -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNode!>!
+PowerSharp.SmartArt.SmartArtDiagram.Nodes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNode!>!
+PowerSharp.SmartArt.SmartArtDrawingShape.Node.get -> PowerSharp.SmartArt.SmartArtNode?
+PowerSharp.SmartArt.SmartArtNode
+PowerSharp.SmartArt.SmartArtNode.Children.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtNode!>!
+PowerSharp.SmartArt.SmartArtNode.Diagram.get -> PowerSharp.SmartArt.SmartArtDiagram!
+PowerSharp.SmartArt.SmartArtNode.GetDrawingShapes() -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.SmartArtDrawingShape!>!
+PowerSharp.SmartArt.SmartArtNode.IsAssistant.get -> bool
+PowerSharp.SmartArt.SmartArtNode.Kind.get -> PowerSharp.SmartArt.SmartArtNodeKind
+PowerSharp.SmartArt.SmartArtNode.Level.get -> int
+PowerSharp.SmartArt.SmartArtNode.ModelId.get -> string!
+PowerSharp.SmartArt.SmartArtNode.ParentNode.get -> PowerSharp.SmartArt.SmartArtNode?
+PowerSharp.SmartArt.SmartArtNode.Position.get -> int
+PowerSharp.SmartArt.SmartArtNodeKind
+PowerSharp.SmartArt.SmartArtNodeKind.Assistant = 2 -> PowerSharp.SmartArt.SmartArtNodeKind
+PowerSharp.SmartArt.SmartArtNodeKind.Document = 0 -> PowerSharp.SmartArt.SmartArtNodeKind
+PowerSharp.SmartArt.SmartArtNodeKind.Node = 1 -> PowerSharp.SmartArt.SmartArtNodeKind
+PowerSharp.SmartArt.Constraint.PointType.get -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.Constraint.PointType.init -> void
+PowerSharp.SmartArt.Iteration.PointType.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SmartArt.ElementTypeFilter>!
+PowerSharp.SmartArt.Rule.PointType.get -> PowerSharp.SmartArt.ElementTypeFilter
+PowerSharp.SmartArt.Rule.PointType.init -> void

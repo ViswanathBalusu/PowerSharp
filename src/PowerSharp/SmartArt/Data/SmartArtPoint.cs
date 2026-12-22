@@ -1,0 +1,134 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.ComponentModel;
+using System.Threading;
+using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Formatting;
+using PowerSharp.RichText;
+
+namespace PowerSharp.SmartArt;
+
+/// <summary>A point of a SmartArt data model (<c>dgm:pt</c>, SR-SMA-021, SR-SMA-022).</summary>
+/// <remarks>The extension list and other content the model does not know are in <see cref="ModelNode.Preserved"/>.</remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
+public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
+{
+    private string _modelId;
+    private string? _typeToken;
+    private string? _connectionId;
+    private PointPropertySet? _propertySet;
+    private SmartArtShapeProperties? _shapeProperties;
+    private TextBody? _textBody;
+    private SmartArtNode? _node;
+
+    internal SmartArtPoint(string modelId, string? typeToken = null)
+    {
+        ArgumentNullException.ThrowIfNull(modelId);
+        _modelId = modelId;
+        _typeToken = typeToken;
+    }
+
+    internal SmartArtPoint(string modelId, PointType type)
+        : this(modelId, DataModelTokens.ToToken(type))
+    {
+    }
+
+    /// <summary>Gets the model ID as written, an integer or a GUID (<c>modelId</c>).</summary>
+    public string ModelId
+    {
+        get => _modelId;
+        internal set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            SmartArtDataModel.SetIndexed(this, ref _modelId, value);
+        }
+    }
+
+    /// <summary>Gets what the point stands for (<c>type</c>); an absent attribute means <see cref="PointType.Node"/>.</summary>
+    public PointType Type => DataModelTokens.ParsePointType(_typeToken);
+
+    /// <summary>Gets the type as written, or <see langword="null"/> when the attribute is absent.</summary>
+    public string? TypeToken
+    {
+        get => _typeToken;
+        internal set => SmartArtDataModel.SetIndexed(this, ref _typeToken, value);
+    }
+
+    /// <summary>Gets the model ID of the connection that owns a transition point (<c>cxnId</c>), or <see langword="null"/> when the attribute is absent, which means 0.</summary>
+    public string? ConnectionId
+    {
+        get => _connectionId;
+        internal set => ModelProperty.Set(this, ref _connectionId, value);
+    }
+
+    /// <summary>Gets the connection that owns the point, or <see langword="null"/> when the point is no transition or the connection does not exist.</summary>
+    public SmartArtConnection? OwningConnection => IsTransition && _connectionId is { } id ? DataModel?.FindConnection(id) : null;
+
+    /// <summary>Gets the property set (<c>dgm:prSet</c>), or <see langword="null"/> when the element is absent.</summary>
+    public PointPropertySet? PropertySet
+    {
+        get => _propertySet;
+        internal set => SetChild(ref _propertySet, value);
+    }
+
+    /// <summary>Gets the shape properties (<c>dgm:spPr</c>), or <see langword="null"/> when the element is absent.</summary>
+    public SmartArtShapeProperties? ShapeProperties
+    {
+        get => _shapeProperties;
+        internal set => SetChild(ref _shapeProperties, value);
+    }
+
+    /// <summary>Gets the text (<c>dgm:t</c>), or <see langword="null"/> when the element is absent.</summary>
+    public TextBody? TextBody => _textBody;
+
+    // What the read kept beside the text, for the writer. A copy has none.
+    internal TextBodyReadResult? TextDetails { get; set; }
+
+    internal bool IsTransition => Type is PointType.ParentTransition or PointType.SiblingTransition;
+
+    // Whether the point is part of the node tree, the document point included.
+    internal bool IsNode => Type is PointType.Document or PointType.Node or PointType.Assistant;
+
+    // The one node object of the point.
+    internal SmartArtNode Node
+    {
+        get
+        {
+            if (Volatile.Read(ref _node) is { } existing)
+            {
+                return existing;
+            }
+
+            var created = new SmartArtNode(this);
+            return Interlocked.CompareExchange(ref _node, created, null) ?? created;
+        }
+    }
+
+    internal SmartArtDataModel? DataModel => FindAncestor<SmartArtDataModel>();
+
+    internal override string DiagnosticName => "the SmartArt point " + _modelId;
+
+    void ITextBodyOwner.SetTextBody(TextBody? body)
+    {
+        SetTextBody(body);
+    }
+
+    internal void SetTextBody(TextBody? body)
+    {
+        SetChild(ref _textBody, body);
+    }
+
+    internal SmartArtPoint Copy()
+    {
+        var copy = new SmartArtPoint(_modelId, _typeToken)
+        {
+            _connectionId = _connectionId,
+            PropertySet = _propertySet?.Copy(),
+            ShapeProperties = _shapeProperties?.Copy(),
+        };
+        copy.SetTextBody(_textBody?.Clone());
+        ShapeFormat.CopyPreserved(this, copy);
+        return copy;
+    }
+}

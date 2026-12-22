@@ -1,6 +1,9 @@
-
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Linq;
 
 namespace PowerSharp.SmartArt;
 
@@ -8,33 +11,70 @@ namespace PowerSharp.SmartArt;
 public sealed class SmartArtDiagram : ModelNode
 {
     private SmartArtDrawingState _drawingState = SmartArtDrawingState.Absent;
+    private SmartArtDrawing? _drawing;
 
     internal SmartArtDiagram()
+        : this(new SmartArtDataModel())
     {
+    }
+
+    private SmartArtDiagram(SmartArtDataModel data)
+    {
+        Data = Adopt(data);
     }
 
     /// <summary>Gets whether the cached drawing is current, stale or absent (FR-SMA-006).</summary>
     public SmartArtDrawingState DrawingState => _drawingState;
 
-    internal PreservedPayload? DataPart { get; private set; }
+    /// <summary>Gets the document node, the root of the node tree; it stands for the diagram and cannot be removed.</summary>
+    /// <exception cref="InvalidOperationException">The data model has no document point.</exception>
+    public SmartArtNode Document => Data.Tree.Document ?? throw new InvalidOperationException("The data model of the diagram has no document point.");
 
-    internal PreservedPayload? LayoutPart { get; private set; }
+    /// <summary>Gets the nodes of the top level in sibling order.</summary>
+    public IReadOnlyList<SmartArtNode> Nodes => Data.Tree.Document?.Children ?? [];
 
-    internal PreservedPayload? QuickStylePart { get; private set; }
+    /// <summary>Gets the formatting of the whole diagram (FR-SMA-005).</summary>
+    public SmartArtBackground Background => Data.Background;
 
-    internal PreservedPayload? ColorsPart { get; private set; }
+    /// <summary>Gets the cached drawing, or <see langword="null"/> when there is none or it was not read.</summary>
+    public SmartArtDrawing? Drawing => _drawing;
 
-    internal PreservedPayload? DrawingPart { get; private set; }
+    /// <summary>Gets the raw points and connections (FR-SMA-020).</summary>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
+    public SmartArtDataModel Data { get; }
 
-    // What the reader found. A diagram with a drawing part is fresh, one without has none.
-    internal void Load(PreservedPayload data, PreservedPayload layout, PreservedPayload quickStyle, PreservedPayload colors, PreservedPayload? drawing)
+    /// <summary>Returns every node, assistants included, a parent before its children and siblings in order, without <see cref="Document"/> (FR-SMA-023).</summary>
+    /// <returns>The nodes.</returns>
+    public IReadOnlyList<SmartArtNode> GetAllNodes()
     {
-        DataPart = data;
-        LayoutPart = layout;
-        QuickStylePart = quickStyle;
-        ColorsPart = colors;
-        DrawingPart = drawing;
+        return Data.Tree.All;
+    }
+
+    // What the reader found. A diagram with a drawing is fresh, one without has none.
+    internal void Load(SmartArtDrawing? drawing)
+    {
+        if (drawing is not null)
+        {
+            LoadDrawing(drawing);
+        }
+
         _drawingState = drawing is null ? SmartArtDrawingState.Absent : SmartArtDrawingState.Fresh;
+    }
+
+    // The content of the drawing part. Reading it is no change of the diagram.
+    internal void LoadDrawing(SmartArtDrawing drawing)
+    {
+        _drawing = Adopt(drawing);
+    }
+
+    // The shapes that show a data point, in z-order: those of the presentation points that presOf leads to (FR-SMA-029).
+    internal IReadOnlyList<SmartArtDrawingShape> GetDrawingShapes(SmartArtPoint point)
+    {
+        return _drawing is null
+            ? []
+            : _drawing.FindShapes(Data.GetConnectionsFrom(point.ModelId)
+                .Where(static connection => connection.Type == ConnectionType.PresentationOf)
+                .Select(static connection => connection.DestinationId));
     }
 
     // Derived from the change that calls it, which records itself; a transaction still restores it.
@@ -48,21 +88,17 @@ public sealed class SmartArtDiagram : ModelNode
         }
     }
 
-    internal SmartArtDiagram Copy(Func<PreservedPayload, PreservedPayload> remap)
+    internal SmartArtDiagram Copy()
     {
-        return new SmartArtDiagram
+        var copy = new SmartArtDiagram(Data.Copy())
         {
             _drawingState = _drawingState,
-            DataPart = Remap(DataPart),
-            LayoutPart = Remap(LayoutPart),
-            QuickStylePart = Remap(QuickStylePart),
-            ColorsPart = Remap(ColorsPart),
-            DrawingPart = Remap(DrawingPart),
         };
-
-        PreservedPayload? Remap(PreservedPayload? payload)
+        if (_drawing is not null)
         {
-            return payload is null ? null : remap(payload);
+            copy.LoadDrawing(_drawing.Copy());
         }
+
+        return copy;
     }
 }
