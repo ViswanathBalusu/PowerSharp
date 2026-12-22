@@ -64,7 +64,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.01.04 — Media sources
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.01.03
 - Spec: FR-MED-020, FR-MED-021, FR-MED-022, FR-MED-028, FR-MED-029
@@ -74,7 +74,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.01.05 — Trim, fade and bookmarks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.01.03
 - Spec: FR-MED-023, FR-MED-024, FR-MED-025
@@ -396,7 +396,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.07.03 — VML form
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T15.07.02, T09.02.06
 - Spec: FR-MED-091, SR-MED-025
@@ -406,7 +406,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.07.04 — OLE writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.07.02
 - Spec: SR-MED-026, FR-MED-091
@@ -416,7 +416,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.07.05 — Linked objects
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T15.07.02
 - Spec: FR-MED-092
@@ -540,7 +540,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.09.03 — Property-bag editing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.09.02
 - Spec: FR-MED-131
@@ -550,7 +550,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.09.04 — Binary persistence and Forms 2.0 decoding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T15.09.02
 - Spec: FR-MED-132
@@ -664,7 +664,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.11.03 — Summary zoom mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.11.02
 - Spec: SR-MED-062
@@ -674,7 +674,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.11.04 — AlternateContent and fallbacks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.11.02, T09.02.08
 - Spec: FR-MED-163, SR-MED-063, SR-MED-064
@@ -818,7 +818,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.13.03 — 3D model frame and mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T15.13.02, T09.02.06
 - Spec: FR-MED-200, SR-MED-080, SR-MED-081, IR-MED-002

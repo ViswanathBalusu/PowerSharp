@@ -592,7 +592,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.08.02 — Flat OPC writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T21.08.01, T21.02.05
 - Spec: FR-PPTX-201, SR-PPTX-050
@@ -986,7 +986,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.15.03 — removePreservedContent
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.03, T21.03.08, T38.16.01
 - Spec: FR-PPTX-302
@@ -1028,7 +1028,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.16.01 — PPTX normalization rules for the harness
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S36.03, T21.22.02
 - Spec: TR-PPTX-002

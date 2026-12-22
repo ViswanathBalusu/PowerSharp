@@ -1257,7 +1257,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.18.04 — Removing embedded fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.18.02
 - Spec: FR-LYT-392
@@ -1267,7 +1267,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.18.05 — Replacing fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.18.03
 - Spec: FR-LYT-395, FR-LYT-396

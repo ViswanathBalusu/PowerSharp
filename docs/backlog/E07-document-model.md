@@ -842,7 +842,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.13.01 — SetSlideSize without scaling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T07.01.04
 - Spec: FR-DOM-081, FR-DOM-083
