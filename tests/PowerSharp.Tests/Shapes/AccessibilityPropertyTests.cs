@@ -161,6 +161,8 @@ public sealed class AccessibilityPropertyTests
     {
         (Presentation presentation, AutoShape shape) = NewVersionedShape();
         Guid id = CreationIdGenerator.Create(presentation.Ids.Seed, shape.Id);
+        Assert.AreEqual(id, shape.CreationId, "A new shape gets it when it joins the tree.");
+        AssertOneChange(presentation, () => shape.CreationId = null);
 
         AssertOneChange(presentation, () => shape.CreationId = id);
         AssertNoChange(presentation, () => shape.CreationId = id);

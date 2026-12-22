@@ -105,6 +105,7 @@ public sealed class CommentAnchorTests
         Slide slide = AddSlide(presentation);
         AutoShape withId = AddShape(slide, s_creationA);
         AutoShape withoutId = AddShape(slide);
+        withoutId.CreationId = null;
         Comment comment = AddModern(presentation, slide);
 
         comment.Anchor = new ShapeAnchor(withId.Id, null);

@@ -11150,3 +11150,25 @@ static PowerSharp.AgentInterface.Operations.PointJson.operator !=(PowerSharp.Age
 static PowerSharp.AgentInterface.Operations.PointJson.operator ==(PowerSharp.AgentInterface.Operations.PointJson? left, PowerSharp.AgentInterface.Operations.PointJson? right) -> bool
 PowerSharp.Tables.TableCell.EnsureTextBody() -> PowerSharp.RichText.TextBody!
 PowerSharp.Tables.TableCell.TextBody.get -> PowerSharp.RichText.TextBody?
+PowerSharp.Presentation.ShapeNaming.get -> PowerSharp.Shapes.ShapeNamingOptions!
+PowerSharp.Presentation.ShapeNaming.set -> void
+PowerSharp.Shapes.ShapeCollection.AddAutoShape(PowerSharp.Shapes.Geometry.PresetShape preset, PowerSharp.Primitives.Geometry.Rect2D bounds, string? text = null) -> PowerSharp.Shapes.AutoShape!
+PowerSharp.Shapes.ShapeCollection.AddLine(PowerSharp.Primitives.Geometry.Point2D from, PowerSharp.Primitives.Geometry.Point2D to) -> PowerSharp.Shapes.Connector!
+PowerSharp.Shapes.ShapeCollection.AddTextBox(PowerSharp.Primitives.Geometry.Rect2D bounds, string? text = null) -> PowerSharp.Shapes.AutoShape!
+PowerSharp.Shapes.ShapeCollection.InsertAutoShape(int index, PowerSharp.Shapes.Geometry.PresetShape preset, PowerSharp.Primitives.Geometry.Rect2D bounds, string? text = null) -> PowerSharp.Shapes.AutoShape!
+PowerSharp.Shapes.ShapeNamingOptions
+PowerSharp.Shapes.ShapeNamingOptions.<Clone>$() -> PowerSharp.Shapes.ShapeNamingOptions!
+PowerSharp.Shapes.ShapeNamingOptions.Equals(PowerSharp.Shapes.ShapeNamingOptions? other) -> bool
+PowerSharp.Shapes.ShapeNamingOptions.Ink.get -> string!
+PowerSharp.Shapes.ShapeNamingOptions.Ink.init -> void
+PowerSharp.Shapes.ShapeNamingOptions.PresetNames.get -> System.Collections.Generic.IReadOnlyDictionary<PowerSharp.Shapes.Geometry.PresetShape, string!>!
+PowerSharp.Shapes.ShapeNamingOptions.PresetNames.init -> void
+PowerSharp.Shapes.ShapeNamingOptions.ShapeNamingOptions() -> void
+PowerSharp.Shapes.ShapeNamingOptions.TextBox.get -> string!
+PowerSharp.Shapes.ShapeNamingOptions.TextBox.init -> void
+override PowerSharp.Shapes.ShapeNamingOptions.Equals(object? obj) -> bool
+override PowerSharp.Shapes.ShapeNamingOptions.GetHashCode() -> int
+override PowerSharp.Shapes.ShapeNamingOptions.ToString() -> string!
+static PowerSharp.Shapes.ShapeNamingOptions.Default.get -> PowerSharp.Shapes.ShapeNamingOptions!
+static PowerSharp.Shapes.ShapeNamingOptions.operator !=(PowerSharp.Shapes.ShapeNamingOptions? left, PowerSharp.Shapes.ShapeNamingOptions? right) -> bool
+static PowerSharp.Shapes.ShapeNamingOptions.operator ==(PowerSharp.Shapes.ShapeNamingOptions? left, PowerSharp.Shapes.ShapeNamingOptions? right) -> bool

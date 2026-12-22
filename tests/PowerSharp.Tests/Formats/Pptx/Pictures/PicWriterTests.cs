@@ -514,6 +514,7 @@ public sealed class PicWriterTests
         var frame = PictureFrame.CreateNew(new Blip(image));
         tree.Shapes.Add(frame);
         frame.ApplyDefaultName();
+        frame.CreationId = null;
         var transforms = new ShapeTransformTable();
         transforms.Set(frame, new DeclaredTransform(Point(914_400, 457_200), Emu(1_905_000, 952_500), null, null, null));
         PicWriter pictures = NewPictureWriter(image, relationships);

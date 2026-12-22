@@ -60,6 +60,21 @@ public abstract partial class Shape
     }
 
     /// <summary>
+    /// Gives a new shape, which just got its first ID, the creation ID that follows from the seed of the presentation and that ID (FR-SHP-024); a creation ID that it has stays. A rollback that gives the
+    /// ID back also takes the creation ID from the shape, because the next shape with the ID gets the same one.
+    /// </summary>
+    /// <param name="seed">The ID seed of the presentation.</param>
+    /// <param name="journal">The journal that the allocation of the ID was reported to, or <see langword="null"/>.</param>
+    internal void IssueCreationId(Guid seed, IAllocatorJournal? journal)
+    {
+        if (_creationId is null)
+        {
+            journal?.IdAssigning(this, ref _creationId);
+            CreationId = CreationIdGenerator.Create(seed, Id);
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the decorative flag exactly as declared: <see langword="null"/> when the shape has no
     /// <c>adec:decorative</c> element, otherwise its <c>val</c> (SR-SHP-022). The reader sets it and the writer emits the
     /// element when it is not <see langword="null"/>.

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 
 namespace PowerSharp.Shapes;
 
@@ -15,12 +16,14 @@ namespace PowerSharp.Shapes;
 /// removing a shape detaches it and keeps its subtree and its ID. Moving a shape to another parent is a
 /// <see cref="Remove"/> followed by an <see cref="Add"/> or <see cref="Insert"/>: inside one tree the shape and the shapes
 /// in it keep their IDs, and in another tree they get new IDs from that tree (FR-SHP-012). A shape inserted into a group
-/// that is not part of a tree gets its ID when the group is inserted into one.
+/// that is not part of a tree gets its ID when the group is inserted into one. Because a removal frees the connectors glued to the
+/// shape and retargets its comments, such a move does not keep them.
 /// </para>
 /// <para>
 /// Every mutation records one change of the presentation. A removal that would leave the group holding this collection
 /// empty removes the group too, with every enclosing group left empty, as that one change (FR-SHP-207). The z-order methods
-/// are added by S09.10 and the kind-specific factories by the chapters that own each kind (IR-SHP-002).
+/// are added by S09.10 and the kind-specific factories by the chapters that own each kind (IR-SHP-002). A new shape gets a creation ID, and
+/// content that is added to a layout or a master is marked as drawn by the user, as in PowerPoint (FR-SHP-024, FR-SHP-026).
 /// </para>
 /// </remarks>
 public sealed partial class ShapeCollection : ModelCollection<Shape>
@@ -80,56 +83,6 @@ public sealed partial class ShapeCollection : ModelCollection<Shape>
     }
 
     /// <summary>
-    /// Removes <paramref name="shape"/> from this collection and detaches it, with its subtree and its ID. When it is the last
-    /// child of a group, the group is removed too (FR-SHP-207).
-    /// </summary>
-    /// <param name="shape">The shape.</param>
-    /// <returns><see langword="true"/> when the shape was removed; <see langword="false"/> when it is not in this collection.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="shape"/> is <see langword="null"/>.</exception>
-    public bool Remove(Shape shape)
-    {
-        ArgumentNullException.ThrowIfNull(shape);
-        int index = IndexOf(shape);
-        if (index < 0)
-        {
-            return false;
-        }
-
-        RemoveAt(index);
-        return true;
-    }
-
-    /// <summary>
-    /// Removes the shape at <paramref name="index"/> and detaches it, with its subtree and its ID. When it is the last child of
-    /// a group, the group is removed too (FR-SHP-207).
-    /// </summary>
-    /// <param name="index">The z position.</param>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than the count.</exception>
-    public void RemoveAt(int index)
-    {
-        if (index == 0 && Count == 1 && Owner is GroupShape group && group.RemoveWithAllChildren())
-        {
-            return;
-        }
-
-        _ = DetachAt(index);
-    }
-
-    /// <summary>
-    /// Removes and detaches every shape of this collection; the collection of a group removes the group too (FR-SHP-207).
-    /// Clearing an empty collection changes nothing.
-    /// </summary>
-    public void Clear()
-    {
-        if (Owner is GroupShape group && group.RemoveWithAllChildren())
-        {
-            return;
-        }
-
-        DetachAll();
-    }
-
-    /// <summary>
     /// Moves the shape at <paramref name="fromIndex"/> so that it ends at <paramref name="toIndex"/>; the shapes between
     /// shift by one. The shape keeps its parent and its ID. Moving a shape to its own position changes nothing.
     /// </summary>
@@ -142,12 +95,55 @@ public sealed partial class ShapeCollection : ModelCollection<Shape>
     }
 
     /// <inheritdoc/>
-    /// <remarks>Gives the shape and every shape inside it an ID of the tree this collection belongs to (FR-SHP-012).</remarks>
+    /// <remarks>Gives the shape and every shape inside it an ID of the tree this collection belongs to, and the rest of its identity (FR-SHP-012, FR-SHP-024, FR-SHP-026).</remarks>
     private protected override void OnAttaching(Shape item)
     {
         ShapeTree? tree = OwningTree;
-        HyperlinkTargetTracker.ThrowIfForeignTarget(item, tree?.Presentation ?? (tree?.Parent as SlideBase)?.HomePresentation);
-        tree?.AssignIds(item);
+        HyperlinkTargetTracker.ThrowIfForeignTarget(item, FindPresentation());
+        GiveIdentity(item);
+    }
+
+    // Gives a detached shape about to join this collection, and every shape inside it, what the tree decides: the ID (FR-SHP-012); the creation ID of a shape that gets its first ID, which is one that PowerSharp
+    // made (FR-SHP-024); and the user-drawn flag of content that is added to a layout or a master (FR-SHP-026), except a placeholder, which PowerPoint does not flag. A shape that a reader attaches keeps what the
+    // file says, and so does a shape that comes back to its tree.
+    private void GiveIdentity(Shape item)
+    {
+        if (OwningTree is not { IsIdAssignmentDeferred: false } tree)
+        {
+            return;
+        }
+
+        bool onTemplate = tree.Parent is SlideLayout or SlideMaster;
+        List<Shape>? created = null;
+        foreach (Shape shape in ListSubtrees([item]))
+        {
+            if (ReferenceEquals(shape.IdTree, tree))
+            {
+                continue;
+            }
+
+            if (!shape.HasId)
+            {
+                (created ??= []).Add(shape);
+            }
+
+            if (onTemplate && shape.Placeholder is null && !(shape.IsFromFile && shape.IdTree is null))
+            {
+                shape.IsUserDrawn = true;
+            }
+        }
+
+        tree.AssignIds(item);
+        if (created is null || FindPresentation() is not { } presentation)
+        {
+            return;
+        }
+
+        IAllocatorJournal? journal = ModelJournal.FindAllocators(tree, item);
+        foreach (Shape shape in created)
+        {
+            shape.IssueCreationId(presentation.Ids.Seed, journal);
+        }
     }
 
     /// <inheritdoc/>

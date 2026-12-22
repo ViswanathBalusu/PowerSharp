@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Geometry;
 
@@ -41,12 +40,6 @@ public sealed partial class ShapeCollection
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="bounds"/> has no area, or the frame is outside the coordinate range of a slide.</exception>
     public InkShape AddInk(IReadOnlyList<InkTrace> traces, Rect2D? bounds = null)
     {
-        var ink = InkShape.CreateNew(traces, bounds);
-
-        // The default name holds the ID (spec 09 section 6.16), so the ID is given before the shape is inserted; the insertion is then the one change.
-        OwningTree?.AssignIds(ink);
-        ink.Name = ink.HasId ? "Ink " + (ink.Id - 1).ToString(CultureInfo.InvariantCulture) : "Ink";
-        Insert(Count, ink);
-        return ink;
+        return InsertNew(Count, InkShape.CreateNew(traces, bounds), NamingOptions.Ink);
     }
 }

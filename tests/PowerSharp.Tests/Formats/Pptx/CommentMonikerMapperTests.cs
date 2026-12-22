@@ -70,6 +70,7 @@ public sealed class CommentMonikerMapperTests
             Line = new Connector { CreationId = s_lineCreation };
             Slide.Shapes.Shapes.Add(Box);
             Slide.Shapes.Shapes.Add(Plain);
+            Plain.CreationId = null;
             Slide.Shapes.Shapes.Add(Group);
             Slide.Shapes.Shapes.Add(Line);
             PartNode = new TestNode("comments part");

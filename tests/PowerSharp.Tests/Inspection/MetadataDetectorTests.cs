@@ -342,7 +342,9 @@ public sealed class MetadataDetectorTests
         var c = new AutoShape();
         withShapeOnly.Shapes.Shapes.Add(c);
         c.CreationId = new Guid("bbbbbbbb-cccc-dddd-eeee-ffffffffffff");
-        withNone.Shapes.Shapes.Add(new AutoShape());
+        var d = new AutoShape();
+        withNone.Shapes.Shapes.Add(d);
+        d.CreationId = null;
 
         InspectionFinding finding = MetadataDetectors.DetectCreationIds(presentation).Single();
 
@@ -383,7 +385,9 @@ public sealed class MetadataDetectorTests
     {
         using Presentation presentation = NewPresentation();
         Slide slide = AddSlide(presentation);
-        slide.Shapes.Shapes.Add(new AutoShape());
+        var shape = new AutoShape();
+        slide.Shapes.Shapes.Add(shape);
+        shape.CreationId = null;
 
         Assert.AreEqual(0, MetadataDetectors.DetectCreationIds(presentation).Count());
     }

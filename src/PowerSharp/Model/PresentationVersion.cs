@@ -324,6 +324,26 @@ internal sealed class PresentationVersion
         _ = RecordCore(ChangeKind.Property, scope, scope as ModelNode);
     }
 
+    /// <summary>
+    /// Closes a change batch that is one structural change with its consequences, such as the removal of a shape and of what refers to it, and records it as that change; see
+    /// <see cref="EndBatch(ModelNode)"/>. Observers then learn which node left, which the content change of a batch does not tell.
+    /// </summary>
+    /// <param name="kind">The kind of the change.</param>
+    /// <param name="scope">The node whose children changed.</param>
+    /// <param name="node">The node that changed, or <see langword="null"/> for a clear.</param>
+    /// <param name="index">The position, or -1.</param>
+    /// <param name="removed">The nodes a clear removed.</param>
+    internal void EndBatch(ChangeKind kind, object scope, ModelNode? node, int index, IReadOnlyList<ModelNode>? removed)
+    {
+        if (--_batchDepth > 0 || !_batchChanged)
+        {
+            return;
+        }
+
+        _batchChanged = false;
+        _ = RecordCore(kind, scope, node, index, removed: removed);
+    }
+
     private long RecordCore(
         ChangeKind kind,
         object scope,

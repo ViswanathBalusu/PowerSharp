@@ -574,7 +574,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.08.01 — AddAutoShape and InsertAutoShape
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.07.01, T09.05.01
 - Spec: FR-SHP-250, FR-SHP-256, FR-SHP-257
@@ -584,7 +584,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.08.02 — AddTextBox with initial text
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.08.01, S11.01
 - Spec: FR-SHP-251, FR-SHP-258
@@ -594,7 +594,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.08.03 — AddLine
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.08.01, T09.02.02
 - Spec: FR-SHP-252
@@ -604,7 +604,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.08.04 — Default names and object defaults
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: M
 - Depends on: T09.08.01, S08.01
 - Spec: FR-SHP-250, FR-SHP-251, FR-SHP-252
@@ -614,7 +614,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.08.05 — Remove with dependent cleanup
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T09.08.01, T09.01.07
 - Spec: FR-SHP-255, FR-SHP-186
@@ -1944,7 +1944,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.29.03 — Creation ID and user-drawn flag of new shapes
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: T09.08.01
 - Spec: FR-SHP-024, FR-SHP-026
