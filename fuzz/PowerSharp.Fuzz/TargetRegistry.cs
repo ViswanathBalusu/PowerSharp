@@ -59,6 +59,15 @@ public sealed class TargetRegistry
             .Register(new ShapeImportTarget())
             .Register(new ThemeLoadTarget())
 
+            // PowerSharp, the security parsers
+            .Register(new EncryptionInfoTarget())
+            .Register(new CryptSessionTarget())
+            .Register(new CryptoApiSignatureTarget())
+            .Register(new DataSpacesTarget())
+            .Register(new SignatureXmlTarget())
+            .Register(new LabelInfoTarget())
+            .Register(new OleNativeTarget())
+
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())
             .Register(new CfbTarget())

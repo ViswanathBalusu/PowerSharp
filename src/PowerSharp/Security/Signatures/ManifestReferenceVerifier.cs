@@ -468,7 +468,7 @@ internal static class ManifestReferenceVerifier
 
     // The package object is the one element of the signature with the identifier idPackageObject, among every identifier the guard indexed, so that a
     // second element with the same identifier elsewhere (a wrapping attack) makes the object ambiguous instead of being overlooked.
-    private static ManifestStatus FindPackageObject(ReferenceGuard guard, out XmlElement? packageObject)
+    internal static ManifestStatus FindPackageObject(ReferenceGuard guard, out XmlElement? packageObject)
     {
         switch (guard.Find(PackageObjectId, out packageObject))
         {
@@ -695,7 +695,16 @@ internal static class ManifestReferenceVerifier
     {
         var document = new XmlDocument { PreserveWhitespace = true, XmlResolver = null };
         using XmlReader reader = SafeXml.CreateReader(content, s_readerOptions, scope, MessageText.Sanitize(part.Value));
-        document.Load(reader);
+        try
+        {
+            document.Load(reader);
+        }
+        catch (ArgumentException exception)
+        {
+            // XmlDocument refuses with ArgumentException what the reader accepts, such as a wrong version in the XML declaration.
+            throw new XmlException(exception.Message, exception);
+        }
+
         return document;
     }
 }

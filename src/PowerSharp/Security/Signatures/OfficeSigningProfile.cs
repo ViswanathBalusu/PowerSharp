@@ -11,14 +11,13 @@ namespace PowerSharp.Security.Signatures;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Open question: the parts that the Office signing profile excludes. No specification consulted lists them for OPC packages (the exclusion list of
-/// [MS-OFFCRYPTO] 2.5.2.4 is for binary documents), and no PowerPoint-signed package has been available to observe it. So the recorded profile
-/// excludes nothing but the signature structure itself: every part and every relationship must be covered. That never calls a document covered
-/// that is not; a PowerPoint signature that leaves parts out reads as not covering the document until the profile is recorded from a signed file.
+/// The recorded profile excludes the signature structure and the core properties, which is the proposed default of open question 1 of spec 32.
+/// It is unverified: no PowerPoint-signed package has been available, and no specification consulted lists the exclusions for packages (the list
+/// of [MS-OFFCRYPTO] 2.5.2.4 is for binary documents). Excluded parts are still listed as uncovered.
 /// </para>
 /// <para>
 /// A relationships part is covered when it has a verified reference and its Relationships Transform selects every relationship of the part; a
-/// relationship that leads to the signature structure need not be selected.
+/// relationship that leads to the signature structure or to an excluded part need not be selected.
 /// </para>
 /// </remarks>
 internal static class OfficeSigningProfile
@@ -42,14 +41,24 @@ internal static class OfficeSigningProfile
             }
         }
 
-        if (!RelationshipsCovered("/_rels/.rels", package.Relationships, structure, verified))
+        // What need not be covered: the signature structure and the core properties.
+        var excluded = new HashSet<PartName>(structure);
+        foreach (Relationship relationship in package.Relationships)
+        {
+            if (relationship.Type.EndsWith("/metadata/core-properties", StringComparison.Ordinal) && relationship.ResolvedTarget is { } core)
+            {
+                excluded.Add(core);
+            }
+        }
+
+        if (!RelationshipsCovered("/_rels/.rels", package.Relationships, excluded, verified))
         {
             return false;
         }
 
         foreach (OpcPart part in package.Parts)
         {
-            if (structure.Contains(part.Name))
+            if (excluded.Contains(part.Name))
             {
                 continue;
             }
@@ -57,7 +66,7 @@ internal static class OfficeSigningProfile
             string name = part.Name.Value;
             int slash = name.LastIndexOf('/');
             string relationships = string.Concat(name.AsSpan(0, slash), "/_rels/", name.AsSpan(slash + 1), ".rels");
-            if (!verified.ContainsKey(name) || !RelationshipsCovered(relationships, part.Relationships, structure, verified))
+            if (!verified.ContainsKey(name) || !RelationshipsCovered(relationships, part.Relationships, excluded, verified))
             {
                 return false;
             }
@@ -69,13 +78,13 @@ internal static class OfficeSigningProfile
     private static bool RelationshipsCovered(
         string relationshipsPart,
         RelationshipCollection relationships,
-        HashSet<PartName> structure,
+        HashSet<PartName> excluded,
         Dictionary<string, RelationshipSelection?> verified)
     {
         bool referenced = verified.TryGetValue(relationshipsPart, out RelationshipSelection? selection);
         foreach (Relationship relationship in relationships)
         {
-            if (relationship.TargetMode == TargetMode.Internal && relationship.ResolvedTarget is { } target && structure.Contains(target))
+            if (relationship.TargetMode == TargetMode.Internal && relationship.ResolvedTarget is { } target && excluded.Contains(target))
             {
                 continue;
             }

@@ -41,7 +41,7 @@ public sealed class OfficeSigningProfileTests
             + Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(CanonicalRelationships))) + "</DigestValue></Reference>";
     }
 
-    private static DigitalSignature Verify(bool signRelationships = true, string? extraPart = null, bool extraRelationship = false)
+    private static DigitalSignature Verify(bool signRelationships = true, string? extraPart = null, bool extraRelationship = false, bool coreProperties = false)
     {
         var signer = new TestSignatureBuilder();
         signer.ManifestReferences.Add(PresentationReference());
@@ -59,6 +59,11 @@ public sealed class OfficeSigningProfileTests
         }
 
         builder.AddPart("/ppt/presentation.xml", PresentationType, PresentationXml);
+        if (coreProperties)
+        {
+            builder.AddPackageRelationship("http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties", "docProps/core.xml");
+            builder.AddPart("/docProps/core.xml", "application/vnd.openxmlformats-package.core-properties+xml", "<a/>");
+        }
         var origin = new BuilderPart("/_xmlsignatures/origin.sigs", "application/vnd.openxmlformats-package.digital-signature-origin", []);
         origin.AddRelationship("http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/signature", "sig1.xml");
         builder.AddPart(origin);
@@ -93,6 +98,15 @@ public sealed class OfficeSigningProfileTests
 
         Assert.AreEqual("/ppt/added.xml", signature.UncoveredParts.Single());
         Assert.IsFalse(signature.CoversDocument);
+    }
+
+    [TestMethod]
+    public void UnsignedCoreProperties_AreListedButExcludedByTheProfile()
+    {
+        DigitalSignature signature = Verify(coreProperties: true);
+
+        Assert.AreEqual("/docProps/core.xml", signature.UncoveredParts.Single());
+        Assert.IsTrue(signature.CoversDocument, string.Join(", ", signature.Problems));
     }
 
     [TestMethod]

@@ -353,7 +353,7 @@ internal static class OpcSignatureLocator
     }
 
     // The second pass builds the document; the first pass has shown that the part is well-formed and small enough in references.
-    private static XmlDocument? LoadDocument(MemoryStream bytes, string partText, OperationScope scope)
+    internal static XmlDocument? LoadDocument(MemoryStream bytes, string partText, OperationScope scope)
     {
         try
         {
@@ -363,8 +363,9 @@ internal static class OpcSignatureLocator
             document.Load(reader);
             return document;
         }
-        catch (Exception exception) when (exception is XmlException or CorruptDocumentException)
+        catch (Exception exception) when (exception is XmlException or CorruptDocumentException or ArgumentException)
         {
+            // XmlDocument refuses with ArgumentException what the reader accepts, such as a wrong version in the XML declaration.
             return null;
         }
     }
