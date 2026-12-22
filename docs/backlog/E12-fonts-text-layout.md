@@ -553,7 +553,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.02 — Itemization, caps and font resolution per item
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T12.05.01, T12.02.08, T12.03.06, T12.04.06
 - Spec: FR-LYT-191, FR-LYT-192
@@ -563,7 +563,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.03 — Line breaking and character spacing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T12.05.02, T12.03.05, T12.04.07
 - Spec: FR-LYT-193, FR-LYT-194, FR-LYT-195
@@ -626,7 +626,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S12.05, S09.03
+- Depends on: T12.05.06, S09.03
 - Spec: FR-LYT-240..248, RR-LYT-004, RR-LYT-015
 - Story: As a rendering developer, I want text placed in its shape exactly as PowerPoint places it — insets, anchoring, overflow, columns, vertical modes and rotation — so that every text box lines up.
 - Acceptance criteria:
@@ -688,7 +688,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S12.09, S01.09, S21.02
+- Depends on: T12.05.06, S01.09, S21.02
 - Spec: FR-LYT-260..267
 - Story: As a template user, I want shrink-on-overflow and resize-shape-to-fit to behave and save exactly like PowerPoint, so that placeholders filled by code look right and PowerPoint keeps the same values.
 - Acceptance criteria:
@@ -751,7 +751,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S12.09, S09.03
+- Depends on: S09.03
 - Spec: FR-LYT-280..283, RR-LYT-005
 - Story: As a designer, I want WordArt transforms rendered like PowerPoint's, so that warped titles survive conversion.
 - Acceptance criteria:
@@ -760,7 +760,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.11.01 — Warp preset definitions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: none
 - Spec: FR-LYT-280
@@ -803,7 +803,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S12.05, S03.07
+- Depends on: T12.05.01, S03.07
 - Spec: FR-LYT-290..299, RR-LYT-001..003, RR-LYT-006..008, RR-LYT-011, RR-LYT-012, RR-LYT-014
 - Story: As a rendering developer, I want underlines, strikethrough, highlight, small caps, sub- and superscripts and synthetic styles computed by layout and glyph runs emitted in the display-list format, so that every backend draws the same text.
 - Acceptance criteria:
@@ -843,7 +843,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.04 — Synthetic bold and oblique
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T12.02.05
 - Spec: FR-LYT-295, FR-LYT-296, RR-LYT-008
@@ -938,7 +938,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S12.05
+- Depends on: T12.05.01
 - Spec: FR-LYT-410..414
 - Story: As a server developer, I want bounded, thread-safe caches for faces, outlines, shaping and layouts, so that repeated rendering is fast without unbounded memory.
 - Acceptance criteria:
@@ -947,7 +947,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.14.01 — Face and outline caches
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T12.01.08
 - Spec: FR-LYT-410, FR-LYT-411
@@ -957,7 +957,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.14.02 — Shaping cache
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T12.04.07
 - Spec: FR-LYT-412
