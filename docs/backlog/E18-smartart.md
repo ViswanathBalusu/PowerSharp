@@ -233,7 +233,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.05 — Colors and quick-style definition models
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.03.01, S10.04
 - Spec: FR-SMA-076, FR-SMA-077
@@ -378,7 +378,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.05.04 — Colors definition reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.03.05
 - Spec: SR-SMA-080, SR-SMA-081, SR-SMA-082, SR-SMA-083
@@ -388,7 +388,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.05.05 — Quick-style definition reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.03.05
 - Spec: SR-SMA-090, SR-SMA-091, SR-SMA-092
@@ -398,7 +398,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.05.06 — Preservation of unknown definition content
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.05.02, T18.05.04, T18.05.05
 - Spec: FR-SMA-075, SR-SMA-063
@@ -440,7 +440,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.06.03 — Drawing part writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T18.06.01, T18.06.05
 - Spec: SR-SMA-100, SR-SMA-101, SR-SMA-107, FR-SMA-206
@@ -450,7 +450,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.06.04 — Drawing relationships and data model extension
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.06.03
 - Spec: FR-SMA-210, SR-SMA-122
@@ -460,7 +460,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.06.05 — Record PowerPoint's drawing-part conventions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.06.01
 - Spec: SR-SMA-107, SR-SMA-126
@@ -493,7 +493,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.07.02 — Definition writers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T18.05.06
 - Spec: SR-SMA-050, SR-SMA-063, SR-SMA-080, SR-SMA-090, SR-SMA-120
@@ -503,7 +503,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.07.03 — Graphic data, parts, relationships and content types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.07.01, T18.07.02
 - Spec: SR-SMA-003, SR-SMA-004, SR-SMA-120, SR-SMA-121, SR-SMA-124
@@ -513,7 +513,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.07.04 — Save integration and verbatim eligibility
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.07.03, T18.06.04
 - Spec: FR-SMA-008, FR-SMA-206, FR-SMA-406, SR-SMA-125
@@ -523,7 +523,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.07.05 — Frame deletion and part cleanup
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.07.04
 - Spec: FR-SMA-244
@@ -565,7 +565,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.08.02 — Document point and tree repairs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T18.08.01, T05.01.01
 - Spec: FR-SMA-400, FR-SMA-401, FR-SMA-402
@@ -628,7 +628,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.02 — Remove nodes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.09.01
 - Spec: FR-SMA-042, FR-SMA-043, FR-SMA-051
@@ -638,7 +638,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.03 — Move, move up and move down
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.09.01
 - Spec: FR-SMA-044, FR-SMA-045
@@ -648,7 +648,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.09.04 — Promote and demote
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.09.03
 - Spec: FR-SMA-046, FR-SMA-047
@@ -701,7 +701,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.10.01 — Navigation model and axes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T18.02.03
 - Spec: FR-SMA-133
