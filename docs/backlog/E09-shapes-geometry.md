@@ -624,7 +624,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.08.06 — Clone within a presentation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T09.08.05, T01.05.02, T11.29.02, T09.28.01, T09.28.02
 - Spec: FR-SHP-253
@@ -644,7 +644,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.08.08 — Move between parents keeping position
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.02.02, T09.08.05
 - Spec: FR-SHP-012, FR-SHP-259
@@ -666,7 +666,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.09.01 — Group creation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.06.04
 - Spec: FR-SHP-200, FR-SHP-201, FR-SHP-202, FR-SHP-208, IR-SHP-010
@@ -676,7 +676,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.09.02 — Ungroup transform composition
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T09.09.01, T09.02.02
 - Spec: FR-SHP-203
@@ -696,7 +696,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.09.04 — RecalculateBounds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.09.01
 - Spec: FR-SHP-205
@@ -706,7 +706,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.09.05 — Nesting depth handling
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.09.01, T09.02.03
 - Spec: FR-SHP-206, FR-SHP-302
