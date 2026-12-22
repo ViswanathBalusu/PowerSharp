@@ -88,7 +88,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.02.01 — Options, presets and results
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T29.01.01
 - Spec: IR-SVG-002..004
@@ -98,7 +98,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.02.02 — SlideImageFormat
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T29.02.01
 - Spec: IR-SVG-005
@@ -108,7 +108,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.02.03 — Entry points and exporter registration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T29.02.01, T01.09.01
 - Spec: IR-SVG-001, IR-SVG-006, FR-SVG-002
@@ -118,7 +118,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.02.04 — Deck export pipeline
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T29.02.03, T27.02.01, T27.02.03
 - Spec: FR-SVG-003, FR-SVG-006, FR-SVG-004
