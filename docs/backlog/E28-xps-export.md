@@ -231,7 +231,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.04.04 — Image brushes for picture fills
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T28.04.01, T28.08.01
 - Spec: FR-XPS-046, SR-XPS-022
@@ -263,7 +263,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.05.01 — Element and group opacity
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T28.04.01
 - Spec: FR-XPS-050, FR-XPS-051, SR-XPS-012
@@ -283,7 +283,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.05.03 — Raster islands for XPS
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T28.05.01, T28.08.01
 - Spec: FR-XPS-053..057
@@ -305,7 +305,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.06.01 — Glyphs element and Indices
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T28.03.01, T28.07.01
 - Spec: FR-XPS-060..063, RR-XPS-004
@@ -315,7 +315,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.06.02 — Bidi and vertical runs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T28.06.01
 - Spec: FR-XPS-060, FR-XPS-064
@@ -325,7 +325,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.06.03 — Synthetic styles and stroked text
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T28.06.01
 - Spec: FR-XPS-065..067, RR-XPS-005
@@ -377,7 +377,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.07.03 — Embedding permissions and restricted fonts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T28.07.01, T28.06.01
 - Spec: FR-XPS-070, FR-XPS-071
@@ -399,7 +399,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.08.01 — Image registry and encoding
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T28.01.03
 - Spec: FR-XPS-081..084, FR-XPS-087
@@ -409,7 +409,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.08.02 — Image placement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T28.08.01
 - Spec: FR-XPS-080, FR-XPS-086
@@ -471,7 +471,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.09.04 — Package thumbnail
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T28.01.03
 - Spec: FR-XPS-094
@@ -582,7 +582,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 - Depends on: none
 - Spec: TR-XPS-010, RR-XPS-001
 - Files: tests/PowerSharp.Visual/Xps/XpsConsumerRenderers.cs, tests/PowerSharp.Visual/Xps/XpsVisualTests.cs
-- Done when: Pages are rendered with MuPDF for both variants (and WPF on the Windows runner when approved) and compared with the managed rasterizer using the S36.04 comparison.
+- Done when: Pages are rendered with MuPDF for both variants (and WPF on the Windows runner when approved) and compared with the managed rasterizer using the S36.04 comparison. The scenes include those that T28.04.04, T28.05.01, T28.05.03, T28.06.03, T28.06.04, T28.08.02 and T28.08.03 name in their Tests field, which waited for this harness.
 - Tests: The visual tests with per-page reports.
 
 #### T28.12.02 — Markup snapshots

@@ -127,6 +127,9 @@ internal sealed class XpsPageEmitter
     // The depth of the command stream that is being written: 0 for the page, one more for each sub-list inlined into it.
     private int _depth;
 
+    // The opacity of a layer around one element with one brush, which goes into that brush (FR-XPS-050).
+    private float _alpha = 1f;
+
     // Set while the text of a raster island is written over it: only glyph runs, transparent.
     private bool _textOnly;
 
@@ -180,6 +183,15 @@ internal sealed class XpsPageEmitter
 
     /// <summary>Gets a value that tells whether only the transparent text of a raster island is being written.</summary>
     public bool IsTextOnly => _textOnly;
+
+    /// <summary>Gets the opacity that the brush of the current element takes over from its layer.</summary>
+    public float Alpha => _alpha;
+
+    /// <summary>Gives a color the opacity that the current element takes over from its layer.</summary>
+    public ColorF Tint(ColorF color)
+    {
+        return _alpha >= 1f ? color : new ColorF(color.R, color.G, color.B, color.A * _alpha);
+    }
 
     /// <summary>Gets the writer of the page, for a <see cref="XpsContentHandler"/>: the canvases that the display-list scopes need are open once <see cref="PrepareContent"/> returned.</summary>
     public FixedPageWriter Page => _page;
@@ -345,6 +357,11 @@ internal sealed class XpsPageEmitter
             }
         }
 
+        if (_entries[top].Alpha is { } outer)
+        {
+            _alpha = outer;
+        }
+
         if (_entries[top].Hides)
         {
             _hiddenClips--;
@@ -436,7 +453,7 @@ internal sealed class XpsPageEmitter
                     }
 
                     Open(ScopeKind.Layer);
-                    PushLayerEntry(command.AsPushLayer(payloads).Parameters);
+                    PushLayerEntry(command.AsPushLayer(payloads).Parameters, !_textOnly && HasSingleBrush(commands, index, payloads));
                     break;
                 case Opcode.PopLayer:
                     Close(ScopeKind.Layer, command, index, scopesAtStart);
@@ -519,8 +536,50 @@ internal sealed class XpsPageEmitter
         return outer < 0 ? -1 : Closing(commands, outer);
     }
 
+    // FR-XPS-050: whether a layer holds one element that one brush paints: a solid fill or stroke, an image, or a plain glyph run.
+    private bool HasSingleBrush(ReadOnlySpan<Command> commands, int open, CommandPayloads payloads)
+    {
+        DisplayList display = _display!;
+        int end = Closing(commands, open);
+        int drawn = 0;
+        for (int i = open + 1; i < end; i++)
+        {
+            Command command = commands[i];
+            bool single;
+            switch (command.Opcode)
+            {
+                case Opcode.BeginTag or Opcode.EndTag or Opcode.BeginArtifact or Opcode.EndArtifact or Opcode.BeginElement or Opcode.EndElement
+                    or Opcode.PushTransform or Opcode.PopTransform or Opcode.PushClip or Opcode.PopClip or Opcode.Link:
+                    continue;
+                case Opcode.FillPath:
+                    single = display.Resources[command.AsFillPath().Paint].Kind == PaintKind.Solid;
+                    break;
+                case Opcode.StrokePath:
+                    single = display.Resources[command.AsStrokePath().Paint].Kind == PaintKind.Solid;
+                    break;
+                case Opcode.DrawImage:
+                    single = display.Resources[command.AsDrawImage(payloads).Image] is ImageResource { IsVector: false };
+                    break;
+                case Opcode.DrawGlyphRun:
+                    DrawGlyphRunView view = command.AsDrawGlyphRun(payloads);
+                    single = !view.HasStroke && view.FillPaint is { } fill && display.Resources[fill].Kind == PaintKind.Solid
+                        && display.Resources[view.GlyphRun] is GlyphRun { SyntheticStyle.IsNone: true, Orientation: GlyphOrientation.Horizontal };
+                    break;
+                default:
+                    return false;
+            }
+
+            if (!single || ++drawn > 1)
+            {
+                return false;
+            }
+        }
+
+        return drawn == 1;
+    }
+
     // FR-XPS-051, FR-XPS-052: a layer of Normal blend is a canvas with group opacity, its mask a VisualBrush or a gradient brush.
-    private void PushLayerEntry(LayerParams layer)
+    private void PushLayerEntry(LayerParams layer, bool singleBrush)
     {
         if (_textOnly)
         {
@@ -534,6 +593,13 @@ internal sealed class XpsPageEmitter
         {
             clip = ClipGeometry(_display!.Resources[id], FillRule.NonZero);
             hides |= clip is null;
+        }
+
+        if (singleBrush && !hides && clip is null && layer.Mask is null)
+        {
+            _entries.Add(new Entry(IsClip: true, Matrix3x2.Identity, CurrentTransform, Geometry: null, Hides: false, Alpha: _alpha));
+            _alpha *= Math.Clamp(layer.Opacity, 0f, 1f);
+            return;
         }
 
         Action? mask = layer.Mask is { } soft && !hides ? MaskWriter(soft) : null;
@@ -755,7 +821,7 @@ internal sealed class XpsPageEmitter
         {
             case Route.Solid:
                 PrepareContent();
-                _ = XpsPathWriter.WriteFill(_page, path, rule, route.Color);
+                _ = XpsPathWriter.WriteFill(_page, path, rule, Tint(route.Color));
                 break;
             case Route.Wedges:
                 {
@@ -804,7 +870,7 @@ internal sealed class XpsPageEmitter
         {
             case Route.Solid:
                 PrepareContent();
-                _ = XpsPathWriter.WriteStroke(_page, path, style, route.Color);
+                _ = XpsPathWriter.WriteStroke(_page, path, style, Tint(route.Color));
                 break;
             case Route.Wedges:
                 {
@@ -898,7 +964,7 @@ internal sealed class XpsPageEmitter
     private IXpsBrush? BrushFor(Paint paint, Path path)
     {
         return paint is ImagePaint image
-            ? XpsImagePlacement.Brush(Rendition!, image, (ImageResource)_display!.Resources[image.Image], path.Bounds, CurrentTransform)
+            ? XpsImagePaintWriter.Brush(Rendition!, image, (ImageResource)_display!.Resources[image.Image], path.Bounds, CurrentTransform)
             : BrushOf(paint);
     }
 
@@ -1117,7 +1183,7 @@ internal sealed class XpsPageEmitter
         _scopes.RemoveAt(_scopes.Count - 1);
     }
 
-    private readonly record struct Entry(bool IsClip, Matrix3x2 Matrix, Matrix3x2 Product, string? Geometry, bool Hides, float Opacity = 1f, Action? Mask = null);
+    private readonly record struct Entry(bool IsClip, Matrix3x2 Matrix, Matrix3x2 Product, string? Geometry, bool Hides, float Opacity = 1f, Action? Mask = null, float? Alpha = null);
 
     private readonly record struct Group(int End, bool Wrote);
 }

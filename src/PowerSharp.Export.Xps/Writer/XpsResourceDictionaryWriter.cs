@@ -180,10 +180,11 @@ internal sealed class XpsPageBrushResources
     /// <summary>Counts the brushes of a page and gives the keys.</summary>
     /// <param name="page">The page.</param>
     /// <param name="variant">The variant, which decides the namespace of <c>x:Key</c>.</param>
+    /// <param name="drawnOtherwise">Tells which paints are never written as brushes on this page, because an island draws them.</param>
     /// <returns>The plan.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="variant"/> is not defined.</exception>
-    public static XpsPageBrushResources Scan(DisplayList page, XpsVariant variant)
+    public static XpsPageBrushResources Scan(DisplayList page, XpsVariant variant, Func<Paint, bool>? drawnOtherwise = null)
     {
         ArgumentNullException.ThrowIfNull(page);
         _ = XpsRelationships.TypeBase(variant);
@@ -193,7 +194,7 @@ internal sealed class XpsPageBrushResources
             page,
             paint =>
             {
-                if (!IsBrush(paint))
+                if (!IsBrush(paint) || drawnOtherwise?.Invoke(paint) == true)
                 {
                     return;
                 }

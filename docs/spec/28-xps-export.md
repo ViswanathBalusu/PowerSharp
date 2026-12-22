@@ -333,6 +333,8 @@ Natural size (Wn, Hn) = (pixel width × 96 / DPIx, pixel height × 96 / DPIy). F
 - Blend modes: the island covers the layer bounds and contains the backdrop (all content painted before the layer within those bounds) composited with the layer; it is opaque and drawn where the layer was. Earlier content stays in the markup underneath; later content stays vector on top.
 - Shape gradients and focal-radius radial gradients: a fill-only island clipped to the path.
 - Islands are deduplicated by pixel hash and deferred like other images.
+- Content that needs an island inside an inlined sub-list makes the whole `DrawList` command of the page one island; a blend layer that is nested in another scope takes its backdrop up to the end of the outermost scope. With `ReuseSharedContent`, only sub-lists of paths (no glyph runs, images or layers) are shared.
+- A pattern whose tile is a vector image or an image with effects, and an image paint of a vector image, have no brush and are drawn as islands.
 
 ### 6.7 Link targets and outline
 

@@ -47,6 +47,34 @@ public sealed class IndicesBuilderTests
     }
 
     [TestMethod]
+    public void Build_NeverAccumulatesTheRoundingOfTheAdvances()
+    {
+        // 300 glyphs of 6.0004 pt at 10 pt em: each rounds by 0.0004 pt, which summed naively would be 0.12 pt.
+        const int Count = 300;
+        const float Advance = 6.0004f;
+        float[] advances = new float[Count];
+        var clusters = new GlyphCluster[Count];
+        for (int i = 0; i < Count; i++)
+        {
+            advances[i] = Advance;
+            clusters[i] = new GlyphCluster(i, 1);
+        }
+
+        FontFace face = FontFace.Load(SyntheticTrueTypeFont.Build(), new FontLoadOptions())[0];
+        uint[] ids = [.. Enumerable.Repeat(1u, Count)];
+        var run = GlyphRun.Create(face, 10f, ids, GlyphPositions.Create(advances, new PointF[Count]), default, GlyphOrientation.Horizontal, 0, "en-US", new string('A', Count), clusters);
+
+        double pen = 0d;
+        int index = 0;
+        foreach (string glyph in Build(run).Indices.Split(';'))
+        {
+            Assert.AreEqual(index++ * (double)Advance, pen, 0.0006, "The error stays below half a hundredth of the em.");
+            string[] fields = glyph.Split(',');
+            pen += (fields.Length > 1 && fields[1].Length != 0 ? double.Parse(fields[1], System.Globalization.CultureInfo.InvariantCulture) : 60d) / 10d;
+        }
+    }
+
+    [TestMethod]
     public void Escape_ProtectsABraceAndRemovesControlCharacters()
     {
         Assert.AreEqual("{}{a b", IndicesBuilder.Escape("{a\vb"));

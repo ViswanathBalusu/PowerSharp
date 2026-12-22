@@ -33,7 +33,8 @@ internal static class XpsExportPipeline
         XpsExportOptions options,
         XpsVariant variant,
         bool extensionMismatch,
-        CancellationToken ct)
+        CancellationToken ct,
+        Func<DisplayList, DisplayList>? rewrite = null)
     {
         options.Validate();
         ct.ThrowIfCancellationRequested();
@@ -102,15 +103,16 @@ internal static class XpsExportPipeline
         foreach (DisplayList list in Lists())
         {
             ct.ThrowIfCancellationRequested();
+            DisplayList drawn = rewrite?.Invoke(list) ?? list;
             if (held.Count == 0 && options.Thumbnail is { } wanted)
             {
-                thumbnail = XpsThumbnailWriter.Render(rendition.Backend, list, wanted, ct);
+                thumbnail = XpsThumbnailWriter.Render(rendition.Backend, drawn, wanted, ct);
             }
 
-            bool usesShared = shared is not null && shared.UsesSharedContent(list);
+            bool usesShared = shared is not null && shared.UsesSharedContent(drawn);
             referencesDictionary |= usesShared;
-            held.Add(WritePage(rendition, variant, list, properties.Language, usesShared ? shared : null, ct));
-            infos.Add(new XpsPageInfo(list.PageSize.Width, list.PageSize.Height));
+            held.Add(WritePage(rendition, variant, drawn, properties.Language, usesShared ? shared : null, ct));
+            infos.Add(new XpsPageInfo(drawn.PageSize.Width, drawn.PageSize.Height));
             options.Runtime.Progress?.Report(new ExportProgress(infos.Count, pages.Count, ExportProgress.WritePhase));
         }
 
@@ -225,7 +227,7 @@ internal static class XpsExportPipeline
         using var markup = new MemoryStream();
         XpsContentHandler content = rendition.Write;
         XpsImageSourceResolver images = rendition.ResolveTile;
-        var brushes = XpsPageBrushResources.Scan(list, variant);
+        var brushes = XpsPageBrushResources.Scan(list, variant, paint => XpsRasterIslandWriter.NeedsPaint(rendition, list, paint, 0));
         using (var page = FixedPageWriter.Begin(
             variant,
             list.PageSize.Width,

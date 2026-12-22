@@ -12,6 +12,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Effects;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
@@ -36,13 +37,13 @@ internal static class XpsRasterIslandWriter
                     || layer.Composite != CompositeOperator.SourceOver
                     || (layer.Mask is { } mask && !XpsOpacityWriter.IsVectorMask(page, mask));
             case Opcode.FillPath:
-                return NeedsPaint(page.Resources[command.AsFillPath().Paint]);
+                return NeedsPaint(rendition, page, page.Resources[command.AsFillPath().Paint], depth);
             case Opcode.StrokePath:
-                return NeedsPaint(page.Resources[command.AsStrokePath().Paint]);
+                return NeedsPaint(rendition, page, page.Resources[command.AsStrokePath().Paint], depth);
             case Opcode.DrawGlyphRun:
                 DrawGlyphRunView glyphs = command.AsDrawGlyphRun(payloads);
-                return (glyphs.FillPaint is { } fill && NeedsPaint(page.Resources[fill]))
-                    || (glyphs.StrokePaint is { } stroke && NeedsPaint(page.Resources[stroke]))
+                return (glyphs.FillPaint is { } fill && NeedsPaint(rendition, page, page.Resources[fill], depth))
+                    || (glyphs.StrokePaint is { } stroke && NeedsPaint(rendition, page, page.Resources[stroke], depth))
                     || (rendition.Embedding.Handling == PowerSharp.Rendering.Export.RestrictedFontHandling.Raster
                         && page.Resources[glyphs.GlyphRun] is GlyphRun run && rendition.Embedding.IsRestricted(run.Face));
             case Opcode.DrawList:
@@ -58,14 +59,21 @@ internal static class XpsRasterIslandWriter
         }
     }
 
-    public static bool NeedsPaint(Paint paint)
+    /// <summary>Tells whether a paint has no brush in XPS (FR-XPS-044, FR-XPS-045).</summary>
+    public static bool NeedsPaint(XpsRendition rendition, DisplayList page, Paint paint, int depth)
     {
-        return paint.Kind switch
+        switch (paint)
         {
-            PaintKind.ShapeGradient or PaintKind.SweepGradient => true,
-            PaintKind.RadialGradient => XpsBrushWriter.Plan(paint).Outcome == XpsBrushOutcome.Island,
-            _ => false,
-        };
+            case ImagePaint image:
+                return page.Resources[image.Image] is ImageResource { IsVector: true };
+            case PatternPaint { TileImage: { } tile }:
+                return page.Resources[tile] is ImageResource resource && (resource.IsVector || !resource.Effects.IsEmpty);
+            case PatternPaint { TileSubList: { } list }:
+                return depth < XpsPageEmitter.MaxSubListDepth && rendition.SubListNeeds(page, list, page.Resources.SubLists[list], depth + 1);
+            default:
+                return paint.Kind is PaintKind.ShapeGradient or PaintKind.SweepGradient
+                    || (paint.Kind == PaintKind.RadialGradient && XpsBrushWriter.Plan(paint).Outcome == XpsBrushOutcome.Island);
+        }
     }
 
     /// <summary>Writes the island of the commands <paramref name="first"/> to <paramref name="last"/> of the page, then their text as transparent glyphs.</summary>

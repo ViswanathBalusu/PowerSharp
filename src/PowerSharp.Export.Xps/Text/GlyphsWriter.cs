@@ -45,7 +45,7 @@ internal static class GlyphsWriter
             {
                 rendition.Embedding.Refuse(run.Face);
                 rendition.OutlinedFonts.Add(run.Face.Identity.Family);
-                WriteOutline(emitter, run, fill, stroke, strokePaint);
+                GlyphOutlineWriter.WriteRun(emitter, run, fill, stroke, strokePaint);
             }
 
             WriteFallbackText(rendition, emitter, run, page);
@@ -60,7 +60,7 @@ internal static class GlyphsWriter
             rendition.OutlinedFonts.Add(run.Face.Identity.Family);
             if (!emitter.IsTextOnly)
             {
-                WriteOutline(emitter, run, fill, stroke, strokePaint);
+                GlyphOutlineWriter.WriteRun(emitter, run, fill, stroke, strokePaint);
             }
 
             WriteFallbackText(rendition, emitter, run, page);
@@ -99,7 +99,7 @@ internal static class GlyphsWriter
             }
             else if (fill.Kind == PaintKind.Solid)
             {
-                color = XpsBrushWriter.FormatColor(((SolidPaint)fill).Color);
+                color = XpsBrushWriter.FormatColor(emitter.Tint(((SolidPaint)fill).Color));
             }
             else if (fill.Kind is PaintKind.LinearGradient or PaintKind.RadialGradient or PaintKind.Pattern && !vertical && !style.IsOblique
                 && emitter.TryGetBrush(fill, out brush))
@@ -111,9 +111,11 @@ internal static class GlyphsWriter
                 outlined = true;
             }
 
+            // A glyph outline lies in the space of its glyph, where only a solid brush means the same.
+            outlined |= fill is not null && fill.Kind != PaintKind.Solid && Array.Exists(glyphs, g => g.GlyphId is 0 or > ushort.MaxValue);
             if (outlined)
             {
-                WriteOutline(emitter, run, fill, stroke, strokePaint);
+                GlyphOutlineWriter.WriteRun(emitter, run, fill, stroke, strokePaint);
                 brush = null;
                 color = Transparent;
             }
@@ -123,7 +125,7 @@ internal static class GlyphsWriter
         int start = 0;
         for (int i = 0; i <= clusters.Length; i++)
         {
-            if (i < clusters.Length && !HasMissing(glyphs, clusters[i]))
+            if (i < clusters.Length && !GlyphOutlineWriter.HasMissing(glyphs, clusters[i]))
             {
                 continue;
             }
@@ -133,7 +135,7 @@ internal static class GlyphsWriter
                 ReadOnlySpan<TextCluster> segment = clusters.AsSpan(start, i - start);
                 if (vertical)
                 {
-                    WritePerGlyph(emitter, run, font, glyphs, segment, color);
+                    BidiGlyphsLayout.WriteVertical(emitter, run, font, glyphs, segment, color);
                 }
                 else
                 {
@@ -145,100 +147,24 @@ internal static class GlyphsWriter
             {
                 for (int g = 0; g < clusters[i].GlyphCount; g++)
                 {
-                    WriteGlyphOutline(emitter, run, glyphs[clusters[i].FirstGlyph + g], fill);
+                    GlyphOutlineWriter.WriteGlyph(emitter, run, glyphs[clusters[i].FirstGlyph + g], fill);
                 }
             }
 
             start = i + 1;
         }
 
-        // FR-XPS-066: the bold strokes of the outlines, in the fill.
-        if (!emitter.IsTextOnly && !outlined && style.IsBold && rendition.Options.Fonts.SyntheticBold == XpsSyntheticBold.GlyphsWithOutlineStroke
-            && fill is not null && XpsRendition.IsVisible(fill))
+        if (!emitter.IsTextOnly && !outlined && fill is not null && XpsRendition.IsVisible(fill))
         {
-            Path outline = GlyphRunGeometry.GetOutline(run, new SyntheticStyle(0f, style.ObliqueAngle));
-            emitter.StrokeShape(outline, new StrokeStyle(style.BoldWidth * run.EmSize, join: StrokeJoin.Round), fill);
+            SyntheticStyleWriter.WriteBold(emitter, run, fill, rendition.Options.Fonts.SyntheticBold);
         }
     }
-
-    private static bool HasMissing(IndexedGlyph[] glyphs, TextCluster cluster)
-    {
-        for (int g = 0; g < cluster.GlyphCount; g++)
-        {
-            if (glyphs[cluster.FirstGlyph + g].GlyphId is 0 or > ushort.MaxValue)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static void WriteOutline(XpsPageEmitter emitter, GlyphRun run, Paint? fill, StrokeStyle? stroke, Paint? strokePaint)
-    {
-        Path outline = GlyphRunGeometry.GetOutline(run);
-        if (fill is not null)
-        {
-            emitter.FillShape(outline, FillRule.NonZero, fill);
-        }
-
-        if (stroke is not null && strokePaint is not null)
-        {
-            emitter.StrokeShape(outline, stroke, strokePaint);
-        }
-    }
-
-    private static void WriteGlyphOutline(XpsPageEmitter emitter, GlyphRun run, IndexedGlyph glyph, Paint fill)
-    {
-        Path outline = run.Face.GetOutline(glyph.GlyphId);
-        if (outline.IsEmpty)
-        {
-            return;
-        }
-
-        var transforms = new Matrix3x2[run.GlyphCount];
-        GlyphRunGeometry.CopyGlyphTransforms(run, run.SyntheticStyle, transforms);
-        emitter.FillTransformed(outline, transforms[glyph.Visual], fill);
-    }
-
     private static void WriteRow(XpsPageEmitter emitter, GlyphRun run, XpsFont font, GlyphsText text, string? color, IXpsBrush? brush, XpsFontOptions options)
     {
         SyntheticStyle style = run.SyntheticStyle;
-        string? transform = null;
-        if (style.IsOblique)
-        {
-            // FR-XPS-065: a skew about the baseline, with the direction of the display list's own transform.
-            Matrix3x2 skew = SyntheticStyle.ObliqueTransform(run.Origin, style.ObliqueAngle);
-            transform = XpsNumberFormat.Matrix(skew.M11, skew.M12, skew.M21, skew.M22, skew.M31, skew.M32);
-        }
-
+        string? transform = SyntheticStyleWriter.Oblique(run);
         Element(emitter, run, font, run.EmSize, text.OriginX, run.Origin.Y, text.Indices, text.UnicodeString, color, brush,
             style.IsBold && options.SyntheticBold == XpsSyntheticBold.StyleSimulation, transform);
-    }
-
-    // FR-XPS-064: one element per glyph, placed by the glyph transform of the display list (y-up em space), expressed for a y-down element at the origin.
-    private static void WritePerGlyph(XpsPageEmitter emitter, GlyphRun run, XpsFont font, IndexedGlyph[] glyphs, ReadOnlySpan<TextCluster> clusters, string? color)
-    {
-        var transforms = new Matrix3x2[run.GlyphCount];
-        GlyphRunGeometry.CopyGlyphTransforms(run, run.SyntheticStyle, transforms);
-        double em = run.EmSize;
-        foreach (TextCluster cluster in clusters)
-        {
-            for (int g = 0; g < cluster.GlyphCount; g++)
-            {
-                IndexedGlyph glyph = glyphs[cluster.FirstGlyph + g];
-                Matrix3x2 m = transforms[glyph.Visual];
-                string transform = XpsNumberFormat.Matrix(m.M11 / em, m.M12 / em, -m.M21 / em, -m.M22 / em, m.M31, m.M32);
-                string? unicode = g == 0 && cluster.Length > 0 ? IndicesBuilder.Escape(run.SourceText.AsSpan(cluster.Start, cluster.Length)) : null;
-                string indices = string.Create(CultureInfo.InvariantCulture, $"{glyph.GlyphId}");
-                if (unicode is not null && cluster.Length > 1)
-                {
-                    indices = string.Create(CultureInfo.InvariantCulture, $"({cluster.Length}:1){indices}");
-                }
-
-                Element(emitter, run, font, run.EmSize, 0d, 0d, indices, unicode, color, brush: null, bold: false, transform, level: 0);
-            }
-        }
     }
 
     // FR-XPS-071: invisible text in a font that may be embedded, spread over the width of the run.
@@ -296,7 +222,7 @@ internal static class GlyphsWriter
         Element(emitter, run, font, run.EmSize, origin, run.Origin.Y, indices.ToString(), IndicesBuilder.Escape(run.SourceText), Transparent, brush: null, bold: false, transform: null);
     }
 
-    private static void Element(
+    internal static void Element(
         XpsPageEmitter emitter,
         GlyphRun run,
         XpsFont font,
