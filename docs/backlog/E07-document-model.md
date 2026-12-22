@@ -852,7 +852,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.13.02 — Scaling of shape transforms
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T07.13.01, S09.01
 - Spec: FR-DOM-083
@@ -872,7 +872,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.13.04 — Measure preset dimensions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T07.01.04
 - Spec: FR-DOM-082, TR-DOM-013
