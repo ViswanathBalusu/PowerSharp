@@ -18,14 +18,14 @@ namespace PowerSharp.Rendering.Tests.Scene.Tables;
 /// <summary>Draws the slide of a <see cref="TableTestDeck"/> and lists what is drawn, in the points of the page. The tables of the deck are at (100, 50).</summary>
 internal static class TableDrawing
 {
-    public static ScenePage Build(TableTestDeck deck, RecordingDiagnosticsSink? sink = null)
+    public static ScenePage Build(TableTestDeck deck, RecordingDiagnosticsSink? sink = null, RenderOptions? options = null)
     {
-        using var session = RenderSession.Create(deck.Presentation, new RenderOptions { Diagnostics = sink ?? new RecordingDiagnosticsSink() }, deck.Fonts, null);
+        using var session = RenderSession.Create(deck.Presentation, (options ?? new RenderOptions()) with { Diagnostics = sink ?? new RecordingDiagnosticsSink() }, deck.Fonts, null);
         return session.BuildPage(session.GetPages(PageSelection.AllSlides)[0]);
     }
 
     /// <summary>
-    /// Lists the drawing after the background of the slide: <c>fill left top width height color</c>, <c>line x1 y1 x2 y2 width color</c>,
+    /// Lists the drawing of the shapes of the slide (what is shared with other slides is in sub-lists): <c>fill left top width height color</c>, <c>line x1 y1 x2 y2 width color</c>,
     /// <c>text x y</c> with the origin of the text frame, <c>clip</c>, <c>layer</c> and <c>end</c>.
     /// </summary>
     public static string[] List(ScenePage page)
@@ -56,7 +56,7 @@ internal static class TableDrawing
                     break;
                 case Opcode.DrawGlyphRun:
                     string text = "text " + Join(transforms.Peek().M31, transforms.Peek().M32);
-                    if (items[^1] != text)
+                    if (items.Count == 0 || items[^1] != text)
                     {
                         items.Add(text);
                     }
@@ -76,8 +76,7 @@ internal static class TableDrawing
             }
         }
 
-        // The background of the slide.
-        return [.. items.Skip(1)];
+        return [.. items];
     }
 
     public static void AssertList(TableTestDeck deck, params string[] expected)

@@ -427,7 +427,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.06.01 — MergeCells
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.01.02
 - Spec: FR-TBL-023, FR-TBL-025
@@ -437,7 +437,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.06.02 — Text concatenation on merge
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.06.01
 - Spec: FR-TBL-024
@@ -447,7 +447,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.06.03 — SplitCell by counts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T13.06.01
 - Spec: FR-TBL-026
@@ -457,7 +457,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.06.04 — SplitCellAt by offset
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.06.03
 - Spec: FR-TBL-027
@@ -467,7 +467,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.06.05 — Unmerge and formatting on areas
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.06.01, T13.04.04
 - Spec: FR-TBL-028, FR-TBL-048
@@ -695,7 +695,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.10.02 — Table error catalog
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: S38.03, T38.16.01
 - Spec: FR-TBL-402
@@ -725,7 +725,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.10.05 — insertRows and insertColumns
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.05.03, T38.16.01
 - Spec: FR-TBL-412, TR-TBL-008
@@ -735,7 +735,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.10.06 — deleteRows and deleteColumns
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.05.04, T38.16.01
 - Spec: FR-TBL-413, TR-TBL-008
@@ -756,7 +756,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.11.01 — mergeCells
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.06.02, T38.16.01
 - Spec: FR-TBL-414, TR-TBL-008
@@ -766,7 +766,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.11.02 — splitCell
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.06.03, T38.16.01
 - Spec: FR-TBL-415, TR-TBL-008
@@ -796,7 +796,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.11.05 — setColumnWidth and setRowHeight
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.05.05, T38.16.01
 - Spec: FR-TBL-418, TR-TBL-008
@@ -889,7 +889,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.13.03 — autoFitTable operation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.08.03, T13.10.02
 - Spec: FR-TBL-420, TR-TBL-008
@@ -921,7 +921,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.14.01 — Table limits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S05.02, T13.01.04
 - Spec: FR-TBL-300, FR-TBL-302
@@ -931,7 +931,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.14.02 — Diagnostic registration
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T05.01.01
 - Spec: FR-TBL-301
@@ -941,7 +941,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.14.03 — Fuzz targets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S36.06, T13.02.02
 - Spec: TR-TBL-011

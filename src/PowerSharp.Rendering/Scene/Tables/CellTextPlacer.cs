@@ -24,9 +24,11 @@ internal static class CellTextPlacer
     internal static void Paint(TableScene scene)
     {
         ElementContext element = scene.Element;
+        using var tags = new TableStructureTagger(element, scene.Table);
         for (int i = 0; i < scene.Content.Texts.Count; i++)
         {
             element.Page.CancellationToken.ThrowIfCancellationRequested();
+            tags.Enter(scene.Content.Layout.Cells[i]);
             CellText text = scene.Content.Texts[i];
             if (!PlaceholderFilter.HasContent(text.Body))
             {

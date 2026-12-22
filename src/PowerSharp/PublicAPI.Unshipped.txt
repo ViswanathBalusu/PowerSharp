@@ -16639,3 +16639,234 @@ static PowerSharp.SmartArt.SmartArtLayoutInfo.operator ==(PowerSharp.SmartArt.Sm
 static PowerSharp.SmartArt.SmartArtLibrary.BuiltIn.get -> PowerSharp.SmartArt.SmartArtLibrary!
 static PowerSharp.SmartArt.SmartArtStyleInfo.operator !=(PowerSharp.SmartArt.SmartArtStyleInfo? left, PowerSharp.SmartArt.SmartArtStyleInfo? right) -> bool
 static PowerSharp.SmartArt.SmartArtStyleInfo.operator ==(PowerSharp.SmartArt.SmartArtStyleInfo? left, PowerSharp.SmartArt.SmartArtStyleInfo? right) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation!
+override PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.CellValueJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.CellValueJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.CellValueJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation!
+override PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation!
+override PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation!
+override PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation!
+override PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation!
+override PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation!
+override PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation!
+override PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation!
+override PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.AutoFitTableOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.MaxHeight.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.MaxHeight.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.MaxWidth.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.MaxWidth.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.MinFontSize.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.MinFontSize.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.Mode.get -> PowerSharp.AgentInterface.Operations.Tables.TableAutoFitMode
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.CellRangeJson!
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.CellRangeJson() -> void
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.Column.get -> int
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.Column.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.ColumnSpan.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.ColumnSpan.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.Equals(PowerSharp.AgentInterface.Operations.Tables.CellRangeJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.Row.get -> int
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.Row.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.RowSpan.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.RowSpan.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.CellValueJson!
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson.CellValueJson() -> void
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson.Equals(PowerSharp.AgentInterface.Operations.Tables.CellValueJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextParagraphJson!>?
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson.Paragraphs.init -> void
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson.Text.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.CellValueJson.Text.init -> void
+PowerSharp.AgentInterface.Operations.Tables.ColumnFormatSource
+PowerSharp.AgentInterface.Operations.Tables.ColumnFormatSource.Left = 0 -> PowerSharp.AgentInterface.Operations.Tables.ColumnFormatSource
+PowerSharp.AgentInterface.Operations.Tables.ColumnFormatSource.None = 2 -> PowerSharp.AgentInterface.Operations.Tables.ColumnFormatSource
+PowerSharp.AgentInterface.Operations.Tables.ColumnFormatSource.Right = 1 -> PowerSharp.AgentInterface.Operations.Tables.ColumnFormatSource
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.Count.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.Count.init -> void
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.DeleteColumnsOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.Index.get -> int
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.Index.init -> void
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.WholeMergeAreas.get -> bool
+PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.WholeMergeAreas.init -> void
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.Count.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.Count.init -> void
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.DeleteRowsOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.Index.get -> int
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.Index.init -> void
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.WholeMergeAreas.get -> bool
+PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.WholeMergeAreas.init -> void
+PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson
+PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson!
+PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.Equals(PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.From.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.From.init -> void
+PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.IndexSelectionJson() -> void
+PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.To.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.To.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Count.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Count.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.FormatFrom.get -> PowerSharp.AgentInterface.Operations.Tables.ColumnFormatSource
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.FormatFrom.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Index.get -> int
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Index.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.InsertColumnsOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.KeepTableWidth.get -> bool
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.KeepTableWidth.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Values.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Tables.CellValueJson?>!>?
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Values.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.Width.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Count.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Count.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.FormatFrom.get -> PowerSharp.AgentInterface.Operations.Tables.RowFormatSource
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.FormatFrom.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Index.get -> int
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Index.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.InsertRowsOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Values.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Tables.CellValueJson?>!>?
+PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.Values.init -> void
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.AllowSplitting.get -> bool
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.AllowSplitting.init -> void
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.From.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.From.init -> void
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.MergeCellsOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.Range.get -> PowerSharp.AgentInterface.Operations.Tables.CellRangeJson?
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.Range.init -> void
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.Text.get -> PowerSharp.Tables.MergeTextMode
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.To.get -> string?
+PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.To.init -> void
+PowerSharp.AgentInterface.Operations.Tables.RowFormatSource
+PowerSharp.AgentInterface.Operations.Tables.RowFormatSource.Above = 0 -> PowerSharp.AgentInterface.Operations.Tables.RowFormatSource
+PowerSharp.AgentInterface.Operations.Tables.RowFormatSource.Below = 1 -> PowerSharp.AgentInterface.Operations.Tables.RowFormatSource
+PowerSharp.AgentInterface.Operations.Tables.RowFormatSource.None = 2 -> PowerSharp.AgentInterface.Operations.Tables.RowFormatSource
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Columns.get -> PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson!
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Columns.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Equal.get -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Equal.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.KeepTableWidth.get -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.KeepTableWidth.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.SetColumnWidthOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.Width.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Equal.get -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Equal.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Height.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Height.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Rows.get -> PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson!
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Rows.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.SetRowHeightOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation
+PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.Columns.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.Columns.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.Equals(PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.Rows.get -> int?
+PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.Rows.init -> void
+PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.SplitCellOperation() -> void
+PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Tables.TableAutoFitMode
+PowerSharp.AgentInterface.Operations.Tables.TableAutoFitMode.Both = 2 -> PowerSharp.AgentInterface.Operations.Tables.TableAutoFitMode
+PowerSharp.AgentInterface.Operations.Tables.TableAutoFitMode.Columns = 0 -> PowerSharp.AgentInterface.Operations.Tables.TableAutoFitMode
+PowerSharp.AgentInterface.Operations.Tables.TableAutoFitMode.ShrinkText = 1 -> PowerSharp.AgentInterface.Operations.Tables.TableAutoFitMode
+static PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation? left, PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation? left, PowerSharp.AgentInterface.Operations.Tables.AutoFitTableOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.operator !=(PowerSharp.AgentInterface.Operations.Tables.CellRangeJson? left, PowerSharp.AgentInterface.Operations.Tables.CellRangeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellRangeJson.operator ==(PowerSharp.AgentInterface.Operations.Tables.CellRangeJson? left, PowerSharp.AgentInterface.Operations.Tables.CellRangeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellValueJson.operator !=(PowerSharp.AgentInterface.Operations.Tables.CellValueJson? left, PowerSharp.AgentInterface.Operations.Tables.CellValueJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.CellValueJson.operator ==(PowerSharp.AgentInterface.Operations.Tables.CellValueJson? left, PowerSharp.AgentInterface.Operations.Tables.CellValueJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation? left, PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation? left, PowerSharp.AgentInterface.Operations.Tables.DeleteColumnsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation? left, PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation? left, PowerSharp.AgentInterface.Operations.Tables.DeleteRowsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.operator !=(PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson? left, PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson.operator ==(PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson? left, PowerSharp.AgentInterface.Operations.Tables.IndexSelectionJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation? left, PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation? left, PowerSharp.AgentInterface.Operations.Tables.InsertColumnsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation? left, PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation? left, PowerSharp.AgentInterface.Operations.Tables.InsertRowsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation? left, PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation? left, PowerSharp.AgentInterface.Operations.Tables.MergeCellsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetColumnWidthOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? left, PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? left, PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? right) -> bool

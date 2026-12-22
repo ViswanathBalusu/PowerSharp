@@ -15,7 +15,7 @@ using PowerSharp.Text.Fonts;
 namespace PowerSharp.Rendering.Tables;
 
 /// <summary>Writes the sizes of laid out tables at save and measures cells (FR-TBL-008, FR-TBL-133). It keeps no state between calls.</summary>
-internal sealed class TableFitService : ITableFitService
+internal sealed class TableFitService : ITableFitService, ITableAutoFitter
 {
     private readonly IFontProvider? _fonts;
 
@@ -80,6 +80,18 @@ internal sealed class TableFitService : ITableFitService
         return new TableCellBounds(place.Bounds.X, place.Bounds.Y, place.Bounds.Width, place.Bounds.Height, place.MinimalHeight);
     }
 
+    /// <inheritdoc/>
+    IReadOnlyList<TableRange> ITableAutoFitter.FitColumns(Table table, Length? targetWidth, CancellationToken cancellationToken)
+    {
+        return TableAutoFit.AutoFitColumns(table, new ColumnFitOptions { Fonts = Fonts, TargetWidth = targetWidth }, cancellationToken).OverflowingCells;
+    }
+
+    /// <inheritdoc/>
+    bool ITableAutoFitter.ShrinkText(Table table, Length targetHeight, Length minimumSize, CancellationToken cancellationToken)
+    {
+        var options = new TextShrinkOptions { Fonts = Fonts, MinimumSize = minimumSize };
+        return TableAutoFit.ShrinkTextToFit(table, targetHeight, options, cancellationToken).Fits;
+    }
     private static bool HasOtherSizes(Table table, TableLayout layout)
     {
         return table.Rows.Select(static row => row.Height).Zip(layout.EffectiveRowHeights).Any(static pair => pair.First != pair.Second)

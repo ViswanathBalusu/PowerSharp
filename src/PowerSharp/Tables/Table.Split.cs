@@ -11,7 +11,7 @@ namespace PowerSharp.Tables;
 public sealed partial class Table
 {
     // Grid lines that are this close are one line: sizes are rounded to whole EMU.
-    private const long SplitTolerance = 2;
+    internal const long SplitTolerance = 2;
 
     /// <summary>
     /// Splits the cell or merged area at a position into <paramref name="columns"/> by <paramref name="rows"/> cells of equal size (FR-TBL-026). Grid lines

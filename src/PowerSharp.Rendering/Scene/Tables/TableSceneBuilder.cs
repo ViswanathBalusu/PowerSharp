@@ -7,6 +7,7 @@ using PowerSharp.AgentInterface;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
@@ -65,22 +66,22 @@ internal sealed class TableSceneBuilder : IElementPart
             page.ReportOnce(DiagnosticDescriptors.FrameWidthDiffersFromSum, element.Ref, element.Ref);
         }
 
-        TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
-        var measurer = new CellTextMeasurer(
-            page.TextInputs,
-            input => page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken));
-        TableContentLayout content = TableLayoutEngine.Build(table, measurer, page.CancellationToken);
-        var scene = new TableScene(element, table, content, Matrix3x2.CreateTranslation(GetCorner(element)));
+        TableScene scene = element.Table;
         List<BorderLine> borders = BorderPainter.GetLines(scene);
         using (EmissionScope.Open(element.Builder))
         {
+            if (element.Structure != ElementStructure.None)
+            {
+                element.Builder.BeginArtifact(ArtifactKind.Layout);
+            }
+
             OpenEffects(scene, borders);
             CellFillPainter.Paint(scene);
             BorderPainter.Paint(scene, borders);
         }
 
         CellTextPlacer.Paint(scene);
-        foreach (CellLayout cell in content.Layout.Cells)
+        foreach (CellLayout cell in scene.Content.Layout.Cells)
         {
             if (ElementRef.TryOf(table[cell.Row, cell.Column], out ElementRef? reference))
             {
@@ -89,6 +90,30 @@ internal sealed class TableSceneBuilder : IElementPart
                 page.SubElements.Add(new SubElementMetrics(reference, new RectangleF(corner.X, corner.Y, size.Width, size.Height)));
             }
         }
+    }
+
+    /// <summary>Lays out a table.</summary>
+    internal static TableScene CreateScene(ElementContext element, Table table)
+    {
+        PageBuildState page = element.Page;
+        TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
+        var measurer = new CellTextMeasurer(
+            page.TextInputs,
+            input => page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken));
+        TableContentLayout content = TableLayoutEngine.Build(table, measurer, page.CancellationToken);
+        return new TableScene(element, table, content, Matrix3x2.CreateTranslation(GetCorner(element)));
+    }
+
+    /// <summary>Gets how far the borders reach beyond the cells.</summary>
+    internal static float GetOutset(List<BorderLine> borders)
+    {
+        float outset = 0;
+        foreach (BorderLine border in borders)
+        {
+            outset = Math.Max(outset, border.Line.Alignment == PenAlignment.Inset ? border.Style.Width : border.Style.Width / 2);
+        }
+
+        return outset;
     }
 
     // PowerPoint turns and flips no table: it is drawn upright at the offset of its frame. Turning keeps the center, so the corner follows from it.
@@ -102,15 +127,8 @@ internal sealed class TableSceneBuilder : IElementPart
     {
         EffectProperties effects = scene.Table.GetEffectiveTableFormat().Effects.Value;
         SizeF size = TableScene.ToSize(scene.Content.Layout.Size.Width, scene.Content.Layout.Size.Height);
-        float outset = 0;
-        bool hasHeads = false;
-        foreach (BorderLine border in borders)
-        {
-            outset = Math.Max(outset, border.Line.Alignment == PenAlignment.Inset ? border.Style.Width : border.Style.Width / 2);
-            hasHeads |= border.Line.Head is not null || border.Line.Tail is not null;
-        }
-
-        var scope = new EffectScope(scene.Element.Page, new EffectPlacement(scene.ToPage, size, outset), () => TableScene.GetRectangle(size), scene.Element.Ref);
+        bool hasHeads = borders.Exists(static border => border.Line.Head is not null || border.Line.Tail is not null);
+        var scope = new EffectScope(scene.Element.Page, new EffectPlacement(scene.ToPage, size, GetOutset(borders)), () => TableScene.GetRectangle(size), scene.Element.Ref);
         _ = scope.Open(effects, hasBounds: !hasHeads);
     }
 }

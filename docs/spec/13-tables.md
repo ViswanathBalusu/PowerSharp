@@ -74,6 +74,7 @@ public sealed class Table : GraphicFrame                          // graphicData
     public TableCell MergeCells(TableRange range, MergeOptions? options = null);
     public IReadOnlyList<TableCell> SplitCell(int row, int column, int columns, int rows);
     public IReadOnlyList<TableCell> SplitCellAt(int row, int column, Length? offsetX, Length? offsetY);
+    public IReadOnlyList<TableCell> UnmergeCells(int row, int column);
     public IReadOnlyList<TableRow> InsertRows(int index, int count, FormatSource source = FormatSource.Before);
     public IReadOnlyList<TableColumn> InsertColumns(int index, int count, FormatSource source = FormatSource.Before);
     public void DeleteRows(int index, int count, DeleteOptions? options = null);
@@ -249,9 +250,9 @@ public static class TableAutoFit
 | FR-TBL-023 | `MergeCells` MUST merge a rectangular range of at least two cells into its top-left origin, setting spans and continuation flags. | P0 | M1 | U |
 | FR-TBL-024 | `MergeCells` MUST concatenate the non-empty text bodies of the merged cells into the origin in row-major order (PowerPoint behaviour) unless `MergeOptions.Text = KeepOrigin`. | P0 | M1 | U |
 | FR-TBL-025 | A merge range that partially overlaps an existing area MUST fail, unless `MergeOptions.AllowSplitting` is set, in which case the overlapping areas are split first. | P0 | M1 | U |
-| FR-TBL-026 | `SplitCell(row, column, columns, rows)` MUST split a merge area into an even grid of sub-areas when it is large enough, and otherwise insert grid columns or rows as in section 6.7. | P0 | M1 | U |
+| FR-TBL-026 | `SplitCell(row, column, columns, rows)` MUST split a cell or merge area into sub-cells of equal size, using the grid lines at their boundaries and inserting grid columns or rows where one is missing, as in section 6.7. | P0 | M1 | U |
 | FR-TBL-027 | `SplitCellAt` MUST split a cell at a horizontal or vertical offset by inserting one grid column or row, covering the inventoried split-by-width and split-by-height behaviour. | P1 | M1 | U |
-| FR-TBL-028 | Unmerging an area MUST keep the text in the origin and give continuation cells empty text bodies with the origin's paragraph and run defaults. | P0 | M1 | U |
+| FR-TBL-028 | Unmerging an area (`UnmergeCells`) MUST keep the text in the origin and give continuation cells empty text bodies with the origin's paragraph and run defaults and the origin's cell formatting by section 6.7, as PowerPoint does. | P0 | M1 | U |
 | FR-TBL-029 | Cells of a merge area MUST keep their own `a:tcPr`; only the origin's fill, text and text style are used for rendering the area (section 6.4). | P0 | M1 | R |
 
 ### 4.4 Cell properties
@@ -422,6 +423,8 @@ This order was measured in PowerPoint 16.0; TR-TBL-002 checks it for all 74 buil
 - Outer table edges take the cell's own direct value, else its style value; a merge area's origin gives the whole side.
 - Merge areas are one box with one set of regions (6.2). A side of the area takes a part's outer line when that side lies on the region's boundary (the table's side for `WholeTable`; top and bottom, or the table's side, for row regions; left and right, or the table's side, for column regions; always for corners), else its inside line. The origin's direct right and bottom borders count only for the first row or column of an inner side; along the others the direct `a:lnL` or `a:lnT` of the neighbour, or of the neighbour area's origin, counts (measured in PowerPoint 16.0 build 20625). Covered cells give no borders. Interior edges are not drawn; diagonals come from the origin and span the area.
 
+Writing borders (FR-TBL-048). PowerPoint draws only the upper or left cell's declaration of a shared edge, so the typed API and the operations write both sides: setting `lnL`, `lnR`, `lnT` or `lnB` of a cell also sets the facing border of the neighbour across that edge and, where the neighbour belongs to a merged area and the edge lies in the area's first row (vertical edges) or column (horizontal edges), of that area's origin. Setting a side of a merged area's origin sets the whole side: the origin, the grid cells along it, and their neighbours. `ClearDirectFormatting` removes both sides of the borders it removes. Reading a file never changes its borders (measured in PowerPoint 16.0 build 20625).
+
 ### 6.5 Table-style text contribution
 
 The level built from `a:tcTxStyle` sits between the cell text body's own list style and the presentation-level defaults that apply to table text; [11](11-text-model.md) places it in the run chain. `b` and `i` contribute true for `on`, false for `off` and nothing for `def`; `a:fontRef` contributes the theme major or minor font with its color; `a:font` contributes explicit typefaces; the color applies to runs without a declared text fill.
@@ -430,16 +433,16 @@ The level built from `a:tcTxStyle` sits between the cell text body's own list st
 
 1. Validate the range: rectangular, at least two cells, inside the grid.
 2. Existing areas that intersect the range without being contained in it fail the merge (`PSA1302`) unless `AllowSplitting`, which unmerges them first; contained areas are absorbed.
-3. Unless `KeepOrigin`, append the paragraphs of every non-empty cell (row-major, origin excluded) to the origin's text body, replacing an empty origin paragraph.
-4. Set the origin's spans, mark the other cells as continuations, and reset their text bodies to one empty paragraph keeping their end-of-paragraph run properties.
+3. Unless `KeepOrigin`, append all paragraphs of every cell that has text (row-major, origin excluded; a space counts as text) to the origin's text body, replacing the paragraphs of an origin without text.
+4. Set the origin's spans, mark the other cells as continuations, and reset their text bodies to one empty paragraph without paragraph properties, keeping the end-of-paragraph run properties of their first paragraph. PowerPoint also removes the grid lines that no cell uses any more; PowerSharp keeps the grid, so that cell addresses stay.
 
 ### 6.7 Split
 
 For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns and h grid rows:
 
-- Columns: when w ≥ n, partition A's columns into n groups as evenly as possible (earlier groups take the remainder). When w < n, compute n equal sub-widths across A's total width and insert grid lines at the boundaries not already present; inserting a grid line inside column j splits that column for the whole table, and every other cell covering column j grows its column span by one.
+- Columns: the sub-cells have equal widths. The boundaries are at round(i · W / n) of A's total width W; a grid line within 2 EMU of a boundary is used, and otherwise one is inserted. Inserting a grid line inside column j splits that column for the whole table, and every other cell covering column j grows its column span by one. PowerPoint 16.0 build 20625 does this also when A has at least n columns of unequal widths.
 - Rows: the same with heights and row spans.
-- The first sub-cell keeps the text; new sub-cells get empty text bodies with the origin's paragraph and run defaults and a copy of the origin's `a:tcPr`.
+- The first sub-cell keeps the text; the other cells of the area get empty text bodies with the paragraph and end-of-paragraph properties of the origin's last paragraph and a copy of the origin's `a:tcPr`, in which an edge inside the area takes the origin's right or bottom border on both sides.
 - `SplitCellAt` inserts one grid line at the given offset inside the cell by the same rule.
 
 ### 6.8 Inserting and deleting rows and columns
@@ -598,11 +601,11 @@ Cells use the `cell:r{row}c{column}` step of [38](38-ai-agent-interface.md) §4.
 | `addTable` | `parent` (slide or group ref); `bounds` (x, y, width; height optional); `rows` and `columns`, or `headers` plus `data` (array of rows of `CellValue`); `style` (built-in name, GUID or `"none"`); `options` {firstRow, firstColumn, lastRow, lastColumn, bandedRows, bandedColumns, rightToLeft}; `columnWidths`; `fit`: `none` \| `columns` \| `shrinkText` \| `both`; `name`; `altText` | `PSA1305`; `PSA1309`; `PSA1310`; `PSA1311` when `fit` needs layout services |
 | `setCells` | `target` (table ref, or a cell ref as the start); `start` {row, column} (default r0c0); `values` (rectangular array of `CellValue`); `extend` (grow the table to fit) | `PSA1301`; `PSA1303` without `extend`; `PSA3802` on `expectText` mismatch |
 | `insertRows` | `target`; `index`; `count` (1–1,000); `formatFrom`: `above` \| `below` \| `none`; `values` | `PSA1301`; `PSA1309` |
-| `insertColumns` | `target`; `index`; `count`; `width`; `formatFrom`: `left` \| `right` \| `none`; `keepTableWidth`; `values` | `PSA1301`; `PSA1309`; `PSA1310` |
+| `insertColumns` | `target`; `index`; `count`; `width`; `formatFrom`: `left` \| `right` \| `none`; `keepTableWidth`; `values` (one list per new column, from the top cell down) | `PSA1301`; `PSA1309`; `PSA1310` |
 | `deleteRows` | `target`; `index`; `count`; `wholeMergeAreas` | `PSA1301`; `PSA1304` |
 | `deleteColumns` | `target`; `index`; `count`; `wholeMergeAreas` | `PSA1301`; `PSA1304` |
 | `mergeCells` | `target`; `range` {row, column, rowSpan, columnSpan} or `from` and `to` cell refs; `allowSplitting`; `text`: `concatenate` \| `keepOrigin` | `PSA1302`; `PSA1308`; `PSA1301` |
-| `splitCell` | `target` (cell ref); `columns` ≥ 1; `rows` ≥ 1 | `PSA1306`; `PSA1307` |
+| `splitCell` | `target` (cell ref); `columns` 1–100; `rows` 1–100; one by one changes nothing | `PSA1306`; `PSA1307`; `PSA1309` |
 | `setTableStyle` | `target`; `style` (built-in name, GUID or `"none"`); `options` (any subset of the seven flags) | `PSA1305`; `PSA1307` |
 | `setCellFormat` | `targets` (cell refs) or `target` plus `range`; `format`: `CellFormatSpec` | Fill and line errors of [10](10-fill-line-effects-3d.md); `PSA1301` |
 | `setColumnWidth` | `target`; `columns` (index, range or `"all"`); `width` or `equal: true`; `keepTableWidth` | `PSA1310`; `PSA1301` |
@@ -625,6 +628,7 @@ Cells use the `cell:r{row}c{column}` step of [38](38-ai-agent-interface.md) §4.
 | PSA1309 | Table size limit exceeded | Gives the limit |
 | PSA1310 | Width or height out of range | Gives the range |
 | PSA1311 | Auto-fit needs the rendering layout services | Names the package to reference |
+| PSA1312 | Cells still overflow after auto-fit (warning; the operation succeeds) | Targets the cell or table |
 
 ### 12.5 Lint rules
 
@@ -674,7 +678,7 @@ The generic rule PSL3812 (table without a header row, [38](38-ai-agent-interface
 6. Row growth for vertical text: answered by PowerPoint 16.0: none (section 6.9).
 7. Default row height and default width of new tables (section 6.11). Proposed: 370,840 EMU and slide width minus 2 inches. Decides: E13.
 8. Writing full built-in style definitions into the table styles part (FR-TBL-064). Proposed: yes, matching PowerPoint. Decides: E13.
-9. Paragraph separation when merging cells' text (FR-TBL-024). Proposed: paragraphs appended as-is. Decides: E13 by comparing with PowerPoint.
+9. Paragraph separation when merging cells' text (FR-TBL-024): answered by PowerPoint 16.0: the paragraphs are appended as they are (section 6.6).
 10. Table model, found by T13.01.01. The limits disagree: section 8 says 200,000 cells, 10,000 rows and 1,000 columns, chapter 05 and ResourceLimits.MaxTableCells say 100,000 cells and nothing else; the model enforces none, and the reader of T13.01.04 follows chapter 05 until this is settled. Unknown content of a:tbl and a:tblPr has no place in section 3.3, since Table.Preserved belongs to the graphic frame. Section 6.1 does not cover an invalid column width or row height, which the model refuses, so the reader must repair them first. A table without rows or columns may be read but not created.
 11. Merges and cell format, found by T13.01.02 and T13.01.03. The chapter gives no range for cell margins (0 to 2,147,483,647 EMU is accepted from callers, any value from files) and no default for the material of a 3D cell (plastic, the default of CT_Cell3D). It does not say what the reader does with a group fill in a:tcPr; T13.01.05 decides, and must also keep a:cell3D/a:extLst and an empty a:tcPr. Broken merge areas read as unmerged until T13.01.07 repairs them. The overflow and text direction types of chapter 11 are used in place of new ones.
 12. Table reading, found by T13.01.04 and T13.01.05. No PS13xx code fits a group fill in a cell, so PS0410 is reported and the element is kept until a fill is set. A missing a:tblGrid, or one after the rows, gives a table without columns whose cells are kept on their rows. A graphicData with other content but no a:tbl becomes an empty table that keeps it. Content after a:graphic is recorded on the staging frame, so TableReader.CompleteFrames must run after the shape tree is read until ShapeTreeReader moves it. The writer (T13.01.06) must call CellPropertiesMapping.RegisterNamespaces before the root, or picture fills in cells lose their relationship prefix.
