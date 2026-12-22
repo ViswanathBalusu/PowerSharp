@@ -728,7 +728,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.10.04 — Text-fit service and recompute
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.10.02, T12.10.03
 - Spec: FR-LYT-265, FR-LYT-266
@@ -738,7 +738,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.10.05 — Fit helpers
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.10.02
 - Spec: FR-LYT-267
@@ -1543,7 +1543,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.22.01 — Test font corpus
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-LYT-001
@@ -1553,7 +1553,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.22.02 — Unicode conformance runners
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T12.03.03, T12.03.04, T12.03.07, T12.03.08
 - Spec: TR-LYT-003
@@ -1668,7 +1668,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.01 — Font benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.14.01
 - Spec: NFR-LYT-001, NFR-LYT-002, NFR-LYT-003, TR-LYT-013
@@ -1678,7 +1678,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.24.02 — Shaping benchmarks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T12.08.07
 - Spec: NFR-LYT-004, TR-LYT-013

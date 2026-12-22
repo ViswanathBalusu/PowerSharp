@@ -316,9 +316,9 @@ public static class TextLayoutExtensions                         // C# 14 extens
     public static TextMeasurement MeasureText(this TextBody body, MeasureOptions? options = null);
     public static LayoutExplanation ExplainTextLayout(this TextBody body, MeasureOptions? options = null);
     public static IReadOnlyList<string> SplitByColumns(this TextBody body, MeasureOptions? options = null);
-    public static Length FindMaxFontSize(this TextBody body, FitOptions? options = null);  // Enhancement fit helper
-    public static TextCapacity EstimateCapacity(this TextBody body, string sampleText);     // used by TemplateView ([38] §5.2)
-    public static void RecomputeAutofit(this TextBody body, MeasureOptions? options = null);
+    public static Length FindMaxFontSize(this TextBody body, FitOptions? options = null, CancellationToken cancellationToken = default);  // Enhancement fit helper
+    public static TextCapacity EstimateCapacity(this TextBody body, string sampleText, MeasureOptions? options = null, CancellationToken cancellationToken = default); // used by TemplateView ([38] §5.2)
+    public static void RecomputeAutofit(this TextBody body, MeasureOptions? options = null, CancellationToken cancellationToken = default);
 }
 
 public static class PresentationFontExtensions
@@ -330,7 +330,10 @@ public static class PresentationFontExtensions
     public static ReadOnlyMemory<byte> GetFontBytes(this Presentation p, string typeface, FontFaceStyle style, IFontProvider? provider = null);
     public static GlyphCoverageReport AnalyzeGlyphCoverage(this Presentation p, IFontProvider? provider = null);   // Enhancement
 }
-// RenderingLayoutServices.Default implements ITextFitService and IFontEmbeddingService (01 §3.2).
+// MeasureOptions: Fonts (IFontProvider?; null: the system fonts). FitOptions: Fonts, MinFontSize (1 pt), MaxFontSize (400 pt).
+// TextCapacity(int Characters, int Lines).
+// RenderingLayoutServices.Default implements ITextFitService and IFontEmbeddingService (01 §3.2); RenderingLayoutServices.Create(IFontProvider)
+// gives the same services with other fonts.
 ```
 
 The document core holds the font data model (no parsing): `Presentation.Fonts` of type `PresentationFonts` with `GetUsedFonts()`, `EmbeddedFonts` (`IReadOnlyList<EmbeddedFont>`: typeface, PANOSE, pitch family, character set, available styles, blob per style, container format, subset flag), `RemoveEmbeddedFont`, `ReplaceFont`, `ReplaceFonts`, `EmbedTrueTypeFonts`, `EmbedScope`; and `Presentation.TextSettings.Kinsoku` (`p:kinsoku`).
@@ -540,9 +543,9 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-262 | The normal-autofit search MUST walk the step table of section 6.13.1 and choose the first (font scale, line-spacing reduction) at which the text fits. The table is meant to reproduce the values PowerPoint stores; that is not yet measured. | P0 | M2 | U, V |
 | FR-LYT-263 | Scaled font sizes MUST be rounded as the calibration constant `AutofitSizeRounding` says (section 6.21). | P0 | M2 | U |
 | FR-LYT-264 | For `spAutoFit`, the fit service MUST compute the shape height that fits the text plus insets (and the width when `wrap="none"`), keeping the anchor edge fixed and the rotation centre consistent (section 6.13.3). | P0 | M2 | U, V |
-| FR-LYT-265 | `ITextFitService` (in `RenderingLayoutServices.Default`) MUST, at save, recompute and write `fontScale`/`lnSpcReduction` or shape extents for layout-dirty bodies with autofit, or for all autofit bodies when `SaveOptions.Layout.RecomputeAutofit` is `Always`, and leave other bodies untouched. | P0 | M2 | U, R |
-| FR-LYT-266 | `RecomputeAutofit()` MUST run the same computation on demand and write the result into the model. | P0 | M2 | U |
-| FR-LYT-267 | Enhancement: `FindMaxFontSize` MUST return the largest uniform size, in 0.5 pt steps, at which the body's text fits its area, and `EstimateCapacity` MUST return the characters and lines that fit at the effective size for a sample text. | P1 | M2 | U |
+| FR-LYT-265 | `ITextFitService` (in `RenderingLayoutServices.Default`) MUST, at save, recompute and write `fontScale`/`lnSpcReduction` or shape extents for layout-dirty bodies with autofit, or for all autofit bodies when `SaveOptions.Layout.RecomputeAutofit` is `Always`, and leave other bodies untouched. The values are derived: writing them MUST NOT change `Presentation.Version` or enter the undo history, and a value that the computation does not change MUST NOT be written. Table cells and SmartArt points have no autofit and MUST be left as they are; a group is not resized when a shape in it grows. | P0 | M2 | U, R |
+| FR-LYT-266 | `RecomputeAutofit()` MUST run the same computation on demand and write the result into the model, as one edit that can be undone. | P0 | M2 | U |
+| FR-LYT-267 | Enhancement: `FindMaxFontSize` MUST return the largest uniform size, in 0.5 pt steps, between `FitOptions.MinFontSize` and `MaxFontSize` at which the body's text fits its area, or `Length.Zero` when it does not fit at any of them, and `EstimateCapacity` MUST return the characters and lines that fit at the effective size for a sample text, which is repeated to fill the area; a word that is cut at the end counts with the characters that fit. | P1 | M2 | U |
 
 ### 4.10 Text warp
 
@@ -1273,7 +1276,7 @@ Measured on the reference machine of [35](35-nfr-performance.md), single thread 
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| TR-LYT-001 | Parser tests MUST use openly licensed fonts in the corpus (S36.02) covering TrueType, CFF, CFF2, collections, variable fonts, `COLR` v0 and v1, `SVG `, `sbix` and `CBDT` fonts, with licences recorded. | P0 | M2 | U |
+| TR-LYT-001 | Parser tests MUST use openly licensed fonts in the corpus (S36.02) covering TrueType, CFF, CFF2, collections, variable fonts, `COLR` v0 and v1, `SVG `, `sbix` and `CBDT` fonts and at least one script of every shaper, with licences recorded. `corpus/fonts/manifest.json` lists them with their formats and scripts. | P0 | M2 | U |
 | TR-LYT-002 | Fuzzing (S36.06) MUST cover the sfnt, CFF, CFF2, `GSUB`/`GPOS`, `COLR`, WOFF, WOFF2, EOT and MicroType Express parsers for at least 4 CPU-hours per release with no crash, hang or unbounded allocation. | P0 | M2 | F |
 | TR-LYT-003 | The Unicode conformance files of section 2 MUST pass 100 % for the UCD version used. | P0 | M2 | U |
 | TR-LYT-004 | A shaping expectation suite of at least 2,000 cases (text, font, script, language, features → glyph IDs and positions) MUST pass, covering every shaper with openly licensed fonts. | P0 | M2 | U |
