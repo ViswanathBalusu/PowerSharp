@@ -97,7 +97,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.02.01 — Options and entry points
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.01.01, T01.09.01
 - Spec: FR-WEB-001, FR-WEB-011, FR-WEB-012
@@ -107,7 +107,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.02.02 — Document layout
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.02.01
 - Spec: FR-WEB-020, FR-WEB-023, FR-WEB-024
@@ -117,7 +117,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.02.03 — Slide-show layout
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.02.02
 - Spec: FR-WEB-021
@@ -127,7 +127,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.02.04 — Per-slide-file layout
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.02.02
 - Spec: FR-WEB-022, FR-WEB-037
@@ -149,7 +149,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.03.01 — Text structure and list nesting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.01.02
 - Spec: FR-WEB-026, SR-WEB-002, SR-WEB-008
@@ -159,7 +159,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.03.02 — Tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.03.01
 - Spec: FR-WEB-026, SR-WEB-003
@@ -169,7 +169,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.03.03 — Figures, charts, SmartArt and formulas
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.03.01
 - Spec: FR-WEB-026, FR-WEB-027, SR-WEB-004
@@ -179,7 +179,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.03.04 — Slide traversal, refs and visibility modes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.03.01, T30.03.02, T30.03.03
 - Spec: FR-WEB-025, FR-WEB-028, SR-WEB-001
@@ -201,7 +201,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.04.01 — Inline and external SVG slides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.02.01
 - Spec: FR-WEB-050, FR-WEB-051, FR-WEB-055
@@ -211,7 +211,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.04.02 — Bitmap slides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.02.01
 - Spec: FR-WEB-052
@@ -221,7 +221,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.04.03 — Responsive containers and link overlays
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.04.01, T30.04.02
 - Spec: FR-WEB-031, FR-WEB-053, FR-WEB-054, FR-WEB-056
@@ -243,7 +243,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.05.01 — Page font collector and WOFF2 embedding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T30.04.01
 - Spec: FR-WEB-070, FR-WEB-072, FR-WEB-073
@@ -253,7 +253,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.05.02 — WOFF, EOT and linked fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T30.05.01
 - Spec: FR-WEB-071
@@ -263,7 +263,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.05.03 — Font hook and transcript fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T30.05.01
 - Spec: FR-WEB-074, FR-WEB-075
