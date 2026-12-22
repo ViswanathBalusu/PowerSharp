@@ -232,7 +232,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.03.05 — Result history, regressions and known issues
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T36.03.04
 - Spec: FR-TST-094, FR-TST-095, SR-TST-004
@@ -242,7 +242,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.03.06 — Difference reports
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T36.03.04
 - Spec: FR-TST-098
@@ -1143,7 +1143,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.20.02 — Normalizers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T36.20.01, T36.03.01
 - Spec: FR-TST-301

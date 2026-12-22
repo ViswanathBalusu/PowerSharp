@@ -417,7 +417,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.06.03 — Item text and date fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T07.06.02, S11.01
 - Spec: FR-DOM-123..125, FR-DOM-129
@@ -1844,7 +1844,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.30.01 — Layout and notes links of slides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T07.01.03, T07.02.03, T07.06.02, T08.01.04, T21.22.01
 - Spec: FR-DOM-020, FR-DOM-102, FR-DOM-122, FR-SHP-051, FR-THM-103
