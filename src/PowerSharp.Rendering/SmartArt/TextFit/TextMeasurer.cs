@@ -6,6 +6,7 @@ using System.Linq;
 using System.Threading;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.SmartArt.Algorithms;
 using PowerSharp.Rendering.SmartArt.Constraints;
 using PowerSharp.Rendering.Text;
 using PowerSharp.Shapes.Geometry;
@@ -15,23 +16,11 @@ using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.SmartArt.TextFit;
 
-/// <summary>A paragraph that a shape shows.</summary>
-/// <param name="Source">The paragraph as the text layout sees it.</param>
-/// <param name="Point">The data point it comes from.</param>
-/// <param name="Index">Its index in the text of the point.</param>
-/// <param name="Level">The level in the drawing, from 0.</param>
-/// <param name="HasBullet">Whether it has a bullet and the secondary font size.</param>
-internal sealed record ShownParagraph(LayoutParagraph Source, SmartArtPoint Point, int Index, int Level, bool HasBullet);
-
 /// <summary>
-/// Measures the text of shapes: the part of text fitting that the sizes of a layout need (spec 18 section 6.7, FR-SMA-191). Vertical and turned text are measured
-/// as horizontal text.
+/// Measures the text of shapes: the part of text fitting that the sizes of a layout need (spec 18 section 6.7, FR-SMA-191).
 /// </summary>
 internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver solver, CancellationToken cancellationToken)
 {
-    /// <summary>The line spacing of the text of a diagram, as a fraction.</summary>
-    internal const double LineSpacing = 0.9;
-
     // What PowerPoint lays out on slides has lines of 1.2 times the font size (spec 12 section 6.11.2); in its diagrams lines are as high as the font says.
     private const double SlideLineHeight = 1.2;
 
@@ -48,7 +37,7 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
     {
         if (!_paragraphs.TryGetValue(item, out IReadOnlyList<ShownParagraph>? paragraphs))
         {
-            _paragraphs.Add(item, paragraphs = Build(item));
+            _paragraphs.Add(item, paragraphs = ChildTextComposer.Compose(item));
         }
 
         return paragraphs;
@@ -72,12 +61,14 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
             return 0;
         }
 
-        (width, height) = ShapeTurn.Fit(width, height, item.Instance.Shape?.Rotation.Degrees ?? 0);
-        ShapeGeometry? geometry = OutputGeometry.Get(item, adjustments);
-        RectangleF rectangle = TextRectangleProvider.Get(geometry, LayoutUnits.ToLength(width), LayoutUnits.ToLength(height), cancellationToken: cancellationToken);
-        float left = Margin(item, ConstraintType.LeftMargin);
-        float right = Margin(item, ConstraintType.RightMargin);
-        float available = rectangle.Width - left - right;
+        double rotation = item.Instance.Shape?.Rotation.Degrees ?? 0;
+        (width, height) = ShapeTurn.Fit(width, height, rotation);
+        RectangleF rectangle = GetRectangle(OutputGeometry.Get(item, adjustments), LayoutUnits.ToLength(width), LayoutUnits.ToLength(height));
+        TextMargins margins = GetMargins(item);
+        (float across, float down) = Math.Abs(TextAlgorithm.GetTurn(item, rotation)) == 90 ? (rectangle.Height, rectangle.Width) : (rectangle.Width, rectangle.Height);
+        across -= margins.Left + margins.Right;
+        down -= margins.Top + margins.Bottom;
+        (float available, float room) = TextAlgorithm.IsVertical(item) ? (down, across) : (across, down);
         if (available <= 0)
         {
             return double.PositiveInfinity;
@@ -85,29 +76,24 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
 
         (float needed, bool broken) = Measure(
             item, available, (float)solver.Get(item, ConstraintType.PrimaryFontSize), (float)solver.Get(item, ConstraintType.SecondaryFontSize));
-        float excess = needed + Margin(item, ConstraintType.TopMargin) + Margin(item, ConstraintType.BottomMargin) - rectangle.Height;
+        float excess = needed - room;
         return broken ? double.PositiveInfinity : excess > TolerancePt ? excess : Math.Min(excess, 0);
     }
 
-    /// <summary>Gets a margin in points.</summary>
-    internal float Margin(LayoutItem item, ConstraintType type)
+    /// <summary>Gets the text rectangle of a geometry in points.</summary>
+    internal RectangleF GetRectangle(ShapeGeometry? geometry, Length width, Length height)
+    {
+        return TextRectangleProvider.Get(geometry, width, height, cancellationToken: cancellationToken);
+    }
+
+    /// <summary>Gets the margins of an item.</summary>
+    internal TextMargins GetMargins(LayoutItem item)
+    {
+        return new TextMargins(Margin(item, ConstraintType.LeftMargin), Margin(item, ConstraintType.TopMargin), Margin(item, ConstraintType.RightMargin), Margin(item, ConstraintType.BottomMargin));
+    }
+    private float Margin(LayoutItem item, ConstraintType type)
     {
         return (float)Math.Max(0, solver.Get(item, type));
-    }
-
-    /// <summary>Gets the indent of a bulleted level: a multiple of 4.5 pt that grows with the font size, as PowerPoint writes it.</summary>
-    internal static float GetIndent(double sizePt)
-    {
-        return 4.5f * (sizePt < 12 ? 1 : sizePt < 16 ? 2 : sizePt < 20 ? 3 : sizePt < 28 ? 4 : 5);
-    }
-
-    /// <summary>Gets the space after a paragraph as a fraction of its lines.</summary>
-    internal static double GetSpaceAfter(LayoutItem item, bool hasBullet)
-    {
-        double percent = hasBullet
-            ? item.Parameters.GetDouble(ParameterId.LineSpacingAfterChildParagraph, 15)
-            : item.Parameters.GetDouble(ParameterId.LineSpacingAfterParentParagraph, 35);
-        return double.IsFinite(percent) ? Math.Clamp(percent, 0, 1000) / 100 : 0;
     }
 
     private (float Height, bool Broken) Measure(LayoutItem item, float width, float primary, float secondary)
@@ -119,7 +105,9 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
         }
 
         bool keepsSizes = item.Custom?.CustomText == true;
-        LayoutParagraph[] paragraphs = [.. GetParagraphs(item).Select(paragraph => Format(item, paragraph, paragraph.HasBullet ? secondary : primary, keepsSizes))];
+        IReadOnlyList<ShownParagraph> shown = GetParagraphs(item);
+        bool hasBullets = shown.Any(static paragraph => paragraph.HasBullet);
+        LayoutParagraph[] paragraphs = [.. shown.Select(paragraph => Format(item, paragraph, hasBullets, paragraph.HasBullet ? secondary : primary, keepsSizes))];
         var input = new TextLayoutInput
         {
             TextRectangle = new SizeF(width, Unlimited),
@@ -132,23 +120,19 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
         return result;
     }
 
-    private LayoutParagraph Format(LayoutItem item, ShownParagraph paragraph, float size, bool keepsSizes)
+    private LayoutParagraph Format(LayoutItem item, ShownParagraph paragraph, bool hasBullets, float size, bool keepsSizes)
     {
-        float indent = paragraph.HasBullet ? GetIndent(size) : 0;
         LayoutParagraph source = paragraph.Source;
         LayoutRunStyle end = Resize(source.EndStyle);
         double lineHeight = GetLineHeight(source.Inlines.Count > 0 ? source.Inlines[0].Style : end) / SlideLineHeight;
+        LayoutParagraphStyle style = TextAlgorithm.GetStyle(item, paragraph, hasBullets, size);
         return source with
         {
-            Style = new LayoutParagraphStyle
+            Style = style with
             {
-                Level = paragraph.Level,
-                MarginLeftPt = indent * paragraph.Level,
-                IndentPt = -indent,
-                LineSpacing = new LayoutSpacing(IsPoints: false, (float)(LineSpacing * lineHeight)),
-                SpaceAfter = new LayoutSpacing(IsPoints: false, (float)(GetSpaceAfter(item, paragraph.HasBullet) * lineHeight)),
-            },
-            Inlines = [.. source.Inlines.Select(inline => inline with { Style = Resize(inline.Style) })],
+                LineSpacing = new LayoutSpacing(IsPoints: false, (float)(style.LineSpacing.Value * lineHeight)),
+                SpaceAfter = new LayoutSpacing(IsPoints: false, (float)(style.SpaceAfter.Value * lineHeight)),
+            },            Inlines = [.. source.Inlines.Select(inline => inline with { Style = Resize(inline.Style) })],
             EndStyle = end,
             Bullet = paragraph.HasBullet ? new LayoutBullet { Kind = LayoutBulletKind.Text, Text = "\u2022", LogicalText = "\u2022", Style = end } : null,
         };
@@ -165,45 +149,5 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
         FontMetrics? metrics = fonts().Resolve(new FontRequest(style.Fonts.Latin.Typeface, style.Bold, style.Italic)).Face?.Metrics;
         double height = metrics is { UnitsPerEm: > 0 } ? (metrics.Ascender + Math.Abs((double)metrics.Descender) + metrics.LineGap) / metrics.UnitsPerEm : 0;
         return height is > 0.5 and < 5 ? height : SlideLineHeight;
-    }
-
-    private static List<ShownParagraph> Build(LayoutItem item)
-    {
-        if (item.Algorithm != AlgorithmType.Text || item.Instance.PresentationOf.Count == 0)
-        {
-            return [];
-        }
-
-        IReadOnlyList<SmartArtPoint> points = item.Instance.PresentationOf;
-        int[] depths = [.. points.Select(DepthOf)];
-        int top = depths.Min();
-        int firstBullet = Math.Max(1, item.Parameters.GetInteger(ParameterId.StartBulletLevel, 2));
-        var builder = new TextLayoutInputBuilder();
-        var paragraphs = new List<ShownParagraph>();
-        for (int i = 0; i < points.Count; i++)
-        {
-            // Level 1 is the first that the shape shows. A shape whose first level has bullets starts at the second level of the text.
-            int level = depths[i] - top;
-            bool hasBullet = level + 1 >= firstBullet;
-            int shown = Math.Min(8, level + (firstBullet == 1 ? 1 : 0));
-            IReadOnlyList<LayoutParagraph> source = builder.Build(points[i].TextOrEmpty, new SizeF(1000, 1000)).Paragraphs;
-            for (int j = 0; j < source.Count; j++)
-            {
-                paragraphs.Add(new ShownParagraph(source[j], points[i], j, shown, hasBullet));
-            }
-        }
-
-        return paragraphs;
-
-        static int DepthOf(SmartArtPoint point)
-        {
-            int depth = 0;
-            for (SmartArtNode? node = point.IsNode ? point.Node.ParentNode : null; node is not null; node = node.ParentNode)
-            {
-                depth++;
-            }
-
-            return depth;
-        }
     }
 }

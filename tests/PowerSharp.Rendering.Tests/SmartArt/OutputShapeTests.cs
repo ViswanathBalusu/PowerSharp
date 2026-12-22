@@ -97,6 +97,7 @@ public sealed class OutputShapeTests
     }
 
     [TestMethod]
+    [Timeout(60_000)]
     [Requirement("FR-SMA-185")]
     public void Layout_IsTheSameEveryTime()
     {

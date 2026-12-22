@@ -9,6 +9,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Agent.Operations.SmartArt;
+using PowerSharp.Tests.SmartArt;
 using static PowerSharp.Tests.Agent.Operations.SmartArt.SmartArtOps;
 
 namespace PowerSharp.Tests.Agent.Lint.SmartArt;
@@ -48,20 +49,13 @@ public sealed class SmartArtLintTests
     [TestMethod]
     public void HiddenNodes_AreReported_AndTheSuggestionShowsThem()
     {
-        using Presentation presentation = Deck();
-        _ = Frame(presentation).Diagram.Nodes[0].Children[0].AddChild("deep").AddChild("deeper");
-        LintFinding[] before = Findings(presentation, "PSL1802");
-        int hidden = Frame(presentation).Diagram.GetAllNodes().Count(static node => node.IsHidden);
-        Assert.AreEqual(hidden > 0 ? 1 : 0, before.Length);
-        Frame(presentation).Diagram.SetLayout(SmartArtLayout.BasicProcess);
-        _ = Frame(presentation).Diagram.Nodes[1].AddChild("child");
+        using var deck = new LayoutKit.Deck("A B", LayoutKit.Node("root", LayoutKit.Each(LayoutKit.On("ch", "node", count: "2"), LayoutKit.Shown("item", LayoutKit.On("self", "node")))));
+        Assert.IsEmpty(Findings(deck.Presentation, "PSL1802"));
+        _ = deck.Diagram.AddNode("C");
 
-        foreach (LintFinding finding in Findings(presentation, "PSL1802"))
-        {
-            Apply(presentation, finding);
-        }
+        Apply(deck.Presentation, Findings(deck.Presentation, "PSL1802").Single());
 
-        Assert.IsTrue(Frame(presentation).Diagram.GetAllNodes().Count(static node => node.IsHidden) <= hidden);
+        Assert.IsEmpty(Findings(deck.Presentation, "PSL1802"));
     }
 
     [TestMethod]

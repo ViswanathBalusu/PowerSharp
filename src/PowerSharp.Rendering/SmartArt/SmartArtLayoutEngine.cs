@@ -92,21 +92,7 @@ internal static class SmartArtLayoutEngine
         }
 
         // Phase 8: the shapes.
-        var fit = new List<SmartArtFitReport>();
-        foreach (LayoutBlock inner in block.SelfAndDescendants())
-        {
-            if (inner.PrimaryPt > 0 && text.HasText(inner.Item))
-            {
-                double overflow = inner.OverflowPt;
-                fit.Add(new SmartArtFitReport(KeyOf(inner.Item), inner.Item.Name, (float)Math.Round(inner.PrimaryPt, 2), overflow > 0, double.IsFinite(overflow) ? (float)Math.Round(overflow, 2) : 0));
-                if (overflow > 0)
-                {
-                    diagnostics.Report(Descriptors.NodeTextDoesNotFitAfter, location);
-                }
-            }
-        }
-
-        return new Result(OutputShapeBuilder.Build(new PlacedBlock(block, x, y), frameWidth, frameHeight, text), fit);
+        return new Result(OutputShapeBuilder.Build(new PlacedBlock(block, x, y), frameWidth, frameHeight, text), FitReportBuilder.Build(block, text, diagnostics, location));
     }
 
     private static void ReportLimit(DiagnosticsReporter diagnostics, DiagnosticLocation location, string name, int value)
@@ -115,19 +101,6 @@ internal static class SmartArtLayoutEngine
             Descriptors.SmartArtLimitWasExceeded,
             location,
             [new KeyValuePair<string, string>("limit", name), new KeyValuePair<string, string>("value", value.ToString(CultureInfo.InvariantCulture))]);
-    }
-
-    private static SmartArtNodeKey? KeyOf(LayoutItem item)
-    {
-        foreach (SmartArtPoint point in item.Instance.PresentationOf)
-        {
-            if (point.IsNode && point.Type != PointType.Document)
-            {
-                return point.Node.Key;
-            }
-        }
-
-        return null;
     }
 
     // Unknown values of parameters read as their defaults (FR-SMA-184).

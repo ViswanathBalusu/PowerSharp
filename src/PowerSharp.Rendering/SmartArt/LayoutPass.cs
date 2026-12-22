@@ -24,9 +24,6 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     internal const double EnoughSlack = 0.3;
     private const int ScaleSteps = 12;
 
-    // Text that shares a size can change the heights that another group shares, and the other way round.
-    private const int SharingRounds = 4;
-
     // What is nested deeper takes its box as it is.
     internal const int MaxDepth = 120;
 
@@ -143,10 +140,10 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
     {
         RuleApplier.Reset(this, item);
         bool hasRules = RuleApplier.HasRulesForContent(item);
-        LayoutBlock block = Share(item, () => place(1, slot.Probe && !hasRules));
+        LayoutBlock block = SharedSizeGroups.Arrange(solver, item, () => place(1, slot.Probe && !hasRules));
         if (hasRules && !block.AllFits)
         {
-            block = RuleApplier.Apply(this, item, block, () => Share(item, () => place(1, false)));
+            block = RuleApplier.Apply(this, item, block, () => SharedSizeGroups.Arrange(solver, item, () => place(1, false)));
         }
 
         if (block.Fits)
@@ -159,7 +156,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         for (int i = 0; i < ScaleSteps && !solver.IsExhausted; i++)
         {
             double middle = (low + high) / 2;
-            block = Share(item, () => place(middle, true));
+            block = SharedSizeGroups.Arrange(solver, item, () => place(middle, true));
             if (!block.Fits)
             {
                 high = middle;
@@ -176,81 +173,11 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
         double scale = low > 0 ? low : high;
         if (!slot.Probe || scale != low || !block.Fits)
         {
-            block = Share(item, () => place(scale, slot.Probe));
+            block = SharedSizeGroups.Arrange(solver, item, () => place(scale, slot.Probe));
         }
 
         block.IsScaled = true;
         return block;
-    }
-
-    /// <summary>Lays children out and gives those that share a size (<c>op="equ"</c>) the least font size and the greatest grown height or width of their group.</summary>
-    internal LayoutBlock Share(LayoutItem item, Func<LayoutBlock> place)
-    {
-        List<ConstraintBinding> groups = [.. solver.Groups.Where(group => group.Declarer == item)];
-        foreach (ConstraintBinding group in groups)
-        {
-            SetShared(group, null);
-        }
-
-        LayoutBlock block = place();
-        for (int round = 0; round < SharingRounds && groups.Count > 0; round++)
-        {
-            var blocks = new Dictionary<LayoutItem, LayoutBlock>();
-            foreach (LayoutBlock inner in block.SelfAndDescendants())
-            {
-                _ = blocks.TryAdd(inner.Item, inner);
-            }
-
-            bool changed = false;
-            foreach (ConstraintBinding group in groups)
-            {
-                LayoutBlock[] members = [.. group.Targets.Select(blocks.GetValueOrDefault).OfType<LayoutBlock>()];
-                if (FindShared(group.Constraint.Type, members) is { } shared)
-                {
-                    SetShared(group, shared);
-                    changed = true;
-                }
-            }
-
-            if (!changed)
-            {
-                break;
-            }
-
-            block = place();
-        }
-
-        return block;
-    }
-
-    private static double? FindShared(ConstraintType type, LayoutBlock[] members)
-    {
-        switch (type)
-        {
-            case ConstraintType.PrimaryFontSize or ConstraintType.SecondaryFontSize:
-                double[] sizes = [.. members.Where(static member => member.Item.Custom?.CustomText != true)
-                    .Select(member => type == ConstraintType.PrimaryFontSize ? member.PrimaryPt : member.SecondaryPt).Where(static size => size > 0)];
-                return sizes.Length > 0 && sizes.Max() - sizes.Min() > Tolerance ? sizes.Min() : null;
-            case ConstraintType.Height when members.Any(static member => member.GrewHigher):
-                double highest = members.Where(static member => member.GrewHigher).Max(static member => member.Height);
-                return members.Any(member => member.Height < highest - Tolerance) ? highest : null;
-            case ConstraintType.Width when members.Any(static member => member.GrewWider):
-                double widest = members.Where(static member => member.GrewWider).Max(static member => member.Width);
-                return members.Any(member => member.Width < widest - Tolerance) ? widest : null;
-            default:
-                return null;
-        }
-    }
-
-    private void SetShared(ConstraintBinding group, double? value)
-    {
-        foreach (LayoutItem target in group.Targets)
-        {
-            if (value is null || !ConstraintSolver.IsFontSize(group.Constraint.Type) || target.Custom?.CustomText != true)
-            {
-                solver.Store.Share(target, group.Constraint.Type, value);
-            }
-        }
     }
 
     private LayoutBlock ArrangeContainer(LayoutItem item, LayoutSlot slot)
@@ -282,7 +209,7 @@ internal sealed class LayoutPass(ConstraintSolver solver, TextMeasurer text, int
             return new LayoutBlock(item, 0, 0, slot.Width, slot.Height, ArrangeInside(item, slot.Width, slot.Height));
         }
 
-        (double width, double height, double overflow) = RuleApplier.FitText(this, item, slot);
+        (double width, double height, double overflow) = TextFitter.Fit(this, item, slot);
         return new LayoutBlock(item, 0, 0, width, height, ArrangeInside(item, width, height))
         {
             OverflowPt = overflow,

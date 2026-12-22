@@ -21,6 +21,9 @@ namespace PowerSharp.Rendering.SmartArt;
 /// <param name="Text">The paragraphs that it shows.</param>
 internal sealed record OutputShape(LayoutItem Item, LayoutBlock Block, Rect2D Bounds, Angle Rotation, ShapeGeometry Geometry, IReadOnlyList<ShownParagraph> Text)
 {
+    /// <summary>Gets the place of the text, or <see langword="null"/> when the shape has none.</summary>
+    internal ShownTextFrame? TextFrame { get; init; }
+
     /// <summary>Gets a value indicating whether the user mirrored the shape from left to right.</summary>
     internal bool FlipHorizontal => Item.Custom?.FlipHorizontal == true;
 
@@ -113,13 +116,16 @@ internal static class OutputShapeBuilder
         double x = left + ((block.Width - width) / 2);
         double y = top + ((block.Height - height) / 2);
         double degrees = turn + own + new Angle(item.Custom?.Angle ?? 0).Degrees;
-        return new OutputShape(
-            item,
-            block,
-            new Rect2D(LayoutUnits.ToLength(x), LayoutUnits.ToLength(y), LayoutUnits.ToLength(width), LayoutUnits.ToLength(height)),
-            Angle.FromDegrees(double.IsFinite(degrees) ? ((degrees % 360) + 360) % 360 : 0),
-            geometry,
-            text.GetParagraphs(item));
+        degrees = double.IsFinite(degrees) ? ((degrees % 360) + 360) % 360 : 0;
+        var bounds = new Rect2D(LayoutUnits.ToLength(x), LayoutUnits.ToLength(y), LayoutUnits.ToLength(width), LayoutUnits.ToLength(height));
+        IReadOnlyList<ShownParagraph> paragraphs = text.GetParagraphs(item);
+        return new OutputShape(item, block, bounds, Angle.FromDegrees(degrees), geometry, paragraphs)
+        {
+            TextFrame = paragraphs.Count == 0
+                ? null
+                : TextAlgorithm.Place(
+                    item, bounds, degrees, text.GetRectangle(geometry, bounds.Width, bounds.Height), paragraphs.Any(static paragraph => paragraph.HasBullet), text.GetMargins(item)),
+        };
     }
 
     // A hidden shape is there for the text of a node, also while the node has none.

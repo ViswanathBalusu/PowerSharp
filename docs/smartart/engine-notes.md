@@ -153,22 +153,54 @@ Found while the first layouts and styles of the library were written ([authoring
 
 **Reversal** (`reversal.json`). The variable `dir` has no effect of its own: the definition asks for it in a `dgm:if` and chooses `linDir`, `grDir` or a negative `spanAng`. An engine that mirrored as well would undo that. `dgm:alg/@rev` is a revision number in the schema (an unsigned integer) and does not reverse anything.
 
+**Hierarchies** (`hierarchy.json`; cases `root-`, `child-`, `aide-` and `line-`)
+
+- `hierRoot` stacks its box, the assistants and the reports, `sp` apart. A child block is the one of the assistants when it shows assistants, wherever it stands in the definition.
+- `CtrCh` is the middle between the boxes of the first and the last child root, `CtrDes` that of all descendants. At an edge the root moves outward by `alignOff` times its size.
+- Subtrees move together across the flow until their outlines are `sibSp` apart. Along the flow their bounding boxes count.
+- With `secLinDir` the children go in pairs: `secSibSp` in the pair, `sibSp` between the pairs.
+- A chart that is too large shrinks as a whole with its distances. The search ends at 0.1 % of the box.
+- Connectors go from the box of the parent, or the item that `srcNode` names in its root, to the box of the child root.
+
+**Connectors** (`routing.json`)
+
+- Without `srcNode` and `dstNode` a connector takes the items before and after it that show data and have a shape. Connectors count as such items, with the place that a shape there would have, and after the last one comes the first. Between groups without `presOf` it therefore goes to other connectors, and has length 0 at the end of the list (`k-tx-0`, `g-def-none`). A connector of a `parTrans` goes from the parent to the child.
+- A name that no item has counts as none. A connector is drawn only for a transition that it presents itself.
+- Without `begPts` and `endPts`: left and right when the shapes stand beside each other or overlap by less than 2.54 mm across; else the side of one and the top or bottom of the other when a middle is beyond the edge of the other shape; else top and bottom. `auto` in the list is another thing: the point where the line between the centers leaves the shape.
+- `radial` in a `cycle` is the point on its circle that is half the width of the shape away from the middle of the shape.
+- `stra` in `1D` is a path, in `2D` an arrow whose height is the greater of `hArH` and the stem. Without arrowheads it is a rectangle as high as the stem. `bend` is a path in both, and its box is at least 91,440 EMU wide and high.
+- `curve` and `longCurve` are half circles over the line between the points, clockwise and counterclockwise. The pads are lengths of the arc.
+- Defaults: `stemThick` 0.6, `wArH` 0.5 and `hArH` 1 times `h`, each at least 0.1 mm; `bendDist` half of the way; `begPad` 0.22 and `endPad` 0.25 of it; no arrowhead at the begin and one at the end.
+
+**Text** (`text.json`; cases `text-`, `turn-`, `fit-` and `child-`)
+
+- A shape without bullets: anchored in the middle, centered, with `parTx…`, `txAnchorVert` and `txAnchorHorz`. A shape with a bullet: at the top and at the side where lines begin, with the parameters whose names end in `Ch`, in all of its paragraphs.
+- Levels from the second on have bullets and the secondary font size. `stBulletLvl` 1 gives them to the first too and moves all by a level; 0, 2 and 3 are the same. The variable `bulletEnabled` is not needed.
+- The indent of a level is a multiple of 57,150 EMU that grows with the font size. Lines have 90 % of their height, with 35 % after a paragraph and 15 % after one with a bullet.
+- `txBlDir` `vert` sets `vert="vert"` and keeps the box and its margins.
+- `autoTxRot` is `upr` without the parameter. Shape rotations of 0° to 45°, 135° to 225° and 315° to 360° keep the box of the text along the width, the others turn it by a quarter; 45° and 135° belong to the former. `grav` turns the text by 180° between 90° and 270° and leaves it at these two. The box of the text goes around the center of the shape with it.
+- Lines are as high as the font says: ascender, descender and line gap of `hhea`, not the 1.2 of other slide text. Method: one, two and three lines without margins in boxes of 60, 77, 95 and 97 mm with a rule that shrinks the text, and the size that PowerPoint chose; the error is one point, 0.3 % to 1.7 %. The rule holds for Arial, Calibri, Cambria, Candara, Consolas, Constantia, Ebrima, Gabriola, Georgia, Impact, Segoe UI, Tahoma, Times New Roman, Trebuchet MS and Verdana. Courier New is 2.9 % higher (1.048 to 1.049 instead of 1.020 with the 90 %).
+- Not measured: an alignment that the text of the node declares wins over the parameters; the text of a shape that `rotPath` turns is fitted as if the shape stood upright.
+
 **Shapes** (`output.json`, `connectors.json`)
 
 - A turned shape gets the largest rectangle that fits its box after the turn.
 - A hidden shape (`hideGeom`) is drawn only when it is for the text of a node. A shape with one side of 0 is drawn, one with both sides of 0 is not.
 - `chOrder` `t` puts the items below their container, the last first, and holds for everything inside.
 - `zOrderOff` counts two places for each shape, one for the shape and one for its text. The shapes move one after the other.
-- Lines in SmartArt are as high as the font says: ascender, descender and line gap of `hhea`, 1.22 for Calibri, not the 1.2 of other slide text. This was measured with Calibri alone.
 
 **Known differences.** The engine gives other shapes than PowerPoint in these cases. Those with names from the corpus decks are in the list of `CorpusLayoutTests`.
 
 | Case | What PowerPoint does | State |
 |---|---|---|
 | `r6-base`, `r7-rootrev`, `r7-itemvars`, `r7-newvar`, `r7-dropvar` | saved an empty drawing | nothing to compare |
-| `pictures`, `r4-lbl1`, `r4-lbl2`, `r8-asst` | draws connectors of length 0, or between other shapes than the next ones | T18.21.01 |
+| `r4-lbl1`, `r8-asst` | starts connectors for a child of the document, or for a parent in the same row, at other points | open |
 | `r6-sty1` | other font sizes for text of several levels in transition shapes | open |
-| `r9-org` | `hierRoot` and `hierChild` | S18.20 |
+| `r9-org` | another place for `lin` with a `hierRoot` inside, in a `hierRoot` | open |
+| `lin` in a `lin`, whose items have no height | gives the items the height of the root | open |
+| Hierarchy for `ptType="none"` | uses a layout of its own | nothing to compare |
+| `radial` outside of a `cycle` | another point | open |
+| `curve` between large shapes that overlap in a `cycle` | another pair of sides | open |
 | Text shown by an item whose algorithm is not `tx` | draws the text with a size | open |
 | `gte` against the width of the item itself | makes the width smaller | open |
 | `equ` for widths of different size | gives all the first width once the row is scaled | open |

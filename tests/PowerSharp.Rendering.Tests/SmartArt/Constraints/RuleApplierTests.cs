@@ -99,7 +99,7 @@ public sealed class RuleApplierTests
     [DataRow(10, 11, 1000, 11.09375)]
     public void Grow_HalvesBackFromTheDouble(double from, double needed, double to, double expected)
     {
-        Assert.AreEqual(expected, RuleApplier.Grow(from, to, length => needed - length));
+        Assert.AreEqual(expected, TextFitter.Grow(from, to, length => needed - length));
     }
 
     [TestMethod]
@@ -108,7 +108,7 @@ public sealed class RuleApplierTests
     [DataRow(99, 40)]
     public void FindGreatest_StaysInItsRange(int fits, int expected)
     {
-        Assert.AreEqual(expected, RuleApplier.FindGreatest(5, 40, size => size <= fits));
+        Assert.AreEqual(expected, TextFitter.FindGreatest(5, 40, size => size <= fits));
     }
 
     private static TestDiagram Create(string rules)

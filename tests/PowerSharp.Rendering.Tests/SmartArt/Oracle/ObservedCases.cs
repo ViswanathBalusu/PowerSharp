@@ -2,10 +2,14 @@
 
 using System.Text.Json;
 using PowerSharp.Rendering.SmartArt;
+using PowerSharp.Rendering.SmartArt.Algorithms;
+using PowerSharp.Rendering.SmartArt.TextFit;
 using PowerSharp.Rendering.Text;
+using PowerSharp.RichText;
 using PowerSharp.SmartArt;
 using PowerSharp.Tests.Diagnostics;
 using PowerSharp.Text.Fonts;
+using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Tests.SmartArt.Oracle;
 
@@ -34,6 +38,7 @@ internal static class ObservedCases
         using JsonDocument document = Open(file);
         JsonElement test = document.RootElement.GetProperty("cases").EnumerateArray().Single(test => test.GetProperty("name").GetString() == name);
         using var diagram = new TestDiagram(test.GetProperty("layout").GetString()!, [.. test.GetProperty("nodes").EnumerateArray().Select(Node)], "Calibri");
+        Format(diagram.Diagram, test.GetProperty("nodes").EnumerateArray());
         if (test.TryGetProperty("custom", out JsonElement edits))
         {
             PresentationInstance[] items = [.. PresentationTreeBuilder.Build(diagram.Diagram.Data, diagram.Diagram.Definitions!.Layout!).Instances];
@@ -53,8 +58,117 @@ internal static class ObservedCases
         }
 
         double[] size = [.. test.GetProperty("size").EnumerateArray().Select(static value => value.GetDouble() / LayoutUnits.EmuPerMillimeter)];
-        OracleShape[] actual = LayoutOracle.Read(diagram.Run(size[0], size[1], SharedFonts.Provider));
-        return LayoutOracle.Compare(expected, actual, size.Max() * LayoutUnits.EmuPerMillimeter);
+        IReadOnlyList<OutputShape> shapes = diagram.Run(size[0], size[1], SharedFonts.Provider);
+        OracleReport report = LayoutOracle.Compare(expected, LayoutOracle.Read(shapes), size.Max() * LayoutUnits.EmuPerMillimeter);
+        JsonElement[] texts = [.. test.GetProperty("shapes").EnumerateArray()];
+        for (int i = 0; i < Math.Min(texts.Length, shapes.Count); i++)
+        {
+            CompareText(report, FormattableString.Invariant($"text {i + 1}"), texts[i], shapes[i]);
+        }
+
+        return report;
+    }
+
+    // The place of the text and what its parameters give, where the observation says it.
+    private static void CompareText(OracleReport report, string name, JsonElement expected, OutputShape shape)
+    {
+        if (!expected.TryGetProperty("textBox", out JsonElement box) || !expected.TryGetProperty("paragraphs", out JsonElement paragraphs) || paragraphs.GetArrayLength() == 0)
+        {
+            return;
+        }
+
+        ShownTextFrame? frame = shape.TextFrame;
+        if (frame is null)
+        {
+            report.Add(name, "place", "a text", "none");
+            return;
+        }
+
+        double[] places = [.. box.EnumerateArray().Select(static value => value.GetDouble())];
+        report.CheckBounds(name, "left", places[0], frame.Bounds.X.Emu);
+        report.CheckBounds(name, "top", places[1], frame.Bounds.Y.Emu);
+        report.CheckBounds(name, "width", places[2], frame.Bounds.Width.Emu);
+        report.CheckBounds(name, "height", places[3], frame.Bounds.Height.Emu);
+        Check("rotation", ((expected.TryGetProperty("textRotation", out JsonElement turn) ? turn.GetDouble() : 0) + 360) % 360, (frame.Rotation.Degrees + 360) % 360);
+        TextMargins margins = frame.Margins;
+        Check("body", expected.GetProperty("body").GetString()!.Trim(), FormattableString.Invariant(
+            $"vert={(frame.IsVertical ? "vert" : "horz")} lIns={Emu(margins.Left)} tIns={Emu(margins.Top)} rIns={Emu(margins.Right)} bIns={Emu(margins.Bottom)} anchor={Token(frame.Anchor)} anchorCtr={(frame.CentersAnchor ? 1 : 0)}"));
+        bool hasBullets = shape.Text.Any(static paragraph => paragraph.HasBullet);
+        Check("paragraphs", string.Join(" | ", paragraphs.EnumerateArray().Select(static paragraph => paragraph.GetProperty("text").GetString() + ": " + paragraph.GetProperty("properties").GetString()!.Trim())),
+            string.Join(" | ", shape.Text.Select(paragraph => Describe(shape, paragraph, hasBullets))));
+
+        void Check(string what, object one, object other)
+        {
+            if (!one.Equals(other))
+            {
+                report.Add(name, what, one, other);
+            }
+        }
+
+        static long Emu(double points)
+        {
+            return (long)Math.Round(points * 12700);
+        }
+
+        static string Token(TextAnchor anchor)
+        {
+            return anchor switch { TextAnchor.Top => "t", TextAnchor.Center => "ctr", _ => "b" };
+        }
+    }
+
+    // As the drawing part says it.
+    private static string Describe(OutputShape shape, ShownParagraph paragraph, bool hasBullets)
+    {
+        LayoutParagraphStyle style = TextAlgorithm.GetStyle(shape.Item, paragraph, hasBullets, (float)(paragraph.HasBullet ? shape.Block.SecondaryPt : shape.Block.PrimaryPt));
+        string alignment = style.Alignment switch { LayoutAlignment.Left => "l", LayoutAlignment.Right => "r", _ => "ctr" };
+        return FormattableString.Invariant(
+            $"{string.Concat(paragraph.Source.Inlines.OfType<LayoutInline.Text>().Select(static run => run.Value))}: marL={Emu(style.MarginLeftPt)} lvl={style.Level} indent={Emu(style.IndentPt)} algn={alignment}{(style.RightToLeft ? " rtl=1" : string.Empty)} lnSpc(spcPct val={Percent(style.LineSpacing)}) spcBef(spcPct val=0) spcAft(spcPct val={Percent(style.SpaceAfter)}) {(paragraph.HasBullet ? "buChar char=\u2022" : "buNone")}");
+
+        static long Emu(double points)
+        {
+            return (long)Math.Round(points * 12700);
+        }
+
+        static long Percent(LayoutSpacing spacing)
+        {
+            return (long)Math.Round(spacing.Value * 100_000);
+        }
+    }
+
+    // What a node says beside its text; the order is that of the document.
+    private static void Format(SmartArtDiagram diagram, IEnumerable<JsonElement> nodes)
+    {
+        IReadOnlyList<SmartArtNode> all = diagram.GetAllNodes();
+        int index = 0;
+        foreach (JsonElement node in nodes)
+        {
+            Apply(node);
+        }
+
+        void Apply(JsonElement node)
+        {
+            SmartArtNode target = all[index++];
+            if (node.ValueKind != JsonValueKind.Object)
+            {
+                return;
+            }
+
+            if (node.TryGetProperty("rightToLeft", out JsonElement direction) && direction.GetBoolean())
+            {
+                foreach (Paragraph paragraph in target.Text.Paragraphs)
+                {
+                    paragraph.Properties.RightToLeft = true;
+                }
+            }
+
+            if (node.TryGetProperty("nodes", out JsonElement children))
+            {
+                foreach (JsonElement child in children.EnumerateArray())
+                {
+                    Apply(child);
+                }
+            }
+        }
     }
 
     private static OracleShape Shape(JsonElement shape)

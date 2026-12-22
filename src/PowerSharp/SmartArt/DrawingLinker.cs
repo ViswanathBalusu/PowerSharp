@@ -29,11 +29,19 @@ internal static class DrawingLinker
     /// <returns>The node, or <see langword="null"/> for a decoration and for a shape of a transition.</returns>
     public static SmartArtNode? FindNode(SmartArtDataModel data, SmartArtDrawingShape shape)
     {
-        return FindPresentationPoint(data, shape) is not { } point
-            ? null
-            : data.GetConnectionsTo(point.ModelId)
-                .Where(static connection => connection.Type == ConnectionType.PresentationOf && connection.Source is { IsNode: true })
-                .MinBy(static connection => connection.DestinationOrder)?.Source?.Node;
+        return FindPresentationPoint(data, shape) is not { } point ? null : FindNode(data, point.ModelId);
+    }
+
+    /// <summary>Finds the node that a presentation point shows. Of several nodes in one shape it is the first.</summary>
+    /// <param name="data">The data model.</param>
+    /// <param name="pointId">The model ID of the presentation point.</param>
+    /// <returns>The node, or <see langword="null"/> when the point shows none.</returns>
+    public static SmartArtNode? FindNode(SmartArtDataModel data, string pointId)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        return data.GetConnectionsTo(pointId)
+            .Where(static connection => connection.Type == ConnectionType.PresentationOf && connection.Source is { IsNode: true })
+            .MinBy(static connection => connection.DestinationOrder)?.Source?.Node;
     }
 
     /// <summary>Finds the shapes that show a data point.</summary>
