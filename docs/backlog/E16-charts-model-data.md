@@ -564,7 +564,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.07.05 — Data references and caches writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.07.03, T16.07.04, T16.06.01
 - Spec: SR-CHM-042, SR-CHM-044, SR-CHM-045, SR-CHM-047, FR-CHM-067
@@ -607,7 +607,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.08.03 — Kind-specific axis children and tick-label rotation read
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.08.01, T16.16.01
 - Spec: SR-CHM-063, SR-CHM-064, FR-CHM-106, FR-CHM-107, FR-CHM-108
@@ -617,7 +617,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.08.04 — Axis writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.08.02, T16.08.03, T16.06.01
 - Spec: SR-CHM-060, SR-CHM-061, SR-CHM-062, SR-CHM-063, SR-CHM-131
@@ -651,7 +651,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.09.01 — Chart text read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.06.01
 - Spec: SR-CHM-073, FR-CHM-191, FR-CHM-192
@@ -704,7 +704,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.10.01 — Data point overrides read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.06.01
 - Spec: SR-CHM-050, FR-CHM-091, FR-CHM-092
@@ -714,7 +714,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.10.02 — Markers read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.06.01
 - Spec: SR-CHM-051, FR-CHM-180, FR-CHM-181
@@ -724,7 +724,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.10.03 — Data label settings read
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: SR-CHM-052, FR-CHM-140, FR-CHM-141, FR-CHM-142, FR-CHM-144, FR-CHM-145
@@ -734,7 +734,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.10.04 — Data label writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.10.03, T16.06.01
 - Spec: SR-CHM-052, SR-CHM-131
@@ -744,7 +744,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.10.05 — Label position validity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.10.04, T16.16.01
 - Spec: SR-CHM-053, FR-CHM-143
@@ -754,7 +754,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.10.06 — Rich label text and field runs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P1
 - Depends on: T16.10.04, T16.09.01, T16.16.01
@@ -866,7 +866,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.12.01 — Trendlines read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.09.02
 - Spec: SR-CHM-055, FR-CHM-160, FR-CHM-161
@@ -876,7 +876,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.12.02 — Error bars read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.07.05
 - Spec: SR-CHM-056, FR-CHM-162, FR-CHM-163
@@ -886,7 +886,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.12.03 — Up/down bars and chart lines read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.06.01
 - Spec: SR-CHM-056, FR-CHM-164, FR-CHM-165
@@ -896,7 +896,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.12.04 — 3D view, walls and floor read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.06.01
 - Spec: SR-CHM-024, FR-CHM-182, FR-CHM-183
@@ -906,7 +906,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.12.05 — Data table read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T16.06.01
 - Spec: SR-CHM-036, FR-CHM-184
@@ -916,7 +916,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.12.06 — Picture options read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T16.06.01, T16.16.01
 - Spec: SR-CHM-051, FR-CHM-185
