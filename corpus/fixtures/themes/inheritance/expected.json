@@ -1,0 +1,28 @@
+{
+  "application": "Microsoft PowerPoint 16.0",
+  "master": {
+    "dk1": "000000",
+    "lt1": "FFFFFF",
+    "accent1": "4472C4"
+  },
+  "slides": [
+    {
+      "slide": 1,
+      "accent1": "00FF00",
+      "bg1": "EEEEEE",
+      "tx1": "111111"
+    },
+    {
+      "slide": 2,
+      "accent1": "4472C4",
+      "bg1": "000000",
+      "tx1": "FFFFFF"
+    },
+    {
+      "slide": 3,
+      "accent1": "FF00FF",
+      "bg1": "CCCCCC",
+      "tx1": "333333"
+    }
+  ]
+}

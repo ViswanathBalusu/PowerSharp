@@ -395,7 +395,16 @@ internal static class ThemePartWriter
             WriteGaps(variant, ThemePartReader.SlotVariantColors, ThemePartReader.SlotVariantColors + 1);
             WriteColorScheme(variant.Colors);
 
-            // The color map is kept as an element at its own slot until the color map type exists (S08.02); what followed it sits behind it.
+            if (variant.Map is { } map)
+            {
+                _writer.StartElement(PrefixA, "clrMap");
+                WriteAttributes(map);
+                ColorMapMapper.WriteAttributes(_writer, map);
+                WriteGaps(map, 0, int.MaxValue);
+                _writer.EndElement();
+            }
+
+            // What followed the color map sits behind it.
             WriteGaps(variant, ThemePartReader.SlotVariantColorMap, int.MaxValue);
             _writer.EndElement();
         }

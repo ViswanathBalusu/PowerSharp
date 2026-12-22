@@ -446,7 +446,7 @@ public sealed class ThemePartReaderTests
     }
 
     [TestMethod]
-    public void Read_ExtraColorScheme_ReadsColorsAndKeepsTheColorMapAtItsSlot()
+    public void Read_ExtraColorScheme_ReadsColorsAndTheColorMap()
     {
         (Theme? theme, _) = ReadTheme(s_fullTheme);
         Assert.IsNotNull(theme);
@@ -454,9 +454,8 @@ public sealed class ThemePartReaderTests
         Assert.AreEqual("Team Dark", variant.Name);
         Assert.AreEqual(Hex("FAFAFA"), variant.Colors.Dark1);
         Assert.AreEqual(Hex("AA8866"), variant.Colors.FollowedHyperlink);
-        PreservedPayload map = Single(variant, PreservedAnchor.BeforeChild(1));
-        Assert.AreEqual("clrMap", map.LocalName);
-        Assert.AreEqual("dk1", Parse(map).Attribute("bg1")!.Value);
+        Assert.IsNotNull(variant.Map);
+        Assert.AreEqual(ThemeColorSlot.Dark1, variant.Map.Background1);
     }
 
     [TestMethod]

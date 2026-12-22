@@ -56,7 +56,7 @@ namespace PowerSharp.Formats.Pptx.Themes;
 /// <see cref="FormatListBase"/>(<c>l</c>) + <c>i</c>. An element of a list that is not an entry of that list (a non-fill element in a fill list, say) is kept at its gap so that the style
 /// indexes do not move.</description></item>
 /// <item><term><see cref="ObjectDefaults"/></term><description><c>a:spDef</c> 0, <c>a:lnDef</c> 1, <c>a:txDef</c> 2, <c>a:extLst</c> 3; extensions at <c>ExtensionList</c>.</description></item>
-/// <item><term><see cref="ExtraColorScheme"/></term><description><c>a:clrScheme</c> 0, <c>a:clrMap</c> 1, where the color map is kept as an element.</description></item>
+/// <item><term><see cref="ExtraColorScheme"/></term><description><c>a:clrScheme</c> 0, <c>a:clrMap</c> 1.</description></item>
 /// <item><term><see cref="CustomColorCollection"/></term><description>The custom color at position <c>i</c> has slot <c>i</c>; what an <c>a:custClr</c> holds besides its first color
 /// choice at <see cref="SlotCustomColorContentBase"/> + <c>i</c>.</description></item>
 /// <item><term><see cref="ThemeOverride"/></term><description><c>a:clrScheme</c> 0, <c>a:fontScheme</c> 1, <c>a:fmtScheme</c> 2.</description></item>
@@ -162,7 +162,7 @@ internal static class ThemePartReader
     /// <summary>The slot of <c>a:clrScheme</c> among the children of <c>a:extraClrScheme</c>.</summary>
     internal const int SlotVariantColors = 0;
 
-    /// <summary>The slot of <c>a:clrMap</c> among the children of <c>a:extraClrScheme</c>; the element is kept at this slot of the variant.</summary>
+    /// <summary>The slot of <c>a:clrMap</c> among the children of <c>a:extraClrScheme</c>; what follows it is kept behind this slot of the variant.</summary>
     internal const int SlotVariantColorMap = 1;
 
     /// <summary>The base of the slots for what an <c>a:custClr</c> holds besides its color: the custom color at position <c>i</c> uses this plus <c>i</c>.</summary>
@@ -1072,9 +1072,9 @@ internal static class ThemePartReader
                                     _cursor.Known(SlotVariantColors);
                                     return;
                                 case "clrMap" when !mapSeen:
-                                    // The color map type comes with S08.02; until then the element is kept at its slot (SR-THM-006, SR-THM-033).
                                     mapSeen = true;
-                                    _cursor.Preserve(_recorder, in child, reader, SlotVariantColorMap);
+                                    ReadVariantColorMap(variant);
+                                    _cursor.Known(SlotVariantColorMap);
                                     return;
                                 default:
                                     break;
@@ -1114,6 +1114,25 @@ internal static class ThemePartReader
 
                         _cursor.Preserve(_recorder, in child, reader, -1);
                     });
+            }
+        }
+
+        // a:clrMap of an extra color scheme (SR-THM-033); unknown attributes and children stay with the map.
+        private void ReadVariantColorMap(ExtraColorScheme variant)
+        {
+            var map = new ColorMap();
+            ColorMapMapper.ReadAttributes(_reader, map, _diagnostics);
+            variant.SetMap(map);
+            using (_recorder.Enter(map, _cursor.Map))
+            using (_cursor.Enter(0))
+            {
+                _ = _recorder.RecordUnknownAttributes(static (_, name) => ColorMapMapper.IsAttribute(name));
+                _ = s_noRows.ReadChildren(
+                    _context,
+                    _reader,
+                    _kind,
+                    map,
+                    (in PptxUnhandledChild child, PptxPartReader reader) => _cursor.Preserve(_recorder, in child, reader, -1));
             }
         }
 

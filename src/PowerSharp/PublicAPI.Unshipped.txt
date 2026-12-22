@@ -7727,7 +7727,6 @@ PowerSharp.Themes.ExtraColorScheme
 PowerSharp.Themes.ExtraColorScheme.Colors.get -> PowerSharp.Themes.ColorScheme!
 PowerSharp.Themes.ExtraColorScheme.Name.get -> string!
 PowerSharp.Themes.ExtraColorSchemeCollection
-PowerSharp.Themes.ExtraColorSchemeCollection.Add(PowerSharp.Themes.ColorScheme! colors) -> PowerSharp.Themes.ExtraColorScheme!
 PowerSharp.Themes.ExtraColorSchemeCollection.FindByName(string! name) -> PowerSharp.Themes.ExtraColorScheme?
 PowerSharp.Themes.ExtraColorSchemeCollection.Remove(PowerSharp.Themes.ExtraColorScheme! scheme) -> bool
 PowerSharp.Themes.FormatScheme
@@ -11216,3 +11215,81 @@ static PowerSharp.Shapes.AlignOptions.operator !=(PowerSharp.Shapes.AlignOptions
 static PowerSharp.Shapes.AlignOptions.operator ==(PowerSharp.Shapes.AlignOptions? left, PowerSharp.Shapes.AlignOptions? right) -> bool
 static PowerSharp.Shapes.DistributeOptions.operator !=(PowerSharp.Shapes.DistributeOptions? left, PowerSharp.Shapes.DistributeOptions? right) -> bool
 static PowerSharp.Shapes.DistributeOptions.operator ==(PowerSharp.Shapes.DistributeOptions? left, PowerSharp.Shapes.DistributeOptions? right) -> bool
+PowerSharp.HandoutMaster.ColorMap.get -> PowerSharp.Themes.ColorMap!
+PowerSharp.HandoutMaster.ColorMap.set -> void
+PowerSharp.NotesMaster.ColorMap.get -> PowerSharp.Themes.ColorMap!
+PowerSharp.NotesMaster.ColorMap.set -> void
+PowerSharp.NotesSlide.ColorMapOverride.get -> PowerSharp.Themes.ColorMap?
+PowerSharp.NotesSlide.ColorMapOverride.set -> void
+PowerSharp.Slide.ColorMapOverride.get -> PowerSharp.Themes.ColorMap?
+PowerSharp.Slide.ColorMapOverride.set -> void
+PowerSharp.SlideBase.GetEffectiveTheme() -> PowerSharp.Themes.EffectiveTheme!
+PowerSharp.SlideLayout.ColorMapOverride.get -> PowerSharp.Themes.ColorMap?
+PowerSharp.SlideLayout.ColorMapOverride.set -> void
+PowerSharp.SlideMaster.ColorMap.get -> PowerSharp.Themes.ColorMap!
+PowerSharp.SlideMaster.ColorMap.set -> void
+PowerSharp.Themes.ColorMap
+PowerSharp.Themes.ColorMap.Accent1.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Accent1.set -> void
+PowerSharp.Themes.ColorMap.Accent2.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Accent2.set -> void
+PowerSharp.Themes.ColorMap.Accent3.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Accent3.set -> void
+PowerSharp.Themes.ColorMap.Accent4.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Accent4.set -> void
+PowerSharp.Themes.ColorMap.Accent5.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Accent5.set -> void
+PowerSharp.Themes.ColorMap.Accent6.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Accent6.set -> void
+PowerSharp.Themes.ColorMap.Background1.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Background1.set -> void
+PowerSharp.Themes.ColorMap.Background2.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Background2.set -> void
+PowerSharp.Themes.ColorMap.Clone() -> PowerSharp.Themes.ColorMap!
+PowerSharp.Themes.ColorMap.ColorMap() -> void
+PowerSharp.Themes.ColorMap.FollowedHyperlink.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.FollowedHyperlink.set -> void
+PowerSharp.Themes.ColorMap.Hyperlink.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Hyperlink.set -> void
+PowerSharp.Themes.ColorMap.Map(PowerSharp.Primitives.Colors.SchemeColor mapped) -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Text1.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Text1.set -> void
+PowerSharp.Themes.ColorMap.Text2.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.Themes.ColorMap.Text2.set -> void
+PowerSharp.Themes.EffectiveColorScheme
+PowerSharp.Themes.EffectiveColorScheme.Background1.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Themes.EffectiveColorScheme.Background2.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Themes.EffectiveColorScheme.Name.get -> string!
+PowerSharp.Themes.EffectiveColorScheme.Text1.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Themes.EffectiveColorScheme.Text2.get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Themes.EffectiveColorScheme.this[PowerSharp.Primitives.Colors.SchemeColor name].get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Themes.EffectiveColorScheme.this[PowerSharp.Themes.ThemeColorSlot slot].get -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Themes.EffectiveTheme
+PowerSharp.Themes.EffectiveTheme.ColorMap.get -> PowerSharp.Themes.ColorMap!
+PowerSharp.Themes.EffectiveTheme.ColorMapSource.get -> PowerSharp.SourceLevel
+PowerSharp.Themes.EffectiveTheme.Colors.get -> PowerSharp.Themes.ColorScheme!
+PowerSharp.Themes.EffectiveTheme.ColorsSource.get -> PowerSharp.SourceLevel
+PowerSharp.Themes.EffectiveTheme.Explain(PowerSharp.Primitives.Colors.ColorSpec! spec) -> PowerSharp.Themes.ThemeColorExplanation!
+PowerSharp.Themes.EffectiveTheme.Fonts.get -> PowerSharp.Themes.FontScheme!
+PowerSharp.Themes.EffectiveTheme.FontsSource.get -> PowerSharp.SourceLevel
+PowerSharp.Themes.EffectiveTheme.Formats.get -> PowerSharp.Themes.FormatScheme!
+PowerSharp.Themes.EffectiveTheme.FormatsSource.get -> PowerSharp.SourceLevel
+PowerSharp.Themes.EffectiveTheme.GetColorScheme() -> PowerSharp.Themes.EffectiveColorScheme!
+PowerSharp.Themes.EffectiveTheme.GetSchemeColor(PowerSharp.Primitives.Colors.SchemeColor slot) -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Themes.EffectiveTheme.MasterTheme.get -> PowerSharp.Themes.Theme!
+PowerSharp.Themes.EffectiveTheme.NearestSlot(PowerSharp.Primitives.Colors.ColorF color) -> (PowerSharp.Primitives.Colors.SchemeColor Slot, double DeltaE)
+PowerSharp.Themes.EffectiveTheme.Resolve(PowerSharp.Primitives.Colors.ColorSpec! spec) -> PowerSharp.Primitives.Colors.ColorF
+PowerSharp.Themes.EffectiveTheme.SystemColors.get -> PowerSharp.Primitives.Colors.SystemColorPolicy!
+PowerSharp.Themes.EffectiveTheme.WithPlaceholderColor(PowerSharp.Primitives.Colors.ColorSpec? placeholderColor) -> PowerSharp.Themes.EffectiveTheme!
+PowerSharp.Themes.ExtraColorScheme.Map.get -> PowerSharp.Themes.ColorMap?
+PowerSharp.Themes.ExtraColorSchemeCollection.Add(PowerSharp.Themes.ColorScheme! colors, PowerSharp.Themes.ColorMap? map = null) -> PowerSharp.Themes.ExtraColorScheme!
+PowerSharp.Themes.ThemeColorExplanation
+PowerSharp.Themes.ThemeColorExplanation.ColorMapSource.get -> PowerSharp.SourceLevel
+PowerSharp.Themes.ThemeColorExplanation.ColorsSource.get -> PowerSharp.SourceLevel
+PowerSharp.Themes.ThemeColorExplanation.IsPlaceholderColorMissing.get -> bool
+PowerSharp.Themes.ThemeColorExplanation.Name.get -> PowerSharp.Primitives.Colors.SchemeColor?
+PowerSharp.Themes.ThemeColorExplanation.PlaceholderColor.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Themes.ThemeColorExplanation.Resolution.get -> PowerSharp.Primitives.Colors.ColorResolution!
+PowerSharp.Themes.ThemeColorExplanation.Slot.get -> PowerSharp.Themes.ThemeColorSlot?
+static PowerSharp.Themes.ColorMap.Default.get -> PowerSharp.Themes.ColorMap!
+static PowerSharp.Themes.ColorMap.Inverted.get -> PowerSharp.Themes.ColorMap!

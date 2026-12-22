@@ -14,13 +14,13 @@ namespace PowerSharp.Themes;
 /// <para>
 /// The variant owns its color scheme for its whole life (<see cref="Colors"/> is never <see langword="null"/> and never replaced), and
 /// <see cref="Name"/> is the name of that scheme. Spec 08 also gives a variant an optional color map (<c>a:clrMap</c> inside
-/// <c>a:extraClrScheme</c>); the color map type arrives with S08.02, and until then a reader keeps that element as preserved content
-/// of the variant (<see cref="ModelNode.Preserved"/>), where the writer finds it again.
+/// <c>a:extraClrScheme</c>), which is <see cref="Map"/>.
 /// </para>
 /// </remarks>
 public sealed class ExtraColorScheme : ModelNode
 {
     private readonly ColorScheme _colors;
+    private ColorMap? _map;
 
     internal ExtraColorScheme(ColorScheme colors)
     {
@@ -30,10 +30,19 @@ public sealed class ExtraColorScheme : ModelNode
     /// <summary>Gets the colors of the variant (<c>a:clrScheme</c>): twelve slot colors, always present.</summary>
     public ColorScheme Colors => _colors;
 
+    /// <summary>Gets the color map that goes with the variant (<c>a:clrMap</c>), or <see langword="null"/> when it has none.</summary>
+    public ColorMap? Map => _map;
+
     /// <summary>Gets the name of the variant, which is the name of its color scheme (<see cref="ColorScheme.Name"/>).</summary>
     public string Name => _colors.Name;
 
     /// <inheritdoc/>
+    // The map is set while the variant is built (by Add, Clone and the reader) and does not change afterwards.
+    internal void SetMap(ColorMap map)
+    {
+        _map = Adopt(map);
+    }
+
     internal override string DiagnosticName => "ExtraColorScheme '" + _colors?.Name + "'";
 
     /// <summary>
@@ -43,6 +52,11 @@ public sealed class ExtraColorScheme : ModelNode
     internal ExtraColorScheme Clone()
     {
         var copy = new ExtraColorScheme(_colors.Clone());
+        if (_map is not null)
+        {
+            copy.SetMap(_map.Clone());
+        }
+
         ThemeCloning.CopyPreserved(this, copy);
         return copy;
     }
@@ -81,14 +95,20 @@ public sealed class ExtraColorSchemeCollection : ModelCollection<ExtraColorSchem
     /// scheme that another node owns (for example <see cref="Theme.Colors"/>) can be passed too (FR-THM-082).
     /// </summary>
     /// <param name="colors">The color scheme of the variant; its name becomes the name of the variant.</param>
+    /// <param name="map">The color map that goes with the variant, or <see langword="null"/>; the variant holds a copy.</param>
     /// <returns>The new variant.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="colors"/> is <see langword="null"/>.</exception>
     /// <exception cref="ResourceLimitExceededException">The collection already holds the most variants it may. Nothing changes.</exception>
-    public ExtraColorScheme Add(ColorScheme colors)
+    public ExtraColorScheme Add(ColorScheme colors, ColorMap? map = null)
     {
         ArgumentNullException.ThrowIfNull(colors);
         ThemeEdits.EnsureRoom((ModelNode)Owner, LimitIds.MaxExtraColorSchemes, MaxCount, Count);
         var variant = new ExtraColorScheme(colors.Clone());
+        if (map is not null)
+        {
+            variant.SetMap(map.Clone());
+        }
+
         AttachLast(variant);
         ThemeEdits.Note(variant);
         return variant;
