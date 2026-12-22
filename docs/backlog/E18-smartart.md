@@ -575,7 +575,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.08.03 — Duplicate IDs and dangling references
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.08.02
 - Spec: FR-SMA-403, FR-SMA-404
@@ -711,7 +711,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.10.02 — Point filters and positional selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T18.10.01, T18.03.03
 - Spec: FR-SMA-134, FR-SMA-135
@@ -721,7 +721,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.10.03 — Instantiating layout nodes, presOf and forEach
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T18.10.02
 - Spec: FR-SMA-131, FR-SMA-132, FR-SMA-139
