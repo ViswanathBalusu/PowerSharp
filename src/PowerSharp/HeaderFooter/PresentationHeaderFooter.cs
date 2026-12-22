@@ -59,6 +59,8 @@ public sealed class PresentationHeaderFooter
                     plan.AddFlags(layout, layout.HeaderFooter ?? master.HeaderFooter, header: false);
                 }
 
+                // PowerPoint's "Apply to All" writes the texts into the master too (TR-DOM-003).
+                plan.AddTemplate(master, required: false);
                 plan.AddFlags(master, master.HeaderFooter, header: false);
             }
         }
@@ -75,6 +77,7 @@ public sealed class PresentationHeaderFooter
 
             if (_presentation.NotesMaster is { } notesMaster)
             {
+                plan.AddTemplate(notesMaster, required: false);
                 plan.AddFlags(notesMaster, notesMaster.HeaderFooter, header: true);
             }
         }
@@ -253,10 +256,11 @@ internal sealed class HeaderFooterPlan
 
     private IEnumerable<(PlaceholderType Type, bool? Visible, bool Writes)> Items(SlideBase page)
     {
+        // The order in which PowerPoint adds the items (spec 07 section 6.2 step 2); it decides the shape order and IDs.
+        yield return (PlaceholderType.DateTime, _dateTime, _settings.DateTime is not null);
         yield return (PlaceholderType.Footer, _footer, _settings.FooterText is not null);
         yield return (PlaceholderType.SlideNumber, _slideNumber, false);
-        yield return (PlaceholderType.DateTime, _dateTime, _settings.DateTime is not null);
-        if (page is NotesSlide or HandoutMaster)
+        if (page is NotesSlide or NotesMaster or HandoutMaster)
         {
             yield return (PlaceholderType.Header, _header, _settings.HeaderText is not null);
         }

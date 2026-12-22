@@ -447,7 +447,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.06.06 — PowerPoint parity fixtures
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T07.06.04, S21.04, S36.03
 - Spec: FR-DOM-128, FR-DOM-129, TR-DOM-003
@@ -696,7 +696,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.10.04 — Dependents index
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T07.09.01
 - Spec: FR-DOM-048

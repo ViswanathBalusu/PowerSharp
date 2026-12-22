@@ -43,6 +43,8 @@ namespace PowerSharp.Tests.RichText;
 [TestCategory(TestCategories.Unit)]
 [Requirement("TR-TXT-011")]
 [Requirement("FR-TXT-320")]
+[Requirement("FR-TXT-321")]
+[Requirement("FR-TXT-322")]
 [Requirement("FR-TXT-323")]
 [Requirement("FR-TXT-324")]
 [Requirement("FR-TXT-410")]
@@ -648,6 +650,47 @@ public sealed class ProjectionSuiteTests
 
     // ---- Plain text ----
 
-    // The plain text projection (GetPlainText, FR-TXT-321 and FR-TXT-322, spec 11 sections 3.7 and 6.5) is task T11.16.02 and does not
-    // exist yet, so it has no golden here; PlainTextTests will assert the goldens of every option on this fixture when it lands.
+    // The plain text of the same deck (spec 11 section 3.7, FR-TXT-321): the math items are empty zones, which have no linear text, and
+    // preserved content is left out. Line breaks and paragraph separators are written as the options say.
+    private const string PlainBody = "Q3 results\ngo \uD83D\uDE00\n\uD834\uDD1E!\nPage 7 of 12\nE= and \n\ntail";
+
+    [TestMethod]
+    public void PlainText_IsTheGolden()
+    {
+        Deck deck = NewDeck();
+
+        Assert.AreEqual(PlainBody, deck.Body.GetPlainText());
+        Assert.AreEqual(PlainBody, deck.Body.GetPlainText(new PlainTextOptions { Math = MathTextMode.None }));
+        Assert.AreEqual(
+            "Q3 results|go \uD83D\uDE00^\uD834\uDD1E!|Page 7 of 12|E= and ||tail",
+            deck.Body.GetPlainText(new PlainTextOptions { ParagraphSeparator = "|", LineBreak = "^" }));
+    }
+
+    // FR-TXT-322: two spaces per level, then the bullet or the number and a space. The second numbered paragraph continues the first.
+    [TestMethod]
+    public void PlainText_WithBullets_IsTheGolden()
+    {
+        Deck deck = NewDeck();
+        Bullet[] bullets =
+        [
+            new Bullet.Character("-"),
+            new Bullet.AutoNumber(AutoNumberScheme.ArabicPeriod, 3),
+            new Bullet.AutoNumber(AutoNumberScheme.ArabicPeriod, 3),
+            new Bullet.None(),
+            new Bullet.None(),
+            new Bullet.Character("*"),
+        ];
+        int[] levels = [0, 1, 1, 0, 0, 2];
+        for (int k = 0; k < bullets.Length; k++)
+        {
+            deck.Body.Paragraphs[k].Properties.Bullet = bullets[k];
+            deck.Body.Paragraphs[k].Properties.Level = levels[k];
+        }
+
+        Assert.AreEqual(
+            "- Q3 results\n  3. go \uD83D\uDE00\n\uD834\uDD1E!\n  4. Page 7 of 12\nE= and \n\n    * tail",
+            deck.Body.GetPlainText(new PlainTextOptions { IncludeBullets = true }));
+        Assert.AreEqual(PlainBody, deck.Body.GetPlainText());
+        Assert.AreEqual(BodyText, AgentText.GetText(deck.Body));
+    }
 }

@@ -269,6 +269,7 @@ public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
     {
         _presentation.PageIndex.Add(item);
         item.Positions = this;
+        DependentsIndex.Add(item, item.Layout);
     }
 
     /// <inheritdoc/>
@@ -276,6 +277,7 @@ public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
     {
         _presentation.PageIndex.Remove(item);
         item.Positions = null;
+        DependentsIndex.Remove(item);
         IReadOnlyList<HyperlinkUse> reset = SlideRemovalCascade.Run(_presentation, item);
         if (_reportsResetLinks)
         {

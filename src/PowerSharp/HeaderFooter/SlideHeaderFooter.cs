@@ -315,7 +315,7 @@ public sealed class SlideHeaderFooter
 
     private void RequireHeaderSupport()
     {
-        if (_page is not (NotesSlide or HandoutMaster))
+        if (_page is not (NotesSlide or NotesMaster or HandoutMaster))
         {
             throw new InvalidOperationException(
                 "Header items are supported on notes slides only; " + _page.DiagnosticName + " is a slide. Use Notes.HeaderFooter of the slide.");

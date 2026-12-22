@@ -27,6 +27,12 @@ public sealed partial class SlideMaster : SlideBase
         TextStyles = Adopt(new MasterTextStyles());
     }
 
+    /// <summary>
+    /// Gets the slides of the presentation that are based on a layout of this master (FR-DOM-048), in the order of their IDs. Reading it looks at the layouts of the master, not at
+    /// the slides of the presentation.
+    /// </summary>
+    public System.Collections.Generic.IReadOnlyList<Slide> DependentSlides => DependentsIndex.Of(this);
+
     /// <summary>Gets <see cref="PageKind.Master"/>.</summary>
     public override PageKind Kind => PageKind.Master;
 

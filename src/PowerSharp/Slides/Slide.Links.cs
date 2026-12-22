@@ -25,6 +25,11 @@ public sealed partial class Slide
 
             ModelProperty.WillSet(this, ref _layout);
             _layout = value;
+            if (Positions is not null)
+            {
+                DependentsIndex.Add(this, value);
+            }
+
             OnChanged(ChangeKind.Property);
         }
     }

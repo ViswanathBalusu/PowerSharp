@@ -563,6 +563,10 @@ The test corpus files below are redistributed under licenses that require attrib
 - `public-web/pngsuite.license.txt`: license `LicenseRef-permission-1`; source http://www.schaik.com/pngsuite/PngSuite.LICENSE; attribution: (c) Willem van Schaik, 1996, 2011
 - `team-authored/comments-legacy`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/comments-threaded-legacy`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/header-footer-all`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/header-footer-no-title`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/header-footer-notes`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/header-footer-source`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/hyperlink-custom-show`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/hyperlink-end-show`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/hyperlink-first-slide`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team

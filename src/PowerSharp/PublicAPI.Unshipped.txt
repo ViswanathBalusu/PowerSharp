@@ -13229,3 +13229,5 @@ static PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.operator !=(P
 static PowerSharp.AgentInterface.Operations.Text.TextParagraphJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextParagraphJson? left, PowerSharp.AgentInterface.Operations.Text.TextParagraphJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Text.TextRunJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextRunJson? left, PowerSharp.AgentInterface.Operations.Text.TextRunJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Text.TextRunJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextRunJson? left, PowerSharp.AgentInterface.Operations.Text.TextRunJson? right) -> bool
+PowerSharp.SlideLayout.DependentSlides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
+PowerSharp.SlideMaster.DependentSlides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!

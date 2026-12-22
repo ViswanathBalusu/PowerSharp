@@ -29,6 +29,15 @@ public sealed partial class SlideLayout : SlideBase
         Guides = new DrawingGuideCollection(this);
     }
 
+    /// <summary>
+    /// Gets the slides of the presentation that are based on this layout (FR-DOM-048), in the order of their IDs. The list is made from an index that follows every change, so reading
+    /// it does not scan the slides; a later change does not alter a list that was returned.
+    /// </summary>
+    public System.Collections.Generic.IReadOnlyList<Slide> DependentSlides => DependentsIndex.Of(this);
+
+    // What DependentsIndex keeps: the slides that were bound to this layout.
+    internal System.Collections.Generic.HashSet<Slide>? DependentCandidates { get; set; }
+
     /// <summary>Gets <see cref="PageKind.Layout"/>.</summary>
     public override PageKind Kind => PageKind.Layout;
 
