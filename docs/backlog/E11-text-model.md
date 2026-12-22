@@ -362,7 +362,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.05.01 — Field context and slide numbers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.01.03
 - Spec: FR-TXT-162, FR-TXT-172
@@ -372,7 +372,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.05.02 — Date-time evaluation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.05.01
 - Spec: FR-TXT-163, FR-TXT-164, FR-TXT-165
@@ -382,7 +382,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.05.03 — Header, footer and unknown fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.05.01, T07.06.03
 - Spec: FR-TXT-166, FR-TXT-167

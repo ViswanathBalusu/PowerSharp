@@ -604,7 +604,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.09.01 — Add and insert slides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T07.06.02, T07.01.03, T07.30.01
 - Spec: FR-DOM-021..023
@@ -614,7 +614,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.09.02 — Remove and move with cascade
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T07.09.01, T07.07.04, T07.08.04
 - Spec: FR-DOM-024, FR-DOM-025
@@ -644,7 +644,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.09.05 — Model invariant validator
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T07.09.02
 - Spec: FR-DOM-008
