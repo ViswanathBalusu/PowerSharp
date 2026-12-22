@@ -637,7 +637,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M2
 - Priority: P1
-- Depends on: S24.01, S03.02
+- Depends on: T24.01.08, S03.02
 - Spec: FR-SCN-260..262, FR-SCN-264, RR-SCN-008, NFR-SCN-004
 - Story: As a server developer, I want master and layout content built once and text, geometry and image work cached per session, so that large decks render quickly without changing a single command.
 - Acceptance criteria:
@@ -647,7 +647,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.08.01 — Content hashing of effective subtrees
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.04, T24.01.08
 - Spec: FR-SCN-261
@@ -806,7 +806,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M3
 - Priority: P0
-- Depends on: S24.01, S24.08
+- Depends on: T24.01.06
 - Spec: FR-SCN-320..326, SR-SCN-005, SR-SCN-008, RR-SCN-009, FR-SCN-075
 - Story: As an export developer, I want handout pages with one to nine slides per page in PowerPoint's grids, so that decks can be printed or exported as handouts.
 - Acceptance criteria:
@@ -817,7 +817,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.11.01 — Handout page enumeration and master composition
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.02, T24.01.06
 - Spec: FR-SCN-003, FR-SCN-320, FR-SCN-075, SR-SCN-005, SR-SCN-008
