@@ -177,7 +177,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.02.05 — Missing themes and incomplete schemes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.02.04, T08.07.03
 - Spec: FR-THM-024, SR-THM-030
@@ -447,7 +447,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.07.01 — Palette and font design
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: none
 - Spec: FR-THM-180, FR-THM-181, FR-THM-183
@@ -457,7 +457,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.07.02 — Theme resources
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.07.01, T08.01.05
 - Spec: FR-THM-182, FR-THM-184, FR-THM-185
@@ -467,7 +467,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.07.03 — BuiltInThemes API
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.07.02
 - Spec: FR-THM-185
@@ -477,7 +477,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.07.04 — Accessibility report and threshold tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T08.07.03, T08.02.04
 - Spec: FR-THM-181, FR-THM-182
