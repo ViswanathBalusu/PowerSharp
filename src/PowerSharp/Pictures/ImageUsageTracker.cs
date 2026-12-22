@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using PowerSharp.Formatting;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
 
@@ -225,6 +227,17 @@ internal sealed class ImageUsageTracker
         }
     }
 
+    /// <summary>
+    /// Tells whether the writer of a node follows a retargeted use of preserved content: it asks <see cref="ImageCollection.GetPreservedImage"/> for the image that a relationship of the
+    /// node leads to. Picture frames, shapes and connectors do, through the writers of the blip of their fill. Any other node writes its preserved content as it was read.
+    /// </summary>
+    /// <param name="owner">The node that keeps the preserved content.</param>
+    /// <returns><see langword="true"/> when <c>ReplaceEverywhere</c> may retarget the use.</returns>
+    internal static bool CanRetarget(ModelNode owner)
+    {
+        return owner is PictureFrame or AutoShape or Connector;
+    }
+
     /// <summary>Gets the fill of a shape's formatting, without creating the formatting object.</summary>
     /// <param name="shape">The shape.</param>
     /// <returns>The fill, or <see langword="null"/> when the shape has none or has no formatting that can hold one.</returns>
@@ -344,6 +357,7 @@ internal sealed class ImageUsageTracker
 
                 ImageHandles.Collect(GetFormatFill(shape), shape, ImageUsageKind.ShapeFill, uses);
                 ImageHandles.Collect(GetFormatEffects(shape), shape, ImageUsageKind.ShapeFill, uses);
+                CollectBullets(shape);
                 if (shape is Table table)
                 {
                     ImageHandles.Collect(table.Background, table, ImageUsageKind.ShapeFill, uses);
@@ -355,6 +369,7 @@ internal sealed class ImageUsageTracker
                         foreach (TableCell cell in row.Cells)
                         {
                             ImageHandles.Collect(cell.FormatOrNull?.Fill, cell, ImageUsageKind.ShapeFill, uses);
+                            CollectBullets(cell);
                             AddPreserved(cell);
                         }
                     }
@@ -385,6 +400,16 @@ internal sealed class ImageUsageTracker
             }
         }
 
+        // The picture bullets of the text that a node holds: one use for each bullet, and the preserved uses inside a bullet's blip right after it.
+        void CollectBullets(ModelNode host)
+        {
+            foreach ((ParagraphProperties owner, ImageReference image) in BulletImages.OfHost(host))
+            {
+                uses.Add((image, new ImageUsage(host, ImageUsageKind.PictureBullet, ImageUsageRole.Image)));
+                AddPreserved(owner);
+            }
+        }
+
         void Emit(ModelNode node)
         {
             if (emitted.Add(node))
@@ -398,6 +423,17 @@ internal sealed class ImageUsageTracker
     }
 
     // The handle is compared last, because comparing it can read an image.
+    /// <summary>Lists the preserved uses of a node, for whoever copies the node into another presentation.</summary>
+    /// <param name="owner">The node.</param>
+    /// <returns>The relationship identifiers and their images, in the order they were recorded.</returns>
+    internal (string RelationshipId, ImageReference Image)[] PreservedOf(ModelNode owner)
+    {
+        lock (_gate)
+        {
+            return _preserved.TryGetValue(owner, out List<PreservedUsage>? usages) ? [.. usages.Select(static usage => (usage.RelationshipId, usage.Image))] : [];
+        }
+    }
+
     private sealed record PreservedUsage(ModelNode Owner, string RelationshipId, ImageReference Image);
 
     private sealed record PreservedView(Dictionary<ModelNode, PreservedUsage[]> ByOwner, ModelNode[] Owners, long Stamp);

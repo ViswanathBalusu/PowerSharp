@@ -303,8 +303,8 @@ public sealed class ExternalResourceInventoryTests
 
         ExternalResourceInfo[] items = [.. presentation.GetExternalResources()];
 
-        // The background comes first; then the shapes in painting order, a group before its children, a table before its cells. The picture of a
-        // table cell is reported at the cell.
+        // The background comes first; then the shapes in painting order, a group before its children, a table before its cells. A table cell is
+        // addressed below its table.
         ExternalResourceInfo[] expected =
         [
             ImageItem(PageRef(slide), "background.png"),

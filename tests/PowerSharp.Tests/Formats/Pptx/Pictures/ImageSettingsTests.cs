@@ -160,12 +160,42 @@ public sealed class ImageSettingsTests
     [TestMethod]
     public void Extensions_AreReadWithTheDefaultReaderOptions()
     {
-        // The default set has no p14 before M4. That gives a warning about the namespace (PS0653), but the values are read all the same.
+        // The default set has no p14 before M4, but the extensions are read as raw XML, so a healthy deck gives no warning about the namespace (PS0653).
         using var loaded = new Properties(
             Ext(DiscardUri, "<p14:discardImageEditData val=\"1\"/>") + Ext(DpiUri, "<p14:defaultImageDpi val=\"96\"/>"),
             mce: null);
 
         Assert.AreEqual(new ImageSettings { DefaultTargetPpi = 96, DiscardEditingData = true }, loaded.Presentation.ImageSettings);
+        loaded.Sink.AssertNone();
+        AssertExtensions(loaded.Write(), (DiscardUri, "discardImageEditData", "1"), (DpiUri, "defaultImageDpi", "96"));
+    }
+
+    [TestMethod]
+    public void Extensions_AsPowerPointWritesThem_GiveNoWarning_WithThePrefixDeclaredOnTheElement()
+    {
+        // PowerPoint declares p14 on the element itself and the root of the part does not know it; the default reader options have no p14 either.
+        string dpi = "<p14:defaultImageDpi xmlns:p14=\"" + P14 + "\" val=\"220\"/>";
+        string discard = "<p14:discardImageEditData xmlns:p14=\"" + P14 + "\" val=\"0\"/>";
+        using var loaded = new Properties(Ext(DpiUri, dpi) + Ext(DiscardUri, discard), mce: null, declareOnRoot: false);
+
+        Assert.AreEqual(new ImageSettings { DefaultTargetPpi = 220, DiscardEditingData = false }, loaded.Presentation.ImageSettings);
+        Assert.AreEqual(220, loaded.Presentation.Settings.DefaultImageDpi);
+        Assert.AreEqual(false, loaded.Presentation.Settings.DiscardImageEditData);
+        loaded.Sink.AssertNone();
+    }
+
+    [TestMethod]
+    public void Extensions_WithAnotherNamespaceOrDepth_DeclareNothing()
+    {
+        // Only a child of p:ext in the p14 namespace counts; a nested element and an element of another namespace are not the setting.
+        using var loaded = new Properties(
+            Ext(DpiUri, "<x:defaultImageDpi xmlns:x=\"urn:x\" val=\"96\"/>")
+            + Ext(DiscardUri, "<x:wrap xmlns:x=\"urn:x\"><p14:discardImageEditData val=\"1\"/></x:wrap>"),
+            mce: null);
+
+        Assert.AreEqual(new ImageSettings(), loaded.Presentation.ImageSettings);
+        Assert.IsNull(loaded.Presentation.Settings.DefaultImageDpi);
+        Assert.IsNull(loaded.Presentation.Settings.DiscardImageEditData);
     }
 
     [TestMethod]
@@ -263,9 +293,10 @@ public sealed class ImageSettingsTests
         {
         }
 
-        public Properties(string extensions, MceOptions? mce)
+        public Properties(string extensions, MceOptions? mce, bool declareOnRoot = true)
         {
-            string xml = "<p:presentationPr xmlns:p=\"" + P + "\" xmlns:p14=\"" + P14 + "\"><p:extLst>" + extensions + "</p:extLst></p:presentationPr>";
+            string declaration = declareOnRoot ? " xmlns:p14=\"" + P14 + "\"" : string.Empty;
+            string xml = "<p:presentationPr xmlns:p=\"" + P + "\"" + declaration + "><p:extLst>" + extensions + "</p:extLst></p:presentationPr>";
             Presentation = Presentation.Create();
             Sink = new RecordingDiagnosticsSink();
             using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(Sink));

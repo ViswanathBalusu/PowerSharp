@@ -11518,3 +11518,28 @@ static PowerSharp.Tables.TableStyleReference.operator ==(PowerSharp.Tables.Table
 virtual PowerSharp.Tables.TableStyleReference.EqualityContract.get -> System.Type!
 virtual PowerSharp.Tables.TableStyleReference.Equals(PowerSharp.Tables.TableStyleReference? other) -> bool
 virtual PowerSharp.Tables.TableStyleReference.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Pictures.ImageCollection.EmbedLinkedImages(PowerSharp.Primitives.Resources.IResourceResolver! resolver, bool keepLink = false, System.Uri? baseUri = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Pictures.LinkedImageResult!>!
+PowerSharp.Pictures.ImageCollection.EmbedLinkedImagesAsync(PowerSharp.Primitives.Resources.IResourceResolver! resolver, bool keepLink = false, System.Uri? baseUri = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<PowerSharp.Pictures.LinkedImageResult!>!>
+PowerSharp.Pictures.ImageUsageKind.PictureBullet = 4 -> PowerSharp.Pictures.ImageUsageKind
+PowerSharp.Pictures.LinkedImageResult
+PowerSharp.Pictures.LinkedImageResult.<Clone>$() -> PowerSharp.Pictures.LinkedImageResult!
+PowerSharp.Pictures.LinkedImageResult.Deconstruct(out string? OwnerRef, out System.Uri! Link, out PowerSharp.Pictures.PresentationImage? Image, out PowerSharp.Primitives.Diagnostics.Diagnostic? Diagnostic) -> void
+PowerSharp.Pictures.LinkedImageResult.Diagnostic.get -> PowerSharp.Primitives.Diagnostics.Diagnostic?
+PowerSharp.Pictures.LinkedImageResult.Diagnostic.init -> void
+PowerSharp.Pictures.LinkedImageResult.Equals(PowerSharp.Pictures.LinkedImageResult? other) -> bool
+PowerSharp.Pictures.LinkedImageResult.Image.get -> PowerSharp.Pictures.PresentationImage?
+PowerSharp.Pictures.LinkedImageResult.Image.init -> void
+PowerSharp.Pictures.LinkedImageResult.IsEmbedded.get -> bool
+PowerSharp.Pictures.LinkedImageResult.Link.get -> System.Uri!
+PowerSharp.Pictures.LinkedImageResult.Link.init -> void
+PowerSharp.Pictures.LinkedImageResult.LinkedImageResult(string? OwnerRef, System.Uri! Link, PowerSharp.Pictures.PresentationImage? Image, PowerSharp.Primitives.Diagnostics.Diagnostic? Diagnostic) -> void
+PowerSharp.Pictures.LinkedImageResult.OwnerRef.get -> string?
+PowerSharp.Pictures.LinkedImageResult.OwnerRef.init -> void
+PowerSharp.Pictures.PictureFrame.EmbedLinkedImage(PowerSharp.Primitives.Resources.IResourceResolver! resolver, bool keepLink = false, System.Uri? baseUri = null) -> PowerSharp.Pictures.LinkedImageResult?
+PowerSharp.Pictures.PictureFrame.EmbedLinkedImageAsync(PowerSharp.Primitives.Resources.IResourceResolver! resolver, bool keepLink = false, System.Uri? baseUri = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Pictures.LinkedImageResult?>
+PowerSharp.Pictures.PictureFrame.SetLink(System.Uri? link) -> void
+override PowerSharp.Pictures.LinkedImageResult.Equals(object? obj) -> bool
+override PowerSharp.Pictures.LinkedImageResult.GetHashCode() -> int
+override PowerSharp.Pictures.LinkedImageResult.ToString() -> string!
+static PowerSharp.Pictures.LinkedImageResult.operator !=(PowerSharp.Pictures.LinkedImageResult? left, PowerSharp.Pictures.LinkedImageResult? right) -> bool
+static PowerSharp.Pictures.LinkedImageResult.operator ==(PowerSharp.Pictures.LinkedImageResult? left, PowerSharp.Pictures.LinkedImageResult? right) -> bool

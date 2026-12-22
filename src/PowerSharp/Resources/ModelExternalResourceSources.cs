@@ -4,11 +4,14 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formats.Pptx;
+using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formatting;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Resources;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
 
@@ -22,7 +25,7 @@ namespace PowerSharp;
 /// <remarks>
 /// <para>
 /// <b>What is listed.</b> The links of the blips (<c>Blip.Link</c>) of every picture fill: the fill of a picture frame, of a shape, connector or group, of a table background and of a
-/// table cell, of a page background, and the fills that these hold in a fill overlay, an alpha-modulate container or an effect graph. The targets of the hyperlinks of shapes and
+/// table cell, of picture bullets (in shapes and table cells), of a page background, and the fills that these hold in a fill overlay, an alpha-modulate container or an effect graph. The targets of the hyperlinks of shapes and
 /// text that point outside the presentation: the address of a <see cref="HyperlinkActionType.Url"/> link, the path of an open-file, open-presentation or program link, and the
 /// target that an unknown action kept. The external relationships of the parts that a load copies as they were read (<see cref="PreservedPartCopier"/>), with the part that holds
 /// each, and of the relationships of owned parts that no reader of the model claimed.
@@ -74,6 +77,7 @@ internal static class ModelExternalResourceSources
 
             AddFill(ImageUsageTracker.GetFormatFill(shape), shape, null, items);
             AddEffects(ImageUsageTracker.GetFormatEffects(shape), shape, null, items);
+            AddBullets(shape, null, items);
             if (shape is Table table)
             {
                 AddTable(table, items);
@@ -91,8 +95,29 @@ internal static class ModelExternalResourceSources
         {
             foreach (TableCell cell in row.Cells)
             {
-                // A cell covered by a merged area has no address of its own, so it is reported by the table that holds it.
+                // A cell is addressed below its table; the table stands in for a cell that has no address.
                 AddFill(cell.FormatOrNull?.Fill, cell, table, items);
+                AddBullets(cell, table, items);
+            }
+        }
+    }
+
+    // The linked pictures of the picture bullets: the bullet holds the image alone, and the link stays with what the reader kept of the blip.
+    private static void AddBullets(ModelNode host, ModelNode? fallback, List<ExternalResourceInfo> items)
+    {
+        foreach ((ParagraphProperties owner, _) in BulletImages.OfHost(host))
+        {
+            if (owner.Bullet is not Bullet.Picture { FormatState: PictureBulletState state })
+            {
+                continue;
+            }
+
+            foreach (RawRelationship relationship in state.Relationships)
+            {
+                if (relationship.Link is { } link && IsTarget(link.OriginalString))
+                {
+                    items.Add(new ExternalResourceInfo(ResourceKind.Image, RefOf(host, fallback), link.OriginalString, null));
+                }
             }
         }
     }

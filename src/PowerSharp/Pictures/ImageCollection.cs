@@ -315,154 +315,6 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
         return match;
     }
 
-    /// <summary>
-    /// Makes everything that uses <paramref name="oldImage"/> use <paramref name="newImage"/> instead, as one change of the presentation (FR-IMG-049, spec 14 section 6.2.3): the
-    /// picture frames, the shape and background picture fills and the relationships of preserved content. Crops, fill modes, image effects and every other property are kept.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// <see cref="Presentation.Version"/> increases by one, or not at all when nothing uses <paramref name="oldImage"/>. Afterwards <paramref name="oldImage"/> has no usages;
-    /// it stays in the collection until it is removed, and an unused image is not written. The change can be undone as one step of an agent transaction, except the
-    /// relationships of preserved content.
-    /// </para>
-    /// </remarks>
-    /// <param name="oldImage">An image of this collection.</param>
-    /// <param name="newImage">The image to use instead, an image of this collection.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="oldImage"/> or <paramref name="newImage"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">One of the images is not in this collection. Nothing changes.</exception>
-    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
-    public void ReplaceEverywhere(PresentationImage oldImage, PresentationImage newImage)
-    {
-        ArgumentNullException.ThrowIfNull(oldImage);
-        ArgumentNullException.ThrowIfNull(newImage);
-        ThrowIfForeign(oldImage, nameof(oldImage));
-        ThrowIfForeign(newImage, nameof(newImage));
-        if (!IsMember(newImage))
-        {
-            throw new ArgumentException("The image " + newImage.ShortRef() + " is not in the image collection of the presentation (it was removed).", nameof(newImage));
-        }
-
-        if (ReferenceEquals(oldImage, newImage))
-        {
-            return;
-        }
-
-        IReadOnlyList<ImageUsage> usages = TakeSnapshot().UsagesOf(oldImage);
-        if (usages.Count == 0)
-        {
-            return;
-        }
-
-        ImageReference old = oldImage.Reference;
-        ImageReference replacement = newImage.Reference;
-        PresentationVersion stamp = _presentation.VersionStamp;
-        using var mutation = MutationScope.Begin(stamp);
-        stamp.BeginBatch();
-        try
-        {
-            var visited = new HashSet<(ModelNode Node, ImageUsageKind Kind)>();
-            foreach (ImageUsage usage in usages)
-            {
-                if (!visited.Add((usage.Node, usage.Kind)))
-                {
-                    // Another handle of the same blip; the first visit replaced all of them.
-                    continue;
-                }
-
-                switch (usage.Kind)
-                {
-                    case ImageUsageKind.Picture:
-                        var frame = (PictureFrame)usage.Node;
-                        frame.Fill = ImageHandles.Replace(frame.Fill, old, replacement);
-                        break;
-                    case ImageUsageKind.ShapeFill when usage.Node is TableCell cell:
-                        cell.Format.Fill = cell.Format.Fill is { } cellFill ? ImageHandles.Replace(cellFill, old, replacement) : null;
-                        break;
-                    case ImageUsageKind.ShapeFill when usage.Node is Table table:
-                        table.Background = table.Background is { } fill ? ImageHandles.Replace(fill, old, replacement) : null;
-                        table.Effects = ImageHandles.Replace(table.Effects, old, replacement);
-                        break;
-                    case ImageUsageKind.ShapeFill:
-                        var shape = (Shape)usage.Node;
-                        if (ImageUsageTracker.GetFormatFill(shape) is { } formatFill)
-                        {
-                            SetFormatFill(shape, ImageHandles.Replace(formatFill, old, replacement));
-                        }
-
-                        if (ImageUsageTracker.GetFormatEffects(shape) is { } formatEffects)
-                        {
-                            SetFormatEffects(shape, ImageHandles.Replace(formatEffects, old, replacement));
-                        }
-
-                        break;
-                    case ImageUsageKind.Background:
-                        SlideBackground background = ((SlideBase)usage.Node).Background;
-                        background.Properties = ImageHandles.Replace(background.Properties!, old, replacement);
-                        break;
-                    case ImageUsageKind.Preserved:
-                        RetargetPreserved(usage.Node, old, replacement);
-
-                        // The list of preserved uses is not a field of a node, so an open transaction learns that it cannot undo this part.
-                        stamp.Record(ChangeKind.Property, _presentation, null);
-                        break;
-                    default:
-                        throw new InvalidOperationException("The image usage kind " + usage.Kind + " has no replacement rule.");
-                }
-            }
-        }
-        finally
-        {
-            stamp.EndBatch(_presentation, changed: false);
-        }
-    }
-
-    /// <summary>Removes an image that nothing uses (FR-IMG-048).</summary>
-    /// <param name="image">The image.</param>
-    /// <returns><see langword="true"/> when the image was removed; <see langword="false"/> and nothing changes when it is used or is not in this collection.</returns>
-    /// <remarks>Handles to the image become stale: <see cref="ImageReference.TryResolve"/> then returns <see langword="false"/>. The bytes stay in the blob store until the presentation is disposed, but a save does not write them.</remarks>
-    /// <exception cref="ArgumentNullException"><paramref name="image"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
-    public bool Remove(PresentationImage image)
-    {
-        ArgumentNullException.ThrowIfNull(image);
-        if (!ReferenceEquals(image.Owner, this) || GetUsages(image).Count > 0)
-        {
-            return false;
-        }
-
-        lock (_gate)
-        {
-            if (!_registeredSet.Remove(image))
-            {
-                return false;
-            }
-
-            _registered.Remove(image);
-            _stateStamp++;
-            return true;
-        }
-    }
-
-    /// <summary>Removes every image that nothing uses (FR-IMG-048); a save leaves unused images out anyway.</summary>
-    /// <returns>The number of images removed.</returns>
-    /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
-    public int RemoveUnused()
-    {
-        Snapshot snapshot = TakeSnapshot();
-        lock (_gate)
-        {
-            int removed = _registered.RemoveAll(image => !snapshot.IsUsed(image));
-            if (removed > 0)
-            {
-                _registeredSet.Clear();
-                _registeredSet.UnionWith(_registered);
-                _stateStamp++;
-            }
-
-            return removed;
-        }
-    }
-
     // ---- The seams of the readers, of import and of the model ----
 
     /// <summary>
@@ -583,6 +435,14 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(clone);
         return _usage.CopyPreserved(source, clone);
+    }
+
+    /// <summary>Lists the preserved uses of a node (<see cref="CopyPreservedUsages"/> does the same work inside one presentation).</summary>
+    /// <param name="owner">The node that keeps the preserved content.</param>
+    /// <returns>The relationship identifiers and their images.</returns>
+    internal (string RelationshipId, ImageReference Image)[] PreservedUsagesOf(ModelNode owner)
+    {
+        return _usage.PreservedOf(owner);
     }
 
     /// <summary>Gets the image that preserved content of a node refers to now: the one that was recorded for the relationship, which <see cref="ReplaceEverywhere"/> may have replaced.</summary>
@@ -953,11 +813,6 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
         }
     }
 
-    private void RetargetPreserved(ModelNode owner, ImageReference old, ImageReference replacement)
-    {
-        _usage.RetargetPreserved(owner, old, replacement);
-    }
-
     // The members and usages of the collection. They come from the walk over the document that the tracker keeps for the version of the presentation, so the snapshot is kept
     // as long as the walk is the same instance and the collection itself has not changed: an image that was added or removed, a content that was registered, a blob that
     // was stored (which can make a handle of the model that was stale a handle of a member). While a change batch is open the tracker walks every time, so nothing is kept.
@@ -1023,44 +878,6 @@ public sealed partial class ImageCollection : IReadOnlyList<PresentationImage>
     private (ImageReference Reference, ImageUsage Usage)[] EnumerateUses()
     {
         return _usage.GetUses().Items;
-    }
-
-    private static void SetFormatEffects(Shape shape, EffectProperties? effects)
-    {
-        switch (shape)
-        {
-            case PictureFrame picture:
-                picture.Format.Effects = effects;
-                break;
-            case AutoShape autoShape:
-                autoShape.Format.Effects = effects;
-                break;
-            case Connector connector:
-                connector.Format.Effects = effects;
-                break;
-            case GroupShape group:
-                group.Format.Effects = effects;
-                break;
-        }
-    }
-
-    private static void SetFormatFill(Shape shape, Fill fill)
-    {
-        switch (shape)
-        {
-            case PictureFrame picture:
-                picture.Format.Fill = fill;
-                break;
-            case AutoShape autoShape:
-                autoShape.Format.Fill = fill;
-                break;
-            case Connector connector:
-                connector.Format.Fill = fill;
-                break;
-            case GroupShape group:
-                group.Format.Fill = fill;
-                break;
-        }
     }
 
     private sealed class Snapshot(

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Pictures;
 
 namespace PowerSharp.RichText;
@@ -93,6 +94,45 @@ internal static class BulletImages
         }
     }
 
+    /// <summary>
+    /// Lists the picture bullets of the text that a node holds: the body of a text-body owner (a shape or a table cell), a text body, a list style, or the text styles of a master. A
+    /// node that holds no text gives nothing.
+    /// </summary>
+    /// <param name="host">The node, or <see langword="null"/>.</param>
+    /// <returns>The owners of the bullets and their images.</returns>
+    internal static IEnumerable<(ParagraphProperties Owner, ImageReference Image)> OfHost(ModelNode? host)
+    {
+        return host switch
+        {
+            ITextBodyOwner { TextBody: { } body } => Of(body),
+            TextBody body => Of(body),
+            ListStyle style => Of(style),
+            MasterTextStyles styles => Of(styles),
+            _ => [],
+        };
+    }
+
+    /// <summary>Replaces the image of every picture bullet in the text that a node holds (<see cref="OfHost"/>), keeping what the file declared inside each bullet.</summary>
+    /// <param name="host">The node.</param>
+    /// <param name="old">A handle of the image to replace.</param>
+    /// <param name="replacement">The handle to use instead; not <c>default(ImageReference)</c>.</param>
+    /// <returns>The number of bullets that were changed.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="host"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="replacement"/> is <c>default(ImageReference)</c>.</exception>
+    internal static int ReplaceAll(ModelNode host, ImageReference old, ImageReference replacement)
+    {
+        ArgumentNullException.ThrowIfNull(host);
+        int changed = 0;
+        foreach ((ParagraphProperties owner, _) in OfHost(host).ToArray())
+        {
+            if (Replace(owner, old, replacement))
+            {
+                changed++;
+            }
+        }
+
+        return changed;
+    }
     /// <summary>Gets the image of the picture bullet that a property set declares.</summary>
     /// <param name="properties">The property set.</param>
     /// <returns>The image, or <see langword="null"/> when the set declares no picture bullet.</returns>

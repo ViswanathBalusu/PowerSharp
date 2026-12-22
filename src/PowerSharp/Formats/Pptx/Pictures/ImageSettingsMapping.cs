@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.IO;
+using System.Xml;
 using PowerSharp.Formats.Pptx.Parts;
 
 namespace PowerSharp.Formats.Pptx.Pictures;
@@ -28,7 +30,17 @@ internal static class ImageSettingsMapping
     private const string DiscardImageEditDataName = "discardImageEditData";
 
     private static readonly PptxAttributeOrder s_valOrder = new("val");
-    private static readonly PptxElementHandlerTable s_noRows = new([]);
+
+    private static readonly XmlReaderSettings s_rawSettings = new()
+    {
+        ConformanceLevel = ConformanceLevel.Fragment,
+        DtdProcessing = DtdProcessing.Prohibit,
+        XmlResolver = null,
+        CheckCharacters = false,
+        IgnoreComments = true,
+        IgnoreProcessingInstructions = true,
+        IgnoreWhitespace = true,
+    };
 
     /// <summary>Reads <c>p14:defaultImageDpi</c> ({D31A062A-…}).</summary>
     /// <param name="context">The read context of the load.</param>
@@ -36,10 +48,9 @@ internal static class ImageSettingsMapping
     /// <param name="owner">The <see cref="Presentation"/>.</param>
     internal static void ReadDefaultImageDpi(PptxReadContext context, PptxPartReader reader, object owner)
     {
-        var values = new PptxValueReader(context, reader);
-        ReadElement(context, reader, owner, DefaultImageDpiName, settings =>
+        ReadElement(context, reader, owner, DefaultImageDpiName, (settings, values, text) =>
         {
-            if (values.TryReadInteger("val", 0, int.MaxValue, out long dpi))
+            if (values.TryParseInteger(text, "p14:defaultImageDpi/@val", 0, int.MaxValue, out long dpi))
             {
                 settings.DefaultImageDpi = (int)dpi;
             }
@@ -70,8 +81,12 @@ internal static class ImageSettingsMapping
     /// <param name="owner">The <see cref="Presentation"/>.</param>
     internal static void ReadDiscardImageEditData(PptxReadContext context, PptxPartReader reader, object owner)
     {
-        var values = new PptxValueReader(context, reader);
-        ReadElement(context, reader, owner, DiscardImageEditDataName, settings => settings.DiscardImageEditData = values.TryReadBoolean("val", out bool value) ? value : true);
+        ReadElement(
+            context,
+            reader,
+            owner,
+            DiscardImageEditDataName,
+            (settings, values, text) => settings.DiscardImageEditData = values.TryParseBoolean(text, "p14:discardImageEditData/@val", out bool value) ? value : true);
     }
 
     /// <summary>Writes <c>p14:discardImageEditData</c>.</summary>
@@ -97,22 +112,40 @@ internal static class ImageSettingsMapping
         return ((Presentation)owner).Settings;
     }
 
-    // Finds the element of the extension among the children of p:ext and hands the settings to the function while the reader is on it; the first one counts.
-    private static void ReadElement(PptxReadContext context, PptxPartReader reader, object owner, string name, Action<PresentationSettings> read)
+    // Reads the extension as raw XML, not through the processed view: the markup-compatibility reader reports an element of a namespace that the part neither understands
+    // nor declares ignorable (PS0653) when it moves to one, and p14 is neither, although PowerPoint writes it. The first element of the name among the children of p:ext
+    // counts; its val attribute goes to the function with the value reader, which decodes it and reports a fault as the reader of the processed view does.
+    private static void ReadElement(PptxReadContext context, PptxPartReader reader, object owner, string name, Action<PresentationSettings, PptxValueReader, string?> read)
     {
-        bool taken = false;
-        _ = s_noRows.ReadChildren(
-            context,
-            reader,
-            PartKind.PresentationProperties,
-            owner,
-            (in PptxUnhandledChild child, PptxPartReader _) =>
+        var values = new PptxValueReader(context, reader);
+        string raw = reader.ReadRawElement(out _);
+        string? text = null;
+        bool found = false;
+        try
+        {
+            using var source = new StringReader(raw);
+            using var xml = XmlReader.Create(source, s_rawSettings);
+            while (!found && xml.Read())
             {
-                if (!taken && string.Equals(child.Namespace, P14, StringComparison.Ordinal) && string.Equals(child.LocalName, name, StringComparison.Ordinal))
+                if (xml.NodeType == XmlNodeType.Element
+                    && xml.Depth == 1
+                    && string.Equals(xml.NamespaceURI, P14, StringComparison.Ordinal)
+                    && string.Equals(xml.LocalName, name, StringComparison.Ordinal))
                 {
-                    taken = true;
-                    read(Settings(owner));
+                    found = true;
+                    text = xml.GetAttribute("val");
                 }
-            });
+            }
+        }
+        catch (XmlException)
+        {
+            // A prefix that an ancestor of the extension declared is the only way to make the parser fail; the extension then declares nothing.
+            return;
+        }
+
+        if (found)
+        {
+            read(Settings(owner), values, text);
+        }
     }
 }

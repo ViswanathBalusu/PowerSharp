@@ -54,6 +54,7 @@ public sealed class TargetRegistry
             .Register(new TextBodyTarget())
             .Register(new PptxReaderTarget())
             .Register(new XliffTarget())
+            .Register(new ImageImportTarget())
 
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())

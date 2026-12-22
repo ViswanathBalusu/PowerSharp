@@ -768,7 +768,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.02 — Extraction and replacement APIs
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T14.10.01
 - Spec: FR-IMG-048..050
@@ -778,7 +778,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.03 — Cross-presentation import
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T14.10.01
 - Spec: FR-IMG-052
@@ -788,7 +788,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.04 — Link editing
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T14.10.01
@@ -799,7 +799,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.05 — Embedding linked images
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Priority: P1
 - Depends on: T14.10.04
@@ -810,7 +810,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.10.06 — Bullet images in the image usages
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T14.10.01, T11.29.01
 - Spec: FR-IMG-047, FR-IMG-049, FR-TXT-063
