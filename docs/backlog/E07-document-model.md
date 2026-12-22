@@ -634,7 +634,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.09.04 — ApplyLayout and Reset
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T07.09.03
 - Spec: FR-DOM-028..030
@@ -862,7 +862,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.13.03 — Scaling of font sizes and tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T07.13.02, S11.01, S13.01
 - Spec: FR-DOM-083
@@ -895,7 +895,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.14.01 — Same-presentation slide clone
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T07.09.01
 - Spec: FR-DOM-280, FR-DOM-288, IR-DOM-003
@@ -905,7 +905,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.14.02 — Canonical content hashing of pages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S21.02
 - Spec: FR-DOM-282
@@ -915,7 +915,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.14.03 — Layout policy and master/layout copy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T07.14.02, T07.10.06
 - Spec: FR-DOM-281, FR-DOM-282
@@ -925,7 +925,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.14.04 — Dependency copy and clone hooks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T07.14.03
 - Spec: FR-DOM-283
@@ -935,7 +935,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.14.05 — Reference remapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T07.14.04, T07.07.04, T07.04.01
 - Spec: FR-DOM-284..286
@@ -945,7 +945,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.14.06 — Batch import, placement and rollback
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T07.14.05, T01.04.03
 - Spec: FR-DOM-287..289
@@ -955,7 +955,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.14.07 — Importer conformance
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T07.14.06, S36.03
 - Spec: FR-DOM-281, FR-DOM-283, TR-DOM-008
@@ -1203,7 +1203,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.18.01 — Ref resolution for pages, sections and comments
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S38.01, T07.03.01, T07.04.02
 - Spec: FR-DOM-401
@@ -1213,7 +1213,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.18.02 — Outline-level fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T07.18.01
 - Spec: FR-DOM-400
@@ -1223,7 +1223,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.18.03 — Content-level fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T07.18.02
 - Spec: FR-DOM-400
@@ -1233,7 +1233,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.18.04 — Layout-level and full-level fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T07.18.02
 - Spec: FR-DOM-400
@@ -1243,7 +1243,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.18.05 — DeckView snapshot corpus
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T07.18.03, T07.18.04
 - Spec: FR-DOM-400
@@ -1265,7 +1265,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.19.01 — Deck operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.03, T07.05.03, T07.13.03, T38.16.01
 - Spec: FR-DOM-402
@@ -1275,7 +1275,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.19.02 — Slide operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: S38.03, T07.09.04, T38.16.01
 - Spec: FR-DOM-402, FR-DOM-403
@@ -1285,7 +1285,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.19.03 — Layout and notes operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T07.19.02, T07.11.02, T38.16.01
 - Spec: FR-DOM-402
@@ -1295,7 +1295,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.19.04 — Section operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.03, T07.03.02, T38.16.01
 - Spec: FR-DOM-402
@@ -1305,7 +1305,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.19.05 — importSlides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.03, T07.14.06, T38.16.01
 - Spec: FR-DOM-404
@@ -1315,7 +1315,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.19.06 — Affected-refs warnings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T07.19.02, T07.19.04, T38.16.01
 - Spec: FR-DOM-407

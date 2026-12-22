@@ -1063,7 +1063,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.17.01 — Outline and content fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.16.03
 - Spec: FR-TXT-400, FR-TXT-401, FR-TXT-405
@@ -1073,7 +1073,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.17.02 — Style fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.17.01
 - Spec: FR-TXT-403
@@ -1083,7 +1083,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.17.03 — Layout and full fields
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.17.01
 - Spec: FR-TXT-402, FR-TXT-404
@@ -1093,7 +1093,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.17.04 — DeckView text snapshots
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.17.02, T11.17.03
 - Spec: TR-TXT-013
@@ -1116,7 +1116,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.01 — setText
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.10.01, T11.12.02, T38.16.01
 - Spec: FR-TXT-420
@@ -1126,7 +1126,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.02 — insertText and deleteText
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.10.03, T11.10.04, T38.16.01
 - Spec: FR-TXT-421
@@ -1136,7 +1136,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.03 — Paragraph operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.10.05, T38.16.01
 - Spec: FR-TXT-425
@@ -1146,7 +1146,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.04 — insertField
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.05.04, T38.16.01
 - Spec: FR-TXT-429
@@ -1156,7 +1156,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.05 — Text operation error catalogue
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.18.01
 - Spec: FR-TXT-440
@@ -1198,7 +1198,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.02 — setParagraphFormat and setBullets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.11.01, T38.16.01
 - Spec: FR-TXT-424, FR-TXT-426
@@ -1208,7 +1208,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.03 — setTextBodyFormat and setAutofit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.01.04, T38.16.01
 - Spec: FR-TXT-427, FR-TXT-428
@@ -1218,7 +1218,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.04 — setLanguage and setTextStyle
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T11.09.02, T11.01.07, T38.16.01
 - Spec: FR-TXT-432, FR-TXT-433
@@ -1238,7 +1238,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.06 — Formatting operation test matrix
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T11.19.01, T11.19.02, T11.19.03, T11.19.04, T11.19.05
 - Spec: TR-TXT-014
