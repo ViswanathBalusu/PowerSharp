@@ -16,6 +16,9 @@ internal sealed class SessionCaches
     /// <summary>Gets the layouts of text bodies (FR-LYT-413).</summary>
     internal TextLayoutCache TextLayouts { get; } = new();
 
+    /// <summary>Gets the linked pictures that were asked for.</summary>
+    internal LinkedImages LinkedImages { get; } = new();
+
     /// <summary>Gets the most bytes of pixels of pictures that a session keeps.</summary>
     internal const long ImageBytes = 256L * 1024 * 1024;
 
@@ -24,5 +27,6 @@ internal sealed class SessionCaches
     {
         MathLayouts.Clear();
         TextLayouts.Clear();
+        LinkedImages.Clear();
     }
 }

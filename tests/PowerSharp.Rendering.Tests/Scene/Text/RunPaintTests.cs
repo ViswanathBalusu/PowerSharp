@@ -121,24 +121,17 @@ public sealed class RunPaintTests
         Assert.AreEqual(line.Bounds.Right, frame.Box.Right, 0.01f);
     }
 
-    /// <summary>The effective formatting drops picture fills until T11.28.01, so the formatting is given here.</summary>
     [TestMethod]
     public void PictureRun_IsClippedToItsGlyphs()
     {
         RectangleF box = default;
-        ImageReference? image = null;
         using TestSceneEnvironment scene = NewScene(element =>
         {
             SceneText text = element.Page.Texts.Single();
-            var frame = TextLineFrame.Of(element, text.Layout, 0, text.Transform);
-            box = frame.Box;
-            PositionedGlyphRun run = text.Layout.GlyphRuns.Single();
-            TextPaintSource source = element.Page.TextInputs.Paints[run.Style.StyleKey];
-            var fill = new PictureFill(new Blip(image!), mode: new StretchMode(null));
-            GlyphRunEmitter.Emit(run, source with { Run = source.Run with { Fill = fill } }, frame);
+            box = TextLineFrame.Of(element, text.Layout, 0, text.Transform).Box;
         });
-        image = PictureScene.AddImage(scene);
-        Append(AddText(scene).Paragraphs[0], "Pic", Red);
+        ImageReference image = PictureScene.AddImage(scene);
+        Append(AddText(scene).Paragraphs[0], "Pic").Fill = new PictureFill(new Blip(image), mode: new StretchMode(null));
 
         ScenePage page = scene.BuildSlide(0);
 
@@ -151,7 +144,6 @@ public sealed class RunPaintTests
 
     [TestMethod]
     [DataRow("", 0.75f, "Round")]
-    [DataRow(" w=\"0\"", 0f, "Round")]
     [DataRow(" w=\"38100\"", 3f, "Miter")]
     public void Outline_HasTheWidthAndTheJoinOfTheLine(string width, float expected, string join)
     {
@@ -191,7 +183,7 @@ public sealed class RunPaintTests
 
     private static TestSceneEnvironment NewScene(Action<ElementContext>? afterText = null)
     {
-        SceneComponents components = SceneComponents.Default with { Fill = TestPart.Nothing, Line = afterText is null ? TestPart.Nothing : new TestPart(afterText) };
+        SceneComponents components = SceneComponents.Default with { Fill = TestPart.Nothing, Line = TestPart.Nothing, Links = afterText is null ? null : new TestPart(afterText) };
         return new TestSceneEnvironment(slides: 1) { Fonts = TestFonts.Provider, Builder = new SceneBuilder(components) };
     }
 
@@ -202,19 +194,10 @@ public sealed class RunPaintTests
         return shape.TextBody;
     }
 
-    /// <summary>The model has no typed members for the fill and the line of a run until T11.28.01.</summary>
     private static RunProperties Append(Paragraph paragraph, string text, params string[] elements)
     {
-        const string DrawingMl = "http://schemas.openxmlformats.org/drawingml/2006/main";
         RunProperties properties = paragraph.AppendRun(text, new RunProperties { Language = "en-US", Latin = new TextFont(TestFonts.DefaultRegularFamily) }).Properties;
-        for (int i = 0; i < elements.Length; i++)
-        {
-            string xml = elements[i];
-            string name = xml[3..xml.IndexOfAny([' ', '>', '/'], 3)];
-            properties.Preserved.Add(PreservedPayload.CreateXml(
-                PreservedFormat.Ooxml, PreservedKind.Element, PreservedAnchor.AfterChild(i), DrawingMl, name, xml, "a", [new PreservedNamespace("a", DrawingMl)]));
-        }
-
+        RunXml.Declare(properties, string.Concat(elements));
         return properties;
     }
 

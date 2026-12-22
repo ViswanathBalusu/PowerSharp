@@ -35,8 +35,9 @@ internal static class LineEndShortening
     /// <param name="tail">The head at the end, or <see langword="null"/>.</param>
     /// <param name="heads">Receives the places of the heads at the starts.</param>
     /// <param name="tails">Receives the places of the heads at the ends.</param>
+    /// <param name="shorten">Whether the line stops short of the tips; otherwise it runs to its ends under the heads.</param>
     /// <returns>What is left of the line; subpaths that are shorter than the heads are missing.</returns>
-    internal static Path Shorten(Path path, ArrowheadShape? head, ArrowheadShape? tail, List<ArrowheadPlacement> heads, List<ArrowheadPlacement> tails)
+    internal static Path Shorten(Path path, ArrowheadShape? head, ArrowheadShape? tail, List<ArrowheadPlacement> heads, List<ArrowheadPlacement> tails, bool shorten = true)
     {
         var result = new PathBuilder();
         foreach (Subpath subpath in path.EnumerateSubpaths())
@@ -54,13 +55,13 @@ internal static class LineEndShortening
             if (head is { } h && headAxis is { } a)
             {
                 heads.Add(new ArrowheadPlacement(segments[0].P0, a));
-                segments = Cut(segments, h, a);
+                segments = shorten ? Cut(segments, h, a) : segments;
             }
 
             if (tail is { } t && tailAxis is { } b)
             {
                 tails.Add(new ArrowheadPlacement(reversed[0].P0, b));
-                segments = Reverse(Cut(Reverse(segments), t, b, reversed[0].P0));
+                segments = shorten ? Reverse(Cut(Reverse(segments), t, b, reversed[0].P0)) : segments;
             }
 
             Append(result, segments);

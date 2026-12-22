@@ -83,7 +83,7 @@ public sealed class PicturePlacementTests
 
         Assert.AreEqual("PushLayer FillPath DrawImage StrokePath PopLayer", PictureScene.Order(page));
         GradientScene.AssertMatrix(new Matrix3x2(160, 0, 0, 100, 60, 30), PictureScene.ImageToPage(page));
-        Assert.AreEqual(new RectangleF(18, 28, 204, 104), page.Commands(Opcode.PushLayer).Single().AsPushLayer(page.DisplayList.Payloads).Parameters.Bounds);
+        Assert.AreEqual(new RectangleF(16, 26, 208, 108), page.Commands(Opcode.PushLayer).Single().AsPushLayer(page.DisplayList.Payloads).Parameters.Bounds);
         scene.Sink.AssertNone();
     }
 
@@ -119,7 +119,7 @@ public sealed class PicturePlacementTests
         using var scene = new TestSceneEnvironment(slides: 1);
         _ = PictureScene.AddPicture(scene, new PictureFill(new Blip()));
 
-        Assert.AreEqual("StrokePath", PictureScene.Order(scene.BuildSlide(0)));
-        scene.Sink.AssertCount("PS2405", 1);
+        Assert.AreEqual("FillPath StrokePath FillPath", PictureScene.Order(scene.BuildSlide(0)));
+        scene.Sink.AssertCount("PS1406", 1);
     }
 }

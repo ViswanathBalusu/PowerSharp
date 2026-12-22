@@ -7,6 +7,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -25,6 +26,9 @@ internal readonly record struct TextLineFrame(ElementContext Element, Matrix3x2 
 {
     /// <summary>Gets the matrix from the current space to the frame of the layout, or <see langword="null"/> while the frame is the current space.</summary>
     internal Matrix3x2? SpaceToFrame { get; init; }
+
+    /// <summary>Gets where the baseline lies in the frame of the layout.</summary>
+    internal float Baseline { get; init; }
 
     /// <summary>Gets a value indicating whether the characters stand one below the other (<c>wordArtVert</c>, <c>wordArtVertRtl</c>).</summary>
     internal bool IsStacked { get; init; }
@@ -61,7 +65,7 @@ internal readonly record struct TextLineFrame(ElementContext Element, Matrix3x2 
             right = Math.Max(right, bullet.Bounds.Right);
         }
 
-        return new TextLineFrame(element, toPage, RectangleF.FromEdges(left, content.BaselinePt - content.AscentPt, right, content.BaselinePt + content.DescentPt));
+        return new TextLineFrame(element, toPage, RectangleF.FromEdges(left, content.BaselinePt - content.AscentPt, right, content.BaselinePt + content.DescentPt)) { Baseline = content.BaselinePt };
     }
 }
 
@@ -96,8 +100,8 @@ internal static class RunPaintMapper
         return paint is null ? null : page.Builder.AddPaint(paint);
     }
 
-    /// <summary>Adds the stroke and the paint of the outline of a run. An outline is centered and single: a glyph run has no other.</summary>
-    internal static (StrokeId Stroke, PaintId Paint)? AddOutline(LineProperties? outline, in TextLineFrame line)
+    /// <summary>Gets the line, the stroke style and the paint of the outline of a run, or <see langword="null"/> when it draws nothing.</summary>
+    internal static (LineProperties Line, StrokeStyle Style, PaintId Paint)? AddOutline(LineProperties? outline, in TextLineFrame line)
     {
         if (outline?.Fill is not { } fill || Add(fill, line) is not { } paint)
         {
@@ -105,7 +109,7 @@ internal static class RunPaintMapper
         }
 
         LineProperties resolved = outline.Width is null ? outline with { Width = s_defaultWidth } : outline;
-        return (line.Element.Builder.AddStroke(StrokeStyleMapper.Map(resolved)), paint);
+        return (resolved, StrokeStyleMapper.Map(resolved), paint);
     }
 
     /// <summary>The gradient always turns with the text.</summary>

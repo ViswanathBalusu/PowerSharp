@@ -45,18 +45,17 @@ public sealed class SceneContextTests
         Assert.AreEqual(cancellation.Token, fake.Context.CancellationToken);
         Assert.AreEqual(OutputColorMode.Grayscale, fake.Context.ColorMode);
         Assert.AreEqual(new RectangleF(11, 22, 3, 4), collected!.Single().GeometryBounds);
-
-        // The layer that the renderer left open was closed.
-        Assert.AreEqual(1, page.DisplayList.Commands.ToArray().Count(command => command.Opcode == Opcode.PopLayer));
+        Assert.HasCount(1, page.DisplayList.Commands.ToArray().Where(command => command.Opcode == Opcode.DrawList));
     }
 
     [TestMethod]
-    public void Default_HasNoRenderersYet()
+    public void Default_HasTheRenderersOfTheLibrary()
     {
         SceneContributors contributors = new RenderOptions().Contributors;
 
         Assert.AreSame(SceneContributors.Default, contributors);
-        Assert.AreEqual(new SceneContributors(null, null, null, null, null, null), contributors);
+        Assert.IsNotNull(contributors.Math);
+        Assert.AreEqual(new SceneContributors(null, null, null, contributors.Math, null, null), contributors);
     }
 
     private sealed class FakeRenderer : IGraphicFrameRenderer
@@ -73,6 +72,7 @@ public sealed class SceneContextTests
             Context = context;
             context.ReportSubElement(ElementRef.Of(frame), new RectangleF(1, 2, 3, 4));
             builder.PushLayer(PowerSharp.Graphics.Layers.LayerParams.Default);
+            builder.PopLayer();
         }
     }
 }

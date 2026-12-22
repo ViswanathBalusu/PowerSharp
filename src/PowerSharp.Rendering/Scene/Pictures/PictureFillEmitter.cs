@@ -43,7 +43,7 @@ internal sealed class PictureFillEmitter : IPictureFillEmitter
             return true;
         }
 
-        if (ImageResourceFactory.Create(page, fill.Blip, placement.Source, area.Colors, area.Mode) is not { } image)
+        if (ImageResourceFactory.Create(page, fill.Blip, placement.Source, area.Colors, area.Mode, area.Ref) is not { } image)
         {
             return false;
         }

@@ -52,7 +52,10 @@ internal sealed class PageBuildState
     internal Dictionary<PatternTileKey, SubListId> PatternTiles { get; } = [];
 
     /// <summary>Gets what makes the input of text layout; its fields show the values of this page.</summary>
-    internal TextLayoutInputBuilder TextInputs => field ??= new TextLayoutInputBuilder(Fields, new MathInlineObjectProvider(Snapshot.Fonts, Snapshot.Reporter));
+    internal TextLayoutInputBuilder TextInputs => field ??= new TextLayoutInputBuilder(Fields, MathLayouts);
+
+    /// <summary>Gets the layouts of the equations of the page: measured with the text and drawn from the same boxes.</summary>
+    internal MathInlineObjectProvider MathLayouts => field ??= new MathInlineObjectProvider(Snapshot.Fonts, Snapshot.Reporter);
 
     /// <summary>Gets the texts that were drawn, in drawing order.</summary>
     internal List<SceneText> Texts { get; } = [];
@@ -66,7 +69,8 @@ internal sealed class PageBuildState
     /// <param name="descriptor">The diagnostic.</param>
     /// <param name="subject">What it is about, for example a part name, a limit or an element.</param>
     /// <param name="elementRef">The element to name, or <see langword="null"/> for the page.</param>
-    internal void ReportOnce(DiagnosticDescriptor descriptor, string subject, string? elementRef = null)
+    /// <param name="arguments">The facts of the diagnostic, by name.</param>
+    internal void ReportOnce(DiagnosticDescriptor descriptor, string subject, string? elementRef = null, ReadOnlySpan<KeyValuePair<string, string>> arguments = default)
     {
         if (_reported.Add((descriptor, subject)))
         {
@@ -75,6 +79,7 @@ internal sealed class PageBuildState
             Snapshot.Reporter.Report(
                 descriptor,
                 new DiagnosticLocation(PageIndex: page.Index),
+                arguments,
                 deduplicationKey: FormattableString.Invariant($"{page.Kind} {page.Index} {page.SubPage}: {subject}"),
                 elementRef: elementRef ?? PageElement);
         }

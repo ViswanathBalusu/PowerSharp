@@ -4,6 +4,7 @@ using System.Numerics;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Shapes;
@@ -26,6 +27,20 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
         }
 
         Matrix3x2 boxToPage = GetBox(fill, element, out SizeF box);
+        if (element.Shape is PictureFrame)
+        {
+            // The image lies between this fill and the overlay.
+            Emit(element, fill.Value, boxToPage, box);
+            return;
+        }
+
+        FillOverlayEmitter.Draw(element, () => Emit(element, fill.Value, boxToPage, box), overlay => Emit(element, overlay, element.Transform, element.Size));
+    }
+
+    /// <summary>Fills every path of the geometry of an element.</summary>
+    internal static void Emit(ElementContext element, Fill fill, Matrix3x2 boxToPage, SizeF box)
+    {
+        PageBuildState page = element.Page;
         using BuilderScope transform = page.Builder.Transform(element.Transform);
         foreach (ShapePath path in element.Outline.Paths)
         {
@@ -34,7 +49,7 @@ internal sealed class FillEmitter : IElementPart, IFillEmitter
                 continue;
             }
 
-            var area = new FillArea(fill.Value, path.Path, box, page.Colors.Theme, element.Ref)
+            var area = new FillArea(fill, path.Path, box, page.Colors.Theme, element.Ref)
             {
                 FillRule = ShapeOutline.FillRule,
                 Shape = element.Shape,

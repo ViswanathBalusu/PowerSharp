@@ -25,7 +25,8 @@ internal static class EffectStackMapper
     /// <param name="colors">The theme that resolves the colors.</param>
     /// <param name="placement">Where the shape lies.</param>
     /// <param name="addOverlay">Adds the paint of a fill overlay; <see langword="null"/> when it draws nothing.</param>
-    internal static EffectStack Map(EffectList effects, EffectiveTheme colors, in EffectPlacement placement, Func<Fill, PaintId?> addOverlay)
+    /// <param name="reflectionPlacement">The box of the reflection when it is another one.</param>
+    internal static EffectStack Map(EffectList effects, EffectiveTheme colors, in EffectPlacement placement, Func<Fill, PaintId?> addOverlay, EffectPlacement? reflectionPlacement = null)
     {
         var stack = new List<Effect>();
         if (effects.SoftEdge is { } softEdge && Points(softEdge.Radius) is > 0 and var softRadius)
@@ -41,10 +42,10 @@ internal static class EffectStackMapper
         AddInnerShadow(stack, effects.InnerShadow, colors, placement);
         if (effects.FillOverlay is { Fill: not NoFill } overlay && addOverlay(overlay.Fill) is { } paint)
         {
-            stack.Add(new FillOverlayEffect(paint, Map(overlay.Blend)));
+            stack.Add(new FillOverlayEffect(paint, MapOverlay(overlay.Blend)));
         }
 
-        AddReflection(stack, effects.Reflection, placement);
+        AddReflection(stack, effects.Reflection, reflectionPlacement ?? placement);
         AddOuterShadow(stack, effects.OuterShadow, colors, placement);
         if (effects.PresetShadow is { } preset)
         {
@@ -174,6 +175,12 @@ internal static class EffectStackMapper
             RectAlignment.BottomRight => EffectAlignment.BottomRight,
             _ => EffectAlignment.Bottom,
         };
+    }
+
+    /// <summary>Gets the blend mode of the overlay of a shape. Measured: what the file calls <c>over</c> is the mode "overlay" in PowerPoint.</summary>
+    internal static LayerBlend MapOverlay(BlendMode blend)
+    {
+        return blend == BlendMode.Over ? LayerBlend.Overlay : Map(blend);
     }
 
     internal static LayerBlend Map(BlendMode blend)

@@ -27,10 +27,10 @@ internal static class InsetStrokeEmitter
     }
 
     /// <summary>Strokes a closed path at twice the width inside a clip to its interior.</summary>
-    internal static void Emit(DisplayListBuilder builder, Path path, StrokeStyle style, PaintId paint)
+    internal static void Emit(DisplayListBuilder builder, Path path, StrokeStyle style, PaintId paint, FillRule fillRule)
     {
         PathId id = builder.AddPath(path);
-        using BuilderScope clip = builder.Clip(id, ShapeOutline.FillRule, antialias: true);
+        using BuilderScope clip = builder.Clip(id, fillRule, antialias: true);
         builder.StrokePath(id, builder.AddStroke(StrokeStyleMapper.WithWidth(style, 2 * style.Width)), paint);
     }
 }

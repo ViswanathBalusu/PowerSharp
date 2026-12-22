@@ -84,7 +84,7 @@ public sealed class GlyphRunEmitterTests
     public void Hyperlink_RecordsItsLineBoxes()
     {
         SceneText? text = null;
-        using TestSceneEnvironment scene = NewScene(SceneComponents.Default with { Line = new TestPart(element => text = element.Page.Texts.Single()) });
+        using TestSceneEnvironment scene = NewScene(SceneComponents.Default with { Links = new TestPart(element => text = element.Page.Texts.Single()) });
         TextBody body = AddText(scene);
         _ = body.Paragraphs[0].AppendRun("One", Format("en-US"));
         Paragraph paragraph = body.AddParagraph();

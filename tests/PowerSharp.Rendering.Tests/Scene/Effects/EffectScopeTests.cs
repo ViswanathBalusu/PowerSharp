@@ -75,7 +75,7 @@ public sealed class EffectScopeTests
         Assert.AreEqual(1, Layers(scene.BuildSlide(0)).Single().Effects!.Count);
 
         ((AutoShape)group.Shapes[0]).Format.Effects = ignored;
-        Assert.AreEqual(4, Layers(scene.BuildSlide(0))[1].Effects!.Count, "Shapes have all of them; the preset is two shadows.");
+        Assert.AreEqual(3, Layers(scene.BuildSlide(0))[1].Effects!.Count, "Shapes have all of them; the preset is two shadows, and the overlay is drawn with the fill.");
     }
 
     [TestMethod]

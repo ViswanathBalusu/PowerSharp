@@ -36,7 +36,7 @@ public sealed class PlaceholderVisibilityTests
 
         _ = scene.Build(slide, new RenderOptions { RenderEmptyPlaceholders = true });
 
-        Assert.AreEqual($"fill|text {prompt}|line", string.Join('|', drawn));
+        Assert.AreEqual($"fill|line|text {prompt}", string.Join('|', drawn));
     }
 
     [TestMethod]
@@ -61,7 +61,7 @@ public sealed class PlaceholderVisibilityTests
 
         _ = scene.Build(slide);
 
-        Assert.AreEqual("fill|text Results|line", string.Join('|', drawn));
+        Assert.AreEqual("fill|line|text Results", string.Join('|', drawn));
     }
 
     [TestMethod]

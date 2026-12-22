@@ -87,7 +87,7 @@ public sealed class TextBoxPlacementTests
     public void Page_UsesTheTextRectangleAndTheEffectiveValues()
     {
         SceneText? text = null;
-        SceneComponents components = TestPart.Boxes with { Text = new TextBodyEmitter(), Line = new TestPart(element => text = element.Page.Texts.Single()) };
+        SceneComponents components = TestPart.Boxes with { Text = new TextBodyEmitter(), Links = new TestPart(element => text = element.Page.Texts.Single()) };
         using var scene = new TestSceneEnvironment(slides: 1) { Builder = new SceneBuilder(components) };
         AutoShape shape = scene.Presentation.Slides[0].Shapes.Shapes.AddAutoShape(PresetShape.Pentagon, TestSceneEnvironment.Box(0, 0, 200, 100), "text");
         shape.Geometry = PresetGeometry.Create(PresetShape.Rectangle);

@@ -1,0 +1,97 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Threading;
+using PowerSharp.Diagnostics;
+using PowerSharp.Primitives.Blobs;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Imaging;
+using PowerSharp.Primitives.Limits;
+using PowerSharp.Primitives.Operations;
+using PowerSharp.Primitives.Resources;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>The bytes that a link stands for, in the blob store of the presentation, and what their header says.</summary>
+internal sealed record LinkedImage(BlobId Blob, ImageInfo Info);
+
+/// <summary>
+/// Resolves linked pictures for a session through <see cref="RenderOptions.Resources"/> and nothing else: the library never opens a link itself
+/// (FR-SCN-217, FR-IMG-073). Each link is resolved once, and a link that cannot be resolved is reported once with PS1405.
+/// </summary>
+internal sealed class LinkedImages
+{
+    private static readonly string[] s_accepted = ["image/*", "application/octet-stream"];
+
+    private readonly ConcurrentDictionary<string, Lazy<LinkedImage?>> _images = new(StringComparer.Ordinal);
+
+    internal LinkedImage? Resolve(PageBuildState page, Uri link, string elementRef)
+    {
+        string target = link.OriginalString;
+        if (!_images.TryGetValue(target, out Lazy<LinkedImage?>? image))
+        {
+            // A session asks for no more links than its limits allow.
+            if (_images.Count >= ResourceLimits.Server.MaxExternalResources)
+            {
+                Report(page, target, elementRef);
+                return null;
+            }
+
+            image = _images.GetOrAdd(target, _ => new Lazy<LinkedImage?>(() => Load(page, target, elementRef), LazyThreadSafetyMode.ExecutionAndPublication));
+        }
+
+        try
+        {
+            return image.Value;
+        }
+        catch (OperationCanceledException)
+        {
+            // A canceled build must not decide what later builds see.
+            _ = _images.TryRemove(target, out _);
+            throw;
+        }
+    }
+
+    internal void Clear()
+    {
+        _images.Clear();
+    }
+
+    private static LinkedImage? Load(PageBuildState page, string target, string elementRef)
+    {
+        if (page.Options.Resources is { } resolver)
+        {
+            Presentation presentation = page.Snapshot.Presentation;
+            using var scope = new OperationScope(
+                ResourceLimits.Server with { MaxDuration = null },
+                new DiagnosticsReporter(DiagnosticsSinks.Null),
+                cancellation: page.CancellationToken);
+            using var cache = new ResourceCache();
+            var service = new ResourceResolutionService(new ResourceResolutionOptions { Resolver = resolver }, scope, presentation.Blobs, cache);
+            var reference = new ResourceReference(ResourceKind.Image, ResourcePurpose.Render, target) { OwnerRef = elementRef, AcceptedMediaTypes = s_accepted };
+            ResourceOutcome outcome = service.ResolveAsync(reference, page.CancellationToken).AsTask().GetAwaiter().GetResult();
+            if (outcome.IsResolved && outcome.Blob is { } blob)
+            {
+                using Stream content = presentation.Blobs.Get(blob).OpenRead();
+                if (ImageSniffer.TryIdentify(content, out ImageInfo? info))
+                {
+                    return new LinkedImage(blob, info);
+                }
+            }
+        }
+
+        Report(page, target, elementRef);
+        return null;
+    }
+
+    private static void Report(PageBuildState page, string target, string elementRef)
+    {
+        page.Snapshot.Reporter.Report(
+            DiagnosticDescriptors.LinkedImageUnresolved,
+            new DiagnosticLocation(PageIndex: page.Request.Page.Index),
+            deduplicationKey: "link " + target,
+            elementRef: elementRef);
+    }
+}

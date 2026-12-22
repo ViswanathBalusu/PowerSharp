@@ -667,3 +667,5 @@ PowerSharp.Rendering.RenderingLayoutServices
 static PowerSharp.Rendering.RenderingLayoutServices.Create(PowerSharp.Text.Fonts.IFontProvider! fonts) -> PowerSharp.Formats.LayoutServices!
 static PowerSharp.Rendering.RenderingLayoutServices.Default.get -> PowerSharp.Formats.LayoutServices!
 PowerSharp.Rendering.RenderSession.ImageMaterializer.get -> PowerSharp.Graphics.Images.IImageMaterializer!
+PowerSharp.Rendering.RenderOptions.DisableLineEndCropping.get -> bool
+PowerSharp.Rendering.RenderOptions.DisableLineEndCropping.init -> void

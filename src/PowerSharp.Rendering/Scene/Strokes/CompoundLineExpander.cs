@@ -23,6 +23,9 @@ internal static class CompoundLineExpander
     /// <summary>The largest distance in points between the outline and the exact band.</summary>
     internal const float Tolerance = 0.025f;
 
+    /// <summary>The miter limit of the path around a picture; corners sharper than those of a triangle are rare there.</summary>
+    private const float OutsetMiterLimit = 8;
+
     /// <summary>Gets the edges of the bands from left to right as shares of the width around the path: outer, inner, outer, …</summary>
     internal static ReadOnlySpan<float> GetEdges(CompoundLine compound)
     {
@@ -65,6 +68,44 @@ internal static class CompoundLineExpander
         }
 
         return bands;
+    }
+
+    /// <summary>Gets the closed path that runs at a distance outside of another one, with pointed corners.</summary>
+    /// <remarks>It starts beside the last point of the path: PowerPoint counts the dashes around a picture from there.</remarks>
+    internal static Path Outset(Path path, float distance)
+    {
+        var style = new StrokeStyle(2 * distance, StrokeCap.Flat, StrokeJoin.Miter, OutsetMiterLimit);
+        List<Polyline> lines = GetLines(path, style, new ArrayBufferWriter<Vector2>());
+        double area = 0;
+        foreach (Polyline line in lines)
+        {
+            area += GetArea(line.Points);
+        }
+
+        // A hole runs the other way around than what is outside of it, so the same side of both is outside.
+        float side = area < 0 ? -distance : distance;
+        var builder = new PathBuilder();
+        foreach (Polyline line in lines)
+        {
+            Vector2[] points = Offset(line, side, style);
+            AddContour(builder, StartNear(points, line.Points[^1]));
+        }
+
+        return builder.ToPath();
+    }
+
+    private static Vector2[] StartNear(Vector2[] points, Vector2 start)
+    {
+        int nearest = 0;
+        for (int i = 1; i < points.Length; i++)
+        {
+            if (Vector2.DistanceSquared(points[i], start) < Vector2.DistanceSquared(points[nearest], start))
+            {
+                nearest = i;
+            }
+        }
+
+        return [.. points[nearest..], .. points[..nearest]];
     }
 
     /// <summary>Flattens the path, cuts it into dashes and lengthens the ends that have a square cap.</summary>

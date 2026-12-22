@@ -76,6 +76,9 @@ public sealed record RenderOptions
     /// <summary>Gets a value that tells whether text is shaped without ligatures. The default is <see langword="false"/>.</summary>
     public bool DisableLigatures { get; init; }
 
+    /// <summary>Gets whether lines run to their ends under the arrowheads instead of stopping short of the tips (FR-SCN-367). The default is <see langword="false"/>.</summary>
+    public bool DisableLineEndCropping { get; init; }
+
     /// <summary>Gets a value that tells whether the SVG form of a picture is drawn when it has one (FR-SCN-364). The default is <see langword="true"/>.</summary>
     public bool PreferSvg { get; init; } = true;
 

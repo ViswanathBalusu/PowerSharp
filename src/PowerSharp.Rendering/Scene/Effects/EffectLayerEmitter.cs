@@ -23,7 +23,7 @@ internal sealed class EffectLayerEmitter : IElementWrapper
         EffectProperties effects = element.Format.Effects.Value;
         _ = element.Shape is GroupShape
             ? EffectScope.Open(element, EffectScope.OfGroup(effects))
-            : EffectScope.Open(element, effects, GetOutset(element), StaysInside(element));
+            : EffectScope.Open(element, FillOverlayEmitter.IsDrawnWithFill(element.Shape) ? EffectScope.WithoutOverlay(effects) : effects, GetOutset(element), StaysInside(element));
     }
 
     /// <summary>
@@ -61,9 +61,16 @@ internal sealed class EffectLayerEmitter : IElementWrapper
         return true;
     }
 
+    /// <summary>Gets how far the line reaches beyond the box: half of its width, for a picture all of it.</summary>
     private static float GetOutset(ElementContext element)
     {
         LineProperties line = element.Line;
-        return !element.Format.Line.IsVisible || line.Alignment == PenAlignment.Inset || line.Width is not { } width ? 0 : Math.Max(width.ToPagePoints(), 0) / 2;
+        if (!element.Format.Line.IsVisible || line.Width is not { } declared)
+        {
+            return 0;
+        }
+
+        float width = Math.Max(declared.ToPagePoints(), 0);
+        return element.Shape is PictureFrame ? width : line.Alignment == PenAlignment.Inset ? 0 : width / 2;
     }
 }

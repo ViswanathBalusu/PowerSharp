@@ -15,19 +15,66 @@ internal static class DecorationEmitter
     // A width of 0 is one pixel of the device; the sides of a wave meet in points.
     private static readonly StrokeStyle s_hairline = new(0);
 
+    /// <summary>Draws a decoration.</summary>
+    /// <remarks>
+    /// Measured in PowerPoint: an underline is a shape that is drawn as the glyphs are, with a fill and an outline. The fill is that of <c>a:uFill</c>
+    /// or of the run, the outline that of <c>a:uLn</c> or of the run; <c>a:uLn</c> does not set how thick the underline is. A strikethrough
+    /// has the fill and the outline of the run, a highlight only its color.
+    /// </remarks>
     internal static void Emit(TextDecoration decoration, in TextLineFrame line)
     {
-        PageBuildState page = line.Element.Page;
-        EffectiveRunProperties run = page.TextInputs.Paints[decoration.StyleKey].Run;
-
-        // The model knows only underlines that follow the text until T11.28.01.
-        Fill fill = decoration.Kind != TextDecorationKind.Highlight ? run.Fill : run.Highlight is { } color ? Fill.Solid(color) : Fill.None;
-        if (fill is NoFill || decoration.Outline.IsEmpty)
+        if (decoration.Outline.IsEmpty)
         {
             return;
         }
 
-        DisplayListBuilder builder = page.Builder;
+        EffectiveRunProperties run = line.Element.Page.TextInputs.Paints[decoration.StyleKey].Run;
+        switch (decoration.Kind)
+        {
+            case TextDecorationKind.Highlight:
+                Draw(decoration, run.Highlight is { } color ? Fill.Solid(color) : Fill.None, null, line);
+                break;
+            case TextDecorationKind.Underline:
+                Draw(decoration, GetFill(run), GetOutline(run), line);
+                break;
+            default:
+                Draw(decoration, run.Fill, run.Outline, line);
+                break;
+        }
+    }
+
+    /// <summary>Gets the outline of a decoration.</summary>
+    internal static LineProperties? GetOutline(TextDecorationKind kind, EffectiveRunProperties run)
+    {
+        return kind == TextDecorationKind.Underline ? GetOutline(run) : run.Outline;
+    }
+
+    private static Fill GetFill(EffectiveRunProperties run)
+    {
+        return run.UnderlineFill is UnderlineFill.Explicit { Fill: not GroupFill } own ? own.Fill : run.Fill;
+    }
+
+    private static LineProperties? GetOutline(EffectiveRunProperties run)
+    {
+        return run.UnderlineLine is UnderlineLine.Explicit own ? own.Line : run.Outline;
+    }
+
+    private static void Draw(TextDecoration decoration, Fill fill, LineProperties? outline, in TextLineFrame line)
+    {
+        DisplayListBuilder builder = line.Element.Builder;
+        if (fill is not NoFill)
+        {
+            DrawFill(builder, decoration, fill, line);
+        }
+
+        if (RunPaintMapper.AddOutline(outline, line) is { } stroke)
+        {
+            StrokeEmitter.Draw(builder, decoration.Outline, stroke.Style, stroke.Line, stroke.Paint, FillRule.NonZero);
+        }
+    }
+
+    private static void DrawFill(DisplayListBuilder builder, TextDecoration decoration, Fill fill, in TextLineFrame line)
+    {
         PathId outline = builder.AddPath(decoration.Outline);
 
         // No clip is as thin as a hairline, so one below text that a picture fills has the color of plain text.
@@ -50,7 +97,6 @@ internal static class DecorationEmitter
             builder.FillPath(outline, paint, FillRule.NonZero);
         }
     }
-
     private static bool TryFill(DisplayListBuilder builder, PathId outline, PictureFill picture, in TextLineFrame line)
     {
         using BuilderScope clip = builder.Clip(outline, FillRule.NonZero);

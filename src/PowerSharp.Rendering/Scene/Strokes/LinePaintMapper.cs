@@ -43,7 +43,7 @@ internal static class LinePaintMapper
             return new SolidPaint(stops[0].Color);
         }
 
-        RectangleF bounds = GetBounds(element.Outline, style);
+        RectangleF bounds = GetBounds(element, style);
         Matrix3x2 boxToPage = Matrix3x2.CreateTranslation(bounds.X, bounds.Y) * element.Transform;
         var rotation = new FillRotation(new SizeF(bounds.Width, bounds.Height), boxToPage, element.Transform);
         DisplayListBuilder builder = element.Builder;
@@ -52,9 +52,10 @@ internal static class LinePaintMapper
             : LinearGradientMapper.Map(gradient, stops, rotation);
     }
 
-    private static RectangleF GetBounds(ShapeOutline outline, StrokeStyle style)
+    private static RectangleF GetBounds(ElementContext element, StrokeStyle style)
     {
         const float Tolerance = 0.1f;
+        ShapeOutline outline = element.Outline;
         StrokeStyle? solid = style.IsHairline ? null : new StrokeStyle(style.Width, style.Cap, style.Join, style.MiterLimit);
         float left = float.PositiveInfinity;
         float top = float.PositiveInfinity;
@@ -62,7 +63,7 @@ internal static class LinePaintMapper
         float bottom = float.NegativeInfinity;
         foreach (ShapePath path in outline.Paths)
         {
-            Path stroke = solid is null || !path.IsStroked ? path.Path : Stroker.Stroke(path.Path, solid, Tolerance);
+            Path stroke = solid is null || !path.IsStroked ? path.Path : Stroker.Stroke(PictureLine.GetCenter(element, path.Path, style), solid, Tolerance);
             if (!path.IsStroked || stroke.IsEmpty)
             {
                 continue;

@@ -22,12 +22,18 @@ internal readonly record struct EffectPlacement(Matrix3x2 Transform, SizeF Size,
     /// <summary>The smallest scale of an axis; the display list accepts no zero, which a mirrored copy turned by 45° has.</summary>
     private const float SmallestScale = 1f / 256;
 
-    private bool IsUpright => Transform is { M11: 1, M12: 0, M21: 0, M22: 1 };
+    /// <summary>
+    /// Gets the area of the content in the local space when it is not the box, or <see langword="null"/>. The display list anchors copies to the
+    /// area of the content; that of text is larger than the box its effects are anchored to.
+    /// </summary>
+    internal RectangleF? Content { get; init; }
+
+    private bool IsUpright => Content is null && Transform is { M11: 1, M12: 0, M21: 0, M22: 1 };
 
     /// <summary>Gets the rectangle around the content on the page.</summary>
     internal RectangleF GetBounds()
     {
-        var center = Vector2.Transform(new Vector2(Size.Width / 2, Size.Height / 2), Transform);
+        var center = Vector2.Transform(GetCenter() + GetShift(), Transform);
         Vector2 half = GetPageHalf();
         return RectangleF.FromEdges(center.X - half.X, center.Y - half.Y, center.X + half.X, center.Y + half.Y);
     }
@@ -51,7 +57,7 @@ internal readonly record struct EffectPlacement(Matrix3x2 Transform, SizeF Size,
         }
 
         Matrix3x2 onPage = GetPageMatrix(copy);
-        var anchor = Vector2.TransformNormal(GetAnchor(copy.Alignment) * GetHalf(), Transform);
+        var anchor = Vector2.TransformNormal((GetAnchor(copy.Alignment) * GetHalf()) - GetShift(), Transform);
         (double sin, double cos) = DeterministicMath.SinCos(copy.Direction);
         Vector2 offset = (copy.Distance * new Vector2((float)cos, (float)sin)) + anchor - Vector2.TransformNormal(anchor, onPage);
         float scaleX = AwayFromZero(onPage.M11);
@@ -80,7 +86,23 @@ internal readonly record struct EffectPlacement(Matrix3x2 Transform, SizeF Size,
         float pageDirection = EffectSpace.ToPageDirection(direction, Transform);
         float turned = GetExtent(GetHalf(), GetMatrix(copy), direction);
         float upright = GetExtent(GetPageHalf(), GetPageMatrix(copy), pageDirection);
-        return upright > 0 ? Math.Clamp(0.5f + ((position - 0.5f) * turned / upright), 0, 1) : position;
+
+        // Seen from the middle of the content, the middle of the box is moved as the copy is.
+        (double sin, double cos) = DeterministicMath.SinCos(pageDirection);
+        var middle = Vector2.TransformNormal(Vector2.TransformNormal(-GetShift(), Transform), GetPageMatrix(copy));
+        float moved = Vector2.Dot(middle, new Vector2((float)cos, (float)sin));
+        return upright > 0 ? Math.Clamp(0.5f + ((((position - 0.5f) * turned) + moved) / upright), 0, 1) : position;
+    }
+
+    private Vector2 GetCenter()
+    {
+        return new Vector2(Size.Width / 2, Size.Height / 2);
+    }
+
+    /// <summary>Gets the way from the middle of the box to the middle of the content.</summary>
+    private Vector2 GetShift()
+    {
+        return Content is { } content ? new Vector2(content.X + (content.Width / 2), content.Y + (content.Height / 2)) - GetCenter() : default;
     }
 
     private Vector2 GetHalf()
@@ -90,7 +112,7 @@ internal readonly record struct EffectPlacement(Matrix3x2 Transform, SizeF Size,
 
     private Vector2 GetPageHalf()
     {
-        Vector2 half = GetHalf();
+        Vector2 half = Content is { } content ? new Vector2(content.Width / 2, content.Height / 2) : GetHalf();
         return new Vector2(
             (Math.Abs(Transform.M11) * half.X) + (Math.Abs(Transform.M21) * half.Y),
             (Math.Abs(Transform.M12) * half.X) + (Math.Abs(Transform.M22) * half.Y));

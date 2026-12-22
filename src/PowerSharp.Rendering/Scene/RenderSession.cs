@@ -7,7 +7,6 @@ using PowerSharp.AgentInterface;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Rendering.Scene;
-using PowerSharp.Text;
 using PowerSharp.Text.Fonts;
 
 namespace PowerSharp.Rendering;
@@ -31,10 +30,12 @@ public sealed class RenderSession : IDisposable
 {
     private readonly ISceneBuilder _builder;
     private readonly MaterializationCache _images;
+    private readonly SessionFonts _fonts;
     private State? _state;
 
-    private RenderSession(SessionSnapshot snapshot, ISceneBuilder builder)
+    private RenderSession(SessionSnapshot snapshot, SessionFonts fonts, ISceneBuilder builder)
     {
+        _fonts = fonts;
         PresentationVersion = snapshot.Version;
         Options = snapshot.Options;
         _builder = builder;
@@ -72,8 +73,10 @@ public sealed class RenderSession : IDisposable
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
-        var snapshot = new SessionSnapshot(presentation, options ?? new RenderOptions(), fonts ?? PowerSharpTextDefaults.FontProvider);
-        return new RenderSession(snapshot, builder ?? SceneBuilder.Instance);
+        RenderOptions used = options ?? new RenderOptions();
+        var sessionFonts = SessionFonts.Create(presentation, used, fonts);
+        var snapshot = new SessionSnapshot(presentation, used, sessionFonts.Provider);
+        return new RenderSession(snapshot, sessionFonts, builder ?? SceneBuilder.Instance);
     }
 
     /// <summary>Lists the pages of a selection for <see cref="RenderOptions.PageLayout"/>, to pass to <see cref="BuildPage"/>.</summary>
@@ -145,6 +148,7 @@ public sealed class RenderSession : IDisposable
         {
             state.Caches.Clear();
             _images.Dispose();
+            _fonts.Dispose();
             _ = state.Snapshot.Reporter.Complete();
         }
     }

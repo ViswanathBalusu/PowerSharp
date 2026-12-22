@@ -28,6 +28,16 @@ internal sealed class ElementContext
         Ref = ElementRef.TryOf(shape, out ElementRef? reference) ? reference.ToString() : page.PageElement;
     }
 
+    /// <summary>A shape that is drawn for a part of another element, for example a shape of a SmartArt drawing: it has a given place.</summary>
+    internal ElementContext(PageBuildState page, Shape shape, string elementRef, Matrix3x2 transform, SizeF size)
+    {
+        Page = page;
+        Shape = shape;
+        Ref = elementRef;
+        _transform = transform;
+        _size = size;
+    }
+
     internal PageBuildState Page { get; }
 
     internal DisplayListBuilder Builder => Page.Builder;

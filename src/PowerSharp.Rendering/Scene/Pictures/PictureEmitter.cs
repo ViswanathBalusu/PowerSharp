@@ -2,7 +2,6 @@
 
 using PowerSharp.Graphics.Building;
 using PowerSharp.Pictures;
-using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Rendering.Scene;
@@ -17,11 +16,12 @@ internal sealed class PictureEmitter : IElementPart
             return;
         }
 
-        if (!TryDraw(element, picture))
+        bool isDrawn = false;
+        FillOverlayEmitter.Draw(element, () => isDrawn = TryDraw(element, picture), overlay => FillEmitter.Emit(element, overlay, element.Transform, element.Size));
+        if (!isDrawn)
         {
-            // T24.05.05 draws the placeholder of a missing image.
-            element.Page.ReportOnce(DiagnosticDescriptors.ContributorFallback, "picture " + element.Ref, element.Ref);
-            MissingPartBox.Emit(element);
+            MissingImageEmitter.Report(element.Page, picture.Fill.Blip, element.Ref);
+            MissingImageEmitter.Emit(element);
         }
     }
 

@@ -11,6 +11,7 @@ using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Imaging;
@@ -36,17 +37,32 @@ internal static class ImageResourceFactory
     /// <param name="crop">The part of the picture that is seen, in fractions of its size.</param>
     /// <param name="colors">The theme that resolves the colors of the effects.</param>
     /// <param name="mode">The mode of the path that the picture fills.</param>
-    internal static ImageResource? Create(PageBuildState page, Blip blip, RectangleF crop, EffectiveTheme colors, PathFillMode mode = PathFillMode.Normal)
+    /// <param name="elementRef">The element that a link which cannot be resolved is reported for.</param>
+    internal static ImageResource? Create(PageBuildState page, Blip blip, RectangleF crop, EffectiveTheme colors, PathFillMode mode = PathFillMode.Normal, string? elementRef = null)
     {
-        if (blip.Image is not { } reference
-            || !reference.TryResolve(page.Snapshot.Presentation, out PresentationImage? image)
-            || Map(image.Format) is not { } format)
+        BlobId id;
+        ImageInfo info;
+        if (blip.Image is { } reference)
+        {
+            if (!reference.TryResolve(page.Snapshot.Presentation, out PresentationImage? image))
+            {
+                return null;
+            }
+
+            id = image.Id;
+            info = image.Info;
+        }
+        else if (blip.Link is { } link && page.Request.Caches.LinkedImages.Resolve(page, link, elementRef ?? page.PageElement) is { } linked)
+        {
+            id = linked.Blob;
+            info = linked.Info;
+        }
+        else
         {
             return null;
         }
 
-        ImageInfo info = image.Info;
-        if (info.PixelWidth <= 0 || info.PixelHeight <= 0)
+        if (Map(info.Format) is not { } format || info.PixelWidth <= 0 || info.PixelHeight <= 0)
         {
             return null;
         }
@@ -66,7 +82,7 @@ internal static class ImageResourceFactory
             effects.Add(new Graphics.Images.Effects.FillOverlayImageEffect(page.Builder.AddPaint(new SolidPaint(overlay))));
         }
 
-        return ImageResource.CreateRaster(image.Id, format, size, (float)dpiX, (float)dpiY, colorSpace, crop: crop, effects: ImageEffectChain.Create(effects));
+        return ImageResource.CreateRaster(id, format, size, (float)dpiX, (float)dpiY, colorSpace, crop: crop, effects: ImageEffectChain.Create(effects));
     }
 
     private static DrawnFormat? Map(ImageFormat format)

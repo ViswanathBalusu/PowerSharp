@@ -9,6 +9,7 @@ using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Pictures;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -17,7 +18,8 @@ internal sealed class LineEmitter : IElementPart
 {
     public void Emit(ElementContext element)
     {
-        LineProperties line = element.Line;
+        // The line of a picture has no alignment.
+        LineProperties line = element.Shape is PictureFrame ? element.Line with { Alignment = PenAlignment.Center } : element.Line;
         if (!element.Format.Line.IsVisible || !element.Outline.Paths.Any(static path => path.IsStroked && !path.Path.IsEmpty))
         {
             return;
@@ -33,7 +35,7 @@ internal sealed class LineEmitter : IElementPart
 
         ArrowheadShape? head = ArrowheadShape.Of(line.Head, style);
         ArrowheadShape? tail = ArrowheadShape.Of(line.Tail, style);
-        List<Path> paths = [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(static path => path.Path)];
+        List<Path> paths = [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(path => PictureLine.GetCenter(element, path.Path, style))];
 
         // PowerPoint puts the head on every subpath of the first open path and the tail on every subpath of the last one.
         int first = head is null ? -1 : paths.FindIndex(static path => !LineEndShortening.HasClosedSubpath(path));
@@ -41,7 +43,7 @@ internal sealed class LineEmitter : IElementPart
         if (first < 0 && last < 0)
         {
             PaintId only = builder.AddPaint(source);
-            paths.ForEach(path => Draw(builder, path, style, line, only));
+            paths.ForEach(path => StrokeEmitter.Draw(builder, path, style, line, only, ShapeOutline.FillRule));
             return;
         }
 
@@ -59,39 +61,14 @@ internal sealed class LineEmitter : IElementPart
         {
             var heads = new List<ArrowheadPlacement>();
             var tails = new List<ArrowheadPlacement>();
-            Path path = i == first || i == last ? LineEndShortening.Shorten(paths[i], i == first ? head : null, i == last ? tail : null, heads, tails) : paths[i];
+            Path path = i == first || i == last ? LineEndShortening.Shorten(paths[i], i == first ? head : null, i == last ? tail : null, heads, tails, !element.Page.Options.DisableLineEndCropping) : paths[i];
             if (!path.IsEmpty)
             {
-                Draw(builder, path, style, line, paint);
+                StrokeEmitter.Draw(builder, path, style, line, paint, ShapeOutline.FillRule);
             }
 
             ArrowheadEmitter.Emit(builder, head.GetValueOrDefault(), heads, paint);
             ArrowheadEmitter.Emit(builder, tail.GetValueOrDefault(), tails, paint);
-        }
-    }
-
-    private static void Draw(DisplayListBuilder builder, Path path, StrokeStyle style, LineProperties line, PaintId paint)
-    {
-        CompoundLine compound = line.Compound ?? CompoundLine.Single;
-        bool isInset = line.Alignment == PenAlignment.Inset && !style.IsHairline;
-        if (style.IsHairline || (compound == CompoundLine.Single && !isInset))
-        {
-            builder.StrokePath(builder.AddPath(path), builder.AddStroke(style), paint);
-        }
-        else if (compound == CompoundLine.Single && InsetStrokeEmitter.CanClip(path))
-        {
-            InsetStrokeEmitter.Emit(builder, path, style, paint);
-        }
-        else
-        {
-            // PowerPoint also moves the line of an open path to the right of its direction, by half the width.
-            foreach (Path band in CompoundLineExpander.Expand(path, style, compound, isInset ? -style.Width / 2 : 0))
-            {
-                if (!band.IsEmpty)
-                {
-                    builder.FillPath(builder.AddPath(band), paint, FillRule.NonZero);
-                }
-            }
         }
     }
 }

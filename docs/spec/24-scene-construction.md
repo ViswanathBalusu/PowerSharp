@@ -329,7 +329,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-146 | 3D text (`a:sp3d` and `a:scene3d` on `a:bodyPr`) MUST be approximated as section 6.8 defines for shapes. | P2 | M4 | V |
 | FR-SCN-147 | Text hyperlinks MUST emit `Link` commands over the run's line-box rectangles (section 6.16). | P0 | M3 | U |
 | FR-SCN-148 | Inline math (`a14:m` content) MUST be rendered through `SceneContributors.Math`, else through the `mc:Fallback` picture, else skipped with `PS2405`. | P1 | M4 | V |
-| FR-SCN-149 | `DisableLigatures` MUST turn off the `liga`, `clig` and `dlig` features in chapter 12 shaping for the whole session. | P1 | M2 | U |
+| FR-SCN-149 | `DisableLigatures` MUST turn off the `liga`, `clig` and `dlig` features in chapter 12 shaping for the whole session. The PowerPoint layout profile draws no optional ligature in scripts without a shaper of their own (FR-LYT-148), so there the option changes only layouts of the typographic profile. | P1 | M2 | U |
 
 ### 4.7 Effects and 3D
 

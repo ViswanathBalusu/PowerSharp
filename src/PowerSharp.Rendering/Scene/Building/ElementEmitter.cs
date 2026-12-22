@@ -94,29 +94,42 @@ internal sealed class ElementEmitter
         }
     }
 
-    // The order of the slots is the drawing order: text is drawn above the fill and below the outline (FR-SCN-108).
+    // The order of the slots is the drawing order: text is drawn above the fill and the outline, as measured in PowerPoint (FR-SCN-108).
     private Slot[] PartsOf(ShapeKind kind)
     {
         Slot fill = new("fill", _components.Fill);
         Slot line = new("line", _components.Line);
         return kind switch
         {
-            ShapeKind.AutoShape or ShapeKind.TextBox => [fill, new("text", _components.Text, HasText), line],
+            ShapeKind.AutoShape or ShapeKind.TextBox => [fill, line, new("text", _components.Text, HasText)],
             ShapeKind.Connector => [line],
             ShapeKind.Picture => [fill, new("picture", _components.Picture), line],
             ShapeKind.Audio or ShapeKind.Video or ShapeKind.CameraFeed => [fill, new("media", _components.Media), line],
-            ShapeKind.Table => [new("table", _components.Table, IsContributor: true)],
-            ShapeKind.Chart => [new("chart", _components.Chart, IsContributor: true)],
-            ShapeKind.SmartArt => [new("SmartArt", _components.SmartArt, IsContributor: true)],
-            ShapeKind.OleObject => [new("OLE object", _components.OleObject)],
-            ShapeKind.SlideZoom or ShapeKind.SectionZoom or ShapeKind.SummaryZoom => [new("zoom", _components.Zoom)],
-            ShapeKind.Model3D => [new("3D model", _components.Model3D, IsContributor: true)],
+            ShapeKind.Table => [Frame("table", _components.Table, isContributor: true)],
+            ShapeKind.Chart => [Frame("chart", _components.Chart, isContributor: true)],
+            ShapeKind.SmartArt => [Frame("SmartArt", _components.SmartArt, isContributor: true)],
+            ShapeKind.OleObject => [FrameOr("OLE object", _components.OleObject)],
+            ShapeKind.SlideZoom or ShapeKind.SectionZoom or ShapeKind.SummaryZoom => [FrameOr("zoom", _components.Zoom)],
+            ShapeKind.Model3D => [FrameOr("3D model", _components.Model3D, isContributor: true)],
+            ShapeKind.UnknownGraphicFrame => [FrameOr("unknown content", _components.Unknown)],
             ShapeKind.Ink or ShapeKind.InkActions => [new("ink", _components.Ink, IsContributor: true)],
 
             // ShapeTreeWalker takes groups apart.
             ShapeKind.Group => [],
             _ => [new("unknown content", _components.Unknown)],
         };
+    }
+
+    // A part that is registered for one kind of frame replaces the dispatcher for it.
+    private Slot Frame(string name, IElementPart? own, bool isContributor)
+    {
+        return own is null && _components.Frames is { } frames ? new Slot(name, frames) : new Slot(name, own, IsContributor: isContributor);
+    }
+
+    // The dispatcher takes the built-in part of the kind itself.
+    private Slot FrameOr(string name, IElementPart? builtIn, bool isContributor = false)
+    {
+        return _components.Frames is { } frames ? new Slot(name, frames) : new Slot(name, builtIn, IsContributor: isContributor);
     }
 
     private static bool HasText(ElementContext element)

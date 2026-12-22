@@ -3,8 +3,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.Text.Layout;
 
@@ -23,7 +25,7 @@ internal sealed class TextBodyEmitter : IElementPart
         PageBuildState page = element.Page;
         var placement = TextBoxPlacement.Of(element);
         TextLayoutInput input = page.TextInputs.Build(body, placement.Size, placement.RotationDegrees);
-        var options = new TextLayoutOptions { DisableLigatures = page.Options.DisableLigatures };
+        TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken);
         Matrix3x2 transform = layout.FrameTransform * placement.RectangleTransform;
         page.Texts.Add(new SceneText(element.Ref, body, layout, transform, GetLinks(body, layout)));
@@ -41,6 +43,7 @@ internal sealed class TextBodyEmitter : IElementPart
     {
         int nextDecoration = 0;
         int nextRun = 0;
+        int nextObject = 0;
         int nextBullet = 0;
         for (int line = 0; line < layout.Lines.Count; line++)
         {
@@ -52,16 +55,26 @@ internal sealed class TextBodyEmitter : IElementPart
 
             for (; nextBullet < layout.Bullets.Count && layout.Bullets[nextBullet].LineIndex == line; nextBullet++)
             {
+                EffectiveRunProperties? run = GetRun(layout.Bullets[nextBullet], frame);
+                using EmissionScope effects = TextEffectEmitter.Open(run is null ? null : TextEffectEmitter.Get(run), run?.Outline, frame);
                 BulletEmitter.Emit(layout.Bullets[nextBullet], frame);
             }
 
-            for (; nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex == line; nextRun++)
+            while (nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex == line)
             {
-                GlyphRunEmitter.Emit(layout.GlyphRuns[nextRun], frame);
+                nextRun = EmitRuns(layout, nextRun, frame);
+            }
+
+            for (; nextObject < layout.InlineObjects.Count && layout.InlineObjects[nextObject].LineIndex <= line; nextObject++)
+            {
+                InlineMathEmitter.Emit(layout.InlineObjects[nextObject], frame);
             }
 
             for (; IsNext(TextDecorationKind.Underline, line) || IsNext(TextDecorationKind.Strikethrough, line); nextDecoration++)
             {
+                TextDecoration decoration = decorations[nextDecoration];
+                EffectiveRunProperties run = element.Page.TextInputs.Paints[decoration.StyleKey].Run;
+                using EmissionScope effects = TextEffectEmitter.Open(TextEffectEmitter.Get(run), DecorationEmitter.GetOutline(decoration.Kind, run), frame);
                 DecorationEmitter.Emit(decorations[nextDecoration], frame);
             }
         }
@@ -70,6 +83,42 @@ internal sealed class TextBodyEmitter : IElementPart
         {
             return nextDecoration < decorations.Count && decorations[nextDecoration].LineIndex == line && decorations[nextDecoration].Kind == kind;
         }
+    }
+
+    /// <summary>Draws the runs of a line from an index on that have the same effects, which are one layer, and gets the index behind them.</summary>
+    private static int EmitRuns(TextLayout layout, int start, in TextLineFrame line)
+    {
+        IReadOnlyList<TextPaintSource> paints = line.Element.Page.TextInputs.Paints;
+        IReadOnlyList<PositionedGlyphRun> runs = layout.GlyphRuns;
+        EffectProperties? effects = TextEffectEmitter.Get(paints[runs[start].Style.StyleKey].Run);
+        LineProperties? widest = null;
+        int end = start;
+        for (; end < runs.Count && runs[end].LineIndex == runs[start].LineIndex; end++)
+        {
+            EffectiveRunProperties run = paints[runs[end].Style.StyleKey].Run;
+            if (!Equals(TextEffectEmitter.Get(run), effects))
+            {
+                break;
+            }
+
+            if (run.Outline is { } outline && (widest is null || (outline.Width ?? default) > (widest.Width ?? default)))
+            {
+                widest = outline;
+            }
+        }
+
+        using EmissionScope layer = TextEffectEmitter.Open(effects, widest, line);
+        for (int i = start; i < end; i++)
+        {
+            GlyphRunEmitter.Emit(runs[i], line);
+        }
+
+        return end;
+    }
+
+    private static EffectiveRunProperties? GetRun(PositionedBullet bullet, in TextLineFrame line)
+    {
+        return bullet.GlyphRuns.Count > 0 ? line.Element.Page.TextInputs.Paints[bullet.GlyphRuns[0].Style.StyleKey].Run : null;
     }
 
     private static List<TextLinkArea> GetLinks(TextBody body, TextLayout layout)

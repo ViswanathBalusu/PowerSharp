@@ -28,10 +28,19 @@ namespace PowerSharp.Rendering.Scene;
 /// <param name="Ref">The canonical ref of the owner.</param>
 internal readonly record struct EffectScope(PageBuildState Page, EffectPlacement Placement, Func<Path> Boundary, string Ref)
 {
+    /// <summary>Gets the box of the reflection when it is not that of <see cref="Placement"/>.</summary>
+    internal EffectPlacement? ReflectionPlacement { get; init; }
+
     /// <summary>Gets the effects that a group shows: PowerPoint ignores the inner shadow, the fill overlay and the preset shadow of a group.</summary>
     internal static EffectProperties OfGroup(EffectProperties effects)
     {
         return effects is EffectList list ? list with { InnerShadow = null, FillOverlay = null, PresetShadow = null } : effects;
+    }
+
+    /// <summary>Gets the effects without the fill overlay, which <see cref="FillOverlayEmitter"/> draws.</summary>
+    internal static EffectProperties WithoutOverlay(EffectProperties effects)
+    {
+        return effects is EffectList { FillOverlay: not null } list ? list with { FillOverlay = null } : effects;
     }
 
     /// <summary>Opens the layer of an element, whose box holds the content.</summary>
@@ -66,7 +75,7 @@ internal readonly record struct EffectScope(PageBuildState Page, EffectPlacement
             return false;
         }
 
-        EffectStack stack = EffectStackMapper.Map(list, Page.Colors.Theme, Placement, AddPaint);
+        EffectStack stack = EffectStackMapper.Map(list, Page.Colors.Theme, Placement, AddPaint, ReflectionPlacement);
         if (stack.IsEmpty)
         {
             return false;

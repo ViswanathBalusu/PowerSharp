@@ -2,6 +2,7 @@
 
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Rendering.Text;
@@ -45,13 +46,23 @@ internal static class GlyphRunEmitter
         GlyphRunId glyphs = builder.AddGlyphRun(run);
         Fill fill = RunPaintMapper.GetFill(source);
         PaintId? paint = fill is PictureFill picture && TryFill(builder, glyphs, picture, line) ? null : RunPaintMapper.Add(fill, line);
-        if (RunPaintMapper.AddOutline(source.Run.Outline, line) is { } outline)
+        if (RunPaintMapper.AddOutline(source.Run.Outline, line) is not { } outline)
         {
-            builder.DrawGlyphRun(glyphs, paint, outline.Stroke, outline.Paint);
+            builder.DrawGlyphRun(glyphs, paint);
+        }
+        else if (StrokeEmitter.IsPlain(outline.Line, outline.Style) && !outline.Style.IsHairline)
+        {
+            builder.DrawGlyphRun(glyphs, paint, builder.AddStroke(outline.Style), outline.Paint);
         }
         else
         {
+            // A glyph run has a centered single stroke only.
             builder.DrawGlyphRun(glyphs, paint);
+            Path outlines = GlyphRunGeometry.GetOutline(run);
+            if (!outlines.IsEmpty)
+            {
+                StrokeEmitter.Draw(builder, outlines, outline.Style, outline.Line, outline.Paint, FillRule.NonZero);
+            }
         }
     }
 

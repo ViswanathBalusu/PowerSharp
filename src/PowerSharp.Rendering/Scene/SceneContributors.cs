@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Rendering.Equations;
+
 namespace PowerSharp.Rendering;
 
 /// <summary>
@@ -21,5 +23,5 @@ public sealed record SceneContributors(
     IModel3DRenderer? Models3D)
 {
     /// <summary>Gets the renderers that are compiled into PowerSharp.Rendering. The tasks that add one set it here.</summary>
-    public static SceneContributors Default { get; } = new(Tables: null, Charts: null, SmartArt: null, Math: null, Ink: null, Models3D: null);
+    public static SceneContributors Default { get; } = new(Tables: null, Charts: null, SmartArt: null, Math: MathInlineRenderer.Instance, Ink: null, Models3D: null);
 }

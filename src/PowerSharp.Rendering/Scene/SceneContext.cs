@@ -3,7 +3,9 @@
 using System.Numerics;
 using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.Equations;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Shapes;
 using PowerSharp.Text.Fonts;
@@ -21,7 +23,15 @@ public sealed class SceneContext
 {
     private readonly PageBuildState _page;
 
-    private SceneContext(ElementContext element)
+    private SceneContext(ElementContext element, MathSceneInput equation)
+        : this(element)
+    {
+        Equation = equation;
+        FrameTransform = equation.Line.ToPage;
+        FrameSize = new SizeF(equation.Box.Width, equation.Box.Height);
+    }
+
+    internal SceneContext(ElementContext element)
     {
         _page = element.Page;
         FrameTransform = element.Transform;
@@ -59,6 +69,30 @@ public sealed class SceneContext
     /// <summary>Gets the token that cancels the build.</summary>
     public CancellationToken CancellationToken => _page.CancellationToken;
 
+    /// <summary>Gets the layout of the equation being drawn, for the renderer of the library; <see langword="null"/> for other content.</summary>
+    internal MathSceneInput? Equation { get; }
+
+    /// <summary>
+    /// Draws an equation. The space of the builder is already that of the equation. The renderer of the library draws into the page itself; any other is
+    /// kept apart, see <see cref="ContributorIsolation"/>.
+    /// </summary>
+    /// <param name="element">The shape.</param>
+    /// <param name="renderer">The renderer.</param>
+    /// <param name="item">The equation.</param>
+    /// <param name="equation">Its layout.</param>
+    internal static void Render(ElementContext element, IInlineMathRenderer renderer, MathItem item, MathSceneInput equation)
+    {
+        var context = new SceneContext(element, equation);
+        if (renderer is MathInlineRenderer)
+        {
+            using var scope = EmissionScope.Open(element.Builder);
+            renderer.Render(item.Content, context, element.Builder);
+            return;
+        }
+
+        _ = ContributorIsolation.TryRender(element, "math", () => renderer.CanRender(item.Content), builder => renderer.Render(item.Content, context, builder), Matrix3x2.Identity, effects: null);
+    }
+
     /// <summary>Records the place of a part of the frame. The metrics of the page collect it.</summary>
     /// <param name="element">The ref of the part.</param>
     /// <param name="bounds">The box around the part, in the points of the box of the frame.</param>
@@ -75,20 +109,11 @@ public sealed class SceneContext
     }
 
     /// <summary>
-    /// Lets a renderer draw a frame: the builder is in the box of the frame, and every scope that the renderer leaves open is closed.
-    /// <see langword="false"/> means that the renderer does not draw the frame.
+    /// Lets a renderer draw a frame in the box of the frame; see <see cref="ContributorIsolation"/>.
+    /// <see langword="false"/> means that the renderer did not draw the frame.
     /// </summary>
     internal static bool Render(ElementContext element, IGraphicFrameRenderer renderer, GraphicFrame frame)
     {
-        if (!renderer.CanRender(frame))
-        {
-            return false;
-        }
-
-        var context = new SceneContext(element);
-        using var scope = EmissionScope.Open(element.Builder);
-        element.Builder.PushTransform(context.FrameTransform);
-        renderer.Render(frame, context, element.Builder);
-        return true;
+        return ContributorIsolation.TryRender(element, "frame", () => renderer.CanRender(frame), (context, builder) => renderer.Render(frame, context, builder), effects: null);
     }
 }

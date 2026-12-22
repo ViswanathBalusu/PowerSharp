@@ -31,6 +31,9 @@ internal sealed record SceneComponents
         Text = new TextBodyEmitter(),
         Line = new LineEmitter(),
         Effects = new EffectLayerEmitter(),
+        Frames = new GraphicFrameDispatcher(),
+        OleObject = new OlePreviewEmitter(),
+        Media = new MediaPosterEmitter(),
     };
 
     // Pages. Without a background emitter pages are white.
@@ -70,6 +73,9 @@ internal sealed record SceneComponents
     internal IElementPart? Picture { get; init; }
 
     // Graphic frames and content parts.
+    /// <summary>Gets what draws graphic frames by the URI of their data; a part of one kind below replaces it for that kind.</summary>
+    internal IElementPart? Frames { get; init; }
+
     internal IElementPart? Table { get; init; }
 
     internal IElementPart? Chart { get; init; }
