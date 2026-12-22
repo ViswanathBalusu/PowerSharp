@@ -221,6 +221,19 @@ internal static class TextValueForms
         return true;
     }
 
+    /// <summary>Gives the clone of a node the texts that the attributes of the node had in the file. The texts are shared, because only the read of a node changes them.</summary>
+    /// <param name="source">The node that was read.</param>
+    /// <param name="clone">Its clone.</param>
+    public static void CopyOriginals(ModelNode source, ModelNode clone)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(clone);
+        if (s_lexical.TryGetValue(source, out LexicalValues? lexical))
+        {
+            s_lexical.AddOrUpdate(clone, lexical);
+        }
+    }
+
     // ---- writing --------------------------------------------------------------------------------------------------------------------------
 
     /// <summary>Writes an integer attribute, or the lexical value that the reader clamped while the model holds the clamped value (SR-TXT-162).</summary>

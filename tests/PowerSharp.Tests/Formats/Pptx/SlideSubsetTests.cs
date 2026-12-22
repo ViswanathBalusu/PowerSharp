@@ -407,6 +407,11 @@ public sealed class SlideSubsetTests
     {
         Presentation presentation = SectionTestSupport.NewPresentation();
         Slide[] slides = SectionTestSupport.AddSlides(presentation, 2);
+        for (int level = 0; level < 9; level++)
+        {
+            presentation.DefaultTextStyle.ClearLevel(level); // the built-in style of new presentations is not of interest here
+        }
+
         _ = presentation.CustomShows.Add("Only", [slides[1]]);
         SlideSubsetPlan plan = SlideSubsetPlanner.Plan(presentation, [slides[0]]);
         PresentationPartRelationships relationships = PresentationPartWriter.PlanRelationships(

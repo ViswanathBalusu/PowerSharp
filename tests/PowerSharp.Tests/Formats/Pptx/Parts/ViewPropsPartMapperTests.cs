@@ -217,7 +217,7 @@ public sealed class ViewPropsPartMapperTests
         using PptxPartReader reader = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(xml)), "/ppt/presentation.xml", ownsStream: true);
         var recorder = new PreservedXmlRecorder(reader, new TestNode("presentation"), scope);
         _ = reader.MoveToContent();
-        _ = new ExtensionListHandler(ViewPropsPartMapper.GuideExtensions).Read(context, reader, recorder, P, "presentation", presentation);
+        _ = ExtensionListHandler.Default.Read(context, reader, recorder, P, "presentation", presentation);
         while (reader.Read())
         {
         }
@@ -903,7 +903,7 @@ public sealed class ViewPropsPartMapperTests
             writer.StartRoot("presentation", namespaces);
             var emitter = new PreservedXmlEmitter(scope);
             var owner = new TestNode("presentation");
-            _ = new ExtensionListHandler(ViewPropsPartMapper.GuideExtensions).Write(writer, "p", P, "presentation", presentation, owner.Preserved, null, emitter.WritePreserved);
+            _ = ExtensionListHandler.Default.Write(writer, "p", P, "presentation", presentation, owner.Preserved, null, emitter.WritePreserved);
             writer.EndElement();
             writer.Complete();
         }

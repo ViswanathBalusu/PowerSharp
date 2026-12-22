@@ -131,6 +131,8 @@ internal static class PageRoundTrip
             XElement expected = ReadSource(page);
             // Write gives no plan of the customer data, which the saver makes with the custom XML parts; its list is checked by the tests of the saver and the properties fixture.
             expected.Element(XName.Get("cSld", P))?.Element(XName.Get("custDataLst", P))?.Remove();
+            AddEmptyBackgroundEffects(expected);
+            AddEmptyListStyles(expected);
             foreach (string difference in Compare(expected, source.Part.Part.Relationships, Parse(new MemoryStream(written, writable: false)), relationships))
             {
                 differences.Add(source.Part.Name.Value + " " + difference);
@@ -138,6 +140,30 @@ internal static class PageRoundTrip
         }
 
         return differences;
+    }
+
+    // The writer adds the empty list style that PowerPoint writes to a text body without one (SR-TXT-120); LibreOffice writes none.
+    private static void AddEmptyListStyles(XElement page)
+    {
+        XNamespace drawing = "http://schemas.openxmlformats.org/drawingml/2006/main";
+        foreach (XElement body in page.Descendants(XName.Get("txBody", P)).Concat(page.Descendants(drawing + "txBody")).ToArray())
+        {
+            if (body.Element(drawing + "lstStyle") is null)
+            {
+                body.Element(drawing + "bodyPr")?.AddAfterSelf(new XElement(drawing + "lstStyle"));
+            }
+        }
+    }
+
+    // The writer adds the empty effect list that PowerPoint writes to a background without effects (SR-FMT-041); LibreOffice writes none.
+    private static void AddEmptyBackgroundEffects(XElement page)
+    {
+        XNamespace drawing = "http://schemas.openxmlformats.org/drawingml/2006/main";
+        XElement? properties = page.Element(XName.Get("cSld", P))?.Element(XName.Get("bg", P))?.Element(XName.Get("bgPr", P));
+        if (properties?.Elements().FirstOrDefault() is { } fill && properties.Element(drawing + "effectLst") is null && properties.Element(drawing + "effectDag") is null)
+        {
+            fill.AddAfterSelf(new XElement(drawing + "effectLst"));
+        }
     }
 
     /// <summary>

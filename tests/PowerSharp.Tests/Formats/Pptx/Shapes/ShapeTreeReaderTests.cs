@@ -73,11 +73,11 @@ public sealed class ShapeTreeReaderTests
         public required AlternateContentLayout? Layout { get; init; }
     }
 
-    private static Run Read(string treeContent, ShapeTreeSeams? seams = null, ResourceLimits? limits = null, bool withPreserver = false)
+    private static Run Read(string treeContent, ShapeTreeSeams? seams = null, ResourceLimits? limits = null, bool withPreserver = false, CollectingDiagnosticsSink? sink = null)
     {
         string xml = "<p:sld xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\" xmlns:mc=\"" + Mc + "\" xmlns:a16=\"" + A16 + "\">"
             + "<p:cSld><p:spTree>" + treeContent + "</p:spTree></p:cSld></p:sld>";
-        var scope = new OperationScope(limits ?? ResourceLimits.Server, new DiagnosticsReporter(new CollectingDiagnosticsSink()));
+        var scope = new OperationScope(limits ?? ResourceLimits.Server, new DiagnosticsReporter(sink ?? new CollectingDiagnosticsSink()));
         var context = new PptxReadContext(scope);
         var tree = new ShapeTree();
         using PptxPartReader reader = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(xml)), PartName, ownsStream: true);
@@ -480,6 +480,21 @@ public sealed class ShapeTreeReaderTests
         Assert.AreEqual(1u, run.Tree.RootId);
         Assert.AreEqual(2, run.Tree.RootProperties.Count);
         Assert.AreEqual(2u, At(run.Tree.Shapes, 0).Id);
+    }
+
+    [TestMethod]
+    [DataRow("<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"first\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:nvSpPr><p:cNvPr id=\"3\" name=\"second\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp>")]
+    [DataRow("<p:cxnSp><p:nvCxnSpPr><p:cNvPr id=\"2\" name=\"first\"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:nvCxnSpPr><p:cNvPr id=\"3\" name=\"second\"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr/></p:cxnSp>")]
+    public void Read_ASecondSetOfNonVisualProperties_IsDroppedWithPS2123(string shape)
+    {
+        var sink = new CollectingDiagnosticsSink();
+
+        var seams = new ShapeTreeSeams();
+        new NonVisualPropertiesReader(null).Register(seams);
+        Run run = Read(Header + shape, seams, sink: sink);
+
+        Assert.AreEqual(1, run.Tree.Shapes.Count);
+        Assert.AreEqual("PS2123", string.Join(' ', sink.Diagnostics.Select(static diagnostic => diagnostic.Code)));
     }
 
     [TestMethod]

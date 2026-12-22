@@ -49,8 +49,7 @@ namespace PowerSharp.Formats.Pptx;
 /// of them; every other part is written when the archive reaches it.
 /// </para>
 /// <para>
-/// <b>Not implemented.</b> An option that the writer does not carry out fails with <see cref="FeatureNotSupportedException"/> before anything is written: a part of the slides and
-/// <see cref="PartNamingPolicy.Normalize"/> (T21.22.05), another conformance class than that of the source and an edit of a Strict document (T21.07.01), a thumbnail service (T21.10.02),
+/// <b>Not implemented.</b> An option that the writer does not carry out fails with <see cref="FeatureNotSupportedException"/> before anything is written: another conformance class than that of the source and an edit of a Strict document (T21.07.01), a thumbnail service (T21.10.02),
 /// chart options other than the defaults (E16), and encryption (E32).
 /// </para>
 /// <para>
@@ -85,7 +84,7 @@ internal sealed class PptxPresentationSaver
     private readonly Dictionary<SlideBase, PartName> _themes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<HyperlinkSound, PartName> _sounds = [];
     private readonly HashSet<PartName> _removedPages = [];
-    private readonly HashSet<SlideBase> _macroPages = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<SlideBase> _relinkedPages = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<Slide> _commentedSlides = new(ReferenceEqualityComparer.Instance);
     private PptxSaveSettings _settings = null!;
     private ImagePartWriter _images = null!;
@@ -95,6 +94,9 @@ internal sealed class PptxPresentationSaver
     private MacroPolicyResult? _macros;
     private ImmutableArray<Relationship> _package = [];
     private bool _viewChanged;
+
+    // The plan of a save of a part of the slides, or null when every slide is saved.
+    private SlideSubsetPlan? _subset;
 
     private PptxPresentationSaver(Presentation presentation, DocumentFormat format, SaveOptions options, OperationScope scope)
     {
@@ -163,19 +165,25 @@ internal sealed class PptxPresentationSaver
         _loaded.Source?.Document.Verify();
         _ = LinkedResourceEmbedder.Embed(_presentation, _options, _scope);
         _settings = PptxSaveSettings.Create(_presentation, _options);
-        if (!_settings.SavesAllSlides && _settings.SelectedSlides.Length != _presentation.Slides.Count)
+        if (SlideSubsetPlanner.Plan(_presentation, _options.Slides) is { IsSubset: true } subset)
         {
-            ThrowNotSupported("Saving a selection of the slides (SaveOptions.Slides)", "T21.22.05");
+            _subset = subset;
         }
 
         SeedDrafts();
         NamePages();
         ApplyMacroPolicy();
+        if (_subset is not null)
+        {
+            FindLinksToOmittedShows(_subset);
+        }
+
         _images = ImagePartWriter.Create(_presentation, _names, _settings, _scope);
         PlanImages();
         _links = new HyperlinkPartBindings
         {
             PartOfSlide = slide => _pageNames.TryGetValue(slide, out PartName part) ? part : null,
+            IsCustomShowWritten = _subset is null ? null : _subset.Includes,
             AddAudio = AddSound,
             MacroCleanup = _macros?.Hyperlinks,
         };
@@ -197,17 +205,17 @@ internal sealed class PptxPresentationSaver
         PlanPackage(main);
         RedirectImages();
         ResolveLostTargets();
+        if (_options.Pptx.PartNaming == PartNamingPolicy.Normalize)
+        {
+            NormalizeNames();
+        }
+
         WriteArchive(output);
     }
 
     private void RequireSupportedOptions()
     {
         PptxSaveOptions pptx = _options.Pptx;
-        if (pptx.PartNaming == PartNamingPolicy.Normalize)
-        {
-            ThrowNotSupported("PartNamingPolicy.Normalize", "T21.22.05");
-        }
-
         if (_options.Charts != ChartSaveOptions.Default)
         {
             ThrowNotSupported("ChartSaveOptions other than the defaults", "E16");
@@ -265,6 +273,9 @@ internal sealed class PptxPresentationSaver
         }
     }
 
+    // The slides that the save writes, in their order: a slide that SaveOptions.Slides leaves out is for the save like one that was removed (FR-PPTX-009).
+    private IEnumerable<Slide> SavedSlides => _subset is null ? _presentation.Slides : _subset.Slides;
+
     private IEnumerable<SlideBase> EnumeratePages()
     {
         foreach (SlideMaster master in _presentation.Masters)
@@ -286,7 +297,7 @@ internal sealed class PptxPresentationSaver
             yield return handoutMaster;
         }
 
-        foreach (Slide slide in _presentation.Slides)
+        foreach (Slide slide in SavedSlides)
         {
             yield return slide;
             if (slide.Notes is { } notes)
@@ -332,6 +343,23 @@ internal sealed class PptxPresentationSaver
         }
     }
 
+    // A link to a slide is a relationship, which tells that its page has to be written; a link to a custom show is in the XML alone.
+    private void FindLinksToOmittedShows(SlideSubsetPlan subset)
+    {
+        if (_presentation.CustomShows.All(subset.Includes))
+        {
+            return;
+        }
+
+        foreach (SlideBase page in EnumeratePages())
+        {
+            if (HyperlinkQuery.OfPage(page, null).Any(use => use.Value.CustomShowTarget is CustomShow show && !subset.Includes(show)))
+            {
+                _ = _relinkedPages.Add(page);
+            }
+        }
+    }
+
     // The decision comes before the pages are written, because a save that drops the project also drops the links that run its macros.
     private void ApplyMacroPolicy()
     {
@@ -369,7 +397,7 @@ internal sealed class PptxPresentationSaver
             {
                 if (node is SlideBase page)
                 {
-                    _ = _macroPages.Add(page);
+                    _ = _relinkedPages.Add(page);
                     break;
                 }
             }
@@ -511,7 +539,7 @@ internal sealed class PptxPresentationSaver
     {
         bool hasNewAuthor = _presentation.CommentAuthors.Any(author => !IsFromPart(author, PartKind.CommentAuthors, PartKind.ModernAuthors));
         bool hasDirtyAuthors = RelatedParts(_loaded.MainName, PartKind.CommentAuthors, PartKind.ModernAuthors).Any(_loaded.IsDirty);
-        foreach (Slide slide in _presentation.Slides)
+        foreach (Slide slide in SavedSlides)
         {
             if (HasChangedComments(slide))
             {
@@ -526,7 +554,7 @@ internal sealed class PptxPresentationSaver
 
         _comments = CommentPartsWiring.Plan(
             _presentation,
-            [.. _presentation.Slides],
+            [.. SavedSlides],
             _settings.CommentStorage,
             _names,
             slide => [.. _loaded.RelationshipsOf(_loaded.FindPage(slide)?.Part.Name).Where(relationship => !IsKeptRaw(relationship))],
@@ -673,7 +701,7 @@ internal sealed class PptxPresentationSaver
         PartName name = _pageNames[page];
         SourcePage? source = _loaded.FindPage(page);
         ImmutableArray<Relationship> existing = _loaded.RelationshipsOf(source?.Part.Name);
-        bool rewrite = source is null || Force || _loaded.IsDirty(name) || _macroPages.Contains(page) || ShowsChangedImage(existing);
+        bool rewrite = source is null || Force || _loaded.IsDirty(name) || _relinkedPages.Contains(page) || ShowsChangedImage(existing);
         SlideMasterPartRelationships? masterRelationships = null;
         ImmutableArray<Relationship> relationships;
         switch (page)
@@ -735,14 +763,18 @@ internal sealed class PptxPresentationSaver
         RelationshipCollection relationships = ToCollection(name, customer.Relationships);
         RelationshipBlipWriteHost images = _images.CreateHost(relationships);
         var hyperlinks = new RelationshipHyperlinkHost(relationships, _links);
-        var shapes = new PageShapeWriters(images, hyperlinks, source?.Readers);
+        var shapes = new PageShapeWriters(images, hyperlinks, source?.Readers, new ClonedParts(_drafts, _names, ReadDraft));
+        using var canonical = CanonicalNodeWriter.ForSave(source?.Readers, _scope);
         var options = new PageWriteOptions
         {
             Layout = source?.Layout,
             Conformance = _conformance,
             CustomerData = customer,
             BlipHost = images,
+            HyperlinkHost = hyperlinks,
             ShapeTree = shapes.ShapeTree,
+            Canonical = canonical.Write,
+            HasContentEdits = canonical.HasContentEdits,
         };
         using var content = new MemoryStream();
         switch (page)
@@ -768,6 +800,17 @@ internal sealed class PptxPresentationSaver
         }
 
         AddWritten(name, KindOf(page), source is not null, [.. relationships], content);
+    }
+
+    private IBlobSource ReadDraft(PartDraft draft)
+    {
+        if (draft.Blob is { } blob)
+        {
+            return blob;
+        }
+
+        using Stream content = _loaded.FindPart(draft.Source!.Value)!.OpenRead();
+        return _blobs.Get(_blobs.Add(content, _scope.Cancellation));
     }
 
     // Adds a part whose XML is complete, with the relationships that are still in use.
@@ -944,10 +987,10 @@ internal sealed class PptxPresentationSaver
             targets.AddRange(_comments.PresentationTargets);
         }
 
-        PresentationPartRelationships planned = PresentationPartWriter.PlanRelationships(_presentation, name, current, page => _pageNames[page], targets);
+        PresentationPartRelationships planned = PresentationPartWriter.PlanRelationships(_presentation, name, current, page => _pageNames[page], targets, subset: _subset);
 
         // The lists of pages are in the XML, the other relationships are not. The guides of the views are saved in this part too (p15:sldGuideLst).
-        bool rewrite = IsNew || Force || _viewChanged || _loaded.IsDirty(name) || !SameRelationships(PagesOf(RestorePreserved(name, planned.Relationships, null)), PagesOf(existing));
+        bool rewrite = IsNew || Force || _viewChanged || _subset is not null || _loaded.IsDirty(name) || !SameRelationships(PagesOf(RestorePreserved(name, planned.Relationships, null)), PagesOf(existing));
         if (!rewrite)
         {
             SetMain(name, RestorePreserved(name, RelateNewItems(name, planned.Relationships), null));
@@ -974,14 +1017,15 @@ internal sealed class PptxPresentationSaver
             current,
             page => _pageNames[page],
             targets,
-            relationships => CustomerDataMapper.Plan(_presentation.ExistingCustomData, name, relationships, _customXml, _names, _loaded.Content?.Tags));
+            relationships => CustomerDataMapper.Plan(_presentation.ExistingCustomData, name, relationships, _customXml, _names, _loaded.Content?.Tags),
+            _subset);
         foreach (CustomDataPartContent part in planned.CustomerData?.Parts ?? [])
         {
             Overlay(part);
         }
 
         using var content = new MemoryStream();
-        new PresentationPartWriter(_presentation, planned, _conformance, _loaded.Content?.MainResult?.ExtensionLists, _loaded.Content?.MainMce).Write(content, _scope);
+        new PresentationPartWriter(_presentation, planned, _conformance, _loaded.Content?.MainResult?.ExtensionLists, _loaded.Content?.MainMce, subset: _subset).Write(content, _scope);
         AddWritten(name, PartKind.Presentation, !IsNew, RestorePreserved(name, _customXml.RelateAll(name, planned.Relationships), null), content);
         SetMain(name, _drafts[name].Relationships);
         return name;
@@ -1025,10 +1069,12 @@ internal sealed class PptxPresentationSaver
                 break;
 
             case PartKind.PresentationProperties:
-                if (isDirty || HasChangedImageSettings())
+                SlideShowRange range = _presentation.SlideShow.Range;
+                SlideShowRange savedRange = _subset?.MapShowRange(range) ?? range;
+                if (isDirty || HasChangedImageSettings() || savedRange != range)
                 {
                     ModelNode? node = _loaded.Source?.PartNodes.GetValueOrDefault(name);
-                    AddSettings(kind, name, output => WriteSettings(output, name, (writer, emitter) => PresPropsPartMapper.Write(writer, emitter, _presentation, node)));
+                    AddSettings(kind, name, output => WriteSettings(output, name, (writer, emitter) => PresPropsPartMapper.Write(writer, emitter, _presentation, node, savedRange)));
                 }
 
                 break;
@@ -1127,7 +1173,8 @@ internal sealed class PptxPresentationSaver
             package = labels.RelatePackage(package);
         }
 
-        if (_options.Pptx.Thumbnail == ThumbnailPolicy.Remove)
+        // The thumbnail shows the first slide, so it goes when that slide is left out.
+        if (_options.Pptx.Thumbnail == ThumbnailPolicy.Remove || (_subset is not null && !_subset.Includes(_presentation.Slides[0])))
         {
             package = [.. package.Where(static relationship => CommentPartsWiring.KindOf(relationship) != PartKind.Thumbnail)];
         }
@@ -1238,6 +1285,73 @@ internal sealed class PptxPresentationSaver
                     .Where(relationship => !IsLost(relationship) || named.Contains(relationship.Id))
                     .Select(relationship => IsLost(relationship) ? relationship with { Target = LostTarget, TargetMode = TargetMode.External, ResolvedTarget = null } : relationship),
             ];
+        }
+    }
+
+    // PartNamingPolicy.Normalize (spec 21 section 6.4): the parts are numbered in the order in which a walk from the pages, in their order, and then from the package finds them. The names are
+    // in the relationships only, so the XML of the parts stays as it is.
+    private void NormalizeNames()
+    {
+        var entries = new List<PartNamingEntry>(_drafts.Count);
+        var found = new HashSet<PartName>();
+        var pages = _pageNames.Values.ToHashSet();
+        foreach (SlideBase page in EnumeratePages())
+        {
+            Walk(_pageNames[page], page is Slide slide ? slide.Id : 0);
+        }
+
+        foreach (Relationship relationship in _package)
+        {
+            if (relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target })
+            {
+                Walk(target, 0);
+            }
+        }
+
+        ImmutableArray<PartName> names = PartNameAllocator.Normalize(entries);
+        var renamed = new Dictionary<PartName, PartName>(entries.Count);
+        for (int i = 0; i < names.Length; i++)
+        {
+            renamed.Add(entries[i].Current, names[i]);
+        }
+
+        // What the walk did not find is not in the package either.
+        PartDraft[] drafts = [.. _drafts.Values.Where(draft => renamed.ContainsKey(draft.Name))];
+        _drafts.Clear();
+        foreach (PartDraft draft in drafts)
+        {
+            PartName name = renamed[draft.Name];
+            _drafts.Add(name, draft.Rename(name, [.. draft.Relationships.Select(relationship => Rename(relationship, name.MakeRelative))]));
+        }
+
+        _package = [.. _package.Select(relationship => Rename(relationship, static target => target.Value.TrimStart('/')))];
+
+        void Walk(PartName start, uint slideId)
+        {
+            var open = new Stack<PartName>([start]);
+            while (open.TryPop(out PartName name))
+            {
+                if (!_drafts.TryGetValue(name, out PartDraft? draft) || !found.Add(name))
+                {
+                    continue;
+                }
+
+                entries.Add(new PartNamingEntry(draft.Kind, name, entries.Count, SlideId: draft.Kind == PartKind.ModernComments ? slideId : 0));
+                foreach (Relationship relationship in draft.Relationships.AsEnumerable().Reverse())
+                {
+                    if (relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } && !pages.Contains(target))
+                    {
+                        open.Push(target);
+                    }
+                }
+            }
+        }
+
+        Relationship Rename(Relationship relationship, Func<PartName, string> write)
+        {
+            return relationship is { TargetMode: TargetMode.Internal, ResolvedTarget: { } target } && renamed.TryGetValue(target, out PartName name) && name != target
+                ? relationship with { Target = write(name), ResolvedTarget = name }
+                : relationship;
         }
     }
 

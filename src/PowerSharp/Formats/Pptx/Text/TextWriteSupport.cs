@@ -93,17 +93,19 @@ internal static class TextWriteSupport
     /// <param name="owner">The model node that owns the list.</param>
     /// <param name="emitter">The emitter of the part, or <see langword="null"/> to drop preserved content.</param>
     /// <param name="layout">The order of the extensions as read, or <see langword="null"/>.</param>
+    /// <param name="namespaceUri">The namespace of the element and its list.</param>
     internal static void WriteExtensions(
         PptxXmlWriter writer,
         string prefix,
         string parentLocalName,
         ModelNode owner,
         PreservedXmlEmitter? emitter,
-        ExtensionListLayout? layout)
+        ExtensionListLayout? layout,
+        string namespaceUri = PptxNames.DrawingMl)
     {
         IEnumerable<PreservedPayload> preserved = emitter is not null && owner.PreservedOrNull is { } content ? content : [];
         PptxPreservedPayloadWriter writePayload = emitter is null ? DropPayload : emitter.WritePreserved;
-        _ = ExtensionListHandler.Default.Write(writer, prefix, PptxNames.DrawingMl, parentLocalName, owner, preserved, layout, writePayload);
+        _ = ExtensionListHandler.Default.Write(writer, prefix, namespaceUri, parentLocalName, owner, preserved, layout, writePayload);
     }
 
     // Used without an emitter, when no payload is written; only the extensions of the owner are.

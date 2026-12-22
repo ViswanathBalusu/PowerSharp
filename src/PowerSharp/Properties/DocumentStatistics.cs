@@ -104,14 +104,16 @@ internal sealed class DocumentStatistics
 
     /// <summary>Computes the statistics of <paramref name="presentation"/> (section 6.9). Reads the model and changes nothing.</summary>
     /// <param name="presentation">The presentation.</param>
+    /// <param name="slides">The slides that count, in their order, or <see langword="null"/> for every slide of the presentation.</param>
     /// <returns>The statistics.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
-    internal static DocumentStatistics Compute(Presentation presentation)
+    internal static DocumentStatistics Compute(Presentation presentation, IReadOnlyCollection<Slide>? slides = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         var scan = new Scan();
-        var titles = new List<string>(presentation.Slides.Count);
-        foreach (Slide slide in presentation.Slides)
+        IReadOnlyCollection<Slide> counted = slides ?? presentation.Slides;
+        var titles = new List<string>(counted.Count);
+        foreach (Slide slide in counted)
         {
             scan.Slides++;
             if (slide.Hidden)

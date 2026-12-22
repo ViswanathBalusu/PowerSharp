@@ -353,7 +353,7 @@ public sealed class SectionListMapperTests
     [TestMethod]
     public void Write_ANewPresentation_WritesTheSectionsWithTheirDeterministicGuids()
     {
-        using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        using var presentation = new Presentation(new DeterministicIds(s_seed));
         Slide[] slides = AddSlides(presentation, 4);
         _ = presentation.Sections.Add("Opening", slides[0]);
         _ = presentation.Sections.Add("Closing", slides[2]);
@@ -372,7 +372,7 @@ public sealed class SectionListMapperTests
     [TestMethod]
     public void Write_ASaveOfSelectedSlides_WritesTheSectionsTrimmedToThem()
     {
-        using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        using var presentation = new Presentation(new DeterministicIds(s_seed));
         Slide[] slides = AddSlides(presentation, 4);
         _ = presentation.Sections.Add("A", slides[0]);
         _ = presentation.Sections.Add("B", slides[2]);
@@ -391,7 +391,7 @@ public sealed class SectionListMapperTests
     [TestMethod]
     public void Write_ASaveOfSlidesOfNoSection_WritesNoExtension()
     {
-        using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        using var presentation = new Presentation(new DeterministicIds(s_seed));
         Slide[] slides = AddSlides(presentation, 2);
         _ = presentation.Sections.Add("A", slides[0]);
         _ = presentation.Sections.Add("B", slides[1]);
@@ -405,7 +405,7 @@ public sealed class SectionListMapperTests
     [TestMethod]
     public void Write_AnExplicitList_WritesThoseSectionsWithThoseSlides()
     {
-        using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        using var presentation = new Presentation(new DeterministicIds(s_seed));
         Slide[] slides = AddSlides(presentation, 3);
         _ = presentation.Sections.Add("First", slides[0]);
         _ = presentation.Sections.Add("Second", slides[1]);
@@ -458,7 +458,7 @@ public sealed class SectionListMapperTests
     [TestMethod]
     public void HasSections_IsTrueForAPresentationOrPlanWithSections_AndFalseForOtherOwners()
     {
-        using var presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        using var presentation = new Presentation(new DeterministicIds(s_seed));
         Slide[] slides = AddSlides(presentation, 2);
 
         Assert.IsFalse(SectionListMapper.HasSections(presentation));

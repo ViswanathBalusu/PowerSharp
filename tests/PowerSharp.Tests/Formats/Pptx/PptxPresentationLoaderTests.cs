@@ -15,7 +15,9 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Spreadsheet;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Builders;
 using PowerSharp.Testing.Corpus;
@@ -630,7 +632,7 @@ public sealed class PptxPresentationLoaderTests
                 Assert.AreEqual(expected[i].HasNotes, slide.Notes is not null, deck.Id);
             }
 
-            Assert.AreEqual(string.Empty, string.Join("; ", presentation.LoadReport.Repairs.Select(static r => r.Code.Value + " " + r.PartName)), deck.Id);
+            Assert.AreEqual(string.Empty, string.Join("; ", presentation.LoadReport.Repairs.Where(static r => r.Code.Value != "PS2114").Select(static r => r.Code.Value + " " + r.PartName)), deck.Id); // LibreOffice writes no view properties and table styles, which are optional.
             Assert.IsFalse(source.Content.Tracker!.IsEverythingDirty, deck.Id);
             Assert.AreEqual(0, source.Content.Tracker.DirtyParts.Length, deck.Id);
         }
@@ -684,7 +686,7 @@ public sealed class PptxPresentationLoaderTests
             XNamespace p = RepairDeck.P;
             XElement[] titles =
             [
-                .. XDocument.Parse(reader.ReadToEnd()).Descendants(p + "spTree").Elements(p + "sp")
+                .. ParseTransitional(reader.ReadToEnd()).Descendants(p + "spTree").Elements(p + "sp")
                     .Where(sp => sp.Elements(p + "nvSpPr").Elements(p + "nvPr").Elements(p + "ph").Any(static ph => ph.Attribute("type")?.Value is "title" or "ctrTitle")),
             ];
             return titles.Length == 1 ? titles[0] : null;
@@ -757,12 +759,73 @@ public sealed class PptxPresentationLoaderTests
 
         using Presentation presentation = Load(
             MinimalPptx.Build(MinimalPptxVariant.Transitional),
-            new LoadOptions { DefaultTextLanguage = "de-DE", DropEmbeddedBinaries = true, DeferSlideParsing = true, MaxDegreeOfParallelism = 4, Diagnostics = new DiagnosticsOptions { Sink = sink } });
+            new LoadOptions { DefaultTextLanguage = "de-DE", Charts = new ChartWorkbookOptions { RecoverWorkbookFromCache = false }, DropEmbeddedBinaries = true, DeferSlideParsing = true, MaxDegreeOfParallelism = 4, Diagnostics = new DiagnosticsOptions { Sink = sink } });
 
         Diagnostic warning = sink.Diagnostics.Single();
         Assert.AreEqual("PS3401", warning.Code.ToString());
         Assert.AreEqual(DiagnosticSeverity.Warning, warning.Severity);
-        Assert.AreEqual("These load options have no effect yet: DefaultTextLanguage.", warning.Message);
+        Assert.AreEqual("These load options have no effect yet: Charts.", warning.Message);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-DOM-303")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task Load_TheDefaultTextLanguage_IsTheEffectiveLanguageOfARunThatDeclaresNone(bool isAsync)
+    {
+        var sink = new RecordingDiagnosticsSink();
+        var options = new LoadOptions { Format = DocumentFormat.Pptx, DefaultTextLanguage = "de-DE", Diagnostics = new DiagnosticsOptions { Sink = sink } };
+
+        using Presentation presentation = await LoadTwoRunsAsync(options, isAsync);
+
+        AssertLanguages(presentation, "de-DE");
+        Assert.IsFalse(sink.Diagnostics.Any(static diagnostic => diagnostic.Code.ToString() == "PS3401"));
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-DOM-303")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task Load_TheTextOptions_ReachTheLoadedDeck(bool isAsync)
+    {
+        var text = new TextOptions { DefaultLanguage = "it-IT" };
+
+        using Presentation presentation = await LoadTwoRunsAsync(new LoadOptions { Format = DocumentFormat.Pptx, Text = text }, isAsync);
+
+        Assert.AreEqual(text, presentation.TextOptions);
+        AssertLanguages(presentation, "it-IT");
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    public void Load_TheLimitOfSlides_HoldsForSlidesAddedLater()
+    {
+        using Presentation presentation = Load(MinimalPptx.Build(MinimalPptxVariant.Transitional), new LoadOptions { Limits = new ResourceLimits { MaxSlides = 2 } });
+        SlideLayout layout = presentation.Masters[0].Layouts[0];
+        Assert.AreEqual(1, presentation.Slides.Count);
+        _ = presentation.Slides.Add(layout);
+
+        ResourceLimitExceededException exception = Assert.ThrowsExactly<ResourceLimitExceededException>(() => presentation.Slides.Add(layout));
+
+        Assert.AreEqual(LimitIds.MaxSlides, exception.LimitId);
+        Assert.AreEqual(2, presentation.Slides.Count);
+    }
+
+    // A slide with a run that declares no language and one that declares fr-FR.
+    private static async Task<Presentation> LoadTwoRunsAsync(LoadOptions options, bool isAsync)
+    {
+        const string Text = "<p:sp><p:nvSpPr><p:cNvPr id=\"2\" name=\"S\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:t>a</a:t></a:r><a:r><a:rPr lang=\"fr-FR\"/><a:t>b</a:t></a:r></a:p></p:txBody></p:sp>";
+        var stream = new MemoryStream(AreaDecks.BuildSlide(Text), writable: false);
+        return isAsync ? await Presentation.LoadAsync(stream, options) : Presentation.Load(stream, options);
+    }
+
+    private static void AssertLanguages(Presentation presentation, string undeclared)
+    {
+        Run[] runs = [.. ((AutoShape)presentation.Slides[0].Shapes.Shapes[0]).TextBody!.Paragraphs[0].Items.OfType<Run>()];
+        Assert.AreEqual(undeclared, runs[0].GetEffective().Language);
+        Assert.AreEqual("fr-FR", runs[1].GetEffective().Language);
     }
 
     private static Presentation Load(byte[] package, LoadOptions? options = null)
@@ -844,8 +907,17 @@ public sealed class PptxPresentationLoaderTests
         XElement Xml(string name)
         {
             using var reader = new StreamReader(zip.GetEntry(name)!.Open(), Encoding.UTF8);
-            return XDocument.Parse(reader.ReadToEnd()).Root!;
+            return ParseTransitional(reader.ReadToEnd()).Root!;
         }
+    }
+
+    // A Strict part with the namespaces of the Transitional class, so that one query reads both (ISO/IEC 29500-1 and -4, annex A).
+    private static XDocument ParseTransitional(string xml)
+    {
+        return XDocument.Parse(xml
+            .Replace("http://purl.oclc.org/ooxml/presentationml/main", RepairDeck.P, StringComparison.Ordinal)
+            .Replace("http://purl.oclc.org/ooxml/drawingml/main", RepairDeck.A, StringComparison.Ordinal)
+            .Replace("http://purl.oclc.org/ooxml/officeDocument/relationships", RepairDeck.R, StringComparison.Ordinal));
     }
 
     private sealed class Reports(Action<ProgressInfo> report) : IProgress<ProgressInfo>

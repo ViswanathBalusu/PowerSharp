@@ -214,7 +214,7 @@ internal static class PartDispatcher
     // Whether the content type of a part and the row of a relationship type that leads to it describe one kind, and which row serves the part.
     private static bool TryAgree(PptxPartRow contentRow, PptxPartRow relationshipRow, string contentType, out PptxPartRow row, out PartDispatchBasis basis)
     {
-        if (relationshipRow.Kind == contentRow.Kind || IsMediaFile(relationshipRow, contentRow))
+        if (relationshipRow.Kind == contentRow.Kind || IsMediaFile(relationshipRow, contentRow) || IsInk(relationshipRow, contentRow))
         {
             row = contentRow;
             basis = PartDispatchBasis.ContentType;
@@ -237,6 +237,12 @@ internal static class PartDispatcher
     private static bool IsMediaFile(PptxPartRow relationshipRow, PptxPartRow contentRow)
     {
         return relationshipRow.Kind == PartKind.MediaFile && contentRow.Kind is PartKind.Audio or PartKind.Video;
+    }
+
+    // A p:contentPart leads to its ink through the relationship type of custom XML; the content type tells them apart.
+    private static bool IsInk(PptxPartRow relationshipRow, PptxPartRow contentRow)
+    {
+        return relationshipRow.Kind == PartKind.CustomXmlItem && contentRow.Kind == PartKind.Ink;
     }
 
     private static bool Lists(ImmutableArray<string> contentTypes, string contentType)

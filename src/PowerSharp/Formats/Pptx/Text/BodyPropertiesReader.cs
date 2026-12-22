@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Limits;
@@ -43,8 +44,8 @@ namespace PowerSharp.Formats.Pptx.Text;
 /// <para>
 /// <b>Warp.</b> <c>a:prstTxWarp</c> becomes <see cref="TextBodyProperties.Warp"/>: <c>@prst</c> is the preset (an unknown token is kept as <see cref="TextWarpPreset.Unknown"/> with its token, SR-TXT-025)
 /// and the guides of <c>a:avLst</c> are its adjustments in file order, with the formula text of the file kept (SR-TXT-026); a guide without a name or with a formula that does not
-/// parse is dropped with PS1103, and more guides than <c>MaxGeometryGuides</c> fail the load with the limit failure of chapter 05. A <c>prstTxWarp</c> without <c>prst</c> is dropped with PS1103. Unknown attributes and children of the
-/// autofit and warp elements are not kept: those elements are values of the model, not nodes that can hold payloads.
+/// parse is dropped with PS1103, and more guides than <c>MaxGeometryGuides</c> fail the load with the limit failure of chapter 05. A <c>prstTxWarp</c> without <c>prst</c> is dropped with PS1103. What is unknown in the
+/// autofit and warp elements is kept on the body properties with the path of its element (<see cref="ValueElementContent"/>).
 /// </para>
 /// </remarks>
 internal static class BodyPropertiesReader
@@ -52,6 +53,15 @@ internal static class BodyPropertiesReader
     private const string BodyPr = "bodyPr";
     private const string PercentageFontScale = "ST_TextFontScalePercentOrPercentString";
     private const string PercentageSpacing = "ST_TextSpacingPercentOrPercentString";
+
+    /// <summary>The path of <c>a:prstTxWarp</c> for <see cref="ValueElementContent"/>.</summary>
+    internal const string WarpPath = "prstTxWarp";
+
+    /// <summary>The path of the <c>a:avLst</c> of the warp.</summary>
+    internal const string WarpListPath = "prstTxWarp/avLst";
+
+    /// <summary>The path of a guide of the warp, without its key.</summary>
+    internal const string WarpGuidePath = "prstTxWarp/avLst/gd";
 
     /// <summary>The slot of <c>a:normAutofit@fontScale</c> on the body properties, for its lexical value (<see cref="TextValueForms"/>).</summary>
     internal const string FontScaleSlot = "normAutofit@fontScale";
@@ -138,7 +148,7 @@ internal static class BodyPropertiesReader
                 else
                 {
                     hasWarp = true;
-                    if (ReadWarp(context, reader, target))
+                    if (ReadWarp(context, reader, target, recorder))
                     {
                         tracker.Add(index);
                     }
@@ -154,6 +164,7 @@ internal static class BodyPropertiesReader
                 {
                     hasAutofit = true;
                     ReadAutofit(context, reader, values, target);
+                    ValueElementContent.ReadLeaf(recorder, reader, reader.LocalName, "fontScale", "lnSpcReduction");
                     tracker.Add(index);
                 }
             }
@@ -333,7 +344,7 @@ internal static class BodyPropertiesReader
     }
 
     // The reader is on a:prstTxWarp. Returns whether the warp was mapped; a warp without a preset is dropped.
-    private static bool ReadWarp(PptxReadContext context, PptxPartReader reader, TextBodyProperties target)
+    private static bool ReadWarp(PptxReadContext context, PptxPartReader reader, TextBodyProperties target, PreservedXmlRecorder? recorder)
     {
         bool isEmpty = reader.IsEmptyElement;
         string? preset = TextReadSupport.ReadToken(context, reader, "prst");
@@ -349,9 +360,10 @@ internal static class BodyPropertiesReader
 
         TextReadSupport.NoteUnknownToken(context, reader, "prst", TextTokens.WarpPreset, preset);
         var guides = new List<GeometryGuide>();
+        ValueElementContent.ReadAttributes(recorder, WarpPath, "prst");
         if (!isEmpty)
         {
-            ReadWarpChildren(context, reader, guides);
+            ReadWarpChildren(context, reader, guides, recorder);
         }
 
         target.Warp = TextWarp.FromToken(preset, guides);
@@ -359,9 +371,10 @@ internal static class BodyPropertiesReader
     }
 
     // The reader is on a:prstTxWarp, which has content: the guides of its a:avLst, in file order.
-    private static void ReadWarpChildren(PptxReadContext context, PptxPartReader reader, List<GeometryGuide> guides)
+    private static void ReadWarpChildren(PptxReadContext context, PptxPartReader reader, List<GeometryGuide> guides, PreservedXmlRecorder? recorder)
     {
         int depth = reader.Depth;
+        bool hasList = false;
         while (reader.Read())
         {
             if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
@@ -377,7 +390,12 @@ internal static class BodyPropertiesReader
             int childDepth = reader.Depth;
             if (TextReadSupport.IsDrawingMl(reader, "avLst"))
             {
-                ReadGuides(context, reader, guides);
+                hasList = true;
+                ReadGuides(context, reader, guides, recorder);
+            }
+            else
+            {
+                ValueElementContent.ReadChild(recorder, WarpPath, hasList ? 1 : 0);
             }
 
             TextReadSupport.FinishChild(reader, childDepth);
@@ -385,8 +403,10 @@ internal static class BodyPropertiesReader
     }
 
     // The reader is on a:avLst: every a:gd child is a guide of the warp (SR-TXT-026), in file order. The guides count against MaxGeometryGuides before they are kept.
-    private static void ReadGuides(PptxReadContext context, PptxPartReader reader, List<GeometryGuide> guides)
+    private static void ReadGuides(PptxReadContext context, PptxPartReader reader, List<GeometryGuide> guides, PreservedXmlRecorder? recorder)
     {
+        ValueElementContent.ReadAttributes(recorder, WarpListPath);
+        _ = reader.MoveToElement();
         if (reader.IsEmptyElement)
         {
             return;
@@ -394,6 +414,7 @@ internal static class BodyPropertiesReader
 
         int depth = reader.Depth;
         long limit = context.Scope.Limits.MaxGeometryGuides;
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
         while (reader.Read())
         {
             if (reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth)
@@ -423,7 +444,12 @@ internal static class BodyPropertiesReader
                 else
                 {
                     guides.Add(new GeometryGuide(name, parsed));
+                    ValueElementContent.ReadLeaf(recorder, reader, ValueElementContent.Key(WarpGuidePath, name, seen), "name", "fmla");
                 }
+            }
+            else
+            {
+                ValueElementContent.ReadChild(recorder, WarpListPath, guides.Count);
             }
 
             TextReadSupport.FinishChild(reader, childDepth);

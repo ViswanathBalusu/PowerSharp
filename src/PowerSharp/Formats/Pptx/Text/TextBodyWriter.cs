@@ -265,7 +265,10 @@ internal static class TextBodyWriter
         _ = emitter.Plan(properties.DefaultRunProperties);
     }
 
-    private static void PlanListStyle(PreservedXmlEmitter emitter, ListStyle listStyle)
+    /// <summary>Plans the payloads of a list style and its levels, before the root of the part is written.</summary>
+    /// <param name="emitter">The emitter of the part.</param>
+    /// <param name="listStyle">The list style.</param>
+    internal static void PlanListStyle(PreservedXmlEmitter emitter, ListStyle listStyle)
     {
         _ = emitter.Plan(listStyle);
         if (listStyle.DefaultLevel is { } defaultLevel)
@@ -282,7 +285,10 @@ internal static class TextBodyWriter
         }
     }
 
-    private static void RegisterListStyle(NamespaceOrder namespaces, ListStyle listStyle)
+    /// <summary>Registers the namespaces that the links and picture bullets of a list style use on the root of the part (FR-PPTX-061).</summary>
+    /// <param name="namespaces">The namespace set of the part.</param>
+    /// <param name="listStyle">The list style.</param>
+    internal static void RegisterListStyle(NamespaceOrder namespaces, ListStyle listStyle)
     {
         if (listStyle.DefaultLevel is { } defaultLevel)
         {
@@ -545,7 +551,7 @@ internal static class TextBodyWriter
     }
 
     // The hyperlink host of the canonical hash: a relationship is named by its target, which is what the hash has to tell apart; nothing is added to a part.
-    private sealed class CanonicalHyperlinkHost : IHyperlinkWriteHost
+    internal sealed class CanonicalHyperlinkHost : IHyperlinkWriteHost
     {
         private static readonly ConditionalWeakTable<object, StrongBox<uint>> s_ids = new();
         private static int s_next;

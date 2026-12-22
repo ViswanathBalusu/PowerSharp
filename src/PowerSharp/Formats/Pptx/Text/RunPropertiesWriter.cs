@@ -97,7 +97,45 @@ internal static class RunPropertiesWriter
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(hyperlinkHost);
         ArgumentNullException.ThrowIfNull(prefix);
+        return WriteCore(writer, elementName, source, hyperlinkHost, emitter, hyperlinkExtensions, hyperlinkContainer, macroCleanup, extensionLayout, omitWhenEmpty, prefix);
+    }
 
+    /// <summary>Writes the properties as <see cref="Write"/> does; without a host the hyperlinks of the model are left out.</summary>
+    /// <param name="writer">The part writer, with the parent element open.</param>
+    /// <param name="elementName">The local name of the element.</param>
+    /// <param name="source">The properties to write.</param>
+    /// <param name="hyperlinkHost">The part that is written, where the relationships of the hyperlinks are added, or <see langword="null"/>.</param>
+    /// <param name="emitter">The emitter of the part, or <see langword="null"/> to drop preserved content.</param>
+    /// <param name="hyperlinkExtensions">The extensions of the two hyperlinks, or default for none.</param>
+    /// <param name="omitWhenEmpty"><see langword="true"/> to write nothing when the properties declare nothing and have no preserved content.</param>
+    /// <param name="prefix">The prefix of the DrawingML namespace.</param>
+    /// <returns><see langword="true"/> when the element was written.</returns>
+    internal static bool WriteOrSkipLinks(
+        PptxXmlWriter writer,
+        string elementName,
+        RunProperties source,
+        IHyperlinkWriteHost? hyperlinkHost,
+        PreservedXmlEmitter? emitter,
+        RunPropertiesReadResult hyperlinkExtensions,
+        bool omitWhenEmpty,
+        string prefix)
+    {
+        return WriteCore(writer, elementName, source, hyperlinkHost, emitter, hyperlinkExtensions, null, null, null, omitWhenEmpty, prefix);
+    }
+
+    private static bool WriteCore(
+        PptxXmlWriter writer,
+        string elementName,
+        RunProperties source,
+        IHyperlinkWriteHost? hyperlinkHost,
+        PreservedXmlEmitter? emitter,
+        RunPropertiesReadResult hyperlinkExtensions,
+        ModelNode? hyperlinkContainer,
+        MacroHyperlinkCleanup? macroCleanup,
+        ExtensionListLayout? extensionLayout,
+        bool omitWhenEmpty,
+        string prefix)
+    {
         if (omitWhenEmpty && !HasContent(source, emitter))
         {
             return false;
@@ -244,7 +282,7 @@ internal static class RunPropertiesWriter
     private static void WriteHyperlink(
         PptxXmlWriter writer,
         RunProperties source,
-        IHyperlinkWriteHost host,
+        IHyperlinkWriteHost? host,
         ModelNode? container,
         MacroHyperlinkCleanup? cleanup,
         HyperlinkTrigger trigger,
@@ -252,7 +290,7 @@ internal static class RunPropertiesWriter
         TextWriteSupport.ChildGaps gaps)
     {
         Hyperlink? link = trigger == HyperlinkTrigger.Click ? source.ClickHyperlink : source.HoverHyperlink;
-        if (link is null)
+        if (link is null || host is null)
         {
             return;
         }

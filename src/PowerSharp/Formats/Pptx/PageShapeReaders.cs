@@ -5,11 +5,15 @@ using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Objects;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
+using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
+using PowerSharp.Packaging.Opc;
+using PowerSharp.Pictures;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Tables;
@@ -55,7 +59,10 @@ internal sealed class PageShapeReaders
     ];
 
     private readonly IHyperlinkReadHost _hyperlinks;
+    private readonly ListStyleElementReader _listStyles;
     private readonly Dictionary<Shape, TextBodyReadResult> _textDetails = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<Shape> _shapes = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Shape, (ExtensionListLayout? Extensions, bool DeclaredBackgroundFill)> _clones = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Creates the readers of one page part.</summary>
     /// <param name="blips">What resolves the image relationships of the part.</param>
@@ -68,12 +75,13 @@ internal sealed class PageShapeReaders
         ArgumentNullException.ThrowIfNull(blips);
         ArgumentNullException.ThrowIfNull(hyperlinks);
         _hyperlinks = hyperlinks;
+        _listStyles = ListStyleMapper.CreateReader(hyperlinks, blips);
         Blips = blips;
         NonVisual = new NonVisualPropertiesReader(hyperlinks);
         Pictures = new PicReader(NonVisual, blips);
-        Tables = new TableReader(blips, NonVisual, Transforms) { TextBodyReader = new CellTextBodyMapping(hyperlinks, imageReadHost: blips).Read };
+        Tables = new TableReader(blips, NonVisual, Transforms) { TextBodyReader = new CellTextBodyMapping(hyperlinks, listStyleReader: _listStyles, imageReadHost: blips).Read };
         Ink = new InkContentPartMapping(NonVisual, contentParts ?? (static _ => null), inkParts ?? (static _ => null));
-        State = new ShapeReadState { NonVisual = NonVisual, Transforms = Transforms, Geometries = Geometries };
+        State = new ShapeReadState { NonVisual = NonVisual, Transforms = Transforms, Geometries = Geometries, Carried = new CarriedShapes() };
         foreach (Action<PageShapeReaders> register in s_registrations)
         {
             register(this);
@@ -116,6 +124,107 @@ internal sealed class PageShapeReaders
         return _textDetails.GetValueOrDefault(shape);
     }
 
+    /// <summary>Sets what is kept beside the text of a shape.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="details">The details.</param>
+    internal void SetTextDetails(Shape shape, TextBodyReadResult details)
+    {
+        _textDetails[shape] = details;
+    }
+
+    /// <summary>Creates readers that read nothing: the tables of one write, which <see cref="CopyForWrite"/> fills.</summary>
+    /// <returns>The readers.</returns>
+    internal static PageShapeReaders CreateForWrite()
+    {
+        return new PageShapeReaders(NoTargets.Instance, NoTargets.Instance);
+    }
+
+    /// <summary>Finds the page whose readers keep the state of a shape: the page the shape, or the original of a clone, was read from, wherever the shape is now.</summary>
+    /// <param name="source">The package the presentation was read from.</param>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The page, or <see langword="null"/> for a shape that was made in memory.</returns>
+    internal static SourcePage? FindHome(PptxSourcePackage source, Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(shape);
+        if (shape.Tree?.Parent is SlideBase page && source.Pages.TryGetValue(page, out SourcePage? own) && own.Readers.Holds(shape))
+        {
+            return own;
+        }
+
+        foreach (SourcePage other in source.Pages.Values)
+        {
+            if (other.Readers.Holds(shape))
+            {
+                return other;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Returns whether these readers keep the state of a shape: it was read by them, or it is a clone of such a shape.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> when the state is here.</returns>
+    internal bool Holds(Shape shape)
+    {
+        return _shapes.Contains(shape) || _clones.ContainsKey(shape);
+    }
+
+    /// <summary>Returns whether a shape is a clone whose state these readers keep.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> for a clone.</returns>
+    internal bool IsClone(Shape shape)
+    {
+        return _clones.ContainsKey(shape);
+    }
+
+    /// <summary>Copies the state of a shape to its clone. The text details are copied node by node (<see cref="ShapeReadStateCloner"/>).</summary>
+    /// <param name="source">A shape that these readers hold.</param>
+    /// <param name="clone">Its clone, on any page.</param>
+    /// <param name="layout">The layout of the part that these readers read.</param>
+    internal void CopyToClone(Shape source, Shape clone, PagePartLayout layout)
+    {
+        CopyTables(source, clone, this);
+        _clones[clone] = GetLists(source, layout);
+    }
+
+    /// <summary>Copies the state of a shape to the tables of a write (<see cref="CreateForWrite"/>).</summary>
+    /// <param name="shape">The shape that is written.</param>
+    /// <param name="target">The tables.</param>
+    /// <param name="layout">The layout of the part that these readers read, or <see langword="null"/> when that is the part that is written.</param>
+    /// <param name="mapRelationship">Translates the relationships of the part that these readers read, or <see langword="null"/> when that is the part that is written.</param>
+    internal void CopyForWrite(Shape shape, PageShapeReaders target, PagePartLayout layout, Func<string, string?>? mapRelationship)
+    {
+        CopyTables(shape, shape, target);
+        if (_textDetails.TryGetValue(shape, out TextBodyReadResult? text))
+        {
+            target._textDetails[shape] = text;
+        }
+
+        if (mapRelationship is not null || _clones.ContainsKey(shape))
+        {
+            (ExtensionListLayout? extensions, bool declaredBackgroundFill) = GetLists(shape, layout);
+            target.State.Carried!.Set(shape, new CarriedShape(extensions, declaredBackgroundFill, layout.AlternateContent, mapRelationship));
+        }
+    }
+
+    private (ExtensionListLayout? Extensions, bool DeclaredBackgroundFill) GetLists(Shape shape, PagePartLayout layout)
+    {
+        return _clones.TryGetValue(shape, out (ExtensionListLayout? Extensions, bool DeclaredBackgroundFill) kept)
+            ? kept
+            : (layout.ShapeExtensionLists.GetValueOrDefault(shape), layout.ShapesDeclaringBackgroundFill.Contains(shape));
+    }
+
+    private void CopyTables(Shape from, Shape to, PageShapeReaders target)
+    {
+        NonVisual.CopyPreservation(from, to, target.NonVisual);
+        Transforms.CopyRead(from, to, target.Transforms);
+        Geometries.CopyRead(from, to, target.Geometries);
+        Pictures.CopyPreservation(from, to, target.Pictures);
+        Ink.CopyPreservation(from, to, target.Ink);
+    }
+
     /// <summary>Completes the shapes of a page once its part was read to the end (see the remarks of the class). A second call does nothing new.</summary>
     /// <param name="page">The page.</param>
     public void Complete(SlideBase page)
@@ -125,9 +234,23 @@ internal sealed class PageShapeReaders
         Presentation presentation = page.HomePresentation;
         foreach (Shape shape in page.Shapes.Descendants())
         {
+            _ = _shapes.Add(shape);
             if (ShapeStyleReference.Of(shape) is { } style)
             {
                 Register(presentation, style);
+            }
+
+            ModelNode? format = shape switch
+            {
+                AutoShape autoShape => autoShape.FormatOrNull,
+                Connector connector => connector.FormatOrNull,
+                PictureFrame picture => picture.FormatOrNull,
+                GroupShape group => group.FormatOrNull,
+                _ => null,
+            };
+            if (format is not null)
+            {
+                Register(presentation, format);
             }
 
             switch (shape)
@@ -166,6 +289,11 @@ internal sealed class PageShapeReaders
             foreach (TableCell cell in row.CellList)
             {
                 Register(presentation, cell);
+                if (cell.FormatOrNull is { } format)
+                {
+                    Register(presentation, format);
+                }
+
                 if (cell.TextBody is { } body)
                 {
                     RegisterHolders(presentation, body);
@@ -178,14 +306,23 @@ internal sealed class PageShapeReaders
     {
         Register(presentation, body);
         Register(presentation, body.Properties);
-        Register(presentation, body.ListStyle);
+        foreach (ModelNode node in ListStyleMapper.NodesOf(body.ListStyle))
+        {
+            Register(presentation, node);
+        }
+
         foreach (Paragraph paragraph in body.Paragraphs)
         {
             Register(presentation, paragraph);
-            Register(presentation, paragraph.Properties);
+            RegisterParagraphProperties(presentation, paragraph.Properties);
             foreach (InlineItem item in paragraph.Items)
             {
                 Register(presentation, item);
+                if (item is TextField { ParagraphProperties: { } fieldParagraph })
+                {
+                    RegisterParagraphProperties(presentation, fieldParagraph);
+                }
+
                 RunProperties? properties = item switch
                 {
                     Run run => run.Properties,
@@ -203,6 +340,16 @@ internal sealed class PageShapeReaders
         }
     }
 
+    // a:pPr and the default run properties in it.
+    private static void RegisterParagraphProperties(Presentation presentation, ParagraphProperties properties)
+    {
+        Register(presentation, properties);
+        if (properties.DefaultRunPropertiesOrNull is { } run)
+        {
+            Register(presentation, run);
+        }
+    }
+
     private static void Register(Presentation presentation, ModelNode node)
     {
         if (node.HasPreserved)
@@ -211,7 +358,7 @@ internal sealed class PageShapeReaders
         }
     }
 
-    // p:txBody of p:sp. The list style is kept as raw XML until its mapper exists (T11.04.01).
+    // p:txBody of p:sp.
     private bool ReadTextBody(ShapeReadServices services, PptxPartReader reader, Shape shape)
     {
         if (shape is not ITextBodyOwner { TextBody: null } owner)
@@ -219,9 +366,42 @@ internal sealed class PageShapeReaders
             return false;
         }
 
-        TextBody body = TextBodyReader.Read(services.Context, reader, _hyperlinks, out TextBodyReadResult details, services.Recorder, listStyle: null, Blips);
+        TextBody body = TextBodyReader.Read(services.Context, reader, _hyperlinks, out TextBodyReadResult details, services.Recorder, _listStyles, Blips);
         owner.SetTextBody(body);
         _textDetails[shape] = details;
         return true;
+    }
+
+    // The hosts of readers that read nothing.
+    private sealed class NoTargets : IBlipReadHost, IHyperlinkReadHost
+    {
+        public static NoTargets Instance { get; } = new();
+
+        public Relationship? GetRelationship(string id)
+        {
+            return null;
+        }
+
+        public bool TryGetImage(Relationship relationship, out ImageReference image)
+        {
+            image = default;
+            return false;
+        }
+
+        public Slide? FindSlide(PartName part)
+        {
+            return null;
+        }
+
+        public CustomShow? FindCustomShow(uint id)
+        {
+            return null;
+        }
+
+        public bool TryReadAudio(Relationship relationship, out ReadOnlyMemory<byte> wav)
+        {
+            wav = default;
+            return false;
+        }
     }
 }

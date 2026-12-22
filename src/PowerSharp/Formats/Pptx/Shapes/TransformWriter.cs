@@ -132,6 +132,18 @@ internal sealed class ShapeTransformTable
             _reads[to] = read;
         }
     }
+
+    /// <summary>Copies what the read recorded for a shape to another shape, in this table or in another one; the shapes hold the same payloads.</summary>
+    /// <param name="from">The shape that was read.</param>
+    /// <param name="to">The shape that gets the record; nothing changes when <paramref name="from"/> has none.</param>
+    /// <param name="target">The table that gets the record.</param>
+    internal void CopyRead(Shape from, Shape to, ShapeTransformTable target)
+    {
+        if (_reads.TryGetValue(from, out ReadRecord? read))
+        {
+            target._reads[to] = read;
+        }
+    }
     /// <summary>Creates the reader of the <c>p:xfrm</c> of graphic frames that records into this table (<see cref="TransformReader.CreateGraphicFrameReader"/>).</summary>
     /// <returns>The reader, for <see cref="ShapeTreeSeams.RegisterChild"/>.</returns>
     public ShapeChildReader CreateGraphicFrameReader()

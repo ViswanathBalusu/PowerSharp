@@ -137,7 +137,6 @@ public sealed record LoadOptions : OptionsBase
     /// Gets the language tag (BCP 47, RFC 5646) that text declaring no language of its own is given: it is the effective language of
     /// such text (spec 07 FR-DOM-303, spec 11). The default is <see langword="null"/>, which leaves the language undeclared.
     /// </summary>
-    /// <remarks>Nothing resolves the effective language of text yet: loading a PPTX-family document with this option reports it as a <c>PS3401</c> warning.</remarks>
     public string? DefaultTextLanguage { get; init; }
 
     /// <summary>

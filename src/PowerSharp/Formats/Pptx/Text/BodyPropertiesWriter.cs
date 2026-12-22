@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Values;
@@ -71,15 +73,15 @@ internal static class BodyPropertiesWriter
 
         writer.StartElement(prefix, BodyPr, s_order);
         WriteAttributes(writer, source);
-        _ = emitter?.WriteAttributes(writer.Writer, source);
+        ValueElementContent.WriteOwnAttributes(writer, emitter, source);
 
         var gaps = new TextWriteSupport.ChildGaps(writer, emitter, source);
-        if (WriteWarp(writer, prefix, source, gaps))
+        if (WriteWarp(writer, prefix, source, gaps, emitter))
         {
             gaps.ChildWritten();
         }
 
-        if (WriteAutofit(writer, prefix, source, gaps))
+        if (WriteAutofit(writer, prefix, source, gaps, emitter))
         {
             gaps.ChildWritten();
         }
@@ -142,7 +144,7 @@ internal static class BodyPropertiesWriter
     }
 
     // Writes the warp when the properties declare one; returns whether it was written.
-    private static bool WriteWarp(PptxXmlWriter writer, string prefix, TextBodyProperties source, TextWriteSupport.ChildGaps gaps)
+    private static bool WriteWarp(PptxXmlWriter writer, string prefix, TextBodyProperties source, TextWriteSupport.ChildGaps gaps, PreservedXmlEmitter? emitter)
     {
         if (source.Warp is not { } warp || TextWriteSupport.TokenOf(TextTokens.WarpPreset, warp.Preset, warp.RawToken) is not { } token)
         {
@@ -152,22 +154,31 @@ internal static class BodyPropertiesWriter
         gaps.BeforeChild();
         writer.StartElement(prefix, PrstTxWarp, s_warpOrder);
         writer.WriteAttribute("prst", token);
+        ValueElementContent.WriteAttributes(writer, emitter, source, BodyPropertiesReader.WarpPath);
+        ValueElementContent.WriteChildren(writer, emitter, source, BodyPropertiesReader.WarpPath, 0);
         writer.StartElement(prefix, AvLst);
+        ValueElementContent.WriteAttributes(writer, emitter, source, BodyPropertiesReader.WarpListPath);
+        var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+        int count = 0;
         foreach (GeometryGuide guide in warp.Adjustments)
         {
+            ValueElementContent.WriteChildren(writer, emitter, source, BodyPropertiesReader.WarpListPath, count++);
             writer.StartElement(prefix, "gd", s_guideOrder);
             writer.WriteAttribute("name", guide.Name);
             writer.WriteAttribute("fmla", guide.Formula.Text);
+            ValueElementContent.WriteLeaf(writer, emitter, source, ValueElementContent.Key(BodyPropertiesReader.WarpGuidePath, guide.Name, seen));
             writer.EndElement();
         }
 
+        ValueElementContent.WriteChildren(writer, emitter, source, BodyPropertiesReader.WarpListPath, count, isLast: true);
         writer.EndElement();
+        ValueElementContent.WriteChildren(writer, emitter, source, BodyPropertiesReader.WarpPath, 1, isLast: true);
         writer.EndElement();
         return true;
     }
 
     // Writes the autofit choice when the properties declare one; returns whether it was written. fontScale and lnSpcReduction are written only when declared (SR-TXT-022).
-    private static bool WriteAutofit(PptxXmlWriter writer, string prefix, TextBodyProperties source, TextWriteSupport.ChildGaps gaps)
+    private static bool WriteAutofit(PptxXmlWriter writer, string prefix, TextBodyProperties source, TextWriteSupport.ChildGaps gaps, PreservedXmlEmitter? emitter)
     {
         if (source.Autofit is not { } autofit)
         {
@@ -175,16 +186,20 @@ internal static class BodyPropertiesWriter
         }
 
         gaps.BeforeChild();
+        string name;
         switch (autofit)
         {
             case Autofit.None:
-                writer.StartElement(prefix, "noAutofit");
+                name = "noAutofit";
+                writer.StartElement(prefix, name);
                 break;
             case Autofit.Shape:
-                writer.StartElement(prefix, "spAutoFit");
+                name = "spAutoFit";
+                writer.StartElement(prefix, name);
                 break;
             case Autofit.Normal normal:
-                writer.StartElement(prefix, "normAutofit", s_autofitOrder);
+                name = "normAutofit";
+                writer.StartElement(prefix, name, s_autofitOrder);
                 if (normal.FontScale is { } fontScale)
                 {
                     TextValueForms.WritePercentage(writer, "fontScale", fontScale, PercentageType.PositivePercentage, new(source, BodyPropertiesReader.FontScaleSlot));
@@ -200,6 +215,7 @@ internal static class BodyPropertiesWriter
                 return false;
         }
 
+        ValueElementContent.WriteLeaf(writer, emitter, source, name);
         writer.EndElement();
         return true;
     }

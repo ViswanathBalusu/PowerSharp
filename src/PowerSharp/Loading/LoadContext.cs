@@ -186,11 +186,6 @@ internal sealed class LoadContext
     internal void ReportOptionsWithoutEffect()
     {
         var names = new List<string>();
-        if (DefaultTextLanguage is not null)
-        {
-            names.Add(nameof(LoadOptions.DefaultTextLanguage));
-        }
-
         if (Options.Fonts != FontOptions.Default)
         {
             names.Add(nameof(LoadOptions.Fonts));

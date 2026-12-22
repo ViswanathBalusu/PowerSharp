@@ -870,7 +870,7 @@ public sealed class CustomXmlPartTests
     [TestMethod]
     public void AdoptBlobStore_BeforeAnyUse_BecomesTheStoreAndIsDisposedWithThePresentation()
     {
-        Presentation presentation = NewPresentation();
+        var presentation = new Presentation();
         var store = new BlobStore();
 
         presentation.AdoptBlobStore(store);

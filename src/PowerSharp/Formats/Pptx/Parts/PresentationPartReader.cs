@@ -9,6 +9,7 @@ using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -164,6 +165,7 @@ internal sealed class PresentationPartReader
     private int _lastSlot = -1;
     private int _mappedSlot = -1;
     private int _generatedShowNames;
+    private bool _defaultTextStyleSeen;
     private bool _read;
 
     /// <summary>Initializes a reader of the presentation part of a load.</summary>
@@ -411,9 +413,19 @@ internal sealed class PresentationPartReader
         }
 
         int slot = SlotOf(child.LocalName);
+        if (slot == SlotDefaultTextStyle && !_defaultTextStyleSeen)
+        {
+            // SR-TXT-143: mapped here unless a table registers a reader for it, which is called before this; a second one is preserved.
+            _defaultTextStyleSeen = true;
+            DefaultTextStyleMapper.Read(_context, reader, _presentation, _recorder);
+            _holders.AddRange(DefaultTextStyleMapper.NodesOf(_presentation));
+            _lastSlot = slot;
+            return;
+        }
+
         if (child.Owner != 0)
         {
-            // A row of the hand-off table without a handler: p:embeddedFontLst, p:defaultTextStyle, p:modifyVerifier (FR-PPTX-130).
+            // A row of the hand-off table without a handler: p:embeddedFontLst, p:modifyVerifier (FR-PPTX-130).
             Preserve(child, reader, slot);
             return;
         }

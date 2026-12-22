@@ -16,7 +16,7 @@ internal static class SlideEditDeck
     /// <summary>Creates the presentation and a master.</summary>
     internal static Presentation New()
     {
-        var presentation = Presentation.Create(new CreateOptions { IdSeed = new Guid("0b6c1c52-6a3e-4d0f-9e6c-51a0a9f0d3b7") });
+        var presentation = new Presentation(new DeterministicIds(new Guid("0b6c1c52-6a3e-4d0f-9e6c-51a0a9f0d3b7")));
         presentation.TimeProvider = new FixedTime();
         var master = new SlideMaster(presentation);
         _ = presentation.PageIds.AssignNewId(master);

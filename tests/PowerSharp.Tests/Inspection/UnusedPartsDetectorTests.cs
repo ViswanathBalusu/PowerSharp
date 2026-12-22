@@ -56,7 +56,7 @@ public sealed class UnusedPartsDetectorTests
     [TestMethod]
     public void AnUnusedMasterAndTheLayoutsNoSlideUse_AreReported()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Deck deck = BuildDeck(presentation);
 
         IReadOnlyList<InspectionFinding> findings = UnusedPartsDetector.Detect(presentation, InspectionOptions.Default, deck.LayoutOf, null, null);
@@ -73,7 +73,7 @@ public sealed class UnusedPartsDetectorTests
     [TestMethod]
     public void TheDefaultMasterAndItsFirstLayout_AreNeverReportedEvenWhenNoSlideUsesThem()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         (SlideMaster m1, SlideLayout l11) = AddMasterWithLayout(presentation);
         SlideLayout l12 = AddLayout(presentation, m1);
         (SlideMaster m2, SlideLayout l21) = AddMasterWithLayout(presentation);
@@ -103,7 +103,7 @@ public sealed class UnusedPartsDetectorTests
     [TestMethod]
     public void ThePartAndSizeOfAMasterOrLayout_ComeFromTheLocator()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Deck deck = BuildDeck(presentation);
         var locations = new Dictionary<SlideBase, PartLocation>
         {
@@ -133,7 +133,7 @@ public sealed class UnusedPartsDetectorTests
     [TestMethod]
     public void OnlyTheSelectedCategories_AreInspected()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Deck deck = BuildDeck(presentation);
 
         IReadOnlyList<InspectionFinding> layouts = UnusedPartsDetector.Detect(
@@ -169,7 +169,7 @@ public sealed class UnusedPartsDetectorTests
         using var source = new MemoryStream(MediaPackage().Build());
         using OperationScope scope = NewScope();
         using var package = OpcPackage.Open(source, PackageReadOptions.Default, scope);
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         IReadOnlyList<InspectionFinding> findings = UnusedPartsDetector.Detect(presentation, InspectionOptions.Default, null, null, package);
 
@@ -191,7 +191,7 @@ public sealed class UnusedPartsDetectorTests
         using var source = new CountingStream(MediaPackage().Build());
         using OperationScope scope = NewScope();
         using var package = OpcPackage.Open(source, PackageReadOptions.Default, scope);
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         long afterOpen = source.BytesRead;
 
         _ = UnusedPartsDetector.Detect(presentation, InspectionOptions.Default, null, null, package).Single();
@@ -204,7 +204,7 @@ public sealed class UnusedPartsDetectorTests
     [TestMethod]
     public void WithoutAPackage_NoMediaIsReported()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         Assert.IsEmpty(UnusedPartsDetector.Detect(presentation, InspectionOptions.Default, null, null, null));
     }
@@ -215,7 +215,7 @@ public sealed class UnusedPartsDetectorTests
         using var source = new MemoryStream(MediaPackage().Build());
         using OperationScope scope = NewScope();
         using var package = OpcPackage.Open(source, PackageReadOptions.Default, scope);
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         Assert.IsEmpty(UnusedPartsDetector.Detect(
             presentation,
@@ -242,7 +242,7 @@ public sealed class UnusedPartsDetectorTests
         using var package = OpcPackage.Open(source, PackageReadOptions.Default, scope);
         var graph = PartGraph.Build(package, scope);
         using var tracker = SourcePartTracker.RegisterGraph(graph);
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         (SlideMaster master, SlideLayout layout) = AddMasterWithLayout(presentation);
         tracker.Register(layout, PartName.Parse(LayoutPart));
 
@@ -264,7 +264,7 @@ public sealed class UnusedPartsDetectorTests
     [TestMethod]
     public void InvalidArguments_AreRejected()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => UnusedPartsDetector.Detect(null!, InspectionOptions.Default));
         _ = Assert.ThrowsExactly<ArgumentNullException>(() => UnusedPartsDetector.Detect(presentation, null!));

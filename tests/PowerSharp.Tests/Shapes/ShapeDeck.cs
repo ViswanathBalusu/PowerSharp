@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.AgentInterface;
+using PowerSharp.AgentInterface.History;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -21,7 +22,12 @@ internal sealed class ShapeDeck
 
     public ShapeDeck(bool history = true)
     {
-        Presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed, EnableHistory = history });
+        Presentation = new Presentation(new DeterministicIds(s_seed));
+        if (history)
+        {
+            _ = Presentation.EnableHistory(new HistoryOptions());
+        }
+
         Presentation.EditDiagnostics = new DiagnosticsReporter(Sink);
         Master = new SlideMaster(Presentation);
         Presentation.PageIds.AssignNewId(Master);

@@ -170,8 +170,9 @@ internal static class PresPropsPartMapper
     /// <param name="emitter">The emitter of the part, which writes the preserved payloads and starts the root.</param>
     /// <param name="presentation">The presentation whose <see cref="Presentation.SlideShow"/> and <see cref="Presentation.Print"/> are written.</param>
     /// <param name="partNode">The node that holds what was preserved on <c>p:presentationPr</c> itself (the target of the recorder of the read), or <see langword="null"/> for none.</param>
+    /// <param name="showRange">The range of the show for a save of a part of the slides, or <see langword="null"/> for the one of the presentation.</param>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/>, <paramref name="emitter"/> or <paramref name="presentation"/> is <see langword="null"/>.</exception>
-    public static void Write(PptxXmlWriter writer, PreservedXmlEmitter emitter, Presentation presentation, ModelNode? partNode = null)
+    public static void Write(PptxXmlWriter writer, PreservedXmlEmitter emitter, Presentation presentation, ModelNode? partNode = null, SlideShowRange? showRange = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(emitter);
@@ -229,7 +230,7 @@ internal static class PresPropsPartMapper
         WriteGap(emitter, writer, partNode, SlotShow);
         if (writeShow)
         {
-            WriteShow(writer, emitter, show);
+            WriteShow(writer, emitter, show, showRange);
         }
 
         WriteGap(emitter, writer, partNode, SlotRecentColors);
@@ -418,7 +419,7 @@ internal static class PresPropsPartMapper
         writer.EndElement();
     }
 
-    private static void WriteShow(PptxXmlWriter writer, PreservedXmlEmitter emitter, SlideShowSettings show)
+    private static void WriteShow(PptxXmlWriter writer, PreservedXmlEmitter emitter, SlideShowSettings show, SlideShowRange? showRange)
     {
         writer.StartElement(PrefixP, ShowPr, s_showOrder);
         if (show.Loop is { } loop)
@@ -445,7 +446,7 @@ internal static class PresPropsPartMapper
         _ = emitter.WriteGap(writer.Writer, show, ShowSlotMode);
         WriteMode(writer, show);
         _ = emitter.WriteGap(writer.Writer, show, ShowSlotRange);
-        WriteRange(writer, show);
+        WriteRange(writer, show, showRange);
         _ = emitter.WriteGap(writer.Writer, show, ShowSlotPen);
         if (show.PenColor is { } pen)
         {
@@ -490,9 +491,9 @@ internal static class PresPropsPartMapper
         writer.EndElement();
     }
 
-    private static void WriteRange(PptxXmlWriter writer, SlideShowSettings show)
+    private static void WriteRange(PptxXmlWriter writer, SlideShowSettings show, SlideShowRange? showRange)
     {
-        SlideShowRange range = show.Range;
+        SlideShowRange range = showRange ?? show.Range;
         switch (range.Kind)
         {
             case SlideShowRangeKind.Slides:

@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace PowerSharp;
 
@@ -40,7 +42,17 @@ internal static class PropertyUpdatePolicy
         ArgumentNullException.ThrowIfNull(options);
         DocumentProperties copy = presentation.ExistingProperties?.Clone() ?? new DocumentProperties();
         Apply(copy, options, RemovesPersonalInfo(presentation));
-        _ = DocumentStatistics.ApplyIfDue(presentation, options.Statistics, copy.Extended);
+        if (options.Slides is { } selected && selected.Count != presentation.Slides.Count)
+        {
+            // The titles of the omitted slides must not stay in the file (FR-PPTX-009), whatever the policy says.
+            var kept = new HashSet<Slide>(selected, ReferenceEqualityComparer.Instance);
+            DocumentStatistics.Compute(presentation, [.. presentation.Slides.Where(kept.Contains)]).ApplyTo(copy.Extended);
+        }
+        else
+        {
+            _ = DocumentStatistics.ApplyIfDue(presentation, options.Statistics, copy.Extended);
+        }
+
         return copy;
     }
 

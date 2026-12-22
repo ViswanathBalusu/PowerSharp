@@ -83,10 +83,11 @@ public sealed class NotesHandoutMasterPartTests
         using Outcome outcome = Open(notes: NotesMasterXml(string.Empty, FullNotesBody));
         (NotesMaster master, _) = outcome.ReadNotes();
 
-        // Gaps after p:cSld: clrMap 7 (mapped into ColorMap), hf 8 (mapped into HeaderFooter, T07.06.05), notesStyle 9, extLst 10 (read by the extension list handler).
+        // Gaps after p:cSld: clrMap 7 (mapped into ColorMap), hf 8 (mapped into HeaderFooter, T07.06.05), notesStyle 9 (mapped into NotesStyle, T11.04.02), extLst 10 (read by the extension list handler).
         AssertSequence(
             Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
-            "Element p:notesStyle BeforeChild(9)");
+            []);
+        Assert.IsNotNull(master.NotesStyle.GetLevel(0));
         Assert.AreEqual(new HeaderFooterFlags(DateTime: false), master.HeaderFooter);
         outcome.Sink.AssertNone(DiagnosticSeverity.Warning);
     }
@@ -131,7 +132,6 @@ public sealed class NotesHandoutMasterPartTests
         AssertSequence(
             Describe(master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
             "Element x:between BeforeChild(8)",
-            "Element p:notesStyle BeforeChild(9)",
             "Element x:last BeforeChild(10)");
         Assert.AreEqual(new HeaderFooterFlags(), master.HeaderFooter);
         XElement root = WriteNotes(master, result.Layout);

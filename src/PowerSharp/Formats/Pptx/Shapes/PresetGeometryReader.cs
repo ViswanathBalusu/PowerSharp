@@ -469,6 +469,17 @@ internal sealed class ShapeGeometryTable
         }
     }
 
+    /// <summary>Copies what the read recorded for a shape to another shape, in this table or in another one; the shapes hold the same payloads.</summary>
+    /// <param name="from">The shape that was read.</param>
+    /// <param name="to">The shape that gets the record; nothing changes when <paramref name="from"/> has none.</param>
+    /// <param name="target">The table that gets the record.</param>
+    internal void CopyRead(Shape from, Shape to, ShapeGeometryTable target)
+    {
+        if (_reads.TryGetValue(from, out ReadRecord? read))
+        {
+            target._reads[to] = read;
+        }
+    }
     /// <summary>The geometry of one shape with what the read of its elements recorded.</summary>
     /// <param name="Geometry">The geometry of the shape, or <see langword="null"/>.</param>
     /// <param name="ReadGeometry">The geometry as it was read, or <see langword="null"/> when none was read.</param>

@@ -137,6 +137,12 @@ internal sealed class PreservedXmlEmitter
     /// </summary>
     public bool IsAhead { get; set; }
 
+    /// <summary>
+    /// Gets or sets what gives the relationship of the part that is written for one that a payload names, while the payloads of content from another part are written, or <see langword="null"/> to write the
+    /// identifiers as they are. The function returns <see langword="null"/> to keep an identifier.
+    /// </summary>
+    public Func<string, string?>? MapRelationship { get; set; }
+
     /// <summary>Gets a value indicating whether the root has been written; nothing can be planned after that.</summary>
     public bool IsRootWritten => _rootWritten;
 
@@ -526,7 +532,7 @@ internal sealed class PreservedXmlEmitter
             () => _diagnostics.Report(
                 DiagnosticDescriptors.AlternateContentFallbackDropped,
                 new DiagnosticLocation(PartName: _partName),
-                deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"PS2112:payload:{_order.IndexOf(plan)}")));
+                deduplicationKey: string.Create(CultureInfo.InvariantCulture, $"PS2112:payload:{_order.IndexOf(plan.Origin)}")));
     }
 
     // Leaves out the attributes that the open element or an attribute in front of them in the list has already. Attributes of one name differ in their prefix at most, which is
@@ -766,9 +772,12 @@ internal sealed class PreservedXmlEmitter
 
     private PlannedPayload GetPlan(PreservedPayload payload)
     {
-        return _planned.TryGetValue(payload, out PlannedPayload? plan)
-            ? plan
-            : throw new InvalidOperationException("The payload " + payload + " was not planned before the root was written.");
+        if (!_planned.TryGetValue(payload, out PlannedPayload? plan))
+        {
+            throw new InvalidOperationException("The payload " + payload + " was not planned before the root was written.");
+        }
+
+        return MapRelationship is { } map && RelationshipReferenceRewriter.Remap(payload, map) is var mapped && !ReferenceEquals(mapped, payload) ? plan.With(mapped) : plan;
     }
 
     private void ThrowIfRootWritten()
@@ -803,9 +812,23 @@ internal sealed class PreservedXmlEmitter
         public PlannedPayload(PreservedPayload payload)
         {
             Payload = payload;
+            Origin = this;
         }
 
-        public PreservedPayload Payload { get; }
+        // The same plan for a payload that differs in its relationship identifiers alone.
+        public PlannedPayload With(PreservedPayload payload)
+        {
+            var plan = (PlannedPayload)MemberwiseClone();
+            plan.Payload = payload;
+            plan.Block = null;
+            plan._text = null;
+            return plan;
+        }
+
+        public PreservedPayload Payload { get; private set; }
+
+        // The plan that was made before the root was written.
+        public PlannedPayload Origin { get; private set; }
 
         // What the tracking writer needs of a block, made when the block is written first.
         public InPlaceBlock? Block { get; set; }

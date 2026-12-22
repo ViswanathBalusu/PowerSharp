@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Globalization;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Xml;
@@ -32,17 +33,17 @@ namespace PowerSharp.Formats.Pptx.Parts;
 /// <b>Guides (SR-DOM-092, SR-DOM-093).</b> <c>p:guide@orient@pos</c> (<c>vert</c> by default; the position in master units of 1/576 inch) becomes a
 /// <see cref="DrawingGuide"/>. The presentation-level lists <c>p15:sldGuideLst</c> and <c>p15:notesGuideLst</c> of <c>p:presentation</c> (extensions {EFAFB233-…} and {2D200454-…} of [MS-PPTX]
 /// 2.2.11) carry the same guides with an ID, a name, a color and the user-drawn flag. When a presentation has such a list it takes precedence over <c>p:guideLst</c>, whatever the order in which the parts
-/// are read: <see cref="ReadSlideGuideList"/> and <see cref="ReadNotesGuideList"/> replace the guides and mark the view, and a later read of <c>p:guideLst</c> leaves them alone. The writer writes both
-/// forms, <c>p:guideLst</c> here and the <c>p15</c> lists through <see cref="WriteSlideGuideList"/> and <see cref="WriteNotesGuideList"/>. The delegates are the ones that the presentation part registers in
-/// the extension table (<see cref="GuideExtensions"/> is a table with the two rows that is complete on its own).
+/// are read: <see cref="Mapping.GuideListMapper"/> replaces the guides and marks the view (<see cref="MarkGuidesFromList"/>), and a later read of <c>p:guideLst</c> leaves them alone. The writer
+/// writes both forms, <c>p:guideLst</c> here and the <c>p15</c> lists through that mapper.
 /// </para>
 /// <para>
 /// <b>Preserved content.</b> Elements, attributes and extension lists of the schema that the model has no member for are kept on the node of the element: unknown children of every container
 /// that has a node of its own (<c>p:viewPr</c>, <c>p:normalViewPr</c>, <c>p:slideViewPr</c>, <c>p:cSldViewPr</c>, <c>p:cViewPr</c>, <c>p:outlineViewPr</c>, <c>p:sldLst</c>, <c>p:notesTextViewPr</c>,
 /// <c>p:sorterViewPr</c>, <c>p:notesViewPr</c>) in front of the known child they stood in front of (see <see cref="SettingsGapCursor"/>, whose slots are listed in the code), the extension list
 /// of <c>p:viewPr</c> through the extension list handler (the table has no <c>p:viewPr</c> row, so every extension is kept), and the unknown attributes of the one element that carries the
-/// attributes of the node. Unknown content of the elements below those (<c>p:scale</c>, <c>p:origin</c>, <c>p:restoredLeft</c>, <c>p:guide</c>, <c>p:sld</c>) is dropped, and so are unknown attributes of
-/// elements that do not carry the attributes of their node.
+/// attributes of the node. What is unknown in the elements that
+/// have no node (<c>p:scale</c>, <c>p:origin</c>, <c>p:restoredLeft</c>, <c>p:guide</c>, <c>p:sld</c>, the wrappers of a node and their like) is kept on the node with the path of its element
+/// (<see cref="ValueElementContent"/>): a guide is known by its orientation and position, an outline entry by its slide.
 /// </para>
 /// <para>
 /// <b>Repairs.</b> A token that the schema does not have is reported (PS0410) and reads as the default. A <c>p:sld</c> whose relationship cannot be resolved to a slide is dropped and reported
@@ -56,12 +57,6 @@ namespace PowerSharp.Formats.Pptx.Parts;
 /// </remarks>
 internal static class ViewPropsPartMapper
 {
-    /// <summary>The URI of the extension of <c>p:presentation</c> that holds the slide guides ([MS-PPTX] 2.2.11), upper case with braces.</summary>
-    internal const string SlideGuideListUri = "{EFAFB233-063F-42B5-8137-9DF3F51BA10A}";
-
-    /// <summary>The URI of the extension of <c>p:presentation</c> that holds the notes guides ([MS-PPTX] 2.2.11), upper case with braces.</summary>
-    internal const string NotesGuideListUri = "{2D200454-40CA-4A62-9FC3-DE9A4176ACB9}";
-
     private const string P = PptxNames.PresentationMl;
     private const string P15 = "http://schemas.microsoft.com/office/powerpoint/2012/main";
     private const string PrefixP = "p";
@@ -106,34 +101,6 @@ internal static class ViewPropsPartMapper
     private static readonly PptxAttributeOrder s_slideEntryOrder = new("r:id", "collapse");
     private static readonly PptxAttributeOrder s_sorterOrder = new("showFormatting");
     private static readonly PptxAttributeOrder s_gridOrder = new("cx", "cy");
-    private static readonly PptxAttributeOrder s_presentationGuideOrder = new("id", "name", "orient", "pos", "userDrawn");
-
-    // The extension table of the guide lists of p:presentation with the rows that this mapper owns.
-    private static readonly PptxExtensionTable s_guideExtensions = new(
-    [
-        new PptxExtensionRow(
-            [new PptxExtensionParent(P, PptxNames.Presentation)],
-            SlideGuideListUri,
-            "p15:sldGuideLst",
-            P15,
-            PptxExtensionStatus.Confirmed,
-            "[MS-PPTX] 2.2.11",
-            [7],
-            ReadSlideGuideList,
-            WriteSlideGuideList,
-            HasSlideGuides),
-        new PptxExtensionRow(
-            [new PptxExtensionParent(P, PptxNames.Presentation)],
-            NotesGuideListUri,
-            "p15:notesGuideLst",
-            P15,
-            PptxExtensionStatus.Confirmed,
-            "[MS-PPTX] 2.2.11",
-            [7],
-            ReadNotesGuideList,
-            WriteNotesGuideList,
-            HasNotesGuides),
-    ]);
 
     // The element hand-off table without rows: the children are dispatched by the callbacks of the read state.
     private static readonly PptxElementHandlerTable s_noRows = new([]);
@@ -145,9 +112,6 @@ internal static class ViewPropsPartMapper
     private static readonly ConditionalWeakTable<CommonSlideViewProperties, object> s_guidesFromList = new();
 
     private static readonly object s_marker = new();
-
-    /// <summary>Gets the extension table of <c>p:presentation</c> with the two guide list rows that this mapper owns.</summary>
-    internal static PptxExtensionTable GuideExtensions => s_guideExtensions;
 
     /// <summary>Resolves the <c>r:id</c> of a <c>p:sld</c> of the outline view to a slide: the relationship ID is one of the presentation part.</summary>
     /// <param name="relationshipId">The relationship ID.</param>
@@ -225,7 +189,7 @@ internal static class ViewPropsPartMapper
             writer.WriteBoolean("showComments", showComments);
         }
 
-        _ = emitter.WriteAttributes(writer.Writer, view);
+        ValueElementContent.WriteOwnAttributes(writer, emitter, view);
 
         Gap(emitter, writer, view, SlotNormal);
         if (view.Normal is { } normal)
@@ -249,6 +213,7 @@ internal static class ViewPropsPartMapper
         if (view.NotesText is { } notesText)
         {
             writer.StartElement(PrefixP, "notesTextViewPr");
+            ValueElementContent.WriteAttributes(writer, emitter, notesText, "notesTextViewPr");
             Gap(emitter, writer, notesText, 0);
             WriteCommonView(writer, emitter, notesText);
             Gap(emitter, writer, notesText, 1);
@@ -273,6 +238,7 @@ internal static class ViewPropsPartMapper
             writer.StartElement(PrefixP, "gridSpacing", s_gridOrder);
             writer.WriteCoordinate("cx", spacing.Width, CoordinateType.PositiveCoordinate);
             writer.WriteCoordinate("cy", spacing.Height, CoordinateType.PositiveCoordinate);
+            ValueElementContent.WriteLeaf(writer, emitter, view, "gridSpacing");
             writer.EndElement();
         }
 
@@ -284,140 +250,21 @@ internal static class ViewPropsPartMapper
         writer.Complete();
     }
 
-    // ---- the guide lists of p:presentation --------------------------------------------------------------------------------------------------------
-
-    /// <summary>Reads <c>p15:sldGuideLst</c> ({EFAFB233-…}) of <c>p:presentation</c> into <see cref="ViewProperties.Slide"/>, where it replaces the guides of <c>p:guideLst</c> (SR-DOM-093).</summary>
-    /// <param name="context">The read context of the load.</param>
-    /// <param name="reader">The reader, on the start tag of the <c>p:ext</c> element.</param>
-    /// <param name="owner">The <see cref="Presentation"/> that owns the extension list.</param>
-    internal static void ReadSlideGuideList(PptxReadContext context, PptxPartReader reader, object owner)
+    /// <summary>
+    /// Notes that the guides of a view came from a <c>p15</c> list of the presentation, so that a <c>p:guideLst</c> that is read later leaves them alone (SR-DOM-093).
+    /// <see cref="Mapping.GuideListMapper"/> calls it.
+    /// </summary>
+    /// <param name="view">The view.</param>
+    internal static void MarkGuidesFromList(CommonSlideViewProperties view)
     {
-        ReadGuideList(context, reader, (Presentation)owner, notes: false);
+        _ = s_guidesFromList.GetValue(view, static _ => s_marker);
     }
 
-    /// <summary>Reads <c>p15:notesGuideLst</c> ({2D200454-…}) of <c>p:presentation</c> into <see cref="ViewProperties.Notes"/>, where it replaces the guides of <c>p:guideLst</c> (SR-DOM-093).</summary>
-    /// <param name="context">The read context of the load.</param>
-    /// <param name="reader">The reader, on the start tag of the <c>p:ext</c> element.</param>
-    /// <param name="owner">The <see cref="Presentation"/> that owns the extension list.</param>
-    internal static void ReadNotesGuideList(PptxReadContext context, PptxPartReader reader, object owner)
-    {
-        ReadGuideList(context, reader, (Presentation)owner, notes: true);
-    }
-
-    /// <summary>Writes the content of the extension {EFAFB233-…}: <c>p15:sldGuideLst</c> with the guides of <see cref="ViewProperties.Slide"/>.</summary>
-    /// <param name="writer">The writer, inside the <c>p:ext</c> element.</param>
-    /// <param name="owner">The <see cref="Presentation"/>.</param>
-    internal static void WriteSlideGuideList(PptxXmlWriter writer, object owner)
-    {
-        WriteGuideList(writer, ((Presentation)owner).ViewProperties.Slide, "sldGuideLst");
-    }
-
-    /// <summary>Writes the content of the extension {2D200454-…}: <c>p15:notesGuideLst</c> with the guides of <see cref="ViewProperties.Notes"/>.</summary>
-    /// <param name="writer">The writer, inside the <c>p:ext</c> element.</param>
-    /// <param name="owner">The <see cref="Presentation"/>.</param>
-    internal static void WriteNotesGuideList(PptxXmlWriter writer, object owner)
-    {
-        WriteGuideList(writer, ((Presentation)owner).ViewProperties.Notes, "notesGuideLst");
-    }
-
-    /// <summary>Tells whether the slide view has guides to write.</summary>
-    /// <param name="owner">The <see cref="Presentation"/>.</param>
-    /// <returns><see langword="true"/> when <see cref="ViewProperties.Slide"/> has at least one guide.</returns>
-    internal static bool HasSlideGuides(object owner)
-    {
-        return ((Presentation)owner).ViewProperties.Slide is { Guides.Count: > 0 };
-    }
-
-    /// <summary>Tells whether the notes view has guides to write.</summary>
-    /// <param name="owner">The <see cref="Presentation"/>.</param>
-    /// <returns><see langword="true"/> when <see cref="ViewProperties.Notes"/> has at least one guide.</returns>
-    internal static bool HasNotesGuides(object owner)
-    {
-        return ((Presentation)owner).ViewProperties.Notes is { Guides.Count: > 0 };
-    }
-
-    private static void ReadGuideList(PptxReadContext context, PptxPartReader reader, Presentation presentation, bool notes)
-    {
-        ViewProperties view = presentation.ViewProperties;
-        CommonSlideViewProperties? existing = notes ? view.Notes : view.Slide;
-        string listName = notes ? "notesGuideLst" : "sldGuideLst";
-        var values = new PptxValueReader(context, reader);
-        bool taken = false;
-        _ = s_noRows.ReadChildren(
-            context,
-            reader,
-            PartKind.Presentation,
-            presentation,
-            (in PptxUnhandledChild child, PptxPartReader r) =>
-            {
-                if (taken || !string.Equals(child.Namespace, P15, StringComparison.Ordinal) || !string.Equals(child.LocalName, listName, StringComparison.Ordinal))
-                {
-                    return;
-                }
-
-                taken = true;
-                CommonSlideViewProperties target = existing ?? new CommonSlideViewProperties();
-                if (existing is null)
-                {
-                    if (notes)
-                    {
-                        view.Notes = target;
-                    }
-                    else
-                    {
-                        view.Slide = target;
-                    }
-                }
-
-                // The list replaces what p:guideLst gave, and a later p:guideLst gives way to it.
-                target.Guides.Clear();
-                _ = s_guidesFromList.GetValue(target, static _ => s_marker);
-                _ = s_noRows.ReadChildren(
-                    context,
-                    r,
-                    PartKind.Presentation,
-                    presentation,
-                    (in PptxUnhandledChild guideChild, PptxPartReader guideReader) =>
-                    {
-                        if (string.Equals(guideChild.Namespace, P15, StringComparison.Ordinal) && string.Equals(guideChild.LocalName, "guide", StringComparison.Ordinal))
-                        {
-                            ReadPresentationGuide(context, guideReader, values, target.Guides);
-                        }
-                    });
-            });
-    }
-
-    // p15:guide (CT_Guide of [MS-PPTX] 2.3.x): id, name, orient (vert by default), pos in master units, userDrawn, and the color as a child.
-    private static void ReadPresentationGuide(PptxReadContext context, PptxPartReader reader, PptxValueReader values, DrawingGuideCollection guides)
-    {
-        uint? id = values.TryReadInteger("id", 0, uint.MaxValue, out long idValue) ? (uint)idValue : null;
-        string? name = values.TryReadString("name", out string? nameValue) ? nameValue : null;
-        DrawingGuideOrientation orientation = ReadOrientation(context, reader);
-        long position = values.TryReadInteger("pos", int.MinValue, int.MaxValue, out long positionValue) ? positionValue : 0;
-        bool userDrawn = values.TryReadBoolean("userDrawn", out bool userDrawnValue) && userDrawnValue;
-        Rgb24? color = null;
-        bool colorTaken = false;
-        _ = s_noRows.ReadChildren(
-            context,
-            reader,
-            PartKind.Presentation,
-            guides,
-            (in PptxUnhandledChild child, PptxPartReader r) =>
-            {
-                if (!colorTaken && string.Equals(child.Namespace, P15, StringComparison.Ordinal) && string.Equals(child.LocalName, "clr", StringComparison.Ordinal))
-                {
-                    colorTaken = true;
-                    ColorSpec? spec = DrawingColorReader.ReadChoice(r, values);
-                    if (spec is { Kind: ColorKind.Srgb } srgb)
-                    {
-                        color = srgb.Srgb;
-                    }
-                }
-            });
-        _ = guides.AddLoaded(orientation, MasterUnits.ToLength(position), color, id, name, userDrawn);
-    }
-
-    private static DrawingGuideOrientation ReadOrientation(PptxReadContext context, PptxPartReader reader)
+    /// <summary>Reads the <c>orient</c> of a guide: vertical when it is not declared, and with PS0410 when it is no orientation.</summary>
+    /// <param name="context">The read context.</param>
+    /// <param name="reader">The reader, on the guide.</param>
+    /// <returns>The orientation.</returns>
+    internal static DrawingGuideOrientation ReadOrientation(PptxReadContext context, PptxPartReader reader)
     {
         string? text = reader.GetAttribute("orient");
         switch (text)
@@ -433,67 +280,23 @@ internal static class ViewPropsPartMapper
         }
     }
 
-    private static void WriteGuideList(PptxXmlWriter writer, CommonSlideViewProperties? view, string listName)
-    {
-        writer.StartElement(PrefixP15, listName);
-        if (view is not null)
-        {
-            // The ID is required: a guide without one gets the lowest ID that no guide of the list has.
-            var used = new HashSet<uint>();
-            foreach (DrawingGuide guide in view.Guides)
-            {
-                if (guide.Id is { } declared)
-                {
-                    _ = used.Add(declared);
-                }
-            }
-
-            uint next = 1;
-            foreach (DrawingGuide guide in view.Guides)
-            {
-                uint id;
-                if (guide.Id is { } declared)
-                {
-                    id = declared;
-                }
-                else
-                {
-                    while (used.Contains(next))
-                    {
-                        next++;
-                    }
-
-                    id = next;
-                    _ = used.Add(id);
-                }
-
-                writer.StartElement(PrefixP15, "guide", s_presentationGuideOrder);
-                writer.WriteInt64("id", id);
-                if (guide.Name is { } name)
-                {
-                    writer.WriteAttribute("name", name);
-                }
-
-                writer.WriteAttribute("orient", OrientationToken(guide.Orientation), omitWhen: "vert");
-                writer.WriteInt64("pos", MasterUnits.FromLength(guide.Position));
-                writer.WriteBoolean("userDrawn", guide.UserDrawn, omitWhen: false);
-                if (guide.Color is { } color)
-                {
-                    writer.StartElement(PrefixP15, "clr");
-                    DrawingColorWriter.WriteChoice(writer, ColorSpec.FromSrgb(color));
-                    writer.EndElement();
-                }
-
-                writer.EndElement();
-            }
-        }
-
-        writer.EndElement();
-    }
-
-    private static string OrientationToken(DrawingGuideOrientation orientation)
+    /// <summary>Gets the token of an orientation.</summary>
+    /// <param name="orientation">The orientation.</param>
+    /// <returns><c>horz</c> or <c>vert</c>.</returns>
+    internal static string OrientationToken(DrawingGuideOrientation orientation)
     {
         return orientation == DrawingGuideOrientation.Horizontal ? "horz" : "vert";
+    }
+
+    // The paths of the repeated elements without a node: a guide is known by its orientation and position, an outline entry by its slide.
+    private static string GuidePath(DrawingGuideOrientation orientation, Length position, Dictionary<string, int> seen)
+    {
+        return ValueElementContent.Key("guideLst/guide", string.Create(CultureInfo.InvariantCulture, $"{OrientationToken(orientation)} {MasterUnits.FromLength(position)}"), seen);
+    }
+
+    private static string SlideEntryPath(Slide slide)
+    {
+        return string.Create(CultureInfo.InvariantCulture, $"sldLst/sld[{slide.Id}]");
     }
 
     // ---- writing ----------------------------------------------------------------------------------------------------------------------------------------
@@ -564,16 +367,16 @@ internal static class ViewPropsPartMapper
             writer.WriteBoolean("preferSingleView", single);
         }
 
-        _ = emitter.WriteAttributes(writer.Writer, normal);
+        ValueElementContent.WriteOwnAttributes(writer, emitter, normal);
         Gap(emitter, writer, normal, 0);
-        WriteRestored(writer, "restoredLeft", normal.RestoredLeft ?? new RestoredRegion(new Ratio(DefaultRestoredLeft)));
+        WriteRestored(writer, emitter, normal, "restoredLeft", normal.RestoredLeft ?? new RestoredRegion(new Ratio(DefaultRestoredLeft)));
         Gap(emitter, writer, normal, 1);
-        WriteRestored(writer, "restoredTop", normal.RestoredTop ?? new RestoredRegion(new Ratio(DefaultRestoredTop)));
+        WriteRestored(writer, emitter, normal, "restoredTop", normal.RestoredTop ?? new RestoredRegion(new Ratio(DefaultRestoredTop)));
         Gap(emitter, writer, normal, 2);
         writer.EndElement();
     }
 
-    private static void WriteRestored(PptxXmlWriter writer, string name, RestoredRegion region)
+    private static void WriteRestored(PptxXmlWriter writer, PreservedXmlEmitter emitter, NormalViewProperties normal, string name, RestoredRegion region)
     {
         writer.StartElement(PrefixP, name, s_restoredOrder);
         writer.WritePercentage("sz", region.Size, PercentageType.PositiveFixedPercentage);
@@ -582,6 +385,7 @@ internal static class ViewPropsPartMapper
             writer.WriteBoolean("autoAdjust", autoAdjust);
         }
 
+        ValueElementContent.WriteLeaf(writer, emitter, normal, name);
         writer.EndElement();
     }
 
@@ -589,6 +393,7 @@ internal static class ViewPropsPartMapper
     private static void WriteSlideContainer(PptxXmlWriter writer, PreservedXmlEmitter emitter, CommonSlideViewProperties view, string wrapper)
     {
         writer.StartElement(PrefixP, wrapper);
+        ValueElementContent.WriteAttributes(writer, emitter, view, wrapper);
         Gap(emitter, writer, view, 0);
         writer.StartElement(PrefixP, "cSldViewPr", s_commonSlideOrder);
         if (view.SnapToGrid is { } snapToGrid)
@@ -606,21 +411,27 @@ internal static class ViewPropsPartMapper
             writer.WriteBoolean("showGuides", showGuides);
         }
 
-        _ = emitter.WriteAttributes(writer.Writer, view);
+        ValueElementContent.WriteOwnAttributes(writer, emitter, view);
         Gap(emitter, writer, view, SlotCommonView);
         WriteCommonView(writer, emitter, view);
         Gap(emitter, writer, view, SlotGuideList);
         if (view.Guides.Count > 0)
         {
             writer.StartElement(PrefixP, "guideLst");
+            ValueElementContent.WriteAttributes(writer, emitter, view, "guideLst");
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            int count = 0;
             foreach (DrawingGuide guide in view.Guides)
             {
+                ValueElementContent.WriteChildren(writer, emitter, view, "guideLst", count++);
                 writer.StartElement(PrefixP, "guide", s_guideOrder);
                 writer.WriteAttribute("orient", OrientationToken(guide.Orientation), omitWhen: "vert");
                 writer.WriteInt64("pos", MasterUnits.FromLength(guide.Position));
+                ValueElementContent.WriteLeaf(writer, emitter, view, GuidePath(guide.Orientation, guide.Position, seen));
                 writer.EndElement();
             }
 
+            ValueElementContent.WriteChildren(writer, emitter, view, "guideLst", count, isLast: true);
             writer.EndElement();
         }
 
@@ -642,41 +453,53 @@ internal static class ViewPropsPartMapper
         if (view is OutlineViewProperties or NotesTextViewProperties)
         {
             // The unknown attributes of these views were read from p:cViewPr (see the read state).
-            _ = emitter.WriteAttributes(writer.Writer, view);
+            ValueElementContent.WriteOwnAttributes(writer, emitter, view);
+        }
+        else
+        {
+            ValueElementContent.WriteAttributes(writer, emitter, view, "cViewPr");
         }
 
         Gap(emitter, writer, view, SlotScale);
         writer.StartElement(PrefixP, "scale");
-        WriteRatio(writer, "sx", view.EffectiveScaleX);
-        WriteRatio(writer, "sy", view.EffectiveScaleY);
+        ValueElementContent.WriteAttributes(writer, emitter, view, "scale");
+        ValueElementContent.WriteChildren(writer, emitter, view, "scale", 0);
+        WriteRatio(writer, emitter, view, "sx", view.EffectiveScaleX);
+        ValueElementContent.WriteChildren(writer, emitter, view, "scale", 1);
+        WriteRatio(writer, emitter, view, "sy", view.EffectiveScaleY);
+        ValueElementContent.WriteChildren(writer, emitter, view, "scale", 2, isLast: true);
         writer.EndElement();
         Gap(emitter, writer, view, SlotOrigin);
         Point2D origin = view.EffectiveOrigin;
         writer.StartElement(PrefixP, "origin", s_originOrder);
         writer.WriteCoordinate("x", origin.X, CoordinateType.Coordinate);
         writer.WriteCoordinate("y", origin.Y, CoordinateType.Coordinate);
+        ValueElementContent.WriteLeaf(writer, emitter, view, "origin");
         writer.EndElement();
         Gap(emitter, writer, view, SlotOrigin + 1);
         writer.EndElement();
     }
 
-    private static void WriteRatio(PptxXmlWriter writer, string name, Rational ratio)
+    private static void WriteRatio(PptxXmlWriter writer, PreservedXmlEmitter emitter, CommonViewProperties view, string name, Rational ratio)
     {
         writer.StartElement(PrefixA, name, s_ratioOrder);
         writer.WriteInt64("n", ratio.Numerator);
         writer.WriteInt64("d", ratio.Denominator);
+        ValueElementContent.WriteLeaf(writer, emitter, view, "scale/" + name);
         writer.EndElement();
     }
 
     private static void WriteOutline(PptxXmlWriter writer, PreservedXmlEmitter emitter, OutlineViewProperties outline, Func<Slide, string?> relationshipIdOf)
     {
         writer.StartElement(PrefixP, "outlineViewPr");
+        ValueElementContent.WriteAttributes(writer, emitter, outline, "outlineViewPr");
         Gap(emitter, writer, outline, 0);
         WriteCommonView(writer, emitter, outline);
         Gap(emitter, writer, outline, 1);
         if (outline.HasPreserved || HasEntryToWrite(outline, relationshipIdOf))
         {
             writer.StartElement(PrefixP, "sldLst");
+            ValueElementContent.WriteAttributes(writer, emitter, outline, "sldLst");
             Gap(emitter, writer, outline, BaseSlideList);
             foreach (OutlineSlideEntry entry in outline.Entries)
             {
@@ -688,6 +511,7 @@ internal static class ViewPropsPartMapper
                 writer.StartElement(PrefixP, "sld", s_slideEntryOrder);
                 writer.WriteAttribute("r:id", id);
                 writer.WriteBoolean("collapse", entry.Collapsed, omitWhen: false);
+                ValueElementContent.WriteLeaf(writer, emitter, outline, SlideEntryPath(entry.Slide));
                 writer.EndElement();
             }
 
@@ -707,7 +531,7 @@ internal static class ViewPropsPartMapper
             writer.WriteBoolean("showFormatting", formatting);
         }
 
-        _ = emitter.WriteAttributes(writer.Writer, sorter);
+        ValueElementContent.WriteOwnAttributes(writer, emitter, sorter);
         Gap(emitter, writer, sorter, 0);
         WriteCommonView(writer, emitter, sorter);
         Gap(emitter, writer, sorter, 1);
@@ -816,6 +640,7 @@ internal static class ViewPropsPartMapper
                                         _view.GridSpacing = spacing;
                                     }
 
+                                    ValueElementContent.ReadLeaf(_recorder, reader, "gridSpacing", "cx", "cy");
                                     _cursor.Known(SlotGridSpacing);
                                     return;
                                 case PptxNames.ExtLst when !extensionsSeen:
@@ -904,7 +729,7 @@ internal static class ViewPropsPartMapper
                             if (child.LocalName == "restoredLeft" && !leftSeen)
                             {
                                 leftSeen = true;
-                                normal.RestoredLeft = ReadRestored() ?? normal.RestoredLeft;
+                                normal.RestoredLeft = ReadRestored(child.LocalName) ?? normal.RestoredLeft;
                                 _cursor.Known(0);
                                 return;
                             }
@@ -912,7 +737,7 @@ internal static class ViewPropsPartMapper
                             if (child.LocalName == "restoredTop" && !topSeen)
                             {
                                 topSeen = true;
-                                normal.RestoredTop = ReadRestored() ?? normal.RestoredTop;
+                                normal.RestoredTop = ReadRestored(child.LocalName) ?? normal.RestoredTop;
                                 _cursor.Known(1);
                                 return;
                             }
@@ -940,15 +765,16 @@ internal static class ViewPropsPartMapper
         }
 
         // p:restoredLeft and p:restoredTop: the size is required; without it the region is not declared.
-        private RestoredRegion? ReadRestored()
+        private RestoredRegion? ReadRestored(string name)
         {
-            if (!_values.TryReadPercentage("sz", PercentageType.PositiveFixedPercentage, out Ratio size, required: true))
+            RestoredRegion? region = null;
+            if (_values.TryReadPercentage("sz", PercentageType.PositiveFixedPercentage, out Ratio size, required: true))
             {
-                return null;
+                region = new RestoredRegion(size, _values.TryReadBoolean("autoAdjust", out bool flag) ? flag : null);
             }
 
-            bool? autoAdjust = _values.TryReadBoolean("autoAdjust", out bool flag) ? flag : null;
-            return new RestoredRegion(size, autoAdjust);
+            ValueElementContent.ReadLeaf(_recorder, _reader, name, "sz", "autoAdjust");
+            return region;
         }
 
         // ---- p:slideViewPr, p:notesViewPr ---------------------------------------------------------------------------------------------------------------
@@ -970,6 +796,7 @@ internal static class ViewPropsPartMapper
             using (_recorder.Enter(view, _cursor.Map))
             using (_cursor.Enter(0))
             {
+                ValueElementContent.ReadAttributes(_recorder, isNotes ? "notesViewPr" : "slideViewPr");
                 _ = s_noRows.ReadChildren(
                     _context,
                     _reader,
@@ -1050,6 +877,9 @@ internal static class ViewPropsPartMapper
         private void ReadGuideListElement(CommonSlideViewProperties view)
         {
             bool fromList = s_guidesFromList.TryGetValue(view, out _);
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            int count = 0;
+            ValueElementContent.ReadAttributes(_recorder, "guideLst");
             _ = s_noRows.ReadChildren(
                 _context,
                 _reader,
@@ -1057,14 +887,21 @@ internal static class ViewPropsPartMapper
                 view,
                 (in PptxUnhandledChild child, PptxPartReader reader) =>
                 {
-                    if (fromList || !string.Equals(child.Namespace, P, StringComparison.Ordinal) || child.LocalName != "guide")
+                    if (!string.Equals(child.Namespace, P, StringComparison.Ordinal) || child.LocalName != "guide")
                     {
+                        ValueElementContent.ReadChild(_recorder, "guideLst", count);
                         return;
                     }
 
                     DrawingGuideOrientation orientation = ReadOrientation(_context, reader);
                     long position = _values.TryReadInteger("pos", int.MinValue, int.MaxValue, out long value) ? value : 0;
-                    _ = view.Guides.AddLoaded(orientation, MasterUnits.ToLength(position), null, null, null, false);
+                    if (!fromList)
+                    {
+                        _ = view.Guides.AddLoaded(orientation, MasterUnits.ToLength(position), null, null, null, false);
+                    }
+
+                    count++;
+                    ValueElementContent.ReadLeaf(_recorder, reader, GuidePath(orientation, MasterUnits.ToLength(position), seen), "orient", "pos");
                 });
         }
 
@@ -1086,6 +923,10 @@ internal static class ViewPropsPartMapper
                 if (recordAttributes)
                 {
                     _ = _recorder.RecordUnknownAttributes(static (namespaceUri, localName) => namespaceUri.Length == 0 && localName == "varScale");
+                }
+                else
+                {
+                    ValueElementContent.ReadAttributes(_recorder, "cViewPr", "varScale");
                 }
 
                 _ = s_noRows.ReadChildren(
@@ -1113,6 +954,7 @@ internal static class ViewPropsPartMapper
                                     view.Origin = origin;
                                 }
 
+                                ValueElementContent.ReadLeaf(_recorder, reader, "origin", "x", "y");
                                 _cursor.Known(SlotOrigin);
                                 return;
                             }
@@ -1127,6 +969,7 @@ internal static class ViewPropsPartMapper
         {
             bool sxSeen = false;
             bool sySeen = false;
+            ValueElementContent.ReadAttributes(_recorder, "scale");
             _ = s_noRows.ReadChildren(
                 _context,
                 _reader,
@@ -1134,20 +977,22 @@ internal static class ViewPropsPartMapper
                 view,
                 (in PptxUnhandledChild child, PptxPartReader reader) =>
                 {
-                    if (!string.Equals(child.Namespace, PptxNames.DrawingMl, StringComparison.Ordinal))
-                    {
-                        return;
-                    }
-
-                    if (child.LocalName == "sx" && !sxSeen)
+                    bool isDrawingMl = string.Equals(child.Namespace, PptxNames.DrawingMl, StringComparison.Ordinal);
+                    if (isDrawingMl && child.LocalName == "sx" && !sxSeen)
                     {
                         sxSeen = true;
                         view.ScaleX = ReadRatio(reader) ?? view.ScaleX;
+                        ValueElementContent.ReadLeaf(_recorder, reader, "scale/sx", "n", "d");
                     }
-                    else if (child.LocalName == "sy" && !sySeen)
+                    else if (isDrawingMl && child.LocalName == "sy" && !sySeen)
                     {
                         sySeen = true;
                         view.ScaleY = ReadRatio(reader) ?? view.ScaleY;
+                        ValueElementContent.ReadLeaf(_recorder, reader, "scale/sy", "n", "d");
+                    }
+                    else
+                    {
+                        ValueElementContent.ReadChild(_recorder, "scale", sySeen ? 2 : sxSeen ? 1 : 0);
                     }
                 });
         }
@@ -1181,6 +1026,7 @@ internal static class ViewPropsPartMapper
             using (_recorder.Enter(outline, _cursor.Map))
             using (_cursor.Enter(0))
             {
+                ValueElementContent.ReadAttributes(_recorder, "outlineViewPr");
                 _ = s_noRows.ReadChildren(
                     _context,
                     _reader,
@@ -1214,6 +1060,7 @@ internal static class ViewPropsPartMapper
 
         private void ReadSlideList(OutlineViewProperties outline)
         {
+            ValueElementContent.ReadAttributes(_recorder, "sldLst");
             using (_cursor.Enter(BaseSlideList))
             {
                 _ = s_noRows.ReadChildren(
@@ -1251,6 +1098,7 @@ internal static class ViewPropsPartMapper
 
             bool collapsed = _values.TryReadBoolean("collapse", out bool flag) && flag;
             outline.SetCollapsed(slide, collapsed);
+            ValueElementContent.ReadLeaf(_recorder, reader, SlideEntryPath(slide), "r:id", "collapse");
         }
 
         private void ReadNotesText()
@@ -1261,6 +1109,7 @@ internal static class ViewPropsPartMapper
             using (_recorder.Enter(notesText, _cursor.Map))
             using (_cursor.Enter(0))
             {
+                ValueElementContent.ReadAttributes(_recorder, "notesTextViewPr");
                 _ = s_noRows.ReadChildren(
                     _context,
                     _reader,

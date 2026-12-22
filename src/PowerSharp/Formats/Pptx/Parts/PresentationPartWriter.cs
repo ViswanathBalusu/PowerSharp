@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.IO;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives;
@@ -490,6 +491,11 @@ internal sealed class PresentationPartWriter
             _ = emitter.Plan(kinsoku);
         }
 
+        foreach (ModelNode node in DefaultTextStyleMapper.NodesOf(_presentation))
+        {
+            _ = emitter.Plan(node);
+        }
+
         var namespaces = new NamespaceOrder(PrefixP, P);
         UseNamespaces(namespaces);
 
@@ -520,7 +526,8 @@ internal sealed class PresentationPartWriter
             relationships |= planned.Slides.Length > 0;
         }
 
-        if (HasRowWriter(PptxNames.DefaultTextStyle))
+        // The colors of guides are DrawingML too.
+        if (HasRowWriter(PptxNames.DefaultTextStyle) || DefaultTextStyleMapper.IsWritten(_presentation) || Mapping.GuideListMapper.HasGuides(_presentation) || Mapping.GuideListMapper.HasNotesGuides(_presentation))
         {
             _ = namespaces.UseKnown("a");
         }
@@ -686,6 +693,10 @@ internal sealed class PresentationPartWriter
                 if (_handlers.TryGet(PartKind.Presentation, null, P, ElementOf(slot), out PptxElementHandlerRow? row) && row.Write is { } write)
                 {
                     write(writer.Writer, _presentation);
+                }
+                else if (slot == SlotDefaultTextStyle)
+                {
+                    DefaultTextStyleMapper.Write(writer, _presentation, emitter);
                 }
 
                 break;

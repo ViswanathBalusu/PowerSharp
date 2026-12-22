@@ -1,12 +1,14 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Xml;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Objects;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
+using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.Formats.Pptx.Text;
@@ -45,15 +47,19 @@ internal sealed class PageShapeWriters
         static writers => new ShapeFormatWriter(writers._blips).Register(writers.Seams),
         static writers => ShapeStyleMapper.Register(writers.Seams),
         static writers => writers.Seams.RegisterChild(ShapeElementKind.Sp, TextBodyName, writers.WriteTextBody),
-        static writers => writers._ink.RegisterWriter(writers.Seams),
+        static writers => writers._read.Ink.RegisterWriter(writers.Seams),
         static writers => writers._pictures.Register(writers.Seams),
         static writers => writers._tables.Register(writers.Seams),
     ];
 
-    private readonly IBlipWriteHost _blips;
+    private readonly IBlipWriteHost _part;
+    private readonly CarryingBlipWriteHost _blips;
     private readonly IHyperlinkWriteHost _hyperlinks;
-    private readonly PageShapeReaders? _read;
-    private readonly InkContentPartMapping _ink;
+    private readonly ListStyleElementWriter _listStyles;
+    private readonly PageShapeReaders? _source;
+    private readonly ClonedParts? _cloned;
+    private readonly bool _isCanonical;
+    private readonly PageShapeReaders _read = PageShapeReaders.CreateForWrite();
     private readonly PicWriter _pictures;
     private readonly TableWriter _tables;
 
@@ -61,23 +67,33 @@ internal sealed class PageShapeWriters
     /// <param name="blips">What creates the image relationships of the part that is written.</param>
     /// <param name="hyperlinks">What creates the hyperlink relationships of the part that is written.</param>
     /// <param name="read">The readers that read the page (<see cref="SourcePage.Readers"/>), or <see langword="null"/> for a page that was not loaded.</param>
+    /// <param name="cloned">What copies the parts that a clone cannot share with its original, or <see langword="null"/> when the caller copies none.</param>
+    /// <param name="isCanonical">Whether the output is hashed (<see cref="CanonicalNodeWriter"/>) and must depend on the shapes alone: a frame that a shape inherits is left out, and relationships are named by their targets.</param>
     /// <exception cref="ArgumentNullException"><paramref name="blips"/> or <paramref name="hyperlinks"/> is <see langword="null"/>.</exception>
-    public PageShapeWriters(IBlipWriteHost blips, IHyperlinkWriteHost hyperlinks, PageShapeReaders? read = null)
+    public PageShapeWriters(IBlipWriteHost blips, IHyperlinkWriteHost hyperlinks, PageShapeReaders? read = null, ClonedParts? cloned = null, bool isCanonical = false)
     {
         ArgumentNullException.ThrowIfNull(blips);
         ArgumentNullException.ThrowIfNull(hyperlinks);
-        _blips = blips;
+        _part = blips;
+        _blips = new CarryingBlipWriteHost(blips);
         _hyperlinks = hyperlinks;
-        _read = read;
-        _ink = read?.Ink ?? new InkContentPartMapping(new NonVisualPropertiesReader(null), static _ => null, static _ => null);
-        _pictures = new PicWriter(blips, read?.Pictures, GetInheritedFrame);
-        _tables = new TableWriter(blips) { TextBodies = new CellTextBodyMapping(null, hyperlinks, imageWriteHost: blips) };
+        _listStyles = ListStyleMapper.CreateWriter(hyperlinks, _blips);
+        _source = read;
+        _cloned = cloned;
+        _isCanonical = isCanonical;
+        _pictures = new PicWriter(_blips, _read.Pictures, isCanonical ? static _ => null : GetInheritedFrame);
+        _tables = new TableWriter(_blips) { TextBodies = new CellTextBodyMapping(null, hyperlinks, listStyleWriter: _listStyles, imageWriteHost: _blips) };
         foreach (Action<PageShapeWriters> register in s_registrations)
         {
             register(this);
         }
 
-        ShapeTree = new TreeWriter(this, new ShapeTreeWriter(Seams, read?.State));
+        if (isCanonical)
+        {
+            Seams.EffectiveFrames = null;
+        }
+
+        ShapeTree = new TreeWriter(this, new ShapeTreeWriter(Seams, _read.State));
     }
 
     /// <summary>Gets the seams of the shape-tree write with every writer of the table.</summary>
@@ -92,6 +108,62 @@ internal sealed class PageShapeWriters
         return (PlaceholderChain.FindLayoutPlaceholder(shape) ?? PlaceholderChain.FindMasterPlaceholder(shape)) is { } source ? EffectiveFrameResolver.Default.GetFrame(source) : null;
     }
 
+    // Collects what the readers kept for the shapes that the tree holds now. The tables belong to this write, so that nothing that a save finds out changes the presentation.
+    private void CollectReadState(PageWriteSession session, ShapeTree tree)
+    {
+        PptxSourcePackage? package = tree.Presentation?.SourcePackage;
+        foreach (Shape shape in tree.Descendants())
+        {
+            if (_isCanonical)
+            {
+                CollectForHash(shape, package);
+            }
+            else if (_source is not null && (_source.Holds(shape) || package is null))
+            {
+                Func<string, string?>? copy = _cloned is not null && _source.IsClone(shape) ? MapCopies(_source.Blips, isElsewhere: false) : null;
+                _source.CopyForWrite(shape, _read, session.Layout, copy);
+            }
+            else if (package is not null && PageShapeReaders.FindHome(package, shape) is { } home)
+            {
+                IBlipReadHost images = home.Readers.Blips;
+                Func<string, string?> map = _cloned is not null && home.Readers.IsClone(shape) ? MapCopies(images, isElsewhere: true) : id => RawXmlRelationships.Carry(id, images, _part);
+                home.Readers.CopyForWrite(shape, _read, home.Layout, map);
+            }
+        }
+    }
+
+    // The hash of a shape is the same on every page: its relationships are named by what they lead to, and the lists of the page that it was read from, which the read does not have yet, are left out.
+    private void CollectForHash(Shape shape, PptxSourcePackage? package)
+    {
+        PageShapeReaders? home = _source is not null && (_source.Holds(shape) || package is null) ? _source : package is null ? null : PageShapeReaders.FindHome(package, shape)?.Readers;
+        if (home is null)
+        {
+            return;
+        }
+
+        home.CopyForWrite(shape, _read, PagePartLayout.Empty, mapRelationship: null);
+        _read.State.Carried!.Set(shape, new CarriedShape(null, DeclaredBackgroundFill: false, AlternateContentLayout.Empty, id => RawXmlRelationships.Carry(id, home.Blips, _blips)));
+    }
+
+    // The relationships of a clone, with a copy of each part that belongs to one shape. A part that the shape names twice, as in two branches, is copied once.
+    private Func<string, string?> MapCopies(IBlipReadHost read, bool isElsewhere)
+    {
+        var copies = new Dictionary<string, string>(StringComparer.Ordinal);
+        return id =>
+        {
+            if (copies.TryGetValue(id, out string? known))
+            {
+                return known;
+            }
+
+            string mapped = read.GetRelationship(id) is { ResolvedTarget: { } target } relationship && _cloned!.Copy(target) is var copy && copy != target
+                ? _part.CarryRelationship(relationship with { ResolvedTarget = copy, Target = copy.Value }) ?? id
+                : isElsewhere ? RawXmlRelationships.Carry(id, read, _part) : id;
+            copies.Add(id, mapped);
+            return mapped;
+        };
+    }
+
     private bool WriteTextBody(ShapeWriteServices services, Shape shape)
     {
         if (shape is not ITextBodyOwner { TextBody: { } body })
@@ -100,7 +172,7 @@ internal sealed class PageShapeWriters
         }
 
         PptxXmlWriter writer = services.Writer;
-        TextBodyWriter.Write(writer, writer.Scope, writer.PartName, "p", body, _hyperlinks, services.Emitter, _read?.GetTextDetails(shape), elementName: TextBodyName, imageHost: _blips);
+        TextBodyWriter.Write(writer, writer.Scope, writer.PartName, "p", body, _hyperlinks, services.Emitter, _read.GetTextDetails(shape), _listStyles, elementName: TextBodyName, imageHost: _blips);
         return true;
     }
 
@@ -118,6 +190,8 @@ internal sealed class PageShapeWriters
 
         public override void Plan(PageWriteSession session, ShapeTree tree)
         {
+            _owner._blips.Emitter = session.Emitter;
+            _owner.CollectReadState(session, tree);
             _tree.Plan(session, tree);
             _owner._tables.Plan(session.Emitter, tree);
             ShapeStyleMapper.Plan(session.Emitter, tree);

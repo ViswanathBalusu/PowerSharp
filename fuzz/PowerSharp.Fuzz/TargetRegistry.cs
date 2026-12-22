@@ -52,9 +52,11 @@ public sealed class TargetRegistry
             .Register(new SvgPathTarget())
             .Register(new SpreadsheetFormulaTarget())
             .Register(new TextBodyTarget())
+            .Register(new MarkdownSubsetTarget())
             .Register(new PptxReaderTarget())
             .Register(new XliffTarget())
             .Register(new ImageImportTarget())
+            .Register(new ThemeLoadTarget())
 
             // PowerSharp.Packaging
             .Register(new SafeXmlTarget())
@@ -63,6 +65,7 @@ public sealed class TargetRegistry
             .Register(DetectorTarget.Mixtures())
             .Register(DetectorTarget.Archives())
             .Register(DetectorTarget.CompoundFiles())
+            .Register(new ZipDifferentialTarget())
             .Register(new ZipPrescanTarget())
             .Register(new ZipEntriesTarget())
             .Register(new ZipRecoveryTarget())

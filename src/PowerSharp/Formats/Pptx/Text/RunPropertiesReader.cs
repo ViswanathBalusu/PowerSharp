@@ -93,6 +93,18 @@ internal static class RunPropertiesReader
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(host);
+        return ReadOrKeepLinks(context, reader, target, host, recorder);
+    }
+
+    /// <summary>Reads the element as <see cref="Read"/> does; without a host its two hyperlinks are kept as raw XML, as an unknown child is.</summary>
+    /// <param name="context">The read context of the load.</param>
+    /// <param name="reader">The reader, on the start tag of the element.</param>
+    /// <param name="target">The properties that receive the declared values.</param>
+    /// <param name="host">The part that holds the element, for its hyperlinks, or <see langword="null"/>.</param>
+    /// <param name="recorder">The recorder of the part, or <see langword="null"/>.</param>
+    /// <returns>What the model cannot hold of the hyperlinks.</returns>
+    internal static RunPropertiesReadResult ReadOrKeepLinks(PptxReadContext context, PptxPartReader reader, RunProperties target, IHyperlinkReadHost? host, PreservedXmlRecorder? recorder)
+    {
         _ = reader.MoveToElement();
         if (reader.NodeType != XmlNodeType.Element)
         {
@@ -325,7 +337,7 @@ internal static class RunPropertiesReader
         private readonly PptxPartReader _reader;
         private readonly PptxValueReader _values;
         private readonly RunProperties _target;
-        private readonly IHyperlinkReadHost _host;
+        private readonly IHyperlinkReadHost? _host;
         private readonly PreservedXmlRecorder? _recorder;
         private readonly TextReadSupport.ParentElement _parent;
         private readonly TextReadSupport.ChildTracker _tracker;
@@ -346,7 +358,7 @@ internal static class RunPropertiesReader
             PptxPartReader reader,
             PptxValueReader values,
             RunProperties target,
-            IHyperlinkReadHost host,
+            IHyperlinkReadHost? host,
             PreservedXmlRecorder? recorder,
             TextReadSupport.ParentElement parent,
             TextReadSupport.ChildTracker tracker)
@@ -385,10 +397,10 @@ internal static class RunPropertiesReader
                     case "sym":
                         ReadFontSlot(index, ref _hasSymbol, static (target, font) => target.Symbol = font);
                         return;
-                    case "hlinkClick":
+                    case "hlinkClick" when _host is not null:
                         ReadLink(index, isClick: true);
                         return;
-                    case "hlinkMouseOver":
+                    case "hlinkMouseOver" when _host is not null:
                         ReadLink(index, isClick: false);
                         return;
                     case "rtl":
@@ -460,7 +472,7 @@ internal static class RunPropertiesReader
                 return;
             }
 
-            HyperlinkRead read = HyperlinkMapper.Read(_context, _reader, _values, _host);
+            HyperlinkRead read = HyperlinkMapper.Read(_context, _reader, _values, _host!);
             if (isClick)
             {
                 _target.ClickHyperlink = read.Link;

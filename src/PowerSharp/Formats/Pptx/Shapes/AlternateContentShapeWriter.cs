@@ -1,12 +1,15 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Namespaces;
 using PowerSharp.Primitives;
@@ -45,7 +48,7 @@ namespace PowerSharp.Formats.Pptx.Shapes;
 /// <para>
 /// <b>Stale branches.</b> A branch that is kept while the block has edits beyond SR-SHP-072 no longer says what the model says: the other choices, the fallback without a
 /// generator (SR-SHP-071) and, when the fallback is the selected branch, the unsupported choices (SR-SHP-073). The save reports <c>PS0905</c> once, however many blocks and
-/// parts have stale branches. Edits limited to SR-SHP-072 leave no stale branch.
+/// parts have stale branches. That holds for a clone or a moved shape too. Edits limited to SR-SHP-072 leave no stale branch.
 /// </para>
 /// </remarks>
 internal static class AlternateContentShapeWriter
@@ -145,6 +148,101 @@ internal static class AlternateContentShapeWriter
         return true;
     }
 
+    /// <summary>
+    /// Writes a shape in the block that it was read from when that block is not in the place of the shape: the shape is a clone, or it was moved to another parent or page. The selected branch comes from the model
+    /// and the others are as read, with the edits of SR-SHP-072.
+    /// </summary>
+    /// <param name="services">The services of the write.</param>
+    /// <param name="shape">The shape.</param>
+    /// <returns><see langword="true"/> when the shape was written; <see langword="false"/> when it has no such block and is written on its own.</returns>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    public static bool TryWriteBlock(ShapeWriteServices services, Shape shape)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(shape);
+        if (FindBlock(services.Session, services.State, shape) is not { } block)
+        {
+            return false;
+        }
+
+        CarriedShape? around = services.Enter(shape);
+        try
+        {
+            string text = services.Current?.MapRelationship is null
+                ? block.Record.RawXml
+                : RawXmlRelationships.Rewrite(block.Record.RawXml, attribute => services.MapRelationship(attribute.Id));
+            XElement element = Load(text);
+            if (FindSelected(block, element) is not { } selected)
+            {
+                return false;
+            }
+
+            Write(services, block, new Decision(shape, element, FindEdits(services, shape, selected.Elements().FirstOrDefault()), HasContentEdits(services, block, shape)) { IsElsewhere = true });
+            return true;
+        }
+        finally
+        {
+            services.Leave(around);
+        }
+    }
+
+    /// <summary>Finds the block that a shape was read from when the save of the part does not write the shape with it (<see cref="TryWriteBlock"/>).</summary>
+    /// <param name="session">The write of the part.</param>
+    /// <param name="state">The read state of the part.</param>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The block, or <see langword="null"/> when there is none, when it stands where the shape is, or when its branch held more than the shape.</returns>
+    internal static AlternateContentBlock? FindBlock(PageWriteSession session, ShapeReadState state, Shape shape)
+    {
+        if (shape.AlternateContent is not { } info)
+        {
+            return null;
+        }
+
+        CarriedShape? carried = null;
+        _ = state.Carried?.TryGet(shape, out carried);
+        if (!(carried?.Blocks ?? session.Layout.AlternateContent).TryGetBlock(info.Block, out AlternateContentBlock? block) || !block!.IsResolved || !block.IsTracked)
+        {
+            return null;
+        }
+
+        Shape? read = null;
+        foreach (AlternateContentItem item in block.Items)
+        {
+            if (item.Block is not null || (item.Node is not null && (item.Node is not Shape || read is not null)))
+            {
+                return null;
+            }
+
+            read ??= item.Node as Shape;
+        }
+
+        return read is null || (ReferenceEquals(read, shape) && ReferenceEquals(shape.Parent, block.Container)) ? null : block;
+    }
+
+    /// <summary>
+    /// Takes the blocks of shapes, and what their branches held beside the shapes, off the payloads of a group that is a clone or came from another page: each shape is written in its own block
+    /// (<see cref="TryWriteBlock"/>).
+    /// </summary>
+    /// <param name="services">The services of the write, in the group.</param>
+    /// <param name="payloads">The payloads of the group.</param>
+    internal static void RemoveBlocks(ShapeWriteServices services, List<PreservedPayload> payloads)
+    {
+        if (services.Current is not { } carried)
+        {
+            return;
+        }
+
+        for (int i = payloads.Count - 1; i >= 0; i--)
+        {
+            if (i < payloads.Count
+                && carried.Blocks.TryGetBlock(payloads[i], out AlternateContentBlock? block)
+                && block!.Items.Any(static item => item.Node is Shape))
+            {
+                _ = payloads.RemoveAll(payload => payload.IsSameEntryAs(block.Payload) || block.Items.Any(item => item.Payload is { } inside && inside.IsSameEntryAs(payload)));
+            }
+        }
+    }
+
     /// <summary>Finds the SR-SHP-072 edits of a shape: what differs between the model and the shape element of the selected branch as read.</summary>
     /// <param name="services">The services of the write, whose read state tells which properties the model holds.</param>
     /// <param name="shape">The modeled shape.</param>
@@ -184,6 +282,15 @@ internal static class AlternateContentShapeWriter
             {
                 edits |= BranchEdits.Decorative;
             }
+        }
+        else if (RawShapeIds.GetElement(shape) is { } element
+            && RawShapeIds.Find(element) is [{ Role: RawShapeIdRole.Own }, ..]
+            && branchShape is not null
+            && FindCommonProperties(branchShape) is { } raw
+            && (!uint.TryParse((string?)raw.Attribute("id"), NumberStyles.None, CultureInfo.InvariantCulture, out uint rawId) || rawId != shape.Id))
+        {
+            // The shape is kept as raw XML and got another ID, which the other branches need too.
+            edits |= BranchEdits.Id;
         }
 
         if (services.State.Transforms is { } transforms && transforms.TryGetEntry(shape, out ShapeTransformTable.Entry? entry))
@@ -281,26 +388,35 @@ internal static class AlternateContentShapeWriter
         }
 
         XElement element = Load(block.Record.RawXml);
-        XElement? selected = null;
+        if (FindSelected(block, element) is not { } selected)
+        {
+            return null;
+        }
+
+        BranchEdits edits = FindEdits(services, shape, selected.Elements().FirstOrDefault());
+        bool otherEdits = action == AlternateContentAction.Regenerate && (edits == BranchEdits.None || HasContentEdits(services, block, shape));
+        return edits == BranchEdits.None && !otherEdits ? null : new Decision(shape, element, edits, otherEdits);
+    }
+
+    // Whether the shape differs from the one that the block was read into in more than the edits that every branch gets, so that the branches that are kept are stale.
+    private static bool HasContentEdits(ShapeWriteServices services, AlternateContentBlock block, Shape shape)
+    {
+        return services.Session.HasContentEdits is { } hasEdits && block.Items.Select(static item => item.Node).OfType<Shape>().FirstOrDefault() is { } read && hasEdits(read, shape);
+    }
+
+    private static XElement? FindSelected(AlternateContentBlock block, XElement element)
+    {
         int choice = 0;
         bool fallbackSeen = false;
         foreach (XElement branch in element.Elements())
         {
             if (IsBranch(branch, out bool isChoice) && IsSelected(block, isChoice, ref choice, ref fallbackSeen))
             {
-                selected = branch;
-                break;
+                return branch;
             }
         }
 
-        if (selected is null)
-        {
-            return null;
-        }
-
-        BranchEdits edits = FindEdits(services, shape, selected.Elements().FirstOrDefault());
-        bool otherEdits = action == AlternateContentAction.Regenerate && edits == BranchEdits.None;
-        return edits == BranchEdits.None && !otherEdits ? null : new Decision(shape, element, edits, otherEdits);
+        return null;
     }
 
     // The one shape that the selected branch produced at the level of the block, still in its place and described by the block; nested blocks and several shapes are left to the save.
@@ -373,13 +489,17 @@ internal static class AlternateContentShapeWriter
             WriteStartTag(xml, branch);
             if (selected)
             {
-                WriteSelectedBranch(services, block);
+                WriteSelectedBranch(services, block, decision.IsElsewhere ? shape : null);
             }
             else if (!(firstFallback && generator is not null && generator.WriteFallback(services, shape)))
             {
                 if (branch.Elements().FirstOrDefault() is { } branchShape)
                 {
                     Patch(services, shape, branchShape, decision.Edits);
+                    if (decision.IsElsewhere)
+                    {
+                        PatchCreationId(shape, branchShape);
+                    }
                 }
 
                 foreach (XNode child in branch.Nodes())
@@ -401,15 +521,15 @@ internal static class AlternateContentShapeWriter
     }
 
     // The content of the selected branch from the model: the shape through the shape-tree writer, the unknown content of the branch as kept, in the order of the read.
-    private static void WriteSelectedBranch(ShapeWriteServices services, AlternateContentBlock block)
+    private static void WriteSelectedBranch(ShapeWriteServices services, AlternateContentBlock block, Shape? elsewhere)
     {
         foreach (AlternateContentItem item in block.Items)
         {
             if (item.Node is Shape shape)
             {
-                ShapeTreeWriter.WriteShape(services, shape);
+                ShapeTreeWriter.WriteShape(services, elsewhere ?? shape);
             }
-            else if (item.Payload is { } payload && Current(item.Container, payload) is { } current)
+            else if (item.Payload is { } payload && Current(elsewhere?.Parent ?? item.Container, payload) is { } current)
             {
                 _ = services.Emitter.WritePayload(services.Writer.Writer, current);
             }
@@ -454,6 +574,23 @@ internal static class AlternateContentShapeWriter
     }
 
     // ---- patching ----
+
+    // A clone has a creation ID of its own, which the other branches repeat when they declare one.
+    private static void PatchCreationId(Shape shape, XElement branchShape)
+    {
+        if (shape.CreationId is not { } id || FindCommonProperties(branchShape) is not { } cNvPr || Child(cNvPr, A, "extLst") is not { } list)
+        {
+            return;
+        }
+
+        foreach (XElement element in list.Descendants())
+        {
+            if (string.Equals(element.Name.LocalName, "creationId", StringComparison.Ordinal) && element.Attribute("id") is { } attribute)
+            {
+                attribute.Value = id.ToString("B", CultureInfo.InvariantCulture).ToUpperInvariant();
+            }
+        }
+    }
 
     private static void PatchHidden(XElement cNvPr, bool hidden)
     {
@@ -786,5 +923,9 @@ internal static class AlternateContentShapeWriter
     }
 
     // A block that this writer writes: the shape, the block as XML, the SR-SHP-072 edits and whether there are others.
-    private sealed record Decision(Shape Shape, XElement Element, BranchEdits Edits, bool OtherEdits);
+    private sealed record Decision(Shape Shape, XElement Element, BranchEdits Edits, bool OtherEdits)
+    {
+        // Whether the shape is not in the place of the block.
+        public bool IsElsewhere { get; init; }
+    }
 }

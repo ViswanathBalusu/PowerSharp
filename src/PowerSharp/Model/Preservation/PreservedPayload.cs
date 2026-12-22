@@ -208,7 +208,7 @@ public sealed class PreservedPayload
     private readonly PreservedNamespace[] _namespaces;
     private readonly PreservedRelationshipReference[] _references;
 
-    // Shared by every copy made with WithAnchor, so that a holder of an older copy still finds the payload in its content.
+    // Shared by every copy made with WithAnchor or WithText, so that a holder of an older copy still finds the payload in its content.
     private readonly object _lineage;
 
     private PreservedPayload(
@@ -241,6 +241,12 @@ public sealed class PreservedPayload
         ByteSize = text is not null ? Encoding.UTF8.GetByteCount(text) : data!.Length;
     }
 
+    private PreservedPayload(PreservedPayload source, string text, PreservedRelationshipReference[] references)
+        : this(source.Format, source.Kind, source.Anchor, source.NamespaceUri, source.LocalName, source.Prefix, source.ExtensionUri, text, null, source._namespaces, source.Mce, references)
+    {
+        _lineage = source._lineage;
+    }
+
     private PreservedPayload(PreservedPayload source, PreservedAnchor anchor)
     {
         Format = source.Format;
@@ -257,6 +263,7 @@ public sealed class PreservedPayload
         _references = source._references;
         _lineage = source._lineage;
         ByteSize = source.ByteSize;
+        Element = source.Element;
     }
 
     /// <summary>Gets the format that produced the payload.</summary>
@@ -442,6 +449,16 @@ public sealed class PreservedPayload
         return new PreservedPayload(this, anchor);
     }
 
+    /// <summary>Returns the same XML payload with other attribute values in its text; a holder of this one still finds it in its content.</summary>
+    /// <param name="text">The text, which names the same prefixes.</param>
+    /// <param name="relationshipReferences">The recorded relationship-ID places in <paramref name="text"/>.</param>
+    /// <returns>The payload.</returns>
+    internal PreservedPayload WithText(string text, IEnumerable<PreservedRelationshipReference> relationshipReferences)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(text);
+        return new PreservedPayload(this, text, CopyReferences(relationshipReferences, text));
+    }
+
     /// <summary>Returns the relationship ID that <paramref name="reference"/> records, read from <see cref="Text"/>.</summary>
     /// <param name="reference">One of <see cref="RelationshipReferences"/>.</param>
     /// <returns>The attribute value.</returns>
@@ -462,6 +479,18 @@ public sealed class PreservedPayload
     {
         string name = Prefix is { Length: > 0 } ? Prefix + ":" + LocalName : LocalName;
         return Format + " " + Kind + " " + name + " at " + Anchor + " (" + ByteSize.ToString(CultureInfo.InvariantCulture) + " bytes)";
+    }
+
+    /// <summary>Gets the element that held the payload, when that is an element below the one of the node and the model holds it as a value; <see langword="null"/> for the element of the node.</summary>
+    internal PreservedElement? Element { get; private init; }
+
+    /// <summary>Gives the payload the element that held it. A payload other than an attribute moves to <see cref="PreservedAnchor.PartLevel"/>.</summary>
+    /// <param name="path">The path of the element from the element of the node.</param>
+    /// <param name="position">The number of known children of the element in front of the payload.</param>
+    /// <returns>The copy.</returns>
+    internal PreservedPayload InElement(string path, int position)
+    {
+        return new PreservedPayload(this, Kind == PreservedKind.Attribute ? Anchor : PreservedAnchor.PartLevel) { Element = new PreservedElement(path, position) };
     }
 
     /// <summary>Returns whether <paramref name="other"/> is this payload or a copy of it at another anchor.</summary>
@@ -550,3 +579,8 @@ public sealed class PreservedPayload
         return list.Count == 0 ? s_noReferences : list.ToArray();
     }
 }
+
+/// <summary>The element that held a payload: one below the element of the node that keeps it.</summary>
+/// <param name="Path">The path from the element of the node, which the mapper of the node makes.</param>
+/// <param name="Position">The number of known children of the element in front of the payload.</param>
+internal sealed record PreservedElement(string Path, int Position);

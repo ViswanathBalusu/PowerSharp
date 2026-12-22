@@ -910,7 +910,7 @@ internal sealed class ShapeTreeReader
     }
 
     // One child of a shape element: its extension list, a child that a registered reader takes (known), or one that is kept verbatim. The first non-visual properties are those of the shape; the schema has no
-    // place for more of them, so others are dropped with PS1103, as other duplicates are: kept, they would stand in for the first ones on save.
+    // place for more of them, so others are dropped with PS2123: kept, they would stand in for the first ones on save.
     private bool ReadShapeChild(ShapeElementKind kind, Shape shape, in PptxUnhandledChild child, PptxPartReader reader, ref bool nonVisualSeen)
     {
         if (string.Equals(child.Namespace, PptxNames.PresentationMl, StringComparison.Ordinal))
@@ -924,7 +924,7 @@ internal sealed class ShapeTreeReader
             bool isNonVisual = child.LocalName is "nvSpPr" or "nvCxnSpPr" or "nvGraphicFramePr";
             if (isNonVisual && nonVisualSeen)
             {
-                TextReadSupport.ReportInvalidElement(_context, reader, "duplicate");
+                _reader.Report(DiagnosticDescriptors.DuplicateElementDropped, default, string.Concat("PS2123:", child.LocalName));
                 _ = reader.ReadRawElement(out _);
                 return false;
             }

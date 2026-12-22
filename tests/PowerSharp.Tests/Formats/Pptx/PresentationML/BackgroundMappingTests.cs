@@ -17,6 +17,7 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Shapes;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Builders;
 using PowerSharp.Testing.Diagnostics;
 
 namespace PowerSharp.Tests.Formats.Pptx.PresentationML;
@@ -93,7 +94,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void EveryPageKind_OwnsOneBackground_ThatDeclaresNothing()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         SlideBase[] pages =
         [
             new Slide(presentation),
@@ -125,7 +126,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Background_IsCreatedOnFirstUse_AndReadingItIsNotAMutation()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         long version = presentation.Version;
 
@@ -141,7 +142,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Assigning_OneForm_RemovesTheOther_InOneMutation()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         SlideBackground background = AddSlide(presentation).Background;
         var properties = new BackgroundProperties(Fill.Solid(ColorSpec.FromSrgb(1, 2, 3)));
         var reference = new BackgroundStyleReference(1001, ColorSpec.FromScheme(SchemeColor.Background1));
@@ -166,7 +167,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Assigning_NullToOneForm_LeavesTheOtherAlone()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         SlideBackground background = AddSlide(presentation).Background;
         var reference = new BackgroundStyleReference(2);
         background.StyleReference = reference;
@@ -186,7 +187,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Assigning_AnEqualValue_ChangesNothing()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         SlideBackground background = AddSlide(presentation).Background;
         background.Properties = new BackgroundProperties(Fill.Solid(ColorSpec.FromSrgb(1, 2, 3)), shadeToTitle: true);
         background.BlackWhiteMode = BlackWhiteMode.Gray;
@@ -214,7 +215,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void BlackWhiteMode_IsADeclaredValue_AndAnUnknownModeOnlyComesFromAFile()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         SlideBackground background = AddSlide(presentation).Background;
 
         background.BlackWhiteMode = BlackWhiteMode.InverseGray;
@@ -231,7 +232,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Rollback_RestoresBothFormsAndTheBlackWhiteMode()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         SlideBackground background = AddSlide(presentation).Background;
         var properties = new BackgroundProperties(Fill.Solid(ColorSpec.FromSrgb(9, 9, 9)));
         background.Properties = properties;
@@ -527,7 +528,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Write_ANewBackgroundWithEffects_WritesTheListInSchemaOrder()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         slide.Background.Properties = new BackgroundProperties(
             Fill.None,
@@ -553,7 +554,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Write_ANewBackground_ListsTheFillAndTheEmptyEffectListInSchemaOrder()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         slide.Background.Properties = new BackgroundProperties(Fill.Solid(ColorSpec.FromSrgb(0x12, 0x34, 0x56)));
 
@@ -565,7 +566,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Write_ShadeToTitle_IsWrittenWhenTrue()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         slide.Background.Properties = new BackgroundProperties(Fill.None, shadeToTitle: true);
         slide.Background.BlackWhiteMode = BlackWhiteMode.BlackWhite;
@@ -578,7 +579,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Write_ANewStyleReference_WritesTheIndexAndTheColor()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         slide.Background.StyleReference = new BackgroundStyleReference(1001, ColorSpec.FromScheme(SchemeColor.Background1));
 
@@ -590,7 +591,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Write_ABackgroundThatDeclaresNothing_WritesNoElement()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         _ = slide.Background;
         slide.Background.BlackWhiteMode = BlackWhiteMode.Gray;
@@ -705,7 +706,7 @@ public sealed class BackgroundMappingTests
         {
             string xml = "<p:" + root + " xmlns:p=\"" + P + "\" xmlns:a=\"" + A + "\" xmlns:r=\"" + R + "\"><p:cSld><p:bg bwMode=\"gray\"><p:bgRef idx=\"1001\"><a:schemeClr val=\"bg1\"/></p:bgRef></p:bg>"
                 + Tree + "</p:cSld></p:" + root + ">";
-            using var presentation = Presentation.Create();
+            using var presentation = new Presentation();
             SlideBase page = create(presentation);
             var sink = new RecordingDiagnosticsSink();
             using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(sink));
@@ -768,7 +769,7 @@ public sealed class BackgroundMappingTests
     [TestMethod]
     public void Write_PictureBackgroundWithImageAndNoHost_Throws()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         slide.Background.Properties = new BackgroundProperties(new PictureFill(new Blip(s_png)));
 
@@ -776,6 +777,24 @@ public sealed class BackgroundMappingTests
     }
 
     // ---- helpers ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    [TestMethod]
+    [DataRow(false, 1)]
+    [DataRow(true, 0)]
+    public void Save_ABlackWhiteMode_IsReportedWhenNoFillOrStyleCanCarryIt(bool hasFill, int expected)
+    {
+        var sink = new RecordingDiagnosticsSink();
+        using var presentation = Presentation.Load(new MemoryStream(MinimalPptx.Build(MinimalPptxVariant.Transitional)), new LoadOptions { Format = DocumentFormat.Pptx });
+        SlideBackground background = presentation.Slides[0].Background;
+        background.Properties = hasFill ? new BackgroundProperties(new SolidFill(ColorSpec.FromSrgb(0, 0, 255))) : null;
+        background.BlackWhiteMode = BlackWhiteMode.Gray;
+
+        presentation.Save(Stream.Null, DocumentFormat.Pptx, new SaveOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
+
+        Diagnostic[] reported = [.. sink.Diagnostics.Where(static diagnostic => diagnostic.Code.ToString() == "PS0102")];
+        Assert.HasCount(expected, reported);
+        Assert.IsTrue(reported.All(static diagnostic => diagnostic.Location?.PartName == MinimalPptx.SlidePartName));
+    }
 
     private static Slide AddSlide(Presentation presentation)
     {
@@ -886,7 +905,7 @@ public sealed class BackgroundMappingTests
         {
             Sink = new RecordingDiagnosticsSink();
             Scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(Sink));
-            Presentation = Presentation.Create();
+            Presentation = new Presentation();
         }
 
         public RecordingDiagnosticsSink Sink { get; }

@@ -265,6 +265,23 @@ internal sealed class NonVisualPropertiesReader
         }
     }
 
+    /// <summary>Copies what was kept for a shape to another shape, in this reader or in that of another write; the shapes hold the same payloads.</summary>
+    /// <param name="from">The shape that has the entry.</param>
+    /// <param name="to">The shape that gets it; nothing changes when <paramref name="from"/> has none.</param>
+    /// <param name="target">The reader that gets the entry.</param>
+    internal void CopyPreservation(Shape from, Shape to, NonVisualPropertiesReader target)
+    {
+        if (_preservation.TryGetValue(from, out NonVisualPreservation? kept))
+        {
+            target._preservation[to] = kept;
+        }
+
+        if (_legacyMedia.TryGetValue(from, out string? media))
+        {
+            target._legacyMedia[to] = media;
+        }
+    }
+
     /// <summary>
     /// Gets the local name of the first legacy media element that <c>p:nvPr</c> of a shape held (<c>a:audioCd</c>, <c>a:wavAudioFile</c>, <c>a:audioFile</c>, <c>a:videoFile</c> or <c>a:quickTimeFile</c>), whether an
     /// owner registered a media reader for it or it was kept verbatim. The picture reader uses it to tell a media frame from a picture (FR-IMG-023).

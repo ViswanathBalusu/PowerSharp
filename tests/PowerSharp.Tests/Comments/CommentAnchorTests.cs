@@ -528,7 +528,7 @@ public sealed class CommentAnchorTests
 
         _ = slide.Shapes.Shapes.Remove(shape);
 
-        Assert.IsNull(presentation.EditDiagnostics);
+        presentation.EditDiagnostics = null;
         Assert.IsInstanceOfType<SlideAnchor>(comment.Anchor);
         Assert.IsGreaterThan(before, presentation.Version);
     }

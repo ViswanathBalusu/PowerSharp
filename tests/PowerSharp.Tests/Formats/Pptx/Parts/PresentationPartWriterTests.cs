@@ -366,7 +366,8 @@ public sealed class PresentationPartWriterTests
         StringAssert.Contains(WithoutInnerDeclarations(trip.Xml), "<p:regular r:id=\"rId13\" />");
         AssertSequence(
             Describe(trip.Again.Presentation.Settings.Preserved),
-            "Element p:smartTags BeforeChild(6)", "Element p:embeddedFontLst BeforeChild(7)", "Element p:defaultTextStyle BeforeChild(12)");
+            "Element p:smartTags BeforeChild(6)", "Element p:embeddedFontLst BeforeChild(7)");
+        Assert.IsNotNull(trip.Again.Presentation.DefaultTextStyle.GetLevel(0));
         Assert.AreEqual(trip.First.Presentation.Security.WriteProtection, trip.Again.Presentation.Security.WriteProtection);
         Assert.IsTrue(trip.Plan.Relationships.Any(static r => r.Id == "rId11" && r.Type == Odr + "smartTags"));
     }
@@ -391,7 +392,8 @@ public sealed class PresentationPartWriterTests
         using var wrong = SecretValue.FromChars("Pa55w0rd");
         Assert.IsTrue(trip.Again.Presentation.Security.VerifyWriteProtectionPassword(right));
         Assert.IsFalse(trip.Again.Presentation.Security.VerifyWriteProtectionPassword(wrong));
-        AssertSequence(Describe(trip.Again.Presentation.Settings.Preserved), "Element p:defaultTextStyle BeforeChild(12)");
+        Assert.IsEmpty(trip.Again.Presentation.Settings.Preserved);
+        Assert.IsNotNull(trip.Again.Presentation.DefaultTextStyle.GetLevel(0));
     }
 
     [TestMethod]

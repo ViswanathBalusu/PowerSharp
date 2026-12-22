@@ -107,6 +107,9 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     private readonly LoadReportBuilder? _report;
     private readonly List<Frame> _frames = [];
 
+    // The frames that ended, for the next ones: a mapper enters one for every shape, paragraph and run (NFR of chapter 21, memory of a load).
+    private readonly Stack<Frame> _free = new();
+
     // The attributes in ignored namespaces of the element the reader moved to last, and the number of nodes read when they arrived.
     private readonly List<PendingAttribute> _pending = [];
     private long _pendingStamp = -1;
@@ -127,7 +130,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
         _reader = reader;
         _report = report;
         _adapter = new McePreservationAdapter(reader.Mce, target, scope, reader.PartName);
-        var frame = new Frame(target, null, 1);
+        Frame frame = Rent(target, null, 1);
         _frames.Add(frame);
         _adapter.SetTarget(target, frame.MapDelivery);
         UnhandledChild = OnUnhandledChild;
@@ -174,7 +177,7 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             FlushPending();
         }
 
-        var frame = new Frame(target, childIndexMap, Math.Max(1, isForParent ? _reader.Path.Depth - 1 : _reader.Path.Depth));
+        Frame frame = Rent(target, childIndexMap, Math.Max(1, isForParent ? _reader.Path.Depth - 1 : _reader.Path.Depth));
         _frames.Add(frame);
         _adapter.SetTarget(target, frame.MapDelivery);
         if (forNewTarget)
@@ -400,9 +403,21 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
             FlushPending();
         }
 
+        for (int i = _frames.Count - 1; i >= depth; i--)
+        {
+            _free.Push(_frames[i]);
+        }
+
         _frames.RemoveRange(depth, _frames.Count - depth);
         Frame current = Current;
         _adapter.SetTarget(current.Target, current.MapDelivery);
+    }
+
+    private Frame Rent(ModelNode target, Func<int, int>? map, int level)
+    {
+        Frame frame = _free.TryPop(out Frame? ended) ? ended : new Frame();
+        frame.Start(target, map, level);
+        return frame;
     }
 
     private bool PendingBelongToCurrentElement()
@@ -706,25 +721,31 @@ internal sealed class PreservedXmlRecorder : IMcePreservationSink
     // A target with the positions of the children of its container that the recorder took, which do not count as known children.
     private sealed class Frame
     {
-        private readonly Func<int, int>? _map;
         private readonly List<int> _recorded = [];
+        private Func<int, int>? _map;
         private int _containerDepth = -1;
 
-        public Frame(ModelNode target, Func<int, int>? map, int level)
+        public Frame()
+        {
+            MapDelivery = MapIndex;
+        }
+
+        public ModelNode Target { get; private set; } = null!;
+
+        // The level of the element that the frame was entered for in the path of the reader, 1 for the root.
+        public int Level { get; private set; }
+
+        // The map that the adapter applies to the child index of what markup compatibility leaves out.
+        public Func<int, int> MapDelivery { get; }
+
+        public void Start(ModelNode target, Func<int, int>? map, int level)
         {
             Target = target;
             Level = level;
             _map = map;
-            MapDelivery = MapIndex;
+            _recorded.Clear();
+            _containerDepth = -1;
         }
-
-        public ModelNode Target { get; }
-
-        // The level of the element that the frame was entered for in the path of the reader, 1 for the root.
-        public int Level { get; }
-
-        // The map that the adapter applies to the child index of what markup compatibility leaves out.
-        public Func<int, int> MapDelivery { get; }
 
         // Records an unknown child and returns its anchor position. A child of another container than the last one starts the count again: its
         // depth differs, or its position does not follow the last child recorded.

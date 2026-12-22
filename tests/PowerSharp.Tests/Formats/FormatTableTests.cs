@@ -111,7 +111,7 @@ public sealed class FormatTableTests
             () => Presentation.Load(input, new LoadOptions { Format = format }));
         Assert.AreEqual(format, PptxReader.GetFormat(read));
 
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         using var output = new MemoryStream();
         InvalidOperationException write = Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Save(output, format));
         StringAssert.Contains(write.Message, "INV-DOM-3", StringComparison.Ordinal);
@@ -125,7 +125,7 @@ public sealed class FormatTableTests
         IPresentationWriter writer = FormatTable.BuiltIn.GetWriter(DocumentFormat.Potx);
         using var input = new MemoryStream([0x00]);
         using var output = new MemoryStream();
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         await Assert.ThrowsExactlyAsync<CorruptDocumentException>(
             async () => await reader.ReadAsync(input, DocumentFormat.Potx, new LoadOptions(), CancellationToken.None));
@@ -147,7 +147,7 @@ public sealed class FormatTableTests
         IPresentationWriter writer = FormatTable.BuiltIn.GetWriter(DocumentFormat.Pptx);
         using var input = new MemoryStream([0x00]);
         using var output = new MemoryStream();
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         ArgumentException read = Assert.ThrowsExactly<ArgumentException>(() => reader.Read(input, DocumentFormat.Ppt, new LoadOptions()));
         ArgumentException write = Assert.ThrowsExactly<ArgumentException>(() => writer.Write(presentation, output, DocumentFormat.Odp, new SaveOptions()));
@@ -164,7 +164,7 @@ public sealed class FormatTableTests
         IPresentationReader reader = FormatTable.BuiltIn.GetReader(DocumentFormat.Pptx);
         IPresentationWriter writer = FormatTable.BuiltIn.GetWriter(DocumentFormat.Pptx);
         using var stream = new MemoryStream();
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         Assert.ThrowsExactly<ArgumentNullException>(() => reader.Read(null!, DocumentFormat.Pptx, new LoadOptions()));
         Assert.ThrowsExactly<ArgumentNullException>(() => reader.Read(stream, DocumentFormat.Pptx, null!));

@@ -408,13 +408,13 @@ public sealed class LayoutMasterPartTests
         using Outcome outcome = Open(master1: SldMaster(string.Empty, FullMasterBody));
         SlideMasterPartReadResult result = outcome.ReadMaster(0);
 
-        // Gaps after p:cSld: clrMap 7 (mapped into ColorMap), sldLayoutIdLst 8 (mapped), transition 9, timing 10, hf 11 (mapped into HeaderFooter, T07.06.05), txStyles 12, extLst 13.
+        // Gaps after p:cSld: clrMap 7 (mapped into ColorMap), sldLayoutIdLst 8 (mapped), transition 9, timing 10, hf 11 (mapped into HeaderFooter, T07.06.05), txStyles 12 (mapped into TextStyles, T11.04.01), extLst 13.
         AssertSequence(
             Describe(result.Master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
             "Element p:transition BeforeChild(9)",
-            "Element p:timing BeforeChild(10)",
-            "Element p:txStyles BeforeChild(12)");
+            "Element p:timing BeforeChild(10)");
         Assert.AreEqual(new HeaderFooterFlags(Header: false), result.Master.HeaderFooter);
+        Assert.IsNotNull(result.Master.TitleStyle.GetLevel(0));
         outcome.Sink.AssertNone(DiagnosticSeverity.Warning);
     }
 
@@ -451,7 +451,6 @@ public sealed class LayoutMasterPartTests
         AssertSequence(
             Describe(result.Master.Preserved.Where(p => p.Kind == PreservedKind.Element)),
             "Element x:between BeforeChild(8)",
-            "Element p:txStyles BeforeChild(12)",
             "Element x:last BeforeChild(13)");
         AssertSequence(WriteMaster(result).Elements().Select(e => e.Name.LocalName), "cSld", "clrMap", "between", "sldLayoutIdLst", "txStyles", "last");
     }

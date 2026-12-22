@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
@@ -134,6 +135,9 @@ internal sealed class ShapeReadState
 
     /// <summary>Gets the shapes that declared <c>useBgFill</c> (<see cref="ShapeTreeReadResult.DeclaredBackgroundFill"/>), or <see langword="null"/> for those of the page layout.</summary>
     public IReadOnlySet<Shape>? DeclaredBackgroundFill { get; init; }
+
+    /// <summary>Gets the shapes that the part did not hold when it was read (<see cref="CarriedShape"/>), or <see langword="null"/> when nobody recorded them.</summary>
+    public CarriedShapes? Carried { get; init; }
 }
 
 /// <summary>What the writers of the parts of a shape share: the write of the part, the seams, the read state, and the helpers that put preserved payloads back.</summary>
@@ -152,6 +156,9 @@ internal sealed class ShapeWriteServices
     /// <summary>Gets the write of the part.</summary>
     public PageWriteSession Session { get; }
 
+    /// <summary>Gets the elements to write for shapes that are kept as raw XML, where they differ from the ones of the model (FR-SHP-273).</summary>
+    public IReadOnlyDictionary<(ModelNode Holder, PreservedPayload Element), PreservedPayload>? KeptElements { get; init; }
+
     /// <summary>Gets the writer of the part.</summary>
     public PptxXmlWriter Writer => Session.Writer;
 
@@ -163,6 +170,43 @@ internal sealed class ShapeWriteServices
 
     /// <summary>Gets what the read kept beside the model.</summary>
     public ShapeReadState State { get; }
+
+    /// <summary>Gets the record of the shape that is written (<see cref="Enter"/>) when it is a clone or came from another page, or <see langword="null"/>.</summary>
+    public CarriedShape? Current { get; private set; }
+
+    /// <summary>Gets the record of a shape that is a clone or came from another page.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The record, or <see langword="null"/>.</returns>
+    public CarriedShape? GetCarried(Shape shape)
+    {
+        return State.Carried is { } carried && carried.TryGet(shape, out CarriedShape? found) ? found : null;
+    }
+
+    /// <summary>Starts the write of a shape: its preserved content is written for the part that it was read from until <see cref="Leave"/>.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <returns>The record of the shape around it, for <see cref="Leave"/>.</returns>
+    public CarriedShape? Enter(Shape shape)
+    {
+        CarriedShape? around = Current;
+        Leave(GetCarried(shape));
+        return around;
+    }
+
+    /// <summary>Ends the write of a shape.</summary>
+    /// <param name="around">What <see cref="Enter"/> returned.</param>
+    public void Leave(CarriedShape? around)
+    {
+        Current = around;
+        Emitter.MapRelationship = around?.MapRelationship;
+    }
+
+    /// <summary>Gets the identifier to write for a relationship that the shape that is written kept from its read.</summary>
+    /// <param name="id">The identifier in the part that was read.</param>
+    /// <returns>The identifier in the part that is written.</returns>
+    public string MapRelationship(string id)
+    {
+        return Current?.MapRelationship?.Invoke(id) ?? id;
+    }
 
     /// <summary>Gets what the read of a shape kept of its non-visual properties.</summary>
     /// <param name="shape">The shape.</param>
@@ -177,6 +221,11 @@ internal sealed class ShapeWriteServices
     /// <returns>The layout, or <see langword="null"/> when the node had no extension list.</returns>
     public ExtensionListLayout? GetExtensionLayout(ModelNode node)
     {
+        if (node is Shape shape && GetCarried(shape) is { } carried)
+        {
+            return carried.Extensions;
+        }
+
         IReadOnlyDictionary<ModelNode, ExtensionListLayout> lists = State.ExtensionLists ?? Session.Layout.ShapeExtensionLists;
         return lists.TryGetValue(node, out ExtensionListLayout? layout) ? layout : null;
     }
@@ -186,7 +235,7 @@ internal sealed class ShapeWriteServices
     /// <returns><see langword="true"/> when the attribute was in the file.</returns>
     public bool DeclaresBackgroundFill(Shape shape)
     {
-        return (State.DeclaredBackgroundFill ?? Session.Layout.ShapesDeclaringBackgroundFill).Contains(shape);
+        return GetCarried(shape)?.DeclaredBackgroundFill ?? (State.DeclaredBackgroundFill ?? Session.Layout.ShapesDeclaringBackgroundFill).Contains(shape);
     }
 
     /// <summary>Gets the payloads of a list as their node holds them now, in the order of the list; a payload the node no longer holds is left out.</summary>
@@ -221,7 +270,12 @@ internal sealed class ShapeWriteServices
     /// <param name="payload">The payload, as its node holds it now.</param>
     public void WritePayload(PreservedPayload payload)
     {
-        if (!AlternateContentShapeWriter.TryWrite(this, payload))
+        if (Current is not null)
+        {
+            // The blocks of the page are not those of a shape that it did not hold.
+            _ = Emitter.WritePayload(Writer.Writer, payload);
+        }
+        else if (!AlternateContentShapeWriter.TryWrite(this, payload))
         {
             _ = Session.WritePayload(payload);
         }
@@ -475,6 +529,8 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
     private static readonly (string, string)[] s_grpSpSlots = [(P, "nvGrpSpPr"), (P, "grpSpPr")];
     private static readonly (string, string)[] s_graphicFrameSlots = [(P, "nvGraphicFramePr"), (P, "xfrm"), (A, "graphic")];
 
+    private Dictionary<(ModelNode Holder, PreservedPayload Element), PreservedPayload>? _keptElements;
+
     /// <summary>Initializes a writer.</summary>
     /// <param name="seams">The writers that other tasks register, or <see langword="null"/> for none.</param>
     /// <param name="state">What the read of the part kept, or <see langword="null"/> for <see cref="ShapeReadState.Empty"/> (the page layout still gives the extension lists).</param>
@@ -507,14 +563,36 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
             _ = session.Emitter.Plan(payload);
         }
 
+        _keptElements = SettleRawIds(tree);
+        foreach (((ModelNode holder, _), PreservedPayload element) in _keptElements ?? [])
+        {
+            if (holder is ShapeTree or GroupShape)
+            {
+                _ = session.Emitter.Plan(element);
+            }
+        }
+
         foreach (Shape shape in tree.Descendants())
         {
-            _ = session.Save.Plan(session.Emitter, shape);
+            if (State.Carried is { } shapes && shapes.TryGet(shape, out _))
+            {
+                _ = session.Emitter.Plan(shape);
+            }
+            else
+            {
+                _ = session.Save.Plan(session.Emitter, shape);
+            }
+
+            if (shape.AlternateContent is { } alternate && AlternateContentShapeWriter.FindBlock(session, State, shape) is not null)
+            {
+                // For what its text needs on the root, when it is written for this shape (AlternateContentShapeWriter.TryWriteBlock).
+                _ = session.Emitter.Plan(alternate.Block);
+            }
+
             ShapeFormatWriter.Plan(session, shape);
             PreservedPayload? whole = shape switch
             {
-                UnknownShape unknown => unknown.Element,
-                UnknownContentPart part => part.Element,
+                UnknownShape or UnknownContentPart => GetKeptElement(_keptElements, shape, RawShapeIds.GetElement(shape)!),
                 UnknownGraphicFrame frame => frame.GraphicData,
                 _ => null,
             };
@@ -524,7 +602,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
             }
         }
 
-        _ = AlternateContentShapeWriter.Plan(new ShapeWriteServices(session, Seams, State));
+        _ = AlternateContentShapeWriter.Plan(new ShapeWriteServices(session, Seams, State) { KeptElements = _keptElements });
     }
 
     /// <inheritdoc/>
@@ -569,11 +647,12 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(tree);
-        AssertUniqueIds(session.Writer.PartName, tree);
-        var services = new ShapeWriteServices(session, Seams, State);
+        AssertUniqueIds(session.Writer.PartName, tree, _keptElements);
+        var services = new ShapeWriteServices(session, Seams, State) { KeptElements = _keptElements };
         PptxXmlWriter writer = session.Writer;
         writer.StartElement("p", PptxNames.SpTree);
         List<PreservedPayload> own = ShapeWriteServices.Resolve(tree, tree.PreservedOrNull);
+        ReplaceKeptGroups(services, tree, own);
         services.WriteAttributes(own);
         WriteAhead(services, own);
         foreach (PreservedPayload payload in tree.RootProperties)
@@ -605,13 +684,13 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
             throw new InvalidOperationException("Cannot write " + node.DiagnosticName + " into a shape tree: it is not a shape.");
         }
 
-        WriteShape(new ShapeWriteServices(session, Seams, State), shape);
+        WriteShape(new ShapeWriteServices(session, Seams, State) { KeptElements = _keptElements }, shape);
     }
 
     // The writer never emits two shapes with one ID (FR-SHP-273, SR-SHP-081): the tree keeps its IDs unique, so a duplicate here means that the model invariant was broken, and the
     // part is not written. The root of the tree is part of the set, as it is for the repair of a read (spec 09 section 6.14). The IDs that other branches of a block declare are not:
     // the writer patches them from the shape of the block.
-    private static void AssertUniqueIds(string partName, ShapeTree tree)
+    private static void AssertUniqueIds(string partName, ShapeTree tree, Dictionary<(ModelNode Holder, PreservedPayload Element), PreservedPayload>? keptElements)
     {
         var seen = new HashSet<uint> { tree.RootId };
         foreach (Shape shape in tree.Descendants())
@@ -624,6 +703,107 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
                         $"Cannot write {partName}: the shape ID {shape.Id} is used more than once in its shape tree (found again on {shape.DiagnosticName}), which the model never allows."));
             }
         }
+
+        foreach ((ModelNode holder, Shape? shape, PreservedPayload? element) in RawShapeIds.Enumerate(tree))
+        {
+            if (element is null)
+            {
+                continue;
+            }
+
+            foreach (RawShapeId id in RawShapeIds.Find(GetKeptElement(keptElements, holder, element)))
+            {
+                bool isUnique = id.Role switch
+                {
+                    RawShapeIdRole.Own when shape is not null => id.Id == shape.Id,
+                    RawShapeIdRole.Own or RawShapeIdRole.Nested => seen.Add(id.Id),
+                    _ => true,
+                };
+                if (!isUnique)
+                {
+                    throw new InvalidOperationException(
+                        string.Create(CultureInfo.InvariantCulture, $"Cannot write {partName}: the raw XML on {holder.DiagnosticName} has the shape ID {id.Id}, which is not its own or is used more than once in its shape tree."));
+                }
+            }
+        }
+    }
+
+    private static PreservedPayload GetKeptElement(IReadOnlyDictionary<(ModelNode Holder, PreservedPayload Element), PreservedPayload>? keptElements, ModelNode holder, PreservedPayload element)
+    {
+        return keptElements is not null && keptElements.TryGetValue((holder, element), out PreservedPayload? settled) ? settled : element;
+    }
+
+    private static void ReplaceKeptGroups(ShapeWriteServices services, ModelNode holder, List<PreservedPayload> own)
+    {
+        if (services.KeptElements is not null)
+        {
+            for (int i = 0; i < own.Count; i++)
+            {
+                own[i] = GetKeptElement(services.KeptElements, holder, own[i]);
+            }
+        }
+    }
+
+    // The elements that are kept as raw XML whose IDs have to change: the first ID of the element of a shape is the one of the shape, and an ID inside an element that something else in the tree has, as in a
+    // clone of a group that was kept whole, is replaced by one above the largest of the tree (FR-SHP-271).
+    private static Dictionary<(ModelNode Holder, PreservedPayload Element), PreservedPayload>? SettleRawIds(ShapeTree tree)
+    {
+        List<(ModelNode Holder, Shape? Shape, PreservedPayload Element, List<RawShapeId> Ids)>? kept = null;
+        HashSet<uint> used = [tree.RootId];
+        foreach ((ModelNode holder, Shape? shape, PreservedPayload? element) in RawShapeIds.Enumerate(tree))
+        {
+            if (shape is not null)
+            {
+                _ = used.Add(shape.Id);
+            }
+
+            if (element is not null && RawShapeIds.Find(element) is { Count: > 0 } ids)
+            {
+                (kept ??= []).Add((holder, shape, element, ids));
+            }
+        }
+
+        if (kept is null)
+        {
+            return null;
+        }
+
+        // An ID that any element holds is not given to another one, whether it is written or not.
+        HashSet<uint> reserved = [.. used, .. kept.SelectMany(static entry => entry.Ids).Select(static id => id.Id)];
+        uint next = reserved.Where(static id => id <= int.MaxValue).DefaultIfEmpty().Max();
+        Dictionary<(ModelNode Holder, PreservedPayload Element), PreservedPayload>? result = null;
+        foreach ((ModelNode holder, Shape? shape, PreservedPayload element, List<RawShapeId> ids) in kept)
+        {
+            var replacements = new Dictionary<int, uint>();
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (ids[i].Role == RawShapeIdRole.Own && shape is not null)
+                {
+                    if (ids[i].Id != shape.Id)
+                    {
+                        replacements.Add(i, shape.Id);
+                    }
+                }
+                else if (ids[i].Role is RawShapeIdRole.Own or RawShapeIdRole.Nested && !used.Add(ids[i].Id))
+                {
+                    do
+                    {
+                        next = next >= int.MaxValue ? 1 : next + 1;
+                    }
+                    while (!reserved.Add(next));
+
+                    _ = used.Add(next);
+                    replacements.Add(i, next);
+                }
+            }
+
+            if (replacements.Count > 0)
+            {
+                (result ??= []).Add((holder, element), RawShapeIds.Replace(element, ids, replacements));
+            }
+        }
+
+        return result;
     }
 
     /// <summary>Gets the payloads of a shape that belong to its own element: those that the side tables give to its nested elements are left out.</summary>
@@ -716,7 +896,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         foreach (Shape shape in shapes)
         {
             children.Before(slot, counting: true);
-            if (!save.IsCovered(shape))
+            if (!save.IsCovered(shape) && !AlternateContentShapeWriter.TryWriteBlock(services, shape))
             {
                 WriteShape(services, shape);
             }
@@ -733,13 +913,23 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
     /// <exception cref="InvalidOperationException">The shape cannot be written: its class has no writer, or it holds a hyperlink and the seams have no hyperlink host.</exception>
     internal static void WriteShape(ShapeWriteServices services, Shape shape)
     {
+        CarriedShape? around = services.Enter(shape);
+        try
+        {
+            WriteElement(services, shape);
+        }
+        finally
+        {
+            services.Leave(around);
+        }
+    }
+
+    private static void WriteElement(ShapeWriteServices services, Shape shape)
+    {
         switch (shape)
         {
-            case UnknownShape unknown:
-                _ = services.Emitter.WritePayload(services.Writer.Writer, unknown.Element);
-                return;
-            case UnknownContentPart part:
-                _ = services.Emitter.WritePayload(services.Writer.Writer, part.Element);
+            case UnknownShape or UnknownContentPart:
+                _ = services.Emitter.WritePayload(services.Writer.Writer, GetKeptElement(services.KeptElements, shape, RawShapeIds.GetElement(shape)!));
                 return;
             default:
                 break;
@@ -816,6 +1006,8 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
     {
         PptxXmlWriter writer = services.Writer;
         List<PreservedPayload> own = GetOwnPayloads(services, group);
+        AlternateContentShapeWriter.RemoveBlocks(services, own);
+        ReplaceKeptGroups(services, group, own);
         writer.StartElement("p", PptxNames.GrpSp);
         services.WriteAttributes(own);
         WriteAhead(services, own);
@@ -869,7 +1061,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
     private static bool IsAhead(ShapeWriteServices services, PreservedPayload payload)
     {
         return payload.Kind == PreservedKind.AlternateContent
-            ? !services.Session.Layout.AlternateContent.TryGetBlock(payload, out AlternateContentBlock? block) || services.Session.Save.GetAction(block!) == AlternateContentAction.WriteInPlace
+            ? services.Current is not null || !services.Session.Layout.AlternateContent.TryGetBlock(payload, out AlternateContentBlock? block) || services.Session.Save.GetAction(block!) == AlternateContentAction.WriteInPlace
             : payload.Mce?.Placement is { IsIgnored: true };
     }
 

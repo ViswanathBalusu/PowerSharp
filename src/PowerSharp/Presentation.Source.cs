@@ -30,6 +30,12 @@ public sealed partial class Presentation
         }
     }
 
+    /// <summary>Lets go of the package the presentation was read from: everything it had is in the model, so a save writes all of it. Only <c>Create</c> calls it.</summary>
+    internal void DetachSourcePackage()
+    {
+        Interlocked.Exchange(ref _sourcePackage, null)?.Dispose();
+    }
+
     // The entry point that opened a stream hands it over after the load: the presentation keeps it as long as its package is read from it and closes it at once otherwise
     // (the source was copied or read into memory, or the format keeps nothing of its source).
     private void AdoptSourceStream(Stream stream)

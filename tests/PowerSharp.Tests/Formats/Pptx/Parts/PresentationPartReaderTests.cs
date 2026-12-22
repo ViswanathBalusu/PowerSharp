@@ -429,7 +429,7 @@ public sealed class PresentationPartReaderTests
     [TestMethod]
     public void Read_UnregisteredHandOffsAndSmartTags_ArePreservedAtTheirSlots_AndTheVerifierGoesToTheSecuritySettings()
     {
-        // The slots of SR-PPTX-020: p:smartTags 6, p:embeddedFontLst 7, p:defaultTextStyle 12, p:modifyVerifier 13.
+        // The slots of SR-PPTX-020: p:smartTags 6, p:embeddedFontLst 7, p:modifyVerifier 13; p:defaultTextStyle 12 is mapped (T11.04.02).
         using Outcome outcome = Read(
             "<p:sldSz cx=\"9144000\" cy=\"6858000\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/><p:smartTags r:id=\"rId11\"/>"
             + "<p:embeddedFontLst><p:embeddedFont><p:font typeface=\"F\"/><p:regular r:id=\"rId13\"/></p:embeddedFont></p:embeddedFontLst>"
@@ -437,7 +437,8 @@ public sealed class PresentationPartReaderTests
             + "<p:modifyVerifier cryptProviderType=\"rsaAES\" spinCount=\"100000\"/>");
 
         PresentationSettings settings = outcome.Presentation.Settings;
-        AssertSequence(Describe(settings.Preserved), "Element p:smartTags BeforeChild(6)", "Element p:embeddedFontLst BeforeChild(7)", "Element p:defaultTextStyle BeforeChild(12)");
+        AssertSequence(Describe(settings.Preserved), "Element p:smartTags BeforeChild(6)", "Element p:embeddedFontLst BeforeChild(7)");
+        Assert.IsNotNull(outcome.Presentation.DefaultTextStyle.GetLevel(0));
 
         // p:modifyVerifier has a handler of chapter 32 (T32.04.03): it is in the security settings, not preserved.
         Assert.IsTrue(outcome.Presentation.Security.WriteProtection!.IsLegacyForm);
@@ -447,7 +448,7 @@ public sealed class PresentationPartReaderTests
         PreservedPayload smartTags = settings.Preserved[0];
         Assert.AreEqual(1, smartTags.RelationshipReferences.Count);
         Assert.AreEqual("rId11", smartTags.GetRelationshipId(smartTags.RelationshipReferences[0]));
-        Assert.AreEqual(3, outcome.Presentation.PreservedContent.Items.Count);
+        Assert.AreEqual(2, outcome.Presentation.PreservedContent.Items.Count);
     }
 
     [TestMethod]

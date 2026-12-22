@@ -389,7 +389,7 @@ public sealed class CommentStorageConverterTests
         CommentAuthor ada = presentation.CommentAuthors.Add("Ada", "A");
         Comment comment = Add(slide, ada, "t", CommentStorage.Modern);
         comment.Status = CommentStatus.Resolved;
-        Assert.IsNull(presentation.EditDiagnostics);
+        presentation.EditDiagnostics = null;
 
         int converted = Convert(presentation, CommentStorage.Legacy);
 

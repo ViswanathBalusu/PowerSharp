@@ -171,7 +171,7 @@ public sealed partial class PropertyAlternateContentTests
             _relationships = new RelationshipCollection(PartName.Parse(PagePart));
             _ = _relationships.Add(Odr + "image", "../media/image1.png", TargetMode.Internal, "rId1");
             _ = _relationships.Add(Odr + "image", "../media/image2.pdf", TargetMode.Internal, "rId2");
-            Presentation = Presentation.Create(new CreateOptions { IdSeed = new Guid("8f0a3c52-7b1d-4e96-a5c4-0d2e6f8b1a37") });
+            Presentation = new Presentation(new DeterministicIds(new Guid("8f0a3c52-7b1d-4e96-a5c4-0d2e6f8b1a37")));
             var png = new ImageReference(Presentation.Blobs.Add([1]), "image/png", PngPart);
             var pdf = new ImageReference(Presentation.Blobs.Add([2]), "application/pdf", PdfPart);
             var context = new PptxReadContext(scope);

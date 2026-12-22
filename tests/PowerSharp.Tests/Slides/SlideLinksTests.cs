@@ -123,7 +123,7 @@ public sealed class SlideLinksTests
 
     private static (Presentation Presentation, SlideMaster Master, SlideLayout Layout, Slide Slide) Deck()
     {
-        var presentation = Presentation.Create();
+        var presentation = new Presentation();
         var master = new SlideMaster(presentation);
         _ = presentation.PageIds.AssignNewId(master);
         presentation.Masters.AttachLast(master);

@@ -1,7 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Collections.Immutable;
+using System.Collections.Generic;
 using System.Globalization;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.DrawingML;
@@ -93,12 +93,15 @@ internal static class BackgroundReader
             background.SetBlackWhiteModeFromToken(token);
         }
 
-        var reading = new Reading(context, background, recorder, host ?? NoImagesHost.Instance);
+        var part = new KeptImageReadHost(host ?? NoImagesHost.Instance);
+        var reading = new Reading(context, background, recorder, part);
         using (recorder.Enter(background))
         {
             _ = recorder.RecordUnknownAttributes(static (namespaceUri, localName) => namespaceUri.Length == 0 && string.Equals(localName, BlackWhiteModeAttribute, StringComparison.Ordinal));
             _ = s_noRows.ReadChildren(context, reader, kind, background, reading.OnChild);
         }
+
+        part.RecordFor(background);
     }
 
     private static bool IsPresentationMl(PptxPartReader reader, string localName)
@@ -112,6 +115,8 @@ internal static class BackgroundReader
     private sealed class NoImagesHost : IBlipReadHost
     {
         public static NoImagesHost Instance { get; } = new();
+
+        public bool HasRelationships => false;
 
         public Relationship? GetRelationship(string id)
         {
@@ -128,13 +133,11 @@ internal static class BackgroundReader
     // Collects the elements of p:bgRef after the color as raw XML; DrawingColorReader hands them over as ignored elements.
     private sealed class ExtraElementCollector : IMcePreservationSink
     {
-        private readonly ImmutableArray<string>.Builder _elements = ImmutableArray.CreateBuilder<string>();
-
-        public ImmutableArray<string> Elements => _elements.ToImmutable();
+        public List<FillPreservedElement> Elements { get; } = [];
 
         public void OnIgnoredElement(string rawXml, int childIndex)
         {
-            _elements.Add(rawXml);
+            Elements.Add(new FillPreservedElement(ReferenceName, rawXml));
         }
 
         // The color reader hands over elements only.
@@ -201,7 +204,7 @@ internal static class BackgroundReader
             bool hasEffects = false;
             EffectProperties? effects = null;
             EffectListReadDetails? effectDetails = null;
-            ImmutableArray<string>.Builder? extras = null;
+            List<FillPreservedElement>? extras = null;
             DiagnosticLocation location = reader.CurrentLocation();
             if (!reader.IsEmptyElement)
             {
@@ -224,7 +227,7 @@ internal static class BackgroundReader
                     }
                     else
                     {
-                        (extras ??= ImmutableArray.CreateBuilder<string>()).Add(reader.ReadRawElement(out _));
+                        (extras ??= []).Add(new FillPreservedElement(PropertiesName, reader.ReadRawElement(out _)));
                     }
                 }
             }
@@ -239,8 +242,11 @@ internal static class BackgroundReader
                 fill?.Details ?? FillReadDetails.Empty,
                 shadeDeclared,
                 effectDetails,
-                extras?.ToImmutable() ?? [],
-                []));
+                KeptElements.Capture(extras, _host),
+                [])
+            {
+                EffectGraph = EffectDagMapping.GetReplaceableSource(effects),
+            });
         }
 
         // CT_BackgroundFillStyleReference: an optional color choice; attribute idx (required) (SR-FMT-042).
@@ -251,9 +257,9 @@ internal static class BackgroundReader
             var extras = new ExtraElementCollector();
             ColorSpec? color = DrawingColorReader.ReadChoice(reader, values, extras);
             _background.StyleReference = new BackgroundStyleReference(index, color);
-            if (!extras.Elements.IsEmpty)
+            if (extras.Elements.Count > 0)
             {
-                _background.SetReadDetails(new BackgroundReadDetails(null, shadeToTitleDeclared: false, null, [], extras.Elements));
+                _background.SetReadDetails(new BackgroundReadDetails(null, shadeToTitleDeclared: false, null, [], KeptElements.Capture(extras.Elements, _host)));
             }
         }
 

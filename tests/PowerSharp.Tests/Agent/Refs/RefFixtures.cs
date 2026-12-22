@@ -13,7 +13,7 @@ internal static class RefFixtures
 
     internal static Presentation NewPresentation()
     {
-        return Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        return new Presentation(new DeterministicIds(s_seed));
     }
 
     internal static Slide AddSlide(Presentation presentation)

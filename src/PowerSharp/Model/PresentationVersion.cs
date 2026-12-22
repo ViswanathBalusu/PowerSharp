@@ -290,6 +290,13 @@ internal sealed class PresentationVersion
         Volatile.Write(ref _current, version);
     }
 
+    /// <summary>Goes back to version 0, for a presentation that <c>Create</c> has read from a template and that nobody has seen yet.</summary>
+    internal void Reset()
+    {
+        _highest = 0;
+        Volatile.Write(ref _current, 0);
+    }
+
     /// <summary>
     /// Moves to a version of its own when an agent batch begins, before it read or changed anything, so that the batch finds no effective value cached
     /// for the version it began at: computing one can report diagnostics, and a dry run and the real run after it must report the same (spec 38

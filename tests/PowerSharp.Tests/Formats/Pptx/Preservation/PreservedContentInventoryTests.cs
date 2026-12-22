@@ -66,7 +66,7 @@ public sealed class PreservedContentInventoryTests
     [TestMethod]
     public void APresentationThatPreservesNothing_HasTheEmptyInventory()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         PreservedContentInventory inventory = presentation.PreservedContent;
 
@@ -80,7 +80,7 @@ public sealed class PreservedContentInventoryTests
     [TestMethod]
     public void ARegisteredNode_ListsItsPayloadsInOrderWithOwnerAnchorKindNameSizeAndReason()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         string elementText = "<v:widget xmlns:v=\"" + Vendor + "\" id=\"7\"/>";
         var element = PreservedPayload.CreateXml(
@@ -122,7 +122,7 @@ public sealed class PreservedContentInventoryTests
     [TestMethod]
     public void TheReason_FollowsTheKindTheNamespaceAndTheIgnorableContext()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         PreservedMceContext ignorable = new(ignorable: ["v"]);
         slide.Preserved.Add(Xml(PreservedKind.Element, "p", P, "unmapped", ignorable));
@@ -156,7 +156,7 @@ public sealed class PreservedContentInventoryTests
     [TestMethod]
     public void NodesInRegistrationOrder_ThenPayloadOrder_AndANodeRegisteredTwiceCountsOnce()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide first = AddSlide(presentation);
         Slide second = AddSlide(presentation);
         first.Preserved.Add(Xml(PreservedKind.Element, "p", P, "a1", null));
@@ -174,8 +174,8 @@ public sealed class PreservedContentInventoryTests
     [TestMethod]
     public void ARegisteredNodeThatWasRemovedOrBelongsToAnotherPresentation_IsLeftOut()
     {
-        using var presentation = Presentation.Create();
-        using var other = Presentation.Create();
+        using var presentation = new Presentation();
+        using var other = new Presentation();
         Slide kept = AddSlide(presentation);
         Slide removed = AddSlide(presentation);
         Slide foreign = AddSlide(other);
@@ -194,7 +194,7 @@ public sealed class PreservedContentInventoryTests
     [TestMethod]
     public void ANodeWithoutARef_ListsItsPayloadsWithANullOwnerRef()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         DocumentProperties properties = presentation.Properties;
         properties.Preserved.Add(Xml(PreservedKind.Element, "p", P, "x", null));
         presentation.RegisterPreservedHolder(properties);
@@ -208,7 +208,7 @@ public sealed class PreservedContentInventoryTests
     [TestMethod]
     public void TheInventory_IsASnapshot()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         slide.Preserved.Add(Xml(PreservedKind.Element, "p", P, "x", null));
         presentation.RegisterPreservedHolder(slide);
@@ -224,7 +224,7 @@ public sealed class PreservedContentInventoryTests
     [TestMethod]
     public void Describe_ListsTheNodesPayloadsWithoutRegistration_AndAllocatesNothingForAPlainNode()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide preserving = AddSlide(presentation);
         Slide plain = AddSlide(presentation);
         preserving.Preserved.Add(Xml(PreservedKind.Element, "p", P, "x", null));
@@ -243,7 +243,7 @@ public sealed class PreservedContentInventoryTests
     [TestMethod]
     public void Microsoft365Constructs_OnANode_AreListedLikeAnyOtherPayload()
     {
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         Slide slide = AddSlide(presentation);
         PreservedMceContext ignorable = new(ignorable: ["am3d"]);
         string model3D = "<am3d:model3d xmlns:am3d=\"" + Am3d + "\" r:embed=\"rId2\"/>";
@@ -277,7 +277,7 @@ public sealed class PreservedContentInventoryTests
         using var package = OpcPackage.Open(source, PackageReadOptions.Default, scope);
         var graph = PartGraph.Build(package, scope);
         var copier = PreservedPartCopier.Collect(graph, PartDispatcher.DispatchAll(graph, scope), scope);
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
         presentation.SetPreservedParts(copier);
 
         PreservedContentInventory inventory = presentation.PreservedContent;
@@ -305,7 +305,7 @@ public sealed class PreservedContentInventoryTests
         using var package = OpcPackage.Open(source, PackageReadOptions.Default, scope);
         var graph = PartGraph.Build(package, scope);
         var copier = PreservedPartCopier.Collect(graph, PartDispatcher.DispatchAll(graph, scope), scope, static (_, _) => true);
-        using var presentation = Presentation.Create();
+        using var presentation = new Presentation();
 
         presentation.SetPreservedParts(copier);
 

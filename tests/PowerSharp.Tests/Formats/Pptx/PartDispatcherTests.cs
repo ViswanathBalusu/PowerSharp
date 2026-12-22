@@ -99,6 +99,21 @@ public sealed class PartDispatcherTests
     }
 
     [TestMethod]
+    public void Dispatch_InkReachedAsCustomXml_IsInk()
+    {
+        (OpcBuilder builder, BuilderPart main) = NewDeck();
+        Add(builder, main, Odr + "customXml", "ink/ink1.xml", "application/inkml+xml");
+        Add(builder, main, Odr + "customXml", "../customXml/item1.xml", "application/xml");
+
+        using Run run = new(builder);
+        Dictionary<string, DispatchedPart> result = run.Dispatch();
+
+        Assert.AreEqual(PartKind.Ink, result["/ppt/ink/ink1.xml"].Kind);
+        Assert.AreEqual(PartKind.CustomXmlItem, result["/customXml/item1.xml"].Kind);
+        run.Sink.AssertNone("PS2102");
+    }
+
+    [TestMethod]
     public void Dispatch_ContentTypeSpelling_IgnoresCaseAndParameters()
     {
         (OpcBuilder builder, BuilderPart main) = NewDeck();

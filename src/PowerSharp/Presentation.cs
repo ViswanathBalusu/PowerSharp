@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.RichText;
 using PowerSharp.Vba;
 
 namespace PowerSharp;
@@ -64,6 +65,16 @@ public sealed partial class Presentation
         _layouts = new PresentationLayouts(_masters);
         _settings = new PresentationSettings();
         _settings.AttachTo(this);
+        DefaultTextStyle = new ListStyle();
+        DefaultTextStyle.AttachTo(this);
+        TextStyles = ModelTextStyleSource.Instance;
+    }
+
+    // For Create, before the presentation is given out. The filled style is attached as a whole, because filling the attached one would record changes.
+    private void UseBuiltInDefaultTextStyle()
+    {
+        DefaultTextStyle = DefaultTextStyles.CreateDefaultTextStyle();
+        DefaultTextStyle.AttachTo(this);
     }
 
     /// <summary>
@@ -108,6 +119,13 @@ public sealed partial class Presentation
     /// <see langword="null"/>; the presentation owns them for its whole life.
     /// </summary>
     public PresentationSettings Settings => _settings;
+
+    /// <summary>
+    /// Gets the default text style of the presentation (<c>p:defaultTextStyle</c>, spec 11 FR-TXT-112): the text formatting that applies where nothing nearer to the text declares it. Never
+    /// <see langword="null"/>; the presentation owns it for its whole life, and it declares nothing when the file does not hold it. A new presentation has the built-in style of
+    /// PowerSharp (spec 11 section 6.1.8).
+    /// </summary>
+    public ListStyle DefaultTextStyle { get; private set; }
 
     /// <summary>
     /// Gets the size of the slides (<c>p:sldSz</c>, FR-DOM-080): 12,192,000 × 6,858,000 EMU

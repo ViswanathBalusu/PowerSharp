@@ -68,6 +68,8 @@ internal static class ModelExternalResourceSources
             AddEffects(background.Effects, page, null, items);
         }
 
+        AddBullets(page, null, items);
+
         foreach (Shape shape in page.Shapes.Descendants())
         {
             if (shape is PictureFrame frame)

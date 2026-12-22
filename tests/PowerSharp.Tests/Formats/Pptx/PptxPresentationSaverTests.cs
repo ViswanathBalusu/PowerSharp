@@ -3,6 +3,7 @@
 using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
+using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
@@ -306,8 +307,8 @@ public sealed class PptxPresentationSaverTests
         using Presentation presentation = Load(new RepairDeck().Build().Build());
         SaveOptions[] all =
         [
-            new() { Slides = [presentation.Slides[0]] },
-            new() { Pptx = new PptxSaveOptions { PartNaming = PartNamingPolicy.Normalize } },
+            new() { Charts = new ChartSaveOptions { RefreshStaleCaches = false } },
+            new() { Pptx = new PptxSaveOptions { Conformance = OoxmlConformance.Strict } },
         ];
         foreach (SaveOptions options in all)
         {
@@ -436,13 +437,20 @@ public sealed class PptxPresentationSaverTests
             string part = presentation.SourcePackage!.Pages[presentation.Slides[0]].Part.Name.Value;
             int[] shapes = [.. presentation.Slides.Select(static slide => slide.Shapes.Descendants().Count())];
             AddBox(presentation.Slides[0], "Edited");
+            if (presentation.SourceConformance == OoxmlConformance.Strict)
+            {
+                // An edited part of a Strict file cannot be written yet (T21.07.01): the save must say so, never write a mixed package.
+                _ = Assert.ThrowsExactly<FeatureNotSupportedException>(() => Save(presentation), deck.Id);
+                continue;
+            }
+
             byte[] edited = Save(presentation);
             failures.AddRange(Differences(package, edited, Parts(package).ContainsKey(MinimalPptx.ExtendedPropertiesPartName) ? [part, MinimalPptx.ExtendedPropertiesPartName] : [part]).Select(difference => deck.Id + " edited: " + difference));
 
             using Presentation again = Load(edited);
             shapes[0]++;
             int[] after = [.. again.Slides.Select(static slide => slide.Shapes.Descendants().Count())];
-            if (!shapes.SequenceEqual(after) || again.LoadReport.Repairs.Count != 0)
+            if (!shapes.SequenceEqual(after) || again.LoadReport.Repairs.Count != presentation.LoadReport.Repairs.Count)
             {
                 failures.Add(deck.Id + " reloaded: shapes " + string.Join(',', after) + " for " + string.Join(',', shapes) + ", repairs " + again.LoadReport.Repairs.Count);
             }
@@ -465,7 +473,7 @@ public sealed class PptxPresentationSaverTests
         return output.ToArray();
     }
 
-    // Presentation.Create makes no master, layout or theme yet (E07), so they are added here.
+    // The deck has one plain master and layout instead of those of Presentation.Create.
     private static Presentation NewDeck()
     {
         Presentation presentation = RefFixtures.NewPresentation();

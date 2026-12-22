@@ -41,7 +41,10 @@
 
   <!-- The built-in themes (FR-THM-185, T08.07.02), which BuiltInThemes reads. -->
   <ItemGroup>
+    <EmbeddedResource Include="Resources\Defaults\TextStyles.xml" LogicalName="PowerSharp.Defaults.TextStyles.xml" />
     <EmbeddedResource Include="Resources\Themes\*.theme.xml" LogicalName="PowerSharp.Themes.%(Filename)%(Extension)" />
+    <!-- The parts of the default template (FR-DOM-321, T07.12.01), which DefaultTemplate reads. -->
+    <EmbeddedResource Include="Resources\DefaultTemplate\*.xml" LogicalName="PowerSharp.DefaultTemplate.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!--

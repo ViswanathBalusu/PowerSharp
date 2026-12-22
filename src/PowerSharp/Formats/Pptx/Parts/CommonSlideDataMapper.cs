@@ -11,6 +11,7 @@ using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.PresentationML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Formats.Pptx.Themes;
 using PowerSharp.Packaging.Mce;
 using PowerSharp.Primitives.Diagnostics;
@@ -294,6 +295,9 @@ internal sealed record PageReadOptions
     /// </summary>
     public IBlipReadHost? BlipHost { get; init; }
 
+    /// <summary>Gets what resolves the hyperlink relationships of the part, for the links in the text styles of a master, or <see langword="null"/> to keep such a link as raw XML.</summary>
+    public IHyperlinkReadHost? HyperlinkHost { get; init; }
+
     /// <summary>
     /// Gets the canonical writer of the nodes that an <c>mc:AlternateContent</c> block produces, which the block's content hash is computed with, or
     /// <see langword="null"/> for <see cref="CommonSlideDataMapper.DefaultCanonical"/>. The save must use the same writer.
@@ -331,8 +335,16 @@ internal sealed record PageWriteOptions
     /// </summary>
     public IBlipWriteHost? BlipHost { get; init; }
 
+    /// <summary>Gets what creates the hyperlink relationships of the part that is written, for the links in the text styles of a master, or <see langword="null"/> to write none there.</summary>
+    public IHyperlinkWriteHost? HyperlinkHost { get; init; }
+
     /// <summary>Gets the canonical writer that the read used (<see cref="PageReadOptions.Canonical"/>), or <see langword="null"/> for <see cref="CommonSlideDataMapper.DefaultCanonical"/>.</summary>
     public PptxNodeContentWriter? Canonical { get; init; }
+
+    /// <summary>
+    /// Gets what tells whether a shape differs from the shape that a block was read into (<see cref="CanonicalNodeWriter.HasContentEdits"/>), or <see langword="null"/> when the caller cannot tell.
+    /// </summary>
+    public Func<Shape, Shape, bool>? HasContentEdits { get; init; }
 
     /// <summary>Gets the writer of <c>p:spTree</c>, or <see langword="null"/> for <see cref="ShapeTreeWriter.Default"/>.</summary>
     public PageShapeTreeWriter? ShapeTree { get; init; }
@@ -373,6 +385,9 @@ internal sealed class PageWriteSession
 
     /// <summary>Gets what the read of the part kept.</summary>
     public PagePartLayout Layout { get; }
+
+    /// <summary>Gets what tells whether a shape differs from the one that a block was read into (<see cref="PageWriteOptions.HasContentEdits"/>), or <see langword="null"/>.</summary>
+    public Func<Shape, Shape, bool>? HasContentEdits { get; init; }
 
     /// <summary>Writes the payloads of a gap of a node, with its blocks as <see cref="Save"/> decided.</summary>
     /// <param name="node">The node.</param>
@@ -612,22 +627,29 @@ internal static class CommonSlideDataMapper
         using var writer = new PptxXmlWriter(output, scope, partName, options.Conformance);
         var emitter = new PreservedXmlEmitter(scope, layout.MceContext, partName);
         AlternateContentSave save = layout.AlternateContent.PrepareSave(options.Canonical ?? DefaultCanonical, scope, partName);
-        var session = new PageWriteSession(writer, emitter, save, extensions, layout, shapeTree);
+        var session = new PageWriteSession(writer, emitter, save, extensions, layout, shapeTree) { HasContentEdits = options.HasContentEdits };
 
         // Every payload of the part is planned before the root is written, as the root declares what the payloads need.
         _ = save.Plan(emitter, page);
         shapeTree.Plan(session, page.Shapes);
         BackgroundWriter.Plan(session, page.BackgroundOrNull);
         PageColorMapMapper.Plan(session, page);
+        PageTextStyleMapper.Plan(emitter, page);
 
         var namespaces = new NamespaceOrder("p", P);
         _ = namespaces.UseKnown("a");
         _ = namespaces.UseKnown("r");
         shapeTree.RegisterNamespaces(namespaces, page.Shapes);
         BackgroundWriter.RegisterNamespaces(namespaces, page.BackgroundOrNull);
+        PageTextStyleMapper.RegisterNamespaces(namespaces, page);
         if (page.CreationId is not null)
         {
             _ = namespaces.UseKnown("p14");
+        }
+
+        if (GuideListMapper.HasGuides(page))
+        {
+            _ = namespaces.UseKnown("p15");
         }
 
         if (options.CustomerData is { HasContent: true })
@@ -667,6 +689,11 @@ internal static class CommonSlideDataMapper
             {
                 // SR-THM-030 to SR-THM-032: the color map is mapped here unless a table registers another writer for it, as for the background.
                 PageColorMapMapper.Write(session, page, layout.ColorMap, isLoaded: options.Layout is not null, schema.EndGap + 2);
+            }
+            else if (PageTextStyleMapper.IsMapped(page, child) && !(handlers.TryGet(schema.Kind, null, P, child, out PptxElementHandlerRow? textStyle) && textStyle.Write is not null))
+            {
+                // SR-TXT-141 and SR-TXT-142: the text styles are mapped here unless a table registers another writer for them, as for the color map.
+                PageTextStyleMapper.Write(session, page, options);
             }
             else if (writeRootChild is null || !writeRootChild(writer, child))
             {
@@ -962,6 +989,7 @@ internal static class CommonSlideDataMapper
         private bool _customerDataSeen;
         private HeaderFooterLayout? _headerFooter;
         private PageColorMapLayout? _colorMap;
+        private bool _textStylesSeen;
 
         public PageReading(PptxReadContext context, PptxPartReader reader, SlideBase page, PageSchema schema, PageReadOptions options, PageRootChildReader? readRootChild)
         {
@@ -1108,6 +1136,14 @@ internal static class CommonSlideDataMapper
                 return;
             }
 
+            // SR-TXT-141 and SR-TXT-142: the text styles of a slide master and a notes master, unless a table registers a reader for them; a second one is preserved.
+            if (slot >= 0 && !_textStylesSeen && PageTextStyleMapper.TryRead(_context, reader, _page, _recorder!, _options))
+            {
+                _textStylesSeen = true;
+                _lastSlot = slot;
+                return;
+            }
+
             // A child that the mapper of the page kind maps itself, such as p:sldLayoutIdLst (FR-PPTX-134).
             if (slot >= 0 && child.Owner == 0 && _readRootChild is not null && _readRootChild(reader, child.LocalName))
             {
@@ -1220,6 +1256,14 @@ internal static class CommonSlideDataMapper
             if (PageColorMapMapper.Of(_page) is { HasPreserved: true } map)
             {
                 presentation.RegisterPreservedHolder(map);
+            }
+
+            foreach (ModelNode node in PageTextStyleMapper.NodesOf(_page))
+            {
+                if (node.HasPreserved)
+                {
+                    presentation.RegisterPreservedHolder(node);
+                }
             }
 
             ShapeTree tree = _page.Shapes;

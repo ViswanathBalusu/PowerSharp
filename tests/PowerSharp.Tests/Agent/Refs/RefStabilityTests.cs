@@ -757,7 +757,7 @@ public sealed class RefStabilityTests
             }
 
             List<PageRecord> pages = Parse(content);
-            var presentation = Presentation.Create(new CreateOptions { IdSeed = new Guid("6c1f0a3e-2b7d-4e58-9a41-d3e5f7081b26") });
+            var presentation = new Presentation(new DeterministicIds(new Guid("6c1f0a3e-2b7d-4e58-9a41-d3e5f7081b26")));
             var created = new List<SlideBase>();
             SlideMaster? currentMaster = null;
             var masterOf = new Dictionary<PageRecord, SlideMaster>();

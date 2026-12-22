@@ -24,6 +24,7 @@ using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Security;
 using PowerSharp.Shapes;
+using PowerSharp.Themes;
 using PowerSharp.Vba;
 
 namespace PowerSharp.Formats.Pptx;
@@ -442,6 +443,20 @@ internal sealed class PptxPresentationLoader
         foreach (MasterThemeBinding theme in themes)
         {
             Count(theme.ThemePart);
+            switch (theme.Master)
+            {
+                case SlideMaster slideMaster:
+                    RegisterHolders(ThemeNodes.Of(slideMaster.Theme));
+                    break;
+                case NotesMaster notesMaster:
+                    RegisterHolders(ThemeNodes.Of(notesMaster.Theme));
+                    break;
+                case HandoutMaster handoutMaster:
+                    RegisterHolders(ThemeNodes.Of(handoutMaster.Theme));
+                    break;
+                default:
+                    break;
+            }
         }
 
         return masters;
@@ -540,16 +555,20 @@ internal sealed class PptxPresentationLoader
             return false;
         }
 
+        var hyperlinks = new RelationshipHyperlinkHost(part.Part.Relationships, _hyperlinks);
         var shapes = new PageShapeReaders(
             _images!.CreateHost(part.Part.Relationships),
-            new RelationshipHyperlinkHost(part.Part.Relationships, _hyperlinks),
+            hyperlinks,
             id => FindContentPart(part, id),
             target => _source.Package.GetPart(PartName.Parse(target.PartName))?.OpenRead());
         _shapeReaders[part] = shapes;
+        using var canonical = CanonicalNodeWriter.ForRead(shapes, _scope);
         PageReadOptions options = _pageOptions with
         {
             ShapeSeams = shapes.Seams,
             BlipHost = shapes.Blips,
+            HyperlinkHost = hyperlinks,
+            Canonical = canonical.Write,
             CustomerData = new CustomerDataReadScope(part, _content.CustomXml!, _content.Tags),
         };
         bool succeeded = _unreadable.TryRead(part, reader => read(reader, options), out result, out failure);
@@ -638,9 +657,25 @@ internal sealed class PptxPresentationLoader
         return copy.ToArray();
     }
 
+    // The inventory of preserved content lists the nodes of a theme too (FR-PPTX-110).
+    private void RegisterHolders(IEnumerable<ModelNode> nodes)
+    {
+        foreach (ModelNode node in nodes)
+        {
+            if (node.HasPreserved)
+            {
+                _presentation.RegisterPreservedHolder(node);
+            }
+        }
+    }
+
     private void ReadThemeOverride(SlideBase page, PartGraphNode part)
     {
-        _ = ThemeOverridePartMapper.ReadForPage(_context, page, part, _content.Themes, _content.Tracker, _report, new ThemeImages(_images!, _presentation));
+        if (ThemeOverridePartMapper.ReadForPage(_context, page, part, _content.Themes, _content.Tracker, _report, new ThemeImages(_images!, _presentation)) is { } themeOverride)
+        {
+            RegisterHolders(ThemeNodes.Of(themeOverride));
+        }
+
         Count(CommonSlideDataMapper.FindRelated(part, PartKind.ThemeOverride));
     }
 
@@ -762,6 +797,8 @@ internal sealed class PptxPresentationLoader
             CustomPropertiesMapper.Read(_context, reader, properties, _report);
             _content.Tracker!.Register(properties, custom.Name);
         }
+
+        RegisterHolders([properties, properties.Core, properties.Extended]);
     }
 
     // The first part of a kind that a package relationship leads to, when its XML is sound.
@@ -927,6 +964,8 @@ internal sealed class PptxPresentationLoader
         _scope.Diagnostics.ThrowIfAborted();
         _presentation.SetLoadReport(_report.Build());
         _presentation.EditDiagnostics = _options.Diagnostics.CreateReporter();
+        _presentation.Slides.Limits = _options.Limits;
+        _presentation.RegisterShapeCloneListener(new ShapeReadStateCloner(_source));
         _content.Tracker!.Attach(_presentation);
         _presentation.MarkLoaded();
     }

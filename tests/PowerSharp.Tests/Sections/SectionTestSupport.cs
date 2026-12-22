@@ -14,7 +14,7 @@ internal static class SectionTestSupport
 
     internal static Presentation NewPresentation()
     {
-        return Presentation.Create(new CreateOptions { IdSeed = s_seed });
+        return new Presentation(new DeterministicIds(s_seed));
     }
 
     // Appends a slide the way a reader does: it is attached at the end of the slides.

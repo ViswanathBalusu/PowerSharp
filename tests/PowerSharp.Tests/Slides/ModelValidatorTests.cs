@@ -48,7 +48,7 @@ public sealed class ModelValidatorTests
         presentation.Masters.AttachLast(master);
 
         AssertFinding(presentation, "INV-DOM-3", ElementRef.Of(master).ToString());
-        AssertFinding(Presentation.Create(), "INV-DOM-3", "deck");
+        AssertFinding(new Presentation(), "INV-DOM-3", "deck");
     }
 
     [TestMethod]

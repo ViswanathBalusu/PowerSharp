@@ -54,6 +54,15 @@ internal sealed class PartDraft
     /// <summary>Gets a value indicating whether the content is that of the source part.</summary>
     public bool IsSourceContent => Write is null && Blob is null;
 
+    /// <summary>Gives the same part another name and the relationships that fit it.</summary>
+    /// <param name="name">The new name.</param>
+    /// <param name="relationships">The relationships.</param>
+    /// <returns>The copy.</returns>
+    public PartDraft Rename(PartName name, ImmutableArray<Relationship> relationships)
+    {
+        return new PartDraft(name, Kind, ContentType, relationships) { Source = Source, Write = Write, Blob = Blob };
+    }
+
     /// <summary>Gives the draft as a candidate of the part plan.</summary>
     /// <returns>The candidate.</returns>
     public PartPlanEntry ToEntry()

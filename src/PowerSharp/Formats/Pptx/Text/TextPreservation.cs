@@ -109,8 +109,11 @@ internal static class TextPreservation
         return count;
     }
 
-    // The number of branches that regenerating a block drops: the other choices and the fallbacks, or every choice when the fallback was selected.
-    private static int StaleBranchCount(string rawXml, int selectedChoice)
+    /// <summary>Counts the branches that are lost when a block is written from the model: the other choices and the fallbacks, or every choice when none was selected.</summary>
+    /// <param name="rawXml">The block as raw XML.</param>
+    /// <param name="selectedChoice">The index of the selected choice, or a negative number for the fallback or none.</param>
+    /// <returns>The number of branches; 0 when the text cannot be read on its own.</returns>
+    internal static int StaleBranchCount(string rawXml, int selectedChoice)
     {
         int choices = 0;
         int fallbacks = 0;
@@ -138,6 +141,33 @@ internal static class TextPreservation
         }
 
         return selectedChoice >= 0 ? Math.Max(0, choices - 1) + fallbacks : choices;
+    }
+
+    /// <summary>Lets the <c>mc:AlternateContent</c> blocks of a paragraph find the items of its clone, so that a clone that is edited is written into its block and not beside it.</summary>
+    /// <param name="source">The paragraph.</param>
+    /// <param name="clone">Its clone, whose items correspond to those of the paragraph.</param>
+    internal static void CopyBindings(Paragraph source, Paragraph clone)
+    {
+        if (source.PreservedOrNull is not { Count: > 0 } content)
+        {
+            return;
+        }
+
+        foreach (PreservedPayload payload in content)
+        {
+            if (payload.Kind != PreservedKind.AlternateContent || payload.Mce is not { } mce || !s_bindings.TryGetValue(mce, out AlternateBinding? binding) || !binding.IsTracked)
+            {
+                continue;
+            }
+
+            for (int i = 0; i < source.Items.Count && i < clone.Items.Count; i++)
+            {
+                if (binding.Holds(source.Items[i]))
+                {
+                    binding.Clones.AddOrUpdate(clone.Items[i], binding);
+                }
+            }
+        }
     }
 
     private static int GapOf(PreservedAnchor anchor)
@@ -446,7 +476,7 @@ internal static class TextPreservation
             var present = new List<InlineItem>();
             foreach (InlineItem item in paragraph.Items)
             {
-                if (binding.Items.Contains(item))
+                if (binding.Holds(item))
                 {
                     present.Add(item);
                 }
@@ -515,10 +545,18 @@ internal static class TextPreservation
 
         public List<InlineItem> Items { get; } = [];
 
+        // The items of clones of the paragraph that stand for bound items; they live as long as the clones.
+        public ConditionalWeakTable<InlineItem, AlternateBinding> Clones { get; } = new();
+
         // The payloads that the reader recorded on the paragraph while it was in the branch; the text of the block holds them.
         public List<PreservedPayload> Inner { get; } = [];
 
         public bool IsTracked { get; set; } = true;
+
+        public bool Holds(InlineItem item)
+        {
+            return Items.Contains(item) || Clones.TryGetValue(item, out _);
+        }
 
         public ImmutableArray<byte> Hash { get; set; } = [];
     }

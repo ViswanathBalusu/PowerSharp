@@ -1,11 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formatting;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Formats.Pptx.PresentationML;
 
@@ -67,7 +69,9 @@ internal static class BackgroundWriter
         }
     }
 
-    /// <summary>Writes a background as <c>p:bg</c>, or nothing when it declares none (SR-FMT-040).</summary>
+    /// <summary>
+    /// Writes a background as <c>p:bg</c>, or nothing when it declares none (SR-FMT-040). A black-and-white mode without a fill or a style cannot be written and is reported (<c>PS0102</c>).
+    /// </summary>
     /// <param name="session">The write of the part, positioned in the content of <c>p:cSld</c>, after the payloads of the gap in front of <c>p:bg</c>.</param>
     /// <param name="background">The background of the page, or <see langword="null"/> when the page never created one.</param>
     /// <param name="host">The part that is written, where the image relationships of a picture fill are created, or <see langword="null"/> when the caller has none.</param>
@@ -79,6 +83,15 @@ internal static class BackgroundWriter
         ArgumentNullException.ThrowIfNull(session);
         if (background is not { HasContent: true })
         {
+            if (background?.BlackWhiteModeToken is not null)
+            {
+                // The schema requires a fill or a style in p:bg, so a black-and-white mode alone has no valid form.
+                session.Writer.Scope.Diagnostics.Report(
+                    DiagnosticDescriptors.ContentNotConvertible,
+                    new DiagnosticLocation(PartName: session.Writer.PartName),
+                    deduplicationKey: "PS0102:bwMode:" + session.Writer.PartName);
+            }
+
             return false;
         }
 
@@ -91,15 +104,17 @@ internal static class BackgroundWriter
 
         _ = session.Emitter.WriteAttributes(writer.Writer, background);
         _ = session.WriteGap(background, 0);
+        IBlipWriteHost part = KeptImageWriteHost.For(host ?? MissingWriteHost.Instance, background);
         if (background.Properties is { } properties)
         {
-            WriteProperties(writer, properties, background.ReadDetails, host ?? MissingWriteHost.Instance);
+            WriteProperties(writer, properties, background.ReadDetails, part);
         }
         else
         {
-            WriteReference(writer, background.StyleReference!, background.ReadDetails);
+            WriteReference(writer, background.StyleReference!, background.ReadDetails, part);
         }
 
+        EffectDagMapping.ReportReplaced(writer, background.ReadDetails?.EffectGraph, background.Properties?.Effects);
         _ = session.WriteGap(background, 1);
         writer.EndElement();
         return true;
@@ -127,9 +142,9 @@ internal static class BackgroundWriter
 
         if (details is not null)
         {
-            foreach (string extra in details.PropertiesExtras)
+            foreach (FillPreservedElement extra in KeptElements.Bind(details.PropertiesExtras, host))
             {
-                writer.Writer.WriteRaw(extra);
+                extra.Write(writer);
             }
         }
 
@@ -137,7 +152,7 @@ internal static class BackgroundWriter
     }
 
     // CT_BackgroundFillStyleReference: the color, then what the reader kept.
-    private static void WriteReference(PptxXmlWriter writer, BackgroundStyleReference reference, BackgroundReadDetails? details)
+    private static void WriteReference(PptxXmlWriter writer, BackgroundStyleReference reference, BackgroundReadDetails? details, IBlipWriteHost host)
     {
         writer.StartElement(P, "bgRef", s_referenceOrder);
         writer.WriteInt32("idx", reference.Index);
@@ -148,9 +163,9 @@ internal static class BackgroundWriter
 
         if (details is not null)
         {
-            foreach (string extra in details.ReferenceExtras)
+            foreach (FillPreservedElement extra in KeptElements.Bind(details.ReferenceExtras, host))
             {
-                writer.Writer.WriteRaw(extra);
+                extra.Write(writer);
             }
         }
 
