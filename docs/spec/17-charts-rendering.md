@@ -339,7 +339,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-012 | Title presence and text MUST be [16]'s effective title text (its §6.7 rules: explicit title, automatic title for single-series charts unless `c:autoTitleDeleted`); a null text MUST draw no title and reserve no space. | P0 | M4 | V |
 | FR-CHR-013 | Automatic title texts (series name, "Chart Title") MUST be taken from [16] and only localized at render time through `ChartStrings.ChartTitle`; the renderer MUST NOT apply other title defaults. | P0 | M4 | U |
 | FR-CHR-014 | The legend MUST be placed at its effective position (`r`, `l`, `t`, `b`, `tr`) with the flows and size limits of section 6.4, and MUST reserve its band plus `ElementGap` unless `c:overlay` is true. | P0 | M4 | V |
-| FR-CHR-015 | A legend with a manual layout MUST be placed at its manual rectangle and MUST NOT reserve space for the plot area. | P0 | M4 | V |
+| FR-CHR-015 | A legend with a manual layout MUST be placed at its manual rectangle; as PowerPoint does, it MUST still reserve the space of its automatic place unless `c:overlay` is true. | P0 | M4 | V |
 | FR-CHR-016 | A data table MUST reserve a band below the inner plot area sized by section 6.2.4 and MUST replace the category tick labels of the axis it aligns with. | P1 | M4 | V |
 | FR-CHR-017 | The outer plot area MUST be the rectangle left after title, legend and data-table bands, inset by `PlotAreaPadding`. | P0 | M4 | U |
 | FR-CHR-018 | The inner plot area MUST be found by the iterative pass of section 6.2.3: scale every axis, measure its tick labels and titles, subtract the axis bands, and repeat until no edge moves by more than 0.25 pt or `MaxLayoutIterations` (default 4) passes ran. | P0 | M4 | U |
@@ -347,7 +347,7 @@ Internally, each chart family implements `IChartFamilyRenderer` (`Measure`, `Lay
 | FR-CHR-020 | Manual layouts MUST be evaluated with the `xMode`, `yMode`, `wMode` and `hMode` rules of section 6.2.2 for the plot area, legend, title, axis titles, display-units labels, data labels and trendline labels. | P0 | M4 | U |
 | FR-CHR-021 | A plot-area manual layout with `layoutTarget` inner MUST fix the inner plot area and place axis bands outside it; with `layoutTarget` outer it MUST fix the outer plot area and derive the inner area by the iterative pass. | P0 | M4 | V |
 | FR-CHR-022 | Chart and axis title manual layouts MUST use only `x` and `y`; `w` and `h` MUST be ignored for titles, as PowerPoint does. | P1 | M4 | U |
-| FR-CHR-023 | A manual rectangle with non-positive size or outside the chart area MUST be clamped to the chart area, and a size that is still non-positive MUST fall back to automatic layout with `PS1704`. | P1 | M4 | U |
+| FR-CHR-023 | A manual rectangle that reaches out of the chart area MUST be moved back into it; a layout that section 6.2.2 calls invalid, or whose size is not positive, MUST fall back to automatic layout with `PS1704`. | P1 | M4 | U |
 | FR-CHR-024 | Pie, doughnut and of-pie plot areas MUST use the largest centered square (of-pie: the two-plot bounding box of section 6.9.6) inside the inner plot area. | P0 | M4 | V |
 | FR-CHR-025 | Radar plot areas MUST reserve space for category labels around the web and use the largest centered circle that remains. | P0 | M4 | V |
 | FR-CHR-026 | 3D charts MUST fit the projected bounding box of the 3D scene, including axis labels, into the inner plot area while preserving the projection's aspect ratio (section 6.10.5). | P0 | M4 | V |
@@ -587,7 +587,7 @@ This chapter reads and writes no chart XML; [16] maps every element to the model
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-CHR-001 | `c:chartSpace/c:spPr` MUST fill and outline the chart area; `c:roundedCorners` true MUST round the outline and fill with radius `RoundedCornerRadius` (provisional 6% of the shorter side). | P0 | M4 | V |
+| SR-CHR-001 | `c:chartSpace/c:spPr` MUST fill and outline the chart area; `c:roundedCorners` true MUST round the outline and fill with radius `RoundedCornerRadius` (measured: 9 pt). Without `c:spPr` the chart area has neither fill nor outline. | P0 | M4 | V |
 | SR-CHR-002 | `c:chart/c:title`, `c:autoTitleDeleted`, `c:title/c:tx`, `c:title/c:overlay` and `c:title/c:txPr` MUST drive title presence, text, space reservation and text formatting as FR-CHR-011 to FR-CHR-013 state. | P0 | M4 | V |
 | SR-CHR-003 | `c:legend/c:legendPos`, `c:overlay`, `c:spPr`, `c:txPr` and `c:legendEntry` (`c:idx`, `c:delete`, `c:txPr`) MUST drive the legend as section 6.4 states. | P0 | M4 | V |
 | SR-CHR-004 | `c:manualLayout` children (`c:layoutTarget`, `c:xMode`, `c:yMode`, `c:wMode`, `c:hMode`, `c:x`, `c:y`, `c:w`, `c:h`) MUST be interpreted by section 6.2.2 for the element that owns the `c:layout`; an empty `c:layout` MUST mean automatic layout. | P0 | M4 | U |
@@ -676,14 +676,23 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `MinDateSpacingEm`, `MinDateLabelEm` | AxisScaling | 1.34 em, 1.15 em | 6.3.6 |
 | `DaysPerLabelForMonths`, `SlotsPerLabelForYears`, `DaysPerWeek` | AxisScaling | 15, 181, 7 | 6.3.6 |
 | `MinDaysOfMonthBase`, `MinDaysOfYearBase` | AxisScaling | 28, 365 | 6.3.6 |
-| `ChartAreaPadding` | Layout | 5 pt | 6.2 |
-| `ElementGap` | Layout | 4 pt | 6.2 |
-| `PlotAreaPadding` | Layout | 4 pt | 6.2 |
+| `ChartAreaPadding` | Layout | 6 pt (measured) | 6.2 |
+| `ElementGap` | Layout | 6 pt (measured) | 6.2 |
+| `PlotAreaPadding` | Layout | 5 pt (measured) | 6.2 |
 | `TitleMaxWidthFraction` | Layout | 0.8 | 6.2.1 |
+| `TitlePadding`, `TitleSidePadding` | Layout | 3 pt, 6 pt (measured) | 6.2.1 (box of a title over its text, in height and in width) |
+| `AutomaticTitleScale` | Layout | 1.2 (measured) | 6.2.1 |
 | `LegendMaxWidthFraction` | Layout | 1/3 | 6.4.2 |
-| `LegendMaxHeightFraction` | Layout | 1/2 | 6.4.2 |
-| `LegendKeySize` (fill keys) | Layout | 7 pt square | 6.4.3 |
-| `LegendLineKeyLength` | Layout | 20 pt | 6.4.3 |
+| `LegendMaxRowWidthFraction` | Layout | 0.9 (measured) | 6.4.2 |
+| `LegendMaxHeightFraction` | Layout | 0.65 (measured) | 6.4.2 |
+| `LegendKeyLineHeights` (fill keys) | Layout | 0.45 of the line height (measured) | 6.4.3 |
+| `LegendLineKeyLength`, `LegendLineKeySlot` | Layout | 20 pt, 24 pt (measured) | 6.4.3 |
+| `LegendRowGap`, `LegendRowSpaceFraction`, `LegendSidePadding` | Layout | 6 pt, 0.2, 6 pt (measured) | 6.4.2 |
+| `ConvergenceTolerance` | Layout | 0.25 pt | 6.2.3 |
+| `AxisBandOverhang` | Layout | 6 pt (measured) | 6.2.3 |
+| `AxisLabelPadding`, `HorizontalAxisLabelGapEm`, `VerticalAxisLabelGapEm` | Layout | 1.5 pt, 0.635 em, 0.9275 em (measured) | 6.2.3 |
+| `DataTableNamePadding`, `DataTableRowPadding`, `DataTableLeftInset` | Layout | 4.5 pt, 3.37 pt, 12 pt (measured) | 6.2.4 |
+| `RadarSideGapEm`, `RadarSideOverhang`, `RadarVerticalGapEm`, `RadarVerticalOverhang` | Layout | 0.573 em, 3 pt, 0.318 em, 5.26 pt (measured) | FR-CHR-025 |
 | `MaxLayoutIterations` | Layout | 4 | 6.2.3 |
 | `MaxCategoryLabelLines` | Layout | 3 | 6.5.2 |
 | `MaxCategoryBandFraction` | Layout | 0.4 | 6.5.2 |
@@ -700,15 +709,18 @@ Values come from observing PowerPoint renders of team-made files (clean-room rul
 | `SunburstHoleFraction` | Geometry | 0.0 | 6.11.2 |
 | `TreemapBannerPadding` | Geometry | 2 pt | 6.11.1 |
 | `TrendlineSignificantDigits` | Layout | 5 | 6.7.4 |
-| `RoundedCornerRadius` | Layout | 6% of the shorter frame side | SR-CHR-001 |
+| `RoundedCornerRadius` | Layout | 9 pt, whatever the size of the frame (measured) | SR-CHR-001 |
+
+Values marked "measured" were read in PowerPoint 16.0 build 20625 through the positions its object model reports (steps of 0.01 pt) and exported pictures, from about 190 charts made for this purpose.
 
 ### 6.2 Layout pipeline
 
 All rectangles are in points relative to the frame's top-left corner. W and H are the frame width and height.
 
 1. Chart area A = (0, 0, W, H). Content rectangle R = A inset by `ChartAreaPadding`.
-2. Title (6.2.1). If drawn with automatic layout and not overlaid: R.top += title height + `ElementGap`.
-3. Legend (6.4). With automatic layout and not overlaid: reserve its width (`l`, `r`), height (`t`, `b`) or, for `tr`, its width only, plus `ElementGap`.
+2. Title (6.2.1). If not overlaid: R.top += height of the title at its automatic place + `ElementGap`.
+3. Legend (6.4). If not overlaid: reserve its width (`l`, `r`) or height (`t`, `b`) at its automatic place plus `ElementGap`. `tr` takes its width with `ElementGap` and also its height, without a gap.
+   A title or legend with a manual layout still takes the space of its automatic place, as measured in PowerPoint; `c:overlay` is what frees it.
 4. Data table (6.2.4): reserve its height at the bottom of R.
 5. Outer plot area O = R inset by `PlotAreaPadding`, unless a manual layout fixes it.
 6. Iterative pass (6.2.3) gives the inner plot area I.
@@ -717,7 +729,10 @@ All rectangles are in points relative to the frame's top-left corner. W and H ar
 #### 6.2.1 Titles
 
 - Presence and text: [16]'s effective title text (its §6.7: explicit title; automatic title showing the series name for single-series charts unless `c:autoTitleDeleted`; "Chart Title" for `c:title` without `c:tx` on several series). Null means no title. Automatic texts are localized through `ChartStrings`. TR-CHR-021 confirms the rendered result.
-- Default position: centered horizontally in R, top-aligned; maximum width `TitleMaxWidthFraction` × W, word-wrapped.
+- Default position: centered horizontally in R, top-aligned; maximum width `TitleMaxWidthFraction` × W, word-wrapped. The box is `TitleSidePadding` wider and `TitlePadding` higher than the text.
+- Default size and weight (measured in PowerPoint 16.0 build 20625):
+  - Rich text in which no paragraph has `a:defRPr`: 18 pt, not bold, whatever the chart's `c:txPr` says. This holds for axis titles too.
+  - Rich text with `a:defRPr`, even an empty one, and automatic text: 10 pt bold when the chart has no size in `c:txPr`; else `AutomaticTitleScale` times that size, with the weight of the chart's text. Axis titles are the same without the scale.
 - Axis titles use the same text rules with `ChartStrings.AxisTitle`; their default position is centered on the axis band, outside the tick labels.
 
 #### 6.2.2 Manual layout
@@ -734,7 +749,9 @@ For an element with default (automatic) rectangle D, `c:x`, `c:y`, `c:w`, `c:h` 
 - The plot area uses all four values; `layoutTarget` says whether the rectangle is I (`inner`) or O (`outer`, default).
 - Legends use all four; titles, axis titles and display-units labels use only x and y (FR-CHR-022).
 - Data labels and trendline labels use x and y in factor mode as offsets from their default position; `c15:layout` with `w` and `h` sets their size.
-- When w or h is absent, the element keeps its automatic size.
+- When w or h is absent, the element keeps its automatic size. A plot area without w takes the whole width of the chart less its bands and ignores x; without h the same holds for the height and y.
+- For the plot area, factor offsets start from the centered position of a rectangle of the given size.
+- A layout with an `edge` position below 0, or with w or h negative or above 1, is ignored as a whole (PS1704). A valid rectangle that reaches out of the chart is moved back and keeps its size.
 
 #### 6.2.3 Iterative inner plot area
 
@@ -743,18 +760,20 @@ I ← O (or the manual inner rectangle, which is then fixed)
 repeat pass = 1 … MaxLayoutIterations:
     for each axis: scale ← Scale(axis, length of I along the axis, label extent from the previous pass)  // 6.3
                    labels ← Format and fit tick labels (6.5) in I
-                   band ← tick length (if outside) + TickLabelGap + label extent + title extent + gaps
-    I' ← O minus the bands on each side, enlarged on a side when an end label overhangs (FR-CHR-064)
+                   band ← label extent + AxisLabelPadding + gap in em of the label size (HorizontalAxisLabelGapEm or VerticalAxisLabelGapEm) + title extent
+    I' ← O, extended by AxisBandOverhang into the padding, minus the bands on each side, enlarged on a side when an end label overhangs (FR-CHR-064)
     if every edge of I' is within 0.25 pt of I: I ← I'; stop
     I ← I'
 ```
+
+Tick marks make no difference to the bands (measured). An axis that crosses inside the plot area needs a band only for what reaches out of it. With a manual inner target the bands at the left and at the top must stay in the chart: the rectangle is moved until they do, and made smaller when it does not fit. At the right and at the bottom PowerPoint kept 5 pt of overflow and moved the rectangle at 17 pt; the limit of 6 pt used here is assumed.
 
 Pie, doughnut, of-pie, radar, treemap, sunburst, funnel and region-map charts have no axis bands; one pass suffices.
 
 #### 6.2.4 Data table
 
-- Rows: one header row of category labels plus one row per plotted series in legend order; each row is one text line high plus 2 × `TickLabelGap` (row text wraps to at most two lines).
-- Columns align with the category slots of the primary category axis; a left column holds series names and, with `c:showKeys`, legend keys; its width is the widest series name plus key.
+- Rows: one header row of category labels plus one row per plotted series in legend order; each row is one text line high plus `DataTableRowPadding`. The table ends `PlotAreaPadding` above the end of the space that is left for it.
+- Columns align with the category slots of the primary category axis; a left column holds series names and, with `c:showKeys`, legend keys; its width is the widest series name plus `DataTableNamePadding`, or with keys plus the slot of the keys (6.4.3) and half of `LegendSidePadding`. Names wrap at `LegendMaxWidthFraction` × W, and the key stands beside the first line.
 - Borders: `showHorzBorder` draws lines between rows, `showVertBorder` between columns, `showOutline` around the table.
 
 ### 6.3 Axis scaling
@@ -842,8 +861,8 @@ The items, their order, texts and entry indices come from [16]'s `Legend.GetEntr
 
 #### 6.4.2 Flow and size
 
-- Vertical flow (`l`, `r`, `tr`): one column. Width = min(widest entry, `LegendMaxWidthFraction` × W); entry text wraps to the width. Height = sum of entry heights; entries below the available height are truncated.
-- Horizontal flow (`t`, `b`): column width = min(widest entry, available width); columns = max(1, floor(available width / column width)); rows = ceil(entries / columns), filled row-major; height ≤ `LegendMaxHeightFraction` × H; rows beyond are truncated.
+- Vertical flow (`l`, `r`, `tr`): one column. Width = min(widest entry + `LegendSidePadding`, `LegendMaxWidthFraction` × W); entry text wraps to the width and is left-aligned. All rows are as high as the highest entry plus `LegendRowGap`; entries below the available height are truncated.
+- Horizontal flow (`t`, `b`): one row of 1 + `LegendRowSpaceFraction` times the sum of the entry widths when that is at most `LegendMaxRowWidthFraction` × W, with the spare space shared evenly. Otherwise equal columns: column width = min(widest entry, available width); columns = max(1, floor(available width / column width)); rows = ceil(entries / columns), filled row-major; height ≤ `LegendMaxHeightFraction` × H; rows beyond are truncated.
 - Manual size: the flow follows the position attribute; entries wrap and truncate within the manual rectangle.
 - Placement: `r` and `l` are vertically centered in R; `t` and `b` horizontally centered; `tr` is at the top-right corner of R.
 
@@ -851,14 +870,14 @@ The items, their order, texts and entry indices come from [16]'s `Legend.GetEntr
 
 | Series kind | Key |
 |---|---|
-| Bar, column, area, pie, doughnut, of-pie, surface band, treemap, sunburst, histogram, funnel, waterfall kind | `LegendKeySize` square filled and outlined with the series, point or band format |
+| Bar, column, area, pie, doughnut, of-pie, surface band, treemap, sunburst, histogram, funnel, waterfall kind | Square of `LegendKeyLineHeights` times the line height, filled and outlined with the series, point or band format |
 | Line, scatter with lines, radar standard and marker, stock series with lines, Pareto line, trendline | `LegendLineKeyLength` line segment with the line format, plus the marker centered when markers are drawn |
-| Scatter without lines | Marker only |
-| Bubble | Circle of `LegendKeySize` diameter with the bubble format |
+| Scatter without lines (the line of the series has `a:noFill`) | Marker only, in the slot of a square key |
+| Bubble | Circle of the size of a square key, with the bubble format |
 | Radar filled | Filled square |
 | Region map | Gradient bar |
 
-Text is vertically centered on the key; the gap between key and text is one third of the line height.
+The text starts after the slot of the key, which is twice as wide as a square key and `LegendLineKeySlot` wide for lines. When one entry has a line key, every entry gets the slot of the line, and square keys are drawn as wide as `LegendLineKeyLength`. The key stands beside the first line of a wrapped text.
 
 ### 6.5 Tick labels
 

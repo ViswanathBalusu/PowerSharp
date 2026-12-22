@@ -35,6 +35,20 @@ public sealed class AxisSetBuilderTests
         Assert.IsFalse(axes.PrimaryCategory.IsDeleted);
     }
 
+    // Measured in PowerPoint: columns of 4 and 7, and of 40 and 70 on a deleted secondary axis, all stand on one axis from 0 to 80.
+    [TestMethod]
+    [DataRow(null, 80.0)]
+    [DataRow(10.0, 10.0)]
+    public void A_deleted_secondary_value_axis_uses_the_primary_scale(double? maximum, double expected)
+    {
+        AxisInput primary = s_axis with { Options = new AxisScaleOptions { Maximum = maximum } };
+        AxisSet axes = Build(new AxisSetInput([Group(4, 7), Group(40, 70) with { IsSecondary = true }], new CategoryAxisInput(s_axis), primary, new CategoryAxisInput(s_axis), s_axis with { IsDeleted = true }));
+        Assert.AreEqual(expected, axes.PrimaryValue.Scale!.Maximum);
+        Assert.AreEqual(axes.PrimaryValue.Scale, axes.SecondaryValue!.Scale);
+        Assert.IsTrue(axes.SecondaryValue.IsDeleted);
+        Assert.IsFalse(axes.PrimaryValue.IsDeleted);
+    }
+
     [TestMethod]
     public void Text_X_values_count_as_point_numbers()
     {

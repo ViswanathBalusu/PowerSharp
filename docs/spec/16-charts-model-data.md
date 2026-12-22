@@ -2840,7 +2840,7 @@ PowerPoint's automatic chart formatting is not published by a standard. The tabl
 - **Inverted negatives:** when `InvertIfNegative` is true, negative points use `InvertedFillColor` when set, else `bg1`.
 - **Surface bands:** band b uses color index b. A contour chart uses the same bands seen from above.
 - **Structural elements by row:**
-  - Rows 1–5: chart area `bg1` fill with a `tx1` outline at `lumMod 15000 lumOff 85000`; plot area no fill.
+  - Chart area and plot area without `c:spPr` have neither fill nor outline (measured in PowerPoint 16.0 build 20625).
   - All rows: gridlines `tx1` at `lumMod 15000 lumOff 85000`, 0.75 pt; axis lines `tx1` at `lumMod 25000 lumOff 75000`.
   - Up bars `bg1` fill, down bars `tx1` at `lumMod 65000 lumOff 35000`; high-low and drop lines `tx1` at `lumMod 75000 lumOff 25000`.
   - Walls and floor of 3D charts no fill (2D-style rows) or `bg1` (row 6).
@@ -2856,11 +2856,11 @@ PowerPoint's automatic chart formatting is not published by a standard. The tabl
 
 | Element | Font | Size | Bold | Color |
 |---|---|---|---|---|
-| Chart title | Theme minor font, by script | 18 pt | yes | `tx1` (rows 1–5), `bg1` (row 6) |
+| Chart title | Theme minor font, by script | [17] §6.2.1 | [17] §6.2.1 | `tx1` (rows 1–5), `bg1` (row 6) |
 | Axis titles, display-unit labels | Theme minor font | 10 pt | yes | as above |
 | Tick labels, legend, data labels, data table, trendline labels | Theme minor font | 10 pt | no | as above |
 
-- These defaults apply only when neither the element nor its chain declares the property (section 6.1). They describe PowerPoint's behaviour for files without explicit text formatting (observed behaviour, verified by TR-CHM-010). Whether a chart-space size scales titles proportionally is open question 4.
+- These defaults apply only when neither the element nor its chain declares the property (section 6.1). They describe PowerPoint's behaviour for files without explicit text formatting (observed behaviour, verified by TR-CHM-010). A chart-space size scales automatic titles by 1.2 ([17] §6.2.1).
 - The effective language of chart text is the run's `lang`, else the chart's `c:lang`, else the presentation's default language ([11]).
 - Numbers in labels use `ChartWorkbookOptions.FormatCulture` (default invariant, constraint C7).
 - Automatic names use these English defaults; chapter 17's `ChartStrings` may localize them at render time:
@@ -4463,7 +4463,7 @@ Every threshold is configurable through `LintOptions` ([38] §7). Findings carry
 1. **Hidden cells.** When `PlotVisibleOnly` is true, does PowerPoint omit hidden cells from caches while keeping their indices, or compact the indices? Proposed default: keep indices and omit the points. Decided by observation task T16.23.01.
 2. **Error cells in caches.** Proposed default: write `#N/A` as point text and omit other errors. Decided by E16 observation.
 3. **Automatic formatting constants.** The tables of section 6.2 (variations, marker cycle, row treatments) are provisional. Calibrated by E16 and E17 against PowerPoint renders.
-4. **Title size scaling.** Does a chart-space text size scale titles proportionally? Proposed: no scaling. Decided by E16 observation.
+4. **Title size scaling.** Does a chart-space text size scale titles proportionally? Resolved by measurement in PowerPoint 16.0 build 20625: yes, by 1.2, except rich titles without `a:defRPr`, which are 18 pt ([17] §6.2.1).
 5. **Style parts for new charts.** Write `cs:` parts for new charts by default? Proposed: yes (`WriteStyleParts` true). Decided by API review.
 6. **DataTable binding.** If trim analysis reports warnings for `System.Data.DataTable`, does the adapter ship in an optional package? Proposed: yes. Decided by API review and E02.
 7. **Volatile functions.** Proposed default: not recalculated (`RecalculateVolatileFunctions` false), so output stays deterministic. Decided by API review.

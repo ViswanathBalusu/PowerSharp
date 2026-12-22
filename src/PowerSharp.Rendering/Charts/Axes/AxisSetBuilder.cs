@@ -110,11 +110,20 @@ internal static class AxisSetBuilder
             { Axis.IsDeleted: true, Kind: not CategoryScaleKind.Value } => primaryCategory with { Role = AxisRole.SecondaryCategory, IsDeleted = true, DroppedValues = 0, HasInconsistentBounds = false },
             { } axis => Category(AxisRole.SecondaryCategory, axis, input, isSecondary: true, parameters),
         };
+        ResolvedAxis primaryValue = Value(AxisRole.PrimaryValue, input.PrimaryValue, input, isSecondary: false, parameters);
+
+        // PowerPoint draws the series of a deleted secondary value axis on the scale of the primary one, which then covers them too.
+        ResolvedAxis? secondaryValue = input.SecondaryValue switch
+        {
+            null => null,
+            { IsDeleted: true } => primaryValue with { Role = AxisRole.SecondaryValue, IsDeleted = true, DroppedValues = 0, HasInconsistentBounds = false },
+            { } axis => Value(AxisRole.SecondaryValue, axis, input, isSecondary: true, parameters),
+        };
         return new AxisSet(
             primaryCategory,
-            Value(AxisRole.PrimaryValue, input.PrimaryValue, input, isSecondary: false, parameters),
+            primaryValue,
             secondaryCategory,
-            input.SecondaryValue is { } secondaryValue ? Value(AxisRole.SecondaryValue, secondaryValue, input, isSecondary: true, parameters) : null,
+            secondaryValue,
             input.SeriesAxis is { } series ? new ResolvedAxis(AxisRole.Series, null, SeriesCount(input), series.IsDeleted) : null);
     }
 
@@ -174,7 +183,7 @@ internal static class AxisSetBuilder
         bool isPercent = false;
         foreach (AxisGroupInput group in input.Groups)
         {
-            if (group.IsSecondary != isSecondary)
+            if ((group.IsSecondary && input.SecondaryValue is not { IsDeleted: true }) != isSecondary)
             {
                 continue;
             }

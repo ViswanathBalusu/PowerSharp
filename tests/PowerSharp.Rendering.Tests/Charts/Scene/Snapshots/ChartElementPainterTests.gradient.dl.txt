@@ -1,0 +1,25 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginArtifact Layout
+  sub1 = {
+    BeginElement "layout:2147483649/shape:2"
+      PushTransform [1 0 0 1 48 144]
+        path1 = M 0 0 L 6 0 L 6 234 L 0 234 Z
+        paint1 = Solid rgba(0.1765 0.357 0.6902 1)
+        FillPath path1 paint1 EvenOdd
+      PopTransform
+    EndElement
+  }
+  DrawList sub1 [1 0 0 1 0 0]
+EndArtifact
+BeginElement "slide:256/shape:5"
+  PushTransform [1 0 0 1 100 50]
+    PushTransform [1 0 0 1 30 20]
+      path2 = M 0 0 L 40 0 L 40 80 L 0 80 Z
+      paint2 = LinearGradient start (0 40) end (40 40) stop 0 rgba(0.004 0 0 1) stop 1 rgba(0.0078 0 0 1)
+      FillPath path2 paint2 NonZero
+    PopTransform
+  PopTransform
+EndElement
