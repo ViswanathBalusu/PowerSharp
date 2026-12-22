@@ -559,7 +559,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.08.01 — Range hyperlinks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.10.02
 - Spec: FR-TXT-190, FR-TXT-191
@@ -654,7 +654,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.10.01 — Setting text with formatting reuse
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.01.03
 - Spec: FR-TXT-230, FR-TXT-231
@@ -664,7 +664,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.10.02 — TextRange
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.16.01
 - Spec: IR-TXT-005, FR-TXT-237
@@ -674,7 +674,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.10.03 — Inserting text and setting range text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.10.02
 - Spec: FR-TXT-232, FR-TXT-233
@@ -684,7 +684,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.10.04 — Deleting text across paragraphs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.10.02
 - Spec: FR-TXT-234
@@ -694,7 +694,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.10.05 — Paragraph split, merge, insert, move and levels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.01.02
 - Spec: FR-TXT-238, FR-TXT-239, FR-TXT-240, FR-TXT-241
@@ -704,7 +704,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.10.06 — Preservation and layout invalidation on edits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.10.03, T11.10.04
 - Spec: FR-TXT-244, FR-TXT-245
@@ -789,7 +789,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.12.01 — Markdown subset parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: none
 - Spec: FR-TXT-251
