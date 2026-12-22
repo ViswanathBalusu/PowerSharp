@@ -216,7 +216,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S11.01, S01.06, S07.02, S08.01, S08.02, S08.03
+- Depends on: S11.01, S01.06, S07.02, T08.01.07, T08.02.04, T08.03.05
 - Spec: FR-TXT-060, FR-TXT-065, FR-TXT-066, FR-TXT-116, FR-TXT-130..146
 - Story: As a rendering or export developer, I want one resolver that returns PowerPoint's effective text formatting with an explanation, so that every consumer shows text the way PowerPoint does and I can debug where a value comes from.
 - Acceptance criteria:
@@ -227,7 +227,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.03.01 — Chain providers for run and paragraph properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.01.07
 - Spec: FR-TXT-130..133, FR-TXT-137, FR-TXT-141, FR-TXT-143, FR-TXT-144, IR-TXT-004
@@ -237,7 +237,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.03.02 — Master text style selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.03.01
 - Spec: FR-TXT-134, FR-TXT-135
@@ -247,7 +247,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.03.03 — Shape-style font references and theme fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.03.01
 - Spec: FR-TXT-136, FR-TXT-138
@@ -257,7 +257,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.03.04 — Bullet inheritance and visibility
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.03.01
 - Spec: FR-TXT-060, FR-TXT-065, FR-TXT-066
@@ -267,7 +267,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.03.05 — [MS-OI29500] deviation register audit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.03.01
 - Spec: FR-TXT-145
@@ -277,7 +277,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.03.06 — Body property and autofit inheritance
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.03.01
 - Spec: FR-TXT-139
@@ -287,7 +287,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.03.07 — Built-in defaults, caching and concurrency
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.03.01
 - Spec: FR-TXT-140, FR-TXT-142
@@ -297,7 +297,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.03.08 — Explanation JSON and list-style preview
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.03.01
 - Spec: FR-TXT-116, FR-TXT-141, FR-TXT-146
