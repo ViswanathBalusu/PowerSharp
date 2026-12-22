@@ -205,7 +205,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.01 — Surface and image descriptors
 
-- Status: done
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T26.01.04
 - Spec: FR-NAT-025, FR-NAT-026
@@ -215,7 +215,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.02 — Image callbacks and the prefetch phase
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T26.03.01, T26.02.05
 - Spec: FR-NAT-027, FR-NAT-029, FR-NAT-025
@@ -310,7 +310,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.04 — Pinned surfaces, encoded-list cache and callbacks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T26.04.01
 - Spec: FR-NAT-095, FR-NAT-096, FR-NAT-097
@@ -330,7 +330,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.06 — NativeRenderCore, options and status
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T26.04.02, T26.04.03
 - Spec: FR-NAT-098, FR-NAT-099
