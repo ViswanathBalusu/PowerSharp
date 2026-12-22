@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.ComponentModel;
 using System.Threading;
 using PowerSharp.Formats.Pptx.Animation;
 
@@ -13,6 +14,7 @@ public sealed partial class SlideTiming
     private BuildList? _builds;
 
     /// <summary>Gets the build list (<c>p:bldLst</c>): how the text, the charts and the diagrams that the effects animate are built.</summary>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
     public BuildList Builds
     {
         get

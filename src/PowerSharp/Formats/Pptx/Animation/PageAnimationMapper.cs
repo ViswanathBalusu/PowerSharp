@@ -59,7 +59,9 @@ internal static class PageAnimationMapper
 
         void Report(DiagnosticDescriptor descriptor, string what)
         {
-            scope.Diagnostics.Report(descriptor, new DiagnosticLocation(PartName: partName), default, descriptor.Code + ":" + partName + ":" + what);
+            // A preset that the catalog does not have is reported once for the presentation, everything else once for the part.
+            string place = ReferenceEquals(descriptor, DiagnosticDescriptors.EffectPreset) ? string.Empty : partName + ":";
+            scope.Diagnostics.Report(descriptor, new DiagnosticLocation(PartName: partName), default, descriptor.Code + ":" + place + what);
         }
     }
 

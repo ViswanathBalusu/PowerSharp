@@ -24,3 +24,9 @@ PowerSharp.Presentation::FormatFromPath | The extension check runs before the en
 
 # Identifier scopes: an argument-time guard of an in-memory object that has no operation (and so no reporter).
 PowerSharp.IdAllocator::LowestUnused | The ID allocator belongs to the document model and is used outside an operation, so no reporter reaches it.
+
+# Pictures: an argument-time check of the services that the caller passes, made before any operation exists.
+PowerSharp.Rendering.Images.Compression.CroppedAreaRemover::Require | CompressImages and DeleteCroppedAreas are called outside an operation and take no diagnostics sink, so no reporter reaches the check for a missing image processing service (FR-IMG-136).
+
+# Edits of the animation pane (chapter 20): the check of an edit in memory, which is no operation and has no reporter.
+PowerSharp.Animation.SlideTiming::ThrowIfNotCanonical | A guard of the methods that edit effects of a loaded presentation in memory (FR-ANI-153); no operation and so no reporter reaches it. The code PS2010 and the node are in the exception.

@@ -16,8 +16,8 @@ using PowerSharp.SmartArt;
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
-/// What is drawn for a graphic frame that nobody renders (FR-SCN-237): the picture of <c>mc:Fallback</c>, else the shapes of the drawing of a
-/// SmartArt diagram (<c>dsp:drawing</c>) through the pipeline of shapes, else nothing.
+/// What is drawn for a graphic frame that nobody renders (FR-SCN-237): the picture of <c>mc:Fallback</c>, else nothing.
+/// The shapes of a SmartArt diagram are the matter of <see cref="SmartArtSceneBuilder"/>.
 /// </summary>
 internal static class FrameFallbackChain
 {
@@ -32,7 +32,7 @@ internal static class FrameFallbackChain
             return true;
         }
 
-        return element.Shape is SmartArtFrame smartArt && TryDrawDrawing(element, smartArt);
+        return false;
     }
 
     /// <summary>Draws a picture in the box of a frame, or the placeholder of a missing image.</summary>
@@ -141,96 +141,5 @@ internal static class FrameFallbackChain
         }
 
         return presentation.Images.FirstOrDefault(image => image.SourcePartNames.Contains(target.Value, System.StringComparer.OrdinalIgnoreCase));
-    }
-
-    private static bool TryDrawDrawing(ElementContext element, SmartArtFrame frame)
-    {
-        if (frame.Diagram.Drawing is not { Shapes.Count: > 0 })
-        {
-            return false;
-        }
-
-        foreach ((ElementContext shape, bool fillAndLine) in GetDrawing(element, frame))
-        {
-            element.Page.CancellationToken.ThrowIfCancellationRequested();
-            EmitShape(shape, fillAndLine);
-        }
-
-        return true;
-    }
-
-    /// <summary>Gets the shapes of the drawing of a diagram at their places, in drawing order; a text with a box of its own is a shape without fill and line.</summary>
-    internal static IEnumerable<(ElementContext Shape, bool FillAndLine)> GetDrawing(ElementContext element, SmartArtFrame frame)
-    {
-        foreach (SmartArtDrawingShape source in frame.Diagram.Drawing?.Shapes ?? [])
-        {
-            bool hasOwnTextBox = source.TextTransform is not null && source.Text is not null;
-            if (source.Transform is not null)
-            {
-                AutoShape shape = Shape(source, source.Transform, source.Properties.Geometry, hasOwnTextBox ? null : source.Text);
-                shape.Format.CopyStateFrom(source.Properties.Format);
-                yield return (Place(element, shape, frame), true);
-            }
-
-            if (hasOwnTextBox)
-            {
-                // Measured in PowerPoint: the place of the text does not turn with the shape, and its rotation is added to that of the shape. Flips change nothing.
-                DeclaredTransform text = source.TextTransform!;
-                Angle rotation = (source.Transform?.Rotation ?? default) + (text.Rotation ?? default);
-                yield return (Place(element, Shape(source, text with { Rotation = rotation }, geometry: null, source.Text), frame), false);
-            }
-        }
-    }
-
-    private static ElementContext Place(ElementContext element, AutoShape shape, SmartArtFrame frame)
-    {
-        shape.AttachTo(frame);
-        Matrix3x2 own = element.Page.Components.Transforms.GetShapeTransform(shape, out Primitives.Geometry.SizeF size);
-        return new ElementContext(element.Page, shape, element.Ref, own * element.Transform, size);
-    }
-    // A shape for the time of the drawing: it has the values of the drawing shape and, attached to the frame, the theme of its page.
-    private static AutoShape Shape(SmartArtDrawingShape source, DeclaredTransform? transform, ShapeGeometry? geometry, RichText.TextBody? text)
-    {
-        var shape = new AutoShape
-        {
-            DeclaredTransform = transform,
-            DeclaredGeometry = geometry ?? new PresetGeometry(PresetShape.Rectangle, []),
-            Style = source.Style?.Copy(),
-        };
-        if (text is not null)
-        {
-            ((RichText.ITextBodyOwner)shape).SetTextBody(text.Clone());
-        }
-
-        return shape;
-    }
-
-    private static void EmitShape(ElementContext element, bool fillAndLine)
-    {
-        PageBuildState page = element.Page;
-        SceneComponents components = page.Components;
-        using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
-        using var layer = EmissionScope.Open(page.Builder);
-        if (fillAndLine)
-        {
-            components.Effects?.Open(element);
-            Run(components.Fill, element);
-        }
-
-        if (element.TextBody is { } body && PlaceholderFilter.HasContent(body))
-        {
-            Run(components.Text, element);
-        }
-
-        if (fillAndLine)
-        {
-            Run(components.Line, element);
-        }
-    }
-
-    private static void Run(IElementPart? part, ElementContext element)
-    {
-        using var scope = EmissionScope.Open(element.Builder);
-        part?.Emit(element);
     }
 }

@@ -73,6 +73,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `operations/setMediaPlayback` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json` |
 | `operations/setMediaTrim` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json` |
 | `operations/setOleDisplay` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setOleDisplay/1.0/setOleDisplay.schema.json` |
+| `operations/setOrgChartBranch` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setOrgChartBranch/1.0/setOrgChartBranch.schema.json` |
 | `operations/setParagraphFormat` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setParagraphFormat/1.0/setParagraphFormat.schema.json` |
 | `operations/setPictureLocks` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPictureLocks/1.0/setPictureLocks.schema.json` |
 | `operations/setPosterFrame` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json` |
@@ -163,6 +164,7 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `operations/setMediaPlayback`: The Media operation setMediaPlayback: idempotent.
 - `operations/setMediaTrim`: The Media operation setMediaTrim: idempotent.
 - `operations/setOleDisplay`: The Objects operation setOleDisplay: idempotent.
+- `operations/setOrgChartBranch`: The SmartArt operation setOrgChartBranch: idempotent.
 - `operations/setParagraphFormat`: The Text operation setParagraphFormat: idempotent.
 - `operations/setPictureLocks`: The Pictures operation setPictureLocks: idempotent.
 - `operations/setPosterFrame`: The Media operation setPosterFrame: idempotent.

@@ -1067,29 +1067,29 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Estimate: M
 - Depends on: T11.16.03
 - Spec: FR-TXT-400, FR-TXT-401, FR-TXT-405
-- Files: src/PowerSharp/Agent/DeckView/TextViewBuilder.cs, src/PowerSharp/Agent/DeckView/TextViewContracts.cs
+- Files: src/PowerSharp/Agent/Views/TextViewBuilder.cs, src/PowerSharp/Agent/Views/ContentContributor.cs
 - Done when: Slide titles and per-body roles, paragraphs, levels, agent text, bullet labels, links, fields with evaluated values and math entries are emitted with source-generated contracts, truncating at paragraph boundaries.
-- Tests: tests/PowerSharp.Tests/Agent/DeckView/TextContentViewTests.cs asserts JSON for a fixture deck and budgeted truncation.
+- Tests: tests/PowerSharp.Tests/Agent/Views/TextContentViewTests.cs asserts JSON for a fixture deck and budgeted truncation.
 
 #### T11.17.02 — Style fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.17.01
 - Spec: FR-TXT-403
-- Files: src/PowerSharp/Agent/DeckView/TextStyleViewBuilder.cs
+- Files: src/PowerSharp/Agent/Views/TextStyleViewBuilder.cs
 - Done when: Paragraph formatting and a dominant run style (by character count) are emitted with ranges whose style differs listed with only the differing members; colours as theme slot and hex.
-- Tests: tests/PowerSharp.Tests/Agent/DeckView/TextStyleViewTests.cs asserts dominant-style selection and delta output.
+- Tests: tests/PowerSharp.Tests/Agent/Views/TextStyleViewTests.cs asserts dominant-style selection and delta output.
 
 #### T11.17.03 — Layout and full fields
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.17.01
 - Spec: FR-TXT-402, FR-TXT-404
-- Files: src/PowerSharp/Agent/DeckView/TextLayoutViewBuilder.cs
+- Files: src/PowerSharp/Agent/Views/TextLayoutViewBuilder.cs
 - Done when: Body format and autofit state are emitted at `Layout` level (overflow fields are added by E12 when rendering is present) and full effective run formatting, list-style presence and preserved markers at `Full`.
-- Tests: tests/PowerSharp.Tests/Agent/DeckView/TextLayoutViewTests.cs asserts both levels.
+- Tests: tests/PowerSharp.Tests/Agent/Views/TextLayoutViewTests.cs asserts both levels.
 
 #### T11.17.04 — DeckView text snapshots
 
@@ -1097,9 +1097,9 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Estimate: S
 - Depends on: T11.17.02, T11.17.03
 - Spec: TR-TXT-013
-- Files: tests/PowerSharp.Tests/Agent/DeckView/TextSnapshotTests.cs, tests/PowerSharp.Tests/Agent/DeckView/Snapshots/
+- Files: tests/PowerSharp.Tests/Agent/Views/TextSnapshotTests.cs, tests/PowerSharp.Tests/Agent/Views/Snapshots/
 - Done when: Golden JSON and prompt-text snapshots exist for every detail level of the golden corpus decks.
-- Tests: tests/PowerSharp.Tests/Agent/DeckView/TextSnapshotTests.cs compares output with the snapshots.
+- Tests: tests/PowerSharp.Tests/Agent/Views/TextSnapshotTests.cs compares output with the snapshots.
 
 ### S11.18 — AI surface: text content operations
 
@@ -1116,7 +1116,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.01 — setText
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.10.01, T11.12.02, T38.16.01
 - Spec: FR-TXT-420
@@ -1126,7 +1126,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.02 — insertText and deleteText
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.10.03, T11.10.04, T38.16.01
 - Spec: FR-TXT-421
@@ -1136,7 +1136,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.03 — Paragraph operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.10.05, T38.16.01
 - Spec: FR-TXT-425
@@ -1146,7 +1146,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.04 — insertField
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.05.04, T38.16.01
 - Spec: FR-TXT-429
@@ -1156,11 +1156,11 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.18.05 — Text operation error catalogue
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.18.01
 - Spec: FR-TXT-440
-- Files: src/PowerSharp/Agent/Errors/TextOperationErrors.cs, docs/ai/codes/PSA11xx.md
+- Files: src/PowerSharp/Agent/Errors/TextOperationErrors.cs, docs/agents/codes/PSA11xx.md
 - Done when: PSA1101–PSA1112 exist with messages, `expected`/`found` values and the hints of spec §12.3, and catalogue entries with remediation text.
 - Tests: tests/PowerSharp.Tests/Agent/Errors/TextOperationErrorTests.cs asserts code, pointer and hint for each error.
 
@@ -1198,7 +1198,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.02 — setParagraphFormat and setBullets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.11.01, T38.16.01
 - Spec: FR-TXT-424, FR-TXT-426
@@ -1208,7 +1208,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.03 — setTextBodyFormat and setAutofit
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.01.04, T38.16.01
 - Spec: FR-TXT-427, FR-TXT-428
@@ -1218,7 +1218,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.19.04 — setLanguage and setTextStyle
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.09.02, T11.01.07, T38.16.01
 - Spec: FR-TXT-432, FR-TXT-433

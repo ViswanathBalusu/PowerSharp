@@ -36,9 +36,10 @@ namespace PowerSharp.AgentInterface.Views;
 /// <c>textbox</c> for a text box and <c>shape</c> for any other shape, then the child nodes <c>paragraphs</c>.
 /// </description></item>
 /// <item><description>
-/// Paragraph (ref <c>…/text/para:&lt;i&gt;</c>): <c>level</c> (0 to 8), <c>text</c> (the agent text of spec 11 section 6.5), <c>links</c>
+/// Paragraph (ref <c>…/text/para:&lt;i&gt;</c>): <c>level</c> (0 to 8), <c>bullet</c> (the character or the label shown, <c>picture</c> for a picture bullet, omitted without one), <c>text</c> (the agent text of spec 11 section 6.5), <c>links</c>
 /// [{<c>range</c>, <c>action</c>, <c>target</c>, <c>tooltip</c>}] for the click hyperlinks of its runs, fields and breaks, adjacent
-/// items with equal links merged, and <c>fields</c> [{<c>range</c>, <c>type</c>, <c>value</c>}] for its text fields; each list is omitted
+/// items with equal links merged, <c>fields</c> [{<c>range</c>, <c>type</c>, <c>value</c>}] for its text fields, whose value is what the field shows
+/// (the cached text of an unknown type; the date of <see cref="Presentation.TimeProvider"/>, so that a view with date fields depends on that clock), and <c>math</c> [{<c>ref</c>, <c>range</c>, <c>latex</c>, <c>display</c>}]; each list is omitted
 /// when empty. A range is [start, end] in paragraph agent-text offsets, end exclusive.
 /// </description></item>
 /// <item><description>
@@ -57,8 +58,7 @@ namespace PowerSharp.AgentInterface.Views;
 /// </para>
 /// <para>
 /// Not yet described, because the model does not hold them (the fields are added by the tasks that add the model): the notes text of a
-/// slide (slides are not linked to their notes slides, T07.11.01), effective bullets (the inherited paragraph formatting of S11.03),
-/// evaluated field values (the cached text is shown), math as LaTeX (chapter 19), and picture, table, chart and SmartArt data, whose
+/// slide (slides are not linked to their notes slides, T07.11.01), and picture, table, chart and SmartArt data, whose
 /// model classes do not exist yet; their frames are described as shapes, with <c>kind</c>, names and alternative text.
 /// </para>
 /// </remarks>
@@ -69,8 +69,8 @@ internal static class ContentContributor
     [
         new SlideContentContributor(),
         new ShapeContentContributor(),
-        new TextBodyContributor(),
-        new ParagraphContributor(),
+        TextViewBuilder.Body,
+        TextViewBuilder.Paragraphs,
         new CommentContributor(),
     ];
 
@@ -349,120 +349,7 @@ internal static class ContentContributor
     }
 
     /// <summary>The text body fields: role and paragraphs.</summary>
-    private sealed class TextBodyContributor : DeckViewContributor<TextBody>
-    {
-        private static readonly DeckViewField s_role = new("role", DetailLevel.Content);
-        private static readonly DeckViewField s_paragraphs = new("paragraphs", DetailLevel.Content, DeckViewFieldKind.Nodes);
-
-        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_role, s_paragraphs];
-
-        protected override void ContributeCore(TextBody node, DeckViewNodeBuilder builder)
-        {
-            if (RoleOf(node) is { } role)
-            {
-                _ = builder.Set(s_role, DeckViewValue.FromToken(role));
-            }
-
-            // The field is written even when the scope keeps no paragraph. The refs are positional and computed here: asking the step
-            // resolvers would search the paragraph list once per paragraph.
-            if (!builder.AddChildren(s_paragraphs, []))
-            {
-                return;
-            }
-
-            IReadOnlyList<Paragraph> paragraphs = node.Paragraphs;
-            for (int i = 0; i < paragraphs.Count; i++)
-            {
-                _ = builder.AddChild(s_paragraphs, paragraphs[i], builder.Ref.Append(RefStep.Paragraph(i)));
-            }
-        }
-    }
-
     /// <summary>The paragraph fields: level, agent text, click links and text fields.</summary>
-    private sealed class ParagraphContributor : DeckViewContributor<Paragraph>
-    {
-        private static readonly DeckViewField s_level = new("level", DetailLevel.Content);
-        private static readonly DeckViewField s_text = new("text", DetailLevel.Content, DeckViewFieldKind.DocumentText);
-        private static readonly DeckViewField s_links = new("links", DetailLevel.Content, DeckViewFieldKind.DocumentText);
-        private static readonly DeckViewField s_fields = new("fields", DetailLevel.Content, DeckViewFieldKind.DocumentText);
-
-        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_level, s_text, s_links, s_fields];
-
-        protected override void ContributeCore(Paragraph node, DeckViewNodeBuilder builder)
-        {
-            _ = builder.Set(s_level, DeckViewValue.FromInteger(node.Level));
-            _ = builder.Set(s_text, DeckViewValue.FromText(AgentText.GetText(node)));
-
-            var links = new List<DeckViewValue>();
-            var fields = new List<DeckViewValue>();
-            Hyperlink? open = null;
-            int openStart = 0;
-            int offset = 0;
-            foreach (InlineItem item in node.Items)
-            {
-                int length = item.AgentLength;
-                if (item is TextField textField)
-                {
-                    fields.Add(FieldOf(textField, offset, offset + length));
-                }
-
-                // An item without agent text neither opens nor closes a link range.
-                if (length == 0)
-                {
-                    continue;
-                }
-
-                Hyperlink? link = item switch
-                {
-                    Run run => run.Properties.ClickHyperlink,
-                    TextField field => field.Properties.ClickHyperlink,
-                    LineBreak lineBreak => lineBreak.Properties.ClickHyperlink,
-                    _ => null,
-                };
-                if (!Equals(link, open))
-                {
-                    if (open is not null)
-                    {
-                        links.Add(Summarize(open, builder, openStart, offset));
-                    }
-
-                    open = link;
-                    openStart = offset;
-                }
-
-                offset += length;
-            }
-
-            if (open is not null)
-            {
-                links.Add(Summarize(open, builder, openStart, offset));
-            }
-
-            if (links.Count > 0)
-            {
-                _ = builder.Set(s_links, DeckViewValue.FromArray(links));
-            }
-
-            if (fields.Count > 0)
-            {
-                _ = builder.Set(s_fields, DeckViewValue.FromArray(fields));
-            }
-        }
-
-        // {range, type, value}: a known type as its token, a type the model does not know as document text, the cached text as value.
-        private static DeckViewValue FieldOf(TextField field, int start, int end)
-        {
-            FieldType type = field.Type;
-            DeckViewValue typeValue = type.Kind == FieldKind.Unknown ? DeckViewValue.FromText(type.Token) : DeckViewValue.FromToken(type.Token);
-            return DeckViewValue.FromObject(new DeckViewObject(
-            [
-                new("range", Range(start, end)),
-                new("type", typeValue),
-                new("value", DeckViewValue.FromText(field.CachedText)),
-            ]));
-        }
-    }
-
     /// <summary>The comment fields of spec 07 section 12.1.</summary>
     private sealed class CommentContributor : DeckViewContributor<Comment>
     {

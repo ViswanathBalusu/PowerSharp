@@ -46,7 +46,10 @@ public sealed class SmartArtDrawingShape : ModelNode
     /// <summary>
     /// Gets the node that the shape shows, or <see langword="null"/> for a decoration and for a shape of a transition. Of several nodes in one shape it is the first.
     /// </summary>
-    public SmartArtNode? Node => FindAncestor<SmartArtDiagram>() is { } diagram ? DrawingLinker.FindNode(diagram.Data, this) : null;
+    public SmartArtNode? Node => FindAncestor<SmartArtDiagram>() is { } diagram ? DrawingLinker.FindNode(diagram.Data, this) : ShownPoint?.Node;
+
+    // The node that a shape of the layout engine shows, for as long as the drawing belongs to no diagram.
+    internal SmartArtPoint? ShownPoint { get; init; }
 
     /// <summary>Gets the name of the shape (<c>dsp:cNvPr@name</c>).</summary>
     public string Name { get; }
@@ -69,6 +72,9 @@ public sealed class SmartArtDrawingShape : ModelNode
     /// <summary>Gets the position of the text (<c>dsp:txXfrm</c>), or <see langword="null"/> when the shape has none.</summary>
     public DeclaredTransform? TextTransform { get; }
 
+    // The link of the whole shape, which dsp:nvSpPr has. Conversion to shapes needs it.
+    internal Hyperlink? ClickAction { get; init; }
+
     // dsp:nvSpPr as it was read, for its ID and the attributes the model does not have.
     internal PreservedPayload? NonVisualProperties { get; init; }
 
@@ -87,6 +93,7 @@ public sealed class SmartArtDrawingShape : ModelNode
         var copy = new SmartArtDrawingShape(ModelId, Name, Properties.Copy(), _style?.Copy(), _text?.Clone(map), TextTransform)
         {
             NonVisualProperties = NonVisualProperties,
+            ClickAction = ClickAction,
             Group = Group,
             TextPlacement = TextPlacement,
         };

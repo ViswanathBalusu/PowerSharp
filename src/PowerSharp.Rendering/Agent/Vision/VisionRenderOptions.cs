@@ -29,6 +29,9 @@ public enum MarkScope
 
     /// <summary>Pictures, media, tables, charts, SmartArt, embedded objects, zooms and 3D models, at every depth.</summary>
     PicturesAndFrames = 3,
+
+    /// <summary>The nodes of the SmartArt diagrams, each with the rectangle around all its shapes.</summary>
+    SmartArtNodes = 4,
 }
 
 /// <summary>How a slide is rendered for a vision model (spec 38 section 8).</summary>

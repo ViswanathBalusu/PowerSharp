@@ -19,11 +19,11 @@ namespace PowerSharp.Tests.Importing;
 public sealed class ImportReportTests
 {
     private const string ExpectedJson =
-        """{"source":"pdf","units":[{"unit":"page:1","created":"slide:256","modeUsed":"editable","fallbackReason":null,"shapes":3,"textBoxes":2,"pictures":1,"tables":0,"unmappedGlyphs":4,"fidelityScore":0.5},{"unit":"page:2","created":null,"modeUsed":"picture","fallbackReason":"imageOnly","shapes":0,"textBoxes":0,"pictures":1,"tables":0,"unmappedGlyphs":0,"fidelityScore":null}],"fontSubstitutions":[{"requestedFont":"Calibri","usedFamily":"Carlito","reason":"notEmbedded"},{"requestedFont":"Wingdings","usedFamily":"Noto Sans Symbols","reason":null}],"diagnosticCounts":{"PS3108":2,"PS3109":4,"PS3114":1}}""";
+        """{"source":"pdf","units":[{"unit":"page:1","created":"slide:256","modeUsed":"editable","fallbackReason":null,"shapes":3,"textBoxes":2,"pictures":1,"tables":0,"unmappedGlyphs":4,"fidelityScore":0.5},{"unit":"page:2","created":null,"modeUsed":"picture","fallbackReason":"imageOnly","shapes":0,"textBoxes":0,"pictures":1,"tables":0,"unmappedGlyphs":0,"fidelityScore":null}],"fontSubstitutions":[{"requestedFont":"Calibri","usedFamily":"Carlito","reason":"notEmbedded"},{"requestedFont":"Wingdings","usedFamily":"Noto Sans Symbols","reason":null}],"diagnosticCounts":{"PS3108":2,"PS3109":4,"PS3114":1},"overriddenPermissions":[]}""";
 
     private static readonly string[] s_ascendingCodes = ["PS3101", "PS3109", "PS3157"];
     private static readonly string[] s_twoCodes = ["PS3101", "PS3122"];
-    private static readonly string[] s_reportKeys = ["source", "units", "fontSubstitutions", "diagnosticCounts"];
+    private static readonly string[] s_reportKeys = ["source", "units", "fontSubstitutions", "diagnosticCounts", "overriddenPermissions"];
 
     private static readonly string[] s_unitKeys =
         ["unit", "created", "modeUsed", "fallbackReason", "shapes", "textBoxes", "pictures", "tables", "unmappedGlyphs", "fidelityScore"];
@@ -99,7 +99,7 @@ public sealed class ImportReportTests
     {
         string json = Write(new ImportReport(kind, [], [], new Dictionary<string, int>()));
 
-        Assert.AreEqual("{\"source\":\"" + token + "\",\"units\":[],\"fontSubstitutions\":[],\"diagnosticCounts\":{}}", json);
+        Assert.AreEqual("{\"source\":\"" + token + "\",\"units\":[],\"fontSubstitutions\":[],\"diagnosticCounts\":{},\"overriddenPermissions\":[]}", json);
         Assert.AreEqual(kind, JsonSerializer.Deserialize(json, ImportJsonContext.Default.ImportReport)!.Source);
     }
 
@@ -128,8 +128,8 @@ public sealed class ImportReportTests
     [DataRow("")]
     [DataRow("null")]
     [DataRow("{")]
-    [DataRow("""{"source":"pdf","units":[],"fontSubstitutions":[],"diagnosticCounts":{"PS3109":-1}}""")]
-    [DataRow("""{"source":"pdf","units":[null],"fontSubstitutions":[],"diagnosticCounts":{}}""")]
+    [DataRow("""{"source":"pdf","units":[],"fontSubstitutions":[],"diagnosticCounts":{"PS3109":-1},"overriddenPermissions":[]}""")]
+    [DataRow("""{"source":"pdf","units":[null],"fontSubstitutions":[],"diagnosticCounts":{},"overriddenPermissions":[]}""")]
     public void FromJson_TextThatIsNotAReport_ThrowsJsonException(string text)
     {
         Assert.ThrowsExactly<JsonException>(() => ImportReport.FromJson(text));
@@ -138,7 +138,7 @@ public sealed class ImportReportTests
     [TestMethod]
     public void Deserialize_MissingProperty_Throws()
     {
-        const string Json = """{"source":"pdf","units":[],"diagnosticCounts":{}}""";
+        const string Json = """{"source":"pdf","units":[],"diagnosticCounts":{},"overriddenPermissions":[]}""";
 
         Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize(Json, ImportJsonContext.Default.ImportReport));
     }
@@ -146,7 +146,7 @@ public sealed class ImportReportTests
     [TestMethod]
     public void Deserialize_UnknownSourceToken_Throws()
     {
-        const string Json = """{"source":"docx","units":[],"fontSubstitutions":[],"diagnosticCounts":{}}""";
+        const string Json = """{"source":"docx","units":[],"fontSubstitutions":[],"diagnosticCounts":{},"overriddenPermissions":[]}""";
 
         Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize(Json, ImportJsonContext.Default.ImportReport));
     }

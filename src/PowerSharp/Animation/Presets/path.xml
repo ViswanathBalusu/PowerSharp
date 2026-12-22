@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The format is in docs/animation/preset-format.md; run tools/PresetCompiler after a change. -->
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="path" catalogVersion="1" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
+  <preset id="0" type="PathUser" name="pathUser" displayName="User" aliases="customPath" defaultDuration="2000" path="M 0 0 L 0.25 0 E">
+    <subtype id="0" name="None" source="path-custom"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="1" type="PathCircle" name="pathCircle" displayName="Circle" defaultDuration="2000" path="M 0 0 C 0.069 0 0.125 0.056 0.125 0.125 C 0.125 0.194 0.069 0.25 0 0.25 C -0.069 0.25 -0.125 0.194 -0.125 0.125 C -0.125 0.056 -0.069 0 0 0 Z">
+    <subtype id="0" name="None" source="path-circle"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="2" type="PathRightTriangle" name="pathRightTriangle" displayName="Right Triangle" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="3" type="PathDiamond" name="pathDiamond" displayName="Diamond" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="4" type="PathHexagon" name="pathHexagon" displayName="Hexagon" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="5" type="Path5PointStar" name="path5PointStar" displayName="5 Point Star" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="6" type="PathCrescentMoon" name="pathCrescentMoon" displayName="Crescent Moon" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="7" type="PathSquare" name="pathSquare" displayName="Square" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="8" type="PathTrapezoid" name="pathTrapezoid" displayName="Trapezoid" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="9" type="PathHeart" name="pathHeart" displayName="Heart" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="10" type="PathOctagon" name="pathOctagon" displayName="Octagon" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="11" type="Path6PointStar" name="path6PointStar" displayName="6 Point Star" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="12" type="PathFootball" name="pathFootball" displayName="Football" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="13" type="PathEqualTriangle" name="pathEqualTriangle" displayName="Equal Triangle" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="14" type="PathParallelogram" name="pathParallelogram" displayName="Parallelogram" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="15" type="PathPentagon" name="pathPentagon" displayName="Pentagon" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="16" type="Path4PointStar" name="path4PointStar" displayName="4 Point Star" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="17" type="Path8PointStar" name="path8PointStar" displayName="8 Point Star" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="18" type="PathTeardrop" name="pathTeardrop" displayName="Teardrop" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="19" type="PathPointyStar" name="pathPointyStar" displayName="Pointy Star" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="20" type="PathCurvedSquare" name="pathCurvedSquare" displayName="Curved Square" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="21" type="PathCurvedX" name="pathCurvedX" displayName="Curved X" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="22" type="PathVerticalFigure8" name="pathVerticalFigure8" displayName="Vertical Figure 8" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="23" type="PathCurvyStar" name="pathCurvyStar" displayName="Curvy Star" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="24" type="PathLoopdeLoop" name="pathLoopdeLoop" displayName="Loopde Loop" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="25" type="PathBuzzsaw" name="pathBuzzsaw" displayName="Buzzsaw" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="26" type="PathHorizontalFigure8" name="pathHorizontalFigure8" displayName="Horizontal Figure 8" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="27" type="PathPeanut" name="pathPeanut" displayName="Peanut" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="28" type="PathFigure8Four" name="pathFigure8Four" displayName="Figure 8 Four" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="29" type="PathNeutron" name="pathNeutron" displayName="Neutron" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="30" type="PathSwoosh" name="pathSwoosh" displayName="Swoosh" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="31" type="PathBean" name="pathBean" displayName="Bean" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="32" type="PathPlus" name="pathPlus" displayName="Plus" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="33" type="PathInvertedTriangle" name="pathInvertedTriangle" displayName="Inverted Triangle" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="34" type="PathInvertedSquare" name="pathInvertedSquare" displayName="Inverted Square" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="35" type="PathLeft" name="pathLeft" displayName="Left" defaultDuration="2000" path="M 0 0 L -0.25 0 E">
+    <subtype id="0" name="None" source="path-left"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="36" type="PathTurnRight" name="pathTurnRight" displayName="Turn Right" defaultDuration="2000" path="M 0 0 L 0 0.125 C 0 0.181 0.069 0.25 0.125 0.25 L 0.25 0.25 E">
+    <subtype id="0" name="None" source="path-turnright"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="37" type="PathArcDown" name="pathArcDown" displayName="Arc Down" defaultDuration="2000" path="M 0 0 L 0.067 0.04 C 0.081 0.049 0.102 0.054 0.124 0.054 C 0.149 0.054 0.169 0.049 0.183 0.04 L 0.25 0 E">
+    <subtype id="0" name="None" source="path-arcdown"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="38" type="PathZigzag" name="pathZigzag" displayName="Zigzag" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="39" type="PathSCurve2" name="pathSCurve2" displayName="SCurve 2" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="40" type="PathSineWave" name="pathSineWave" displayName="Sine Wave" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="41" type="PathBounceLeft" name="pathBounceLeft" displayName="Bounce Left" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="42" type="PathDown" name="pathDown" displayName="Down" defaultDuration="2000" path="M 0 0 L 0 0.25 E">
+    <subtype id="0" name="None" source="path-down"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="43" type="PathTurnUp" name="pathTurnUp" displayName="Turn Up" defaultDuration="2000" path="M 0 0 L 0.125 0 C 0.181 0 0.25 -0.069 0.25 -0.125 L 0.25 -0.25 E">
+    <subtype id="0" name="None" source="path-turnup"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="44" type="PathArcUp" name="pathArcUp" displayName="Arc Up" defaultDuration="2000" path="M 0 0 L 0.067 -0.04 C 0.081 -0.049 0.102 -0.054 0.124 -0.054 C 0.149 -0.054 0.169 -0.049 0.183 -0.04 L 0.25 0 E">
+    <subtype id="0" name="None" source="path-arcup"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="45" type="PathHeartbeat" name="pathHeartbeat" displayName="Heartbeat" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="46" type="PathSpiralRight" name="pathSpiralRight" displayName="Spiral Right" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="47" type="PathWave" name="pathWave" displayName="Wave" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="48" type="PathCurvyLeft" name="pathCurvyLeft" displayName="Curvy Left" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="49" type="PathDiagonalDownRight" name="pathDiagonalDownRight" displayName="Diagonal Down Right" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="50" type="PathTurnDown" name="pathTurnDown" displayName="Turn Down" defaultDuration="2000" path="M 0 0 L 0.125 0 C 0.181 0 0.25 0.069 0.25 0.125 L 0.25 0.25 E">
+    <subtype id="0" name="None" source="path-turndown"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="51" type="PathArcLeft" name="pathArcLeft" displayName="Arc Left" defaultDuration="2000" path="M 0 0 L -0.04 0.067 C -0.049 0.081 -0.054 0.102 -0.054 0.124 C -0.054 0.149 -0.049 0.169 -0.04 0.183 L 0 0.25 E">
+    <subtype id="0" name="None" source="path-arcleft"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="52" type="PathFunnel" name="pathFunnel" displayName="Funnel" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="53" type="PathSpring" name="pathSpring" displayName="Spring" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="54" type="PathBounceRight" name="pathBounceRight" displayName="Bounce Right" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="55" type="PathSpiralLeft" name="pathSpiralLeft" displayName="Spiral Left" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="56" type="PathDiagonalUpRight" name="pathDiagonalUpRight" displayName="Diagonal Up Right" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="57" type="PathTurnUpRight" name="pathTurnUpRight" displayName="Turn Up Right" defaultDuration="2000" path="M 0 0 L 0 -0.125 C 0 -0.181 0.069 -0.25 0.125 -0.25 L 0.25 -0.25 E">
+    <subtype id="0" name="None" source="path-turnupright"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="58" type="PathArcRight" name="pathArcRight" displayName="Arc Right" defaultDuration="2000" path="M 0 0 L 0.04 0.067 C 0.049 0.081 0.054 0.102 0.054 0.124 C 0.054 0.149 0.049 0.169 0.04 0.183 L 0 0.25 E">
+    <subtype id="0" name="None" source="path-arcright"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="59" type="PathSCurve1" name="pathSCurve1" displayName="SCurve 1" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="60" type="PathDecayingWave" name="pathDecayingWave" displayName="Decaying Wave" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="61" type="PathCurvyRight" name="pathCurvyRight" displayName="Curvy Right" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="62" type="PathStairsDown" name="pathStairsDown" displayName="Stairs Down" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="63" type="PathRight" name="pathRight" displayName="Right" defaultDuration="2000" path="M 0 0 L 0.25 0 E">
+    <subtype id="0" name="None" source="path-right"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="64" type="PathUp" name="pathUp" displayName="Up" defaultDuration="2000" path="M 0 0 L 0 -0.25 E">
+    <subtype id="0" name="None" source="path-up"/>
+    <template accel="50" decel="50">
+      <animMotion attr="ppt_x ppt_y" path="{path}" dur="{dur}" fill="hold"/>
+    </template>
+  </preset>
+</presets>

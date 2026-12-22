@@ -21,7 +21,8 @@ public sealed class LazyParseTests
         SmartArtDiagram diagram = new SmartArtDeck().LoadDiagram(out Presentation presentation);
         using (presentation)
         {
-            diagram.Nodes[0].Text.SetText("Edited");
+            // An edit of the slide only: an edit of the nodes needs the definition for the presentation points.
+            ((SmartArtFrame)diagram.Parent!).Name = "Edited";
             presentation.Save(Stream.Null, DocumentFormat.Pptx);
 
             Assert.IsFalse(diagram.Definitions!.IsLayoutRead);

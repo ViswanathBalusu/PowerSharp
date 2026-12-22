@@ -232,6 +232,19 @@ internal sealed class PageShapeReaders
         return null;
     }
 
+    /// <summary>Finds the part whose relationships the preserved content of a page itself names.</summary>
+    /// <param name="presentation">The presentation of the page.</param>
+    /// <param name="page">The page.</param>
+    /// <returns>Where the part was read, or <see langword="null"/> for a page that was made in memory.</returns>
+    internal static ShapeHome? FindPageHome(Presentation presentation, SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        ArgumentNullException.ThrowIfNull(page);
+        return presentation.SourcePackage?.Pages.TryGetValue(page, out SourcePage? source) == true
+            ? source.Home
+            : presentation.CopiedPages.TryGetValue(page, out ShapeHome? copied) ? copied : null;
+    }
+
     /// <summary>Returns whether these readers keep the state of a shape: it was read by them, or it is a clone of such a shape.</summary>
     /// <param name="shape">The shape.</param>
     /// <returns><see langword="true"/> when the state is here.</returns>

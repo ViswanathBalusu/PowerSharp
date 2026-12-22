@@ -52,7 +52,11 @@ public sealed class MasterCollection : ModelCollection<SlideMaster>
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
-        source.ThrowIfFromAnotherPresentation(_presentation);
+        if (!ReferenceEquals(source.HomePresentation, _presentation))
+        {
+            return _presentation.Importer.ImportMaster(source, index);
+        }
+
         SlideMaster copy = PageCloner.Clone(source);
         AttachAt(index, copy);
         return copy;

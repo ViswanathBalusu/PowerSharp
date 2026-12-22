@@ -17,9 +17,6 @@ using PowerSharp.Text.Fonts;
 namespace PowerSharp.Rendering.SmartArt;
 
 /// <summary>Lays out SmartArt diagrams (FR-SMA-150). It keeps no state between calls.</summary>
-/// <remarks>
-/// The shapes of the drawing have their place, geometry and font sizes. Colors, line styles, effects and pictures follow with the drawing generator (T18.22.01).
-/// </remarks>
 internal sealed class SmartArtLayoutService : ISmartArtLayoutService
 {
     private readonly IFontProvider? _fonts;
@@ -43,7 +40,7 @@ internal sealed class SmartArtLayoutService : ISmartArtLayoutService
         SmartArtLayoutEngine.Result result = SmartArtLayoutEngine.Run(frame.Diagram, size.Width, size.Height, () => _fonts ?? SharedFonts.Provider, diagnostics, ct);
         _ = diagnostics.Complete();
         return new SmartArtLayoutResult(
-            new SmartArtDrawing(request.ProduceDrawing ? result.Shapes.Select(DrawingShapeWriter.Create) : []),
+            DrawingGenerator.Create(frame.Diagram, request.ProduceDrawing ? result.Shapes : []),
             request.ReportFit ? result.Fit : [],
             [.. sink.Diagnostics]);
     }

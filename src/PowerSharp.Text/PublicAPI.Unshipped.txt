@@ -1613,3 +1613,4 @@ override PowerSharp.Text.Layout.TextClusterBox.GetHashCode() -> int
 static PowerSharp.Text.Layout.TextClusterBox.operator !=(PowerSharp.Text.Layout.TextClusterBox left, PowerSharp.Text.Layout.TextClusterBox right) -> bool
 static PowerSharp.Text.Layout.TextClusterBox.operator ==(PowerSharp.Text.Layout.TextClusterBox left, PowerSharp.Text.Layout.TextClusterBox right) -> bool
 PowerSharp.Text.Layout.TextLayout.GetClusterBoxes(int line) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Text.Layout.TextClusterBox>!
+static PowerSharp.Text.Layout.LayoutCompatibility.PowerPointCharts.get -> PowerSharp.Text.Layout.LayoutCompatibility!

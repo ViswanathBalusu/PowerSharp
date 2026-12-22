@@ -43,14 +43,16 @@ public sealed class BuildListMaintenanceTests
     }
 
     [TestMethod]
-    public void ANewGroup_HasTheSmallestIdThatIsFree()
+    public void ANewGroup_HasTheIdAfterTheHighest()
     {
         using Presentation presentation = WithGroups();
         SlideTiming timing = presentation.Slides[0].Timing!;
 
-        Assert.AreEqual(1u, BuildListMaintenance.NextGroupId(timing, 2));
-        timing.Builds.Add(new ParagraphBuild(2, 1));
-        Assert.AreEqual(3u, BuildListMaintenance.NextGroupId(timing, 2));
+        Assert.AreEqual(3u, BuildListMaintenance.NextGroupId(timing, 2), "PowerPoint does not use a number again that an effect had: it numbers on from 2.");
+        timing.Builds.Add(new ParagraphBuild(2, 7));
+        Assert.AreEqual(8u, BuildListMaintenance.NextGroupId(timing, 2));
+        timing.Builds.Add(new ParagraphBuild(2, uint.MaxValue));
+        Assert.AreEqual(1u, BuildListMaintenance.NextGroupId(timing, 2), "After the highest number there is, a free one.");
         Assert.AreEqual(1u, BuildListMaintenance.NextGroupId(timing, 4), "An effect without an entry has the group 0.");
         Assert.AreEqual(0u, BuildListMaintenance.NextGroupId(timing, 6));
     }

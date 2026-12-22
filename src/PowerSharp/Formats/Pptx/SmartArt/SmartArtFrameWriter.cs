@@ -59,15 +59,14 @@ internal sealed class SmartArtFrameWriter(
 
     /// <summary>Writes the parts of a diagram.</summary>
     /// <param name="diagram">The diagram.</param>
+    /// <param name="drawing">The drawing to write, or <see langword="null"/> for none.</param>
     /// <param name="ids">The relationships of the page to the four required parts.</param>
-    /// <param name="hasDrawing">Whether a drawing part was written.</param>
     /// <returns><see langword="false"/> when the diagram has no definitions, so that it cannot be written.</returns>
-    public bool TryWrite(SmartArtDiagram diagram, out DiagramRelationshipIds ids, out bool hasDrawing)
+    public bool TryWrite(SmartArtDiagram diagram, SmartArtDrawing? drawing, out DiagramRelationshipIds ids)
     {
         ArgumentNullException.ThrowIfNull(diagram);
         ids = default;
-        SmartArtDrawing? drawing = diagram.DrawingState == SmartArtDrawingState.Fresh ? diagram.Drawing : null;
-        hasDrawing = drawing is not null;
+        bool hasDrawing = drawing is not null;
         if (diagram.Definitions is not { Layout: { } layout, QuickStyle: { } quickStyle, Colors: { } colors })
         {
             return false;
@@ -92,6 +91,17 @@ internal sealed class SmartArtFrameWriter(
 
         ids = new DiagramRelationshipIds(relationships[0], relationships[1], relationships[2], relationships[3]);
         return true;
+    }
+
+    /// <summary>Adds a drawing part to a diagram that has its other parts.</summary>
+    /// <param name="drawing">The drawing.</param>
+    /// <returns>The relationship of the page to the part.</returns>
+    public string AddDrawing(SmartArtDrawing drawing)
+    {
+        PartName name = parts.AllocateNames([PartKind.DiagramDrawing])[0];
+        string id = page.AddInternal(PptxPartTable.Get(PartKind.DiagramDrawing).RelationshipTypes[0], name).Id;
+        Add(name, PartKind.DiagramDrawing, (writer, own) => DrawingPartWriter.Write(writer, drawing, [], images(own), hyperlinks(own)));
+        return id;
     }
 
     private void Add(PartName name, PartKind kind, Action<PptxXmlWriter, RelationshipCollection> write)

@@ -196,6 +196,16 @@ internal sealed class PageShapeWriters
         _read.State.Carried!.Set(shape, new CarriedShape(null, DeclaredBackgroundFill: false, AlternateContentLayout.Empty, map));
     }
 
+    /// <summary>Gives the relationships that the preserved content of a copied page names.</summary>
+    /// <param name="home">Where the content was read.</param>
+    /// <param name="scope">The operation of the save.</param>
+    /// <returns>The map from the identifiers there to those of the part that is written.</returns>
+    internal Func<string, string?> MapPage(ShapeHome home, OperationScope scope)
+    {
+        IBlipReadHost images = home.Readers.Blips;
+        return home.Imported is { } imported ? MapImports(images, imported) : _cloned is null ? id => RawXmlRelationships.Carry(id, images, _part) : MapCopies(scope, images, isElsewhere: true, only: null);
+    }
+
     // The part of a shape whose content is new or was edited.
     private Func<string, string?>? WriteOwnPart(Shape shape, PageShapeReaders? home, ShapeTree tree, Func<string, string?>? map)
     {

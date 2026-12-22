@@ -1240,8 +1240,8 @@ Text contributes these fields to DeckView ([38] §5.1). All document text appear
 ```json
 { "ref": "slide:257/shape:4/text", "role": "body",
   "paragraphs": [
-    { "ref": "slide:257/shape:4/text/para:0", "level": 0, "bullet": "1.", "text": "Revenue grew $E=mc^2$ fast",
-      "math": [ { "ref": "slide:257/shape:4/text/para:0/math:0", "range": [13, 22], "latex": "E=mc^2", "display": false } ] },
+    { "ref": "slide:257/shape:4/text/para:0", "level": 0, "bullet": "1.", "text": "Revenue grew $E=mc^{2}$ fast",
+      "math": [ { "ref": "slide:257/shape:4/text/para:0/math:0", "range": [13, 23], "latex": "E=mc^{2}", "display": false } ] },
     { "ref": "slide:257/shape:4/text/para:1", "level": 1, "bullet": "•", "text": "See the report",
       "links": [ { "range": [8, 14], "target": "https://example.com/report" } ] } ] }
 ```
@@ -1249,10 +1249,10 @@ Text contributes these fields to DeckView ([38] §5.1). All document text appear
 | Detail level | Fields |
 |---|---|
 | `Outline` | Slide `title`: plain text of the `title` or `ctrTitle` placeholder, paragraphs and line breaks joined by one space, truncated at 200 characters |
-| `Content` | Per text body: `ref`, `role` (placeholder type, `textbox` or `shape`), `paragraphs` with `ref`, `level`, `text` (agent text), `bullet` (character, label or none), `links` (range, target, tooltip), `fields` (range, type, evaluated value), `math` (range, LaTeX, display flag; [19]); notes text the same way |
-| `Layout` | Per text body: `bodyFormat` (insets in pt, anchor, anchor-center, wrap, vertical type, columns and spacing, rotation, upright, warp preset), `autofit` (mode, font scale, line-spacing reduction), and when `PowerSharp.Rendering` is present `overflow` (fits, overflow in pt, line count, visible line count) from [12] |
-| `Style` | Per paragraph: alignment, line spacing, space before and after, margins and indent, direction, effective bullet (kind, character or scheme, font, colour, size); a dominant run style (resolved typeface per script slot, size in pt, bold, italic, underline, colour as theme slot and hex, highlight, language) plus `runs` listing only the ranges whose style differs from it |
-| `Full` | Every run with its full effective formatting (spacing, kerning, baseline, caps, strike, fill kind, outline and effects summary), list-style presence per level, preserved-content markers |
+| `Content` | Per text body: `ref`, `role` (placeholder type, `textbox` or `shape`), `paragraphs` with `ref`, `level`, `text` (agent text), `bullet` (character or label, `picture` for a picture bullet, left out without one), `links` (range, action, target, tooltip), `fields` (range, type, evaluated value: the cached text of an unknown type, and a date by the clock of the presentation, so a view with date fields depends on that clock), `math` (ref, range, LaTeX, display flag; [19]); notes text the same way |
+| `Layout` | Per text body: `bodyFormat` (insets as lengths in pt such as `"7.2pt"`, anchor, wrap, and when they are not the usual ones anchor-center, vertical type, columns and spacing, rotation, upright, warp preset; names and tokens of `setTextBodyFormat`), `autofit` (mode, font scale, line-spacing reduction), and when `PowerSharp.Rendering` is present `overflow` (fits, overflow in pt, line count, visible line count) from [12] |
+| `Style` | Per paragraph: `format` (alignment, line spacing, space before and after, margins and indent, direction; zero and off values are left out except alignment and line spacing), `bulletFormat` (kind, character or scheme and start, font, colour, size; what follows the text is left out), both in the names and tokens of `setParagraphFormat` and `setBullets`; `style`, the dominant run style by character count, the first of equal counts (resolved typeface per script slot that the paragraph uses, size in pt, bold, italic, underline, colour as theme slot and hex, highlight, language; what is off is left out) plus `runs` listing only the ranges whose style differs from it, with only the differing members |
+| `Full` | `runFormats`: every run and field with its full effective formatting (spacing, kerning, baseline, caps, strike, fill kind, outline and effects summary); `listStyle` (`default`, `levels`: the levels that the body itself declares, from 0); preserved-content markers on the shape |
 
 ### 12.2 Ref steps
 
@@ -1263,7 +1263,7 @@ Text contributes these fields to DeckView ([38] §5.1). All document text appear
 
 ### 12.3 Operations
 
-Lengths accept EMU integers or strings with units (`"12pt"`, `"0.5in"`, `"1cm"`, `"10mm"`, `"96px"` at 96 DPI). Colours use the `ColorSpec` JSON of [08] (theme slot name or `#RRGGBB` with optional transforms). `RunFormat` and `ParagraphFormat` JSON objects carry the members of `RunFormatPatch` and `ParagraphFormatPatch` with the ranges of section 4 and a `clear` array of property names. Every operation accepts `expectText` on positional targets ([38] §6.4).
+Lengths accept EMU integers or strings with units (`"12pt"`, `"0.5in"`, `"1cm"`, `"10mm"`, `"96px"` at 96 DPI). Colours use the `ColorSpec` JSON of [08] (theme slot name or `#RRGGBB` with optional transforms). `RunFormat` and `ParagraphFormat` JSON objects carry the members of `RunFormatPatch` and `ParagraphFormatPatch` with the ranges of section 4 and a `clear` array of property names. The members of `RunFormat` are `size`, `bold`, `italic`, `underline`, `strike`, `caps`, `spacing`, `kerning` (0 is off), `baseline`, `font`, `eastAsianFont`, `complexScriptFont`, `symbolFont`, `color`, `highlight`, `language` and `clear`; `clear` also takes `outline`, `effects` and `link`. An operation that takes several targets has `targets`; an operation that changes locked text has `overrideLocks` ([38]). In JSON a line break is written `\u000b`, because JSON has no `\v`. The shared shapes of runs, paragraphs and bullets are the same in `setText`, `insertParagraph`, `setBullets`, `addShape` and table cells. Every operation accepts `expectText` on positional targets ([38] §6.4).
 
 | Operation | Targets | Parameters | Errors |
 |---|---|---|---|
@@ -1280,7 +1280,7 @@ Lengths accept EMU integers or strings with units (`"12pt"`, `"0.5in"`, `"1cm"`,
 | `mergeParagraphs` | Paragraph ref (merged with the next) | none | PSA3806 |
 | `setBullets` | Paragraph refs or `text` | `bullet`: `kind` (`none`, `character`, `number`, `picture`), `char` (1–8 UTF-16 units), `font` or `followText`, `color` or `followText`, `size` (`{percent: 25–400}`, `{points: 1–4000}` or `followText`), `scheme` (an `ST_TextAutonumberScheme` token, default `arabicPeriod`), `startAt` (1–32,767), `image` (image reference of [14]) | PSA1107, PSA3806 |
 | `setAutofit` | Shape or `text` | `mode` (`none`, `normal`, `shape`), `fontScale` (1–100 %), `lineSpacingReduction` (0–100 %), `recompute` (default true) | PSA1110 (warning), PSA3806 |
-| `setTextBodyFormat` | Shape or `text` | insets, anchor, anchorCenter, wrap, verticalType, columns (1–16), columnSpacing, rtlColumns, rotation (degrees), upright, warp (`{preset, adjustments}` or null), verticalOverflow, horizontalOverflow | PSA3806 |
+| `setTextBodyFormat` | Shape or `text` | insets, anchor, anchorCenter, wrap, verticalType, columns (1–16), columnSpacing, rtlColumns, rotation (degrees), upright, warp (`{preset, adjustments}` or null; `adjustments` maps `adj`, `adj1`, … to whole numbers), verticalOverflow, horizontalOverflow; `insets` is `{left, top, right, bottom}`. The text of a table cell is refused | PSA3806 |
 | `insertField` | Paragraph ref with an empty range | `type` (`slideNumber`, `dateTime` with `format` 1–13, `header`, `footer`, or a raw token), `language` | PSA1112, PSA1103 |
 | `highlightText` | Scope refs | Search parameters of `replaceText` without `replace`; `color` (or null to remove) | PSA1104, PSA1105 |
 | `normalizeRuns` | Scope refs | `ignore` (property names) | none |
@@ -1298,18 +1298,18 @@ Operation error codes:
 
 | Code | Meaning | Hint given to the agent |
 |---|---|---|
-| PSA1101 | Text contains a character that is not allowed | Index and code point; remove control characters or use `\v` for a line break |
-| PSA1102 | Range or offset outside the target's agent text | The valid range `0..length` and the current text |
+| PSA1101 | Text contains a character that is not allowed | Index and code point; remove the control character, use `\n` for a paragraph and `\u000b` for a line break |
+| PSA1102 | Range or offset outside the target's agent text | The valid range `0..length` and the current text; an insertion point is an empty range such as `@5..5` |
 | PSA1103 | Range splits a field, math item, preserved item or surrogate pair | The nearest valid boundaries |
-| PSA1104 | Invalid regular expression | Parser message and position |
+| PSA1104 | Invalid regular expression | Parser message and position; correct the pattern there, or set `regex` to false |
 | PSA1105 | Regular expression timed out | Simplify the pattern or narrow the scope |
 | PSA1106 | Language tag is not well-formed BCP 47 | Example tags (`en-US`, `de-DE`, `zh-Hans-CN`) |
-| PSA1107 | Bullet specification is inconsistent | Which member is missing or not allowed for the kind |
-| PSA1108 | More than 32 tab stops | The count found |
-| PSA1109 | Text-style target and style name do not match | The styles valid for that target |
-| PSA1110 | Autofit cannot be recomputed without `PowerSharp.Rendering` (warning) | Values were written as given and will be recomputed by PowerPoint |
+| PSA1107 | Bullet specification is inconsistent | Which member is missing or not allowed for the kind, and the members that each kind takes |
+| PSA1108 | More than 32 tab stops | The count found; give at most 32, or use a table |
+| PSA1109 | Text-style target and style name do not match | The styles valid for that target; a shape takes no `style` |
+| PSA1110 | Autofit cannot be recomputed without `PowerSharp.Rendering` (warning) | Values were written as given and will be recomputed by PowerPoint; register `PowerSharp.Rendering`, or set `recompute` to false |
 | PSA1111 | Replacement limit reached | The number of matches; raise `maxReplacements` or narrow the scope |
-| PSA1112 | Field type cannot be inserted | The insertable types |
+| PSA1112 | Field type cannot be inserted | The insertable types; insert any other text with `insertText` |
 | PSA1113 | Every paragraph was deleted, and one empty paragraph is left (warning) | A text always has a paragraph. Write new text with `setText`, or remove the shape with `deleteElement` |
 
 ### 12.4 Lint rules

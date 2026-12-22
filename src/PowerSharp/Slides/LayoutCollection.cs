@@ -94,7 +94,11 @@ public sealed class LayoutCollection : ModelCollection<SlideLayout>
         ArgumentNullException.ThrowIfNull(source);
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
-        source.ThrowIfFromAnotherPresentation(_master.HomePresentation);
+        if (!ReferenceEquals(source.HomePresentation, _master.HomePresentation))
+        {
+            return _master.HomePresentation.Importer.ImportLayout(source, _master, index);
+        }
+
         SlideLayout copy = PageCloner.Clone(source);
         AttachAt(index, copy);
         return copy;

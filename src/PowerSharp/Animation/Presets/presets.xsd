@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The sources of the effect presets (T20.10.01); docs/animation/preset-format.md explains them. -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="https://powersharp.dev/schemas/effect-presets" targetNamespace="https://powersharp.dev/schemas/effect-presets" elementFormDefault="qualified">
+  <xs:element name="presets">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="preset" type="Preset" maxOccurs="unbounded"/>
+      </xs:sequence>
+      <xs:attribute name="class" use="required">
+        <xs:simpleType>
+          <xs:restriction base="xs:string">
+            <xs:enumeration value="entr"/>
+            <xs:enumeration value="exit"/>
+            <xs:enumeration value="emph"/>
+            <xs:enumeration value="path"/>
+            <xs:enumeration value="mediacall"/>
+            <xs:enumeration value="verb"/>
+          </xs:restriction>
+        </xs:simpleType>
+      </xs:attribute>
+      <xs:attribute name="catalogVersion" type="xs:positiveInteger" use="required"/>
+      <xs:attribute name="application" type="Text" use="required"/>
+      <xs:attribute name="date" type="xs:date" use="required"/>
+      <xs:attribute name="author" type="Text" use="required"/>
+    </xs:complexType>
+    <xs:unique name="PresetId">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+    <xs:unique name="PresetName">
+      <xs:selector xpath="*"/>
+      <xs:field xpath="@name"/>
+    </xs:unique>
+  </xs:element>
+
+  <xs:complexType name="Preset">
+    <xs:sequence>
+      <xs:element name="subtype" type="Subtype" maxOccurs="unbounded"/>
+      <xs:element name="template" type="Template" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="type" type="Names" use="required"/>
+    <xs:attribute name="name" type="xs:NCName" use="required"/>
+    <xs:attribute name="displayName" type="Text" use="required"/>
+    <xs:attribute name="aliases" type="Names"/>
+    <xs:attribute name="defaultSubtype" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="defaultDuration" type="Milliseconds"/>
+    <xs:attribute name="color" type="xs:NCName"/>
+    <xs:attribute name="angle" type="xs:decimal"/>
+    <xs:attribute name="amount" type="xs:decimal"/>
+    <xs:attribute name="path" type="Text"/>
+    <xs:attribute name="source" type="Text"/>
+  </xs:complexType>
+
+  <xs:complexType name="Subtype">
+    <xs:sequence>
+      <xs:element name="let" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:attribute name="name" type="xs:NCName" use="required"/>
+          <xs:attribute name="value" type="Text" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:nonNegativeInteger" use="required"/>
+    <xs:attribute name="name" type="xs:NCName" use="required"/>
+    <xs:attribute name="source" type="Text"/>
+    <xs:attribute name="template" type="xs:boolean"/>
+  </xs:complexType>
+
+  <xs:complexType name="Template">
+    <xs:choice maxOccurs="unbounded">
+      <xs:element name="set" type="Behavior"/>
+      <xs:element name="anim" type="Behavior"/>
+      <xs:element name="animEffect" type="Behavior"/>
+      <xs:element name="animClr" type="Behavior"/>
+      <xs:element name="animRot" type="Behavior"/>
+      <xs:element name="animScale" type="Behavior"/>
+      <xs:element name="animMotion" type="Behavior"/>
+    </xs:choice>
+    <xs:attribute name="fill" type="Fill"/>
+    <xs:attribute name="accel" type="xs:decimal"/>
+    <xs:attribute name="decel" type="xs:decimal"/>
+    <xs:attribute name="group" type="xs:boolean"/>
+  </xs:complexType>
+
+  <!-- Which of these an element takes is checked by the compiler. -->
+  <xs:complexType name="Behavior">
+    <xs:attribute name="when">
+      <xs:simpleType>
+        <xs:list itemType="xs:nonNegativeInteger"/>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="attr" type="Text"/>
+    <xs:attribute name="from" type="Text"/>
+    <xs:attribute name="to" type="Text"/>
+    <xs:attribute name="by" type="Text"/>
+    <xs:attribute name="transition">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="in"/>
+          <xs:enumeration value="out"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="filter" type="Text"/>
+    <xs:attribute name="prLst" type="Text"/>
+    <xs:attribute name="path" type="Text"/>
+    <xs:attribute name="dur" type="Text" use="required"/>
+    <xs:attribute name="delay" type="Text"/>
+    <xs:attribute name="fill" type="Fill"/>
+    <xs:attribute name="autoRev" type="xs:boolean"/>
+    <xs:attribute name="tmFilter" type="Text"/>
+    <xs:attribute name="additive">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="base"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="override">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="childStyle"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="rctx" type="Text"/>
+  </xs:complexType>
+
+  <xs:simpleType name="Fill">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="hold"/>
+      <xs:enumeration value="remove"/>
+      <xs:enumeration value="none"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Milliseconds">
+    <xs:union memberTypes="xs:nonNegativeInteger">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="indefinite"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:union>
+  </xs:simpleType>
+  <xs:simpleType name="Names">
+    <xs:list itemType="xs:NCName"/>
+  </xs:simpleType>
+  <xs:simpleType name="Text">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

@@ -146,15 +146,22 @@ public sealed class CustomData : ModelNode, ICustomXmlReferrer
 
     /// <summary>Takes over the tags and the part references of the customer data of a shape for a copy of it that is in no tree yet; <see cref="Join"/> registers the references.</summary>
     /// <param name="source">The customer data of the original.</param>
-    internal void CopyFrom(CustomData source)
+    /// <param name="map">Gives the part to refer to for one of the original, when the copy is for another presentation.</param>
+    internal void CopyFrom(CustomData source, Func<CustomXmlPart, CustomXmlPart>? map = null)
     {
         foreach (Tag tag in source.Tags)
         {
             _ = Tags.AddLoaded(tag.Name, tag.Value, null);
         }
 
-        _parts.AddRange(source._parts);
-        HomePresentation = source.HomePresentation;
+        foreach (CustomXmlPart part in source._parts)
+        {
+            CustomXmlPart own = map is null ? part : map(part);
+            _parts.Add(own);
+            HomePresentation = own.Presentation;
+        }
+
+        HomePresentation ??= source.HomePresentation;
     }
 
     /// <summary>

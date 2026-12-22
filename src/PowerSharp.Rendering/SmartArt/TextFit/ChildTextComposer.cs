@@ -32,10 +32,10 @@ internal static class ChildTextComposer
 {
     private const int MaxLevel = 8;
 
-    /// <summary>Gets the paragraphs of an item; none for an item without the text algorithm.</summary>
+    /// <summary>Gets the paragraphs of an item. An item without the text algorithm shows text only in a shape that is not hidden, and a connector shows none.</summary>
     internal static List<ShownParagraph> Compose(LayoutItem item)
     {
-        if (item.Algorithm != AlgorithmType.Text || item.Instance.PresentationOf.Count == 0)
+        if (item.Instance.PresentationOf.Count == 0 || (item.Algorithm != AlgorithmType.Text && (item.Algorithm == AlgorithmType.Connector || item.Instance is not { HasShape: true, Shape.HideGeometry: false })))
         {
             return [];
         }

@@ -2985,3 +2985,12 @@ static readonly PowerSharp.Primitives.Limits.LimitIds.MathMaxMathMLLength -> Pow
 PowerSharp.Primitives.Limits.ResourceLimits.MathMaxAssemblyRepetitions.get -> int
 PowerSharp.Primitives.Limits.ResourceLimits.MathMaxAssemblyRepetitions.init -> void
 static readonly PowerSharp.Primitives.Limits.LimitIds.MathMaxAssemblyRepetitions -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartSeries.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartSeries.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartSeries -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartDimensionPoints.get -> long
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartDimensionPoints.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartDimensionPoints -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartCacheTextLength.get -> int
+PowerSharp.Primitives.Limits.ResourceLimits.MaxChartCacheTextLength.init -> void
+static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartCacheTextLength -> PowerSharp.Primitives.Limits.LimitId

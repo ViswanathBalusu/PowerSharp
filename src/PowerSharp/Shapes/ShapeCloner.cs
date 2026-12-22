@@ -71,11 +71,13 @@ internal sealed class ShapeCloner
         foreach (Shape original in originals)
         {
             importer?.Enter(original);
+            int place = _nodes.Count;
             Shape clone = Create(original);
             CopyProperties(original, clone, onTemplate);
             clones.Add(original, clone);
             _shapes.Add((original, clone));
-            _nodes.Add((original, clone));
+            // The copy of a chart lists its texts while it is made; the frame goes before them.
+            _nodes.Insert(place, (original, clone));
             CopyContent(original, clone);
             importer?.MapContent(clone);
             if (!ReferenceEquals(original, source))
@@ -237,6 +239,7 @@ internal sealed class ShapeCloner
             GroupShape => new GroupShape(),
             PictureFrame when source.GetType() == typeof(PictureFrame) => new PictureFrame(),
             Table table => new Table(table.GraphicDataUri),
+            ZoomFrame or SummaryZoomFrame when _importer is not null => _importer.MapZoom((GraphicFrame)source),
             IDetachedCopy copy => copy.CopyContent(),
             // The relationships inside the diagram belong to its own parts, which are copied with them.
             SmartArtFrame smart => smart.Copy(_importer is null ? null : new TextCloneMap(null, _map.Target, _map.Image)),
@@ -244,7 +247,7 @@ internal sealed class ShapeCloner
             InkShape ink => ink.CloneInk(),
             InkActionsShape actions => new InkActionsShape(MapTarget(actions.Target), TextCloning.Remap(actions.Content, _map)),
             UnknownContentPart part => new UnknownContentPart(MapTarget(part.Target), TextCloning.Remap(part.Element, _map)),
-            UnknownGraphicFrame frame => new UnknownGraphicFrame(frame.GraphicDataUri, TextCloning.Remap(frame.GraphicData, _map)),
+            UnknownGraphicFrame frame => new UnknownGraphicFrame(frame.GraphicDataUri, TextCloning.Remap(frame.GraphicData, _map)) { ReadOnlyDiagram = _importer is null ? frame.ReadOnlyDiagram : null },
             UnknownShape unknown => new UnknownShape(TextCloning.Remap(unknown.Element, _map)),
             _ => throw new InvalidOperationException("The shape kind " + source.GetType().Name + " has no clone. Add it to ShapeCloner.Create."),
         };
@@ -261,7 +264,7 @@ internal sealed class ShapeCloner
         clone.IsPhoto = source.IsPhoto;
         if (source.ExistingCustomData is { IsEmpty: false } customData)
         {
-            clone.CreateCustomData(null).CopyFrom(customData);
+            clone.CreateCustomData(null).CopyFrom(customData, _importer is null ? null : _importer.MapPart);
         }
 
         clone.Locks = source.Locks;
@@ -325,7 +328,7 @@ internal sealed class ShapeCloner
             case Table from:
                 CopyTable(from, (Table)clone);
                 break;
-            case ZoomFrame { FormatOrNull: { } frameFormat }:
+            case ZoomFrame { FormatOrNull: { } frameFormat } when clone is ZoomFrame:
                 // The frame copied the format with its options.
                 ShapeFormat copied = ((ZoomFrame)clone).FrameFormat;
                 TextCloning.RemapPreserved(copied, _map);

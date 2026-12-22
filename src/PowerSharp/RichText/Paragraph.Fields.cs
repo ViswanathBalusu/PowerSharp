@@ -66,7 +66,7 @@ public sealed partial class Paragraph
 
     // FieldContext.For makes the header and footer view of the page, which only header and footer fields need: creating another field
     // leaves the page as it was.
-    private static FieldContext ContextOf(SlideBase page, FieldKind kind)
+    internal static FieldContext ContextOf(SlideBase page, FieldKind kind)
     {
         if (kind is FieldKind.Header or FieldKind.Footer)
         {

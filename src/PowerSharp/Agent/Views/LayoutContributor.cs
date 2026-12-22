@@ -20,17 +20,14 @@ namespace PowerSharp.AgentInterface.Views;
 /// <c>zOrder</c>, the position among the siblings in paint order, from 0; <c>placeholder</c> {<c>type</c>, <c>index</c>}. The group structure is the Content field
 /// <c>children</c>.
 /// </description></item>
-/// <item><description>
-/// Text body: <c>autofit</c> {<c>type</c>: <c>none</c>, <c>normal</c> or <c>shape</c>, <c>fontScale</c> and <c>lineSpacingReduction</c> in percent}, the effective
-/// setting with the stored scale.
-/// </description></item>
+/// <item><description>Text body: see <see cref="TextLayoutViewBuilder"/>.</description></item>
 /// </list>
 /// <para>Whether text overflows its box needs a layout provider; without one the field is left out and the view says <c>layout: "unavailable"</c> (FR-AIX-213).</para>
 /// </remarks>
 internal static class LayoutContributor
 {
     /// <summary>Gets the contributors in registration order: shape, text body.</summary>
-    internal static IDeckViewContributor[] All { get; } = [new ShapeLayoutContributor(), new TextBodyLayoutContributor()];
+    internal static IDeckViewContributor[] All { get; } = [new ShapeLayoutContributor(), TextLayoutViewBuilder.Layout];
 
     /// <summary>Returns the page that holds a model node.</summary>
     /// <param name="node">The node.</param>
@@ -141,41 +138,6 @@ internal static class LayoutContributor
                     new("index", DeckViewValue.FromInteger(placeholder.EffectiveIndex)),
                 ])));
             }
-        }
-    }
-
-    private sealed class TextBodyLayoutContributor : DeckViewContributor<TextBody>
-    {
-        private static readonly DeckViewField s_autofit = new("autofit", DetailLevel.Layout);
-
-        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_autofit];
-
-        protected override void ContributeCore(TextBody node, DeckViewNodeBuilder builder)
-        {
-            Autofit autofit = node.GetEffective().Autofit;
-            var members = new List<KeyValuePair<string, DeckViewValue>>(3)
-            {
-                new("type", DeckViewValue.FromToken(autofit switch
-                {
-                    Autofit.Normal => "normal",
-                    Autofit.Shape => "shape",
-                    _ => "none",
-                })),
-            };
-            if (autofit is Autofit.Normal normal)
-            {
-                if (normal.FontScale is { } scale)
-                {
-                    members.Add(new("fontScale", DeckViewValue.FromNumber(scale.Percent)));
-                }
-
-                if (normal.LineSpacingReduction is { } reduction)
-                {
-                    members.Add(new("lineSpacingReduction", DeckViewValue.FromNumber(reduction.Percent)));
-                }
-            }
-
-            _ = builder.Set(s_autofit, DeckViewValue.FromObject(new DeckViewObject(members)));
         }
     }
 }

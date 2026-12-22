@@ -10,7 +10,8 @@
         "topLevelShapes",
         "allShapes",
         "textShapes",
-        "picturesAndFrames"
+        "picturesAndFrames",
+        "smartArtNodes"
       ]
     },
     "width": {

@@ -72,6 +72,7 @@ internal static class TimingReader
         if (rootElement is not null)
         {
             timing.SetRoot((ParallelTimeNode)TimeNodeReader.Read(rootElement, context)!);
+            ReportPresets(timing, context);
         }
 
         if (isCanonical && context.Report is not null && !timing.IsCanonical)
@@ -88,6 +89,24 @@ internal static class TimingReader
         }
 
         return timing;
+    }
+
+    // An effect whose preset is not in the catalog stays as it is and is named once (FR-ANI-179).
+    private static void ReportPresets(SlideTiming timing, TimingReadContext context)
+    {
+        if (context.Report is null)
+        {
+            return;
+        }
+
+        foreach (TimeNode effect in EffectNodes.Of(timing))
+        {
+            CommonTimeNode node = effect.Timing;
+            if (node.PresetClass is { } effectClass && node.PresetId is { } id && EffectPresets.Find(effectClass, id) is null)
+            {
+                context.Report(DiagnosticDescriptors.EffectPreset, "preset " + node.PresetClassToken + " " + id.ToString(CultureInfo.InvariantCulture));
+            }
+        }
     }
 
     private static bool IsBeyondLimit(XElement timing, TimingLimits limits)

@@ -64,6 +64,15 @@ internal sealed class SmartArtStyleSources
         return _hidden.Contains(name);
     }
 
+    // The color that the colors definition gives the text of a presentation point, or null when it leaves the color to the quick style.
+    internal ColorSpec? GetTextColor(SmartArtPoint point)
+    {
+        PointPropertySet? properties = point.PropertySet;
+        return Theme is { } theme && GetColorLabel(properties?.StyleLabel)?.TextFill is { } list
+            ? ColorListApplier.Pick(list, properties?.StyleIndex ?? -1, properties?.StyleCount ?? -1, theme)
+            : null;
+    }
+
     internal QuickStyleLabel? GetQuickStyleLabel(string? name)
     {
         if (QuickStyle is not { } definition || name is null)

@@ -200,6 +200,27 @@ public sealed partial record ResourceLimits
     /// </remarks>
     public long MaxChartDataPoints { get; init; } = 1_000_000L;
 
+    /// <summary>Gets the most series that one chart may hold.</summary>
+    /// <remarks>
+    /// Unit: series per chart. Preset values: Untrusted 256, Server (default) 1,024, TrustedDesktop 16,384. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 16.
+    /// </remarks>
+    public int MaxChartSeries { get; init; } = 1_024;
+
+    /// <summary>Gets the most points that one dimension of a chart series, such as its values or one level of its categories, may hold.</summary>
+    /// <remarks>
+    /// Unit: points per dimension. Preset values: Untrusted 65,536, Server (default) 1,048,576, TrustedDesktop 10,000,000. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 16.
+    /// </remarks>
+    public long MaxChartDimensionPoints { get; init; } = 1_048_576L;
+
+    /// <summary>Gets the longest text in the data of a chart: a point, a name, a formula or a number format.</summary>
+    /// <remarks>
+    /// Unit: characters per text. Preset values: Untrusted 32,767, Server (default) 32,767, TrustedDesktop 1,048,576. Actions: Fail.
+    /// Defined by chapter 5; enforced in chapter 16.
+    /// </remarks>
+    public int MaxChartCacheTextLength { get; init; } = 32_767;
+
     /// <summary>Gets the deepest nesting of a chart or spreadsheet formula.</summary>
     /// <remarks>
     /// Unit: levels. Preset values: Untrusted 64, Server (default) 256, TrustedDesktop 1,024. Actions: Fail.
@@ -642,6 +663,9 @@ public sealed partial record ResourceLimits
         "MaxTableColumns" => MaxTableColumns,
         "MaxTableCells" => MaxTableCells,
         "MaxChartDataPoints" => MaxChartDataPoints,
+        "MaxChartSeries" => MaxChartSeries,
+        "MaxChartDimensionPoints" => MaxChartDimensionPoints,
+        "MaxChartCacheTextLength" => MaxChartCacheTextLength,
         "MaxFormulaDepth" => MaxFormulaDepth,
         "MaxSmartArtNodes" => MaxSmartArtNodes,
         "SmartArtMaxPoints" => SmartArtMaxPoints,
@@ -731,6 +755,9 @@ public sealed partial record ResourceLimits
         RequirePositive(MaxTableColumns, nameof(MaxTableColumns));
         RequirePositive(MaxTableCells, nameof(MaxTableCells));
         RequirePositive(MaxChartDataPoints, nameof(MaxChartDataPoints));
+        RequirePositive(MaxChartSeries, nameof(MaxChartSeries));
+        RequirePositive(MaxChartDimensionPoints, nameof(MaxChartDimensionPoints));
+        RequirePositive(MaxChartCacheTextLength, nameof(MaxChartCacheTextLength));
         RequirePositive(MaxFormulaDepth, nameof(MaxFormulaDepth));
         RequirePositive(MaxSmartArtNodes, nameof(MaxSmartArtNodes));
         RequirePositive(SmartArtMaxPoints, nameof(SmartArtMaxPoints));

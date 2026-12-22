@@ -9,9 +9,11 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
+using PowerSharp.Shapes;
 using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Scene;
@@ -59,6 +61,9 @@ internal sealed class PageBuildState
     /// <summary>Gets the elements that were drawn.</summary>
     internal MetricsCollector Elements { get; } = new();
 
+    /// <summary>Gets the shapes of the SmartArt diagrams that were laid out for this page, by frame and place.</summary>
+    internal Dictionary<(Shape Frame, Matrix3x2 Place), IReadOnlyList<DrawnShape>> SmartArt { get; } = [];
+
     /// <summary>Gets what the text fields on the page show.</summary>
     internal FieldContext Fields => Request.Fields;
 
@@ -105,6 +110,9 @@ internal sealed class PageBuildState
 
     /// <summary>Gets the hyperlinks that are no links of the page.</summary>
     internal List<DroppedLink> DroppedLinks { get; } = [];
+
+    /// <summary>Gets the charts of the page, which debug builds check when the page is done.</summary>
+    internal List<ChartVectorRule> Charts { get; } = [];
 
     /// <summary>Gets the reading order of the structure of the page.</summary>
     internal ReadingOrder ReadingOrder => field ??= ReadingOrder.Of(this);

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace PowerSharp.Animation;
 
@@ -55,7 +56,7 @@ internal static class BuildListMaintenance
         return timing.Builds.Remove(entry);
     }
 
-    /// <summary>Gets the smallest group ID that no entry and no effect of a shape has.</summary>
+    /// <summary>Gets the ID of a new group of a shape: the one after the highest that an entry or an effect of the shape has, as PowerPoint numbers them.</summary>
     /// <param name="timing">The timing.</param>
     /// <param name="shapeId">The ID of the shape.</param>
     /// <returns>The ID, 0 for the first group.</returns>
@@ -81,7 +82,9 @@ internal static class BuildListMaintenance
             }
         }
 
-        uint next = 0;
+        // A file can have the highest number there is; then a free one has to do.
+        uint next = used.Count == 0 ? 0 : used.Max();
+        next = used.Count > 0 && next < uint.MaxValue ? next + 1 : 0;
         while (used.Contains(next))
         {
             next++;

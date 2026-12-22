@@ -356,6 +356,9 @@ internal sealed record PageWriteOptions
     /// <summary>Gets what creates the relationship of an audio, for the sounds of the transition and the timing, or <see langword="null"/>: a new sound then cannot be written.</summary>
     public Func<BlobId, string>? AddSound { get; init; }
 
+    /// <summary>Gets what gives the relationship of the part that is written for one that the preserved content of a copied page names, or <see langword="null"/> for a page that is no copy.</summary>
+    public Func<string, string?>? MapRelationship { get; init; }
+
     /// <summary>Gets the writer of <c>p:spTree</c>, or <see langword="null"/> for <see cref="ShapeTreeWriter.Default"/>.</summary>
     public PageShapeTreeWriter? ShapeTree { get; init; }
 }
@@ -649,7 +652,7 @@ internal static class CommonSlideDataMapper
         PageShapeTreeWriter shapeTree = options.ShapeTree ?? ShapeTreeWriter.Default;
 
         using var writer = new PptxXmlWriter(output, scope, partName, options.Conformance);
-        var emitter = new PreservedXmlEmitter(scope, layout.MceContext, partName);
+        var emitter = new PreservedXmlEmitter(scope, layout.MceContext, partName) { PageMapRelationship = options.MapRelationship };
         AlternateContentSave save = layout.AlternateContent.PrepareSave(options.Canonical ?? DefaultCanonical, scope, partName);
         var session = new PageWriteSession(writer, emitter, save, extensions, layout, shapeTree) { HasContentEdits = options.HasContentEdits };
 

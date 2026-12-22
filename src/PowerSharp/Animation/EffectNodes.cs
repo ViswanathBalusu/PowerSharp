@@ -59,26 +59,46 @@ internal static class EffectNodes
     }
 
     /// <summary>
-    /// Removes an effect with the groups and the sequence that it leaves empty, and the build entry that no effect needs any more. The groups after it in the click group move up by the time that
-    /// its group got shorter.
+    /// Removes an effect with the groups and the sequence that it leaves empty, and the build entry that no effect needs any more. The others keep their triggers, as in PowerPoint: what started
+    /// with or after a click effect that goes joins the effects before it, and the groups after it move up.
     /// </summary>
     /// <param name="timing">The timing.</param>
     /// <param name="effect">The effect.</param>
     public static void Remove(SlideTiming timing, TimeNode effect)
     {
-        uint? shape = ShapeOf(effect);
-        uint? build = effect.Timing.GroupId;
-        var group = effect.Parent as TimeNode;
-        long end = group is null ? 0 : EndOf(group);
-        Detach(effect);
-        if (group is not null && group.Parent is TimeNode clickGroup && clickGroup.Parent is SequenceTimeNode sequence)
+        if (effect.Parent is TimeNode { Parent: TimeNode { Parent: SequenceTimeNode sequence } } && timing.IsCanonical)
         {
-            Close(group, clickGroup, sequence, end);
+            Remove(timing, sequence, [effect]);
+            return;
         }
 
-        if (shape is { } id && build is { } groupId)
+        uint? shape = ShapeOf(effect);
+        ModelNode? parent = effect.Parent;
+        Detach(effect);
+        while (parent is ParallelTimeNode { ChildrenOrNull.Count: 0, Timing.NodeType: not TimeNodeType.TimingRoot, Parent: TimeNode next } empty)
         {
-            _ = BuildListMaintenance.RemoveUnused(timing, id, groupId);
+            Detach(empty);
+            parent = next;
+        }
+
+        RemoveBuild(timing, shape, effect.Timing.GroupId);
+    }
+
+    /// <summary>Removes effects of a sequence, as <see cref="Remove(SlideTiming, TimeNode)"/> does with one.</summary>
+    /// <param name="timing">The timing; its structure is canonical.</param>
+    /// <param name="sequence">The sequence.</param>
+    /// <param name="effects">The effects.</param>
+    public static void Remove(SlideTiming timing, SequenceTimeNode sequence, IReadOnlyCollection<TimeNode> effects)
+    {
+        HashSet<(uint? Shape, uint? Group)> builds = [.. effects.Select(static effect => (ShapeOf(effect), effect.Timing.GroupId))];
+        var removed = new HashSet<TimeNode>(effects, ReferenceEqualityComparer.Instance);
+        var groups = new GroupBuilder(sequence);
+        _ = groups.Entries.RemoveAll(entry => removed.Contains(entry.Effect));
+        groups.Apply();
+        builds.ExceptWith(Of(timing).Select(static effect => (ShapeOf(effect), effect.Timing.GroupId)));
+        foreach ((uint? shape, uint? group) in builds)
+        {
+            RemoveBuild(timing, shape, group);
         }
     }
 
@@ -90,7 +110,7 @@ internal static class EffectNodes
         long end = 0;
         foreach (TimeNode effect in group.ChildrenOrNull ?? Enumerable.Empty<TimeNode>())
         {
-            end = Math.Max(end, DelayOf(effect) + (ActiveDurationOf(effect) ?? 0));
+            end = Math.Max(end, EffectDurations.EndForGroups(effect));
         }
 
         return Math.Min(end, TimeValue.MaxMilliseconds);
@@ -121,8 +141,10 @@ internal static class EffectNodes
         }
     }
 
-    // The time that a node takes with its repeats, or null when it has no end. The depth is that of the tree, which has a limit.
-    private static long? ActiveDurationOf(TimeNode node)
+    /// <summary>Gets the time that a node takes with its repeats.</summary>
+    /// <param name="node">The node. The depth is that of the tree, which has a limit.</param>
+    /// <returns>The time in milliseconds, or <see langword="null"/> when it has no end.</returns>
+    public static long? ActiveDurationOf(TimeNode node)
     {
         CommonTimeNode timing = node.Timing;
         long? once = 0;
@@ -163,41 +185,11 @@ internal static class EffectNodes
         return (long)Math.Min(Math.Round(total, MidpointRounding.AwayFromZero), TimeValue.MaxMilliseconds);
     }
 
-    private static void Close(TimeNode group, TimeNode clickGroup, SequenceTimeNode sequence, long end)
+    private static void RemoveBuild(SlideTiming timing, uint? shape, uint? group)
     {
-        TimeNodeList groups = clickGroup.Children;
-        int index = groups.IndexOf(group);
-        if (index >= 0)
+        if (shape is { } id && group is { } groupId)
         {
-            bool isEmpty = group.ChildrenOrNull is not { Count: > 0 };
-            long earlier = isEmpty
-                ? index + 1 < groups.Count ? DelayOf(groups[index + 1]) - DelayOf(group) : 0
-                : end - EndOf(group);
-            for (int i = index + 1; earlier != 0 && i < groups.Count; i++)
-            {
-                SetDelay(groups[i], DelayOf(groups[i]) - earlier);
-            }
-
-            if (isEmpty)
-            {
-                _ = groups.Remove(group);
-            }
-        }
-
-        if (groups.Count > 0)
-        {
-            return;
-        }
-
-        Detach(clickGroup);
-        if (sequence.ChildrenOrNull is not { Count: > 0 })
-        {
-            Detach(sequence);
-        }
-        else if (sequence.Timing.NodeType == TimeNodeType.InteractiveSequence)
-        {
-            // The click that starts the sequence starts its first click group as well.
-            SetDelay(sequence.Children[0], 0);
+            _ = BuildListMaintenance.RemoveUnused(timing, id, groupId);
         }
     }
 }

@@ -20498,3 +20498,468 @@ PowerSharp.Charts.DataLabelField.CellRange = 5 -> PowerSharp.Charts.DataLabelFie
 PowerSharp.Charts.DataLabelField.CellReference = 6 -> PowerSharp.Charts.DataLabelField
 static PowerSharp.Charts.DataLabel.GetField(PowerSharp.RichText.FieldType type) -> PowerSharp.Charts.DataLabelField?
 static PowerSharp.Charts.DataLabel.GetFieldType(PowerSharp.Charts.DataLabelField field) -> PowerSharp.RichText.FieldType
+abstract PowerSharp.ImportLayoutPolicy.<Clone>$() -> PowerSharp.ImportLayoutPolicy!
+PowerSharp.ImportLayoutPolicy
+override PowerSharp.ImportLayoutPolicy.Equals(object? obj) -> bool
+virtual PowerSharp.ImportLayoutPolicy.Equals(PowerSharp.ImportLayoutPolicy? other) -> bool
+virtual PowerSharp.ImportLayoutPolicy.EqualityContract.get -> System.Type!
+override PowerSharp.ImportLayoutPolicy.GetHashCode() -> int
+override PowerSharp.ImportLayoutPolicy.ToString() -> string!
+PowerSharp.ImportLayoutPolicy.ImportLayoutPolicy(PowerSharp.ImportLayoutPolicy! original) -> void
+static PowerSharp.ImportLayoutPolicy.KeepSourceFormatting.get -> PowerSharp.ImportLayoutPolicy!
+static PowerSharp.ImportLayoutPolicy.MatchDestination.get -> PowerSharp.ImportLayoutPolicy!
+static PowerSharp.ImportLayoutPolicy.operator !=(PowerSharp.ImportLayoutPolicy? left, PowerSharp.ImportLayoutPolicy? right) -> bool
+static PowerSharp.ImportLayoutPolicy.operator ==(PowerSharp.ImportLayoutPolicy? left, PowerSharp.ImportLayoutPolicy? right) -> bool
+static PowerSharp.ImportLayoutPolicy.UseLayout(PowerSharp.SlideLayout! layout) -> PowerSharp.ImportLayoutPolicy!
+virtual PowerSharp.ImportLayoutPolicy.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Importer
+PowerSharp.Importer.ImportSlides(PowerSharp.Presentation! source, System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>! slides, int index, PowerSharp.CloneOptions? options = null) -> PowerSharp.ImportResult!
+PowerSharp.ImportResult
+PowerSharp.ImportResult.CopiedLayouts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SlideLayout!>!
+PowerSharp.ImportResult.CopiedMasters.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SlideMaster!>!
+PowerSharp.ImportResult.ReusedLayouts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SlideLayout!>!
+PowerSharp.ImportResult.ReusedMasters.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.SlideMaster!>!
+PowerSharp.ImportResult.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Slide!>!
+PowerSharp.ImportResult.Warnings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>!
+PowerSharp.Presentation.Importer.get -> PowerSharp.Importer!
+PowerSharp.SlideCollection.AddClone(PowerSharp.Slide! source, PowerSharp.CloneOptions? options = null) -> PowerSharp.Slide!
+PowerSharp.SlideCollection.InsertClone(int index, PowerSharp.Slide! source, PowerSharp.CloneOptions? options = null) -> PowerSharp.Slide!
+override PowerSharp.CloneOptions.Equals(object? obj) -> bool
+PowerSharp.CloneOptions.Equals(PowerSharp.CloneOptions? other) -> bool
+PowerSharp.CloneOptions
+override PowerSharp.CloneOptions.GetHashCode() -> int
+override PowerSharp.CloneOptions.ToString() -> string!
+PowerSharp.CloneOptions.TargetMaster.get -> PowerSharp.SlideMaster?
+PowerSharp.CloneOptions.TargetMaster.init -> void
+PowerSharp.CloneOptions.TargetSection.get -> PowerSharp.Section?
+PowerSharp.CloneOptions.TargetSection.init -> void
+PowerSharp.CloneOptions.<Clone>$() -> PowerSharp.CloneOptions!
+PowerSharp.CloneOptions.AllowCopyMissingLayout.get -> bool
+PowerSharp.CloneOptions.AllowCopyMissingLayout.init -> void
+PowerSharp.CloneOptions.CloneOptions() -> void
+PowerSharp.CloneOptions.IncludeComments.get -> bool
+PowerSharp.CloneOptions.IncludeComments.init -> void
+PowerSharp.CloneOptions.IncludeNotes.get -> bool
+PowerSharp.CloneOptions.IncludeNotes.init -> void
+PowerSharp.CloneOptions.Layout.get -> PowerSharp.ImportLayoutPolicy!
+PowerSharp.CloneOptions.Layout.init -> void
+static PowerSharp.CloneOptions.operator !=(PowerSharp.CloneOptions? left, PowerSharp.CloneOptions? right) -> bool
+static PowerSharp.CloneOptions.operator ==(PowerSharp.CloneOptions? left, PowerSharp.CloneOptions? right) -> bool
+PowerSharp.Formats.ImportReport.OverriddenPermissions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Formats.ImportReport.OverriddenPermissions.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch.Standard = 0 -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch.RightHanging = 3 -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch.Initial = 4 -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch.LeftHanging = 2 -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch
+PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation
+PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch.BothHanging = 1 -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch
+override PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.operator !=(PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.operator ==(PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation? left, PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.Equals(PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation? other) -> bool
+override PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation!
+PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.Branch.get -> PowerSharp.AgentInterface.Operations.SmartArt.SmartArtBranch?
+PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.SetOrgChartBranchOperation() -> void
+PowerSharp.AgentInterface.Operations.SmartArt.SetOrgChartBranchOperation.Branch.init -> void
+PowerSharp.Charts.ChartSeries.SetFiltered(bool isFiltered) -> void
+PowerSharp.Presentation.ChartPropertiesFollowDataPoint.get -> bool
+PowerSharp.Presentation.ChartPropertiesFollowDataPoint.set -> void
+PowerSharp.Formats.Pptx.PptxSaveOptions.SmartArtDrawing.get -> PowerSharp.Formats.Pptx.SmartArtSavePolicy
+PowerSharp.Formats.Pptx.PptxSaveOptions.SmartArtDrawing.init -> void
+PowerSharp.Formats.Pptx.SmartArtSavePolicy
+PowerSharp.Formats.Pptx.SmartArtSavePolicy.KeepStale = 1 -> PowerSharp.Formats.Pptx.SmartArtSavePolicy
+PowerSharp.Formats.Pptx.SmartArtSavePolicy.Omit = 2 -> PowerSharp.Formats.Pptx.SmartArtSavePolicy
+PowerSharp.Formats.Pptx.SmartArtSavePolicy.Regenerate = 0 -> PowerSharp.Formats.Pptx.SmartArtSavePolicy
+PowerSharp.SmartArt.SmartArtDiagram.RefreshDrawing(PowerSharp.SmartArt.ISmartArtLayoutService! service, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> void
+PowerSharp.SmartArt.SmartArtFrame.ConvertToShapes(PowerSharp.SmartArt.ISmartArtLayoutService? service = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Shapes.GroupShape!
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.SmartArtDrawing.get -> PowerSharp.Formats.Pptx.SmartArtSavePolicy?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.SmartArtDrawing.init -> void
+PowerSharp.Animation.AnimationEffect
+PowerSharp.Animation.AnimationEffect.Behaviors.get -> PowerSharp.Animation.BehaviorList!
+PowerSharp.Animation.AnimationEffect.MatchesTemplate.get -> bool
+PowerSharp.Animation.AnimationEffect.MoveTo(PowerSharp.Animation.AnimationSequence! sequence, int index) -> void
+PowerSharp.Animation.AnimationEffect.Node.get -> PowerSharp.Animation.ParallelTimeNode!
+PowerSharp.Animation.AnimationEffect.Preset.get -> PowerSharp.Animation.EffectPresetKey
+PowerSharp.Animation.AnimationEffect.PresetInfo.get -> PowerSharp.Animation.EffectPreset?
+PowerSharp.Animation.AnimationEffect.Sequence.get -> PowerSharp.Animation.AnimationSequence!
+PowerSharp.Animation.AnimationEffect.Target.get -> PowerSharp.Animation.AnimationTarget?
+PowerSharp.Animation.AnimationEffect.Timing.get -> PowerSharp.Animation.EffectTiming!
+PowerSharp.Animation.AnimationEffect.Trigger.get -> PowerSharp.Animation.EffectTrigger
+PowerSharp.Animation.AnimationEffect.Trigger.set -> void
+PowerSharp.Animation.AnimationSequence
+PowerSharp.Animation.AnimationSequence.AddEffect(PowerSharp.Shapes.Shape! target, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null) -> PowerSharp.Animation.AnimationEffect!
+PowerSharp.Animation.AnimationSequence.Clear() -> void
+PowerSharp.Animation.AnimationSequence.Effects.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimationEffect!>!
+PowerSharp.Animation.AnimationSequence.GetEffectCount(PowerSharp.Shapes.Shape! target) -> int
+PowerSharp.Animation.AnimationSequence.GetEffects(PowerSharp.RichText.Paragraph! paragraph) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimationEffect!>!
+PowerSharp.Animation.AnimationSequence.GetEffects(PowerSharp.Shapes.Shape! target) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.AnimationEffect!>!
+PowerSharp.Animation.AnimationSequence.InsertEffect(int index, PowerSharp.Shapes.Shape! target, PowerSharp.Animation.EffectPresetKey preset, PowerSharp.Animation.EffectTrigger trigger, PowerSharp.Animation.EffectOptions? options = null) -> PowerSharp.Animation.AnimationEffect!
+PowerSharp.Animation.AnimationSequence.MoveEffect(PowerSharp.Animation.AnimationEffect! effect, int newIndex) -> void
+PowerSharp.Animation.AnimationSequence.RemoveEffect(PowerSharp.Animation.AnimationEffect! effect) -> void
+PowerSharp.Animation.AnimationSequence.RemoveEffects(PowerSharp.Shapes.Shape! target) -> void
+PowerSharp.Animation.EffectOptions
+PowerSharp.Animation.EffectOptions.<Clone>$() -> PowerSharp.Animation.EffectOptions!
+PowerSharp.Animation.EffectOptions.Amount.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.Animation.EffectOptions.Amount.init -> void
+PowerSharp.Animation.EffectOptions.Angle.get -> PowerSharp.Primitives.Angle?
+PowerSharp.Animation.EffectOptions.Angle.init -> void
+PowerSharp.Animation.EffectOptions.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Animation.EffectOptions.Color.init -> void
+PowerSharp.Animation.EffectOptions.Delay.get -> System.TimeSpan?
+PowerSharp.Animation.EffectOptions.Delay.init -> void
+PowerSharp.Animation.EffectOptions.Duration.get -> System.TimeSpan?
+PowerSharp.Animation.EffectOptions.Duration.init -> void
+PowerSharp.Animation.EffectOptions.EffectOptions() -> void
+PowerSharp.Animation.EffectOptions.Equals(PowerSharp.Animation.EffectOptions? other) -> bool
+PowerSharp.Animation.EffectOptions.Path.get -> PowerSharp.Animation.MotionPath?
+PowerSharp.Animation.EffectOptions.Path.init -> void
+PowerSharp.Animation.EffectOptions.TextIteration.get -> PowerSharp.Animation.TextIteration?
+PowerSharp.Animation.EffectOptions.TextIteration.init -> void
+PowerSharp.Animation.EffectPreset
+PowerSharp.Animation.EffectPreset.Aliases.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Animation.EffectPreset.DefaultDuration.get -> PowerSharp.Animation.TimeValue?
+PowerSharp.Animation.EffectPreset.DisplayName.get -> string!
+PowerSharp.Animation.EffectPreset.FindSubtype(int subtype) -> PowerSharp.Animation.EffectSubtypeInfo?
+PowerSharp.Animation.EffectPreset.Key.get -> PowerSharp.Animation.EffectPresetKey
+PowerSharp.Animation.EffectPreset.Name.get -> string!
+PowerSharp.Animation.EffectPreset.Provenance.get -> PowerSharp.Animation.PresetProvenance!
+PowerSharp.Animation.EffectPreset.Subtypes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.EffectSubtypeInfo!>!
+PowerSharp.Animation.EffectPreset.Template.get -> PowerSharp.Animation.PresetTemplate?
+PowerSharp.Animation.EffectPresetKey
+PowerSharp.Animation.EffectPresetKey.Class.get -> PowerSharp.Animation.EffectClass
+PowerSharp.Animation.EffectPresetKey.Class.init -> void
+PowerSharp.Animation.EffectPresetKey.Deconstruct(out PowerSharp.Animation.EffectClass Class, out int PresetId, out int Subtype) -> void
+PowerSharp.Animation.EffectPresetKey.EffectPresetKey() -> void
+PowerSharp.Animation.EffectPresetKey.EffectPresetKey(PowerSharp.Animation.EffectClass Class, int PresetId, int Subtype = 0) -> void
+PowerSharp.Animation.EffectPresetKey.Equals(PowerSharp.Animation.EffectPresetKey other) -> bool
+PowerSharp.Animation.EffectPresetKey.PresetId.get -> int
+PowerSharp.Animation.EffectPresetKey.PresetId.init -> void
+PowerSharp.Animation.EffectPresetKey.Subtype.get -> int
+PowerSharp.Animation.EffectPresetKey.Subtype.init -> void
+PowerSharp.Animation.EffectPresets
+PowerSharp.Animation.EffectRepeat
+PowerSharp.Animation.EffectRepeat.EffectRepeat() -> void
+PowerSharp.Animation.EffectRepeat.Equals(PowerSharp.Animation.EffectRepeat other) -> bool
+PowerSharp.Animation.EffectRepeat.Kind.get -> PowerSharp.Animation.EffectRepeatKind
+PowerSharp.Animation.EffectRepeat.Time.get -> System.TimeSpan
+PowerSharp.Animation.EffectRepeat.Times.get -> double
+PowerSharp.Animation.EffectRepeatKind
+PowerSharp.Animation.EffectRepeatKind.Count = 1 -> PowerSharp.Animation.EffectRepeatKind
+PowerSharp.Animation.EffectRepeatKind.None = 0 -> PowerSharp.Animation.EffectRepeatKind
+PowerSharp.Animation.EffectRepeatKind.Time = 4 -> PowerSharp.Animation.EffectRepeatKind
+PowerSharp.Animation.EffectRepeatKind.UntilEndOfSlide = 3 -> PowerSharp.Animation.EffectRepeatKind
+PowerSharp.Animation.EffectRepeatKind.UntilNextClick = 2 -> PowerSharp.Animation.EffectRepeatKind
+PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Across = 1 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Bottom = 2 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.BottomLeft = 3 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.BottomRight = 4 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Center = 5 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Clockwise = 8 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.CounterClockwise = 9 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Down = 12 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.DownLeft = 13 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.DownRight = 14 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.FontAllCaps = 15 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.FontBold = 16 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.FontItalic = 17 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.FontShadow = 18 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.FontStrikethrough = 19 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.FontUnderline = 20 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Gradual = 21 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.GradualAndCycleClockwise = 10 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.GradualAndCycleCounterClockwise = 11 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Horizontal = 22 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.HorizontalIn = 23 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.HorizontalOut = 24 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.In = 25 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.InBottom = 26 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.InCenter = 27 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.InSlightly = 28 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Instant = 29 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Left = 30 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.None = 0 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.ObjectCenter = 6 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.OrdinalMask = 31 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Out = 32 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.OutBottom = 33 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.OutCenter = 34 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.OutSlightly = 35 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Right = 36 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.SlideCenter = 7 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Slightly = 37 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Top = 38 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.TopLeft = 39 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.TopRight = 40 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Up = 41 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.UpLeft = 42 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.UpRight = 43 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Vertical = 44 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.VerticalIn = 45 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.VerticalOut = 46 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Wheel1 = 47 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Wheel2 = 48 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Wheel3 = 49 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Wheel4 = 50 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtype.Wheel8 = 51 -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtypeInfo
+PowerSharp.Animation.EffectSubtypeInfo.HasTemplate.get -> bool
+PowerSharp.Animation.EffectSubtypeInfo.Id.get -> int
+PowerSharp.Animation.EffectSubtypeInfo.Name.get -> PowerSharp.Animation.EffectSubtype
+PowerSharp.Animation.EffectSubtypeInfo.Source.get -> string!
+PowerSharp.Animation.EffectTiming
+PowerSharp.Animation.EffectTiming.Accelerate.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.EffectTiming.Accelerate.set -> void
+PowerSharp.Animation.EffectTiming.AutoReverse.get -> bool
+PowerSharp.Animation.EffectTiming.AutoReverse.set -> void
+PowerSharp.Animation.EffectTiming.Decelerate.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.EffectTiming.Decelerate.set -> void
+PowerSharp.Animation.EffectTiming.Delay.get -> System.TimeSpan
+PowerSharp.Animation.EffectTiming.Delay.set -> void
+PowerSharp.Animation.EffectTiming.Duration.get -> System.TimeSpan?
+PowerSharp.Animation.EffectTiming.Duration.set -> void
+PowerSharp.Animation.EffectTiming.IsMixed.get -> bool
+PowerSharp.Animation.EffectTiming.Repeat.get -> PowerSharp.Animation.EffectRepeat
+PowerSharp.Animation.EffectTiming.Repeat.set -> void
+PowerSharp.Animation.EffectTiming.Restart.get -> PowerSharp.Animation.TimeNodeRestart
+PowerSharp.Animation.EffectTiming.Restart.set -> void
+PowerSharp.Animation.EffectTiming.Rewind.get -> bool
+PowerSharp.Animation.EffectTiming.Rewind.set -> void
+PowerSharp.Animation.EffectTiming.Speed.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Animation.EffectTiming.Speed.set -> void
+PowerSharp.Animation.EffectTrigger
+PowerSharp.Animation.EffectTrigger.AfterPrevious = 2 -> PowerSharp.Animation.EffectTrigger
+PowerSharp.Animation.EffectTrigger.OnClick = 0 -> PowerSharp.Animation.EffectTrigger
+PowerSharp.Animation.EffectTrigger.WithPrevious = 1 -> PowerSharp.Animation.EffectTrigger
+PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Appear = 1 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Ascend = 3 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Blast = 4 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Blinds = 5 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Blink = 6 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.BoldFlash = 7 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.BoldReveal = 8 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Boomerang = 9 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Bounce = 10 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Box = 11 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.BrushOnColor = 12 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.BrushOnUnderline = 13 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.CenterRevolve = 14 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ChangeFillColor = 15 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ChangeFont = 16 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ChangeFontColor = 17 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ChangeFontSize = 18 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ChangeFontStyle = 19 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ChangeLineColor = 20 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Checkerboard = 21 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Circle = 22 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ColorBlend = 23 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ColorTypewriter = 24 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ColorWave = 25 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ComplementaryColor = 26 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ComplementaryColor2 = 27 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.ContrastingColor = 29 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Crawl = 30 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Credits = 31 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.CurveUpDown = 2 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Custom = 0 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Darken = 32 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Desaturate = 33 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Descend = 34 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Diamond = 35 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Dissolve = 36 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.EaseInOut = 37 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Expand = 38 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Fade = 39 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.FadedSwivel = 40 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.FadedZoom = 41 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.FlashBulb = 42 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.FlashOnce = 43 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Flicker = 44 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Flip = 45 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Float = 46 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.FloatDown = 34 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.FloatUp = 3 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Fly = 47 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Fold = 48 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Glide = 49 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.GrowAndTurn = 50 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.GrowShrink = 51 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.GrowWithColor = 52 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.LightSpeed = 54 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Lighten = 53 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Magnify = 150 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.MediaPause = 55 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.MediaPlay = 56 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.MediaStop = 57 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.OLEObjectEdit = 153 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.OLEObjectOpen = 154 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.OLEObjectShow = 152 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Path4PointStar = 58 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Path5PointStar = 59 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Path6PointStar = 60 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Path8PointStar = 61 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathArcDown = 62 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathArcLeft = 63 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathArcRight = 64 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathArcUp = 65 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathBean = 66 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathBounceLeft = 67 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathBounceRight = 68 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathBuzzsaw = 69 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathCircle = 70 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathCrescentMoon = 71 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathCurvedSquare = 72 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathCurvedX = 73 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathCurvyLeft = 74 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathCurvyRight = 75 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathCurvyStar = 76 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathDecayingWave = 77 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathDiagonalDownRight = 78 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathDiagonalUpRight = 79 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathDiamond = 80 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathDown = 81 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathEqualTriangle = 82 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathFigure8Four = 83 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathFootball = 84 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathFunnel = 85 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathHeart = 86 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathHeartbeat = 87 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathHexagon = 88 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathHorizontalFigure8 = 89 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathInvertedSquare = 90 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathInvertedTriangle = 91 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathLeft = 92 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathLoopdeLoop = 93 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathNeutron = 94 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathOctagon = 95 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathParallelogram = 96 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathPeanut = 97 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathPentagon = 98 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathPlus = 99 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathPointyStar = 100 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathRight = 101 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathRightTriangle = 102 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathSCurve1 = 103 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathSCurve2 = 104 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathSineWave = 105 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathSpiralLeft = 106 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathSpiralRight = 107 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathSpring = 108 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathSquare = 109 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathStairsDown = 110 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathSwoosh = 111 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathTeardrop = 112 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathTrapezoid = 113 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathTurnDown = 114 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathTurnRight = 115 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathTurnUp = 116 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathTurnUpRight = 117 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathUp = 118 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathUser = 119 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathVerticalFigure8 = 120 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathWave = 121 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.PathZigzag = 122 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Peek = 123 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Pinwheel = 124 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Plus = 125 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.RandomBars = 126 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.RandomEffects = 127 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.RiseUp = 128 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Shimmer = 129 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Sling = 130 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Spin = 131 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Spinner = 132 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Spiral = 133 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Split = 134 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Stretch = 135 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Strips = 136 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.StyleEmphasis = 137 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Swish = 138 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Swivel = 139 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Teeter = 140 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Thread = 141 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Transparency = 142 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Unfold = 143 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.VerticalGrow = 144 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Wave = 145 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Wedge = 146 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Wheel = 147 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Whip = 148 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Wipe = 149 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.EffectType.Zoom = 151 -> PowerSharp.Animation.EffectType
+PowerSharp.Animation.InteractiveSequence
+PowerSharp.Animation.InteractiveSequence.TriggerBookmark.get -> string?
+PowerSharp.Animation.InteractiveSequence.TriggerShape.get -> PowerSharp.Shapes.Shape?
+PowerSharp.Animation.InteractiveSequence.TriggerShape.set -> void
+PowerSharp.Animation.MainSequence
+PowerSharp.Animation.MainSequence.ClickCount.get -> int
+PowerSharp.Animation.PresetProvenance
+PowerSharp.Animation.PresetProvenance.<Clone>$() -> PowerSharp.Animation.PresetProvenance!
+PowerSharp.Animation.PresetProvenance.Application.get -> string!
+PowerSharp.Animation.PresetProvenance.Application.init -> void
+PowerSharp.Animation.PresetProvenance.Author.get -> string!
+PowerSharp.Animation.PresetProvenance.Author.init -> void
+PowerSharp.Animation.PresetProvenance.Date.get -> System.DateOnly
+PowerSharp.Animation.PresetProvenance.Date.init -> void
+PowerSharp.Animation.PresetProvenance.Deconstruct(out string! Source, out string! Application, out System.DateOnly Date, out string! Author) -> void
+PowerSharp.Animation.PresetProvenance.Equals(PowerSharp.Animation.PresetProvenance? other) -> bool
+PowerSharp.Animation.PresetProvenance.PresetProvenance(string! Source, string! Application, System.DateOnly Date, string! Author) -> void
+PowerSharp.Animation.PresetProvenance.Source.get -> string!
+PowerSharp.Animation.PresetProvenance.Source.init -> void
+PowerSharp.Animation.PresetTemplate
+PowerSharp.Animation.PresetTemplate.Expand(PowerSharp.Animation.EffectPreset! preset, int subtype, PowerSharp.Animation.AnimationTarget! target, PowerSharp.Animation.EffectOptions? options = null) -> PowerSharp.Animation.ParallelTimeNode!
+PowerSharp.Animation.PresetTemplate.HasAmount.get -> bool
+PowerSharp.Animation.PresetTemplate.HasAngle.get -> bool
+PowerSharp.Animation.PresetTemplate.HasColor.get -> bool
+PowerSharp.Animation.PresetTemplate.HasPath.get -> bool
+PowerSharp.Animation.SlideTiming.AddBookmarkSequence(PowerSharp.Media.MediaFrame! media, PowerSharp.Media.MediaBookmark! bookmark) -> PowerSharp.Animation.InteractiveSequence!
+PowerSharp.Animation.SlideTiming.AddInteractiveSequence(PowerSharp.Shapes.Shape! trigger) -> PowerSharp.Animation.InteractiveSequence!
+PowerSharp.Animation.SlideTiming.InteractiveSequences.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.InteractiveSequence!>!
+PowerSharp.Animation.SlideTiming.MainSequence.get -> PowerSharp.Animation.MainSequence!
+PowerSharp.Animation.SlideTiming.Normalize() -> bool
+PowerSharp.Animation.SlideTiming.RemoveInteractiveSequence(PowerSharp.Animation.InteractiveSequence! sequence) -> void
+abstract PowerSharp.Animation.AnimationSequence.Node.get -> PowerSharp.Animation.SequenceTimeNode?
+override PowerSharp.Animation.AnimationEffect.Equals(object? obj) -> bool
+override PowerSharp.Animation.AnimationEffect.GetHashCode() -> int
+override PowerSharp.Animation.EffectOptions.Equals(object? obj) -> bool
+override PowerSharp.Animation.EffectOptions.GetHashCode() -> int
+override PowerSharp.Animation.EffectOptions.ToString() -> string!
+override PowerSharp.Animation.EffectPreset.ToString() -> string!
+override PowerSharp.Animation.EffectPresetKey.GetHashCode() -> int
+override PowerSharp.Animation.EffectRepeat.GetHashCode() -> int
+override PowerSharp.Animation.InteractiveSequence.Node.get -> PowerSharp.Animation.SequenceTimeNode!
+override PowerSharp.Animation.MainSequence.Node.get -> PowerSharp.Animation.SequenceTimeNode?
+override PowerSharp.Animation.PresetProvenance.Equals(object? obj) -> bool
+override PowerSharp.Animation.PresetProvenance.GetHashCode() -> int
+override PowerSharp.Animation.PresetProvenance.ToString() -> string!
+override sealed PowerSharp.Animation.AnimationSequence.Equals(object? obj) -> bool
+override sealed PowerSharp.Animation.AnimationSequence.GetHashCode() -> int
+static PowerSharp.Animation.EffectOptions.operator !=(PowerSharp.Animation.EffectOptions? left, PowerSharp.Animation.EffectOptions? right) -> bool
+static PowerSharp.Animation.EffectOptions.operator ==(PowerSharp.Animation.EffectOptions? left, PowerSharp.Animation.EffectOptions? right) -> bool
+static PowerSharp.Animation.EffectPresetKey.operator !=(PowerSharp.Animation.EffectPresetKey left, PowerSharp.Animation.EffectPresetKey right) -> bool
+static PowerSharp.Animation.EffectPresetKey.operator ==(PowerSharp.Animation.EffectPresetKey left, PowerSharp.Animation.EffectPresetKey right) -> bool
+static PowerSharp.Animation.EffectPresets.All.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Animation.EffectPreset!>!
+static PowerSharp.Animation.EffectPresets.CatalogVersion.get -> int
+static PowerSharp.Animation.EffectPresets.Find(PowerSharp.Animation.EffectClass effectClass, int presetId) -> PowerSharp.Animation.EffectPreset?
+static PowerSharp.Animation.EffectPresets.FindByName(string! nameOrAlias, PowerSharp.Animation.EffectClass? effectClass = null) -> PowerSharp.Animation.EffectPreset?
+static PowerSharp.Animation.EffectPresets.Resolve(PowerSharp.Animation.EffectType type, PowerSharp.Animation.EffectSubtype subtype = PowerSharp.Animation.EffectSubtype.None, PowerSharp.Animation.EffectClass? effectClass = null) -> PowerSharp.Animation.EffectPresetKey
+static PowerSharp.Animation.EffectRepeat.Count(double times) -> PowerSharp.Animation.EffectRepeat
+static PowerSharp.Animation.EffectRepeat.For(System.TimeSpan time) -> PowerSharp.Animation.EffectRepeat
+static PowerSharp.Animation.EffectRepeat.None.get -> PowerSharp.Animation.EffectRepeat
+static PowerSharp.Animation.EffectRepeat.UntilEndOfSlide.get -> PowerSharp.Animation.EffectRepeat
+static PowerSharp.Animation.EffectRepeat.UntilNextClick.get -> PowerSharp.Animation.EffectRepeat
+static PowerSharp.Animation.EffectRepeat.operator !=(PowerSharp.Animation.EffectRepeat left, PowerSharp.Animation.EffectRepeat right) -> bool
+static PowerSharp.Animation.EffectRepeat.operator ==(PowerSharp.Animation.EffectRepeat left, PowerSharp.Animation.EffectRepeat right) -> bool
+static PowerSharp.Animation.PresetProvenance.operator !=(PowerSharp.Animation.PresetProvenance? left, PowerSharp.Animation.PresetProvenance? right) -> bool
+static PowerSharp.Animation.PresetProvenance.operator ==(PowerSharp.Animation.PresetProvenance? left, PowerSharp.Animation.PresetProvenance? right) -> bool
+~override PowerSharp.Animation.EffectPresetKey.Equals(object obj) -> bool
+~override PowerSharp.Animation.EffectPresetKey.ToString() -> string
+~override PowerSharp.Animation.EffectRepeat.Equals(object obj) -> bool
+~override PowerSharp.Animation.EffectRepeat.ToString() -> string

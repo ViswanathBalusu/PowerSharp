@@ -35,6 +35,8 @@ internal sealed record SceneComponents
         Effects = new EffectLayerEmitter(),
         Frames = new GraphicFrameDispatcher(),
         Table = new TableSceneBuilder(),
+        Chart = new ChartFrameSceneBuilder(),
+        SmartArt = new SmartArtSceneBuilder(),
         OleObject = new OlePreviewEmitter(),
         Media = new MediaPosterEmitter(),
         Comments = new CommentsAreaEmitter(),

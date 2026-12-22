@@ -8,7 +8,7 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 - **Actions:** `Fail` throws a `ResourceLimitExceededException` that names the limit. `Clamp` reduces the work to the limit and reports a diagnostic. Where a limit allows both, the action marked `(default)` applies unless `ActionOverrides` switches it.
 - **Chapters:** the owning chapter defines the limit and its default; the enforcing chapters check it and test that exceeding it fails.
 
-84 limits.
+87 limits.
 
 ## Summary
 
@@ -41,6 +41,9 @@ Every limit of `ResourceLimits`, from the limit catalog `eng/limits/limits.json`
 | [MaxTableColumns](#maxtablecolumns) | columns per table | 100 | 1,000 | 10,000 | Fail | [13](../spec/13-tables.md) |
 | [MaxTableCells](#maxtablecells) | cells per table | 10,000 | 100,000 | 1,000,000 | Fail | [13](../spec/13-tables.md) |
 | [MaxChartDataPoints](#maxchartdatapoints) | points per chart | 100,000 | 1,000,000 | 10,000,000 | Fail | [16](../spec/16-charts-model-data.md) |
+| [MaxChartSeries](#maxchartseries) | series per chart | 256 | 1,024 | 16,384 | Fail | [16](../spec/16-charts-model-data.md) |
+| [MaxChartDimensionPoints](#maxchartdimensionpoints) | points per dimension | 65,536 | 1,048,576 | 10,000,000 | Fail | [16](../spec/16-charts-model-data.md) |
+| [MaxChartCacheTextLength](#maxchartcachetextlength) | characters per text | 32,767 | 32,767 | 1,048,576 | Fail | [16](../spec/16-charts-model-data.md) |
 | [MaxFormulaDepth](#maxformuladepth) | levels | 64 | 256 | 1,024 | Fail | [16](../spec/16-charts-model-data.md) |
 | [MaxSmartArtNodes](#maxsmartartnodes) | nodes per diagram | 1,000 | 10,000 | 100,000 | Fail | [18](../spec/18-smartart.md) |
 | [SmartArtMaxPoints](#smartartmaxpoints) | points and connections per data model | 5,000 | 20,000 | 200,000 | Fail | [18](../spec/18-smartart.md) |
@@ -421,6 +424,42 @@ The most data points that one chart may hold.
 
 - Unit: points per chart
 - Preset values: Untrusted 100,000, Server (default) 1,000,000, TrustedDesktop 10,000,000
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [16](../spec/16-charts-model-data.md)
+
+<a id="maxchartseries"></a>
+
+### MaxChartSeries
+
+The most series that one chart may hold.
+
+- Unit: series per chart
+- Preset values: Untrusted 256, Server (default) 1,024, TrustedDesktop 16,384
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [16](../spec/16-charts-model-data.md)
+
+<a id="maxchartdimensionpoints"></a>
+
+### MaxChartDimensionPoints
+
+The most points that one dimension of a chart series, such as its values or one level of its categories, may hold.
+
+- Unit: points per dimension
+- Preset values: Untrusted 65,536, Server (default) 1,048,576, TrustedDesktop 10,000,000
+- Actions: Fail
+- Defined by: [05](../spec/05-diagnostics-limits-resources.md)
+- Enforced in: [16](../spec/16-charts-model-data.md)
+
+<a id="maxchartcachetextlength"></a>
+
+### MaxChartCacheTextLength
+
+The longest text in the data of a chart: a point, a name, a formula or a number format.
+
+- Unit: characters per text
+- Preset values: Untrusted 32,767, Server (default) 32,767, TrustedDesktop 1,048,576
 - Actions: Fail
 - Defined by: [05](../spec/05-diagnostics-limits-resources.md)
 - Enforced in: [16](../spec/16-charts-model-data.md)

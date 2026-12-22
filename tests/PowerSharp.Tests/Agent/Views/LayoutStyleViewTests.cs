@@ -70,7 +70,7 @@ public sealed class LayoutStyleViewTests
         Assert.AreEqual(
             "{\"ref\":\"slide:256/shape:2\",\"kind\":\"autoShape\",\"name\":\"Box\","
             + "\"bounds\":{\"x\":1219200,\"y\":685800,\"cx\":3048000,\"cy\":1371600,\"xPct\":10,\"yPct\":10,\"cxPct\":25,\"cyPct\":20},\"zOrder\":0,"
-            + "\"text\":{\"ref\":\"slide:256/shape:2/text\",\"role\":\"shape\",\"autofit\":{\"type\":\"none\"},"
+            + "\"text\":{\"ref\":\"slide:256/shape:2/text\",\"role\":\"shape\",\"bodyFormat\":{\"insets\":{\"left\":\"7.2pt\",\"top\":\"3.6pt\",\"right\":\"7.2pt\",\"bottom\":\"3.6pt\"},\"anchor\":\"center\",\"wrap\":\"square\"},\"autofit\":{\"mode\":\"none\"},"
             + "\"paragraphs\":[{\"ref\":\"slide:256/shape:2/text/para:0\",\"level\":0,\"text\":\"Hi\"}]}}",
             ShapeJson(presentation, DetailLevel.Layout));
     }
@@ -86,8 +86,8 @@ public sealed class LayoutStyleViewTests
 
         Assert.Contains("\"fill\":{\"type\":\"solid\",\"color\":{\"hex\":\"#FF0000\"}},\"line\":{\"type\":\"solid\",\"color\":{\"hex\":\"#0000FF\"},\"width\":2}", json);
         Assert.Contains(
-            "\"align\":\"right\",\"runs\":[{\"range\":[0,2],\"font\":\"Contoso Sans\",\"size\":24,\"bold\":true,\"italic\":false,\"underline\":false,"
-            + "\"color\":{\"theme\":\"lt1\",\"hex\":\"" + hex + "\"}}]",
+            "\"format\":{\"alignment\":\"right\",\"lineSpacing\":{\"percent\":100}},\"style\":{\"font\":\"Contoso Sans\",\"size\":24,\"bold\":true,"
+            + "\"color\":{\"theme\":\"lt1\",\"hex\":\"" + hex + "\"},\"language\":\"en-US\"}",
             json);
     }
 }

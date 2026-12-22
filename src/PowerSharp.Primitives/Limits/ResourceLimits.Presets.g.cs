@@ -45,6 +45,9 @@ public sealed partial record ResourceLimits
         MaxTableColumns = 100L,
         MaxTableCells = 10_000L,
         MaxChartDataPoints = 100_000L,
+        MaxChartSeries = 256,
+        MaxChartDimensionPoints = 65_536L,
+        MaxChartCacheTextLength = 32_767,
         MaxFormulaDepth = 64,
         MaxSmartArtNodes = 1_000L,
         SmartArtMaxPoints = 5_000,
@@ -143,6 +146,9 @@ public sealed partial record ResourceLimits
         MaxTableColumns = 10_000L,
         MaxTableCells = 1_000_000L,
         MaxChartDataPoints = 10_000_000L,
+        MaxChartSeries = 16_384,
+        MaxChartDimensionPoints = 10_000_000L,
+        MaxChartCacheTextLength = 1_048_576,
         MaxFormulaDepth = 1_024,
         MaxSmartArtNodes = 100_000L,
         SmartArtMaxPoints = 200_000,
@@ -265,6 +271,7 @@ public sealed partial record ResourceLimits
         "MaxGeometryPathCommands" or "MaxGeometryPaths" or "MaxGeometryConnectionSites" or
         "MaxGeometryHandles" or "MaxTextLength" or "MaxTableRows" or
         "MaxTableColumns" or "MaxTableCells" or "MaxChartDataPoints" or
+        "MaxChartSeries" or "MaxChartDimensionPoints" or "MaxChartCacheTextLength" or
         "MaxFormulaDepth" or "MaxSmartArtNodes" or "SmartArtMaxPoints" or
         "SmartArtMaxDefinitionDepth" or "SmartArtMaxPresentationPoints" or "SmartArtMaxIterationResults" or
         "SmartArtMaxConstraintEvaluations" or "SmartArtMaxRelayouts" or "MaxTimingNodes" or

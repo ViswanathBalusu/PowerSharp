@@ -60,6 +60,9 @@ public sealed class UnknownGraphicFrame : GraphicFrame
     /// <summary>Gets the <c>a:graphicData</c> element of the frame exactly as read (FR-SHP-005, SR-SHP-009).</summary>
     public PreservedPayload GraphicData { get; private set; }
 
+    /// <summary>Gets or sets the drawing of a SmartArt diagram whose data model cannot be read, in a diagram without nodes, or <see langword="null"/> (spec 18 RR-SMA-016). It is only for the renderer.</summary>
+    internal SmartArt.SmartArtDiagram? ReadOnlyDiagram { get; set; }
+
     /// <summary>
     /// Replaces the content of the frame with what the file holds. The reader creates the frame before it reaches
     /// <c>a:graphicData</c>, because the frame's non-visual properties and transform come first in the element, and gives it its

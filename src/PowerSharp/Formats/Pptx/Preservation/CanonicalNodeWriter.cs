@@ -240,7 +240,7 @@ internal sealed class CanonicalNodeWriter : IDisposable
     }
 
     // The items and the tags themselves instead of relationships.
-    private static bool WriteCustomData(ShapeWriteServices services, Shape shape)
+    internal static bool WriteCustomData(ShapeWriteServices services, Shape shape)
     {
         if (shape.ExistingCustomData is not { IsEmpty: false } data)
         {

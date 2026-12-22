@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The format is in docs/animation/preset-format.md; run tools/PresetCompiler after a change. -->
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="exit" catalogVersion="1" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
+  <preset id="0" type="Custom" name="custom" displayName="Custom" source="[MS-PPT] TimeEffectID">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="1" type="Appear" name="appear" displayName="Disappear" aliases="disappear" defaultDuration="1">
+    <subtype id="0" name="None" source="exit-appear"/>
+    <template>
+      <set attr="style.visibility" to="hidden" dur="1" delay="{dur-1}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="2" type="Fly" name="fly" displayName="Fly Out" aliases="flyOut" defaultSubtype="4" defaultDuration="500">
+    <subtype id="1" name="Top" source="exit-fly-top">
+      <let name="x" value="ppt_x"/>
+      <let name="y" value="0-ppt_h/2"/>
+    </subtype>
+    <subtype id="2" name="Right" source="exit-fly-right">
+      <let name="x" value="1+ppt_w/2"/>
+      <let name="y" value="ppt_y"/>
+    </subtype>
+    <subtype id="4" name="Bottom" source="exit-fly-bottom">
+      <let name="x" value="ppt_x"/>
+      <let name="y" value="1+ppt_h/2"/>
+    </subtype>
+    <subtype id="8" name="Left" source="exit-fly-left">
+      <let name="x" value="0-ppt_w/2"/>
+      <let name="y" value="ppt_y"/>
+    </subtype>
+    <subtype id="9" name="TopLeft" source="exit-fly-topleft">
+      <let name="x" value="0-ppt_w/2"/>
+      <let name="y" value="0-ppt_h/2"/>
+    </subtype>
+    <subtype id="3" name="TopRight" source="exit-fly-topright">
+      <let name="x" value="1+ppt_w/2"/>
+      <let name="y" value="0-ppt_h/2"/>
+    </subtype>
+    <subtype id="6" name="BottomRight" source="exit-fly-bottomright">
+      <let name="x" value="1+ppt_w/2"/>
+      <let name="y" value="1+ppt_h/2"/>
+    </subtype>
+    <subtype id="12" name="BottomLeft" source="exit-fly-bottomleft">
+      <let name="x" value="0-ppt_w/2"/>
+      <let name="y" value="1+ppt_h/2"/>
+    </subtype>
+    <template>
+      <anim attr="ppt_x" from="ppt_x" to="{x}" dur="{dur}" additive="base"/>
+      <anim attr="ppt_y" from="ppt_y" to="{y}" dur="{dur}" additive="base"/>
+      <set attr="style.visibility" to="hidden" dur="1" delay="{dur-1}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="3" type="Blinds" name="blinds" displayName="Blinds" defaultSubtype="10" defaultDuration="500" source="animations-effects">
+    <subtype id="10" name="Horizontal"/>
+    <subtype id="5" name="Vertical"/>
+  </preset>
+  <preset id="4" type="Box" name="box" displayName="Box" defaultSubtype="16" defaultDuration="2000" source="animations-effects">
+    <subtype id="16" name="In"/>
+    <subtype id="32" name="Out"/>
+  </preset>
+  <preset id="5" type="Checkerboard" name="checkerboard" displayName="Checkerboard" defaultSubtype="10" defaultDuration="500" source="animations-effects">
+    <subtype id="10" name="Across"/>
+    <subtype id="5" name="Vertical"/>
+  </preset>
+  <preset id="6" type="Circle" name="circle" displayName="Circle" defaultSubtype="16" defaultDuration="2000" source="animations-effects">
+    <subtype id="16" name="In"/>
+    <subtype id="32" name="Out"/>
+  </preset>
+  <preset id="7" type="Crawl" name="crawl" displayName="Crawl" defaultSubtype="4" defaultDuration="5000" source="animations-effects">
+    <subtype id="1" name="Top"/>
+    <subtype id="2" name="Right"/>
+    <subtype id="4" name="Bottom"/>
+    <subtype id="8" name="Left"/>
+    <subtype id="9" name="TopLeft"/>
+    <subtype id="3" name="TopRight"/>
+    <subtype id="6" name="BottomRight"/>
+    <subtype id="12" name="BottomLeft"/>
+  </preset>
+  <preset id="8" type="Diamond" name="diamond" displayName="Diamond" defaultSubtype="16" defaultDuration="2000" source="animations-effects">
+    <subtype id="16" name="In"/>
+    <subtype id="32" name="Out"/>
+  </preset>
+  <preset id="9" type="Dissolve" name="dissolve" displayName="Dissolve" defaultDuration="500" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="10" type="Fade" name="fade" displayName="Fade" defaultDuration="500">
+    <subtype id="0" name="None" source="exit-fade"/>
+    <template>
+      <animEffect transition="out" filter="fade" dur="{dur}"/>
+      <set attr="style.visibility" to="hidden" dur="1" delay="{dur-1}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="11" type="FlashOnce" name="flashOnce" displayName="Flash Once" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="12" type="Peek" name="peek" displayName="Peek" defaultSubtype="4" defaultDuration="500" source="animations-effects">
+    <subtype id="1" name="Top"/>
+    <subtype id="2" name="Right"/>
+    <subtype id="4" name="Bottom"/>
+    <subtype id="8" name="Left"/>
+  </preset>
+  <preset id="13" type="Plus" name="plus" displayName="Plus" defaultSubtype="16" defaultDuration="2000" source="animations-effects">
+    <subtype id="16" name="In"/>
+    <subtype id="32" name="Out"/>
+  </preset>
+  <preset id="14" type="RandomBars" name="randomBars" displayName="Random Bars" defaultSubtype="10" defaultDuration="500" source="animations-effects">
+    <subtype id="10" name="Horizontal"/>
+    <subtype id="5" name="Vertical"/>
+  </preset>
+  <preset id="15" type="Spiral" name="spiral" displayName="Spiral" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="16" type="Split" name="split" displayName="Split" defaultSubtype="21" defaultDuration="500" source="animations-effects">
+    <subtype id="26" name="HorizontalIn"/>
+    <subtype id="42" name="HorizontalOut"/>
+    <subtype id="21" name="VerticalIn"/>
+    <subtype id="37" name="VerticalOut"/>
+  </preset>
+  <preset id="17" type="Stretch" name="stretch" displayName="Stretch" defaultSubtype="10" defaultDuration="500" source="animations-effects">
+    <subtype id="1" name="Top"/>
+    <subtype id="2" name="Right"/>
+    <subtype id="4" name="Bottom"/>
+    <subtype id="8" name="Left"/>
+    <subtype id="10" name="Across"/>
+  </preset>
+  <preset id="18" type="Strips" name="strips" displayName="Strips" defaultSubtype="12" defaultDuration="500" source="animations-effects">
+    <subtype id="9" name="UpLeft"/>
+    <subtype id="3" name="UpRight"/>
+    <subtype id="6" name="DownRight"/>
+    <subtype id="12" name="DownLeft"/>
+  </preset>
+  <preset id="19" type="Swivel" name="swivel" displayName="Swivel" defaultSubtype="10" defaultDuration="5000" source="animations-effects">
+    <subtype id="10" name="Horizontal"/>
+    <subtype id="5" name="Vertical"/>
+  </preset>
+  <preset id="20" type="Wedge" name="wedge" displayName="Wedge" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="21" type="Wheel" name="wheel" displayName="Wheel" defaultSubtype="1" defaultDuration="2000" source="animations-effects">
+    <subtype id="1" name="Wheel1"/>
+    <subtype id="2" name="Wheel2"/>
+    <subtype id="3" name="Wheel3"/>
+    <subtype id="4" name="Wheel4"/>
+    <subtype id="8" name="Wheel8"/>
+  </preset>
+  <preset id="22" type="Wipe" name="wipe" displayName="Wipe" defaultSubtype="4" defaultDuration="500">
+    <subtype id="1" name="Top" source="exit-wipe-top">
+      <let name="filter" value="wipe(up)"/>
+    </subtype>
+    <subtype id="2" name="Right" source="exit-wipe-right">
+      <let name="filter" value="wipe(right)"/>
+    </subtype>
+    <subtype id="4" name="Bottom" source="exit-wipe-bottom">
+      <let name="filter" value="wipe(down)"/>
+    </subtype>
+    <subtype id="8" name="Left" source="exit-wipe-left">
+      <let name="filter" value="wipe(left)"/>
+    </subtype>
+    <template>
+      <animEffect transition="out" filter="{filter}" dur="{dur}"/>
+      <set attr="style.visibility" to="hidden" dur="1" delay="{dur-1}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="23" type="Zoom" name="zoom" displayName="Zoom" defaultSubtype="16" defaultDuration="500">
+    <subtype id="32" name="Out" source="exit-zoom-out">
+      <let name="w" value="0"/>
+      <let name="h" value="0"/>
+    </subtype>
+    <subtype id="16" name="In" source="exit-zoom-in">
+      <let name="w" value="4*ppt_w"/>
+      <let name="h" value="4*ppt_h"/>
+    </subtype>
+    <subtype id="272" name="InSlightly" source="exit-zoom-inslightly">
+      <let name="w" value="4/3*ppt_w"/>
+      <let name="h" value="4/3*ppt_h"/>
+    </subtype>
+    <subtype id="20" name="InBottom" source="exit-zoom-inbottom">
+      <let name="w" value="(6*min(max(ppt_w*ppt_h,.3),1)-7.4)/-.7*ppt_w"/>
+      <let name="h" value="(6*min(max(ppt_w*ppt_h,.3),1)-7.4)/-.7*ppt_h"/>
+      <let name="y" value="1+(6*min(max(ppt_w*ppt_h,.3),1)-7.4)/-.7*ppt_h/2"/>
+    </subtype>
+    <subtype id="288" name="OutSlightly" source="exit-zoom-outslightly">
+      <let name="w" value="2/3*ppt_w"/>
+      <let name="h" value="2/3*ppt_h"/>
+    </subtype>
+    <subtype id="544" name="OutCenter" source="exit-zoom-outcenter">
+      <let name="w" value="0"/>
+      <let name="h" value="0"/>
+      <let name="y" value="0.5"/>
+    </subtype>
+    <template>
+      <anim attr="ppt_w" from="ppt_w" to="{w}" dur="{dur}"/>
+      <anim attr="ppt_h" from="ppt_h" to="{h}" dur="{dur}"/>
+      <anim attr="ppt_x" from="ppt_x" to="0.5" dur="{dur}" when="544"/>
+      <anim attr="ppt_y" from="ppt_y" to="{y}" dur="{dur}" when="20 544"/>
+      <set attr="style.visibility" to="hidden" dur="1" delay="{dur-1}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="24" type="RandomEffects" name="randomEffects" displayName="Random Effects" defaultDuration="1" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="25" type="Boomerang" name="boomerang" displayName="Boomerang" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="26" type="Bounce" name="bounce" displayName="Bounce" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="27" type="ColorTypewriter" name="colorTypewriter" displayName="Color Typewriter" aliases="colorReveal" defaultDuration="80" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="28" type="Credits" name="credits" displayName="Credits" defaultDuration="15000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="29" type="EaseInOut" name="easeInOut" displayName="Ease In Out" aliases="easeIn" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="30" type="Float" name="float" displayName="Float" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="31" type="GrowAndTurn" name="growAndTurn" displayName="Grow And Turn" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="34" type="LightSpeed" name="lightSpeed" displayName="Light Speed" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="35" type="Pinwheel" name="pinwheel" displayName="Pinwheel" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="37" type="RiseUp" name="riseUp" displayName="Rise Up" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="38" type="Swish" name="swish" displayName="Swish" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="39" type="Thread" name="thread" displayName="Thread" aliases="thinLine" defaultDuration="500" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="40" type="Unfold" name="unfold" displayName="Unfold" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="41" type="Whip" name="whip" displayName="Whip" defaultDuration="500" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="42" type="Ascend" name="ascend" displayName="Ascend" aliases="floatUp floatIn" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="43" type="CenterRevolve" name="centerRevolve" displayName="Center Revolve" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="45" type="FadedSwivel" name="fadedSwivel" displayName="Faded Swivel" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="47" type="Descend" name="descend" displayName="Descend" aliases="floatDown" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="48" type="Sling" name="sling" displayName="Sling" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="49" type="Spinner" name="spinner" displayName="Spinner" defaultDuration="500" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="50" type="Compress" name="compress" displayName="Compress" aliases="stretchy" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="51" type="Magnify" name="magnify" displayName="Magnify" aliases="zip" defaultDuration="2000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="52" type="CurveUpDown" name="curveUpDown" displayName="Curve Up Down" aliases="arcUp" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="53" type="FadedZoom" name="fadedZoom" displayName="Faded Zoom" defaultSubtype="32" defaultDuration="500">
+    <subtype id="32" name="Out" source="exit-fadedzoom-out"/>
+    <subtype id="544" name="OutCenter" source="exit-fadedzoom-outcenter"/>
+    <template>
+      <anim attr="ppt_w" from="ppt_w" to="0" dur="{dur}"/>
+      <anim attr="ppt_h" from="ppt_h" to="0" dur="{dur}"/>
+      <animEffect transition="out" filter="fade" dur="{dur}"/>
+      <anim attr="ppt_x" from="ppt_x" to="0.5" dur="{dur}" when="544"/>
+      <anim attr="ppt_y" from="ppt_y" to="0.5" dur="{dur}" when="544"/>
+      <set attr="style.visibility" to="hidden" dur="1" delay="{dur-1}" fill="hold"/>
+    </template>
+  </preset>
+  <preset id="54" type="Glide" name="glide" displayName="Glide" defaultDuration="500" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="55" type="Expand" name="expand" displayName="Expand" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="56" type="Flip" name="flip" displayName="Flip" defaultDuration="1000" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="58" type="Fold" name="fold" displayName="Fold" defaultDuration="500" source="animations-effects">
+    <subtype id="0" name="None"/>
+  </preset>
+</presets>

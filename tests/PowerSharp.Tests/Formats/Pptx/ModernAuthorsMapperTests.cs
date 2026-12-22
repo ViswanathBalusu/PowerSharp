@@ -263,7 +263,7 @@ public sealed class ModernAuthorsMapperTests
         string expected = Declaration
             + "<p188:authorLst xmlns:p188=\"" + P188 + "\">"
             + "<p188:author id=\"" + IdAda + "\" name=\"Ada &lt;Lovelace&gt;\" initials=\"AL\" userId=\"S::ada@example.org::7\" providerId=\"AD\" />"
-            + "<p188:author id=\"" + IdGrace + "\" name=\"Grace\" />"
+            + "<p188:author id=\"" + IdGrace + "\" name=\"Grace\" userId=\"Grace\" providerId=\"None\" />"
             + "</p188:authorLst>";
         Assert.AreEqual(expected, text);
     }
@@ -348,9 +348,9 @@ public sealed class ModernAuthorsMapperTests
     {
         string xml = List(
             "<x:before />"
-            + "<p188:author id=\"" + IdAda + "\" name=\"A\" />"
+            + "<p188:author id=\"" + IdAda + "\" name=\"A\" userId=\"A\" providerId=\"None\" />"
             + "<x:between />"
-            + "<p188:author id=\"" + IdGrace + "\" name=\"B\" />"
+            + "<p188:author id=\"" + IdGrace + "\" name=\"B\" userId=\"B\" providerId=\"None\" />"
             + "<x:after />",
             " xmlns:x=\"" + X + "\" x:version=\"2\"");
 
@@ -369,7 +369,7 @@ public sealed class ModernAuthorsMapperTests
         using var loaded = new Loaded(xml);
 
         Assert.IsFalse(loaded.Authors[0].HasPreserved);
-        Assert.AreEqual(List("<p188:author id=\"" + IdAda + "\" name=\"A\" />"), loaded.Write());
+        Assert.AreEqual(List("<p188:author id=\"" + IdAda + "\" name=\"A\" userId=\"A\" providerId=\"None\" />"), loaded.Write());
     }
 
     [TestMethod]
@@ -389,7 +389,7 @@ public sealed class ModernAuthorsMapperTests
         string expected = xml
             .Replace("name=\"A\"", "name=\"Renamed\"", StringComparison.Ordinal)
             .Replace(" initials=\"A\"", string.Empty, StringComparison.Ordinal)
-            .Replace(" providerId=\"p\"", string.Empty, StringComparison.Ordinal);
+            .Replace(" providerId=\"p\"", " providerId=\"None\"", StringComparison.Ordinal);
         AssertSameXml(expected, loaded.Write());
     }
 

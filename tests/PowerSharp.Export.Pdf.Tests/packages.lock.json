@@ -149,6 +149,7 @@
         "dependencies": {
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "System.IO.Hashing": "[11.0.1, )",
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
@@ -182,6 +183,15 @@
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )",
           "System.Numerics.Tensors": "[11.0.1, )"
+        }
+      },
+      "powersharp.import.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
       "powersharp.packaging": {

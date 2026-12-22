@@ -52,6 +52,9 @@ public sealed class PptxSaveRequestTests
         yield return ("\"mathFallback\":\"picture\"", new PptxSaveOptions { MathFallback = MathFallbackPolicy.Picture });
         yield return ("\"mathFallback\":\"linearText\"", new PptxSaveOptions { MathFallback = MathFallbackPolicy.LinearText });
         yield return ("\"mathFallback\":\"none\"", new PptxSaveOptions { MathFallback = MathFallbackPolicy.None });
+        yield return ("\"smartArtDrawing\":\"regenerate\"", new PptxSaveOptions { SmartArtDrawing = SmartArtSavePolicy.Regenerate });
+        yield return ("\"smartArtDrawing\":\"keepStale\"", new PptxSaveOptions { SmartArtDrawing = SmartArtSavePolicy.KeepStale });
+        yield return ("\"smartArtDrawing\":\"omit\"", new PptxSaveOptions { SmartArtDrawing = SmartArtSavePolicy.Omit });
         yield return ("\"zip64\":\"ifNecessary\"", new PptxSaveOptions { Zip64 = Zip64Mode.IfNecessary });
         yield return ("\"zip64\":\"always\"", new PptxSaveOptions { Zip64 = Zip64Mode.Always });
         yield return ("\"zip64\":\"never\"", new PptxSaveOptions { Zip64 = Zip64Mode.Never });

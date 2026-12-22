@@ -163,6 +163,7 @@ internal sealed class DrawingPartReader
         DiagramAttributes values = content.GetAttributes();
         string modelId = values.RequiredString("modelId");
         PreservedPayload? nonVisual = null;
+        Hyperlink? click = null;
         SmartArtShapeProperties? properties = null;
         ShapeStyleReference? style = null;
         TextBody? text = null;
@@ -175,7 +176,13 @@ internal sealed class DrawingPartReader
             switch (namespaceUri == Dsp ? name : null)
             {
                 case "nvSpPr" when nonVisual is null:
+                    DiagnosticLocation location = content.Reader.CurrentLocation();
                     nonVisual = content.RecordDetached();
+                    if (nonVisual.RelationshipReferences.Count > 0)
+                    {
+                        content.ReadAgain(nonVisual, location, again => click = ReadClickAction(again));
+                    }
+
                     return ChildResult.Read;
                 case "spPr" when properties is null:
                     properties = content.ReadShapeProperties();
@@ -211,12 +218,39 @@ internal sealed class DrawingPartReader
         var shape = new SmartArtDrawingShape(modelId, shapeName, properties, style, text, textTransform) 
         {
             NonVisualProperties = nonVisual,
+            ClickAction = click,
             Group = _outerGroup,
             TextDetails = textDetails,
             TextPlacement = textPlacement,
         };
         ShapeFormat.CopyPreserved(kept, shape);
         _shapes.Add(shape);
+    }
+
+    // a:hlinkClick of dsp:cNvPr.
+    private static Hyperlink? ReadClickAction(DiagramContentReader content)
+    {
+        Hyperlink? link = null;
+        content.ReadElement(new DiagramContentReader.Holder(), static (_, _) => true, (namespaceUri, name) =>
+        {
+            if (namespaceUri != Dsp || name != "cNvPr")
+            {
+                return ChildResult.Uncounted;
+            }
+
+            content.ReadElement(new DiagramContentReader.Holder(), static (_, _) => true, (childNamespace, child) =>
+            {
+                if (link is not null || childNamespace != PptxNames.DrawingMl || child != "hlinkClick")
+                {
+                    return ChildResult.Uncounted;
+                }
+
+                link = content.ReadHyperlink();
+                return ChildResult.Read;
+            });
+            return ChildResult.Read;
+        });
+        return link;
     }
 
     // Where a group puts its shapes. Orientation follows ShapePose: a mirrored group turns its shapes the other way.

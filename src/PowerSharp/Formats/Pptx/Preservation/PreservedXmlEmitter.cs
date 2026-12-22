@@ -104,6 +104,7 @@ internal sealed class PreservedXmlEmitter
     private readonly DiagnosticsReporter _diagnostics;
     private readonly string? _partName;
     private bool _needsMce;
+    private readonly Func<string, string?>? _pageMap;
     private bool _rootWritten;
 
     /// <summary>Gets or sets what gives the text that the part has for a field (FR-TXT-168), or <see langword="null"/> to write the cached text of the model.</summary>
@@ -149,6 +150,17 @@ internal sealed class PreservedXmlEmitter
     /// identifiers as they are. The function returns <see langword="null"/> to keep an identifier.
     /// </summary>
     public Func<string, string?>? MapRelationship { get; set; }
+
+    /// <summary>Gets or initializes <see cref="MapRelationship"/> for the content of the page itself, between the shapes, when the page is a copy.</summary>
+    public Func<string, string?>? PageMapRelationship
+    {
+        get => _pageMap;
+        init
+        {
+            _pageMap = value;
+            MapRelationship = value;
+        }
+    }
 
     /// <summary>Gets a value indicating whether the root has been written; nothing can be planned after that.</summary>
     public bool IsRootWritten => _rootWritten;

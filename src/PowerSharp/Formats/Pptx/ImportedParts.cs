@@ -169,6 +169,15 @@ internal sealed class ShapeHomeImport
     /// <summary>Gets a value indicating whether kept content links to a slide or custom show, which is not imported.</summary>
     public bool DropsPageLink { get; private set; }
 
+    /// <summary>Returns whether kept content that was carried since the last call links to a slide or custom show.</summary>
+    /// <returns><see langword="true"/> when it does.</returns>
+    public bool TakeDroppedPageLink()
+    {
+        bool dropped = DropsPageLink;
+        DropsPageLink = false;
+        return dropped;
+    }
+
     /// <summary>Takes a relationship along that kept content names.</summary>
     /// <param name="id">The identifier.</param>
     /// <returns>The image it leads to, as a handle of the target presentation, or <see langword="null"/>.</returns>

@@ -16,7 +16,8 @@ namespace PowerSharp.Rendering.Tests.Text;
 /// </summary>
 internal sealed class FitTestDeck : IDisposable
 {
-    public FitTestDeck()
+    /// <param name="ascent">The ascent of the font in thousandths; its descent is 200. Only the text of charts has lines of this height.</param>
+    public FitTestDeck(short ascent = 800)
     {
         Presentation = Presentation.Create();
         Slide = Presentation.Slides.Add(Presentation.Layouts[0]);
@@ -29,7 +30,7 @@ internal sealed class FitTestDeck : IDisposable
         var options = new FontOptions();
         Fonts = FontProvider.Create(options with
         {
-            Sources = options.Sources with { MemoryFonts = [CreateFont(probe.Paragraphs[0].GetEffectiveEndProperties().Latin.Typeface)], IncludeSystemFonts = false },
+            Sources = options.Sources with { MemoryFonts = [CreateFont(probe.Paragraphs[0].GetEffectiveEndProperties().Latin.Typeface, ascent: ascent)], IncludeSystemFonts = false },
         });
         Slide.Shapes.Shapes.Remove((AutoShape)probe.Owner!);
     }
@@ -75,7 +76,7 @@ internal sealed class FitTestDeck : IDisposable
     }
 
     // A TrueType font with the characters U+0020 to U+007E without outlines.
-    internal static byte[] CreateFont(string family, ushort advance = 500)
+    internal static byte[] CreateFont(string family, ushort advance = 500, short ascent = 800)
     {
         const int Glyphs = 96;
         byte[] metrics = new byte[Glyphs * 4];
@@ -86,11 +87,11 @@ internal sealed class FitTestDeck : IDisposable
 
         (string Tag, byte[] Data)[] tables =
         [
-            ("OS/2", Words([4, 500, 400, 5, 0, .. new int[11], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 0x20, 0x7E, 800, -200, 0, 800, 200, 0, 0, 0, 0, 500, 700, 0, 0x20, 0])),
+            ("OS/2", Words([4, 500, 400, 5, 0, .. new int[11], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 0x20, 0x7E, ascent, -200, 0, ascent, 200, 0, 0, 0, 0, 500, 700, 0, 0x20, 0])),
             ("cmap", Words([0, 1, 3, 1, 0, 12, 4, 32, 0, 4, 0, 0, 0, 0x7E, 0xFFFF, 0, 0x20, 0xFFFF, -31, 1, 0, 0])),
             ("glyf", new byte[4]),
             ("head", Words([1, 0, 1, 0, 0, 0, 0x5F0F, 0x3CF5, 0, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 500, 700, 0, 8, 2, 0, 0])),
-            ("hhea", Words([1, 0, 800, -200, 0, 500, 0, 0, 500, 1, 0, 0, 0, 0, 0, 0, 0, Glyphs])),
+            ("hhea", Words([1, 0, ascent, -200, 0, 500, 0, 0, 500, 1, 0, 0, 0, 0, 0, 0, 0, Glyphs])),
             ("hmtx", metrics),
             ("loca", new byte[(Glyphs + 1) * 2]),
             ("maxp", Words([1, 0, Glyphs, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0])),

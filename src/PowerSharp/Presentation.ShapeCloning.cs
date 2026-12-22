@@ -21,6 +21,9 @@ public sealed partial class Presentation
     /// <summary>Gets where the state of the shapes is that were imported from another presentation, and of their clones. An entry lives as long as its shape.</summary>
     internal ConditionalWeakTable<Shape, ShapeHome> ImportedShapes { get; } = [];
 
+    /// <summary>Gets where the preserved content of the copied pages was read, by copy; the save takes the relationships that the content names from there.</summary>
+    internal ConditionalWeakTable<SlideBase, ShapeHome> CopiedPages { get; } = [];
+
     /// <summary>
     /// Registers a listener that copies what is kept beside the model for a cloned node. Registering the same instance again does nothing. It is not a change of the model: the version stays.
     /// </summary>

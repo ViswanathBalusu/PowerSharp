@@ -173,6 +173,12 @@ internal abstract class ForwardingBlipWriteHost : IBlipWriteHost
     }
 
     /// <inheritdoc/>
+    public PictureFill? GetReplacement(PictureFrame frame)
+    {
+        return Part.GetReplacement(frame);
+    }
+
+    /// <inheritdoc/>
     public virtual ImageReference GetKeptImage(string relationshipId, ImageReference read)
     {
         return Part.GetKeptImage(relationshipId, read);

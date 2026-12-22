@@ -120,6 +120,13 @@ public sealed partial class SmartArtDiagram : ModelNode
             MarkPresentationStale();
         }
 
+        // The file does not show these two in the parts of the diagram, so a save cannot find them by comparing.
+        if (reason is SmartArtStaleReason.FrameSize or SmartArtStaleReason.ThemeFonts && !_isPlaceStale)
+        {
+            ModelJournal.UnversionedFieldChanging(this, ref _isPlaceStale);
+            _isPlaceStale = true;
+        }
+
         if (_drawingState == SmartArtDrawingState.Fresh)
         {
             ModelJournal.UnversionedFieldChanging(this, ref _drawingState);
@@ -135,6 +142,7 @@ public sealed partial class SmartArtDiagram : ModelNode
         {
             _drawingState = _drawingState,
             _isPresentationStale = _isPresentationStale,
+            _isPlaceStale = _isPlaceStale,
             Limits = Limits,
             Definitions = Definitions?.Detach(),
         };

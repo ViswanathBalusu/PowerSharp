@@ -62,6 +62,12 @@ public sealed record LayoutCompatibility
         SimpleScriptLigatures = true,
     };
 
+    /// <summary>
+    /// Gets the profile that places the text of charts like PowerPoint: as <see cref="PowerPoint"/>, but a line is as high as the ascent and the
+    /// descent of its font, which PowerPoint does in charts only.
+    /// </summary>
+    public static LayoutCompatibility PowerPointCharts { get; } = PowerPoint with { LineMetrics = LineMetricsModel.FontAscentAndDescent };
+
     /// <summary>Gets where the height of a line comes from (<c>LineMetricsSource</c>).</summary>
     internal LineMetricsModel LineMetrics { get; init; }
 

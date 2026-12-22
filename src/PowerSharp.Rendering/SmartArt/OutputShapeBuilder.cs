@@ -24,6 +24,12 @@ internal sealed record OutputShape(LayoutItem Item, LayoutBlock Block, Rect2D Bo
     /// <summary>Gets the place of the text, or <see langword="null"/> when the shape has none.</summary>
     internal ShownTextFrame? TextFrame { get; init; }
 
+    /// <summary>Gets the font size of paragraphs without a bullet, in points.</summary>
+    internal double PrimaryPt { get; init; }
+
+    /// <summary>Gets the font size of paragraphs with a bullet.</summary>
+    internal double SecondaryPt { get; init; }
+
     /// <summary>Gets a value indicating whether the user mirrored the shape from left to right.</summary>
     internal bool FlipHorizontal => Item.Custom?.FlipHorizontal == true;
 
@@ -119,8 +125,12 @@ internal static class OutputShapeBuilder
         degrees = double.IsFinite(degrees) ? ((degrees % 360) + 360) % 360 : 0;
         var bounds = new Rect2D(LayoutUnits.ToLength(x), LayoutUnits.ToLength(y), LayoutUnits.ToLength(width), LayoutUnits.ToLength(height));
         IReadOnlyList<ShownParagraph> paragraphs = text.GetParagraphs(item);
+        // Only the text algorithm fits text. What a container shows has the size of its constraints.
+        (double primary, double secondary) = block.PrimaryPt > 0 || paragraphs.Count == 0 ? (block.PrimaryPt, block.SecondaryPt) : text.GetSizes(item);
         return new OutputShape(item, block, bounds, Angle.FromDegrees(degrees), geometry, paragraphs)
         {
+            PrimaryPt = primary,
+            SecondaryPt = secondary,
             TextFrame = paragraphs.Count == 0
                 ? null
                 : TextAlgorithm.Place(

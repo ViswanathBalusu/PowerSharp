@@ -207,7 +207,7 @@ internal sealed class ShapeWriteServices
     public void Leave(CarriedShape? around)
     {
         Current = around;
-        Emitter.MapRelationship = around?.MapRelationship;
+        Emitter.MapRelationship = around?.MapRelationship ?? Emitter.PageMapRelationship;
     }
 
     /// <summary>Gets the identifier to write for a relationship that the shape that is written kept from its read.</summary>

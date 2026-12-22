@@ -36,8 +36,8 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// of the list that is not an <c>ext</c> is dropped, as the extension list handler of the other parts does. The list is written back as <c>p188:extLst</c>.
 /// </para>
 /// <para>
-/// <b>Writing.</b> <see cref="Write"/> writes the authors that have a modern ID, in the order of the collection. <c>initials</c> is left out when empty, and
-/// <c>userId</c> and <c>providerId</c> when <see langword="null"/>. Strings are written as <c>ST_Xstring</c> so that a character that XML forbids does not fail the
+/// <b>Writing.</b> <see cref="Write"/> writes the authors that have a modern ID, in the order of the collection. <c>initials</c> is left out when empty.
+/// A <see langword="null"/> <c>userId</c> is written as the name and a <see langword="null"/> <c>providerId</c> as <c>None</c>. Strings are written as <c>ST_Xstring</c> so that a character that XML forbids does not fail the
 /// save.
 /// </para>
 /// </remarks>
@@ -165,15 +165,9 @@ internal static class ModernAuthorsMapper
         writer.WriteGuid("id", author.ModernId!.Value);
         writer.WriteAttribute("name", OoxmlValues.EncodeXstring(author.Name));
         writer.WriteAttribute("initials", OoxmlValues.EncodeXstring(author.Initials), omitWhen: string.Empty);
-        if (author.UserId is { } userId)
-        {
-            writer.WriteAttribute("userId", OoxmlValues.EncodeXstring(userId));
-        }
-
-        if (author.ProviderId is { } providerId)
-        {
-            writer.WriteAttribute("providerId", OoxmlValues.EncodeXstring(providerId));
-        }
+        // PowerPoint 16.0 build 20625 refuses to open a file with an author without one of the two.
+        writer.WriteAttribute("userId", OoxmlValues.EncodeXstring(author.UserId ?? author.Name));
+        writer.WriteAttribute("providerId", OoxmlValues.EncodeXstring(author.ProviderId ?? CommentAuthor.DefaultProviderId));
 
         _ = emitter.WriteAttributes(writer.Writer, author);
         _ = emitter.WriteGap(writer.Writer, author, 0);

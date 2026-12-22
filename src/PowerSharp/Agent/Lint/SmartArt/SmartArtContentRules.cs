@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.SmartArt;
@@ -10,12 +11,12 @@ using PowerSharp.SmartArt;
 namespace PowerSharp.AgentInterface.Lint.SmartArt;
 
 /// <summary>
-/// PSL1806 assistants that the layout has no place for, PSL1807 long node text, PSL1808 a stale or absent drawing and PSL1809 overrides on most nodes (spec 18
+/// PSL1806 assistants that the layout has no place for, PSL1807 long node text, PSL1808 a stale or absent drawing, PSL1810 an ignored branch style and PSL1809 overrides on most nodes (spec 18
 /// section 12.4, T18.26.02).
 /// </summary>
 internal static class SmartArtContentRules
 {
-    internal static ILintRule[] All { get; } = [new AssistantRule(), new WordingRule(), new DrawingRule(), new OverrideRule()];
+    internal static ILintRule[] All { get; } = [new AssistantRule(), new WordingRule(), new DrawingRule(), new OverrideRule(), new BranchRule()];
 
     private sealed class AssistantRule : ILintRule
     {
@@ -67,6 +68,32 @@ internal static class SmartArtContentRules
         }
     }
 
+    private sealed class BranchRule : ILintRule
+    {
+        public LintRuleDescriptor Descriptor { get; } = new("PSL1810", LintRuleTarget.Slide);
+
+        public void Check(LintContext context)
+        {
+            foreach ((SmartArtFrame frame, _) in SmartArtStructureRules.Diagrams(context))
+            {
+                if (SmartArtBranchSupport.Reads(frame.Diagram))
+                {
+                    continue;
+                }
+
+                // Nodes that share a shape share its variable: the first of them speaks for all.
+                var stored = new HashSet<object>();
+                foreach (SmartArtNode node in frame.Diagram.GetAllNodes())
+                {
+                    if (node.BranchStyle is not null && frame.Diagram.FindBranchPoint(node.Point) is { } point && stored.Add(point) && ElementRef.TryOf(node, out ElementRef? reference))
+                    {
+                        context.Report(reference, suggestedOps: [new SetOrgChartBranchOperation { Target = reference.ToString() }]);
+                    }
+                }
+            }
+        }
+    }
+
     // No operation refreshes a drawing yet (T18.22.04 to .06), so none is suggested.
     private sealed class DrawingRule : ILintRule
     {
@@ -93,13 +120,21 @@ internal static class SmartArtContentRules
             foreach ((SmartArtFrame frame, ElementRef reference) in SmartArtStructureRules.Diagrams(context))
             {
                 SmartArtNode[] nodes = [.. frame.Diagram.GetAllNodes()];
-                SmartArtNode[] changed = [.. nodes.Where(static node => node.Format.HasOverrides)];
+                SmartArtNode[] changed = [.. nodes.Where(node => HasOverrides(frame.Diagram, node))];
                 if (changed.Length * 2 > nodes.Length)
                 {
                     DeckOperation[] reset = [.. changed.Select(static node => new SetSmartArtNodeFormatOperation { Target = ElementRef.Of(node).ToString(), Reset = true })];
                     context.Report(reference, "Nodes with overrides: {changed} of {nodes}.", [new LintValue("changed", changed.Length), new LintValue("nodes", nodes.Length)], reset);
                 }
             }
+        }
+
+        // As SmartArtNodeFormat.HasOverrides, without building presentation points: a linter only reads.
+        private static bool HasOverrides(SmartArtDiagram diagram, SmartArtNode node)
+        {
+            return SmartArtShapeFormat.HasShapeOverrides(node.Point)
+                || SmartArtShapePoints.OfNode(diagram.Data, node.Point).Concat(SmartArtShapePoints.AssociatedWith(diagram.Data, node.Point))
+                    .Any(static point => new SmartArtShapeFormat(point).HasOverrides);
         }
     }
 }

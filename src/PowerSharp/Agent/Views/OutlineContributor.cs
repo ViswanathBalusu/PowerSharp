@@ -38,7 +38,7 @@ internal static class OutlineContributor
     /// <summary>Gets the contributors in registration order: deck, section, slide.</summary>
     internal static IDeckViewContributor[] All { get; } = [new DeckContributor(), new SectionContributor(), new SlideContributor()];
 
-    /// <summary>Returns the title text of a slide: the agent text of its first title placeholder.</summary>
+    /// <summary>Returns the title text of a slide: the text of its first title placeholder on one line, at most 200 characters (spec 11 section 12.1).</summary>
     /// <param name="slide">The slide.</param>
     /// <returns>The text, empty for a title placeholder without text, or <see langword="null"/> when the slide has no title placeholder.</returns>
     internal static string? TitleOf(Slide slide)
@@ -46,7 +46,7 @@ internal static class OutlineContributor
         return slide.FindTitleShape() switch
         {
             null => null,
-            ITextBodyOwner { TextBody: { } body } => AgentText.GetText(body),
+            ITextBodyOwner { TextBody: { } body } => TextViewBuilder.TitleOf(body),
             _ => string.Empty,
         };
     }

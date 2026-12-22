@@ -92,6 +92,14 @@ internal interface IBlipWriteHost
         return null;
     }
 
+    /// <summary>Gets the fill to write for a picture that the save writes with another image than its own (spec 14 FR-IMG-132).</summary>
+    /// <param name="frame">The picture.</param>
+    /// <returns>The fill, or <see langword="null"/> to write that of the picture.</returns>
+    PictureFill? GetReplacement(PictureFrame frame)
+    {
+        return null;
+    }
+
     /// <summary>Gets the image that a relationship of kept content refers to now (<see cref="KeptImageWriteHost"/>).</summary>
     /// <param name="relationshipId">The identifier in the kept content.</param>
     /// <param name="read">The image that it led to when the content was read.</param>
@@ -127,6 +135,7 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
     private readonly Func<ImageReference, PartName?> _partOfImage;
     private readonly Func<PartName, string?>? _contentTypeOfPart;
     private readonly Func<ImageReference, BlipCompression?>? _compressionOfImage;
+    private readonly Func<PictureFrame, PictureFill?>? _replacementOfFrame;
 
     /// <summary>Initializes the host of one part.</summary>
     /// <param name="relationships">The relationships of the part that is written.</param>
@@ -134,13 +143,15 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
     /// <param name="contentTypeOfPart">Gives the content type that the save writes for a part of <paramref name="partOfImage"/>, or <see langword="null"/> to take the one that the handle of the image names.</param>
     /// <param name="writesImageLayers">Whether the save writes image layers (<see cref="IBlipWriteHost.WritesImageLayers"/>).</param>
     /// <param name="compressionOfImage">Gives the compression state of an image that the save recompressed (<see cref="IBlipWriteHost.GetCompression"/>), or <see langword="null"/> when it recompresses none.</param>
+    /// <param name="replacementOfFrame">Gives the fill that the save writes for a picture in place of its own (<see cref="IBlipWriteHost.GetReplacement"/>), or <see langword="null"/> when it replaces none.</param>
     /// <exception cref="ArgumentNullException"><paramref name="relationships"/> or <paramref name="partOfImage"/> is <see langword="null"/>.</exception>
     public RelationshipBlipWriteHost(
         RelationshipCollection relationships,
         Func<ImageReference, PartName?> partOfImage,
         Func<PartName, string?>? contentTypeOfPart = null,
         bool writesImageLayers = true,
-        Func<ImageReference, BlipCompression?>? compressionOfImage = null)
+        Func<ImageReference, BlipCompression?>? compressionOfImage = null,
+        Func<PictureFrame, PictureFill?>? replacementOfFrame = null)
     {
         ArgumentNullException.ThrowIfNull(relationships);
         ArgumentNullException.ThrowIfNull(partOfImage);
@@ -149,6 +160,13 @@ internal sealed class RelationshipBlipWriteHost : IBlipWriteHost
         _contentTypeOfPart = contentTypeOfPart;
         WritesImageLayers = writesImageLayers;
         _compressionOfImage = compressionOfImage;
+        _replacementOfFrame = replacementOfFrame;
+    }
+
+    /// <inheritdoc/>
+    public PictureFill? GetReplacement(PictureFrame frame)
+    {
+        return _replacementOfFrame?.Invoke(frame);
     }
 
     /// <inheritdoc/>

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setOrgChartBranch/1.0/setOrgChartBranch.schema.json",
+  "title": "setOrgChartBranch",
+  "description": "The SmartArt operation setOrgChartBranch: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setOrgChartBranch",
+      "target": "slide:256/shape:2/node:4",
+      "branch": "bothHanging"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setOrgChartBranch",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "branch": {
+      "enum": [
+        "standard",
+        "bothHanging",
+        "leftHanging",
+        "rightHanging",
+        "initial",
+        null
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

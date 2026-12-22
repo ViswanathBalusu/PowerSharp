@@ -13,7 +13,7 @@ namespace PowerSharp.Rendering;
 /// output format; the settings of one format are in the options of its exporter (FR-SCN-363).
 /// </summary>
 /// <remarks>The record is immutable and every property checks its value when it is set; change a copy with a <c>with</c> expression.</remarks>
-public sealed record RenderOptions
+public sealed partial record RenderOptions
 {
     /// <summary>Gets what the pages show (spec 24 section 3.3). The default is <see cref="SlidePageLayout.Default"/>, one page for each slide.</summary>
     /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>

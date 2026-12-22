@@ -22,7 +22,7 @@ Scope: the public types of `PowerSharp.Animation` for the timing tree of spec 20
 
 The coordinator accepted the four defaults on 2026-12-22; the owner of the API still has to.
 
-1. `[EditorBrowsable(Advanced)]` on the raw tree (IR-ANI-008). Default: set it when `AnimationSequence` and the effect API (S20.03) exist. Until then the tree is the only way to an animation, and hiding it would leave nothing to find.
+1. `[EditorBrowsable(Advanced)]` on the raw tree (IR-ANI-008). Set with the effect API (S20.11): `SlideTiming.Root`, `SlideTiming.Builds` and `PresetTemplate` have it, which are the ways into the tree and the expansion. `AnimationEffect.Node` and `Behaviors` stay visible, because a custom effect is changed through them.
 2. `SlideTiming.IsReadOnly` is public. A timing over the limits of spec 20 section 11 is kept as it was read, and its root cannot be used. Default: keep the property, so that a caller can ask before an `InvalidOperationException` tells.
 3. Content that the model does not know stays with the node and is not listed in `Preserved`. Default: keep it so; list it when a user needs to see it.
 4. Enums without `Unknown` (IR-ANI-005). An unknown token of these gives PS2003 and no value in the model (or no sub-target, when the token is required), and the text of the file is written again. Default: keep it so, which is what PS2003 describes, and limit IR-ANI-005 to the enums whose value decides what an effect is; otherwise add `Unknown` and the raw token before 1.0.

@@ -8,6 +8,7 @@ using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Diagnostics;
 
 namespace PowerSharp.Rendering.Scene;
@@ -81,7 +82,9 @@ internal sealed class SceneBuilder : ISceneBuilder
         RunStage(page.Components.Overlay, static (stage, page) => stage.Run(page), DiagnosticDescriptors.ContributorFallback, "overlay", page);
         _ = page.Budget.IsCommandBudgetSpent();
         page.Builder.CloseScopesTo(0);
-        return new ScenePage(page.Request.Page, page.Builder.Build(), page.Metrics) { DroppedLinks = page.DroppedLinks };
+        DisplayList list = page.Builder.Build();
+        ChartVectorGuard.Verify(list, page.Charts);
+        return new ScenePage(page.Request.Page, list, page.Metrics) { DroppedLinks = page.DroppedLinks };
     }
 
     internal static void RunStage<T>(T? stage, Action<T, PageBuildState> run, DiagnosticDescriptor onFailure, string name, PageBuildState page)

@@ -1,0 +1,288 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+using PowerSharp.AgentInterface;
+using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Graphics.Tags;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.SmartArt;
+using PowerSharp.Rendering.Vision;
+using PowerSharp.RichText;
+using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
+using PowerSharp.SmartArt;
+using PowerSharp.Text.Fonts;
+using PowerSharp.Themes;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>
+/// Draws the shapes of a SmartArt diagram (RR-SMA-001 to RR-SMA-017): those of its drawing when it is up to date, else those that the layout engine makes, else those of the old drawing. Each one goes through the pipeline of
+/// ordinary shapes. The model does not change.
+/// </summary>
+internal sealed class SmartArtSceneBuilder : IElementPart
+{
+    private readonly Func<IFontProvider, ISmartArtLayoutService> _createService;
+
+    internal SmartArtSceneBuilder(Func<IFontProvider, ISmartArtLayoutService>? createService = null)
+    {
+        _createService = createService ?? (static fonts => new SmartArtLayoutService(fonts));
+    }
+
+    public void Emit(ElementContext element)
+    {
+        IReadOnlyList<DrawnShape> shapes = element.SmartArt;
+        if (shapes.Count == 0)
+        {
+            _ = FrameFallbackChain.TryDraw(element);
+            return;
+        }
+
+        Dictionary<DrawnShape, int>? order = element.Structure != ElementStructure.None && element.Shape is SmartArtFrame frame ? GetTextOrder(shapes, frame.Diagram) : null;
+        foreach (DrawnShape shape in shapes)
+        {
+            element.Page.CancellationToken.ThrowIfCancellationRequested();
+            EmitShape(shape, order);
+        }
+
+        SmartArtMarks.Add(element.Page, shapes);
+    }
+
+    /// <summary>Gets the shapes of a frame; the page keeps them, because a group measures its children apart from drawing them and the layout is costly.</summary>
+    /// <param name="element">The frame.</param>
+    /// <returns>The shapes.</returns>
+    internal static IReadOnlyList<DrawnShape> GetShapes(ElementContext element)
+    {
+        if (element.Page.Components.SmartArt is not SmartArtSceneBuilder builder)
+        {
+            return [];
+        }
+
+        (Shape, Matrix3x2) key = (element.Shape, element.Transform);
+        if (!element.Page.SmartArt.TryGetValue(key, out IReadOnlyList<DrawnShape>? shapes))
+        {
+            shapes = builder.CreateShapes(element);
+            element.Page.SmartArt.Add(key, shapes);
+        }
+
+        return shapes;
+    }
+
+    /// <summary>Gets whether the diagram is, or as far as is known will be, drawn here and not by a contributor.</summary>
+    /// <param name="element">The frame.</param>
+    /// <returns><see langword="true"/> when the shapes tell how far the frame reaches.</returns>
+    internal static bool IsDrawnBuiltIn(ElementContext element)
+    {
+        return element.Page.Options.Contributors?.SmartArt is null || element.Page.SmartArt.ContainsKey((element.Shape, element.Transform));
+    }
+
+    /// <summary>Gets the shapes of the diagram of a frame at their places on the page, in drawing order; a text with a rectangle of its own is a shape without fill and line. Empty when there is nothing to draw.</summary>
+    /// <param name="element">The frame.</param>
+    /// <returns>The shapes.</returns>
+    internal IReadOnlyList<DrawnShape> CreateShapes(ElementContext element)
+    {
+        SmartArtDiagram? diagram = element.Shape switch
+        {
+            SmartArtFrame frame => frame.Diagram,
+            UnknownGraphicFrame unknown => unknown.ReadOnlyDiagram,
+            _ => null,
+        };
+        if (diagram is null)
+        {
+            return [];
+        }
+
+        var shapes = new List<DrawnShape>();
+        var size = new Size2D(Length.FromPoints(element.Size.Width), Length.FromPoints(element.Size.Height));
+        if (SmartArtConverter.CreateBackground(diagram.Background, size) is { } background)
+        {
+            shapes.Add(new DrawnShape(Place(element, background, element.Ref), true, null));
+        }
+
+        SmartArtDrawing? drawing = GetDrawing(element, diagram);
+        var sources = SmartArtStyleSources.Of(diagram);
+        foreach (SmartArtDrawingShape source in drawing?.Shapes ?? [])
+        {
+            SmartArtNode? node = source.Node;
+            string reference = SmartArtMarks.GetRef(node)?.ToString() ?? element.Ref;
+            TextBody? text = GetText(source, node, element.Page.Options);
+            ShapeStyleReference? style = SmartArtConverter.GetStyle(source, diagram, sources);
+            bool hasOwnTextBox = source.TextTransform is not null && text is not null;
+            if (source.Transform is not null)
+            {
+                AutoShape shape = CreateShape(source.Transform, source.Properties.Geometry, style, hasOwnTextBox ? null : text);
+                shape.Format.CopyStateFrom(source.Properties.Format);
+                shapes.Add(new DrawnShape(Place(element, shape, reference), true, node));
+            }
+
+            if (hasOwnTextBox)
+            {
+                shapes.Add(new DrawnShape(Place(element, CreateShape(SmartArtConverter.GetTextPlace(source), null, style?.Copy(), text), reference), false, node));
+            }
+        }
+
+        return shapes;
+    }
+
+    private SmartArtDrawing? GetDrawing(ElementContext element, SmartArtDiagram diagram)
+    {
+        // Reading the drawing can tell that there is none.
+        SmartArtDrawing? cached = diagram.Drawing;
+        if ((cached is not null && diagram.DrawingState == SmartArtDrawingState.Fresh) || element.Shape is not SmartArtFrame frame)
+        {
+            return cached;
+        }
+
+        PageBuildState page = element.Page;
+        SmartArtLayoutResult result = _createService(page.Snapshot.Fonts).Layout(frame, new SmartArtLayoutRequest(ProduceDrawing: true, ReportFit: false), page.CancellationToken);
+        foreach (Diagnostic diagnostic in result.Diagnostics)
+        {
+            if (diagnostic.Code == DiagnosticDescriptors.LayoutDefinitionCouldNotBeEvaluated.Code)
+            {
+                page.ReportOnce(DiagnosticDescriptors.LayoutDefinitionCouldNotBeEvaluated, "smartArt:" + element.Ref, element.Ref);
+            }
+            else
+            {
+                page.Snapshot.Reporter.Report(diagnostic);
+            }
+        }
+
+        return SmartArtDiagram.IsFailure(result) ? cached : result.Drawing;
+    }
+
+    // What the text of a drawing shape shows: never the prompt of an empty node, unless the options ask for it.
+    private static TextBody? GetText(SmartArtDrawingShape source, SmartArtNode? node, RenderOptions options)
+    {
+        if (source.Text is not { } text || node?.Point is not { PropertySet.PlaceholderText: { Length: > 0 } prompt } point || !IsEmpty(point.TextBody))
+        {
+            return source.Text?.Clone();
+        }
+
+        bool isPrompt = text.GetPlainText() is var shown && (shown.Length == 0 || shown == prompt);
+        if (!isPrompt)
+        {
+            return text.Clone();
+        }
+
+        if (!options.ShowPlaceholderPrompts)
+        {
+            return null;
+        }
+
+        TextBody copy = text.Clone();
+        if (IsEmpty(copy))
+        {
+            Paragraph paragraph = copy.Paragraphs[0];
+            RunProperties size = paragraph.EndProperties;
+            paragraph.AppendRun(prompt).Properties.Size = size.Size;
+        }
+
+        return copy;
+    }
+
+    private static bool IsEmpty(TextBody? text)
+    {
+        return text is null || text.GetPlainText().Length == 0;
+    }
+
+    private static ElementContext Place(ElementContext element, AutoShape shape, string reference)
+    {
+        shape.AttachTo(element.Shape);
+        Matrix3x2 own = element.Page.Components.Transforms.GetShapeTransform(shape, out SizeF size);
+        return new ElementContext(element.Page, shape, reference, own * element.Transform, size);
+    }
+
+    // A shape for the time of the drawing: it has the values of the drawing shape and, attached to the frame, the theme of its page.
+    private static AutoShape CreateShape(DeclaredTransform transform, ShapeGeometry? geometry, ShapeStyleReference? style, TextBody? text)
+    {
+        var shape = new AutoShape
+        {
+            DeclaredTransform = transform,
+            DeclaredGeometry = geometry ?? new PresetGeometry(PresetShape.Rectangle, []),
+            Style = style,
+        };
+        if (text is not null)
+        {
+            ((ITextBodyOwner)shape).SetTextBody(text);
+        }
+
+        return shape;
+    }
+
+    // As ElementEmitter draws a shape: the text above the fill and the line.
+    private static void EmitShape(DrawnShape drawn, Dictionary<DrawnShape, int>? order)
+    {
+        ElementContext element = drawn.Element;
+        SceneComponents components = element.Page.Components;
+        using ColorModeFilter.ColorModeScope colors = ColorModeFilter.OpenShape(element);
+        using var layer = EmissionScope.Open(element.Builder);
+        if (drawn.FillAndLine)
+        {
+            components.Effects?.Open(element);
+            Run(components.Fill, element);
+            Run(components.Line, element);
+        }
+
+        if (element.TextBody is not { } body || !PlaceholderFilter.HasContent(body))
+        {
+            return;
+        }
+
+        using var tag = EmissionScope.Open(element.Builder);
+        if (order is not null)
+        {
+            element.Builder.BeginTag(element.Builder.AddTag(new StructureTag(
+                StructureRole.P, readingOrder: order[drawn])));
+        }
+
+        Run(components.Text, element);
+    }
+
+    private static void Run(IElementPart? part, ElementContext element)
+    {
+        using var scope = EmissionScope.Open(element.Builder);
+        part?.Emit(element);
+    }
+
+    // The place of each shape in reading order: by node, and in drawing order for the shapes of one node and for those of none, which come last. Every shape has an index of its own, as siblings must (FR-DLS-104).
+    private static Dictionary<DrawnShape, int> GetTextOrder(IReadOnlyList<DrawnShape> shapes, SmartArtDiagram diagram)
+    {
+        Dictionary<SmartArtNode, int> nodes = GetNodeOrder(diagram);
+        var order = new Dictionary<DrawnShape, int>(ReferenceEqualityComparer.Instance);
+        foreach (DrawnShape shape in shapes.OrderBy(shape => shape.Node is { } node && nodes.TryGetValue(node, out int position) ? position : int.MaxValue))
+        {
+            order.Add(shape, order.Count);
+        }
+
+        return order;
+    }
+
+    // The nodes in pre-order, which is the order to read them in; the z-order of the shapes is another one.
+    private static Dictionary<SmartArtNode, int> GetNodeOrder(SmartArtDiagram diagram)
+    {
+        var order = new Dictionary<SmartArtNode, int>(ReferenceEqualityComparer.Instance);
+        var pending = new Stack<SmartArtNode>(diagram.Nodes.Reverse());
+        while (pending.TryPop(out SmartArtNode? node))
+        {
+            order.Add(node, order.Count);
+            foreach (SmartArtNode child in node.Children.Reverse())
+            {
+                pending.Push(child);
+            }
+        }
+
+        return order;
+    }
+}
+
+/// <summary>A shape of a diagram on its page.</summary>
+/// <param name="Element">The shape with its place.</param>
+/// <param name="FillAndLine">Whether it is more than a text.</param>
+/// <param name="Node">The node that it shows, or <see langword="null"/>.</param>
+internal sealed record DrawnShape(ElementContext Element, bool FillAndLine, SmartArtNode? Node);

@@ -187,7 +187,7 @@ public sealed class ChartGroupModelTests
     [DataRow(ChartGroupKind.Radar, false, "")]
     [DataRow(ChartGroupKind.Surface, false, "")]
     [DataRow(ChartGroupKind.Bar3D, false, "")]
-    [DataRow(ChartGroupKind.Pie3D, false, "")]
+    [DataRow(ChartGroupKind.Pie3D, false, "BestFit Center InsideEnd OutsideEnd")]
     [DataRow(ChartGroupKind.Extended, false, "")]
     public void LabelPositions_AreThoseOfTheKind(ChartGroupKind kind, bool isStacked, string expected)
     {

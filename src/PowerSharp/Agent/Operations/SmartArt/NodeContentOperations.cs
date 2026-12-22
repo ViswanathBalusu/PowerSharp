@@ -50,7 +50,8 @@ internal static class SetSmartArtNodeFormatOperations
             context.Report(PsaCodes.SchemaViolation, "", "setSmartArtNodeFormat needs a change.", null, ["geometry", "placement", "reset"], "none", "Give at least one of them.");
         }
 
-        if (found && SmartArtTargets.Shapes(node!, operation.Shape) is null)
+        // A validator only reads: asking for the shapes of a diagram without presentation points would build them.
+        if (found && node!.Diagram.Data.GetPresentationPoints(node.ModelId).Count > 0 && SmartArtTargets.Shapes(node, operation.Shape) is null)
         {
             string[] names = [.. node!.Format.Shapes.Select(static shape => shape.PresentationName)];
             SmartArtErrors.Report(context, SmartArtErrors.UnknownShapeName, "/shape", target: operation.Target, expected: names, found: MessageText.Sanitize(operation.Shape ?? "primary"));
@@ -157,7 +158,7 @@ internal static class SetSmartArtNodePictureOperations
     public static void Validate(SetSmartArtNodePictureOperation operation, ValidationContext context)
     {
         if (SmartArtTargets.TryNode(context, operation.Target, out SmartArtNode? node)
-            && node.Point.FindAncestor<SmartArtDiagram>()!.FindPicturePoint(node.Point) is null)
+            && (node.IsHidden || node.Diagram.Definitions?.Layout is not { } layout || SmartArtDiagram.NamesOf(layout.Root, static shown => shown.HoldsPicture).Count == 0))
         {
             SmartArtErrors.Report(context, SmartArtErrors.NoPictureShape, "/target", target: operation.Target);
         }

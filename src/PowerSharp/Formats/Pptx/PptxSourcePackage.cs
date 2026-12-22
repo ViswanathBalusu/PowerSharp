@@ -274,6 +274,9 @@ internal sealed class PackageContent
     /// <summary>Gets or sets the image settings of the presentation as they were read, because some of them are in the presentation properties part and belong to no node of their own.</summary>
     public ImageSettings? ImageSettings { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether chart properties follow the data points, as it was read.</summary>
+    public bool ChartPropertiesFollowDataPoint { get; set; }
+
     /// <summary>Gets or sets what happened to the table-styles part.</summary>
     public TableStylesPartReadResult? TableStyles { get; set; }
 

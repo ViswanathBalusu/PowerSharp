@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations.Shapes;
 
@@ -176,6 +177,38 @@ public sealed record SetSmartArtNodeAssistantOperation() : DeckOperation("setSma
 
     /// <summary>Gets whether it is an assistant.</summary>
     public required bool IsAssistant { get; init; }
+}
+
+/// <summary>A branch style of an organization chart.</summary>
+public enum SmartArtBranch
+{
+    /// <summary>The subordinates stand side by side.</summary>
+    Standard,
+
+    /// <summary>They hang on both sides.</summary>
+    BothHanging,
+
+    /// <summary>They hang on the left.</summary>
+    LeftHanging,
+
+    /// <summary>They hang on the right.</summary>
+    RightHanging,
+
+    /// <summary>The layout chooses.</summary>
+    Initial,
+}
+
+internal sealed class SmartArtBranchConverter() : JsonStringEnumConverter<SmartArtBranch>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+/// <summary>Sets or removes the branch style of a node of an organization chart (FR-SMA-318).</summary>
+public sealed record SetOrgChartBranchOperation() : DeckOperation("setOrgChartBranch")
+{
+    /// <summary>Gets the node.</summary>
+    public required string Target { get; init; }
+
+    /// <summary>Gets the branch style; <see langword="null"/> removes it, so that the node takes that of its parent.</summary>
+    [JsonConverter(typeof(SmartArtBranchConverter))]
+    public SmartArtBranch? Branch { get; init; }
 }
 
 /// <summary>Replaces the text of a node (FR-SMA-315).</summary>

@@ -39,6 +39,7 @@ public sealed class TargetRegistry
             // PowerSharp.Import.Pdf
             .Register(new PdfObjectTarget())
             .Register(new PdfFilterTarget())
+            .Register(new PdfEncryptionTarget())
 
             // PowerSharp
             .Register(new ElementRefTarget())
@@ -55,6 +56,7 @@ public sealed class TargetRegistry
             .Register(new TextBodyTarget())
             .Register(new TableTarget())
             .Register(new TableStylesTarget())
+            .Register(new ChartTarget())
             .Register(new OmmlTarget())
             .Register(new MathMLTarget())
             .Register(new UnicodeMathTarget())
@@ -65,6 +67,7 @@ public sealed class TargetRegistry
             .Register(new MetafileTarget())
             .Register(new ImageImportTarget())
             .Register(new ShapeImportTarget())
+            .Register(new SlideImportTarget())
             .Register(new ThemeLoadTarget())
 
             // PowerSharp, the security parsers

@@ -7,6 +7,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Pdf\PowerSharp.Import.Pdf.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
     <!-- T27.01.08: the conformance scenes of S03.12 (ConformanceScenes) for the end-to-end export tests. -->
     <ProjectReference Include="..\PowerSharp.Graphics.Testing\PowerSharp.Graphics.Testing.csproj" />

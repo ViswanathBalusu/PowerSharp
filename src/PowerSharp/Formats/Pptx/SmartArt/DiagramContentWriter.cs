@@ -160,7 +160,8 @@ internal sealed class DiagramContentWriter
     public void WriteShapeProperties(string name, ModelNode key)
     {
         AutoShape shape = _shapes[key];
-        _writer.StartElement(_prefix, name, s_formatOrder);
+        int colon = name.IndexOf(':', StringComparison.Ordinal);
+        _writer.StartElement(colon < 0 ? _prefix : name[..colon], name[(colon + 1)..], s_formatOrder);
         if (shape.BlackWhiteModeToken is { } mode)
         {
             _writer.WriteAttribute("bwMode", mode);

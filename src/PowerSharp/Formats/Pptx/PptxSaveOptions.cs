@@ -103,6 +103,7 @@ public sealed partial record PptxSaveOptions
         RequireDefined(ImageDeduplication, nameof(ImageDeduplication));
         RequireDefined(Macros, nameof(Macros));
         RequireDefined(StrictContent, nameof(StrictContent));
+        RequireDefined(SmartArtDrawing, nameof(SmartArtDrawing));
         PictureCompression?.Validate();
         if (MathFallback is { } mathFallback)
         {

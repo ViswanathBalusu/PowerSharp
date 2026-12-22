@@ -93,6 +93,9 @@ internal sealed class ElementContext
     /// <summary>Gets the layout of a table with rows and columns.</summary>
     internal TableScene Table => field ??= TableSceneBuilder.CreateScene(this, (Table)Shape);
 
+    /// <summary>Gets the shapes of the SmartArt diagram of a frame, laid out once for the drawing and the bounds.</summary>
+    internal System.Collections.Generic.IReadOnlyList<DrawnShape> SmartArt => field ??= SmartArtSceneBuilder.GetShapes(this);
+
     private static LineProperties ToProperties(EffectiveLine line)
     {
         return new LineProperties(

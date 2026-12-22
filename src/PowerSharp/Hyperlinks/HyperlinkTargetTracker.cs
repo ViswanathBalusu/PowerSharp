@@ -79,7 +79,7 @@ internal static class HyperlinkTargetTracker
         foreach (HyperlinkUse use in HyperlinkQuery.OfSubtree(shape, null))
         {
             ModelNode? target = (ModelNode?)use.Value.TargetSlide ?? use.Value.CustomShowTarget;
-            if (target is not null && !ReferenceEquals(target.Presentation, presentation))
+            if (target is not null && !ReferenceEquals(target.Presentation, presentation) && !(target is Slide slide && presentation.IsBeingImported(slide)))
             {
                 throw new ArgumentException(
                     "The link of " + use.Container.DiagnosticName + " jumps to " + target.DiagnosticName

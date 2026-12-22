@@ -59,6 +59,9 @@ internal sealed class SmartArtOperationModule : IOperationModule
         new OperationDescriptor<SetSmartArtNodeFormatOperation>(
             "setSmartArtNodeFormat", "SmartArt", OperationFlags.Idempotent, SmartArtOperationJsonContext.Default.SetSmartArtNodeFormatOperation,
             static () => Schema("setSmartArtNodeFormat"), SetSmartArtNodeFormatOperations.Validate, SetSmartArtNodeFormatOperations.Apply),
+        new OperationDescriptor<SetOrgChartBranchOperation>(
+            "setOrgChartBranch", "SmartArt", OperationFlags.Idempotent, SmartArtOperationJsonContext.Default.SetOrgChartBranchOperation,
+            static () => Schema("setOrgChartBranch"), SetOrgChartBranchOperations.Validate, SetOrgChartBranchOperations.Apply),
         new OperationDescriptor<SetSmartArtNodePictureOperation>(
             "setSmartArtNodePicture", "SmartArt", OperationFlags.Idempotent, SmartArtOperationJsonContext.Default.SetSmartArtNodePictureOperation,
             static () => Schema("setSmartArtNodePicture"), SetSmartArtNodePictureOperations.Validate, SetSmartArtNodePictureOperations.Apply),
@@ -87,6 +90,7 @@ internal sealed class SmartArtOperationModule : IOperationModule
 [JsonSerializable(typeof(SetSmartArtNodeTextOperation))]
 [JsonSerializable(typeof(SetSmartArtNodeFormatOperation))]
 [JsonSerializable(typeof(SetSmartArtNodePictureOperation))]
+[JsonSerializable(typeof(SetOrgChartBranchOperation))]
 internal sealed partial class SmartArtOperationJsonContext : JsonSerializerContext;
 
 internal static class SmartArtSchemaConstraints
@@ -108,6 +112,7 @@ internal static class SmartArtSchemaConstraints
             new(typeof(SetSmartArtNodeAssistantOperation), null, """{ "examples": [ { "op": "setSmartArtNodeAssistant", "target": "slide:256/shape:2/node:4", "isAssistant": true } ] }"""),
             new(typeof(SetSmartArtNodeTextOperation), null, """{ "examples": [ { "op": "setSmartArtNodeText", "target": "slide:256/shape:2/node:4", "text": "Design" } ] }"""),
             new(typeof(SetSmartArtNodeFormatOperation), null, """{ "examples": [ { "op": "setSmartArtNodeFormat", "target": "slide:256/shape:2/node:4", "geometry": "ellipse" } ] }"""),
+            new(typeof(SetOrgChartBranchOperation), null, """{ "examples": [ { "op": "setOrgChartBranch", "target": "slide:256/shape:2/node:4", "branch": "bothHanging" } ] }"""),
             new(typeof(SetSmartArtNodePictureOperation), null, """{ "examples": [ { "op": "setSmartArtNodePicture", "target": "slide:256/shape:2/node:4", "image": { "path": "person.png" } } ] }"""),
         ];
 

@@ -7,8 +7,14 @@ using System.Text.RegularExpressions;
 using PowerSharp.Export.Pdf.Metadata;
 using PowerSharp.Export.Pdf.Security;
 using PowerSharp.Export.Pdf.Tests.EndToEnd;
+using PowerSharp.Formats;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Testing;
+using PowerSharp.Import.Pdf.FileStructure;
+using PowerSharp.Import.Pdf.Filters;
+using PowerSharp.Import.Pdf.Security;
+using PowerSharp.Import.Pdf.Syntax;
+using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Pdf.Tests.Security;
@@ -27,8 +33,8 @@ namespace PowerSharp.Export.Pdf.Tests.Security;
 /// (FR-TST-010).
 /// </para>
 /// <para>
-/// The chapter 31 parser (<c>PowerSharp.Import.Pdf</c>, milestone M6) does not exist yet, so the second half of TR-PDF-022 is recorded as
-/// inconclusive by <see cref="ChapterThirtyOneParser_OpensEveryAlgorithmWithBothPasswords"/> until it does.
+/// The second reader of TR-PDF-022 is the parser of chapter 31 (<c>PowerSharp.Import.Pdf</c>), which has its own implementation of the algorithms and runs
+/// everywhere. It reads files with a classic cross-reference table here; object streams are the subject of its own tests.
 /// </para>
 /// </remarks>
 [TestClass]
@@ -275,15 +281,82 @@ public sealed partial class EncryptionInteropTests
     // Chapter 31 parser ----------------------------------------------------------------------------------------------------------------
 
     [TestMethod]
-    [TestCategory(TestCategories.External)]
     [Requirement("TR-PDF-022")]
-    public void ChapterThirtyOneParser_OpensEveryAlgorithmWithBothPasswords()
+    [DynamicData(nameof(AlgorithmsAndPermissions))]
+    public void ChapterThirtyOneParser_OpensEveryAlgorithmWithBothPasswords(PdfEncryptionAlgorithm algorithm, string name, PdfPermissions permissions)
     {
-        // TR-PDF-022 asks for the parser of chapter 31 (PowerSharp.Import.Pdf, milestone M6) as the second reader. That project has only
-        // PdfImportLimits so far: there is no document type that opens a file, authenticates a password or reports permissions (FR-IMP-081
-        // to FR-IMP-085). When it exists, this test exports with each algorithm and the permission sets above, opens each file with the
-        // empty password, the user password and the owner password, and compares the permissions it reports with ExpectedCapabilities.
-        Assert.Inconclusive("The chapter 31 PDF parser (PowerSharp.Import.Pdf, milestone M6) cannot open or decrypt a file yet; this check cannot run until it can.");
+        string expectedContent = ExportedPdf.ContentStreams(ExportedPdf.Export([Scene()], Settings(null))).Single();
+        byte[] file = ExportedPdf.Export([Scene()], Settings(Encryption(algorithm, UserPassword, OwnerPassword, permissions)));
+        byte[] open = ExportedPdf.Export([Scene()], Settings(Encryption(algorithm, null, OwnerPassword, permissions)));
+
+        AssertParserReads(file, UserPassword, PdfAccess.User);
+        AssertParserReads(file, OwnerPassword, PdfAccess.Owner);
+        AssertParserReads(open, null, PdfAccess.User);
+        AssertParserReads(open, OwnerPassword, PdfAccess.Owner);
+        _ = Assert.ThrowsExactly<EncryptedDocumentException>(() => Parse(file, null));
+        _ = Assert.ThrowsExactly<InvalidPasswordException>(() => Parse(file, "wrong-password"));
+
+        void AssertParserReads(byte[] bytes, string? password, PdfAccess access)
+        {
+            string label = algorithm + "/" + name + "/" + access;
+            ParsedPdf parsed = Parse(bytes, password);
+            Assert.AreEqual(expectedContent, parsed.Content, label + ": the page content");
+            Assert.AreEqual(Title, parsed.Title, label + ": the title");
+            Assert.AreEqual(RevisionOf(algorithm), parsed.Security.Revision, label + ": /R");
+            Assert.AreEqual(ExpectedBits(RevisionOf(algorithm), permissions), parsed.Security.Permissions, label + ": /P");
+            Assert.AreEqual(access, parsed.Security.Access, label + ": the role");
+
+            // What the import may do follows from the same bits: copy for editable slides and print for pictures of the pages.
+            DiagnosticsReporter reporter = new(DiagnosticsSinks.Null);
+            bool copy = PermissionGate.Check(parsed.Security, PdfImportMode.Editable, PdfPermissionPolicy.Ignore, reporter).Count == 0;
+            bool print = PermissionGate.Check(parsed.Security, PdfImportMode.Picture, PdfPermissionPolicy.Ignore, reporter).Count == 0;
+            Assert.AreEqual(access == PdfAccess.Owner || (permissions & PdfPermissions.Copy) != 0, copy, label + ": copy");
+            Assert.AreEqual(access == PdfAccess.Owner || (permissions & PdfPermissions.Print) != 0, print, label + ": print");
+        }
+    }
+
+    [TestMethod]
+    [Requirement("TR-PDF-022")]
+    [DynamicData(nameof(AesAlgorithms))]
+    public void ChapterThirtyOneParser_ReadsMetadataThatIsNotEncrypted(PdfEncryptionAlgorithm algorithm)
+    {
+        PdfEncryptionSettings encryption = Encryption(algorithm, UserPassword, OwnerPassword, PdfPermissions.All);
+
+        Assert.StartsWith("<?xpacket", Parse(ExportedPdf.Export([Scene()], Settings(encryption with { EncryptMetadata = false })), UserPassword).Metadata);
+        Assert.StartsWith("<?xpacket", Parse(ExportedPdf.Export([Scene()], Settings(encryption)), UserPassword).Metadata);
+    }
+
+    // The steps of the import of chapter 31 as far as they exist: the trailer, the security handler, then the objects and the filters.
+    private static ParsedPdf Parse(byte[] file, string? password)
+    {
+        CollectingDiagnosticsSink sink = new();
+        DiagnosticsReporter reporter = new(sink);
+        ImportDiagnosticAggregator aggregator = new(reporter, "test");
+        LimitGuard guard = new(reporter, CancellationToken.None) { Aggregator = aggregator };
+        Assert.IsTrue(StartXrefLocator.TryFind(file, null, aggregator, out PdfStartXref start));
+        Assert.AreEqual(TrailerChainStatus.Read, TrailerChain.TryRead(file, start, null, guard, null, null, out TrailerChain? chain));
+        PdfObjectStore store = new(file, chain!, guard, names: chain!.Names);
+        using PdfSecurity security = SecurityHandlerFactory.Open(store, chain.Encrypt, chain.Id, password, reporter)!;
+
+        FilterPipeline pipeline = new(guard, null, store.Resolve);
+        PdfDictionary catalog = store.Resolve(chain.Root).AsDictionary()!;
+        PdfDictionary pages = store.Resolve(catalog.Get("Pages"u8)).AsDictionary()!;
+        PdfDictionary page = store.Resolve(store.Resolve(pages.Get("Kids"u8)).AsArray()![0]).AsDictionary()!;
+        PdfDictionary information = store.Resolve(chain.Info).AsDictionary()!;
+        ParsedPdf parsed = new(
+            Data(page.Get("Contents"u8)),
+            Data(catalog.Get("Metadata"u8)),
+            PdfTextString.Decode(store.Resolve(information.Get("Title"u8)).AsString()!.Bytes).Text,
+            security);
+        aggregator.Complete();
+        Assert.AreEqual(0, sink.Count, string.Join(Environment.NewLine, sink.Diagnostics));
+        return parsed;
+
+        string Data(PdfObject? value)
+        {
+            PdfStream stream = store.Resolve(value).AsStream()!;
+            return Encoding.ASCII.GetString(pipeline.Decode(stream.Dictionary, store.GetEncodedData(stream)).Data.Span);
+        }
     }
 
     // Helpers ---------------------------------------------------------------------------------------------------------------------------
@@ -417,6 +490,8 @@ public sealed partial class EncryptionInteropTests
     }
 
     private sealed record QpdfResult(int ExitCode, string Text);
+
+    private sealed record ParsedPdf(string Content, string Metadata, string Title, PdfSecurity Security);
 
     private sealed class TempFolder : IDisposable
     {

@@ -102,6 +102,9 @@ internal sealed class PptxPresentationSaver
     private readonly HashSet<Slide> _commentedSlides = new(ReferenceEqualityComparer.Instance);
     private PptxSaveSettings _settings = null!;
     private ImagePartWriter _images = null!;
+
+    // The pages with a picture that the compression of the save writes with a cropped image of its own.
+    private HashSet<SlideBase> _recroppedPages = [];
     private HyperlinkPartBindings _links = null!;
     private CustomXmlPlan _customXml = null!;
     private FieldCacheUpdater _fields = null!;
@@ -234,8 +237,14 @@ internal sealed class PptxPresentationSaver
             AddAudio = AddSound,
             MacroCleanup = _macros?.Hyperlinks,
         };
+        _recroppedPages = _images.ListRecroppedPages();
         _shapeParts = new ClonedParts(_drafts, _names, ReadDraft);
-        _diagrams = new SmartArt.SmartArtPartTracker(_scope, _xml, _images.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _links));
+        _diagrams = new SmartArt.SmartArtPartTracker(_scope, _xml, _images.CreateHost, relationships => new RelationshipHyperlinkHost(relationships, _links))
+        {
+            Policy = _options.Pptx.SmartArtDrawing,
+            Layout = _options.Layout.SmartArt,
+            IsPlan = _trackChanges,
+        };
         _charts = new Charts.ChartPartSaver(
             _scope,
             _xml,
@@ -776,7 +785,7 @@ internal sealed class PptxPresentationSaver
         PartName name = _pageNames[page];
         SourcePage? source = _loaded.FindPage(page);
         ImmutableArray<Relationship> existing = _loaded.RelationshipsOf(source?.Part.Name);
-        bool rewrite = source is null || Force || _loaded.IsDirty(name) || _relinkedPages.Contains(page) || ShowsChangedImage(existing) || _fields.IsOutdated(page) || ReplacesChartFallback(page) || Charts.ChartDirtyTracker.HasChangedChart(page);
+        bool rewrite = source is null || Force || _loaded.IsDirty(name) || _relinkedPages.Contains(page) || ShowsChangedImage(existing) || _recroppedPages.Contains(page) || _fields.IsOutdated(page) || ReplacesChartFallback(page) || Charts.ChartDirtyTracker.HasChangedChart(page) || _diagrams.HasOutdatedDrawing(page);
         SlideMasterPartRelationships? masterRelationships = null;
         ImmutableArray<Relationship> relationships;
         switch (page)
@@ -910,6 +919,7 @@ internal sealed class PptxPresentationSaver
             BlipHost = images,
             HyperlinkHost = hyperlinks,
             ShapeTree = shapes.ShapeTree,
+            MapRelationship = source is null && PageShapeReaders.FindPageHome(_presentation, page) is { } home ? shapes.MapPage(home, _scope) : null,
             Canonical = canonical.Write,
             HasContentEdits = canonical.HasContentEdits,
             AddSound = audio => Animation.TransitionSoundMapping.AddRelationship(_presentation, relationships, _shapeParts, audio),
@@ -1223,7 +1233,7 @@ internal sealed class PptxPresentationSaver
             case PartKind.PresentationProperties:
                 SlideShowRange range = _presentation.SlideShow.Range;
                 SlideShowRange savedRange = _subset?.MapShowRange(range) ?? range;
-                if (isDirty || HasChangedImageSettings() || savedRange != range)
+                if (isDirty || HasChangedProperties() || savedRange != range)
                 {
                     ModelNode? node = _loaded.Source?.PartNodes.GetValueOrDefault(name);
                     AddSettings(kind, name, output => WriteSettings(output, name, (writer, emitter) => PresPropsPartMapper.Write(writer, emitter, _presentation, node, savedRange)));
@@ -1263,10 +1273,12 @@ internal sealed class PptxPresentationSaver
         writer.Complete();
     }
 
-    private bool HasChangedImageSettings()
+    private bool HasChangedProperties()
     {
-        return _loaded.Content?.ImageSettings is { } read
-            && (read.DiscardEditingData != _presentation.ImageSettings.DiscardEditingData || read.DefaultTargetPpi != _presentation.ImageSettings.DefaultTargetPpi);
+        return _loaded.Content is { ImageSettings: { } read } content
+            && (read.DiscardEditingData != _presentation.ImageSettings.DiscardEditingData
+                || read.DefaultTargetPpi != _presentation.ImageSettings.DefaultTargetPpi
+                || content.ChartPropertiesFollowDataPoint != _presentation.ChartPropertiesFollowDataPoint);
     }
 
     // The custom XML items that left the model since the load; nothing else tells the presentation part about them.

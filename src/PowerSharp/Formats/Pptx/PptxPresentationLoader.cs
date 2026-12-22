@@ -830,6 +830,7 @@ internal sealed partial class PptxPresentationLoader
             && ReadWithRecorder(properties, PartKind.PresentationProperties, (reader, _, recorder) => PresPropsPartMapper.Read(_context, reader, _presentation, recorder)))
         {
             _content.ImageSettings = _presentation.ImageSettings;
+            _content.ChartPropertiesFollowDataPoint = _presentation.ChartPropertiesFollowDataPoint;
         }
 
         if (settings.PresentationProperties is { } show && IsOfKind(show, PartKind.PresentationProperties))

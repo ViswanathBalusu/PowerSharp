@@ -29,15 +29,48 @@ internal static class CanonicalNodes
     /// <returns>The sequence, or <see langword="null"/>.</returns>
     public static SequenceTimeNode? FindInteractiveSequence(SlideTiming timing, uint shapeId)
     {
+        return FindInteractiveSequence(timing, ClickOn(shapeId));
+    }
+
+    /// <summary>Finds the sequence that a condition starts.</summary>
+    /// <param name="timing">The timing.</param>
+    /// <param name="trigger">The condition: a click on a shape, or a bookmark.</param>
+    /// <returns>The sequence, or <see langword="null"/>.</returns>
+    public static SequenceTimeNode? FindInteractiveSequence(SlideTiming timing, TimeCondition trigger)
+    {
         foreach (TimeNode node in timing.RootOrNull?.ChildrenOrNull is { } children ? children : (System.Collections.Generic.IEnumerable<TimeNode>)[])
         {
-            if (node is SequenceTimeNode { Timing.NodeType: TimeNodeType.InteractiveSequence } sequence && IsStartedBy(sequence, shapeId))
+            if (node is SequenceTimeNode { Timing.NodeType: TimeNodeType.InteractiveSequence } sequence && TriggerOf(sequence) is { } own && own.Event == trigger.Event && Equals(own.Target, trigger.Target))
             {
                 return sequence;
             }
         }
 
         return null;
+    }
+
+    /// <summary>Gets the condition that starts an interactive sequence.</summary>
+    /// <param name="sequence">The sequence.</param>
+    /// <returns>The condition, or <see langword="null"/>.</returns>
+    public static TimeCondition? TriggerOf(SequenceTimeNode sequence)
+    {
+        foreach (TimeCondition condition in sequence.Timing.StartConditionsOrNull is { } conditions ? conditions : (System.Collections.Generic.IEnumerable<TimeCondition>)[])
+        {
+            if (condition is { Event: TriggerEvent.OnClick or TriggerEvent.OnMediaBookmark, Target: ElementReference })
+            {
+                return condition;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Creates the condition of a click on a shape.</summary>
+    /// <param name="shapeId">The ID of the shape.</param>
+    /// <returns>The condition.</returns>
+    public static TimeCondition ClickOn(uint shapeId)
+    {
+        return new TimeCondition(TriggerEvent.OnClick, TimeValue.Zero, ElementReference.ForShape(shapeId));
     }
 
     /// <summary>Gets the main sequence, and creates it as the first node of the root when there is none.</summary>
@@ -65,20 +98,28 @@ internal static class CanonicalNodes
     /// <returns>The sequence.</returns>
     public static SequenceTimeNode InteractiveSequence(SlideTiming timing, uint shapeId)
     {
-        if (FindInteractiveSequence(timing, shapeId) is { } existing)
+        return InteractiveSequence(timing, ClickOn(shapeId));
+    }
+
+    /// <summary>Gets the sequence that a condition starts, and creates it as the last node of the root when there is none.</summary>
+    /// <param name="timing">The timing.</param>
+    /// <param name="trigger">The condition: a click on a shape, or a bookmark.</param>
+    /// <returns>The sequence.</returns>
+    public static SequenceTimeNode InteractiveSequence(SlideTiming timing, TimeCondition trigger)
+    {
+        if (FindInteractiveSequence(timing, trigger) is { } existing)
         {
             return existing;
         }
 
-        var click = new TimeCondition(TriggerEvent.OnClick, TimeValue.Zero, ElementReference.ForShape(shapeId));
         var sequence = new SequenceTimeNode { Concurrent = true, NextAction = NextAction.Seek };
         sequence.Timing.Restart = TimeNodeRestart.WhenNotActive;
         sequence.Timing.Fill = TimeNodeFill.Hold;
         sequence.Timing.EventFilter = "cancelBubble";
         sequence.Timing.NodeType = TimeNodeType.InteractiveSequence;
-        sequence.Timing.StartConditions.Add(click);
+        sequence.Timing.StartConditions.Add(trigger);
         sequence.Timing.EndSync = new TimeCondition(TriggerEvent.End, TimeValue.Zero, new RuntimeNodeReference(RuntimeNode.All));
-        sequence.NextConditions.Add(click);
+        sequence.NextConditions.Add(trigger);
         timing.Root.Children.Add(sequence);
         return sequence;
     }
@@ -159,24 +200,20 @@ internal static class CanonicalNodes
         return media;
     }
 
-    private static bool IsStartedBy(SequenceTimeNode sequence, uint shapeId)
-    {
-        foreach (TimeCondition condition in sequence.Timing.StartConditionsOrNull is { } conditions ? conditions : (System.Collections.Generic.IEnumerable<TimeCondition>)[])
-        {
-            if (condition is { Event: TriggerEvent.OnClick, Target: ElementReference { BookmarkName: null } element } && element.ShapeId == shapeId)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static ParallelTimeNode Level(TimeValue delay, ParallelTimeNode content)
+    /// <summary>Creates an empty click group or group.</summary>
+    /// <param name="delay">When it starts.</param>
+    /// <returns>The node, without a place.</returns>
+    public static ParallelTimeNode Level(TimeValue delay)
     {
         var level = new ParallelTimeNode();
         level.Timing.Fill = TimeNodeFill.Hold;
         level.Timing.StartConditions.Add(new TimeCondition(delay: delay));
+        return level;
+    }
+
+    private static ParallelTimeNode Level(TimeValue delay, ParallelTimeNode content)
+    {
+        ParallelTimeNode level = Level(delay);
         level.Children.Add(content);
         return level;
     }

@@ -134,6 +134,17 @@ public sealed partial class TextField : InlineItem
         }
     }
 
+    /// <summary>Gives a field that has no GUID one that its place in a part determines, as <see cref="EnsureId"/> gives one of the presentation. Not a change of the model.</summary>
+    /// <param name="id">The GUID.</param>
+    internal void AssignId(Guid id)
+    {
+        if (_id is null)
+        {
+            ModelJournal.FindAllocators(this)?.IdAssigning(this, ref _id);
+            _id = id;
+        }
+    }
+
     /// <summary>Sets the paragraph properties read from <c>a:fld/a:pPr</c>, or removes them. For readers.</summary>
     /// <param name="properties">A detached property set, or <see langword="null"/>.</param>
     /// <exception cref="InvalidOperationException"><paramref name="properties"/> already has an owner.</exception>

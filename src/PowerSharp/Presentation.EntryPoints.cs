@@ -451,6 +451,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     // History and the operation log start when the load is complete, so that the work of the reader is not part of them (spec 38 section 6.5, spec 40 FR-ENH-260).
     private static Presentation WithHistory(Presentation presentation, LoadOptions options)
     {
+        presentation.TimeProvider = options.TimeProvider;
         presentation.TextOptions = options.DefaultTextLanguage is { } language ? options.Text with { DefaultLanguage = language } : options.Text;
         if (options.EnableHistory)
         {

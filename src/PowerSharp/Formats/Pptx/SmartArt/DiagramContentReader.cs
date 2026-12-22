@@ -234,6 +234,13 @@ internal sealed class DiagramContentReader
         return TextBodyReader.Read(Context, Reader, _hyperlinks, out details, Recorder, _listStyles, _images);
     }
 
+    /// <summary>Reads a hyperlink element.</summary>
+    /// <returns>The link.</returns>
+    public Hyperlink ReadHyperlink()
+    {
+        return HyperlinkMapper.Read(Context, Reader, new PptxValueReader(Context, Reader), _hyperlinks).Link;
+    }
+
     /// <summary>Opens a kept element again. What is kept of it this time goes to a node that nobody sees.</summary>
     /// <param name="element">The element.</param>
     /// <param name="location">Where it is in the part.</param>

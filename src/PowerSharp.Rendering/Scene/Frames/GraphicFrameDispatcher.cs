@@ -11,7 +11,7 @@ namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
 /// Draws a graphic frame by the URI of its <c>a:graphicData</c> (FR-SCN-230 to 233): charts, SmartArt and tables go to the contributors of the
-/// session, tables without one, OLE objects, zooms and 3D models to the built-in parts, and what nobody draws takes the fallback chain.
+/// session, tables and charts without one, OLE objects, zooms and 3D models to the built-in parts, and what nobody draws takes the fallback chain.
 /// </summary>
 internal sealed class GraphicFrameDispatcher : IElementPart
 {
@@ -33,13 +33,13 @@ internal sealed class GraphicFrameDispatcher : IElementPart
         switch (kind)
         {
             case GraphicDataKind.Table:
-                EmitTable(element, frame, contributors.Tables, components.Table);
+                EmitReplaceable(element, frame, "table", contributors.Tables, components.Table);
                 break;
             case GraphicDataKind.Chart or GraphicDataKind.ChartEx:
-                EmitContributed(element, frame, "chart", contributors.Charts);
+                EmitReplaceable(element, frame, "chart", contributors.Charts, components.Chart);
                 break;
             case GraphicDataKind.SmartArt:
-                EmitContributed(element, frame, "SmartArt", contributors.SmartArt);
+                EmitSmartArt(element, frame, contributors.SmartArt, components.SmartArt);
                 break;
             case GraphicDataKind.Ole:
                 EmitBuiltIn(element, frame, "OLE object", components.OleObject);
@@ -70,8 +70,8 @@ internal sealed class GraphicFrameDispatcher : IElementPart
         _ = FrameFallbackChain.TryDraw(element);
     }
 
-    // A contributor of the session replaces the built-in drawing of tables.
-    private static void EmitTable(ElementContext element, GraphicFrame frame, IGraphicFrameRenderer? renderer, IElementPart? builtIn)
+    // A contributor of the session replaces the built-in drawing of tables and charts.
+    private static void EmitReplaceable(ElementContext element, GraphicFrame frame, string kind, IGraphicFrameRenderer? renderer, IElementPart? builtIn)
     {
         if (renderer is null && builtIn is not null)
         {
@@ -79,7 +79,17 @@ internal sealed class GraphicFrameDispatcher : IElementPart
         }
         else
         {
-            EmitContributed(element, frame, "table", renderer);
+            EmitContributed(element, frame, kind, renderer);
+        }
+    }
+
+    // As for tables; the built-in part also draws what a contributor does not.
+    private static void EmitSmartArt(ElementContext element, GraphicFrame frame, IGraphicFrameRenderer? renderer, IElementPart? builtIn)
+    {
+        if (renderer is null
+            || !ContributorIsolation.TryRender(element, "SmartArt", () => renderer.CanRender(frame), (context, builder) => renderer.Render(frame, context, builder), effects: null))
+        {
+            EmitBuiltIn(element, frame, "SmartArt", builtIn);
         }
     }
 

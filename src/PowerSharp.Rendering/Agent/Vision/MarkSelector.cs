@@ -27,15 +27,17 @@ internal static class MarkSelector
             }
         }
 
+        HashSet<ElementRef> nodes = scope == MarkScope.SmartArtNodes ? SmartArtMarks.GetNodes(slide) : [];
         var entries = new List<MarkMapEntry>(shapes.Count);
         foreach (ElementMetrics element in metrics.Elements)
         {
-            if (shapes.TryGetValue(element.Ref, out Shape? shape) && element.VisualBounds.IsFinite)
+            ShapeKind? kind = shapes.TryGetValue(element.Ref, out Shape? shape) ? shape.Kind : nodes.Contains(element.Ref) ? ShapeKind.SmartArt : null;
+            if (kind is { } marked && element.VisualBounds.IsFinite)
             {
                 PixelBounds bounds = view.ToPixels(element.VisualBounds);
                 if (bounds.Intersects(view.Image))
                 {
-                    entries.Add(new MarkMapEntry(entries.Count + 1, element.Ref, shape.Kind, bounds, null));
+                    entries.Add(new MarkMapEntry(entries.Count + 1, element.Ref, marked, bounds, null));
                 }
             }
         }
@@ -51,6 +53,7 @@ internal static class MarkSelector
             MarkScope.PicturesAndFrames => shape.Kind is ShapeKind.Picture or ShapeKind.Audio or ShapeKind.Video or ShapeKind.CameraFeed
                 or ShapeKind.Table or ShapeKind.Chart or ShapeKind.SmartArt or ShapeKind.LegacyDiagram or ShapeKind.OleObject
                 or ShapeKind.SlideZoom or ShapeKind.SectionZoom or ShapeKind.SummaryZoom or ShapeKind.Model3D or ShapeKind.UnknownGraphicFrame,
+            MarkScope.SmartArtNodes => false,
             _ => true,
         };
     }

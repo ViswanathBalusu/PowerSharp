@@ -93,6 +93,15 @@
       ],
       "description": "What programs that do not read equations show for a new or changed equation: a picture, the equation as linear text, or nothing. The default is picture when the pictures can be made, and linearText otherwise."
     },
+    "smartArtDrawing": {
+      "enum": [
+        "regenerate",
+        "keepStale",
+        "omit",
+        null
+      ],
+      "description": "What is saved as the shapes of a created or edited SmartArt diagram, which programs without a SmartArt layout engine show: regenerate, the default, lays the diagram out again; keepStale keeps the old shapes; omit leaves them out for every diagram."
+    },
     "zip64": {
       "enum": [
         "never",

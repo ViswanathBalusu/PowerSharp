@@ -4,12 +4,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Tables;
 using PowerSharp.Pictures;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
@@ -32,7 +34,8 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         {
             GroupShape group => OfGroup(element, group),
             Table { Rows.Count: > 0, Columns.Count: > 0 } => OfTable(element),
-            SmartArtFrame { Diagram.Drawing.Shapes.Count: > 0 } smartArt => OfSmartArt(element, smartArt),
+            ChartFrame => OfChart(element),
+            SmartArtFrame or UnknownGraphicFrame { ReadOnlyDiagram: not null } => OfSmartArt(element),
             _ => OfShape(element),
         };
     }
@@ -83,10 +86,15 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
     }
 
     /// <summary>The shapes of a SmartArt drawing can reach beyond their frame, and are not cut off there.</summary>
-    private static VisualBounds OfSmartArt(ElementContext element, SmartArtFrame frame)
+    private static VisualBounds OfSmartArt(ElementContext element)
     {
         RectangleF box = GetBox(element);
-        return new VisualBounds(box, FrameFallbackChain.GetDrawing(element, frame).Select(static part => part.Shape.Bounds.Visual).Where(static bounds => bounds.IsFinite).Aggregate(box, Unite), null);
+        if (!SmartArtSceneBuilder.IsDrawnBuiltIn(element))
+        {
+            return new VisualBounds(box, box, null);
+        }
+
+        return new VisualBounds(box, element.SmartArt.Select(static part => part.Element.Bounds.Visual).Where(static bounds => bounds.IsFinite).Aggregate(box, Unite), null);
     }
 
     /// <summary>A table has the size of its rows and columns, whatever its frame says.</summary>
@@ -98,6 +106,14 @@ internal sealed record VisualBounds(RectangleF Geometry, RectangleF Visual, Path
         float outset = TableSceneBuilder.GetOutset(BorderPainter.GetLines(scene));
         EffectProperties effects = scene.Table.GetEffectiveTableFormat().Effects.Value;
         return new VisualBounds(box, AddEffects(element, effects, box.Inflate(outset, outset), new EffectPlacement(scene.ToPage, size, outset)), null);
+    }
+
+    /// <summary>A chart is drawn upright, whatever the rotation of its frame says.</summary>
+    private static VisualBounds OfChart(ElementContext element)
+    {
+        Vector2 corner = ChartRenderer.GetCorner(element);
+        var box = new RectangleF(corner.X, corner.Y, element.Size.Width, element.Size.Height);
+        return new VisualBounds(box, box, null);
     }
 
     private static RectangleF AddEffects(ElementContext element, EffectProperties effects, RectangleF content, in EffectPlacement placement)

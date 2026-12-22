@@ -354,6 +354,45 @@
       "enforcedIn": [16]
     },
     {
+      "name": "MaxChartSeries",
+      "type": "int",
+      "unit": "series per chart",
+      "description": "The most series that one chart may hold.",
+      "untrusted": 256,
+      "server": 1024,
+      "trustedDesktop": 16384,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 5,
+      "enforcedIn": [16]
+    },
+    {
+      "name": "MaxChartDimensionPoints",
+      "type": "long",
+      "unit": "points per dimension",
+      "description": "The most points that one dimension of a chart series, such as its values or one level of its categories, may hold.",
+      "untrusted": 65536,
+      "server": 1048576,
+      "trustedDesktop": 10000000,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 5,
+      "enforcedIn": [16]
+    },
+    {
+      "name": "MaxChartCacheTextLength",
+      "type": "int",
+      "unit": "characters per text",
+      "description": "The longest text in the data of a chart: a point, a name, a formula or a number format.",
+      "untrusted": 32767,
+      "server": 32767,
+      "trustedDesktop": 1048576,
+      "actions": ["Fail"],
+      "defaultAction": "Fail",
+      "owner": 5,
+      "enforcedIn": [16]
+    },
+    {
       "name": "MaxFormulaDepth",
       "type": "int",
       "unit": "levels",

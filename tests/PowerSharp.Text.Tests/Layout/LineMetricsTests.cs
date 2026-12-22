@@ -309,6 +309,27 @@ public sealed class LineMetricsTests
         Assert.AreEqual(30, ParagraphSpacing.GetAfter(style, line, isLast: true, spaceFirstLast: true, s_powerPoint));
     }
 
+    [TestMethod]
+    [Requirement("FR-LYT-200")]
+    [DataRow("Arial", 1.117, 0.905)]
+    [DataRow("Calibri", 1.221, 0.952)]
+    [DataRow("Times New Roman", 1.107, 0.891)]
+    public void Charts_HaveLinesAsHighAsTheirFont(string font, double height, double ascent)
+    {
+        var line = LineMetrics.Compute([Font(font, 40)], new LayoutSpacing(IsPoints: false, 1), 0, LayoutFontAlignment.Auto, LayoutCompatibility.PowerPointCharts);
+
+        Assert.AreEqual(height * 40, line.HeightPt, 0.05);
+        Assert.AreEqual(ascent * 40, line.BaselinePt, 0.05);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-200")]
+    public void Charts_DifferFromSlidesInTheHeightOfLinesOnly()
+    {
+        Assert.AreEqual(LayoutCompatibility.PowerPoint, LayoutCompatibility.PowerPointCharts with { LineMetrics = LayoutCompatibility.PowerPoint.LineMetrics });
+        Assert.AreNotEqual(LayoutCompatibility.PowerPoint, LayoutCompatibility.PowerPointCharts);
+    }
+
     private static LineMetrics Compute(double percent, LayoutFontAlignment alignment, params LineSegmentMetrics[] segments)
     {
         return LineMetrics.Compute(segments, new LayoutSpacing(IsPoints: false, (float)percent), 0, alignment, s_powerPoint);

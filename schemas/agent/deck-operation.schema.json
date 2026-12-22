@@ -182,6 +182,9 @@
       "$ref": "#/$defs/operation-setOleDisplay"
     },
     {
+      "$ref": "#/$defs/operation-setOrgChartBranch"
+    },
+    {
       "$ref": "#/$defs/operation-setParagraphFormat"
     },
     {
@@ -6267,6 +6270,55 @@
       ],
       "title": "setOleDisplay",
       "description": "The Objects operation setOleDisplay: idempotent."
+    },
+    "operation-setOrgChartBranch": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setOrgChartBranch",
+          "target": "slide:256/shape:2/node:4",
+          "branch": "bothHanging"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setOrgChartBranch",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "branch": {
+          "enum": [
+            "standard",
+            "bothHanging",
+            "leftHanging",
+            "rightHanging",
+            "initial",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setOrgChartBranch",
+      "description": "The SmartArt operation setOrgChartBranch: idempotent."
     },
     "operation-setParagraphFormat": {
       "type": "object",

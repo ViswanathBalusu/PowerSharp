@@ -89,7 +89,7 @@ public sealed class FrameFallbackTests
             Geometry = new PresetGeometry(PresetShape.Rectangle, []),
         };
         properties.Format.Fill = Fill.Solid(ColorSpec.FromSrgb(255, 0, 0));
-        frame.Diagram.LoadDrawing(new SmartArtDrawing([new SmartArtDrawingShape("{1}", "one", properties)]));
+        frame.Diagram.LoadLater(() => new SmartArtDrawing([new SmartArtDrawingShape("{1}", "one", properties)]));
         long version = scene.Presentation.Version;
 
         ScenePage page = FrameScene.Build(scene);
@@ -98,7 +98,7 @@ public sealed class FrameFallbackTests
         Command push = page.DisplayList.Commands.ToArray().First(command => command.Opcode == Opcode.PushTransform);
         Assert.AreEqual(new Vector2(110, 70), Vector2.Transform(Vector2.Zero, push.AsPushTransform(page.DisplayList.Payloads).Transform));
         Assert.AreEqual(version, scene.Presentation.Version);
-        scene.Sink.AssertCodes("PS2405");
+        scene.Sink.AssertNone();
     }
 
     /// <summary>

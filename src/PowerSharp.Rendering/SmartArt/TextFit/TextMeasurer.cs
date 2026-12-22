@@ -32,7 +32,7 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
     private readonly Dictionary<LayoutItem, IReadOnlyList<ShownParagraph>> _paragraphs = [];
     private readonly Dictionary<(int Item, float Width, float Primary, float Secondary), (float Height, bool Broken)> _measured = [];
 
-    /// <summary>Gets the paragraphs that an item shows; none for an item without the text algorithm.</summary>
+    /// <summary>Gets the paragraphs that an item shows.</summary>
     internal IReadOnlyList<ShownParagraph> GetParagraphs(LayoutItem item)
     {
         if (!_paragraphs.TryGetValue(item, out IReadOnlyList<ShownParagraph>? paragraphs))
@@ -84,6 +84,12 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
     internal RectangleF GetRectangle(ShapeGeometry? geometry, Length width, Length height)
     {
         return TextRectangleProvider.Get(geometry, width, height, cancellationToken: cancellationToken);
+    }
+
+    /// <summary>Gets the font sizes that the constraints give an item, for paragraphs without and with a bullet.</summary>
+    internal (double Primary, double Secondary) GetSizes(LayoutItem item)
+    {
+        return (solver.Get(item, ConstraintType.PrimaryFontSize), solver.Get(item, ConstraintType.SecondaryFontSize));
     }
 
     /// <summary>Gets the margins of an item.</summary>

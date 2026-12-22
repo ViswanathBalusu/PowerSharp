@@ -9,7 +9,7 @@ namespace PowerSharp.Rendering;
 /// discovered. An entry that is <see langword="null"/> is replaced by the fallback of FR-SCN-231.
 /// </summary>
 /// <param name="Tables">Draws tables instead of the built-in drawing, which <see langword="null"/> selects.</param>
-/// <param name="Charts">Draws charts.</param>
+/// <param name="Charts">Draws charts instead of the built-in drawing, which <see langword="null"/> selects.</param>
 /// <param name="SmartArt">Draws SmartArt diagrams.</param>
 /// <param name="Math">Draws equations in text.</param>
 /// <param name="Ink">Draws ink.</param>

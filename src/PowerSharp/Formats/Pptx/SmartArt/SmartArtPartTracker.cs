@@ -21,7 +21,7 @@ namespace PowerSharp.Formats.Pptx.SmartArt;
 /// <summary>
 /// Decides for each part of the diagrams of a save whether it is copied or written (spec 18 section 6.9). A part whose content in the model is that of the file is copied byte for byte (FR-SMA-008, FR-SMA-206), also a
 /// drawing that cannot be read. The data part of an edited or repaired diagram is written from the model (FR-SMA-406), and so is a drawing whose shapes were edited. When the edit made the drawing stale, or the drawing of
-/// an edited diagram cannot be read, the drawing is left out, because nothing can lay the diagram out again (PS1806).
+/// an edited diagram cannot be read, the layout service makes a new one; without the service the drawing is left out (PS1806). <see cref="SmartArtSavePolicy"/> can ask for something else.
 /// </summary>
 /// <param name="scope">The save.</param>
 /// <param name="xml">The context that the parts are searched in.</param>
@@ -35,6 +35,15 @@ internal sealed class SmartArtPartTracker(
 {
     private int _omitted;
 
+    /// <summary>Gets what is written as the drawing of an edited diagram.</summary>
+    public SmartArtSavePolicy Policy { get; init; }
+
+    /// <summary>Gets the service that lays diagrams out, or <see langword="null"/>.</summary>
+    public ISmartArtLayoutService? Layout { get; init; }
+
+    /// <summary>Gets a value indicating whether the save only tells which parts it would write. It must not change the model then.</summary>
+    public bool IsPlan { get; init; }
+
     /// <summary>Gives the tracker for the diagrams of one page.</summary>
     /// <param name="relationships">The relationships of the page as it is written.</param>
     /// <param name="parts">The parts of the save.</param>
@@ -42,6 +51,17 @@ internal sealed class SmartArtPartTracker(
     public Page ForPage(RelationshipCollection relationships, ClonedParts parts)
     {
         return new Page(this, relationships, parts);
+    }
+
+    /// <summary>Tells whether a page has to be written because of its diagrams although nothing on it was edited: the theme has other fonts now, or no drawing is wanted.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns><see langword="true"/> when it has.</returns>
+    public bool HasOutdatedDrawing(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return page.Shapes.Descendants().OfType<SmartArtFrame>().Any(frame => Policy == SmartArtSavePolicy.Omit
+            ? frame.Diagram.DrawingState != SmartArtDrawingState.Absent
+            : frame.Diagram is { IsPlaceStale: true, DrawingState: SmartArtDrawingState.Stale });
     }
 
     /// <summary>Reports the drawings that the save left out, once for the save (FR-SMA-204).</summary>
@@ -98,6 +118,7 @@ internal sealed class SmartArtPartTracker(
 
             target.SetWritten(frame, null);
             SmartArtDiagram diagram = frame.Diagram;
+            UpdatePoints(diagram);
             bool dataChanged = DataModelWriter.GetContentHash(diagram.Data, _scope.Limits) != loaded.ContentHash.Value;
             if (dataChanged && diagram.DrawingState == SmartArtDrawingState.Fresh)
             {
@@ -110,7 +131,12 @@ internal sealed class SmartArtPartTracker(
             // Definitions that a change gave are written into their parts; the cached drawing no longer fits them.
             SmartArtDefinitions? definitions = diagram.Definitions;
             bool replaced = definitions is { IsLayoutReplaced: true } or { IsQuickStyleReplaced: true } or { IsColorsReplaced: true };
-            if (map is null && !dataChanged && !drawingChanged && !replaced)
+            // The drawing of an edited diagram, and any drawing that is not wanted.
+            bool isOutdated = (dataChanged || replaced || diagram.IsPlaceStale) && diagram.DrawingState != SmartArtDrawingState.Fresh;
+            bool isOmitted = owner.Policy == SmartArtSavePolicy.Omit
+                ? isOutdated || loaded.DrawingId is not null
+                : isOutdated && !(owner.Policy == SmartArtSavePolicy.KeepStale && diagram.DrawingState == SmartArtDrawingState.Stale);
+            if (map is null && !dataChanged && !drawingChanged && !replaced && !isOmitted)
             {
                 return;
             }
@@ -135,8 +161,31 @@ internal sealed class SmartArtPartTracker(
                 WriteDefinitions(frame, definitions!, loaded, Map);
             }
 
-            if ((dataChanged || replaced) && diagram.DrawingState != SmartArtDrawingState.Fresh)
+            if (isOmitted)
             {
+                bool wasRead = diagram.DrawingState != SmartArtDrawingState.Absent;
+                if (Regenerate(diagram))
+                {
+                    if (drawingChanged)
+                    {
+                        ReportNotWritten(_scope, page.Source?.Value ?? string.Empty, frame, "the drawing whose shapes were edited is out of date and was made anew");
+                    }
+
+                    if (drawingId is not null && drawingPart is { } old && wasRead)
+                    {
+                        WriteDrawing(old, diagram.Drawing!, []);
+                    }
+                    else
+                    {
+                        // A part that cannot be read is not worth keeping.
+                        RemoveDrawing(drawingId, drawingPart);
+                        drawingId = new SmartArtFrameWriter(_scope, page, parts, owner.Images, owner.Hyperlinks).AddDrawing(diagram.Drawing!);
+                    }
+
+                    WriteData(dataPart, diagram, drawingId);
+                    return;
+                }
+
                 owner._omitted++;
                 if (drawingChanged)
                 {
@@ -152,14 +201,7 @@ internal sealed class SmartArtPartTracker(
             {
                 if (drawingPart is { } part)
                 {
-                    parts.Rewrite(
-                        owner.Xml,
-                        part,
-                        (output, own) => SmartArtFrameWriter.WritePart(
-                            _scope,
-                            part,
-                            output,
-                            writer => DrawingPartWriter.Write(writer, drawing!, loaded.ShapeHashes.Value, owner.Images(own), owner.Hyperlinks(own))));
+                    WriteDrawing(part, drawing!, loaded.ShapeHashes.Value);
                 }
                 else
                 {
@@ -194,11 +236,54 @@ internal sealed class SmartArtPartTracker(
         private void WriteNew(SmartArtFrame frame, SmartArtFrameReader target)
         {
             var writer = new SmartArtFrameWriter(_scope, page, parts, owner.Images, owner.Hyperlinks);
-            if (writer.TryWrite(frame.Diagram, out DiagramRelationshipIds ids, out bool hasDrawing))
+            SmartArtDiagram diagram = frame.Diagram;
+            UpdatePoints(diagram);
+            bool hasDrawing = diagram.DrawingState switch
+            {
+                SmartArtDrawingState.Fresh => owner.Policy != SmartArtSavePolicy.Omit,
+                SmartArtDrawingState.Stale when owner.Policy == SmartArtSavePolicy.KeepStale => true,
+                _ => Regenerate(diagram),
+            };
+            if (writer.TryWrite(diagram, hasDrawing ? diagram.Drawing : null, out DiagramRelationshipIds ids))
             {
                 target.SetWritten(frame, ids);
                 owner._omitted += hasDrawing ? 0 : 1;
             }
+        }
+
+        // FR-SMA-207, with and without the service.
+        private void UpdatePoints(SmartArtDiagram diagram)
+        {
+            if (diagram.IsPresentationStale && !owner.IsPlan)
+            {
+                _ = diagram.RebuildPresentation(
+                    _scope.Diagnostics, new DiagnosticLocation(PartName: page.Source?.Value), "presentation points of " + diagram.Parent?.DiagnosticName, _scope.Cancellation);
+            }
+        }
+
+        // False when the drawing is not wanted, or nothing can make it.
+        private bool Regenerate(SmartArtDiagram diagram)
+        {
+            if (owner.Policy != SmartArtSavePolicy.Regenerate || owner.Layout is not { } service || owner.IsPlan)
+            {
+                return false;
+            }
+
+            bool isDone = diagram.TryRefreshDrawing(service, out IReadOnlyList<Diagnostic> diagnostics, _scope.Cancellation);
+            foreach (Diagnostic diagnostic in diagnostics)
+            {
+                _scope.Diagnostics.Report(diagnostic);
+            }
+
+            return isDone;
+        }
+
+        private void WriteDrawing(PartName part, SmartArtDrawing drawing, ImmutableArray<UInt128> read)
+        {
+            parts.Rewrite(
+                owner.Xml,
+                part,
+                (output, own) => SmartArtFrameWriter.WritePart(_scope, part, output, writer => DrawingPartWriter.Write(writer, drawing, read, owner.Images(own), owner.Hyperlinks(own))));
         }
 
         private void WriteDefinitions(SmartArtFrame frame, SmartArtDefinitions definitions, LoadedDiagram loaded, Func<string, string> map)

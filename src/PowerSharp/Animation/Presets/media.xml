@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) PowerSharp contributors. Licensed under the MIT license. The format is in docs/animation/preset-format.md; run tools/PresetCompiler after a change. -->
+<presets xmlns="https://powersharp.dev/schemas/effect-presets" class="mediacall" catalogVersion="1" application="PowerPoint 16.0 build 20625" date="2026-12-22" author="PowerSharp team">
+  <preset id="0" type="Custom" name="custom" displayName="Custom" source="[MS-PPT] TimeEffectID">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="1" type="MediaPlay" name="mediaPlay" displayName="Media Play" source="[MS-PPT] TimeEffectID">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="2" type="MediaPause" name="mediaPause" displayName="Media Pause" source="[MS-PPT] TimeEffectID">
+    <subtype id="0" name="None"/>
+  </preset>
+  <preset id="3" type="MediaStop" name="mediaStop" displayName="Media Stop" source="[MS-PPT] TimeEffectID">
+    <subtype id="0" name="None"/>
+  </preset>
+</presets>

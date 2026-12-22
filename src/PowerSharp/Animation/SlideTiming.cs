@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.ComponentModel;
 using System.Threading;
 
 namespace PowerSharp.Animation;
@@ -32,6 +33,7 @@ public sealed partial class SlideTiming
     /// </para>
     /// </remarks>
     /// <exception cref="InvalidOperationException">The timing is read-only (<see cref="IsReadOnly"/>).</exception>
+    [EditorBrowsable(EditorBrowsableState.Advanced)]
     public ParallelTimeNode Root => Volatile.Read(ref _root) ?? CreateRoot();
 
     /// <summary>Gets a value indicating whether the timing has a root container; <see langword="false"/> only for a timing read from a file without one that no edit has asked for yet.</summary>

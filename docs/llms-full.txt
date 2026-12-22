@@ -56,7 +56,7 @@ The JSON that DeckView.ToJson writes: a deterministic description of a presentat
 The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).
 
 ```json
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json","title":"MarkMap","description":"The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).","type":"object","properties":{"scope":{"enum":["topLevelShapes","allShapes","textShapes","picturesAndFrames"]},"width":{"type":"integer"},"height":{"type":"integer"},"entries":{"type":"array","items":{"type":"object","properties":{"mark":{"type":"integer"},"ref":{"$ref":"#/$defs/elementRef"},"kind":{"type":"string"},"bounds":{"type":"object","properties":{"x":{"type":"integer"},"y":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"}},"required":["x","y","width","height"]},"badge":{"type":["object","null"],"properties":{"x":{"type":"integer"},"y":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"}},"required":["x","y","width","height"]}},"required":["mark","ref","kind","bounds"]}}},"required":["scope","width","height","entries"],"$defs":{"elementRef":{"type":"string","minLength":1,"description":"The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."}}}
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/mark-map/1.0/mark-map.schema.json","title":"MarkMap","description":"The JSON that MarkMap.ToJson writes: where the elements of a slide are in an image for a vision model, back to front (spec 38 section 8).","type":"object","properties":{"scope":{"enum":["topLevelShapes","allShapes","textShapes","picturesAndFrames","smartArtNodes"]},"width":{"type":"integer"},"height":{"type":"integer"},"entries":{"type":"array","items":{"type":"object","properties":{"mark":{"type":"integer"},"ref":{"$ref":"#/$defs/elementRef"},"kind":{"type":"string"},"bounds":{"type":"object","properties":{"x":{"type":"integer"},"y":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"}},"required":["x","y","width","height"]},"badge":{"type":["object","null"],"properties":{"x":{"type":"integer"},"y":{"type":"integer"},"width":{"type":"integer"},"height":{"type":"integer"}},"required":["x","y","width","height"]}},"required":["mark","ref","kind","bounds"]}}},"required":["scope","width","height","entries"],"$defs":{"elementRef":{"type":"string","minLength":1,"description":"The address of an element: a scope (deck, slide:id, layout:id, master:id, notes:id, notesMaster, handoutMaster, section:id, image:hash or theme:name), then steps separated by slashes (shape:id, text, para:index, run:index, cell:rRcC and the steps of the area chapters), then an optional text range @start..end (spec 38 section 4.1). Output is canonical; input also accepts the aliases slide#n, shape#n and shape[name=\"...\"]."}}}
 ```
 
 ### operations/addCaptions 1.0
@@ -649,6 +649,16 @@ The Objects operation setOleDisplay: idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setOleDisplay/1.0/setOleDisplay.schema.json","title":"setOleDisplay","description":"The Objects operation setOleDisplay: idempotent.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"setOleDisplay","description":"The operation name."},"target":{"type":"string"},"displayAsIcon":{"type":["boolean","null"]},"label":{"type":["string","null"]},"icon":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
+### operations/setOrgChartBranch 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setOrgChartBranch/1.0/setOrgChartBranch.schema.json`
+
+The SmartArt operation setOrgChartBranch: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setOrgChartBranch/1.0/setOrgChartBranch.schema.json","title":"setOrgChartBranch","description":"The SmartArt operation setOrgChartBranch: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setOrgChartBranch","target":"slide:256/shape:2/node:4","branch":"bothHanging"}],"properties":{"op":{"type":"string","const":"setOrgChartBranch","description":"The operation name."},"target":{"type":"string"},"branch":{"enum":["standard","bothHanging","leftHanging","rightHanging","initial",null]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
 ### operations/setParagraphFormat 1.0
 
 `https://schemas.powersharp.dev/agent/operations/setParagraphFormat/1.0/setParagraphFormat.schema.json`
@@ -876,7 +886,7 @@ The Text operation splitParagraph: it changes the presentation and is not idempo
 A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.
 
 ```json
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json","title":"PptxSaveRequest","description":"A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.","type":"object","properties":{"format":{"type":"string","enum":["pptx","pptm","ppsx","ppsm","potx","potm","xml"],"description":"The file format; xml is the flat XML form of a presentation."},"conformance":{"enum":["asLoaded","transitional","strict","ecma376First",null],"description":"The conformance class of the output. asLoaded, the default, keeps the class of the source and is transitional for a new deck."},"thumbnail":{"enum":["preserve","regenerateWhenAvailable","regenerate","remove",null],"description":"What happens to the thumbnail of the first slide; the default is regenerateWhenAvailable. Not valid with the format xml."},"forceRewrite":{"type":["boolean","null"],"description":"Write every part again, also the unchanged ones that are copied by default."},"partNaming":{"enum":["preserve","normalize",null],"description":"Keep the part names of the source, the default, or number the parts anew."},"macros":{"enum":["dropWithWarning","fail",null],"description":"What happens to macros when the format has none: drop them with a warning, the default, or refuse the save."},"strictContent":{"enum":["dropWithWarning","fail",null],"description":"What happens to content that the strict class does not allow: drop it with a warning, the default, or refuse the save."},"imageDeduplication":{"enum":["preserveParts","full",null],"description":"Whether equal images share one part."},"discardImageEditingData":{"type":["boolean","null"],"description":"Leave out the data that undoes picture effects."},"mathFallback":{"enum":["picture","linearText","none",null],"description":"What programs that do not read equations show for a new or changed equation: a picture, the equation as linear text, or nothing. The default is picture when the pictures can be made, and linearText otherwise."},"zip64":{"enum":["never","ifNecessary","always",null],"description":"When the ZIP64 records are written; the default is ifNecessary. Not valid with the format xml."},"compression":{"enum":["optimal","fastest","noCompression","smallestSize",null],"description":"The compression of the ZIP entries; the default is optimal. Not valid with the format xml."}},"required":["format"],"additionalProperties":false}
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json","title":"PptxSaveRequest","description":"A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.","type":"object","properties":{"format":{"type":"string","enum":["pptx","pptm","ppsx","ppsm","potx","potm","xml"],"description":"The file format; xml is the flat XML form of a presentation."},"conformance":{"enum":["asLoaded","transitional","strict","ecma376First",null],"description":"The conformance class of the output. asLoaded, the default, keeps the class of the source and is transitional for a new deck."},"thumbnail":{"enum":["preserve","regenerateWhenAvailable","regenerate","remove",null],"description":"What happens to the thumbnail of the first slide; the default is regenerateWhenAvailable. Not valid with the format xml."},"forceRewrite":{"type":["boolean","null"],"description":"Write every part again, also the unchanged ones that are copied by default."},"partNaming":{"enum":["preserve","normalize",null],"description":"Keep the part names of the source, the default, or number the parts anew."},"macros":{"enum":["dropWithWarning","fail",null],"description":"What happens to macros when the format has none: drop them with a warning, the default, or refuse the save."},"strictContent":{"enum":["dropWithWarning","fail",null],"description":"What happens to content that the strict class does not allow: drop it with a warning, the default, or refuse the save."},"imageDeduplication":{"enum":["preserveParts","full",null],"description":"Whether equal images share one part."},"discardImageEditingData":{"type":["boolean","null"],"description":"Leave out the data that undoes picture effects."},"mathFallback":{"enum":["picture","linearText","none",null],"description":"What programs that do not read equations show for a new or changed equation: a picture, the equation as linear text, or nothing. The default is picture when the pictures can be made, and linearText otherwise."},"smartArtDrawing":{"enum":["regenerate","keepStale","omit",null],"description":"What is saved as the shapes of a created or edited SmartArt diagram, which programs without a SmartArt layout engine show: regenerate, the default, lays the diagram out again; keepStale keeps the old shapes; omit leaves them out for every diagram."},"zip64":{"enum":["never","ifNecessary","always",null],"description":"When the ZIP64 records are written; the default is ifNecessary. Not valid with the format xml."},"compression":{"enum":["optimal","fastest","noCompression","smallestSize",null],"description":"The compression of the ZIP entries; the default is optimal. Not valid with the format xml."}},"required":["format"],"additionalProperties":false}
 ```
 
 ### presentation-text 1.0
@@ -952,6 +962,7 @@ The operation named by the `op` member; its schema is the document `operations/{
 - [setMediaPlayback](https://schemas.powersharp.dev/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json): The Media operation setMediaPlayback: idempotent.
 - [setMediaTrim](https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json): The Media operation setMediaTrim: idempotent.
 - [setOleDisplay](https://schemas.powersharp.dev/agent/operations/setOleDisplay/1.0/setOleDisplay.schema.json): The Objects operation setOleDisplay: idempotent.
+- [setOrgChartBranch](https://schemas.powersharp.dev/agent/operations/setOrgChartBranch/1.0/setOrgChartBranch.schema.json): The SmartArt operation setOrgChartBranch: idempotent.
 - [setParagraphFormat](https://schemas.powersharp.dev/agent/operations/setParagraphFormat/1.0/setParagraphFormat.schema.json): The Text operation setParagraphFormat: idempotent.
 - [setPictureLocks](https://schemas.powersharp.dev/agent/operations/setPictureLocks/1.0/setPictureLocks.schema.json): The Pictures operation setPictureLocks: idempotent.
 - [setPosterFrame](https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json): The Media operation setPosterFrame: idempotent.
@@ -1640,6 +1651,7 @@ Macros { get; init; } -> PowerSharp.Formats.Pptx.MacroPolicy?
 MathFallback { get; init; } -> PowerSharp.Formats.Pptx.MathFallbackPolicy?
 PartNaming { get; init; } -> PowerSharp.Formats.Pptx.PartNamingPolicy?
 PptxSaveRequest() -> void
+SmartArtDrawing { get; init; } -> PowerSharp.Formats.Pptx.SmartArtSavePolicy?
 StrictContent { get; init; } -> PowerSharp.Formats.Pptx.StrictContentPolicy?
 Thumbnail { get; init; } -> PowerSharp.Formats.Pptx.ThumbnailPolicy?
 ToJson() -> string
@@ -3525,6 +3537,15 @@ Target { get; init; } -> string
 override ToString() -> string
 ```
 
+#### SetOrgChartBranchOperation
+
+```text
+Branch { get; init; } -> SmartArtBranch?
+SetOrgChartBranchOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
 #### SetSmartArtLayoutOperation
 
 ```text
@@ -3601,6 +3622,16 @@ QuickStyle { get; init; } -> string?
 SetSmartArtStyleOperation() -> void
 Target { get; init; } -> string
 override ToString() -> string
+```
+
+#### SmartArtBranch
+
+```text
+BothHanging = 1 -> SmartArtBranch
+Initial = 4 -> SmartArtBranch
+LeftHanging = 2 -> SmartArtBranch
+RightHanging = 3 -> SmartArtBranch
+Standard = 0 -> SmartArtBranch
 ```
 
 #### SmartArtDeleteMode
@@ -4577,6 +4608,7 @@ override ToString() -> string
 ```text
 AllShapes = 1 -> MarkScope
 PicturesAndFrames = 3 -> MarkScope
+SmartArtNodes = 4 -> MarkScope
 TextShapes = 2 -> MarkScope
 TopLevelShapes = 0 -> MarkScope
 ```

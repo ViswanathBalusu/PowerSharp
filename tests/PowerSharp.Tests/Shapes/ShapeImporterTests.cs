@@ -4,6 +4,7 @@ using System.Buffers.Binary;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using PowerSharp.AgentInterface.History;
+using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Opc;
@@ -458,16 +459,71 @@ public sealed class ShapeImporterTests
         return deck.Presentation;
     }
 
-    private static byte[] ChartDeck()
+    [TestMethod]
+    [DataRow(null, DisplayName = "alone")]
+    [DataRow("C", DisplayName = "alone in a group")]
+    [DataRow("CS", DisplayName = "before a shape")]
+    [DataRow("SC", DisplayName = "after a shape")]
+    public void AHyperlinkInTheTitleOfAChart_BelongsToTheChartPart(string? order)
+    {
+        // rId1 is the workbook in the chart part and the layout in the part of the slide.
+        const string Link = "<a:hlinkClick r:id=\"rId7\"><a:extLst><a:ext uri=\"{11111111-2222-3333-4444-555555555555}\"><x:y xmlns:x=\"urn:x\" r:id=\"rId1\"/></a:ext></a:extLst></a:hlinkClick>";
+        const string Title = "<c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle><a:lvl1pPr><a:defRPr>" + Link + "</a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:r><a:rPr>" + Link + "</a:rPr><a:t>T</a:t></a:r></a:p></c:rich></c:tx></c:title><c:plotArea/></c:chart>";
+        byte[] file = ChartDeck(Title, order, hasLink: true);
+        foreach (bool isEdited in (bool[])[false, true])
+        {
+            using Presentation target = PageRoundTrip.Load(new RepairDeck().Build().Build());
+            var sink = new CollectingDiagnosticsSink();
+            target.EditDiagnostics = new DiagnosticsReporter(sink);
+            Shape clone;
+            using (Presentation source = PageRoundTrip.Load(file))
+            {
+                clone = target.Slides[0].Shapes.Shapes.InsertClone(0, source.Slides[0].Shapes.Shapes[0]);
+            }
+
+            Shape[] shapes = clone is GroupShape group ? [.. group.Shapes] : [clone];
+            Assert.AreEqual(order ?? "C", string.Concat(shapes.Select(static shape => shape.Name)));
+            Assert.IsEmpty(sink.Diagnostics, "No link of the slide is dropped.");
+            if (isEdited)
+            {
+                shapes.OfType<ChartFrame>().Single().Chart.Title!.Overlay = true;
+            }
+
+            using Presentation saved = ShapeReadStateClonerTests.SaveAndLoad(target);
+            OpcPart page = saved.SourcePackage!.Pages[saved.Slides[0]].Part.Part;
+            Assert.AreEqual(1, page.Relationships.Count(static relationship => relationship.Type == OfficeRelationships + "slideLayout"));
+            Relationship toChart = page.Relationships.Single(static relationship => relationship.Type == OfficeRelationships + "chart");
+            OpcPart chart = saved.SourcePackage.Package.GetPart(toChart.ResolvedTarget!.Value)!;
+            using Stream content = chart.OpenRead();
+            XElement[] links = [.. XDocument.Load(content).Descendants(XName.Get("hlinkClick", RepairDeck.A))];
+            var id = XName.Get("id", RepairDeck.R);
+            Assert.HasCount(2, links);
+            foreach (XElement link in links)
+            {
+                Assert.AreEqual("https://example.com/a", chart.Relationships.GetById(link.Attribute(id)!.Value)!.Target.ToString());
+                Assert.AreEqual(OfficeRelationships + "package", chart.Relationships.GetById(link.Descendants(XName.Get("y", "urn:x")).Single().Attribute(id)!.Value)!.Type);
+            }
+        }
+    }
+
+    // The order of the shapes: C is the chart and S a text box. Two shapes are in a group.
+    private static byte[] ChartDeck(string content = "", string? order = null, bool hasLink = false)
     {
         const string Frame = "<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id=\"2\" name=\"C\"/><p:cNvGraphicFramePr/><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"9\" cy=\"9\"/></p:xfrm>"
             + "<a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"><c:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" r:id=\"rId50\"/></a:graphicData></a:graphic></p:graphicFrame>";
+        const string Box = "<p:sp><p:nvSpPr><p:cNvPr id=\"4\" name=\"S\"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/><p:txBody><a:bodyPr/><a:p><a:r><a:t>x</a:t></a:r></a:p></p:txBody></p:sp>";
         string slide = "<p:sld xmlns:p=\"" + RepairDeck.P + "\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>"
-            + Frame + "</p:spTree></p:cSld></p:sld>";
+            + (order is null ? Frame : "<p:grpSp><p:nvGrpSpPr><p:cNvPr id=\"3\" name=\"G\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>" + string.Concat(order.Select(static letter => letter == 'C' ? Frame : Box)) + "</p:grpSp>")
+            + "</p:spTree></p:cSld></p:sld>";
         OpcBuilder builder = new RepairDeck().With(RepairDeck.Slide1, slide).Build();
         _ = builder.Parts.Single(static part => part.PartName == RepairDeck.Slide1).AddRelationship(OfficeRelationships + "chart", "../charts/chart1.xml", id: "rId50");
-        _ = builder.AddPart("/ppt/charts/chart1.xml", "application/vnd.openxmlformats-officedocument.drawingml.chart+xml", "<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"/>");
+        _ = builder.AddPart("/ppt/charts/chart1.xml", "application/vnd.openxmlformats-officedocument.drawingml.chart+xml", "<c:chartSpace xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\">" + content + "</c:chartSpace>");
         _ = builder.Parts.Single(static part => part.PartName == "/ppt/charts/chart1.xml").AddRelationship(OfficeRelationships + "package", "../embeddings/book1.xlsx", id: "rId1");
+        if (hasLink)
+        {
+            _ = builder.Parts.Single(static part => part.PartName == "/ppt/charts/chart1.xml").AddRelationship(OfficeRelationships + "hyperlink", "https://example.com/a", OpcTargetMode.External, "rId7");
+        }
+
         _ = builder.AddPart("/ppt/embeddings/book1.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", new byte[] { 1, 2, 3 });
         return builder.Build();
     }

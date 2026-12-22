@@ -1426,3 +1426,6 @@ static PowerSharp.Rendering.Images.DominantColor.operator ==(PowerSharp.Renderin
 static PowerSharp.Rendering.Images.DominantColors.GetDominantColors(this PowerSharp.Pictures.PresentationImage! image, int count = 5, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Images.DominantColor!>!
 PowerSharp.Rendering.Images.Compression.CompressionReport.PicturesWithKeptCrop.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Pictures.PictureFrame!>!
 PowerSharp.Rendering.Images.Compression.CompressionReport.PicturesWithKeptCrop.init -> void
+PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.get -> bool
+PowerSharp.Rendering.RenderOptions.ShowPlaceholderPrompts.init -> void
+PowerSharp.Rendering.Vision.MarkScope.SmartArtNodes = 4 -> PowerSharp.Rendering.Vision.MarkScope

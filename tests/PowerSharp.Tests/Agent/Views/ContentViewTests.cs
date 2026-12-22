@@ -324,14 +324,16 @@ public sealed class ContentViewTests
         (Presentation presentation, _, RefFixtures.TextShape shape) = NewSingleShapeDeck();
         Paragraph paragraph = shape.TextBody!.Paragraphs[0];
         _ = paragraph.AppendRun("On ");
-        paragraph.AppendField(FieldType.DateTimeFormat(1)).CachedText = "5/3/2026";
+        TextField date = paragraph.AppendField(FieldType.DateTimeFormat(1));
+        date.CachedText = "5/3/2026";
         _ = paragraph.AppendField(new FieldType("custom"));
 
+        string today = date.Evaluate(new FieldContext { TimeProvider = presentation.TimeProvider }); // TextContentViewTests has the same with a fixed clock.
         DeckView view = presentation.Describe();
 
         DeckViewNode node = ShapeNode(view, 0, 0)["text"].AsNode()["paragraphs"].AsArray()[0].AsNode();
         Assert.AreEqual(
-            "[{\"range\":[3,11],\"type\":\"datetime1\",\"value\":\"5/3/2026\"},{\"range\":[11,11],\"type\":\"custom\",\"value\":\"\"}]",
+            "[{\"range\":[3,11],\"type\":\"datetime1\",\"value\":\"" + today + "\"},{\"range\":[11,11],\"type\":\"custom\",\"value\":\"\"}]",
             node["fields"].ToString());
         Assert.AreEqual(DeckViewValueKind.Token, node["fields"].AsArray()[0].AsObject().Members[1].Value.Kind);
         Assert.AreEqual(DeckViewValueKind.Text, node["fields"].AsArray()[1].AsObject().Members[1].Value.Kind);
@@ -470,7 +472,7 @@ public sealed class ContentViewTests
         Type[] types = [.. DeckViewContributors.Default.Contributors.Select(static contributor => contributor.NodeType)];
 
         CollectionAssert.AreEqual(
-            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(SlideBase), typeof(Paragraph), typeof(Presentation), typeof(PowerSharp.SmartArt.SmartArtFrame), typeof(PowerSharp.SmartArt.SmartArtNode), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Paragraph), typeof(Presentation), typeof(ModelNode) },
+            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(SlideBase), typeof(Paragraph), typeof(Presentation), typeof(PowerSharp.SmartArt.SmartArtFrame), typeof(PowerSharp.SmartArt.SmartArtNode), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Paragraph), typeof(Presentation), typeof(ModelNode), typeof(TextBody), typeof(Paragraph) },
             types);
     }
 

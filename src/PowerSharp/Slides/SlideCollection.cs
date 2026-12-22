@@ -96,10 +96,7 @@ public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
             throw new ArgumentException("No slide master of the presentation has the layout.", nameof(layout));
         }
 
-        if (Count >= Limits.MaxSlides)
-        {
-            (_presentation.EditDiagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null)).ThrowLimitExceeded(LimitIds.MaxSlides, Limits.MaxSlides, Count + 1L);
-        }
+        ThrowIfNoRoom(1);
 
         PresentationVersion stamp = _presentation.VersionStamp;
         using var mutation = MutationScope.Begin(stamp);
@@ -116,6 +113,81 @@ public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
         }
 
         return slide;
+    }
+
+    /// <summary>Copies a slide to the end of the presentation; see <see cref="InsertClone"/>.</summary>
+    /// <param name="source">The slide.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="source"/> is in no presentation, or the options name something of another presentation.</exception>
+    /// <exception cref="ResourceLimitExceededException">The presentation has as many slides as the limit allows.</exception>
+    public Slide AddClone(Slide source, CloneOptions? options = null)
+    {
+        return InsertClone(Count, source, options);
+    }
+
+    /// <summary>
+    /// Copies a slide with its notes, comments, customer data, tags, timing and transition (FR-DOM-280). The copy has a slide ID and creation ID of its own; its shapes keep their IDs. A slide of this
+    /// presentation keeps its layout; one of another presentation is imported (<see cref="Importer.ImportSlides"/>, FR-DOM-281).
+    /// </summary>
+    /// <param name="index">The position of the copy.</param>
+    /// <param name="source">The slide.</param>
+    /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <returns>The copy.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than <see cref="ModelCollection{T}.Count"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="source"/> is in no presentation, or the options name something of another presentation.</exception>
+    /// <exception cref="ResourceLimitExceededException">The presentation has as many slides as the limit allows.</exception>
+    public Slide InsertClone(int index, Slide source, CloneOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        if (!ReferenceEquals(source.HomePresentation, _presentation))
+        {
+            return _presentation.Importer.ImportSlides(source.HomePresentation, [source], index, options).Slides[0];
+        }
+
+        _ = RequireIndex(source, nameof(source));
+        options ??= CloneOptions.Default;
+        LayoutResolver.ThrowIfInvalid(_presentation, options);
+        ThrowIfNoRoom(1);
+        PresentationVersion stamp = _presentation.VersionStamp;
+        using var mutation = MutationScope.Begin(stamp);
+        Slide? copy = null;
+        stamp.BeginBatch();
+        try
+        {
+            // The copy is made whole and detached, so that a refusal leaves the slides as they were.
+            Slide created = SlideCloner.CreateEmpty(_presentation, source.Layout);
+            SlideCloner.Fill(source, created, options, importer: null);
+            AttachAt(index, created);
+            copy = created;
+            if (options.IncludeComments)
+            {
+                new ReferenceRemapper(_presentation).CopyComments(source, copy);
+            }
+
+            SlideCloner.Place([copy], index, options);
+        }
+        finally
+        {
+            stamp.EndBatch(ChangeKind.Insert, _presentation, copy, index, null);
+        }
+
+        return copy;
+    }
+
+    /// <summary>Checks the limit on the number of slides.</summary>
+    /// <param name="count">The number of slides to add.</param>
+    /// <exception cref="ResourceLimitExceededException">There is no room for them.</exception>
+    internal void ThrowIfNoRoom(int count)
+    {
+        if (Count + (long)count > Limits.MaxSlides)
+        {
+            (_presentation.EditDiagnostics ?? new DiagnosticsReporter(DiagnosticsSinks.Null)).ThrowLimitExceeded(LimitIds.MaxSlides, Limits.MaxSlides, Count + (long)count);
+        }
     }
 
     /// <summary>
@@ -278,6 +350,12 @@ public sealed class SlideCollection : ModelCollection<Slide>, ISlidePositions
         _presentation.PageIndex.Remove(item);
         item.Positions = null;
         DependentsIndex.Remove(item);
+        if (IsUndoing)
+        {
+            // The journal itself writes back what referred to the slide. The slides of an import refer to each other before they are added.
+            return;
+        }
+
         IReadOnlyList<HyperlinkUse> reset = SlideRemovalCascade.Run(_presentation, item);
         if (_reportsResetLinks)
         {

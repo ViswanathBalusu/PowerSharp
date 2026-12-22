@@ -307,6 +307,11 @@ internal static class NodeEditor
         }
 
         DeletePresentation(data, removed);
+        if (data.Parent is SmartArtDiagram diagram)
+        {
+            SmartArtAnimationTargets.OnPointsRemoved(diagram, removed);
+        }
+
         for (int i = data.Connections.Count - 1; i >= 0; i--)
         {
             if (removed.Contains(data.Connections[i].SourceId) || removed.Contains(data.Connections[i].DestinationId))

@@ -62,6 +62,7 @@ public sealed record ImportReport(
     private readonly IReadOnlyList<ImportedUnitReport> _units = CopyList(Units, nameof(Units));
     private readonly IReadOnlyList<FontSubstitution> _fontSubstitutions = CopyList(FontSubstitutions, nameof(FontSubstitutions));
     private readonly IReadOnlyDictionary<string, int> _diagnosticCounts = CopyCounts(DiagnosticCounts, nameof(DiagnosticCounts));
+    private readonly IReadOnlyList<string> _overriddenPermissions = [];
 
     /// <summary>Gets one entry per page, range or chart that was imported, in import order.</summary>
     /// <exception cref="ArgumentNullException">The value being set is <see langword="null"/>, or has a <see langword="null"/> element.</exception>
@@ -89,6 +90,18 @@ public sealed record ImportReport(
     {
         get => _diagnosticCounts;
         init => _diagnosticCounts = CopyCounts(value, nameof(DiagnosticCounts));
+    }
+
+    /// <summary>
+    /// Gets the permissions of the source that denied the import and that the caller overrode (FR-IMP-088): <c>copy</c> and <c>print</c>
+    /// for a PDF file. Empty when nothing was overridden.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value being set is <see langword="null"/>, or has a <see langword="null"/> element.</exception>
+    [JsonRequired]
+    public IReadOnlyList<string> OverriddenPermissions
+    {
+        get => _overriddenPermissions;
+        init => _overriddenPermissions = CopyList(value, nameof(OverriddenPermissions));
     }
 
     /// <summary>

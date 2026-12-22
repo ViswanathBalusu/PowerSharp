@@ -41,6 +41,7 @@ public sealed class PresentationSettings : ModelNode
     private bool? _autoCompressPictures;
     private int? _defaultImageDpi;
     private bool? _discardImageEditData;
+    private bool? _chartTrackingRefBased;
     private uint? _bookmarkIdSeed;
 
     /// <summary>Initializes settings that declare nothing. The presentation creates them.</summary>
@@ -200,6 +201,13 @@ public sealed class PresentationSettings : ModelNode
     {
         get => _discardImageEditData;
         set => Set(ref _discardImageEditData, value);
+    }
+
+    /// <summary>Gets or sets the declared <c>p15:chartTrackingRefBased</c> of the presentation properties part, or <see langword="null"/>; <see cref="Presentation.ChartPropertiesFollowDataPoint"/> is the public view (SR-DOM-105).</summary>
+    internal bool? ChartTrackingRefBased
+    {
+        get => _chartTrackingRefBased;
+        set => Set(ref _chartTrackingRefBased, value);
     }
 
     /// <inheritdoc/>

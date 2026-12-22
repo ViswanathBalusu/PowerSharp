@@ -179,10 +179,10 @@ internal sealed class SmartArtFrameReader
     private GraphicFrame Read(ShapeReadServices services, PptxPartReader reader, UnknownGraphicFrame staging, string uri)
     {
         DiagnosticLocation location = reader.CurrentLocation();
-        return _kept.Read(services, reader, staging, uri, (context, graphicData) => TryLoad(context, graphicData, location));
+        return _kept.Read(services, reader, staging, uri, (context, graphicData) => TryLoad(context, graphicData, location, staging));
     }
 
-    private (GraphicFrame Frame, LoadedDiagram Loaded)? TryLoad(PptxReadContext context, PptxPartReader graphicData, DiagnosticLocation location)
+    private (GraphicFrame Frame, LoadedDiagram Loaded)? TryLoad(PptxReadContext context, PptxPartReader graphicData, DiagnosticLocation location, UnknownGraphicFrame staging)
     {
         DiagramRelationshipIds ids = ReadRelationshipIds(graphicData);
         if (!_parts!.TryResolve(ids, out DiagramParts? parts, out string? failed))
@@ -198,12 +198,14 @@ internal sealed class SmartArtFrameReader
         if (!TryReadPart(context, parts.Data, frame, DataModelReader.Dgm, "dataModel", content => limit = DataModelReader.Read(content, diagram.Data)))
         {
             ReportUnreadable(context, location, parts.Data.Name.Value + " is not a readable data model");
+            KeepDrawing(context, staging, diagram.Data.DrawingLink?.RelationshipId);
             return null;
         }
 
         if (limit is not null)
         {
             ReportLimit(context, location, limit);
+            KeepDrawing(context, staging, diagram.Data.DrawingLink?.RelationshipId);
             return null;
         }
 
@@ -234,6 +236,20 @@ internal sealed class SmartArtFrameReader
         }
 
         return (frame, new LoadedDiagram(parts, ids, drawingId, contentHash, shapeHashes, shared));
+    }
+
+    // A diagram without a data model can still be shown (RR-SMA-016). Its frame stays unknown, so that nobody edits it and the save writes what the file has.
+    private void KeepDrawing(PptxReadContext context, UnknownGraphicFrame staging, string? drawingId)
+    {
+        if (_parts!.FindDrawing(context, drawingId, out _) is { } part)
+        {
+            var frame = new SmartArtFrame();
+            if (ReadDrawing(context, part, frame) is { } drawing)
+            {
+                frame.Diagram.Load(drawing);
+                staging.ReadOnlyDiagram = frame.Diagram;
+            }
+        }
     }
 
     // Spec 18 section 8.2. Each diagram counts from the seed of the presentation on its own, so that its new IDs do not depend on the other diagrams.

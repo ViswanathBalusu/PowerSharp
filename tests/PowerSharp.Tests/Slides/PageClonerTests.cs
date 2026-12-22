@@ -109,14 +109,17 @@ public sealed class PageClonerTests
     }
 
     [TestMethod]
-    public void AddClone_OfAnotherPresentation_Throws()
+    public void AddClone_OfAnotherPresentation_CopiesWithTheImporter()
     {
         using var presentation = Presentation.Create();
         using var other = Presentation.Create();
 
-        Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Masters.AddClone(other.Masters[0]));
-        Assert.ThrowsExactly<InvalidOperationException>(() => presentation.Masters[0].Layouts.AddClone(other.Layouts[0]));
-        Assert.HasCount(1, presentation.Masters);
+        SlideMaster master = presentation.Masters.AddClone(other.Masters[0]);
+        SlideLayout layout = presentation.Masters[0].Layouts.AddClone(other.Layouts[0]);
+
+        Assert.AreSame(presentation, master.HomePresentation);
+        Assert.AreSame(presentation.Masters[0], layout.Master);
+        Assert.HasCount(1, other.Masters);
     }
 
     private static readonly byte[] Png =
