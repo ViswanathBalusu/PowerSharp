@@ -175,7 +175,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.05 — Pattern and group fills and the fill emitter
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.03, T24.01.06
 - Spec: FR-SCN-096, FR-SCN-097, FR-SCN-098, FR-SCN-071
@@ -185,7 +185,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.06 — Stroke style, hairlines and dashes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.02
 - Spec: FR-SCN-099, FR-SCN-100, FR-SCN-101, FR-SCN-105, SR-SCN-014, RR-SCN-011
@@ -195,7 +195,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.02.07 — Compound lines and inset alignment
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.06
 - Spec: FR-SCN-102, FR-SCN-103, RR-SCN-003
@@ -239,7 +239,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.02 — Glyph runs with clusters and language
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.03.01, S12.05
 - Spec: FR-SCN-130, FR-SCN-147, RR-SCN-005
@@ -323,7 +323,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.04.01 — Effect stack mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.02.02
 - Spec: FR-SCN-180, FR-SCN-181
