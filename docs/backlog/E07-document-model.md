@@ -1823,7 +1823,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.29.03 — Diagnostics of edits on created presentations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T07.29.01
 - Spec: FR-DOM-168, FR-DOM-263

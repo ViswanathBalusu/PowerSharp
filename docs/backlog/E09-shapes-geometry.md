@@ -1572,7 +1572,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.22.04 — svgPath parameter of setCustomGeometry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T09.22.02, T09.13.08, T38.16.01
 - Spec: FR-SHP-421

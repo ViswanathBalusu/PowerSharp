@@ -579,7 +579,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.08.03 — Hyperlink appearance in effective values
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.03.01
 - Spec: FR-TXT-194
