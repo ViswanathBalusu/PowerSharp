@@ -73,7 +73,7 @@ public sealed class GifTests
         using var image = RasterImage.Decode(data);
 
         Assert.AreEqual("#FF0000", Text(image));
-        Assert.AreEqual(260, image.Metadata.LoopCount);
+        Assert.AreEqual(261, image.Metadata.LoopCount);
         CollectionAssert.AreEqual(new[] { TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(70) }, image.Metadata.FrameDelays.ToArray());
     }
 
@@ -170,6 +170,39 @@ public sealed class GifTests
         CollectionAssert.AreEqual(new[] { TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(30) }, second.Metadata.FrameDelays.ToArray());
         Assert.AreEqual((byte)255, second.GetRowSpan(0)[0]);
         Assert.AreEqual((byte)255, second.GetRowSpan(3)[14]);
+    }
+
+    [TestMethod]
+    [Requirement("FR-IMG-295")]
+    [Requirement("FR-IMG-301")]
+    [DataRow(0, 0)]
+    [DataRow(1, -1)]
+    [DataRow(2, 1)]
+    [DataRow(5, 4)]
+    [DataRow(65536, 65535)]
+    public void Writer_LoopCountIsThePlaysAndTheFieldTheRepeats(int plays, int field)
+    {
+        using RasterImage frame = Solid(2, 2, 1, 2, 3);
+        using var output = new MemoryStream();
+        using (var writer = new GifWriter(output, new PixelSize(2, 2), new GifEncoderOptions(LoopCount: plays)))
+        {
+            writer.AddFrame(frame, TimeSpan.FromMilliseconds(100));
+            writer.Complete();
+        }
+
+        byte[] data = output.ToArray();
+        int at = data.AsSpan().IndexOf("NETSCAPE2.0"u8);
+        if (field < 0)
+        {
+            Assert.IsTrue(at < 0);
+        }
+        else
+        {
+            CollectionAssert.AreEqual(new byte[] { 3, 1, (byte)field, (byte)(field >> 8), 0 }, data.AsSpan(at + 11, 5).ToArray());
+        }
+
+        using var decoded = RasterImage.Decode(data);
+        Assert.AreEqual(plays, decoded.Metadata.LoopCount);
     }
 
     [TestMethod]

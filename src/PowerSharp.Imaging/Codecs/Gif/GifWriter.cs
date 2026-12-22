@@ -119,11 +119,15 @@ public sealed class GifWriter : IDisposable
         }
     }
 
-    // The Netscape application extension with the loop count; 0 loops for ever.
+    // The Netscape application extension: 0 plays for ever, n plays the animation n more times after the first.
+    // Observed in PowerPoint 16.0 build 20625 on 2026-12-22 (ADR-0006 rule 3): videos made of slides with GIF files
+    // whose extension held 0, 1, 2 and 4 played for ever, twice, three and five times; without it once; 259 played
+    // more than four times, so both bytes count, the low one first.
     private void WriteLoop()
     {
         _output.Write([0x21, 0xFF, 11]);
         _output.Write("NETSCAPE2.0"u8);
-        _output.Write([3, 1, (byte)_options.LoopCount, (byte)(_options.LoopCount >> 8), 0]);
+        int repeats = Math.Max(0, _options.LoopCount - 1);
+        _output.Write([3, 1, (byte)repeats, (byte)(repeats >> 8), 0]);
     }
 }

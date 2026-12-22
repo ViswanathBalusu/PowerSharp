@@ -30,7 +30,7 @@ public enum GifDisposal
 /// <param name="Quantizer">The quantizer of an image with more colours.</param>
 /// <param name="Dither">The dither of an image with more colours.</param>
 /// <param name="AlphaThreshold">Pixels with a lower alpha become transparent, the others opaque.</param>
-/// <param name="LoopCount">How often <see cref="GifWriter"/> loops the animation: 0 for ever, 1 writes no loop extension.</param>
+/// <param name="LoopCount">How many times the animation of <see cref="GifWriter"/> plays, from 0 (for ever) to 65,536; 1 writes no loop extension.</param>
 public sealed record GifEncoderOptions(
     int MaxColors = 256,
     QuantizerKind Quantizer = QuantizerKind.Wu,
@@ -68,7 +68,7 @@ public sealed record GifEncoderOptions(
     }
 
     /// <summary>Gets the loop count. The default is 0.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">The value is not from 0 to 65,535.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not from 0 to 65,536.</exception>
     public int LoopCount
     {
         get => _loopCount;
@@ -85,7 +85,7 @@ public sealed record GifEncoderOptions(
 
     private static int CheckLoop(int value, string name = nameof(LoopCount))
     {
-        return value is >= 0 and <= ushort.MaxValue ? value : throw new ArgumentOutOfRangeException(name, value, "From 0 to 65,535.");
+        return value is >= 0 and <= ushort.MaxValue + 1 ? value : throw new ArgumentOutOfRangeException(name, value, "From 0 to 65,536.");
     }
 
     private static T RequireDefined<T>(T value, string name)

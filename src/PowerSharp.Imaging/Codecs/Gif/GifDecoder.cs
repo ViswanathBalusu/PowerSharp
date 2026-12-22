@@ -160,7 +160,10 @@ internal sealed class GifDecoder : IImageDecoder
                     ReadOnlySpan<byte> name = data.Slice(position + 1, 11);
                     if ((name.SequenceEqual("NETSCAPE2.0"u8) || name.SequenceEqual("ANIMEXTS1.0"u8)) && data[position + 12] >= 3 && data[position + 13] == 1)
                     {
-                        loopCount = BinaryPrimitives.ReadUInt16LittleEndian(data[(position + 14)..]);
+                        // The field holds the repeats after the first play, 0 for ever (see GifWriter.WriteLoop). PowerPoint
+                        // ignores ANIMEXTS1.0 (observed with it); FR-IMG-295 wants it read the same way.
+                        int repeats = BinaryPrimitives.ReadUInt16LittleEndian(data[(position + 14)..]);
+                        loopCount = repeats == 0 ? 0 : repeats + 1;
                     }
                 }
                 else if (label == 0x01)

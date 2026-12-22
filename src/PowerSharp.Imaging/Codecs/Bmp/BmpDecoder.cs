@@ -115,7 +115,7 @@ internal sealed class BmpDecoder : IImageDecoder
         Span<byte> palette = stackalloc byte[256 * 4];
         bool gray = ReadPalette(dib, header, pixelOffset, palette);
         bool rle = header.Compression is DibCompression.Rle4 or DibCompression.Rle8;
-        bool fields = header.Compression is DibCompression.BitFields or DibCompression.AlphaBitFields;
+        bool fields = header.Compression == DibCompression.BitFields;
         bool alpha = icon || rle || (fields && header.AlphaMask != 0);
         PixelFormat format = alpha ? PixelFormat.Rgba32
             : gray && header.BitCount <= 8 && header.ProfileSize == 0 ? PixelFormat.Gray8
@@ -318,7 +318,7 @@ internal sealed class BmpDecoder : IImageDecoder
             var red = new Field(header.RedMask);
             var green = new Field(header.GreenMask);
             var blue = new Field(header.BlueMask);
-            var alpha = new Field(header.Compression is DibCompression.BitFields or DibCompression.AlphaBitFields ? header.AlphaMask : 0);
+            var alpha = new Field(header.Compression == DibCompression.BitFields ? header.AlphaMask : 0);
             for (int x = 0; x < width; x++)
             {
                 uint value = bits == 16

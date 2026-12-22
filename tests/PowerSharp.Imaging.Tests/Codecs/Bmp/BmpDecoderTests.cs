@@ -54,6 +54,17 @@ public sealed class BmpDecoderTests
     }
 
     [TestMethod]
+    [Requirement("FR-IMG-312")]
+    public void CompressionSix_IsNotSupported()
+    {
+        var sink = new List<Diagnostic>();
+        byte[] dib = Dib(1, 1, 32, 6, 40, new byte[16], [1, 2, 3, 4]);
+
+        Assert.ThrowsExactly<ImageDecodeException>(() => DecodeDib(dib, sink));
+        Assert.AreEqual("PS1404", sink.Single().Code.ToString());
+    }
+
+    [TestMethod]
     public void TopDown_KeepsTheRowOrder()
     {
         byte[] dib = Dib(1, -2, 32, 0, 40, [], [1, 2, 3, 9, 4, 5, 6, 9]);
@@ -74,16 +85,11 @@ public sealed class BmpDecoderTests
 
     [TestMethod]
     [DataRow(3, 40)]
-    [DataRow(6, 40)]
     [DataRow(3, 124)]
     public void BitFields_ScaleEachField(int compression, int headerSize)
     {
-        // 5-6-5 with no alpha; the four-mask forms add an alpha mask of zero.
+        // 5-6-5 with no alpha.
         byte[] masks = [0x00, 0xF8, 0, 0, 0xE0, 0x07, 0, 0, 0x1F, 0, 0, 0];
-        if (compression == 6)
-        {
-            masks = [.. masks, 0, 0, 0, 0];
-        }
 
         byte[] dib = Dib(2, 1, 16, compression, headerSize, masks, [0x00, 0xF8, 0x10, 0x84]);
         using RasterImage image = DecodeDib(dib);

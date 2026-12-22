@@ -297,7 +297,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.04.01 — GIF decoder
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-290..297
@@ -307,7 +307,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.04.02 — GIF encoder and GifWriter
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.04.01
 - Spec: FR-IMG-300..301
@@ -317,7 +317,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.04.03 — BMP and DIB decoder
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-310..318
@@ -327,7 +327,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.04.04 — BMP encoder
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.04.03
 - Spec: FR-IMG-320
@@ -337,7 +337,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.04.05 — TIFF container, IFDs and strip/tile layout
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-IMG-330..332, FR-IMG-336..339
@@ -347,7 +347,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.04.06 — TIFF PackBits, LZW, Deflate and JPEG compression
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.04.05
 - Spec: FR-IMG-333, FR-IMG-335
@@ -357,7 +357,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.04.07 — TIFF encoder and TiffWriter
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.04.06, S14.21
 - Spec: FR-IMG-334, FR-IMG-340..342, FR-IMG-350
@@ -367,7 +367,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.04.08 — ICO and CUR decoder
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T14.04.03

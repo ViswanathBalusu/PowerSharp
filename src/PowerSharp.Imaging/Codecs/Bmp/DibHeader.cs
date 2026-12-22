@@ -6,7 +6,7 @@ using PowerSharp.Primitives.Imaging;
 
 namespace PowerSharp.Imaging.Codecs.Bmp;
 
-/// <summary>The compression of a DIB ([MS-WMF] 2.1.1.7; BI_ALPHABITFIELDS from the Windows CE BITMAPINFOHEADER).</summary>
+/// <summary>The compression of a DIB ([MS-WMF] 2.1.1.7). BI_ALPHABITFIELDS is not listed: the Windows CE BITMAPINFOHEADER names it, but no Microsoft page or open specification read here gives its number.</summary>
 internal enum DibCompression
 {
     Rgb = 0,
@@ -15,7 +15,6 @@ internal enum DibCompression
     BitFields = 3,
     Jpeg = 4,
     Png = 5,
-    AlphaBitFields = 6,
 }
 
 /// <summary>
@@ -152,13 +151,13 @@ internal sealed class DibHeader
             return "The bit count of the bitmap is not defined.";
         }
 
-        bool fields = result.Compression is DibCompression.BitFields or DibCompression.AlphaBitFields;
+        bool fields = result.Compression == DibCompression.BitFields;
         bool fits = result.Compression switch
         {
             DibCompression.Rgb or DibCompression.Jpeg or DibCompression.Png => true,
             DibCompression.Rle8 => result.BitCount == 8,
             DibCompression.Rle4 => result.BitCount == 4,
-            DibCompression.BitFields or DibCompression.AlphaBitFields => result.BitCount is 16 or 32,
+            DibCompression.BitFields => result.BitCount is 16 or 32,
             _ => false,
         };
         if (!fits)
@@ -176,7 +175,7 @@ internal sealed class DibHeader
         if (fields)
         {
             // In a 40-byte header the masks follow it; a longer header holds them at the same offsets.
-            int masks = result.Compression == DibCompression.AlphaBitFields || size >= 56 ? 4 : 3;
+            int masks = size >= 56 ? 4 : 3;
             if (dib.Length < 40 + (masks * 4))
             {
                 return "The data ends inside the bit-field masks.";

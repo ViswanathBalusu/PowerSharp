@@ -48,7 +48,7 @@ Out of scope (and where it lives):
 | CIPA DC-008-2023 (Exif 3.0); Exif 2.32 and earlier for reading | APP1 Exif, Orientation (tag 0x0112), resolution tags, UTF-8 text tags |
 | ICC.1:2022 (v4.4), ICC.1:2001-04 (v2.4) | profile header, tag table, `XYZ `, `curv`, `para`, `mft1`, `mft2`, `mAB `, `mBA `, `chad`; embedding in JPEG APP2 (Annex B) |
 | IEC 61966-2-1 | sRGB transfer function and primaries |
-| GIF89a Specification (CompuServe, 1990) | blocks, LZW, Graphic Control Extension, interlace; Netscape application extension `NETSCAPE2.0` (loop count) |
+| GIF89a Specification (CompuServe, 1990) | blocks, LZW, Graphic Control Extension, interlace; Netscape application extension `NETSCAPE2.0` (loop count; not part of GIF89a; observed with PowerPoint 16.0 build 20625 on 2026-12-22: data sub-block 3, 1, little-endian count; 0 plays for ever, n plays n+1 times, no extension plays once; PowerPoint ignores `ANIMEXTS1.0`) |
 | [MS-WMF] | BitmapCoreHeader, BitmapInfoHeader, BitmapV4Header, BitmapV5Header, DeviceIndependentBitmap objects; WMF records (§2.3) |
 | TIFF Revision 6.0 (Adobe, 1992); BigTIFF extension (version 43, 64-bit offsets) | baseline, Section 9 (PackBits), Section 13 (LZW), Section 14 (predictor), Section 15 (tiles), Sections 16–22 (CMYK, YCbCr, CIELab) |
 | Adobe TIFF Technical Note 2 (2002), Adobe PageMaker 6.0 TIFF Technical Notes | JPEG compression 7, Deflate compression 8 |
@@ -300,7 +300,7 @@ public sealed record GifEncoderOptions(int MaxColors = 256, QuantizerKind Quanti
     DitherKind Dither = DitherKind.FloydSteinberg, byte AlphaThreshold = 128, int LoopCount = 0) : EncoderOptions;
 public sealed record BmpEncoderOptions(BmpBitsPerPixel BitsPerPixel = BmpBitsPerPixel.Bpp24, double? Dpi = null) : EncoderOptions;
 public sealed record TiffEncoderOptions(TiffCompression Compression = TiffCompression.Lzw, bool HorizontalPredictor = true,
-    int StripTargetBytes = 65536, double? Dpi = null) : EncoderOptions;
+    int StripTargetBytes = 65536, double? Dpi = null) : EncoderOptions;   // init: ReadOnlyMemory<byte> Palette (RGBA)
 public sealed record WebPEncoderOptions(bool Lossless = false, int Quality = 85) : EncoderOptions;   // P2
 public enum TiffCompression { None, PackBits, Lzw, Deflate, CcittRle, CcittGroup3, CcittGroup4, Jpeg }
 
@@ -622,11 +622,11 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-292 | Interlaced images MUST be de-interlaced with the four GIF89a passes. | P0 | M2 | U |
 | FR-IMG-293 | The Graphic Control Extension MUST give the next image's transparent index, delay (centiseconds) and disposal (0–3); frames MUST be composited on a transparent canvas of the logical screen size, ignoring the background colour index as browsers do. | P0 | M2 | U |
 | FR-IMG-294 | Disposal 2 MUST clear the frame rectangle to transparent, disposal 3 MUST restore the canvas to its state before the frame, and values 4–7 MUST behave as 1. | P0 | M2 | U |
-| FR-IMG-295 | `NETSCAPE2.0` and `ANIMEXTS1.0` application extensions MUST give the loop count (0 = infinite); delays of 0 or 1 centisecond MUST be reported as 10 centiseconds for playback. | P1 | M2 | U |
+| FR-IMG-295 | `NETSCAPE2.0` and `ANIMEXTS1.0` application extensions MUST give the loop count, the number of plays (0 = infinite): a field of 0 gives 0 and a field of n gives n+1; delays of 0 or 1 centisecond MUST be reported as 10 centiseconds for playback. | P1 | M2 | U |
 | FR-IMG-296 | Frame 0 decoding MUST decode only the first image; the frame count MUST be computed by skipping image data without decoding it. | P0 | M2 | U, B |
 | FR-IMG-297 | Frames outside the logical screen MUST be clipped to it; a 0×0 logical screen MUST take the first frame's size. | P0 | M2 | U |
 | FR-IMG-300 | The GIF encoder MUST write GIF89a with a global palette (or local palettes per frame when frames differ), quantized by the configured quantizer and dither (FR-IMG-590..593), a transparent index for pixels with alpha below `AlphaThreshold`, and LZW codes with a clear code whenever the table reaches 4,096 entries. | P0 | M2 | U |
-| FR-IMG-301 | `GifWriter` MUST write frames with Graphic Control Extensions (delay rounded to centiseconds, disposal, transparency) and a `NETSCAPE2.0` extension when `LoopCount` is not 1. | P1 | M2 | U |
+| FR-IMG-301 | `GifWriter` MUST write frames with Graphic Control Extensions (delay rounded to centiseconds, disposal, transparency) and a `NETSCAPE2.0` extension when `LoopCount` (0 to 65,536 plays) is not 1, holding 0 for 0 and `LoopCount`-1 otherwise. | P1 | M2 | U |
 | FR-IMG-302 | Enhancement: `GifWriter` MUST encode each frame after the first as the minimal changed rectangle against the previous composited frame, with unchanged pixels mapped to the transparent index. | P2 | M6 | U |
 
 ### 4.14 BMP and DIB
@@ -635,7 +635,7 @@ public sealed record ImageLimits(                                  // views of t
 |---|---|---|---|---|
 | FR-IMG-310 | The BMP decoder MUST accept files with the `BM` file header and headerless DIBs (clipboard DIBs, [MS-ODRAW] DIB blips, metafile bitmaps) with BitmapCoreHeader (12), BitmapInfoHeader (40), V2 (52), V3 (56), V4 (108) and V5 (124) headers; OS/2 2.x headers (16 and 64) MUST decode as P2. | P0 | M2 | U |
 | FR-IMG-311 | Bit counts 1, 2, 4, 8, 16, 24 and 32 MUST decode; 64-bit images MUST report `PS1404`. | P0 | M2 | U |
-| FR-IMG-312 | Compression BI_RGB, BI_RLE8, BI_RLE4, BI_BITFIELDS and BI_ALPHABITFIELDS MUST decode; BI_JPEG and BI_PNG payloads MUST be handed to the JPEG and PNG decoders. | P0 | M2 | U |
+| FR-IMG-312 | Compression BI_RGB, BI_RLE8, BI_RLE4 and BI_BITFIELDS MUST decode; other values, 6 included, give PS1404 (BI_ALPHABITFIELDS is left out: the Windows CE BITMAPINFOHEADER page names it, but no Microsoft page or open specification found gives its number, section 13); BI_JPEG and BI_PNG payloads MUST be handed to the JPEG and PNG decoders. | P0 | M2 | U |
 | FR-IMG-313 | Positive heights MUST decode bottom-up and negative heights top-down, with rows padded to 4 bytes; RLE images with negative height MUST be rejected with `PS1404`. | P0 | M2 | U |
 | FR-IMG-314 | RLE decoding MUST implement encoded runs, word-aligned absolute runs, end-of-line, end-of-bitmap and delta escapes; pixels skipped by delta or end-of-line MUST be transparent. | P0 | M2 | U, F |
 | FR-IMG-315 | Bit-field masks MUST be applied with each field scaled to 8 bits as round(v × 255 ÷ max); 16-bit BI_RGB MUST use 5-5-5; 32-bit BI_RGB MUST be opaque, ignoring the fourth byte. | P0 | M2 | U |
@@ -658,9 +658,9 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-337 | ExtraSamples 1 (associated alpha) and 2 (unassociated alpha) MUST be honoured; 0 (unspecified) MUST be treated as unassociated alpha when it is the only extra sample of a gray or RGB image. | P0 | M2 | U |
 | FR-IMG-338 | SampleFormat 2 (signed) and 3 (IEEE float, 16 and 32 bits) MUST decode by mapping the sample range linearly to [0, 1]. | P2 | M6 | U |
 | FR-IMG-339 | Pages with NewSubfileType bit 0 (reduced resolution) MUST be excluded from the page count; ICC profile (34675), XResolution, YResolution, ResolutionUnit (1, 2, 3) and Orientation (274) MUST be exposed as metadata. | P0 | M2 | U |
-| FR-IMG-340 | The TIFF encoder MUST write classic little-endian TIFF with compression none, PackBits, LZW (optionally with predictor 2), Deflate (8), CCITT modified Huffman (2), Group 3 1D (3, T4Options 0) and Group 4 (4); photometric BlackIsZero, WhiteIsZero, RGB, RGBA (ExtraSamples 2) and palette; strips of about `StripTargetBytes`; and IFD entries sorted by tag. | P0 | M2 | U |
+| FR-IMG-340 | The TIFF encoder MUST write classic little-endian TIFF with compression none, PackBits, LZW (optionally with predictor 2, also on 16-bit samples), Deflate (8, optionally with predictor 2 on 8-bit samples), CCITT modified Huffman (2), Group 3 1D (3, T4Options 0) and Group 4 (4); photometric BlackIsZero, WhiteIsZero, RGB, RGBA (ExtraSamples 2) and palette; strips of about `StripTargetBytes`; and IFD entries sorted by tag. | P0 | M2 | U |
 | FR-IMG-341 | CCITT compressions MUST be accepted only for 1-bit images; any other pixel format with a CCITT compression MUST fail with `ArgumentException` naming the format. | P0 | M2 | U |
-| FR-IMG-342 | `TiffWriter` MUST write one IFD per page with NewSubfileType 2 (page), PageNumber (index, total) completed in `Complete`, and per-page resolution tags. | P0 | M2 | U |
+| FR-IMG-342 | `TiffWriter` MUST write one IFD per page with NewSubfileType 2 (page) in a file of several pages and 0 in a file of one page (as the single-image encoder writes; chapter 25 SR-RAS-005 asks for this), PageNumber (index, total) completed in `Complete`, per-page resolution tags and Software "PowerSharp" with the package version without its build suffix, so that output stays deterministic. `Indexed4` and `Indexed8` pages are palette pages whose colours `TiffEncoderOptions.Palette` (RGBA, four bytes each; alpha is not written) gives. | P0 | M2 | U |
 | FR-IMG-343 | `TiffWriter` MUST switch to BigTIFF automatically when an offset would exceed 4 GiB. | P2 | M6 | U |
 
 ### 4.15.1 CCITT fax codec (container-independent)
@@ -1406,3 +1406,4 @@ This chapter also defines the measurements of PSL3826 (distortion, section 6.1) 
 23. Outline and effects of EffectivePicture, found by T14.08.01. Section 6.3 resolves them through placeholders and the style reference, but those chains belong to S10.05. Until a later task of S14.08 joins them, only what the picture itself declares is returned, and null means that the picture declares none, not that it shows none. Outline may change its type to EffectiveLine then.
 24. Images, found by T14.10.02 to T14.10.06. Kept content is pointed to a replaced image for picture frames, shapes and connectors only; elsewhere the old image stays in use, and that change cannot be undone. Embedding of links takes a base URI, because a presentation does not remember where it was loaded from, and covers the image of a fill but not those inside effects or bullets. Master, notes and default text styles have no place in the model yet, so their bullet images are not counted. The operations setImageLink and embedLinkedImages of FR-IMG-665 do not exist yet.
 25. Distortion, found by T14.08.02: section 6.1 gives no formula for a tiled picture; the code takes horizontal scale divided by vertical scale, minus 1.
+26. BI_ALPHABITFIELDS, found by T14.04.04: the number of this compression value is in no permitted source read ([MS-WMF] 2.1.1.7 lists 0 to 5 and 11 to 13; the Windows CE BITMAPINFOHEADER page gives the name only), so such files are not decoded. Add it when a Microsoft page or open specification states the number.

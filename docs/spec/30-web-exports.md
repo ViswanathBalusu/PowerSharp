@@ -741,7 +741,7 @@ public sealed class SlideAnimationPlayer                                        
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| SR-WEB-060 | The file MUST be `GIF89a`, the logical screen descriptor MUST carry the frame size and the global color table flag and size (Global mode), and the NETSCAPE2.0 application extension MUST carry the loop count (0 = forever). | P1 | M6 | U |
+| SR-WEB-060 | The file MUST be `GIF89a`, the logical screen descriptor MUST carry the frame size and the global color table flag and size (Global mode), and the NETSCAPE2.0 application extension MUST carry the loop count (0 = forever; a `LoopCount` of n plays is stored as n-1, and 1 writes no extension, [14](14-pictures-imaging.md) FR-IMG-301). | P1 | M6 | U |
 | SR-WEB-061 | Each frame MUST be a graphic control extension (disposal 1 when optimized, else 0; transparent-color flag and index when used; delay in centiseconds) followed by an image descriptor (left, top, width, height of the encoded rectangle; local color table flag and size in PerFrame mode) and LZW data with a minimum code size equal to the color table's bit depth (at least 2). | P1 | M6 | U |
 
 ## 6. Behaviour and algorithms
