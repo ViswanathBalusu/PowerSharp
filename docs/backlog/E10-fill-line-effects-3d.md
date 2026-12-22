@@ -354,7 +354,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.04.06 — 3D round-trip tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.04.03
 - Spec: TR-FMT-001, TR-FMT-010, FR-FMT-188
@@ -367,7 +367,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S10.02, S10.03, S10.04, S08.03, S08.04, S07.02, S01.06
+- Depends on: S10.02, S08.03, S08.04, S07.02, S01.06
 - Spec: FR-FMT-070, FR-FMT-071, FR-FMT-073, FR-FMT-200..211, NFR-FMT-007, IR-FMT-009
 - Story: As an editing developer and AI agent, I want the effective fill, line, effects and 3D of any shape with an explanation of where each value comes from, so that what I read matches PowerPoint.
 - Acceptance criteria:
@@ -376,7 +376,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.01 — Resolution levels and source reporting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T01.06.01
 - Spec: FR-FMT-200, FR-FMT-207, IR-FMT-009
@@ -386,7 +386,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.02 — Fill chain
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.05.01
 - Spec: FR-FMT-201
@@ -396,7 +396,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.03 — Line chain
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T10.05.01, T10.02.06, T10.26.01
 - Spec: FR-FMT-202
@@ -406,9 +406,9 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.04 — Effects and 3D chains
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
-- Depends on: T10.05.01
+- Depends on: T10.05.01, S10.03, T10.04.03
 - Spec: FR-FMT-203, FR-FMT-204
 - Files: src/PowerSharp/Formatting/Effective/EffectResolution.cs, src/PowerSharp/Formatting/Effective/ThreeDResolution.cs
 - Done when: Effects resolve as one unit with empty lists stopping the chain; scene and shape 3D resolve separately using the effect style's 3D at the style level.
@@ -416,7 +416,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.05 — Style references and phClr
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T10.05.02, S08.03, S08.04
 - Spec: FR-FMT-205, FR-FMT-206, FR-FMT-210
@@ -426,7 +426,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.05.06 — Group fill and background resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.05.02, T10.01.08
 - Spec: FR-FMT-070, FR-FMT-071, FR-FMT-073, FR-FMT-209
