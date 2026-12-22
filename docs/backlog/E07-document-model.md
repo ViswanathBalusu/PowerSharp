@@ -594,7 +594,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S07.02, S07.03, S07.04, S07.06
+- Depends on: S07.02, S07.03, S07.04, T07.06.02
 - Spec: FR-DOM-008, FR-DOM-021..025, FR-DOM-028..030
 - Story: As a document-generation developer, I want to add, remove, move and re-layout slides safely, so that decks stay consistent after any edit.
 - Acceptance criteria:
@@ -657,7 +657,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S07.09, S07.12, S11.01
+- Depends on: S11.01
 - Spec: FR-DOM-040, FR-DOM-043..054, FR-DOM-064
 - Story: As a template author, I want to add, clone, reorder and remove layouts and masters and to add placeholders to layouts, so that I can build and clean up templates in code.
 - Acceptance criteria:
@@ -666,7 +666,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.10.01 — Master and notes text style slots
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: S11.01
 - Spec: FR-DOM-040, FR-DOM-064
@@ -729,7 +729,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S07.06, S07.12, S11.01
+- Depends on: T07.06.02, S11.01
 - Spec: FR-DOM-060..066
 - Story: As a presenter-tool developer, I want to read and write speaker notes and manage the notes and handout masters, so that notes are never lost or orphaned.
 - Acceptance criteria:

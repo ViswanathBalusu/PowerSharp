@@ -319,7 +319,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.04.01 — Master text styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.02.04, T11.02.06
 - Spec: SR-TXT-140, SR-TXT-141, FR-TXT-111
@@ -329,7 +329,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.04.02 — Notes style and default text style
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.04.01
 - Spec: SR-TXT-142, SR-TXT-143, FR-TXT-112
@@ -339,7 +339,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.04.03 — Built-in default text styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.04.02
 - Spec: SR-TXT-144, FR-TXT-071
@@ -352,7 +352,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S11.03, S07.01, S21.02
+- Depends on: S11.01, S07.01, S21.02
 - Spec: FR-TXT-160..168, FR-TXT-170..172
 - Story: As a presentation developer, I want slide-number and date fields that evaluate like PowerPoint's and keep their cached text current, so that footers stay correct after slides move.
 - Acceptance criteria:
@@ -415,7 +415,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S11.03
+- Depends on: S11.01
 - Spec: FR-TXT-067..071, TR-TXT-005, TR-TXT-006
 - Story: As a deck author, I want numbered lists to count and display exactly as PowerPoint does for every numbering scheme, so that generated and edited lists look right in every language.
 - Acceptance criteria:
@@ -425,7 +425,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.01 — Numbering sequence
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.03.04
 - Spec: FR-TXT-067
@@ -435,7 +435,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.02 — Decimal, Latin alphabetic and Roman labels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: none
 - Spec: FR-TXT-068
@@ -465,7 +465,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.05 — Circled, full-width and East Asian labels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.06.02
 - Spec: FR-TXT-068, FR-TXT-069
@@ -475,7 +475,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.06 — Arabic, Hebrew, Thai and Devanagari labels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T11.06.02
 - Spec: FR-TXT-068, FR-TXT-069
@@ -485,7 +485,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.06.07 — Unknown schemes and default indents
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.06.02
 - Spec: FR-TXT-070, FR-TXT-071
@@ -644,7 +644,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Status: todo
 - Milestone: M1
 - Priority: P0
-- Depends on: S11.03, S11.16
+- Depends on: S11.01, T11.16.01
 - Spec: FR-TXT-230..234, FR-TXT-237..241, FR-TXT-244, FR-TXT-245, IR-TXT-005
 - Story: As a document-generation developer, I want to replace, insert and delete text and restructure paragraphs while the existing formatting is kept, so that filling templates never destroys their design.
 - Acceptance criteria:
@@ -780,7 +780,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 - Status: todo
 - Milestone: M1
 - Priority: P1
-- Depends on: S11.10, S11.11, S11.08, S11.06
+- Depends on: S11.01
 - Spec: FR-TXT-251, FR-TXT-252
 - Story: As an AI agent, I want to write and read text bodies as a small Markdown subset, so that I can produce formatted bullets and links in one step.
 - Acceptance criteria:
@@ -1020,7 +1020,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.16.02 — Plain text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T11.16.01, T11.06.02
 - Spec: FR-TXT-321, FR-TXT-322
