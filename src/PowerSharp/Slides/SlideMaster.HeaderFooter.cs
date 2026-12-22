@@ -22,4 +22,27 @@ public sealed partial class SlideMaster
         get => _headerFooter;
         set => _ = ModelProperty.Set(this, ref _headerFooter, value);
     }
+
+    /// <summary>
+    /// Sets the visibility and the text of the header and footer items on the master, its layouts and the slides of those layouts (FR-DOM-127). Slides get and lose placeholders; masters and layouts keep theirs and get matching flags.
+    /// It is one change of the presentation; <see cref="HeaderFooterSettings.Scope"/> is ignored.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <exception cref="System.ArgumentNullException"><paramref name="settings"/> is <see langword="null"/>.</exception>
+    /// <exception cref="System.ArgumentException">A text holds a character that XML 1.0 does not allow or an unpaired surrogate.</exception>
+    /// <exception cref="System.InvalidOperationException">Header settings are given, or an item cannot be shown or written on a dependent page. Nothing has changed.</exception>
+    public void ApplyHeaderFooterToDependents(HeaderFooterSettings settings)
+    {
+        System.ArgumentNullException.ThrowIfNull(settings);
+        var plan = new HeaderFooterPlan(settings);
+        plan.ThrowIfHeader();
+        foreach (SlideLayout layout in Layouts)
+        {
+            layout.PlanHeaderFooter(plan, settings);
+        }
+
+        plan.AddTemplate(this, required: false);
+        plan.AddFlags(this, HeaderFooter, header: false);
+        plan.Run();
+    }
 }

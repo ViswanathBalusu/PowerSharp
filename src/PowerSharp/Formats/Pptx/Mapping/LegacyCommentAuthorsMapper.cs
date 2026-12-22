@@ -244,9 +244,10 @@ internal static class LegacyCommentAuthorsMapper
     }
 
     // The reader is on the start tag of the p:ext. Its first p15:presenceInfo gives the identity; anything else in the extension is not schema content and is dropped.
-    private static void ReadPresenceInfo(PptxReadContext context, PptxPartReader reader, object owner)
+    private static void ReadPresenceInfo(PptxReadContext partContext, PptxPartReader part, object owner)
     {
         var author = (CommentAuthor)owner;
+        using PptxPartReader reader = OfficeExtensionXml.Open(partContext, part, P15, out PptxReadContext context);
         if (reader.IsEmptyElement)
         {
             return;

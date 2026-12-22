@@ -561,4 +561,23 @@ The test corpus files below are redistributed under licenses that require attrib
 - `public-web/noto-sans.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/notofonts/latin-greek-cyrillic/main/OFL.txt; attribution: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
 - `public-web/pngsuite-2017jul19.zip`: license `LicenseRef-permission-1`; source http://www.schaik.com/pngsuite/PngSuite-2017jul19.zip; attribution: (c) Willem van Schaik, 1996, 2011
 - `public-web/pngsuite.license.txt`: license `LicenseRef-permission-1`; source http://www.schaik.com/pngsuite/PngSuite.LICENSE; attribution: (c) Willem van Schaik, 1996, 2011
+- `team-authored/comments-legacy`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/comments-threaded-legacy`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-custom-show`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-end-show`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-first-slide`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-last-slide`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-last-viewed`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-macro`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-mail`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-next-slide`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-open-file`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-open-pres`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-prev-slide`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-program`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-slide`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/hyperlink-url`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/numbering-labels`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/numbering-sequences`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/properties`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 <!-- corpus-notices:end -->

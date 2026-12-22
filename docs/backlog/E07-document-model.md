@@ -427,7 +427,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.06.04 — Apply to dependents and presentation-wide apply
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T07.06.03
 - Spec: FR-DOM-127, FR-DOM-128
@@ -519,7 +519,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.07.06 — Hyperlink round-trip fixtures
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T07.07.05, S21.04, S36.03
 - Spec: FR-DOM-222, FR-DOM-223, TR-DOM-007
@@ -1171,7 +1171,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.17.06 — Properties and custom data fixtures
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T07.17.03, T07.17.05, S36.03
 - Spec: SR-DOM-060..066, SR-DOM-070..072, TR-DOM-006

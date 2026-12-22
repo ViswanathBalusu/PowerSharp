@@ -413,6 +413,7 @@ public sealed class PptxPresentationSaverTests
     [TestMethod]
     [TestCategory(TestCategories.Integration)]
     [Requirement("FR-PPTX-003")]
+    [Timeout(TestTimeouts.Slow)] // It reads every deck of the corpus, so it grows with it.
     public void Save_TeamAuthoredDecks_KeepEveryPartUneditedAndChangeOnlyTheEditedSlide()
     {
         CorpusFile[] decks = [.. Corpus.Query("format:pptx and not malformed").Where(static file => file.Id.StartsWith("team-authored/", StringComparison.Ordinal) && file.IsCached)];

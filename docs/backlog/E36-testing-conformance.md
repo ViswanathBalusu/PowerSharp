@@ -945,7 +945,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.16.01 — Determinism runner
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T36.03.04
 - Spec: FR-TST-280, FR-TST-282

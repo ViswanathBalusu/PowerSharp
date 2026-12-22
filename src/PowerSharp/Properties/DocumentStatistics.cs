@@ -234,12 +234,9 @@ internal sealed class DocumentStatistics
         // The distinct typefaces of the runs in order of first use.
         internal List<string> Fonts { get; } = [];
 
-        // Reads every shape of a slide in paint order and returns the title of the slide: the plain text of the first title
-        // placeholder, or null when there is none or it is empty (FR-DOM-007; the slide has no GetTitle yet).
+        // Reads every shape of a slide in paint order and returns the title of the slide (FR-DOM-007).
         internal string? ReadSlide(Slide slide)
         {
-            string? title = null;
-            bool titleFound = false;
             foreach (Shape shape in slide.Shapes.Descendants())
             {
                 if (shape.Kind is ShapeKind.Audio or ShapeKind.Video)
@@ -248,12 +245,6 @@ internal sealed class DocumentStatistics
                 }
 
                 TextBody? body = (shape as ITextBodyOwner)?.TextBody;
-                if (!titleFound && shape.Placeholder is { Type: PlaceholderType.Title or PlaceholderType.CenteredTitle })
-                {
-                    titleFound = true;
-                    title = TextBodyOwner.GetSummary(body);
-                }
-
                 if (body is not null)
                 {
                     ReadBody(body);
@@ -269,7 +260,7 @@ internal sealed class DocumentStatistics
                 }
             }
 
-            return title;
+            return TextBodyOwner.GetSummary((slide.FindTitleShape() as ITextBodyOwner)?.TextBody);
         }
 
         private void ReadBody(TextBody body)

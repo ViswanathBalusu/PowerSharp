@@ -43,15 +43,12 @@ internal static class OutlineContributor
     /// <returns>The text, empty for a title placeholder without text, or <see langword="null"/> when the slide has no title placeholder.</returns>
     internal static string? TitleOf(Slide slide)
     {
-        foreach (Shape shape in slide.Shapes.Descendants())
+        return slide.FindTitleShape() switch
         {
-            if (shape.Placeholder is { Type: PlaceholderType.Title or PlaceholderType.CenteredTitle })
-            {
-                return shape is ITextBodyOwner { TextBody: { } body } ? AgentText.GetText(body) : string.Empty;
-            }
-        }
-
-        return null;
+            null => null,
+            ITextBodyOwner { TextBody: { } body } => AgentText.GetText(body),
+            _ => string.Empty,
+        };
     }
 
     /// <summary>Tells whether the hidden filter of the options keeps a slide.</summary>

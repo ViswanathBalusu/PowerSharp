@@ -12557,3 +12557,56 @@ static PowerSharp.AgentInterface.Operations.Shapes.SnapJson.operator !=(PowerSha
 static PowerSharp.AgentInterface.Operations.Shapes.SnapJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SnapJson? left, PowerSharp.AgentInterface.Operations.Shapes.SnapJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.TextRectJson? left, PowerSharp.AgentInterface.Operations.Shapes.TextRectJson? right) -> bool
 static PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.TextRectJson? left, PowerSharp.AgentInterface.Operations.Shapes.TextRectJson? right) -> bool
+PowerSharp.HeaderFooterScope
+PowerSharp.HeaderFooterScope.All = 3 -> PowerSharp.HeaderFooterScope
+PowerSharp.HeaderFooterScope.Handouts = 2 -> PowerSharp.HeaderFooterScope
+PowerSharp.HeaderFooterScope.Notes = 1 -> PowerSharp.HeaderFooterScope
+PowerSharp.HeaderFooterScope.Slides = 0 -> PowerSharp.HeaderFooterScope
+PowerSharp.HeaderFooterSettings
+PowerSharp.HeaderFooterSettings.<Clone>$() -> PowerSharp.HeaderFooterSettings!
+PowerSharp.HeaderFooterSettings.DateTime.get -> PowerSharp.DateTimeItem?
+PowerSharp.HeaderFooterSettings.DateTime.init -> void
+PowerSharp.HeaderFooterSettings.DateTimeVisible.get -> bool?
+PowerSharp.HeaderFooterSettings.DateTimeVisible.init -> void
+PowerSharp.HeaderFooterSettings.Deconstruct(out bool? FooterVisible, out string? FooterText, out bool? SlideNumberVisible, out bool? DateTimeVisible, out PowerSharp.DateTimeItem? DateTime, out bool? HeaderVisible, out string? HeaderText, out bool ExcludeTitleSlides, out PowerSharp.HeaderFooterScope Scope) -> void
+PowerSharp.HeaderFooterSettings.Equals(PowerSharp.HeaderFooterSettings? other) -> bool
+PowerSharp.HeaderFooterSettings.ExcludeTitleSlides.get -> bool
+PowerSharp.HeaderFooterSettings.ExcludeTitleSlides.init -> void
+PowerSharp.HeaderFooterSettings.FooterText.get -> string?
+PowerSharp.HeaderFooterSettings.FooterText.init -> void
+PowerSharp.HeaderFooterSettings.FooterVisible.get -> bool?
+PowerSharp.HeaderFooterSettings.FooterVisible.init -> void
+PowerSharp.HeaderFooterSettings.HeaderFooterSettings(bool? FooterVisible = null, string? FooterText = null, bool? SlideNumberVisible = null, bool? DateTimeVisible = null, PowerSharp.DateTimeItem? DateTime = null, bool? HeaderVisible = null, string? HeaderText = null, bool ExcludeTitleSlides = false, PowerSharp.HeaderFooterScope Scope = PowerSharp.HeaderFooterScope.Slides) -> void
+PowerSharp.HeaderFooterSettings.HeaderText.get -> string?
+PowerSharp.HeaderFooterSettings.HeaderText.init -> void
+PowerSharp.HeaderFooterSettings.HeaderVisible.get -> bool?
+PowerSharp.HeaderFooterSettings.HeaderVisible.init -> void
+PowerSharp.HeaderFooterSettings.Scope.get -> PowerSharp.HeaderFooterScope
+PowerSharp.HeaderFooterSettings.Scope.init -> void
+PowerSharp.HeaderFooterSettings.SlideNumberVisible.get -> bool?
+PowerSharp.HeaderFooterSettings.SlideNumberVisible.init -> void
+PowerSharp.Presentation.HeaderFooter.get -> PowerSharp.PresentationHeaderFooter!
+PowerSharp.PresentationHeaderFooter
+PowerSharp.PresentationHeaderFooter.Apply(PowerSharp.HeaderFooterSettings! settings) -> void
+PowerSharp.Shapes.ConnectorEndpoint
+PowerSharp.Shapes.ConnectorEndpoint.ConnectorEndpoint() -> void
+PowerSharp.Shapes.ConnectorEndpoint.Equals(PowerSharp.Shapes.ConnectorEndpoint other) -> bool
+PowerSharp.Shapes.ConnectorEndpoint.Point.get -> PowerSharp.Primitives.Geometry.Point2D
+PowerSharp.Shapes.ConnectorEndpoint.Shape.get -> PowerSharp.Shapes.Shape?
+PowerSharp.Shapes.ConnectorEndpoint.SiteIndex.get -> int
+PowerSharp.Shapes.ShapeCollection.AddConnector(PowerSharp.Shapes.ConnectorRouting routing, PowerSharp.Shapes.ConnectorEndpoint start, PowerSharp.Shapes.ConnectorEndpoint end) -> PowerSharp.Shapes.Connector!
+PowerSharp.SlideBase.GetTitle() -> string?
+PowerSharp.SlideLayout.ApplyHeaderFooterToDependents(PowerSharp.HeaderFooterSettings! settings) -> void
+PowerSharp.SlideMaster.ApplyHeaderFooterToDependents(PowerSharp.HeaderFooterSettings! settings) -> void
+override PowerSharp.HeaderFooterSettings.Equals(object? obj) -> bool
+override PowerSharp.HeaderFooterSettings.GetHashCode() -> int
+override PowerSharp.HeaderFooterSettings.ToString() -> string!
+override PowerSharp.Shapes.ConnectorEndpoint.GetHashCode() -> int
+static PowerSharp.HeaderFooterSettings.operator !=(PowerSharp.HeaderFooterSettings? left, PowerSharp.HeaderFooterSettings? right) -> bool
+static PowerSharp.HeaderFooterSettings.operator ==(PowerSharp.HeaderFooterSettings? left, PowerSharp.HeaderFooterSettings? right) -> bool
+static PowerSharp.Shapes.ConnectorEndpoint.At(PowerSharp.Primitives.Geometry.Point2D point) -> PowerSharp.Shapes.ConnectorEndpoint
+static PowerSharp.Shapes.ConnectorEndpoint.To(PowerSharp.Shapes.Shape! shape, int siteIndex) -> PowerSharp.Shapes.ConnectorEndpoint
+static PowerSharp.Shapes.ConnectorEndpoint.operator !=(PowerSharp.Shapes.ConnectorEndpoint left, PowerSharp.Shapes.ConnectorEndpoint right) -> bool
+static PowerSharp.Shapes.ConnectorEndpoint.operator ==(PowerSharp.Shapes.ConnectorEndpoint left, PowerSharp.Shapes.ConnectorEndpoint right) -> bool
+~override PowerSharp.Shapes.ConnectorEndpoint.Equals(object obj) -> bool
+~override PowerSharp.Shapes.ConnectorEndpoint.ToString() -> string

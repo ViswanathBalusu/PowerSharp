@@ -437,9 +437,10 @@ internal static class LegacyCommentsMapper
     // ---- reading the threading information ----------------------------------------------------------------------------------------------
 
     // The reader is on the start tag of the p:ext. Its first p15:threadingInfo gives the bias and the parent; anything else in the extension is not schema content and is dropped.
-    private static void ReadThreadingInfo(PptxReadContext context, PptxPartReader reader, object owner)
+    private static void ReadThreadingInfo(PptxReadContext partContext, PptxPartReader part, object owner)
     {
         var staged = (StagedComment)owner;
+        using PptxPartReader reader = OfficeExtensionXml.Open(partContext, part, P15, out PptxReadContext context);
         if (reader.IsEmptyElement)
         {
             return;

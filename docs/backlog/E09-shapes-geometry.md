@@ -1934,7 +1934,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.29.02 — AddConnector and GetTitle
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.11.05, T09.08.03, T09.28.02
 - Spec: FR-SHP-183, FR-DOM-007

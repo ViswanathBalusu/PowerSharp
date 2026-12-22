@@ -67,6 +67,19 @@ public sealed class SlideHeaderFooter
         _seams = seams ?? HeaderFooterSeams.Default;
     }
 
+    private SlideHeaderFooter(SlideBase page, bool template)
+    {
+        _page = page;
+        _seams = HeaderFooterSeams.Default;
+        _ = template;
+    }
+
+    // Writes the content of the placeholders that a master, layout or handout page already has.
+    internal static SlideHeaderFooter OfTemplate(SlideBase page)
+    {
+        return new SlideHeaderFooter(page, template: true);
+    }
+
     /// <summary>Gets a value indicating whether the page has a footer placeholder (FR-DOM-121).</summary>
     public bool IsFooterVisible => Find(PlaceholderType.Footer).Count > 0;
 
@@ -185,7 +198,7 @@ public sealed class SlideHeaderFooter
                 return;
             }
 
-            string cached = DateTimeItem.Format(type, _page.HomePresentation.TimeProvider.GetLocalNow());
+            string cached = DateTimeFieldFormatter.Format(type, _page.HomePresentation.TimeProvider.GetLocalNow().DateTime, value.Language);
             Fill(PlaceholderType.DateTime, (paragraph, format) =>
             {
                 TextField written = paragraph.AppendField(type, format);
@@ -302,7 +315,7 @@ public sealed class SlideHeaderFooter
 
     private void RequireHeaderSupport()
     {
-        if (_page is not NotesSlide)
+        if (_page is not (NotesSlide or HandoutMaster))
         {
             throw new InvalidOperationException(
                 "Header items are supported on notes slides only; " + _page.DiagnosticName + " is a slide. Use Notes.HeaderFooter of the slide.");
@@ -315,7 +328,7 @@ public sealed class SlideHeaderFooter
         return HeaderFooterItems.Find(_page, type);
     }
 
-    private void SetVisible(PlaceholderType type, bool visible)
+    internal void SetVisible(PlaceholderType type, bool visible)
     {
         List<Shape> present = Find(type);
         if (visible)

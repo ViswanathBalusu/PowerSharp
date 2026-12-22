@@ -132,6 +132,84 @@ public sealed partial class ShapeCollection
         return InsertNew(Count, connector, NamingOptions.GetPresetName(PresetShape.StraightConnector1));
     }
 
+    /// <summary>
+    /// Adds a connector between two ends and routes it as PowerPoint does (FR-SHP-183, spec 09 section 6.9): a straight line, an elbow or a curve from the first end to the second.
+    /// </summary>
+    /// <param name="routing">The kind of route.</param>
+    /// <param name="start">The first end.</param>
+    /// <param name="end">The second end.</param>
+    /// <returns>The connector, appended to this collection.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">The routing is not defined, a point is outside the coordinates of the format, or a shape has no connection site of that index.</exception>
+    /// <exception cref="ArgumentException">A shape of an end is not on the page of the collection, or is a group.</exception>
+    public Connector AddConnector(ConnectorRouting routing, ConnectorEndpoint start, ConnectorEndpoint end)
+    {
+        ModelProperty.ThrowIfUndefined(routing, nameof(routing));
+        CheckEndpoint(start, nameof(start));
+        CheckEndpoint(end, nameof(end));
+
+        // A free end is read back from the frame below; the corner of a glued end does not matter, as routing replaces it.
+        Point2D from = start.Point;
+        Point2D to = end.Point;
+        var box = new Rect2D(
+            new Point2D(Length.Min(from.X, to.X), Length.Min(from.Y, to.Y)),
+            new Size2D((to.X - from.X).Abs(), (to.Y - from.Y).Abs()));
+        var connector = new Connector
+        {
+            DeclaredTransform = CreateFrame(box, to.X < from.X ? true : null, to.Y < from.Y ? true : null, nameof(end)),
+            DeclaredGeometry = PresetGeometry.Create(PresetShape.StraightConnector1),
+        };
+        ShapeDefaults.ApplyToLine(connector, FindTheme());
+
+        using var batch = ChangeBatch.Begin((ModelNode)Owner);
+        GiveIdentity(connector);
+        Insert(Count, connector);
+        bool routed = false;
+        try
+        {
+            connector.Start = start.Shape is { } first ? new ConnectionEnd(first.Id, start.SiteIndex) : null;
+            connector.End = end.Shape is { } second ? new ConnectionEnd(second.Id, end.SiteIndex) : null;
+            (ResolvedEnd a, ResolvedEnd b) = ConnectionResolver.Resolve(connector);
+            ConnectorRouter.Apply(connector, ConnectorRouter.Route(a, b, routing));
+            routed = true;
+        }
+        finally
+        {
+            if (!routed)
+            {
+                _ = Remove(connector);
+            }
+        }
+
+        string name = NamingOptions.GetPresetName(((PresetGeometry)connector.CurrentGeometry).Preset);
+        connector.Name = connector.HasId ? name + " " + (connector.Id - 1).ToString(CultureInfo.InvariantCulture) : name;
+        return connector;
+    }
+
+    private void CheckEndpoint(ConnectorEndpoint end, string paramName)
+    {
+        if (end.Shape is not { } shape)
+        {
+            _ = TransformValidation.CheckOffset(end.Point, paramName);
+            return;
+        }
+
+        if (OwningTree is not { } tree || !ReferenceEquals(shape.Tree, tree))
+        {
+            throw new ArgumentException("The shape of the end is not on the page of this collection.", paramName);
+        }
+
+        if (shape is GroupShape)
+        {
+            throw new ArgumentException("Groups have no connection sites; glue the end to a shape inside the group.", paramName);
+        }
+
+        int sites = ConnectionResolver.ResolveAll(shape).Length;
+        if (end.SiteIndex >= sites)
+        {
+            throw new ArgumentOutOfRangeException(paramName, end.SiteIndex, "The shape has " + sites.ToString(CultureInfo.InvariantCulture) + " connection sites.");
+        }
+    }
+
     private ShapeNamingOptions NamingOptions => FindPresentation()?.ShapeNaming ?? ShapeNamingOptions.Default;
 
     /// <summary>

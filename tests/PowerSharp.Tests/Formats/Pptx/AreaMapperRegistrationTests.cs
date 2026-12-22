@@ -194,6 +194,7 @@ public sealed class AreaMapperRegistrationTests
 
     [TestMethod]
     [TestCategory(TestCategories.Integration)]
+    [Timeout(TestTimeouts.Slow)] // It reads every deck of the corpus, so it grows with it.
     public void CorpusDecks_LoadedAndWritten_AreUnchangedAndShowWhatTheirXmlHolds()
     {
         CorpusFile[] decks = [.. Corpus.Query("format:pptx and not malformed").Where(static file => file.IsCached)];

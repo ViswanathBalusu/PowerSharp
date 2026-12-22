@@ -623,7 +623,7 @@ public sealed class ParagraphPropertiesReadTests
         Assert.AreEqual(AutoNumberScheme.Unknown, bullet.Scheme);
         Assert.AreEqual("klingonPeriod", bullet.RawToken);
         Assert.AreEqual(3, bullet.StartAt);
-        _ = harness.Sink.Only("PS1103");
+        _ = harness.Sink.Only("PS1109");
     }
 
     [TestMethod]

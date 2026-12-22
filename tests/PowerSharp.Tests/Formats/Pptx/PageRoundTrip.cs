@@ -128,7 +128,10 @@ internal static class PageRoundTrip
         foreach ((SlideBase page, SourcePage source) in PagesOf(presentation))
         {
             byte[] written = Write(page, out RelationshipCollection relationships);
-            foreach (string difference in Compare(ReadSource(page), source.Part.Part.Relationships, Parse(new MemoryStream(written, writable: false)), relationships))
+            XElement expected = ReadSource(page);
+            // Write gives no plan of the customer data, which the saver makes with the custom XML parts; its list is checked by the tests of the saver and the properties fixture.
+            expected.Element(XName.Get("cSld", P))?.Element(XName.Get("custDataLst", P))?.Remove();
+            foreach (string difference in Compare(expected, source.Part.Part.Relationships, Parse(new MemoryStream(written, writable: false)), relationships))
             {
                 differences.Add(source.Part.Name.Value + " " + difference);
             }
