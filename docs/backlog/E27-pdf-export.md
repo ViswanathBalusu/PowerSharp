@@ -483,7 +483,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.07.03 — Image paints with tile and flip modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.07.02, T27.08.01
 - Spec: FR-PDF-133, SR-PDF-046
@@ -516,7 +516,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.08.01 — Image registry, interning and deferral
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.01.06
 - Spec: FR-PDF-140, FR-PDF-141
@@ -526,7 +526,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.08.02 — JPEG pass-through
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.08.01
 - Spec: FR-PDF-142, FR-PDF-143
@@ -536,7 +536,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.08.03 — Lossless encoding, soft masks and bit depths
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.08.01
 - Spec: FR-PDF-144, FR-PDF-145, FR-PDF-154, FR-PDF-157
@@ -546,7 +546,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.08.04 — Compression modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.08.02, T27.08.03
 - Spec: FR-PDF-146..148, FR-PDF-159..161, FR-PDF-392
@@ -556,7 +556,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.08.05 — Resolution reduction
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.08.01
 - Spec: FR-PDF-149, FR-PDF-150, FR-PDF-158
@@ -566,7 +566,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.08.06 — Color keys, interpolation and PDF/A image rules
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.08.03, T27.04.03
 - Spec: FR-PDF-151..153
@@ -576,7 +576,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.08.07 — Vector images and metafiles as PNG
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.07.01, T27.05.05
 - Spec: FR-PDF-155, FR-PDF-156
@@ -586,7 +586,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.08.08 — Image placement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.08.01
 - Spec: FR-PDF-060, SR-PDF-026, RR-PDF-010
@@ -835,7 +835,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.12.01 — Link annotations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.01.08
 - Spec: FR-PDF-064, FR-PDF-230, FR-PDF-236, FR-PDF-304, SR-PDF-031
@@ -845,7 +845,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.12.02 — URI and e-mail actions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.12.01
 - Spec: FR-PDF-231, FR-PDF-234
@@ -855,7 +855,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.12.03 — Slide jumps and named actions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.12.01, T27.03.05
 - Spec: FR-PDF-232, FR-PDF-233
@@ -865,7 +865,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.12.04 — Quad points and named destinations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.12.03
 - Spec: FR-PDF-235, FR-PDF-239
@@ -887,7 +887,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.13.01 — Slide outline
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.03.05
 - Spec: FR-PDF-250, FR-PDF-252
@@ -897,7 +897,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.13.02 — Sections and layout-aware destinations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.13.01
 - Spec: FR-PDF-251, FR-PDF-253
@@ -907,7 +907,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.13.03 — Page labels
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.03.05, T27.01.06
 - Spec: FR-PDF-260..262
@@ -917,7 +917,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.13.04 — Viewer preferences, page mode and open action
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T27.13.01
 - Spec: FR-PDF-254, FR-PDF-255, FR-PDF-263

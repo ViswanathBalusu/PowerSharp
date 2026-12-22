@@ -105,7 +105,7 @@ internal sealed class PdfImageRegistry
             _order.Add(entry);
 
             // FR-PDF-098: the page group is decided with the page, long before the image is encoded.
-            if (_transparency is not null && ImageDictionaryPolicy.MayHaveAlpha(image, Settings.Files?.Invoke(image.Source)))
+            if (_transparency is not null && Settings.PdfAPart != 1 && ImageDictionaryPolicy.MayHaveAlpha(image, Settings.Files?.Invoke(image.Source)))
             {
                 _transparency.MarkTransparent(entry.Number);
             }
@@ -162,6 +162,12 @@ internal sealed class PdfImageRegistry
                 if (jpeg.IsCmyk)
                 {
                     ReadOnlyMemory<byte> profile = image.IccProfile is { } icc ? Read(icc) : default;
+                    if (profile.Length > 8 && profile.Span[8] > (Settings.PdfAPart == 1 ? 2 : 4))
+                    {
+                        // PDF 1.4 and PDF/A-1 know version 2 of ICC profiles, later files version 4 (ISO 32000-1 Table 67).
+                        profile = default;
+                    }
+
                     cmyk = CmykJpegPolicy.Resolve(jpeg, profile.Span, pdfA, _colorSpaces ??= new ColorSpaceRegistry(_objects, _streams, Settings.Diagnostics));
                     canPass = cmyk.Action == CmykJpegAction.PassThrough;
                 }
@@ -219,11 +225,17 @@ internal sealed class PdfImageRegistry
         try
         {
             _ = RasterIslandWriter.Unpremultiply(pixels, width, height, stride, color, alpha);
-            ImageSamples? mask = SoftMaskImageEncoder.GetMask(alpha, width, height);
-            if (mask is not null && Settings.PdfAPart == 1)
+            bool stencil = Settings.PdfAPart == 1;
+            if (stencil)
             {
-                throw new NotSupportedException("An image with transparency cannot be written to PDF/A-1 yet; it needs the transparency flattening of T27.15.03 (FR-PDF-102).");
+                // FR-PDF-102: the alpha is on and off, except where a smaller size mixed the two; other images were flattened.
+                foreach (ref byte value in alpha.AsSpan(0, count))
+                {
+                    value = value < 128 ? (byte)0 : (byte)255;
+                }
             }
+
+            ImageSamples? mask = SoftMaskImageEncoder.GetMask(alpha, width, height);
 
             ReadOnlySpan<byte> rgb = color.AsSpan(0, count * 3);
             ColorKeyMask? key = Settings.TransparentColor;
@@ -251,7 +263,10 @@ internal sealed class PdfImageRegistry
             if (mask is { } alphaSamples)
             {
                 maskNumber = _objects.AllocateObjectNumber();
-                _transparency?.MarkTransparent(entry.Number);
+                if (!stencil)
+                {
+                    _transparency?.MarkTransparent(entry.Number);
+                }
             }
 
             int components = gray || samples.Palette is not null ? 1 : 3;
@@ -260,20 +275,20 @@ internal sealed class PdfImageRegistry
             if (chosen == ImageEncodings.Jpeg)
             {
                 JpegCount++;
-                var dictionary = new Dictionary(width, height, gray ? 1 : 3, 8) { Jpeg = true, Mask = maskNumber, ColorKey = ranges, Interpolate = smooth };
+                var dictionary = new Dictionary(width, height, gray ? 1 : 3, 8) { Jpeg = true, Mask = maskNumber, IsStencilled = stencil, ColorKey = ranges, Interpolate = smooth };
                 _ = _streams.Write(entry.Number, encoded, PdfStreamFilter.None, dictionary, WriteEntries);
             }
             else
             {
                 FlateCount++;
-                var dictionary = new Dictionary(width, height, samples.Colors, samples.Bits) { Palette = samples.Palette, Mask = maskNumber, ColorKey = ranges, Interpolate = smooth };
+                var dictionary = new Dictionary(width, height, samples.Colors, samples.Bits) { Palette = samples.Palette, Mask = maskNumber, IsStencilled = stencil, ColorKey = ranges, Interpolate = smooth };
                 _ = _streams.Write(entry.Number, flate, PdfStreamFilter.None, dictionary, WriteEntries);
             }
 
             if (mask is { } written)
             {
                 byte[] data = FlateImageEncoder.Encode(written, width, height, level);
-                _ = _streams.Write(maskNumber, data, PdfStreamFilter.None, new Dictionary(width, height, 1, written.Bits) { Interpolate = smooth }, WriteEntries);
+                _ = _streams.Write(maskNumber, data, PdfStreamFilter.None, new Dictionary(width, height, 1, written.Bits) { IsStencil = stencil, Interpolate = smooth }, WriteEntries);
             }
         }
         finally
@@ -378,23 +393,20 @@ internal sealed class PdfImageRegistry
         values.WriteInteger(image.Width);
         values.WriteName("Height"u8);
         values.WriteInteger(image.Height);
-        values.WriteName("ColorSpace"u8);
-        if (image.Space is { } space)
+        if (image.IsStencil)
         {
-            space.WriteValue(values);
-        }
-        else if (image.Palette is { } palette)
-        {
+            // ISO 32000-1 section 8.9.6.2: with this decode array a sample of 1 is painted.
+            values.WriteName("ImageMask"u8);
+            values.WriteBoolean(true);
+            values.WriteName("Decode"u8);
             values.BeginArray();
-            values.WriteName("Indexed"u8);
-            values.WriteName("DeviceRGB"u8);
-            values.WriteInteger((palette.Length / 3) - 1);
-            values.WriteHexString(palette);
+            values.WriteInteger(1);
+            values.WriteInteger(0);
             values.EndArray();
         }
         else
         {
-            values.WriteName(image.Colors switch { 1 => "DeviceGray"u8, 4 => "DeviceCMYK"u8, _ => "DeviceRGB"u8 });
+            WriteColorSpace(values, image);
         }
 
         values.WriteName("BitsPerComponent"u8);
@@ -418,7 +430,7 @@ internal sealed class PdfImageRegistry
 
         if (image.Mask != 0)
         {
-            values.WriteName("SMask"u8);
+            values.WriteName(image.IsStencilled ? "Mask"u8 : "SMask"u8);
             values.WriteReference(image.Mask);
         }
 
@@ -449,6 +461,28 @@ internal sealed class PdfImageRegistry
         values.EndDictionary();
     }
 
+    private static void WriteColorSpace(PdfValueWriter values, Dictionary image)
+    {
+        values.WriteName("ColorSpace"u8);
+        if (image.Space is { } space)
+        {
+            space.WriteValue(values);
+        }
+        else if (image.Palette is { } palette)
+        {
+            values.BeginArray();
+            values.WriteName("Indexed"u8);
+            values.WriteName("DeviceRGB"u8);
+            values.WriteInteger((palette.Length / 3) - 1);
+            values.WriteHexString(palette);
+            values.EndArray();
+        }
+        else
+        {
+            values.WriteName(image.Colors switch { 1 => "DeviceGray"u8, 4 => "DeviceCMYK"u8, _ => "DeviceRGB"u8 });
+        }
+    }
+
     private readonly record struct Dictionary(int Width, int Height, int Colors, int Bits)
     {
         public bool Jpeg { get; init; }
@@ -462,6 +496,12 @@ internal sealed class PdfImageRegistry
         public int[]? ColorKey { get; init; }
 
         public int Mask { get; init; }
+
+        // Whether the mask is a stencil (/Mask), not a soft mask.
+        public bool IsStencilled { get; init; }
+
+        // Whether the image is a stencil itself.
+        public bool IsStencil { get; init; }
 
         public bool Interpolate { get; init; }
     }
