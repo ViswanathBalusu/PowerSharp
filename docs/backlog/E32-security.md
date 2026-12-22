@@ -486,7 +486,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.06 — RFC 3161 timestamps
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T32.06.04
 - Spec: FR-SEC-145
@@ -496,7 +496,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.07 — PowerPoint interoperability
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.06.05
 - Spec: FR-SEC-148, TR-SEC-004
@@ -518,7 +518,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.07.01 — Change tracking for signed parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T32.05.06
 - Spec: FR-SEC-161
@@ -528,7 +528,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.07.02 — Save policy and warnings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.07.01
 - Spec: FR-SEC-160, FR-SEC-163
