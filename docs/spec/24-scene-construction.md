@@ -361,7 +361,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-SCN-230 | Graphic frames MUST dispatch on `a:graphicData@uri` to the registered contributor: tables to `Tables`, charts and chartex to `Charts`, diagrams to `SmartArt`. | P0 | M2 | U |
+| FR-SCN-230 | Graphic frames MUST dispatch on `a:graphicData@uri` to the registered contributor: tables to `Tables`, or to the built-in drawing when it is null, charts and chartex to `Charts`, diagrams to `SmartArt`. | P0 | M2 | U |
 | FR-SCN-231 | When no contributor renders a frame, scene construction MUST use, in order, the frame's `mc:Fallback` picture, the SmartArt cached drawing part (`dsp:drawing`) shapes, or nothing, reporting `PS2405`. | P0 | M2 | U |
 | FR-SCN-232 | OLE objects MUST draw their preview picture (`p:oleObj/p:pic` or the fallback image), scaled to the frame. | P0 | M2 | V |
 | FR-SCN-233 | Audio and video frames MUST draw their poster picture; audio frames without one MUST draw the team-authored audio icon. | P0 | M2 | V |

@@ -489,7 +489,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.07.01 — Layout skeleton and right-to-left order
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.04.05
 - Spec: FR-TBL-130, FR-TBL-134
@@ -499,7 +499,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.07.02 — Cell text measurement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T13.07.01, S12.05
 - Spec: FR-TBL-132
@@ -509,7 +509,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.07.03 — Row growth
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T13.07.02
 - Spec: FR-TBL-131
@@ -519,7 +519,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.07.04 — Cell bounds and overflow flags
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.07.03
 - Spec: FR-TBL-008, FR-TBL-135
@@ -529,7 +529,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.07.05 — Save-time row and frame update
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.07.03, T01.09.03
 - Spec: FR-TBL-133
@@ -551,7 +551,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.08.01 — Content width measurement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.07.02
 - Spec: FR-TBL-150
@@ -561,7 +561,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.08.02 — Width allocation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.08.01
 - Spec: FR-TBL-150, FR-TBL-152, TR-TBL-014
@@ -571,7 +571,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.08.03 — Shrink text to fit
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.08.02
 - Spec: FR-TBL-151, TR-TBL-014
@@ -603,7 +603,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.09.01 — Frame, background and effects
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.07.01, T24.07.01
 - Spec: RR-TBL-001, RR-TBL-002, RR-TBL-004
@@ -613,7 +613,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.09.02 — Cell fills and transparency
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T13.09.01, T13.04.03
 - Spec: RR-TBL-003, RR-TBL-014
@@ -623,7 +623,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.09.03 — Borders, corners and diagonals
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T13.09.01, T13.04.04
 - Spec: RR-TBL-005, RR-TBL-006, RR-TBL-007
@@ -633,7 +633,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.09.04 — Cell text placement and clipping
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T13.07.04, S24.03
 - Spec: RR-TBL-008, RR-TBL-009, RR-TBL-010, RR-TBL-011

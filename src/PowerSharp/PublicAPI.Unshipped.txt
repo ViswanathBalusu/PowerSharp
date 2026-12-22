@@ -15861,3 +15861,24 @@ static PowerSharp.RichText.UnderlineFill.Explicit.operator !=(PowerSharp.RichTex
 static PowerSharp.RichText.UnderlineFill.Explicit.operator ==(PowerSharp.RichText.UnderlineFill.Explicit? left, PowerSharp.RichText.UnderlineFill.Explicit? right) -> bool
 static PowerSharp.RichText.UnderlineLine.Explicit.operator !=(PowerSharp.RichText.UnderlineLine.Explicit? left, PowerSharp.RichText.UnderlineLine.Explicit? right) -> bool
 static PowerSharp.RichText.UnderlineLine.Explicit.operator ==(PowerSharp.RichText.UnderlineLine.Explicit? left, PowerSharp.RichText.UnderlineLine.Explicit? right) -> bool
+~override PowerSharp.Tables.TableCellBounds.Equals(object obj) -> bool
+~override PowerSharp.Tables.TableCellBounds.ToString() -> string
+override PowerSharp.Tables.TableCellBounds.GetHashCode() -> int
+PowerSharp.Tables.TableCell.GetBounds(PowerSharp.Formats.LayoutServices! layout, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Tables.TableCellBounds?
+PowerSharp.Tables.TableCellBounds
+PowerSharp.Tables.TableCellBounds.Deconstruct(out PowerSharp.Primitives.Length OffsetX, out PowerSharp.Primitives.Length OffsetY, out PowerSharp.Primitives.Length Width, out PowerSharp.Primitives.Length Height, out PowerSharp.Primitives.Length MinimalHeight) -> void
+PowerSharp.Tables.TableCellBounds.Equals(PowerSharp.Tables.TableCellBounds other) -> bool
+PowerSharp.Tables.TableCellBounds.Height.get -> PowerSharp.Primitives.Length
+PowerSharp.Tables.TableCellBounds.Height.init -> void
+PowerSharp.Tables.TableCellBounds.MinimalHeight.get -> PowerSharp.Primitives.Length
+PowerSharp.Tables.TableCellBounds.MinimalHeight.init -> void
+PowerSharp.Tables.TableCellBounds.OffsetX.get -> PowerSharp.Primitives.Length
+PowerSharp.Tables.TableCellBounds.OffsetX.init -> void
+PowerSharp.Tables.TableCellBounds.OffsetY.get -> PowerSharp.Primitives.Length
+PowerSharp.Tables.TableCellBounds.OffsetY.init -> void
+PowerSharp.Tables.TableCellBounds.TableCellBounds() -> void
+PowerSharp.Tables.TableCellBounds.TableCellBounds(PowerSharp.Primitives.Length OffsetX, PowerSharp.Primitives.Length OffsetY, PowerSharp.Primitives.Length Width, PowerSharp.Primitives.Length Height, PowerSharp.Primitives.Length MinimalHeight) -> void
+PowerSharp.Tables.TableCellBounds.Width.get -> PowerSharp.Primitives.Length
+PowerSharp.Tables.TableCellBounds.Width.init -> void
+static PowerSharp.Tables.TableCellBounds.operator !=(PowerSharp.Tables.TableCellBounds left, PowerSharp.Tables.TableCellBounds right) -> bool
+static PowerSharp.Tables.TableCellBounds.operator ==(PowerSharp.Tables.TableCellBounds left, PowerSharp.Tables.TableCellBounds right) -> bool

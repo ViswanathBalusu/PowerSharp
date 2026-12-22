@@ -673,3 +673,129 @@ PowerSharp.Rendering.Export.RestrictedFontHandling
 PowerSharp.Rendering.Export.RestrictedFontHandling.Error = 2 -> PowerSharp.Rendering.Export.RestrictedFontHandling
 PowerSharp.Rendering.Export.RestrictedFontHandling.Outline = 0 -> PowerSharp.Rendering.Export.RestrictedFontHandling
 PowerSharp.Rendering.Export.RestrictedFontHandling.Raster = 1 -> PowerSharp.Rendering.Export.RestrictedFontHandling
+override PowerSharp.Rendering.Tables.CellLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.CellLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.CellLayout.ToString() -> string!
+override PowerSharp.Rendering.Tables.TableLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.TableLayout.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.TableLayout.ToString() -> string!
+override PowerSharp.Rendering.Tables.TableLayoutOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.TableLayoutOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.TableLayoutOptions.ToString() -> string!
+PowerSharp.Rendering.Tables.CellLayout
+PowerSharp.Rendering.Tables.CellLayout.<Clone>$() -> PowerSharp.Rendering.Tables.CellLayout!
+PowerSharp.Rendering.Tables.CellLayout.Bounds.get -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.Rendering.Tables.CellLayout.Bounds.init -> void
+PowerSharp.Rendering.Tables.CellLayout.CellLayout(int Row, int Column, int RowSpan, int ColumnSpan, PowerSharp.Primitives.Geometry.Rect2D Bounds, PowerSharp.Primitives.Geometry.Rect2D TextBounds, PowerSharp.Primitives.Length MinimalHeight, bool Overflows) -> void
+PowerSharp.Rendering.Tables.CellLayout.Column.get -> int
+PowerSharp.Rendering.Tables.CellLayout.Column.init -> void
+PowerSharp.Rendering.Tables.CellLayout.ColumnSpan.get -> int
+PowerSharp.Rendering.Tables.CellLayout.ColumnSpan.init -> void
+PowerSharp.Rendering.Tables.CellLayout.Deconstruct(out int Row, out int Column, out int RowSpan, out int ColumnSpan, out PowerSharp.Primitives.Geometry.Rect2D Bounds, out PowerSharp.Primitives.Geometry.Rect2D TextBounds, out PowerSharp.Primitives.Length MinimalHeight, out bool Overflows) -> void
+PowerSharp.Rendering.Tables.CellLayout.Equals(PowerSharp.Rendering.Tables.CellLayout? other) -> bool
+PowerSharp.Rendering.Tables.CellLayout.MinimalHeight.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Tables.CellLayout.MinimalHeight.init -> void
+PowerSharp.Rendering.Tables.CellLayout.Overflows.get -> bool
+PowerSharp.Rendering.Tables.CellLayout.Overflows.init -> void
+PowerSharp.Rendering.Tables.CellLayout.Row.get -> int
+PowerSharp.Rendering.Tables.CellLayout.Row.init -> void
+PowerSharp.Rendering.Tables.CellLayout.RowSpan.get -> int
+PowerSharp.Rendering.Tables.CellLayout.RowSpan.init -> void
+PowerSharp.Rendering.Tables.CellLayout.TextBounds.get -> PowerSharp.Primitives.Geometry.Rect2D
+PowerSharp.Rendering.Tables.CellLayout.TextBounds.init -> void
+PowerSharp.Rendering.Tables.TableLayout
+PowerSharp.Rendering.Tables.TableLayout.<Clone>$() -> PowerSharp.Rendering.Tables.TableLayout!
+PowerSharp.Rendering.Tables.TableLayout.Cells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Tables.CellLayout!>!
+PowerSharp.Rendering.Tables.TableLayout.Cells.init -> void
+PowerSharp.Rendering.Tables.TableLayout.ColumnOffsets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>!
+PowerSharp.Rendering.Tables.TableLayout.ColumnOffsets.init -> void
+PowerSharp.Rendering.Tables.TableLayout.ColumnWidths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>!
+PowerSharp.Rendering.Tables.TableLayout.ColumnWidths.init -> void
+PowerSharp.Rendering.Tables.TableLayout.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnOffsets, out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! RowOffsets, out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnWidths, out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! EffectiveRowHeights, out PowerSharp.Primitives.Geometry.Size2D Size, out System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Tables.CellLayout!>! Cells) -> void
+PowerSharp.Rendering.Tables.TableLayout.EffectiveRowHeights.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>!
+PowerSharp.Rendering.Tables.TableLayout.EffectiveRowHeights.init -> void
+PowerSharp.Rendering.Tables.TableLayout.Equals(PowerSharp.Rendering.Tables.TableLayout? other) -> bool
+PowerSharp.Rendering.Tables.TableLayout.GetCell(int row, int column) -> PowerSharp.Rendering.Tables.CellLayout!
+PowerSharp.Rendering.Tables.TableLayout.RowOffsets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>!
+PowerSharp.Rendering.Tables.TableLayout.RowOffsets.init -> void
+PowerSharp.Rendering.Tables.TableLayout.Size.get -> PowerSharp.Primitives.Geometry.Size2D
+PowerSharp.Rendering.Tables.TableLayout.Size.init -> void
+PowerSharp.Rendering.Tables.TableLayout.TableLayout(System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnOffsets, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! RowOffsets, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnWidths, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! EffectiveRowHeights, PowerSharp.Primitives.Geometry.Size2D Size, System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Tables.CellLayout!>! Cells) -> void
+PowerSharp.Rendering.Tables.TableLayoutEngine
+PowerSharp.Rendering.Tables.TableLayoutOptions
+PowerSharp.Rendering.Tables.TableLayoutOptions.<Clone>$() -> PowerSharp.Rendering.Tables.TableLayoutOptions!
+PowerSharp.Rendering.Tables.TableLayoutOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions!
+PowerSharp.Rendering.Tables.TableLayoutOptions.Diagnostics.init -> void
+PowerSharp.Rendering.Tables.TableLayoutOptions.Equals(PowerSharp.Rendering.Tables.TableLayoutOptions? other) -> bool
+PowerSharp.Rendering.Tables.TableLayoutOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.Tables.TableLayoutOptions.Fonts.init -> void
+PowerSharp.Rendering.Tables.TableLayoutOptions.TableLayoutOptions() -> void
+static PowerSharp.Rendering.Tables.CellLayout.operator !=(PowerSharp.Rendering.Tables.CellLayout? left, PowerSharp.Rendering.Tables.CellLayout? right) -> bool
+static PowerSharp.Rendering.Tables.CellLayout.operator ==(PowerSharp.Rendering.Tables.CellLayout? left, PowerSharp.Rendering.Tables.CellLayout? right) -> bool
+static PowerSharp.Rendering.Tables.TableLayout.operator !=(PowerSharp.Rendering.Tables.TableLayout? left, PowerSharp.Rendering.Tables.TableLayout? right) -> bool
+static PowerSharp.Rendering.Tables.TableLayout.operator ==(PowerSharp.Rendering.Tables.TableLayout? left, PowerSharp.Rendering.Tables.TableLayout? right) -> bool
+static PowerSharp.Rendering.Tables.TableLayoutEngine.Layout(PowerSharp.Tables.Table! table, PowerSharp.Rendering.Tables.TableLayoutOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Tables.TableLayout!
+static PowerSharp.Rendering.Tables.TableLayoutOptions.Default.get -> PowerSharp.Rendering.Tables.TableLayoutOptions!
+static PowerSharp.Rendering.Tables.TableLayoutOptions.operator !=(PowerSharp.Rendering.Tables.TableLayoutOptions? left, PowerSharp.Rendering.Tables.TableLayoutOptions? right) -> bool
+static PowerSharp.Rendering.Tables.TableLayoutOptions.operator ==(PowerSharp.Rendering.Tables.TableLayoutOptions? left, PowerSharp.Rendering.Tables.TableLayoutOptions? right) -> bool
+override PowerSharp.Rendering.Tables.ColumnFitOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.ColumnFitOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.ColumnFitOptions.ToString() -> string!
+override PowerSharp.Rendering.Tables.ColumnFitResult.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.ColumnFitResult.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.ColumnFitResult.ToString() -> string!
+override PowerSharp.Rendering.Tables.TextShrinkOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.TextShrinkOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.TextShrinkOptions.ToString() -> string!
+override PowerSharp.Rendering.Tables.TextShrinkResult.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Tables.TextShrinkResult.GetHashCode() -> int
+override PowerSharp.Rendering.Tables.TextShrinkResult.ToString() -> string!
+PowerSharp.Rendering.Tables.ColumnFitOptions
+PowerSharp.Rendering.Tables.ColumnFitOptions.<Clone>$() -> PowerSharp.Rendering.Tables.ColumnFitOptions!
+PowerSharp.Rendering.Tables.ColumnFitOptions.AllowNarrower.get -> bool
+PowerSharp.Rendering.Tables.ColumnFitOptions.AllowNarrower.init -> void
+PowerSharp.Rendering.Tables.ColumnFitOptions.ColumnFitOptions() -> void
+PowerSharp.Rendering.Tables.ColumnFitOptions.Equals(PowerSharp.Rendering.Tables.ColumnFitOptions? other) -> bool
+PowerSharp.Rendering.Tables.ColumnFitOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.Tables.ColumnFitOptions.Fonts.init -> void
+PowerSharp.Rendering.Tables.ColumnFitOptions.TargetWidth.get -> PowerSharp.Primitives.Length?
+PowerSharp.Rendering.Tables.ColumnFitOptions.TargetWidth.init -> void
+PowerSharp.Rendering.Tables.ColumnFitResult
+PowerSharp.Rendering.Tables.ColumnFitResult.<Clone>$() -> PowerSharp.Rendering.Tables.ColumnFitResult!
+PowerSharp.Rendering.Tables.ColumnFitResult.ColumnFitResult(System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnWidths, System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRange>! OverflowingCells) -> void
+PowerSharp.Rendering.Tables.ColumnFitResult.ColumnWidths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>!
+PowerSharp.Rendering.Tables.ColumnFitResult.ColumnWidths.init -> void
+PowerSharp.Rendering.Tables.ColumnFitResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Length>! ColumnWidths, out System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRange>! OverflowingCells) -> void
+PowerSharp.Rendering.Tables.ColumnFitResult.Equals(PowerSharp.Rendering.Tables.ColumnFitResult? other) -> bool
+PowerSharp.Rendering.Tables.ColumnFitResult.OverflowingCells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRange>!
+PowerSharp.Rendering.Tables.ColumnFitResult.OverflowingCells.init -> void
+PowerSharp.Rendering.Tables.TableAutoFit
+PowerSharp.Rendering.Tables.TextShrinkOptions
+PowerSharp.Rendering.Tables.TextShrinkOptions.<Clone>$() -> PowerSharp.Rendering.Tables.TextShrinkOptions!
+PowerSharp.Rendering.Tables.TextShrinkOptions.Equals(PowerSharp.Rendering.Tables.TextShrinkOptions? other) -> bool
+PowerSharp.Rendering.Tables.TextShrinkOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Rendering.Tables.TextShrinkOptions.Fonts.init -> void
+PowerSharp.Rendering.Tables.TextShrinkOptions.MinimumSize.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Tables.TextShrinkOptions.MinimumSize.init -> void
+PowerSharp.Rendering.Tables.TextShrinkOptions.TextShrinkOptions() -> void
+PowerSharp.Rendering.Tables.TextShrinkResult
+PowerSharp.Rendering.Tables.TextShrinkResult.<Clone>$() -> PowerSharp.Rendering.Tables.TextShrinkResult!
+PowerSharp.Rendering.Tables.TextShrinkResult.Deconstruct(out PowerSharp.Primitives.Ratio Scale, out bool Fits, out PowerSharp.Primitives.Length Height) -> void
+PowerSharp.Rendering.Tables.TextShrinkResult.Equals(PowerSharp.Rendering.Tables.TextShrinkResult? other) -> bool
+PowerSharp.Rendering.Tables.TextShrinkResult.Fits.get -> bool
+PowerSharp.Rendering.Tables.TextShrinkResult.Fits.init -> void
+PowerSharp.Rendering.Tables.TextShrinkResult.Height.get -> PowerSharp.Primitives.Length
+PowerSharp.Rendering.Tables.TextShrinkResult.Height.init -> void
+PowerSharp.Rendering.Tables.TextShrinkResult.Scale.get -> PowerSharp.Primitives.Ratio
+PowerSharp.Rendering.Tables.TextShrinkResult.Scale.init -> void
+PowerSharp.Rendering.Tables.TextShrinkResult.TextShrinkResult(PowerSharp.Primitives.Ratio Scale, bool Fits, PowerSharp.Primitives.Length Height) -> void
+static PowerSharp.Rendering.Tables.ColumnFitOptions.operator !=(PowerSharp.Rendering.Tables.ColumnFitOptions? left, PowerSharp.Rendering.Tables.ColumnFitOptions? right) -> bool
+static PowerSharp.Rendering.Tables.ColumnFitOptions.operator ==(PowerSharp.Rendering.Tables.ColumnFitOptions? left, PowerSharp.Rendering.Tables.ColumnFitOptions? right) -> bool
+static PowerSharp.Rendering.Tables.ColumnFitResult.operator !=(PowerSharp.Rendering.Tables.ColumnFitResult? left, PowerSharp.Rendering.Tables.ColumnFitResult? right) -> bool
+static PowerSharp.Rendering.Tables.ColumnFitResult.operator ==(PowerSharp.Rendering.Tables.ColumnFitResult? left, PowerSharp.Rendering.Tables.ColumnFitResult? right) -> bool
+static PowerSharp.Rendering.Tables.TableAutoFit.AutoFitColumns(PowerSharp.Tables.Table! table, PowerSharp.Rendering.Tables.ColumnFitOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Tables.ColumnFitResult!
+static PowerSharp.Rendering.Tables.TableAutoFit.ShrinkTextToFit(PowerSharp.Tables.Table! table, PowerSharp.Primitives.Length targetHeight, PowerSharp.Rendering.Tables.TextShrinkOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Tables.TextShrinkResult!
+static PowerSharp.Rendering.Tables.TextShrinkOptions.operator !=(PowerSharp.Rendering.Tables.TextShrinkOptions? left, PowerSharp.Rendering.Tables.TextShrinkOptions? right) -> bool
+static PowerSharp.Rendering.Tables.TextShrinkOptions.operator ==(PowerSharp.Rendering.Tables.TextShrinkOptions? left, PowerSharp.Rendering.Tables.TextShrinkOptions? right) -> bool
+static PowerSharp.Rendering.Tables.TextShrinkResult.operator !=(PowerSharp.Rendering.Tables.TextShrinkResult? left, PowerSharp.Rendering.Tables.TextShrinkResult? right) -> bool
+static PowerSharp.Rendering.Tables.TextShrinkResult.operator ==(PowerSharp.Rendering.Tables.TextShrinkResult? left, PowerSharp.Rendering.Tables.TextShrinkResult? right) -> bool

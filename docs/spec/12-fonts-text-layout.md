@@ -270,6 +270,7 @@ public sealed record TextLayoutOptions
     public static TextLayoutOptions Default { get; }
     public LayoutCompatibility Compatibility { get; init; } = LayoutCompatibility.PowerPoint;
     public bool DisableLigatures { get; init; }
+    public bool BreakWords { get; init; } = true;               // false measures the widest word (13 section 6.10)
     // Added by their tasks:
     public LineBreakingMode LineBreaking { get; init; } = LineBreakingMode.Greedy;              // Optimal is an Enhancement
     public bool ColorGlyphs { get; init; } = true;

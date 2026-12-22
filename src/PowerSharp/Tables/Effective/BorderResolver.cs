@@ -18,6 +18,10 @@ internal enum CellEdge
 /// whole area, with the area's sides deciding whether a part's outer or inside line applies, as PowerPoint 16.0 does. A declaration on a grid cell of the
 /// area counts for the segment along that cell. Interior edges of an area have no border.
 /// </summary>
+/// <remarks>
+/// Which cell's own border is drawn on a shared edge was measured in PowerPoint 16.0 build 20625: that of the cell above or left of the edge, also when it
+/// has no fill. A border that only the cell below or right declares is not drawn. <see cref="DeclaredOnSharedEdge"/> is the only place with this rule.
+/// </remarks>
 internal static class BorderResolver
 {
     internal static EffectiveValue<LineProperties?> Edge(TableResolution resolution, int row, int column, CellEdge edge)
@@ -41,13 +45,14 @@ internal static class BorderResolver
         CellEdge opposite = Opposite(edge);
         if (otherRow < 0 || otherColumn < 0 || otherRow >= resolution.Table.Rows.Count || otherColumn >= resolution.Table.Columns.Count)
         {
-            return Declared(resolution, row, column, edge) ?? Style(resolution, area, edge)?.Value ?? TableResolution.Default<LineProperties?>(null);
+            // A side of the table: the origin of an area has the border of the whole side.
+            return Declared(resolution, area.Row, area.Column, edge) ?? Style(resolution, area, edge)?.Value ?? TableResolution.Default<LineProperties?>(null);
         }
 
         // A shared edge: B is the cell below or right of it, A the one above or left.
         (int bRow, int bColumn, CellEdge bEdge) = before ? (row, column, edge) : (otherRow, otherColumn, opposite);
         (int aRow, int aColumn, CellEdge aEdge) = before ? (otherRow, otherColumn, opposite) : (row, column, edge);
-        if ((Declared(resolution, bRow, bColumn, bEdge) ?? Declared(resolution, aRow, aColumn, aEdge)) is { } declared)
+        if (DeclaredOnSharedEdge(resolution, (aRow, aColumn, aEdge), (bRow, bColumn, bEdge)) is { } declared)
         {
             return declared;
         }
@@ -56,6 +61,31 @@ internal static class BorderResolver
         (EffectiveValue<LineProperties?> Value, int Rank)? b = Style(resolution, resolution.AreaOf(bRow, bColumn), bEdge);
         (EffectiveValue<LineProperties?> Value, int Rank)? winner = a is { } left && (b is not { } right || left.Rank > right.Rank) ? a : b;
         return winner?.Value ?? TableResolution.Default<LineProperties?>(null);
+    }
+
+    /// <summary>Gets the border that a cell declares on an edge between two cells.</summary>
+    /// <param name="resolution">The table.</param>
+    /// <param name="a">The cell above or left of the edge.</param>
+    /// <param name="b">The cell below or right of it.</param>
+    private static EffectiveValue<LineProperties?>? DeclaredOnSharedEdge(
+        TableResolution resolution,
+        (int Row, int Column, CellEdge Edge) a,
+        (int Row, int Column, CellEdge Edge) b)
+    {
+        // The origin of a merged area has a border only along its first row or column. Along the others the neighbor counts, never a covered cell.
+        return OfOrigin(IsFirstSegment(resolution, a) ? a : b);
+
+        EffectiveValue<LineProperties?>? OfOrigin((int Row, int Column, CellEdge Edge) side)
+        {
+            TableRange area = resolution.AreaOf(side.Row, side.Column);
+            return Declared(resolution, area.Row, area.Column, side.Edge);
+        }
+    }
+
+    private static bool IsFirstSegment(TableResolution resolution, (int Row, int Column, CellEdge Edge) side)
+    {
+        TableRange area = resolution.AreaOf(side.Row, side.Column);
+        return side.Edge is CellEdge.Left or CellEdge.Right ? side.Row == area.Row : side.Column == area.Column;
     }
 
     // The diagonals of an area come from its origin and span the area; the other grid cells have none.

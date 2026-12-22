@@ -197,10 +197,16 @@ public sealed record EffectiveTableFormat(EffectiveValue<Fill> Background, Effec
 Layout results (rendering package):
 
 ```csharp
-public sealed record TableLayout(IReadOnlyList<Length> ColumnOffsets, IReadOnlyList<Length> RowOffsets,
-    IReadOnlyList<Length> EffectiveRowHeights, LengthSize Size, IReadOnlyList<CellLayout> Cells);
-public sealed record CellLayout(int Row, int Column, LengthRect Bounds, LengthRect TextBounds, bool Overflows);
-public static class TableLayoutEngine { public static TableLayout Layout(Table table, TableLayoutOptions options); }
+public sealed record TableLayoutOptions { public IFontProvider? Fonts { get; init; } public DiagnosticsOptions Diagnostics { get; init; } }
+public sealed record TableLayout(IReadOnlyList<Length> ColumnOffsets, IReadOnlyList<Length> RowOffsets, IReadOnlyList<Length> ColumnWidths,
+    IReadOnlyList<Length> EffectiveRowHeights, Size2D Size, IReadOnlyList<CellLayout> Cells) { public CellLayout GetCell(int row, int column); }
+public sealed record CellLayout(int Row, int Column, int RowSpan, int ColumnSpan, Rect2D Bounds, Rect2D TextBounds, Length MinimalHeight, bool Overflows);
+public static class TableLayoutEngine { public static TableLayout Layout(Table table, TableLayoutOptions? options = null, CancellationToken cancellationToken = default); }
+public static class TableAutoFit
+{
+    public static ColumnFitResult AutoFitColumns(Table table, ColumnFitOptions? options = null, CancellationToken cancellationToken = default);
+    public static TextShrinkResult ShrinkTextToFit(Table table, Length targetHeight, TextShrinkOptions? options = null, CancellationToken cancellationToken = default);
+}
 ```
 
 ## 4. Functional requirements
@@ -410,11 +416,11 @@ This order was measured in PowerPoint 16.0; TR-TBL-002 checks it for all 74 buil
 
 - A region part defines borders relative to the region rectangle (whole grid, one row or band row, one column or band column, one corner cell): a cell edge on the region's boundary takes the part's `left`, `right`, `top` or `bottom`; an interior edge takes `insideV` or `insideH`; diagonals take `tl2br` and `tr2bl`.
 - Shared edge between cell A (above or left) and cell B (below or right):
-  1. If B declares the edge directly (`a:lnT` or `a:lnL`), use it; else if A declares it (`a:lnB` or `a:lnR`), use it.
+  1. If A declares the edge directly (`a:lnB` or `a:lnR`), use it, also when it has no fill (measured in PowerPoint 16.0 build 20625). An edge that only B declares (`a:lnT` or `a:lnL`) is not drawn; rule 2 applies to it.
   2. Otherwise resolve A's style border for its bottom or right edge and B's for its top or left edge by section 6.3, and take the one from the higher-precedence level, or B's on a tie.
   3. A resolved line without fill means no border on that edge.
-- Outer table edges take the cell's own direct value, else its style value.
-- Merge areas are one box with one set of regions (6.2). A side of the area takes a part's outer line when that side lies on the region's boundary (the table's side for `WholeTable`; top and bottom, or the table's side, for row regions; left and right, or the table's side, for column regions; always for corners), else its inside line. Each boundary segment takes direct values from the grid cell along it. Interior edges are not drawn; diagonals come from the origin and span the area.
+- Outer table edges take the cell's own direct value, else its style value; a merge area's origin gives the whole side.
+- Merge areas are one box with one set of regions (6.2). A side of the area takes a part's outer line when that side lies on the region's boundary (the table's side for `WholeTable`; top and bottom, or the table's side, for row regions; left and right, or the table's side, for column regions; always for corners), else its inside line. The origin's direct right and bottom borders count only for the first row or column of an inner side; along the others the direct `a:lnL` or `a:lnT` of the neighbour, or of the neighbour area's origin, counts (measured in PowerPoint 16.0 build 20625). Covered cells give no borders. Interior edges are not drawn; diagonals come from the origin and span the area.
 
 ### 6.5 Table-style text contribution
 
@@ -444,7 +450,7 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 
 ### 6.9 Row heights and the frame
 
-1. For each cell that is not a continuation, H = text height from [12](12-fonts-text-layout.md) (an empty cell counts one line of its end-of-paragraph run properties) + effective top and bottom margins. The text rectangle width is the spanned column width minus the left and right margins; vertical text lays out with lines along the vertical axis, wrapped to the declared row height minus margins, and the row grows when an unbreakable word is longer (section 13).
+1. For each cell that is not a continuation, H = text height from [12](12-fonts-text-layout.md) (an empty cell counts one line of its end-of-paragraph run properties) + effective top and bottom margins. The text rectangle width is the spanned column width minus the left and right margins; vertical text wraps to the effective row height minus margins, whatever makes the row that high, and needs only 2 pt: it never grows a row (measured in PowerPoint 16.0 build 20625). The body properties of a cell (insets, wrapping, columns, rotation, autofit) do not count. A column is at least its left and right margins plus 2 pt wide; a spanning cell needs its margins plus 2 pt per column, and its columns share the deficit equally.
 2. For single-row cells, the effective height of row r is max(declared height, H).
 3. Cells spanning k > 1 rows are processed in row-major order of their last row: the deficit H − (sum of the spanned rows' effective heights) is added to the last spanned row when positive.
 4. The table size is (sum of widths, sum of effective heights); the writer updates grown `h` values and the frame extent when a layout service is present (FR-TBL-133).
@@ -471,17 +477,17 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | RR-TBL-001 | Tables MUST render inside their frame translated to the frame offset, ignoring rotation and flips ([09](09-shapes-geometry.md) §6.17). | P0 | M2 | V |
-| RR-TBL-002 | Drawing order MUST be: table background (style `tblBg`, then `a:tblPr` fill), cell fills in row-major order (each merge area once), cell 3D shading, borders and diagonals, then cell text (section 13). | P0 | M2 | V |
+| RR-TBL-002 | Drawing order MUST be: table background (style `tblBg`, then `a:tblPr` fill), cell fills in row-major order (each merge area once), cell 3D shading, borders (inner vertical, inner horizontal, left and right, top and bottom), diagonals (down, then up), then cell text. | P0 | M2 | V |
 | RR-TBL-003 | Cell fills MUST cover each cell or area rectangle exactly, without gaps or overlaps between neighbours. | P0 | M2 | V |
 | RR-TBL-004 | Table effects (`a:tblPr` effects and `tblBg` effect) MUST apply to the cell fills and borders as one layer; the text of the cells is drawn above it without the effects, as in PowerPoint. | P1 | M2 | V |
-| RR-TBL-005 | Borders MUST be stroked centred on grid lines with the resolved line properties of section 6.4, each edge drawn once. | P0 | M2 | V |
-| RR-TBL-006 | Horizontal and vertical borders meeting at a grid point MUST each extend by half of the other's width so corners close without gaps. | P1 | M2 | V |
+| RR-TBL-005 | Borders MUST be stroked centred on grid lines with the resolved line properties of section 6.4, each edge drawn once; equal borders in a row are one line whose dashes go on. With inset alignment a border lies to the right of its direction; borders run down or to the right, and both diagonals run down. | P0 | M2 | V |
+| RR-TBL-006 | A border that ends at a grid point MUST extend by half of the width of the widest crossing border. Where a different border goes on behind the point, equal widths MUST meet at the point; otherwise the wider one extends by that half and the narrower one starts there. | P1 | M2 | V |
 | RR-TBL-007 | Diagonal borders MUST run corner to corner across the cell or area rectangle. | P0 | M2 | V |
 | RR-TBL-008 | Cell text MUST be laid out in the text rectangle and positioned by the effective anchor; `anchorCtr` MUST centre the text block across the other axis. | P0 | M2 | V |
-| RR-TBL-009 | With `horzOverflow="clip"` text MUST be clipped to the cell rectangle; with `overflow` it MAY extend into neighbouring cells. | P0 | M2 | V |
+| RR-TBL-009 | Cell text MUST NOT be clipped, whatever `horzOverflow` says, except stacked text (`wordArtVert`, `wordArtVertRtl`) without `horzOverflow="overflow"`: its lines that start beyond the text rectangle are left out, and the others are drawn whole. | P0 | M2 | V |
 | RR-TBL-010 | Vertical text in cells MUST render with the rotation and stacking rules of [11](11-text-model.md) and [12](12-fonts-text-layout.md). | P1 | M2 | V |
 | RR-TBL-011 | Geometry MUST use the effective row heights of section 6.9, so the rendered table can extend beyond the frame's declared extent. | P0 | M2 | V |
-| RR-TBL-012 | Right-to-left tables MUST render with mirrored column positions. | P1 | M2 | V |
+| RR-TBL-012 | Right-to-left tables MUST render with mirrored column positions, left and right borders and diagonals; margins and gradients are not mirrored. | P1 | M2 | V |
 | RR-TBL-013 | Cell 3D MUST render with the level A bevel approximation of [10](10-fill-line-effects-3d.md) §6.15 on the cell rectangle. | P2 | M2 | V |
 | RR-TBL-014 | Semi-transparent cell fills MUST composite over the table background. | P0 | M2 | V |
 | RR-TBL-015 | Tables MUST emit `Table`, `TR`, `TH` and `TD` structure tags ([03](03-display-list.md) §4.8), with first-row cells as `TH` when the header-row flag is set. | P0 | M3 | C |
@@ -662,10 +668,10 @@ The generic rule PSL3812 (table without a header row, [38](38-ai-agent-interface
 
 1. Region precedence: answered by PowerPoint 16.0 (section 6.3): rows over columns over bands, row bands over column bands, first over last. Still open: with a style that has no `firstRow` or `lastRow` part, PowerPoint bands the header and total rows and does not offset the bands. Section 6.2 and the code follow the option flags alone. Decides: E13 with TR-TBL-002.
 2. Whether the last row takes part in row banding under `lastRow` (section 6.2). Proposed: excluded. Decides: E13 by test.
-3. Shared-edge conflict rule and corner extension (section 6.4, RR-TBL-006). Proposed: as written. Decides: E13 with reference renders.
-4. Drawing order of borders, diagonals and text (RR-TBL-002). Proposed: borders before text. Decides: E13.
+3. Shared-edge conflicts and corners: answered by PowerPoint 16.0 (section 6.4, RR-TBL-005, RR-TBL-006). Still open: which style line wins on a shared edge was read through the object model only, because the picture export of PowerPoint draws custom table styles as a plain grid. Decides: E13 with a built-in style.
+4. Drawing order of borders, diagonals and text: answered by PowerPoint 16.0 (RR-TBL-002).
 5. Position of the table-style text level in the run chain (section 6.5). Proposed: between the cell's list style and the presentation defaults. Decides: E11 with E13.
-6. Row growth for vertical text (section 6.9). Proposed: as written. Decides: E13 by test.
+6. Row growth for vertical text: answered by PowerPoint 16.0: none (section 6.9).
 7. Default row height and default width of new tables (section 6.11). Proposed: 370,840 EMU and slide width minus 2 inches. Decides: E13.
 8. Writing full built-in style definitions into the table styles part (FR-TBL-064). Proposed: yes, matching PowerPoint. Decides: E13.
 9. Paragraph separation when merging cells' text (FR-TBL-024). Proposed: paragraphs appended as-is. Decides: E13 by comparing with PowerPoint.

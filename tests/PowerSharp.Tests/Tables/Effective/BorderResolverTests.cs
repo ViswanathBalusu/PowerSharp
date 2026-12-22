@@ -48,7 +48,7 @@ public sealed class BorderResolverTests
     }
 
     [TestMethod]
-    public void SharedEdge_DirectOfBelowThenAbove_ElseHigherRegion_ElseBelow()
+    public void SharedEdge_DirectOfAboveOnly_ElseHigherRegion_ElseBelow()
     {
         using Presentation presentation = NewPresentation();
         (Table table, TableStyle style) = TableStyleFixtures.Add(presentation, 3, 3, new TableOptions { FirstRow = true, BandedRows = true });
@@ -60,13 +60,30 @@ public sealed class BorderResolverTests
         Assert.AreEqual((byte?)23, Gray(table.GetEffectiveCellFormat(1, 1).BorderTop));
         Assert.AreEqual((byte?)52, Gray(table.GetEffectiveCellFormat(1, 1).BorderBottom));
 
-        table[1, 1].Format.BorderBottom = Line(60);
-        Assert.AreEqual((byte?)60, Gray(table.GetEffectiveCellFormat(2, 1).BorderTop));
-
+        // PowerPoint 16.0 does not draw a border that only the lower cell declares.
         table[2, 1].Format.BorderTop = Line(61);
-        EffectiveValue<LineProperties?> shared = table.GetEffectiveCellFormat(1, 1).BorderBottom;
-        Assert.AreEqual((byte?)61, Gray(shared));
+        Assert.AreEqual((byte?)52, Gray(table.GetEffectiveCellFormat(1, 1).BorderBottom));
+
+        table[1, 1].Format.BorderBottom = Line(60);
+        EffectiveValue<LineProperties?> shared = table.GetEffectiveCellFormat(2, 1).BorderTop;
+        Assert.AreEqual((byte?)60, Gray(shared));
         Assert.AreEqual(SourceLevel.Declared, shared.Source);
+
+        table[1, 1].Format.BorderBottom = new LineProperties(fill: Fill.None);
+        Assert.IsNull(table.GetEffectiveCellFormat(2, 1).BorderTop.Value);
+    }
+
+    [TestMethod]
+    public void SharedEdge_BetweenColumns_IsTheRightBorderOfTheLeftCell()
+    {
+        using Presentation presentation = NewPresentation();
+        (Table table, _) = TableStyleFixtures.Add(presentation, 1, 3);
+        table[0, 0].Format.BorderRight = Line(60);
+        table[0, 1].Format.BorderLeft = Line(61);
+        table[0, 2].Format.BorderLeft = Line(62);
+
+        Assert.AreEqual((byte?)60, Gray(table.GetEffectiveCellFormat(0, 1).BorderLeft));
+        Assert.IsNull(table.GetEffectiveCellFormat(0, 1).BorderRight.Value);
     }
 
     [TestMethod]
@@ -97,7 +114,7 @@ public sealed class BorderResolverTests
 
     // As PowerPoint 16.0 reports it: one box with one set of regions, the sides of the area deciding outer or inside.
     [TestMethod]
-    public void MergeArea_UsesItsBoundary_DirectValuesPerSegment_AndTheDiagonalsOfTheOrigin()
+    public void MergeArea_UsesItsBoundary_NeverACoveredCell_AndTheDiagonalsOfTheOrigin()
     {
         using Presentation presentation = NewPresentation();
         (Table table, TableStyle style) = TableStyleFixtures.Add(presentation, 4, 3);
@@ -111,10 +128,30 @@ public sealed class BorderResolverTests
 
         AssertEdges(origin, 15, null, 14, null);
         AssertEdges(end, null, 11, null, 13);
-        Assert.AreEqual((byte?)70, Gray(table.GetEffectiveCellFormat(3, 1).BorderLeft));
-        Assert.AreEqual((byte?)70, Gray(table.GetEffectiveCellFormat(3, 0).BorderRight));
+        Assert.AreEqual((byte?)15, Gray(table.GetEffectiveCellFormat(3, 1).BorderLeft));
+        Assert.AreEqual((byte?)15, Gray(table.GetEffectiveCellFormat(3, 0).BorderRight));
         Assert.AreEqual((byte?)16, Gray(origin.BorderDiagonalDown));
         Assert.IsNull(table.GetEffectiveCellFormat(2, 2).BorderDiagonalDown.Value);
+    }
+
+    // Measured in PowerPoint 16.0: the origin has the border of the first segment of an inner side, and of the whole of a side of the table.
+    [TestMethod]
+    public void MergeArea_BordersOfTheOriginAndOfTheNeighbors()
+    {
+        using Presentation presentation = NewPresentation();
+        (Table table, _) = TableStyleFixtures.Add(presentation, 3, 3);
+        Merge(table, 0, 0, 2, 2);
+        table[0, 0].Format.BorderRight = Line(60);
+        table[0, 0].Format.BorderBottom = Line(61);
+        table[0, 0].Format.BorderTop = Line(62);
+        table[1, 1].Format.BorderRight = Line(63);
+        table[1, 2].Format.BorderLeft = Line(64);
+
+        Assert.AreEqual((byte?)60, Gray(table.GetEffectiveCellFormat(0, 1).BorderRight));
+        Assert.AreEqual((byte?)64, Gray(table.GetEffectiveCellFormat(1, 1).BorderRight));
+        Assert.AreEqual((byte?)61, Gray(table.GetEffectiveCellFormat(1, 0).BorderBottom));
+        Assert.IsNull(table.GetEffectiveCellFormat(1, 1).BorderBottom.Value);
+        Assert.AreEqual((byte?)62, Gray(table.GetEffectiveCellFormat(0, 1).BorderTop));
     }
 
     [TestMethod]

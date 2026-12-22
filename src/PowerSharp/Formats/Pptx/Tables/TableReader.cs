@@ -655,6 +655,7 @@ internal sealed class TableReader
 
             _kept.ReadGridWidth = TableWriter.GetGridWidth(_table);
             _ = TableGridRepair.RepairMerges(_table, _context.Scope.Diagnostics, location, _key);
+            _table.MarkLayoutClean();
         }
 
         // a:tblPr (SR-TBL-003, SR-TBL-004).
