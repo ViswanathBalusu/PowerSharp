@@ -71,7 +71,7 @@ internal static class BulkFormatting
         }
     }
 
-    private static void ApplyPatch(ParagraphProperties target, ParagraphFormatPatch patch)
+    internal static void ApplyPatch(ParagraphProperties target, ParagraphFormatPatch patch)
     {
         foreach (ParagraphProperty property in patch.Clear)
         {

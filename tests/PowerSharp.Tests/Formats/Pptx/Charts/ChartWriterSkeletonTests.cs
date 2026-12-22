@@ -72,9 +72,10 @@ public sealed class ChartWriterSkeletonTests
     {
         var plain = new ChartDeck { PlotArea = Group };
         string xml = ChartWriting.Write(plain.LoadChart());
-        StringAssert.Contains(xml, "<c:chartSpace xmlns:c=\"" + ChartDeck.C + "\" xmlns:mc=\"" + ChartDeck.Mc + "\">");
+        StringAssert.Contains(xml, "<c:chartSpace xmlns:c=\"" + ChartDeck.C + "\">");
 
-        var full = new ChartDeck { PlotArea = Group + "<c:spPr><a:noFill/></c:spPr>" };
+        const string Style = "<mc:AlternateContent><mc:Choice Requires=\"c14\" xmlns:c14=\"" + ChartDeck.C14 + "\"><c14:style val=\"102\"/></mc:Choice><mc:Fallback><c:style val=\"2\"/></mc:Fallback></mc:AlternateContent>";
+        var full = new ChartDeck { Space = Style + "<c:chart><c:plotArea>" + Group + "<c:spPr><a:noFill/></c:spPr></c:plotArea></c:chart>" };
         xml = ChartWriting.Write(full.LoadChart(), "rId3");
         StringAssert.Contains(xml, "<c:chartSpace xmlns:c=\"" + ChartDeck.C + "\" xmlns:a=\"" + RepairDeck.A + "\" xmlns:r=\"" + RepairDeck.R + "\" xmlns:mc=\"" + ChartDeck.Mc + "\">");
         StringAssert.Contains(xml, "<mc:Choice Requires=\"c14\" xmlns:c14=\"" + ChartDeck.C14 + "\">");

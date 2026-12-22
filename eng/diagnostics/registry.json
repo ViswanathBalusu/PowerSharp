@@ -8759,7 +8759,7 @@
       "chapter": 31,
       "severity": "warning",
       "category": "Security",
-      "message": "Unknown filter or unavailable external stream.",
+      "message": "Unknown filter or unavailable external stream: {filter}.",
       "remediation": "A stream uses a filter that PowerSharp does not decode, or its data is kept in an external file, so the stream was skipped. Re-export the PDF with the common filters (Flate, DCT, LZW, CCITT) and with all data embedded.",
       "status": "active",
       "since": "1.0.0",
@@ -10839,7 +10839,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Text contains a character that is not allowed.",
-      "remediation": "Index and code point; remove control characters or use \\v for a line break",
+      "remediation": "Remove the control character that the message names. Use \\n for a paragraph and \\u000b for a line break; the text of one paragraph or run has no \\n.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10850,7 +10850,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Range or offset outside the target's agent text.",
-      "remediation": "The valid range 0..length and the current text",
+      "remediation": "Use offsets from 0 to the length of the text, which expected gives; found holds the current text. An insertion point is an empty range such as @5..5.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10861,7 +10861,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Range splits a field, math item, preserved item or surrogate pair.",
-      "remediation": "The nearest valid boundaries",
+      "remediation": "Move the offset to one of the two boundaries in expected: a field, a formula, a preserved item and a surrogate pair are never split.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -10874,7 +10874,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Invalid regular expression.",
-      "remediation": "Parser message and position",
+      "remediation": "Correct the pattern at the position in the message, or set regex to false to search for the text as it is written.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10885,7 +10885,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Regular expression timed out.",
-      "remediation": "Simplify the pattern or narrow the scope",
+      "remediation": "Simplify the pattern, avoid nested repetition, or narrow the scope.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -10898,7 +10898,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Language tag is not well-formed BCP 47.",
-      "remediation": "Example tags (en-US, de-DE, zh-Hans-CN)",
+      "remediation": "Write a language, then an optional script and region, joined by hyphens, as in en-US, de-DE or zh-Hans-CN.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -10911,7 +10911,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Bullet specification is inconsistent.",
-      "remediation": "Which member is missing or not allowed for the kind",
+      "remediation": "Give only the members of the kind: char for character, scheme and startAt for number, image for picture; font, color and size for every kind but none.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10922,7 +10922,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "More than 32 tab stops.",
-      "remediation": "The count found",
+      "remediation": "Give at most 32 tab stops, or use a table for more columns.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10933,7 +10933,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Text-style target and style name do not match.",
-      "remediation": "The styles valid for that target",
+      "remediation": "Use title, body or other for a master, notes for notesMaster and default for deck, and leave style out for a shape.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10944,7 +10944,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Autofit cannot be recomputed without PowerSharp.Rendering (warning).",
-      "remediation": "Values were written as given and will be recomputed by PowerPoint",
+      "remediation": "The values were written as given and PowerPoint recomputes them when the text is edited. Register PowerSharp.Rendering to compute them, or set recompute to false.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -10957,7 +10957,7 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Replacement limit reached.",
-      "remediation": "The number of matches; raise maxReplacements or narrow the scope",
+      "remediation": "Raise maxReplacements to the number of matches in found, or narrow the scope.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -10968,10 +10968,23 @@
       "kind": "operationError",
       "chapter": 11,
       "message": "Field type cannot be inserted.",
-      "remediation": "The insertable types",
+      "remediation": "Use slideNumber, dateTime with format 1 to 13, header or footer; insert any other text with insertText.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
+    },
+    {
+      "code": "PSA1113",
+      "name": "LastParagraphWasEmptied",
+      "kind": "operationError",
+      "chapter": 11,
+      "message": "Every paragraph was deleted, and one empty paragraph is left (warning).",
+      "remediation": "A text always has a paragraph. Write new text with setText, or remove the shape with deleteElement.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-TXT-440"
+      ]
     },
     {
       "code": "PSA1201",

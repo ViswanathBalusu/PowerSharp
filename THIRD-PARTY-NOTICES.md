@@ -617,7 +617,12 @@ The test corpus files below are redistributed under licenses that require attrib
 - `public-web/source-sans-3.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/adobe-fonts/source-sans/6ff242b93a9b863cbe55a27630e0d2d26bcc11de/LICENSE.md; attribution: Copyright 2010-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 - `public-web/stix-two-math-regular.otf`: license `OFL-1.1`; source https://raw.githubusercontent.com/stipub/stixfonts/v2.13b171/fonts/static_otf/STIXTwoMath-Regular.otf; attribution: Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)
 - `public-web/stix-two-math.ofl.txt`: license `OFL-1.1`; source https://raw.githubusercontent.com/stipub/stixfonts/v2.13b171/OFL.txt; attribution: Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)
+- `team-authored/animations-chart-builds`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-effects`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-paragraphs`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-playback`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-repeats`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
+- `team-authored/animations-sequences`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/animations-structures`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/comments-legacy`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team
 - `team-authored/comments-threaded-legacy`: license `MIT`; source the PowerSharp team; attribution: PowerSharp team

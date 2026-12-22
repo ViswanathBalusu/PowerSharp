@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using PowerSharp.Animation;
 using PowerSharp.Equations;
 using PowerSharp.SmartArt;
 
@@ -205,8 +206,7 @@ public sealed partial class TextBody : ModelNode
             paragraph.AppendParagraphText(text, paragraph.EndProperties);
         }
 
-        MarkEdited();
-        _paragraphs.AttachAt(index, paragraph);
+        AttachRange(index, [paragraph]);
         return paragraph;
     }
 
@@ -226,8 +226,7 @@ public sealed partial class TextBody : ModelNode
         paragraph.ThrowIfCannotAttachTo(this);
         TextLimits.RequireParagraphRoom(this);
         TextImport.Adopt(paragraph, Presentation);
-        MarkEdited();
-        _paragraphs.AttachAt(index, paragraph);
+        AttachRange(index, [paragraph]);
         return paragraph;
     }
 
@@ -250,8 +249,7 @@ public sealed partial class TextBody : ModelNode
             return;
         }
 
-        MarkEdited();
-        _paragraphs.DetachAt(index);
+        DetachRange(index, 1);
     }
 
     /// <summary>
@@ -272,8 +270,19 @@ public sealed partial class TextBody : ModelNode
             return;
         }
 
+        if (TextTargets.Find(this) is not { } targets)
+        {
+            MarkEdited();
+            _ = _paragraphs.MoveItem(fromIndex, toIndex);
+            return;
+        }
+
+        int from = AgentText.GetParagraphStart(this, fromIndex);
+        int length = AgentText.GetLength(_paragraphs[fromIndex]) + 1;
+        using var batch = ChangeBatch.Begin(this);
         MarkEdited();
-        _paragraphs.MoveItem(fromIndex, toIndex);
+        _ = _paragraphs.MoveItem(fromIndex, toIndex);
+        targets.Move(fromIndex, toIndex, from, AgentText.GetParagraphStart(this, toIndex), length);
     }
 
     /// <summary>

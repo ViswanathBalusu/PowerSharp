@@ -51,7 +51,7 @@ internal static class ChartWriting
     /// <summary>Wraps the content of a chart group in the parts around it that the writer always writes, for a chart that had none of them.</summary>
     public static string Space(string plotArea)
     {
-        return "<c:chartSpace><c:date1904 val=\"0\"/><c:roundedCorners val=\"1\"/>" + Style(2)
+        return "<c:chartSpace><c:date1904 val=\"0\"/><c:roundedCorners val=\"1\"/>"
             + "<c:chart><c:autoTitleDeleted val=\"0\"/><c:plotArea>" + plotArea + "</c:plotArea><c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/></c:chart></c:chartSpace>";
     }
 

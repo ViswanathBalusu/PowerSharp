@@ -3,8 +3,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Formats.Pptx.Text;
+using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
@@ -29,19 +32,24 @@ public sealed record TextContentJson
 public sealed record TextParagraphJson
 {
     /// <summary>Gets the text; <c>\v</c> breaks a line.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Text { get; init; }
 
     /// <summary>Gets the runs.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<TextRunJson>? Runs { get; init; }
 
     /// <summary>Gets the level, 0 to 8.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Level { get; init; }
 
     /// <summary>Gets the bullet.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BulletJson? Bullet { get; init; }
 
     /// <summary>Gets the alignment.</summary>
     [JsonConverter(typeof(ParagraphAlignmentConverter))]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public TextAlignment? Alignment { get; init; }
 }
 
@@ -52,77 +60,59 @@ public sealed record TextRunJson
     public required string Text { get; init; }
 
     /// <summary>Gets whether the run is bold.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Bold { get; init; }
 
     /// <summary>Gets whether the run is italic.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Italic { get; init; }
 
     /// <summary>Gets whether the run has a single underline.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Underline { get; init; }
 
     /// <summary>Gets whether the run is struck through once.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Strike { get; init; }
 
     /// <summary>Gets the font size in points, 1 to 4000.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Size { get; init; }
 
+    /// <summary>Gets the color of the text.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ColorValueJson? Color { get; init; }
+
     /// <summary>Gets the Latin typeface.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Font { get; init; }
 
     /// <summary>Gets the link of a click on the run.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public TextLinkJson? Link { get; init; }
-}
-
-/// <summary>The kind of bullet of a paragraph.</summary>
-public enum BulletKindJson
-{
-    /// <summary>No bullet.</summary>
-    None,
-
-    /// <summary>A character.</summary>
-    Character,
-
-    /// <summary>An automatic number.</summary>
-    Number,
-}
-
-/// <summary>The bullet of a paragraph.</summary>
-public sealed record BulletJson
-{
-    /// <summary>Gets the kind.</summary>
-    [JsonConverter(typeof(BulletKindConverter))]
-    public required BulletKindJson Kind { get; init; }
-
-    /// <summary>Gets the character of a character bullet, 1 to 8 UTF-16 units; <c>•</c> by default.</summary>
-    [JsonPropertyName("char")]
-    public string? Character { get; init; }
-
-    /// <summary>Gets the <c>ST_TextAutonumberScheme</c> token of a numbered bullet; <c>arabicPeriod</c> by default.</summary>
-    public string? Scheme { get; init; }
-
-    /// <summary>Gets the first number, 1 to 32767.</summary>
-    public int? StartAt { get; init; }
 }
 
 /// <summary>What a click on a run does: exactly one of <see cref="Url"/>, <see cref="Slide"/> and <see cref="Action"/>.</summary>
 public sealed record TextLinkJson
 {
     /// <summary>Gets the address.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Url { get; init; }
 
     /// <summary>Gets the ref of the slide to go to.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Slide { get; init; }
 
     /// <summary>Gets the slide show action: <c>nextSlide</c>, <c>previousSlide</c>, <c>firstSlide</c>, <c>lastSlide</c>, <c>lastViewed</c> or <c>endShow</c>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Action { get; init; }
 
     /// <summary>Gets the tooltip.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Tooltip { get; init; }
 }
 
 internal sealed class ParagraphAlignmentConverter() : JsonStringEnumConverter<TextAlignment>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
-
-internal sealed class BulletKindConverter() : JsonStringEnumConverter<BulletKindJson>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
 internal sealed class TextContentJsonConverter : JsonConverter<TextContentJson>
 {
@@ -162,7 +152,7 @@ internal static class TextContent
     {
         if (content.Paragraphs is not { } paragraphs)
         {
-            CheckCharacters(context, content.Text ?? string.Empty, pointer, paragraphText: false);
+            _ = TextOperationErrors.CheckCharacters(context, content.Text ?? string.Empty, pointer, oneParagraph: false);
             return;
         }
 
@@ -178,51 +168,108 @@ internal static class TextContent
         }
     }
 
+    /// <summary>Replaces the text of a body and keeps its formatting.</summary>
     public static void Apply(TextContentJson content, TextBody body, ApplyContext context)
     {
-        if (content.Paragraphs is not { } paragraphs)
+        if (content.Paragraphs is { } paragraphs)
+        {
+            Replace(body, 0, body.Paragraphs.Count, paragraphs, keep: true, context);
+        }
+        else
         {
             body.SetText(content.Text ?? string.Empty);
-            return;
-        }
-
-        // Empty paragraphs first, so that each takes the formatting of the empty paragraph of the new shape.
-        body.SetText(new string('\n', paragraphs.Count - 1));
-        for (int i = 0; i < paragraphs.Count; i++)
-        {
-            TextParagraphJson source = paragraphs[i];
-            Paragraph paragraph = body.Paragraphs[i];
-            if (source.Level is { } level)
-            {
-                paragraph.Properties.Level = level;
-            }
-
-            if (source.Alignment is { } alignment)
-            {
-                paragraph.Properties.Alignment = alignment;
-            }
-
-            if (source.Bullet is { } bullet)
-            {
-                paragraph.Properties.Bullet = ToBullet(bullet);
-            }
-
-            if (source.Runs is null)
-            {
-                paragraph.AppendParagraphText(source.Text ?? string.Empty, TextEditing.FormatOf(paragraph.EndProperties));
-                continue;
-            }
-
-            foreach (TextRunJson run in source.Runs)
-            {
-                RunProperties properties = TextEditing.FormatOf(paragraph.EndProperties);
-                Format(run, properties, context);
-                paragraph.AppendParagraphText(run.Text, properties);
-            }
         }
     }
 
-    private static void Format(TextRunJson run, RunProperties properties, ApplyContext context)
+    /// <summary>
+    /// Replaces <paramref name="count"/> paragraphs of a body. With <paramref name="keep"/>, paragraph <em>n</em> takes the paragraph, end-of-paragraph
+    /// and first run formatting of the old paragraph at its place, or of the last one (spec 11 section 6.6.1); runs do not take its links.
+    /// </summary>
+    /// <param name="body">The body.</param>
+    /// <param name="first">The index of the first paragraph.</param>
+    /// <param name="count">The number of paragraphs to replace, at least 1.</param>
+    /// <param name="paragraphs">The checked content.</param>
+    /// <param name="keep">Whether the old formatting is kept.</param>
+    /// <param name="context">The context, or <see langword="null"/> for content without links to slides and picture bullets.</param>
+    public static void Replace(TextBody body, int first, int count, IReadOnlyList<TextParagraphJson> paragraphs, bool keep, ApplyContext? context)
+    {
+        int replaced = 0;
+        for (int i = first; i < first + count; i++)
+        {
+            replaced += AgentText.GetLength(body.Paragraphs[i]) + (i > first ? 1 : 0);
+        }
+
+        string[] texts = [.. paragraphs.Select(static paragraph => paragraph.Text ?? string.Concat(paragraph.Runs!.Select(static run => run.Text)))];
+        TextEditing.RequireRoom(body, texts, count, replaced);
+        TextEditReadState state = keep ? TextEditReadState.Of(body) : default;
+        var added = new Paragraph[paragraphs.Count];
+        for (int i = 0; i < added.Length; i++)
+        {
+            Paragraph template = keep ? body.Paragraphs[first + Math.Min(i, count - 1)] : new Paragraph();
+            added[i] = Create(template, template.FindRun(withText: true)?.Properties ?? template.EndProperties, paragraphs[i], state, context);
+        }
+
+        using var batch = ChangeBatch.Begin(body);
+        body.DetachRange(first, count);
+        body.AttachRange(first, added);
+    }
+
+    /// <summary>Makes a paragraph with the paragraph and end-of-paragraph formatting of another one, as <see cref="TextBody.InsertParagraph(int, string?, FormatSource)"/> does.</summary>
+    public static Paragraph CreateLikeEnd(Paragraph template, TextParagraphJson source, ApplyContext context)
+    {
+        return Create(template, null, source, default, context);
+    }
+
+    // A null source is the end-of-paragraph formatting as it stands, marks included.
+    private static Paragraph Create(Paragraph template, RunProperties? source, TextParagraphJson content, TextEditReadState state, ApplyContext? context)
+    {
+        Paragraph paragraph = template.CreateEmptyWithSameFormatting();
+        state.CopyFormatting(template, paragraph);
+        if (content.Level is { } level)
+        {
+            paragraph.Properties.Level = level;
+        }
+
+        if (content.Alignment is { } alignment)
+        {
+            paragraph.Properties.Alignment = alignment;
+        }
+
+        if (content.Bullet is { } bullet)
+        {
+            BulkFormatting.ApplyPatch(paragraph.Properties, bullet.ToPatch(context));
+        }
+
+        if (content.Runs is null)
+        {
+            Append(paragraph, content.Text ?? string.Empty, source is null ? paragraph.EndProperties : TextEditing.FormatOf(source), source, state);
+            return paragraph;
+        }
+
+        foreach (TextRunJson run in content.Runs)
+        {
+            RunProperties format = TextEditing.FormatOf(source ?? paragraph.EndProperties);
+            format.ClickHyperlink = null;
+            format.HoverHyperlink = null;
+            Format(run, format, context);
+            Append(paragraph, run.Text, format, null, state);
+        }
+
+        return paragraph;
+    }
+
+    private static void Append(Paragraph paragraph, string text, RunProperties format, RunProperties? source, TextEditReadState state)
+    {
+        if (source is null)
+        {
+            paragraph.AppendParagraphText(text, format);
+        }
+        else
+        {
+            paragraph.AttachRange(paragraph.Items.Count, TextEditing.CreateItems(TextEditing.SplitLines(text), format, source, state));
+        }
+    }
+    private static void Format(TextRunJson run, RunProperties properties, ApplyContext? context)
     {
         if (run.Bold is { } bold)
         {
@@ -249,6 +296,11 @@ internal static class TextContent
             properties.Size = Length.FromPoints(size);
         }
 
+        if (run.Color is { } color)
+        {
+            properties.Fill = new SolidFill(color.Color);
+        }
+
         if (run.Font is { } font)
         {
             properties.Latin = new TextFont(font);
@@ -256,23 +308,11 @@ internal static class TextContent
 
         if (run.Link is { } link)
         {
-            Hyperlink hyperlink = link.Slide is { } slide ? Hyperlink.ToSlide(context.ResolveTarget<Slide>(slide))
+            Hyperlink hyperlink = link.Slide is { } slide ? Hyperlink.ToSlide(context!.ResolveReference<Slide>(slide))
                 : link.Url is { } url ? Hyperlink.ToUrl(url)
                 : ActionOf(link.Action!)!;
             properties.ClickHyperlink = link.Tooltip is { } tooltip ? hyperlink with { Tooltip = tooltip } : hyperlink;
         }
-    }
-
-    private static Bullet ToBullet(BulletJson bullet)
-    {
-        return bullet.Kind switch
-        {
-            BulletKindJson.Character => new Bullet.Character(bullet.Character ?? "\u2022"),
-            BulletKindJson.Number => new Bullet.AutoNumber(
-                bullet.Scheme is { } token ? TextTokens.AutoNumber.Parse(token) : AutoNumberScheme.ArabicPeriod,
-                bullet.StartAt ?? 1),
-            _ => new Bullet.None(),
-        };
     }
 
     private static Hyperlink? ActionOf(string action)
@@ -296,9 +336,15 @@ internal static class TextContent
             context.Report(PsaCodes.SchemaViolation, pointer, "A paragraph has exactly one of text and runs.", null, ["text", "runs"], paragraph.Text is null ? "neither" : "both", "Give text, or runs.");
         }
 
+        ValidateParagraphParts(paragraph, context, pointer);
+    }
+
+    /// <summary>Checks the members of a paragraph, but not that it has text or runs.</summary>
+    public static void ValidateParagraphParts(TextParagraphJson paragraph, ValidationContext context, string pointer)
+    {
         if (paragraph.Text is { } text)
         {
-            CheckCharacters(context, text, pointer + "/text", paragraphText: true);
+            _ = TextOperationErrors.CheckCharacters(context, text, pointer + "/text", oneParagraph: true);
         }
 
         if (paragraph.Level is { } level and (< 0 or > 8))
@@ -313,7 +359,7 @@ internal static class TextContent
 
         if (paragraph.Bullet is { } bullet)
         {
-            ValidateBullet(bullet, context, pointer + "/bullet");
+            bullet.Validate(context, pointer + "/bullet");
         }
 
         for (int i = 0; paragraph.Runs is { } runs && i < runs.Count; i++)
@@ -322,27 +368,9 @@ internal static class TextContent
         }
     }
 
-    private static void ValidateBullet(BulletJson bullet, ValidationContext context, string pointer)
-    {
-        if (bullet.Character is { } value && (value.Length is 0 or > 8 || TextValueChecks.FindInvalidXmlCharacter(value) >= 0))
-        {
-            context.Report(PsaCodes.ValueOutOfRange, pointer + "/char", "A bullet character is 1 to 8 UTF-16 units of XML text.", null, ["1 to 8 units"], MessageText.Sanitize(value), "Give one character, such as \u2022.");
-        }
-
-        if (bullet.Scheme is { } token && TextTokens.AutoNumber.Parse(token) == AutoNumberScheme.Unknown)
-        {
-            context.Report(PsaCodes.ValueOutOfRange, pointer + "/scheme", "The scheme is not an ST_TextAutonumberScheme token.", null, ["arabicPeriod", "alphaLcPeriod", "romanUcPeriod"], MessageText.Sanitize(token), "Use a scheme token such as arabicPeriod.");
-        }
-
-        if (bullet.StartAt is { } start and (< 1 or > 32_767))
-        {
-            context.Report(PsaCodes.ValueOutOfRange, pointer + "/startAt", "startAt is 1 to 32767.", null, ["1 to 32767"], Number(start), "Use a number from 1 to 32767.");
-        }
-    }
-
     private static void ValidateRun(TextRunJson run, ValidationContext context, string pointer)
     {
-        CheckCharacters(context, run.Text, pointer + "/text", paragraphText: true);
+        _ = TextOperationErrors.CheckCharacters(context, run.Text, pointer + "/text", oneParagraph: true);
         if (run.Size is { } size && !(size >= 1 && size <= 4000))
         {
             context.Report(PsaCodes.ValueOutOfRange, pointer + "/size", "A font size is 1 to 4000 points.", null, ["1 to 4000"], size.ToString(CultureInfo.InvariantCulture), "Use a size in points such as 18.");
@@ -381,22 +409,6 @@ internal static class TextContent
             {
                 context.Report(PsaCodes.ValueOutOfRange, pointer + "/link/url", "The address cannot be used as a link.", null, ["an http, https or mailto address"], MessageText.Sanitize(url), "Give a safe absolute address.");
             }
-        }
-    }
-
-    // A paragraph of a list cannot hold a paragraph separator; the string form splits at them.
-    private static void CheckCharacters(ValidationContext context, string text, string pointer, bool paragraphText)
-    {
-        string checkedText = paragraphText
-            ? text
-            : text.Replace('\r', TextValidation.LineSeparator).Replace('\n', TextValidation.LineSeparator).Replace(TextValidation.ParagraphSeparator, TextValidation.LineSeparator);
-        try
-        {
-            TextValidation.ThrowIfInvalidParagraphText(checkedText, "text");
-        }
-        catch (ArgumentException exception)
-        {
-            context.Report("PSA1101", pointer, PsaCodes.Format("PSA1101", exception.Message), null, ["XML text without control characters"], null, "Remove control characters, or use \\v for a line break.");
         }
     }
 

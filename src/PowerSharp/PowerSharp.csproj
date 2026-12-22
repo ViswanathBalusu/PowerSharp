@@ -36,6 +36,8 @@
     <InternalsVisibleTo Include="PowerSharp.Conversion" />
     <!-- The PDF export reads the characters of the passwords in PdfEncryptionOptions, which SecretValue shows to no public caller (IR-SEC-002). -->
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
+    <!-- The PDF import decrypts old files with the RC4 of this assembly, and reports a missing password like the other loaders (FR-IMP-080, FR-IMP-085). -->
+    <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
   </ItemGroup>
 
   <!--

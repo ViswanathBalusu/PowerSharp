@@ -319,6 +319,12 @@ internal static class FilterPrimitives
     /// </remarks>
     internal static FilterImage GaussianBlur(FilterImage source, PixelRect area, double sigmaX, double sigmaY, FilterEdgeMode edge, CancellationToken ct)
     {
+        return GaussianBlur(source, area, sigmaX, sigmaY, edge, BoxBlurThreshold, ct);
+    }
+
+    /// <summary>Blurs as <c>feGaussianBlur</c> does, with three box blurs only from a given standard deviation on.</summary>
+    internal static FilterImage GaussianBlur(FilterImage source, PixelRect area, double sigmaX, double sigmaY, FilterEdgeMode edge, double boxFrom, CancellationToken ct)
+    {
         ArgumentNullException.ThrowIfNull(source);
         var result = new FilterImage(source.Width, source.Height);
         PixelRect inside = Intersect(area, source.Width, source.Height);
@@ -336,12 +342,12 @@ internal static class FilterPrimitives
         double limit = (4.0 * Math.Max(inside.Width, inside.Height)) + 8.0;
         if (sigmaX > 0.0)
         {
-            BlurAxis(work, inside.Width, inside.Height, horizontal: true, Math.Min(sigmaX, limit), edge, ct);
+            BlurAxis(work, inside.Width, inside.Height, horizontal: true, Math.Min(sigmaX, limit), edge, boxFrom, ct);
         }
 
         if (sigmaY > 0.0)
         {
-            BlurAxis(work, inside.Width, inside.Height, horizontal: false, Math.Min(sigmaY, limit), edge, ct);
+            BlurAxis(work, inside.Width, inside.Height, horizontal: false, Math.Min(sigmaY, limit), edge, boxFrom, ct);
         }
 
         for (int y = 0; y < inside.Height; y++)
@@ -690,6 +696,13 @@ internal static class FilterPrimitives
         return result;
     }
 
+    /// <summary>The blend function B(Cb, Cs) of Compositing and Blending Level 1 on straight colours, for the fill overlay of images.</summary>
+    internal static (double R, double G, double B) BlendRgb(BlendMode mode, (double R, double G, double B) backdrop, (double R, double G, double B) source)
+    {
+        Rgb blended = BlendColors(mode, new Rgb(backdrop.R, backdrop.G, backdrop.B), new Rgb(source.R, source.G, source.B));
+        return (blended.R, blended.G, blended.B);
+    }
+
     private static Rgb BlendColors(BlendMode mode, Rgb cb, Rgb cs)
     {
         switch (mode)
@@ -886,13 +899,13 @@ internal static class FilterPrimitives
 
     // ---- the Gaussian blur, one axis at a time ----
 
-    private static void BlurAxis(float[] data, int width, int height, bool horizontal, double sigma, FilterEdgeMode edge, CancellationToken ct)
+    private static void BlurAxis(float[] data, int width, int height, bool horizontal, double sigma, FilterEdgeMode edge, double boxFrom, CancellationToken ct)
     {
         int length = horizontal ? width : height;
         int lines = horizontal ? height : width;
         int sampleStep = horizontal ? 4 : width * 4;
         int lineStep = horizontal ? width * 4 : 4;
-        var plan = BlurPlan.Create(sigma);
+        var plan = BlurPlan.Create(sigma, boxFrom);
         int pad = plan.Reach;
         int count = length + (2 * pad);
         float[] first = new float[count * 4];
@@ -973,9 +986,9 @@ internal static class FilterPrimitives
         /// <summary>Gets the number of samples that an output sample depends on on each side: the padding that a line needs.</summary>
         internal int Reach { get; }
 
-        internal static BlurPlan Create(double sigma)
+        internal static BlurPlan Create(double sigma, double boxFrom)
         {
-            if (sigma >= BoxBlurThreshold)
+            if (sigma >= boxFrom)
             {
                 int d = (int)Math.Floor((sigma * BoxWidthFactor) + 0.5);
                 if ((d & 1) == 1)

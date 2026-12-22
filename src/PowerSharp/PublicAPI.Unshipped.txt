@@ -19997,3 +19997,493 @@ PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Target.get -> st
 PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Target.init -> void
 PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.Target.get -> string!
 PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.Target.init -> void
+override PowerSharp.AgentInterface.Operations.Text.BulletColorJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.BulletColorJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.BulletColorJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation!
+override PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation!
+override PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation!
+override PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation!
+override PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.InsertTextOperation!
+override PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation!
+override PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation!
+override PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.RunFormatJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.RunFormatJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation!
+override PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation!
+override PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation!
+override PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation!
+override PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation!
+override PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.SetTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.SetTextOperation!
+override PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.SetTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.SetTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation!
+override PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation!
+override PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TabStopJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TabStopJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TabStopJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Text.TextWarpJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Text.TextWarpJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Text.TextWarpJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.AutofitModeJson
+PowerSharp.AgentInterface.Operations.Text.AutofitModeJson.None = 0 -> PowerSharp.AgentInterface.Operations.Text.AutofitModeJson
+PowerSharp.AgentInterface.Operations.Text.AutofitModeJson.Normal = 1 -> PowerSharp.AgentInterface.Operations.Text.AutofitModeJson
+PowerSharp.AgentInterface.Operations.Text.AutofitModeJson.Shape = 2 -> PowerSharp.AgentInterface.Operations.Text.AutofitModeJson
+PowerSharp.AgentInterface.Operations.Text.BulletColorJson
+PowerSharp.AgentInterface.Operations.Text.BulletColorJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.BulletColorJson!
+PowerSharp.AgentInterface.Operations.Text.BulletColorJson.BulletColorJson() -> void
+PowerSharp.AgentInterface.Operations.Text.BulletColorJson.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Text.BulletColorJson.Color.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletColorJson.Equals(PowerSharp.AgentInterface.Operations.Text.BulletColorJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Color.get -> PowerSharp.AgentInterface.Operations.Text.BulletColorJson?
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Color.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Font.get -> string?
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Font.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Image.get -> PowerSharp.AgentInterface.Operations.Pictures.ImageSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Image.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Size.get -> PowerSharp.AgentInterface.Operations.Text.BulletSizeJson?
+PowerSharp.AgentInterface.Operations.Text.BulletJson.Size.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletKindJson.Picture = 3 -> PowerSharp.AgentInterface.Operations.Text.BulletKindJson
+PowerSharp.AgentInterface.Operations.Text.BulletSizeJson
+PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.BulletSizeJson!
+PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.BulletSizeJson() -> void
+PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.Equals(PowerSharp.AgentInterface.Operations.Text.BulletSizeJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.Percent.get -> double?
+PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.Percent.init -> void
+PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.Points.get -> double?
+PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.Points.init -> void
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.DeleteParagraphOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.Equals(PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation
+PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.DeleteTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.Equals(PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Equals(PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Format.get -> int?
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Format.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.InsertFieldOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Language.get -> string?
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Language.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Type.get -> string!
+PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.Type.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Bullet.get -> PowerSharp.AgentInterface.Operations.Text.BulletJson?
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Bullet.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.CopyFormatFrom.get -> PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson?
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.CopyFormatFrom.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Equals(PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Index.get -> int?
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Index.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.InsertParagraphOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Level.get -> int?
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Level.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Markdown.get -> string?
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Markdown.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Runs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextRunJson!>?
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Runs.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Text.get -> string?
+PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.Equals(PowerSharp.AgentInterface.Operations.Text.InsertTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.Format.get -> PowerSharp.AgentInterface.Operations.Text.RunFormatJson?
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.Format.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.InsertTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.Text.get -> string!
+PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation
+PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.Equals(PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.MergeParagraphsOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.Equals(PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.MoveParagraphOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.ToIndex.get -> int
+PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.ToIndex.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson!
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Alignment.get -> PowerSharp.RichText.TextAlignment?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Alignment.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Clear.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Clear.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.DefaultTabSize.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.DefaultTabSize.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.EastAsianLineBreak.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.EastAsianLineBreak.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Equals(PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.FontAlignment.get -> PowerSharp.RichText.FontAlignment?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.FontAlignment.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.HangingPunctuation.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.HangingPunctuation.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Indent.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Indent.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.LatinLineBreak.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.LatinLineBreak.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Level.get -> int?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Level.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.LineSpacing.get -> PowerSharp.AgentInterface.Operations.Text.TextSpacingJson?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.LineSpacing.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.MarginLeft.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.MarginLeft.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.MarginRight.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.MarginRight.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.ParagraphFormatJson() -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Rtl.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.Rtl.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.SpaceAfter.get -> PowerSharp.AgentInterface.Operations.Text.TextSpacingJson?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.SpaceAfter.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.SpaceBefore.get -> PowerSharp.AgentInterface.Operations.Text.TextSpacingJson?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.SpaceBefore.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.TabStops.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TabStopJson!>?
+PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.TabStops.init -> void
+PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson
+PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson!
+PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.Equals(PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.RunFormatJson!
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Baseline.get -> double?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Baseline.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Bold.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Bold.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Caps.get -> PowerSharp.RichText.TextCaps?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Caps.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Clear.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Clear.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Color.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.ComplexScriptFont.get -> string?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.ComplexScriptFont.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.EastAsianFont.get -> string?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.EastAsianFont.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Equals(PowerSharp.AgentInterface.Operations.Text.RunFormatJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Font.get -> string?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Font.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Highlight.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Highlight.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Italic.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Italic.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Kerning.get -> double?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Kerning.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Language.get -> string?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Language.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.RunFormatJson() -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Size.get -> double?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Size.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Spacing.get -> double?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Spacing.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Strike.get -> PowerSharp.RichText.TextStrike?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Strike.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.SymbolFont.get -> string?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.SymbolFont.init -> void
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Underline.get -> PowerSharp.RichText.TextUnderline?
+PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Underline.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.Equals(PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.FontScale.get -> double?
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.FontScale.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.LineSpacingReduction.get -> double?
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.LineSpacingReduction.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.Mode.get -> PowerSharp.AgentInterface.Operations.Text.AutofitModeJson
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.Recompute.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.Recompute.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.SetAutofitOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.Bullet.get -> PowerSharp.AgentInterface.Operations.Text.BulletJson!
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.Bullet.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.Equals(PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.SetBulletsOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.AlternateLanguage.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.AlternateLanguage.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.Equals(PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.Language.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.Language.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.NoProof.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.NoProof.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.SetLanguageOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.Equals(PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.Format.get -> PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson!
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.Format.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.SetParagraphFormatOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Anchor.get -> PowerSharp.RichText.TextAnchor?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Anchor.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.AnchorCenter.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.AnchorCenter.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Columns.get -> int?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Columns.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.ColumnSpacing.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.ColumnSpacing.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Equals(PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.HorizontalOverflow.get -> PowerSharp.RichText.TextHorizontalOverflow?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.HorizontalOverflow.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Insets.get -> PowerSharp.AgentInterface.Operations.Text.TextInsetsJson?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Insets.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Rotation.get -> double?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Rotation.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.RtlColumns.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.RtlColumns.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.SetTextBodyFormatOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Upright.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Upright.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.VerticalOverflow.get -> PowerSharp.RichText.TextVerticalOverflow?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.VerticalOverflow.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.VerticalType.get -> PowerSharp.RichText.VerticalTextKind?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.VerticalType.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Warp.get -> PowerSharp.AgentInterface.Operations.Text.TextWarpJson?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Warp.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Wrap.get -> PowerSharp.RichText.TextWrapping?
+PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.Wrap.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Equals(PowerSharp.AgentInterface.Operations.Text.SetTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.KeepFormatting.get -> bool?
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.KeepFormatting.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Markdown.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Markdown.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Paragraphs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextParagraphJson!>?
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Paragraphs.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.SetTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Text.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetTextOperation.Text.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Equals(PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Level.get -> PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson!
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Level.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Paragraph.get -> PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson?
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Paragraph.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Run.get -> PowerSharp.AgentInterface.Operations.Text.RunFormatJson?
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Run.init -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.SetTextStyleOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Style.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.Style.init -> void
+PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation
+PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.Equals(PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.ExpectText.get -> string?
+PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.ExpectText.init -> void
+PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.SplitParagraphOperation() -> void
+PowerSharp.AgentInterface.Operations.Text.TabStopJson
+PowerSharp.AgentInterface.Operations.Text.TabStopJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TabStopJson!
+PowerSharp.AgentInterface.Operations.Text.TabStopJson.Alignment.get -> PowerSharp.RichText.TabAlignment
+PowerSharp.AgentInterface.Operations.Text.TabStopJson.Alignment.init -> void
+PowerSharp.AgentInterface.Operations.Text.TabStopJson.Equals(PowerSharp.AgentInterface.Operations.Text.TabStopJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TabStopJson.Position.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.Text.TabStopJson.Position.init -> void
+PowerSharp.AgentInterface.Operations.Text.TabStopJson.TabStopJson() -> void
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TextInsetsJson!
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Bottom.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Bottom.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Equals(PowerSharp.AgentInterface.Operations.Text.TextInsetsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Left.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Left.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Right.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Right.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.TextInsetsJson() -> void
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Top.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.Top.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Text.TextRunJson.Color.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextSpacingJson
+PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TextSpacingJson!
+PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.Equals(PowerSharp.AgentInterface.Operations.Text.TextSpacingJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.Percent.get -> double?
+PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.Percent.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.Points.get -> double?
+PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.Points.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.TextSpacingJson() -> void
+PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson
+PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson!
+PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.Equals(PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.Level.get -> int?
+PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.Level.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.TextStyleLevelJson() -> void
+PowerSharp.AgentInterface.Operations.Text.TextWarpJson
+PowerSharp.AgentInterface.Operations.Text.TextWarpJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Text.TextWarpJson!
+PowerSharp.AgentInterface.Operations.Text.TextWarpJson.Adjustments.get -> System.Collections.Generic.IReadOnlyDictionary<string!, long>?
+PowerSharp.AgentInterface.Operations.Text.TextWarpJson.Adjustments.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextWarpJson.Equals(PowerSharp.AgentInterface.Operations.Text.TextWarpJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Text.TextWarpJson.Preset.get -> PowerSharp.RichText.TextWarpPreset?
+PowerSharp.AgentInterface.Operations.Text.TextWarpJson.Preset.init -> void
+PowerSharp.AgentInterface.Operations.Text.TextWarpJson.TextWarpJson() -> void
+static PowerSharp.AgentInterface.Operations.Text.BulletColorJson.operator !=(PowerSharp.AgentInterface.Operations.Text.BulletColorJson? left, PowerSharp.AgentInterface.Operations.Text.BulletColorJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.BulletColorJson.operator ==(PowerSharp.AgentInterface.Operations.Text.BulletColorJson? left, PowerSharp.AgentInterface.Operations.Text.BulletColorJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.operator !=(PowerSharp.AgentInterface.Operations.Text.BulletSizeJson? left, PowerSharp.AgentInterface.Operations.Text.BulletSizeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.BulletSizeJson.operator ==(PowerSharp.AgentInterface.Operations.Text.BulletSizeJson? left, PowerSharp.AgentInterface.Operations.Text.BulletSizeJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation? left, PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation? left, PowerSharp.AgentInterface.Operations.Text.DeleteParagraphOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation? left, PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation? left, PowerSharp.AgentInterface.Operations.Text.DeleteTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation? left, PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation? left, PowerSharp.AgentInterface.Operations.Text.InsertFieldOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation? left, PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation? left, PowerSharp.AgentInterface.Operations.Text.InsertParagraphOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.InsertTextOperation? left, PowerSharp.AgentInterface.Operations.Text.InsertTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.InsertTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.InsertTextOperation? left, PowerSharp.AgentInterface.Operations.Text.InsertTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation? left, PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation? left, PowerSharp.AgentInterface.Operations.Text.MergeParagraphsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation? left, PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation? left, PowerSharp.AgentInterface.Operations.Text.MoveParagraphOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.operator !=(PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson? left, PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson.operator ==(PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson? left, PowerSharp.AgentInterface.Operations.Text.ParagraphFormatJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.At(int index) -> PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson!
+static PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.Next.get -> PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson!
+static PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.None.get -> PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson!
+static PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.operator !=(PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson? left, PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.operator ==(PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson? left, PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson.Previous.get -> PowerSharp.AgentInterface.Operations.Text.ParagraphSourceJson!
+static PowerSharp.AgentInterface.Operations.Text.RunFormatJson.operator !=(PowerSharp.AgentInterface.Operations.Text.RunFormatJson? left, PowerSharp.AgentInterface.Operations.Text.RunFormatJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.RunFormatJson.operator ==(PowerSharp.AgentInterface.Operations.Text.RunFormatJson? left, PowerSharp.AgentInterface.Operations.Text.RunFormatJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation? left, PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation? left, PowerSharp.AgentInterface.Operations.Text.SetAutofitOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation? left, PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation? left, PowerSharp.AgentInterface.Operations.Text.SetBulletsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation? left, PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation? left, PowerSharp.AgentInterface.Operations.Text.SetLanguageOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation? left, PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation? left, PowerSharp.AgentInterface.Operations.Text.SetParagraphFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation? left, PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation? left, PowerSharp.AgentInterface.Operations.Text.SetTextBodyFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.SetTextOperation? left, PowerSharp.AgentInterface.Operations.Text.SetTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.SetTextOperation? left, PowerSharp.AgentInterface.Operations.Text.SetTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation? left, PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation? left, PowerSharp.AgentInterface.Operations.Text.SetTextStyleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation? left, PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation? left, PowerSharp.AgentInterface.Operations.Text.SplitParagraphOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TabStopJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TabStopJson? left, PowerSharp.AgentInterface.Operations.Text.TabStopJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TabStopJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TabStopJson? left, PowerSharp.AgentInterface.Operations.Text.TabStopJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextInsetsJson? left, PowerSharp.AgentInterface.Operations.Text.TextInsetsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextInsetsJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextInsetsJson? left, PowerSharp.AgentInterface.Operations.Text.TextInsetsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextSpacingJson? left, PowerSharp.AgentInterface.Operations.Text.TextSpacingJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextSpacingJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextSpacingJson? left, PowerSharp.AgentInterface.Operations.Text.TextSpacingJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson? left, PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson? left, PowerSharp.AgentInterface.Operations.Text.TextStyleLevelJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextWarpJson.operator !=(PowerSharp.AgentInterface.Operations.Text.TextWarpJson? left, PowerSharp.AgentInterface.Operations.Text.TextWarpJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Text.TextWarpJson.operator ==(PowerSharp.AgentInterface.Operations.Text.TextWarpJson? left, PowerSharp.AgentInterface.Operations.Text.TextWarpJson? right) -> bool

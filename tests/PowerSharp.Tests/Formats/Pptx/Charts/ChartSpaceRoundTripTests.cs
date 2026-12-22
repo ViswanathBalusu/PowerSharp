@@ -2,6 +2,7 @@
 
 using PowerSharp.Charts;
 using PowerSharp.Testing;
+using PowerSharp.Tests.Charts.Model;
 
 namespace PowerSharp.Tests.Formats.Pptx.Charts;
 
@@ -30,21 +31,21 @@ public sealed class ChartSpaceRoundTripTests
     }
 
     [TestMethod]
-    [DataRow("<c:chart>" + PlotArea + "</c:chart>", "<c:date1904 val=\"0\"/><c:roundedCorners val=\"1\"/>[2]" + PlainChart, DisplayName = "nothing but the plot area")]
+    [DataRow("<c:chart>" + PlotArea + "</c:chart>", "<c:date1904 val=\"0\"/><c:roundedCorners val=\"1\"/>" + PlainChart, DisplayName = "nothing but the plot area")]
     [DataRow("<c:date1904 val=\"1\"/><c:lang val=\"de-DE\"/><c:roundedCorners val=\"0\"/><c:style val=\"5\"/>" + Map
         + "<c:pivotSource><c:name>p</c:name><c:fmtId val=\"0\"/></c:pivotSource><c:protection><c:data val=\"1\"/></c:protection><c:chart><c:autoTitleDeleted val=\"1\"/><c:pivotFmts/>" + PlotArea
         + "<c:plotVisOnly val=\"0\"/><c:dispBlanksAs val=\"span\"/><c:showDLblsOverMax val=\"0\"/><c:extLst><c:ext uri=\"{1}\"/></c:extLst></c:chart><c:spPr><a:noFill/></c:spPr><c:printSettings><c:headerFooter/></c:printSettings><c:extLst><c:ext uri=\"{2}\"/></c:extLst>",
-        "<c:date1904 val=\"1\"/><c:lang val=\"de-DE\"/><c:roundedCorners val=\"0\"/>[5]" + Map
+        "<c:date1904 val=\"1\"/><c:lang val=\"de-DE\"/><c:roundedCorners val=\"0\"/><c:style val=\"5\"/>" + Map
         + "<c:pivotSource><c:name>p</c:name><c:fmtId val=\"0\"/></c:pivotSource><c:protection><c:chartObject val=\"0\"/><c:data val=\"1\"/><c:formatting val=\"0\"/><c:selection val=\"0\"/><c:userInterface val=\"0\"/></c:protection><c:chart><c:autoTitleDeleted val=\"1\"/><c:pivotFmts/>" + PlotArea
         + "<c:plotVisOnly val=\"0\"/><c:dispBlanksAs val=\"span\"/><c:showDLblsOverMax val=\"0\"/><c:extLst><c:ext uri=\"{1}\"/></c:extLst></c:chart><c:spPr><a:noFill/></c:spPr><c:printSettings><c:headerFooter/></c:printSettings><c:extLst><c:ext uri=\"{2}\"/></c:extLst>",
         DisplayName = "everything")]
     public void ChartSpace_IsWrittenInTheOrderOfTheSchema(string space, string expected)
     {
-        Assert.AreEqual("<c:chartSpace>" + expected.Replace("[2]", ChartWriting.Style(2), System.StringComparison.Ordinal).Replace("[5]", ChartWriting.Style(5), System.StringComparison.Ordinal) + "</c:chartSpace>", Written(Read(space)));
+        Assert.AreEqual("<c:chartSpace>" + expected + "</c:chartSpace>", Written(Read(space)));
     }
 
     [TestMethod]
-    [DataRow("<c:style val=\"200\"/>", "<mc:AlternateContent><mc:Choice Requires=\"c14\"><c14:style val=\"200\"/></mc:Choice><mc:Fallback><c:style val=\"200\"/></mc:Fallback></mc:AlternateContent>", DisplayName = "out of range")]
+    [DataRow("<c:style val=\"200\"/>", "<c:style val=\"200\"/>", DisplayName = "out of range")]
     [DataRow("<mc:AlternateContent><mc:Choice Requires=\"c14\" xmlns:c14=\"" + ChartDeck.C14 + "\"><c14:style val=\"140\"/></mc:Choice><mc:Fallback><c:style val=\"7\"/></mc:Fallback></mc:AlternateContent>", "[40]", DisplayName = "both forms, not equal")]
     [DataRow("<mc:AlternateContent><mc:Choice Requires=\"x\"><x:style/></mc:Choice><mc:Fallback><c:style val=\"9\"/></mc:Fallback></mc:AlternateContent>", "<mc:AlternateContent><mc:Choice Requires=\"x\"><x:style/></mc:Choice><mc:Fallback><c:style val=\"9\"/></mc:Fallback></mc:AlternateContent>", DisplayName = "a block of another namespace")]
     public void StyleBlock_IsWrittenAsItWasRead(string style, string expected)
@@ -63,8 +64,20 @@ public sealed class ChartSpaceRoundTripTests
         chart.ShowDataLabelsOverMaximum = true;
         chart.DisplayBlanksAs = BlanksDisplay.Zero;
 
-        Assert.AreEqual("<c:chartSpace><c:date1904 val=\"0\"/><c:lang val=\"en-US\"/><c:roundedCorners val=\"1\"/>" + ChartWriting.Style(26)
+        Assert.AreEqual("<c:chartSpace><c:date1904 val=\"0\"/><c:lang val=\"en-US\"/><c:roundedCorners val=\"1\"/><c:style val=\"26\"/>"
             + "<c:chart><c:autoTitleDeleted val=\"0\"/>" + PlotArea + "<c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"zero\"/><c:showDLblsOverMax val=\"1\"/></c:chart><c:printSettings/></c:chartSpace>", Written(chart));
+    }
+
+    [TestMethod]
+    public void StyleOfAChartWithoutOne_IsWrittenAfterAnEdit_AndANewChartHasBothForms()
+    {
+        Chart chart = Read("<c:chart>" + PlotArea + "</c:chart>");
+        chart.Style = new ChartStyle(3);
+        Assert.Contains("<c:roundedCorners val=\"1\"/><c:style val=\"3\"/><c:chart>", Written(chart));
+
+        Chart added = ChartFixtures.NewChart();
+        _ = added.AddGroup(new PieChartGroup(false), []);
+        Assert.Contains(ChartWriting.Style(2), Written(added));
     }
 
     [TestMethod]

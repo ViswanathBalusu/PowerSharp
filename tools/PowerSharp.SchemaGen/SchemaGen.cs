@@ -560,7 +560,7 @@ internal static class SchemaSources
     {
         Contracts = [DeckView, ApplyResult, PptxSaveRequest, MarkMap],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))))),
+        Constraints = TextSchemaConstraints.AddTo(PowerSharp.AgentInterface.Operations.SmartArt.SmartArtSchemaConstraints.AddTo(PictureSchemaConstraints.AddTo(TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))))))),
         HandWritten = ["presentation-text.schema.json"],
     };
 }

@@ -65,11 +65,15 @@ internal static class JpegColorConverter
     /// <summary>Chooses the colour transform of a frame from the Adobe and JFIF segments, the component identifiers and the component count.</summary>
     /// <param name="frame">The frame header.</param>
     /// <param name="metadata">The metadata of the stream.</param>
+    /// <param name="assumed">
+    /// What a container states for a stream without an Adobe segment (ISO 32000-2 table 13, <c>/ColorTransform</c>): <see langword="true"/> for
+    /// YCbCr or YCCK, <see langword="false"/> for RGB or CMYK, <see langword="null"/> when it states nothing. An Adobe segment wins over it.
+    /// </param>
     /// <param name="adobeTransformInvalid">
     /// <see langword="true"/> when the Adobe segment states a transform that does not fit the component count of the frame.
     /// </param>
     /// <returns>The transform.</returns>
-    internal static JpegColorTransform Choose(JpegFrame frame, JpegMetadata metadata, out bool adobeTransformInvalid)
+    internal static JpegColorTransform Choose(JpegFrame frame, JpegMetadata metadata, bool? assumed, out bool adobeTransformInvalid)
     {
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(metadata);
@@ -92,6 +96,11 @@ internal static class JpegColorConverter
                             adobeTransformInvalid = true;
                             return JpegColorTransform.YCbCr;
                     }
+                }
+
+                if (assumed is { } threeTransformed)
+                {
+                    return threeTransformed ? JpegColorTransform.YCbCr : JpegColorTransform.Rgb;
                 }
 
                 if (metadata.HasJfif)
@@ -117,7 +126,7 @@ internal static class JpegColorConverter
                     }
                 }
 
-                return JpegColorTransform.Cmyk;
+                return assumed == true ? JpegColorTransform.Ycck : JpegColorTransform.Cmyk;
             default:
                 throw new ArgumentException("A JPEG frame has 1, 3 or 4 components.", nameof(frame));
         }

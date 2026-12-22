@@ -723,3 +723,16 @@ static PowerSharp.Imaging.WebPEncoderOptions.operator !=(PowerSharp.Imaging.WebP
 static PowerSharp.Imaging.WebPEncoderOptions.operator ==(PowerSharp.Imaging.WebPEncoderOptions? left, PowerSharp.Imaging.WebPEncoderOptions? right) -> bool
 PowerSharp.Imaging.Metafiles.MetafileOptions.PixelSize.get -> PowerSharp.Primitives.Geometry.SizeF
 PowerSharp.Imaging.Metafiles.MetafileOptions.PixelSize.init -> void
+PowerSharp.Imaging.ImageMaterializer.MaterializeVector(PowerSharp.Graphics.DisplayList! content, PowerSharp.Graphics.Geometry.Size2I targetPixelSize, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Graphics.Images.MaterializedImage!
+PowerSharp.Imaging.ImageMaterializerOptions.AnimationTime.get -> System.TimeSpan?
+PowerSharp.Imaging.ImageMaterializerOptions.AnimationTime.init -> void
+PowerSharp.Imaging.ImageMaterializerOptions.BlurPixelsPerPoint.get -> float?
+PowerSharp.Imaging.ImageMaterializerOptions.BlurPixelsPerPoint.init -> void
+PowerSharp.Imaging.ImageMaterializerOptions.ColorChangeTolerance.get -> int
+PowerSharp.Imaging.ImageMaterializerOptions.ColorChangeTolerance.init -> void
+PowerSharp.Imaging.ImageMaterializerOptions.OverlayPaint.get -> System.Func<PowerSharp.Graphics.Resources.PaintId, PowerSharp.Graphics.Geometry.Size2I, PowerSharp.Imaging.RasterImage?>?
+PowerSharp.Imaging.ImageMaterializerOptions.OverlayPaint.init -> void
+PowerSharp.Imaging.ImageMaterializerOptions.PlaceholderForUndecodable.get -> bool
+PowerSharp.Imaging.ImageMaterializerOptions.PlaceholderForUndecodable.init -> void
+PowerSharp.Imaging.ImageMaterializerOptions.Rasterizer.get -> PowerSharp.Imaging.IDisplayListRasterizer?
+PowerSharp.Imaging.ImageMaterializerOptions.Rasterizer.init -> void

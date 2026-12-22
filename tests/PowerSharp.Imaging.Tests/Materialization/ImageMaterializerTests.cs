@@ -106,7 +106,7 @@ public sealed class ImageMaterializerTests
     {
         using var store = new BlobStore();
         BlobId id = store.Add("no image"u8);
-        var materializer = new ImageMaterializer(new ImageMaterializerOptions { Blobs = store });
+        var materializer = new ImageMaterializer(new ImageMaterializerOptions { Blobs = store, PlaceholderForUndecodable = false });
         _ = Assert.ThrowsExactly<ImageDecodeException>(() => materializer.Materialize(ImageResource.CreateRaster(id, Graphics.Images.ImageFormat.Png, new Size2I(2, 2)), new Size2I(2, 2)));
         _ = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => materializer.Materialize(ImageResource.CreateRaster(id, Graphics.Images.ImageFormat.Png, new Size2I(2, 2)), default));
     }

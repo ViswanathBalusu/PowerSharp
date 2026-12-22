@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Graphics.Geometry;
+using PowerSharp.Imaging.Codecs.Jpeg;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Imaging;
@@ -121,6 +122,12 @@ public sealed record DecodeOptions
 
     /// <summary>Gets the sink that receives the diagnostics of a decode (PS14xx and the limit diagnostics), or <see langword="null"/> to discard them.</summary>
     public IDiagnosticsSink? Diagnostics { get; init; }
+
+    /// <summary>
+    /// Gets the request for the samples of the PDF <c>DCTDecode</c> filter (spec 31 FR-IMP-067), or <see langword="null"/> (the default) for pixels.
+    /// Only the JPEG decoder reads it.
+    /// </summary>
+    internal JpegSampleRequest? JpegSamples { get; init; }
 
     private static void RequireDefined<TEnum>(TEnum value, string name)
         where TEnum : struct, Enum

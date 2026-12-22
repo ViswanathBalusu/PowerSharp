@@ -17,67 +17,110 @@ internal static class ShapeSchemaConstraints
         SharedSchemaDefinition[] definitions =
         [
             new(
+                "bulletColor",
+                typeof(PowerSharp.AgentInterface.Operations.Text.BulletColorJson),
+                """{ "description": "A color, or followText for the color of the text.", "anyOf": [ { "const": "followText" }, { "$ref": "#/$defs/colorValue" } ] }"""),
+            new(
+                "bulletSize",
+                typeof(PowerSharp.AgentInterface.Operations.Text.BulletSizeJson),
+                """
+                {
+                  "description": "followText, or one of percent (of the text size) and points.",
+                  "anyOf": [
+                    { "const": "followText" },
+                    { "type": "object", "additionalProperties": false, "required": [ "percent" ], "properties": { "percent": { "type": "number", "minimum": 25, "maximum": 400 } } },
+                    { "type": "object", "additionalProperties": false, "required": [ "points" ], "properties": { "points": { "type": "number", "minimum": 1, "maximum": 4000 } } }
+                  ]
+                }
+                """),
+            new(
+                "bullet",
+                typeof(PowerSharp.AgentInterface.Operations.Text.BulletJson),
+                """
+                {
+                  "type": "object",
+                  "description": "char goes with the kind character, scheme and startAt with number, image with picture; font, color and size with every kind but none.",
+                  "additionalProperties": false,
+                  "required": [ "kind" ],
+                  "properties": {
+                    "kind": { "enum": [ "none", "character", "number", "picture" ] },
+                    "char": { "type": "string", "minLength": 1, "maxLength": 8 },
+                    "scheme": { "type": "string", "description": "An ST_TextAutonumberScheme token; arabicPeriod by default." },
+                    "startAt": { "type": "integer", "minimum": 1, "maximum": 32767 },
+                    "font": { "type": "string", "description": "A typeface, or followText." },
+                    "color": { "$ref": "#/$defs/bulletColor" },
+                    "size": { "$ref": "#/$defs/bulletSize" },
+                    "image": {
+                      "type": "object",
+                      "description": "Exactly one of image (the ref of an image of the deck), dataUri, path and svg.",
+                      "additionalProperties": false,
+                      "properties": {
+                        "image": { "type": [ "string", "null" ] },
+                        "dataUri": { "type": [ "string", "null" ] },
+                        "path": { "type": [ "string", "null" ] },
+                        "svg": { "type": [ "string", "null" ] }
+                      }
+                    }
+                  }
+                }
+                """),
+            new(
+                "textRun",
+                typeof(PowerSharp.AgentInterface.Operations.Text.TextRunJson),
+                """
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [ "text" ],
+                  "properties": {
+                    "text": { "type": "string" },
+                    "bold": { "type": "boolean" },
+                    "italic": { "type": "boolean" },
+                    "underline": { "type": "boolean" },
+                    "strike": { "type": "boolean" },
+                    "size": { "type": "number", "minimum": 1, "maximum": 4000 },
+                    "color": { "$ref": "#/$defs/colorValue" },
+                    "font": { "type": "string" },
+                    "link": {
+                      "type": "object",
+                      "description": "Exactly one of url, slide and action.",
+                      "additionalProperties": false,
+                      "properties": {
+                        "url": { "type": "string" },
+                        "slide": { "type": "string" },
+                        "action": { "enum": [ "nextSlide", "previousSlide", "firstSlide", "lastSlide", "lastViewed", "endShow" ] },
+                        "tooltip": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+                """),
+            new(
+                "textParagraph",
+                typeof(PowerSharp.AgentInterface.Operations.Text.TextParagraphJson),
+                """
+                {
+                  "type": "object",
+                  "description": "Exactly one of text and runs.",
+                  "additionalProperties": false,
+                  "properties": {
+                    "text": { "type": "string" },
+                    "runs": { "type": "array", "items": { "$ref": "#/$defs/textRun" } },
+                    "level": { "type": "integer", "minimum": 0, "maximum": 8 },
+                    "bullet": { "$ref": "#/$defs/bullet" },
+                    "alignment": { "enum": [ "left", "center", "right", "justify", "justifyLow", "distributed", "thaiDistributed" ] }
+                  }
+                }
+                """),
+            new(
                 "textContent",
                 typeof(PowerSharp.AgentInterface.Operations.Text.TextContentJson),
                 """
                 {
-                  "description": "A string (\\n starts a paragraph, \\v breaks a line) or a list of 1 to 10000 paragraphs.",
+                  "description": "A string (\\n starts a paragraph, \\u000b breaks a line) or a list of 1 to 10000 paragraphs.",
                   "anyOf": [
                     { "type": "string" },
-                    {
-                      "type": "array",
-                      "minItems": 1,
-                      "maxItems": 10000,
-                      "items": {
-                        "type": "object",
-                        "description": "Exactly one of text and runs.",
-                        "additionalProperties": false,
-                        "properties": {
-                          "text": { "type": "string" },
-                          "runs": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "additionalProperties": false,
-                              "required": [ "text" ],
-                              "properties": {
-                                "text": { "type": "string" },
-                                "bold": { "type": "boolean" },
-                                "italic": { "type": "boolean" },
-                                "underline": { "type": "boolean" },
-                                "strike": { "type": "boolean" },
-                                "size": { "type": "number", "minimum": 1, "maximum": 4000 },
-                                "font": { "type": "string" },
-                                "link": {
-                                  "type": "object",
-                                  "description": "Exactly one of url, slide and action.",
-                                  "additionalProperties": false,
-                                  "properties": {
-                                    "url": { "type": "string" },
-                                    "slide": { "type": "string" },
-                                    "action": { "enum": [ "nextSlide", "previousSlide", "firstSlide", "lastSlide", "lastViewed", "endShow" ] },
-                                    "tooltip": { "type": "string" }
-                                  }
-                                }
-                              }
-                            }
-                          },
-                          "level": { "type": "integer", "minimum": 0, "maximum": 8 },
-                          "bullet": {
-                            "type": "object",
-                            "additionalProperties": false,
-                            "required": [ "kind" ],
-                            "properties": {
-                              "kind": { "enum": [ "none", "character", "number" ] },
-                              "char": { "type": "string", "minLength": 1, "maxLength": 8 },
-                              "scheme": { "type": "string" },
-                              "startAt": { "type": "integer", "minimum": 1, "maximum": 32767 }
-                            }
-                          },
-                          "alignment": { "enum": [ "left", "center", "right", "justify", "justifyLow", "distributed", "thaiDistributed" ] }
-                        }
-                      }
-                    }
+                    { "type": "array", "minItems": 1, "maxItems": 10000, "items": { "$ref": "#/$defs/textParagraph" } }
                   ]
                 }
                 """),

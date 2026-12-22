@@ -12,6 +12,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The raster backend draws the missing-image placeholder with the icon of the materializer (RR-IMG-040). -->
+    <InternalsVisibleTo Include="PowerSharp.Rendering" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- TensorPrimitives for the bulk float work of the resampling weights (spec 14 FR-IMG-582; allowed by spec 02 section 2.1). -->
     <PackageReference Include="System.Numerics.Tensors" />
   </ItemGroup>
@@ -19,6 +24,11 @@
   <ItemGroup>
     <!-- The sRGB profiles that SrgbProfileBuilder generates (spec 14 FR-IMG-621). -->
     <EmbeddedResource Include="Color\Resources\*.icc" LogicalName="PowerSharp.Imaging.Color.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The DCTDecode filter of the PDF import asks the JPEG decoder for samples with a /ColorTransform (spec 31 FR-IMP-067). -->
+    <InternalsVisibleTo Include="PowerSharp.Import.Pdf" />
   </ItemGroup>
 
 </Project>

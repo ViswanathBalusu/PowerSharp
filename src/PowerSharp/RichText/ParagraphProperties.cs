@@ -471,7 +471,6 @@ public sealed class ParagraphProperties : ModelNode
             return;
         }
 
-        _tabStops = next;
-        OnChanged(ChangeKind.Property);
+        ModelProperty.Set(this, ref _tabStops, next);
     }
 }

@@ -1,10 +1,12 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Imaging.Diagnostics;
 using PowerSharp.Imaging.Processing;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -23,11 +25,13 @@ namespace PowerSharp.Imaging;
 /// (FR-IMG-632). A crop is rounded outward to whole pixels; what it takes beyond the image is transparent.
 /// </para>
 /// <para>
-/// Nothing is cached; wrap the materializer in a <see cref="MaterializationCache"/>. It is safe for concurrent use. Blur and fill overlay are not
-/// applied: a fill overlay needs the paints of the page, which the raster backend has.
+/// Nothing is cached; wrap the materializer in a <see cref="MaterializationCache"/>. It is safe for concurrent use. Blur is applied only when
+/// <see cref="ImageMaterializerOptions.BlurPixelsPerPoint"/> is given, and fill overlay only when <see cref="ImageMaterializerOptions.OverlayPaint"/>
+/// is: both depend on the page, whose raster backend applies its own fill overlays. Animated images give their first frame, or the one of
+/// <see cref="ImageMaterializerOptions.AnimationTime"/>.
 /// </para>
 /// </remarks>
-public sealed class ImageMaterializer : IImageMaterializer
+public sealed partial class ImageMaterializer : IImageMaterializer
 {
     // A crop fraction that lands on a pixel edge up to its rounding to single precision does not take in the next pixel.
     private const double EdgeTolerance = 1e-3;
@@ -57,7 +61,7 @@ public sealed class ImageMaterializer : IImageMaterializer
     }
 
     /// <inheritdoc/>
-    /// <exception cref="ImageDecodeException">The image cannot be decoded.</exception>
+    /// <exception cref="ImageDecodeException">The image cannot be decoded and <see cref="ImageMaterializerOptions.PlaceholderForUndecodable"/> is off.</exception>
     /// <exception cref="NotSupportedException"><paramref name="image"/> is a vector image; backends draw its sub-list.</exception>
     /// <exception cref="ResourceLimitExceededException">The image exceeds a limit.</exception>
     public MaterializedImage Materialize(ImageResource image, Size2I targetPixelSize, CancellationToken cancellationToken = default)
@@ -74,10 +78,22 @@ public sealed class ImageMaterializer : IImageMaterializer
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        using RasterImage cropped = Crop(Decode(image, targetPixelSize, cancellationToken), image.Crop);
+        RasterImage decoded;
+        try
+        {
+            decoded = DecodeFrame(image, targetPixelSize, cancellationToken);
+        }
+        catch (ImageDecodeException) when (_options.PlaceholderForUndecodable)
+        {
+            ReportUndecodable(image);
+            return MissingImagePlaceholder.Create(targetPixelSize, _budget);
+        }
+
+        RasterImage kept = Crop(decoded, image.Crop);
         cancellationToken.ThrowIfCancellationRequested();
-        ImageEffectKernels.Apply(image.Effects, cropped, cancellationToken);
-        Size2I size = GetSize(new Size2I(cropped.Width, cropped.Height), targetPixelSize);
+        var context = new EffectContext(_options.ColorChangeTolerance, _options.BlurPixelsPerPoint, _options.OverlayPaint, _options.Limits);
+        using RasterImage cropped = ImageEffectKernels.Apply(image.Effects, kept, context, cancellationToken);
+        Size2I size = SizeBucket.Get(new Size2I(cropped.Width, cropped.Height), targetPixelSize);
         using RasterImage premultiplied = PixelConverter.Convert(cropped, PixelFormat.Rgba32Premultiplied);
         if (size.Width == cropped.Width && size.Height == cropped.Height)
         {
@@ -89,24 +105,71 @@ public sealed class ImageMaterializer : IImageMaterializer
         return Copy(resampled);
     }
 
-    /// <summary>Gets the size of the result: that of the cropped image divided by the largest power of two that keeps both directions at the target.</summary>
-    internal static Size2I GetSize(Size2I cropped, Size2I target)
+    private void ReportUndecodable(ImageResource image)
     {
-        int shift = 0;
-        while (shift < 30 && cropped.Width >= (long)target.Width << (shift + 1) && cropped.Height >= (long)target.Height << (shift + 1))
-        {
-            shift++;
-        }
-
-        long half = (1L << shift) - 1;
-        return new Size2I((int)((cropped.Width + half) >> shift), (int)((cropped.Height + half) >> shift));
+        var reporter = new DiagnosticsReporter(_options.Diagnostics ?? DiagnosticsSinks.Null);
+        reporter.Report(
+            DiagnosticDescriptors.ImageUndecodable,
+            new DiagnosticLocation(PartName: image.Format.ToString()),
+            deduplicationKey: image.Source.ToShortString());
     }
 
-    private RasterImage Decode(ImageResource image, Size2I target, CancellationToken cancellationToken)
+    // The first frame, or the one that shows at the animation time.
+    private RasterImage DecodeFrame(ImageResource image, Size2I target, CancellationToken cancellationToken)
+    {
+        RasterImage first = Decode(image, target, 0, cancellationToken);
+        if (_options.AnimationTime is not { } time)
+        {
+            return first;
+        }
+
+        int index = FrameAt(first.Metadata, time);
+        if (index == 0)
+        {
+            return first;
+        }
+
+        first.Dispose();
+        return Decode(image, target, index, cancellationToken);
+    }
+
+    // A frame without a delay shows for 100 ms, as browsers show it; after the last repetition the last frame stays.
+    internal static int FrameAt(ImageMetadata metadata, TimeSpan time)
+    {
+        IReadOnlyList<TimeSpan> delays = metadata.FrameDelays;
+        if (delays.Count < 2 || time <= TimeSpan.Zero)
+        {
+            return 0;
+        }
+
+        long period = 0;
+        foreach (TimeSpan delay in delays)
+        {
+            period += Math.Max(delay.Ticks, 0) == 0 ? TimeSpan.TicksPerMillisecond * 100 : delay.Ticks;
+        }
+
+        if (metadata.LoopCount > 0 && time.Ticks / period >= metadata.LoopCount)
+        {
+            return delays.Count - 1;
+        }
+
+        long left = time.Ticks % period;
+        for (int i = 0; i < delays.Count; i++)
+        {
+            left -= delays[i].Ticks > 0 ? delays[i].Ticks : TimeSpan.TicksPerMillisecond * 100;
+            if (left < 0)
+            {
+                return i;
+            }
+        }
+
+        return delays.Count - 1;
+    }
+    private RasterImage Decode(ImageResource image, Size2I target, int frame, CancellationToken cancellationToken)
     {
         // The hint is the size of the whole image when its cropped part has the target size.
         var hint = new Size2I(Scale(target.Width, image.Crop.Width), Scale(target.Height, image.Crop.Height));
-        DecodeOptions options = _decoding with { TargetSize = hint };
+        DecodeOptions options = _decoding with { TargetSize = hint, FrameIndex = frame };
         IBlobSource source = _options.Blobs.Get(image.Source);
         RasterImage decoded;
         if (source.TryGetMemory(out ReadOnlyMemory<byte> memory))

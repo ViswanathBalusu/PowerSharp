@@ -5,6 +5,7 @@ using System.Numerics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Imaging;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Execution;
 
@@ -17,17 +18,8 @@ namespace PowerSharp.Rendering.Raster.Images;
 /// </summary>
 internal static class PlaceholderDrawer
 {
-    private const byte Background = 0xF2;
-    private const byte Line = 0xA6;
-
-    // The icon in its own unit square: the two halves of a broken frame, a mountain and a sun. None of the pieces overlap.
-    private static readonly Vector2[] s_icon =
-    [
-        new(0f, 0f), new(0.6f, 0f), new(0.55f, 0.1f), new(0.1f, 0.1f), new(0.1f, 0.9f), new(0.35f, 0.9f), new(0.3f, 1f), new(0f, 1f),
-        new(0.75f, 0f), new(1f, 0f), new(1f, 1f), new(0.45f, 1f), new(0.5f, 0.9f), new(0.9f, 0.9f), new(0.9f, 0.1f), new(0.7f, 0.1f),
-        new(0.15f, 0.85f), new(0.35f, 0.5f), new(0.55f, 0.85f),
-        new(0.7f, 0.2f), new(0.8f, 0.3f), new(0.7f, 0.4f), new(0.6f, 0.3f),
-    ];
+    private const byte Background = MissingImagePlaceholder.Background;
+    private const byte Line = MissingImagePlaceholder.Line;
 
     internal static void Draw(RenderContext context, Matrix3x2 device, HandlerGuards.PixelBox box, byte opacity)
     {
@@ -51,10 +43,11 @@ internal static class PlaceholderDrawer
         double side = Math.Min(across, down) / 4.0;
         double width = side / across;
         double height = side / down;
-        var icon = new Vector2[s_icon.Length];
+        ReadOnlySpan<Vector2> shape = MissingImagePlaceholder.Icon;
+        var icon = new Vector2[shape.Length];
         for (int i = 0; i < icon.Length; i++)
         {
-            icon[i] = new Vector2((float)(0.5 + ((s_icon[i].X - 0.5) * width)), (float)(0.5 + ((s_icon[i].Y - 0.5) * height)));
+            icon[i] = new Vector2((float)(0.5 + ((shape[i].X - 0.5) * width)), (float)(0.5 + ((shape[i].Y - 0.5) * height)));
         }
 
         ReadOnlySpan<FlatSubpath> pieces = [new(0, 8, true), new(8, 8, true), new(16, 3, true), new(19, 4, true)];

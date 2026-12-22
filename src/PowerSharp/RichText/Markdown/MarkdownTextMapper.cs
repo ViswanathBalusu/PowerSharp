@@ -51,9 +51,26 @@ namespace PowerSharp.RichText.Markdown
         /// <param name="options">Valid options.</param>
         internal static void Apply(TextBody body, MarkdownSubset markdown, MarkdownTextOptions options)
         {
+            Apply(body, 0, body.Paragraphs.Count, null, markdown, options);
+        }
+
+        /// <summary>Replaces some paragraphs of a body, or inserts paragraphs when <paramref name="count"/> is 0, with the default options.</summary>
+        internal static void Apply(TextBody body, int first, int count, Paragraph template, string markdown)
+        {
+            Apply(body, first, count, template, MarkdownSubsetParser.Parse(markdown), MarkdownTextOptions.Default);
+        }
+
+        private static void Apply(TextBody body, int first, int count, Paragraph? template, MarkdownSubset markdown, MarkdownTextOptions options)
+        {
             IReadOnlyList<MarkdownBlock> blocks = markdown.Blocks.Count > 0 ? markdown.Blocks : [new MarkdownBlock(MarkdownBlockKind.Paragraph, 0)];
             string[] texts = [.. blocks.Select(static block => string.Concat(block.Inlines.Select(static inline => inline.Kind == MarkdownInlineKind.HardBreak ? "\v" : inline.Text)))];
-            TextEditing.RequireRoom(body, texts, body.Paragraphs.Count, AgentText.GetLength(body));
+            int replaced = 0;
+            for (int i = first; i < first + count; i++)
+            {
+                replaced += AgentText.GetLength(body.Paragraphs[i]) + (i > first ? 1 : 0);
+            }
+
+            TextEditing.RequireRoom(body, texts, count, replaced);
             foreach (MarkdownBlock block in blocks)
             {
                 TextLimits.RequireItemRoom(body.Paragraphs[0], block.Inlines.Count - body.Paragraphs[0].Items.Count);
@@ -66,13 +83,12 @@ namespace PowerSharp.RichText.Markdown
             var paragraphs = new Paragraph[blocks.Count];
             for (int i = 0; i < blocks.Count; i++)
             {
-                Paragraph template = body.Paragraphs[Math.Min(i, body.Paragraphs.Count - 1)];
-                paragraphs[i] = Create(template, blocks[i], options, state, warnings);
+                paragraphs[i] = Create(template ?? body.Paragraphs[first + Math.Min(i, count - 1)], blocks[i], options, state, warnings);
             }
 
             using var batch = ChangeBatch.Begin(body);
-            body.DetachRange(0, body.Paragraphs.Count);
-            body.AttachRange(0, paragraphs);
+            body.DetachRange(first, count);
+            body.AttachRange(first, paragraphs);
             for (int i = 0; i < blocks.Count; i++)
             {
                 SetBullet(paragraphs[i], blocks[i]);

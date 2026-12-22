@@ -110,7 +110,7 @@ internal sealed class JpegDecoder : IImageDecoder
         JpegFrame frame = decoded.Frame;
         JpegMetadata metadata = decoded.Metadata;
         int componentCount = frame.Components.Length;
-        JpegColorTransform transform = JpegColorConverter.Choose(frame, metadata, out bool adobeInvalid);
+        JpegColorTransform transform = JpegColorConverter.Choose(frame, metadata, request.Options.JpegSamples?.ColorTransform, out bool adobeInvalid);
         if (adobeInvalid)
         {
             request.Reporter.Report(
@@ -125,7 +125,7 @@ internal sealed class JpegDecoder : IImageDecoder
         int outputHeight = decoded.OutputHeight;
         var size = new DecodeSize(outputWidth, outputHeight, decoded.ScaleShift, (long)outputWidth * outputHeight * format.GetBytesPerPixel());
         using var context = new DecodeContext(request, ImageFormat.Jpeg, size, format);
-        ConvertRows(decoded, transform, format, context);
+        ConvertRows(decoded, transform, format, context, stored: request.Options.JpegSamples is not null);
         if (decoded.DamageReason is { } reason)
         {
             // JpegScanDecoder reported PS1402 already; Finish reports it under the same key, which the reporter does not repeat.
@@ -149,6 +149,12 @@ internal sealed class JpegDecoder : IImageDecoder
     private static PixelFormat ChooseFormat(int componentCount, DecodeRequest request)
     {
         PixelFormat nearest = componentCount == 1 ? PixelFormat.Gray8 : PixelFormat.Rgb24;
+        if (request.Options.JpegSamples is not null)
+        {
+            // The samples of a filter keep the components of the frame.
+            return componentCount == 4 ? PixelFormat.Cmyk32 : nearest;
+        }
+
         if (request.Options.PreferredFormat is not { } preferred)
         {
             return nearest;
@@ -174,8 +180,9 @@ internal sealed class JpegDecoder : IImageDecoder
         return nearest;
     }
 
-    // Upsamples the components of every row to the size of the image and converts them to pixels.
-    private static void ConvertRows(JpegDecodedFrame decoded, JpegColorTransform transform, PixelFormat format, DecodeContext context)
+    // Upsamples the components of every row to the size of the image and converts them to pixels. For the samples of a filter the CMYK values stay as
+    // the stream stores them: ConvertRow gives ink amounts, which are the complement of the stored values after an Adobe segment and after YCCK.
+    private static void ConvertRows(JpegDecodedFrame decoded, JpegColorTransform transform, PixelFormat format, DecodeContext context, bool stored)
     {
         JpegFrame frame = decoded.Frame;
         int count = frame.Components.Length;
@@ -187,6 +194,7 @@ internal sealed class JpegDecoder : IImageDecoder
         }
 
         bool adobe = decoded.Metadata.HasAdobe;
+        bool complement = stored && (transform == JpegColorTransform.Ycck || (transform == JpegColorTransform.Cmyk && adobe));
         byte[] rows = ArrayPool<byte>.Shared.Rent(count * width);
         try
         {
@@ -206,6 +214,14 @@ internal sealed class JpegDecoder : IImageDecoder
                     count > 3 ? rows.AsSpan(3 * width, width) : default,
                     format,
                     context.GetRow(y));
+                if (complement)
+                {
+                    foreach (ref byte sample in context.GetRow(y)[..(width * 4)])
+                    {
+                        sample = (byte)~sample;
+                    }
+                }
+
                 context.CompleteRow();
             }
         }

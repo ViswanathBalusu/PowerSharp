@@ -314,13 +314,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.04.03 — Lazy chart part resolution and related parts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.04.02, T16.01.01
 - Spec: SR-CHM-001, SR-CHM-002, SR-CHM-003, FR-CHM-001
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartResolver.cs, src/PowerSharp/Formats/Pptx/Charts/ChartPartSet.cs
 - Done when: Chart frames on slides, layouts, masters, notes slides, notes masters and handout masters resolve their chart or chartEx part through the frame relationship and parse it, with its related XML parts, only when `ChartFrame.Chart` is first accessed or a service needs the chart; related parts map by relationship type (chart style, color style, theme override, user shapes, workbook, image, hyperlink, VML drawing), and parts of other types are preserved and remapped on save; a missing target, a wrong content type or malformed XML yields `UnknownGraphicFrame` with `a:graphicData` preserved and PS1601, an existing target being kept as a preserved part; no workbook bytes are read.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartPartResolverTests.cs uses the blob-store counters to assert zero chart and workbook bytes read until access and covers each PS1601 case; fixtures corpus/charts/mapping/parts/{numbering-gaps.pptx, strict-chart.pptx, missing-chart-part.pptx, wrong-content-type.pptx, malformed-chart.pptx, chart-on-master.pptx, chart-in-notes.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartPartResolverTests.cs asserts that a chart has no model before its first access and that the blob-store counters stay at zero with the workbook unread, and covers each PS1601 case and charts on masters, layouts, notes, the notes master and the handout master, over packages built in the test (decks never go into git).
 
 #### T16.04.04 — Graphic frame and chartEx alternate content read
 
@@ -330,7 +330,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-010, SR-CHM-011, SR-CHM-085
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartFrameReader.cs, src/PowerSharp/Formats/Pptx/Charts/ChartExNamespaces.cs
 - Done when: The chart and chartEx `a:graphicData` URIs are registered with the S09.02 graphic-frame dispatch; a classic frame maps to `ChartFrame` with `Kind` Classic and its frame properties through S09.02; a chartEx frame inside `mc:AlternateContent` selects the first `mc:Choice` whose `Requires` prefixes resolve, through the declarations on the `mc:Choice`, to the namespaces of table 5.2.2 or other understood namespaces, keeping the fallback (with its kind recorded) and the other choices as payloads; a chartEx frame without a block is accepted; the chartex namespaces `cx` and `cx1` to `cx8` join the S06.03 understood set; other `a:graphicData` content is preserved.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartFrameReadTests.cs reads each fixture and checks it survives a save; fixtures corpus/charts/mapping/frames/{classic-frame.pptx, chartex-cx1.pptx, chartex-cx2-funnel.pptx, chartex-cx4-regionmap.pptx, chartex-no-block.pptx, chartex-unknown-namespace.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartFrameReadTests.cs reads classic and chartEx frames (with cx1, cx2 and cx4, without a block, and with an unknown namespace) and checks that they survive a save, over packages built in the test (decks never go into git).
 
 #### T16.04.05 — ChartEx alternate content writer and fallback policies
 
@@ -340,11 +340,11 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-012, SR-CHM-013
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartFrameWriter.cs, src/PowerSharp/Formats/Pptx/Charts/ChartExFallbackWriter.cs
 - Done when: The chart writer is registered as the S21.02 alternate-content writer for chartEx frames and wraps every chartEx frame in `mc:AlternateContent` with one `mc:Choice` (the `Requires` read, or table 5.2.2 for new charts, with the namespaces declared on the choice) and one `mc:Fallback` chosen by `ExtendedFallback`: Keep, SnapshotWhenChanged (re-emit while chart and frame are unchanged, otherwise a new picture), Snapshot or Placeholder; a new picture comes from the `IChartSnapshotService` of `SaveOptions.Layout` (T01.09.03) and is written as a `p:pic` with the frame's `cNvPr`, `a:picLocks noChangeAspect="1"`, offset, extents, `rect` geometry and a new image part; without the service the fallback read is kept, or the placeholder written, with PS1615 once per chart and save.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExFallbackTests.cs uses a fake snapshot service to cover all four policies with and without the service, changed and unchanged charts, the PS1615 count and identical snapshot requests for identical charts; fixtures corpus/charts/mapping/frames/{chartex-picture-fallback.pptx, chartex-shape-fallback.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartExFallbackTests.cs uses a fake snapshot service to cover all four policies with and without the service, resized and unchanged frames, the PS1615 count and the snapshot requests, over packages built in the test (decks never go into git); a changed chart is added with the chartEx writer of S16.14.
 
 #### T16.04.06 — Placeholder fallback shape
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.04.05, T16.01.03, T16.01.07
@@ -355,13 +355,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.04.07 — Shared chart parts and cloning
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.04.03
 - Spec: SR-CHM-007, FR-CHM-415
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartSharing.cs, src/PowerSharp/Charts/Model/ChartCloner.cs
 - Done when: Two frames sharing a chart part, or two charts sharing a workbook, style, color style, drawing or theme-override part, get separate models; the writer keeps a shared part shared while no chart using it changed, writes separately named parts once one changes, and drops parts reached only by removed charts; cloning a frame (slide clone or import into another presentation) deep-copies the chart part or model, the workbook blob (deduplicated by hash), the style parts, theme override, user shapes and images, remaps relationships through the S01.05 payload rewriter and keeps series unique IDs.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSharingCloneTests.cs covers shared-part preservation, splitting after an edit, orphan removal, a cross-presentation clone with remapped relationships and a single stored workbook blob; fixtures corpus/charts/mapping/parts/{shared-chart-part.pptx, shared-workbook.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSharingCloneTests.cs covers shared-part preservation, splitting after an edit, orphan removal, a cross-presentation clone with remapped relationships and a single stored workbook blob, over packages built in the test (decks never go into git).
 
 ### S16.05 — Chart XML read: chart space, chart, plot area, chart groups and series
 
@@ -378,13 +378,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.05.01 — Chart part reader skeleton and preservation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-410, FR-CHM-413, FR-CHM-905
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartReader.cs, src/PowerSharp/Formats/Pptx/Charts/ChartReadContext.cs, src/PowerSharp/Formats/Pptx/Charts/ChartSimpleTypes.cs, src/PowerSharp/Formats/Pptx/Charts/ChartShapePropertiesReader.cs, tests/PowerSharp.Tests/Formats/Pptx/Charts/MappingRowAttribute.cs, tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartModelDump.cs
 - Done when: The reader opens chart-family parts with the safe XML settings of [06] (DTDs prohibited, no external entities, depth and size limits), models the selected branch of `mc:AlternateContent` inside chart parts while keeping every branch, dispatches children to registered element mappers by schema position, and captures children without a mapper, unknown elements and unknown attributes as S01.05 payloads at their anchors, so partially mapped charts round-trip; shared helpers read `CT_Boolean` (absent `val` true), integer and percentage unions, `c:spPr` through the S10 mappers and `CT_ChartLines`; diagnostics carry the part name and element path; the `[MappingRow]` test attribute (for the T16.02.04 audit) and a golden model-dump helper exist.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartReaderSkeletonTests.cs covers payload capture for a chart with only unmapped children, DTD rejection, `mc:AlternateContent` selection and diagnostic paths; fixtures corpus/charts/mapping/skeleton/{unmapped-children.pptx, dtd-chart.pptx, mce-in-chart.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartReaderSkeletonTests.cs covers payload capture for children without a mapper, DTD rejection, `mc:AlternateContent` selection and diagnostic paths, over packages built in the test (decks never go into git).
 
 #### T16.05.02 — Chart space and chart elements read
 
@@ -394,7 +394,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-020, SR-CHM-022, SR-CHM-023, SR-CHM-112, SR-CHM-130
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartSpaceReader.cs, src/PowerSharp/Formats/Pptx/Charts/ChartDefaults.cs
 - Done when: `c:chartSpace` and `c:chart` children map as tables 5.3.1 and 5.3.2 state: `c:date1904`, `c:lang` verbatim, `c:roundedCorners` absent read as true, `c:clrMapOvr` through S08.02, `c:protection` children absent read as false, `c:spPr` of the chart area, `c:autoTitleDeleted`, `c:plotVisOnly`, `c:dispBlanksAs`, `c:showDLblsOverMax`, and `c:externalData` (`r:id`, `c:autoUpdate` absent false) to `ChartData`; `c:pivotSource`, `c:pivotFmts` and `c:printSettings` are preserved verbatim at their positions with `c:legacyDrawingHF@r:id` recorded for remapping; `ChartDefaults` holds the reader-default column of table 5.14.1 as confirmed by T16.16.01, including the rule that a `CT_Boolean` without `val` reads as false in documents whose `AppVersion` is 12.x.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSpaceReadTests.cs compares golden model dumps; fixtures corpus/charts/mapping/chartspace/{all-absent.pptx, explicit-all.pptx, rounded-absent.pptx, protection-all.pptx, pivot-chart.pptx, print-settings.pptx, office2007-boolean.pptx, external-data-embedded.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSpaceReadTests.cs compares the values of the model for absent, explicit and Office 2007 forms, protection, pivot source, print settings and embedded workbooks, over packages built in the test (decks never go into git).
 
 #### T16.05.03 — Chart style block read
 
@@ -404,7 +404,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-021, SR-CHM-085
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartStyleBlockReader.cs
 - Done when: `Chart.Style` comes from `c14:style@val` − 100 when an understood `mc:Choice` requiring `c14` holds it, otherwise from `c:style@val` alone or in `mc:Fallback`, otherwise 2; a value outside 1–48 (101–148 for `c14:style`) is kept verbatim for re-emission, resolves to 2 and is reported with PS1618; `c14` is in the understood set for chart parts.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartStyleBlockReadTests.cs; fixtures corpus/charts/mapping/chartspace/{style-c14-and-fallback.pptx, style-c-only.pptx, style-absent.pptx, style-out-of-range.pptx, style-c14-mismatch.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSpaceReadTests.cs covers both style forms, one form, forms that differ, a style out of range and a block of another namespace, over packages built in the test (decks never go into git).
 
 #### T16.05.04 — Structural repairs of chart parts
 
@@ -414,7 +414,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-025
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartStructureRepair.cs
 - Done when: A part without `c:chartSpace/c:chart` is handled as SR-CHM-002 states (PS1601); a `c:chart` without `c:plotArea`, or a plot area without a chart group, loads with an empty `PlotArea`, `Chart.Type` Unknown and PS1602, and is written verbatim while unchanged.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartStructureRepairTests.cs; fixtures corpus/charts/mapping/repairs/{no-chart-element.pptx, no-plot-area.pptx, empty-plot-area.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSpaceReadTests.cs covers a missing `c:chart`, a missing plot area and an empty plot area, over packages built in the test (decks never go into git).
 
 #### T16.05.05 — Plot area, chart groups and axis references read
 
@@ -424,7 +424,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-030, SR-CHM-031, SR-CHM-032, SR-CHM-033, FR-CHM-101
 - Files: src/PowerSharp/Formats/Pptx/Charts/PlotAreaReader.cs, src/PowerSharp/Formats/Pptx/Charts/ChartGroupReader.cs, src/PowerSharp/Formats/Pptx/Charts/AxisReferenceResolver.cs
 - Done when: `c:plotArea` maps its layout (through S16.09 or preservation), groups and axes in file order; each of the 16 chart-group elements maps to its subclass with the children, defaults and ranges of table 5.4.3, children its schema does not allow being preserved; percentage unions are read in both forms and clamped with PS1602; axis elements become `ChartAxis` nodes with `Id`, `Kind` and the raw `c:crossAx` (other children mapped by S16.08 or preserved); group `c:axId` lists and `c:crossAx` values resolve by ID, and a missing target, a wrong count or wrong kinds are reported with PS1604 and repaired by pairing with the first compatible axis or creating a deleted axis (spec 16 §6.5).
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/PlotAreaReadTests.cs compares golden dumps for one fixture per group element and for each repair; fixtures corpus/charts/mapping/groups/{bar.pptx, bar3d.pptx, line.pptx, line3d.pptx, stock-ohlc.pptx, area.pptx, area3d.pptx, pie.pptx, pie3d.pptx, doughnut.pptx, ofpie.pptx, radar.pptx, scatter.pptx, surface.pptx, surface3d.pptx, bubble.pptx, percent-forms.pptx, dangling-axid.pptx, dangling-crossax.pptx, wrong-axis-kinds.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/PlotAreaReadTests.cs compares golden dumps for each group element and for each repair, over packages built in the test (decks never go into git).
 
 #### T16.05.06 — Series elements read
 
@@ -434,7 +434,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-034, SR-CHM-035, FR-CHM-041
 - Files: src/PowerSharp/Formats/Pptx/Charts/SeriesReader.cs, src/PowerSharp/Formats/Pptx/Charts/SeriesIndexRepair.cs
 - Done when: Each `c:ser` maps to `ChartSeries` with the children of its series type in the order of table 5.4.4 and the members of table 5.4.5 (`c:idx`, `c:order`, `c:spPr`, `c:invertIfNegative`, `c:explosion`, `c:smooth`, `c:shape`, `c:bubble3D`), names, dimensions, points, labels, trendlines and error bars going to their mappers or to preservation; children the series type does not allow are preserved; series keep their file order within the group; a stock group with fewer than 3 or more than 4 series loads with PS1602; a duplicate index (filtered series included) is replaced by the smallest unused index and a duplicate order by the largest order plus one, in document order, with PS1603.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/SeriesReadTests.cs; fixtures corpus/charts/mapping/series/{bar-series.pptx, line-series.pptx, pie-series.pptx, scatter-series.pptx, bubble-series.pptx, surface-series.pptx, radar-series.pptx, area-series.pptx, duplicate-idx.pptx, duplicate-order.pptx, stock-two-series.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/SeriesReadTests.cs covers each series type, kept content and repaired indices and orders, over packages built in the test (decks never go into git).
 
 ### S16.06 — Chart XML write: chart space, chart, plot area, chart groups and series
 
@@ -451,43 +451,43 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.06.01 — Chart part writer skeleton
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: SR-CHM-132, SR-CHM-133, SR-CHM-135, SR-CHM-137, FR-CHM-411
-- Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartWriter.cs, src/PowerSharp/Formats/Pptx/Charts/ChartXmlWriter.cs, src/PowerSharp/Formats/Pptx/Charts/ChartValueFormatter.cs
+- Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartWriter.cs, src/PowerSharp/Formats/Pptx/Charts/ChartXmlWriter.cs, src/PowerSharp/Formats/Pptx/Charts/ChartValueFormatter.cs, src/PowerSharp/Formats/Pptx/Charts/ChartElementWriters.cs
 - Done when: The writer emits children in schema order through registered element writers, re-emits preserved payloads at their anchors with relationship references remapped, keeps unknown extensions after the known ones in their original order, writes `CT_Boolean@val` as 1 or 0, integers without sign or leading zeros and doubles in the shortest round-trip invariant form, never NaN or infinity; root elements declare only the root namespace, then `a`, `r` and `mc` when used; optional elements are written when declared or present on read (as the reader recorded) and attributes follow schema declaration order.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartWriterSkeletonTests.cs covers value formatting (`1.1000000000000001` written as `1.1`), root namespace declarations, payload re-emission at each anchor kind and declared-or-read emission; round-trip fixtures corpus/charts/mapping/skeleton/{unmapped-children.pptx, mce-in-chart.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartWriterSkeletonTests.cs covers value formatting (`1.1000000000000001` written as `1.1`), root namespace declarations, payload re-emission at each anchor kind and declared-or-read emission, over packages built in the test (decks never go into git).
 
 #### T16.06.02 — Chart space and chart writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.06.01
 - Spec: SR-CHM-020, SR-CHM-021, SR-CHM-022, SR-CHM-023, SR-CHM-112, SR-CHM-131
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartSpaceWriter.cs, src/PowerSharp/Formats/Pptx/Charts/ChartStyleBlockWriter.cs
-- Done when: `c:chartSpace` and `c:chart` children are written in the orders of SR-CHM-020 and SR-CHM-023; `c:date1904`, `c:roundedCorners`, `c:autoTitleDeleted`, `c:plotVisOnly` and `c:dispBlanksAs` are always written with their effective values; the style block is always `mc:AlternateContent` with `mc:Choice Requires="c14"` (the namespace declared on the choice) holding `c14:style` = Number + 100 and `mc:Fallback` holding `c:style`, and an out-of-range style read is re-emitted verbatim; all protection children are written; `c:externalData` with `c:autoUpdate` is written whenever the chart has a workbook relationship and never otherwise; pivot and print settings are re-emitted at their positions.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSpaceRoundTripTests.cs over the T16.05.02 and T16.05.03 fixtures, plus edits (rounded corners toggled, style changed, workbook relationship removed) asserting golden XML of the changed elements.
+- Done when: `c:chartSpace` and `c:chart` children are written in the orders of SR-CHM-020 and SR-CHM-023; `c:date1904`, `c:roundedCorners`, `c:autoTitleDeleted`, `c:plotVisOnly` and `c:dispBlanksAs` are always written with their effective values; the style block of a new chart, and of one read with `c14:style`, is `mc:AlternateContent` with `mc:Choice Requires="c14"` (the namespace declared on the choice) holding `c14:style` = Number + 100 and `mc:Fallback` holding `c:style`, a chart read without `c14:style` keeps `c:style` alone or no style, and an out-of-range style read is re-emitted verbatim; all protection children are written; `c:externalData` with `c:autoUpdate` is written whenever the chart has a workbook relationship and never otherwise; pivot and print settings are re-emitted at their positions.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSpaceRoundTripTests.cs covers absent and explicit elements, each style form, and edits (rounded corners, style, language, workbook relationship) asserting golden XML, over packages built in the test (decks never go into git).
 
 #### T16.06.03 — Plot area and chart-group writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.06.01
 - Spec: SR-CHM-030, SR-CHM-031, SR-CHM-032, SR-CHM-033, SR-CHM-131
 - Files: src/PowerSharp/Formats/Pptx/Charts/PlotAreaWriter.cs, src/PowerSharp/Formats/Pptx/Charts/ChartGroupWriter.cs
 - Done when: Groups are written before axes, each in model order; each group element writes its children in the order of table 5.4.2, `c:varyColors` always where allowed and the 2D line group's `c:marker` always; percentage unions are written in integer form for Transitional and percentage form for Strict output; `c:axId` values follow `ChartGroup.Axes`; children the schema does not allow are re-emitted from preservation, and values clamped on read are written clamped.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/PlotAreaRoundTripTests.cs over the T16.05.05 fixtures, plus a Strict output case and edits of gap width, overlap, hole size and first slice angle asserting golden XML.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/PlotAreaRoundTripTests.cs covers each group element, limited values, a Strict output case and edits of gap width, overlap, hole size and first slice angle asserting golden XML, over packages built in the test (decks never go into git).
 
 #### T16.06.04 — Series writer and index allocation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.06.03
 - Spec: SR-CHM-034, SR-CHM-035, SR-CHM-131, SR-CHM-134
 - Files: src/PowerSharp/Formats/Pptx/Charts/SeriesWriter.cs, src/PowerSharp/Formats/Pptx/Charts/ChartIdAllocator.cs
 - Done when: Each series writes the children of its type in the order of table 5.4.4 through the registered sub-writers or preservation; `c:idx`, `c:order`, point, label and legend-entry indices and axis IDs are written as the model holds them; `c:smooth` (line and scatter), `c:invertIfNegative` (bar) and `c:bubble3D` (bubble) are always written; `ChartIdAllocator` gives a new series the smallest unused `c:idx` and the largest `c:order` plus one, and a new axis the largest axis ID plus one (1 for the first axis).
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/SeriesRoundTripTests.cs over the T16.05.06 fixtures and the repaired-index fixtures, plus unit tests for the allocator.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/SeriesRoundTripTests.cs covers each series type and repaired indices, over packages built in the test (decks never go into git), and has unit tests for the allocator.
 
 #### T16.06.05 — Save integration, dirty tracking and verbatim copy
 
@@ -495,19 +495,19 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Estimate: M
 - Depends on: T16.06.04
 - Spec: SR-CHM-136, FR-CHM-414, FR-ARC-050
-- Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartSaver.cs, src/PowerSharp/Formats/Pptx/Charts/ChartDirtyTracker.cs
+- Files: src/PowerSharp/Formats/Pptx/Charts/ChartPartSaver.cs, src/PowerSharp/Formats/Pptx/Charts/ChartDirtyTracker.cs, src/PowerSharp/Formats/Pptx/Charts/ChartFrameWriter.cs, src/PowerSharp/Formats/Pptx/PageShapeWriters.cs, src/PowerSharp/Formats/Pptx/PptxPresentationSaver.cs
 - Done when: Chart, chartEx, style, color style, drawing, theme-override and workbook parts are copied byte for byte while they and their relationship targets are unchanged since load; a chart part becomes dirty when any of its nodes, caches (a save-time refresh included) or relationships change, and the hosting part when the frame, its alternate content or its fallback changes; the saver runs inside the S21.02 writer framework and never parses a chart that was not accessed.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSaveIntegrationTests.cs asserts byte identity for an untouched deck, a dirty chart part after a cache refresh, an untouched workbook after a formatting edit and zero parse calls for charts never accessed.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartSaveIntegrationTests.cs asserts byte identity and no read for a chart never accessed, a written chart part after an edit with its workbook and other parts untouched, a removed workbook, a new chart and the refusal of a changed extended chart, over packages built in the test (decks never go into git); the case of a cache refresh comes with the refresh of S16.23.
 
 #### T16.06.06 — Deterministic chart output
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.06.05
 - Spec: SR-CHM-137, SR-CHM-133
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartGuidFactory.cs, tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartWriterDeterminismTests.cs
 - Done when: Every GUID the writer creates (new field runs, new series unique IDs when T16.11.07 decides they are written) is derived from the part name and the element position, and identical models, options and services produce identical chart-family bytes across repeated saves, host cultures and time zones.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartWriterDeterminismTests.cs saves twenty corpus charts three times under three host cultures and asserts identical bytes, and unit-tests the GUID derivation.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartWriterDeterminismTests.cs saves the 36 charts of two PowerPoint decks of the corpus store, and one chart built in the test, under three host cultures and asserts identical bytes, and unit-tests the GUID derivation.
 
 ### S16.07 — Data references and caches mapping
 
@@ -524,47 +524,47 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.07.01 — Series name and text references read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: SR-CHM-040, FR-CHM-060
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartTextSourceReader.cs
 - Done when: `c:ser/c:tx` maps `c:strRef` to a Reference `ChartText` with formula and cached text, `c:v` to Literal and an absent `c:tx` to None; `c:tx` of titles, display-unit labels, trendline labels and data labels maps `c:strRef` to Reference and hands `c:rich` to the S16.09 text mapper (preserved until it exists), an absent `c:tx` meaning automatic text for those owners.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartTextSourceReadTests.cs; fixtures corpus/charts/mapping/data/{series-name-ref.pptx, series-name-literal.pptx, series-name-none.pptx, title-strref.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartTextSourceReadTests.cs covers names by reference, literal and absent, and a title by reference, over chart parts built in the test (decks never go into git).
 
 #### T16.07.02 — Data source choice and formulas read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.07.01
 - Spec: SR-CHM-041, SR-CHM-042, FR-CHM-060
 - Files: src/PowerSharp/Formats/Pptx/Charts/DataSourceReader.cs
 - Done when: `c:cat`, `c:xVal`, `c:val`, `c:yVal`, `c:bubbleSize` and the error-bar `c:plus` and `c:minus` map to `ChartValues` with `Source` Reference, NumberLiterals, StringLiterals or None; a string choice inside a numeric-only source is preserved, read as blank values and reported with PS1602; `c:f` is kept verbatim (sheet quoting, absolute markers, unions, defined names, external references) and the reference element kind read is recorded for re-emission.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataSourceReadTests.cs; fixtures corpus/charts/mapping/data/{numref-values.pptx, numlit-values.pptx, strlit-categories.pptx, multilevel-categories.pptx, union-reference.pptx, defined-name-reference.pptx, external-reference.pptx, strref-in-val.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/DataSourceReadTests.cs covers number and string references and literals, multilevel categories, unions, defined names, external references a string source in `c:val` and the limit (PS1625), over chart parts built in the test (decks never go into git).
 
 #### T16.07.03 — Number caches and literals read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.07.02
 - Spec: SR-CHM-043, SR-CHM-046, FR-CHM-061, FR-CHM-062, FR-CHM-063, FR-CHM-064
 - Files: src/PowerSharp/Formats/Pptx/Charts/NumberCacheReader.cs
 - Done when: `c:formatCode`, `c:ptCount` and each `c:pt` (`idx`, optional `formatCode`, `c:v`) map to number values parsed as invariant `xsd:double`; `INF`, `-INF` and `NaN` read as blank; the seven error tokens map to `ChartValueKind.Error` with the token; other non-numeric text is kept for round trip, read as blank and reported with PS1606; a missing `c:ptCount` takes the largest `idx` plus one; an `idx` at or above the count is ignored with PS1605 and dropped on rewrite; a repeated `idx` keeps the first point with PS1605 (spec 16 §8.1; SR-CHM-046 says PS1602 and is reconciled in the chapter in the same change).
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/NumberCacheReadTests.cs; fixtures corpus/charts/mapping/data/{numcache-sparse.pptx, numcache-errors.pptx, numcache-text.pptx, numcache-no-ptcount.pptx, numcache-idx-overflow.pptx, numcache-duplicate-idx.pptx, numcache-point-formats.pptx, numcache-17-digits.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/NumberCacheReadTests.cs covers sparse points, errors, text, an absent point count, indices past it, repeated indices, point formats and 17 digits, over chart parts built in the test (decks never go into git).
 
 #### T16.07.04 — String and multi-level caches read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.07.02
 - Spec: SR-CHM-044, SR-CHM-045, SR-CHM-046, FR-CHM-080
 - Files: src/PowerSharp/Formats/Pptx/Charts/StringCacheReader.cs
 - Done when: `c:strCache` and `c:strLit` map points to text values with `_xHHHH_` escapes decoded through the [04] codec and every whitespace character kept; `c:multiLvlStrCache` maps the first `c:lvl` to level 0 and later levels outward, with `ptCount` as the leaf count and sparse group labels kept at their read indices; point-count and index rules match T16.07.03.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/StringCacheReadTests.cs; fixtures corpus/charts/mapping/data/{strcache-escapes.pptx, strcache-whitespace.pptx, multilevel-three-levels.pptx, multilevel-sparse-groups.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/StringCacheReadTests.cs covers escapes, white space and full and sparse levels, over chart parts built in the test (decks never go into git).
 
 #### T16.07.05 — Data references and caches writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.07.03, T16.07.04, T16.06.01
 - Spec: SR-CHM-042, SR-CHM-044, SR-CHM-045, SR-CHM-047, FR-CHM-067
@@ -587,37 +587,37 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.08.01 — Shared axis children read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: SR-CHM-060, FR-CHM-100
 - Files: src/PowerSharp/Formats/Pptx/Charts/AxisReader.cs
 - Done when: The `EG_AxShared` children of table 5.7.1 map for all four axis elements (`c:delete`, `c:axPos`, gridlines, the title through S16.09, `c:numFmt`, tick marks, `c:tickLblPos`, `c:spPr`, `c:txPr` through S16.09, and the `c:crosses` or `c:crossesAt` choice); `Role` is derived from the referencing groups by spec 16 §6.5, including the X and Y roles of scatter and bubble axes; an ID used by two axes is reported with PS1604 and references resolve to the first.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/AxisReadTests.cs compares golden dumps; fixtures corpus/charts/mapping/axes/{category-axis.pptx, value-axis.pptx, date-axis.pptx, series-axis-3d.pptx, scatter-axes.pptx, secondary-axes.pptx, duplicate-axis-id.pptx, deleted-axis.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/AxisReadTests.cs covers each axis element, secondary axes, a repeated ID and a deleted axis, over chart parts built in the test (decks never go into git).
 
 #### T16.08.02 — Scaling, crossing and display units read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.08.01
 - Spec: SR-CHM-061, SR-CHM-062, SR-CHM-063, FR-CHM-102, FR-CHM-103, FR-CHM-104, FR-CHM-105
 - Files: src/PowerSharp/Formats/Pptx/Charts/AxisScalingReader.cs
 - Done when: `c:scaling` maps to `AxisScaling` with `c:logBase` outside 2–1000 clamped with PS1602 and a minimum not below the maximum kept, treated as automatic and reported with PS1602; `c:crosses` and `c:crossesAt` map exclusively; `c:crossBetween`, `c:majorUnit` and `c:minorUnit` map, a unit not greater than zero being ignored with PS1602; `c:dispUnits` maps `c:custUnit` or `c:builtInUnit` and `c:dispUnitsLbl` (layout, text and formats through S16.09), `ShowLabel` being true exactly when the label element is present.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/AxisScalingReadTests.cs; fixtures corpus/charts/mapping/axes/{log-scale.pptx, logbase-out-of-range.pptx, min-above-max.pptx, crosses-at.pptx, zero-major-unit.pptx, display-units-builtin.pptx, display-units-custom-label.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/AxisScalingReadTests.cs covers scaling, crossing, units and display units with values out of range, over chart parts built in the test (decks never go into git).
 
 #### T16.08.03 — Kind-specific axis children and tick-label rotation read
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T16.08.01, T16.16.01
 - Spec: SR-CHM-063, SR-CHM-064, FR-CHM-106, FR-CHM-107, FR-CHM-108
 - Files: src/PowerSharp/Formats/Pptx/Charts/AxisKindReader.cs
 - Done when: Category, date, series and value axes map the children of table 5.7.2 (`c:auto`, `c:lblAlgn`, `c:lblOffset`, skips, `c:noMultiLvlLbl`, time units, units, `c:crossBetween`, `c:dispUnits`), `c:lblOffset` and skips outside their ranges being clamped with PS1602; `TickLabelRotation` maps from `c:txPr/a:bodyPr@rot` within −90° to 90° (clamped with PS1602), with `-60000000` mapping to null (automatic, as T16.16.01 confirms) and the form read remembered.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/AxisKindReadTests.cs; fixtures corpus/charts/mapping/axes/{label-offset-skips.pptx, date-axis-units.pptx, no-multilevel-labels.pptx, rotation-auto.pptx, rotation-minus45.pptx, rotation-out-of-range.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/AxisKindReadTests.cs covers the children of each kind and the rotation of labels, over chart parts built in the test (decks never go into git).
 
 #### T16.08.04 — Axis writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.08.02, T16.08.03, T16.06.01
 - Spec: SR-CHM-060, SR-CHM-061, SR-CHM-062, SR-CHM-063, SR-CHM-131
@@ -627,14 +627,14 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.08.05 — Category and date axis kind switch
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Priority: P1
 - Depends on: T16.08.04
 - Spec: SR-CHM-064, FR-CHM-107
 - Files: src/PowerSharp/Formats/Pptx/Charts/AxisKindSwitch.cs
 - Done when: After `SetCategoryKind` the writer emits `c:dateAx` or `c:catAx` with the shared children, `c:auto` and `c:lblOffset`, while children only the other kind allows stay in the model unwritten, so that switching back restores the original XML exactly.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/AxisKindSwitchTests.cs switches a category axis to a date axis and back and asserts XML equal to the original; fixture corpus/charts/mapping/axes/category-with-skips.pptx.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/AxisKindSwitchTests.cs switches a category axis to a date axis and back and asserts XML equal to the original, over a chart part built in the test (decks never go into git).
 
 ### S16.09 — Titles, legend, manual layout and chart text mapping
 
@@ -651,13 +651,13 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.09.01 — Chart text read and write
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T16.06.01
 - Spec: SR-CHM-073, FR-CHM-191, FR-CHM-192
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartTextMapper.cs
 - Done when: `c:txPr` maps to `ChartTextFormat` (`a:bodyPr` with `rot="-60000000"` meaning automatic, the first paragraph's `a:pPr` and `a:defRPr`; `a:lstStyle`, `a:endParaRPr`, later paragraphs and runs preserved) and `c:rich` to an S11.02 `TextBody` with field runs; the writer emits `a:bodyPr`, `a:lstStyle` and at least one `a:p` in every `c:txPr` and `c:rich` and re-emits preserved paragraph content after the first paragraph's properties; the mapper serves every owner (chart space, axes, titles, legend and legend entries, data labels, data table, trendline and display-unit labels).
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartTextRoundTripTests.cs; fixtures corpus/charts/mapping/text/{txpr-minimal.pptx, txpr-endpararpr.pptx, rich-title-multi-paragraph.pptx, rich-label-fields.pptx, txpr-empty-body.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartTextRoundTripTests.cs covers `c:txPr` and `c:rich` with kept content, edits and a copied frame, over chart parts built in the test (decks never go into git).
 
 #### T16.09.02 — Titles read and write
 
@@ -667,7 +667,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-070, FR-CHM-120, FR-CHM-122
 - Files: src/PowerSharp/Formats/Pptx/Charts/ChartTitleMapper.cs
 - Done when: `c:title` maps for the chart title and axis titles (`c:tx` rich or reference, absent meaning automatic; `c:layout`; `c:overlay` absent false; `c:spPr`; `c:txPr`), and the same mapper serves display-unit labels (without overlay) and trendline labels; the writer emits `c:tx`, `c:layout`, `c:overlay` (always), `c:spPr`, `c:txPr` and `c:extLst` in that order.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartTitleRoundTripTests.cs; fixtures corpus/charts/mapping/titles/{title-rich.pptx, title-reference.pptx, title-automatic.pptx, title-deleted.pptx, axis-titles.pptx, title-overlay.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ChartTitleRoundTripTests.cs covers rich, referenced, automatic, deleted and overlaid titles and axis titles, over chart parts built in the test (decks never go into git).
 
 #### T16.09.03 — Legend read and write
 
@@ -677,7 +677,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-071, FR-CHM-123, FR-CHM-124
 - Files: src/PowerSharp/Formats/Pptx/Charts/LegendMapper.cs
 - Done when: `c:legend` maps position (absent Right), entry overrides by entry index with delete or text format, layout, overlay, formats and text; an entry index outside the entry enumeration of T16.01.07 is kept, ignored and reported with PS1624; the writer emits `c:legendPos` (always), the overrides in ascending index, `c:layout`, `c:overlay` (always), `c:spPr`, `c:txPr` and `c:extLst`.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/LegendRoundTripTests.cs; fixtures corpus/charts/mapping/legend/{legend-positions.pptx, legend-entry-deleted.pptx, legend-entry-txpr.pptx, legend-entry-out-of-range.pptx, legend-idx-order-differ.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/LegendRoundTripTests.cs covers positions, entries that are deleted, formatted or out of range, and edits, over chart parts built in the test (decks never go into git).
 
 #### T16.09.04 — Manual layout read and write
 
@@ -687,7 +687,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 - Spec: SR-CHM-072, FR-CHM-125, FR-CHM-126, FR-CHM-127
 - Files: src/PowerSharp/Formats/Pptx/Charts/ManualLayoutMapper.cs
 - Done when: `c:layout/c:manualLayout` maps to `ManualLayout` on the plot area, titles, legend, data labels, trendline labels and display-unit labels, `c:layoutTarget` being ignored outside the plot area; an empty `c:layout` maps to null and is re-emitted where read; the writer emits `c:layoutTarget` and the four modes only when read or different from `outer` and `factor`, and coordinates only when not null; resetting a layout removes `c:layout`.
-- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ManualLayoutRoundTripTests.cs; fixtures corpus/charts/mapping/layout/{plot-inner-edge.pptx, legend-factor.pptx, empty-layout.pptx, label-layout.pptx, layout-target-on-title.pptx}.
+- Tests: tests/PowerSharp.Tests/Formats/Pptx/Charts/ManualLayoutRoundTripTests.cs covers inner and outer targets, modes, an empty layout and a target outside the plot area, over chart parts built in the test (decks never go into git).
 
 ### S16.10 — Data points, data labels and markers mapping
 

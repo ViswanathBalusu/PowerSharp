@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
+using PowerSharp.AgentInterface.Operations.Text;
 using PowerSharp.Formats;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
@@ -116,38 +117,36 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
     {
         cancellationToken.ThrowIfCancellationRequested();
         TextBody body = BodyOf(shape);
-        int old = body.Paragraphs.Count;
         bool keepsList = shape.Placeholder?.Type != PlaceholderType.Subtitle;
         int[] starts = NumberStarts(paragraphs);
         int highest = paragraphs.Count(static paragraph => paragraph.Kind == MarkdownKind.Number) + starts.Max();
+
+        // The same content and the same code as setText with paragraphs and keepFormatting false (spec 11 section 12.3).
+        TextContent.Replace(body, 0, body.Paragraphs.Count, [.. paragraphs.Select(ContentOf)], keep: false, context: null);
         for (int i = 0; i < paragraphs.Count; i++)
         {
-            MarkdownParagraph source = paragraphs[i];
-            Paragraph paragraph = body.AddParagraph(new Paragraph());
-            if (source.Level > 0)
-            {
-                paragraph.Level = source.Level;
-            }
-
-            foreach (MarkdownSpan span in source.Spans)
-            {
-                var run = new RunProperties();
-                run.Bold = span.Bold ? true : null;
-                run.Italic = span.Italic ? true : null;
-                run.Latin = span.Code ? new TextFont(CodeFont) : null;
-                run.ClickHyperlink = span.Url is { } url ? Hyperlink.ToUrl(url) : null;
-                _ = paragraph.AppendRun(span.Text, run);
-            }
-
-            SetBullet(paragraph, source, starts[i], highest, keepsList);
-        }
-
-        for (int i = 0; i < old; i++)
-        {
-            body.RemoveParagraphAt(0);
+            SetBullet(body.Paragraphs[i], paragraphs[i], starts[i], highest, keepsList);
         }
     }
 
+    private static TextParagraphJson ContentOf(MarkdownParagraph source)
+    {
+        return new TextParagraphJson
+        {
+            Level = source.Level > 0 ? source.Level : null,
+            Runs =
+            [
+                .. source.Spans.Select(static span => new TextRunJson
+                {
+                    Text = span.Text,
+                    Bold = span.Bold ? true : null,
+                    Italic = span.Italic ? true : null,
+                    Font = span.Code ? CodeFont : null,
+                    Link = span.Url is { } url ? new TextLinkJson { Url = url } : null,
+                }),
+            ],
+        };
+    }
     // The placeholder decides how its list looks; only what it does not say is declared.
     private static void SetBullet(Paragraph paragraph, MarkdownParagraph source, int start, int highest, bool keepsList)
     {

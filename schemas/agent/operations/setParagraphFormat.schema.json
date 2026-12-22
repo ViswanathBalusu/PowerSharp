@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setParagraphFormat/1.0/setParagraphFormat.schema.json",
+  "title": "setParagraphFormat",
+  "description": "The Text operation setParagraphFormat: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setParagraphFormat",
+      "target": "slide:256/shape:2/text",
+      "format": {
+        "alignment": "center",
+        "lineSpacing": {
+          "percent": 90
+        },
+        "spaceAfter": {
+          "points": 6
+        }
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setParagraphFormat",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "targets": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 1000,
+      "description": "Refs of paragraphs, texts, shapes or cells."
+    },
+    "format": {
+      "type": "object",
+      "properties": {
+        "alignment": {
+          "enum": [
+            "left",
+            "center",
+            "right",
+            "justify",
+            "justifyLow",
+            "distributed",
+            "thaiDistributed",
+            "unknown",
+            null
+          ]
+        },
+        "level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 8
+        },
+        "marginLeft": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "marginRight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "indent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lineSpacing": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "percent": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 13200
+            },
+            "points": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1584
+            }
+          },
+          "additionalProperties": false,
+          "description": "Exactly one of percent (of the line height) and points."
+        },
+        "spaceBefore": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "percent": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 13200
+            },
+            "points": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1584
+            }
+          },
+          "additionalProperties": false,
+          "description": "Exactly one of percent (of the line height) and points."
+        },
+        "spaceAfter": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "percent": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 13200
+            },
+            "points": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1584
+            }
+          },
+          "additionalProperties": false,
+          "description": "Exactly one of percent (of the line height) and points."
+        },
+        "rtl": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "eastAsianLineBreak": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "latinLineBreak": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hangingPunctuation": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fontAlignment": {
+          "enum": [
+            "auto",
+            "top",
+            "center",
+            "baseline",
+            "bottom",
+            "unknown",
+            null
+          ]
+        },
+        "defaultTabSize": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tabStops": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "$ref": "#/$defs/lengthValue"
+              },
+              "alignment": {
+                "enum": [
+                  "left",
+                  "center",
+                  "right",
+                  "decimal",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "position"
+            ],
+            "additionalProperties": false
+          },
+          "description": "At most 32 tab stops; they replace the declared ones."
+        },
+        "clear": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Names of members whose declared value is removed, and bullet, bulletColor, bulletSize or bulletFont."
+        }
+      },
+      "additionalProperties": false
+    },
+    "expectText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "format"
+  ],
+  "$defs": {
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    }
+  }
+}

@@ -131,7 +131,6 @@ public sealed partial class MediaTests
     public void Playback_KeepsLoopAndSilence_AndNeverStartsByItself()
     {
         using Presentation deck = CreateDeck(out VideoFrame video);
-        deck.MediaTimingService = new Timing();
         video.Playback = MediaPlayback.Default with { Start = MediaStart.Automatically, Loop = true, Volume = MediaVolume.Mute };
         video.Trim = new MediaTrim(TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(1));
 
@@ -248,26 +247,6 @@ public sealed partial class MediaTests
         _ = video.Captions.AddWebVtt(new MemoryStream(Encoding.UTF8.GetBytes(Captions)), "English", "en");
 
         Assert.DoesNotContain("<track", HtmlDeck.Export(deck, With(new HtmlMediaOptions { Captions = false })));
-    }
-
-    private sealed class Timing : IMediaTimingService
-    {
-        private MediaPlayback _playback = MediaPlayback.Default;
-
-        public MediaPlayback GetPlayback(MediaFrame frame)
-        {
-            return _playback;
-        }
-
-        public void SetPlayback(MediaFrame frame, MediaPlayback playback)
-        {
-            _playback = playback;
-        }
-
-        public bool IsNarration(MediaFrame frame)
-        {
-            return false;
-        }
     }
 
     [GeneratedRegex("<video.*?</video>", RegexOptions.Singleline)]

@@ -38,6 +38,7 @@ public sealed class PlaybackSharedPathTests
     public void TheOperation_IsRefusedForTheSameReasons()
     {
         using var presentation = Presentation.Create();
+        presentation.MediaTimingService = null;
         AudioFrame frame = RecordingTimingService.NewSound(presentation);
 
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => MediaPlaybackApplier.Apply(frame, new MediaPlaybackChange { Loop = true }));

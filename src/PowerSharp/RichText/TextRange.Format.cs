@@ -42,6 +42,12 @@ public readonly partial struct TextRange
         Format(target => Clear(target, properties));
     }
 
+    // Changes the run properties of the range, for operations that set more than a patch holds.
+    internal void ChangeRunFormat(Action<RunProperties> change)
+    {
+        Format(change);
+    }
+
     // Applies a patch to one set of run properties; also the bulk formatting of TextBody.Format.
     internal static void ApplyPatch(RunProperties target, RunFormatPatch patch)
     {

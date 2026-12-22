@@ -584,7 +584,8 @@ public enum CrossBetween { Between, MidpointOfCategory }
 public enum LabelAlignment { Center, Left, Right }
 public enum TimeUnit { Days, Months, Years }
 public enum BuiltInDisplayUnit { Hundreds, Thousands, TenThousands, HundredThousands, Millions, TenMillions, HundredMillions, Billions, Trillions, Percentage }   // Percentage: cx:units, Pareto axis
-public sealed record DisplayUnits(BuiltInDisplayUnit? BuiltIn, double? Custom, bool ShowLabel, ChartTitle? Label);
+public sealed class DisplayUnits : ChartElement   // made with a built-in unit or a custom one
+{ public DisplayUnits(BuiltInDisplayUnit builtIn, bool showLabel); public DisplayUnits(double custom, bool showLabel); public BuiltInDisplayUnit? BuiltIn { get; } public double? Custom { get; } public bool ShowLabel { get; set; } public ChartTitle? Label { get; } }
 public readonly record struct AxisNumberFormat(string FormatCode, bool SourceLinked);
 ```
 
@@ -756,7 +757,7 @@ public sealed class ChartDataTable : ChartElement
 
 ### 3.12 Chart formatting and text
 
-`ChartElementFormat` wraps the DrawingML shape-property model of [10]: `Fill?`, `LineFormat?`, `EffectList?`, `Scene3D?` and `Shape3D?`, plus `PresetGeometryKind?` for label callouts. Each part is either *declared* (present in `c:spPr`) or *absent*. Absent means automatic (section 6.1), which is different from a declared "no fill" (`a:noFill`).
+`ChartElementFormat` wraps the DrawingML shape-property model of [10]: `Fill?`, `LineProperties?`, `EffectProperties?`, `Scene3D?` and `Shape3D?`, plus `PresetGeometryKind?` for label callouts. Each part is either *declared* (present in `c:spPr`) or *absent*. Absent means automatic (section 6.1), which is different from a declared "no fill" (`a:noFill`).
 
 `ChartTextFormat` wraps the text model of [11]:
 
@@ -771,8 +772,8 @@ Rich text (`c:rich`) is a full [11] `TextBody`.
 public sealed class ChartElementFormat
 {
     public Fill? Fill { get; set; }                      // [10]
-    public LineFormat? Line { get; set; }                // [10]
-    public EffectList? Effects { get; set; }             // [10]
+    public LineProperties? Line { get; set; }            // [10]
+    public EffectProperties? Effects { get; set; }       // [10]
     public Scene3D? Scene3D { get; set; }                // [10]
     public Shape3D? Shape3D { get; set; }                // [10]
     public bool IsDeclared { get; }                      // c:spPr present
@@ -1727,7 +1728,7 @@ The prefix in `Requires` is the one declared on the `mc:Choice` element. The rea
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | SR-CHM-020 | `c:chartSpace` MUST map its children as table 5.3.1 states and the writer MUST write them in the schema order `c:date1904`, `c:lang`, `c:roundedCorners`, the style block (SR-CHM-021), `c:clrMapOvr`, `c:pivotSource`, `c:protection`, `c:chart`, `c:spPr`, `c:txPr`, `c:externalData`, `c:printSettings`, `c:userShapes`, `c:extLst`; `c:pivotSource` and `c:printSettings` MUST be preserved verbatim at their positions with the relationship reference in `c:legacyDrawingHF` remapped. | P0 | M4 | R, C |
-| SR-CHM-021 | The reader MUST take `Chart.Style` from `c14:style@val` minus 100 when an understood `mc:Choice` requiring `c14` holds it, otherwise from `c:style@val` (alone or in `mc:Fallback`), otherwise `ChartStyle.Default` (2), and MUST replace a value outside 1..48 (101..148 for `c14:style`) by 2 with PS1618; the writer MUST always write `mc:AlternateContent` with `mc:Choice Requires="c14"` (the `c14` namespace declared on the `mc:Choice` element) holding `c14:style val` = `Number` + 100 and `mc:Fallback` holding `c:style val` = `Number`, as Office 2010 and later write it. | P0 | M4 | R, U |
+| SR-CHM-021 | The reader MUST take `Chart.Style` from `c14:style@val` minus 100 when an understood `mc:Choice` requiring `c14` holds it, otherwise from `c:style@val` (alone or in `mc:Fallback`), otherwise `ChartStyle.Default` (2), and MUST replace a value outside 1..48 (101..148 for `c14:style`) by 2 with PS1618; the writer MUST write `mc:AlternateContent` with `mc:Choice Requires="c14"` (the `c14` namespace declared on the `mc:Choice` element) holding `c14:style val` = `Number` + 100 and `mc:Fallback` holding `c:style val` = `Number`, as Office 2010 and later write it, for a new chart and for a chart read with `c14:style`; a chart read without `c14:style` MUST get `c:style` alone, when it was read or `Number` is not 2, because PowerPoint formats a chart without `c14:style` differently (measured with PowerPoint 16.0: adding the block changed the title size and the axis lines of all 36 charts of the corpus). | P0 | M4 | R, U |
 | SR-CHM-022 | `c:date1904` MUST map to `Chart.Date1904` and always be written; `c:lang@val` MUST be kept verbatim in `EditingLanguage` and written when not null; `c:roundedCorners` MUST map to `RoundedCorners`, read as true when absent (observed Office behaviour, to be verified by T16.16.01 observation) and always written; `c:clrMapOvr` MUST map to `ColorMapOverride` through [08](08-themes-styles.md); `c:protection` children MUST map to `ChartProtection`, absent children read as false and every child written explicitly. | P0 | M4 | R, U |
 | SR-CHM-023 | `c:chart` MUST map its children as table 5.3.2 states and the writer MUST write them in the schema order `c:title`, `c:autoTitleDeleted`, `c:pivotFmts`, `c:view3D`, `c:floor`, `c:sideWall`, `c:backWall`, `c:plotArea`, `c:legend`, `c:plotVisOnly`, `c:dispBlanksAs`, `c:showDLblsOverMax`, `c:extLst`; `c:autoTitleDeleted`, `c:plotVisOnly` and `c:dispBlanksAs` MUST always be written with their effective values, and `c:pivotFmts` MUST be preserved verbatim. | P0 | M4 | R, C |
 | SR-CHM-024 | `c:view3D` children MUST map to `View3D` with the ranges of table 5.3.3, values outside them clamped with PS1602; `c:floor`, `c:sideWall` and `c:backWall` MUST map to `ChartSurface`, with `c:thickness@val` read in both forms of `ST_Thickness` and written as SR-CHM-032 states; the writer MUST write `c:view3D` and the three surfaces when they were read or have a declared member, and MUST NOT invent them for 2D charts. | P0 | M4 | R, U |
@@ -2680,7 +2681,7 @@ In the Writer column, "Always" means the element is written in every owner that 
 |---|---|---|---|---|
 | `c:date1904` | true | 1900 date system | false | Always |
 | `c:roundedCorners` | true | rounded corners (observed, verify) | true | Always |
-| `c:style`, `c14:style` | none | style 2 | 2 | Always (SR-CHM-021) |
+| `c:style`, `c14:style` | none | style 2 | 2 | New chart: both; a chart that was read: the forms it had (SR-CHM-021) |
 | `c:autoTitleDeleted` | true | not deleted: one series and no `c:title` show an automatic title (observed, verify) | false | Always |
 | `c:varyColors` | true | colors vary by point (observed, verify) | null; effective true (section 6.2) | Always |
 | `c:plotVisOnly` | true | only visible cells plotted (verify) | true | Always |
@@ -2716,7 +2717,7 @@ In the Writer column, "Always" means the element is written in every owner that 
 | `c:shape` (3D bar group) | `box` | box | `Box` | Declared |
 | `c:majorTickMark`, `c:minorTickMark` | `cross` | cross (verify) | `Cross` | Declared |
 | `c:tickLblPos` | `nextTo` | next to the axis | `NextTo` | Declared |
-| `c:crosses`, `c:crossesAt` | none (required `val`) | automatic zero | `AutoZero` | Declared |
+| `c:crosses`, `c:crossesAt` | none (required `val`) | automatic zero | `AutoZero` | Always, as `c:crosses`, or as `c:crossesAt` when `Crosses` is `Value` (SR-CHM-062) |
 | `c:crossBetween` | none | by chart type | null (section 6.1) | Declared |
 | `c:lblAlgn` | none | centered | `Center` | Declared |
 | `c:lblOffset` | 100 | 100 | 100 | Declared |
@@ -4119,8 +4120,9 @@ Not applicable. Chart layout and rendering, including the computed layout of the
 | PS1622 | TableRangeAdjusted | info | A data edit resized a table part | Old and new ranges reported |
 | PS1623 | IterativeCalculationIgnored | warning | The workbook requests iterative calculation | Cycles treated as circular references |
 | PS1624 | LegendEntryIndexOutOfRange | warning | A `c:legendEntry@idx` lies beyond the entry enumeration | Preserved, ignored |
+| PS1625 | ChartLimitExceeded | warning | A chart has more points than `MaxChartDataPoints` allows | The chart is not read (`Chart.IsReadable` is false) and its part is kept |
 
-Codes PS1619, PS1621 and PS1625–PS1699 are reserved for this chapter.
+Codes PS1619, PS1621 and PS1626–PS1699 are reserved for this chapter.
 
 ### 8.2 Exceptions
 
@@ -4142,7 +4144,7 @@ Every exception derives from `PowerSharpException` ([01](01-architecture.md) §1
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-CHM-900 | Chart limits MUST be enforced and configurable through the resource limits of [05]: series per chart (default 1,024), points per dimension (1,048,576), points per chart (8,000,000), cache text length (32,767 characters), extended hierarchy levels (32) and user shapes per chart (10,000); exceeding a limit MUST throw `ResourceLimitExceededException` naming it. | P0 | M4 | U, F |
+| FR-CHM-900 | Chart limits MUST be enforced and configurable through the resource limits of [05]: series per chart (default 1,024), points per dimension (1,048,576), points per chart (8,000,000), cache text length (32,767 characters), extended hierarchy levels (32) and user shapes per chart (10,000); exceeding a limit through the API MUST throw `ResourceLimitExceededException` naming it, and a chart part of a file that exceeds one MUST be reported with PS1625, not read, and kept as it is, so that one chart does not stop the presentation from loading. | P0 | M4 | U, F |
 | FR-CHM-901 | Workbook limits MUST be enforced: package size and decompression ratio through [05] and [06], `MaxCells`, 1,048,576 rows and 16,384 columns, `MaxFormulaLength`, 64 levels of function nesting, 255 arguments per call and `MaxEvaluationDepth`. | P0 | M4 | U, F |
 | FR-CHM-902 | External workbooks and linked data MUST be resolved only through the `IResourceResolver` of [05]; without a resolver, operations that need linked data MUST report PS1609 and keep the caches. | P0 | M4 | U |
 | FR-CHM-903 | Formula evaluation MUST NOT perform I/O, network access, process creation or code execution; functions that would need them MUST evaluate to `#NAME?` (section 6.11). | P0 | M4 | U |

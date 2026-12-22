@@ -274,9 +274,14 @@ internal sealed class PptxPresentationSaver
     private void RequireSupportedOptions()
     {
         PptxSaveOptions pptx = _options.Pptx;
-        if (_options.Charts with { ExtendedFallback = ChartSaveOptions.Default.ExtendedFallback } != ChartSaveOptions.Default)
+        if (!_options.Charts.RefreshStaleCaches)
         {
-            ThrowNotSupported("ChartSaveOptions about caches and style parts", "S16.06");
+            ThrowNotSupported("ChartSaveOptions.RefreshStaleCaches = false", "T16.23.03");
+        }
+
+        if (!_options.Charts.WriteStyleParts)
+        {
+            ThrowNotSupported("ChartSaveOptions.WriteStyleParts = false", "T16.13.04");
         }
 
         ThumbnailPlanner.RequireService(pptx.Thumbnail, _options.Layout.Thumbnail);

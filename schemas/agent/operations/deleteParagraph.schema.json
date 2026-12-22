@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteParagraph/1.0/deleteParagraph.schema.json",
+  "title": "deleteParagraph",
+  "description": "The Text operation deleteParagraph: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteParagraph",
+      "targets": [
+        "slide:256/shape:2/text/para:1",
+        "slide:256/shape:2/text/para:2"
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteParagraph",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "targets": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 1000,
+      "description": "Refs of paragraphs, with the indexes before the operation."
+    },
+    "expectText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

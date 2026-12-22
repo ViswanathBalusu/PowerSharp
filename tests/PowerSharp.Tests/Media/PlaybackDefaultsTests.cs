@@ -13,6 +13,7 @@ public sealed class PlaybackDefaultsTests
     public void WithoutAService_ThePlaybackIsTheDefault()
     {
         using var presentation = Presentation.Create();
+        presentation.MediaTimingService = null;
 
         MediaPlayback playback = RecordingTimingService.NewSound(presentation).Playback;
 
@@ -23,6 +24,7 @@ public sealed class PlaybackDefaultsTests
     public void WithoutAService_ThePlaybackCannotBeSet()
     {
         using var presentation = Presentation.Create();
+        presentation.MediaTimingService = null;
         AudioFrame frame = RecordingTimingService.NewSound(presentation);
 
         InvalidOperationException error = Assert.ThrowsExactly<InvalidOperationException>(() => frame.Playback = MediaPlayback.Default);

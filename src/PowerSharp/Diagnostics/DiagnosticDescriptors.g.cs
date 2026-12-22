@@ -3018,13 +3018,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Non-conforming syntax or value tolerated."),
         "ps3104");
 
-    /// <summary>PS3105 warning: Unknown filter or unavailable external stream.</summary>
+    /// <summary>PS3105 warning: Unknown filter or unavailable external stream: {filter}.</summary>
     public static readonly DiagnosticDescriptor PdfFilterUnsupported = new(
         DiagnosticCode.Parse("PS3105"),
         "PdfFilterUnsupported",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
-        CompositeFormatTemplate.Parse("Unknown filter or unavailable external stream."),
+        CompositeFormatTemplate.Parse("Unknown filter or unavailable external stream: {filter}."),
         "ps3105");
 
     /// <summary>PS3106 warning: Corrupt or truncated stream data; partial data used.</summary>

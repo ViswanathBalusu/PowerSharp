@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1176 codes in 38 chapters.
+1177 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -17,7 +17,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 08](#chapter-08) | 26 | [spec 08](../spec/08-themes-styles.md) |
 | [Chapter 09](#chapter-09) | 39 | [spec 09](../spec/09-shapes-geometry.md) |
 | [Chapter 10](#chapter-10) | 36 | [spec 10](../spec/10-fill-line-effects-3d.md) |
-| [Chapter 11](#chapter-11) | 33 | [spec 11](../spec/11-text-model.md) |
+| [Chapter 11](#chapter-11) | 34 | [spec 11](../spec/11-text-model.md) |
 | [Chapter 12](#chapter-12) | 35 | [spec 12](../spec/12-fonts-text-layout.md) |
 | [Chapter 13](#chapter-13) | 27 | [spec 13](../spec/13-tables.md) |
 | [Chapter 14](#chapter-14) | 46 | [spec 14](../spec/14-pictures-imaging.md) |
@@ -3445,7 +3445,7 @@ Operation error, since 1.0.0
 
 Message: `Text contains a character that is not allowed.`
 
-Remediation: Index and code point; remove control characters or use \v for a line break
+Remediation: Remove the control character that the message names. Use \n for a paragraph and \u000b for a line break; the text of one paragraph or run has no \n.
 
 <a id="psa1102"></a>
 
@@ -3455,7 +3455,7 @@ Operation error, since 1.0.0
 
 Message: `Range or offset outside the target's agent text.`
 
-Remediation: The valid range 0..length and the current text
+Remediation: Use offsets from 0 to the length of the text, which expected gives; found holds the current text. An insertion point is an empty range such as @5..5.
 
 <a id="psa1103"></a>
 
@@ -3465,7 +3465,7 @@ Operation error, since 1.0.0
 
 Message: `Range splits a field, math item, preserved item or surrogate pair.`
 
-Remediation: The nearest valid boundaries
+Remediation: Move the offset to one of the two boundaries in expected: a field, a formula, a preserved item and a surrogate pair are never split.
 
 Requirements: FR-TXT-237
 
@@ -3477,7 +3477,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid regular expression.`
 
-Remediation: Parser message and position
+Remediation: Correct the pattern at the position in the message, or set regex to false to search for the text as it is written.
 
 <a id="psa1105"></a>
 
@@ -3487,7 +3487,7 @@ Operation error, since 1.0.0
 
 Message: `Regular expression timed out.`
 
-Remediation: Simplify the pattern or narrow the scope
+Remediation: Simplify the pattern, avoid nested repetition, or narrow the scope.
 
 Requirements: FR-TXT-301
 
@@ -3499,7 +3499,7 @@ Operation error, since 1.0.0
 
 Message: `Language tag is not well-formed BCP 47.`
 
-Remediation: Example tags (en-US, de-DE, zh-Hans-CN)
+Remediation: Write a language, then an optional script and region, joined by hyphens, as in en-US, de-DE or zh-Hans-CN.
 
 Requirements: FR-TXT-210
 
@@ -3511,7 +3511,7 @@ Operation error, since 1.0.0
 
 Message: `Bullet specification is inconsistent.`
 
-Remediation: Which member is missing or not allowed for the kind
+Remediation: Give only the members of the kind: char for character, scheme and startAt for number, image for picture; font, color and size for every kind but none.
 
 <a id="psa1108"></a>
 
@@ -3521,7 +3521,7 @@ Operation error, since 1.0.0
 
 Message: `More than 32 tab stops.`
 
-Remediation: The count found
+Remediation: Give at most 32 tab stops, or use a table for more columns.
 
 <a id="psa1109"></a>
 
@@ -3531,7 +3531,7 @@ Operation error, since 1.0.0
 
 Message: `Text-style target and style name do not match.`
 
-Remediation: The styles valid for that target
+Remediation: Use title, body or other for a master, notes for notesMaster and default for deck, and leave style out for a shape.
 
 <a id="psa1110"></a>
 
@@ -3541,7 +3541,7 @@ Operation error, since 1.0.0
 
 Message: `Autofit cannot be recomputed without PowerSharp.Rendering (warning).`
 
-Remediation: Values were written as given and will be recomputed by PowerPoint
+Remediation: The values were written as given and PowerPoint recomputes them when the text is edited. Register PowerSharp.Rendering to compute them, or set recompute to false.
 
 Requirements: FR-TXT-427
 
@@ -3553,7 +3553,7 @@ Operation error, since 1.0.0
 
 Message: `Replacement limit reached.`
 
-Remediation: The number of matches; raise maxReplacements or narrow the scope
+Remediation: Raise maxReplacements to the number of matches in found, or narrow the scope.
 
 <a id="psa1112"></a>
 
@@ -3563,7 +3563,19 @@ Operation error, since 1.0.0
 
 Message: `Field type cannot be inserted.`
 
-Remediation: The insertable types
+Remediation: Use slideNumber, dateTime with format 1 to 13, header or footer; insert any other text with insertText.
+
+<a id="psa1113"></a>
+
+### PSA1113 LastParagraphWasEmptied
+
+Operation error, since 1.0.0
+
+Message: `Every paragraph was deleted, and one empty paragraph is left (warning).`
+
+Remediation: A text always has a paragraph. Write new text with setText, or remove the shape with deleteElement.
+
+Requirements: FR-TXT-440
 
 <a id="psl1101"></a>
 
@@ -11357,7 +11369,9 @@ Requirements: FR-IMP-021, FR-IMP-027, FR-IMP-101, FR-IMP-102, FR-IMP-128, FR-IMP
 
 Diagnostic, severity warning, category Security, since 1.0.0
 
-Message: `Unknown filter or unavailable external stream.`
+Message: `Unknown filter or unavailable external stream: {filter}.`
+
+Arguments: `filter`
 
 Remediation: A stream uses a filter that PowerSharp does not decode, or its data is kept in an external file, so the stream was skipped. Re-export the PDF with the common filters (Flate, DCT, LZW, CCITT) and with all data embedded.
 

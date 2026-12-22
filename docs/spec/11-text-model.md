@@ -1310,6 +1310,7 @@ Operation error codes:
 | PSA1110 | Autofit cannot be recomputed without `PowerSharp.Rendering` (warning) | Values were written as given and will be recomputed by PowerPoint |
 | PSA1111 | Replacement limit reached | The number of matches; raise `maxReplacements` or narrow the scope |
 | PSA1112 | Field type cannot be inserted | The insertable types |
+| PSA1113 | Every paragraph was deleted, and one empty paragraph is left (warning) | A text always has a paragraph. Write new text with `setText`, or remove the shape with `deleteElement` |
 
 ### 12.4 Lint rules
 

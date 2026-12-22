@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using PowerSharp.AgentInterface;
+using PowerSharp.Animation;
 
 namespace PowerSharp.RichText;
 
@@ -208,25 +209,94 @@ public sealed partial class TextBody
     /// <summary>Attaches detached paragraphs as one step. The caller has checked the limits.</summary>
     /// <param name="index">The position of the first one.</param>
     /// <param name="paragraphs">The paragraphs.</param>
-    internal void AttachRange(int index, IReadOnlyList<Paragraph> paragraphs)
+    /// <param name="textAt">The offset where their text comes in, when that is not the start of the paragraph at <paramref name="index"/>: a split puts the break into a paragraph.</param>
+    internal void AttachRange(int index, IReadOnlyList<Paragraph> paragraphs, int? textAt = null)
     {
-        if (paragraphs.Count > 0)
+        if (paragraphs.Count == 0)
         {
-            MarkEdited();
-            _paragraphs.AttachRangeAt(index, paragraphs);
+            return;
+        }
+
+        if (TextTargets.Find(this) is not { } targets)
+        {
+            AttachCore(index, paragraphs);
+            return;
+        }
+
+        int offset = textAt ?? (index < _paragraphs.Count ? AgentText.GetParagraphStart(this, index) : AgentText.GetLength(this));
+        int length = 0;
+        foreach (Paragraph paragraph in paragraphs)
+        {
+            length += AgentText.GetLength(paragraph) + 1;
+        }
+
+        using var batch = ChangeBatch.Begin(this);
+        AttachCore(index, paragraphs);
+        targets.Insert(index, paragraphs.Count, offset, length);
+    }
+
+    /// <summary>Replaces all paragraphs. The ranges of targets keep their places as far as the new text reaches.</summary>
+    /// <param name="paragraphs">The new paragraphs, at least one.</param>
+    internal void ReplaceParagraphs(IReadOnlyList<Paragraph> paragraphs)
+    {
+        var targets = TextTargets.Find(this);
+        int count = _paragraphs.Count;
+        int length = targets is null ? 0 : AgentText.GetLength(this);
+        using var batch = ChangeBatch.Begin(this);
+        DetachCore(0, count);
+        AttachCore(0, paragraphs);
+        if (targets is not null)
+        {
+            int newLength = AgentText.GetLength(this);
+            targets.Remove(paragraphs.Count, Math.Max(0, count - paragraphs.Count), newLength, Math.Max(0, length - newLength));
         }
     }
 
     /// <summary>Detaches a range of paragraphs. The caller leaves or adds at least one.</summary>
     /// <param name="index">The index of the first one.</param>
     /// <param name="count">Their number.</param>
-    internal void DetachRange(int index, int count)
+    /// <param name="textAt">The offset of the break that goes, when the text of the paragraphs went to another one before.</param>
+    internal void DetachRange(int index, int count, int? textAt = null)
     {
         if (count <= 0)
         {
             return;
         }
 
+        if (TextTargets.Find(this) is not { } targets)
+        {
+            DetachCore(index, count);
+            return;
+        }
+
+        int length = 0;
+        for (int i = index; i < index + count; i++)
+        {
+            length += AgentText.GetLength(_paragraphs[i]) + 1;
+        }
+
+        // The last paragraphs go with the break before them.
+        int offset = textAt ?? Math.Max(0, AgentText.GetParagraphStart(this, index) - (index + count == _paragraphs.Count ? 1 : 0));
+        using var batch = ChangeBatch.Begin(this);
+        DetachCore(index, count);
+        targets.Remove(index, count, offset, length);
+    }
+
+    private void AttachCore(int index, IReadOnlyList<Paragraph> paragraphs)
+    {
+        MarkEdited();
+        if (paragraphs.Count == 1)
+        {
+            _paragraphs.AttachAt(index, paragraphs[0]);
+        }
+        else
+        {
+            _paragraphs.AttachRangeAt(index, paragraphs);
+        }
+    }
+
+    private void DetachCore(int index, int count)
+    {
         MarkEdited();
         for (int i = index + count - 1; i >= index; i--)
         {

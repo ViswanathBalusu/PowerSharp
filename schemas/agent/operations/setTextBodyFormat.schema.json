@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setTextBodyFormat/1.0/setTextBodyFormat.schema.json",
+  "title": "setTextBodyFormat",
+  "description": "The Text operation setTextBodyFormat: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setTextBodyFormat",
+      "target": "slide:256/shape:2",
+      "insets": {
+        "left": "0.2in",
+        "right": "0.2in"
+      },
+      "anchor": "center",
+      "columns": 2,
+      "columnSpacing": "0.3in"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setTextBodyFormat",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "insets": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "left": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "top": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bottom": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "anchor": {
+      "enum": [
+        "top",
+        "center",
+        "bottom",
+        "justified",
+        "distributed",
+        "unknown",
+        null
+      ]
+    },
+    "anchorCenter": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "wrap": {
+      "enum": [
+        "none",
+        "square",
+        "unknown",
+        null
+      ]
+    },
+    "verticalType": {
+      "enum": [
+        "horizontal",
+        "vertical",
+        "vertical270",
+        "wordArtVertical",
+        "eastAsianVertical",
+        "mongolianVertical",
+        "wordArtVerticalRtl",
+        "unknown",
+        null
+      ]
+    },
+    "columns": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 16
+    },
+    "columnSpacing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/lengthValue"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rtlColumns": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "rotation": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": -3600,
+      "maximum": 3600,
+      "description": "Clockwise degrees."
+    },
+    "upright": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "warp": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/textWarp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verticalOverflow": {
+      "enum": [
+        "overflow",
+        "ellipsis",
+        "clip",
+        "unknown",
+        null
+      ]
+    },
+    "horizontalOverflow": {
+      "enum": [
+        "overflow",
+        "clip",
+        "unknown",
+        null
+      ]
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ],
+  "$defs": {
+    "lengthValue": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 1024,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."
+    },
+    "textWarp": {
+      "description": "A WordArt warp; null removes it.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "preset"
+      ],
+      "properties": {
+        "preset": {
+          "enum": [
+            "noShape",
+            "plain",
+            "stop",
+            "triangle",
+            "triangleInverted",
+            "chevron",
+            "chevronInverted",
+            "ringInside",
+            "ringOutside",
+            "archUp",
+            "archDown",
+            "circle",
+            "button",
+            "archUpPour",
+            "archDownPour",
+            "circlePour",
+            "buttonPour",
+            "curveUp",
+            "curveDown",
+            "canUp",
+            "canDown",
+            "wave1",
+            "wave2",
+            "doubleWave1",
+            "wave4",
+            "inflate",
+            "deflate",
+            "inflateBottom",
+            "deflateBottom",
+            "inflateTop",
+            "deflateTop",
+            "deflateInflate",
+            "deflateInflateDeflate",
+            "fadeRight",
+            "fadeLeft",
+            "fadeUp",
+            "fadeDown",
+            "slantUp",
+            "slantDown",
+            "cascadeUp",
+            "cascadeDown"
+          ]
+        },
+        "adjustments": {
+          "type": "object",
+          "description": "Adjust values by name: adj, or adj1 and adj2.",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

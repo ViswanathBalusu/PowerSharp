@@ -42,8 +42,7 @@ public sealed partial class TextBody
                 paragraphs[i] = TextEditing.CreateParagraph(new Paragraph(), parts[i], plain, plain, default);
             }
 
-            DetachRange(0, _paragraphs.Count);
-            AttachRange(0, paragraphs);
+            ReplaceParagraphs(paragraphs);
             return;
         }
 

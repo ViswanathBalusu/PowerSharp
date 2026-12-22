@@ -112,7 +112,8 @@ public sealed partial class Paragraph
     {
         Paragraph tail = CreateEmptyWithSameFormatting();
         state.CopyFormatting(this, tail);
-        body.AttachRange(body.IndexOf(this) + 1, [tail]);
+        int place = body.IndexOf(this);
+        body.AttachRange(place + 1, [tail], AgentText.GetParagraphStart(body, place) + (index == _items.Count ? AgentText.GetLength(this) : AgentText.GetItemStart(this, index)));
         if (index == _items.Count)
         {
             return tail;
@@ -156,6 +157,7 @@ public sealed partial class Paragraph
         PreservedPayload[] payloads = next.PreservedOrNull?.SnapshotPayloads() ?? [];
         InlineItem[] moved = [.. next._items];
         int count = _items.Count;
+        int textAt = AgentText.GetParagraphStart(body, index) + AgentText.GetLength(this);
         TextBody.MarkLayoutDirty(this);
         next._items.DetachAll();
         AttachRange(count, moved);
@@ -172,7 +174,7 @@ public sealed partial class Paragraph
         RunProperties end = next.EndProperties;
         _ = next.SetChild(ref next._endProperties, new RunProperties());
         _ = SetChild(ref _endProperties, end);
-        body.DetachRange(index + 1, 1);
+        body.DetachRange(index + 1, 1, textAt);
     }
 
     /// <summary>Attaches detached items as one step. The caller has checked the limits.</summary>

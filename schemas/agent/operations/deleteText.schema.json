@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteText/1.0/deleteText.schema.json",
+  "title": "deleteText",
+  "description": "The Text operation deleteText: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteText",
+      "target": "slide:256/shape:2/text/para:0@7..17",
+      "expectText": " (audited)"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteText",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "expectText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

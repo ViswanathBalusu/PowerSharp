@@ -38,6 +38,7 @@ public sealed class TargetRegistry
 
             // PowerSharp.Import.Pdf
             .Register(new PdfObjectTarget())
+            .Register(new PdfFilterTarget())
 
             // PowerSharp
             .Register(new ElementRefTarget())

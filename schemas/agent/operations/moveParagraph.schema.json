@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/moveParagraph/1.0/moveParagraph.schema.json",
+  "title": "moveParagraph",
+  "description": "The Text operation moveParagraph: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "moveParagraph",
+      "target": "slide:256/shape:2/text/para:2",
+      "toIndex": 0
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "moveParagraph",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "toIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The index of the paragraph after the move."
+    },
+    "expectText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "toIndex"
+  ]
+}

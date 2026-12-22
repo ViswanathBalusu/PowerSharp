@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1176 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
+1177 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).
 
 ## PS codes
 
@@ -560,7 +560,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS3102](../../reference/codes.md#ps3102) | warning | Stream /Length wrong; corrected. | The /Length entry of a stream did not match its data, so the importer found the real end of the stream by scanning. No content is lost; re-export the PDF with a conforming writer to correct the entry. |
 | [PS3103](../../reference/codes.md#ps3103) | warning | Missing, free or cyclic reference read as null. | An indirect reference pointed to a missing, free or self-referencing object and was read as null, so the content that depends on it may be absent. Check the page for missing items and re-export the PDF from its source. |
 | [PS3104](../../reference/codes.md#ps3104) | warning | Non-conforming syntax or value tolerated. | The file used syntax or a value that the PDF specification does not allow, and the importer tolerated it by using a default or the nearest valid form. Re-export the PDF with a conforming writer if the page looks wrong. |
-| [PS3105](../../reference/codes.md#ps3105) | warning | Unknown filter or unavailable external stream. | A stream uses a filter that PowerSharp does not decode, or its data is kept in an external file, so the stream was skipped. Re-export the PDF with the common filters (Flate, DCT, LZW, CCITT) and with all data embedded. |
+| [PS3105](../../reference/codes.md#ps3105) | warning | Unknown filter or unavailable external stream: {filter}. | A stream uses a filter that PowerSharp does not decode, or its data is kept in an external file, so the stream was skipped. Re-export the PDF with the common filters (Flate, DCT, LZW, CCITT) and with all data embedded. |
 | [PS3106](../../reference/codes.md#ps3106) | warning | Corrupt or truncated stream data; partial data used. | The data of a stream was truncated or corrupt, and the importer used what it could decode. Re-create the PDF from its source or repair it with a PDF tool; the affected image, font or page content may be incomplete. |
 | [PS3107](../../reference/codes.md#ps3107) | warning | Unknown operator, bad operands or missing resource. | A content stream held an unknown operator, operands of the wrong kind or a reference to a missing resource, and the operator was skipped. Re-export the PDF; when the page looks wrong, import it in picture mode. |
 | [PS3108](../../reference/codes.md#ps3108) | warning | Font not embedded or unusable; substitute used. | A font is not embedded or could not be parsed, so a substitute font was used; the substitution is listed in the import report. Embed the fonts when the PDF is created, or install the font and supply it through the font provider. |
@@ -722,18 +722,19 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1013](../../reference/codes.md#psa1013) | operation error | Group fill used on a shape outside a group. | _not written yet_ |
 | [PSA1014](../../reference/codes.md#psa1014) | operation error | Unknown image effect or parameter. | Lists effect types and parameters |
 | [PSA1015](../../reference/codes.md#psa1015) | operation error | copyFormat parts incompatible with the target kind. | Lists applicable parts |
-| [PSA1101](../../reference/codes.md#psa1101) | operation error | Text contains a character that is not allowed. | Index and code point; remove control characters or use \v for a line break |
-| [PSA1102](../../reference/codes.md#psa1102) | operation error | Range or offset outside the target's agent text. | The valid range 0..length and the current text |
-| [PSA1103](../../reference/codes.md#psa1103) | operation error | Range splits a field, math item, preserved item or surrogate pair. | The nearest valid boundaries |
-| [PSA1104](../../reference/codes.md#psa1104) | operation error | Invalid regular expression. | Parser message and position |
-| [PSA1105](../../reference/codes.md#psa1105) | operation error | Regular expression timed out. | Simplify the pattern or narrow the scope |
-| [PSA1106](../../reference/codes.md#psa1106) | operation error | Language tag is not well-formed BCP 47. | Example tags (en-US, de-DE, zh-Hans-CN) |
-| [PSA1107](../../reference/codes.md#psa1107) | operation error | Bullet specification is inconsistent. | Which member is missing or not allowed for the kind |
-| [PSA1108](../../reference/codes.md#psa1108) | operation error | More than 32 tab stops. | The count found |
-| [PSA1109](../../reference/codes.md#psa1109) | operation error | Text-style target and style name do not match. | The styles valid for that target |
-| [PSA1110](../../reference/codes.md#psa1110) | operation error | Autofit cannot be recomputed without PowerSharp.Rendering (warning). | Values were written as given and will be recomputed by PowerPoint |
-| [PSA1111](../../reference/codes.md#psa1111) | operation error | Replacement limit reached. | The number of matches; raise maxReplacements or narrow the scope |
-| [PSA1112](../../reference/codes.md#psa1112) | operation error | Field type cannot be inserted. | The insertable types |
+| [PSA1101](../../reference/codes.md#psa1101) | operation error | Text contains a character that is not allowed. | Remove the control character that the message names. Use \n for a paragraph and \u000b for a line break; the text of one paragraph or run has no \n. |
+| [PSA1102](../../reference/codes.md#psa1102) | operation error | Range or offset outside the target's agent text. | Use offsets from 0 to the length of the text, which expected gives; found holds the current text. An insertion point is an empty range such as @5..5. |
+| [PSA1103](../../reference/codes.md#psa1103) | operation error | Range splits a field, math item, preserved item or surrogate pair. | Move the offset to one of the two boundaries in expected: a field, a formula, a preserved item and a surrogate pair are never split. |
+| [PSA1104](../../reference/codes.md#psa1104) | operation error | Invalid regular expression. | Correct the pattern at the position in the message, or set regex to false to search for the text as it is written. |
+| [PSA1105](../../reference/codes.md#psa1105) | operation error | Regular expression timed out. | Simplify the pattern, avoid nested repetition, or narrow the scope. |
+| [PSA1106](../../reference/codes.md#psa1106) | operation error | Language tag is not well-formed BCP 47. | Write a language, then an optional script and region, joined by hyphens, as in en-US, de-DE or zh-Hans-CN. |
+| [PSA1107](../../reference/codes.md#psa1107) | operation error | Bullet specification is inconsistent. | Give only the members of the kind: char for character, scheme and startAt for number, image for picture; font, color and size for every kind but none. |
+| [PSA1108](../../reference/codes.md#psa1108) | operation error | More than 32 tab stops. | Give at most 32 tab stops, or use a table for more columns. |
+| [PSA1109](../../reference/codes.md#psa1109) | operation error | Text-style target and style name do not match. | Use title, body or other for a master, notes for notesMaster and default for deck, and leave style out for a shape. |
+| [PSA1110](../../reference/codes.md#psa1110) | operation error | Autofit cannot be recomputed without PowerSharp.Rendering (warning). | The values were written as given and PowerPoint recomputes them when the text is edited. Register PowerSharp.Rendering to compute them, or set recompute to false. |
+| [PSA1111](../../reference/codes.md#psa1111) | operation error | Replacement limit reached. | Raise maxReplacements to the number of matches in found, or narrow the scope. |
+| [PSA1112](../../reference/codes.md#psa1112) | operation error | Field type cannot be inserted. | Use slideNumber, dateTime with format 1 to 13, header or footer; insert any other text with insertText. |
+| [PSA1113](../../reference/codes.md#psa1113) | operation error | Every paragraph was deleted, and one empty paragraph is left (warning). | A text always has a paragraph. Write new text with setText, or remove the shape with deleteElement. |
 | [PSA1201](../../reference/codes.md#psa1201) | operation error | Font data cannot be parsed. | Supported formats: TTF, OTF, TTC face, WOFF, WOFF2 |
 | [PSA1202](../../reference/codes.md#psa1202) | operation error | Font may not be embedded (fsType). | The permission found; choose another font |
 | [PSA1203](../../reference/codes.md#psa1203) | operation error | Typeface not found in the available fonts. | Close family names found by the provider |

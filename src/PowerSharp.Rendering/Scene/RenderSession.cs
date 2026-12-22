@@ -47,7 +47,8 @@ public sealed class RenderSession : IDisposable
         Caches = caches;
         _state = new State(snapshot, caches);
         _images = new MaterializationCache(
-            new ImageMaterializer(new ImageMaterializerOptions { Blobs = snapshot.Presentation.Blobs, Diagnostics = snapshot.Options.Diagnostics }),
+            // The backends draw their own placeholder for a picture that cannot be decoded and report it (spec 25 FR-RAS-178).
+            new ImageMaterializer(new ImageMaterializerOptions { Blobs = snapshot.Presentation.Blobs, Diagnostics = snapshot.Options.Diagnostics, PlaceholderForUndecodable = false }),
             SessionCaches.ImageBytes);
     }
 

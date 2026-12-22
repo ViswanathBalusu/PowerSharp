@@ -1,14 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
-using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Charts;
 
 namespace PowerSharp.Formats.Pptx.Charts;
 
-/// <summary>Writes the style number of a chart in the block with the forms of Office 2007 and Office 2010 (SR-CHM-021). The counterpart of <see cref="ChartStyleBlockReader"/>.</summary>
+/// <summary>Writes the style number of a chart (SR-CHM-021): a new chart gets the block with the forms of Office 2007 and Office 2010, a chart that was read keeps the forms that it had. The counterpart of <see cref="ChartStyleBlockReader"/>.</summary>
 internal static class ChartStyleBlockWriter
 {
     private const string C14 = "c14";
@@ -21,20 +20,20 @@ internal static class ChartStyleBlockWriter
     /// <param name="chart">The chart.</param>
     public static void Add(ChartChildren children, Chart chart)
     {
-        // A block that needs an unknown namespace was kept: it holds the element that the reader took, and gets the same element.
-        if (children.WasRead("style") && !children.WasRead("c14:style") && chart.Preserved.Any(IsAroundStyle))
+        // PowerPoint formats a chart without the form of Office 2010 differently (title size, colors of the axis lines),
+        // so a chart that was read without it does not get it.
+        if (!chart.ReadChildren.IsDefaultOrEmpty && !children.WasRead("c14:style"))
         {
-            children.Text("style", chart.StyleToken ?? ChartValueFormatter.Format(chart.Style.Number));
+            if (children.WasRead("style") || chart.Style != ChartStyle.Default)
+            {
+                children.Text("style", chart.StyleToken ?? ChartValueFormatter.Format(chart.Style.Number));
+            }
+
             return;
         }
 
         children.Writer.Use("mc");
         children.Add("style", () => Write(children.Writer, chart));
-
-        bool IsAroundStyle(PreservedPayload payload)
-        {
-            return payload is { Kind: PreservedKind.AlternateContent, Anchor.Kind: PreservedAnchorKind.BeforeChild } && payload.Anchor.ChildIndex == chart.ReadChildren.IndexOf("style");
-        }
     }
 
     private static void Write(ChartXmlWriter writer, Chart chart)

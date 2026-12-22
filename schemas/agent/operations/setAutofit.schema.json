@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setAutofit/1.0/setAutofit.schema.json",
+  "title": "setAutofit",
+  "description": "The Text operation setAutofit: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setAutofit",
+      "target": "slide:256/shape:2",
+      "mode": "normal"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setAutofit",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "none",
+        "normal",
+        "shape"
+      ]
+    },
+    "fontScale": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Percent, with the mode normal."
+    },
+    "lineSpacingReduction": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Percent, with the mode normal."
+    },
+    "recompute": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the scale is computed from the layout, which replaces the given values; true by default."
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "mode"
+  ]
+}

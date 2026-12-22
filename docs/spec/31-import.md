@@ -1056,7 +1056,7 @@ Package-level limits (ZIP entries, compression ratio, XML depth) come from [05](
 | PS3102 | PdfStreamLengthCorrected | Stream `/Length` wrong; corrected |
 | PS3103 | PdfObjectMissing | Missing, free or cyclic reference read as null |
 | PS3104 | PdfSyntaxRecovered | Non-conforming syntax or value tolerated |
-| PS3105 | PdfFilterUnsupported | Unknown filter or unavailable external stream |
+| PS3105 | PdfFilterUnsupported | Unknown filter or unavailable external stream: {filter} |
 | PS3106 | PdfDecodeError | Corrupt or truncated stream data; partial data used |
 | PS3107 | PdfOperatorSkipped | Unknown operator, bad operands or missing resource |
 | PS3108 | PdfFontSubstituted | Font not embedded or unusable; substitute used |
