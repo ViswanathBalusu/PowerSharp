@@ -499,6 +499,6 @@ public sealed class SvgSharedContentTests
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(builder.Build()));
 
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("T25.06.03", exception.Message);
     }
 }

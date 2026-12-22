@@ -534,7 +534,7 @@ public sealed class SvgPageEmitterTests
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(layer));
 
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("T25.06.03", exception.Message);
     }
     // ------------------------------------------------------------------ lifecycle
 

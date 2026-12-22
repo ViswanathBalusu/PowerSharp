@@ -11,7 +11,7 @@ using PowerSharp.Testing.Corpus;
 namespace PowerSharp.Export.Svg.Tests;
 
 /// <summary>
-/// Every slide of the cached corpus either exports as well-formed SVG or is refused for a construct that cannot be written yet (T29.02.03).
+/// Every slide of the cached corpus exports as well-formed SVG (T29.02.03).
 /// </summary>
 [TestClass]
 public sealed class SvgCorpusExportTests
@@ -20,7 +20,7 @@ public sealed class SvgCorpusExportTests
 
     [TestMethod]
     [Timeout(300_000)]
-    public void EverySlide_IsWellFormedOrRefused()
+    public void EverySlide_IsAWellFormedDocument()
     {
         CorpusFile[] files = [.. Corpus.Default.Files.Where(f => f.Format == "pptx" && f.IsCached)];
         if (files.Length == 0)
@@ -72,5 +72,7 @@ public sealed class SvgCorpusExportTests
         {
             TestContext.WriteLine(FormattableString.Invariant($"{count}: {reason}"));
         }
+
+        Assert.IsEmpty(refused);
     }
 }

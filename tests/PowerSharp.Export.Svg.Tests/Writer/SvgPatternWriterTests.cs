@@ -281,7 +281,7 @@ public sealed class SvgPatternWriterTests
 
     [TestMethod]
     [Requirement("FR-SVG-031")]
-    public void ImagePaints_WithoutTheImageWriter_NameItsStory()
+    public void ImagePaints_WithoutAnImageWriter_AreRefused()
     {
         DisplayListBuilder tile = Page();
         Fill(tile, Rect(0f, 0f, 100f, 100f), PatternPaint.FromImage(Picture(tile, 10, 20), new RectangleF(0f, 0f, 10f, 20f)));
@@ -293,7 +293,7 @@ public sealed class SvgPatternWriterTests
         foreach (DisplayListBuilder scene in new[] { tile, tiled, single })
         {
             NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(scene));
-            Assert.Contains("T29.07.01", exception.Message);
+            Assert.Contains("an image writer", exception.Message);
         }
     }
 

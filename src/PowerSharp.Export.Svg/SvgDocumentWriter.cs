@@ -7,13 +7,16 @@ using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Export.Shared;
 using PowerSharp.Export.Svg.Diagnostics;
+using PowerSharp.Export.Svg.Effects;
 using PowerSharp.Export.Svg.Images;
 using PowerSharp.Export.Svg.Text;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Svg;
@@ -29,9 +32,11 @@ internal sealed class SvgDocumentWriter : IDisposable
     private readonly SvgExportOptions _options;
     private readonly long _version;
     private readonly CollectingDiagnosticsSink _collector = new();
+    private readonly IDiagnosticsSink _sink;
     private readonly SvgEventAttributes _events;
     private readonly bool _shareResources;
     private readonly SvgResourceWriter? _resources;
+    private readonly SvgSharedImages? _sharedImages;
     private SvgFontFaces _fonts;
 
     private SvgDocumentWriter(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout, bool shareResources)
@@ -39,13 +44,14 @@ internal sealed class SvgDocumentWriter : IDisposable
         _presentation = presentation;
         _options = options;
         _version = presentation.Version;
-        IDiagnosticsSink sink = ExportSupport.Sink(_collector, options.Runtime.Diagnostics, options.Rendering.Diagnostics);
-        Reporter = new DiagnosticsReporter(sink);
+        _sink = ExportSupport.Sink(_collector, options.Runtime.Diagnostics, options.Rendering.Diagnostics);
+        Reporter = new DiagnosticsReporter(_sink);
         _events = new SvgEventAttributes(options.AllowEventAttributes, Reporter);
         _shareResources = shareResources;
         _resources = options.Resources is { } output ? new SvgResourceWriter(output, options.ResourceUrl, shareResources) : null;
+        _sharedImages = shareResources && options.Images == SvgResourceMode.External ? new SvgSharedImages() : null;
         _fonts = CreateFonts();
-        Session = RenderSession.Create(presentation, options.Rendering with { PageLayout = layout, Diagnostics = sink });
+        Session = RenderSession.Create(presentation, options.Rendering with { PageLayout = layout, Diagnostics = _sink });
     }
 
     public RenderSession Session { get; }
@@ -125,7 +131,31 @@ internal sealed class SvgDocumentWriter : IDisposable
         _fonts.BeginPage();
         _resources?.BeginPage();
         var text = new SvgTextWriter(definitions, _fonts, _options.Profile, _options.Text, _options.Fonts, _presentation.Properties.Core.Language, Reporter);
-        var services = new SvgPageServices { Text = text, OnTextSpan = invoker.HasTextSpanCallback ? invoker.InvokeTextSpan : null };
+        var images = new SvgImageWriter(
+            definitions,
+            _options.Profile,
+            new SvgImageEncoder(Session.ImageMaterializer, id => _presentation.Images.Find(id)?.ReadAllBytes(), _options.SufficientResolution, _options.JpegQuality),
+            SvgImageUsage.Count(list, _options.DeleteCroppedAreas, ct),
+            _options.DeleteCroppedAreas,
+            _options.Images == SvgResourceMode.External ? _resources : null,
+            _sharedImages);
+        var islands = new SvgRasterIslandWriter(
+            new ManagedRasterBackend(new RasterBackendOptions { ImageMaterializer = Session.ImageMaterializer, Diagnostics = _sink }),
+            images,
+            _options.Profile,
+            _options.RasterIslandDpi,
+            ResourceLimits.Server.MaxRasterIslandPixels,
+            text,
+            Reporter);
+        var services = new SvgPageServices
+        {
+            Text = text,
+            Images = images,
+            Islands = islands,
+            Effects = new SvgEffectRouter(_options.Effects, _options.Profile, Reporter),
+            MetafileDpi = _options.MetafilesAsImages ? _options.MetafileRasterDpi : null,
+            OnTextSpan = invoker.HasTextSpanCallback ? invoker.InvokeTextSpan : null,
+        };
         var emitter = new SvgPageEmitter(
             body,
             definitions,
@@ -168,9 +198,9 @@ internal sealed class SvgDocumentWriter : IDisposable
             writer.Elements,
             writer.Gradients,
             writer.Filters,
-            RasterIslands: 0,
-            ImagesEmbedded: 0,
-            ImagesExternal: 0,
+            RasterIslands: islands.Count,
+            ImagesEmbedded: images.EmbeddedCount,
+            ImagesExternal: images.ExternalCount,
             _options.Fonts is SvgFontMode.EmbedWoff2 or SvgFontMode.EmbedWoff ? _fonts.PageFontCount : 0,
             text.OutlinedRuns,
             _events.HandlersWritten - writtenBefore,

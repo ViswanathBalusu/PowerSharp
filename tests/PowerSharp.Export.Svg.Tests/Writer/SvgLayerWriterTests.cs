@@ -340,13 +340,13 @@ public sealed class SvgLayerWriterTests
 
     [TestMethod]
     [Requirement("FR-SVG-041")]
-    public void UnderSvg11_ABlendMode_NamesTheIslandsThatItNeeds()
+    public void UnderSvg11_ABlendModeThatNothingIsolates_NamesTheIslandsThatItNeeds()
     {
         foreach ((BlendMode mode, string _) in s_blendKeywords.Where(static pair => pair.Mode != BlendMode.Normal))
         {
             NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(Layer(new LayerParams(1f, mode)), SvgProfile.Svg11));
 
-            Assert.Contains("T29.05.03", exception.Message, mode.ToString());
+            Assert.Contains("T25.06.03", exception.Message, mode.ToString());
             Assert.Contains(mode.ToString(), exception.Message);
         }
     }
@@ -378,12 +378,12 @@ public sealed class SvgLayerWriterTests
 
     [TestMethod]
     [Requirement("SR-SVG-003")]
-    public void ACompositeOperator_NamesTheIslandsThatItNeeds()
+    public void ACompositeOperatorThatNothingIsolates_NamesTheIslandsThatItNeeds()
     {
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(
             () => Emit(Layer(new LayerParams(1f, composite: CompositeOperator.DestinationOut))));
 
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("T25.06.03", exception.Message);
         Assert.Contains("DestinationOut", exception.Message);
     }
 
@@ -407,13 +407,13 @@ public sealed class SvgLayerWriterTests
 
     [TestMethod]
     [Requirement("SR-SVG-003")]
-    public void Effects_NameTheFilterStories()
+    public void Effects_WithoutARouter_AreRefused()
     {
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(
             () => Emit(Layer(new LayerParams(1f, effects: EffectStack.Create(new BlurEffect(4f, growBounds: true))))));
 
-        Assert.Contains("T29.06.01", exception.Message);
-        Assert.Contains("T29.06.02", exception.Message);
+        Assert.Contains("an effect router", exception.Message);
+        Assert.Contains("an effect router", exception.Message);
     }
 
     [TestMethod]

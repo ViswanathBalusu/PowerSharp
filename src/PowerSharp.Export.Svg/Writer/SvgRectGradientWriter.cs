@@ -55,7 +55,7 @@ internal readonly record struct SvgRectGradientPlan(SvgRectGradientOutcome Outco
 /// <para>
 /// <b>Background.</b> Outside the bounds t is 1. A side of the focus rectangle that touches the bounds has no wedge (its margin is zero), so where the shape reaches beyond the bounds on such a side
 /// nothing would paint it; then the cover rectangle is painted first with the last stop. That is exact for opaque stops, which are the rule; with a stop that is not opaque the background would show
-/// through the wedges, so the paint needs a raster island and the writer says so (<see cref="NotSupportedException"/>).
+/// through the wedges, so the paint needs a raster island and the writer says so.
 /// </para>
 /// <para>
 /// <b>What is not written.</b> A focus rectangle that is not inside the bounds is clamped to them, as <see cref="RectGradientDecomposition.Decompose"/> does (the reference evaluator gives t = 1 on a side
@@ -101,8 +101,10 @@ internal static class SvgRectGradientWriter
     /// <param name="rule">The rule that decides the inside of <paramref name="area"/>.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The plan of the paint is not <see cref="SvgRectGradientOutcome.Wedges"/>.</exception>
-    /// <exception cref="NotSupportedException">The shape reaches past a side of the bounds that touches the focus rectangle and a stop is not opaque, which needs a raster island (S29.05).</exception>
-    public static void WriteClipped(
+    /// <returns>
+    /// <see langword="false"/>, with nothing written, when the shape reaches past a side of the bounds that touches the focus rectangle and a stop is not opaque, which needs a raster island.
+    /// </returns>
+    public static bool WriteClipped(
         SvgGroupWriter groups,
         SvgPageBuffer body,
         SvgDefinitions definitions,
@@ -124,13 +126,13 @@ internal static class SvgRectGradientWriter
         if (area.IsEmpty || !Affine.TryInvert(paint.Transform, out Matrix3x2 inverse))
         {
             // Nothing to paint, or a paint space that cannot be inverted (FR-DLS-037).
-            return;
+            return true;
         }
 
         RectangleF reach = Affine.TransformBounds(area.Bounds, inverse);
         if (!reach.IsFinite)
         {
-            return;
+            return true;
         }
 
         var cover = new RectangleF(reach.X - CoverMargin, reach.Y - CoverMargin, reach.Width + (2f * CoverMargin), reach.Height + (2f * CoverMargin));
@@ -139,8 +141,7 @@ internal static class SvgRectGradientWriter
         bool background = geometry.ShapeReachesPastABareSide(reach);
         if (background && !opaque)
         {
-            throw new NotSupportedException(
-                "A rectangle gradient with a stop that is not opaque, drawn past a side of its bounds that touches the focus rectangle, cannot be written to SVG without the raster islands of T29.05.03 (FR-SVG-029).");
+            return false;
         }
 
         IReadOnlyList<RectGradientWedge> wedges = RectGradientDecomposition.Decompose(paint.Focus, paint.Bounds, cover);
@@ -163,6 +164,7 @@ internal static class SvgRectGradientWriter
         }
 
         _ = body.EndElement();
+        return true;
     }
 
     private static bool IsOpaque(GradientStops stops)

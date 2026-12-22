@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Resources;
 
 namespace PowerSharp.Export.Svg.Writer;
@@ -96,10 +98,9 @@ internal sealed class SvgSharedContent
         ReadOnlySpan<Command> commands = page.Commands;
         for (int index = 0; index < commands.Length; index++)
         {
-            Opcode opcode = commands[index].Opcode;
-            if (opcode == Opcode.DrawList)
+            if (DrawnSubList(page, commands[index], page.Payloads) is { } drawn)
             {
-                Entry child = GetOrAdd(page, commands[index].AsDrawList(page.Payloads).SubList);
+                Entry child = GetOrAdd(page, drawn);
                 child.RootUses = Math.Min(child.RootUses + 1, MaxCount);
                 _version++;
             }
@@ -163,6 +164,23 @@ internal sealed class SvgSharedContent
         return page.Resources.SubLists[id];
     }
 
+    // The sub-list of a DrawList, or the content of a vector image.
+    private static SubListId? DrawnSubList(DisplayList page, Command command, CommandPayloads payloads)
+    {
+        return command.Opcode switch
+        {
+            Opcode.DrawList => command.AsDrawList(payloads).SubList,
+            Opcode.DrawImage => (page.Resources[command.AsDrawImage(payloads).Image] as ImageResource)?.VectorContent,
+            _ => null,
+        };
+    }
+
+    // The effects of a layer are measured on the page, and an island is rendered for one place.
+    private static bool DependsOnPlace(in LayerParams layer)
+    {
+        return layer.Mask is not null || layer.Effects is { IsEmpty: false } || layer.Blend != BlendMode.Normal || layer.Composite != CompositeOperator.SourceOver;
+    }
+
     private static long Add(long left, long right)
     {
         return left > MaxCount - right ? MaxCount : left + right;
@@ -216,14 +234,14 @@ internal sealed class SvgSharedContent
         {
             Opcode opcode = commands[index].Opcode;
             if (opcode is Opcode.BeginElement or Opcode.BeginTag or Opcode.Link
-                || (opcode == Opcode.PushLayer && commands[index].AsPushLayer(pending.SubList.Payloads).Parameters.Mask is not null))
+                || (opcode == Opcode.PushLayer && DependsOnPlace(commands[index].AsPushLayer(pending.SubList.Payloads).Parameters)))
             {
                 // A soft mask is written with a region that depends on where its layer is drawn (FR-SVG-042), so it is written where it is drawn.
                 entry.DirectIdentity = true;
             }
-            else if (opcode == Opcode.DrawList)
+            else if (DrawnSubList(pending.Page, commands[index], pending.SubList.Payloads) is { } drawn)
             {
-                Entry child = GetOrAdd(pending.Page, commands[index].AsDrawList(pending.SubList.Payloads).SubList);
+                Entry child = GetOrAdd(pending.Page, drawn);
                 edges ??= [];
                 edges[child] = edges.GetValueOrDefault(child) + 1;
             }

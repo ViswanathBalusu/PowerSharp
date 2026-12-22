@@ -12,8 +12,8 @@ namespace PowerSharp.Export.Svg;
 /// <summary>SVG export of slides, shapes and decks (spec 29 section 3.3, IR-SVG-001).</summary>
 /// <remarks>
 /// A failed export of one slide writes nothing to the stream. A deck export writes each file only when its page is complete; the files of
-/// earlier pages stay in the output when a later page fails. Text, pictures and effects are not written by this version: a page that has
-/// them fails with <see cref="NotSupportedException"/>.
+/// earlier pages stay in the output when a later page fails. What SVG cannot express is written as a
+/// picture. A blend mode under <see cref="SvgProfile.Svg11"/>, or a composite operator, on content that is not in a group of its own cannot be written yet: such a page fails with <see cref="NotSupportedException"/>.
 /// </remarks>
 #pragma warning disable RS0026 // spec 29 section 3.3: the overloads for slides, shapes and decks all take optional options and a token
 public static class SvgExport

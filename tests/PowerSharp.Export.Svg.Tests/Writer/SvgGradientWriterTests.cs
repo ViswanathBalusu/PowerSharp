@@ -613,20 +613,20 @@ public sealed class SvgGradientWriterTests
 
         Assert.Contains("fr=\"1\"", Emit(Scene(), SvgProfile.Svg2));
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(Scene(), SvgProfile.Svg11));
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
         Assert.Contains("RadialGradient", exception.Message);
     }
 
     [TestMethod]
     [Requirement("FR-SVG-028")]
-    public void AFocalPointOutsideTheEndCircle_NamesTheIslandStory()
+    public void AFocalPointOutsideTheEndCircle_NeedsAnIslandWriter()
     {
         DisplayListBuilder builder = Page();
         builder.FillPath(builder.AddPath(Square()), builder.AddPaint(Radial(RedBlue(), new PointF(20f, 5f), 0f, new PointF(5f, 5f), 5f)));
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(builder, SvgProfile.Svg2));
 
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
     }
 
     [TestMethod]
@@ -660,7 +660,7 @@ public sealed class SvgGradientWriterTests
 
     [TestMethod]
     [Requirement("FR-SVG-030")]
-    public void OtherGradientKinds_NameTheStoriesThatWriteThem()
+    public void OtherGradientKinds_WithoutAnIslandWriter_AreRefused()
     {
         // Rectangle gradients (SvgRectGradientWriterTests) and patterns (SvgPatternWriterTests) are written; shape and sweep gradients are raster islands.
         DisplayListBuilder shape = Page();
@@ -670,10 +670,10 @@ public sealed class SvgGradientWriterTests
         sweep.StrokePath(sweep.AddPath(Line()), sweep.AddStroke(new StrokeStyle(1f)), sweep.AddPaint(new SweepGradientPaint(new PointF(5f, 5f), 0f, 3f, RedBlue())));
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(shape));
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
         Assert.Contains("ShapeGradient", exception.Message);
         exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(sweep));
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
         Assert.Contains("SweepGradient", exception.Message);
     }
     [TestMethod]

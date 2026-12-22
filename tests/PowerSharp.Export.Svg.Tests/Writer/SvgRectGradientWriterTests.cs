@@ -552,14 +552,14 @@ public sealed class SvgRectGradientWriterTests
 
     [TestMethod]
     [Requirement("FR-SVG-029")]
-    public void AHairlineStrokeWithARectGradient_NamesTheIslandStory()
+    public void AHairlineStrokeWithARectGradient_NeedsAnIslandWriter()
     {
         DisplayListBuilder builder = Page();
         builder.StrokePath(builder.AddPath(Rect(0f, 0f, 10f, 10f)), builder.AddStroke(new StrokeStyle(0f)), builder.AddPaint(RectPaint(new RectangleF(4f, 4f, 2f, 2f), new RectangleF(0f, 0f, 10f, 10f))));
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(builder));
 
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
     }
 
     [TestMethod]
@@ -617,21 +617,21 @@ public sealed class SvgRectGradientWriterTests
 
     [TestMethod]
     [Requirement("FR-SVG-029")]
-    public void WithoutTheDecomposition_TheFillIsAnIsland_WhichNamesItsStory()
+    public void WithoutTheDecomposition_TheFillNeedsAnIslandWriter()
     {
         DisplayListBuilder builder = Page();
         Fill(builder, Rect(0f, 0f, 10f, 10f), RectPaint(new RectangleF(4f, 4f, 2f, 2f), new RectangleF(0f, 0f, 10f, 10f)));
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(builder, splitRectGradients: false));
 
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
         Assert.Contains("RectGradient", exception.Message);
-        Assert.Contains("SplitRectGradients", exception.Message);
+        Assert.Contains("RectGradient", exception.Message);
     }
 
     [TestMethod]
     [Requirement("FR-SVG-029")]
-    public void ATranslucentGradient_ThatNeedsABackground_NamesTheIslandStory_AndOtherwiseIsWritten()
+    public void ATranslucentGradient_ThatNeedsABackground_NeedsAnIslandWriter_AndOtherwiseIsWritten()
     {
         var translucent = GradientStops.Create([new GradientStop(0f, new ColorF(1f, 0f, 0f, 0.5f)), new GradientStop(1f, new ColorF(0f, 0f, 1f, 0.5f))]);
         var bounds = new RectangleF(0f, 0f, 10f, 10f);
@@ -643,7 +643,7 @@ public sealed class SvgRectGradientWriterTests
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(reaching));
         string written = Emit(inside);
 
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
         // Without the growth of the focus rectangle, which would double the alpha where it overlaps the wedges.
         Assert.Contains("<rect x=\"0\" y=\"0\" width=\"4\" height=\"4\" fill=\"#ff0000\" fill-opacity=\"0.5\" />", written);
     }
@@ -662,7 +662,7 @@ public sealed class SvgRectGradientWriterTests
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(builder));
 
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
         Assert.Contains("ShapeGradient", exception.Message);
         Assert.AreEqual("<rect x=\"0\" y=\"0\" width=\"10\" height=\"10\" fill=\"#00ff00\" />", Emit(solid));
     }

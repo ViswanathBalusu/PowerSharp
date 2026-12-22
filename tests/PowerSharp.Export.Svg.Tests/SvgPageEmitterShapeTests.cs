@@ -575,7 +575,7 @@ public sealed class SvgPageEmitterShapeTests
 
     [TestMethod]
     [Requirement("FR-SVG-030")]
-    public void PaintsOfLaterStories_NameTheStoriesThatWriteThem()
+    public void PaintsThatNeedAnIsland_WithoutAnIslandWriter_AreRefused()
     {
         // Linear, radial and rectangle gradients and patterns are written (their own tests); shape and sweep gradients are raster islands.
         var stops = GradientStops.Create([new GradientStop(0f, s_red), new GradientStop(1f, s_blue)]);
@@ -583,14 +583,14 @@ public sealed class SvgPageEmitterShapeTests
         PathId boundary = fill.AddPath(Rectangle(0f, 0f, 10f, 10f));
         fill.FillPath(fill.AddPath(Rectangle(0f, 0f, 10f, 10f)), fill.AddPaint(new ShapeGradientPaint(boundary, new RectangleF(2f, 2f, 2f, 2f), stops)));
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(fill));
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
         Assert.Contains("ShapeGradient", exception.Message);
 
         DisplayListBuilder stroke = Builder();
         var sweep = new SweepGradientPaint(new PointF(5f, 5f), 0f, 3f, stops);
         stroke.StrokePath(stroke.AddPath(Line(0f, 10f)), stroke.AddStroke(new StrokeStyle(1f)), stroke.AddPaint(sweep));
         exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(stroke));
-        Assert.Contains("T29.05.03", exception.Message);
+        Assert.Contains("a raster island writer", exception.Message);
     }
     [TestMethod]
     [Requirement("FR-SVG-004")]
