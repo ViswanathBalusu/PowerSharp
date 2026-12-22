@@ -1,0 +1,90 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System.Collections.Generic;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>
+/// The registration of everything that draws a part of a page. A task that implements a part adds its own file and sets one property in
+/// <see cref="Default"/>; nothing else of the pipeline changes.
+/// </summary>
+/// <remarks>
+/// A part that is <see langword="null"/> is not drawn yet: an element that needs it gets an outlined box (<see cref="MissingPartBox"/>), and
+/// PS2405 is reported once per page and part.
+/// </remarks>
+internal sealed record SceneComponents
+{
+    /// <summary>Gets what sessions use.</summary>
+    internal static SceneComponents Default { get; } = new()
+    {
+        Background = new BackgroundEmitter(),
+        Filter = new HiddenShapeFilter(new PlaceholderFilter()),
+        FillEmitters = [new GradientFillEmitter()],
+    };
+
+    // Pages. Without a background emitter pages are white.
+    internal IBackgroundEmitter? Background { get; init; }
+
+    internal IShapeFilter? Filter { get; init; }
+
+    internal IBackgroundEffects? BackgroundEffects { get; init; }
+
+    // Fills that are not solid, of backgrounds and shapes.
+    internal IReadOnlyList<IFillEmitter> FillEmitters { get; init; } = [];
+
+    internal IGroupTransformSource Transforms { get; init; } = SlideSpaceTransforms.Instance;
+
+    internal IPageStage? Overlay { get; init; }
+
+    internal IPageStage? Metrics { get; init; }
+
+    // Around every element.
+    internal IElementWrapper? Structure { get; init; }
+
+    internal IElementWrapper? Effects { get; init; }
+
+    internal IElementPart? Links { get; init; }
+
+    // Shapes, text boxes, connectors and pictures.
+    internal IElementPart? Fill { get; init; }
+
+    internal IElementPart? Text { get; init; }
+
+    internal IElementPart? Line { get; init; }
+
+    internal IElementPart? Picture { get; init; }
+
+    // Graphic frames and content parts.
+    internal IElementPart? Table { get; init; }
+
+    internal IElementPart? Chart { get; init; }
+
+    internal IElementPart? SmartArt { get; init; }
+
+    internal IElementPart? OleObject { get; init; }
+
+    internal IElementPart? Media { get; init; }
+
+    internal IElementPart? Zoom { get; init; }
+
+    internal IElementPart? Model3D { get; init; }
+
+    internal IElementPart? Ink { get; init; }
+
+    /// <summary>Gets what draws content of unknown kinds, for example a graphic frame with a foreign URI.</summary>
+    internal IElementPart? Unknown { get; init; }
+
+    /// <summary>Draws a fill with the first emitter that knows its kind; <see langword="false"/> when none does.</summary>
+    internal bool TryFill(PageBuildState page, FillArea area)
+    {
+        foreach (IFillEmitter emitter in FillEmitters)
+        {
+            if (emitter.TryFill(page, area))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

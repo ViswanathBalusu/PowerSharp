@@ -1,0 +1,134 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Linq;
+using PowerSharp.Rendering.Diagnostics;
+using PowerSharp.Shapes;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>
+/// Draws one shape that is not a group: the marker of the element, its structure tag, the layer of its effects, its parts from fill to line,
+/// and its links (spec 24 sections 3.2 and 6.20).
+/// </summary>
+internal sealed class ElementEmitter
+{
+    private readonly SceneComponents _components;
+    private readonly Slot[][] _parts;
+
+    internal ElementEmitter(SceneComponents components)
+    {
+        _components = components;
+        _parts = [.. Enum.GetValues<ShapeKind>().Select(PartsOf)];
+    }
+
+    /// <summary>Draws a shape. Failures are reported and leave the builder ready for the next shape (FR-SCN-512).</summary>
+    internal void Emit(Shape shape, PageBuildState page)
+    {
+        var element = new ElementContext(page, shape);
+        try
+        {
+            using var scope = EmissionScope.OpenElement(page.Builder, element.Ref);
+            _components.Structure?.Open(element);
+            EmitParts(element);
+            if (_components.Links is { } links)
+            {
+                Run(links, element);
+            }
+        }
+        catch (Exception exception) when (page.IsDrawingFailure(exception))
+        {
+            page.ReportOnce(DiagnosticDescriptors.ElementEmissionFailed, element.Ref, element.Ref);
+        }
+    }
+
+    private void EmitParts(ElementContext element)
+    {
+        using var layer = EmissionScope.Open(element.Builder);
+        _components.Effects?.Open(element);
+        bool isIncomplete = false;
+        foreach (Slot slot in _parts[(int)element.Shape.Kind])
+        {
+            if (slot.Part is null)
+            {
+                if (slot.IsNeededBy(element))
+                {
+                    element.Page.ReportOnce(DiagnosticDescriptors.ContributorFallback, slot.Name, element.Ref);
+                    isIncomplete = true;
+                }
+            }
+            else if (!slot.IsContributor)
+            {
+                Run(slot.Part, element);
+            }
+            else if (!TryRunContributor(slot, element))
+            {
+                isIncomplete = true;
+            }
+        }
+
+        if (isIncomplete)
+        {
+            MissingPartBox.Emit(element);
+        }
+    }
+
+    private static void Run(IElementPart part, ElementContext element)
+    {
+        using var scope = EmissionScope.Open(element.Builder);
+        part.Emit(element);
+        scope.AssertBalanced();
+    }
+
+    private static bool TryRunContributor(Slot slot, ElementContext element)
+    {
+        try
+        {
+            Run(slot.Part!, element);
+            return true;
+        }
+        catch (Exception exception) when (element.Page.IsDrawingFailure(exception))
+        {
+            element.Page.ReportOnce(DiagnosticDescriptors.ContributorFallback, slot.Name + " " + element.Ref, element.Ref);
+            return false;
+        }
+    }
+
+    // The order of the slots is the drawing order: text is drawn above the fill and below the outline (FR-SCN-108).
+    private Slot[] PartsOf(ShapeKind kind)
+    {
+        Slot fill = new("fill", _components.Fill);
+        Slot line = new("line", _components.Line);
+        return kind switch
+        {
+            ShapeKind.AutoShape or ShapeKind.TextBox => [fill, new("text", _components.Text, HasText), line],
+            ShapeKind.Connector => [line],
+            ShapeKind.Picture => [fill, new("picture", _components.Picture), line],
+            ShapeKind.Audio or ShapeKind.Video or ShapeKind.CameraFeed => [fill, new("media", _components.Media), line],
+            ShapeKind.Table => [new("table", _components.Table, IsContributor: true)],
+            ShapeKind.Chart => [new("chart", _components.Chart, IsContributor: true)],
+            ShapeKind.SmartArt => [new("SmartArt", _components.SmartArt, IsContributor: true)],
+            ShapeKind.OleObject => [new("OLE object", _components.OleObject)],
+            ShapeKind.SlideZoom or ShapeKind.SectionZoom or ShapeKind.SummaryZoom => [new("zoom", _components.Zoom)],
+            ShapeKind.Model3D => [new("3D model", _components.Model3D, IsContributor: true)],
+            ShapeKind.Ink or ShapeKind.InkActions => [new("ink", _components.Ink, IsContributor: true)],
+
+            // ShapeTreeWalker takes groups apart.
+            ShapeKind.Group => [],
+            _ => [new("unknown content", _components.Unknown)],
+        };
+    }
+
+    private static bool HasText(ElementContext element)
+    {
+        return element.TextBody is { } body && PlaceholderFilter.HasContent(body);
+    }
+
+    private sealed record Slot(string Name, IElementPart? Part, Func<ElementContext, bool>? Needed = null, bool IsContributor = false)
+    {
+        internal bool IsNeededBy(ElementContext element)
+        {
+            return Needed?.Invoke(element) ?? true;
+        }
+    }
+}

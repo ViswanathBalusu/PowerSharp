@@ -1,0 +1,70 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using PowerSharp.Graphics.Building;
+using PowerSharp.Primitives.Diagnostics;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>What the build of one page shares between its stages. One thread uses it.</summary>
+internal sealed class PageBuildState
+{
+    private readonly HashSet<(DiagnosticDescriptor Descriptor, string Subject)> _reported = [];
+
+    internal PageBuildState(PageBuildRequest request, SceneComponents components, DisplayListBuilder builder, CancellationToken ct)
+    {
+        Request = request;
+        Components = components;
+        Builder = builder;
+        CancellationToken = ct;
+        PageElement = request.Page.Source.ToString();
+        Budget = new SceneBudget(this, request.Snapshot.Options.Limits);
+    }
+
+    internal PageBuildRequest Request { get; }
+
+    internal SessionSnapshot Snapshot => Request.Snapshot;
+
+    internal RenderOptions Options => Request.Snapshot.Options;
+
+    internal SceneComponents Components { get; }
+
+    internal DisplayListBuilder Builder { get; }
+
+    internal SceneBudget Budget { get; }
+
+    /// <summary>Gets the colors that everything on the page is drawn with, inherited content included.</summary>
+    internal PageColorContext Colors => Request.Colors;
+
+    internal CancellationToken CancellationToken { get; }
+
+    /// <summary>Gets the ref of the element that the page shows.</summary>
+    internal string PageElement { get; }
+
+    /// <summary>Reports a diagnostic once for this page and subject.</summary>
+    /// <param name="descriptor">The diagnostic.</param>
+    /// <param name="subject">What it is about, for example a part name, a limit or an element.</param>
+    /// <param name="elementRef">The element to name, or <see langword="null"/> for the page.</param>
+    internal void ReportOnce(DiagnosticDescriptor descriptor, string subject, string? elementRef = null)
+    {
+        if (_reported.Add((descriptor, subject)))
+        {
+            // The key names the page, so that the reporter does not join the diagnostics of different pages.
+            PageRef page = Request.Page;
+            Snapshot.Reporter.Report(
+                descriptor,
+                new DiagnosticLocation(PageIndex: page.Index),
+                deduplicationKey: FormattableString.Invariant($"{page.Kind} {page.Index} {page.SubPage}: {subject}"),
+                elementRef: elementRef ?? PageElement);
+        }
+    }
+
+    /// <summary>Tells whether an exception means that drawing one thing failed and the page can go on without it.</summary>
+    internal bool IsDrawingFailure(Exception exception)
+    {
+        // When the presentation changed, the session reports the change instead.
+        return exception is not (OperationCanceledException or DiagnosticAbortedException or OutOfMemoryException) && !Snapshot.IsStale;
+    }
+}

@@ -105,6 +105,7 @@ public sealed partial class DisplayListBuilder
     private BuilderResources _resources;
     private Matrix3x2 _currentTransform = Matrix3x2.Identity;
     private int _depthBelow;
+    private int _recordedScopes;
 
     /// <summary>Creates a builder for a page.</summary>
     /// <param name="pageSize">The size of the page in points.</param>
@@ -156,6 +157,26 @@ public sealed partial class DisplayListBuilder
     /// <summary>Gets the number of commands recorded since the builder was created or last built.</summary>
     public int CommandCount => _commands.Count;
 
+    /// <summary>
+    /// Gets the most commands that the builder records, or <see langword="null"/> (the default) for no budget. The builder keeps room for the
+    /// commands that close the open scopes. The first command that does not fit and every later one are dropped, so the list stays balanced and
+    /// no call fails; <see cref="IsCommandBudgetSpent"/> tells that it happened. Sub-lists count their own commands and have no budget.
+    /// </summary>
+    /// <remarks>A budget above <see cref="ResourceLimits.MaxDisplayListCommands"/> has no effect: that limit still throws.</remarks>
+    /// <exception cref="ArgumentOutOfRangeException">The value set is negative.</exception>
+    public long? CommandBudget
+    {
+        get;
+        init
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value ?? 0, nameof(CommandBudget));
+            field = value;
+        }
+    }
+
+    /// <summary>Gets a value that tells whether commands were dropped because of <see cref="CommandBudget"/>.</summary>
+    public bool IsCommandBudgetSpent { get; private set; }
+
     /// <summary>Gets the number of scopes that are open now.</summary>
     public int ScopeDepth => _scopes.Count;
 
@@ -174,7 +195,12 @@ public sealed partial class DisplayListBuilder
         Matrix3x2 saved = _currentTransform;
         var composed = Matrix3x2.Multiply(transform, saved);
         BuilderValidation.RequireComposed(composed, nameof(transform));
-        RequireRoom();
+        if (!TakeRoom(opensScope: true))
+        {
+            OpenDropped(Opcode.PushTransform);
+            return;
+        }
+
         Command command = _payloads.PushTransform(transform);
         Open(command, saved);
         _currentTransform = composed;
@@ -203,7 +229,12 @@ public sealed partial class DisplayListBuilder
         }
 
         BoundsTracker.Box clip = BoundsTracker.OfPath(_resources.PathAt(path), _currentTransform);
-        RequireRoom();
+        if (!TakeRoom(opensScope: true))
+        {
+            OpenDropped(Opcode.PushClip);
+            return;
+        }
+
         Open(Command.PushClip(path, fillRule, antialias), default, clip);
     }
 
@@ -221,7 +252,12 @@ public sealed partial class DisplayListBuilder
         }
 
         BoundsTracker.Box clip = BoundsTracker.OfGlyphRun(_resources.GlyphRunAt(glyphRun), null, _currentTransform);
-        RequireRoom();
+        if (!TakeRoom(opensScope: true))
+        {
+            OpenDropped(Opcode.PushClipGlyphs);
+            return;
+        }
+
         Open(Command.PushClipGlyphs(glyphRun), default, clip);
     }
 
@@ -279,10 +315,17 @@ public sealed partial class DisplayListBuilder
         BoundsTracker.Box layerClip = parameters.ClipPathId is { } clipPath
             ? BoundsTracker.OfPath(_resources.PathAt(clipPath), _currentTransform)
             : BoundsTracker.Box.Unbounded;
-        RequireRoom();
+        if (!TakeRoom(opensScope: true))
+        {
+            OpenDropped(Opcode.PushLayer);
+            _noOps.EnterHiddenLayer();
+            return;
+        }
+
         Command command = _payloads.PushLayer(parameters);
         _scopes.Push(command.Opcode, _commands.Count, default);
         _commands.Add(command);
+        _recordedScopes++;
         _bounds.OpenLayer(parameters, layerClip);
         NoteDepth(depth);
     }
@@ -301,7 +344,12 @@ public sealed partial class DisplayListBuilder
     {
         EnsureRecording();
         BuilderValidation.RequireTag(_resources, tag, nameof(tag));
-        RequireRoom();
+        if (!TakeRoom(opensScope: true))
+        {
+            OpenDropped(Opcode.BeginTag);
+            return;
+        }
+
         Open(Command.BeginTag(tag), default);
     }
 
@@ -318,7 +366,12 @@ public sealed partial class DisplayListBuilder
     public void BeginArtifact(ArtifactKind kind)
     {
         EnsureRecording();
-        RequireRoom();
+        if (!TakeRoom(opensScope: true))
+        {
+            OpenDropped(Opcode.BeginArtifact);
+            return;
+        }
+
         Open(Command.BeginArtifact(kind), default);
     }
 
@@ -336,7 +389,12 @@ public sealed partial class DisplayListBuilder
     public void BeginElement(string elementRef)
     {
         EnsureRecording();
-        RequireRoom();
+        if (!TakeRoom(opensScope: true))
+        {
+            OpenDropped(Opcode.BeginElement);
+            return;
+        }
+
         Open(_payloads.BeginElement(elementRef), default);
     }
 
@@ -450,7 +508,25 @@ public sealed partial class DisplayListBuilder
         _resources = new BuilderResources(_limits);
         _currentTransform = Matrix3x2.Identity;
         _depthBelow = 0;
+        IsCommandBudgetSpent = false;
         return list;
+    }
+
+    /// <summary>
+    /// Closes the innermost scopes until <paramref name="depth"/> are left open. It repairs the builder after drawing code failed between the
+    /// opening and the closing command of a scope.
+    /// </summary>
+    /// <param name="depth">The value of <see cref="ScopeDepth"/> to return to. Nothing happens when no more scopes are open.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="depth"/> is negative.</exception>
+    /// <exception cref="ResourceLimitExceededException">A closing command does not fit into the limit of the builder; it always fits into <see cref="CommandBudget"/>.</exception>
+    public void CloseScopesTo(int depth)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(depth);
+        while (_scopes.Count > depth)
+        {
+            ScopeStack.Entry innermost = _scopes.Innermost;
+            CloseScope(innermost.Opening, innermost.CommandIndex, _scopes.Count);
+        }
     }
 
     /// <summary>Adds a path to the resources of the page and returns its ID.</summary>
@@ -531,7 +607,12 @@ public sealed partial class DisplayListBuilder
         }
 
         BoundsTracker.Box bounds = BoundsTracker.OfPath(_resources.PathAt(path), _currentTransform);
-        RequireRoom();
+        if (!TakeRoom(opensScope: false))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         var command = Command.FillPath(path, paint, fillRule);
         _commands.Add(command);
         _bounds.Paint(bounds);
@@ -566,7 +647,12 @@ public sealed partial class DisplayListBuilder
         }
 
         BoundsTracker.Box bounds = BoundsTracker.OfStroke(_resources.PathAt(path), _resources.StrokeAt(stroke), _currentTransform);
-        RequireRoom();
+        if (!TakeRoom(opensScope: false))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         _commands.Add(Command.StrokePath(path, stroke, paint));
         _bounds.Paint(bounds);
         NoteDepth(_resources.DepthOf(paint));
@@ -601,7 +687,12 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
-        RequireRoom();
+        if (!TakeRoom(opensScope: false))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         _commands.Add(_payloads.DrawImage(image, transform, sourceRect, interpolation, opacity));
         _bounds.Paint(BoundsTracker.OfImage(transform, _currentTransform));
     }
@@ -664,7 +755,12 @@ public sealed partial class DisplayListBuilder
 
         StrokeStyle? outlineStyle = stroke is { } strokeStyle ? _resources.StrokeAt(strokeStyle) : null;
         BoundsTracker.Box bounds = BoundsTracker.OfGlyphRun(_resources.GlyphRunAt(glyphRun), outlineStyle, _currentTransform);
-        RequireRoom();
+        if (!TakeRoom(opensScope: false))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         _commands.Add(_payloads.DrawGlyphRun(glyphRun, fillPaint, stroke, strokePaint));
         _bounds.Paint(bounds);
         NoteDepth(depth);
@@ -692,7 +788,12 @@ public sealed partial class DisplayListBuilder
             return;
         }
 
-        RequireRoom();
+        if (!TakeRoom(opensScope: false))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         _commands.Add(_payloads.DrawList(subList, matrix));
         _bounds.Paint(BoundsTracker.OfSubList(_resources.BoundsOf(subList), matrix, _currentTransform));
         NoteDepth(depth);
@@ -708,7 +809,12 @@ public sealed partial class DisplayListBuilder
         BuilderValidation.RequirePath(_resources, region, nameof(region));
         BuilderValidation.RequireLink(_resources, target, nameof(target));
         BoundsTracker.Box bounds = BoundsTracker.OfPath(_resources.PathAt(region), _currentTransform);
-        RequireRoom();
+        if (!TakeRoom(opensScope: false))
+        {
+            _noOps.Drop();
+            return;
+        }
+
         _commands.Add(Command.Link(region, target));
         _bounds.Mark(bounds);
     }
@@ -827,6 +933,22 @@ public sealed partial class DisplayListBuilder
     }
 
     // Checked before a command, and before the payload of the command, is created, so that a rejected call leaves the builder unchanged.
+    // False means that the budget is spent and the command must be dropped.
+    private bool TakeRoom(bool opensScope)
+    {
+        if (CommandBudget is { } budget)
+        {
+            IsCommandBudgetSpent |= (long)_commands.Count + _recordedScopes + (opensScope ? 2 : 1) > budget;
+            if (IsCommandBudgetSpent)
+            {
+                return false;
+            }
+        }
+
+        RequireRoom();
+        return true;
+    }
+
     private void RequireRoom()
     {
         _limits.RequireCommandRoom(_commands.Count);
@@ -837,6 +959,7 @@ public sealed partial class DisplayListBuilder
     {
         _scopes.Push(command.Opcode, _commands.Count, savedTransform);
         _commands.Add(command);
+        _recordedScopes++;
         _bounds.OpenScope();
     }
 
@@ -845,6 +968,7 @@ public sealed partial class DisplayListBuilder
     {
         _scopes.Push(command.Opcode, _commands.Count, savedTransform);
         _commands.Add(command);
+        _recordedScopes++;
         _bounds.OpenClip(clip);
     }
 
@@ -886,6 +1010,7 @@ public sealed partial class DisplayListBuilder
         }
 
         _commands.Add(command);
+        _recordedScopes--;
         _bounds.Close();
     }
 }

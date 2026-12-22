@@ -265,7 +265,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-044 | Placeholders without content (no text, no picture, no graphic) MUST NOT be drawn at all unless `RenderEmptyPlaceholders` is true, in which case their fill, outline and prompt text (custom prompt, else the layout placeholder's text) MUST be drawn. | P0 | M2 | U, V |
 | FR-SCN-045 | Layout and master pages MUST draw their own placeholders with their text, and a layout page MUST draw the master content when the layout does not hide it. | P1 | M2 | V |
 | FR-SCN-046 | Shapes with `cNvPr@hidden="1"` MUST NOT be drawn unless `RenderHiddenShapes` is true; hidden groups MUST hide their children. | P0 | M2 | U |
-| FR-SCN-047 | Groups MUST be emitted as their children in order inside the group transform (section 6.2); a group MUST become a layer only when it has effects, opacity overrides or a `bwMode` that changes its children. | P0 | M2 | U |
+| FR-SCN-047 | Groups MUST be emitted as their children in order inside the marker of the group, each child placed directly on the page (section 6.2); a group MUST become a layer only when it has effects, opacity overrides or a `bwMode` that changes its children. | P0 | M2 | U |
 | FR-SCN-048 | Group nesting deeper than `MaxGroupDepth` MUST be cut off with `PS2409`; content beyond `MaxShapesPerPage` or `MaxCommandsPerPage` MUST be dropped with `PS2409`. | P0 | M2 | U, F |
 | FR-SCN-049 | A slide whose layout or master is missing MUST render with the parts that exist and report `PS2401`. | P0 | M2 | U |
 | FR-SCN-050 | The effective colour map (master `p:clrMap` with layout and slide `p:clrMapOvr`) MUST be applied to every colour of master, layout and slide content as chapter 08 defines, per page. | P0 | M2 | U, V |
@@ -286,7 +286,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-SCN-090 | Each shape's transform MUST be built from `a:xfrm` (offset, extents, rotation, flips) and its ancestors' group transforms per section 6.2, in points. | P0 | M2 | U |
+| FR-SCN-090 | Each shape's transform MUST be built from `a:xfrm` (offset, extents, rotation, flips) and the placement and scale of its ancestor groups per section 6.2, in points; group scale MUST NOT change line widths or text. | P0 | M2 | U |
 | FR-SCN-091 | Shape geometry MUST be the chapter 09 path list (preset or custom) evaluated for the shape's extents and adjust values; each path MUST keep its own fill mode, stroke flag and fill rule. | P0 | M2 | U |
 | FR-SCN-092 | Path fill modes `lighten`, `lightenLess`, `darken` and `darkenLess` MUST modify the resolved fill colours as section 6.4 defines; `none` MUST suppress the fill of that path; `stroke="0"` MUST suppress its outline. | P0 | M2 | U, V |
 | FR-SCN-093 | Solid fills MUST become `SolidPaint` with the resolved colour and alpha. | P0 | M2 | U |
@@ -564,13 +564,13 @@ With row vectors (03 §3) and lengths in points, a shape with offset o, extents 
 
 M = T(−e ÷ 2) × S(f_x, f_y) × R(θ) × T(o + e ÷ 2)
 
-A group with offset o_g, extents e_g, rotation θ_g, flips f_g, child offset c_o and child extents c_e maps child coordinates to its parent with
+A group is not a matrix around its children. Shapes are placed directly on the page, so the scale of a group changes the boxes of its children and never their line widths, text sizes or arrowheads, and a rotated child is never sheared (spec 09 §6.2, FR-SHP-053 to FR-SHP-055, `Shape.GetLocalToSlideTransform`). For a group whose local box is [0, W] × [0, H], with child offset c_o and child extents c_e, the scale is s = (W ÷ c_e,x, H ÷ c_e,y), using scale 1 on an axis whose child extent is 0. A child with offset o, extents e, rotation θ and flips f gets the offset (o − c_o) × s and the extents e × s in the local box of the group, its local box is [0, e_x s_x] × [0, e_y s_y], and its page transform is
 
-G = T(−c_o) × S(e_g,x ÷ c_e,x, e_g,y ÷ c_e,y) × T(−e_g ÷ 2) × S(f_g) × R(θ_g) × T(o_g + e_g ÷ 2)
+M(child) = T(−e s ÷ 2) × S(f) × R(θ) × T((o − c_o) s + e s ÷ 2) × M(group)
 
-using scale 1 on an axis whose child extent is 0. A shape's page transform is its M followed by the G of each ancestor from the innermost out (all EMU values converted to points first, 03 §3).
+where M(group) is the page transform of the group, which is found in the same way for a nested group. A page transform therefore only rotates, mirrors and translates. Geometry is evaluated for the scaled local box. All values are computed in EMU in double precision and converted to points at the end (03 §3).
 
-Text: the text rectangle (geometry `a:rect`, minus insets) is placed by M, but glyphs are not mirrored. The text frame is rotated by θ + `bodyPr@rot`, plus 180° when f_y = −1, about the placed rectangle's centre. With `upright="1"` the shape rotation is not applied to the text, which is laid out in the unrotated text rectangle centred on the placed rectangle's centre. `vert` and `vert270` rotate the frame by a further 90° and 270° and swap its width and height for layout.
+Text: the text rectangle (geometry `a:rect`, minus insets) is placed by M, but glyphs are not mirrored. The text frame is rotated by θ + `bodyPr@rot`, plus 180° when f_y = −1, about the placed rectangle's centre. For a shape in groups, θ and f are those of its page transform: the down direction of the text frame is the image of the local y axis, which gives the rule above for every combination of flips. With `upright="1"` the shape rotation and flips are not applied to the text, which is laid out in the unrotated text rectangle centred on the placed rectangle's centre. `vert` and `vert270` rotate the frame by a further 90° and 270° and swap its width and height for layout.
 
 ### 6.3 Background
 

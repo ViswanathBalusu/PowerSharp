@@ -41,7 +41,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.01 — Render session, scene page and initial options
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-SCN-001, FR-SCN-002, FR-SCN-005, FR-SCN-007
@@ -51,7 +51,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.02 — Page references, selection and page geometry
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.01
 - Spec: FR-SCN-003, FR-SCN-004, FR-SCN-006, FR-SCN-020, FR-SCN-021, FR-SCN-022, FR-SCN-023, SR-SCN-004, SR-SCN-006
@@ -61,7 +61,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.03 — Scene builder pipeline, element emission skeleton and test environment
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.02, S03.09, T36.01.01
 - Spec: FR-SCN-007, FR-SCN-040, FR-SCN-500, RR-SCN-001, RR-SCN-002, FR-DLS-019
@@ -71,7 +71,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.04 — Master, layout and slide layering
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.03
 - Spec: FR-SCN-040, FR-SCN-041, FR-SCN-042, FR-SCN-043, FR-SCN-045, SR-SCN-003, RR-SCN-007
@@ -101,7 +101,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.07 — Group traversal, z-order and scene limits
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T24.01.03
 - Spec: FR-SCN-047, FR-SCN-048, FR-SCN-051, SR-SCN-016, RR-SCN-002

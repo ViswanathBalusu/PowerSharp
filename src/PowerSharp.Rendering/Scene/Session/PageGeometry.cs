@@ -1,0 +1,89 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using System.Globalization;
+using PowerSharp.Graphics;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
+using PowerSharp.Primitives.Values;
+using PowerSharp.Rendering.Diagnostics;
+using PowerSharp.RichText;
+using DrawnPageKind = PowerSharp.Graphics.PageKind;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>The size and the description of a page (FR-SCN-020 to FR-SCN-023).</summary>
+internal static class PageGeometry
+{
+    private const float DefaultWidth = 720f;
+    private const float DefaultHeight = 540f;
+
+    /// <summary>Tells whether a page of a kind has the slide size; the other pages have the notes size.</summary>
+    internal static bool HasSlideSize(ScenePageKind kind)
+    {
+        return kind is ScenePageKind.Slide or ScenePageKind.Layout or ScenePageKind.Master;
+    }
+
+    /// <summary>
+    /// Gets the size of a page in points. A size that is not positive is replaced and a side outside the range of the file format is clamped,
+    /// which is reported once per session and size (PS2410).
+    /// </summary>
+    internal static SizeF GetSize(SessionSnapshot snapshot, PageRef page)
+    {
+        Presentation presentation = snapshot.Presentation;
+        bool slideSize = HasSlideSize(page.Kind);
+        (Length width, Length height) = slideSize
+            ? (presentation.SlideSize.Width, presentation.SlideSize.Height)
+            : (presentation.NotesSize.Width, presentation.NotesSize.Height);
+        long usedWidth = Clamp(width);
+        long usedHeight = Clamp(height);
+        bool isReplaced = width.Emu <= 0 || height.Emu <= 0;
+        if (isReplaced || usedWidth != width.Emu || usedHeight != height.Emu)
+        {
+            snapshot.Reporter.Report(
+                DiagnosticDescriptors.PageSizeInvalid,
+                new DiagnosticLocation(PageIndex: page.Index),
+                deduplicationKey: slideSize ? "slide-size" : "notes-size",
+                elementRef: "deck");
+        }
+
+        return isReplaced
+            ? new SizeF(DefaultWidth, DefaultHeight)
+            : new SizeF((float)new Length(usedWidth).ToPoints(), (float)new Length(usedHeight).ToPoints());
+    }
+
+    /// <summary>Describes a page: its kind, index, slide number, language and source.</summary>
+    internal static PageInfo GetInfo(SessionSnapshot snapshot, PageRef page, SlideBase source)
+    {
+        // Slide.Number counts from the first slide number and includes hidden slides.
+        string label = source is Slide slide ? slide.Number.ToString(CultureInfo.InvariantCulture) : string.Empty;
+        return new PageInfo(KindOf(page.Kind), page.Index, label, GetDefaultLanguage(snapshot.Presentation), page.Source.ToString());
+    }
+
+    /// <summary>Gets the language that text of the presentation has when it declares none.</summary>
+    internal static string GetDefaultLanguage(Presentation presentation)
+    {
+        ListStyle style = presentation.DefaultTextStyle;
+        string? language = style.GetLevel(0)?.DefaultRunPropertiesOrNull?.Language ?? style.DefaultLevel?.DefaultRunPropertiesOrNull?.Language;
+
+        // A file can hold anything as a language, which PageInfo refuses.
+        return language is not null && LanguageTag.IsWellFormed(language) ? language : presentation.TextOptions.DefaultLanguage;
+    }
+
+    private static DrawnPageKind KindOf(ScenePageKind kind)
+    {
+        return kind switch
+        {
+            ScenePageKind.NotesPage or ScenePageKind.NotesMaster => DrawnPageKind.NotesPage,
+            ScenePageKind.HandoutPage or ScenePageKind.HandoutMaster => DrawnPageKind.HandoutPage,
+            ScenePageKind.ShapeImage => DrawnPageKind.ShapeThumbnail,
+            _ => DrawnPageKind.Slide,
+        };
+    }
+
+    private static long Clamp(Length side)
+    {
+        return Math.Clamp(side.Emu, SlideSize.MinExtentEmu, SlideSize.MaxExtentEmu);
+    }
+}

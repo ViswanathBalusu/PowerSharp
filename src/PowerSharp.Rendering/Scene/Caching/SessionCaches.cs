@@ -1,0 +1,20 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using PowerSharp.Rendering.Equations;
+
+namespace PowerSharp.Rendering.Scene;
+
+/// <summary>
+/// What the pages of one session share to save work (spec 24 section 4.10). Every member is thread-safe and bounded, and never changes a result.
+/// </summary>
+internal sealed class SessionCaches
+{
+    /// <summary>Gets the layouts of equations.</summary>
+    internal MathLayoutCache MathLayouts { get; } = new();
+
+    /// <summary>Drops everything that is cached. Builds that still run stay correct.</summary>
+    internal void Clear()
+    {
+        MathLayouts.Clear();
+    }
+}

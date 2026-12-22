@@ -1910,3 +1910,7 @@ static PowerSharp.Graphics.Binary.PsdlReader.Read(System.ReadOnlySpan<byte> byte
 static PowerSharp.Graphics.Debug.DisplayListTextReader.Read(string! text, PowerSharp.Graphics.Debug.IFontFaceResolver? faceResolver = null, System.Func<string!, PowerSharp.Primitives.Blobs.BlobId?>? blobLookup = null, PowerSharp.Primitives.Diagnostics.DiagnosticsReporter? diagnostics = null, PowerSharp.Primitives.Limits.ResourceLimits? limits = null, System.Func<PowerSharp.Primitives.Blobs.BlobId, System.ReadOnlyMemory<byte>?>? contentLookup = null) -> PowerSharp.Graphics.DisplayList!
 PowerSharp.Graphics.Text.GlyphRun.SyntheticStyle.get -> PowerSharp.Graphics.Text.SyntheticStyle
 static PowerSharp.Graphics.Text.GlyphRun.Create(PowerSharp.Graphics.Text.IFontFaceRef! face, float emSize, System.ReadOnlySpan<uint> glyphIds, PowerSharp.Graphics.Text.GlyphPositions! positions, PowerSharp.Primitives.Geometry.PointF origin, PowerSharp.Graphics.Text.GlyphOrientation orientation, int bidiLevel, string? language, string! sourceText, System.ReadOnlySpan<PowerSharp.Graphics.Text.GlyphCluster> clusters, System.ReadOnlySpan<PowerSharp.Graphics.Text.VerticalGlyphForm> forms, PowerSharp.Graphics.Text.SyntheticStyle syntheticStyle) -> PowerSharp.Graphics.Text.GlyphRun!
+PowerSharp.Graphics.Building.DisplayListBuilder.CloseScopesTo(int depth) -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.CommandBudget.get -> long?
+PowerSharp.Graphics.Building.DisplayListBuilder.CommandBudget.init -> void
+PowerSharp.Graphics.Building.DisplayListBuilder.IsCommandBudgetSpent.get -> bool

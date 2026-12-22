@@ -221,3 +221,212 @@ PowerSharp.Rendering.Lint.RenderingLintModule.ProvidesLayout.get -> bool
 PowerSharp.Rendering.Lint.RenderingLintModule.RenderingLintModule(PowerSharp.AgentInterface.Lint.ILayoutMeasurement? measurement = null) -> void
 PowerSharp.Rendering.Lint.RenderingLintModule.Rules.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Lint.ILintRule!>!
 const PowerSharp.Rendering.Lint.RenderingLintModule.ModuleName = "PowerSharp.Rendering" -> string!
+PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.BlackWhiteConversion.Auto = 0 -> PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.BlackWhiteConversion.FloydSteinberg = 6 -> PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.BlackWhiteConversion.OrderedDither = 5 -> PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.BlackWhiteConversion.Otsu = 4 -> PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.BlackWhiteConversion.Threshold25 = 1 -> PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.BlackWhiteConversion.Threshold50 = 2 -> PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.BlackWhiteConversion.Threshold75 = 3 -> PowerSharp.Rendering.BlackWhiteConversion
+PowerSharp.Rendering.OutputColorMode
+PowerSharp.Rendering.OutputColorMode.BlackAndWhite = 2 -> PowerSharp.Rendering.OutputColorMode
+PowerSharp.Rendering.OutputColorMode.Color = 0 -> PowerSharp.Rendering.OutputColorMode
+PowerSharp.Rendering.OutputColorMode.Grayscale = 1 -> PowerSharp.Rendering.OutputColorMode
+PowerSharp.Rendering.PageRef
+PowerSharp.Rendering.PageRef.Deconstruct(out PowerSharp.Rendering.ScenePageKind Kind, out int Index, out PowerSharp.AgentInterface.ElementRef! Source, out int SubPage) -> void
+PowerSharp.Rendering.PageRef.Equals(PowerSharp.Rendering.PageRef other) -> bool
+PowerSharp.Rendering.PageRef.Index.get -> int
+PowerSharp.Rendering.PageRef.Index.init -> void
+PowerSharp.Rendering.PageRef.Kind.get -> PowerSharp.Rendering.ScenePageKind
+PowerSharp.Rendering.PageRef.Kind.init -> void
+PowerSharp.Rendering.PageRef.PageRef() -> void
+PowerSharp.Rendering.PageRef.PageRef(PowerSharp.Rendering.ScenePageKind Kind, int Index, PowerSharp.AgentInterface.ElementRef! Source, int SubPage = 0) -> void
+PowerSharp.Rendering.PageRef.Source.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.Rendering.PageRef.Source.init -> void
+PowerSharp.Rendering.PageRef.SubPage.get -> int
+PowerSharp.Rendering.PageRef.SubPage.init -> void
+PowerSharp.Rendering.RenderOptions
+PowerSharp.Rendering.RenderOptions.<Clone>$() -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Rendering.RenderOptions.ColorMode.get -> PowerSharp.Rendering.OutputColorMode
+PowerSharp.Rendering.RenderOptions.ColorMode.init -> void
+PowerSharp.Rendering.RenderOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Rendering.RenderOptions.Diagnostics.init -> void
+PowerSharp.Rendering.RenderOptions.Equals(PowerSharp.Rendering.RenderOptions? other) -> bool
+PowerSharp.Rendering.RenderOptions.IncludeHiddenSlides.get -> bool
+PowerSharp.Rendering.RenderOptions.IncludeHiddenSlides.init -> void
+PowerSharp.Rendering.RenderOptions.RenderEmptyPlaceholders.get -> bool
+PowerSharp.Rendering.RenderOptions.RenderEmptyPlaceholders.init -> void
+PowerSharp.Rendering.RenderOptions.RenderHiddenShapes.get -> bool
+PowerSharp.Rendering.RenderOptions.RenderHiddenShapes.init -> void
+PowerSharp.Rendering.RenderOptions.RenderOptions() -> void
+PowerSharp.Rendering.RenderSession
+PowerSharp.Rendering.RenderSession.BuildPage(PowerSharp.Rendering.PageRef page, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.ScenePage!
+PowerSharp.Rendering.RenderSession.Dispose() -> void
+PowerSharp.Rendering.RenderSession.Options.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Rendering.RenderSession.PresentationVersion.get -> long
+PowerSharp.Rendering.ScenePage
+PowerSharp.Rendering.ScenePage.DisplayList.get -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Rendering.ScenePage.Page.get -> PowerSharp.Rendering.PageRef
+PowerSharp.Rendering.ScenePageKind
+PowerSharp.Rendering.ScenePageKind.HandoutMaster = 6 -> PowerSharp.Rendering.ScenePageKind
+PowerSharp.Rendering.ScenePageKind.HandoutPage = 2 -> PowerSharp.Rendering.ScenePageKind
+PowerSharp.Rendering.ScenePageKind.Layout = 3 -> PowerSharp.Rendering.ScenePageKind
+PowerSharp.Rendering.ScenePageKind.Master = 4 -> PowerSharp.Rendering.ScenePageKind
+PowerSharp.Rendering.ScenePageKind.NotesMaster = 5 -> PowerSharp.Rendering.ScenePageKind
+PowerSharp.Rendering.ScenePageKind.NotesPage = 1 -> PowerSharp.Rendering.ScenePageKind
+PowerSharp.Rendering.ScenePageKind.ShapeImage = 7 -> PowerSharp.Rendering.ScenePageKind
+PowerSharp.Rendering.ScenePageKind.Slide = 0 -> PowerSharp.Rendering.ScenePageKind
+override PowerSharp.Rendering.PageRef.GetHashCode() -> int
+override PowerSharp.Rendering.RenderOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.RenderOptions.GetHashCode() -> int
+override PowerSharp.Rendering.RenderOptions.ToString() -> string!
+static PowerSharp.Rendering.PageRef.operator !=(PowerSharp.Rendering.PageRef left, PowerSharp.Rendering.PageRef right) -> bool
+static PowerSharp.Rendering.PageRef.operator ==(PowerSharp.Rendering.PageRef left, PowerSharp.Rendering.PageRef right) -> bool
+static PowerSharp.Rendering.RenderOptions.operator !=(PowerSharp.Rendering.RenderOptions? left, PowerSharp.Rendering.RenderOptions? right) -> bool
+static PowerSharp.Rendering.RenderOptions.operator ==(PowerSharp.Rendering.RenderOptions? left, PowerSharp.Rendering.RenderOptions? right) -> bool
+static PowerSharp.Rendering.RenderSession.Create(PowerSharp.Presentation! presentation, PowerSharp.Rendering.RenderOptions? options = null) -> PowerSharp.Rendering.RenderSession!
+~override PowerSharp.Rendering.PageRef.Equals(object obj) -> bool
+~override PowerSharp.Rendering.PageRef.ToString() -> string
+PowerSharp.Rendering.CommentsAreaOptions
+PowerSharp.Rendering.CommentsAreaOptions.<Clone>$() -> PowerSharp.Rendering.CommentsAreaOptions!
+PowerSharp.Rendering.CommentsAreaOptions.Background.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Rendering.CommentsAreaOptions.Background.init -> void
+PowerSharp.Rendering.CommentsAreaOptions.CommentsAreaOptions(PowerSharp.Primitives.Length? Width = null, PowerSharp.Primitives.Colors.ColorSpec? Background = null, bool ShowCommentsWithoutAuthor = true, bool IncludeReplies = true, bool MarkersOnSlide = true) -> void
+PowerSharp.Rendering.CommentsAreaOptions.Deconstruct(out PowerSharp.Primitives.Length? Width, out PowerSharp.Primitives.Colors.ColorSpec? Background, out bool ShowCommentsWithoutAuthor, out bool IncludeReplies, out bool MarkersOnSlide) -> void
+PowerSharp.Rendering.CommentsAreaOptions.Equals(PowerSharp.Rendering.CommentsAreaOptions? other) -> bool
+PowerSharp.Rendering.CommentsAreaOptions.IncludeReplies.get -> bool
+PowerSharp.Rendering.CommentsAreaOptions.IncludeReplies.init -> void
+PowerSharp.Rendering.CommentsAreaOptions.MarkersOnSlide.get -> bool
+PowerSharp.Rendering.CommentsAreaOptions.MarkersOnSlide.init -> void
+PowerSharp.Rendering.CommentsAreaOptions.ShowCommentsWithoutAuthor.get -> bool
+PowerSharp.Rendering.CommentsAreaOptions.ShowCommentsWithoutAuthor.init -> void
+PowerSharp.Rendering.CommentsAreaOptions.Width.get -> PowerSharp.Primitives.Length?
+PowerSharp.Rendering.CommentsAreaOptions.Width.init -> void
+PowerSharp.Rendering.CommentsPlacement
+PowerSharp.Rendering.CommentsPlacement.Bottom = 1 -> PowerSharp.Rendering.CommentsPlacement
+PowerSharp.Rendering.CommentsPlacement.None = 0 -> PowerSharp.Rendering.CommentsPlacement
+PowerSharp.Rendering.CommentsPlacement.Right = 2 -> PowerSharp.Rendering.CommentsPlacement
+PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutKind.FourHorizontal = 3 -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutKind.FourVertical = 4 -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutKind.NineHorizontal = 7 -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutKind.NineVertical = 8 -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutKind.One = 0 -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutKind.SixHorizontal = 5 -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutKind.SixVertical = 6 -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutKind.Three = 2 -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutKind.Two = 1 -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutPageLayout
+PowerSharp.Rendering.HandoutPageLayout.Equals(PowerSharp.Rendering.HandoutPageLayout? other) -> bool
+PowerSharp.Rendering.HandoutPageLayout.FrameSlides.get -> bool
+PowerSharp.Rendering.HandoutPageLayout.FrameSlides.init -> void
+PowerSharp.Rendering.HandoutPageLayout.HandoutPageLayout() -> void
+PowerSharp.Rendering.HandoutPageLayout.IncludeCommentPages.get -> bool
+PowerSharp.Rendering.HandoutPageLayout.IncludeCommentPages.init -> void
+PowerSharp.Rendering.HandoutPageLayout.Kind.get -> PowerSharp.Rendering.HandoutKind
+PowerSharp.Rendering.HandoutPageLayout.Kind.init -> void
+PowerSharp.Rendering.HandoutPageLayout.PageSize.get -> PowerSharp.Primitives.Geometry.Size2D?
+PowerSharp.Rendering.HandoutPageLayout.PageSize.init -> void
+PowerSharp.Rendering.HandoutPageLayout.PrintSlideNumbers.get -> bool
+PowerSharp.Rendering.HandoutPageLayout.PrintSlideNumbers.init -> void
+PowerSharp.Rendering.NotesPageLayout
+PowerSharp.Rendering.NotesPageLayout.Comments.get -> PowerSharp.Rendering.CommentsPlacement
+PowerSharp.Rendering.NotesPageLayout.Comments.init -> void
+PowerSharp.Rendering.NotesPageLayout.CommentsArea.get -> PowerSharp.Rendering.CommentsAreaOptions!
+PowerSharp.Rendering.NotesPageLayout.CommentsArea.init -> void
+PowerSharp.Rendering.NotesPageLayout.Equals(PowerSharp.Rendering.NotesPageLayout? other) -> bool
+PowerSharp.Rendering.NotesPageLayout.Notes.get -> PowerSharp.Rendering.NotesPlacement
+PowerSharp.Rendering.NotesPageLayout.Notes.init -> void
+PowerSharp.Rendering.NotesPageLayout.NotesPageLayout() -> void
+PowerSharp.Rendering.NotesPageLayout.Source.get -> PowerSharp.Rendering.NotesPageSource
+PowerSharp.Rendering.NotesPageLayout.Source.init -> void
+PowerSharp.Rendering.NotesPageSource
+PowerSharp.Rendering.NotesPageSource.NotesMaster = 0 -> PowerSharp.Rendering.NotesPageSource
+PowerSharp.Rendering.NotesPageSource.SlideWithNotes = 1 -> PowerSharp.Rendering.NotesPageSource
+PowerSharp.Rendering.NotesPlacement
+PowerSharp.Rendering.NotesPlacement.BelowFull = 1 -> PowerSharp.Rendering.NotesPlacement
+PowerSharp.Rendering.NotesPlacement.BelowTruncated = 2 -> PowerSharp.Rendering.NotesPlacement
+PowerSharp.Rendering.NotesPlacement.None = 0 -> PowerSharp.Rendering.NotesPlacement
+PowerSharp.Rendering.PageLayoutOptions
+PowerSharp.Rendering.PageLayoutOptions.PageLayoutOptions(PowerSharp.Rendering.PageLayoutOptions! original) -> void
+PowerSharp.Rendering.PageSelection
+PowerSharp.Rendering.PageSelection.<Clone>$() -> PowerSharp.Rendering.PageSelection!
+PowerSharp.Rendering.PageSelection.Equals(PowerSharp.Rendering.PageSelection? other) -> bool
+PowerSharp.Rendering.PageSelection.IncludeHidden.get -> bool
+PowerSharp.Rendering.PageSelection.IncludeHidden.init -> void
+PowerSharp.Rendering.RenderOptions.PageLayout.get -> PowerSharp.Rendering.PageLayoutOptions!
+PowerSharp.Rendering.RenderOptions.PageLayout.init -> void
+PowerSharp.Rendering.RenderSession.GetPages(PowerSharp.Rendering.PageSelection! selection) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.PageRef>!
+PowerSharp.Rendering.SlidePageLayout
+PowerSharp.Rendering.SlidePageLayout.Comments.get -> PowerSharp.Rendering.CommentsPlacement
+PowerSharp.Rendering.SlidePageLayout.Comments.init -> void
+PowerSharp.Rendering.SlidePageLayout.CommentsArea.get -> PowerSharp.Rendering.CommentsAreaOptions!
+PowerSharp.Rendering.SlidePageLayout.CommentsArea.init -> void
+PowerSharp.Rendering.SlidePageLayout.Equals(PowerSharp.Rendering.SlidePageLayout? other) -> bool
+PowerSharp.Rendering.SlidePageLayout.SlidePageLayout() -> void
+abstract PowerSharp.Rendering.PageLayoutOptions.<Clone>$() -> PowerSharp.Rendering.PageLayoutOptions!
+override PowerSharp.Rendering.CommentsAreaOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.CommentsAreaOptions.GetHashCode() -> int
+override PowerSharp.Rendering.CommentsAreaOptions.ToString() -> string!
+override PowerSharp.Rendering.HandoutPageLayout.<Clone>$() -> PowerSharp.Rendering.HandoutPageLayout!
+override PowerSharp.Rendering.HandoutPageLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.HandoutPageLayout.GetHashCode() -> int
+override PowerSharp.Rendering.HandoutPageLayout.ToString() -> string!
+override PowerSharp.Rendering.NotesPageLayout.<Clone>$() -> PowerSharp.Rendering.NotesPageLayout!
+override PowerSharp.Rendering.NotesPageLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.NotesPageLayout.GetHashCode() -> int
+override PowerSharp.Rendering.NotesPageLayout.ToString() -> string!
+override PowerSharp.Rendering.PageLayoutOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.PageLayoutOptions.GetHashCode() -> int
+override PowerSharp.Rendering.PageLayoutOptions.ToString() -> string!
+override PowerSharp.Rendering.PageSelection.Equals(object? obj) -> bool
+override PowerSharp.Rendering.PageSelection.GetHashCode() -> int
+override PowerSharp.Rendering.PageSelection.ToString() -> string!
+override PowerSharp.Rendering.SlidePageLayout.<Clone>$() -> PowerSharp.Rendering.SlidePageLayout!
+override PowerSharp.Rendering.SlidePageLayout.Equals(object? obj) -> bool
+override PowerSharp.Rendering.SlidePageLayout.GetHashCode() -> int
+override PowerSharp.Rendering.SlidePageLayout.ToString() -> string!
+static PowerSharp.Rendering.CommentsAreaOptions.operator !=(PowerSharp.Rendering.CommentsAreaOptions? left, PowerSharp.Rendering.CommentsAreaOptions? right) -> bool
+static PowerSharp.Rendering.CommentsAreaOptions.operator ==(PowerSharp.Rendering.CommentsAreaOptions? left, PowerSharp.Rendering.CommentsAreaOptions? right) -> bool
+static PowerSharp.Rendering.HandoutPageLayout.operator !=(PowerSharp.Rendering.HandoutPageLayout? left, PowerSharp.Rendering.HandoutPageLayout? right) -> bool
+static PowerSharp.Rendering.HandoutPageLayout.operator ==(PowerSharp.Rendering.HandoutPageLayout? left, PowerSharp.Rendering.HandoutPageLayout? right) -> bool
+static PowerSharp.Rendering.NotesPageLayout.operator !=(PowerSharp.Rendering.NotesPageLayout? left, PowerSharp.Rendering.NotesPageLayout? right) -> bool
+static PowerSharp.Rendering.NotesPageLayout.operator ==(PowerSharp.Rendering.NotesPageLayout? left, PowerSharp.Rendering.NotesPageLayout? right) -> bool
+static PowerSharp.Rendering.PageLayoutOptions.operator !=(PowerSharp.Rendering.PageLayoutOptions? left, PowerSharp.Rendering.PageLayoutOptions? right) -> bool
+static PowerSharp.Rendering.PageLayoutOptions.operator ==(PowerSharp.Rendering.PageLayoutOptions? left, PowerSharp.Rendering.PageLayoutOptions? right) -> bool
+static PowerSharp.Rendering.PageSelection.AllSlides.get -> PowerSharp.Rendering.PageSelection!
+static PowerSharp.Rendering.PageSelection.SlideRange(int first, int lastInclusive) -> PowerSharp.Rendering.PageSelection!
+static PowerSharp.Rendering.PageSelection.Slides(params int[]! indices) -> PowerSharp.Rendering.PageSelection!
+static PowerSharp.Rendering.PageSelection.operator !=(PowerSharp.Rendering.PageSelection? left, PowerSharp.Rendering.PageSelection? right) -> bool
+static PowerSharp.Rendering.PageSelection.operator ==(PowerSharp.Rendering.PageSelection? left, PowerSharp.Rendering.PageSelection? right) -> bool
+static PowerSharp.Rendering.SlidePageLayout.Default.get -> PowerSharp.Rendering.SlidePageLayout!
+static PowerSharp.Rendering.SlidePageLayout.operator !=(PowerSharp.Rendering.SlidePageLayout? left, PowerSharp.Rendering.SlidePageLayout? right) -> bool
+static PowerSharp.Rendering.SlidePageLayout.operator ==(PowerSharp.Rendering.SlidePageLayout? left, PowerSharp.Rendering.SlidePageLayout? right) -> bool
+virtual PowerSharp.Rendering.PageLayoutOptions.EqualityContract.get -> System.Type!
+virtual PowerSharp.Rendering.PageLayoutOptions.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
+virtual PowerSharp.Rendering.PageLayoutOptions.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.Rendering.RenderOptions.Limits.get -> PowerSharp.Rendering.SceneLimits!
+PowerSharp.Rendering.RenderOptions.Limits.init -> void
+PowerSharp.Rendering.SceneLimits
+PowerSharp.Rendering.SceneLimits.<Clone>$() -> PowerSharp.Rendering.SceneLimits!
+PowerSharp.Rendering.SceneLimits.Deconstruct(out int MaxGroupDepth, out int MaxShapesPerPage, out long MaxCommandsPerPage, out int MaxZoomDepth) -> void
+PowerSharp.Rendering.SceneLimits.Equals(PowerSharp.Rendering.SceneLimits? other) -> bool
+PowerSharp.Rendering.SceneLimits.MaxCommandsPerPage.get -> long
+PowerSharp.Rendering.SceneLimits.MaxCommandsPerPage.init -> void
+PowerSharp.Rendering.SceneLimits.MaxGroupDepth.get -> int
+PowerSharp.Rendering.SceneLimits.MaxGroupDepth.init -> void
+PowerSharp.Rendering.SceneLimits.MaxShapesPerPage.get -> int
+PowerSharp.Rendering.SceneLimits.MaxShapesPerPage.init -> void
+PowerSharp.Rendering.SceneLimits.MaxZoomDepth.get -> int
+PowerSharp.Rendering.SceneLimits.MaxZoomDepth.init -> void
+PowerSharp.Rendering.SceneLimits.SceneLimits(int MaxGroupDepth = 64, int MaxShapesPerPage = 100000, long MaxCommandsPerPage = 1000000, int MaxZoomDepth = 1) -> void
+override PowerSharp.Rendering.SceneLimits.Equals(object? obj) -> bool
+override PowerSharp.Rendering.SceneLimits.GetHashCode() -> int
+override PowerSharp.Rendering.SceneLimits.ToString() -> string!
+static PowerSharp.Rendering.SceneLimits.Default.get -> PowerSharp.Rendering.SceneLimits!
+static PowerSharp.Rendering.SceneLimits.operator !=(PowerSharp.Rendering.SceneLimits? left, PowerSharp.Rendering.SceneLimits? right) -> bool
+static PowerSharp.Rendering.SceneLimits.operator ==(PowerSharp.Rendering.SceneLimits? left, PowerSharp.Rendering.SceneLimits? right) -> bool
+override sealed PowerSharp.Rendering.HandoutPageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
+override sealed PowerSharp.Rendering.NotesPageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool
+override sealed PowerSharp.Rendering.SlidePageLayout.Equals(PowerSharp.Rendering.PageLayoutOptions? other) -> bool

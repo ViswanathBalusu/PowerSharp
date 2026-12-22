@@ -1,0 +1,40 @@
+psdl-text 1
+page Slide 0 "" lang "en-US" ref "layout:2147483649"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "layout:2147483649/shape:3"
+  PushTransform [1 0 0 1 72 144]
+    path1 = M 0 0 L 766.5 0 L 766.5 144 Z
+    paint1 = Solid rgba(0 0 0 1)
+    FillPath path1 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "layout:2147483649/shape:4"
+  PushTransform [1 0 0 1 72 300]
+    path2 = M 0 0 L 766.5 0 L 766.5 78 Z
+    FillPath path2 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "layout:2147483649/shape:5"
+  PushTransform [1 0 0 1 48 492]
+    path3 = M 0 0 L 202.5 0 L 202.5 24 Z
+    FillPath path3 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "layout:2147483649/shape:6"
+  PushTransform [1 0 0 1 268.5 492]
+    path4 = M 0 0 L 423 0 L 423 24 Z
+    FillPath path4 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "layout:2147483649/shape:7"
+  PushTransform [1 0 0 1 709.5 492]
+    FillPath path3 paint1 NonZero
+  PopTransform
+EndElement
+BeginElement "layout:2147483649/shape:8"
+  PushTransform [1 0 0 1 2 0]
+    path5 = M 0 0 L 100 0 L 100 50 Z
+    FillPath path5 paint1 NonZero
+  PopTransform
+EndElement
