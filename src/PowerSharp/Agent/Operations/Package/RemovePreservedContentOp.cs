@@ -118,7 +118,7 @@ internal static class RemovePreservedContentOperations
     public static void Apply(RemovePreservedContentOperation operation, ApplyContext context)
     {
         Presentation presentation = context.Presentation;
-        var scope = operation.Scope.Refs?.Select(context.ResolveTarget<ModelNode>).ToList();
+        var scope = operation.Scope.Refs?.Select(context.ResolveReference<ModelNode>).ToList();
         var kinds = new HashSet<string>(operation.Kinds, StringComparer.Ordinal);
         PreservedContentInventory inventory = presentation.PreservedContent;
 
@@ -126,6 +126,11 @@ internal static class RemovePreservedContentOperations
         foreach (PreservedItem item in inventory.Items)
         {
             string kind = KindOf(item.Kind);
+            if (kinds.Contains(kind) && item.OwnerRef is { } owner)
+            {
+                context.ReportChanging(owner);
+            }
+
             if (kinds.Contains(kind) && InScope(item.Owner, scope) && IsOwnedBy(item.Payload, operation.Owners) && item.Owner.PreservedOrNull is { } content && content.Remove(item.Payload))
             {
                 removed.Add((item, kind));
@@ -301,7 +306,7 @@ internal static class RemovePreservedContentOperations
         return false;
     }
 
-    private static string KindOf(PreservedKind kind)
+    internal static string KindOf(PreservedKind kind)
     {
         return kind switch
         {

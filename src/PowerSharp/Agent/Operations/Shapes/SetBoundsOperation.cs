@@ -163,7 +163,7 @@ internal static class SetBoundsOperations
             return;
         }
 
-        var connectors = ConnectorChanges.Capture([shape.Tree!]);
+        var connectors = ConnectorChanges.Capture(context, [shape.Tree!], [shape]);
         Presentation presentation = context.Presentation;
         ConnectorUpdate previous = presentation.ConnectorUpdate;
         presentation.ConnectorUpdate = operation.Connectors switch

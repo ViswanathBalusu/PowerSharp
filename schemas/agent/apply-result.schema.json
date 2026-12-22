@@ -303,6 +303,28 @@
         "notes",
         "version"
       ]
+    },
+    "diff": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "$ref": "#/$defs/elementRef"
+          },
+          "before": {},
+          "after": {}
+        },
+        "required": [
+          "ref"
+        ]
+      }
+    },
+    "hasMoreDiff": {
+      "type": "boolean"
     }
   },
   "required": [

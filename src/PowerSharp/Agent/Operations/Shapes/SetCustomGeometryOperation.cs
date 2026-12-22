@@ -129,7 +129,7 @@ internal static class SetCustomGeometryOperations
             return;
         }
 
-        var connectors = ConnectorChanges.Capture([shape.Tree!]);
+        var connectors = ConnectorChanges.Capture(context, [shape.Tree!], [shape]);
         shape.DeclaredGeometry = geometry;
         context.ReportChanged(ElementRef.Of(shape));
         connectors.Report(context);

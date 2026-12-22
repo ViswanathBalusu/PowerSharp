@@ -102,8 +102,8 @@ internal static class DuplicateShapeOperations
 
     public static void Apply(DuplicateShapeOperation operation, ApplyContext context)
     {
-        Shape source = context.ResolveTarget<Shape>(operation.Target);
-        ShapeCollection parent = operation.ToParent is { } toParent ? AddShapeOperations.ParentOf(context.ResolveTarget<object>(toParent))! : ShapeTargets.SiblingsOf(source);
+        Shape source = context.ResolveReference<Shape>(operation.Target);
+        ShapeCollection parent = operation.ToParent is { } toParent ? AddShapeOperations.ParentOf(context.ResolveReference<object>(toParent))! : ShapeTargets.SiblingsOf(source);
         (long dx, long dy) = OffsetOf(operation, source, parent, context.Presentation.SlideSize);
 
         // Measured before the copy is made, which may go into a group of the original.

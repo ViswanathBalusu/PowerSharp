@@ -15056,3 +15056,13 @@ static PowerSharp.Objects.Model3DView.operator ==(PowerSharp.Objects.Model3DView
 static PowerSharp.Objects.Scale3D.Identity.get -> PowerSharp.Objects.Scale3D
 static PowerSharp.Objects.Scale3D.operator !=(PowerSharp.Objects.Scale3D left, PowerSharp.Objects.Scale3D right) -> bool
 static PowerSharp.Objects.Scale3D.operator ==(PowerSharp.Objects.Scale3D left, PowerSharp.Objects.Scale3D right) -> bool
+PowerSharp.AgentInterface.Operations.ApplyResult.Diff.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.DeckViewChange!>!
+PowerSharp.AgentInterface.Operations.ApplyResult.HasMoreDiff.get -> bool
+PowerSharp.AgentInterface.Views.DeckViewChange
+PowerSharp.AgentInterface.Views.DeckViewChange.After.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Views.DeckViewChange.Before.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Views.DeckViewChange.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+override PowerSharp.AgentInterface.Views.DeckViewChange.ToString() -> string!
+PowerSharp.BrandKitDeriver
+static PowerSharp.BrandKitDeriver.DeriveBrandKit(this PowerSharp.Presentation! template) -> PowerSharp.BrandKit!
+PowerSharp.AgentInterface.Operations.ApplyContext.ReportChanging(PowerSharp.AgentInterface.ElementRef! reference) -> void

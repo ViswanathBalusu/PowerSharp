@@ -147,7 +147,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.02.05 — Full level
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T38.02.04, S01.05, S07.05
 - Spec: FR-AIX-010

@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
@@ -74,7 +75,23 @@ internal static class DeleteShapeApplier
             }
         }
 
-        var connectors = ConnectorChanges.Capture(trees);
+        // The groups that will be empty, innermost first, are described while they are whole.
+        var leaving = new HashSet<Shape>(doomed.ConvertAll(static entry => entry.Shape), ReferenceEqualityComparer.Instance);
+        foreach ((Shape group, ElementRef reference) in ancestors)
+        {
+            if (((GroupShape)group).Shapes.All(leaving.Contains))
+            {
+                _ = leaving.Add(group);
+                context.ReportChanging(reference);
+            }
+        }
+
+        foreach ((_, ElementRef reference) in doomed)
+        {
+            context.ReportChanging(reference);
+        }
+
+        var connectors = ConnectorChanges.Capture(context, trees, shapes);
         foreach (Shape shape in shapes)
         {
             // A target inside a target group is gone already.

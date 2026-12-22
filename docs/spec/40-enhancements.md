@@ -277,7 +277,7 @@ Every enhancement is reachable through operations or read-only tools ([38](38-ai
 
 - **Similarity for diff matching (FR-ENH-002):** weighted score of text Jaccard similarity on word shingles (0.5), geometry overlap IoU (0.3) and kind/style equality (0.2). Hungarian assignment over the score matrix per slide.
 - **Visual reading order (FR-ENH-221):** cluster shapes into rows by vertical overlap ≥ 50% of the smaller height, order rows top-down, order shapes within a row by x (reversed for RTL), place the title placeholder first, then other placeholders in layout order, then remaining shapes.
-- **Palette snapping (FR-ENH-103):** convert to CIELAB (D65), pick the palette entry with the smallest ΔE2000, snap only when ΔE ≤ the kit tolerance, otherwise report.
+- **Brand-kit derivation (FR-ENH-101):** allowed fonts are the Latin and East Asian theme fonts of the masters; the palette is the twelve theme slots; the minimum size is the smallest first-level default size of the layout body placeholders; the grid is the greatest common divisor of the layout placeholder edge positions in whole points, at least 4 pt; a picture placeholder is not a logo. convert to CIELAB (D65), pick the palette entry with the smallest ΔE2000, snap only when ΔE ≤ the kit tolerance, otherwise report.
 - **Binding scope rules (FR-ENH-042):** inside `#each`, paths resolve against the current item first, then parents; `@index` is zero-based; `../` walks up one scope.
 - **Pseudo-localization (FR-ENH-142):** map ASCII letters to accented look-alikes, pad with `~` characters to reach the expansion factor, wrap in `[` `]`, keep placeholders and fields intact.
 

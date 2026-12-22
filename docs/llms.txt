@@ -94,7 +94,7 @@ BulletJson, BulletKindJson, TextContentJson, TextLinkJson, TextParagraphJson, Te
 
 ### PowerSharp.AgentInterface.Views
 
-DeckView, DeckViewContributor<TNode>, DeckViewContributors, DeckViewField, DeckViewFieldKind, DeckViewNode, DeckViewNodeBuilder, DeckViewObject, DeckViewValue, DeckViewValueKind, DescribeOptions, Describer, DetailLevel, IDeckViewContributor
+DeckView, DeckViewChange, DeckViewContributor<TNode>, DeckViewContributors, DeckViewField, DeckViewFieldKind, DeckViewNode, DeckViewNodeBuilder, DeckViewObject, DeckViewValue, DeckViewValueKind, DescribeOptions, Describer, DetailLevel, IDeckViewContributor
 
 ### PowerSharp.Rendering.Lint
 

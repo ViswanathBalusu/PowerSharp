@@ -10,6 +10,7 @@ using System.Text.Json;
 using System.Threading;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.AgentInterface.Lint;
+using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Progress;
 
@@ -503,6 +504,11 @@ public sealed class OperationEngine
         private HashSet<uint> _slidesBefore = [];
         private LintReport? _lint;
         private Diagnostic[] _lintDiagnostics = [];
+        private DeckViewChange[] _diff = [];
+        private bool _hasMoreDiff;
+
+        // The views before the changes, when the caller wants a diff.
+        private DiffRecorder? _recorder;
 
         // Whether every change the batch made can still be undone exactly: false once a change the transaction cannot undo was recorded,
         // or undoing failed, so that the version must not be set back.
@@ -647,12 +653,23 @@ public sealed class OperationEngine
             // After an exact rollback the version is set back already, so the deck's version is the answer in every case.
             long version = _presentation.Version;
             LintReport? lint = status == ApplyStatus.Rejected ? null : _lint?.WithVersion(version);
-            return new ApplyResult(status, _options.DryRun, VersionBefore, version, operations, [.. _errors], _hasMoreErrors, lint);
+            return new ApplyResult(
+                status,
+                _options.DryRun,
+                VersionBefore,
+                version,
+                operations,
+                [.. _errors],
+                _hasMoreErrors,
+                lint,
+                status == ApplyStatus.Rejected ? null : _diff,
+                status != ApplyStatus.Rejected && _hasMoreDiff);
         }
 
         private ApplyResult RunInTransaction(DeckTransaction transaction, bool[] schemaFailed)
         {
             var aliases = new BatchAliases();
+            _recorder = _options.ReturnDiff ? new DiffRecorder(transaction, _engine.Resolver) : null;
             int appliedCount = 0;
             int failedCount = 0;
             for (int k = 0; k < _batch.Length; k++)
@@ -760,6 +777,11 @@ public sealed class OperationEngine
                 }
             }
 
+            if (status != ApplyStatus.Rejected && _recorder is not null)
+            {
+                _diff = DeckViewDiff.Capture(_recorder, AppliedContexts(), out _hasMoreDiff);
+            }
+
             if (commits)
             {
                 // History reports to the reporter of the presentation when it records the commit.
@@ -783,6 +805,17 @@ public sealed class OperationEngine
 
             RestoreVersion();
             return Finish(status);
+        }
+
+        private IEnumerable<ApplyContext> AppliedContexts()
+        {
+            for (int i = 0; i < _statuses.Length; i++)
+            {
+                if (_statuses[i] == OperationStatus.Applied && _applied[i] is { } context)
+                {
+                    yield return context;
+                }
+            }
         }
 
         // Rolls back a cancelled batch, atomic or not (FR-DIA-196).
@@ -976,7 +1009,7 @@ public sealed class OperationEngine
                 }
 
                 stage = "applied";
-                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress);
+                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress) { Recorder = _recorder };
                 descriptor.Apply(operation, applied);
 
                 // The scope ends here: what it still holds is released, and the final report of the operation is the one of the batch.

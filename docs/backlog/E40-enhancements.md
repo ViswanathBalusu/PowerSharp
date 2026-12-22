@@ -1057,7 +1057,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.15.03 — Deriving a kit from a template
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T40.15.01
 - Spec: FR-ENH-101

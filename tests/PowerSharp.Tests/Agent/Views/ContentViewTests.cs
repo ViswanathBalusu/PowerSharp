@@ -470,7 +470,7 @@ public sealed class ContentViewTests
         Type[] types = [.. DeckViewContributors.Default.Contributors.Select(static contributor => contributor.NodeType)];
 
         CollectionAssert.AreEqual(
-            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Paragraph) },
+            new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Paragraph), typeof(Presentation), typeof(ModelNode) },
             types);
     }
 

@@ -200,7 +200,7 @@ internal static class AddShapeOperations
 
     public static void Apply(AddShapeOperation operation, ApplyContext context)
     {
-        ShapeCollection parent = ParentOf(context.ResolveTarget<object>(operation.Parent))!;
+        ShapeCollection parent = ParentOf(context.ResolveReference<object>(operation.Parent))!;
         SlideSize slide = context.Presentation.SlideSize;
         PresetShape preset = operation.Preset is { } token && PresetShapeTokens.TryParse(token, out PresetShape parsed) ? parsed : PresetShape.Unknown;
         Shape shape = operation.Kind switch
@@ -263,8 +263,8 @@ internal static class AddShapeOperations
 
     private static Connector AddConnector(AddShapeOperation operation, ApplyContext context, ShapeCollection parent, SlideSize slide, PresetShape preset)
     {
-        Shape? start = operation.Start!.Shape is { } a ? context.ResolveTarget<Shape>(a) : null;
-        Shape? end = operation.End!.Shape is { } b ? context.ResolveTarget<Shape>(b) : null;
+        Shape? start = operation.Start!.Shape is { } a ? context.ResolveReference<Shape>(a) : null;
+        Shape? end = operation.End!.Shape is { } b ? context.ResolveReference<Shape>(b) : null;
         Connector connector = parent.AddStraightConnector();
         ResolvedEnd[] starts = Candidates(start, operation.Start, operation.End, slide);
         ResolvedEnd[] ends = Candidates(end, operation.End, operation.Start, slide);

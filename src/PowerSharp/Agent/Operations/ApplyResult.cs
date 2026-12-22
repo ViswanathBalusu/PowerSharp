@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.AgentInterface.Lint;
+using PowerSharp.AgentInterface.Views;
 
 namespace PowerSharp.AgentInterface.Operations;
 
@@ -161,6 +162,8 @@ public sealed partial class ApplyResult
     /// <param name="errors">The errors.</param>
     /// <param name="hasMoreErrors">Whether errors were left out.</param>
     /// <param name="lint">The lint report, or <see langword="null"/>.</param>
+    /// <param name="diff">The diff of the batch.</param>
+    /// <param name="hasMoreDiff">Whether the diff leaves elements out.</param>
     internal ApplyResult(
         ApplyStatus status,
         bool isDryRun,
@@ -169,8 +172,12 @@ public sealed partial class ApplyResult
         OperationResult[] operations,
         OpError[] errors,
         bool hasMoreErrors,
-        LintReport? lint = null)
+        LintReport? lint = null,
+        DeckViewChange[]? diff = null,
+        bool hasMoreDiff = false)
     {
+        Diff = Array.AsReadOnly(diff ?? []);
+        HasMoreDiff = hasMoreDiff;
         Status = status;
         IsDryRun = isDryRun;
         VersionBefore = versionBefore;
@@ -212,6 +219,15 @@ public sealed partial class ApplyResult
     /// that the real run would. The report has no findings when no slide changed, and findings never make a batch fail.
     /// </summary>
     public LintReport? Lint { get; }
+
+    /// <summary>
+    /// Gets the compact before and after views of the elements the batch created, changed and deleted (<see cref="ApplyOptions.ReturnDiff"/>,
+    /// FR-AIX-035); empty for a rejected batch and when the diff was not asked for.
+    /// </summary>
+    public IReadOnlyList<DeckViewChange> Diff { get; }
+
+    /// <summary>Gets a value indicating whether <see cref="Diff"/> leaves elements out because the batch reported more than it holds.</summary>
+    public bool HasMoreDiff { get; }
 
     /// <summary>Gets a value indicating whether every operation was applied (or, in a dry run, would be).</summary>
     public bool Succeeded => Status == ApplyStatus.Applied;

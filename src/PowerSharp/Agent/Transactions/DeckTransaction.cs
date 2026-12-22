@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.AgentInterface;
 
@@ -347,6 +348,35 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
         UntrackNodes(_records, _stamp);
         _records.Clear();
         _irreversibleCount = 0;
+    }
+
+    // Lets the caller read the model, for the diff of a batch (FR-AIX-035). Reading can assign IDs, which are changes: they are undone,
+    // so that the records, the allocated IDs, the version and the diagnostics are afterwards as before the call.
+    internal void ReadWithoutChanging(Action read)
+    {
+        ThrowIfNotOpen();
+        ThrowIfAmbient();
+        long version = _stamp.Current;
+        DiagnosticsReporter? diagnostics = Presentation.EditDiagnostics;
+        Presentation.EditDiagnostics = null;
+        Savepoint savepoint = CreateSavepoint("read");
+        try
+        {
+            read();
+        }
+        finally
+        {
+            bool changed = _records.Count > savepoint.Position;
+            RollbackTo(savepoint);
+            Release(savepoint);
+            if (changed && IsReversible)
+            {
+                // The numbers handed out meanwhile are not used again, so that a cache keyed by version stays right.
+                _stamp.RestoreAfterExactRollback(version);
+            }
+
+            Presentation.EditDiagnostics = diagnostics;
+        }
     }
 
     /// <summary>

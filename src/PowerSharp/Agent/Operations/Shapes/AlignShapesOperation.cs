@@ -87,7 +87,7 @@ internal static class AlignOperations
     public static void Apply(AlignShapesOperation operation, ApplyContext context)
     {
         List<Shape> shapes = ShapeTargets.Of(context, operation.Targets);
-        Shape? key = operation.RelativeTo == AlignReference.KeyShape ? context.ResolveTarget<Shape>(operation.KeyShape!) : null;
+        Shape? key = operation.RelativeTo == AlignReference.KeyShape ? context.ResolveReference<Shape>(operation.KeyShape!) : null;
         ShapeFrame[] before = Frames(shapes);
         shapes[0].Tree!.Align(shapes, operation.Alignment, Options(operation, key));
         ReportMoved(context, shapes, before);

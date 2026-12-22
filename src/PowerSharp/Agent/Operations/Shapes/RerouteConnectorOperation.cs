@@ -57,7 +57,7 @@ internal static class RerouteConnectorOperations
         foreach (string target in operation.Targets)
         {
             Connector connector = context.ResolveTarget<Connector>(target);
-            var changes = ConnectorChanges.Capture([connector.Tree!]);
+            var changes = ConnectorChanges.Capture(context, [connector.Tree!], [connector]);
             connector.Reroute();
             changes.Report(context);
         }

@@ -15,9 +15,26 @@ internal sealed class ConnectorChanges
     {
     }
 
-    public static ConnectorChanges Capture(IEnumerable<ShapeTree> trees)
+    public static ConnectorChanges Capture(ApplyContext context, IEnumerable<ShapeTree> trees, IReadOnlyList<Shape> changing)
     {
         var changes = new ConnectorChanges();
+
+        // What the change can reach: the shapes, their members and the groups around them. Connectors glued to one of them may change.
+        var reached = new HashSet<Shape>(ShapeCollection.ListSubtrees(changing), ReferenceEqualityComparer.Instance);
+        foreach (Shape shape in changing)
+        {
+            for (object? parent = shape.Parent; parent is GroupShape group; parent = group.Parent)
+            {
+                _ = reached.Add(group);
+            }
+        }
+
+        var ids = new HashSet<uint>();
+        foreach (Shape shape in reached)
+        {
+            _ = ids.Add(shape.Id);
+        }
+
         foreach (ShapeTree tree in trees)
         {
             foreach (Shape shape in ShapeCollection.ListSubtrees(tree.Shapes))
@@ -25,6 +42,11 @@ internal sealed class ConnectorChanges
                 if (shape is Connector connector)
                 {
                     changes._connectors.Add((connector, State.Of(connector)));
+                    if (reached.Contains(connector) || (connector.Start is { } start && ids.Contains(start.ShapeId)) || (connector.End is { } end && ids.Contains(end.ShapeId)))
+                    {
+                        context.ReportChanging(ElementRef.Of(connector));
+                    }
+
                 }
             }
         }

@@ -113,6 +113,8 @@ internal static class ApplyResultJson
             Errors = errors,
             HasMoreErrors = result.HasMoreErrors,
             Lint = result.Lint is { } lint ? LintReportJson.From(lint, registry) : null,
+            Diff = DiffOf(result.Diff),
+            HasMoreDiff = result.HasMoreDiff,
         };
         return JsonSerializer.Serialize(contract, ContractFor(registry));
     }
@@ -151,7 +153,37 @@ internal static class ApplyResultJson
             [.. operations],
             [.. errors],
             contract.HasMoreErrors,
-            contract.Lint is { } lint ? ReadLint(lint) : null);
+            contract.Lint is { } lint ? ReadLint(lint) : null,
+            ReadDiff(contract.Diff),
+            contract.HasMoreDiff);
+    }
+
+    private static DeckViewChangeContract[]? DiffOf(IReadOnlyList<DeckViewChange> diff)
+    {
+        if (diff.Count == 0)
+        {
+            return null;
+        }
+
+        var items = new DeckViewChangeContract[diff.Count];
+        for (int i = 0; i < items.Length; i++)
+        {
+            items[i] = new DeckViewChangeContract { Ref = diff[i].Ref, Before = diff[i].Before, After = diff[i].After };
+        }
+
+        return items;
+    }
+
+    private static DeckViewChange[] ReadDiff(IReadOnlyList<DeckViewChangeContract>? diff)
+    {
+        var changes = new DeckViewChange[diff?.Count ?? 0];
+        for (int i = 0; i < changes.Length; i++)
+        {
+            DeckViewChangeContract entry = Present(diff![i]);
+            changes[i] = new DeckViewChange(Present(entry.Ref), entry.Before, entry.After);
+        }
+
+        return changes;
     }
 
     private static LintReport ReadLint(LintReportJson lint)
@@ -219,6 +251,23 @@ internal sealed class ApplyResultContract
     public required bool HasMoreErrors { get; init; }
 
     public LintReportJson? Lint { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DeckViewChangeContract>? Diff { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasMoreDiff { get; init; }
+}
+
+internal sealed class DeckViewChangeContract
+{
+    public required ElementRef Ref { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JsonElement? Before { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public JsonElement? After { get; init; }
 }
 
 internal sealed class OperationResultContract

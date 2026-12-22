@@ -109,12 +109,12 @@ internal static class ConnectShapesOperations
 
     public static void Apply(ConnectShapesOperation operation, ApplyContext context)
     {
-        Shape? start = operation.Start is null ? null : context.ResolveTarget<Shape>(operation.Start.Shape);
-        Shape? end = operation.End is null ? null : context.ResolveTarget<Shape>(operation.End.Shape);
+        Shape? start = operation.Start is null ? null : context.ResolveReference<Shape>(operation.Start.Shape);
+        Shape? end = operation.End is null ? null : context.ResolveReference<Shape>(operation.End.Shape);
         Connector connector = operation.Connector is null
             ? ShapeTargets.SiblingsOf(start!).AddStraightConnector()
             : context.ResolveTarget<Connector>(operation.Connector);
-        var changes = ConnectorChanges.Capture([connector.Tree!]);
+        var changes = ConnectorChanges.Capture(context, [connector.Tree!], [connector]);
 
         ResolvedEnd? keptStart = start is null ? ConnectionResolver.ResolveAttached(connector, isStart: true) : null;
         ResolvedEnd? keptEnd = end is null ? ConnectionResolver.ResolveAttached(connector, isStart: false) : null;

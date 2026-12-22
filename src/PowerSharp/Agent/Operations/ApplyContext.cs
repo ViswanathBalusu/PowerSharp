@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Primitives.Progress;
@@ -120,9 +121,14 @@ public sealed class ApplyContext
     /// <summary>Gets the refs of the elements the operation deleted, in the order of their first report.</summary>
     public IReadOnlyList<ElementRef> Deleted => _deleted.View;
 
+    // Takes the before views of the diff; null when the caller wants none.
+    internal DiffRecorder? Recorder { get; init; }
+
     /// <summary>
     /// Resolves a ref that the operation's validator has checked to the model node it addresses: a canonical ref, an input alias or a
-    /// ref that starts with a batch alias (<c>$box/text</c>), against the presentation as the preceding operations left it.
+    /// ref that starts with a batch alias (<c>$box/text</c>), against the presentation as the preceding operations left it. An element
+    /// below a page that is resolved here is remembered as it is, for the before view of the diff (<see cref="ApplyOptions.ReturnDiff"/>);
+    /// call it before changing the element.
     /// </summary>
     /// <typeparam name="TNode">The model type the operation needs, such as <c>Shape</c> or <c>Slide</c>.</typeparam>
     /// <param name="target">The ref text, as the operation has it.</param>
@@ -133,6 +139,21 @@ public sealed class ApplyContext
     /// exception into <c>PSA3809</c> and rolls the change back.
     /// </exception>
     public TNode ResolveTarget<TNode>(string target)
+        where TNode : class
+    {
+        TNode node = ResolveReference<TNode>(target);
+
+        // A page or the deck is large and rarely what changes; an operation that changes one says so with ReportChanging.
+        if (node is not (SlideBase or PowerSharp.Presentation))
+        {
+            Recorder?.Observe(node);
+        }
+
+        return node;
+    }
+
+    // Resolves a ref that the operation only reads, such as a parent or the end of a connector.
+    internal TNode ResolveReference<TNode>(string target)
         where TNode : class
     {
         ArgumentNullException.ThrowIfNull(target);
@@ -156,6 +177,20 @@ public sealed class ApplyContext
     public void ReportCreated(ElementRef reference)
     {
         _created.Add(reference);
+        Recorder?.NoteCreated(reference);
+    }
+
+    /// <summary>
+    /// Says that the operation is about to change or delete an element that it did not resolve with <see cref="ResolveTarget{TNode}(string)"/>,
+    /// or a slide or the deck, so that the diff can show it as it was (<see cref="ApplyOptions.ReturnDiff"/>). Call it before the first
+    /// change; it does not by itself put the element into a result list.
+    /// </summary>
+    /// <param name="reference">The canonical ref of the element.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="reference"/> is <see langword="null"/>.</exception>
+    public void ReportChanging(ElementRef reference)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        Recorder?.Observe(reference);
     }
 
     /// <summary>Reports an element the operation changed.</summary>
