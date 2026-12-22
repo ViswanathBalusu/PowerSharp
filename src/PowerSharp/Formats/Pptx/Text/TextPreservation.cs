@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Xml;
+using PowerSharp.Equations;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Mce;
@@ -461,6 +462,12 @@ internal static class TextPreservation
 
                 if (atPlace.Count == binding.Items.Count && TextBodyWriter.CanonicalHash(atPlace).AsSpan().SequenceEqual(binding.Hash.AsSpan()))
                 {
+                    if (WritesLinearMath(atPlace))
+                    {
+                        _decisions.Add(new Decision(payload, AlternateContentAction.Drop, []));
+                        return;
+                    }
+
                     _decisions.Add(new Decision(payload, AlternateContentAction.WriteRecorded, atPlace));
                     foreach (InlineItem item in atPlace)
                     {
@@ -488,11 +495,23 @@ internal static class TextPreservation
                 return;
             }
 
+            if (WritesLinearMath(present))
+            {
+                _decisions.Add(new Decision(payload, AlternateContentAction.Drop, []));
+                return;
+            }
+
             _decisions.Add(new Decision(payload, AlternateContentAction.Regenerate, present));
             foreach (InlineItem item in present)
             {
                 _skipped[item] = true;
             }
+        }
+
+        // In the fallback of a shape with math, the items of a block that holds an equation are written in its place, the equation as linear text: the block has the equation itself (SR-MTH-007).
+        private bool WritesLinearMath(List<InlineItem> items)
+        {
+            return _emitter.IsLinearMath && items.Exists(static item => item is MathItem);
         }
 
         private void Regenerate(PptxXmlWriter writer, PreservedPayload payload, Decision decision, Action<InlineItem> writeItem)

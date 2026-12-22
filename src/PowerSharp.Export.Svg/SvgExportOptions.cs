@@ -130,7 +130,11 @@ public sealed record SvgExportOptions
     /// <summary>Gets the resolution in DPI at placed size that images are reduced to, 36 to 2400; <see langword="null"/> keeps them.</summary>
     public float? SufficientResolution { get; init; } = 220f;
 
-    /// <summary>Gets a value indicating whether cropped-away picture areas are removed.</summary>
+    /// <summary>
+    /// Gets a value indicating whether cropped-away picture areas are removed: they are cut from the pixels of a raster picture, and a cropped vector picture (SVG, EMF, WMF) is written as a picture
+    /// of its visible part, without the invisible text over it, because a clip would leave the hidden shapes and text in the file. With <see langword="false"/> the whole picture is written with a clip,
+    /// and the hidden areas remain recoverable from the file.
+    /// </summary>
     public bool DeleteCroppedAreas { get; init; } = true;
 
     /// <summary>Gets a value indicating whether EMF and WMF pictures are written as PNG.</summary>

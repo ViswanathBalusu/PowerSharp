@@ -60,15 +60,7 @@ internal static class TitleRules
     /// <returns>The shape, or <see langword="null"/> when the slide has none.</returns>
     internal static Shape? FindTitle(Slide slide)
     {
-        foreach (Shape shape in slide.Shapes.Descendants())
-        {
-            if (shape.Placeholder is { Type: PlaceholderType.Title or PlaceholderType.CenteredTitle })
-            {
-                return shape;
-            }
-        }
-
-        return null;
+        return slide.FindTitleShape();
     }
 
     /// <summary>Returns the text body of a shape, or <see langword="null"/> when the shape cannot hold text or has none.</summary>

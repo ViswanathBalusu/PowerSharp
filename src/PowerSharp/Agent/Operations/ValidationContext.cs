@@ -122,6 +122,9 @@ public sealed class ValidationContext
         return PointerFor(OperationIndex, relativePointer);
     }
 
+    // The layout services of the request, for operations that measure text.
+    internal PowerSharp.Formats.LayoutServices Layout { get; init; } = PowerSharp.Formats.LayoutServices.None;
+
     /// <summary>Reports an error of the operation.</summary>
     /// <param name="code">The code: <c>PSA</c> and four digits, such as <c>PSA3806</c> or a code of the area chapter.</param>
     /// <param name="relativePointer">The pointer of the offending member relative to the operation, such as <c>/bounds/width</c>; see <see cref="JsonPointerFor"/>.</param>

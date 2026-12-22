@@ -109,6 +109,9 @@ internal sealed class PreservedXmlEmitter
     /// <summary>Gets or sets what gives the text that the part has for a field (FR-TXT-168), or <see langword="null"/> to write the cached text of the model.</summary>
     public Func<TextField, string>? FieldText { get; set; }
 
+    /// <summary>Gets or sets a value indicating whether equations are written as linear text, for the fallback of a shape with math (spec 19 SR-MTH-007).</summary>
+    public bool IsLinearMath { get; set; }
+
     /// <summary>Initializes an emitter for one part.</summary>
     /// <param name="scope">The operation, which gives the diagnostics of the markup-compatibility writer.</param>
     /// <param name="readContext">

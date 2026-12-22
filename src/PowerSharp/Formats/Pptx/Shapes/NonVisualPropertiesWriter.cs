@@ -240,7 +240,7 @@ internal static class NonVisualPropertiesWriter
         List<PreservedPayload> own = ShapeWriteServices.Resolve(shape, kept?.ShapeProperties);
         services.WriteAttributes(own);
         var children = new PreservedChildWriter(services, own);
-        if (LockWriter.IsNeeded(shape, kept))
+        if (LockWriter.IsNeeded(shape, kept) || services.MathPicture is not null)
         {
             children.Before(0, counting: true);
             LockWriter.Write(services, kind, shape, kept);

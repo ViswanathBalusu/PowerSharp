@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/splitCell/1.0/splitCell.schema.json",
+  "title": "splitCell",
+  "description": "The Tables operation splitCell: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "splitCell",
+      "target": "slide:256/shape:4/cell:r0c0",
+      "columns": 2
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "splitCell",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "columns": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rows": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

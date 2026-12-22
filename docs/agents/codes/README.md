@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1169 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md).
+1172 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md).
 
 ## PS codes
 
@@ -461,7 +461,8 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2504](../../reference/codes.md#ps2504) | warning | Image materialization failed; placeholder drawn. | _not written yet_ |
 | [PS2505](../../reference/codes.md#ps2505) | info | Alpha flattened for an output without alpha. | _not written yet_ |
 | [PS2507](../../reference/codes.md#ps2507) | info | Page converted to 1-bit for a CCITT compression. | _not written yet_ |
-| [PS2508](../../reference/codes.md#ps2508) | info | Pixel format widened or reduced (for example to indexed colour for GIF) for the output format. | _not written yet_ |
+| [PS2508](../../reference/codes.md#ps2508) | info | The format {format} does not hold {requested} pixels; {used} was used. | _not written yet_ |
+| [PS2509](../../reference/codes.md#ps2509) | error | Images cannot be written as {format} yet. | Choose another file format, such as PNG or JPEG. |
 | [PS2601](../../reference/codes.md#ps2601) | info | Native library not found or failed to load (probed paths listed); managed backend used. | _not written yet_ |
 | [PS2602](../../reference/codes.md#ps2602) | warning | Native ABI or display-list version mismatch; native disabled. | _not written yet_ |
 | [PS2603](../../reference/codes.md#ps2603) | warning | Native context creation failed; managed backend used. | _not written yet_ |
@@ -780,6 +781,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1514](../../reference/codes.md#psa1514) | operation error | Target kind does not support the operation. | Names the kind |
 | [PSA1515](../../reference/codes.md#psa1515) | operation error | Legacy diagram kind cannot be converted to SmartArt. | Suggests to: "group" |
 | [PSA1516](../../reference/codes.md#psa1516) | operation error | A preview image cannot be generated; supply one (warning). | _not written yet_ |
+| [PSA1517](../../reference/codes.md#psa1517) | operation error | This is a dry run, so the caption generator was not called; a real run generates the captions (warning). | Apply without dryRun to generate the captions |
 | [PSA1601](../../reference/codes.md#psa1601) | operation error | The type name is not a ChartType value; found lists close names. | _not written yet_ |
 | [PSA1602](../../reference/codes.md#psa1602) | operation error | The data does not fit the type (for example stock without three or four series, bubble without sizes, references not rectangular); the hint names the expected shape. | _not written yet_ |
 | [PSA1603](../../reference/codes.md#psa1603) | operation error | A combination rule was violated; found names the rule and the conflicting group. | _not written yet_ |
@@ -931,6 +933,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA4010](../../reference/codes.md#psa4010) | operation error | The deck handle is not open. | _not written yet_ |
 | [PSA4011](../../reference/codes.md#psa4011) | operation error | The merge has unresolved conflicts and the policy is Fail. | _not written yet_ |
 | [PSA4012](../../reference/codes.md#psa4012) | operation error | The deck-as-code document fails schema validation. | A JSON Pointer names the offending location. |
+| [PSA4013](../../reference/codes.md#psa4013) | operation error | A brand violation was not fixed. | The warning names the rule and the element. Change it with other operations, or raise the tolerance of the kit and apply it again. |
 | [PSA4101](../../reference/codes.md#psa4101) | operation error | The workspace, thread, run, interaction, upload or artifact does not exist for this principal. | Check the ID; list what you own |
 | [PSA4102](../../reference/codes.md#psa4102) | operation error | The workspace already has a running run. | Wait for it, attach to it or cancel it |
 | [PSA4103](../../reference/codes.md#psa4103) | operation error | The run is waiting for answers, and the request does not answer all of them. | Answer every open interaction in one resume call |

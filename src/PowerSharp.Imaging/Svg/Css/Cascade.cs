@@ -53,12 +53,15 @@ internal sealed class Cascade
     private CancellationCheckpoint _checkpoint;
     private int _entryCount;
 
-    private Cascade(DiagnosticsReporter? reporter, CancellationCheckpoint checkpoint)
+    private Cascade(DiagnosticsReporter? reporter, CancellationCheckpoint checkpoint, SvgGlyphOptions? glyph)
     {
         _reporter = reporter;
         _checkpoint = checkpoint;
-        _reader = new CssReader(Ignore);
+        _reader = new CssReader(Ignore, glyph is null ? null : glyph.Substitute);
     }
+
+    /// <summary>Gets the style that the root element inherits from: the color of the text for the document of a font, otherwise <see langword="null"/>.</summary>
+    internal SvgStyle? Outer { get; private init; }
 
     /// <summary>Gets the number of style rules that were read from the document's style sheets.</summary>
     internal int RuleCount { get; private set; }
@@ -67,11 +70,15 @@ internal sealed class Cascade
     /// <param name="document">The document.</param>
     /// <param name="reporter">The reporter that receives PS1410 for ignored CSS features, or <see langword="null"/>.</param>
     /// <param name="checkpoint">The checkpoint of the interpretation, ticked once per token and per selector test.</param>
+    /// <param name="glyph">How a glyph of a font is interpreted, or <see langword="null"/> for a picture.</param>
     /// <returns>The cascade.</returns>
-    internal static Cascade Create(SvgDocument document, DiagnosticsReporter? reporter, CancellationCheckpoint checkpoint)
+    internal static Cascade Create(SvgDocument document, DiagnosticsReporter? reporter, CancellationCheckpoint checkpoint, SvgGlyphOptions? glyph = null)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var cascade = new Cascade(reporter, checkpoint);
+        var cascade = new Cascade(reporter, checkpoint, glyph)
+        {
+            Outer = glyph is null ? null : new SvgStyle(document.Root, null, [new SvgStyle.Declared(CssProperty.Color, SvgGlyphOptions.ToCss(glyph.TextColor))]),
+        };
         cascade.ReadStyleElements(document.Root);
         return cascade;
     }
@@ -97,7 +104,7 @@ internal sealed class Cascade
         for (int i = _pending.Count - 1; i >= 0; i--)
         {
             SvgElement current = _pending[i];
-            SvgStyle? parent = current.Parent is { } p ? _styles[p] : null;
+            SvgStyle? parent = current.Parent is { } p ? _styles[p] : Outer;
             _styles.Add(current, ComputeStyle(current, parent));
         }
 

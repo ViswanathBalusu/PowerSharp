@@ -434,8 +434,19 @@ internal sealed class LatexWriter
         {
             if (i > 0)
             {
-                _out.Command("middle");
-                DelimiterToken(delimiter.EffectiveSeparatorCharacter);
+                string separator = delimiter.EffectiveSeparatorCharacter;
+                if (separator.Length == 0 || (Rune.DecodeFromUtf16(separator, out Rune rune, out int length) == System.Buffers.OperationStatus.Done
+                    && length == separator.Length && DelimiterForms.TryGetLatexName(rune.Value, out _)))
+                {
+                    _out.Command("middle");
+                    DelimiterToken(separator);
+                }
+                else
+                {
+                    // \middle takes only a delimiter; any other separator stays visible as text.
+                    _losses.Add("separator", "a separator that is no LaTeX delimiter was written as text");
+                    PlainText(separator);
+                }
             }
 
             CheckSize(arguments[i]);

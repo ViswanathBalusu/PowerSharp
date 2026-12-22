@@ -1,7 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
 using PowerSharp.Primitives.Diagnostics;
@@ -33,21 +35,41 @@ internal static class MathShapeWrapperReader
     internal static bool HasMath(Shape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
-        foreach (TextBody body in TextScopeWalker.Bodies([shape], includeSmartArt: false))
+        return GetMath(shape).Any();
+    }
+
+    /// <summary>Gets the equations in the text bodies of a shape, in document order.</summary>
+    /// <param name="shape">The shape, table or group.</param>
+    /// <returns>The equations.</returns>
+    internal static IEnumerable<MathItem> GetMath(Shape shape)
+    {
+        return TextScopeWalker.Bodies([shape], includeSmartArt: false).SelectMany(static body => body.Paragraphs).SelectMany(static paragraph => paragraph.Items).OfType<MathItem>();
+    }
+
+    /// <summary>Gets the <c>a14:m</c> elements that the equations of a shape were read from, those that are kept because they could not be read included.</summary>
+    /// <param name="shape">The shape, table or group.</param>
+    /// <returns>The elements in document order; <see langword="null"/> for an equation that is new or was edited.</returns>
+    internal static IEnumerable<PreservedPayload?> GetElements(Shape shape)
+    {
+        foreach (InlineItem item in TextScopeWalker.Bodies([shape], includeSmartArt: false).SelectMany(static body => body.Paragraphs).SelectMany(static paragraph => paragraph.Items))
         {
-            foreach (Paragraph paragraph in body.Paragraphs)
+            if (item is MathItem math)
             {
-                foreach (InlineItem item in paragraph.Items)
-                {
-                    if (item is MathItem)
-                    {
-                        return true;
-                    }
-                }
+                yield return math.Xml;
+            }
+            else if (item is PreservedInline kept && IsMathElement(kept.Payload))
+            {
+                yield return kept.Payload;
             }
         }
+    }
 
-        return false;
+    /// <summary>Tells whether a payload is an <c>a14:m</c> element.</summary>
+    /// <param name="payload">The payload.</param>
+    /// <returns><see langword="true"/> when it is.</returns>
+    internal static bool IsMathElement(PreservedPayload payload)
+    {
+        return string.Equals(payload.LocalName, MathItem.ElementName, StringComparison.Ordinal) && string.Equals(payload.NamespaceUri, MathItem.ElementNamespace, StringComparison.Ordinal);
     }
 
     /// <summary>Tells whether a shape is inside a block that needs the namespace of <c>a14:m</c>: its own, or the one of a group around it.</summary>

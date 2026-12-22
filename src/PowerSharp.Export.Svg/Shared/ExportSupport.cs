@@ -73,13 +73,12 @@ internal static class ExportSupport
         }
     }
 
-    // Scene construction lists handout pages but does not draw them, and draws no comment areas: such a layout is refused rather than
-    // exported as blank pages or without its comments (T24.10). Notes pages are refused by the session itself.
+    // Scene construction lists notes and handout pages but does not draw them: such a layout is refused rather than exported as blank pages.
     public static void ThrowIfLayoutNotDrawn(PageLayoutOptions layout)
     {
-        if (layout is HandoutPageLayout or SlidePageLayout { Comments: not CommentsPlacement.None })
+        if (layout is HandoutPageLayout or NotesPageLayout)
         {
-            throw new NotSupportedException("Handout pages and comment areas cannot be drawn yet; they need the page layouts of T24.10.");
+            throw new NotSupportedException("Notes pages and handout pages cannot be drawn yet; they need the page layouts of S24.09 and S24.11.");
         }
     }
 

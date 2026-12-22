@@ -63,6 +63,9 @@ public sealed record PptxSaveRequest
     /// <summary>Gets <see cref="PptxSaveOptions.DiscardImageEditingData"/>.</summary>
     public bool? DiscardImageEditingData { get; init; }
 
+    /// <summary>Gets <see cref="PptxSaveOptions.MathFallback"/>.</summary>
+    public MathFallbackPolicy? MathFallback { get; init; }
+
     /// <summary>Gets <see cref="PptxSaveOptions.Zip64"/>. A flat XML file is no ZIP file (<c>PSA2102</c>).</summary>
     public Zip64Mode? Zip64 { get; init; }
 
@@ -88,6 +91,7 @@ public sealed record PptxSaveRequest
             StrictContent = Set(options.StrictContent, s_defaults.StrictContent),
             ImageDeduplication = Set(options.ImageDeduplication, s_defaults.ImageDeduplication),
             DiscardImageEditingData = Set(options.DiscardImageEditingData, s_defaults.DiscardImageEditingData),
+            MathFallback = options.MathFallback,
             Zip64 = Set(options.Zip64, s_defaults.Zip64),
             Compression = Set(options.Compression, s_defaults.Compression),
         };
@@ -152,6 +156,7 @@ public sealed record PptxSaveRequest
             StrictContent = StrictContent ?? s_defaults.StrictContent,
             ImageDeduplication = ImageDeduplication ?? s_defaults.ImageDeduplication,
             DiscardImageEditingData = DiscardImageEditingData ?? s_defaults.DiscardImageEditingData,
+            MathFallback = MathFallback,
             Zip64 = Zip64 ?? s_defaults.Zip64,
             Compression = Compression ?? s_defaults.Compression,
         };
@@ -309,6 +314,7 @@ internal static class PptxSaveRequestJson
                 Describe("strictContent", "What happens to content that the strict class does not allow: drop it with a warning, the default, or refuse the save."),
                 Describe("imageDeduplication", "Whether equal images share one part."),
                 Describe("discardImageEditingData", "Leave out the data that undoes picture effects."),
+                Describe("mathFallback", "What programs that do not read equations show for a new or changed equation: a picture, the equation as linear text, or nothing. The default is picture when the pictures can be made, and linearText otherwise."),
                 Describe("zip64", "When the ZIP64 records are written; the default is ifNecessary. Not valid with the format xml."),
                 Describe("compression", "The compression of the ZIP entries; the default is optimal. Not valid with the format xml."),
             ]));
@@ -334,7 +340,7 @@ internal static class PptxSaveRequestJson
     [
         typeof(PptxSaveRequestJson.Names<OoxmlConformance>), typeof(PptxSaveRequestJson.Names<ThumbnailPolicy>), typeof(PptxSaveRequestJson.Names<PartNamingPolicy>),
         typeof(PptxSaveRequestJson.Names<MacroPolicy>), typeof(PptxSaveRequestJson.Names<StrictContentPolicy>), typeof(PptxSaveRequestJson.Names<ImageDeduplication>),
-        typeof(PptxSaveRequestJson.Names<Zip64Mode>), typeof(PptxSaveRequestJson.Names<CompressionLevel>),
+        typeof(PptxSaveRequestJson.Names<MathFallbackPolicy>), typeof(PptxSaveRequestJson.Names<Zip64Mode>), typeof(PptxSaveRequestJson.Names<CompressionLevel>),
     ])]
 [JsonSerializable(typeof(PptxSaveRequest))]
 internal sealed partial class PptxSaveRequestJsonContext : JsonSerializerContext;

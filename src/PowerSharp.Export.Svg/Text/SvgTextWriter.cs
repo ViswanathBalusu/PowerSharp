@@ -81,7 +81,7 @@ internal sealed class SvgTextWriter
         }
 
         SvgFontUse use = _fonts.Use(run.Face);
-        if (use.Engine is not { } engine || (use.Font is null && _fontMode != SvgFontMode.SystemOnly))
+        if (use.Engine is not { } engine || (use.Font is null && !use.ByName && _fontMode != SvgFontMode.SystemOnly))
         {
             return null;
         }

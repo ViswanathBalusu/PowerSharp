@@ -340,14 +340,14 @@ public sealed class SvgLayerWriterTests
 
     [TestMethod]
     [Requirement("FR-SVG-041")]
-    public void UnderSvg11_ABlendModeThatNothingIsolates_NamesTheIslandsThatItNeeds()
+    public void UnderSvg11_ABlendModeThatNothingIsolates_IsAnIslandForEveryMode()
     {
         foreach ((BlendMode mode, string _) in s_blendKeywords.Where(static pair => pair.Mode != BlendMode.Normal))
         {
             NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(Layer(new LayerParams(1f, mode)), SvgProfile.Svg11));
 
-            Assert.Contains("T25.06.03", exception.Message, mode.ToString());
-            Assert.Contains(mode.ToString(), exception.Message);
+            // This emitter has no writer of islands, which is what the layer asks for.
+            Assert.Contains("a raster island writer", exception.Message, mode.ToString());
         }
     }
 

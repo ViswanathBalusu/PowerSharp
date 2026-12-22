@@ -78,6 +78,9 @@ internal static class TextLimits
     /// <summary>The deepest nesting of paints of a colour glyph, <c>Layout.MaxColorGlyphDepth</c>: 32.</summary>
     internal const int MaxColorGlyphDepth = 32;
 
+    /// <summary>The most paints of a colour glyph, <c>Layout.MaxColorGlyphPaints</c>: 16,384. A paint counts each time that it is reached.</summary>
+    internal const int MaxColorGlyphPaints = 16_384;
+
     private static readonly TextLimit[] s_all =
     [
         new(new LimitId("Font.MaxFileSize"), MaxFileSize, "bytes"),
@@ -93,6 +96,7 @@ internal static class TextLimits
         new(new LimitId("Shaping.MaxBufferFactor"), ShapingMaxBufferFactor, "glyphs per input character"),
         new(new LimitId("Layout.MaxLinesPerBody"), MaxLinesPerBody, "lines"),
         new(new LimitId("Layout.MaxColorGlyphDepth"), MaxColorGlyphDepth, "nested paints"),
+        new(new LimitId("Layout.MaxColorGlyphPaints"), MaxColorGlyphPaints, "paints per glyph"),
     ];
 
     /// <summary>Gets the identifier of <c>Font.MaxFileSize</c>.</summary>

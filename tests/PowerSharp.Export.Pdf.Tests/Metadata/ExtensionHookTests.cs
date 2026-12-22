@@ -293,6 +293,8 @@ public sealed class ExtensionHookTests
         PdfDocumentWriterSettings settings = ExportedPdf.PlainClassic with
         {
             Xmp = part == 0 ? new XmpMetadata() : Pdfa(part, conformance, part == 4 ? 2020 : 0),
+            Tagged = conformance == "A",
+            Language = "en",
             Extension = new CallbackExtension(context =>
             {
                 context.AddAssociatedFile("manifest.json", "application/json", data, PdfAfRelationship.Supplement, "The manifest");

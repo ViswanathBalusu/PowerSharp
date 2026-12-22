@@ -7,6 +7,7 @@ using System.Threading;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 
@@ -62,7 +63,7 @@ public sealed record LayoutServices
 
     /// <summary>
     /// Gets the service that renders equation fallback pictures, or <see langword="null"/> when absent (spec 19).
-    /// Without it a save keeps the existing fallback picture.
+    /// Without it a save keeps the existing picture of math that did not change and writes linear text for the rest.
     /// </summary>
     public IMathSnapshotService? MathSnapshot { get; init; }
 
@@ -261,15 +262,20 @@ public interface IChartSnapshotService
 }
 
 /// <summary>
-/// The save-time service that renders equation fallback pictures (spec 19, IR-ARC-008).
+/// The save-time service that renders equation fallback pictures (spec 19 FR-MTH-212, IR-ARC-008).
 /// </summary>
 /// <remarks>
-/// <para>
-/// The interface is empty on purpose: chapter 19 (E19) adds its members as the chapter sketches them and records
-/// each addition in <c>PublicAPI.Unshipped.txt</c>. <c>PowerSharp.Rendering</c> implements it.
-/// </para>
+/// <c>PowerSharp.Rendering</c> implements it.
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Advanced)]
 public interface IMathSnapshotService
 {
+    /// <summary>
+    /// Renders a shape with math, with its fill, line and text, as the picture that programs without math support show in its place (spec 19 FR-MTH-212).
+    /// </summary>
+    /// <param name="shape">The shape, as it is saved. The service must not change it.</param>
+    /// <param name="dotsPerInch">The resolution; a save asks for 192.</param>
+    /// <param name="cancellationToken">Cancels the rendering.</param>
+    /// <returns>The bytes of a PNG picture of the bounds of the shape with a transparent background, or an empty memory when the shape cannot be rendered; the save then writes linear text.</returns>
+    ReadOnlyMemory<byte> RenderPicture(Shape shape, int dotsPerInch, CancellationToken cancellationToken);
 }

@@ -49,6 +49,9 @@ public sealed class PptxSaveRequestTests
         yield return ("\"macros\":\"fail\"", new PptxSaveOptions { Macros = MacroPolicy.Fail });
         yield return ("\"strictContent\":\"fail\"", new PptxSaveOptions { StrictContent = StrictContentPolicy.Fail });
         yield return ("\"discardImageEditingData\":true", new PptxSaveOptions { DiscardImageEditingData = true });
+        yield return ("\"mathFallback\":\"picture\"", new PptxSaveOptions { MathFallback = MathFallbackPolicy.Picture });
+        yield return ("\"mathFallback\":\"linearText\"", new PptxSaveOptions { MathFallback = MathFallbackPolicy.LinearText });
+        yield return ("\"mathFallback\":\"none\"", new PptxSaveOptions { MathFallback = MathFallbackPolicy.None });
         yield return ("\"zip64\":\"ifNecessary\"", new PptxSaveOptions { Zip64 = Zip64Mode.IfNecessary });
         yield return ("\"zip64\":\"always\"", new PptxSaveOptions { Zip64 = Zip64Mode.Always });
         yield return ("\"zip64\":\"never\"", new PptxSaveOptions { Zip64 = Zip64Mode.Never });
@@ -85,7 +88,7 @@ public sealed class PptxSaveRequestTests
     [TestMethod]
     public void Members_AreOneToOneWithTheOptions()
     {
-        string[] options = [.. typeof(PptxSaveOptions).GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(static p => p.Name + ":" + p.PropertyType.Name).Order(StringComparer.Ordinal)];
+        string[] options = [.. typeof(PptxSaveOptions).GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(static p => p.Name + ":" + (Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType).Name).Order(StringComparer.Ordinal)];
         string[] request =
         [
             .. typeof(PptxSaveRequest).GetProperties(BindingFlags.Public | BindingFlags.Instance)

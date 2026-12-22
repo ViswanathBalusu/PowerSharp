@@ -15,6 +15,7 @@ using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Fonts;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Media;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -833,6 +834,20 @@ internal sealed class PptxPresentationSaver
         WritePage(page, name, source, customer, shapes, masterRelationships);
     }
 
+    // Spec 19 FR-MTH-213: a picture where the service is present and linear text without it, unless the options say something else.
+    private MathShapeWrapperWriter CreateMathWriter(RelationshipCollection relationships)
+    {
+        IMathSnapshotService? service = _options.Layout.MathSnapshot;
+        MathFallbackPolicy policy = _options.Pptx.MathFallback ?? (service is null ? MathFallbackPolicy.LinearText : MathFallbackPolicy.Picture);
+        return new MathShapeWrapperWriter(policy, service is null ? null : AddPicture);
+
+        string? AddPicture(Shape shape)
+        {
+            ReadOnlyMemory<byte> png = service!.RenderPicture(shape, MathShapeWrapperWriter.PictureDotsPerInch, _scope.Cancellation);
+            return png.IsEmpty ? null : relationships.AddInternal(RelationshipBlipWriteHost.ImageRelationshipType, _images.AddGenerated(png)).Id;
+        }
+    }
+
     private void WritePage(SlideBase page, PartName name, SourcePage? source, CustomerDataPlan customer, Dictionary<Shape, CustomerDataLinks> shapeCustomerData, SlideMasterPartRelationships? masterRelationships)
     {
         RelationshipCollection relationships = ToCollection(name, customer.Relationships);
@@ -842,6 +857,7 @@ internal sealed class PptxPresentationSaver
         {
             FieldText = field => _fields.GetText(page, field),
             Diagrams = _diagrams.ForPage(relationships, _shapeParts),
+            Math = CreateMathWriter(relationships),
         };
         shapes.Seams.CustomData = (services, shape) =>
         {

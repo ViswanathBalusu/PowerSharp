@@ -5,14 +5,14 @@ using PowerSharp.AgentInterface.Operations;
 
 namespace PowerSharp.Tests.Agent.Operations.Media;
 
-/// <summary>PSA1501 to PSA1516 are registered operation errors (T15.17.01, spec 15 section 12.4).</summary>
+/// <summary>PSA1501 to PSA1517 are registered operation errors (T15.17.01, spec 15 section 12.4).</summary>
 [TestClass]
 public sealed class MediaErrorCatalogTests
 {
     [TestMethod]
     public void EveryMediaCode_IsInTheCatalog()
     {
-        for (int number = 1501; number <= 1516; number++)
+        for (int number = 1501; number <= 1517; number++)
         {
             string code = "PSA" + number.ToString(CultureInfo.InvariantCulture);
 

@@ -25,6 +25,7 @@ internal enum SourceUse
     Video,
     Picture,
     Captions,
+    File,
 }
 
 /// <summary>
@@ -87,7 +88,7 @@ internal static class MediaSources
 
     private static ResolvedSource? FromLink(ValidationContext context, string link, string pointer, SourceUse use, bool allowLocalLink)
     {
-        if (use is SourceUse.Picture or SourceUse.Captions)
+        if (use is SourceUse.Picture or SourceUse.Captions or SourceUse.File)
         {
             return NotFound(context, pointer, "Pictures and caption files are embedded; give blob, dataUri or path.");
         }
@@ -142,6 +143,7 @@ internal static class MediaSources
         {
             SourceUse.Audio => ResourceKind.Audio,
             SourceUse.Picture => ResourceKind.Image,
+            SourceUse.File => ResourceKind.OleObject,
             _ => ResourceKind.Video,
         };
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Callback(static _ => DiagnosticAction.Continue)));

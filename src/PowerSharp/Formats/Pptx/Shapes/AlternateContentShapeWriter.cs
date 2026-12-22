@@ -9,6 +9,7 @@ using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Packaging.Namespaces;
@@ -472,6 +473,15 @@ internal static class AlternateContentShapeWriter
             _ = services.Seams.FallbackGenerators.TryGet(shape.Kind, out generator);
         }
 
+        // The fallback of a shape with math shows the equations that were read; it is written again when they changed (spec 19 SR-MTH-008).
+        MathShapeWrapperWriter? math = services.Seams.Math is { } wrapper
+            && FindSelected(block, decision.Element) is { } readBranch
+            && block.SelectedChoice >= 0
+            && MathShapeWrapperWriter.IsMathBlock(shape, readBranch)
+            && !MathShapeWrapperWriter.IsFallbackCurrent(shape, readBranch)
+                ? wrapper
+                : null;
+        bool writesMathFallback = math is not null && (math.WritesFallback || !MathShapeWrapperReader.HasMath(shape));
         bool stale = false;
         int choice = 0;
         bool fallbackSeen = false;
@@ -486,8 +496,17 @@ internal static class AlternateContentShapeWriter
 
             bool firstFallback = !isChoice && !fallbackSeen;
             bool selected = IsSelected(block, isChoice, ref choice, ref fallbackSeen);
+            if (firstFallback && math is not null && !writesMathFallback)
+            {
+                continue;
+            }
+
             WriteStartTag(xml, branch);
-            if (selected)
+            if (firstFallback && math is not null)
+            {
+                math.WriteFallback(services, shape);
+            }
+            else if (selected)
             {
                 WriteSelectedBranch(services, block, decision.IsElsewhere ? shape : null);
             }
@@ -511,6 +530,13 @@ internal static class AlternateContentShapeWriter
             }
 
             xml.WriteFullEndElement();
+        }
+
+        if (writesMathFallback && !fallbackSeen)
+        {
+            xml.WriteStartElement(decision.Element.GetPrefixOfNamespace(decision.Element.Name.Namespace), "Fallback", decision.Element.Name.NamespaceName);
+            math!.WriteFallback(services, shape);
+            xml.WriteEndElement();
         }
 
         xml.WriteFullEndElement();

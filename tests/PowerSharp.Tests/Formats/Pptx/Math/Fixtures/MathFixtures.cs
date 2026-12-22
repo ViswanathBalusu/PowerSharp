@@ -38,7 +38,7 @@ internal static class MathFixtures
         ["sSub"] = "<m:sSub><m:sSubPr>" + Control + "</m:sSubPr>" + Arg("e", "x") + Arg("sub", "a") + "</m:sSub>",
         ["sSup"] = "<m:sSup><m:sSupPr>" + Control + "</m:sSupPr>" + Arg("e", "x") + Arg("sup", "b") + "</m:sSup>",
         ["sSubSup"] = "<m:sSubSup><m:sSubSupPr><m:alnScr m:val=\"1\"/>" + Control + "</m:sSubSupPr>" + Arg("e", "x") + Arg("sub", "a") + Arg("sup", "b") + "</m:sSubSup>",
-        ["argument"] = "<m:sSup><m:e><m:argPr><m:argSz m:val=\"-1\"/></m:argPr>" + Run("x") + Control + "</m:e><m:sup><m:argPr><m:argSz m:val=\"2\"/></m:argPr></m:sup></m:sSup>",
+        ["argument"] = "<m:sSup><m:e><m:argPr><m:argSz m:val=\"-1\"/></m:argPr>" + Run("x") + Control + "</m:e><m:sup><m:argPr><m:argSz m:val=\"2\"/></m:argPr>" + Run("y") + "</m:sup></m:sSup>",
         ["run with a style"] = "<m:r><m:rPr><m:lit m:val=\"1\"/><m:scr m:val=\"script\"/><m:sty m:val=\"bi\"/><m:brk m:alnAt=\"3\"/><m:aln m:val=\"1\"/></m:rPr><a:rPr lang=\"en-US\" b=\"1\"/><m:t xml:space=\"preserve\"> x </m:t></m:r>",
         ["run of normal text"] = "<m:r><m:rPr><m:nor m:val=\"1\"/></m:rPr><w:rPr><w:rFonts w:ascii=\"Cambria Math\"/><w:b/></w:rPr><m:t>if  </m:t></m:r>".Replace("<m:t>", "<m:t xml:space=\"preserve\">", StringComparison.Ordinal),
         ["revision marks"] = "<m:f><m:fPr><m:ctrlPr><w:ins w:id=\"1\" w:author=\"A\"/></m:ctrlPr></m:fPr>" + Arg("num", "a") + Arg("den", "b") + "</m:f>",

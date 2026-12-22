@@ -56,6 +56,9 @@ internal sealed record SvgRenderOptions
 
     /// <summary>Gets the rasterizer, sink and resolution of filters (task T14.19.03), or <see langword="null"/>: filtered elements are then drawn unfiltered (PS1410).</summary>
     internal SvgFilterSettings? Filters { get; init; }
+
+    /// <summary>Gets how a glyph of a font is interpreted, or <see langword="null"/> for a picture.</summary>
+    internal SvgGlyphOptions? Glyph { get; init; }
 }
 
 /// <summary>
@@ -141,7 +144,7 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
         _cancellation = ct;
         _limits = new SvgLimits(options.Limits, reporter);
         _languages = options.SystemLanguages ?? SvgSwitch.CreateDefaultLanguages((string?)null);
-        Cascade = Cascade.Create(document, reporter, _checkpoint);
+        Cascade = Cascade.Create(document, reporter, _checkpoint, options.Glyph);
         UseExpander = new SvgUseExpander(document, Cascade, options.Limits, reporter);
         _painter = new SvgPainter(document, reporter, options.PaintServers, options.Markers, this);
     }
@@ -339,6 +342,40 @@ internal sealed class SvgRenderTree : ISvgPaintServerHost, ISvgContentRenderer, 
 
         PushExit(opened, default, hasUse: false);
         PushChildren(root, style, viewport.UserWidth, viewport.UserHeight, viewport.Transform, depth: 2);
+        Run();
+    }
+
+    /// <summary>
+    /// Renders one element as a glyph (FR-LYT-336): as a <c>use</c> element outside the document would, in a square viewport that does not
+    /// clip, with the glyph origin at 0, 0 and the y axis down.
+    /// </summary>
+    /// <param name="builder">The builder that receives the commands.</param>
+    /// <param name="element">The element of the glyph; it may be the root element.</param>
+    /// <param name="size">The side of the viewport.</param>
+    internal void RenderGlyph(DisplayListBuilder builder, SvgElement element, double size)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(element);
+        _builder = builder;
+        SvgElement root = _document.Root;
+        SvgStyle style = Cascade.GetStyle(root);
+        var viewport = SvgViewport.ForRoot(root, style, size, size);
+        int opened = 0;
+        if (!viewport.IsRenderable || !TryPushTransform(viewport.Transform, ref opened))
+        {
+            return;
+        }
+
+        PushExit(opened, default, hasUse: false);
+        if (ReferenceEquals(element, root))
+        {
+            PushChildren(root, style, viewport.UserWidth, viewport.UserHeight, viewport.Transform, depth: 2);
+        }
+        else
+        {
+            _work.Add(WorkItem.ForEnter(element, Cascade.Outer ?? style, null, viewport.UserWidth, viewport.UserHeight, viewport.Transform, 2, EnterMode.Normal));
+        }
+
         Run();
     }
 

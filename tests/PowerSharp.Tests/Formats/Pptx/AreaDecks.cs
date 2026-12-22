@@ -44,7 +44,7 @@ internal static class AreaDecks
         "<a14:m><m:oMathPara xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"><m:oMathParaPr><m:jc m:val=\"centerGroup\"/></m:oMathParaPr>"
         + "<m:oMath><m:f><m:num><m:r><m:t>a</m:t></m:r></m:num><m:den><m:r><m:t>b</m:t></m:r></m:den></m:f></m:oMath></m:oMathPara></a14:m>";
 
-    private const string InlineMath =
+    public const string InlineMath =
         "<a14:m><m:oMath xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"><m:r><m:t>c</m:t></m:r></m:oMath></a14:m>";
 
     /// <summary>The areas, by name, each with the shapes of its slide.</summary>

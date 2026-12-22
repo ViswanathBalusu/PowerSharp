@@ -8,6 +8,10 @@
   <ItemGroup>
     <!-- The PDF export reads the link regions of a page and the files of its pictures. -->
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf" />
+    <!-- The SVG export asks for cropped vector pictures as image draws, whose hidden parts it can leave out (FR-SVG-054). -->
+    <InternalsVisibleTo Include="PowerSharp.Export.Svg" />
+    <!-- The HTML export lays the links of a slide over its picture (T30.04.03). -->
+    <InternalsVisibleTo Include="PowerSharp.Export.Web" />
   </ItemGroup>
 
   <ItemGroup>

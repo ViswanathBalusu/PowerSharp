@@ -164,6 +164,7 @@
           "Microsoft.Testing.Extensions.TrxReport": "[2.5.3, )",
           "PowerSharp": "[0.1.0-dev, )",
           "PowerSharp.Export.Pdf": "[0.1.0-dev, )",
+          "PowerSharp.Export.Svg": "[0.1.0-dev, )",
           "PowerSharp.Fuzz": "[0.1.0-dev, )",
           "PowerSharp.Imaging": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",

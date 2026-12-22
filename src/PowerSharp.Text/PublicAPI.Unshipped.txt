@@ -1591,3 +1591,6 @@ PowerSharp.Text.Fonts.Color.ColorGlyphBitmap.PixelsPerEm.get -> int
 PowerSharp.Text.Fonts.Color.ColorGlyphBitmap.Size.get -> PowerSharp.Primitives.Geometry.SizeF?
 PowerSharp.Text.Fonts.FontFace.GetBitmapGlyph(ushort glyphId, float pixelsPerEm) -> PowerSharp.Text.Fonts.Color.ColorGlyphBitmap?
 PowerSharp.Text.Fonts.FontFace.GetColorPalette() -> System.ReadOnlyMemory<PowerSharp.Primitives.Colors.ColorF>
+override PowerSharp.Text.Fonts.ThemeScriptMap.Equals(object? obj) -> bool
+override PowerSharp.Text.Fonts.ThemeScriptMap.GetHashCode() -> int
+PowerSharp.Text.Fonts.FontFace.GetSvgGlyphDocument(ushort glyphId) -> System.ReadOnlyMemory<byte>?

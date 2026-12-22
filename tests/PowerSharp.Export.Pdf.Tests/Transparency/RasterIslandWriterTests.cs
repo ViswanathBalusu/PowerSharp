@@ -481,11 +481,11 @@ public sealed partial class RasterIslandWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-102")]
-    public void PdfA1_IslandWithTransparency_NamesTheFlatteningTask_AndOpaqueIslandsHaveNoMask()
+    public void PdfA1_IslandWithTransparency_IsPaintedOnWhite_AndOpaqueIslandsHaveNoMask()
     {
-        NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(
-            () => Emit(BlurredRect(), new SolidRenderer(64, 32, 0, 128), new RasterIslandWriterSettings { Opaque = true }));
-        Assert.Contains("T27.15.03", exception.Message);
+        Emitted half = Emit(BlurredRect(), new SolidRenderer(64, 32, 0, 128), new RasterIslandWriterSettings { Opaque = true });
+        Assert.AreEqual(1, half.Objects.Count);
+        Assert.IsFalse(half.Objects[3].Contains("/SMask", StringComparison.Ordinal));
 
         Emitted opaque = Emit(BlurredRect(), new SolidRenderer(10, 20, 30, 255), new RasterIslandWriterSettings { Opaque = true });
         Assert.AreEqual(1, opaque.Objects.Count);

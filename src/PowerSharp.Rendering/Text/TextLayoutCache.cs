@@ -30,7 +30,7 @@ internal sealed class TextLayoutCache
 
     internal TextLayoutCache(int maxEntries = DefaultMaxEntries)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxEntries);
+        ArgumentOutOfRangeException.ThrowIfNegative(maxEntries);
         _maxEntries = maxEntries;
     }
 
@@ -69,7 +69,7 @@ internal sealed class TextLayoutCache
         TextLayout layout = TextLayoutEngine.Layout(input, fonts, key.Options, cancellationToken);
         lock (_gate)
         {
-            if (!_table.ContainsKey(key))
+            if (_maxEntries > 0 && !_table.ContainsKey(key))
             {
                 _table.Add(key, _order.AddFirst((key, layout)));
                 if (_table.Count > _maxEntries)

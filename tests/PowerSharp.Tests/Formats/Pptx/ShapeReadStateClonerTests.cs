@@ -28,7 +28,8 @@ public sealed class ShapeReadStateClonerTests
 {
     private const string P = RepairDeck.P;
 
-    internal static Dictionary<string, string> DeckShapes { get; } = AreaDecks.Shapes.Concat(ShapeCloneXmlTests.Kinds.Select(static kind => KeyValuePair.Create("one " + kind.Key, kind.Value))).ToDictionary(StringComparer.Ordinal);
+    // The math deck without the equation of its bare shape: a save puts that shape in a block (SR-MTH-005, MathWrapperWriteTests), so it does not come back as it was.
+    internal static Dictionary<string, string> DeckShapes { get; } = AreaDecks.Shapes.Select(static area => KeyValuePair.Create(area.Key, area.Value.Replace(AreaDecks.InlineMath, string.Empty, StringComparison.Ordinal))).Concat(ShapeCloneXmlTests.Kinds.Select(static kind => KeyValuePair.Create("one " + kind.Key, kind.Value))).ToDictionary(StringComparer.Ordinal);
 
     public static IEnumerable<object[]> Decks => DeckShapes.Keys.Select(static name => new object[] { name });
 

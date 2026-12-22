@@ -16,8 +16,7 @@ namespace PowerSharp.Export.Svg.Effects;
 
 /// <summary>
 /// Builds the filter of an effect stack (spec 29 section 6.5, FR-SVG-044, FR-SVG-046): the content filters in the composition order of <see cref="EffectCompositionPlan"/>, then the shadow and
-/// the glow beneath the content. The kernels are those of the raster backend: a blur of radius ρ has σ = ρ / 2; a glow grows the shape by 0.46 of its radius and blurs it with a sixth; a soft edge
-/// shrinks it by 0.885 of its radius and blurs it with a third.
+/// the glow beneath the content. The kernels are those of the raster backend (<see cref="SvgEffectParameters"/>).
 /// </summary>
 /// <remarks>
 /// <c>feMorphology</c> grows by a rectangle where the raster backend grows by a disc. Four rectangles inscribed in the disc, merged for a glow and intersected for a soft edge, keep the corners of a
@@ -25,23 +24,8 @@ namespace PowerSharp.Export.Svg.Effects;
 /// </remarks>
 internal static class SvgFilterBuilder
 {
-    /// <summary>The dilation of a glow, as a fraction of its radius.</summary>
-    public const double GlowDilation = 0.46;
-
-    /// <summary>The standard deviation of a glow, as a fraction of its radius.</summary>
-    public const double GlowDeviation = 1d / 6d;
-
-    /// <summary>The erosion of a soft edge, as a fraction of its radius.</summary>
-    public const double SoftEdgeErosion = 0.885;
-
-    /// <summary>The standard deviation of a soft edge, as a fraction of its radius.</summary>
-    public const double SoftEdgeDeviation = 1d / 3d;
-
     private const string Graphic = "SourceGraphic";
     private const string Alpha = "SourceAlpha";
-
-    // The half sides of the rectangles whose union stands for a disc of radius 1: they touch it on the axes and at the corners of a regular polygon.
-    private static readonly (double X, double Y)[] s_disc = [(1d, 0.199), (0.847, 0.566), (0.566, 0.847), (0.199, 1d)];
 
     /// <summary>Gets how far the effects of a stack reach beyond the content, on the page: three standard deviations of a blur, the offset of a shadow and the reach of a glow.</summary>
     /// <param name="effects">The effects.</param>
@@ -65,10 +49,10 @@ internal static class SvgFilterBuilder
                     reach = Math.Max(reach, Math.Abs((double)shadow.Distance) + (1.5 * shadow.BlurRadius));
                     break;
                 case SoftEdgeEffect edge:
-                    reach = Math.Max(reach, (SoftEdgeErosion + (3d * SoftEdgeDeviation)) * edge.Radius);
+                    reach = Math.Max(reach, (SvgEffectParameters.SoftEdgeErosion + (3d * SvgEffectParameters.SoftEdgeDeviation)) * edge.Radius);
                     break;
                 case GlowEffect glow:
-                    reach = Math.Max(reach, (GlowDilation + (3d * GlowDeviation)) * glow.Radius);
+                    reach = Math.Max(reach, (SvgEffectParameters.GlowDilation + (3d * SvgEffectParameters.GlowDeviation)) * glow.Radius);
                     break;
                 default:
                     break;
@@ -129,20 +113,20 @@ internal static class SvgFilterBuilder
             {
                 case SoftEdgeEffect edge when edge.Radius > 0f:
                     {
-                        string mask = Blur(Morphology("erode", ContentAlpha, SoftEdgeErosion * edge.Radius / scale), SoftEdgeDeviation * edge.Radius / scale);
+                        string mask = Blur(Morphology("erode", ContentAlpha, SvgEffectParameters.SoftEdgeErosion * edge.Radius / scale), SvgEffectParameters.SoftEdgeDeviation * edge.Radius / scale);
                         _content = Composite(_content, mask, "in");
                         break;
                     }
 
                 case BlurEffect blur when blur.Radius > 0f:
-                    _content = Blur(_content, 0.5 * blur.Radius / scale);
+                    _content = Blur(_content, SvgEffectParameters.BlurDeviation * blur.Radius / scale);
                     break;
                 case InnerShadowEffect shadow when SvgPaintWriter.IsVisible(shadow.Color):
                     {
                         // What the content leaves open, moved and blurred, on top of the content.
                         _ = Start("feComponentTransfer").Attribute("in", ContentAlpha);
                         _ = buffer.StartElement("feFuncA").Attribute("type", "linear").Attribute("slope", -1).Attribute("intercept", 1).EndElement();
-                        string open = Blur(Offset(End(), shadow.Distance, shadow.Direction), 0.5 * shadow.BlurRadius / scale);
+                        string open = Blur(Offset(End(), shadow.Distance, shadow.Direction), SvgEffectParameters.BlurDeviation * shadow.BlurRadius / scale);
                         _content = Composite(Composite(Flood(shadow.Color), open, "in"), _content, "atop");
                         break;
                     }
@@ -152,14 +136,14 @@ internal static class SvgFilterBuilder
                     break;
                 case OuterShadowEffect shadow when SvgPaintWriter.IsVisible(shadow.Color):
                     {
-                        string alpha = Offset(Blur(ContentAlpha, 0.5 * shadow.BlurRadius / scale), shadow.Distance, shadow.Direction);
+                        string alpha = Offset(Blur(ContentAlpha, SvgEffectParameters.BlurDeviation * shadow.BlurRadius / scale), shadow.Distance, shadow.Direction);
                         _layers.Add(Composite(Flood(shadow.Color), alpha, "in"));
                         break;
                     }
 
                 case GlowEffect glow when glow.Radius > 0f && SvgPaintWriter.IsVisible(glow.Color):
                     {
-                        string alpha = Blur(Morphology("dilate", ContentAlpha, GlowDilation * glow.Radius / scale), GlowDeviation * glow.Radius / scale);
+                        string alpha = Blur(Morphology("dilate", ContentAlpha, SvgEffectParameters.GlowDilation * glow.Radius / scale), SvgEffectParameters.GlowDeviation * glow.Radius / scale);
                         _layers.Add(Composite(Flood(glow.Color), alpha, "in"));
                         break;
                     }
@@ -200,8 +184,8 @@ internal static class SvgFilterBuilder
             _ = buffer.StartElement("feFuncA").Attribute("type", "linear").Attribute("slope", 255).EndElement();
             input = End();
             string result = string.Empty;
-            var parts = new List<string>(s_disc.Length);
-            foreach ((double x, double y) in s_disc)
+            var parts = new List<string>(SvgEffectParameters.Disc.Length);
+            foreach ((double x, double y) in SvgEffectParameters.Disc)
             {
                 _ = Start("feMorphology")
                     .Attribute("in", input)

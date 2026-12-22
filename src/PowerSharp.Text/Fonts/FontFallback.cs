@@ -76,7 +76,7 @@ internal sealed record FallbackResult(IReadOnlyList<FallbackSegment> Segments, I
 /// a colour face that covers it, the caller rules and the emoji chain are searched for a colour face first, also for a cluster that the
 /// face of the run covers. Without a colour face the order above applies. An emoji with text presentation (it ends with U+FE0E, or it is
 /// text by default and has no U+FE0F) takes no part in this: the face of the run renders it when it covers it, and otherwise the symbol
-/// chain comes before the emoji chain.
+/// chain comes before the emoji chain, and a face that has the character in colors only comes last.
 /// </para>
 /// <para>
 /// <b>Symbol fonts.</b> When the requested family is Symbol, Wingdings, Wingdings 2, Wingdings 3 or Webdings and the resolved face is not
@@ -266,7 +266,8 @@ internal sealed class FontFallback
         return true;
     }
 
-    private static EmojiPresentation? DetectEmoji(ReadOnlySpan<char> cluster)
+    /// <summary>Gets the presentation of a cluster that is one emoji sequence, and <see langword="null"/> for other text.</summary>
+    internal static EmojiPresentation? DetectEmoji(ReadOnlySpan<char> cluster)
     {
         // A single code unit below U+00A9 is no emoji (the keycap bases need their keycap, which makes the cluster longer).
         if (cluster.Length == 1 && cluster[0] < '©')
@@ -361,6 +362,7 @@ internal sealed class FontFallback
             }
         }
 
+        Choice? colored = null;
         if (options.UseBuiltInFallbacks)
         {
             IReadOnlyList<string> chain = BuiltInFallbacks.GetChain(codePoints, request.Slot, request.Script, request.Language, options.DefaultHanScript, emoji);
@@ -368,17 +370,43 @@ internal sealed class FontFallback
             {
                 if (TryFamily(provider, family, request, cluster, colourOnly, FallbackOrigin.BuiltIn) is { } served)
                 {
-                    return served;
+                    if (emoji != EmojiPresentation.Text || HasOutlines(served.Face!, codePoints))
+                    {
+                        return served;
+                    }
+
+                    // A symbol such as a bullet has the color of the text, which a face with colors only cannot show.
+                    colored ??= served;
                 }
             }
         }
 
-        if (!colourOnly && provider.FindFallback(new FallbackRequest(cluster, request.Bold, request.Italic, request.Language)) is { } any)
+        if (!colourOnly && provider.FindFallback(new FallbackRequest(cluster, request.Bold, request.Italic, request.Language)) is { } any
+            && (colored is null || HasOutlines(any, codePoints)))
         {
             return new Choice(any, request.Bold && !any.IsBold, request.Italic && !any.IsItalic, FallbackOrigin.AnyFace);
         }
 
-        return Choice.None;
+        return colored ?? Choice.None;
+    }
+
+    /// <summary>Tells whether a face can show the characters in the color of the text, which a face that has them in colors only cannot.</summary>
+    internal static bool HasOutlines(FontFace face, int[] codePoints)
+    {
+        if (face.ColorFormats == ColorGlyphFormats.None)
+        {
+            return true;
+        }
+
+        foreach (int codePoint in codePoints)
+        {
+            if (!NeedsNoGlyph(codePoint) && face.TryGetGlyph(codePoint, out ushort glyph) && face.GetOutline(glyph).IsEmpty)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static Choice? TryFamily(IFontProvider provider, string family, in FontRequest request, string cluster, bool colourOnly, FallbackOrigin origin)

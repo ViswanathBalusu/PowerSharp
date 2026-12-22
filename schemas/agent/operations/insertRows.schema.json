@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/insertRows/1.0/insertRows.schema.json",
+  "title": "insertRows",
+  "description": "The Tables operation insertRows: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "insertRows",
+      "target": "slide:256/shape:4",
+      "index": 1,
+      "count": 2,
+      "values": [
+        [
+          "Q3",
+          "120"
+        ]
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "insertRows",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "index": {
+      "type": "integer"
+    },
+    "count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "formatFrom": {
+      "enum": [
+        "above",
+        "below",
+        "none"
+      ]
+    },
+    "values": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "array"
+      }
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "index"
+  ]
+}

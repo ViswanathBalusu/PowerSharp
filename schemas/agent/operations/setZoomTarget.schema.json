@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setZoomTarget/1.0/setZoomTarget.schema.json",
+  "title": "setZoomTarget",
+  "description": "The Objects operation setZoomTarget: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setZoomTarget",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "item": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "slide": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "section": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

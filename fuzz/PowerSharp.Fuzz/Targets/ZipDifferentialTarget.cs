@@ -141,7 +141,15 @@ internal sealed class ZipDifferentialTarget : IFuzzTarget
             return;
         }
 
-        byte[]? mine = Read(() => reader.OpenEntry(ours), rules);
+        var limits = new SortedSet<string>(StringComparer.Ordinal);
+        byte[]? mine = Read(() => reader.OpenEntry(ours), limits);
+        rules.UnionWith(limits);
+        if (limits.Contains(LimitRule))
+        {
+            // ZipArchive has no limits, so there is nothing to compare (FR-PKG-522).
+            return;
+        }
+
         byte[]? other = Read(theirs.Open, rules);
         if (mine is null && other is null)
         {
@@ -173,6 +181,9 @@ internal sealed class ZipDifferentialTarget : IFuzzTarget
         }
     }
 
+    // A limit of the options stopped the reader, for example MaxCompressionRatio for a blank bitmap that PowerPoint stored.
+    private const string LimitRule = "limit";
+
     // The bytes of an entry, or null when reading it fails the way the reader documents.
     private static byte[]? Read(Func<Stream> open, SortedSet<string> rules)
     {
@@ -193,6 +204,11 @@ internal sealed class ZipDifferentialTarget : IFuzzTarget
             }
 
             return bytes.ToArray();
+        }
+        catch (ResourceLimitExceededException)
+        {
+            _ = rules.Add(LimitRule);
+            return null;
         }
         catch (Exception exception) when (exception is PowerSharpException or InvalidDataException or NotSupportedException)
         {

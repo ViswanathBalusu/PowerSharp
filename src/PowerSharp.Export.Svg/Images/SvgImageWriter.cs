@@ -85,6 +85,9 @@ internal sealed class SvgImageWriter
         _shared = shared;
     }
 
+    /// <summary>Gets the option <see cref="SvgExportOptions.DeleteCroppedAreas"/>.</summary>
+    public bool DeleteCroppedAreas => _deleteCroppedAreas;
+
     /// <summary>Gets the number of different images in data URIs.</summary>
     public int EmbeddedCount => _resources is null ? _written.Count : 0;
 

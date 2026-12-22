@@ -108,7 +108,9 @@ public sealed class PdfExportTests
 
         using var target = new MemoryStream();
         using var output = new RecordingStream(target);
-        _ = await deck.SaveAsPdfAsync(output, TestDeck.Plain, TestContext.CancellationToken);
+        // The structure tree is written after the last page (FR-PDF-040), so it is left out here.
+        PdfExportOptions options = TestDeck.Plain with { Accessibility = new PdfAccessibilityOptions { Tagged = false } };
+        _ = await deck.SaveAsPdfAsync(output, options, TestContext.CancellationToken);
         Assert.IsGreaterThanOrEqualTo(4, output.AsynchronousWrites);
         Assert.IsLessThan(target.Length / 2, output.LargestWrite);
     }
@@ -231,8 +233,7 @@ public sealed class PdfExportTests
     }
 
     [TestMethod]
-    [DataRow("pdfa-2b")]
-    [DataRow("pdfua-1")]
+    [DataRow("pdfa-4")]
     [DataRow("pdfua-2+wtpdf-accessibility")]
     public void AStandardThatCannotBeMetYet_FailsBeforeTheFirstByte(string compliance)
     {

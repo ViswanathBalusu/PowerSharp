@@ -91,7 +91,7 @@ internal static class MediaSchemaConstraints
             new(typeof(SetMediaBookmarksOperation), null, """{ "examples": [ { "op": "setMediaBookmarks", "target": "slide:256/shape:2", "bookmarks": [ { "name": "Demo", "time": 12000 } ] } ] }"""),
             new(typeof(AddCaptionsOperation), null, """{ "examples": [ { "op": "addCaptions", "target": "slide:256/shape:2", "source": { "path": "intro.vtt" }, "format": "vtt", "label": "English", "language": "en" } ] }"""),
             new(typeof(RemoveCaptionsOperation), null, """{ "examples": [ { "op": "removeCaptions", "target": "slide:256/shape:2", "caption": "English" } ] }"""),
-            new(typeof(GenerateCaptionsOperation), null, """{ "examples": [ { "op": "generateCaptions", "target": "slide:256/shape:2", "label": "English", "language": "en" } ] }"""),
+            new(typeof(GenerateCaptionsOperation), null, """{ "description": "Lets the caption generator of the host write a caption track. A dry run never calls the generator: it checks the operation and warns PSA1517 that a real run generates the captions.", "examples": [ { "op": "generateCaptions", "target": "slide:256/shape:2", "label": "English", "language": "en" } ] }"""),
             new(typeof(SetMediaTrimOperation), "start", Time),
             new(typeof(SetMediaTrimOperation), "end", """{ "minimum": 0, "description": "Milliseconds left out at the end." }"""),
             new(typeof(SetMediaTrimOperation), "fadeIn", Time),

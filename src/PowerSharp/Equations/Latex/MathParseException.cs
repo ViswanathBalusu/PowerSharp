@@ -37,6 +37,7 @@ public sealed class MathParseException : PowerSharpException
     /// <param name="reason">Why the input is refused, as one sentence without a final period, or <see langword="null"/> for a plain mismatch.</param>
     /// <param name="suggestions">Up to three similar supported commands, with their backslash, or <see langword="null"/> for none.</param>
     /// <param name="location">The line and column of <paramref name="position"/>.</param>
+    /// <param name="format">The name of the input format in the message.</param>
     internal MathParseException(
         DiagnosticCode code,
         int position,
@@ -45,8 +46,9 @@ public sealed class MathParseException : PowerSharpException
         string? expected,
         string? reason,
         IReadOnlyList<string>? suggestions,
-        DiagnosticLocation location)
-        : base(code, BuildMessage(position, location, found, expected, reason, suggestions), location)
+        DiagnosticLocation location,
+        string format = "LaTeX")
+        : base(code, BuildMessage(format, position, location, found, expected, reason, suggestions), location)
     {
         Position = position;
         Length = length;
@@ -84,6 +86,7 @@ public sealed class MathParseException : PowerSharpException
     /// <param name="reason">Why the input is refused, or <see langword="null"/>.</param>
     /// <param name="suggestions">Similar supported commands, or <see langword="null"/>.</param>
     /// <exception cref="MathParseException">Always.</exception>
+    /// <param name="format">The name of the input format in the message.</param>
     [DoesNotReturn]
     internal static void Throw(
         DiagnosticsReporter? reporter,
@@ -94,10 +97,11 @@ public sealed class MathParseException : PowerSharpException
         string found,
         string? expected,
         string? reason = null,
-        IReadOnlyList<string>? suggestions = null)
+        IReadOnlyList<string>? suggestions = null,
+        string format = "LaTeX")
     {
         DiagnosticLocation location = LocationOf(input, position);
-        var exception = new MathParseException(code, position, length, found, expected, reason, suggestions, location);
+        var exception = new MathParseException(code, position, length, found, expected, reason, suggestions, location, format);
         var diagnostic = new Diagnostic
         {
             Code = code,
@@ -133,6 +137,7 @@ public sealed class MathParseException : PowerSharpException
     }
 
     private static string BuildMessage(
+        string format,
         int position,
         DiagnosticLocation location,
         string found,
@@ -145,7 +150,7 @@ public sealed class MathParseException : PowerSharpException
         ArgumentException.ThrowIfNullOrEmpty(found);
         string where = string.Create(
             CultureInfo.InvariantCulture,
-            $"LaTeX error at offset {position} (line {location.Line}, column {location.Column}): ");
+            $"{format} error at offset {position} (line {location.Line}, column {location.Column}): ");
         string what = (reason, expected) switch
         {
             ({ } why, { } wanted) => why + "; expected " + wanted + " but found " + found,

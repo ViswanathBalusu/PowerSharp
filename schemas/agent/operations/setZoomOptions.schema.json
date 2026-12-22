@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setZoomOptions/1.0/setZoomOptions.schema.json",
+  "title": "setZoomOptions",
+  "description": "The Objects operation setZoomOptions: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setZoomOptions",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "item": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "imageKind": {
+      "enum": [
+        "preview",
+        "cover",
+        null
+      ]
+    },
+    "image": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "blob": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataUri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "returnToParent": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "showBackground": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "transitionDuration": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "refreshImage": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

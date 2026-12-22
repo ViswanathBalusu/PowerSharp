@@ -142,6 +142,41 @@ public sealed class SvgDocument
         return new VectorImage(builder.Build(), size, new RectangleF(0, 0, size.Width, size.Height));
     }
 
+    /// <summary>
+    /// Interprets one glyph of a document of an <c>SVG</c> font table (FR-LYT-336). Text, pictures, scripts, animations and references to
+    /// other files are not drawn (FR-LYT-432).
+    /// </summary>
+    /// <param name="elementId">The ID of the element that is the glyph: <c>glyph</c> followed by the glyph ID.</param>
+    /// <param name="options">The colors, the font units per em and the limits.</param>
+    /// <param name="ct">Cancels the interpretation.</param>
+    /// <returns>
+    /// The glyph in font units with the glyph origin at 0, 0 and the y axis down; its size and bounds are the em square, which content may
+    /// exceed. <see langword="null"/> when the document has no such element.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="elementId"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit was exceeded and <see cref="ImageLimits.Action"/> is <c>Fail</c>.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
+    public VectorImage? InterpretGlyph(string elementId, SvgGlyphOptions options, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(elementId);
+        ArgumentNullException.ThrowIfNull(options);
+        if (GetElementById(elementId) is not { } element)
+        {
+            return null;
+        }
+
+        var size = new SizeF(options.UnitsPerEm, options.UnitsPerEm);
+        var reporter = new DiagnosticsReporter(options.Diagnostics ?? DiagnosticsSinks.Null);
+        var builder = new DisplayListBuilder(size, diagnostics: reporter);
+        var tree = new SvgRenderTree(
+            this,
+            new SvgRenderOptions { Limits = options.Limits, PaintServers = new SvgPaintServers(), Filters = new SvgFilterSettings(), Glyph = options },
+            reporter,
+            ct);
+        tree.RenderGlyph(builder, element, options.UnitsPerEm);
+        return new VectorImage(builder.Build(), size, new RectangleF(0, -options.UnitsPerEm, options.UnitsPerEm, options.UnitsPerEm));
+    }
+
     private static double GetScale(double width, double height)
     {
         return Math.Min(PointsPerPixel, MaxSide / Math.Max(width, height));

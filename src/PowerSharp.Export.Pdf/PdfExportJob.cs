@@ -8,8 +8,10 @@ using System.Threading;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Metadata;
+using PowerSharp.Export.Pdf.Navigation;
 using PowerSharp.Export.Pdf.Profiles;
 using PowerSharp.Export.Pdf.Security;
+using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Export.Pdf.Text;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Export.Shared;
@@ -44,6 +46,7 @@ internal sealed class PdfExportJob : IDisposable
     private PdfExportOptions _options;
     private RenderSession? _session;
     private PdfPageSource? _source;
+    private PdfNavigation? _navigation;
     private IEnumerator<PdfSourcePage>? _pages;
     private PdfDocumentWriter? _writer;
     private PlannerOptions _planner = PlannerOptions.Default;
@@ -72,26 +75,27 @@ internal sealed class PdfExportJob : IDisposable
         _ct.ThrowIfCancellationRequested();
         PdfProfile profile = PdfProfileResolver.Resolve(_options, _reporter);
         PdfCompliance compliance = profile.Compliance;
-        if (compliance.RequiredVersion is not null)
+        PdfAProfile.RequireSupported(compliance, _reporter);
+        if (PdfAProfile.NeedsStructure(compliance))
         {
-            // FR-PDF-305: a file must not claim a standard that it does not meet. S27.15 and S27.16 write what the standards need.
-            PdfExportException.Throw(
-                _reporter,
-                DiagnosticDescriptors.OptionConflictsWithResolvedProfile,
-                "Compliance = " + _options.Compliance + " cannot be exported yet: this version does not write the output intent, embedded fonts and tags that it needs.");
+            PdfUaProfile.RequireSlides(compliance, _options.Layout, _reporter);
         }
 
         _options = PdfProfileResolver.Apply(_options, profile);
         PdfProfileResolver.Report(profile, _reporter);
         PdfDiagnostics.ReportPendingOptions(_options, _reporter);
-        _session = RenderSession.Create(_presentation, _options.Rendering with { PageLayout = _options.Layout, Diagnostics = _sink });
+        _session = RenderSession.Create(_presentation, _options.Rendering with
+            {
+                PageLayout = _options.Layout,
+                Diagnostics = _sink,
+                Structure = _options.Accessibility.Tagged ? StructureMode.Tagged : StructureMode.None,
+                ColorGlyphs = _options.Fonts.ColorGlyphs ? _options.Rendering.ColorGlyphs : ColorGlyphMode.Never,
+            });
         _source = new PdfPageSource(_session, _presentation, _options, _reporter);
         _pages = _source.Build(_ct).GetEnumerator();
         bool hasPage = MoveNext();
-        if (_options.Navigation.Links)
-        {
-            ReportDroppedLinks();
-        }
+        int[] slides = [.. (_options.Rendering.IncludeHiddenSlides ? _options.Pages with { IncludeHidden = true } : _options.Pages).Resolve(_presentation).Select(static position => position - 1)];
+        _navigation = new PdfNavigation(_presentation, _source.Pages, slides, _options.Navigation, _reporter);
 
         ResourceLimits limits = _options.Runtime.Limits ?? ResourceLimits.Server;
         _planner = new PlannerOptions { IslandDpi = _options.Images.RasterIslandDpi, Limits = limits, Diagnostics = _reporter, BackendName = "pdf" };
@@ -112,7 +116,9 @@ internal sealed class PdfExportJob : IDisposable
         PdfSourcePage page = _pages!.Current;
         // The resolution is per inch of the page, which has UserUnit points to the unit.
         PlannerOptions planner = page.UserUnit == 1 ? _planner : _planner with { IslandDpi = (float)(_planner.EffectiveIslandDpi * page.UserUnit) };
-        DisplayList planned = FallbackRewriter.Rewrite(FallbackPlanner.Plan(page.DisplayList, _writer!.Capabilities), planner);
+        DisplayList list = _writer!.PrepareForProfile(page.DisplayList, planner.EffectiveIslandDpi, planner.Limits, _ct);
+        DisplayList planned = FallbackRewriter.Rewrite(FallbackPlanner.Plan(list, _writer.Capabilities), planner);
+        _writer.NextPageLinks = _navigation!.GetLinks(_writer, page, _written);
         _writer.RenderScaledPage(planned, page.UserUnit, _ct);
         _written++;
         Report(_written, ExportProgress.WritePhase);
@@ -124,10 +130,11 @@ internal sealed class PdfExportJob : IDisposable
     public void Finish()
     {
         _ct.ThrowIfCancellationRequested();
+        CheckStructure();
         Report(_written, ExportProgress.FontsPhase);
+        _navigation!.Finish(_writer!);
         _writer!.FinishToken = _ct;
         _writer.EndDocument();
-        PdfDiagnostics.ReportPendingContent(_options, _writer, _reporter);
         _reporter.ThrowIfAborted();
         Report(_written, ExportProgress.FinishPhase);
     }
@@ -149,10 +156,10 @@ internal sealed class PdfExportJob : IDisposable
             RasterIslands: writer.RasterIslandCount,
             RasterIslandPixels: writer.RasterIslandPixelCount,
             FormXObjects: writer.FormXObjectCount,
-            LinkAnnotations: 0,
-            OutlineItems: 0,
-            StructureElements: 0,
-            EmbeddedFiles: 0);
+            LinkAnnotations: _navigation!.LinkCount,
+            OutlineItems: _navigation.OutlineItemCount,
+            StructureElements: writer.StructureElementCount,
+            EmbeddedFiles: writer.Files.Count);
         long bytes = writer.BytesWritten;
         ReadOnlyMemory<byte> fileId = writer.FileId!.Value;
 
@@ -168,6 +175,24 @@ internal sealed class PdfExportJob : IDisposable
         _writer?.Dispose();
         _session?.Dispose();
         _fallbackFonts?.Dispose();
+    }
+
+    // FR-PDF-305, FR-PDF-336, FR-PDF-339: a claim of tags that say what the content is, against the tree that was written.
+    private void CheckStructure()
+    {
+        PdfCompliance compliance = _options.Compliance;
+        if (!PdfAProfile.NeedsStructure(compliance) || _writer!.Structure is not { } structure)
+        {
+            return;
+        }
+
+        List<PdfStructureElement> elements = [.. structure.GetElements()];
+        PdfUaProfile.CheckTree(elements, [.. _source!.Pages.Select(page => _presentation.Slides[page.Index].Number)], compliance.PdfUa != PdfUaPart.None, _reporter);
+        ILookup<int, PdfStructureElement> pages = elements.ToLookup(static element => element.PageIndex);
+        for (int page = 0; page < _source.Pages.Count; page++)
+        {
+            PdfUaProfile.CheckSlide([.. pages[page]], _presentation.Slides[_source.Pages[page].Index], compliance, _reporter);
+        }
     }
 
     private bool MoveNext()
@@ -192,6 +217,13 @@ internal sealed class PdfExportJob : IDisposable
         (int major, int minor) = PdfProfileResolver.GetNumbers(_options.Compliance.Version);
         PdfEncryptionOptions? encryption = _options.Encryption;
         PdfImageOptions images = _options.Images;
+        PdfCompliance compliance = _options.Compliance;
+        PdfInformation information = DocumentMetadata.GetInformation(_presentation, metadata);
+        if (compliance.PdfUa != PdfUaPart.None)
+        {
+            information = PdfUaProfile.RequireTitle(information, _presentation, compliance, _reporter);
+        }
+
         return new PdfDocumentWriterSettings
         {
             MajorVersion = major,
@@ -201,12 +233,15 @@ internal sealed class PdfExportJob : IDisposable
             CompressContentStreams = _options.Compression.ContentStreams == PdfStreamCompression.Flate,
             CompressionLevel = _options.Compression.Level,
             Diagnostics = _reporter,
-            Information = DocumentMetadata.GetInformation(_presentation, metadata),
-            Xmp = metadata.WriteXmp ? new XmpMetadata { DocumentId = metadata.DocumentId } : null,
+            Information = information,
+            FileDate = information.ModificationDate ?? _options.Runtime.Time.GetUtcNow(),
+            Xmp = metadata.WriteXmp ? new XmpMetadata { DocumentId = metadata.DocumentId, Identification = PdfAProfile.GetIdentification(compliance) } : null,
             CustomProperties = metadata.IncludeCustomProperties ? DocumentMetadata.GetCustomProperties(_presentation) : [],
             DeriveXmpIdentifiers = metadata.WriteXmp,
             DocumentIdentifier = _presentation.Properties.Core.Identifier,
             Language = DocumentMetadata.GetLanguage(_presentation, metadata),
+            RequireLanguage = PdfAProfile.NeedsStructure(compliance),
+            ProfileName = compliance.ToString(),
             Extension = _options.Extension,
             Encryption = encryption is null
                 ? null
@@ -243,6 +278,8 @@ internal sealed class PdfExportJob : IDisposable
                 Files = _session.FindBlob,
             },
             MetafileRasterDpi = images.MetafilesAsPng ? images.MetafileRasterDpi : null,
+            Tagged = _options.Accessibility.Tagged,
+            LayoutAttributes = _options.Accessibility.LayoutAttributes,
             DisplayDocTitle = _options.Navigation.DisplayDocTitle,
             PageMode = _options.Navigation.PageMode switch
             {
@@ -273,36 +310,5 @@ internal sealed class PdfExportJob : IDisposable
         }
 
         return faces;
-    }
-
-    // FR-PDF-004 and FR-PDF-232. The links are read from the model, because the scene does not put them into the display lists yet.
-    private void ReportDroppedLinks()
-    {
-        var exported = new HashSet<int>();
-        foreach (PageRef page in _source!.Pages)
-        {
-            if (page.Kind != ScenePageKind.Slide)
-            {
-                return;
-            }
-
-            _ = exported.Add(page.Index);
-        }
-
-        if (exported.Count == _presentation.Slides.Count)
-        {
-            return;
-        }
-
-        foreach (PageRef page in _source.Pages)
-        {
-            foreach (Hyperlink link in SlideText.GetLinks(_presentation.Slides[page.Index].Shapes))
-            {
-                if (link.TargetSlide is { } target && _presentation.Slides.IndexOf(target) is >= 0 and int index && !exported.Contains(index))
-                {
-                    PdfDiagnostics.ReportDroppedSlideLink(page.Index, index, _reporter);
-                }
-            }
-        }
     }
 }

@@ -91,6 +91,9 @@ public sealed class ApplyContext
     /// <summary>Gets the zero-based position of the operation in the batch.</summary>
     public int OperationIndex { get; }
 
+    // An operation whose effect is outside the presentation, such as a call of a service of the host, leaves it out of a dry run.
+    internal bool IsDryRun { get; init; }
+
     /// <summary>Gets the aliases that earlier operations of the batch declared and bound (FR-AIX-137), the same set the validator saw.</summary>
     public BatchAliases Aliases { get; }
 
@@ -120,6 +123,9 @@ public sealed class ApplyContext
 
     /// <summary>Gets the refs of the elements the operation deleted, in the order of their first report.</summary>
     public IReadOnlyList<ElementRef> Deleted => _deleted.View;
+
+    // The layout services of the request, for operations that measure text.
+    internal PowerSharp.Formats.LayoutServices Layout { get; init; } = PowerSharp.Formats.LayoutServices.None;
 
     // Takes the before views of the diff; null when the caller wants none.
     internal DiffRecorder? Recorder { get; init; }

@@ -47,6 +47,14 @@
     <EmbeddedResource Include="Agent\Schemas\preset-catalog.json" LogicalName="PowerSharp.Agent.Schemas.preset-catalog.json" />
   </ItemGroup>
 
+  <!-- The SmartArt library (FR-SMA-100, T18.11.03), which SmartArtLibrary reads. -->
+  <ItemGroup>
+    <EmbeddedResource Include="SmartArt\Library\*.json" LogicalName="PowerSharp.SmartArt.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="SmartArt\Library\Layouts\*.xml" LogicalName="PowerSharp.SmartArt.Layouts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="SmartArt\Library\Colors\*.xml" LogicalName="PowerSharp.SmartArt.Colors.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="SmartArt\Library\QuickStyles\*.xml" LogicalName="PowerSharp.SmartArt.QuickStyles.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- The built-in themes (FR-THM-185, T08.07.02), which BuiltInThemes reads. -->
   <ItemGroup>
     <EmbeddedResource Include="Resources\Defaults\TextStyles.xml" LogicalName="PowerSharp.Defaults.TextStyles.xml" />

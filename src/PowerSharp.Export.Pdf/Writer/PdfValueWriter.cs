@@ -74,6 +74,15 @@ internal sealed class PdfValueWriter
     /// <summary>Gets a value that tells whether the strings that are written now are encrypted (FR-PDF-370).</summary>
     public bool EncryptsStrings => _encryption is not null;
 
+    /// <summary>Gets or sets what sees the values, or <see langword="null"/> for nothing.</summary>
+    internal IPdfValueObserver? Observer { get; set; }
+
+    /// <summary>Gets or sets the most bytes that a text string may have before escaping; longer texts are cut and counted (FR-PDF-043).</summary>
+    internal int MaxTextStringBytes { get; set; } = int.MaxValue;
+
+    /// <summary>Gets the number of text strings that were cut to <see cref="MaxTextStringBytes"/>, for <c>PS2706</c>.</summary>
+    internal int ClampedStringCount { get; private set; }
+
     /// <summary>
     /// Turns the encryption of strings on for the object that is open, or off. While it is on, every literal string, text string, date and
     /// hexadecimal string is passed to the hook with the object number and written as the hexadecimal string of the result (FR-PDF-033,
@@ -95,6 +104,7 @@ internal sealed class PdfValueWriter
         BeginValue(isName: false, startsRegular: true);
         WriteAscii(value ? "true"u8 : "false"u8);
         EndValue(endsRegular: true);
+        Observer?.OnNumber(value ? 1 : 0);
     }
 
     /// <summary>Writes <c>null</c>.</summary>
@@ -103,6 +113,7 @@ internal sealed class PdfValueWriter
         BeginValue(isName: false, startsRegular: true);
         WriteAscii("null"u8);
         EndValue(endsRegular: true);
+        Observer?.OnOther();
     }
 
     /// <summary>Writes an integer without a plus sign and without leading zeros.</summary>
@@ -112,6 +123,7 @@ internal sealed class PdfValueWriter
         BeginValue(isName: false, startsRegular: true);
         WriteInteger64(value);
         EndValue(endsRegular: true);
+        Observer?.OnNumber(value);
     }
 
     /// <summary>Writes a real number, rounded half away from zero, without exponent, trailing zeros or trailing full stop (spec 27 FR-PDF-030).</summary>
@@ -129,6 +141,7 @@ internal sealed class PdfValueWriter
         BeginValue(isName: false, startsRegular: true);
         WriteAscii(text[..length]);
         EndValue(endsRegular: true);
+        Observer?.OnNumber(value);
     }
 
     /// <summary>Writes a name from text, encoded as UTF-8 (see <see cref="PdfName"/>).</summary>
@@ -151,6 +164,7 @@ internal sealed class PdfValueWriter
         BeginValue(isName: true, startsRegular: false);
         PdfName.Write(_output, name);
         EndValue(endsRegular: name.Length > 0);
+        Observer?.OnName(name);
     }
 
     /// <summary>Writes a literal string: parentheses, <c>\</c>, <c>(</c> and <c>)</c> escaped, and bytes outside <c>0x20</c> to <c>0x7E</c> as three-digit octal escapes (spec 27 FR-PDF-033).</summary>
@@ -168,6 +182,7 @@ internal sealed class PdfValueWriter
         WriteLiteralBody(value);
         WriteByte((byte)')');
         EndValue(endsRegular: false);
+        Observer?.OnString(value.Length);
     }
 
     /// <summary>Writes a hexadecimal string with uppercase digits, the form of identifiers, encrypted strings and signature contents (spec 27 FR-PDF-033).</summary>
@@ -189,6 +204,7 @@ internal sealed class PdfValueWriter
 
     private void WriteHexBody(ReadOnlySpan<byte> value)
     {
+        int length = value.Length;
         BeginValue(isName: false, startsRegular: false);
         WriteByte((byte)'<');
         while (!value.IsEmpty)
@@ -207,6 +223,7 @@ internal sealed class PdfValueWriter
 
         WriteByte((byte)'>');
         EndValue(endsRegular: false);
+        Observer?.OnString(length);
     }
 
     /// <summary>
@@ -216,6 +233,14 @@ internal sealed class PdfValueWriter
     /// <param name="value">The text. An unpaired surrogate is written as U+FFFD, the replacement character, because it is not a Unicode scalar value.</param>
     public void WriteTextString(ReadOnlySpan<char> value)
     {
+        int kept = CountWithin(value, MaxTextStringBytes);
+        if (kept < value.Length)
+        {
+            value = value[..kept];
+            ClampedStringCount++;
+        }
+
+        int length = IsPrintableAscii(value) ? value.Length : 2 + (2 * value.Length);
         if (_encryption is not null)
         {
             ArrayBufferWriter<byte> plain = _plainScratch ??= new ArrayBufferWriter<byte>(256);
@@ -250,6 +275,7 @@ internal sealed class PdfValueWriter
 
         WriteByte((byte)')');
         EndValue(endsRegular: false);
+        Observer?.OnString(length);
     }
 
     /// <summary>Writes a date as a literal string, <c>(D:20260102030405Z)</c> (spec 27 FR-PDF-034).</summary>
@@ -275,6 +301,7 @@ internal sealed class PdfValueWriter
         WriteAscii(text[..length]);
         WriteByte((byte)')');
         EndValue(endsRegular: false);
+        Observer?.OnString(length);
     }
 
     /// <summary>Writes an indirect reference, <c>n 0 R</c>; the generation is always 0 (spec 27 FR-PDF-022).</summary>
@@ -287,6 +314,7 @@ internal sealed class PdfValueWriter
         WriteInteger64(objectNumber);
         WriteAscii(" 0 R"u8);
         EndValue(endsRegular: true);
+        Observer?.OnOther();
     }
 
     /// <summary>Opens an array, <c>[</c>.</summary>
@@ -476,6 +504,21 @@ internal sealed class PdfValueWriter
         destination.Advance(count);
     }
 
+    /// <summary>Gets the number of characters of a text that fit a text string of a number of bytes, without half of a surrogate pair.</summary>
+    /// <param name="value">The text.</param>
+    /// <param name="maxBytes">The most bytes.</param>
+    /// <returns>The number of characters.</returns>
+    internal static int CountWithin(ReadOnlySpan<char> value, int maxBytes)
+    {
+        if (value.Length <= (maxBytes - 2) / 2 || (value.Length <= maxBytes && IsPrintableAscii(value)))
+        {
+            return value.Length;
+        }
+
+        int count = IsPrintableAscii(value) ? maxBytes : (maxBytes - 2) / 2;
+        return char.IsHighSurrogate(value[count - 1]) ? count - 1 : count;
+    }
+
     private static bool IsPrintableAscii(ReadOnlySpan<char> value)
     {
         foreach (char c in value)
@@ -530,6 +573,7 @@ internal sealed class PdfValueWriter
         }
 
         BeginValue(isName: false, startsRegular: false);
+        Observer?.OnBegin(isDictionary);
         if (isDictionary)
         {
             WriteAscii("<<"u8);
@@ -577,6 +621,7 @@ internal sealed class PdfValueWriter
         _isDictionary &= ~bit;
         _awaitingValue &= ~bit;
         EndValue(endsRegular: false);
+        Observer?.OnEnd();
     }
 
     // Low-level output.

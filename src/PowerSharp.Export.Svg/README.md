@@ -1,8 +1,8 @@
 # PowerSharp.Export.Svg
 
-SVG and EMF writers.
+SVG export of slides and presentations (chapter 29 of the PowerSharp specification).
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M3; it follows chapter 29 (SVG and EMF export) of the PowerSharp specification. The sample below shows the planned entry point and does not compile yet.
+> **Status: pre-release.** The API may still change. Not available yet: the export of single shapes (`Shape.SaveAsSvg` throws `NotSupportedException`), links between slides, and the EMF writer.
 
 ## Install
 
@@ -12,15 +12,24 @@ dotnet add package PowerSharp.Export.Svg
 
 ## Sample
 
-Planned API (arrives in milestone M3):
-
 ```csharp
 using PowerSharp;
-using PowerSharp.Conversion;
+using PowerSharp.Export.Svg;
 
 using var presentation = Presentation.Load("deck.pptx");
-Converter.Convert(presentation, "slides.svg");
+
+// One slide to a stream, or to a string.
+using (var file = File.Create("slide1.svg"))
+{
+    presentation.Slides[0].SaveAsSvg(file);
+}
+
+string svg = presentation.Slides[0].ToSvgString(SvgExportOptions.Default with { Profile = SvgProfile.Svg11 });
 ```
+
+`Presentation.SaveAsSvg(IExportOutput, SvgDeckOptions?)` writes one file for each slide.
+
+Parts of a slide that SVG cannot express are written as PNG pictures. With `DeleteCroppedAreas` (the default) no file holds the hidden parts of cropped pictures.
 
 ## License
 

@@ -58,6 +58,18 @@ public sealed class Utn28ExampleTests
     }
 
     [TestMethod]
+    [DynamicData(nameof(ExampleIds))]
+    [Requirement("FR-MTH-161")]
+    public void Example_ReadsBackToTheSameLinearText(string id)
+    {
+        Example example = s_examples[id];
+
+        MathContent read = MathConverter.ParseUnicodeMath(example.Expected, display: false);
+
+        Assert.AreEqual(example.Expected, UnicodeMathWriter.Write(read), id);
+    }
+
+    [TestMethod]
     public void Examples_WhereTheNoteAndTheModelAgree_ExportToTheTextOfTheNote()
     {
         int agreeing = 0;

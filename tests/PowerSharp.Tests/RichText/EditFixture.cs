@@ -68,7 +68,8 @@ internal static class EditFixture
     /// <summary>The paragraphs as they stand in the file of a loaded deck.</summary>
     public static XElement[] Paragraphs(Presentation deck)
     {
-        return [.. PageRoundTrip.ReadSource(deck.Slides[0]).Descendants(XName.Get("p", A))];
+        // A saved shape with an equation has a second branch for programs that do not read equations (SR-MTH-005); its paragraphs are not those of the model.
+        return [.. PageRoundTrip.ReadSource(deck.Slides[0]).Descendants(XName.Get("p", A)).Where(static p => !p.Ancestors().Any(static e => e.Name.LocalName == "Fallback"))];
     }
 
     /// <summary>The text of a run, a break or a field with its links, as <c>text{click|hover}</c>.</summary>

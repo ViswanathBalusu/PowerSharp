@@ -42,6 +42,7 @@ public sealed class ThemeScriptMap
     private const int ScriptCodeLength = 4;
 
     private readonly Dictionary<string, string> _typefaces;
+    private readonly int _hash;
 
     /// <summary>Initializes a map from the script fonts of a theme font collection.</summary>
     /// <param name="entries">The entries in file order: the ISO 15924 code and the typeface.</param>
@@ -59,7 +60,11 @@ public sealed class ThemeScriptMap
                 continue;
             }
 
-            _typefaces.TryAdd(code, typeface);
+            if (_typefaces.TryAdd(code, typeface))
+            {
+                // A sum, because the order of the entries does not matter.
+                _hash += HashCode.Combine(StringComparer.OrdinalIgnoreCase.GetHashCode(code), StringComparer.Ordinal.GetHashCode(typeface));
+            }
         }
     }
 
@@ -68,6 +73,38 @@ public sealed class ThemeScriptMap
 
     /// <summary>Gets the number of entries.</summary>
     internal int Count => _typefaces.Count;
+
+    /// <summary>Tells whether another map has the same entries, so that pages with equal themes share their text layouts.</summary>
+    /// <param name="obj">The other map.</param>
+    /// <returns><see langword="true"/> when the codes, ignoring case, and the typefaces are the same.</returns>
+    public override bool Equals(object? obj)
+    {
+        if (ReferenceEquals(this, obj))
+        {
+            return true;
+        }
+
+        if (obj is not ThemeScriptMap other || other._hash != _hash || other.Count != Count)
+        {
+            return false;
+        }
+
+        foreach (KeyValuePair<string, string> entry in _typefaces)
+        {
+            if (!other._typefaces.TryGetValue(entry.Key, out string? typeface) || typeface != entry.Value)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+    {
+        return _hash;
+    }
 
     /// <summary>Looks up the typeface of an ISO 15924 code.</summary>
     /// <param name="scriptCode">The code, in any letter case.</param>

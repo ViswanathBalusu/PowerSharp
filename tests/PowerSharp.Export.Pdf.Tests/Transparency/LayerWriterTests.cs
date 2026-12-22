@@ -696,7 +696,7 @@ public sealed class LayerWriterTests
 
     [TestMethod]
     [Requirement("FR-PDF-095")]
-    public void GroupBeyondTheSaveLimit_NamesTheNestingFallbackTask()
+    public void GroupBeyondTheSaveLimit_NamesTheRequirement()
     {
         DisplayListBuilder builder = new(s_pageSize);
         builder.PushClip(builder.AddPath(Rect(0, 0, 100, 100)));
@@ -708,7 +708,7 @@ public sealed class LayerWriterTests
 
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(
             () => Emit(builder.Build(), settings: new PdfContentWriterSettings { OneOperatorPerLine = true, MaxSaveDepth = 1 }));
-        Assert.Contains("T27.15.04", exception.Message);
+        Assert.Contains("FR-PDF-066", exception.Message);
     }
 
     [TestMethod]

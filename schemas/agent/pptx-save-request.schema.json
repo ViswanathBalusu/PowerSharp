@@ -84,6 +84,15 @@
       ],
       "description": "Leave out the data that undoes picture effects."
     },
+    "mathFallback": {
+      "enum": [
+        "picture",
+        "linearText",
+        "none",
+        null
+      ],
+      "description": "What programs that do not read equations show for a new or changed equation: a picture, the equation as linear text, or nothing. The default is picture when the pictures can be made, and linearText otherwise."
+    },
     "zip64": {
       "enum": [
         "never",

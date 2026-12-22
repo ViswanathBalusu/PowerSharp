@@ -8,6 +8,7 @@ using System.Linq;
 using System.Xml;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Shapes;
@@ -77,6 +78,9 @@ internal sealed class ShapeTreeWriteSeams
     /// one keeps its old fallback with the edits of SR-SHP-072 patched in.
     /// </summary>
     public FallbackGeneratorTable FallbackGenerators { get; } = new();
+
+    /// <summary>Gets or sets the writer of the blocks around shapes with math (SR-MTH-005), or <see langword="null"/> to write such shapes as any other.</summary>
+    public MathShapeWrapperWriter? Math { get; set; }
 
     /// <summary>Registers the writer of a child element of a shape element: <c>spPr</c>, <c>style</c> and <c>txBody</c> of <c>p:sp</c>, <c>grpSpPr</c> of <c>p:grpSp</c>, <c>xfrm</c> of <c>p:graphicFrame</c>, and so on.</summary>
     /// <param name="owner">The element that holds the child.</param>
@@ -176,6 +180,9 @@ internal sealed class ShapeWriteServices
 
     /// <summary>Gets the record of the shape that is written (<see cref="Enter"/>) when it is a clone or came from another page, or <see langword="null"/>.</summary>
     public CarriedShape? Current { get; private set; }
+
+    /// <summary>Gets or sets the relationship to the picture that stands for the text of the shape that is written, in the fallback of a shape with math (SR-MTH-006), or <see langword="null"/>.</summary>
+    public string? MathPicture { get; set; }
 
     /// <summary>Gets the record of a shape that is a clone or came from another page.</summary>
     /// <param name="shape">The shape.</param>
@@ -899,7 +906,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         foreach (Shape shape in shapes)
         {
             children.Before(slot, counting: true);
-            if (!save.IsCovered(shape) && !AlternateContentShapeWriter.TryWriteBlock(services, shape))
+            if (!save.IsCovered(shape) && !AlternateContentShapeWriter.TryWriteBlock(services, shape) && services.Seams.Math?.TryWrite(services, shape) != true)
             {
                 WriteShape(services, shape);
             }
@@ -970,7 +977,7 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         PptxXmlWriter writer = services.Writer;
         List<PreservedPayload> own = GetOwnPayloads(services, shape);
         writer.StartElement("p", PptxNames.Sp, s_shapeOrder);
-        if (shape.UseBackgroundFill || services.DeclaresBackgroundFill(shape))
+        if (services.MathPicture is null && (shape.UseBackgroundFill || services.DeclaresBackgroundFill(shape)))
         {
             writer.WriteBoolean("useBgFill", shape.UseBackgroundFill);
         }
@@ -979,8 +986,18 @@ internal sealed class ShapeTreeWriter : PageShapeTreeWriter
         var children = new PreservedChildWriter(services, own, s_spSlots);
         WriteNonVisual(services, children, 0, ShapeElementKind.Sp, shape);
         WriteShapePropertiesSlot(services, children, 1, ShapeElementKind.Sp, shape);
-        WriteRegisteredChild(services, children, 2, ShapeElementKind.Sp, "style", shape);
-        WriteRegisteredChild(services, children, 3, ShapeElementKind.Sp, "txBody", shape);
+        if (services.MathPicture is not null)
+        {
+            children.Suppress(2);
+            children.Suppress(3);
+            MathShapeWrapperWriter.WritePictureText(writer);
+        }
+        else
+        {
+            WriteRegisteredChild(services, children, 2, ShapeElementKind.Sp, "style", shape);
+            WriteRegisteredChild(services, children, 3, ShapeElementKind.Sp, "txBody", shape);
+        }
+
         children.Finish();
         _ = services.WriteExtensions("p", P, PptxNames.Sp, shape, own, services.GetExtensionLayout(shape));
         writer.EndElement();

@@ -273,7 +273,7 @@ public sealed class CustomPropertyWriterTests
     [DataRow(3, "U")]
     public void PdfA1To3File_DeclaresTheCustomSchemaLikeVeraPdfExpects(int part, string conformance)
     {
-        byte[] file = ExportedPdf.Export([MetadataFiles.Scene()], Settings(1, 7, new XmpIdentification { PdfAPart = part, PdfAConformance = conformance }));
+        byte[] file = ExportedPdf.Export([MetadataFiles.Scene()], Settings(1, 7, new XmpIdentification { PdfAPart = part, PdfAConformance = conformance }) with { Tagged = conformance == "A", Language = "en" });
 
         XElement description = MetadataFiles.Description(file);
         XElement schemas = description.Element(MetadataFiles.PdfaExtension + "schemas")!;

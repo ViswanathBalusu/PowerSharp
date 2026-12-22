@@ -188,7 +188,8 @@ public sealed class EditPreservationTests
             s_edits[edit](BodyOf(deck));
 
             using Presentation saved = SaveAndLoad(deck);
-            string written = Plain(PowerSharp.Tests.Formats.Pptx.PageRoundTrip.ReadSource(saved.Slides[0]).Descendants(name).Single());
+            // The shape has an equation too, so the saved shape stands in a block of its own (SR-MTH-005); the first block in a paragraph is that of the choice.
+            string written = Plain(PowerSharp.Tests.Formats.Pptx.PageRoundTrip.ReadSource(saved.Slides[0]).Descendants(name).First(static block => block.Parent!.Name.LocalName == "p"));
             Assert.AreEqual(source, written, edit);
         }
     }

@@ -16989,3 +16989,193 @@ static PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.oper
 static PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation? right) -> bool
+PowerSharp.Equations.MathMLProfile.Full = 1 -> PowerSharp.Equations.MathMLProfile
+PowerSharp.Equations.MathMLProfile.Core = 0 -> PowerSharp.Equations.MathMLProfile
+PowerSharp.Equations.MathMLWriteOptions.IncludeLatexAnnotation.get -> bool
+PowerSharp.Equations.MathMLProfile
+PowerSharp.Equations.MathMLWriteOptions.IncludeLatexAnnotation.init -> void
+PowerSharp.Equations.MathMLWriteOptions.Display.get -> bool
+PowerSharp.Equations.MathMLWriteOptions.Display.init -> void
+PowerSharp.Equations.MathMLWriteOptions
+override PowerSharp.Equations.MathMLWriteOptions.ToString() -> string!
+static PowerSharp.Equations.MathMLWriteOptions.operator !=(PowerSharp.Equations.MathMLWriteOptions? left, PowerSharp.Equations.MathMLWriteOptions? right) -> bool
+static PowerSharp.Equations.MathMLWriteOptions.operator ==(PowerSharp.Equations.MathMLWriteOptions? left, PowerSharp.Equations.MathMLWriteOptions? right) -> bool
+override PowerSharp.Equations.MathMLWriteOptions.GetHashCode() -> int
+override PowerSharp.Equations.MathMLWriteOptions.Equals(object? obj) -> bool
+PowerSharp.Equations.MathMLWriteOptions.Equals(PowerSharp.Equations.MathMLWriteOptions? other) -> bool
+PowerSharp.Equations.MathMLWriteOptions.<Clone>$() -> PowerSharp.Equations.MathMLWriteOptions!
+PowerSharp.Equations.MathMLWriteOptions.Deconstruct(out PowerSharp.Equations.MathMLProfile Profile, out bool IncludeLatexAnnotation, out bool Display) -> void
+PowerSharp.Equations.MathMLWriteOptions.MathMLWriteOptions(PowerSharp.Equations.MathMLProfile Profile = PowerSharp.Equations.MathMLProfile.Core, bool IncludeLatexAnnotation = true, bool Display = true) -> void
+PowerSharp.Equations.MathMLWriteOptions.Profile.init -> void
+PowerSharp.Equations.MathMLWriteOptions.Profile.get -> PowerSharp.Equations.MathMLProfile
+PowerSharp.Equations.MathItem.ToMathML(PowerSharp.Equations.MathMLWriteOptions? options = null) -> string!
+PowerSharp.Equations.MathItem.ToUnicodeMath() -> string!
+static PowerSharp.Equations.MathConverter.ToMathML(PowerSharp.Equations.MathContent! content, PowerSharp.Equations.MathMLWriteOptions? options = null) -> string!
+static PowerSharp.Equations.MathConverter.ToMathMLWithReport(PowerSharp.Equations.MathContent! content, out PowerSharp.Equations.MathConversionReport! report, PowerSharp.Equations.MathMLWriteOptions? options = null) -> string!
+static PowerSharp.Equations.MathConverter.ToUnicodeMath(PowerSharp.Equations.MathContent! content) -> string!
+PowerSharp.Formats.IMathSnapshotService.RenderPicture(PowerSharp.Shapes.Shape! shape, int dotsPerInch, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>
+PowerSharp.Formats.Pptx.MathFallbackPolicy
+PowerSharp.Formats.Pptx.MathFallbackPolicy.LinearText = 1 -> PowerSharp.Formats.Pptx.MathFallbackPolicy
+PowerSharp.Formats.Pptx.MathFallbackPolicy.None = 2 -> PowerSharp.Formats.Pptx.MathFallbackPolicy
+PowerSharp.Formats.Pptx.MathFallbackPolicy.Picture = 0 -> PowerSharp.Formats.Pptx.MathFallbackPolicy
+PowerSharp.Formats.Pptx.PptxSaveOptions.MathFallback.get -> PowerSharp.Formats.Pptx.MathFallbackPolicy?
+PowerSharp.Formats.Pptx.PptxSaveOptions.MathFallback.init -> void
+override PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.AddInkOperation!
+override PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation!
+override PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation!
+override PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation!
+override PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.AddInkOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson?
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.AddInkOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Parent.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Parent.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Traces.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Objects.InkTraceJson!>!
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Traces.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Units.get -> PowerSharp.AgentInterface.Operations.Objects.InkUnit?
+PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.Units.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.InkBrushJson!
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Color.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Effect.get -> PowerSharp.Objects.InkEffect?
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Effect.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Equals(PowerSharp.AgentInterface.Operations.Objects.InkBrushJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Height.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Height.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Highlighter.get -> bool?
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Highlighter.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.InkBrushJson() -> void
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Tip.get -> PowerSharp.Objects.InkTip?
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Tip.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Transparency.get -> double?
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Transparency.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.Width.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkTraceJson
+PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.InkTraceJson!
+PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.Brush.get -> PowerSharp.AgentInterface.Operations.Objects.InkBrushJson?
+PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.Brush.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.Equals(PowerSharp.AgentInterface.Operations.Objects.InkTraceJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.InkTraceJson() -> void
+PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.Points.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<double>!>!
+PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.Points.init -> void
+PowerSharp.AgentInterface.Operations.Objects.InkUnit
+PowerSharp.AgentInterface.Operations.Objects.InkUnit.Cm = 3 -> PowerSharp.AgentInterface.Operations.Objects.InkUnit
+PowerSharp.AgentInterface.Operations.Objects.InkUnit.Emu = 0 -> PowerSharp.AgentInterface.Operations.Objects.InkUnit
+PowerSharp.AgentInterface.Operations.Objects.InkUnit.In = 2 -> PowerSharp.AgentInterface.Operations.Objects.InkUnit
+PowerSharp.AgentInterface.Operations.Objects.InkUnit.Mm = 4 -> PowerSharp.AgentInterface.Operations.Objects.InkUnit
+PowerSharp.AgentInterface.Operations.Objects.InkUnit.Pt = 1 -> PowerSharp.AgentInterface.Operations.Objects.InkUnit
+PowerSharp.AgentInterface.Operations.Objects.InkUnit.Px = 5 -> PowerSharp.AgentInterface.Operations.Objects.InkUnit
+PowerSharp.AgentInterface.Operations.Objects.OlePreviewChoice
+PowerSharp.AgentInterface.Operations.Objects.OlePreviewChoice.Icon = 1 -> PowerSharp.AgentInterface.Operations.Objects.OlePreviewChoice
+PowerSharp.AgentInterface.Operations.Objects.OlePreviewChoice.Image = 2 -> PowerSharp.AgentInterface.Operations.Objects.OlePreviewChoice
+PowerSharp.AgentInterface.Operations.Objects.OlePreviewChoice.Keep = 0 -> PowerSharp.AgentInterface.Operations.Objects.OlePreviewChoice
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.OleSourceJson!
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.ContentType.get -> string?
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.ContentType.init -> void
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.Document.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.Document.init -> void
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.Equals(PowerSharp.AgentInterface.Operations.Objects.OleSourceJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.File.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.File.init -> void
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.FileName.get -> string?
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.FileName.init -> void
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.Link.get -> string?
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.Link.init -> void
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.OleSourceJson() -> void
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.ProgId.get -> string?
+PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.ProgId.init -> void
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Image.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Image.init -> void
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Preview.get -> PowerSharp.AgentInterface.Operations.Objects.OlePreviewChoice?
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Preview.init -> void
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.ReplaceOleDataOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Source.get -> PowerSharp.AgentInterface.Operations.Objects.OleSourceJson!
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation
+PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.Brush.get -> PowerSharp.AgentInterface.Operations.Objects.InkBrushJson!
+PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.Brush.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.SetInkBrushOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.Trace.get -> System.Text.Json.JsonElement?
+PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.Trace.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.DisplayAsIcon.get -> bool?
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.DisplayAsIcon.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.Icon.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.Icon.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.Label.get -> string?
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.Label.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.SetOleDisplayOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.Target.init -> void
+static PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.AddInkOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddInkOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.AddInkOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.AddInkOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddInkOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.operator !=(PowerSharp.AgentInterface.Operations.Objects.InkBrushJson? left, PowerSharp.AgentInterface.Operations.Objects.InkBrushJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.InkBrushJson.operator ==(PowerSharp.AgentInterface.Operations.Objects.InkBrushJson? left, PowerSharp.AgentInterface.Operations.Objects.InkBrushJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.operator !=(PowerSharp.AgentInterface.Operations.Objects.InkTraceJson? left, PowerSharp.AgentInterface.Operations.Objects.InkTraceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.InkTraceJson.operator ==(PowerSharp.AgentInterface.Operations.Objects.InkTraceJson? left, PowerSharp.AgentInterface.Operations.Objects.InkTraceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.operator !=(PowerSharp.AgentInterface.Operations.Objects.OleSourceJson? left, PowerSharp.AgentInterface.Operations.Objects.OleSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.OleSourceJson.operator ==(PowerSharp.AgentInterface.Operations.Objects.OleSourceJson? left, PowerSharp.AgentInterface.Operations.Objects.OleSourceJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation? left, PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation? left, PowerSharp.AgentInterface.Operations.Objects.ReplaceOleDataOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetInkBrushOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetOleDisplayOperation? right) -> bool
+PowerSharp.Equations.MathMLReadOptions
+override PowerSharp.Equations.MathMLReadOptions.ToString() -> string!
+static PowerSharp.Equations.MathMLReadOptions.operator !=(PowerSharp.Equations.MathMLReadOptions? left, PowerSharp.Equations.MathMLReadOptions? right) -> bool
+static PowerSharp.Equations.MathMLReadOptions.operator ==(PowerSharp.Equations.MathMLReadOptions? left, PowerSharp.Equations.MathMLReadOptions? right) -> bool
+override PowerSharp.Equations.MathMLReadOptions.GetHashCode() -> int
+override PowerSharp.Equations.MathMLReadOptions.Equals(object? obj) -> bool
+PowerSharp.Equations.MathMLReadOptions.Equals(PowerSharp.Equations.MathMLReadOptions? other) -> bool
+PowerSharp.Equations.MathMLReadOptions.<Clone>$() -> PowerSharp.Equations.MathMLReadOptions!
+PowerSharp.Equations.MathMLReadOptions.Deconstruct(out int MaxLength) -> void
+PowerSharp.Equations.MathMLReadOptions.MaxLength.get -> int
+PowerSharp.Equations.MathMLReadOptions.MathMLReadOptions(int MaxLength = 1048576) -> void
+PowerSharp.Equations.MathMLReadOptions.MaxLength.init -> void
+static PowerSharp.Equations.MathItem.FromMathML(string! mathml, PowerSharp.Equations.MathMLReadOptions? options = null) -> PowerSharp.Equations.MathItem!
+static PowerSharp.Equations.MathConverter.ParseMathML(string! mathml, PowerSharp.Equations.MathMLReadOptions? options = null) -> PowerSharp.Equations.MathContent!
+static PowerSharp.Equations.MathConverter.ParseMathMLWithReport(string! mathml, out PowerSharp.Equations.MathConversionReport! report, PowerSharp.Equations.MathMLReadOptions? options = null) -> PowerSharp.Equations.MathContent!
+PowerSharp.AgentInterface.Operations.ApplyOptions.Layout.get -> PowerSharp.Formats.LayoutServices!
+PowerSharp.AgentInterface.Operations.ApplyOptions.Layout.init -> void
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.MathFallback.get -> PowerSharp.Formats.Pptx.MathFallbackPolicy?
+PowerSharp.AgentInterface.Contracts.PptxSaveRequest.MathFallback.init -> void
+static PowerSharp.Equations.MathItem.FromUnicodeMath(string! text, bool display = false) -> PowerSharp.Equations.MathItem!
+static PowerSharp.Equations.MathConverter.ParseUnicodeMath(string! text, bool display) -> PowerSharp.Equations.MathContent!

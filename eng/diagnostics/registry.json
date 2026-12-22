@@ -3184,7 +3184,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Grid inconsistency repaired (cell count per row, spans beyond the grid).",
-      "remediation": "",
+      "remediation": "A table row had too few or too many cells, or a span reached beyond the grid; the reader repaired it. Save the file to keep the repair, or fix the producer.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -3197,7 +3197,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid merge markup repaired.",
-      "remediation": "",
+      "remediation": "The merge markup of a table contradicted itself; the reader kept the consistent areas and unmerged the rest. Check the merged cells and save.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3212,7 +3212,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Table style ID not found; no style applied.",
-      "remediation": "",
+      "remediation": "The table names a style ID that neither the file nor the built-in catalog defines, so no style applies. Assign another table style or add its definition.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3227,7 +3227,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Frame width differs from the sum of column widths; grid used.",
-      "remediation": "",
+      "remediation": "The frame of a table is not as wide as the sum of its columns; the columns are used. Set the column widths or save to give the frame the width of the grid.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3242,7 +3242,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Built-in style definition supplied from the PowerSharp catalog.",
-      "remediation": "",
+      "remediation": "The file used a built-in table style without defining it, and PowerSharp supplied the definition. No action is needed.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3257,7 +3257,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Row heights and frame extent not recomputed at save (no layout service).",
-      "remediation": "",
+      "remediation": "The presentation was saved without a layout service, so row heights and the frame are as stored. Save with the layout services of PowerSharp.Rendering to recompute them.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -3272,7 +3272,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Cell without a text body; empty body created.",
-      "remediation": "",
+      "remediation": "A table cell had no text body, and an empty one was made. No action is needed unless the producer must write valid files.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -11026,7 +11026,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Cell address out of range.",
-      "remediation": "Gives the table's row and column counts",
+      "remediation": "A row, column or range lies outside the table. Use zero-based indexes below the row and column counts that the error gives.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11037,7 +11037,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Range partially overlaps an existing merged area.",
-      "remediation": "Names the area; suggests allowSplitting: true",
+      "remediation": "The range overlaps a merged area without containing it. Extend the range to contain the whole area that the error names, or set allowSplitting to true to unmerge it first.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11048,7 +11048,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Data block exceeds the table.",
-      "remediation": "Gives the block and table sizes; suggests extend: true",
+      "remediation": "No table style has this name or ID. Use one of the names that the error lists, or the style ID in braces.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11059,7 +11059,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Cannot delete every row or column.",
-      "remediation": "Suggests deleteElement on the table",
+      "remediation": "The delete would remove every row or column, and a table has at least one of each. Delete the table shape with deleteElement instead.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11070,7 +11070,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Unknown table style.",
-      "remediation": "Lists the nearest built-in style names",
+      "remediation": "More than one table style has this name. Give the style ID in braces instead.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11081,7 +11081,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Invalid split counts.",
-      "remediation": "States the limits",
+      "remediation": "The split counts are not valid for this cell. Give columns and rows from 1 to 100 that leave each new cell wider than 4 EMU.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11092,7 +11092,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Target is not a table or table cell.",
-      "remediation": "Names the target kind",
+      "remediation": "The target is not a table or a table cell, as the operation needs; the error names what it is. Use a ref from the DeckView.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11103,7 +11103,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Merge range must be rectangular and contain at least two cells.",
-      "remediation": "",
+      "remediation": "A merge needs a rectangle of at least two cells. Give range with rowSpan and columnSpan, or two corner cells as from and to.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11114,7 +11114,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Table size limit exceeded.",
-      "remediation": "Gives the limit",
+      "remediation": "The table would exceed a limit on rows, columns or cells, which the error gives. Add fewer, or split the data over several tables.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11125,7 +11125,7 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Width or height out of range.",
-      "remediation": "Gives the range",
+      "remediation": "A width or height is out of range. Give a positive size that leaves room for the other columns when keepTableWidth is true, and exactly one of the size and equal.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11136,7 +11136,18 @@
       "kind": "operationError",
       "chapter": 13,
       "message": "Auto-fit needs the rendering layout services.",
-      "remediation": "Names the package to reference",
+      "remediation": "Auto-fit measures text, which needs the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Create().",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": []
+    },
+    {
+      "code": "PSA1312",
+      "name": "CellsStillOverflowAfterAutoFit",
+      "kind": "operationError",
+      "chapter": 13,
+      "message": "Cells still overflow after auto-fit.",
+      "remediation": "A word is wider than its cell, or the table is still higher than the target, after autoFitTable; the operation succeeded. Give more room, use the mode both, lower minFontSize or shorten the text.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -11480,6 +11491,17 @@
       "chapter": 15,
       "message": "A preview image cannot be generated; supply one (warning).",
       "remediation": "",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": []
+    },
+    {
+      "code": "PSA1517",
+      "name": "CaptionsNotGeneratedInDryRun",
+      "kind": "operationError",
+      "chapter": 15,
+      "message": "This is a dry run, so the caption generator was not called; a real run generates the captions (warning).",
+      "remediation": "Apply without dryRun to generate the captions",
       "status": "active",
       "since": "1.0.0",
       "requirements": []

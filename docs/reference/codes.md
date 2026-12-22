@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1171 codes in 38 chapters.
+1173 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -19,9 +19,9 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 10](#chapter-10) | 36 | [spec 10](../spec/10-fill-line-effects-3d.md) |
 | [Chapter 11](#chapter-11) | 33 | [spec 11](../spec/11-text-model.md) |
 | [Chapter 12](#chapter-12) | 35 | [spec 12](../spec/12-fonts-text-layout.md) |
-| [Chapter 13](#chapter-13) | 26 | [spec 13](../spec/13-tables.md) |
+| [Chapter 13](#chapter-13) | 27 | [spec 13](../spec/13-tables.md) |
 | [Chapter 14](#chapter-14) | 46 | [spec 14](../spec/14-pictures-imaging.md) |
-| [Chapter 15](#chapter-15) | 38 | [spec 15](../spec/15-media-ole-ink-zoom.md) |
+| [Chapter 15](#chapter-15) | 39 | [spec 15](../spec/15-media-ole-ink-zoom.md) |
 | [Chapter 16](#chapter-16) | 57 | [spec 16](../spec/16-charts-model-data.md) |
 | [Chapter 17](#chapter-17) | 27 | [spec 17](../spec/17-charts-rendering.md) |
 | [Chapter 18](#chapter-18) | 43 | [spec 18](../spec/18-smartart.md) |
@@ -4065,7 +4065,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Grid inconsistency repaired (cell count per row, spans beyond the grid).`
 
-Remediation: _not written yet_
+Remediation: A table row had too few or too many cells, or a span reached beyond the grid; the reader repaired it. Save the file to keep the repair, or fix the producer.
 
 <a id="ps1302"></a>
 
@@ -4075,7 +4075,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid merge markup repaired.`
 
-Remediation: _not written yet_
+Remediation: The merge markup of a table contradicted itself; the reader kept the consistent areas and unmerged the rest. Check the merged cells and save.
 
 Requirements: FR-TBL-022
 
@@ -4087,7 +4087,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Table style ID not found; no style applied.`
 
-Remediation: _not written yet_
+Remediation: The table names a style ID that neither the file nor the built-in catalog defines, so no style applies. Assign another table style or add its definition.
 
 Requirements: FR-TBL-063
 
@@ -4099,7 +4099,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Frame width differs from the sum of column widths; grid used.`
 
-Remediation: _not written yet_
+Remediation: The frame of a table is not as wide as the sum of its columns; the columns are used. Set the column widths or save to give the frame the width of the grid.
 
 Requirements: FR-TBL-130
 
@@ -4111,7 +4111,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Built-in style definition supplied from the PowerSharp catalog.`
 
-Remediation: _not written yet_
+Remediation: The file used a built-in table style without defining it, and PowerSharp supplied the definition. No action is needed.
 
 Requirements: FR-TBL-062
 
@@ -4123,7 +4123,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Row heights and frame extent not recomputed at save (no layout service).`
 
-Remediation: _not written yet_
+Remediation: The presentation was saved without a layout service, so row heights and the frame are as stored. Save with the layout services of PowerSharp.Rendering to recompute them.
 
 Requirements: FR-TBL-133
 
@@ -4135,7 +4135,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Cell without a text body; empty body created.`
 
-Remediation: _not written yet_
+Remediation: A table cell had no text body, and an empty one was made. No action is needed unless the producer must write valid files.
 
 Requirements: FR-TBL-007
 
@@ -4147,7 +4147,7 @@ Operation error, since 1.0.0
 
 Message: `Cell address out of range.`
 
-Remediation: Gives the table's row and column counts
+Remediation: A row, column or range lies outside the table. Use zero-based indexes below the row and column counts that the error gives.
 
 <a id="psa1302"></a>
 
@@ -4157,7 +4157,7 @@ Operation error, since 1.0.0
 
 Message: `Range partially overlaps an existing merged area.`
 
-Remediation: Names the area; suggests allowSplitting: true
+Remediation: The range overlaps a merged area without containing it. Extend the range to contain the whole area that the error names, or set allowSplitting to true to unmerge it first.
 
 <a id="psa1303"></a>
 
@@ -4167,7 +4167,7 @@ Operation error, since 1.0.0
 
 Message: `Data block exceeds the table.`
 
-Remediation: Gives the block and table sizes; suggests extend: true
+Remediation: No table style has this name or ID. Use one of the names that the error lists, or the style ID in braces.
 
 <a id="psa1304"></a>
 
@@ -4177,7 +4177,7 @@ Operation error, since 1.0.0
 
 Message: `Cannot delete every row or column.`
 
-Remediation: Suggests deleteElement on the table
+Remediation: The delete would remove every row or column, and a table has at least one of each. Delete the table shape with deleteElement instead.
 
 <a id="psa1305"></a>
 
@@ -4187,7 +4187,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown table style.`
 
-Remediation: Lists the nearest built-in style names
+Remediation: More than one table style has this name. Give the style ID in braces instead.
 
 <a id="psa1306"></a>
 
@@ -4197,7 +4197,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid split counts.`
 
-Remediation: States the limits
+Remediation: The split counts are not valid for this cell. Give columns and rows from 1 to 100 that leave each new cell wider than 4 EMU.
 
 <a id="psa1307"></a>
 
@@ -4207,7 +4207,7 @@ Operation error, since 1.0.0
 
 Message: `Target is not a table or table cell.`
 
-Remediation: Names the target kind
+Remediation: The target is not a table or a table cell, as the operation needs; the error names what it is. Use a ref from the DeckView.
 
 <a id="psa1308"></a>
 
@@ -4217,7 +4217,7 @@ Operation error, since 1.0.0
 
 Message: `Merge range must be rectangular and contain at least two cells.`
 
-Remediation: _not written yet_
+Remediation: A merge needs a rectangle of at least two cells. Give range with rowSpan and columnSpan, or two corner cells as from and to.
 
 <a id="psa1309"></a>
 
@@ -4227,7 +4227,7 @@ Operation error, since 1.0.0
 
 Message: `Table size limit exceeded.`
 
-Remediation: Gives the limit
+Remediation: The table would exceed a limit on rows, columns or cells, which the error gives. Add fewer, or split the data over several tables.
 
 <a id="psa1310"></a>
 
@@ -4237,7 +4237,7 @@ Operation error, since 1.0.0
 
 Message: `Width or height out of range.`
 
-Remediation: Gives the range
+Remediation: A width or height is out of range. Give a positive size that leaves room for the other columns when keepTableWidth is true, and exactly one of the size and equal.
 
 <a id="psa1311"></a>
 
@@ -4247,7 +4247,17 @@ Operation error, since 1.0.0
 
 Message: `Auto-fit needs the rendering layout services.`
 
-Remediation: Names the package to reference
+Remediation: Auto-fit measures text, which needs the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Create().
+
+<a id="psa1312"></a>
+
+### PSA1312 CellsStillOverflowAfterAutoFit
+
+Operation error, since 1.0.0
+
+Message: `Cells still overflow after auto-fit.`
+
+Remediation: A word is wider than its cell, or the table is still higher than the target, after autoFitTable; the operation succeeded. Give more room, use the mode both, lower minFontSize or shorten the text.
 
 <a id="psl1301"></a>
 
@@ -5158,6 +5168,16 @@ Operation error, since 1.0.0
 Message: `A preview image cannot be generated; supply one (warning).`
 
 Remediation: _not written yet_
+
+<a id="psa1517"></a>
+
+### PSA1517 CaptionsNotGeneratedInDryRun
+
+Operation error, since 1.0.0
+
+Message: `This is a dry run, so the caption generator was not called; a real run generates the captions (warning).`
+
+Remediation: Apply without dryRun to generate the captions
 
 <a id="psl1501"></a>
 

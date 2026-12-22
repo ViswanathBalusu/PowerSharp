@@ -27,7 +27,7 @@ namespace PowerSharp.Equations;
 /// <c>menclose</c> and the LaTeX annotation belong to T19.09.03.
 /// </para>
 /// </remarks>
-internal sealed class MathMLWriter
+internal sealed partial class MathMLWriter
 {
     /// <summary>The MathML namespace (FR-MTH-143).</summary>
     internal const string Namespace = "http://www.w3.org/1998/Math/MathML";
@@ -39,15 +39,20 @@ internal sealed class MathMLWriter
     private const string Rule = "currentcolor";
     private const string HalfRule = "0.025em";
 
+    // The bare math element, without annotation.
+    private static readonly MathMLWriteOptions s_bare = new(IncludeLatexAnnotation: false);
+
     private readonly XmlWriter _xml;
     private readonly ICollection<MathMLWarning>? _warnings;
     private readonly Stack<WorkItem> _stack = new();
     private readonly List<WorkItem> _sequence = [];
     private readonly List<MathMLToken> _tokens = [];
+    private readonly MathMLWriteOptions _options;
     private int _preservedSkipped;
 
-    private MathMLWriter(XmlWriter xml, ICollection<MathMLWarning>? warnings)
+    private MathMLWriter(XmlWriter xml, ICollection<MathMLWarning>? warnings, MathMLWriteOptions options)
     {
+        _options = options;
         _xml = xml;
         _warnings = warnings;
     }
@@ -109,7 +114,21 @@ internal sealed class MathMLWriter
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(xml);
-        new MathMLWriter(xml, warnings).WriteContent(content);
+        new MathMLWriter(xml, warnings, s_bare).WriteContent(content);
+    }
+
+    /// <summary>Writes the content as the public conversion does: with the profile, annotation and display of <paramref name="options"/>.</summary>
+    internal static string Write(MathContent content, MathMLWriteOptions options, ICollection<MathMLWarning>? warnings)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(options);
+        using var text = new StringWriter(CultureInfo.InvariantCulture);
+        using (var xml = XmlWriter.Create(text, CreateSettings()))
+        {
+            new MathMLWriter(xml, warnings, options).WriteContent(content);
+        }
+
+        return text.ToString();
     }
 
     /// <summary>Removes the characters that XML 1.0 cannot carry: control characters, U+FFFE, U+FFFF and unpaired surrogates.</summary>
@@ -320,7 +339,8 @@ internal sealed class MathMLWriter
         switch (content)
         {
             case MathParagraph paragraph:
-                BeginRoot("block", RootStyle(paragraph));
+                BeginRoot(_options.Display ? "block" : "inline", RootStyle(paragraph));
+                BeginSemantics();
                 if (paragraph.Zones.Count == 1)
                 {
                     Nodes(paragraph.Zones[0].Nodes, 0, paragraph.Zones[0].Nodes.Count);
@@ -345,14 +365,16 @@ internal sealed class MathMLWriter
                 break;
             case MathZone zone:
                 BeginRoot("inline", null);
+                BeginSemantics();
                 Nodes(zone.Nodes, 0, zone.Nodes.Count);
                 break;
             default:
                 throw new ArgumentException("Unknown kind of math content: " + content.GetType().Name + ".", nameof(content));
         }
 
-        End();
         Run();
+        EndSemantics(content);
+        _xml.WriteEndElement();
         if (_preservedSkipped > 0)
         {
             _warnings?.Add(new MathMLWarning(
@@ -672,8 +694,17 @@ internal sealed class MathMLWriter
                 End();
                 break;
             case MathBorderBox borderBox:
-                string style = BorderBoxStyle(borderBox);
-                BeginElement("mrow", null, null, style.Length == 0 ? null : style);
+                string notation = Full ? Notation(borderBox) : string.Empty;
+                if (notation.Length > 0)
+                {
+                    BeginElement("menclose", "notation", notation);
+                }
+                else
+                {
+                    string style = Full ? string.Empty : BorderBoxStyle(borderBox);
+                    BeginElement("mrow", null, null, style.Length == 0 ? null : style);
+                }
+
                 Arg(borderBox.Base, ArgumentForm.Inline);
                 End();
                 break;
@@ -696,9 +727,14 @@ internal sealed class MathMLWriter
                 Arg(fraction.Numerator, ArgumentForm.Single);
                 Arg(fraction.Denominator, ArgumentForm.Single);
                 break;
+            case MathFractionKind.Skewed or MathFractionKind.Linear when Full:
+                BeginElement("mfrac", "bevelled", "true");
+                Arg(fraction.Numerator, ArgumentForm.Single);
+                Arg(fraction.Denominator, ArgumentForm.Single);
+                break;
             case MathFractionKind.Skewed:
             case MathFractionKind.Linear:
-                // Core has no bevelled fraction; the full profile adds it (T19.09.03).
+                // Core has no bevelled fraction; the full profile adds it.
                 BeginElement("mrow");
                 Arg(fraction.Numerator, ArgumentForm.Single);
                 Op("/", OperatorKind.Plain);
@@ -854,13 +890,14 @@ internal sealed class MathMLWriter
             };
         }
 
-        BeginElement("mtable");
+        string? columnAlign = Full ? ColumnAlign(matrix) : null;
+        BeginElement("mtable", columnAlign is null ? null : "columnalign", columnAlign);
         for (int row = 0; row < matrix.RowCount; row++)
         {
             Start("mtr");
             for (int column = 0; column < matrix.ColumnCount; column++)
             {
-                Start("mtd", columnStyles[column]);
+                Start("mtd", Full ? null : columnStyles[column]);
                 Arg(matrix[row, column], ArgumentForm.Inline);
                 End();
             }
@@ -879,6 +916,12 @@ internal sealed class MathMLWriter
         foreach (MathArgument row in array.Rows)
         {
             columns = Math.Max(columns, CountSegments(row.Nodes));
+        }
+
+        if (Full)
+        {
+            ExpandAlignedEquationArray(array, columns);
+            return;
         }
 
         BeginElement("mtable");

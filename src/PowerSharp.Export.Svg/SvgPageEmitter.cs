@@ -127,7 +127,7 @@ namespace PowerSharp.Export.Svg;
 /// <para>
 /// <b>What is not written yet.</b> A link writes nothing
 /// until <c>LinkTarget</c> exists in the display list (spec 03 section 4.8): the <c>&lt;a&gt;</c> writer is <c>SvgLinkWriter</c> (T29.10.01), and the wiring waits for the
-/// target type. A composite operator, or a blend mode under Svg11, that no layer isolates throws <see cref="NotSupportedException"/>, so that the
+/// target type. A blend mode under Svg11 that no layer isolates is a picture with its backdrop; a composite operator that no layer isolates throws <see cref="NotSupportedException"/>, so that the
 /// output is never silently different from the display list (as the PDF emitter does), and so does content whose writer is not among the <c>services</c>.
 /// </para>
 /// <para>An instance writes one page and is not thread-safe.</para>
@@ -524,7 +524,18 @@ internal sealed class SvgPageEmitter
                     StrokePath(command.AsStrokePath(), depth, ct);
                     break;
                 case Opcode.DrawImage:
-                    DrawImage(command.AsDrawImage(payloads), depth, ct);
+                    {
+                        DrawImageView image = command.AsDrawImage(payloads);
+                        if (depth == 0 && GetImage(image.Image).VectorContent is { } vector && NeedsBackdrop(vector, ct))
+                        {
+                            RenderCommands(index, 1, IslandBackground.Backdrop, ct);
+                        }
+                        else
+                        {
+                            DrawImage(image, depth, ct);
+                        }
+                    }
+
                     break;
                 case Opcode.DrawGlyphRun:
                     DrawGlyphRun(command.AsDrawGlyphRun(payloads), depth, ct);
@@ -532,7 +543,14 @@ internal sealed class SvgPageEmitter
                 case Opcode.DrawList:
                     {
                         DrawListView list = command.AsDrawList(payloads);
-                        DrawSubList(list.SubList, list.Transform, depth, ct);
+                        if (depth == 0 && NeedsBackdrop(list.SubList, ct))
+                        {
+                            RenderCommands(index, 1, IslandBackground.Backdrop, ct);
+                        }
+                        else
+                        {
+                            DrawSubList(list.SubList, list.Transform, depth, ct);
+                        }
                     }
 
                     break;
@@ -625,6 +643,13 @@ internal sealed class SvgPageEmitter
     // Returns the index of the last command it consumed: the PushLayer itself, whose content and PopLayer follow in the loop, or the PopLayer of a layer that draws nothing.
     private int PushLayer(LayerParams layer, SvgLayerExtent extent, int index, int depth, CancellationToken ct)
     {
+        // FR-SVG-041: under Svg11 a blend on the page is a picture of the layer over what lies under it (FR-RAS-261).
+        if (depth == 0 && _layers.NeedsBackdrop(layer, extent))
+        {
+            RenderCommands(index, extent.End - index + 1, IslandBackground.Backdrop, ct);
+            return extent.End;
+        }
+
         SvgLayerTreatment treatment = _layers.Classify(layer, extent);
         if (treatment == SvgLayerTreatment.Invisible)
         {
@@ -640,7 +665,7 @@ internal sealed class SvgPageEmitter
                 throw NotYet("A layer of a sub-list that needs a raster island", "a raster island writer");
             }
 
-            RenderCommands(index, extent.End - index + 1, ct);
+            RenderCommands(index, extent.End - index + 1, IslandBackground.Transparent, ct);
             return extent.End;
         }
 
@@ -840,8 +865,14 @@ internal sealed class SvgPageEmitter
         }
     }
 
+    // Whether a sub-list that the page draws holds a blend that sees the page, which Svg11 shows as a picture with its backdrop only.
+    private bool NeedsBackdrop(SubListId id, CancellationToken ct)
+    {
+        return _profile == SvgProfile.Svg11 && SvgLayerWriter.HasExposedBlend(_page!, id, ct);
+    }
+
     // An island of commands of the page. The renderer applies the scopes around them, so the picture is drawn in the space of the page.
-    private void RenderCommands(int index, int count, CancellationToken ct)
+    private void RenderCommands(int index, int count, IslandBackground background, CancellationToken ct)
     {
         SvgRasterIslandWriter islands = RequireIslands("A layer that SVG cannot express");
         DisplayList page = _page!;
@@ -850,7 +881,7 @@ internal sealed class SvgPageEmitter
         if (area is { Width: > 0f, Height: > 0f } bounds && Affine.TryInvert(_groups.CurrentTransform, out Matrix3x2 inverse))
         {
             _groups.Flush();
-            islands.Write(_body, IslandRequest.ForCommandRange(page, index, count, bounds, islands.Dpi), inverse, _accessibility, ct);
+            islands.Write(_body, IslandRequest.ForCommandRange(page, index, count, bounds, islands.Dpi, background), inverse, _accessibility, ct);
         }
     }
 
@@ -965,10 +996,13 @@ internal sealed class SvgPageEmitter
         }
 
         Matrix3x2 transform = VectorImage.DestinationTransform(image, view.Transform, view.SourceRect);
-        if (_services.MetafileDpi is { } dpi && image.Format is ImageFormat.Emf or ImageFormat.Wmf)
+        bool asPicture = _services.MetafileDpi is not null && image.Format is ImageFormat.Emf or ImageFormat.Wmf;
+        if (asPicture || HidesContent(image, view.SourceRect))
         {
+            // FR-SVG-054, FR-SVG-056: a clip hides the cropped parts of a vector picture but leaves them in the file, so such a picture is the pixels of its visible part.
             _groups.Flush();
-            RenderVector(_body, image, content, transform, dpi, ct);
+            float dpi = asPicture ? _services.MetafileDpi!.Value : RequireIslands("A cropped vector picture").Dpi;
+            RenderVector(_body, image, content, view.SourceRect, transform, dpi, ct);
         }
         else
         {
@@ -989,13 +1023,21 @@ internal sealed class SvgPageEmitter
             ?? throw new ArgumentException(string.Create(CultureInfo.InvariantCulture, $"Image {id.Index} of the display list is not an image resource."), nameof(id));
     }
 
-    private void RenderVector(SvgPageBuffer body, ImageResource image, SubListId content, Matrix3x2 transform, float dpi, CancellationToken ct)
+    private bool HidesContent(ImageResource image, RectangleF sourceRect)
+    {
+        return _services.Images is { DeleteCroppedAreas: true } && SvgCropPolicy.HidesContent(image, sourceRect);
+    }
+
+    private void RenderVector(SvgPageBuffer body, ImageResource image, SubListId content, RectangleF sourceRect, Matrix3x2 transform, float dpi, CancellationToken ct)
     {
         SvgRasterIslandWriter islands = RequireIslands("A vector image as pixels");
-        RectangleF area = VectorImage.VisibleBounds(image);
+        bool hides = HidesContent(image, sourceRect);
+        RectangleF area = hides ? SvgCropPolicy.VisiblePart(image, sourceRect) : VectorImage.VisibleBounds(image);
         if (area is { Width: > 0f, Height: > 0f })
         {
-            islands.Write(body, IslandRequest.ForSubList(_page!, content, area, DpiOf(dpi, transform * ToPage)), transform, _accessibility && ReferenceEquals(body, _body), ct);
+            // No invisible text for a cropped picture: its runs can reach into the parts that are deleted.
+            bool overlay = !hides && _accessibility && ReferenceEquals(body, _body);
+            islands.Write(body, IslandRequest.ForSubList(_page!, content, area, DpiOf(dpi, transform * ToPage)), transform, overlay, ct, inside: hides);
         }
     }
 
@@ -1026,7 +1068,7 @@ internal sealed class SvgPageEmitter
         var whole = new RectangleF(0f, 0f, 1f, 1f);
         if (image.VectorContent is { } content)
         {
-            RenderVector(buffer, image, content, VectorImage.DestinationTransform(image, placement), _services.MetafileDpi ?? RequireIslands("A vector image in a tile").Dpi, CancellationToken.None);
+            RenderVector(buffer, image, content, whole, VectorImage.DestinationTransform(image, placement), _services.MetafileDpi ?? RequireIslands("A vector image in a tile").Dpi, CancellationToken.None);
         }
         else if (!_services.Images!.TryWrite(buffer, image, placement, whole, ImageInterpolation.Bilinear, 1f, CancellationToken.None))
         {

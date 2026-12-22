@@ -51,7 +51,10 @@ internal sealed class SvgDocumentWriter : IDisposable
         _resources = options.Resources is { } output ? new SvgResourceWriter(output, options.ResourceUrl, shareResources) : null;
         _sharedImages = shareResources && options.Images == SvgResourceMode.External ? new SvgSharedImages() : null;
         _fonts = CreateFonts();
-        Session = RenderSession.Create(presentation, options.Rendering with { PageLayout = layout, Diagnostics = _sink });
+
+        // The callback of a span needs the markers of the runs (FR-SVG-086).
+        ElementMarkerLevel markers = options.Callbacks?.OnTextSpan is null ? options.Rendering.ElementMarkers : ElementMarkerLevel.Run;
+        Session = RenderSession.Create(presentation, options.Rendering with { PageLayout = layout, Diagnostics = _sink, ElementMarkers = markers, CroppedVectorsAsImages = options.DeleteCroppedAreas });
     }
 
     public RenderSession Session { get; }
@@ -111,11 +114,21 @@ internal sealed class SvgDocumentWriter : IDisposable
         return new ExportSummary("svg", pages, bytes, _collector.Diagnostics);
     }
 
-    // Writes one page as a whole document into a buffer of the caller.
-    public SvgExportStatistics WritePage(ScenePage page, MemoryStream document, string? title, int number, bool declaration, CancellationToken ct)
+    // Writes one page as a whole document into a buffer of the caller. A page that stands inside another document (spec 30, FR-WEB-055 and
+    // FR-WEB-070) uses the fonts of that document, which declares them, and an ID prefix of its own.
+    public SvgExportStatistics WritePage(
+        ScenePage page,
+        MemoryStream document,
+        string? title,
+        int number,
+        bool declaration,
+        CancellationToken ct,
+        SvgFontFaces? hostFonts = null,
+        string? idPrefix = null)
     {
+        idPrefix ??= _options.IdPrefix;
         DisplayList list = page.DisplayList;
-        var definitions = new SvgDefinitions(_options.IdPrefix);
+        var definitions = new SvgDefinitions(idPrefix);
         var body = new SvgPageBuffer(_options.CoordinateDecimals);
         var shared = new SvgSharedContent(definitions);
         shared.CountPage(list, ct);
@@ -123,7 +136,11 @@ internal sealed class SvgDocumentWriter : IDisposable
         int writtenBefore = _events.HandlersWritten;
         int droppedBefore = _events.HandlersDropped;
         // An embedded subset holds the characters of its own page only.
-        if (!_shareResources || _options.Fonts != SvgFontMode.Link)
+        if (hostFonts is not null)
+        {
+            _fonts = hostFonts;
+        }
+        else if (!_shareResources || _options.Fonts != SvgFontMode.Link)
         {
             _fonts = CreateFonts();
         }
@@ -183,9 +200,9 @@ internal sealed class SvgDocumentWriter : IDisposable
             list.PageSize.Height,
             _options.Responsive,
             _presentation.Properties.Core.Language);
-        _ = SvgPageEmitter.WriteRootAccessibility(writer, _options.IdPrefix, _options.Accessibility);
-        _ = SvgPageEmitter.WriteTitle(writer, _options.IdPrefix, _options.Accessibility, title, Math.Max(number, 1));
-        definitions.WriteTo(writer, _fonts.PageFontCount == 0 ? null : output => _fonts.WriteStyle(output, _options.Profile, _resources));
+        _ = SvgPageEmitter.WriteRootAccessibility(writer, idPrefix, _options.Accessibility);
+        _ = SvgPageEmitter.WriteTitle(writer, idPrefix, _options.Accessibility, title, Math.Max(number, 1));
+        definitions.WriteTo(writer, hostFonts is not null || _fonts.PageFontCount == 0 ? null : output => _fonts.WriteStyle(output, _options.Profile, _resources));
         body.ReplayTo(writer);
         _ = writer.EndElement();
         writer.Finish();

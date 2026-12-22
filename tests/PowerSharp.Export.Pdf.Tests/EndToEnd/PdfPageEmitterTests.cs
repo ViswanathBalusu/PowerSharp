@@ -234,7 +234,7 @@ public sealed class PdfPageEmitterTests
 
     [TestMethod]
     [Requirement("FR-PDF-066")]
-    public void NestingBeyondTheSaveLimit_NamesTheNestingFallbackTask()
+    public void NestingBeyondTheSaveLimit_WithoutTheRewriteOfTheProfile_IsRefused()
     {
         string body =
             "PushClip path2 NonZero antialias\n" +
@@ -245,7 +245,7 @@ public sealed class PdfPageEmitterTests
             "  PopClip\n" +
             "PopClip\n";
         NotSupportedException exception = Assert.ThrowsExactly<NotSupportedException>(() => Emit(body, settings: new PdfContentWriterSettings { OneOperatorPerLine = true, MaxSaveDepth = 2 }));
-        Assert.Contains("T27.15.04", exception.Message);
+        Assert.Contains("FR-PDF-066", exception.Message);
     }
 
     [TestMethod]

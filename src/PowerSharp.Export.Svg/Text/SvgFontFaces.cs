@@ -75,7 +75,8 @@ internal sealed class SvgFontFace
 /// <summary>Whether a face can be written with, and as what.</summary>
 /// <param name="Font">The face, or <see langword="null"/> when its text is written as outlines.</param>
 /// <param name="Engine">The face as the font engine reads it, or <see langword="null"/> when its program does not read.</param>
-internal readonly record struct SvgFontUse(SvgFontFace? Font, FontFace? Engine);
+/// <param name="ByName">Whether the text names the family of the face and leaves the font to the viewer.</param>
+internal readonly record struct SvgFontUse(SvgFontFace? Font, FontFace? Engine, bool ByName = false);
 
 /// <summary>
 /// The fonts of a document, or of a deck whose pages share font files (T29.08.02, FR-SVG-062, FR-SVG-064, FR-SVG-066): one family per face, declared
@@ -89,6 +90,7 @@ internal sealed class SvgFontFaces
     private readonly SvgFontMode _mode;
     private readonly DiagnosticsReporter? _reporter;
     private readonly bool _shared;
+    private readonly Func<FontFace, bool>? _byName;
     private readonly Dictionary<FontFaceIdentity, SvgFontUse> _uses = [];
     private readonly HashSet<string> _families = new(StringComparer.Ordinal);
     private readonly List<SvgFontFace> _fonts = [];
@@ -100,13 +102,15 @@ internal sealed class SvgFontFaces
     /// <param name="mode">Where the fonts come from.</param>
     /// <param name="reporter">Receives <c>PS2911</c> for a font that may not be embedded, or <see langword="null"/>.</param>
     /// <param name="shared">Whether the registry belongs to a deck whose pages link the same font files.</param>
-    public SvgFontFaces(string prefix, SvgFontMode mode, DiagnosticsReporter? reporter = null, bool shared = false)
+    /// <param name="byName">Says which faces are not carried but named, as in the mode <see cref="SvgFontMode.SystemOnly"/> (FR-WEB-073), or <see langword="null"/> for none.</param>
+    public SvgFontFaces(string prefix, SvgFontMode mode, DiagnosticsReporter? reporter = null, bool shared = false, Func<FontFace, bool>? byName = null)
     {
         ArgumentNullException.ThrowIfNull(prefix);
         _prefix = prefix;
         _mode = mode;
         _reporter = reporter;
         _shared = shared && mode == SvgFontMode.Link;
+        _byName = byName;
     }
 
     /// <summary>Gets the faces in the order of first use.</summary>
@@ -254,6 +258,11 @@ internal sealed class SvgFontFaces
         if (engine is null || _mode == SvgFontMode.SystemOnly)
         {
             return new SvgFontUse(null, engine);
+        }
+
+        if (_byName?.Invoke(engine) == true)
+        {
+            return new SvgFontUse(null, engine, ByName: true);
         }
 
         if (!SvgFontEmbedder.MayEmbed(engine))

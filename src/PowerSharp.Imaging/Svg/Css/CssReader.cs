@@ -51,12 +51,15 @@ internal sealed class CssReader
     private readonly List<CssTokenType> _closers = [];
     private readonly List<CssDeclaration> _declarations = [];
     private readonly StringBuilder _builder = new();
+    private readonly Func<string, string>? _substitute;
 
     /// <summary>Initializes a reader.</summary>
     /// <param name="ignored">Receives a key for each ignored feature (an at-rule name, <c>selector</c>), or <see langword="null"/>.</param>
-    internal CssReader(Action<string>? ignored)
+    /// <param name="substitute">Replaces the text of a property value before it is checked, or <see langword="null"/>; the documents of fonts have variables and context paints (FR-LYT-336).</param>
+    internal CssReader(Action<string>? ignored, Func<string, string>? substitute = null)
     {
         _ignored = ignored;
+        _substitute = substitute;
     }
 
     /// <summary>Reads a style sheet and appends its rules, in order, to a list.</summary>
@@ -143,7 +146,7 @@ internal sealed class CssReader
             return false;
         }
 
-        string serialized = Serialize(_value, tokenizer.Text);
+        string serialized = Substitute(Serialize(_value, tokenizer.Text));
         if (serialized.Length == 0
             || (CssProperties.TryGetWideKeyword(serialized, out string keyword) && !string.Equals(keyword, CssKeywords.Inherit, StringComparison.Ordinal)))
         {
@@ -664,10 +667,15 @@ internal sealed class CssReader
             return;
         }
 
-        if (CssProperties.TryGetProperty(name, out CssProperty property) && CssProperties.TryNormalize(property, value, out string normalized))
+        if (CssProperties.TryGetProperty(name, out CssProperty property) && CssProperties.TryNormalize(property, Substitute(value), out string normalized))
         {
             declarations.Add(new CssDeclaration(property, normalized, important));
         }
+    }
+
+    private string Substitute(string value)
+    {
+        return _substitute is null ? value : _substitute(value);
     }
 
     /// <summary>

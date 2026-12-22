@@ -32,7 +32,7 @@ internal static class MathStructureTags
     public static StructureTag Create(MathContent content)
     {
         string text = MathPlainText.GetAccessibleText(content);
-        string mathml = MathMLWriter.Write(content);
+        string mathml = MathConverter.ToMathML(content);
         return new StructureTag(
             StructureRole.Formula,
             alternateText: text.Length == 0 ? null : text,

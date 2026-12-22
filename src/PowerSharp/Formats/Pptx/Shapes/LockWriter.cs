@@ -52,9 +52,12 @@ internal static class LockWriter
         PptxXmlWriter writer = services.Writer;
         writer.StartElement(prefix, localName!, new PptxAttributeOrder(names));
         ShapeLockFlags declared = kept?.DeclaredLockAttributes ?? ShapeLockFlags.None;
+
+        // The picture that stands for a shape with math can only be selected and grouped, as in the files of PowerPoint.
+        ShapeLockFlags locks = services.MathPicture is null ? shape.Locks : shape.Locks | ~(ShapeLockFlags.Grouping | ShapeLockFlags.Select);
         foreach ((string name, ShapeLockFlags flag) in attributes)
         {
-            bool set = (shape.Locks & flag) != 0;
+            bool set = (locks & flag) != 0;
             if (set || (declared & flag) != 0)
             {
                 writer.WriteBoolean(name, set);

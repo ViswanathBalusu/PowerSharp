@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/deleteRows/1.0/deleteRows.schema.json",
+  "title": "deleteRows",
+  "description": "The Tables operation deleteRows: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "deleteRows",
+      "target": "slide:256/shape:4",
+      "index": 2
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "deleteRows",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "index": {
+      "type": "integer"
+    },
+    "count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "wholeMergeAreas": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target",
+    "index"
+  ]
+}

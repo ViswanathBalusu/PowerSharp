@@ -55,6 +55,23 @@ public sealed class CaptionOperationTests
     }
 
     [TestMethod]
+    public void GenerateCaptions_InADryRun_DoesNotCallTheGenerator()
+    {
+        using Presentation presentation = Deck();
+        presentation.CaptionGenerator = new FakeCaptionGenerator(static _ => throw new AssertFailedException("A dry run called the generator."));
+        string target = Ref(Film(presentation));
+
+        ApplyResult result = presentation.Apply(
+            [new GenerateCaptionsOperation { Target = target, Label = "Auto" }, new RemoveCaptionsOperation { Target = target, Caption = new CaptionSelectorJson(JsonElement.Parse("\"Auto\"")) }],
+            new ApplyOptions(DryRun: true));
+
+        Assert.AreEqual(ApplyStatus.Applied, result.Status, string.Join("; ", result.Errors));
+        Assert.AreEqual("PSA1517", result.Operations[0].Diagnostics.Single().Code);
+        Assert.AreEqual(string.Empty, Labels(presentation));
+        Assert.AreEqual("PSA1514", Error(presentation, new GenerateCaptionsOperation { Target = Ref(Sound(presentation)), Label = "Auto" }, new ApplyOptions(DryRun: true)).Code);
+    }
+
+    [TestMethod]
     public void DryRunAndRollback()
     {
         using Presentation dry = Deck();

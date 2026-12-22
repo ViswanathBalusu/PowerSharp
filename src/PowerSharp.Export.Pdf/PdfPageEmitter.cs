@@ -10,6 +10,7 @@ using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Shading;
+using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
@@ -20,6 +21,7 @@ using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using Path = PowerSharp.Graphics.Paths.Path;
@@ -182,6 +184,7 @@ internal sealed partial class PdfPageEmitter
         }
 
         EmitCommands(page.Commands, page.Payloads, 0, ct);
+        Tags?.EndContent();
         if (_markedContentDepth != 0 || _inTextObject)
         {
             throw new InvalidOperationException("A marked-content sequence or a text object is still open at the end of the page.");
@@ -301,6 +304,11 @@ internal sealed partial class PdfPageEmitter
         {
             ct.ThrowIfCancellationRequested();
             Command command = commands[index];
+            if (Tags is not null)
+            {
+                MarkContent(command, payloads);
+            }
+
             switch (command.Opcode)
             {
                 case Opcode.PushTransform:
@@ -439,24 +447,28 @@ internal sealed partial class PdfPageEmitter
                     DrawImage(command.AsDrawImage(payloads), depth, ct);
                     break;
                 case Opcode.DrawGlyphRun:
-                    DrawGlyphRun(command.AsDrawGlyphRun(payloads), depth, ct);
+                    DrawMarkedRun(command.AsDrawGlyphRun(payloads), depth, ct);
                     break;
                 case Opcode.DrawList:
                     DrawList(command.AsDrawList(payloads), depth, ct);
                     break;
                 case Opcode.BeginTag:
-                    // FR-PDF-062: ignored while tagging is off, which it is until S27.16.
+                    // FR-PDF-062: ignored while tagging is off.
                     Open(ScopeKind.Tag);
+                    Tags?.BeginTag((StructureTag)page.Resources[command.AsBeginTag().Tag]);
                     break;
                 case Opcode.EndTag:
                     _ = Close(ScopeKind.Tag, command, index, scopesAtStart);
+                    Tags?.EndTag();
                     break;
                 case Opcode.BeginArtifact:
-                    // FR-PDF-063: artifacts become marked content with tagging (S27.16).
+                    // FR-PDF-063: artifacts become marked content with tagging.
                     Open(ScopeKind.Artifact);
+                    Tags?.BeginArtifact(command.AsBeginArtifact().Kind);
                     break;
                 case Opcode.EndArtifact:
                     _ = Close(ScopeKind.Artifact, command, index, scopesAtStart);
+                    Tags?.EndArtifact();
                     break;
                 case Opcode.Link:
                     // FR-PDF-064, SR-PDF-031: a link draws nothing; its annotation comes with S27.12.
@@ -464,6 +476,7 @@ internal sealed partial class PdfPageEmitter
                 case Opcode.BeginElement:
                     // Element annotations (FR-DLS-019) carry refs for vision marks and draw nothing.
                     Open(ScopeKind.Element);
+                    Tags?.ElementRef = command.AsBeginElement(payloads).ElementRef;
                     break;
                 case Opcode.EndElement:
                     _ = Close(ScopeKind.Element, command, index, scopesAtStart);
@@ -774,9 +787,15 @@ internal sealed partial class PdfPageEmitter
     {
         DisplayList page = _page!;
         PdfMatrix? localToPage = _baseToPage is { } baseToPage ? _content.CurrentTransform.Then(baseToPage) : null;
-        if (!_layers!.TryWriteGroup(page, layer, content, payloads, depth + 1, localToPage, Resources, ct, out string? state, out string? form))
+        MarkedContentWriter? formTags = MarkGroup(content, payloads);
+        if (!_layers!.TryWriteGroup(page, layer, content, payloads, depth + 1, localToPage, Resources, ct, out string? state, out string? form, formTags))
         {
             return;
+        }
+
+        if (formTags is null)
+        {
+            Tags?.BeginContent();
         }
 
         bool clipped = layer.ClipPathId is not null;
@@ -832,6 +851,8 @@ internal sealed partial class PdfPageEmitter
 
         if (shared)
         {
+            Tags?.BeginContent();
+
             // Resource names are a few ASCII letters and digits (FR-PDF-031).
             Span<byte> name = stackalloc byte[32];
             _content.WriteNameOperand(name[..Encoding.ASCII.GetBytes(form!, name)]);
@@ -904,6 +925,7 @@ internal sealed partial class PdfPageEmitter
         _page = page;
         _baseToPage = baseToPage;
         EmitCommands(commands, payloads, depth, ct);
+        Tags?.EndContent();
         if (_markedContentDepth != 0 || _inTextObject)
         {
             throw new InvalidOperationException("A marked-content sequence or a text object is still open at the end of the layer.");
@@ -916,7 +938,7 @@ internal sealed partial class PdfPageEmitter
     {
         return NotYet(
             string.Create(CultureInfo.InvariantCulture, $"Content nested deeper than the q limit of the profile (depth {_content.SaveDepth})"),
-            "the nesting fallback of FR-PDF-066 (raster islands with PS2707, T27.15.04)");
+            "the nesting fallback of FR-PDF-066, which PdfDocumentWriter.PrepareForProfile applies");
     }
 
     private void Open(ScopeKind kind, bool scalesOpacity = false)

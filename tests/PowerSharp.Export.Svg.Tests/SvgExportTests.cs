@@ -1,13 +1,17 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Xml.Linq;
 using PowerSharp.Rendering.Export;
+using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Svg.Tests;
@@ -40,6 +44,31 @@ public sealed class SvgExportTests
         Assert.AreEqual((1, (long)bytes.Length, "svg"), (result.Summary.PageCount, result.Summary.BytesWritten, result.Summary.Format));
         Assert.AreEqual(root.DescendantsAndSelf().Count(), result.Statistics.Elements);
         Assert.AreEqual(version, presentation.Version);
+    }
+
+    /// <summary>Two runs that look the same are one word of the layout; each has a span and a call of its own.</summary>
+    [TestMethod]
+    [Requirement("FR-SVG-086")]
+    public void SaveAsSvg_CallsBackForEveryRun()
+    {
+        using Presentation presentation = ExportDecks.Shapes(1);
+        AutoShape shape = presentation.Slides[0].Shapes.Shapes.AddAutoShape(PresetShape.Rectangle, ExportDecks.Box(100, 100, 300, 100), "One");
+        _ = shape.TextBody!.Paragraphs[0].AppendRun(" two");
+        _ = shape.TextBody.AddParagraph().AppendRun("three");
+        var seen = new List<string>();
+        var options = new SvgExportOptions
+        {
+            Callbacks = new SvgCallbacks(OnTextSpan: span =>
+            {
+                seen.Add(((Run)span.Run).Text);
+                span.SetData("index", seen.Count.ToString(CultureInfo.InvariantCulture));
+            }),
+        };
+
+        var root = XElement.Parse(presentation.Slides[0].ToSvgString(options));
+
+        Assert.AreEqual("One| two|three", string.Join('|', seen));
+        Assert.AreEqual("1|2|3", string.Join('|', root.Descendants(s_svg + "tspan").Select(static span => span.Attribute("data-index")?.Value).OfType<string>()));
     }
 
     [TestMethod]

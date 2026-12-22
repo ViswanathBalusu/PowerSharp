@@ -228,6 +228,13 @@ internal static class SchemaGenerator
             string title = descriptor.Name;
             string description = "The " + descriptor.Group + " operation " + descriptor.Name + ": " + FlagsText(descriptor) + ".";
 
+            // What a constraint says about the operation as a whole, such as what a dry run leaves out, follows the generated sentence.
+            if (schema["description"] is JsonNode own)
+            {
+                description += " " + own.GetValue<string>();
+                schema["description"] = description;
+            }
+
             // The same schema, embedded in the combined document: pointers that the exporter wrote relative to the document root move below the entry.
             string key = "operation-" + descriptor.Name;
             var embedded = (JsonObject)schema.DeepClone();
@@ -544,7 +551,7 @@ internal static class SchemaSources
     {
         Contracts = [DeckView, ApplyResult, PptxSaveRequest],
         Modules = OperationRegistry.Core.Modules,
-        Constraints = MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core))))),
+        Constraints = TableSchemaConstraints.AddTo(MediaSchemaConstraints.AddTo(BrandSchemaConstraints.AddTo(PackageSchemaConstraints.AddTo(PptxSaveRequestJson.AddTo(ShapeSchemaConstraints.AddTo(SchemaConstraints.Core)))))),
         HandWritten = ["presentation-text.schema.json"],
     };
 }

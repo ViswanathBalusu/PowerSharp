@@ -5,15 +5,20 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Threading;
+using PowerSharp.Export.Pdf.Attachments;
 using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Diagnostics;
 using PowerSharp.Export.Pdf.Fonts;
 using PowerSharp.Export.Pdf.Images;
 using PowerSharp.Export.Pdf.Metadata;
+using PowerSharp.Export.Pdf.Navigation;
+using PowerSharp.Export.Pdf.Profiles;
 using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Security;
 using PowerSharp.Export.Pdf.Shading;
+using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Export.Pdf.Text;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
@@ -40,6 +45,9 @@ internal sealed record PdfDocumentWriterSettings
 
     /// <summary>Gets the minor version of the file: 4 to 7 for PDF 1.x, 0 for PDF 2.0.</summary>
     public int MinorVersion { get; init; } = 7;
+
+    /// <summary>Gets the date of embedded files that have none (<c>/ModDate</c>, section 6.14).</summary>
+    public DateTimeOffset FileDate { get; init; }
 
     /// <summary>Gets a value that tells whether object streams and a cross-reference stream are wanted; they are used only from PDF 1.5 (FR-PDF-026).</summary>
     public bool ObjectStreams { get; init; } = true;
@@ -129,6 +137,12 @@ internal sealed record PdfDocumentWriterSettings
     /// <summary>Gets <c>MetafileRasterDpi</c> when EMF and WMF pictures are drawn as pixels (<c>MetafilesAsPng</c>), else <see langword="null"/>.</summary>
     public float? MetafileRasterDpi { get; init; }
 
+    /// <summary>Gets whether tags and artifacts become marked content and a structure tree (S27.16).</summary>
+    public bool Tagged { get; init; }
+
+    /// <summary>Gets whether figures, formulas and tables carry their bounds in the structure tree (FR-PDF-335).</summary>
+    public bool LayoutAttributes { get; init; } = true;
+
     /// <summary>Gets whether the catalog asks viewers to show the title of the document (FR-PDF-263).</summary>
     public bool DisplayDocTitle { get; init; }
 
@@ -191,6 +205,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private RasterIslandWriter? _islands;
     private NonSolidPaintRouter? _paints;
     private PageTransparencyTracker? _transparency;
+    private PdfStructureBuilder? _structure;
     private ExtGStateRegistry? _states;
     private PdfFontRegistry? _fonts;
     private PdfTextWriter? _text;
@@ -201,9 +216,13 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private RunningSha256Stream? _extensionDigest;
     private XmpIdentifiers.ContentDigest? _contentDigest;
     private readonly List<PdfAssociatedFileRequest> _extensionFiles = [];
+    private AssociatedFileWriter? _files;
+    private PdfAConstraintChecker? _checker;
     private readonly PdfEncryptionVersion _encryptionVersion;
     private PdfSecurityHandler? _security;
     private int _encryptObjectNumber;
+    private int _clampedTexts;
+    private TransparencyFlattener? _flattener;
 
     /// <summary>Creates a writer.</summary>
     /// <param name="output">The destination; it must be writable and need not be seekable. The writer never closes it.</param>
@@ -261,14 +280,14 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         _destination = output;
         _settings = settings;
-        UsesObjectStreams = ObjectStreamPacker.Decide(settings.MajorVersion, settings.MinorVersion, settings.ObjectStreams, pdfA1: false) == ObjectStreamDecision.Enabled;
+        UsesObjectStreams = ObjectStreamPacker.Decide(settings.MajorVersion, settings.MinorVersion, settings.ObjectStreams, pdfA1: PdfAPart == 1) == ObjectStreamDecision.Enabled;
 
         // FR-PDF-043 and FR-PDF-066: PDF 1.4 keeps reals within ±32,767 and the q nesting within 28.
         bool pdf14 = settings.MajorVersion == 1 && settings.MinorVersion == 4;
         _contentSettings = new PdfContentWriterSettings
         {
             OneOperatorPerLine = !settings.CompressContentStreams,
-            MaxSaveDepth = pdf14 ? PdfContentWriterSettings.Pdf14MaxSaveDepth : int.MaxValue,
+            MaxSaveDepth = LimitsSaveDepth ? PdfContentWriterSettings.Pdf14MaxSaveDepth : int.MaxValue,
             MaxRealMagnitude = pdf14 ? PdfContentWriterSettings.Pdf14MaxRealMagnitude : PdfContentWriterSettings.DefaultMaxRealMagnitude,
         };
     }
@@ -287,6 +306,41 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     /// <summary>Gets the writer of the pictures of the document, or <see langword="null"/> without a materializer or before <see cref="BeginDocument"/>.</summary>
     public PdfPictureWriter? Images => _islands?.Images;
 
+    /// <summary>Gets or sets the annotations of the page that is rendered next.</summary>
+    public ReadOnlyMemory<int> NextPageAnnotations { get; set; }
+
+    /// <summary>Gets or sets the links of the page that is rendered next, whose annotations follow <see cref="NextPageAnnotations"/>.</summary>
+    public IReadOnlyList<PdfPageLink> NextPageLinks { get; set; } = [];
+
+    /// <summary>Gets or sets what <see cref="EndDocument"/> changes in the catalog: outline, labels, destinations and viewer settings.</summary>
+    public Func<PdfCatalogEntries, PdfCatalogEntries>? CatalogAdditions { get; set; }
+
+    /// <summary>Gets whether link annotations may have <c>/QuadPoints</c>: PDF 1.6 or later, not PDF/A-1 (FR-PDF-235).</summary>
+    public bool HasQuadPoints => (_settings.MajorVersion > 1 || _settings.MinorVersion >= 6) && PdfAPart != 1;
+
+    /// <summary>Gets the object layer of the open document.</summary>
+    /// <exception cref="InvalidOperationException">No document is open.</exception>
+    public PdfObjectWriter Objects => _objects ?? throw new InvalidOperationException("No document is open; call BeginDocument first.");
+
+    /// <summary>Gets the object number of a page, which may still be to be written.</summary>
+    public int GetPageObjectNumber(int pageIndex)
+    {
+        RequireOpen();
+        return _pages!.GetPageObjectNumber(pageIndex);
+    }
+
+    /// <summary>Writes an object with a new number.</summary>
+    /// <param name="body">Writes the value of the object.</param>
+    /// <returns>The object number.</returns>
+    public int WriteObject(Action<PdfValueWriter> body)
+    {
+        RequireOpen();
+        int number = _objects!.AllocateObjectNumber();
+        body(_packer!.BeginObject(number));
+        _packer.EndObject();
+        return number;
+    }
+
     /// <summary>Gets or sets the token that cancels the work of <see cref="EndDocument"/>.</summary>
     public CancellationToken FinishToken { get; set; }
 
@@ -304,6 +358,49 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
     /// <summary>Gets a value that tells whether the file uses object streams and a cross-reference stream.</summary>
     public bool UsesObjectStreams { get; }
+
+    /// <summary>
+    /// Gets a value that tells whether <c>q</c> nests at most 28 deep: in PDF 1.4 and in PDF/A-1 to PDF/A-3 (FR-PDF-066; ISO 19005-1 section 6.1.12,
+    /// ISO 19005-2 section 6.1.13).
+    /// </summary>
+    public bool LimitsSaveDepth => _settings is { MajorVersion: 1, MinorVersion: 4 } || PdfAPart is >= 1 and <= 3;
+
+    /// <summary>Gets the structure of the pages written so far, or <see langword="null"/> without tagging.</summary>
+    internal PdfStructureBuilder? Structure => _structure;
+
+    /// <summary>Gets the embedded files of the open document.</summary>
+    internal AssociatedFileWriter Files => _files ?? throw new InvalidOperationException("No document is open; call BeginDocument first.");
+
+    /// <summary>
+    /// Replaces what the profile cannot have by raster islands: the transparency of PDF/A-1 (FR-PDF-102) and content that nests deeper than
+    /// <c>q</c> may (FR-PDF-066). It comes before the fallback planner, which works on what is left.
+    /// </summary>
+    /// <param name="page">The page.</param>
+    /// <param name="dpi">The resolution of the islands.</param>
+    /// <param name="limits">The limits of the operation, or <see langword="null"/> for the default ones.</param>
+    /// <param name="ct">A token that cancels the work.</param>
+    /// <returns>The page to plan and to render: the same one when the profile allows all of it.</returns>
+    public DisplayList PrepareForProfile(DisplayList page, float dpi, ResourceLimits? limits, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        RequireOpen();
+        if (!LimitsSaveDepth)
+        {
+            return page;
+        }
+
+        ProfileIslandSettings settings = new(dpi, _settings.RasterIslandPixelLimit, _settings.InvisibleTextOverIslands, limits, _settings.Diagnostics);
+        if (PdfAPart == 1)
+        {
+            _flattener ??= new TransparencyFlattener(_settings.ImageMaterializer, _settings.ImageSettings, image => _islands!.Images?.Vectors.IsRasterized(image) == true, _text!.IsRasterized);
+            return _flattener.Flatten(page, settings, ct);
+        }
+
+        return NestingFallback.Rewrite(page, settings);
+    }
+
+    /// <summary>Gets the number of structure elements, which is known after <see cref="EndDocument"/>.</summary>
+    public int StructureElementCount => _structure?.ElementCount ?? 0;
 
     /// <summary>Gets the number of pages written so far.</summary>
     public int PageCount => _pages?.PageCount ?? 0;
@@ -353,6 +450,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         // T27.14.04: FR-PDF-277 fails the export before any byte is written when the profile needs a language and none is known.
         _language = LanguageResolver.Resolve(_settings.Language, null, null, _settings.RequireLanguage, _settings.ProfileName ?? "the export profile", _settings.Diagnostics);
         PrepareEncryption();
+        _structure = _settings.Tagged ? new PdfStructureBuilder(new StructureAttributeWriter(_settings.LayoutAttributes), _settings.MajorVersion >= 2) { Language = _language } : null;
         _state = State.Abandoned;
         _identifier = new FileIdentifier();
         Stream sink = _destination;
@@ -371,6 +469,10 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         _output = new CountingOutput(_hashing);
         _objects = new PdfObjectWriter(_output);
+        _checker = PdfAConstraintChecker.Create(_settings.Xmp?.Identification, _settings.Diagnostics);
+        _objects.Values.Observer = _checker;
+        _objects.Values.MaxTextStringBytes = MaxTextStringBytes;
+        _files = new AssociatedFileWriter(_objects, _settings.FileDate, _settings.MajorVersion >= 2 ? PdfDateForm.Pdf2 : PdfDateForm.Pdf1);
         _streams = new PdfStreamWriter(_objects, _settings.CompressionLevel);
         _packer = new ObjectStreamPacker(_objects, _streams, _settings.MaxObjectsPerObjectStream, UsesObjectStreams);
         _pages = new PageTreeBuilder(_objects, _packer);
@@ -512,7 +614,8 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             images.PageIndex = pageIndex;
         }
 
-        PdfPageEmitter emitter = new(content, resources, _forms, _patterns, _layers);
+        MarkedContentWriter? tags = BeginStructure(content, pageIndex, page.PageSize.Height);
+        PdfPageEmitter emitter = new(content, resources, _forms, _patterns, _layers) { Tags = tags };
         emitter.EmitPage(page, ct);
         _contentDigest?.Append(buffer.WrittenSpan);
 
@@ -520,8 +623,11 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _ = _streams!.Write(contentsNumber, buffer.WrittenSpan, filter);
 
         // FR-PDF-098: the page group of a page that uses transparency, in its own content or through a group, Form XObject or pattern it draws.
-        bool pageGroup = _transparency!.Uses(emitter.Resources);
-        _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources, TransparencyGroup: pageGroup, UserUnit: userUnit));
+        int[] annotations = [.. NextPageAnnotations.Span, .. WriteLinks(tags)];
+        bool pageGroup = PdfAPart != 1 && _transparency!.Uses(emitter.Resources);
+        _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources, annotations, StructParents: tags?.Key, TabOrderFollowsStructure: tags is not null && annotations.Length > 0, TransparencyGroup: pageGroup, UserUnit: userUnit, AssociatedFiles: _files!.GetPageFiles(pageIndex)));
+        NextPageAnnotations = default;
+        NextPageLinks = [];
 
         ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount() + _layers!.TakeClampedValueCount() + _softMasks!.TakeClampedValueCount() + _paints!.TakeClampedValueCount());
         _state = State.Open;
@@ -553,8 +659,14 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
 
         _fonts!.Schedule(deferred);
         _text!.Schedule(deferred);
+        int structureNumber = 0;
+        if (_structure is { } structure)
+        {
+            deferred.Add(PdfDeferredPhase.StructureTree, () => structureNumber = structure.Write(objects, packer));
+        }
+
         int infoNumber = 0;
-        PdfInformation? information = WithCustomEntries(_settings.Information, out CustomPropertyOutput custom);
+        PdfInformation? information = Shorten(WithCustomEntries(_settings.Information, out CustomPropertyOutput custom));
         int xmpNumber = 0;
         XmpMetadata? xmp = _settings.Xmp;
         if (xmp is not null || _settings.Extension is not null)
@@ -597,8 +709,25 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
                 });
         }
 
-        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, new PdfCatalogEntries { Metadata = xmpNumber, Language = _language, AdobeExtensionLevel = _encryptionVersion.AdobeExtensionLevel, DisplayDocTitle = _settings.DisplayDocTitle, PageMode = _settings.PageMode }, packer));
+        int[] intents = [];
+        int embedded = 0;
+        deferred.Add(
+            PdfDeferredPhase.OutputIntent,
+            () =>
+            {
+                // The files of the extension are known since the metadata was written.
+                embedded = _files!.Write(_streams!, packer);
+                if (PdfAPart > 0)
+                {
+                    intents = [OutputIntentWriter.Write(objects, _streams!, packer)];
+                }
+            });
+        var catalog = new PdfCatalogEntries { Language = _language, AdobeExtensionLevel = _encryptionVersion.AdobeExtensionLevel, DisplayDocTitle = _settings.DisplayDocTitle, PageMode = _settings.PageMode };
+        catalog = CatalogAdditions?.Invoke(catalog) ?? catalog;
+        deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, catalog with { OutputIntents = intents, EmbeddedFiles = embedded, AssociatedFiles = _files!.GetFiles(), Metadata = xmpNumber, StructTreeRoot = structureNumber, Marked = structureNumber != 0 }, packer));
         deferred.WriteAll();
+        _checker?.Finish(objects.ObjectCount);
+        ReportClampedValues(null, _clampedTexts + objects.Values.ClampedStringCount + packer.ClampedStringCount);
 
         // FR-PDF-028 and FR-PDF-029: the last object stream belongs to the bytes that the identifier covers.
         byte[] fileId = new byte[PdfFileStructure.FileIdentifierLength];
@@ -696,6 +825,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         PdfTextSettings text = settings.Text with
         {
             PdfAPart = part,
+            ActualTextForRtl = settings.Text.ActualTextForRtl || settings.Tagged,
             RequiresText = isAccessible || identification?.PdfAConformance is "A" or "U" || part == 4,
             RequiresEmbedding = isAccessible || part > 0,
             OutlinesNotdef = part >= 2 || identification is { PdfUaPart: > 0 },
@@ -722,6 +852,43 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _islands!.TextWriter = _text.TryWriteIslandText;
     }
 
+    // Every page has a key in the parent tree, whether or not it has tags.
+    private MarkedContentWriter? BeginStructure(PdfContentWriter content, int pageIndex, double pageHeight)
+    {
+        if (_structure is not { } structure)
+        {
+            return null;
+        }
+
+        int key = structure.BeginPage(_pages!.GetPageObjectNumber(pageIndex), pageIndex, pageHeight);
+        XmpIdentification? identification = _settings.Xmp?.Identification;
+        bool reports = identification is { PdfUaPart: > 0 } or { Declarations.Count: > 0 };
+        return new MarkedContentWriter(content, structure, key, untagged: reports ? _settings.Diagnostics : null)
+        {
+            Links = NextPageLinks.Count == 0 ? null : new AnnotationStructureWriter(structure, _objects!, NextPageLinks, pageHeight),
+        };
+    }
+
+    // The state of the writer is not open while a page is written, so the annotations go to the packer.
+    private int[] WriteLinks(MarkedContentWriter? tags)
+    {
+        if (tags is not null)
+        {
+            return tags.Links?.Finish(_packer!, HasQuadPoints) ?? [];
+        }
+
+        int[] numbers = new int[NextPageLinks.Count];
+        for (int i = 0; i < numbers.Length; i++)
+        {
+            PdfPageLink link = NextPageLinks[i];
+            numbers[i] = _objects!.AllocateObjectNumber();
+            LinkAnnotationWriter.Write(_packer!.BeginObject(numbers[i]), link.Quad, link.Action, HasQuadPoints);
+            _packer.EndObject();
+        }
+
+        return numbers;
+    }
+
     private void RequireOpen()
     {
         if (_state != State.Open)
@@ -740,6 +907,36 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     private PdfInformationKeys ResolveInformationKeys()
     {
         return _settings.InformationKeys ?? InfoDictionaryWriter.KeysFor(_settings.MajorVersion, _settings.Xmp?.Identification?.PdfAPart == 4);
+    }
+
+    // FR-PDF-043: the longest text string of the profile. The information dictionary is cut before the XMP packet is built from it, so that
+    // both agree (FR-PDF-274).
+    private int MaxTextStringBytes => PdfAPart is 2 or 3 ? PdfAConstraintChecker.GetMaxStringBytes(PdfAPart)
+        : LimitsSaveDepth ? PdfAConstraintChecker.GetMaxStringBytes(1) : int.MaxValue;
+
+    private PdfInformation? Shorten(PdfInformation? information)
+    {
+        return information is null ? null : information with
+        {
+            Title = Shorten(information.Title),
+            Author = Shorten(information.Author),
+            Subject = Shorten(information.Subject),
+            Keywords = Shorten(information.Keywords),
+            Creator = Shorten(information.Creator),
+            Producer = Shorten(information.Producer),
+        };
+    }
+
+    private string? Shorten(string? text)
+    {
+        int kept = PdfValueWriter.CountWithin(text, MaxTextStringBytes);
+        if (text is null || kept == text.Length)
+        {
+            return text;
+        }
+
+        _clampedTexts++;
+        return text[..kept];
     }
 
     // T27.14.03: the custom document properties become additional keys of the information dictionary (PDF 1.x only).
@@ -778,6 +975,11 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             context.Close();
         }
 
+        foreach (PdfAssociatedFileRequest file in context.AssociatedFiles)
+        {
+            _ = _files!.Add(new AssociatedFilePayload(file.FileName, file.MediaType, file.Data, file.Relationship, file.Description));
+        }
+
         _extensionFiles.AddRange(context.AssociatedFiles);
         return context.XmpProperties;
     }
@@ -798,6 +1000,11 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
             }
 
             result = result with { ExtraProperties = properties, ExtensionSchemas = schemas };
+        }
+
+        if (xmp.Identification is { PdfAPart: >= 1 and <= 3, PdfUaPart: > 0 })
+        {
+            result = result with { ExtensionSchemas = [.. result.ExtensionSchemas, PdfUaProfile.IdentificationSchema] };
         }
 
         if (string.IsNullOrEmpty(result.Language) && _language is not null)
@@ -842,7 +1049,7 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     }
 
     // FR-PDF-043: values beyond the implementation limits of the profile were clamped on this page.
-    private void ReportClampedValues(int pageIndex, int count)
+    private void ReportClampedValues(int? pageIndex, int count)
     {
         DiagnosticsReporter? reporter = _settings.Diagnostics;
         if (count == 0 || reporter is null)
@@ -853,13 +1060,13 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.ValueClampedToImplementationLimit;
         if (reporter.IsEnabled(descriptor))
         {
-            string page = pageIndex.ToString(CultureInfo.InvariantCulture);
-            ReadOnlySpan<KeyValuePair<string, string>> arguments =
+            string page = pageIndex?.ToString(CultureInfo.InvariantCulture) ?? "";
+            KeyValuePair<string, string>[] arguments =
             [
                 new KeyValuePair<string, string>("page", page),
                 new KeyValuePair<string, string>("count", count.ToString(CultureInfo.InvariantCulture)),
             ];
-            reporter.Report(descriptor, new DiagnosticLocation(PageIndex: pageIndex), arguments, "PS2706|" + page);
+            reporter.Report(descriptor, new DiagnosticLocation(PageIndex: pageIndex), pageIndex is null ? arguments.AsSpan(1) : arguments, "PS2706|" + page);
         }
 
         reporter.ThrowIfAborted();

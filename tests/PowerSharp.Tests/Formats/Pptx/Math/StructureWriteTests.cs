@@ -24,6 +24,18 @@ public sealed class StructureWriteTests
     }
 
     [TestMethod]
+    [Requirement("SR-MTH-037")]
+    public void TheSizeOfAnArgument_IsLeftOut_WhenTheArgumentShowsNothing()
+    {
+        // PowerPoint 16.0 (build 20625) does not open a file with m:argSz in such an argument.
+        const string Size = "<m:argPr><m:argSz m:val=\"2\"/></m:argPr>";
+        const string EmptyRun = "<m:r><m:t/></m:r>";
+
+        Assert.AreEqual("<m:sSup><m:e/><m:sup/></m:sSup>", OmmlWriteHarness.RoundTrip("<m:sSup><m:e>" + Size + "</m:e><m:sup>" + Size + "</m:sup></m:sSup>"));
+        Assert.AreEqual("<m:sSup><m:e/><m:sup>" + EmptyRun + "</m:sup></m:sSup>", OmmlWriteHarness.RoundTrip("<m:sSup><m:e/><m:sup>" + Size + EmptyRun + "</m:sup></m:sSup>"));
+    }
+
+    [TestMethod]
     public void ADisplayParagraph_IsWrittenWithItsJustificationAndZones()
     {
         var item = (MathItem)Read(MathFixtures.Paragraph, out _);

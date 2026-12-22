@@ -212,7 +212,7 @@ internal sealed class TextBodyTarget : IFuzzTarget
 
     // The infoset of a written part: its elements by namespace name and local name with their attributes in order of name, and its text. Where the declarations of a prefix stand, and which prefix
     // a namespace has, are not part of it: a prefix that a preserved element binds to another namespace than the root's is declared where it is needed.
-    private static string Canonical(byte[] part)
+    internal static string Canonical(byte[] part)
     {
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
         using var stream = new MemoryStream(part, writable: false);
@@ -277,7 +277,7 @@ internal sealed class TextBodyTarget : IFuzzTarget
     }
 
     // The relationships that the part of the first read has: two external hyperlinks and a sound, which the input names by identifier.
-    private static RelationshipCollection SourceRelationships()
+    internal static RelationshipCollection SourceRelationships()
     {
         var relationships = new RelationshipCollection(PartName.Parse(PartText));
         _ = relationships.Add(HyperlinkMapper.HyperlinkRelationshipType, "https://example.invalid/home", TargetMode.External, "rId1");
@@ -286,7 +286,7 @@ internal sealed class TextBodyTarget : IFuzzTarget
         return relationships;
     }
 
-    private static RelationshipHyperlinkHost NewHost(RelationshipCollection relationships)
+    internal static RelationshipHyperlinkHost NewHost(RelationshipCollection relationships)
     {
         return new RelationshipHyperlinkHost(
             relationships,
@@ -299,7 +299,7 @@ internal sealed class TextBodyTarget : IFuzzTarget
 
     // Reads the body that is the first element below the root of the part, as the readers of the parts of a slide are on the start tag of a text body: with the recorder of the part,
     // which keeps what no mapper reads. Returns null when the root has no element below it. The prefix is the one that the body was written with.
-    private static TextBody? ReadPart(OperationScope scope, byte[] part, ConformanceClass conformance, RelationshipHyperlinkHost host, out TextBodyReadResult details, out string prefix)
+    internal static TextBody? ReadPart(OperationScope scope, byte[] part, ConformanceClass conformance, RelationshipHyperlinkHost host, out TextBodyReadResult details, out string prefix)
     {
         details = TextBodyReadResult.None;
         prefix = "a";
@@ -332,10 +332,10 @@ internal sealed class TextBodyTarget : IFuzzTarget
         return body;
     }
 
-    private static byte[] WritePart(OperationScope scope, TextBody body, TextBodyReadResult details, RelationshipHyperlinkHost host, OoxmlConformance conformance, string elementPrefix)
+    internal static byte[] WritePart(OperationScope scope, TextBody body, TextBodyReadResult details, RelationshipHyperlinkHost host, OoxmlConformance conformance, string elementPrefix, bool isLinearMath = false)
     {
         using var stream = new MemoryStream();
-        var emitter = new PreservedXmlEmitter(scope, null, PartText);
+        var emitter = new PreservedXmlEmitter(scope, null, PartText) { IsLinearMath = isLinearMath };
         using (var writer = new PptxXmlWriter(stream, scope, PartText, conformance))
         {
             TextBodyWriter.Plan(emitter, body);
@@ -449,7 +449,7 @@ internal sealed class TextBodyTarget : IFuzzTarget
         return text.ToString();
     }
 
-    private static string Show(byte[] part)
+    internal static string Show(byte[] part)
     {
         string text = Encoding.UTF8.GetString(part);
         return Escape(text.Length > 2048 ? text[..2048] : text);

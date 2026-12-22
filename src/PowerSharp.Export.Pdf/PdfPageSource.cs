@@ -14,13 +14,15 @@ using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Pdf;
 
 /// <summary>A page that is ready to be written.</summary>
 /// <param name="DisplayList">The drawing, in units of <paramref name="UserUnit"/> points.</param>
 /// <param name="UserUnit">The size of one unit in points (FR-PDF-013).</param>
-internal readonly record struct PdfSourcePage(DisplayList DisplayList, double UserUnit);
+/// <param name="Links">The click regions of a slide page, in points, y down.</param>
+internal readonly record struct PdfSourcePage(DisplayList DisplayList, double UserUnit, IReadOnlyList<SceneLinkArea>? Links = null);
 
 /// <summary>Gets the pages of an export from scene construction (spec 27 section 6.2 steps 2 and 4, FR-PDF-010 to FR-PDF-019).</summary>
 internal sealed class PdfPageSource
@@ -70,7 +72,7 @@ internal sealed class PdfPageSource
                 list = SlideFrameDecorator.AddFrame(list, frame, _reporter, _options.Runtime.Limits);
             }
 
-            yield return Fit(list, _options.Compliance, index++, _reporter, _options.Runtime.Limits);
+            yield return Fit(list, _options.Compliance, index++, _reporter, _options.Runtime.Limits) with { Links = page.Page.Kind == ScenePageKind.Slide ? page.Links : null };
         }
     }
 

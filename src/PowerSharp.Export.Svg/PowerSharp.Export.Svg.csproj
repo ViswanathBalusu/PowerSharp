@@ -5,6 +5,11 @@
     <PackageTags>powersharp;svg;emf;export;vector;presentation</PackageTags>
   </PropertyGroup>
 
+  <!-- The HTML export writes the slides of its pages with the page writer of this assembly, sharing the fonts of the page (T30.04.01, T30.05.01). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Export.Web" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
     <ProjectReference Include="..\PowerSharp.Text\PowerSharp.Text.csproj" />

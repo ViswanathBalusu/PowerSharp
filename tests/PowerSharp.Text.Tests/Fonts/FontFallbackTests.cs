@@ -5,6 +5,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Unicode;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Fonts;
 using PowerSharp.Text.Fonts;
 using PowerSharp.Text.Tests.Fonts.OpenType;
 
@@ -417,6 +418,20 @@ public sealed class FontFallbackTests
         Assert.AreEqual(Smiley + "\uFE0F@Segoe UI Emoji:BuiltIn", Describe(Run(provider, "Latin Font", Smiley + "\uFE0F")));
         // Without a selector U+263A is text by default.
         Assert.AreEqual(Smiley + "@Segoe UI Symbol:BuiltIn", Describe(Run(provider, "Latin Font", Smiley)));
+    }
+
+    /// <summary>The first font has the character in colors only, so it serves text only when there is no other.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-069")]
+    public void TextPresentation_TakesAFaceWithColorsOnlyLast()
+    {
+        byte[] colored = ColorTestFont.Create(("COLR", ColorTestFont.ColrV0((4, [(1, 0)]))), ("CPAL", ColorTestFont.Palette));
+        using FontProvider both = ProviderOf(null, Font("Latin Font", Codes('A', 'C')), colored, Font("Zed Font", [0x1F600]));
+        using FontProvider one = ProviderOf(null, Font("Latin Font", Codes('A', 'C')), colored);
+
+        Assert.AreEqual(Grinning + "\uFE0E@Zed Font:AnyFace", Describe(Run(both, "Latin Font", Grinning + "\uFE0E")));
+        Assert.AreEqual(Grinning + "@Color Test:AnyFace", Describe(Run(both, "Latin Font", Grinning)));
+        Assert.AreEqual(Grinning + "\uFE0E@Color Test:AnyFace", Describe(Run(one, "Latin Font", Grinning + "\uFE0E")));
     }
 
     [TestMethod]

@@ -18,6 +18,7 @@ using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
+using PowerSharp.Rendering.Raster.Islands;
 
 namespace PowerSharp.Export.Svg.Writer;
 
@@ -74,7 +75,10 @@ internal sealed class SvgRasterIslandWriter
     /// <param name="transform">The matrix from the space of the commands to the space of the elements.</param>
     /// <param name="overlay">Whether the text of the commands is written invisibly over the picture.</param>
     /// <param name="ct">Cancels the work.</param>
-    public void Write(SvgPageBuffer body, IslandRequest request, Matrix3x2 transform, bool overlay, CancellationToken ct)
+    /// <param name="inside">
+    /// Whether nothing outside the bounds of a sub-list request may be in the picture: the whole pixels inside them are rendered and stretched over them, instead of the pixels that touch them.
+    /// </param>
+    public void Write(SvgPageBuffer body, IslandRequest request, Matrix3x2 transform, bool overlay, CancellationToken ct, bool inside = false)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(request);
@@ -96,11 +100,23 @@ internal sealed class SvgRasterIslandWriter
                 : IslandRequest.ForCommandRange(request.Page, request.FirstCommand, request.CommandCount, request.Bounds, resolution.Dpi, request.Background);
         }
 
+        RectangleF? stretched = null;
+        if (inside && request.SubListId is { } content)
+        {
+            if (Inward(request.Bounds, resolution.Dpi) is not { } inner)
+            {
+                return;
+            }
+
+            stretched = request.Bounds;
+            request = IslandRequest.ForSubList(request.Page, content, inner, resolution.Dpi, request.Background);
+        }
+
         using (RasterIsland island = _renderer.Render(request, ct))
         {
             if (SvgImageEncoder.EncodePixels(island.Image, ct) is { } picture)
             {
-                RectangleF area = island.Placement;
+                RectangleF area = stretched ?? island.Placement;
                 _images.WriteRendered(body, picture, new Matrix3x2(area.Width, 0f, 0f, area.Height, area.X, area.Y) * transform);
                 Count++;
             }
@@ -108,7 +124,7 @@ internal sealed class SvgRasterIslandWriter
 
         if (overlay && _text is not null)
         {
-            foreach ((GlyphRun run, Matrix3x2 toRequest) in FindGlyphRuns(request))
+            foreach ((GlyphRun run, Matrix3x2 toRequest) in FindGlyphRuns(request, _images.DeleteCroppedAreas))
             {
                 SvgOverlayText.Write(body, run, _profile, _text.LanguageOf(run), toRequest * transform);
             }
@@ -189,14 +205,46 @@ internal sealed class SvgRasterIslandWriter
 
     /// <summary>Finds the glyph runs that a request draws.</summary>
     /// <param name="request">The request.</param>
+    /// <param name="deleteCroppedAreas">Whether to leave out the runs of cropped vector pictures, which can lie in their deleted parts (FR-SVG-054).</param>
     /// <returns>The runs in drawing order, with the matrix from their space to that of the bounds of the request.</returns>
-    public static List<(GlyphRun Run, Matrix3x2 Transform)> FindGlyphRuns(IslandRequest request)
+    public static List<(GlyphRun Run, Matrix3x2 Transform)> FindGlyphRuns(IslandRequest request, bool deleteCroppedAreas = true)
     {
         ArgumentNullException.ThrowIfNull(request);
         List<(GlyphRun, Matrix3x2)> runs = [];
         Matrix3x2 start = request.SubListId is null ? TransformAt(request.Page, request.FirstCommand) : Matrix3x2.Identity;
-        Collect(request.Page, request.Commands, request.Payloads, start, 0, runs);
+        Collect(request.Page, request.Commands, request.Payloads, start, 0, deleteCroppedAreas, runs);
         return runs;
+    }
+
+    // The whole pixels of the grid of islands that lie inside a rectangle, or null when it holds none.
+    private static RectangleF? Inward(RectangleF bounds, float dpi)
+    {
+        long left = (long)Math.Ceiling(IslandGrid.ToDevice(bounds.Left, dpi));
+        long top = (long)Math.Ceiling(IslandGrid.ToDevice(bounds.Top, dpi));
+        long right = (long)Math.Floor(IslandGrid.ToDevice(bounds.Right, dpi));
+        long bottom = (long)Math.Floor(IslandGrid.ToDevice(bounds.Bottom, dpi));
+        if (right <= left || bottom <= top)
+        {
+            return null;
+        }
+
+        float x = IslandGrid.InnerEdge(left, dpi, isLowerEdge: true);
+        float y = IslandGrid.InnerEdge(top, dpi, isLowerEdge: true);
+        float width = IslandGrid.InnerEdge(right, dpi, isLowerEdge: false) - x;
+        float height = IslandGrid.InnerEdge(bottom, dpi, isLowerEdge: false) - y;
+
+        // The sum of the corner and the side is rounded; it must not pass the last grid line.
+        while (IslandGrid.ToDevice(x + width, dpi) > right)
+        {
+            width = MathF.BitDecrement(width);
+        }
+
+        while (IslandGrid.ToDevice(y + height, dpi) > bottom)
+        {
+            height = MathF.BitDecrement(height);
+        }
+
+        return new RectangleF(x, y, width, height);
     }
 
     private static Matrix3x2 TransformAt(DisplayList page, int index)
@@ -224,7 +272,7 @@ internal sealed class SvgRasterIslandWriter
         }
     }
 
-    private static void Collect(DisplayList page, ReadOnlySpan<Command> commands, CommandPayloads payloads, Matrix3x2 start, int depth, List<(GlyphRun, Matrix3x2)> runs)
+    private static void Collect(DisplayList page, ReadOnlySpan<Command> commands, CommandPayloads payloads, Matrix3x2 start, int depth, bool deleteCroppedAreas, List<(GlyphRun, Matrix3x2)> runs)
     {
         var saved = new Stack<Matrix3x2>();
         Matrix3x2 current = start;
@@ -238,13 +286,14 @@ internal sealed class SvgRasterIslandWriter
                     break;
                 case Opcode.DrawList when depth < SvgPageEmitter.MaxSubListDepth:
                     DrawListView list = command.AsDrawList(payloads);
-                    CollectSubList(page, list.SubList, list.Transform * current, depth, runs);
+                    CollectSubList(page, list.SubList, list.Transform * current, depth, deleteCroppedAreas, runs);
                     break;
                 case Opcode.DrawImage when depth < SvgPageEmitter.MaxSubListDepth:
                     DrawImageView view = command.AsDrawImage(payloads);
-                    if (page.Resources[view.Image] is ImageResource { VectorContent: { } content } image)
+                    if (page.Resources[view.Image] is ImageResource { VectorContent: { } content } image
+                        && !(deleteCroppedAreas && SvgCropPolicy.HidesContent(image, view.SourceRect)))
                     {
-                        CollectSubList(page, content, VectorImage.DestinationTransform(image, view.Transform, view.SourceRect) * current, depth, runs);
+                        CollectSubList(page, content, VectorImage.DestinationTransform(image, view.Transform, view.SourceRect) * current, depth, deleteCroppedAreas, runs);
                     }
 
                     break;
@@ -254,9 +303,9 @@ internal sealed class SvgRasterIslandWriter
         }
     }
 
-    private static void CollectSubList(DisplayList page, SubListId id, Matrix3x2 transform, int depth, List<(GlyphRun, Matrix3x2)> runs)
+    private static void CollectSubList(DisplayList page, SubListId id, Matrix3x2 transform, int depth, bool deleteCroppedAreas, List<(GlyphRun, Matrix3x2)> runs)
     {
         SubList subList = page.Resources.SubLists[id];
-        Collect(page, subList.Commands, subList.Payloads, transform, depth + 1, runs);
+        Collect(page, subList.Commands, subList.Payloads, transform, depth + 1, deleteCroppedAreas, runs);
     }
 }

@@ -6,6 +6,7 @@ using System.Threading;
 using PowerSharp.Export.Pdf.Content;
 using PowerSharp.Export.Pdf.Reuse;
 using PowerSharp.Export.Pdf.Shading;
+using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
@@ -230,6 +231,7 @@ internal sealed class LayerWriter
     /// <param name="ct">Checked between the commands of the content.</param>
     /// <param name="state">Receives the resource name of the ExtGState, such as <c>GS1</c>, or <see langword="null"/> when the group needs none.</param>
     /// <param name="form">Receives the resource name of the Form XObject, such as <c>X1</c>.</param>
+    /// <param name="tags">The marked content of the invoking stream when the content has tags or artifacts of its own; otherwise <see langword="null"/>.</param>
     /// <returns><see langword="false"/>, with nothing written, when the content paints nothing inside the bounds, so that the layer draws nothing.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="page"/> or <paramref name="resources"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">Groups nest deeper than <see cref="PdfPageEmitter.MaxSubListDepth"/>, or the scopes of the content are not balanced.</exception>
@@ -246,7 +248,8 @@ internal sealed class LayerWriter
         PdfResourceScope resources,
         CancellationToken ct,
         out string? state,
-        out string? form)
+        out string? form,
+        MarkedContentWriter? tags = null)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentNullException.ThrowIfNull(resources);
@@ -281,7 +284,7 @@ internal sealed class LayerWriter
             TransparentGroupCount++;
         }
 
-        form = resources.Use(PdfResourceKind.Form, WriteForm(page, layer.Isolated, box, content, payloads, depth, localToPage, ct));
+        form = resources.Use(PdfResourceKind.Form, WriteForm(page, layer.Isolated, box, content, payloads, depth, localToPage, tags, ct));
         return true;
     }
 
@@ -358,6 +361,7 @@ internal sealed class LayerWriter
         CommandPayloads payloads,
         int depth,
         PdfMatrix? localToPage,
+        MarkedContentWriter? tags,
         CancellationToken ct)
     {
         // FR-PDF-022: numbered at first reference, which is now; the objects that the content names get later numbers.
@@ -365,10 +369,11 @@ internal sealed class LayerWriter
         using PooledBufferWriter buffer = new(InitialGroupCapacity);
         PdfResourceScope resources = new();
         PdfContentWriter writer = new(buffer, _settings with { OpacityStates = _opacityStates?.Invoke(resources) });
-        PdfPageEmitter emitter = new(writer, resources, _forms, _patterns, this);
+        MarkedContentWriter? formTags = tags?.ForForm(writer, number);
+        PdfPageEmitter emitter = new(writer, resources, _forms, _patterns, this) { Tags = formTags };
         emitter.EmitLayerContent(page, content, payloads, depth, localToPage, ct);
         _clampedValues += writer.ClampedValueCount;
-        _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, isolated, resources), WriteEntries);
+        _ = _streams.Write(number, buffer.WrittenSpan, _filter, (box, isolated, resources, formTags?.Key), WriteEntries);
 
         // FR-PDF-098: a transparency group is transparency, so every page that draws it, directly or through a Form XObject or pattern, has a page group.
         _states.Transparency?.MarkTransparent(number);
@@ -376,7 +381,7 @@ internal sealed class LayerWriter
         return number;
     }
 
-    private static void WriteEntries(PdfValueWriter values, (SubListBox Box, bool Isolated, PdfResourceScope Resources) group)
+    private static void WriteEntries(PdfValueWriter values, (SubListBox Box, bool Isolated, PdfResourceScope Resources, int? StructParents) group)
     {
         values.WriteName("Type"u8);
         values.WriteName("XObject"u8);
@@ -404,6 +409,12 @@ internal sealed class LayerWriter
         values.WriteName("CS"u8);
         values.WriteName("DeviceRGB"u8);
         values.EndDictionary();
+        if (group.StructParents is { } key)
+        {
+            values.WriteName("StructParents"u8);
+            values.WriteInteger(key);
+        }
+
         values.WriteName("Resources"u8);
         group.Resources.Write(values);
     }

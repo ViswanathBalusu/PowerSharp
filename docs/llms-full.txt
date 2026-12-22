@@ -59,6 +59,16 @@ The Media operation addCaptions: it changes the presentation and is not idempote
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json","title":"addCaptions","description":"The Media operation addCaptions: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"addCaptions","target":"slide:256/shape:2","source":{"path":"intro.vtt"},"format":"vtt","label":"English","language":"en"}],"properties":{"op":{"type":"string","const":"addCaptions","description":"The operation name."},"target":{"type":"string"},"source":{"type":"object","properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"format":{"enum":["vtt","srt"]},"label":{"type":"string"},"language":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","source","format","label"]}
 ```
 
+### operations/addInk 1.0
+
+`https://schemas.powersharp.dev/agent/operations/addInk/1.0/addInk.schema.json`
+
+The Objects operation addInk: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addInk/1.0/addInk.schema.json","title":"addInk","description":"The Objects operation addInk: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"addInk","description":"The operation name."},"parent":{"type":"string"},"traces":{"type":"array","items":{"type":"object","properties":{"points":{"type":"array","items":{"type":"array","items":{"type":"number"}}},"brush":{"type":["object","null"],"properties":{"color":{"anyOf":[{"$ref":"#/$defs/colorValue"},{"type":"null"}]},"width":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"height":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"tip":{"enum":["ellipse","rectangle",null]},"transparency":{"type":["number","null"]},"highlighter":{"type":["boolean","null"]},"effect":{"enum":["none","bronze","galaxy","gold","lava","ocean","rainbowGlitter","roseGold","silver","unknown",null]}},"additionalProperties":false}},"required":["points"],"additionalProperties":false}},"units":{"enum":["emu","pt","in","cm","mm","px",null]},"bounds":{"anyOf":[{"$ref":"#/$defs/boundsValue"},{"type":"null"}]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","parent","traces"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"colorValue":{"description":"A color: a hex string, a theme slot name, a preset color name, sys: and a system color name, or an object with one base color (theme, rgb, system or hsl) and adjustments. Names are matched without regard to case. Fractions are numbers from 0 to 1 or percent strings such as 75%. Adjustments are applied in the order lumMod, lumOff, tint, shade, satMod, alpha.","anyOf":[{"type":"string","pattern":"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$","description":"#RGB, #RRGGBB or #RRGGBBAA; the last two digits are an alpha."},{"type":"string","description":"A theme slot.","enum":["accent1","accent2","accent3","accent4","accent5","accent6","dk1","lt1","dk2","lt2","tx1","tx2","bg1","bg2","hlink","folHlink","phClr","dark1","light1","dark2","light2","text1","text2","background1","background2","hyperlink","followedHyperlink","placeholderColor"]},{"type":"string","description":"A preset color name.","enum":["aliceBlue","antiqueWhite","aqua","aquamarine","azure","beige","bisque","black","blanchedAlmond","blue","blueViolet","brown","burlyWood","cadetBlue","chartreuse","chocolate","coral","cornflowerBlue","cornsilk","crimson","cyan","darkBlue","darkCyan","darkGoldenrod","darkGray","darkGreen","darkGrey","darkKhaki","darkMagenta","darkOliveGreen","darkOrange","darkOrchid","darkRed","darkSalmon","darkSeaGreen","darkSlateBlue","darkSlateGray","darkSlateGrey","darkTurquoise","darkViolet","deepPink","deepSkyBlue","dimGray","dimGrey","dkBlue","dkCyan","dkGoldenrod","dkGray","dkGreen","dkGrey","dkKhaki","dkMagenta","dkOliveGreen","dkOrange","dkOrchid","dkRed","dkSalmon","dkSeaGreen","dkSlateBlue","dkSlateGray","dkSlateGrey","dkTurquoise","dkViolet","dodgerBlue","firebrick","floralWhite","forestGreen","fuchsia","gainsboro","ghostWhite","gold","goldenrod","gray","green","greenYellow","grey","honeydew","hotPink","indianRed","indigo","ivory","khaki","lavender","lavenderBlush","lawnGreen","lemonChiffon","lightBlue","lightCoral","lightCyan","lightGoldenrodYellow","lightGray","lightGreen","lightGrey","lightPink","lightSalmon","lightSeaGreen","lightSkyBlue","lightSlateGray","lightSlateGrey","lightSteelBlue","lightYellow","lime","limeGreen","linen","ltBlue","ltCoral","ltCyan","ltGoldenrodYellow","ltGray","ltGreen","ltGrey","ltPink","ltSalmon","ltSeaGreen","ltSkyBlue","ltSlateGray","ltSlateGrey","ltSteelBlue","ltYellow","magenta","maroon","medAquamarine","medBlue","medOrchid","medPurple","medSeaGreen","medSlateBlue","medSpringGreen","medTurquoise","medVioletRed","mediumAquamarine","mediumBlue","mediumOrchid","mediumPurple","mediumSeaGreen","mediumSlateBlue","mediumSpringGreen","mediumTurquoise","mediumVioletRed","midnightBlue","mintCream","mistyRose","moccasin","navajoWhite","navy","oldLace","olive","oliveDrab","orange","orangeRed","orchid","paleGoldenrod","paleGreen","paleTurquoise","paleVioletRed","papayaWhip","peachPuff","peru","pink","plum","powderBlue","purple","red","rosyBrown","royalBlue","saddleBrown","salmon","sandyBrown","seaGreen","seaShell","sienna","silver","skyBlue","slateBlue","slateGray","slateGrey","snow","springGreen","steelBlue","tan","teal","thistle","tomato","turquoise","violet","wheat","white","whiteSmoke","yellow","yellowGreen"]},{"type":"string","description":"A system color: sys: and the name.","enum":["sys:scrollBar","sys:background","sys:activeCaption","sys:inactiveCaption","sys:menu","sys:window","sys:windowFrame","sys:menuText","sys:windowText","sys:captionText","sys:activeBorder","sys:inactiveBorder","sys:appWorkspace","sys:highlight","sys:highlightText","sys:btnFace","sys:btnShadow","sys:grayText","sys:btnText","sys:inactiveCaptionText","sys:btnHighlight","sys:3dDkShadow","sys:3dLight","sys:infoText","sys:infoBk","sys:hotLight","sys:gradientActiveCaption","sys:gradientInactiveCaption","sys:menuHighlight","sys:menuBar"]},{"type":"object","description":"A theme slot with optional adjustments.","properties":{"theme":{"type":"string","enum":["accent1","accent2","accent3","accent4","accent5","accent6","dk1","lt1","dk2","lt2","tx1","tx2","bg1","bg2","hlink","folHlink","phClr","dark1","light1","dark2","light2","text1","text2","background1","background2","hyperlink","followedHyperlink","placeholderColor"]},"lumMod":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"lumOff":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"tint":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"shade":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"satMod":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"alpha":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]}},"required":["theme"],"additionalProperties":false},{"type":"object","description":"An sRGB color with an optional alpha.","properties":{"rgb":{"type":"string","pattern":"^#?[0-9a-fA-F]{6}$"},"alpha":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]}},"required":["rgb"],"additionalProperties":false},{"type":"object","description":"A system color.","properties":{"system":{"type":"string","enum":["scrollBar","background","activeCaption","inactiveCaption","menu","window","windowFrame","menuText","windowText","captionText","activeBorder","inactiveBorder","appWorkspace","highlight","highlightText","btnFace","btnShadow","grayText","btnText","inactiveCaptionText","btnHighlight","3dDkShadow","3dLight","infoText","infoBk","hotLight","gradientActiveCaption","gradientInactiveCaption","menuHighlight","menuBar"]}},"required":["system"],"additionalProperties":false},{"type":"object","description":"A color by hue, saturation and lightness, with an optional alpha.","properties":{"hsl":{"type":"array","description":"[hue in degrees, saturation 0 to 1, lightness 0 to 1]","minItems":3,"maxItems":3,"items":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]}},"alpha":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]}},"required":["hsl"],"additionalProperties":false}]},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
 ### operations/addMedia 1.0
 
 `https://schemas.powersharp.dev/agent/operations/addMedia/1.0/addMedia.schema.json`
@@ -69,6 +79,16 @@ The Media operation addMedia: it changes the presentation and is not idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addMedia/1.0/addMedia.schema.json","title":"addMedia","description":"The Media operation addMedia: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"addMedia","parent":"slide:256","kind":"video","source":{"path":"intro.mp4"},"bounds":{"x":"10%","y":"10%","width":"80%","height":"80%"}}],"properties":{"op":{"type":"string","const":"addMedia","description":"The operation name."},"parent":{"type":"string"},"kind":{"enum":["audio","video"]},"source":{"type":"object","properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"bounds":{"$ref":"#/$defs/boundsValue"},"poster":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"playback":{"type":["object","null"],"properties":{"start":{"enum":["inClickSequence","automatically","whenClicked",null]},"volume":{"anyOf":[{"$ref":"#/$defs/mediaVolume"},{"type":"null"}]},"loop":{"type":["boolean","null"]},"rewind":{"type":["boolean","null"]},"hideWhenNotPlaying":{"type":["boolean","null"]},"playAcrossSlides":{"anyOf":[{"$ref":"#/$defs/slideCount"},{"type":"null"}]},"fullScreen":{"type":["boolean","null"]}},"additionalProperties":false},"trim":{"type":["object","null"],"properties":{"start":{"type":["integer","null"]},"end":{"type":["integer","null"],"minimum":0,"description":"Milliseconds left out at the end."}},"additionalProperties":false},"fade":{"type":["object","null"],"properties":{"in":{"type":["integer","null"]},"out":{"type":["integer","null"]}},"additionalProperties":false},"name":{"type":["string","null"]},"altText":{"type":["string","null"]},"allowLocalLink":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","parent","kind","source","bounds"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."},"mediaVolume":{"description":"0 to 1, or mute, low, medium or loud.","anyOf":[{"type":"number","minimum":0,"maximum":1},{"enum":["mute","low","medium","loud"]}]},"slideCount":{"description":"The number of slides, or all.","anyOf":[{"type":"integer","minimum":1},{"const":"all"}]}}}
 ```
 
+### operations/addOleObject 1.0
+
+`https://schemas.powersharp.dev/agent/operations/addOleObject/1.0/addOleObject.schema.json`
+
+The Objects operation addOleObject: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addOleObject/1.0/addOleObject.schema.json","title":"addOleObject","description":"The Objects operation addOleObject: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"addOleObject","description":"The operation name."},"parent":{"type":"string"},"bounds":{"$ref":"#/$defs/boundsValue"},"source":{"type":"object","properties":{"file":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"fileName":{"type":["string","null"]},"document":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"contentType":{"type":["string","null"]},"link":{"type":["string","null"]},"progId":{"type":["string","null"]}},"additionalProperties":false},"displayAsIcon":{"type":["boolean","null"]},"label":{"type":["string","null"]},"icon":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"preview":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","parent","bounds","source"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
 ### operations/addShape 1.0
 
 `https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json`
@@ -77,6 +97,16 @@ The Shapes operation addShape: it changes the presentation and is not idempotent
 
 ```json
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json","title":"addShape","description":"The Shapes operation addShape: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"addShape","parent":"slide:256","kind":"autoShape","preset":"roundRect","bounds":{"x":"1in","y":"1in","width":"3in","height":"1in"},"text":"Revenue"}],"properties":{"op":{"type":"string","const":"addShape","description":"The operation name."},"parent":{"type":"string"},"kind":{"enum":["autoShape","textBox","line","connector"]},"preset":{"type":["string","null"],"description":"An ST_ShapeType token; rect by default. For connectors: straightConnector1, bentConnector2 to 5 or curvedConnector2 to 5."},"bounds":{"anyOf":[{"$ref":"#/$defs/boundsValue"},{"type":"null"}]},"from":{"anyOf":[{"$ref":"#/$defs/pointValue"},{"type":"null"}]},"to":{"anyOf":[{"$ref":"#/$defs/pointValue"},{"type":"null"}]},"start":{"type":["object","null"],"properties":{"shape":{"type":["string","null"]},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."},"x":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"y":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"end":{"type":["object","null"],"properties":{"shape":{"type":["string","null"]},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."},"x":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"y":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"routing":{"enum":["straight","elbow","curved","smart",null]},"adjustments":{"type":["object","null"],"additionalProperties":{"type":"integer"}},"rotation":{"type":["number","null"],"minimum":-3600,"maximum":3600,"description":"Clockwise degrees."},"flipH":{"type":["boolean","null"]},"flipV":{"type":["boolean","null"]},"name":{"type":["string","null"]},"altText":{"type":["string","null"]},"altTitle":{"type":["string","null"]},"decorative":{"type":["boolean","null"]},"text":{"anyOf":[{"$ref":"#/$defs/textContent"},{"type":"null"}]},"zIndex":{"type":["integer","null"],"minimum":0,"description":"The position among the shapes of the parent; 0 is the back and the default is the front."},"snap":{"type":["object","null"],"properties":{"enabled":{"type":["boolean","null"]},"tolerance":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","parent","kind"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."},"pointValue":{"type":"object","description":"A position on the slide: x is the horizontal and y the vertical position. A percent in x is a percent of the slide width and in y of the slide height.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"}},"required":["x","y"],"additionalProperties":false},"textContent":{"description":"A string (\\n starts a paragraph, \\v breaks a line) or a list of 1 to 10000 paragraphs.","anyOf":[{"type":"string"},{"type":"array","minItems":1,"maxItems":10000,"items":{"type":"object","description":"Exactly one of text and runs.","additionalProperties":false,"properties":{"text":{"type":"string"},"runs":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string"},"bold":{"type":"boolean"},"italic":{"type":"boolean"},"underline":{"type":"boolean"},"strike":{"type":"boolean"},"size":{"type":"number","minimum":1,"maximum":4000},"font":{"type":"string"},"link":{"type":"object","description":"Exactly one of url, slide and action.","additionalProperties":false,"properties":{"url":{"type":"string"},"slide":{"type":"string"},"action":{"enum":["nextSlide","previousSlide","firstSlide","lastSlide","lastViewed","endShow"]},"tooltip":{"type":"string"}}}}}},"level":{"type":"integer","minimum":0,"maximum":8},"bullet":{"type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"enum":["none","character","number"]},"char":{"type":"string","minLength":1,"maxLength":8},"scheme":{"type":"string"},"startAt":{"type":"integer","minimum":1,"maximum":32767}}},"alignment":{"enum":["left","center","right","justify","justifyLow","distributed","thaiDistributed"]}}}}]}}}
+```
+
+### operations/addZoom 1.0
+
+`https://schemas.powersharp.dev/agent/operations/addZoom/1.0/addZoom.schema.json`
+
+The Objects operation addZoom: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/addZoom/1.0/addZoom.schema.json","title":"addZoom","description":"The Objects operation addZoom: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"addZoom","description":"The operation name."},"parent":{"type":"string"},"kind":{"enum":["slide","section","summary"]},"target":{},"bounds":{"$ref":"#/$defs/boundsValue"},"imageKind":{"enum":["preview","cover",null]},"image":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"returnToParent":{"type":["boolean","null"]},"showBackground":{"type":["boolean","null"]},"transitionDuration":{"type":["integer","null"]},"layout":{"enum":["grid","fixed",null]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","parent","kind","target","bounds"],"$defs":{"boundsValue":{"type":"object","description":"A rectangle on the slide: x and y are the left and top edge. A percent in x and width is a percent of the slide width, in y and height of the slide height. The width and the height are not negative.","properties":{"x":{"$ref":"#/$defs/lengthValue"},"y":{"$ref":"#/$defs/lengthValue"},"width":{"$ref":"#/$defs/lengthValue"},"height":{"$ref":"#/$defs/lengthValue"}},"required":["x","y","width","height"],"additionalProperties":false},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
 ```
 
 ### operations/alignShapes 1.0
@@ -99,6 +129,16 @@ The Deck operation applyBrandKit: destructive, idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json","title":"applyBrandKit","description":"The Deck operation applyBrandKit: destructive, idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"applyBrandKit","kit":{"allowedFonts":["Aptos"],"palette":["accent1","#1F3864"],"gridSpacing":8}}],"properties":{"op":{"type":"string","const":"applyBrandKit","description":"The operation name."},"kit":{"type":"object","description":"allowedFonts, palette (#RRGGBB or theme color names), colorTolerance (CIEDE2000, default 3), minFontSize, gridSpacing and snapTolerance in points, logos [imageSha256, required, placements [layout, area, minSize, maxSize]] and titles [layout, bounds, tolerance]; all optional."},"targets":{"type":["array","null"],"items":{"type":"string"},"minItems":1,"description":"Refs of slides or of elements on slides; every slide when absent."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","kit"]}
 ```
 
+### operations/autoFitTable 1.0
+
+`https://schemas.powersharp.dev/agent/operations/autoFitTable/1.0/autoFitTable.schema.json`
+
+The Tables operation autoFitTable: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/autoFitTable/1.0/autoFitTable.schema.json","title":"autoFitTable","description":"The Tables operation autoFitTable: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"autoFitTable","target":"slide:256/shape:4","mode":"both"}],"properties":{"op":{"type":"string","const":"autoFitTable","description":"The operation name."},"target":{"type":"string"},"mode":{"enum":["columns","shrinkText","both"]},"maxWidth":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"maxHeight":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"minFontSize":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"],"$defs":{"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
 ### operations/connectShapes 1.0
 
 `https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json`
@@ -109,6 +149,16 @@ The Shapes operation connectShapes: it changes the presentation and is not idemp
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json","title":"connectShapes","description":"The Shapes operation connectShapes: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"connectShapes","start":{"shape":"slide:256/shape:2","site":"auto"},"end":{"shape":"slide:256/shape:3","site":1},"routing":"elbow"}],"properties":{"op":{"type":"string","const":"connectShapes","description":"The operation name."},"connector":{"type":["string","null"]},"start":{"type":["object","null"],"properties":{"shape":{"type":"string"},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."}},"required":["shape"],"additionalProperties":false},"end":{"type":["object","null"],"properties":{"shape":{"type":"string"},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."}},"required":["shape"],"additionalProperties":false},"routing":{"enum":["straight","elbow","curved",null]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op"]}
 ```
 
+### operations/deleteColumns 1.0
+
+`https://schemas.powersharp.dev/agent/operations/deleteColumns/1.0/deleteColumns.schema.json`
+
+The Tables operation deleteColumns: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/deleteColumns/1.0/deleteColumns.schema.json","title":"deleteColumns","description":"The Tables operation deleteColumns: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"deleteColumns","target":"slide:256/shape:4","index":0,"count":2}],"properties":{"op":{"type":"string","const":"deleteColumns","description":"The operation name."},"target":{"type":"string"},"index":{"type":"integer"},"count":{"type":["integer","null"],"minimum":1},"wholeMergeAreas":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","index"]}
+```
+
 ### operations/deleteElement 1.0
 
 `https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json`
@@ -117,6 +167,16 @@ The Shapes operation deleteElement: destructive.
 
 ```json
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json","title":"deleteElement","description":"The Shapes operation deleteElement: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"deleteElement","targets":["slide:256/shape:2"]}],"properties":{"op":{"type":"string","const":"deleteElement","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":1,"description":"Refs of shapes."},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets"]}
+```
+
+### operations/deleteRows 1.0
+
+`https://schemas.powersharp.dev/agent/operations/deleteRows/1.0/deleteRows.schema.json`
+
+The Tables operation deleteRows: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/deleteRows/1.0/deleteRows.schema.json","title":"deleteRows","description":"The Tables operation deleteRows: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"deleteRows","target":"slide:256/shape:4","index":2}],"properties":{"op":{"type":"string","const":"deleteRows","description":"The operation name."},"target":{"type":"string"},"index":{"type":"integer"},"count":{"type":["integer","null"],"minimum":1},"wholeMergeAreas":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","index"]}
 ```
 
 ### operations/distributeShapes 1.0
@@ -143,10 +203,40 @@ The Shapes operation duplicateShape: it changes the presentation and is not idem
 
 `https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json`
 
-The Media operation generateCaptions: it changes the presentation and is not idempotent.
+The Media operation generateCaptions: it changes the presentation and is not idempotent. Lets the caption generator of the host write a caption track. A dry run never calls the generator: it checks the operation and warns PSA1517 that a real run generates the captions.
 
 ```json
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json","title":"generateCaptions","description":"The Media operation generateCaptions: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"generateCaptions","target":"slide:256/shape:2","label":"English","language":"en"}],"properties":{"op":{"type":"string","const":"generateCaptions","description":"The operation name."},"target":{"type":"string"},"label":{"type":"string"},"language":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","label"]}
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json","title":"generateCaptions","description":"The Media operation generateCaptions: it changes the presentation and is not idempotent. Lets the caption generator of the host write a caption track. A dry run never calls the generator: it checks the operation and warns PSA1517 that a real run generates the captions.","type":"object","additionalProperties":false,"examples":[{"op":"generateCaptions","target":"slide:256/shape:2","label":"English","language":"en"}],"properties":{"op":{"type":"string","const":"generateCaptions","description":"The operation name."},"target":{"type":"string"},"label":{"type":"string"},"language":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","label"]}
+```
+
+### operations/insertColumns 1.0
+
+`https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json`
+
+The Tables operation insertColumns: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json","title":"insertColumns","description":"The Tables operation insertColumns: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"insertColumns","target":"slide:256/shape:4","index":2,"width":"1in","keepTableWidth":true}],"properties":{"op":{"type":"string","const":"insertColumns","description":"The operation name."},"target":{"type":"string"},"index":{"type":"integer"},"count":{"type":["integer","null"],"minimum":1,"maximum":1000},"width":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"formatFrom":{"enum":["left","right","none"]},"keepTableWidth":{"type":"boolean"},"values":{"type":["array","null"],"items":{"type":"array"},"description":"One list per new column, from the top cell down."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","index"],"$defs":{"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
+### operations/insertRows 1.0
+
+`https://schemas.powersharp.dev/agent/operations/insertRows/1.0/insertRows.schema.json`
+
+The Tables operation insertRows: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/insertRows/1.0/insertRows.schema.json","title":"insertRows","description":"The Tables operation insertRows: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"insertRows","target":"slide:256/shape:4","index":1,"count":2,"values":[["Q3","120"]]}],"properties":{"op":{"type":"string","const":"insertRows","description":"The operation name."},"target":{"type":"string"},"index":{"type":"integer"},"count":{"type":["integer","null"],"minimum":1,"maximum":1000},"formatFrom":{"enum":["above","below","none"]},"values":{"type":["array","null"],"items":{"type":"array"}},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","index"]}
+```
+
+### operations/mergeCells 1.0
+
+`https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json`
+
+The Tables operation mergeCells: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json","title":"mergeCells","description":"The Tables operation mergeCells: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"mergeCells","target":"slide:256/shape:4","range":{"row":0,"column":0,"columnSpan":3}}],"properties":{"op":{"type":"string","const":"mergeCells","description":"The operation name."},"target":{"type":"string"},"range":{"type":["object","null"],"properties":{"row":{"type":"integer"},"column":{"type":"integer"},"rowSpan":{"type":["integer","null"]},"columnSpan":{"type":["integer","null"]}},"required":["row","column"],"additionalProperties":false},"from":{"type":["string","null"]},"to":{"type":["string","null"]},"allowSplitting":{"type":"boolean"},"text":{"enum":["concatenate","keepOrigin"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
 ### operations/removeCaptions 1.0
@@ -179,6 +269,16 @@ The Media operation replaceMedia: destructive.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/replaceMedia/1.0/replaceMedia.schema.json","title":"replaceMedia","description":"The Media operation replaceMedia: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"replaceMedia","target":"slide:256/shape:2","source":{"path":"intro-2.mp4"}}],"properties":{"op":{"type":"string","const":"replaceMedia","description":"The operation name."},"target":{"type":"string"},"source":{"type":"object","properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"allowLocalLink":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","source"]}
 ```
 
+### operations/replaceOleData 1.0
+
+`https://schemas.powersharp.dev/agent/operations/replaceOleData/1.0/replaceOleData.schema.json`
+
+The Objects operation replaceOleData: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/replaceOleData/1.0/replaceOleData.schema.json","title":"replaceOleData","description":"The Objects operation replaceOleData: destructive.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"replaceOleData","description":"The operation name."},"target":{"type":"string"},"source":{"type":"object","properties":{"file":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"fileName":{"type":["string","null"]},"document":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"contentType":{"type":["string","null"]},"link":{"type":["string","null"]},"progId":{"type":["string","null"]}},"additionalProperties":false},"preview":{"enum":["keep","icon","image",null]},"image":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","source"]}
+```
+
 ### operations/rerouteConnector 1.0
 
 `https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json`
@@ -197,6 +297,16 @@ The Shapes operation setBounds: idempotent.
 
 ```json
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json","title":"setBounds","description":"The Shapes operation setBounds: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setBounds","target":"slide:256/shape:2","x":"1in","width":"50%","keepAspect":true}],"properties":{"op":{"type":"string","const":"setBounds","description":"The operation name."},"target":{"type":"string"},"x":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"y":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"width":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"height":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"anchor":{"enum":["topLeft","center"]},"keepAspect":{"type":"boolean"},"snap":{"type":["object","null"],"properties":{"enabled":{"type":["boolean","null"]},"tolerance":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"connectors":{"enum":["follow","reroute","none"]},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"],"$defs":{"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
+### operations/setColumnWidth 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setColumnWidth/1.0/setColumnWidth.schema.json`
+
+The Tables operation setColumnWidth: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setColumnWidth/1.0/setColumnWidth.schema.json","title":"setColumnWidth","description":"The Tables operation setColumnWidth: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setColumnWidth","target":"slide:256/shape:4","columns":0,"width":"2in"}],"properties":{"op":{"type":"string","const":"setColumnWidth","description":"The operation name."},"target":{"type":"string"},"columns":{"$ref":"#/$defs/indexSelection"},"width":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"equal":{"type":"boolean"},"keepTableWidth":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","columns"],"$defs":{"indexSelection":{"description":"An index from 0, a range with both ends included, or all.","anyOf":[{"type":"integer","minimum":0},{"const":"all"},{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"type":"integer","minimum":0},"to":{"type":"integer","minimum":0}}}]},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
 ```
 
 ### operations/setCustomGeometry 1.0
@@ -229,6 +339,16 @@ The Shapes operation setGeometry: idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json","title":"setGeometry","description":"The Shapes operation setGeometry: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setGeometry","target":"slide:256/shape:2","preset":"roundRect","adjustments":{"adj":25000}}],"properties":{"op":{"type":"string","const":"setGeometry","description":"The operation name."},"target":{"type":"string"},"preset":{"type":["string","null"]},"adjustments":{"type":["object","null"],"additionalProperties":{"type":"integer"}},"resetAdjustments":{"type":"boolean"},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
+### operations/setInkBrush 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setInkBrush/1.0/setInkBrush.schema.json`
+
+The Objects operation setInkBrush: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setInkBrush/1.0/setInkBrush.schema.json","title":"setInkBrush","description":"The Objects operation setInkBrush: idempotent.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"setInkBrush","description":"The operation name."},"target":{"type":"string"},"trace":{},"brush":{"type":"object","properties":{"color":{"anyOf":[{"$ref":"#/$defs/colorValue"},{"type":"null"}]},"width":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"height":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"tip":{"enum":["ellipse","rectangle",null]},"transparency":{"type":["number","null"]},"highlighter":{"type":["boolean","null"]},"effect":{"enum":["none","bronze","galaxy","gold","lava","ocean","rainbowGlitter","roseGold","silver","unknown",null]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","brush"],"$defs":{"colorValue":{"description":"A color: a hex string, a theme slot name, a preset color name, sys: and a system color name, or an object with one base color (theme, rgb, system or hsl) and adjustments. Names are matched without regard to case. Fractions are numbers from 0 to 1 or percent strings such as 75%. Adjustments are applied in the order lumMod, lumOff, tint, shade, satMod, alpha.","anyOf":[{"type":"string","pattern":"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$","description":"#RGB, #RRGGBB or #RRGGBBAA; the last two digits are an alpha."},{"type":"string","description":"A theme slot.","enum":["accent1","accent2","accent3","accent4","accent5","accent6","dk1","lt1","dk2","lt2","tx1","tx2","bg1","bg2","hlink","folHlink","phClr","dark1","light1","dark2","light2","text1","text2","background1","background2","hyperlink","followedHyperlink","placeholderColor"]},{"type":"string","description":"A preset color name.","enum":["aliceBlue","antiqueWhite","aqua","aquamarine","azure","beige","bisque","black","blanchedAlmond","blue","blueViolet","brown","burlyWood","cadetBlue","chartreuse","chocolate","coral","cornflowerBlue","cornsilk","crimson","cyan","darkBlue","darkCyan","darkGoldenrod","darkGray","darkGreen","darkGrey","darkKhaki","darkMagenta","darkOliveGreen","darkOrange","darkOrchid","darkRed","darkSalmon","darkSeaGreen","darkSlateBlue","darkSlateGray","darkSlateGrey","darkTurquoise","darkViolet","deepPink","deepSkyBlue","dimGray","dimGrey","dkBlue","dkCyan","dkGoldenrod","dkGray","dkGreen","dkGrey","dkKhaki","dkMagenta","dkOliveGreen","dkOrange","dkOrchid","dkRed","dkSalmon","dkSeaGreen","dkSlateBlue","dkSlateGray","dkSlateGrey","dkTurquoise","dkViolet","dodgerBlue","firebrick","floralWhite","forestGreen","fuchsia","gainsboro","ghostWhite","gold","goldenrod","gray","green","greenYellow","grey","honeydew","hotPink","indianRed","indigo","ivory","khaki","lavender","lavenderBlush","lawnGreen","lemonChiffon","lightBlue","lightCoral","lightCyan","lightGoldenrodYellow","lightGray","lightGreen","lightGrey","lightPink","lightSalmon","lightSeaGreen","lightSkyBlue","lightSlateGray","lightSlateGrey","lightSteelBlue","lightYellow","lime","limeGreen","linen","ltBlue","ltCoral","ltCyan","ltGoldenrodYellow","ltGray","ltGreen","ltGrey","ltPink","ltSalmon","ltSeaGreen","ltSkyBlue","ltSlateGray","ltSlateGrey","ltSteelBlue","ltYellow","magenta","maroon","medAquamarine","medBlue","medOrchid","medPurple","medSeaGreen","medSlateBlue","medSpringGreen","medTurquoise","medVioletRed","mediumAquamarine","mediumBlue","mediumOrchid","mediumPurple","mediumSeaGreen","mediumSlateBlue","mediumSpringGreen","mediumTurquoise","mediumVioletRed","midnightBlue","mintCream","mistyRose","moccasin","navajoWhite","navy","oldLace","olive","oliveDrab","orange","orangeRed","orchid","paleGoldenrod","paleGreen","paleTurquoise","paleVioletRed","papayaWhip","peachPuff","peru","pink","plum","powderBlue","purple","red","rosyBrown","royalBlue","saddleBrown","salmon","sandyBrown","seaGreen","seaShell","sienna","silver","skyBlue","slateBlue","slateGray","slateGrey","snow","springGreen","steelBlue","tan","teal","thistle","tomato","turquoise","violet","wheat","white","whiteSmoke","yellow","yellowGreen"]},{"type":"string","description":"A system color: sys: and the name.","enum":["sys:scrollBar","sys:background","sys:activeCaption","sys:inactiveCaption","sys:menu","sys:window","sys:windowFrame","sys:menuText","sys:windowText","sys:captionText","sys:activeBorder","sys:inactiveBorder","sys:appWorkspace","sys:highlight","sys:highlightText","sys:btnFace","sys:btnShadow","sys:grayText","sys:btnText","sys:inactiveCaptionText","sys:btnHighlight","sys:3dDkShadow","sys:3dLight","sys:infoText","sys:infoBk","sys:hotLight","sys:gradientActiveCaption","sys:gradientInactiveCaption","sys:menuHighlight","sys:menuBar"]},{"type":"object","description":"A theme slot with optional adjustments.","properties":{"theme":{"type":"string","enum":["accent1","accent2","accent3","accent4","accent5","accent6","dk1","lt1","dk2","lt2","tx1","tx2","bg1","bg2","hlink","folHlink","phClr","dark1","light1","dark2","light2","text1","text2","background1","background2","hyperlink","followedHyperlink","placeholderColor"]},"lumMod":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"lumOff":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"tint":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"shade":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"satMod":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]},"alpha":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]}},"required":["theme"],"additionalProperties":false},{"type":"object","description":"An sRGB color with an optional alpha.","properties":{"rgb":{"type":"string","pattern":"^#?[0-9a-fA-F]{6}$"},"alpha":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]}},"required":["rgb"],"additionalProperties":false},{"type":"object","description":"A system color.","properties":{"system":{"type":"string","enum":["scrollBar","background","activeCaption","inactiveCaption","menu","window","windowFrame","menuText","windowText","captionText","activeBorder","inactiveBorder","appWorkspace","highlight","highlightText","btnFace","btnShadow","grayText","btnText","inactiveCaptionText","btnHighlight","3dDkShadow","3dLight","infoText","infoBk","hotLight","gradientActiveCaption","gradientInactiveCaption","menuHighlight","menuBar"]}},"required":["system"],"additionalProperties":false},{"type":"object","description":"A color by hue, saturation and lightness, with an optional alpha.","properties":{"hsl":{"type":"array","description":"[hue in degrees, saturation 0 to 1, lightness 0 to 1]","minItems":3,"maxItems":3,"items":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]}},"alpha":{"anyOf":[{"type":"number"},{"type":"string","pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"}]}},"required":["hsl"],"additionalProperties":false}]},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
 ### operations/setMediaBookmarks 1.0
 
 `https://schemas.powersharp.dev/agent/operations/setMediaBookmarks/1.0/setMediaBookmarks.schema.json`
@@ -259,6 +379,16 @@ The Media operation setMediaTrim: idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json","title":"setMediaTrim","description":"The Media operation setMediaTrim: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setMediaTrim","target":"slide:256/shape:2","start":1500,"fadeOut":500}],"properties":{"op":{"type":"string","const":"setMediaTrim","description":"The operation name."},"target":{"type":"string"},"start":{"type":["integer","null"],"minimum":0,"description":"Milliseconds."},"end":{"type":["integer","null"],"minimum":0,"description":"Milliseconds left out at the end."},"fadeIn":{"type":["integer","null"],"minimum":0,"description":"Milliseconds."},"fadeOut":{"type":["integer","null"],"minimum":0,"description":"Milliseconds."},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
+### operations/setOleDisplay 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setOleDisplay/1.0/setOleDisplay.schema.json`
+
+The Objects operation setOleDisplay: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setOleDisplay/1.0/setOleDisplay.schema.json","title":"setOleDisplay","description":"The Objects operation setOleDisplay: idempotent.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"setOleDisplay","description":"The operation name."},"target":{"type":"string"},"displayAsIcon":{"type":["boolean","null"]},"label":{"type":["string","null"]},"icon":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
 ### operations/setPosterFrame 1.0
 
 `https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json`
@@ -279,6 +409,26 @@ The Shapes operation setRotation: it changes the presentation and is not idempot
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json","title":"setRotation","description":"The Shapes operation setRotation: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setRotation","target":"slide:256/shape:2","degrees":45}],"properties":{"op":{"type":"string","const":"setRotation","description":"The operation name."},"target":{"type":"string"},"degrees":{"type":"number","minimum":-3600,"maximum":3600,"description":"Clockwise degrees; the result is normalized to 0 up to 360."},"relative":{"type":"boolean"},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","degrees"]}
 ```
 
+### operations/setRowHeight 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setRowHeight/1.0/setRowHeight.schema.json`
+
+The Tables operation setRowHeight: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setRowHeight/1.0/setRowHeight.schema.json","title":"setRowHeight","description":"The Tables operation setRowHeight: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setRowHeight","target":"slide:256/shape:4","rows":"all","equal":true}],"properties":{"op":{"type":"string","const":"setRowHeight","description":"The operation name."},"target":{"type":"string"},"rows":{"$ref":"#/$defs/indexSelection"},"height":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"equal":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","rows"],"$defs":{"indexSelection":{"description":"An index from 0, a range with both ends included, or all.","anyOf":[{"type":"integer","minimum":0},{"const":"all"},{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"type":"integer","minimum":0},"to":{"type":"integer","minimum":0}}}]},"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
+### operations/setSummaryZoomSections 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setSummaryZoomSections/1.0/setSummaryZoomSections.schema.json`
+
+The Objects operation setSummaryZoomSections: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setSummaryZoomSections/1.0/setSummaryZoomSections.schema.json","title":"setSummaryZoomSections","description":"The Objects operation setSummaryZoomSections: idempotent.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"setSummaryZoomSections","description":"The operation name."},"target":{"type":"string"},"sections":{"type":"array","items":{"type":"string"}},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target","sections"]}
+```
+
 ### operations/setZOrder 1.0
 
 `https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json`
@@ -289,6 +439,36 @@ The Shapes operation setZOrder: it changes the presentation and is not idempoten
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json","title":"setZOrder","description":"The Shapes operation setZOrder: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setZOrder","targets":["slide:256/shape:2"],"action":"bringToFront"}],"properties":{"op":{"type":"string","const":"setZOrder","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":1,"description":"Refs of shapes that have the same parent."},"action":{"enum":["bringToFront","sendToBack","bringForward","sendBackward","moveTo"]},"index":{"type":["integer","null"],"minimum":0,"description":"For moveTo: the position of the backmost target; 0 is the back."},"step":{"enum":["nextOverlapping","onePosition"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets","action"]}
 ```
 
+### operations/setZoomOptions 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setZoomOptions/1.0/setZoomOptions.schema.json`
+
+The Objects operation setZoomOptions: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setZoomOptions/1.0/setZoomOptions.schema.json","title":"setZoomOptions","description":"The Objects operation setZoomOptions: idempotent.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"setZoomOptions","description":"The operation name."},"target":{"type":"string"},"item":{"type":["integer","null"]},"imageKind":{"enum":["preview","cover",null]},"image":{"type":["object","null"],"properties":{"blob":{"type":["string","null"]},"dataUri":{"type":["string","null"]},"path":{"type":["string","null"]},"link":{"type":["string","null"]}},"additionalProperties":false},"returnToParent":{"type":["boolean","null"]},"showBackground":{"type":["boolean","null"]},"transitionDuration":{"type":["integer","null"]},"refreshImage":{"type":["boolean","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/setZoomTarget 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setZoomTarget/1.0/setZoomTarget.schema.json`
+
+The Objects operation setZoomTarget: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setZoomTarget/1.0/setZoomTarget.schema.json","title":"setZoomTarget","description":"The Objects operation setZoomTarget: idempotent.","type":"object","additionalProperties":false,"properties":{"op":{"type":"string","const":"setZoomTarget","description":"The operation name."},"target":{"type":"string"},"item":{"type":["integer","null"]},"slide":{"type":["string","null"]},"section":{"type":["string","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/splitCell 1.0
+
+`https://schemas.powersharp.dev/agent/operations/splitCell/1.0/splitCell.schema.json`
+
+The Tables operation splitCell: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/splitCell/1.0/splitCell.schema.json","title":"splitCell","description":"The Tables operation splitCell: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"splitCell","target":"slide:256/shape:4/cell:r0c0","columns":2}],"properties":{"op":{"type":"string","const":"splitCell","description":"The operation name."},"target":{"type":"string"},"columns":{"type":["integer","null"]},"rows":{"type":["integer","null"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
 ### pptx-save-request 1.0
 
 `https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json`
@@ -296,7 +476,7 @@ The Shapes operation setZOrder: it changes the presentation and is not idempoten
 A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.
 
 ```json
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json","title":"PptxSaveRequest","description":"A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.","type":"object","properties":{"format":{"type":"string","enum":["pptx","pptm","ppsx","ppsm","potx","potm","xml"],"description":"The file format; xml is the flat XML form of a presentation."},"conformance":{"enum":["asLoaded","transitional","strict","ecma376First",null],"description":"The conformance class of the output. asLoaded, the default, keeps the class of the source and is transitional for a new deck."},"thumbnail":{"enum":["preserve","regenerateWhenAvailable","regenerate","remove",null],"description":"What happens to the thumbnail of the first slide; the default is regenerateWhenAvailable. Not valid with the format xml."},"forceRewrite":{"type":["boolean","null"],"description":"Write every part again, also the unchanged ones that are copied by default."},"partNaming":{"enum":["preserve","normalize",null],"description":"Keep the part names of the source, the default, or number the parts anew."},"macros":{"enum":["dropWithWarning","fail",null],"description":"What happens to macros when the format has none: drop them with a warning, the default, or refuse the save."},"strictContent":{"enum":["dropWithWarning","fail",null],"description":"What happens to content that the strict class does not allow: drop it with a warning, the default, or refuse the save."},"imageDeduplication":{"enum":["preserveParts","full",null],"description":"Whether equal images share one part."},"discardImageEditingData":{"type":["boolean","null"],"description":"Leave out the data that undoes picture effects."},"zip64":{"enum":["never","ifNecessary","always",null],"description":"When the ZIP64 records are written; the default is ifNecessary. Not valid with the format xml."},"compression":{"enum":["optimal","fastest","noCompression","smallestSize",null],"description":"The compression of the ZIP entries; the default is optimal. Not valid with the format xml."}},"required":["format"],"additionalProperties":false}
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/pptx-save-request/1.0/pptx-save-request.schema.json","title":"PptxSaveRequest","description":"A save in the PPTX family: the format and the options (spec 21 section 12.2). A member that is missing keeps its default.","type":"object","properties":{"format":{"type":"string","enum":["pptx","pptm","ppsx","ppsm","potx","potm","xml"],"description":"The file format; xml is the flat XML form of a presentation."},"conformance":{"enum":["asLoaded","transitional","strict","ecma376First",null],"description":"The conformance class of the output. asLoaded, the default, keeps the class of the source and is transitional for a new deck."},"thumbnail":{"enum":["preserve","regenerateWhenAvailable","regenerate","remove",null],"description":"What happens to the thumbnail of the first slide; the default is regenerateWhenAvailable. Not valid with the format xml."},"forceRewrite":{"type":["boolean","null"],"description":"Write every part again, also the unchanged ones that are copied by default."},"partNaming":{"enum":["preserve","normalize",null],"description":"Keep the part names of the source, the default, or number the parts anew."},"macros":{"enum":["dropWithWarning","fail",null],"description":"What happens to macros when the format has none: drop them with a warning, the default, or refuse the save."},"strictContent":{"enum":["dropWithWarning","fail",null],"description":"What happens to content that the strict class does not allow: drop it with a warning, the default, or refuse the save."},"imageDeduplication":{"enum":["preserveParts","full",null],"description":"Whether equal images share one part."},"discardImageEditingData":{"type":["boolean","null"],"description":"Leave out the data that undoes picture effects."},"mathFallback":{"enum":["picture","linearText","none",null],"description":"What programs that do not read equations show for a new or changed equation: a picture, the equation as linear text, or nothing. The default is picture when the pictures can be made, and linearText otherwise."},"zip64":{"enum":["never","ifNecessary","always",null],"description":"When the ZIP64 records are written; the default is ifNecessary. Not valid with the format xml."},"compression":{"enum":["optimal","fastest","noCompression","smallestSize",null],"description":"The compression of the ZIP entries; the default is optimal. Not valid with the format xml."}},"required":["format"],"additionalProperties":false}
 ```
 
 ### presentation-text 1.0
@@ -314,29 +494,47 @@ The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writ
 The operation named by the `op` member; its schema is the document `operations/{op}`, and `deck-operation` combines them all.
 
 - [addCaptions](https://schemas.powersharp.dev/agent/operations/addCaptions/1.0/addCaptions.schema.json): The Media operation addCaptions: it changes the presentation and is not idempotent.
+- [addInk](https://schemas.powersharp.dev/agent/operations/addInk/1.0/addInk.schema.json): The Objects operation addInk: it changes the presentation and is not idempotent.
 - [addMedia](https://schemas.powersharp.dev/agent/operations/addMedia/1.0/addMedia.schema.json): The Media operation addMedia: it changes the presentation and is not idempotent.
+- [addOleObject](https://schemas.powersharp.dev/agent/operations/addOleObject/1.0/addOleObject.schema.json): The Objects operation addOleObject: it changes the presentation and is not idempotent.
 - [addShape](https://schemas.powersharp.dev/agent/operations/addShape/1.0/addShape.schema.json): The Shapes operation addShape: it changes the presentation and is not idempotent.
+- [addZoom](https://schemas.powersharp.dev/agent/operations/addZoom/1.0/addZoom.schema.json): The Objects operation addZoom: it changes the presentation and is not idempotent.
 - [alignShapes](https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json): The Shapes operation alignShapes: idempotent.
 - [applyBrandKit](https://schemas.powersharp.dev/agent/operations/applyBrandKit/1.0/applyBrandKit.schema.json): The Deck operation applyBrandKit: destructive, idempotent.
+- [autoFitTable](https://schemas.powersharp.dev/agent/operations/autoFitTable/1.0/autoFitTable.schema.json): The Tables operation autoFitTable: idempotent.
 - [connectShapes](https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json): The Shapes operation connectShapes: it changes the presentation and is not idempotent.
+- [deleteColumns](https://schemas.powersharp.dev/agent/operations/deleteColumns/1.0/deleteColumns.schema.json): The Tables operation deleteColumns: destructive.
 - [deleteElement](https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json): The Shapes operation deleteElement: destructive.
+- [deleteRows](https://schemas.powersharp.dev/agent/operations/deleteRows/1.0/deleteRows.schema.json): The Tables operation deleteRows: destructive.
 - [distributeShapes](https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json): The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
 - [duplicateShape](https://schemas.powersharp.dev/agent/operations/duplicateShape/1.0/duplicateShape.schema.json): The Shapes operation duplicateShape: it changes the presentation and is not idempotent.
-- [generateCaptions](https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json): The Media operation generateCaptions: it changes the presentation and is not idempotent.
+- [generateCaptions](https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json): The Media operation generateCaptions: it changes the presentation and is not idempotent. Lets the caption generator of the host write a caption track. A dry run never calls the generator: it checks the operation and warns PSA1517 that a real run generates the captions.
+- [insertColumns](https://schemas.powersharp.dev/agent/operations/insertColumns/1.0/insertColumns.schema.json): The Tables operation insertColumns: it changes the presentation and is not idempotent.
+- [insertRows](https://schemas.powersharp.dev/agent/operations/insertRows/1.0/insertRows.schema.json): The Tables operation insertRows: it changes the presentation and is not idempotent.
+- [mergeCells](https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json): The Tables operation mergeCells: it changes the presentation and is not idempotent.
 - [removeCaptions](https://schemas.powersharp.dev/agent/operations/removeCaptions/1.0/removeCaptions.schema.json): The Media operation removeCaptions: destructive.
 - [removePreservedContent](https://schemas.powersharp.dev/agent/operations/removePreservedContent/1.0/removePreservedContent.schema.json): The Deck operation removePreservedContent: destructive.
 - [replaceMedia](https://schemas.powersharp.dev/agent/operations/replaceMedia/1.0/replaceMedia.schema.json): The Media operation replaceMedia: destructive.
+- [replaceOleData](https://schemas.powersharp.dev/agent/operations/replaceOleData/1.0/replaceOleData.schema.json): The Objects operation replaceOleData: destructive.
 - [rerouteConnector](https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json): The Shapes operation rerouteConnector: idempotent.
 - [setBounds](https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json): The Shapes operation setBounds: idempotent.
+- [setColumnWidth](https://schemas.powersharp.dev/agent/operations/setColumnWidth/1.0/setColumnWidth.schema.json): The Tables operation setColumnWidth: idempotent.
 - [setCustomGeometry](https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json): The Shapes operation setCustomGeometry: idempotent.
 - [setFlip](https://schemas.powersharp.dev/agent/operations/setFlip/1.0/setFlip.schema.json): The Shapes operation setFlip: it changes the presentation and is not idempotent.
 - [setGeometry](https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json): The Shapes operation setGeometry: idempotent.
+- [setInkBrush](https://schemas.powersharp.dev/agent/operations/setInkBrush/1.0/setInkBrush.schema.json): The Objects operation setInkBrush: idempotent.
 - [setMediaBookmarks](https://schemas.powersharp.dev/agent/operations/setMediaBookmarks/1.0/setMediaBookmarks.schema.json): The Media operation setMediaBookmarks: idempotent.
 - [setMediaPlayback](https://schemas.powersharp.dev/agent/operations/setMediaPlayback/1.0/setMediaPlayback.schema.json): The Media operation setMediaPlayback: idempotent.
 - [setMediaTrim](https://schemas.powersharp.dev/agent/operations/setMediaTrim/1.0/setMediaTrim.schema.json): The Media operation setMediaTrim: idempotent.
+- [setOleDisplay](https://schemas.powersharp.dev/agent/operations/setOleDisplay/1.0/setOleDisplay.schema.json): The Objects operation setOleDisplay: idempotent.
 - [setPosterFrame](https://schemas.powersharp.dev/agent/operations/setPosterFrame/1.0/setPosterFrame.schema.json): The Media operation setPosterFrame: idempotent.
 - [setRotation](https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json): The Shapes operation setRotation: it changes the presentation and is not idempotent.
+- [setRowHeight](https://schemas.powersharp.dev/agent/operations/setRowHeight/1.0/setRowHeight.schema.json): The Tables operation setRowHeight: idempotent.
+- [setSummaryZoomSections](https://schemas.powersharp.dev/agent/operations/setSummaryZoomSections/1.0/setSummaryZoomSections.schema.json): The Objects operation setSummaryZoomSections: idempotent.
 - [setZOrder](https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json): The Shapes operation setZOrder: it changes the presentation and is not idempotent.
+- [setZoomOptions](https://schemas.powersharp.dev/agent/operations/setZoomOptions/1.0/setZoomOptions.schema.json): The Objects operation setZoomOptions: idempotent.
+- [setZoomTarget](https://schemas.powersharp.dev/agent/operations/setZoomTarget/1.0/setZoomTarget.schema.json): The Objects operation setZoomTarget: idempotent.
+- [splitCell](https://schemas.powersharp.dev/agent/operations/splitCell/1.0/splitCell.schema.json): The Tables operation splitCell: it changes the presentation and is not idempotent.
 
 ## Public API
 
@@ -912,6 +1110,7 @@ ForceRewrite { get; init; } -> bool?
 Format { get; init; } -> PowerSharp.DocumentFormat
 ImageDeduplication { get; init; } -> PowerSharp.Formats.Pptx.ImageDeduplication?
 Macros { get; init; } -> PowerSharp.Formats.Pptx.MacroPolicy?
+MathFallback { get; init; } -> PowerSharp.Formats.Pptx.MathFallbackPolicy?
 PartNaming { get; init; } -> PowerSharp.Formats.Pptx.PartNamingPolicy?
 PptxSaveRequest() -> void
 StrictContent { get; init; } -> PowerSharp.Formats.Pptx.StrictContentPolicy?
@@ -1261,6 +1460,7 @@ ApplyOptions(bool Atomic = true, bool DryRun = false, long? IfMatchVersion = nul
 Atomic { get; init; } -> bool
 DryRun { get; init; } -> bool
 IfMatchVersion { get; init; } -> long?
+Layout { get; init; } -> PowerSharp.Formats.LayoutServices
 Lint { get; init; } -> bool
 Progress { get; init; } -> System.IProgress<PowerSharp.Primitives.Progress.ProgressInfo>?
 Resources { get; init; } -> PowerSharp.Primitives.Resources.IResourceResolver?
@@ -2047,6 +2247,180 @@ Value { get; init; } -> System.Text.Json.JsonElement
 override ToString() -> string
 ```
 
+### PowerSharp.AgentInterface.Operations.Objects
+
+#### AddInkOperation
+
+```text
+AddInkOperation() -> void
+Bounds { get; init; } -> PowerSharp.AgentInterface.Operations.BoundsJson?
+Parent { get; init; } -> string
+Traces { get; init; } -> System.Collections.Generic.IReadOnlyList<InkTraceJson>
+Units { get; init; } -> InkUnit?
+override ToString() -> string
+```
+
+#### AddOleObjectOperation
+
+```text
+AddOleObjectOperation() -> void
+Bounds { get; init; } -> PowerSharp.AgentInterface.Operations.BoundsJson
+DisplayAsIcon { get; init; } -> bool?
+Icon { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+Label { get; init; } -> string?
+Parent { get; init; } -> string
+Preview { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+Source { get; init; } -> OleSourceJson
+override ToString() -> string
+```
+
+#### AddZoomOperation
+
+```text
+AddZoomOperation() -> void
+Bounds { get; init; } -> PowerSharp.AgentInterface.Operations.BoundsJson
+Image { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+ImageKind { get; init; } -> PowerSharp.Objects.ZoomImageKind?
+Kind { get; init; } -> ZoomKind
+Layout { get; init; } -> PowerSharp.Objects.SummaryZoomLayout?
+Parent { get; init; } -> string
+ReturnToParent { get; init; } -> bool?
+ShowBackground { get; init; } -> bool?
+Target { get; init; } -> System.Text.Json.JsonElement
+TransitionDuration { get; init; } -> int?
+override ToString() -> string
+```
+
+#### InkBrushJson
+
+```text
+Color { get; init; } -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+Effect { get; init; } -> PowerSharp.Objects.InkEffect?
+Height { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+Highlighter { get; init; } -> bool?
+InkBrushJson() -> void
+Tip { get; init; } -> PowerSharp.Objects.InkTip?
+Transparency { get; init; } -> double?
+Width { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+override ToString() -> string
+```
+
+#### InkTraceJson
+
+```text
+Brush { get; init; } -> InkBrushJson?
+InkTraceJson() -> void
+Points { get; init; } -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<double>>
+override ToString() -> string
+```
+
+#### InkUnit
+
+```text
+Cm = 3 -> InkUnit
+Emu = 0 -> InkUnit
+In = 2 -> InkUnit
+Mm = 4 -> InkUnit
+Pt = 1 -> InkUnit
+Px = 5 -> InkUnit
+```
+
+#### OlePreviewChoice
+
+```text
+Icon = 1 -> OlePreviewChoice
+Image = 2 -> OlePreviewChoice
+Keep = 0 -> OlePreviewChoice
+```
+
+#### OleSourceJson
+
+```text
+ContentType { get; init; } -> string?
+Document { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+File { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+FileName { get; init; } -> string?
+Link { get; init; } -> string?
+OleSourceJson() -> void
+ProgId { get; init; } -> string?
+override ToString() -> string
+```
+
+#### ReplaceOleDataOperation
+
+```text
+Image { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+Preview { get; init; } -> OlePreviewChoice?
+ReplaceOleDataOperation() -> void
+Source { get; init; } -> OleSourceJson
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetInkBrushOperation
+
+```text
+Brush { get; init; } -> InkBrushJson
+SetInkBrushOperation() -> void
+Target { get; init; } -> string
+Trace { get; init; } -> System.Text.Json.JsonElement?
+override ToString() -> string
+```
+
+#### SetOleDisplayOperation
+
+```text
+DisplayAsIcon { get; init; } -> bool?
+Icon { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+Label { get; init; } -> string?
+SetOleDisplayOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetSummaryZoomSectionsOperation
+
+```text
+Sections { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
+SetSummaryZoomSectionsOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SetZoomOptionsOperation
+
+```text
+Image { get; init; } -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+ImageKind { get; init; } -> PowerSharp.Objects.ZoomImageKind?
+Item { get; init; } -> int?
+RefreshImage { get; init; } -> bool?
+ReturnToParent { get; init; } -> bool?
+SetZoomOptionsOperation() -> void
+ShowBackground { get; init; } -> bool?
+Target { get; init; } -> string
+TransitionDuration { get; init; } -> int?
+override ToString() -> string
+```
+
+#### SetZoomTargetOperation
+
+```text
+Item { get; init; } -> int?
+Section { get; init; } -> string?
+SetZoomTargetOperation() -> void
+Slide { get; init; } -> string?
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### ZoomKind
+
+```text
+Section = 1 -> ZoomKind
+Slide = 0 -> ZoomKind
+Summary = 2 -> ZoomKind
+```
+
 ### PowerSharp.AgentInterface.Operations.Package
 
 #### PreservedContentScopeJson
@@ -2358,6 +2732,167 @@ BringToFront = 0 -> ZOrderAction
 MoveTo = 4 -> ZOrderAction
 SendBackward = 3 -> ZOrderAction
 SendToBack = 1 -> ZOrderAction
+```
+
+### PowerSharp.AgentInterface.Operations.Tables
+
+#### AutoFitTableOperation
+
+```text
+AutoFitTableOperation() -> void
+MaxHeight { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+MaxWidth { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+MinFontSize { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+Mode { get; init; } -> TableAutoFitMode
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### CellRangeJson
+
+```text
+CellRangeJson() -> void
+Column { get; init; } -> int
+ColumnSpan { get; init; } -> int?
+Row { get; init; } -> int
+RowSpan { get; init; } -> int?
+override ToString() -> string
+```
+
+#### CellValueJson
+
+```text
+CellValueJson() -> void
+Paragraphs { get; init; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Text.TextParagraphJson>?
+Text { get; init; } -> string?
+override ToString() -> string
+```
+
+#### ColumnFormatSource
+
+```text
+Left = 0 -> ColumnFormatSource
+None = 2 -> ColumnFormatSource
+Right = 1 -> ColumnFormatSource
+```
+
+#### DeleteColumnsOperation
+
+```text
+Count { get; init; } -> int?
+DeleteColumnsOperation() -> void
+Index { get; init; } -> int
+Target { get; init; } -> string
+WholeMergeAreas { get; init; } -> bool
+override ToString() -> string
+```
+
+#### DeleteRowsOperation
+
+```text
+Count { get; init; } -> int?
+DeleteRowsOperation() -> void
+Index { get; init; } -> int
+Target { get; init; } -> string
+WholeMergeAreas { get; init; } -> bool
+override ToString() -> string
+```
+
+#### IndexSelectionJson
+
+```text
+From { get; init; } -> int?
+IndexSelectionJson() -> void
+To { get; init; } -> int?
+override ToString() -> string
+```
+
+#### InsertColumnsOperation
+
+```text
+Count { get; init; } -> int?
+FormatFrom { get; init; } -> ColumnFormatSource
+Index { get; init; } -> int
+InsertColumnsOperation() -> void
+KeepTableWidth { get; init; } -> bool
+Target { get; init; } -> string
+Values { get; init; } -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<CellValueJson?>>?
+Width { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+override ToString() -> string
+```
+
+#### InsertRowsOperation
+
+```text
+Count { get; init; } -> int?
+FormatFrom { get; init; } -> RowFormatSource
+Index { get; init; } -> int
+InsertRowsOperation() -> void
+Target { get; init; } -> string
+Values { get; init; } -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<CellValueJson?>>?
+override ToString() -> string
+```
+
+#### MergeCellsOperation
+
+```text
+AllowSplitting { get; init; } -> bool
+From { get; init; } -> string?
+MergeCellsOperation() -> void
+Range { get; init; } -> CellRangeJson?
+Target { get; init; } -> string
+Text { get; init; } -> PowerSharp.Tables.MergeTextMode
+To { get; init; } -> string?
+override ToString() -> string
+```
+
+#### RowFormatSource
+
+```text
+Above = 0 -> RowFormatSource
+Below = 1 -> RowFormatSource
+None = 2 -> RowFormatSource
+```
+
+#### SetColumnWidthOperation
+
+```text
+Columns { get; init; } -> IndexSelectionJson
+Equal { get; init; } -> bool
+KeepTableWidth { get; init; } -> bool
+SetColumnWidthOperation() -> void
+Target { get; init; } -> string
+Width { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+override ToString() -> string
+```
+
+#### SetRowHeightOperation
+
+```text
+Equal { get; init; } -> bool
+Height { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+Rows { get; init; } -> IndexSelectionJson
+SetRowHeightOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### SplitCellOperation
+
+```text
+Columns { get; init; } -> int?
+Rows { get; init; } -> int?
+SplitCellOperation() -> void
+Target { get; init; } -> string
+override ToString() -> string
+```
+
+#### TableAutoFitMode
+
+```text
+Both = 2 -> TableAutoFitMode
+Columns = 0 -> TableAutoFitMode
+ShrinkText = 1 -> TableAutoFitMode
 ```
 
 ### PowerSharp.AgentInterface.Operations.Text
@@ -2945,27 +3480,29 @@ An operation error comes back in the result of an apply with its code, a JSON Po
 - `PSA1207` TextDoesNotFitAtMinSize: Text does not fit at minSize (warning).
   Remediation: Overflow in points at minSize; split the slide or shorten the text
 - `PSA1301` CellAddressOutOfRange: Cell address out of range.
-  Remediation: Gives the table's row and column counts
+  Remediation: A row, column or range lies outside the table. Use zero-based indexes below the row and column counts that the error gives.
 - `PSA1302` RangePartiallyOverlapsExistingMergedArea: Range partially overlaps an existing merged area.
-  Remediation: Names the area; suggests allowSplitting: true
+  Remediation: The range overlaps a merged area without containing it. Extend the range to contain the whole area that the error names, or set allowSplitting to true to unmerge it first.
 - `PSA1303` DataBlockExceedsTable: Data block exceeds the table.
-  Remediation: Gives the block and table sizes; suggests extend: true
+  Remediation: No table style has this name or ID. Use one of the names that the error lists, or the style ID in braces.
 - `PSA1304` CannotDeleteEveryRowOrColumn: Cannot delete every row or column.
-  Remediation: Suggests deleteElement on the table
+  Remediation: The delete would remove every row or column, and a table has at least one of each. Delete the table shape with deleteElement instead.
 - `PSA1305` UnknownTableStyle: Unknown table style.
-  Remediation: Lists the nearest built-in style names
+  Remediation: More than one table style has this name. Give the style ID in braces instead.
 - `PSA1306` InvalidSplitCounts: Invalid split counts.
-  Remediation: States the limits
+  Remediation: The split counts are not valid for this cell. Give columns and rows from 1 to 100 that leave each new cell wider than 4 EMU.
 - `PSA1307` TargetIsNotTableOrTable: Target is not a table or table cell.
-  Remediation: Names the target kind
+  Remediation: The target is not a table or a table cell, as the operation needs; the error names what it is. Use a ref from the DeckView.
 - `PSA1308` MergeRangeMustBeRectangular: Merge range must be rectangular and contain at least two cells.
-  Remediation: none written yet.
+  Remediation: A merge needs a rectangle of at least two cells. Give range with rowSpan and columnSpan, or two corner cells as from and to.
 - `PSA1309` TableSizeLimitExceeded: Table size limit exceeded.
-  Remediation: Gives the limit
+  Remediation: The table would exceed a limit on rows, columns or cells, which the error gives. Add fewer, or split the data over several tables.
 - `PSA1310` WidthOrHeightOutOfRange: Width or height out of range.
-  Remediation: Gives the range
+  Remediation: A width or height is out of range. Give a positive size that leaves room for the other columns when keepTableWidth is true, and exactly one of the size and equal.
 - `PSA1311` AutoFitNeedsRenderingLayoutServices: Auto-fit needs the rendering layout services.
-  Remediation: Names the package to reference
+  Remediation: Auto-fit measures text, which needs the layout services of the package PowerSharp.Rendering. Reference it and set ApplyOptions.Layout to RenderingLayoutServices.Create().
+- `PSA1312` CellsStillOverflowAfterAutoFit: Cells still overflow after auto-fit.
+  Remediation: A word is wider than its cell, or the table is still higher than the target, after autoFitTable; the operation succeeded. Give more room, use the mode both, lower minFontSize or shorten the text.
 - `PSA1401` ImageHeaderNotDecodable: The image header cannot be decoded.
   Remediation: none written yet.
 - `PSA1402` ImageSourceNotResolvable: The image source cannot be resolved.
@@ -3028,6 +3565,8 @@ An operation error comes back in the result of an apply with its code, a JSON Po
   Remediation: Suggests to: "group"
 - `PSA1516` PreviewImageCannotBeGenerated: A preview image cannot be generated; supply one (warning).
   Remediation: none written yet.
+- `PSA1517` CaptionsNotGeneratedInDryRun: This is a dry run, so the caption generator was not called; a real run generates the captions (warning).
+  Remediation: Apply without dryRun to generate the captions
 - `PSA1601` UnknownChartType: The type name is not a ChartType value; found lists close names.
   Remediation: none written yet.
 - `PSA1602` DataShapeInvalid: The data does not fit the type (for example stock without three or four series, bubble without sizes, references not rectangular); the hint names the expected shape.

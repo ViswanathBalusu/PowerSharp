@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Formats.Pptx.Drawing;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Shapes;
 using PowerSharp.Formatting;
@@ -140,7 +141,7 @@ internal sealed class ShapeFormatWriter
     {
         ArgumentNullException.ThrowIfNull(services);
         Members format = GetFormat(shape);
-        return format.Node is ShapeFormat && Write(services, shape, format);
+        return (format.Node is ShapeFormat || services.MathPicture is not null) && Write(services, shape, format);
     }
 
     /// <summary>Writes the <c>p:grpSpPr</c> of a group where the writer is: <c>bwMode</c>, the transform and the formatting.</summary>
@@ -211,7 +212,16 @@ internal sealed class ShapeFormatWriter
         }
 
         Begin(ShapeFormatParts.Fill);
-        wrote |= FillWriter.Write(writer, format.Fill, part, details.Fill, A);
+        if (services.MathPicture is { } picture)
+        {
+            MathShapeWrapperWriter.WritePictureFill(writer, picture);
+            wrote = true;
+        }
+        else
+        {
+            wrote |= FillWriter.Write(writer, format.Fill, part, details.Fill, A);
+        }
+
         End(ShapeFormatParts.Fill);
 
         // A group has neither a line nor a shape 3D, so its members are null.

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Security.Cryptography;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formatting;
@@ -59,6 +60,7 @@ internal sealed class ImagePartWriter
     private readonly Dictionary<PartName, IBlobSource> _content = [];
     private readonly Dictionary<PartName, PartName> _bySource = [];
     private readonly Dictionary<PresentationImage, PartName> _byImage = [];
+    private readonly Dictionary<string, PartName> _generated = new(StringComparer.Ordinal);
 
     /// <summary>Initializes the writer and plans the images that the document uses.</summary>
     /// <param name="presentation">The presentation that is saved.</param>
@@ -185,6 +187,22 @@ internal sealed class ImagePartWriter
                 Add(part.Name, part.ContentType, part.Name, s_empty);
             }
         }
+    }
+
+    /// <summary>Adds a PNG picture that the save made itself, such as the fallback of an equation; the same bytes get one part.</summary>
+    /// <param name="png">The bytes.</param>
+    /// <returns>The name of the part in the saved package.</returns>
+    public PartName AddGenerated(ReadOnlyMemory<byte> png)
+    {
+        string hash = Convert.ToHexString(SHA256.HashData(png.Span));
+        if (!_generated.TryGetValue(hash, out PartName name))
+        {
+            name = _names.Allocate(PartKind.Image, ImageSniffer.GetFileExtension(ImageFormat.Png));
+            Add(name, ImageSniffer.GetContentType(ImageFormat.Png), null, new MemoryBlob(png.ToArray()));
+            _generated.Add(hash, name);
+        }
+
+        return name;
     }
 
     /// <summary>Gets the bytes of a planned image part, exactly as they were loaded or added (SR-IMG-022, FR-IMG-050).</summary>

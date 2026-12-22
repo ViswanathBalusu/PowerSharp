@@ -10,6 +10,11 @@
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <!-- T14.12.05: the recipe that the browser smoke app runs too, so both compare one hash. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Smoke.Scenarios\Steps\ImagingKernels.cs" Link="Processing\ImagingKernels.cs" />
+  </ItemGroup>
+
   <!-- T14.02.05: the golden hashes of the PngSuite images (Codecs/Png/pngsuite-golden.json), read by PngSuiteTests without any file access. -->
   <ItemGroup>
     <EmbeddedResource Include="Codecs\Png\pngsuite-golden.json" LogicalName="pngsuite-golden.json" />

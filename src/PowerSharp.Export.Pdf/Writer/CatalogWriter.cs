@@ -29,6 +29,12 @@ internal sealed record PdfCatalogEntries
     /// <summary>Gets the object number of the outline root, or 0 for none.</summary>
     public int Outlines { get; init; }
 
+    /// <summary>Gets the object number of the page that <c>/OpenAction</c> shows whole, or 0 for none.</summary>
+    public int OpenAction { get; init; }
+
+    /// <summary>Gets whether <c>/PageLayout /SinglePage</c> is written.</summary>
+    public bool SinglePage { get; init; }
+
     /// <summary>Gets the page mode; <see cref="CatalogPageMode.Unspecified"/> leaves the key out.</summary>
     public CatalogPageMode PageMode { get; init; }
 
@@ -121,6 +127,21 @@ internal static class CatalogWriter
         {
             values.WriteName("PageMode"u8);
             values.WriteName(pageMode);
+        }
+
+        if (catalog.SinglePage)
+        {
+            values.WriteName("PageLayout"u8);
+            values.WriteName("SinglePage"u8);
+        }
+
+        if (catalog.OpenAction != 0)
+        {
+            values.WriteName("OpenAction"u8);
+            values.BeginArray();
+            values.WriteReference(catalog.OpenAction);
+            values.WriteName("Fit"u8);
+            values.EndArray();
         }
 
         WriteReferenceEntry(values, "PageLabels"u8, catalog.PageLabels);
@@ -227,7 +248,7 @@ internal static class CatalogWriter
             throw new ArgumentOutOfRangeException(nameof(catalog), catalog.PageMode, "The page mode is not defined.");
         }
 
-        if (catalog.Outlines < 0 || catalog.PageLabels < 0 || catalog.NamedDestinations < 0 || catalog.EmbeddedFiles < 0 || catalog.Metadata < 0
+        if (catalog.Outlines < 0 || catalog.OpenAction < 0 || catalog.PageLabels < 0 || catalog.NamedDestinations < 0 || catalog.EmbeddedFiles < 0 || catalog.Metadata < 0
             || catalog.StructTreeRoot < 0 || catalog.AcroForm < 0 || catalog.DocumentSecurityStore < 0 || catalog.AdobeExtensionLevel < 0
             || HasNumberBelowOne(catalog.OutputIntents.Span) || HasNumberBelowOne(catalog.AssociatedFiles.Span))
         {

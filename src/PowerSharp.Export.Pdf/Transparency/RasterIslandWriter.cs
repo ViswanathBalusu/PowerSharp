@@ -254,7 +254,8 @@ internal sealed class RasterIslandWriter
         IslandCount++;
         PixelCount += resolution.PixelSize.PixelCount;
 
-        return !_settings.InvisibleText || TextWriter is null || TryWriteInvisibleText(content, island.Request, pageToLocal, resources);
+        // An island without capabilities comes from a profile, which writes its text itself (T27.15.03).
+        return !_settings.InvisibleText || TextWriter is null || island.Capabilities == BackendCapabilities.None || TryWriteInvisibleText(content, island.Request, pageToLocal, resources);
     }
 
     /// <summary>Draws the commands of a request as pixels, without text over them.</summary>
@@ -479,7 +480,9 @@ internal sealed class RasterIslandWriter
             bool masked = minimum < byte.MaxValue;
             if (masked && _settings.Opaque)
             {
-                throw new NotSupportedException("An image with transparency cannot be written to PDF/A-1 yet; it needs the transparency flattening of T27.15.03 (FR-PDF-102).");
+                // An island of PDF/A-1 shows the whole page there (FR-PDF-102); a page without a background is white.
+                CompositeOnWhite(color.AsSpan(0, (int)(count * 3)), alpha);
+                masked = false;
             }
 
             ReadOnlySpan<byte> rgb = color.AsSpan(0, (int)(count * 3));
@@ -510,6 +513,15 @@ internal sealed class RasterIslandWriter
         {
             ArrayPool<byte>.Shared.Return(color);
             ArrayPool<byte>.Shared.Return(alpha);
+        }
+    }
+
+    private static void CompositeOnWhite(Span<byte> color, ReadOnlySpan<byte> alpha)
+    {
+        for (int i = 0; i < color.Length; i++)
+        {
+            int a = alpha[i / 3];
+            color[i] = (byte)(((color[i] * a) + (255 * (255 - a)) + 127) / 255);
         }
     }
 

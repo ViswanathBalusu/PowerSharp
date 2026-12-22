@@ -110,9 +110,6 @@ internal sealed class PdfTextWriter
     /// <summary>Gets the number of fonts that are named and not embedded.</summary>
     public int NotEmbeddedCount => _commonFonts.FontCount;
 
-    /// <summary>Gets a value that tells whether a font with color glyphs was used, which are drawn in one color so far.</summary>
-    public bool HasColorGlyphs { get; private set; }
-
     /// <summary>Adds the fonts that are not embedded to the objects at the end of the document.</summary>
     /// <param name="queue">The queue.</param>
     public void Schedule(DeferredObjectQueue queue)
@@ -150,6 +147,14 @@ internal sealed class PdfTextWriter
     public PdfTextRendering ChooseStyle(GlyphRun run)
     {
         return SyntheticStylePolicy.Choose(run.SyntheticStyle, _settings.Fonts.SyntheticStyles);
+    }
+
+    /// <summary>Tells whether a run is drawn as pixels because its font may not be embedded.</summary>
+    /// <param name="run">The run.</param>
+    /// <returns><see langword="true"/> for a raster island.</returns>
+    public bool IsRasterized(GlyphRun run)
+    {
+        return GetState(run.Face).Decision.Rendering == PdfTextRendering.Raster;
     }
 
     /// <summary>Registers a run in the fonts of the document and of a content stream.</summary>
@@ -309,7 +314,6 @@ internal sealed class PdfTextWriter
         }
 
         FontFace? opened = decision.IsEmbedded ? face as FontFace ?? FontFace.Load(face.Program.Bytes, new FontLoadOptions { FaceIndex = face.Identity.FaceIndex })[0] : null;
-        HasColorGlyphs |= opened is not null && opened.ColorFormats != ColorGlyphFormats.None;
         state = new FaceState(decision, opened);
         _faces.Add(face, state);
         return state;

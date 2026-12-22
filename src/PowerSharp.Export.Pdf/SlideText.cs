@@ -6,7 +6,7 @@ using PowerSharp.Shapes;
 
 namespace PowerSharp.Export.Pdf;
 
-/// <summary>Reads the links and the text of shapes, in groups too.</summary>
+/// <summary>Reads the text of shapes, in groups too.</summary>
 internal static class SlideText
 {
     public static IEnumerable<Run> GetRuns(ShapeTree shapes)
@@ -24,35 +24,6 @@ internal static class SlideText
                 {
                     yield return run;
                 }
-            }
-        }
-    }
-
-    public static IEnumerable<Hyperlink> GetLinks(ShapeTree shapes)
-    {
-        foreach (Shape shape in shapes.Descendants())
-        {
-            if (shape.ClickAction is { } click)
-            {
-                yield return click;
-            }
-
-            if (shape.HoverAction is { } hover)
-            {
-                yield return hover;
-            }
-        }
-
-        foreach (Run run in GetRuns(shapes))
-        {
-            if (run.Properties.ClickHyperlink is { } click)
-            {
-                yield return click;
-            }
-
-            if (run.Properties.HoverHyperlink is { } hover)
-            {
-                yield return hover;
             }
         }
     }

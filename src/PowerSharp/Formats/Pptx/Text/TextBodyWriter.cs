@@ -454,6 +454,9 @@ internal static class TextBodyWriter
             case MathItem math:
                 WriteMath(context, math);
                 break;
+            case PreservedInline preserved when context.Emitter is { IsLinearMath: true } && MathShapeWrapperReader.IsMathElement(preserved.Payload):
+                // Math that could not be read has no linear text, and the fallback must not hold the element.
+                break;
             case PreservedInline preserved:
                 _ = context.Emitter?.WritePayload(context.Writer.Writer, preserved.Payload);
                 break;
@@ -523,6 +526,12 @@ internal static class TextBodyWriter
     // An equation that was built or edited is written from the model (SR-MTH-008).
     private static void WriteMath(WriteContext context, MathItem math)
     {
+        if (context.Emitter is { IsLinearMath: true })
+        {
+            WriteLinearMath(context, math);
+            return;
+        }
+
         if (math.Xml is not { } xml)
         {
             MathWriter.WriteItem(context.CreateMathContext(), math.Content);
@@ -537,6 +546,26 @@ internal static class TextBodyWriter
         {
             context.Writer.Writer.WriteRaw(text);
         }
+    }
+
+    // The equation as a run of UnicodeMath with the formatting of its first run, for the fallback of a shape with math (SR-MTH-007).
+    private static void WriteLinearMath(WriteContext context, MathItem math)
+    {
+        string text = UnicodeMathWriter.Write(math.Content).ReplaceLineEndings(" ");
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        PptxXmlWriter writer = context.Writer;
+        writer.StartElement(context.Prefix, "r");
+        if (MathShapeWrapperWriter.FindFormatting(math.Content) is { } formatting)
+        {
+            _ = RunPropertiesWriter.Write(writer, "rPr", formatting, context.HyperlinkHost, prefix: context.Prefix, images: context.ImageHost);
+        }
+
+        WriteText(context, text);
+        writer.EndElement();
     }
 
     // a:rPr or a:endParaRPr: written when the properties declare anything, hold preserved content or were present in the source (SR-TXT-122).

@@ -91,7 +91,11 @@ internal static class MathWriter
         ArgumentNullException.ThrowIfNull(argument);
         context.Start(localName, argument);
         var properties = new MathPropertyElement(context, "argPr");
-        properties.Value("argSz", argument.ArgumentSizeToken ?? argument.ArgumentSize?.ToString(CultureInfo.InvariantCulture));
+        if (HasVisibleContent(argument))
+        {
+            properties.Value("argSz", argument.ArgumentSizeToken ?? argument.ArgumentSize?.ToString(CultureInfo.InvariantCulture));
+        }
+
         properties.Finish(argument, controlProperties: null);
         foreach (MathNode node in argument.Nodes)
         {
@@ -100,6 +104,20 @@ internal static class MathWriter
 
         MathRunWriter.WriteControlProperties(context, argument.ControlPropertiesOrNull);
         context.End();
+    }
+
+    // PowerPoint 16.0 (build 20625) refuses to open a file with m:argSz in an argument that has no node, or only runs without text; there the size has no effect.
+    private static bool HasVisibleContent(MathArgument argument)
+    {
+        foreach (MathNode node in argument.Nodes)
+        {
+            if (node is not MathRun { Text.Length: 0 })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Calls <paramref name="visit"/> for every node of the content that can hold run properties or preserved XML, for the steps before the root is written.</summary>

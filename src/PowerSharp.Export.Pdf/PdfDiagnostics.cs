@@ -24,12 +24,6 @@ internal static class PdfDiagnostics
         // Each entry has the setting, whether the options ask for it, and the value used instead. The story is the one that adds the feature.
         (string Setting, bool Asked, string Value)[] pending =
         [
-            ("Tagged", options.Accessibility.Tagged, False), // S27.16
-            ("Outlines", options.Navigation.Outlines != PdfOutlineMode.None, nameof(PdfOutlineMode.None)), // S27.13
-            ("PageLabels", options.Navigation.PageLabels, False), // S27.13
-            ("Links", options.Navigation.Links, False), // S27.12
-            ("NamedDestinations", options.Navigation.NamedDestinations, False), // S27.12
-            ("PageMode", options.Navigation.PageMode == PdfPageMode.UseOutlines, nameof(PdfPageMode.Auto)), // S27.13
             ("PageTransitions", options.Navigation.PageTransitions, False), // S27.13
             ("CommentsAsAnnotations", options.Navigation.CommentsAsAnnotations, False), // S27.12
             ("PagePerBuildStep", options.PagePerBuildStep, False),
@@ -42,25 +36,6 @@ internal static class PdfDiagnostics
             {
                 PdfSecurityHandler.ReportAdjustment(reporter, setting, value);
             }
-        }
-    }
-
-    /// <summary>Reports the options that turned out to matter for the content of this document and that are not applied yet.</summary>
-    /// <param name="options">The effective options.</param>
-    /// <param name="writer">The writer after the end of the document.</param>
-    /// <param name="reporter">The reporter.</param>
-    public static void ReportPendingContent(PdfExportOptions options, PdfDocumentWriter writer, DiagnosticsReporter reporter)
-    {
-        if (writer.Text.HasColorGlyphs && options.Fonts.ColorGlyphs)
-        {
-            // T27.10.05 needs the color tables of the fonts (S12.16).
-            PdfSecurityHandler.ReportAdjustment(reporter, "ColorGlyphs", False);
-        }
-
-        if (writer.ExtensionAssociatedFiles.Count > 0)
-        {
-            // S27.17 writes them.
-            PdfSecurityHandler.ReportAdjustment(reporter, "AssociatedFiles", False);
         }
     }
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.powersharp.dev/agent/operations/generateCaptions/1.0/generateCaptions.schema.json",
   "title": "generateCaptions",
-  "description": "The Media operation generateCaptions: it changes the presentation and is not idempotent.",
+  "description": "The Media operation generateCaptions: it changes the presentation and is not idempotent. Lets the caption generator of the host write a caption track. A dry run never calls the generator: it checks the operation and warns PSA1517 that a real run generates the captions.",
   "type": "object",
   "additionalProperties": false,
   "examples": [

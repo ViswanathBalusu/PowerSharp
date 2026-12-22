@@ -91,6 +91,24 @@ internal static class MathDeck
         }).OfType<TextBody>().SelectMany(static body => body.Paragraphs).SelectMany(static paragraph => paragraph.Items).OfType<MathItem>()];
     }
 
+    /// <summary>Gives the blocks of the first slide, in document order.</summary>
+    public static XElement[] Blocks(byte[] package)
+    {
+        return [.. Tree(package).Descendants(XName.Get("AlternateContent", Mc))];
+    }
+
+    /// <summary>Gives the first shape in the fallback of a block.</summary>
+    public static XElement Fallback(XElement block)
+    {
+        return block.Element(XName.Get("Fallback", Mc))!.Elements().Single();
+    }
+
+    /// <summary>Changes the numerator of the first fraction of an equation.</summary>
+    public static void Edit(MathItem item)
+    {
+        ((MathRun)((MathFraction)((MathZone)item.Content).Nodes[0]).Numerator.Nodes.Single()).Text = "c";
+    }
+
     /// <summary>Compares two elements without the places of their namespace declarations.</summary>
     public static void AssertSame(XElement expected, XElement actual, string? message = null)
     {

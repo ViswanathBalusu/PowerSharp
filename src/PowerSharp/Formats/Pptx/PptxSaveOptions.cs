@@ -24,7 +24,7 @@ namespace PowerSharp.Formats.Pptx;
 /// property updates) are members of <c>SaveOptions</c>.
 /// </para>
 /// </remarks>
-public sealed record PptxSaveOptions
+public sealed partial record PptxSaveOptions
 {
     /// <summary>
     /// Gets the conformance class to write (FR-PPTX-182). The default is <see cref="OoxmlConformance.AsLoaded"/>: the class the presentation was
@@ -104,6 +104,10 @@ public sealed record PptxSaveOptions
         RequireDefined(Macros, nameof(Macros));
         RequireDefined(StrictContent, nameof(StrictContent));
         PictureCompression?.Validate();
+        if (MathFallback is { } mathFallback)
+        {
+            RequireDefined(mathFallback, nameof(MathFallback));
+        }
 
         if (ZipTimestamp < ZipWriteOptions.MinEntryTimestamp || ZipTimestamp >= ZipWriteOptions.MaxEntryTimestamp.AddSeconds(2))
         {

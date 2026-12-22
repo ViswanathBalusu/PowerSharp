@@ -646,4 +646,18 @@ public sealed class FontSlotTests
     {
         CollectionAssert.AreEqual(expected, Classify(text, language, alternateLanguage, hasSymbolFont), message);
     }
+
+    [TestMethod]
+    public void ScriptMaps_WithTheSameEntriesAreEqual()
+    {
+        KeyValuePair<string, string> japanese = new("Jpan", "One");
+        KeyValuePair<string, string> korean = new("Hang", "Two");
+        var map = new ThemeScriptMap([japanese, korean]);
+        var same = new ThemeScriptMap([korean, new("JPAN", "One"), new("Hang", "Later")]);
+
+        Assert.AreEqual(map, same);
+        Assert.AreEqual(map.GetHashCode(), same.GetHashCode());
+        Assert.AreNotEqual(map, new ThemeScriptMap([japanese]));
+        Assert.AreNotEqual(map, new ThemeScriptMap([japanese, new("Hang", "two")]));
+    }
 }

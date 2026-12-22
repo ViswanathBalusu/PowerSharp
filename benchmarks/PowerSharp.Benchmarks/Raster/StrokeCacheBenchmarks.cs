@@ -3,9 +3,7 @@
 using System;
 using System.Diagnostics;
 using System.Numerics;
-using System.Threading;
 using PowerSharp.Graphics;
-using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
@@ -22,9 +20,8 @@ namespace PowerSharp.Benchmarks.Raster;
 /// of each other. With the cache the stroker runs once and the other 199 strokes only map and fill the cached outline.
 /// </summary>
 /// <remarks>
-/// The benchmark uses the public API only. <see cref="ManagedRasterBackend.RenderPage"/> draws pages once the page pipeline of T25.09.08
-/// lands; until then it throws <see cref="NotSupportedException"/> and so does <see cref="Measure"/>. The cache never changes the pixels
-/// (the tests of T25.02.05 compare the surfaces byte for byte), so only the time is compared here.
+/// The benchmark uses the public API only. The cache never changes the pixels (the tests of T25.02.05 compare the surfaces byte for byte), so
+/// only the time is compared here.
 /// </remarks>
 public static class StrokeCacheBenchmarks
 {
@@ -75,7 +72,6 @@ public static class StrokeCacheBenchmarks
     /// <param name="iterations">The timed renders of each kind; the median of them is the result.</param>
     /// <returns>The median time of a render with and without the cache, and the ratio between them.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="warmup"/> is negative or <paramref name="iterations"/> is below 1.</exception>
-    /// <exception cref="NotSupportedException">The managed rasterizer cannot draw pages yet (T25.09.08).</exception>
     public static StrokeCacheResult Measure(int warmup = 3, int iterations = 15)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(warmup);
@@ -108,10 +104,7 @@ public static class StrokeCacheBenchmarks
 
     private static void Render(DisplayList slide, long cacheBytes)
     {
-        var backend = new ManagedRasterBackend(new RasterBackendOptions { StrokeOutlineCacheBytes = cacheBytes });
-        backend.BeginDocument(DocumentInfo.Default);
-        backend.RenderPage(slide, CancellationToken.None);
-        backend.EndDocument();
+        new ManagedRasterBackend(new RasterBackendOptions { StrokeOutlineCacheBytes = cacheBytes }).Render(slide).Dispose();
     }
 }
 

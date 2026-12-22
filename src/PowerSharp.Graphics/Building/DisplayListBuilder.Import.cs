@@ -58,7 +58,7 @@ public sealed partial class DisplayListBuilder
 
     // Copies the resources and replays the commands of one source list into a target builder. Maps hold target index + 1 so that the
     // default 0 means "not copied yet".
-    private sealed class SubListImporter
+    internal sealed class SubListImporter
     {
         private readonly DisplayListBuilder _target;
         private readonly DisplayList _source;
@@ -86,6 +86,15 @@ public sealed partial class DisplayListBuilder
         }
 
         public SubListId Import()
+        {
+            CopyResources();
+            DisplayListBuilder content = _target.BeginSubList();
+            Replay(content, _source.Commands, _source.Payloads);
+            return content.EndSubList();
+        }
+
+        // Copies every resource, which Replay needs.
+        internal void CopyResources()
         {
             for (int i = 0; i < _paths.Length; i++)
             {
@@ -128,14 +137,10 @@ public sealed partial class DisplayListBuilder
             {
                 MapPaint(new PaintId(i));
             }
-
-            DisplayListBuilder content = _target.BeginSubList();
-            Replay(content, _source.Commands, _source.Payloads);
-            return content.EndSubList();
         }
 
 
-        private void Replay(DisplayListBuilder builder, ReadOnlySpan<Command> commands, CommandPayloads payloads)
+        internal void Replay(DisplayListBuilder builder, ReadOnlySpan<Command> commands, CommandPayloads payloads)
         {
             foreach (Command command in commands)
             {

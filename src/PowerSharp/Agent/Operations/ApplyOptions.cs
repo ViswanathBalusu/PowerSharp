@@ -60,6 +60,12 @@ public sealed record ApplyOptions(
     /// </summary>
     public PowerSharp.Primitives.Resources.IResourceResolver? Resources { get; init; }
 
+    /// <summary>
+    /// Gets the layout services that operations such as <c>autoFitTable</c> use, such as those of the rendering package. Like <see cref="Actor"/>, it is
+    /// not a member of the JSON request envelope.
+    /// </summary>
+    public PowerSharp.Formats.LayoutServices Layout { get; init; } = PowerSharp.Formats.LayoutServices.None;
+
     /// <summary>Gets the clock of the progress throttle, for tests; <see langword="null"/> means the system clock.</summary>
     internal TimeProvider? TimeProvider { get; init; }
 }

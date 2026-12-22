@@ -110,7 +110,7 @@ internal sealed class ObjectStreamPacker : IDisposable
         _streams = streams;
         MaxObjectsPerStream = maxObjectsPerStream;
         Enabled = enabled;
-        _bodyValues = new PdfValueWriter(_bodies);
+        _bodyValues = new PdfValueWriter(_bodies) { Observer = objects.Values.Observer, MaxTextStringBytes = objects.Values.MaxTextStringBytes };
     }
 
     /// <summary>Gets a value that tells whether objects are packed.</summary>
@@ -124,6 +124,9 @@ internal sealed class ObjectStreamPacker : IDisposable
 
     /// <summary>Gets the number of object streams written so far.</summary>
     public int StreamCount => _streamCount;
+
+    /// <summary>Gets the number of text strings of packed objects that were cut to the limit of the profile.</summary>
+    public int ClampedStringCount => _bodyValues.ClampedStringCount;
 
     /// <summary>
     /// Decides whether a file uses object streams and a cross-reference stream: only for PDF 1.5 and later, never for PDF/A-1, and only when

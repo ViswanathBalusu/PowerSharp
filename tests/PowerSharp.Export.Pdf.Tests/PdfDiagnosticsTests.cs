@@ -60,8 +60,9 @@ public sealed partial class PdfDiagnosticsTests
         using Presentation deck = TestDeck.Create(2);
         PdfExportStatistics statistics = TestDeck.Export(deck).Result.Statistics;
 
-        // Two slides with a text box each in the one body font of the default theme, and nothing else that is counted.
-        Assert.AreEqual(new PdfExportStatistics(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, statistics.FormXObjects, 0, 0, 0, 0), statistics);
+        // Two slides with a text box each in the one body font of the default theme. The structure is the document with a
+        // section, a paragraph and a figure for each slide.
+        Assert.AreEqual(new PdfExportStatistics(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, statistics.FormXObjects, 0, 2, 7, 0), statistics);
     }
 
     [TestMethod]
@@ -78,7 +79,7 @@ public sealed partial class PdfDiagnosticsTests
             }).Result;
         string[] settings =
         [
-            "Tagged", "Outlines", "PageLabels", "Links", "NamedDestinations", "PageMode", "PageTransitions", "CommentsAsAnnotations", "PagePerBuildStep",
+            "PageTransitions", "CommentsAsAnnotations", "PagePerBuildStep",
             "EmbedOleData", "FileAttachmentAnnotations",
         ];
         CollectionAssert.AreEquivalent(settings, PdfExportTests.Of(result, "PS2702").Select(static item => item.Arguments.Single(static argument => argument.Key == "setting").Value).ToArray());
@@ -91,7 +92,6 @@ public sealed partial class PdfDiagnosticsTests
             new PdfExportOptions
             {
                 Navigation = new PdfNavigationOptions { Outlines = PdfOutlineMode.None, PageLabels = false, Links = false },
-                Accessibility = new PdfAccessibilityOptions { Tagged = false },
             }).Result;
         Assert.IsEmpty(PdfExportTests.Of(quiet, "PS2702"));
     }
@@ -101,7 +101,7 @@ public sealed partial class PdfDiagnosticsTests
     {
         using Presentation deck = TestDeck.Create(1);
         var sink = new CollectingDiagnosticsSink();
-        PdfExportResult result = TestDeck.Export(deck, new PdfExportOptions { Runtime = new Rendering.Export.ExportRuntimeOptions { Diagnostics = sink } }).Result;
+        PdfExportResult result = TestDeck.Export(deck, new PdfExportOptions { Navigation = new PdfNavigationOptions { PageTransitions = true }, Runtime = new Rendering.Export.ExportRuntimeOptions { Diagnostics = sink } }).Result;
         Assert.IsGreaterThan(0, result.Summary.Diagnostics.Count);
         Assert.HasCount(result.Summary.Diagnostics.Count, sink.Diagnostics);
     }

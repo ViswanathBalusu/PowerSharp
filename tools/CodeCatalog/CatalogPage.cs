@@ -37,7 +37,7 @@ internal static class CatalogPage
         page.Append("Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. ");
         page.Append("The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.\n\n");
         page.Append(CultureInfo.InvariantCulture, $"{registry.Codes.Count} codes. ");
-        page.Append("Area pages: [PSA09xx, shape operations](PSA09xx.md).\n");
+        page.Append("Area pages: [PSA09xx, shape operations](PSA09xx.md), [PSA15xx, media and object operations](PSA15xx.md).\n");
         foreach (IGrouping<string, RegistryCode> group in registry.Codes.GroupBy(Prefix).OrderBy(static group => group.Key, StringComparer.Ordinal))
         {
             page.Append("\n## ").Append(group.Key).Append(" codes\n\n");

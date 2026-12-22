@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/mergeCells/1.0/mergeCells.schema.json",
+  "title": "mergeCells",
+  "description": "The Tables operation mergeCells: it changes the presentation and is not idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "mergeCells",
+      "target": "slide:256/shape:4",
+      "range": {
+        "row": 0,
+        "column": 0,
+        "columnSpan": 3
+      }
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "mergeCells",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "range": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "row": {
+          "type": "integer"
+        },
+        "column": {
+          "type": "integer"
+        },
+        "rowSpan": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "columnSpan": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "row",
+        "column"
+      ],
+      "additionalProperties": false
+    },
+    "from": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "to": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "allowSplitting": {
+      "type": "boolean"
+    },
+    "text": {
+      "enum": [
+        "concatenate",
+        "keepOrigin"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

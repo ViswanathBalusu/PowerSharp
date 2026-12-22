@@ -1,4 +1,4 @@
-# Media and object operation error codes PSA1501 to PSA1516
+# Media and object operation error codes PSA1501 to PSA1517
 
 The error catalog of the media and object operations (spec 15 section 12.4). Every code is in the embedded catalog (`codes.json`, generated from `eng/diagnostics/registry.json` and listed in [the code reference](../../reference/codes.md)). Operations that are not yet implemented raise nothing.
 
@@ -139,3 +139,12 @@ Remediation: Suggests to: "group"
 - Meaning: A preview image cannot be generated; supply one (warning).
 - Severity: warning
 - Raised by: the OLE and zoom operations (warning)
+
+## PSA1517
+
+- Name: `CaptionsNotGeneratedInDryRun`
+- Meaning: This is a dry run, so the caption generator was not called; a real run generates the captions (warning).
+- Severity: warning
+- Raised by: `generateCaptions` in a dry run
+
+Remediation: Apply without dryRun to generate the captions

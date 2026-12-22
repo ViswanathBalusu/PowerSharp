@@ -9,6 +9,7 @@ using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Mapping;
 using PowerSharp.Formats.Pptx.Media;
 using PowerSharp.Formats.Pptx.Objects;
+using PowerSharp.Formats.Pptx.Omml;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Pictures;
 using PowerSharp.Formats.Pptx.Preservation;
@@ -64,7 +65,7 @@ internal sealed class PageShapeWriters
         static writers => writers._read.SummaryZooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.LegacyDiagrams.RegisterWriter(writers.Seams),
         static writers => writers._read.Ole.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
-        static writers => writers._read.Models.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
+        static writers => writers._read.Models.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical, writers._cloned),
         static writers => writers._read.SmartArt.RegisterWriter(writers.Seams, writers._isCanonical),
     ];
 
@@ -119,6 +120,13 @@ internal sealed class PageShapeWriters
 
     /// <summary>Gets the writer of <c>p:spTree</c>, for <see cref="PageWriteOptions.ShapeTree"/>.</summary>
     public PageShapeTreeWriter ShapeTree { get; }
+
+    /// <summary>Gets the writer of the blocks around shapes with math, or <see langword="null"/> for a write that only compares.</summary>
+    public MathShapeWrapperWriter? Math
+    {
+        get => Seams.Math;
+        init => Seams.Math = value;
+    }
 
     /// <summary>Gets what gives the text that is written for a field of the page, or <see langword="null"/> for the cached text of the model.</summary>
     public Func<TextField, string>? FieldText { get; init; }

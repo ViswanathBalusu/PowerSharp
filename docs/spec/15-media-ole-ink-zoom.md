@@ -44,7 +44,8 @@ Per [ADR-0008](adr/0008-latest-standards-policy.md) the newest edition or revisi
 | W3C Ink Markup Language (InkML), Recommendation | Ink traces, trace formats, channels, brushes, contexts, canvases and transforms |
 | W3C WebVTT, current publication | Caption files: header, cues, timings, settings, cue text |
 | glTF 2.0 (ISO/IEC 12113:2022), including the GLB binary container | Embedded 3D models |
-| ISO/IEC 14496-12:2022 (ISO base media file format) and RIFF (WAVE, AVI), ASF, MPEG audio frame headers | Media probing Enhancement (container headers only) |
+| ISO/IEC 14496-12:2022 (ISO base media file format) and RIFF (WAVE, AVI), ASF container headers | Media probing Enhancement (container headers only) |
+| ETSI EN 300 401 V1.4.1 clause 7.2.1.3 and tables 18, 19, 20, 22, 23; WHATWG MIME Sniffing Standard section 6.2.3; id3.org ID3v2.4.0 structure and ID3v1 | MPEG audio frame headers and tags in media probing. ISO/IEC 11172-3 and 13818-3 are not at hand |
 | IETF BCP 47 | Caption track languages |
 | WCAG 2.2 §1.1.1, §1.2.2 | Text alternatives and captions for prerecorded media |
 
@@ -368,7 +369,7 @@ public readonly record struct Scale3D(double X, double Y, double Z);  // plain f
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-MED-080 | Enhancement: `MediaProbeInfo` MUST report duration, video width and height, frame rate, audio channels and sample rate, and codec identifiers by reading container headers only (ISO base media file format boxes, RIFF chunks, ASF header objects, MPEG audio frame headers). | P1 | M4 | U |
+| FR-MED-080 | Enhancement: `MediaProbeInfo` MUST report duration, video width and height, frame rate, audio channels and sample rate, and codec identifiers by reading container headers only (ISO base media file format boxes, RIFF chunks, ASF header objects, MPEG audio frame headers). For MPEG audio only what the permitted sources of section 1 give is reported: the codec, channels and sampling rate of the first frame; the duration for Layer III of MPEG-1 and for Layer II at 48 and 24 kHz. For Layer I, for Layer III of MPEG-2 and 2.5 and for Layer II at other rates the duration (and where not given, the sampling rate) stays empty and the result is partial, because no permitted source gives their bit rate or rate tables. | P1 | M4 | U |
 | FR-MED-081 | Probing MUST read at most 4 MiB of the blob (seeking allowed), never decode media, and return partial information for truncated or unknown containers. | P0 | M4 | U |
 | FR-MED-082 | Videos without a poster image MUST render the team-authored video placeholder and audio frames without an icon the team-authored speaker icon (section 7). | P0 | M4 | V |
 | FR-MED-083 | Enhancement: `MediaFrame.SetPoster` MUST accept an image and the `addMedia` operation MUST accept a poster, because PowerSharp does not extract video frames. | P0 | M4 | U |
@@ -571,7 +572,7 @@ PPTX mapping only; PPT and ODP mappings are in [22](22-ppt-binary-io.md) and [23
 
 ### 6.2 Probing (Enhancement)
 
-ISO base media files read `moov/mvhd` (duration, timescale), each `trak/tkhd` (width, height) and `stsd` sample entries (codec four-character code), following `moov` at the end of the file by seeking. WAVE reads `fmt ` and `data` chunk sizes. AVI reads `avih` and `strh`/`strf`. ASF reads the file properties and stream properties objects. MP3 reads the first frame header and a Xing or VBRI header for duration, else estimates from size and bitrate. Every read is bounded by the 4 MiB budget and cancellation; failures produce partial results and `PS1511`.
+ISO base media files read `moov/mvhd` (duration, timescale), each `trak/tkhd` (width, height) and `stsd` sample entries (codec four-character code), following `moov` at the end of the file by seeking. WAVE reads `fmt ` and `data` chunk sizes. AVI reads `avih` and `strh`/`strf`. ASF reads the file properties and stream properties objects. MPEG audio skips ID3 tags, reads the first frame header and walks the frames for the duration (which covers variable bit rates); when the walk cannot reach the end it estimates from size and bit rate only if the frames read have one bit rate. Xing and VBRI headers are not read: no permitted source describes them. Every read is bounded by the 4 MiB budget and cancellation; failures produce partial results and `PS1511`.
 
 ### 6.3 Playback facade mapping (informative)
 
@@ -796,19 +797,19 @@ Frames are shapes (`shape:` steps). This chapter proposes these steps for [38](3
 
 ### 12.3 Operations
 
-`MediaSourceSpec` is {`blob`: `image:`-style blob ref} \| {`dataUri`} \| {`path`: caller-resolved path} \| {`link`: URI}. `ImageSource` is as in `addPicture` ([38](38-ai-agent-interface.md) §6.1). Times are milliseconds.
+`MediaSourceSpec` is {`blob`: `image:`-style blob ref} \| {`dataUri`} \| {`path`: caller-resolved path} \| {`link`: URI}. `ImageSource` is as in `addPicture` ([38](38-ai-agent-interface.md) §6.1). Times are milliseconds. `poster` and `image` of the media operations take a `MediaSourceSpec` without `link`. A path is read by `ApplyOptions.Resources`; without it `PSA1502`. `end` of `trim` and `setMediaTrim` is the time left out at the end, as `MediaTrim.End`.
 
 | Operation | Parameters | Validation and errors |
 |---|---|---|
-| `addMedia` | `parent`; `kind`: `audio` \| `video`; `source`: `MediaSourceSpec`; `bounds`; `poster`: `ImageSource`; `playback`; `trim` {start, end}; `fade` {in, out}; `name`; `altText` | `PSA1501`; `PSA1502`; `PSA1506` |
+| `addMedia` | `parent`; `kind`: `audio` \| `video`; `source`: `MediaSourceSpec`; `bounds`; `poster`: `ImageSource`; `playback`; `trim` {start, end}; `fade` {in, out}; `name`; `altText`; `allowLocalLink` | `PSA1501`; `PSA1502`; `PSA1506` |
 | `setMediaPlayback` | `target`; `start`: `inClickSequence` \| `automatically` \| `whenClicked`; `volume`: 0–1 or `mute` \| `low` \| `medium` \| `loud`; `loop`; `rewind`; `hideWhenNotPlaying`; `playAcrossSlides` (≥ 1 or `"all"`); `fullScreen` (video) | `PSA1514`; `PSA3806` |
 | `setMediaTrim` | `target`; `start`; `end`; `fadeIn`; `fadeOut` | `PSA1503`; `PSA1514` |
 | `setMediaBookmarks` | `target`; `bookmarks` [{name, time}] (replaces the list) | `PSA1503`; `PSA1514` |
 | `setPosterFrame` | `target`; `image`: `ImageSource` | `PSA1514`; picture errors of [14](14-pictures-imaging.md) |
-| `replaceMedia` | `target`; `source`: `MediaSourceSpec` | `PSA1501`; `PSA1502`; `PSA1506` |
+| `replaceMedia` | `target`; `source`: `MediaSourceSpec`; `allowLocalLink` | `PSA1501`; `PSA1502`; `PSA1506` |
 | `addCaptions` | `target` (video); `source`; `format`: `vtt` \| `srt`; `label`; `language` (BCP 47) | `PSA1504`; `PSA1514` |
 | `removeCaptions` | `target`; `caption` (index or label) | `PSA3803` |
-| `generateCaptions` | `target`; `language`; `label` | `PSA1512` without a registered generator; generator errors from [39](39-ai-services-mcp.md) |
+| `generateCaptions` | `target`; `language`; `label` | `PSA1512` without a registered generator (`Presentation.CaptionGenerator`); generator errors from [39](39-ai-services-mcp.md). A dry run MUST NOT call the generator (its service may cost money, take long or send audio out): it checks everything else and reports the warning `PSA1517` |
 | `addOleObject` | `parent`; `bounds`; `source`: {`file`, `fileName`} \| {`document`, `contentType`} \| {`link`, `progId`}; `displayAsIcon`; `label`; `icon`; `preview` | `PSA1505`; `PSA1502`; `PSA1506` |
 | `replaceOleData` | `target`; `source`; `preview`: `keep` \| `icon` \| `image`; `image` | `PSA1505`; warning `PSA1516` |
 | `setOleDisplay` | `target`; `displayAsIcon`; `label`; `icon` | Warning `PSA1516` when a content preview cannot be produced |
@@ -844,6 +845,7 @@ Frames are shapes (`shape:` steps). This chapter proposes these steps for [38](3
 | PSA1514 | Target kind does not support the operation | Names the kind |
 | PSA1515 | Legacy diagram kind cannot be converted to SmartArt | Suggests `to: "group"` |
 | PSA1516 | A preview image cannot be generated; supply one (warning) | |
+| PSA1517 | Captions are not generated in a dry run (warning) | Apply without `dryRun` |
 
 ### 12.5 Lint rules
 

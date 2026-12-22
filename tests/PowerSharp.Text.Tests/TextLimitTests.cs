@@ -46,6 +46,7 @@ public sealed class TextLimitTests
             ("Shaping.MaxBufferFactor", 32),
             ("Layout.MaxLinesPerBody", 100_000),
             ("Layout.MaxColorGlyphDepth", 32),
+            ("Layout.MaxColorGlyphPaints", 16_384),
         ];
 
         Assert.HasCount(expected.Length, TextLimits.All);

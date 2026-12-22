@@ -18,6 +18,8 @@
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <!-- T27.11.03: the text extraction tests export decks through the public entry points of the PDF export. -->
     <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+    <!-- T29.11.04: the security scan reads whole SVG exports. -->
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Svg\PowerSharp.Export.Svg.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
@@ -63,6 +65,11 @@
   <!-- T27.11.03: the text extractor of the tests of the PDF export; it reads the file with code of its own and uses no internal of the library. -->
   <ItemGroup>
     <Compile Include="..\PowerSharp.Export.Pdf.Tests\Text\PdfTextExtractor.cs" Link="Pdf\PdfTextExtractor.cs" />
+  </ItemGroup>
+
+  <!-- T29.11.04: the scanner of the unit tests of the SVG export; it shares no code with the exporter. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Export.Svg.Tests\Security\SvgActiveContentScanner.cs" Link="Svg\SvgActiveContentScanner.cs" />
   </ItemGroup>
 
 </Project>

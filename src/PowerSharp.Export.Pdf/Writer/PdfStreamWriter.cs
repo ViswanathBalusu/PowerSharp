@@ -131,6 +131,7 @@ internal sealed class PdfStreamWriter : IDisposable
         values.WriteName("Length"u8);
         values.WriteInteger(payload.Length);
         values.EndDictionary();
+        values.Observer?.OnStream(data);
         values.WriteLineFeed();
 
         CountingOutput output = _objects.Output;

@@ -28,3 +28,6 @@ eng/dictionaries/*/** -text
 
 # Generated word list tries (tools/UnicodeGen/DictionaryGen.cs)
 *.wdict binary
+
+# Pinned W3C character entity set (MathML input): byte-exact, so the SHA-256 in tools/MathMLEntitiesGen holds on every checkout
+eng/w3c/*.ent -text

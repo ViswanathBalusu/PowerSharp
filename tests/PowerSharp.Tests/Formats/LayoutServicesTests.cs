@@ -12,6 +12,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Imaging;
+using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Model;
@@ -321,6 +322,10 @@ public sealed class LayoutServicesTests
 
     private sealed class FakeMathService : IMathSnapshotService
     {
+        public ReadOnlyMemory<byte> RenderPicture(Shape shape, int dotsPerInch, CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
     }
 
     private sealed class FakeThumbnailService : IThumbnailService

@@ -3,9 +3,11 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Text.Embedding;
 using PowerSharp.Text.Fonts;
+using PowerSharp.Text.Fonts.Color;
 using PowerSharp.Text.Shaping;
 
 namespace PowerSharp.Fuzz.Targets;
@@ -242,6 +244,14 @@ internal static class FontProbe
         if (!outline.IsEmpty)
         {
             log.Append(CultureInfo.InvariantCulture, $",{outline.Bounds.Left:R},{outline.Bounds.Top:R},{outline.Bounds.Right:R},{outline.Bounds.Bottom:R}");
+        }
+
+        if (face.ColorFormats != ColorGlyphFormats.None)
+        {
+            // The commands of COLR, the strikes of sbix and CBDT, and the documents of SVG.
+            ColorGlyph? color = face.GetColorGlyph(glyph, new ColorF(0, 0, 0, 1));
+            ColorGlyphBitmap? bitmap = face.GetBitmapGlyph(glyph, 100);
+            log.Append(CultureInfo.InvariantCulture, $",c{color?.Content.Commands.Length},{bitmap?.PixelsPerEm},{bitmap?.Data.Length},{face.GetSvgGlyphDocument(glyph)?.Length}");
         }
 
         log.Append(';');
