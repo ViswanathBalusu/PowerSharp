@@ -543,7 +543,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-295 | When a family lacks a bold face, bold MUST be synthesized with stroke strength `SyntheticBoldStrength` × size and the advance widened by the same amount; variable fonts with a `wght` axis MUST use the axis instead. | P0 | M2 | V |
 | FR-LYT-296 | When a family lacks an italic face, italic MUST be synthesized by an oblique skew of `SyntheticObliqueAngle`; variable fonts with `ital` or `slnt` MUST use the axis instead. | P0 | M2 | V |
 | FR-LYT-297 | Highlight geometry MUST cover the run's extent over the line band of section 6.15.2. | P1 | M2 | V |
-| FR-LYT-298 | `normalizeH` MUST scale each glyph vertically to the run's cap height (P2 behaviour, calibrated). | P2 | M2 | V |
+| FR-LYT-298 | `normalizeH` MUST scale each glyph vertically so that its bounds reach from the baseline to the ascent of the line, as measured in PowerPoint (P2 behaviour, calibrated). | P2 | M2 | V |
 | FR-LYT-299 | Layout output MUST carry style keys only; paints for fills, outlines, underlines and highlights are built by [24]. | P0 | M2 | A |
 
 ### 4.12 Measurement and explanation
@@ -886,7 +886,7 @@ Points are used as they are (scaled by the autofit font scale); a percentage is 
 
 #### 6.11.5 Tabs
 
-Tab positions are measured from the start edge of the text area (left for LTR, right for RTL paragraphs). The effective tab stops are followed by implicit stops at every multiple of `defTabSz` beyond the last explicit stop. A tab advances to the next stop after the current pen position: left stops start the following text there, right stops end it there, center stops center it, decimal stops align the first `.` (or the run language's decimal separator from CLDR) there; the "following text" extends to the next tab or line end. If the next stop lies beyond the available width, the line breaks before the tab, which then starts the next line (calibration `TabBeyondLine`).
+Tab positions are measured from the start edge of the text area (left for LTR, right for RTL paragraphs). The effective tab stops are followed by implicit stops at every multiple of `defTabSz` beyond the last explicit stop. In a paragraph with a negative `indent`, `marL` is also a left stop, and the implicit stops begin after it. In a right-to-left paragraph explicit `l` and `r` stops exchange their meaning; implicit stops do not. A tab advances to the next stop after the current pen position: left stops start the following text there, right stops end it there, center stops center it, decimal stops align the decimal separator of the run language there (in German "1.234,5" the comma); the "following text" extends to the next tab or line end. A right, center or decimal stop beyond the end of the line ends the following text at the end of the line. If the next stop lies beyond the available width, the line breaks before the tab, which then starts the next line (calibration `TabBeyondLine`).
 
 #### 6.11.6 Indents
 
@@ -895,8 +895,8 @@ The first line starts at `marL` + `indent` and later lines at `marL`, both from 
 #### 6.11.7 Bullets
 
 - Size: follows text → the first run's size; percent → percent × the first run's size; points → the value; each scaled by the autofit font scale.
-- Character bullets are shaped with the bullet face (resolved per FR-LYT-071) and coloured with the bullet colour key. Picture bullets are inline images whose height is the bullet size and whose width keeps the image aspect ratio, aligned per calibration `PictureBulletAlignment` (proposed: bottom on the baseline).
-- The bullet starts at `marL` + `indent` on the first line. When the bullet's advance does not fit before `marL` (hanging space smaller than the bullet), the first line's text starts at the next default tab stop after the bullet (calibration `BulletOverlapRule`).
+- Character bullets are shaped with the bullet face (resolved per FR-LYT-071) and coloured with the bullet colour key. Picture bullets are inline images whose height is 11/16 of the bullet size and whose width keeps the image aspect ratio, aligned per calibration `PictureBulletAlignment` (proposed: bottom on the baseline).
+- The bullet starts at `marL` + min(`indent`, 0), at least 0. The text of the first line starts at the later of `marL` + max(`indent`, 0) and the end of the bullet (calibration `BulletOverlapRule`).
 - In RTL paragraphs the bullet is on the right; bullets never take part in justification and never wrap.
 
 #### 6.11.8 Alignment and justification
@@ -1113,7 +1113,7 @@ Each constant is measured in S12.25 on team-authored reference decks rendered by
 | `ClipRectangle` | Text rectangle before insets | `vertOverflow="clip"` bodies |
 | `ColumnAnchoring` | Tallest column | Two- and three-column bodies with each anchor |
 | `TabBeyondLine` | Break before the tab's text | Tabs past the right margin |
-| `BulletOverlapRule` | Next default tab stop | Bullets wider than the hanging indent |
+| `BulletOverlapRule` | Text starts at the end of the bullet (measured, T12.05.05) | Bullets wider than the hanging indent |
 | `PictureBulletAlignment` | Bottom on the baseline | Picture bullets at several sizes |
 | `WarpParameterization` | Normalized arc length | All 41 warp presets |
 | Underline and strike geometry | Section 6.15 | All 18 underline styles and both strike styles |

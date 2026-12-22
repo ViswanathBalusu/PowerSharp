@@ -1308,3 +1308,6 @@ override PowerSharp.Text.Layout.TextLayoutOptions.ToString() -> string!
 static PowerSharp.Text.Layout.TextLayoutOptions.Default.get -> PowerSharp.Text.Layout.TextLayoutOptions!
 static PowerSharp.Text.Layout.TextLayoutOptions.operator !=(PowerSharp.Text.Layout.TextLayoutOptions? left, PowerSharp.Text.Layout.TextLayoutOptions? right) -> bool
 static PowerSharp.Text.Layout.TextLayoutOptions.operator ==(PowerSharp.Text.Layout.TextLayoutOptions? left, PowerSharp.Text.Layout.TextLayoutOptions? right) -> bool
+PowerSharp.Text.Layout.TextLayoutRules
+PowerSharp.Text.Layout.TextLayoutRules.PowerPoint = 0 -> PowerSharp.Text.Layout.TextLayoutRules
+PowerSharp.Text.Layout.TextLayoutRules.Specification = 1 -> PowerSharp.Text.Layout.TextLayoutRules

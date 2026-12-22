@@ -573,7 +573,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.04 — Tabs and indents
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.03
 - Spec: FR-LYT-197, FR-LYT-198
@@ -583,7 +583,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.05.05 — Bullets and automatic-number labels
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T12.05.04, T11.06.01, T11.06.02, T11.06.05, T11.06.06
 - Spec: FR-LYT-199
@@ -833,7 +833,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.03 — Small caps and baseline shift
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T12.05.02
 - Spec: FR-LYT-293, FR-LYT-294
@@ -853,7 +853,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.05 — Normalize height and style keys
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T12.05.02
 - Spec: FR-LYT-298, FR-LYT-299
