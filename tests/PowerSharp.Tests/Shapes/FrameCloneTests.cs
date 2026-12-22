@@ -95,7 +95,7 @@ public sealed class FrameCloneTests
         using var presentation = Presentation.Create();
         Slide home = AddSlide(presentation);
         var original = new SmartArtFrame { Name = "Diagram" };
-        original.Diagram.Load(Payload(), Payload(), Payload(), Payload(), Payload());
+        original.Diagram.Load(new SmartArtDrawing([]));
         home.Shapes.Shapes.Add(original);
 
         SmartArtFrame clone = Clone(home, original);
@@ -120,10 +120,5 @@ public sealed class FrameCloneTests
     private static Slide AddSlide(Presentation presentation)
     {
         return presentation.Slides.Add(presentation.Layouts[0]);
-    }
-
-    private static PreservedPayload Payload()
-    {
-        return PreservedPayload.CreateRecord(default, "x", "x"u8);
     }
 }

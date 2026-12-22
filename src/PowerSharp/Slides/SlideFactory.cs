@@ -55,7 +55,8 @@ internal static class SlideFactory
                     break;
             }
         }
-        FillFields(slide, presentation, index);
+        // The number and the count are those after the slide is attached.
+        FillFields(slide, FieldContext.For(slide) with { SlideNumber = presentation.FirstSlideNumber + index, SlideCount = presentation.Slides.Count + 1 });
         return slide;
     }
 
@@ -79,11 +80,10 @@ internal static class SlideFactory
             slide.HeaderFooter.SetVisible(type, visible: true);
         }
     }
-    // The copied items hold the text of the layout, whose fields show no number and an old date.
-    private static void FillFields(Slide slide, Presentation presentation, int index)
+    // The copied items hold the text of their source, whose fields show no number and an old date.
+    internal static void FillFields(SlideBase page, FieldContext context)
     {
-        FieldContext context = FieldContext.For(slide) with { SlideNumber = presentation.FirstSlideNumber + index, SlideCount = presentation.Slides.Count + 1 };
-        foreach (ITextBodyOwner owner in slide.Shapes.Descendants().OfType<ITextBodyOwner>())
+        foreach (ITextBodyOwner owner in page.Shapes.Descendants().OfType<ITextBodyOwner>())
         {
             foreach (TextField field in owner.TextBody?.Paragraphs.SelectMany(static paragraph => paragraph.Items).OfType<TextField>() ?? [])
             {
@@ -100,7 +100,7 @@ internal static class SlideFactory
         return type is not (PlaceholderType.Picture or PlaceholderType.Chart or PlaceholderType.Table or PlaceholderType.ClipArt or PlaceholderType.Diagram or PlaceholderType.Media);
     }
 
-    private static string NameOf(Placeholder marker)
+    internal static string NameOf(Placeholder marker)
     {
         string name = marker.Type switch
         {

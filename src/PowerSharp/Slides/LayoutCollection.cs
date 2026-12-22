@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using PowerSharp.Defaults;
+
 namespace PowerSharp;
 
 /// <summary>
@@ -26,6 +29,100 @@ public sealed class LayoutCollection : ModelCollection<SlideLayout>
     }
 
     /// <inheritdoc/>
+    /// <summary>
+    /// Adds a layout of a type after the last layout of the master (FR-DOM-043). It has the placeholders of the template of the type (spec 07 section 6.12),
+    /// each bound to the master by its type, with frames stretched to the slide size. The call is one change.
+    /// </summary>
+    /// <param name="type">One of the 36 layout types of the schema.</param>
+    /// <param name="name">The name of the layout.</param>
+    /// <returns>The new layout.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="type"/> is <see cref="SlideLayoutType.Unknown"/> or not a member.</exception>
+    public SlideLayout Add(SlideLayoutType type, string name)
+    {
+        return Insert(Count, type, name);
+    }
+
+    /// <summary>Adds a layout like <see cref="Add"/>, at a position among the layouts of the master.</summary>
+    /// <param name="index">The position, from 0 to <c>Count</c>.</param>
+    /// <param name="type">One of the 36 layout types of the schema.</param>
+    /// <param name="name">The name of the layout.</param>
+    /// <returns>The new layout.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is out of range, or <paramref name="type"/> is <see cref="SlideLayoutType.Unknown"/> or not a member.</exception>
+    public SlideLayout Insert(int index, SlideLayoutType type, string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        if ((uint)type > (uint)SlideLayoutType.PictureWithCaption)
+        {
+            throw new ArgumentOutOfRangeException(nameof(type), type, "Only the 36 types of the schema can be added.");
+        }
+
+        Presentation presentation = _master.HomePresentation;
+        var layout = new SlideLayout(presentation) { CreationId = presentation.Ids.NewCreationId(), LayoutType = type };
+        LayoutTemplates.ApplyTo(layout, type);
+        layout.Name = name;
+        presentation.PageIds.AssignNewId(layout);
+        AttachAt(index, layout);
+        return layout;
+    }
+
+    /// <summary>Moves a layout of the master to another position among its layouts; the call is one change.</summary>
+    /// <param name="layout">A layout of this master.</param>
+    /// <param name="newIndex">The position it ends at, from 0 to <c>Count - 1</c>.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="layout"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The layout is not one of this master.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="newIndex"/> is out of range.</exception>
+    public void Move(SlideLayout layout, int newIndex)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        int index = IndexOf(layout);
+        if (index < 0)
+        {
+            throw new ArgumentException("The layout is not one of the layouts of this master.", nameof(layout));
+        }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(newIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(newIndex, Count);
+        MoveItem(index, newIndex);
+    }
+
+    /// <summary>Finds the first layout of a type (FR-DOM-049).</summary>
+    /// <param name="type">The type.</param>
+    /// <returns>The layout, or <see langword="null"/> when the master has none of the type.</returns>
+    public SlideLayout? FindByType(SlideLayoutType type)
+    {
+        foreach (SlideLayout layout in this)
+        {
+            if (layout.LayoutType == type)
+            {
+                return layout;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Finds the first layout whose name equals a name, ordinally and ignoring case (FR-DOM-049).</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The layout, or <see langword="null"/> when the master has none of that name.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
+    public SlideLayout? FindByName(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        foreach (SlideLayout layout in this)
+        {
+            if (string.Equals(layout.Name, name, StringComparison.OrdinalIgnoreCase))
+            {
+                return layout;
+            }
+        }
+
+        return null;
+    }
+
     private protected override void OnAttaching(SlideLayout item)
     {
         item.ThrowIfFromAnotherPresentation(_master.HomePresentation);

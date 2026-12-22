@@ -230,6 +230,47 @@ internal sealed class SlotChangeRecord<TChild> : ChangeRecord
 }
 
 /// <summary>A structural change of a collection; the undo runs the inverse change through the collection's own mutators.</summary>
+internal sealed class PageSlotChangeRecord<TPage> : ChangeRecord
+    where TPage : SlideBase
+{
+    private readonly Presentation _presentation;
+    private readonly nint _offset;
+    private readonly TPage? _oldPage;
+
+    /// <summary>Records a page slot of the presentation itself (the notes or the handout master), by its byte offset.</summary>
+    internal PageSlotChangeRecord(Presentation presentation, nint offset, TPage? oldPage)
+        : base(ChangeRecordKind.Slot, presentation, oldPage)
+    {
+        _presentation = presentation;
+        _offset = offset;
+        _oldPage = oldPage;
+    }
+
+    /// <inheritdoc/>
+    internal override long EstimatedBytes => RecordBytes + (3 * ReferenceBytes) + (_oldPage is null ? 0 : RetainedNodeBytes);
+
+    /// <inheritdoc/>
+    internal override void Undo()
+    {
+        ref TPage? slot = ref FieldAddress.At<TPage?>(_presentation, _offset);
+        if (ReferenceEquals(slot, _oldPage))
+        {
+            return;
+        }
+
+        slot?.Detach(_presentation.VersionStamp);
+        _oldPage?.AttachTo(_presentation);
+        slot = _oldPage;
+    }
+
+    /// <inheritdoc/>
+    internal override void Revert(List<ChangeRecord> inverses)
+    {
+        inverses.Add(new PageSlotChangeRecord<TPage>(_presentation, _offset, FieldAddress.At<TPage?>(_presentation, _offset)));
+        Undo();
+    }
+}
+
 internal sealed class CollectionChangeRecord : ChangeRecord
 {
     private readonly CollectionEdit _edit;

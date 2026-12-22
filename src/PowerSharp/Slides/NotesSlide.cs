@@ -1,5 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Linq;
+using PowerSharp.RichText;
+using PowerSharp.Shapes;
+
 namespace PowerSharp;
 
 /// <summary>The notes page of one slide (<c>p:notes</c>, spec 07 section 4.4).</summary>
@@ -62,5 +67,53 @@ public sealed partial class NotesSlide : SlideBase
             _showMasterPlaceholderAnimations = value;
             OnChanged(ChangeKind.Property);
         }
+    }
+
+    /// <summary>Gets the slide that the notes belong to (FR-DOM-060), or <see langword="null"/> once the notes are removed.</summary>
+    public Slide? Slide => Parent as Slide;
+
+    /// <summary>Gets the text body of the body placeholder, which holds the notes, or <see langword="null"/> when the page has none.</summary>
+    public TextBody? NotesText => (BodyShape() as ITextBodyOwner)?.TextBody;
+
+    /// <summary>
+    /// Gets or sets the notes as plain text, one line for each paragraph (FR-DOM-062); a line break inside a paragraph reads and writes as U+000B. The text gets
+    /// <c>\n</c> between the lines; a text that is set may separate them by LF, CR LF or CR. Setting it replaces the paragraphs by ones formatted like the first run
+    /// there is, and adds the body placeholder when the page has none. The call is one change.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The value holds a character that XML 1.0 does not allow or an unpaired surrogate.</exception>
+    public string Text
+    {
+        get => NotesText is { } body ? string.Join('\n', body.Paragraphs.Select(static paragraph => paragraph.Text.Replace('\n', '\v'))) : string.Empty;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            using var batch = ChangeBatch.Begin(this);
+            Shape shape = BodyShape() ?? NotesFactory.AddBody(this, HomePresentation.NotesMaster);
+            TextBody body = TextBodyOwner.Ensure((ITextBodyOwner)shape);
+
+            // SetText formats each line like the paragraph at its place, so only the one with the first run stays.
+            int first = 0;
+            while (first < body.Paragraphs.Count - 1 && !body.Paragraphs[first].Items.OfType<Run>().Any())
+            {
+                first++;
+            }
+
+            for (int i = body.Paragraphs.Count - 1; i >= 0; i--)
+            {
+                if (i != first)
+                {
+                    body.RemoveParagraphAt(i);
+                    first -= i < first ? 1 : 0;
+                }
+            }
+
+            body.SetText(value);
+        }
+    }
+
+    private Shape? BodyShape()
+    {
+        return Shapes.Descendants().FirstOrDefault(static shape => shape is ITextBodyOwner && shape.Placeholder is { Type: PlaceholderType.Body });
     }
 }

@@ -14398,3 +14398,20 @@ PowerSharp.SmartArt.DefinitionValidationResult.IsValid.get -> bool
 PowerSharp.SmartArt.LayoutDefinition.Validate() -> PowerSharp.SmartArt.DefinitionValidationResult!
 static PowerSharp.SmartArt.DefinitionValidationFinding.operator !=(PowerSharp.SmartArt.DefinitionValidationFinding? left, PowerSharp.SmartArt.DefinitionValidationFinding? right) -> bool
 static PowerSharp.SmartArt.DefinitionValidationFinding.operator ==(PowerSharp.SmartArt.DefinitionValidationFinding? left, PowerSharp.SmartArt.DefinitionValidationFinding? right) -> bool
+PowerSharp.Presentation.EnsureNotesMaster() -> PowerSharp.NotesMaster!
+PowerSharp.Presentation.EnsureHandoutMaster() -> PowerSharp.HandoutMaster!
+PowerSharp.Presentation.RemoveNotesMaster() -> void
+PowerSharp.Presentation.RemoveHandoutMaster() -> void
+PowerSharp.Slide.Notes.get -> PowerSharp.NotesSlide?
+PowerSharp.Slide.EnsureNotes() -> PowerSharp.NotesSlide!
+PowerSharp.Slide.RemoveNotes() -> void
+PowerSharp.NotesSlide.Slide.get -> PowerSharp.Slide?
+PowerSharp.NotesSlide.NotesText.get -> PowerSharp.RichText.TextBody?
+PowerSharp.NotesSlide.Text.get -> string!
+PowerSharp.NotesSlide.Text.set -> void
+PowerSharp.LayoutCollection.Add(PowerSharp.SlideLayoutType type, string! name) -> PowerSharp.SlideLayout!
+PowerSharp.LayoutCollection.Insert(int index, PowerSharp.SlideLayoutType type, string! name) -> PowerSharp.SlideLayout!
+PowerSharp.LayoutCollection.Move(PowerSharp.SlideLayout! layout, int newIndex) -> void
+PowerSharp.LayoutCollection.FindByType(PowerSharp.SlideLayoutType type) -> PowerSharp.SlideLayout?
+PowerSharp.LayoutCollection.FindByName(string! name) -> PowerSharp.SlideLayout?
+PowerSharp.PresentationLayouts.Add(PowerSharp.SlideMaster! master, PowerSharp.SlideLayoutType type, string! name) -> PowerSharp.SlideLayout!

@@ -391,7 +391,14 @@ public sealed partial class Presentation
         }
 
         TPage? old = slot;
-        old?.Detach();
+        PresentationVersion? journaled = _versionStamp.Journal is null ? null : _versionStamp;
+        if (journaled is not null)
+        {
+            journaled.Journal!.OnPageSlotChanging(this, ref slot);
+            journaled.MarkJournaled();
+        }
+
+        old?.Detach(journaled);
         slot = value;
         if (old is null)
         {

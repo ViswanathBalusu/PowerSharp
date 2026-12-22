@@ -104,6 +104,7 @@ internal sealed class ExtensionListHandler
     /// <param name="parentNamespace">The namespace URI of the element that carries the list.</param>
     /// <param name="parentLocalName">The local name of the element that carries the list.</param>
     /// <param name="owner">The model object that owns the list, which the read delegates receive.</param>
+    /// <param name="extensionNamespace">The namespace URI of the <c>ext</c> elements, or <see langword="null"/> for that of the list; the lists of a diagram hold <c>a:ext</c>.</param>
     /// <returns>The order of the extensions, to keep for <see cref="Write"/>.</returns>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The reader is not on the start tag of an element, or is not the reader of <paramref name="recorder"/>.</exception>
@@ -113,7 +114,8 @@ internal sealed class ExtensionListHandler
         PreservedXmlRecorder recorder,
         string parentNamespace,
         string parentLocalName,
-        object owner)
+        object owner,
+        string? extensionNamespace = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(reader);
@@ -126,7 +128,7 @@ internal sealed class ExtensionListHandler
             throw new ArgumentException("The reader must be on the start tag of the extension list.", nameof(reader));
         }
 
-        var walk = new ReadWalk(_table, context, recorder, new PptxExtensionParent(parentNamespace, parentLocalName), reader.NamespaceURI, owner);
+        var walk = new ReadWalk(_table, context, recorder, new PptxExtensionParent(parentNamespace, parentLocalName), extensionNamespace ?? reader.NamespaceURI, owner);
         _ = s_noRows.ReadChildren(context, reader, PartKind.Unknown, owner, walk.OnChild);
         return walk.ToLayout();
     }
@@ -301,7 +303,7 @@ internal sealed class ExtensionListHandler
         private readonly PptxReadContext _context;
         private readonly PreservedXmlRecorder _recorder;
         private readonly PptxExtensionParent _parent;
-        private readonly string _listNamespace;
+        private readonly string _extensionNamespace;
         private readonly object _owner;
         private readonly List<ExtensionListEntry> _entries = [];
         private readonly List<PptxExtensionRow> _taken = [];
@@ -311,14 +313,14 @@ internal sealed class ExtensionListHandler
             PptxReadContext context,
             PreservedXmlRecorder recorder,
             PptxExtensionParent parent,
-            string listNamespace,
+            string extensionNamespace,
             object owner)
         {
             _table = table;
             _context = context;
             _recorder = recorder;
             _parent = parent;
-            _listNamespace = listNamespace;
+            _extensionNamespace = extensionNamespace;
             _owner = owner;
         }
 
@@ -330,7 +332,7 @@ internal sealed class ExtensionListHandler
         // The callback for the children of the list: the reader is on the start tag of the child, and the walk leaves it where the child ends.
         public void OnChild(in PptxUnhandledChild child, PptxPartReader reader)
         {
-            if (!string.Equals(child.Namespace, _listNamespace, StringComparison.Ordinal)
+            if (!string.Equals(child.Namespace, _extensionNamespace, StringComparison.Ordinal)
                 || !string.Equals(child.LocalName, PptxNames.Ext, StringComparison.Ordinal))
             {
                 return;

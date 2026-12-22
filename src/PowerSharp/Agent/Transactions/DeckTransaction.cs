@@ -422,6 +422,20 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
     }
 
     /// <inheritdoc/>
+    void IChangeJournal.OnPageSlotChanging<TPage>(Presentation presentation, ref TPage? slot)
+        where TPage : class
+    {
+        if (FieldAddress.TryGetOffset(presentation, ref slot, out nint offset))
+        {
+            Add(new PageSlotChangeRecord<TPage>(presentation, offset, slot));
+        }
+        else
+        {
+            Add(new IrreversibleChangeRecord(ChangeKind.Replace, presentation, slot));
+        }
+    }
+
+    /// <inheritdoc/>
     void IChangeJournal.OnCollectionChanged(in CollectionEdit edit)
     {
         Add(new CollectionChangeRecord(edit));

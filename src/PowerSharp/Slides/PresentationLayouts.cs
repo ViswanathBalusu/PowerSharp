@@ -90,6 +90,24 @@ public sealed class PresentationLayouts : IReadOnlyList<SlideLayout>
         return -1;
     }
 
+    /// <summary>Adds a layout to a master of the presentation (FR-DOM-050), as <see cref="LayoutCollection.Add"/> of that master does.</summary>
+    /// <param name="master">A master of the presentation.</param>
+    /// <param name="type">One of the 36 layout types of the schema.</param>
+    /// <param name="name">The name of the layout.</param>
+    /// <returns>The new layout.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="master"/> or <paramref name="name"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="master"/> is not one of the masters of the presentation.</exception>
+    public SlideLayout Add(SlideMaster master, SlideLayoutType type, string name)
+    {
+        ArgumentNullException.ThrowIfNull(master);
+        if (!_masters.Contains(master))
+        {
+            throw new ArgumentException("The master is not one of the masters of the presentation.", nameof(master));
+        }
+
+        return master.Layouts.Add(type, name);
+    }
+
     /// <summary>Returns the layouts of all masters in master order, then layout order.</summary>
     /// <returns>The enumerator.</returns>
     public IEnumerator<SlideLayout> GetEnumerator()

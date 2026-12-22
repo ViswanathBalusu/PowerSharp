@@ -4,6 +4,7 @@ using System;
 using PowerSharp.Formats.Pptx.Tables;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Formats.Pptx.Text;
@@ -29,6 +30,7 @@ internal readonly struct TextEditReadState
         return new TextEditReadState(body?.Parent switch
         {
             TableCell => CellTextBodyMapping.GetDetails(body),
+            SmartArtPoint point => point.TextDetails,
             Shape shape when shape.Presentation?.SourcePackage is { } source => PageShapeReaders.FindHome(source, shape)?.Readers.GetTextDetails(shape),
             _ => null,
         });
