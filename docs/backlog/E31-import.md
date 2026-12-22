@@ -262,7 +262,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.01 — Filter pipeline and parameters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T31.02.05, T31.01.04
 - Spec: FR-IMP-060, FR-IMP-071, FR-IMP-073
@@ -272,7 +272,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.02 — FlateDecode with recovery
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T31.04.01
 - Spec: FR-IMP-061
@@ -282,7 +282,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.03 — LZWDecode
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T31.04.01
 - Spec: FR-IMP-062
@@ -292,7 +292,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.04 — PNG and TIFF predictors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T31.04.01
 - Spec: FR-IMP-063
@@ -302,7 +302,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.05 — ASCIIHex, ASCII85 and RunLength
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T31.04.01
 - Spec: FR-IMP-064, FR-IMP-065
@@ -312,7 +312,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.04.06 — CCITTFax and DCT bridges
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T31.04.01, S14.03, S14.04, S14.21
 - Spec: FR-IMP-066, FR-IMP-067
@@ -354,7 +354,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.01 — RC4 and revisions 2–4
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T31.03.03
 - Spec: FR-IMP-080, FR-IMP-081
@@ -364,7 +364,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.02 — AES-256 revisions 5 and 6
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T31.05.01, T12.03.08
 - Spec: FR-IMP-080, FR-IMP-081
@@ -374,7 +374,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.03 — Crypt filters and per-object decryption
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T31.05.01
 - Spec: FR-IMP-082, FR-IMP-083, FR-IMP-084
@@ -384,7 +384,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.04 — Handler selection, errors and key hygiene
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T31.05.02, T31.05.03
 - Spec: FR-IMP-085, FR-IMP-086, FR-IMP-089
@@ -394,7 +394,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.05 — Permission policy
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T31.05.04
 - Spec: FR-IMP-087, FR-IMP-088
@@ -414,7 +414,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.05.07 — Parser half of the PDF encryption interop suite
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T31.05.05, T27.18.06
 - Spec: TR-PDF-022
