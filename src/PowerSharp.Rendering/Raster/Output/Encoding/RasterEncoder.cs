@@ -3,9 +3,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using PowerSharp.Imaging;
+using PowerSharp.Imaging.Processing;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Rendering.Raster.Output.PostProcessing;
+using PowerSharp.Rendering.Raster.Output.Tiff;
 
 namespace PowerSharp.Rendering.Raster.Output.Encoding;
 
@@ -41,7 +46,7 @@ internal static class RasterEncoder
     /// <exception cref="FeatureNotSupportedException">The format cannot be written.</exception>
     internal static void RequireSupported(RasterFormat format, DiagnosticsReporter diagnostics)
     {
-        if (format is RasterFormat.Png or RasterFormat.Jpeg)
+        if (format != RasterFormat.WebP)
         {
             return;
         }
@@ -57,6 +62,20 @@ internal static class RasterEncoder
     internal static void Write(ConvertedPixels pixels, RasterPixelFormat stored, float dpi, RasterFormat format, RasterOptions options, DiagnosticsReporter diagnostics, Stream output)
     {
         RequireSupported(format, diagnostics);
+        if (TiffPageEncoder.NeedsBilevel(format, stored, options.TiffCompression))
+        {
+            diagnostics.Report(DiagnosticDescriptors.PageConvertedToBilevel);
+            Rgba32 onto = BackgroundPolicy.FlatteningColor(options);
+            using RasterImage gray = AlphaFlatten.Flatten(pixels.Image, PixelFormat.Gray8, onto, pixels.Palette.Span);
+            ConvertedPixels bilevel = BlackWhiteConverter.Convert(gray, options.BlackWhite, CancellationToken.None);
+            using (bilevel.Image)
+            {
+                WritePixels(bilevel, RasterPixelFormat.Indexed1, dpi, format, options, output);
+            }
+
+            return;
+        }
+
         RasterPixelFormat used = PixelFormatCompatibility.Resolve(format, stored, PixelFormatCompatibility.HasTransparentEntry(pixels.Palette.Span));
         if (used == stored)
         {
@@ -74,13 +93,23 @@ internal static class RasterEncoder
 
     private static void WritePixels(ConvertedPixels pixels, RasterPixelFormat stored, float dpi, RasterFormat format, RasterOptions options, Stream output)
     {
-        if (format == RasterFormat.Jpeg)
+        switch (format)
         {
-            JpegOutput.Write(pixels, dpi, options, output);
-        }
-        else
-        {
-            PngOutput.Write(pixels, stored, dpi, options, output);
+            case RasterFormat.Jpeg:
+                JpegOutput.Write(pixels, dpi, options, output);
+                break;
+            case RasterFormat.Bmp:
+                BmpOutput.Write(pixels, stored, dpi, options, output);
+                break;
+            case RasterFormat.Tiff:
+                TiffPageEncoder.Write(pixels, stored, dpi, options, output);
+                break;
+            case RasterFormat.Gif:
+                GifOutput.Write(pixels, stored, output);
+                break;
+            default:
+                PngOutput.Write(pixels, stored, dpi, options, output);
+                break;
         }
     }
 }

@@ -107,6 +107,7 @@ public sealed class RenderedImage : IDisposable
     public int Width { get; } public int Height { get; }
     public float Dpi { get; }
     public RasterImage Pixels { get; }                        // chapter 14 type, straight alpha after post-processing
+    public ReadOnlyMemory<byte> Palette { get; }              // R, G, B, A of each index of an indexed image, else empty
     public long PresentationVersion { get; }
     public void Save(Stream output, RasterFormat? format = null);
     public void Save(string path);                            // format from options, else from the extension
@@ -435,7 +436,7 @@ Compute the luminance histogram of the page. When fewer than 10% of the pixels h
 | PS2504 | ImageMaterializationFailed | warning | Image materialization failed; placeholder drawn |
 | PS2505 | OutputAlphaFlattened | info | Alpha flattened for an output without alpha |
 | PS2507 | PageConvertedToBilevel | info | Page converted to 1-bit for a CCITT compression |
-| PS2508 | OutputPixelFormatAdjusted | info | Pixel format widened or reduced (for example to indexed colour for GIF) for the output format |
+| PS2508 | OutputPixelFormatAdjusted | info | The file format does not hold the requested pixel format; the message gives the file format and the requested and used pixel formats |
 | PS2509 | RasterFormatNotSupported | error | The images cannot be written in the requested file format yet |
 
 Raster-island clamping reports `PS0510` and render-size failures `PS0511` (chapter 05). This chapter enforces the chapter 05 catalog limits `MaxRenderPixels` (default 256 Mi pixels), `MaxRasterIslandPixels` (64 Mi pixels) and `MemoryBudgetBytes`, and registers the limits below.

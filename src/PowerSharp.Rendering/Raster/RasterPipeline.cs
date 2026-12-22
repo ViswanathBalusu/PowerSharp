@@ -10,6 +10,7 @@ using PowerSharp.Rendering.Diagnostics;
 using PowerSharp.Rendering.Raster.Output;
 using PowerSharp.Rendering.Raster.Output.Encoding;
 using PowerSharp.Rendering.Raster.Output.PostProcessing;
+using PowerSharp.Rendering.Raster.Output.Tiff;
 
 namespace PowerSharp.Rendering.Raster;
 
@@ -37,6 +38,12 @@ internal static class RasterPipeline
         {
             var location = new DiagnosticLocation(PageIndex: page.Info.Index);
             RasterSize size = RasterSizing.Resolve(page.PageSize, options, backend.Limits, budget, location);
+            if (TiffPageEncoder.NeedsBilevel(options.Format, options.PixelFormat, options.TiffCompression))
+            {
+                options = options with { PixelFormat = RasterPixelFormat.Indexed1 };
+                budget.Diagnostics.Report(DiagnosticDescriptors.PageConvertedToBilevel, location);
+            }
+
             var policy = BackgroundPolicy.Resolve(options, page.Background);
             RasterPixelFormat format = PixelFormatCompatibility.Resolve(options.Format, options.PixelFormat, BackgroundPolicy.HasAlpha(options));
             PixelFormatCompatibility.Report(budget.Diagnostics, options.Format, options.PixelFormat, format, location);

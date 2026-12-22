@@ -540,7 +540,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.07.01 — RenderedImage Save and Encode dispatch
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.09.08
 - Spec: FR-RAS-320, FR-RAS-322, SR-RAS-007
@@ -550,7 +550,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.07.02 — Pixel-format compatibility per output format
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.07.01
 - Spec: FR-RAS-320, FR-RAS-321
@@ -560,7 +560,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.07.03 — PNG and JPEG metadata
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.07.02
 - Spec: SR-RAS-001, SR-RAS-002, FR-RAS-284
@@ -570,7 +570,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.07.04 — BMP and GIF output
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.07.02
 - Spec: SR-RAS-003, SR-RAS-004
@@ -580,7 +580,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.07.05 — TIFF options, page encoding and CCITT conversion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T25.07.02
 - Spec: FR-RAS-323, FR-RAS-324, SR-RAS-005, SR-RAS-006
@@ -590,7 +590,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.07.06 — Multi-page SaveAsTiff
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T25.07.05, T25.11.01, T25.12.02, S07.01
 - Spec: FR-RAS-325, FR-RAS-326, SR-RAS-005, SR-RAS-006
@@ -600,7 +600,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.07.07 — SaveAsImages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T25.07.06
@@ -741,7 +741,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.04 — Rgba32, Rgb24 and Gray8 conversion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.09.03, S14.12, S14.13
 - Spec: FR-RAS-300, FR-RAS-301
@@ -751,7 +751,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.05 — Indexed8 and Indexed4 quantization
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.09.04
 - Spec: FR-RAS-302
@@ -761,7 +761,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.06 — Indexed1 black-and-white conversion
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.09.04
 - Spec: FR-RAS-303
@@ -771,7 +771,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.07 — Vision simulation post-process
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T25.09.08
@@ -782,7 +782,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.08 — Raster pipeline, RenderedImage and document flow
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T25.09.05, T25.09.06, S14.02
 - Spec: FR-RAS-005, FR-RAS-305, FR-RAS-284
@@ -928,7 +928,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.12.01 — Backend factory contract and registry
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.09.08
 - Spec: FR-RAS-353, FR-ARC-080
@@ -938,7 +938,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.12.02 — Backend selection for Auto, Managed and Native
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.12.01
 - Spec: FR-RAS-353

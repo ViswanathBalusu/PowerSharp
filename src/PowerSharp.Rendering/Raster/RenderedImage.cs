@@ -49,6 +49,9 @@ public sealed class RenderedImage : IDisposable
     /// <summary>Gets the raster backend that drew the page, <see cref="RasterBackendKind.Managed"/> or <see cref="RasterBackendKind.Native"/>.</summary>
     public RasterBackendKind Backend { get; }
 
+    /// <summary>Gets the pixel format of the output, which <see cref="Pixels"/> holds.</summary>
+    internal RasterPixelFormat Format => _format;
+
     /// <summary>Gets the conversion that made a 1-bit image, which shows what <see cref="BlackWhiteConversion.Auto"/> chose.</summary>
     internal BlackWhiteConversion? BlackWhite => _pixels.BlackWhite;
 

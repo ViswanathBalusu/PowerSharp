@@ -27,6 +27,12 @@ public static partial class ImageProcessor
     /// <exception cref="ObjectDisposedException"><paramref name="source"/> was disposed.</exception>
     public static RasterImage Threshold(RasterImage source, BilevelOptions options, CancellationToken cancellationToken = default)
     {
+        return ThresholdAt(source, options, SimdLevels.Best, cancellationToken);
+    }
+
+    /// <summary>Converts with the vector kernels of one level, for the determinism tests.</summary>
+    internal static RasterImage ThresholdAt(RasterImage source, BilevelOptions options, SimdLevel level, CancellationToken cancellationToken)
+    {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(options);
         ObjectDisposedException.ThrowIf(source.IsDisposed, source);
@@ -44,7 +50,7 @@ public static partial class ImageProcessor
                 for (int y = 0; y < source.Height; y++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    ReadOnlySpan<byte> gray = LoadGray(source, y, row);
+                    ReadOnlySpan<byte> gray = LoadGray(source, y, row, level);
                     for (int i = 0; i < gray.Length; i += 4)
                     {
                         histogram[gray[i]]++;
@@ -64,7 +70,7 @@ public static partial class ImageProcessor
             for (int y = 0; y < source.Height; y++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                Span<byte> gray = LoadGray(source, y, row);
+                Span<byte> gray = LoadGray(source, y, row, level);
                 if (diffusion is not null)
                 {
                     diffusion.MapRow(gray, indices, blackAndWhite!);
@@ -149,10 +155,10 @@ public static partial class ImageProcessor
     }
 
     // One row as opaque RGBA8 grays: composited over white, then the luminance in all three channels.
-    private static Span<byte> LoadGray(RasterImage source, int y, byte[] row)
+    private static Span<byte> LoadGray(RasterImage source, int y, byte[] row, SimdLevel level)
     {
         Span<byte> rgba = row.AsSpan(0, source.Width * 4);
-        PixelConverter.Convert(source.GetRowSpan(y), source.PixelFormat, rgba, PixelFormat.Rgba32, source.Width, default, null, new Rgba32(255, 255, 255, 255), SimdLevels.Best);
+        PixelConverter.Convert(source.GetRowSpan(y), source.PixelFormat, rgba, PixelFormat.Rgba32, source.Width, default, null, new Rgba32(255, 255, 255, 255), level);
         for (int i = 0; i < rgba.Length; i += 4)
         {
             byte gray = (byte)(((77 * rgba[i]) + (150 * rgba[i + 1]) + (29 * rgba[i + 2]) + 128) >> 8);

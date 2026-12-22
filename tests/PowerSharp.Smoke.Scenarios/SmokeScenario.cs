@@ -41,7 +41,7 @@ public sealed class SmokeScenario
     /// <returns>The default scenario.</returns>
     public static SmokeScenario CreateDefault()
     {
-        return new SmokeScenario([AssembliesStep.Create(), .. CoreSteps.CreateAll(), OperationSteps.Create(), PptxSteps.Create()]);
+        return new SmokeScenario([AssembliesStep.Create(), .. CoreSteps.CreateAll(), OperationSteps.Create(), PptxSteps.Create(), ImagingStep.Create()]);
     }
 
     /// <summary>Runs the steps and writes the result lines to <paramref name="host" />.</summary>
