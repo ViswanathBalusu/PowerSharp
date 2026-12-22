@@ -244,26 +244,26 @@ internal static class TextChain
         var steps = new List<ResolutionStep<TextQuery, T>>(9)
         {
             Step(SourceLevel.Declared, static query => query.RunProperties, read),
-            Step(SourceLevel.Declared, static query => query.ParagraphProperties?.DefaultRunProperties, read),
-            Step(SourceLevel.ListStyle, static query => query.LevelOf(query.Scope.OwnStyle)?.DefaultRunProperties, read),
+            RunStep(SourceLevel.Declared, static query => query.ParagraphProperties, read),
+            RunStep(SourceLevel.ListStyle, static query => query.LevelOf(query.Scope.OwnStyle), read),
         };
         if (table is not null)
         {
             steps.Add(new ResolutionStep<TextQuery, T>(SourceLevel.ListStyle, table));
         }
 
-        steps.Add(Step(SourceLevel.Layout, static query => query.LevelOf(query.Scope.LayoutStyle)?.DefaultRunProperties, read));
-        steps.Add(Step(SourceLevel.Master, static query => query.LevelOf(query.Scope.MasterStyle)?.DefaultRunProperties, read));
+        steps.Add(RunStep(SourceLevel.Layout, static query => query.LevelOf(query.Scope.LayoutStyle), read));
+        steps.Add(RunStep(SourceLevel.Master, static query => query.LevelOf(query.Scope.MasterStyle), read));
         if (shapeStyle is not null)
         {
             steps.Add(new ResolutionStep<TextQuery, T>(SourceLevel.ShapeStyle, shapeStyle));
         }
 
-        steps.Add(Step(SourceLevel.MasterTextStyle, static query => query.LevelOf(query.Scope.MasterTextStyle)?.DefaultRunProperties, read));
-        steps.Add(Step(SourceLevel.PresentationDefault, static query => query.LevelOf(query.Scope.DefaultTextStyle)?.DefaultRunProperties, read));
+        steps.Add(RunStep(SourceLevel.MasterTextStyle, static query => query.LevelOf(query.Scope.MasterTextStyle), read));
+        steps.Add(RunStep(SourceLevel.PresentationDefault, static query => query.LevelOf(query.Scope.DefaultTextStyle), read));
         return new TextPropertyChain<T>(
             new ResolutionChain<TextQuery, T>(property.ToString(), builtInDefault, steps.ToArray()),
-            Ignored(static style => style.DefaultLevel?.DefaultRunProperties, read));
+            Ignored(static style => style.DefaultLevel?.DefaultRunPropertiesOrNull, read));
     }
 
     /// <summary>The chain of a run property that only the item itself can declare; <c>a:pPr/a:defRPr</c> does not pass it on.</summary>
@@ -271,7 +271,7 @@ internal static class TextChain
     {
         return new TextPropertyChain<T>(
             new ResolutionChain<TextQuery, T>(property.ToString(), _ => builtInDefault, Step(SourceLevel.Declared, static query => query.RunProperties, read)),
-            [(SourceLevel.Declared, Step(SourceLevel.Declared, static query => query.ParagraphProperties?.DefaultRunProperties, read))]);
+            [(SourceLevel.Declared, Step(SourceLevel.Declared, static query => query.ParagraphProperties?.DefaultRunPropertiesOrNull, read))]);
     }
 
     /// <summary>The chain of a paragraph property (FR-TXT-132).</summary>
@@ -291,6 +291,25 @@ internal static class TextChain
                 Step(SourceLevel.MasterTextStyle, static query => query.LevelOf(query.Scope.MasterTextStyle), read),
                 Step(SourceLevel.PresentationDefault, static query => query.LevelOf(query.Scope.DefaultTextStyle), read)),
             Ignored(static style => style.DefaultLevel, read));
+    }
+
+    // The run properties of a paragraph or of a level. A place without a:defRPr still counts as one that declares nothing, so an explanation names it; reading it never creates the element.
+    private static ResolutionStep<TextQuery, T> RunStep<T>(SourceLevel level, Func<TextQuery, ParagraphProperties?> propertiesOf, DeclaredValueReader<RunProperties, T> read)
+    {
+        return new ResolutionStep<TextQuery, T>(level, query =>
+        {
+            if (propertiesOf(query) is not { } properties)
+            {
+                return LevelResult<T>.Absent;
+            }
+
+            if (properties.DefaultRunPropertiesOrNull is not { } run)
+            {
+                return LevelResult<T>.Inherit(properties);
+            }
+
+            return read(run, out T? value) ? LevelResult<T>.Declared(value, run) : LevelResult<T>.Inherit(run);
+        });
     }
 
     // What PowerPoint ignores (register row 5): only an explanation looks for it, so resolving costs nothing more.

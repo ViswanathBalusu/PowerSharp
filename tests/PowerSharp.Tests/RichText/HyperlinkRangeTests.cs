@@ -87,4 +87,34 @@ public sealed class HyperlinkRangeTests
         Assert.AreEqual("a.bc{l|h}de.", Links(BodyOf(saved)));
         Assert.AreEqual(Link("l"), ((Run)BodyOf(saved).Paragraphs[0].Items[1]).Properties.ClickHyperlink);
     }
+
+    [TestMethod]
+    [Requirement("FR-TXT-192")]
+    public void GetHyperlinkRanges_MergesEqualNeighbors_AndKeepsDifferentOnesApart()
+    {
+        TextBody body = Read(P(R("see ")) + P(R("ab", "b=\"1\""), R("cd"), R("ef"), R(" g")));
+        body.GetRange(5, 4).SetHyperlink(Link("l"));
+        body.GetRange(9, 2).SetHyperlink(Link("m"));
+
+        IReadOnlyList<HyperlinkRange> links = body.Paragraphs[1].GetHyperlinkRanges();
+
+        Assert.AreEqual("abcd:5..9:l, ef:9..11:m", string.Join(", ", links.Select(static link => link.Text + ":" + link.Range + ":" + link.Click!.Tooltip)));
+        Assert.IsEmpty(body.Paragraphs[0].GetHyperlinkRanges());
+    }
+
+    [TestMethod]
+    [Requirement("FR-TXT-193")]
+    public void GetHyperlinkRanges_ComparesTargets_NotRelationships()
+    {
+        TextBody body = Read(P(R("ab"), R("cd")));
+        var first = (Run)body.Paragraphs[0].Items[0];
+        var second = (Run)body.Paragraphs[0].Items[1];
+        first.Properties.ClickHyperlink = Hyperlink.ToUrl("https://example.com/a");
+        second.Properties.ClickHyperlink = Hyperlink.ToUrl("https://example.com/a");
+
+        Assert.AreEqual("abcd", body.Paragraphs[0].GetHyperlinkRanges().Single().Text);
+
+        second.Properties.ClickHyperlink = Hyperlink.ToUrl("https://example.com/a") with { Tooltip = "other" };
+        Assert.HasCount(2, body.Paragraphs[0].GetHyperlinkRanges());
+    }
 }

@@ -101,7 +101,7 @@ public sealed class TitleRulesTests
         Slide lineBreak = AddTitledSlide(presentation, null);
         ((RefFixtures.TextShape)TitleOf(lineBreak)).EnsureTextBody().Paragraphs[0].AppendLineBreak();
         Slide field = AddTitledSlide(presentation, null);
-        _ = ((RefFixtures.TextShape)TitleOf(field)).EnsureTextBody().Paragraphs[0].AppendField(FieldType.SlideNumber);
+        ((RefFixtures.TextShape)TitleOf(field)).EnsureTextBody().Paragraphs[0].AppendField(FieldType.SlideNumber).CachedText = string.Empty;
 
         LintFinding[] findings = [.. Run(presentation).Where(static finding => finding.RuleId == "PSL3801")];
 

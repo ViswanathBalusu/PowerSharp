@@ -47,7 +47,7 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// <b>Writing.</b> <see cref="Write"/> writes the element with the attributes in schema order and <c>r:id</c> always present, the way PowerPoint writes it. A URL
 /// and a file, presentation or program path go through an external relationship, a slide through an internal one, a sound through an audio relationship;
 /// <see cref="IHyperlinkWriteHost"/> adds them. A URL that is not a valid URI reference has no relationship: it is written as <c>invalidUrl</c> with an empty
-/// <c>r:id</c> (FR-DOM-223). <see cref="Hyperlink.None"/> is written as <c>r:id=""</c> and <c>action="ppaction://noaction"</c> only when it has attributes, a sound or
+/// <c>r:id</c> (FR-DOM-223). A <c>noaction</c> link that was read is written back as it was. <see cref="Hyperlink.None"/> is written as <c>r:id=""</c> and <c>action="ppaction://noaction"</c> only when it has attributes, a sound or
 /// extensions that must be kept, and is otherwise left out (SR-DOM-084). A slide or custom show that the save does not write makes the link no action
 /// (FR-PPTX-009). A character that XML 1.0 forbids in a string is written as U+FFFD, since <c>xsd:string</c> has no escape for it.
 /// </para>
@@ -123,7 +123,7 @@ internal static class HyperlinkMapper
     public static void RegisterNamespaces(NamespaceOrder namespaces, Hyperlink? link)
     {
         ArgumentNullException.ThrowIfNull(namespaces);
-        if (link is null || (link.ActionType == HyperlinkActionType.NoAction && !HasContentToKeep(link, default)))
+        if (link is null || ReferenceEquals(link, Hyperlink.None))
         {
             return;
         }
@@ -220,7 +220,8 @@ internal static class HyperlinkMapper
         switch (parsed.ActionType)
         {
             case HyperlinkActionType.NoAction:
-                return Hyperlink.None;
+                // Its own instance, unlike Hyperlink.None: the writer keeps the element that a file holds, also one with nothing in it.
+                return Hyperlink.None with { };
             case HyperlinkActionType.NextSlide:
                 return Hyperlink.NextSlide;
             case HyperlinkActionType.PreviousSlide:
@@ -566,7 +567,9 @@ internal static class HyperlinkMapper
         }
 
         bool isNoAction = action is not null && string.Equals(action, PpActionUri.NoActionValue, StringComparison.Ordinal);
-        if (isNoAction && !HasContentToKeep(link, extensions))
+        // A link that does nothing and was read from a file, which is not the Hyperlink.None that a caller assigns, stays in the file.
+        bool wasRead = link.ActionType == HyperlinkActionType.NoAction && !ReferenceEquals(link, Hyperlink.None);
+        if (isNoAction && !wasRead && !HasContentToKeep(link, extensions))
         {
             return false;
         }

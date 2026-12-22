@@ -218,10 +218,24 @@ internal static class TextEditing
             return;
         }
 
-        InlineItem? right = place.Index < items.Count ? items[place.Index] : null;
+        (RunProperties format, RunProperties source) = FormatAt(paragraph, place.Index);
+        InsertAt(body, paragraph, place.Index, parts, format, source, state);
+    }
+
+    /// <summary>
+    /// Makes the run properties of something new in front of the item at <paramref name="index"/> (spec 11 section 6.6.2): those of the item
+    /// in front, of the first item at the start of a paragraph, or of the end of an empty paragraph, with a link only between two items that carry it.
+    /// </summary>
+    /// <param name="paragraph">The paragraph.</param>
+    /// <param name="index">The index of the item, or the number of items.</param>
+    /// <returns>A detached set and the properties it was made from.</returns>
+    internal static (RunProperties Format, RunProperties Source) FormatAt(Paragraph paragraph, int index)
+    {
+        IReadOnlyList<InlineItem> items = paragraph.Items;
+        InlineItem? right = index < items.Count ? items[index] : null;
         InlineItem? left = null;
         RunProperties? source = null;
-        for (int i = place.Index - 1; i >= 0 && (left is null || source is null); i--)
+        for (int i = index - 1; i >= 0 && (left is null || source is null); i--)
         {
             if (items[i].AgentLength > 0)
             {
@@ -230,7 +244,7 @@ internal static class TextEditing
             }
         }
 
-        for (int i = left is null && right is null ? 0 : place.Index; i < items.Count && source is null; i++)
+        for (int i = left is null && right is null ? 0 : index; i < items.Count && source is null; i++)
         {
             source = RunSplitter.PropertiesOf(items[i]);
         }
@@ -251,7 +265,7 @@ internal static class TextEditing
             format.HoverHyperlink = null;
         }
 
-        InsertAt(body, paragraph, place.Index, parts, format, source, state);
+        return (format, source);
     }
 
     /// <summary>

@@ -359,6 +359,7 @@ public sealed class InlineCodeMapperTests
         field.CachedText = "5";
         _ = paragraph.AppendRun(" of ");
         TextField date = paragraph.AppendField(FieldType.DateTimeFormat(2));
+        date.CachedText = string.Empty;
 
         InlineCodedText result = MapOnly(deck);
 

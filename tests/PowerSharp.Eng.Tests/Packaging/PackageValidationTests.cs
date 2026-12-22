@@ -71,6 +71,7 @@ public sealed class PackageValidationTests
     }
 
     [TestMethod]
+    [Timeout(240_000)] // The limit of a Slow test (spec 36 FR-TST-007): it evaluates every project of the solution.
     public void RealProjects_ValidateLibrariesAndSkipTheMetaPackageToolsAndAnalyzers()
     {
         foreach ((string project, string expected) in new[] { ("PowerSharp", "true"), ("PowerSharp.Cli", "false"), ("PowerSharp.All", "false"), ("PowerSharp.Generators", string.Empty) })

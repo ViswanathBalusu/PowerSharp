@@ -47,7 +47,7 @@ public sealed partial class Run : InlineItem
 
     /// <summary>
     /// Gets or sets the text of the run (<c>a:t</c>). Setting it to a different value records one change and marks the text body
-    /// layout-dirty (FR-TXT-014).
+    /// layout-dirty (FR-TXT-014). The proofing marks <c>err</c> and <c>dirty</c> of the old text go with it (FR-TXT-212).
     /// </summary>
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">
@@ -61,8 +61,22 @@ public sealed partial class Run : InlineItem
         set
         {
             TextValidation.ThrowIfInvalidRunText(value, nameof(value));
-            TextLimits.RequireRunLength(this, value.Length);
-            ModelProperty.Set(this, ref _text, value);
+            if (string.Equals(_text, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            if (Properties.Dirty is null && Properties.SpellingError is null)
+            {
+                SetTextKeepingMarks(value);
+                return;
+            }
+
+            // The limits refuse the text before anything changes, and the whole is one change.
+            using var batch = ChangeBatch.Begin(this);
+            SetTextKeepingMarks(value);
+            Properties.Dirty = null;
+            Properties.SpellingError = null;
         }
     }
 
@@ -74,6 +88,18 @@ public sealed partial class Run : InlineItem
 
     /// <inheritdoc/>
     internal override string DiagnosticName => "Run";
+
+    /// <summary>
+    /// Sets the text and leaves the proofing marks: for readers, which set it after the properties, and for splitting, which gives each
+    /// half everything the run declares (FR-TXT-214).
+    /// </summary>
+    /// <param name="text">The text.</param>
+    internal void SetTextKeepingMarks(string text)
+    {
+        TextValidation.ThrowIfInvalidRunText(text, nameof(text));
+        TextLimits.RequireRunLength(this, text.Length);
+        ModelProperty.Set(this, ref _text, text);
+    }
 
     /// <inheritdoc/>
     internal override void AppendAgentText(StringBuilder builder)

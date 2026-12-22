@@ -851,7 +851,7 @@ PPTX part names, content types, relationship types, element order and writing ru
 | SR-DOM-081 | Action kinds MUST map to `action` values and relationships as listed in section 6.11; a URL MUST use an external hyperlink relationship (`TargetMode="External"`) and a slide jump an internal slide relationship. | P0 | M1 | R |
 | SR-DOM-082 | `ColorSource` MUST map to `ahyp:hlinkClr@val` in the hyperlink's extension list ([MS-ODRAWXML] 2.35); the ext URI MUST be taken from the extension table of chapter 21. | P1 | M1 | R |
 | SR-DOM-083 | `Sound` MUST map to `a:snd@r:embed@name@builtIn` with the WAV part related as audio. | P1 | M1 | R |
-| SR-DOM-084 | Readers MUST treat `r:id=""` with no `action` as `None` and MUST write `None` as `action="ppaction://noaction"` with `r:id=""` only when other attributes (sound, tooltip) must be kept; otherwise the element MUST be omitted. | P0 | M1 | R |
+| SR-DOM-084 | Readers MUST treat `r:id=""` with no `action` as `None` and MUST write `None` as `action="ppaction://noaction"` with `r:id=""` only when other attributes (sound, tooltip) must be kept; otherwise the element MUST be omitted. An element with `action="ppaction://noaction"` that was read from a file MUST be written back as it was. | P0 | M1 | R |
 
 ### 5.9 View properties
 

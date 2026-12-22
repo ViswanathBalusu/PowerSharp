@@ -111,7 +111,7 @@ public sealed class ProjectionSuiteTests
 
         Paragraph p5 = body.AddParagraph();
         _ = p5.AppendRun(string.Empty);
-        _ = p5.AppendField(FieldType.SlideNumber);
+        p5.AppendField(FieldType.SlideNumber).CachedText = string.Empty;
         _ = p5.AppendRun("tail");
     }
 

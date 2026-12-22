@@ -95,7 +95,7 @@ public sealed partial class Paragraph
         right.Properties.Bookmark = null;
         TextCloning.CopyPreserved(left, right, null);
         state.Copy(left.Properties, right.Properties);
-        left.Text = text[..cut];
+        left.SetTextKeepingMarks(text[..cut]);
         Attach(index + 1, right);
         return right;
     }

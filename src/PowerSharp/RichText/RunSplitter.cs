@@ -95,14 +95,7 @@ internal static class RunSplitter
     /// <param name="text">The text, valid and within the limit.</param>
     internal static void SetText(Run run, string text)
     {
-        if (string.Equals(run.Text, text, StringComparison.Ordinal))
-        {
-            return;
-        }
-
         run.Text = text;
-        run.Properties.Dirty = null;
-        run.Properties.SpellingError = null;
     }
 
     /// <summary>Gets the run properties of an item that has them: a run, a line break or a field.</summary>

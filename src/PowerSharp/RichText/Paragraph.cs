@@ -115,21 +115,6 @@ public sealed partial class Paragraph : ModelNode
     }
 
     /// <summary>
-    /// Appends a field with an empty cached text. When the paragraph belongs to a presentation the field gets the next GUID of
-    /// its deterministic generator at once (FR-TXT-011).
-    /// </summary>
-    /// <param name="type">The field type, for example <see cref="FieldType.SlideNumber"/>.</param>
-    /// <param name="properties">The run properties to copy, or <see langword="null"/> to declare none; the field owns a copy.</param>
-    /// <returns>The new field.</returns>
-    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException"> The paragraph has <c>Text.MaxItemsPerParagraph</c> items; PS1111 is reported and nothing changes.</exception>
-    public TextField AppendField(FieldType type, RunProperties? properties = null)
-    {
-        var field = new TextField(type, properties);
-        Attach(_items.Count, field);
-        return field;
-    }
-
-    /// <summary>
     /// Inserts a detached item at <paramref name="index"/>. A field without a GUID that comes into a presentation this way gets
     /// the next GUID of its deterministic generator (FR-TXT-011).
     /// </summary>
@@ -145,6 +130,7 @@ public sealed partial class Paragraph : ModelNode
         ArgumentOutOfRangeException.ThrowIfNegative(index);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _items.Count);
         item.ThrowIfCannotAttachTo(this);
+        TextImport.Adopt(item, Presentation);
         Attach(index, item);
     }
 

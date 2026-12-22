@@ -13482,3 +13482,70 @@ static PowerSharp.TitleRule.operator !=(PowerSharp.TitleRule? left, PowerSharp.T
 static PowerSharp.TitleRule.operator ==(PowerSharp.TitleRule? left, PowerSharp.TitleRule? right) -> bool
 static PowerSharp.UsedFont.operator !=(PowerSharp.UsedFont? left, PowerSharp.UsedFont? right) -> bool
 static PowerSharp.UsedFont.operator ==(PowerSharp.UsedFont? left, PowerSharp.UsedFont? right) -> bool
+PowerSharp.RichText.HyperlinkRange
+PowerSharp.RichText.HyperlinkRange.Click.get -> PowerSharp.Hyperlink?
+PowerSharp.RichText.HyperlinkRange.Hover.get -> PowerSharp.Hyperlink?
+PowerSharp.RichText.HyperlinkRange.Range.get -> PowerSharp.RichText.TextRange
+PowerSharp.RichText.HyperlinkRange.Text.get -> string!
+PowerSharp.RichText.Paragraph.GetHyperlinkRanges() -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.HyperlinkRange!>!
+PowerSharp.RichText.RunFormatPatch
+PowerSharp.RichText.RunFormatPatch.Size.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.RunFormatPatch.Size.init -> void
+PowerSharp.RichText.RunFormatPatch.Bold.get -> bool?
+PowerSharp.RichText.RunFormatPatch.Bold.init -> void
+PowerSharp.RichText.RunFormatPatch.Italic.get -> bool?
+PowerSharp.RichText.RunFormatPatch.Italic.init -> void
+PowerSharp.RichText.RunFormatPatch.Underline.get -> PowerSharp.RichText.TextUnderline?
+PowerSharp.RichText.RunFormatPatch.Underline.init -> void
+PowerSharp.RichText.RunFormatPatch.Strike.get -> PowerSharp.RichText.TextStrike?
+PowerSharp.RichText.RunFormatPatch.Strike.init -> void
+PowerSharp.RichText.RunFormatPatch.Caps.get -> PowerSharp.RichText.TextCaps?
+PowerSharp.RichText.RunFormatPatch.Caps.init -> void
+PowerSharp.RichText.RunFormatPatch.Spacing.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.RunFormatPatch.Spacing.init -> void
+PowerSharp.RichText.RunFormatPatch.KerningMinSize.get -> PowerSharp.Primitives.Length?
+PowerSharp.RichText.RunFormatPatch.KerningMinSize.init -> void
+PowerSharp.RichText.RunFormatPatch.Baseline.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.RichText.RunFormatPatch.Baseline.init -> void
+PowerSharp.RichText.RunFormatPatch.Latin.get -> PowerSharp.RichText.TextFont?
+PowerSharp.RichText.RunFormatPatch.Latin.init -> void
+PowerSharp.RichText.RunFormatPatch.EastAsian.get -> PowerSharp.RichText.TextFont?
+PowerSharp.RichText.RunFormatPatch.EastAsian.init -> void
+PowerSharp.RichText.RunFormatPatch.ComplexScript.get -> PowerSharp.RichText.TextFont?
+PowerSharp.RichText.RunFormatPatch.ComplexScript.init -> void
+PowerSharp.RichText.RunFormatPatch.Symbol.get -> PowerSharp.RichText.TextFont?
+PowerSharp.RichText.RunFormatPatch.Symbol.init -> void
+PowerSharp.RichText.RunFormatPatch.Highlight.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.RichText.RunFormatPatch.Highlight.init -> void
+PowerSharp.RichText.RunFormatPatch.Language.get -> string?
+PowerSharp.RichText.RunFormatPatch.Language.init -> void
+PowerSharp.RichText.RunFormatPatch.Clear.get -> System.Collections.Generic.IReadOnlySet<PowerSharp.RichText.RunProperty>!
+PowerSharp.RichText.RunFormatPatch.Clear.init -> void
+PowerSharp.RichText.RunFormatPatch.Equals(PowerSharp.RichText.RunFormatPatch? other) -> bool
+PowerSharp.RichText.RunFormatPatch.RunFormatPatch() -> void
+override PowerSharp.RichText.RunFormatPatch.Equals(object? obj) -> bool
+override PowerSharp.RichText.RunFormatPatch.GetHashCode() -> int
+override PowerSharp.RichText.RunFormatPatch.ToString() -> string!
+static PowerSharp.RichText.RunFormatPatch.operator !=(PowerSharp.RichText.RunFormatPatch? left, PowerSharp.RichText.RunFormatPatch? right) -> bool
+static PowerSharp.RichText.RunFormatPatch.operator ==(PowerSharp.RichText.RunFormatPatch? left, PowerSharp.RichText.RunFormatPatch? right) -> bool
+PowerSharp.RichText.RunFormatPatch.<Clone>$() -> PowerSharp.RichText.RunFormatPatch!
+PowerSharp.RichText.TextRange.ApplyRunFormat(PowerSharp.RichText.RunFormatPatch! patch) -> void
+PowerSharp.RichText.TextRange.ClearRunFormat(System.Collections.Generic.IReadOnlySet<PowerSharp.RichText.RunProperty>! properties) -> void
+PowerSharp.RichText.TextRange.InsertField(PowerSharp.RichText.FieldType type) -> PowerSharp.RichText.TextField!
+PowerSharp.RichText.TextRange.SetLanguage(string! languageTag, string? alternate = null) -> void
+PowerSharp.RichText.TextRange.SetNoProof(bool noProof = true) -> void
+PowerSharp.RichText.MarkdownTextOptions
+PowerSharp.RichText.MarkdownTextOptions.CodeFont.get -> string!
+PowerSharp.RichText.MarkdownTextOptions.CodeFont.init -> void
+PowerSharp.RichText.MarkdownTextOptions.Equals(PowerSharp.RichText.MarkdownTextOptions? other) -> bool
+PowerSharp.RichText.MarkdownTextOptions.MarkdownTextOptions() -> void
+override PowerSharp.RichText.MarkdownTextOptions.<Clone>$() -> PowerSharp.RichText.MarkdownTextOptions!
+override PowerSharp.RichText.MarkdownTextOptions.Equals(object? obj) -> bool
+override PowerSharp.RichText.MarkdownTextOptions.GetHashCode() -> int
+override PowerSharp.RichText.MarkdownTextOptions.ToString() -> string!
+override PowerSharp.RichText.MarkdownTextOptions.Validate() -> void
+static PowerSharp.RichText.MarkdownTextOptions.Default.get -> PowerSharp.RichText.MarkdownTextOptions!
+static PowerSharp.RichText.MarkdownTextOptions.operator !=(PowerSharp.RichText.MarkdownTextOptions? left, PowerSharp.RichText.MarkdownTextOptions? right) -> bool
+static PowerSharp.RichText.MarkdownTextOptions.operator ==(PowerSharp.RichText.MarkdownTextOptions? left, PowerSharp.RichText.MarkdownTextOptions? right) -> bool
+PowerSharp.RichText.TextBody.SetMarkdown(string! markdown, PowerSharp.RichText.MarkdownTextOptions? options = null) -> void
+override sealed PowerSharp.RichText.MarkdownTextOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool

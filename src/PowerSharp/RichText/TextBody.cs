@@ -223,6 +223,7 @@ public sealed partial class TextBody : ModelNode
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _paragraphs.Count);
         paragraph.ThrowIfCannotAttachTo(this);
         TextLimits.RequireParagraphRoom(this);
+        TextImport.Adopt(paragraph, Presentation);
         MarkEdited();
         _paragraphs.AttachAt(index, paragraph);
         return paragraph;

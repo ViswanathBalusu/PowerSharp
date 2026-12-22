@@ -392,7 +392,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.05.04 — Creating fields
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.05.02, T11.10.02
 - Spec: FR-TXT-011, FR-TXT-170, FR-TXT-171
@@ -569,7 +569,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.08.02 — Link ranges and equality
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.08.01
 - Spec: FR-TXT-192, FR-TXT-193
@@ -589,7 +589,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.08.04 — Hyperlinks across parts and presentations
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.08.01, S21.03, T07.07.05
 - Spec: FR-TXT-195
@@ -621,7 +621,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.09.02 — Setting languages and no-proof on ranges
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.09.01, T11.10.02
 - Spec: FR-TXT-211, FR-TXT-213
@@ -631,7 +631,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.09.03 — Proofing maintenance on edits
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T11.10.01
 - Spec: FR-TXT-212, FR-TXT-214
@@ -727,7 +727,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.11.01 — Range formatting and clearing
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T11.10.02
 - Spec: FR-TXT-235, FR-TXT-236
@@ -799,7 +799,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.12.02 — Mapping Markdown to text
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T11.12.01, T11.10.01, T11.08.01
 - Spec: FR-TXT-251

@@ -161,7 +161,7 @@ public sealed class DocumentStatisticsTests
         TextField field = paragraph.AppendField(FieldType.SlideNumber);
         field.CachedText = "12";
         Paragraph empty = shape.TextBody.AddParagraph();
-        _ = empty.AppendField(FieldType.SlideNumber);
+        empty.AppendField(FieldType.SlideNumber).CachedText = string.Empty;
 
         var statistics = DocumentStatistics.Compute(presentation);
 

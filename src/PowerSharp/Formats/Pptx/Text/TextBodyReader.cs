@@ -454,13 +454,13 @@ internal static class TextBodyReader
         if (!text.AsSpan().ContainsAnyExceptInRange(' ', '\u2027'))
         {
             // Nearly every text: no line break, no character that the model refuses.
-            run.Text = text;
+            run.SetTextKeepingMarks(text);
             items.Add(run);
             return;
         }
 
         List<string> segments = state.Split(text);
-        run.Text = segments[0];
+        run.SetTextKeepingMarks(segments[0]);
         items.Add(run);
         AddBreaks(state, items, segments, run.Properties);
     }
