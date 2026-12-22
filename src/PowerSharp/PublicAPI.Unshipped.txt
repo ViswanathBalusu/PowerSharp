@@ -11004,6 +11004,7 @@ PowerSharp.AgentInterface.Operations.OperationRegistryBuilder.AddCore() -> Power
 PowerSharp.AgentInterface.Operations.PresentationOperations
 static PowerSharp.AgentInterface.Operations.OperationRegistry.Core.get -> PowerSharp.AgentInterface.Operations.OperationRegistry!
 static PowerSharp.AgentInterface.Operations.PresentationOperations.Apply(this PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>! ops, PowerSharp.AgentInterface.Operations.ApplyOptions? options = null) -> PowerSharp.AgentInterface.Operations.ApplyResult!
+static PowerSharp.AgentInterface.Operations.PresentationOperations.Apply(this PowerSharp.Presentation! presentation, System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.DeckOperation!>! ops, PowerSharp.AgentInterface.Operations.ApplyOptions? options, System.Threading.CancellationToken cancellationToken) -> PowerSharp.AgentInterface.Operations.ApplyResult!
 PowerSharp.Formatting.GroupFormat.Effects.get -> PowerSharp.Formatting.EffectProperties?
 PowerSharp.Formatting.GroupFormat.Effects.set -> void
 PowerSharp.Formatting.GroupFormat.Scene3D.get -> PowerSharp.Formatting.Scene3D?
