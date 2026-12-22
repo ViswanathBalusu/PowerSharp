@@ -180,7 +180,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.07 — Sweep-gradient paints and layer composite operators
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.02.05, T03.14.05
 - Spec: FR-DLS-087, FR-DLS-038, FR-DLS-047, SR-NAT-003, SR-NAT-005
@@ -225,7 +225,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.03 — Glyph outline sink and per-context cache
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.03.02
 - Spec: FR-NAT-028, FR-NAT-029, FR-NAT-242
@@ -235,7 +235,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.04 — Cancellation flag
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.03.02
 - Spec: FR-NAT-030, FR-NAT-243
@@ -255,7 +255,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.06 — Context threading model
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.03.02
 - Spec: FR-NAT-031, FR-NAT-029, FR-NAT-033
@@ -373,7 +373,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.02 — Device transform and flattening
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.05.01, S26.02, S26.03
 - Spec: FR-NAT-061, RR-NAT-001, FR-DLS-024
@@ -383,7 +383,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.03 — Fixed-point edges and cell accumulation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T26.05.02, T26.03.05
 - Spec: FR-NAT-062, RR-NAT-001
@@ -393,7 +393,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.04 — Fill rules, rounding and non-antialiased coverage
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T26.05.03
 - Spec: FR-NAT-062
