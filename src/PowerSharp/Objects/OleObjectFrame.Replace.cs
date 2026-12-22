@@ -27,7 +27,7 @@ public sealed partial class OleObjectFrame
         }
         else
         {
-            _isPreviewStale = _preview is not null;
+            ModelProperty.Set(this, ref _isPreviewStale, _preview is not null);
         }
     }
 }

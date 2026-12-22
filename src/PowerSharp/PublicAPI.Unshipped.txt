@@ -16870,3 +16870,122 @@ static PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.operato
 static PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation? left, PowerSharp.AgentInterface.Operations.Tables.SetRowHeightOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.operator !=(PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? left, PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation.operator ==(PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? left, PowerSharp.AgentInterface.Operations.Tables.SplitCellOperation? right) -> bool
+PowerSharp.Objects.Model3DFrame.IsPosterStale.get -> bool
+PowerSharp.Objects.Model3DFrame.ReplaceModel(System.IO.Stream! glb) -> void
+PowerSharp.Shapes.ShapeCollection.AddModel3D(System.IO.Stream! glb, PowerSharp.Primitives.Geometry.Rect2D bounds, PowerSharp.Formatting.PictureFill? poster = null) -> PowerSharp.Objects.Model3DFrame!
+override PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation!
+override PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation!
+override PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation!
+override PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation!
+override PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation!
+override PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.AddOleObjectOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson!
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.DisplayAsIcon.get -> bool?
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.DisplayAsIcon.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Icon.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Icon.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Label.get -> string?
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Label.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Parent.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Parent.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Preview.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Preview.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Source.get -> PowerSharp.AgentInterface.Operations.Objects.OleSourceJson!
+PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.AddZoomOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Bounds.get -> PowerSharp.AgentInterface.Operations.BoundsJson!
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Bounds.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Image.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Image.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.ImageKind.get -> PowerSharp.Objects.ZoomImageKind?
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.ImageKind.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Kind.get -> PowerSharp.AgentInterface.Operations.Objects.ZoomKind
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Layout.get -> PowerSharp.Objects.SummaryZoomLayout?
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Layout.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Parent.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Parent.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.ReturnToParent.get -> bool?
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.ReturnToParent.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.ShowBackground.get -> bool?
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.ShowBackground.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Target.get -> System.Text.Json.JsonElement
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.TransitionDuration.get -> int?
+PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.TransitionDuration.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation
+PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.Sections.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.Sections.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.SetSummaryZoomSectionsOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.Image.get -> PowerSharp.AgentInterface.Operations.MediaSourceSpecJson?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.Image.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.ImageKind.get -> PowerSharp.Objects.ZoomImageKind?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.ImageKind.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.Item.get -> int?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.Item.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.RefreshImage.get -> bool?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.RefreshImage.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.ReturnToParent.get -> bool?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.ReturnToParent.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.SetZoomOptionsOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.ShowBackground.get -> bool?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.ShowBackground.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.TransitionDuration.get -> int?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.TransitionDuration.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Equals(PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Item.get -> int?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Item.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Section.get -> string?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Section.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.SetZoomTargetOperation() -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Slide.get -> string?
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Slide.init -> void
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Objects.ZoomKind
+PowerSharp.AgentInterface.Operations.Objects.ZoomKind.Section = 1 -> PowerSharp.AgentInterface.Operations.Objects.ZoomKind
+PowerSharp.AgentInterface.Operations.Objects.ZoomKind.Slide = 0 -> PowerSharp.AgentInterface.Operations.Objects.ZoomKind
+PowerSharp.AgentInterface.Operations.Objects.ZoomKind.Summary = 2 -> PowerSharp.AgentInterface.Operations.Objects.ZoomKind
+static PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddOleObjectOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation? left, PowerSharp.AgentInterface.Operations.Objects.AddZoomOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetSummaryZoomSectionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetZoomOptionsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.operator !=(PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation.operator ==(PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation? left, PowerSharp.AgentInterface.Operations.Objects.SetZoomTargetOperation? right) -> bool

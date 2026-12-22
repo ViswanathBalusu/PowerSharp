@@ -560,7 +560,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.09.05 — Frames, VML shapes and removal
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T15.09.02, T15.07.03
 - Spec: FR-MED-133, FR-MED-135, SR-MED-043
@@ -570,7 +570,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.09.06 — Windows Media Player control
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T15.09.03
 - Spec: FR-MED-134
@@ -592,7 +592,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.10.01 — Recognition and preservation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T15.07.03
 - Spec: FR-MED-150, FR-MED-151, SR-MED-050, IR-MED-002
@@ -602,7 +602,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.10.02 — VML subset converter
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T15.10.01
 - Spec: FR-MED-152
@@ -612,7 +612,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.10.03 — ConvertToGroup
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T15.10.02
 - Spec: FR-MED-152
@@ -694,7 +694,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.11.06 — Summary grid layout and frame formatting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T15.11.03, S10.01
 - Spec: FR-MED-168, FR-MED-169
@@ -828,7 +828,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.13.04 — View changes and model replacement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T15.13.03
 - Spec: FR-MED-204, FR-MED-205
@@ -838,7 +838,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.13.05 — New models and animations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T15.13.03
 - Spec: FR-MED-206, FR-MED-208, IR-MED-003
@@ -1108,7 +1108,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.18.01 — OLE operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T15.08.05, T15.08.06
 - Spec: FR-MED-414, TR-MED-011
@@ -1118,7 +1118,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.18.02 — Zoom operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T15.11.06
 - Spec: FR-MED-415, TR-MED-011
@@ -1128,7 +1128,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.18.03 — Ink operations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T15.12.06
 - Spec: FR-MED-416, TR-MED-011

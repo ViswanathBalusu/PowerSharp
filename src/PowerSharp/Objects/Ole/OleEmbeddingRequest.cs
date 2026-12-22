@@ -90,6 +90,16 @@ internal static class OleEmbeddingFactory
             }
         }
 
+        return EncodeGrayPng(width, height, rows);
+    }
+
+    /// <summary>Writes a gray-scale PNG of 8 bits (W3C PNG specification).</summary>
+    /// <param name="width">The width, at most 255.</param>
+    /// <param name="height">The height, at most 255.</param>
+    /// <param name="rows">The rows, each a filter byte of 0 followed by the pixels.</param>
+    /// <returns>The file.</returns>
+    internal static byte[] EncodeGrayPng(int width, int height, byte[] rows)
+    {
         using var compressed = new MemoryStream();
         using (var zlib = new ZLibStream(compressed, CompressionLevel.NoCompression, leaveOpen: true))
         {
@@ -98,7 +108,7 @@ internal static class OleEmbeddingFactory
 
         using var png = new MemoryStream();
         png.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
-        Chunk(png, "IHDR", [0, 0, 0, width, 0, 0, 0, height, 8, 0, 0, 0, 0]);
+        Chunk(png, "IHDR", [0, 0, 0, (byte)width, 0, 0, 0, (byte)height, 8, 0, 0, 0, 0]);
         Chunk(png, "IDAT", compressed.ToArray());
         Chunk(png, "IEND", []);
         return png.ToArray();

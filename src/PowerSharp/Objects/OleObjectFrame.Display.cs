@@ -40,7 +40,7 @@ public sealed partial class OleObjectFrame
         else if (isChanged)
         {
             // Back in the form that the preview shows, it is right again.
-            _isPreviewStale = _preview is not null && !_isPreviewStale;
+            ModelProperty.Set(this, ref _isPreviewStale, _preview is not null && !_isPreviewStale);
         }
     }
 

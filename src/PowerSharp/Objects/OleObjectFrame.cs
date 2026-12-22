@@ -66,7 +66,7 @@ public sealed partial class OleObjectFrame : GraphicFrame, IPreviewImageOwner, I
         get => _preview;
         set
         {
-            _isPreviewStale = false;
+            ModelProperty.Set(this, ref _isPreviewStale, false);
             ModelProperty.Set(this, ref _preview, value);
         }
     }

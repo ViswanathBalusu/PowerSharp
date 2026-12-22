@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Xml;
 using System.Xml.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.Drawing;
@@ -59,6 +60,12 @@ internal sealed class Model3DMapping : IFallbackGenerator
     private const string BlipName = "blip";
     private const string ViewportName = "objViewport";
 
+    private const string Prefix = "am3d";
+    private const string Mce = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+    private const string ModelContentType = "model/gltf-binary";
+    private const string ModelRelationshipType = "http://schemas.microsoft.com/office/2017/06/relationships/model3d";
+    private const string ModelStem = "/ppt/media/model3d";
+
     // The denominator that PowerPoint writes in every ratio.
     private const long Denominator = 1_000_000;
 
@@ -72,6 +79,7 @@ internal sealed class Model3DMapping : IFallbackGenerator
     private readonly ObjectReadBindings? _bindings;
     private readonly KeptGraphicData<Model3DRead> _kept;
     private IBlipWriteHost? _images;
+    private ClonedParts? _parts;
     private bool _isCanonical;
 
     /// <summary>Initializes the mapping of one part.</summary>
@@ -104,12 +112,16 @@ internal sealed class Model3DMapping : IFallbackGenerator
     /// <param name="seams">The seams of the shape-tree write.</param>
     /// <param name="images">What creates the image relationships of the part.</param>
     /// <param name="isCanonical">Whether the output is hashed, so that the size, which every branch of a block repeats, is not repeated in it.</param>
-    public void RegisterWriter(ShapeTreeWriteSeams seams, IBlipWriteHost images, bool isCanonical)
+    /// <param name="parts">The parts of the save, which get the parts of new and replaced models, or <see langword="null"/>.</param>
+    public void RegisterWriter(ShapeTreeWriteSeams seams, IBlipWriteHost images, bool isCanonical, ClonedParts? parts)
     {
         ArgumentNullException.ThrowIfNull(seams);
         ArgumentNullException.ThrowIfNull(images);
         _images = images;
         _isCanonical = isCanonical;
+        _parts = parts;
+        ShapeChildWriter? element = seams.Element;
+        seams.Element = element is null ? WriteNew : (services, shape) => element(services, shape) || WriteNew(services, shape);
         _ = seams.FallbackGenerators.Register(ShapeKind.Model3D, this);
         ShapeChildWriter? data = seams.GraphicData;
         seams.GraphicData = data is null ? WriteGraphicData : (services, shape) => data(services, shape) || WriteGraphicData(services, shape);
@@ -158,6 +170,93 @@ internal sealed class Model3DMapping : IFallbackGenerator
 
         new ZoomFallbackGenerator(_images!).WritePicture(services, frame, frame.Poster, target: null, format: null);
         return true;
+    }
+
+    // ---- new models ----
+
+    // A frame that was not read gets a block of its own, with the poster as the fallback (FR-MED-206).
+    private bool WriteNew(ShapeWriteServices services, Shape shape)
+    {
+        if (_isCanonical || shape is not Model3DFrame frame || shape.AlternateContent is not null || _kept.TryGet(shape, out _, out _))
+        {
+            return false;
+        }
+
+        XmlWriter xml = services.Writer.Writer;
+        xml.WriteStartElement("mc", "AlternateContent", Mce);
+        xml.WriteStartElement("mc", "Choice", Mce);
+        xml.WriteAttributeString("xmlns", Prefix, XNamespace.Xmlns.NamespaceName, Am3d);
+        xml.WriteAttributeString("Requires", Prefix);
+        ShapeTreeWriter.WriteGraphicFrame(services, frame);
+        xml.WriteEndElement();
+        xml.WriteStartElement("mc", "Fallback", Mce);
+        new ZoomFallbackGenerator(_images!).WritePicture(services, frame, frame.Poster, target: null, format: null);
+        xml.WriteEndElement();
+        xml.WriteEndElement();
+        return true;
+    }
+
+    private XElement Create(ShapeWriteServices services, Model3DFrame frame)
+    {
+        XNamespace a = A;
+        XNamespace am3d = Am3d;
+        Size2D size = frame.DeclaredTransform?.Extent ?? default;
+        var model = new XElement(
+            am3d + RootName,
+            new XAttribute(XNamespace.Xmlns + Prefix, Am3d),
+            new XAttribute(XNamespace.Xmlns + "r", PptxNames.Relationships),
+            new XAttribute(XName.Get("embed", PptxNames.Relationships), AddModelPart(frame)),
+            new XElement(
+                am3d + ShapePropertiesName,
+                new XElement(a + "xfrm", new XElement(a + "off", new XAttribute("x", "0"), new XAttribute("y", "0")), new XElement(a + "ext", new XAttribute("cx", Format(size.Width.Emu)), new XAttribute("cy", Format(size.Height.Emu)))),
+                new XElement(a + "prstGeom", new XAttribute("prst", "rect"), new XElement(a + "avLst"))),
+            new XElement(am3d + CameraName),
+            new XElement(am3d + TransformName));
+        PatchView(model, frame.View, s_default);
+
+        // A view equal to the default has no values to patch in, so the elements that the schema requires are made here.
+        XElement transform = model.Element(am3d + TransformName)!;
+        SetRatio(GetOrAdd(transform, "meterPerModelUnit", s_transformOrder), frame.View.MetersPerModelUnit);
+        _ = GetOrAdd(transform, RotationName, s_transformOrder);
+
+        // PowerPoint 16.0 build 20625 takes a camera without a point to look at for a damaged file.
+        SetPoint(GetOrAdd(model.Element(am3d + CameraName)!, LookAtName, s_cameraOrder), frame.View.LookAt);
+        PatchPoster(services, model, frame, details: null);
+        model.Add(new XElement(am3d + ViewportName, new XAttribute("viewportSz", Format(frame.ViewportSize?.Emu ?? Math.Max(size.Width.Emu, size.Height.Emu)))));
+        foreach (Model3DLight light in frame.Lights)
+        {
+            XElement color = light.Color is { } spec && spec.ScRgb is { } values
+                ? new XElement(a + "scrgbClr", new XAttribute("r", Format(values.R.Units)), new XAttribute("g", Format(values.G.Units)), new XAttribute("b", Format(values.B.Units)))
+                : new XElement(a + "srgbClr", new XAttribute("val", "FFFFFF"));
+            bool isAmbient = light.Kind == Model3DLightKind.Ambient;
+            var element = new XElement(am3d + (isAmbient ? "ambientLight" : "ptLight"), new XElement(am3d + "clr", color));
+            var strength = new XElement(am3d + (isAmbient ? "illuminance" : "intensity"));
+            SetRatio(strength, light.Strength);
+            element.Add(strength);
+            if (!isAmbient)
+            {
+                element.SetAttributeValue("rad", Format(light.Radius?.Emu ?? 0));
+                var position = new XElement(am3d + PositionName);
+                SetPoint(position, light.Position ?? default);
+                element.Add(position);
+            }
+
+            model.Add(element);
+        }
+
+        return new XElement(a + "graphicData", new XAttribute(XNamespace.Xmlns + "a", A), new XAttribute("uri", Am3d), model);
+    }
+
+    // The canonical form, which is hashed, names the content of the model instead of a part.
+    private string AddModelPart(Model3DFrame frame)
+    {
+        if (_parts is null || _isCanonical || frame.Presentation is not { } presentation)
+        {
+            return "model:" + frame.Model;
+        }
+
+        PartName name = _parts.Add(PartKind.Unknown, ModelContentType, "glb", presentation.Blobs.Get(frame.Model), ModelStem);
+        return _images!.CarryRelationship(new Relationship(string.Empty, ModelRelationshipType, name.Value, TargetMode.Internal) { ResolvedTarget = name })!;
     }
 
     // ---- reading ----
@@ -433,14 +532,21 @@ internal sealed class Model3DMapping : IFallbackGenerator
 
     private bool WriteGraphicData(ShapeWriteServices services, Shape shape)
     {
-        if (shape is not Model3DFrame frame || !_kept.TryGet(shape, out PreservedPayload? payload, out Model3DRead? read))
+        if (shape is not Model3DFrame frame)
         {
             return false;
         }
 
+        if (!_kept.TryGet(shape, out PreservedPayload? payload, out Model3DRead? read))
+        {
+            GraphicDataXml.Write(services, Create(services, frame));
+            return true;
+        }
+
         Size2D? size = _isCanonical ? null : frame.DeclaredTransform?.Extent;
         bool isResized = size is not null && services.State.Transforms is { } transforms && transforms.TryGetEntry(shape, out ShapeTransformTable.Entry? entry) && entry.ReadTransform?.Extent != size;
-        if (frame.View == read.View && Equals(frame.Poster, read.Poster) && !isResized)
+        bool isReplaced = frame.IsModelReplaced;
+        if (frame.View == read.View && Equals(frame.Poster, read.Poster) && !isResized && !isReplaced)
         {
             return services.Emitter.WritePayload(services.Writer.Writer, payload);
         }
@@ -448,6 +554,11 @@ internal sealed class Model3DMapping : IFallbackGenerator
         XElement data = GraphicDataXml.Load(services, payload);
         XElement model = data.Element(Name(RootName))!;
         PatchView(model, frame.View, read.View);
+        if (isReplaced)
+        {
+            model.SetAttributeValue(XName.Get("embed", PptxNames.Relationships), AddModelPart(frame));
+        }
+
         if (!Equals(frame.Poster, read.Poster))
         {
             PatchPoster(services, model, frame, read.PosterDetails);

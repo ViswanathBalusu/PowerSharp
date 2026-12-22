@@ -83,7 +83,7 @@ public enum Model3DLightKind
 public sealed record Model3DLight(Model3DLightKind Kind, bool IsEnabled, ColorSpec? Color, double Strength, Point3D? Position = null, Point3D? LookAt = null, Length? Radius = null, Angle? Angle = null);
 
 /// <summary>A graphic frame that shows a 3D model (<c>am3d:model3d</c>, spec 15 section 4.13, FR-MED-200).</summary>
-public sealed class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDetachedCopy
+public sealed partial class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDetachedCopy
 {
     private Func<BlobId> _model;
     private readonly ImmutableArray<Model3DLight> _lights;
@@ -139,7 +139,11 @@ public sealed class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDetachedCo
                 throw new ArgumentOutOfRangeException(nameof(value), value, "The scales of a view must be finite, and the size of a unit and of the view above zero.");
             }
 
-            ModelProperty.Set(this, ref _view, value);
+            if (value != _view)
+            {
+                ModelProperty.Set(this, ref _view, value);
+                MarkPosterStale();
+            }
         }
     }
 
@@ -150,7 +154,11 @@ public sealed class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDetachedCo
     public PictureFill? Poster
     {
         get => _poster;
-        set => ModelProperty.Set(this, ref _poster, value);
+        set
+        {
+            ModelProperty.Set(this, ref _poster, value);
+            ModelProperty.Set(this, ref _isPosterStale, false);
+        }
     }
 
     /// <summary>Gets the name and the version of the renderer that made the poster (<c>am3d:raster@rName</c> and <c>@rVer</c>), or <see langword="null"/>.</summary>
@@ -176,6 +184,6 @@ public sealed class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDetachedCo
 
     Shape IDetachedCopy.CopyContent()
     {
-        return new Model3DFrame(_model, _view, _lights) { _info = _info, _poster = _poster, PosterRenderer = PosterRenderer, ViewportSize = ViewportSize };
+        return new Model3DFrame(_model, _view, _lights) { _info = _info, _poster = _poster, _isPosterStale = _isPosterStale, _isModelReplaced = _isModelReplaced, PosterRenderer = PosterRenderer, ViewportSize = ViewportSize };
     }
 }

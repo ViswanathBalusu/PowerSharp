@@ -117,6 +117,13 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
         }
     }
 
+    // Moves an item to another position; a grid layout then lays the items out again.
+    internal void MoveItem(SummaryZoomItem item, int index)
+    {
+        _ = _items.MoveItem(_items.IndexOf(item), index);
+        ArrangeItems();
+    }
+
     /// <summary>Finds the item of a section.</summary>
     /// <param name="section">The section.</param>
     /// <returns>The item, or <see langword="null"/>.</returns>
