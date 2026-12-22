@@ -446,7 +446,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.02 — Signing algorithms
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.06.01
 - Spec: FR-SEC-141
@@ -456,7 +456,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.03 — Package object manifest
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T32.06.01, T32.05.06
 - Spec: FR-SEC-142
@@ -466,7 +466,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.04 — Office object and XAdES B-B
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T32.06.03
 - Spec: FR-SEC-143, FR-SEC-144, SR-SEC-010
@@ -476,7 +476,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.05 — Signature parts, relationships and co-signing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.06.04
 - Spec: FR-SEC-147, SR-SEC-009
