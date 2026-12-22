@@ -394,7 +394,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.05.06 — Coverage and the Office profile
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.05.05
 - Spec: FR-SEC-120
@@ -436,7 +436,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.06.01 — Signature requests and the save-time hook
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T32.05.05
 - Spec: FR-SEC-140, FR-SEC-164
@@ -602,7 +602,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.09.01 — Binary XML-DSig signatures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T32.05.05
 - Spec: FR-SEC-170
@@ -612,7 +612,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.09.02 — CryptoAPI signatures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T32.05.05
 - Spec: FR-SEC-171
@@ -632,7 +632,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.09.04 — VBA signatures in the signature list
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T32.05.05
 - Spec: FR-SEC-174
@@ -830,7 +830,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.13.04 — Fuzzers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T32.13.01, T32.12.01
 - Spec: FR-SEC-235, TR-SEC-007
