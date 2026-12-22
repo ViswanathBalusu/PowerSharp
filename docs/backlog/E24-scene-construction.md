@@ -289,7 +289,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.07 — Run and paragraph effect layers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.03.02, T24.04.01
 - Spec: FR-SCN-143
@@ -299,7 +299,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.08 — WordArt warps and invisible text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T24.03.03, S09.03
 - Spec: FR-SCN-144, FR-SCN-145, SR-SCN-015, RR-SCN-005
@@ -657,7 +657,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.08.02 — Shared master and layout sub-lists
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.08.01
 - Spec: FR-SCN-260, RR-SCN-008, NFR-SCN-004
@@ -667,7 +667,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.08.03 — Per-session text, geometry and image caches
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.08.01, T24.02.02, T24.03.02, T24.05.02
 - Spec: FR-SCN-262
@@ -677,7 +677,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.08.04 — Cached versus uncached equality
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.08.02, T24.08.03
 - Spec: FR-SCN-264
@@ -700,7 +700,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.09.01 — Notes page enumeration and continuation pages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.01.02, T24.03.02
 - Spec: FR-SCN-003, FR-SCN-284, FR-SCN-285
@@ -773,7 +773,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.10.02 — Comments area layout and page extension
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.10.01, T24.03.02
 - Spec: FR-SCN-300, FR-SCN-303
@@ -783,7 +783,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.10.03 — Comment markers on slides
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.10.01
 - Spec: FR-SCN-304
@@ -1054,7 +1054,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.03 — Slide thumbnails
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-SCN-384
@@ -1064,7 +1064,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.04 — PPTX thumbnail service
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.14.03
 - Spec: FR-SCN-385, SR-SCN-017
@@ -1270,7 +1270,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.17.01 — Overlay invocation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: FR-SCN-432, FR-SCN-512
