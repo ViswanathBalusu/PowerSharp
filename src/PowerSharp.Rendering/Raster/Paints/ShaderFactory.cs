@@ -4,6 +4,7 @@ using System;
 using System.Numerics;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster.Paints;
 
@@ -98,11 +99,12 @@ internal static class ShaderFactory
     /// <param name="paint">The paint of the fill or stroke.</param>
     /// <param name="transform">The current transform of the render state: the matrix from the space of the command to the device.</param>
     /// <param name="source">Receives the source when the method returns <see langword="true"/>; the default source otherwise.</param>
+    /// <param name="area">The pixels that will be shaded, or <see langword="null"/> for those of the surface that is being drawn.</param>
     /// <returns><see langword="true"/> when the paint draws pixels; <see langword="false"/> when the command must draw nothing.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="paint"/> is <see langword="null"/>.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The tile of a pattern does not fit in the memory budget.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled while the tile of a pattern was drawn.</exception>
-    internal static bool TryCreate(RenderContext context, Paint paint, Matrix3x2 transform, out SpanSource source)
+    internal static bool TryCreate(RenderContext context, Paint paint, Matrix3x2 transform, out SpanSource source, LayerRect? area = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(paint);
@@ -113,7 +115,7 @@ internal static class ShaderFactory
 
         if (paint is ShapeGradientPaint shape)
         {
-            return ShapeGradientShader.TryCreate(context, shape, transform, out source);
+            return ShapeGradientShader.TryCreate(context, shape, transform, out source, area);
         }
 
         return TryCreate(paint, transform, context.Simd, out source);

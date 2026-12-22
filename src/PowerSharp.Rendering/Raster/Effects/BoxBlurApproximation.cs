@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Runtime.InteropServices;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Surfaces;
 
@@ -97,6 +98,12 @@ internal static class BoxBlurApproximation
             for (int y = 0; y < sourceHeight; y++)
             {
                 GaussianBlur.CheckCancellation(context, y);
+                if (y > 0 && source.GetRow(y).SequenceEqual(source.GetRow(y - 1)))
+                {
+                    middle.GetRow(y - 1).CopyTo(middle.GetRow(y));
+                    continue;
+                }
+
                 Span<ushort> line = first.Span[..(lengthX * Surface16.SamplesPerPixel)];
                 Span<ushort> spare = second.Span[..(lengthX * Surface16.SamplesPerPixel)];
                 line.Clear();
@@ -130,18 +137,26 @@ internal static class BoxBlurApproximation
         for (int x = 0; x < width; x++)
         {
             GaussianBlur.CheckCancellation(context, x);
-            Span<ushort> line = first.Span[..(lengthY * Surface16.SamplesPerPixel)];
-            Span<ushort> spare = second.Span[..(lengthY * Surface16.SamplesPerPixel)];
-            line.Clear();
             int copyFrom = Math.Max(0, startY);
             int copyTo = Math.Min(sourceHeight, startY + lengthY);
-            int column = x * Surface16.SamplesPerPixel;
-            for (int y = copyFrom; y < copyTo; y++)
+            if (x == 0 || !RepeatsColumn(middle, x, copyFrom, copyTo))
             {
-                middle.GetRow(y).Slice(column, Surface16.SamplesPerPixel).CopyTo(line.Slice((y - startY) * Surface16.SamplesPerPixel));
+                Span<ushort> line = first.Span[..(lengthY * Surface16.SamplesPerPixel)];
+                Span<ushort> spare = second.Span[..(lengthY * Surface16.SamplesPerPixel)];
+                line.Clear();
+                for (int y = copyFrom; y < copyTo; y++)
+                {
+                    middle.GetRow(y).Slice(x * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel).CopyTo(line.Slice((y - startY) * Surface16.SamplesPerPixel));
+                }
+
+                if (lengthY > 0)
+                {
+                    _ = RunBoxes(boxes, line, spare);
+                }
             }
 
-            ReadOnlySpan<ushort> result = lengthY > 0 ? RunBoxes(boxes, line, spare) : line;
+            // The result of the three boxes is in the second buffer; a repeated column finds it there.
+            ReadOnlySpan<ushort> result = second.Span[..(lengthY * Surface16.SamplesPerPixel)];
             int pixel = x * Surface.BytesPerPixel;
             for (int y = 0; y < height; y++)
             {
@@ -205,6 +220,12 @@ internal static class BoxBlurApproximation
             for (int y = 0; y < sourceHeight; y++)
             {
                 GaussianBlur.CheckCancellation(context, y);
+                if (y > 0 && source.GetRow(y).SequenceEqual(source.GetRow(y - 1)))
+                {
+                    middle.GetRow(y - 1).CopyTo(middle.GetRow(y));
+                    continue;
+                }
+
                 Span<ushort> line = first.Span[..(lengthX * Surface16.SamplesPerPixel)];
                 Span<ushort> spare = second.Span[..(lengthX * Surface16.SamplesPerPixel)];
                 line.Clear();
@@ -232,18 +253,27 @@ internal static class BoxBlurApproximation
         for (int x = 0; x < width; x++)
         {
             GaussianBlur.CheckCancellation(context, x);
-            Span<ushort> line = first.Span[..(lengthY * Surface16.SamplesPerPixel)];
-            Span<ushort> spare = second.Span[..(lengthY * Surface16.SamplesPerPixel)];
-            line.Clear();
             int copyFrom = Math.Max(0, startY);
             int copyTo = Math.Min(sourceHeight, startY + lengthY);
-            int column = x * Surface16.SamplesPerPixel;
-            for (int y = copyFrom; y < copyTo; y++)
+            if (x == 0 || !RepeatsColumn(middle, x, copyFrom, copyTo))
             {
-                middle.GetRow(y).Slice(column, Surface16.SamplesPerPixel).CopyTo(line.Slice((y - startY) * Surface16.SamplesPerPixel));
+                Span<ushort> line = first.Span[..(lengthY * Surface16.SamplesPerPixel)];
+                Span<ushort> spare = second.Span[..(lengthY * Surface16.SamplesPerPixel)];
+                line.Clear();
+                for (int y = copyFrom; y < copyTo; y++)
+                {
+                    middle.GetRow(y).Slice(x * Surface16.SamplesPerPixel, Surface16.SamplesPerPixel).CopyTo(line.Slice((y - startY) * Surface16.SamplesPerPixel));
+                }
+
+                if (lengthY > 0)
+                {
+                    _ = RunBoxes(boxes, line, spare);
+                }
             }
 
-            ReadOnlySpan<ushort> result = lengthY > 0 ? RunBoxes(boxes, line, spare) : line;
+            // The result of the three boxes is in the second buffer; a repeated column finds it there.
+            ReadOnlySpan<ushort> result = second.Span[..(lengthY * Surface16.SamplesPerPixel)];
+            int column = x * Surface16.SamplesPerPixel;
             for (int y = 0; y < height; y++)
             {
                 Span<ushort> to = destination.GetRow(y).Slice(column, Surface16.SamplesPerPixel);
@@ -269,50 +299,78 @@ internal static class BoxBlurApproximation
     {
         int length = input.Length / Surface16.SamplesPerPixel;
         long size = (long)left + right + 1;
-        long half = size / 2;
-        Span<long> sums = stackalloc long[Surface16.SamplesPerPixel];
+        if (size == 1)
+        {
+            input[..(length * Surface16.SamplesPerPixel)].CopyTo(output);
+            return;
+        }
+
+        // A pixel is four 16-bit samples, moved as one word. The mean is rounded half up; the division by the size is the high word
+        // of a product with ceil(2^64 / size), which is exact because a window sum times the size stays far below 2^64.
+        ReadOnlySpan<ulong> from = MemoryMarshal.Cast<ushort, ulong>(input)[..length];
+        Span<ulong> to = MemoryMarshal.Cast<ushort, ulong>(output)[..length];
+        ulong half = (ulong)size / 2;
+        ulong reciprocal = (ulong.MaxValue / (ulong)size) + 1;
+        ulong s0 = 0;
+        ulong s1 = 0;
+        ulong s2 = 0;
+        ulong s3 = 0;
 
         // The window of pixel 0 is [−left, right]: the inputs from 0 to min(right, length − 1).
         int initial = Math.Min(right, length - 1);
         for (int k = 0; k <= initial; k++)
         {
-            for (int c = 0; c < Surface16.SamplesPerPixel; c++)
-            {
-                sums[c] += input[(k * Surface16.SamplesPerPixel) + c];
-            }
+            ulong pixel = from[k];
+            s0 += (ushort)pixel;
+            s1 += (ushort)(pixel >> 16);
+            s2 += (ushort)(pixel >> 32);
+            s3 += pixel >> 48;
         }
 
-        for (int p = 0; p < length; p++)
+        for (int p = 0; p < to.Length; p++)
         {
-            int o = p * Surface16.SamplesPerPixel;
-            for (int c = 0; c < Surface16.SamplesPerPixel; c++)
-            {
-                output[o + c] = (ushort)((sums[c] + half) / size);
-            }
+            to[p] = Math.BigMul(s0 + half, reciprocal, out _)
+                | (Math.BigMul(s1 + half, reciprocal, out _) << 16)
+                | (Math.BigMul(s2 + half, reciprocal, out _) << 32)
+                | (Math.BigMul(s3 + half, reciprocal, out _) << 48);
 
             // Slide the window to p + 1: the pixel p + 1 + right enters, the pixel p − left leaves.
             long entering = (long)p + 1 + right;
             if (entering < length)
             {
-                int e = (int)entering * Surface16.SamplesPerPixel;
-                for (int c = 0; c < Surface16.SamplesPerPixel; c++)
-                {
-                    sums[c] += input[e + c];
-                }
+                ulong pixel = from[(int)entering];
+                s0 += (ushort)pixel;
+                s1 += (ushort)(pixel >> 16);
+                s2 += (ushort)(pixel >> 32);
+                s3 += pixel >> 48;
             }
 
             long leaving = (long)p - left;
             if (leaving >= 0)
             {
-                int l = (int)leaving * Surface16.SamplesPerPixel;
-                for (int c = 0; c < Surface16.SamplesPerPixel; c++)
-                {
-                    sums[c] -= input[l + c];
-                }
+                ulong pixel = from[(int)leaving];
+                s0 -= (ushort)pixel;
+                s1 -= (ushort)(pixel >> 16);
+                s2 -= (ushort)(pixel >> 32);
+                s3 -= pixel >> 48;
             }
         }
     }
 
+    // Whether column x of the rows from..to equals column x − 1, so that its blur is the one that was just computed.
+    private static bool RepeatsColumn(Surface16 surface, int x, int from, int to)
+    {
+        for (int y = from; y < to; y++)
+        {
+            ReadOnlySpan<ulong> row = MemoryMarshal.Cast<ushort, ulong>(surface.GetRow(y));
+            if (row[x] != row[x - 1])
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
     // The start (in source coordinates) and length of the processed part of a line: [−reach, size + reach) ∩ [offset − reach, offset + count + reach).
     private static (int Start, int Length) Domain(int size, int offset, int count, int reach)
     {

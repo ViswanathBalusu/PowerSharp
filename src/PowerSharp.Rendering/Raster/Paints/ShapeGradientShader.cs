@@ -14,6 +14,7 @@ using PowerSharp.Rendering.Raster.Common;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Coverage;
 using PowerSharp.Rendering.Raster.Execution;
+using PowerSharp.Rendering.Raster.Surfaces;
 using PowerSharp.Rendering.Raster.Geometry;
 
 namespace PowerSharp.Rendering.Raster.Paints;
@@ -57,6 +58,7 @@ internal static class ShapeGradientShader
     /// <param name="paint">The shape gradient.</param>
     /// <param name="transform">The current transform of the render state.</param>
     /// <param name="source">The source when the method returns <see langword="true"/>; the default source otherwise.</param>
+    /// <param name="area">The pixels that will be shaded, or <see langword="null"/> for those of the surface that is being drawn.</param>
     /// <returns>
     /// <see langword="false"/> when the command must draw nothing: the paint space is singular or not finite (FR-DLS-037), the boundary path
     /// is missing, its device bounds are not finite (<c>PS2503</c>) or too large (<c>PS2502</c>).
@@ -64,7 +66,7 @@ internal static class ShapeGradientShader
     /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="paint"/> is <see langword="null"/>.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The map does not fit in the memory budget.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled while the map was built.</exception>
-    internal static bool TryCreate(RenderContext context, ShapeGradientPaint paint, Matrix3x2 transform, out SpanSource source)
+    internal static bool TryCreate(RenderContext context, ShapeGradientPaint paint, Matrix3x2 transform, out SpanSource source, LayerRect? area = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(paint);
@@ -72,7 +74,7 @@ internal static class ShapeGradientShader
         if (!PaintSpaceMapper.TryCreate(paint, transform, out PaintSpaceMapper mapper)
             || context.Page is not { } page
             || !page.Resources.Paths.TryGet(paint.Boundary, out Path? boundary)
-            || !context.ShapeGradients.TryGetMap(context, paint, boundary, mapper.PaintToDevice, out ShapeGradientMap? map))
+            || !context.ShapeGradients.TryGetMap(context, paint, boundary, mapper.PaintToDevice, out ShapeGradientMap? map, area))
         {
             return false;
         }
@@ -110,9 +112,11 @@ internal sealed class ShapeGradientMap : IDisposable
 
     private readonly RentedBuffer<ushort>? _indices;
     private readonly FocusGeometry _focus;
+    private readonly Window _window;
 
-    private ShapeGradientMap(GradientLut lut, FocusGeometry focus, int left, int top, int width, int height, RentedBuffer<ushort>? indices)
+    private ShapeGradientMap(GradientLut lut, FocusGeometry focus, int left, int top, int width, int height, Window window, RentedBuffer<ushort>? indices)
     {
+        _window = window;
         Lut = lut;
         _focus = focus;
         Left = left;
@@ -120,6 +124,26 @@ internal sealed class ShapeGradientMap : IDisposable
         Width = width;
         Height = height;
         _indices = indices;
+    }
+
+    // The part of the box, in box coordinates, that lies in an area of device pixels.
+    private readonly record struct Window(int Left, int Top, int Right, int Bottom)
+    {
+        internal int Width => Right - Left;
+
+        internal int Height => Bottom - Top;
+
+        internal bool IsEmpty => Width <= 0 || Height <= 0;
+
+        internal static Window Of(int boxLeft, int boxTop, int width, int height, LayerRect area)
+        {
+            var window = new Window(
+                (int)Math.Clamp((long)area.Left - boxLeft, 0, width),
+                (int)Math.Clamp((long)area.Top - boxTop, 0, height),
+                (int)Math.Clamp((long)area.Right - boxLeft, 0, width),
+                (int)Math.Clamp((long)area.Bottom - boxTop, 0, height));
+            return window.IsEmpty ? default : window;
+        }
     }
 
     /// <summary>Gets the colour table of the paint.</summary>
@@ -138,9 +162,17 @@ internal sealed class ShapeGradientMap : IDisposable
     internal int Height { get; }
 
     /// <summary>Gets the bytes of the index map.</summary>
-    internal long Bytes => (long)Width * Height * sizeof(ushort);
+    internal long Bytes => (long)_window.Width * _window.Height * sizeof(ushort);
 
-    /// <summary>Gets the table index of a device pixel: from the map inside the box; 0 inside the focus and the last index elsewhere outside it.</summary>
+    /// <summary>Gets a value that tells whether the map holds every pixel of its box that is in an area of device pixels.</summary>
+    /// <param name="area">The area.</param>
+    internal bool Covers(LayerRect area)
+    {
+        var needed = Window.Of(Left, Top, Width, Height, area);
+        return needed.IsEmpty || (needed.Left >= _window.Left && needed.Top >= _window.Top && needed.Right <= _window.Right && needed.Bottom <= _window.Bottom);
+    }
+
+    /// <summary>Gets the table index of a device pixel: from the map inside the box; 0 inside the focus and the last index elsewhere outside it. A pixel inside the box must be in the area that the map was built for.</summary>
     /// <param name="x">The device column.</param>
     /// <param name="y">The device row.</param>
     /// <returns>The index, 0 to <see cref="GradientLut.LastIndex"/>.</returns>
@@ -148,9 +180,9 @@ internal sealed class ShapeGradientMap : IDisposable
     {
         long column = (long)x - Left;
         long row = (long)y - Top;
-        if (_indices is not null && column >= 0 && column < Width && row >= 0 && row < Height)
+        if (_indices is not null && column >= _window.Left && column < _window.Right && row >= _window.Top && row < _window.Bottom)
         {
-            return _indices.Array[(row * Width) + column];
+            return _indices.Array[((row - _window.Top) * _window.Width) + column - _window.Left];
         }
 
         // Outside the box every pixel is outside the shape: d_boundary = 0, so t is 1, or 0 when d_focus is 0 as well.
@@ -162,10 +194,11 @@ internal sealed class ShapeGradientMap : IDisposable
     /// <param name="paint">The paint.</param>
     /// <param name="boundary">The boundary path of the paint, in paint space.</param>
     /// <param name="paintToDevice">The paint transform times the current transform; finite and invertible.</param>
+    /// <param name="area">The pixels that will be read, or <see langword="null"/> for those of the surface that is being drawn.</param>
     /// <returns>The map, or <see langword="null"/> when the paint draws nothing (reported).</returns>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The buffers do not fit in the memory budget.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
-    internal static ShapeGradientMap? Build(RenderContext context, ShapeGradientPaint paint, Path boundary, Matrix3x2 paintToDevice)
+    internal static ShapeGradientMap? Build(RenderContext context, ShapeGradientPaint paint, Path boundary, Matrix3x2 paintToDevice, LayerRect? area = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(paint);
@@ -181,7 +214,7 @@ internal sealed class ShapeGradientMap : IDisposable
         if (boundary.IsEmpty)
         {
             // No shape: every pixel is outside it.
-            return new ShapeGradientMap(lut, focus, 0, 0, 0, 0, null);
+            return new ShapeGradientMap(lut, focus, 0, 0, 0, 0, default, null);
         }
 
         (double minX, double minY, double maxX, double maxY) = DeviceBounds(boundary.Bounds, paintToDevice);
@@ -205,43 +238,91 @@ internal sealed class ShapeGradientMap : IDisposable
         int boxTop = (int)top;
         int width = (int)(right - left);
         int height = (int)(bottom - top);
-        int pixels = checked(width * height);
+
+        // Distances are exact over the whole box, but only the pixels that will be read are kept.
+        var window = Window.Of(boxLeft, boxTop, width, height, area ?? SurfaceArea(context));
         ResourceBudget budget = context.Budget;
-        using RentedBuffer<long> squared = budget.Buffers.Rent<long>(pixels);
-        Span<long> grid = squared.Span;
-        if (!RasterizeInside(context, paint, boundary, paintToDevice, boxLeft, boxTop, width, height, grid))
+        using var cells = new CellBuffer(budget);
+        if (!AccumulateBoundary(context, paint, boundary, paintToDevice, boxLeft, boxTop, width, height, cells))
         {
             return null;
         }
 
-        EuclideanDistanceTransform.Transform(grid, width, height, budget, context.ThrowIfCancellationRequested);
+        RentedBuffer<ushort>? indices = window.IsEmpty ? null : BuildIndices(context, cells, focus, boxLeft, boxTop, width, height, window);
+        return new ShapeGradientMap(lut, focus, boxLeft, boxTop, width, height, window, indices);
+    }
 
-        RentedBuffer<ushort> indices = budget.Buffers.Rent<ushort>(pixels);
+    // The pixels of the surface that is being drawn.
+    internal static LayerRect SurfaceArea(RenderContext context)
+    {
+        Surface surface = context.State.Target;
+        return new LayerRect(0, 0, surface.Width, surface.Height);
+    }
+
+    // The table indices of the pixels of the window. A first transform runs along the rows: the squared distance to the nearest
+    // outside pixel of the row, which follows from the runs of inside pixels alone. The second runs down the columns of the window.
+    // No row farther from the window than the largest row distance inside it can be nearer, so only that band of rows takes part.
+    private static RentedBuffer<ushort> BuildIndices(
+        RenderContext context,
+        CellBuffer cells,
+        FocusGeometry focus,
+        int boxLeft,
+        int boxTop,
+        int width,
+        int height,
+        Window window)
+    {
+        ResourceBudget budget = context.Budget;
+        using var spans = new SpanList(budget);
+        using RentedBuffer<long> lines = budget.Buffers.Rent<long>(window.Width);
+        Span<long> line = lines.Span[..window.Width];
+        long largest = 0;
+        for (int y = window.Top; y < window.Bottom; y++)
+        {
+            CheckCancellation(context, y - window.Top);
+            RowDistances(cells, spans, y, width, window.Left, line);
+            foreach (long distance in line)
+            {
+                largest = Math.Max(largest, distance);
+            }
+        }
+
+        int reach = largest == EuclideanDistanceTransform.Infinity ? height : (int)Math.Min(height, Math.Ceiling(Math.Sqrt(largest)));
+        int bandTop = Math.Max(0, window.Top - reach);
+        int band = (int)Math.Min(height, (long)window.Bottom + reach) - bandTop;
+
+        using RentedBuffer<long> squared = budget.Buffers.Rent<long>(checked(window.Width * band));
+        Span<long> grid = squared.Span;
+        for (int row = 0; row < band; row++)
+        {
+            CheckCancellation(context, row);
+            RowDistances(cells, spans, bandTop + row, width, window.Left, grid.Slice(row * window.Width, window.Width));
+        }
+
+        TransformColumns(context, grid, window.Width, band);
+
+        RentedBuffer<ushort> indices = budget.Buffers.Rent<ushort>(checked(window.Width * window.Height));
         bool done = false;
         try
         {
             Span<ushort> map = indices.Span;
-            for (int row = 0; row < height; row++)
+            for (int row = 0; row < window.Height; row++)
             {
-                if (row % SpanCompositor.CancellationCheckRows == 0)
+                CheckCancellation(context, row);
+                double centreY = boxTop + window.Top + row + 0.5;
+                int start = row * window.Width;
+                int from = (window.Top + row - bandTop) * window.Width;
+                for (int column = 0; column < window.Width; column++)
                 {
-                    context.ThrowIfCancellationRequested();
-                }
-
-                double centreY = boxTop + row + 0.5;
-                int start = row * width;
-                for (int column = 0; column < width; column++)
-                {
-                    long distanceSquared = grid[start + column];
+                    long distanceSquared = grid[from + column];
                     double toBoundary = distanceSquared == EuclideanDistanceTransform.Infinity ? double.PositiveInfinity : Math.Sqrt(distanceSquared);
-                    double toFocus = focus.Distance(boxLeft + column + 0.5, centreY);
+                    double toFocus = focus.Distance(boxLeft + window.Left + column + 0.5, centreY);
                     map[start + column] = (ushort)IndexOf(toFocus, toBoundary);
                 }
             }
 
-            var result = new ShapeGradientMap(lut, focus, boxLeft, boxTop, width, height, indices);
             done = true;
-            return result;
+            return indices;
         }
         finally
         {
@@ -252,6 +333,96 @@ internal sealed class ShapeGradientMap : IDisposable
         }
     }
 
+    private static void CheckCancellation(RenderContext context, int line)
+    {
+        if (line % SpanCompositor.CancellationCheckRows == 0)
+        {
+            context.ThrowIfCancellationRequested();
+        }
+    }
+
+    // The squared distance along row y from each pixel, from column left of the box on, to the nearest pixel of the row that is not
+    // inside: 0 for such a pixel itself. A pixel is inside when its coverage is at least 128.
+    private static void RowDistances(CellBuffer cells, SpanList spans, int y, int width, int left, Span<long> distances)
+    {
+        distances.Clear();
+        if (y < cells.Top || y >= cells.Bottom)
+        {
+            return;
+        }
+
+        RowSweeper.SweepRow(cells, y, FillRule.NonZero, spans);
+        int runStart = 0;
+        int runEnd = 0;
+        foreach (CoverageSpan span in spans.Spans)
+        {
+            if (span.Coverage < 128)
+            {
+                continue;
+            }
+
+            int start = Math.Max(span.X, 0);
+            int end = (int)Math.Min((long)span.X + span.Length, width);
+            if (end <= start)
+            {
+                continue;
+            }
+
+            if (start > runEnd)
+            {
+                RunDistances(runStart, runEnd, width, left, distances);
+                runStart = start;
+            }
+
+            runEnd = end;
+        }
+
+        RunDistances(runStart, runEnd, width, left, distances);
+    }
+
+    // The distances within the run [start, end) of inside pixels; an end of the run that is the end of the box has no pixel beyond it.
+    private static void RunDistances(int start, int end, int width, int left, Span<long> distances)
+    {
+        int to = Math.Min(end, left + distances.Length);
+        for (int x = Math.Max(start, left); x < to; x++)
+        {
+            long before = start > 0 ? x - start + 1 : long.MaxValue;
+            long after = end < width ? end - x : long.MaxValue;
+            long nearest = Math.Min(before, after);
+            distances[x - left] = nearest == long.MaxValue ? EuclideanDistanceTransform.Infinity : nearest * nearest;
+        }
+    }
+
+    // The column pass of the distance transform. A column equal to the one before it has the same result.
+    private static void TransformColumns(RenderContext context, Span<long> grid, int width, int height)
+    {
+        ResourceBudget budget = context.Budget;
+        using RentedBuffer<int> roots = budget.Buffers.Rent<int>(height);
+        using RentedBuffer<double> bounds = budget.Buffers.Rent<double>(height + 1);
+        using RentedBuffer<long> buffers = budget.Buffers.Rent<long>(checked(height * 3));
+        Span<long> column = buffers.Span[..height];
+        Span<long> previous = buffers.Span.Slice(height, height);
+        Span<long> result = buffers.Span.Slice(height * 2, height);
+        for (int x = 0; x < width; x++)
+        {
+            CheckCancellation(context, x);
+            for (int y = 0; y < height; y++)
+            {
+                column[y] = grid[(y * width) + x];
+            }
+
+            if (x == 0 || !column.SequenceEqual(previous))
+            {
+                EuclideanDistanceTransform.Transform1D(column, result, roots.Span, bounds.Span);
+                column.CopyTo(previous);
+            }
+
+            for (int y = 0; y < height; y++)
+            {
+                grid[(y * width) + x] = result[y];
+            }
+        }
+    }
     /// <summary>The table index of t = d_focus ÷ (d_focus + d_boundary), or of 0 when both distances are 0.</summary>
     /// <param name="toFocus">d_focus, at least 0.</param>
     /// <param name="toBoundary">d_boundary, at least 0; infinite when the grid had no outside pixel.</param>
@@ -268,9 +439,8 @@ internal sealed class ShapeGradientMap : IDisposable
         _indices?.Dispose();
     }
 
-    // Writes Infinity (no seed) for the inside pixels of the boundary, coverage at least 128 under the non-zero rule, and 0 (a seed) for
-    // every other pixel of the box. False when the flattened boundary has a coordinate that is not finite (reported).
-    private static bool RasterizeInside(
+    // The coverage cells of the boundary over the box. False when the flattened boundary has a coordinate that is not finite (reported).
+    private static bool AccumulateBoundary(
         RenderContext context,
         ShapeGradientPaint paint,
         Path boundary,
@@ -279,14 +449,11 @@ internal sealed class ShapeGradientMap : IDisposable
         int top,
         int width,
         int height,
-        Span<long> grid)
+        CellBuffer cells)
     {
-        grid.Clear();
         ResourceBudget budget = context.Budget;
         using var edges = new EdgeList(budget);
         using var fixedEdges = new FixedEdgeList(budget);
-        using var cells = new CellBuffer(budget);
-        using var spans = new SpanList(budget);
 
         // The mask is rasterized in its own coordinates, with the box at the origin, so that a shape far from the page origin stays in
         // the range of the fixed-point coordinates. The translation is applied to the matrix in double precision.
@@ -302,34 +469,8 @@ internal sealed class ShapeGradientMap : IDisposable
         }
 
         CellAccumulator.Accumulate(fixedEdges.Edges, in box, cells);
-        int sinceCheck = 0;
-        for (int y = cells.Top; y < cells.Bottom; y++)
-        {
-            if (sinceCheck == 0)
-            {
-                context.ThrowIfCancellationRequested();
-            }
-
-            sinceCheck = (sinceCheck + 1) % SpanCompositor.CancellationCheckRows;
-            RowSweeper.SweepRow(cells, y, FillRule.NonZero, spans);
-            Span<long> row = grid.Slice(y * width, width);
-            foreach (CoverageSpan span in spans.Spans)
-            {
-                if (span.Coverage >= 128)
-                {
-                    int start = Math.Max(span.X, 0);
-                    int end = (int)Math.Min((long)span.X + span.Length, width);
-                    if (end > start)
-                    {
-                        row[start..end].Fill(EuclideanDistanceTransform.Infinity);
-                    }
-                }
-            }
-        }
-
         return true;
     }
-
     private static bool FitsLimits(RenderContext context, ShapeGradientPaint paint, double left, double top, double right, double bottom)
     {
         RasterLimits limits = context.Limits;
@@ -508,16 +649,26 @@ internal sealed class ShapeGradientCache : IDisposable
     /// <param name="boundary">The boundary path of the paint.</param>
     /// <param name="paintToDevice">The paint transform times the current transform.</param>
     /// <param name="map">The map when the method returns <see langword="true"/>; <see langword="null"/> otherwise.</param>
+    /// <param name="area">The pixels that will be shaded, or <see langword="null"/> for those of the surface that is being drawn.</param>
     /// <returns><see langword="false"/> when the paint draws nothing (reported).</returns>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The map does not fit in the memory budget.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled while the map was built.</exception>
-    internal bool TryGetMap(RenderContext context, ShapeGradientPaint paint, Path boundary, Matrix3x2 paintToDevice, out ShapeGradientMap? map)
+    internal bool TryGetMap(RenderContext context, ShapeGradientPaint paint, Path boundary, Matrix3x2 paintToDevice, out ShapeGradientMap? map, LayerRect? area = null)
     {
         var key = new MapKey(paint, paintToDevice);
+        LayerRect read = area ?? ShapeGradientMap.SurfaceArea(context);
         if (_maps.TryGetValue(key, out map))
         {
-            Hits++;
-            return true;
+            if (map.Covers(read))
+            {
+                Hits++;
+                return true;
+            }
+
+            // The map was built for other pixels, such as those of a smaller surface: build it again.
+            _ = _maps.Remove(key);
+            _cachedBytes -= map.Bytes;
+            map.Dispose();
         }
 
         if (_cachedBytes >= MaxCachedBytes)
@@ -525,7 +676,7 @@ internal sealed class ShapeGradientCache : IDisposable
             Clear();
         }
 
-        map = ShapeGradientMap.Build(context, paint, boundary, paintToDevice);
+        map = ShapeGradientMap.Build(context, paint, boundary, paintToDevice, read);
         if (map is null)
         {
             return false;

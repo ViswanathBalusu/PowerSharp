@@ -386,3 +386,46 @@ PowerSharp.Imaging.IndexedImage.GetColor(int index) -> PowerSharp.Primitives.Col
 PowerSharp.Imaging.IndexedImage.Indices.get -> PowerSharp.Imaging.RasterImage!
 PowerSharp.Imaging.IndexedImage.Palette.get -> System.ReadOnlyMemory<byte>
 PowerSharp.Imaging.IndexedImage.PaletteCount.get -> int
+PowerSharp.Imaging.BilevelMethod
+PowerSharp.Imaging.BilevelMethod.Bayer8x8 = 3 -> PowerSharp.Imaging.BilevelMethod
+PowerSharp.Imaging.BilevelMethod.FixedThreshold = 0 -> PowerSharp.Imaging.BilevelMethod
+PowerSharp.Imaging.BilevelMethod.FloydSteinberg = 2 -> PowerSharp.Imaging.BilevelMethod
+PowerSharp.Imaging.BilevelMethod.Otsu = 1 -> PowerSharp.Imaging.BilevelMethod
+PowerSharp.Imaging.BilevelOptions
+PowerSharp.Imaging.BilevelOptions.BilevelOptions() -> void
+PowerSharp.Imaging.BilevelOptions.Method.get -> PowerSharp.Imaging.BilevelMethod
+PowerSharp.Imaging.BilevelOptions.Method.init -> void
+PowerSharp.Imaging.BilevelOptions.Threshold.get -> byte
+PowerSharp.Imaging.BilevelOptions.Threshold.init -> void
+PowerSharp.Imaging.ImageProcessor
+PowerSharp.Imaging.QuantizeOptions
+PowerSharp.Imaging.QuantizeOptions.QuantizeOptions() -> void
+PowerSharp.Imaging.QuantizeOptions.AlphaThreshold.get -> byte?
+PowerSharp.Imaging.QuantizeOptions.AlphaThreshold.init -> void
+PowerSharp.Imaging.QuantizeOptions.Dither.get -> PowerSharp.Imaging.DitherKind
+PowerSharp.Imaging.QuantizeOptions.Dither.init -> void
+PowerSharp.Imaging.QuantizeOptions.MaxColors.get -> int
+PowerSharp.Imaging.QuantizeOptions.MaxColors.init -> void
+PowerSharp.Imaging.QuantizeOptions.Palette.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Colors.Rgba32>?
+PowerSharp.Imaging.QuantizeOptions.Palette.init -> void
+PowerSharp.Imaging.QuantizeOptions.Quantizer.get -> PowerSharp.Imaging.QuantizerKind
+PowerSharp.Imaging.QuantizeOptions.Quantizer.init -> void
+PowerSharp.Imaging.QuantizerKind
+PowerSharp.Imaging.QuantizerKind.Fixed = 1 -> PowerSharp.Imaging.QuantizerKind
+PowerSharp.Imaging.QuantizerKind.Wu = 0 -> PowerSharp.Imaging.QuantizerKind
+static PowerSharp.Imaging.ImageProcessor.Quantize(PowerSharp.Imaging.RasterImage! source, PowerSharp.Imaging.QuantizeOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Imaging.IndexedImage!
+static PowerSharp.Imaging.ImageProcessor.Threshold(PowerSharp.Imaging.RasterImage! source, PowerSharp.Imaging.BilevelOptions! options, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Imaging.RasterImage!
+override PowerSharp.Imaging.BilevelOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.BilevelOptions.GetHashCode() -> int
+override PowerSharp.Imaging.BilevelOptions.ToString() -> string!
+override PowerSharp.Imaging.QuantizeOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.QuantizeOptions.GetHashCode() -> int
+override PowerSharp.Imaging.QuantizeOptions.ToString() -> string!
+PowerSharp.Imaging.BilevelOptions.<Clone>$() -> PowerSharp.Imaging.BilevelOptions!
+PowerSharp.Imaging.BilevelOptions.Equals(PowerSharp.Imaging.BilevelOptions? other) -> bool
+PowerSharp.Imaging.QuantizeOptions.<Clone>$() -> PowerSharp.Imaging.QuantizeOptions!
+PowerSharp.Imaging.QuantizeOptions.Equals(PowerSharp.Imaging.QuantizeOptions? other) -> bool
+static PowerSharp.Imaging.BilevelOptions.operator !=(PowerSharp.Imaging.BilevelOptions? left, PowerSharp.Imaging.BilevelOptions? right) -> bool
+static PowerSharp.Imaging.BilevelOptions.operator ==(PowerSharp.Imaging.BilevelOptions? left, PowerSharp.Imaging.BilevelOptions? right) -> bool
+static PowerSharp.Imaging.QuantizeOptions.operator !=(PowerSharp.Imaging.QuantizeOptions? left, PowerSharp.Imaging.QuantizeOptions? right) -> bool
+static PowerSharp.Imaging.QuantizeOptions.operator ==(PowerSharp.Imaging.QuantizeOptions? left, PowerSharp.Imaging.QuantizeOptions? right) -> bool

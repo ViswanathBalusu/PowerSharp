@@ -35,13 +35,13 @@ internal static class WuQuantizer
 {
     private const int Side = 33;
     private const int Cells = Side * Side * Side;
-    private const int CacheBits = 16;
 
     /// <summary>Reduces an image to a palette.</summary>
     /// <param name="source">The image; any format that converts to <see cref="PixelFormat.Rgba32"/> without a palette.</param>
     /// <param name="maxColors">The most entries of the palette, from 2 to 256.</param>
     /// <param name="alphaThreshold">The alpha from which a pixel is opaque (GIF), or <see langword="null"/> to keep alpha per entry (PNG).</param>
     /// <param name="budget">The budget that the indices are charged to, or <see langword="null"/> for an image with a budget of its own.</param>
+    /// <param name="dither">The dithering of the mapping.</param>
     /// <param name="cancellationToken">The token that stops the work, checked once per row.</param>
     /// <returns>The indexed image; the caller disposes it.</returns>
     internal static IndexedImage Quantize(
@@ -49,6 +49,7 @@ internal static class WuQuantizer
         int maxColors = 256,
         byte? alphaThreshold = null,
         ResourceBudget? budget = null,
+        DitherKind dither = DitherKind.None,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -68,7 +69,7 @@ internal static class WuQuantizer
             try
             {
                 indices.SetDpi(source.DpiX, source.DpiY);
-                Map(source, row, palette, alphaThreshold, indices, cancellationToken);
+                new PaletteLookup(palette, alphaBreaksTies: true).Map(source, row, alphaThreshold, ignoreAlpha: false, dither, indices, cancellationToken);
                 return new IndexedImage(indices, palette);
             }
             catch
@@ -83,27 +84,6 @@ internal static class WuQuantizer
         }
     }
 
-    // The pixels of one row as they are quantized: straight RGBA8, with alpha binarized or transparent pixels made (0, 0, 0, 0).
-    private static Span<byte> Load(RasterImage source, int y, byte[] row, byte? alphaThreshold)
-    {
-        Span<byte> rgba = row.AsSpan(0, source.Width * 4);
-        PixelConverter.ConvertRow(source.GetRowSpan(y), source.PixelFormat, rgba, PixelFormat.Rgba32, source.Width);
-        for (int i = 0; i < rgba.Length; i += 4)
-        {
-            byte alpha = rgba[i + 3];
-            if (alphaThreshold is byte threshold ? alpha < threshold : alpha == 0)
-            {
-                rgba.Slice(i, 4).Clear();
-            }
-            else if (alphaThreshold is not null)
-            {
-                rgba[i + 3] = 255;
-            }
-        }
-
-        return rgba;
-    }
-
     // The colours of the image when there are no more than maxColors of them, else null.
     private static byte[]? ExactPalette(RasterImage source, byte[] row, int maxColors, byte? alphaThreshold, CancellationToken cancellationToken)
     {
@@ -113,7 +93,7 @@ internal static class WuQuantizer
         for (int y = 0; y < source.Height; y++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            ReadOnlySpan<byte> rgba = Load(source, y, row, alphaThreshold);
+            ReadOnlySpan<byte> rgba = PixelRows.Load(source, y, row, alphaThreshold);
             for (int i = 0; i < rgba.Length; i += 4)
             {
                 uint colour = BinaryPrimitives.ReadUInt32BigEndian(rgba[i..]);
@@ -149,7 +129,7 @@ internal static class WuQuantizer
         for (int y = 0; y < source.Height; y++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            ReadOnlySpan<byte> rgba = Load(source, y, row, alphaThreshold);
+            ReadOnlySpan<byte> rgba = PixelRows.Load(source, y, row, alphaThreshold);
             for (int i = 0; i < rgba.Length; i += 4)
             {
                 if (rgba[i + 3] == 0)
@@ -322,65 +302,6 @@ internal static class WuQuantizer
         double g = m.Green;
         double b = m.Blue;
         return ((r * r) + (g * g) + (b * b)) / m.Count;
-    }
-
-    private static void Map(RasterImage source, byte[] row, byte[] palette, byte? alphaThreshold, RasterImage indices, CancellationToken cancellationToken)
-    {
-        // A direct-mapped cache from colour to index; an empty slot has index -1.
-        uint[] keys = new uint[1 << CacheBits];
-        short[] values = new short[1 << CacheBits];
-        Array.Fill(values, (short)-1);
-        for (int y = 0; y < source.Height; y++)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            ReadOnlySpan<byte> rgba = Load(source, y, row, alphaThreshold);
-            Span<byte> output = indices.GetRowSpan(y);
-            for (int x = 0; x < output.Length; x++)
-            {
-                uint colour = BinaryPrimitives.ReadUInt32BigEndian(rgba[(x * 4)..]);
-                int slot = (int)((colour * 2654435761u) >> (32 - CacheBits));
-                if (values[slot] < 0 || keys[slot] != colour)
-                {
-                    keys[slot] = colour;
-                    values[slot] = (short)Nearest(palette, colour);
-                }
-
-                output[x] = (byte)values[slot];
-            }
-        }
-    }
-
-    // Squared RGB distance, ties to the lower index. The transparent entry is for transparent pixels and for them only.
-    private static int Nearest(byte[] palette, uint colour)
-    {
-        int r = (int)(colour >> 24);
-        int g = (int)((colour >> 16) & 255);
-        int b = (int)((colour >> 8) & 255);
-        int a = (int)(colour & 255);
-        int best = 0;
-        long bestDistance = long.MaxValue;
-        for (int i = 0; i * 4 < palette.Length; i++)
-        {
-            int entry = i * 4;
-            if ((palette[entry + 3] == 0) != (a == 0))
-            {
-                continue;
-            }
-
-            int dr = r - palette[entry];
-            int dg = g - palette[entry + 1];
-            int db = b - palette[entry + 2];
-            int da = a - palette[entry + 3];
-
-            // Alpha only separates entries of the same RGB distance, which are the entries of an exact palette.
-            long distance = (((long)(dr * dr) + (dg * dg) + (db * db)) << 17) + (da * da);
-            if (distance < bestDistance)
-            {
-                (best, bestDistance) = (i, distance);
-            }
-        }
-
-        return best;
     }
 
     // Count and the sums of the channels, of one cell or cumulative.

@@ -54,7 +54,7 @@ internal static class FillOverlay
 
         // The shader works in the device space of the parent, which the content rectangle is in.
         Matrix3x2 transform = PaintSpace.Compose(context.State.Transform, Matrix3x2.CreateTranslation(source.Frame.OriginX, source.Frame.OriginY));
-        if (!ShaderFactory.TryCreate(context, paint, transform, out SpanSource paintSource) || paintSource.IsTransparent)
+        if (!ShaderFactory.TryCreate(context, paint, transform, out SpanSource paintSource, bounds) || paintSource.IsTransparent)
         {
             return false;
         }

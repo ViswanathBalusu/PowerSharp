@@ -1,6 +1,9 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Runtime.Intrinsics;
+using System.Runtime.InteropServices;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Graphics;
@@ -285,47 +288,133 @@ internal sealed class PatternTileRenderer : IDisposable
         int stride = source.Stride;
         int width = target.Width;
         int height = target.Height;
-        for (int row = 0; row < height; row++)
+        if (sourceWidth == width && sourceHeight == height)
         {
-            int outRow = flipY ? height - 1 - row : row;
-            Span<byte> destination = target.GetRow(row);
+            for (int row = 0; row < height; row++)
+            {
+                ReadOnlySpan<byte> from = pixels.Slice((flipY ? height - 1 - row : row) * stride, width * Surface.BytesPerPixel);
+                Span<byte> to = target.GetRow(row)[..(width * Surface.BytesPerPixel)];
+                from.CopyTo(to);
+                if (flipX)
+                {
+                    MemoryMarshal.Cast<byte, uint>(to).Reverse();
+                }
+            }
+
+            return;
+        }
+
+        Resample(pixels, stride, sourceWidth, sourceHeight, target, flipX, flipY);
+    }
+
+    // The bilinear resample in two steps that give the bytes of the direct formula: each source row is interpolated horizontally once
+    // for all the output rows that read it, with the two source columns and the weight of every output column computed once, and an
+    // output row that reads the same two rows with the same weight as the row before it is a copy of that row.
+    private static void Resample(ReadOnlySpan<byte> pixels, int stride, int sourceWidth, int sourceHeight, Surface target, bool flipX, bool flipY)
+    {
+        int width = target.Width;
+        int height = target.Height;
+        int samples = checked(width * Surface.BytesPerPixel);
+        int[] columns = ArrayPool<int>.Shared.Rent(checked(width * 3));
+        int[] upper = ArrayPool<int>.Shared.Rent(samples);
+        int[] lower = ArrayPool<int>.Shared.Rent(samples);
+        try
+        {
             for (int column = 0; column < width; column++)
             {
                 int outColumn = flipX ? width - 1 - column : column;
-                Span<byte> pixel = destination.Slice(column * Surface.BytesPerPixel, Surface.BytesPerPixel);
-                if (sourceWidth == width && sourceHeight == height)
+                double x = ((outColumn + 0.5) * sourceWidth / width) - 0.5;
+                double fx = Math.Floor(x);
+                columns[column * 3] = Wrap((int)fx, sourceWidth) * Surface.BytesPerPixel;
+                columns[(column * 3) + 1] = Wrap((int)fx + 1, sourceWidth) * Surface.BytesPerPixel;
+                columns[(column * 3) + 2] = (int)Math.Floor(((x - fx) * 256.0) + 0.5);
+            }
+
+            (int upperRow, int lowerRow) = (-1, -1);
+            (int Top, int Bottom, int Weight) previous = (-1, -1, -1);
+            for (int row = 0; row < height; row++)
+            {
+                int outRow = flipY ? height - 1 - row : row;
+                double y = ((outRow + 0.5) * sourceHeight / height) - 0.5;
+                double fy = Math.Floor(y);
+                int wy = (int)Math.Floor(((y - fy) * 256.0) + 0.5);
+                int y0 = Wrap((int)fy, sourceHeight);
+                int y1 = Wrap((int)fy + 1, sourceHeight);
+                Span<byte> destination = target.GetRow(row)[..samples];
+                if (previous == (y0, y1, wy))
                 {
-                    pixels.Slice((outRow * stride) + (outColumn * Surface.BytesPerPixel), Surface.BytesPerPixel).CopyTo(pixel);
+                    target.GetRow(row - 1)[..samples].CopyTo(destination);
                     continue;
                 }
 
-                Bilinear(pixels, stride, sourceWidth, sourceHeight, ((outColumn + 0.5) * sourceWidth / width) - 0.5, ((outRow + 0.5) * sourceHeight / height) - 0.5, pixel);
+                previous = (y0, y1, wy);
+
+                // Moving down by one source row, the lower row becomes the upper one.
+                if (y0 == lowerRow || y1 == upperRow)
+                {
+                    (upper, lower) = (lower, upper);
+                    (upperRow, lowerRow) = (lowerRow, upperRow);
+                }
+
+                if (y0 != upperRow)
+                {
+                    Interpolate(pixels.Slice(y0 * stride, sourceWidth * Surface.BytesPerPixel), columns, upper.AsSpan(0, samples));
+                    upperRow = y0;
+                }
+
+                if (y1 != lowerRow)
+                {
+                    Interpolate(pixels.Slice(y1 * stride, sourceWidth * Surface.BytesPerPixel), columns, lower.AsSpan(0, samples));
+                    lowerRow = y1;
+                }
+
+                Mix(upper.AsSpan(0, samples), lower.AsSpan(0, samples), wy, destination);
+            }
+        }
+        finally
+        {
+            ArrayPool<int>.Shared.Return(columns);
+            ArrayPool<int>.Shared.Return(upper);
+            ArrayPool<int>.Shared.Return(lower);
+        }
+    }
+
+    // One source row resampled to the output columns: the samples times 256.
+    private static void Interpolate(ReadOnlySpan<byte> source, int[] columns, Span<int> output)
+    {
+        for (int o = 0, c = 0; o < output.Length; o += Surface.BytesPerPixel, c += 3)
+        {
+            int left = columns[c];
+            int right = columns[c + 1];
+            int weight = columns[c + 2];
+            for (int channel = 0; channel < Surface.BytesPerPixel; channel++)
+            {
+                output[o + channel] = (source[left + channel] * (256 - weight)) + (source[right + channel] * weight);
             }
         }
     }
 
-    private static void Bilinear(ReadOnlySpan<byte> pixels, int stride, int width, int height, double x, double y, Span<byte> destination)
+    private static void Mix(ReadOnlySpan<int> upper, ReadOnlySpan<int> lower, int weight, Span<byte> destination)
     {
-        double fx = Math.Floor(x);
-        double fy = Math.Floor(y);
-        int wx = (int)Math.Floor(((x - fx) * 256.0) + 0.5);
-        int wy = (int)Math.Floor(((y - fy) * 256.0) + 0.5);
-        int x0 = Wrap((int)fx, width);
-        int x1 = Wrap((int)fx + 1, width);
-        int y0 = Wrap((int)fy, height);
-        int y1 = Wrap((int)fy + 1, height);
-        for (int channel = 0; channel < Surface.BytesPerPixel; channel++)
+        int i = 0;
+        if (Vector128.IsHardwareAccelerated)
         {
-            int c00 = pixels[(y0 * stride) + (x0 * Surface.BytesPerPixel) + channel];
-            int c10 = pixels[(y0 * stride) + (x1 * Surface.BytesPerPixel) + channel];
-            int c01 = pixels[(y1 * stride) + (x0 * Surface.BytesPerPixel) + channel];
-            int c11 = pixels[(y1 * stride) + (x1 * Surface.BytesPerPixel) + channel];
-            int top = (c00 * (256 - wx)) + (c10 * wx);
-            int bottom = (c01 * (256 - wx)) + (c11 * wx);
-            destination[channel] = (byte)((((top * (256 - wy)) + (bottom * wy)) + 32768) >> 16);
+            var round = Vector128.Create(32768);
+            for (; i <= destination.Length - 16; i += 16)
+            {
+                Vector128<int> a = ((Vector128.Create(upper.Slice(i, 4)) * (256 - weight)) + (Vector128.Create(lower.Slice(i, 4)) * weight) + round) >> 16;
+                Vector128<int> b = ((Vector128.Create(upper.Slice(i + 4, 4)) * (256 - weight)) + (Vector128.Create(lower.Slice(i + 4, 4)) * weight) + round) >> 16;
+                Vector128<int> c = ((Vector128.Create(upper.Slice(i + 8, 4)) * (256 - weight)) + (Vector128.Create(lower.Slice(i + 8, 4)) * weight) + round) >> 16;
+                Vector128<int> d = ((Vector128.Create(upper.Slice(i + 12, 4)) * (256 - weight)) + (Vector128.Create(lower.Slice(i + 12, 4)) * weight) + round) >> 16;
+                Vector128.Narrow(Vector128.Narrow(a, b), Vector128.Narrow(c, d)).AsByte().CopyTo(destination[i..]);
+            }
+        }
+
+        for (; i < destination.Length; i++)
+        {
+            destination[i] = (byte)(((upper[i] * (256 - weight)) + (lower[i] * weight) + 32768) >> 16);
         }
     }
-
     private static int Wrap(int index, int size)
     {
         int r = index % size;
