@@ -964,7 +964,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.14.01 — SanitizeOptions and SanitizeResult
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-082

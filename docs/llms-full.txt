@@ -578,6 +578,218 @@ Range { get; } -> TextRange
 override ToString() -> string
 ```
 
+### PowerSharp.AgentInterface.Builder
+
+#### BuildOptions
+
+```text
+BuildOptions() -> void
+Overflow { get; init; } -> OverflowPolicy
+ResolveImage { get; init; } -> System.Func<string, System.ReadOnlyMemory<byte>?>?
+ResolveTemplate { get; init; } -> System.Func<string, PowerSharp.Presentation?>?
+Template { get; init; } -> PowerSharp.Presentation?
+override ToString() -> string
+```
+
+#### DeckOutline
+
+```text
+DeckOutline() -> void
+Sections { get; init; } -> System.Collections.Generic.IReadOnlyList<OutlineSection>
+Slides { get; init; } -> System.Collections.Generic.IReadOnlyList<OutlineSlide>
+Template { get; init; } -> string?
+Theme { get; init; } -> string?
+Title { get; init; } -> string?
+ToJson() -> string
+override ToString() -> string
+static FromJson(string json) -> DeckOutline
+```
+
+#### OutlineBullet
+
+```text
+Items { get; init; } -> System.Collections.Generic.IReadOnlyList<OutlineBullet>
+OutlineBullet() -> void
+Text { get; init; } -> string
+override ToString() -> string
+```
+
+#### OutlineChart
+
+```text
+Categories { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
+OutlineChart() -> void
+Series { get; init; } -> System.Collections.Generic.IReadOnlyList<OutlineSeries>
+Title { get; init; } -> string?
+Type { get; init; } -> PowerSharp.Charts.ChartType
+override ToString() -> string
+```
+
+#### OutlineColumn
+
+```text
+Body { get; init; } -> string?
+Bullets { get; init; } -> System.Collections.Generic.IReadOnlyList<OutlineBullet>
+Heading { get; init; } -> string?
+Image { get; init; } -> OutlineImage?
+OutlineColumn() -> void
+override ToString() -> string
+```
+
+#### OutlineFocalPoint
+
+```text
+OutlineFocalPoint(double X, double Y) -> void
+X { get; init; } -> double
+Y { get; init; } -> double
+override ToString() -> string
+```
+
+#### OutlineImage
+
+```text
+AltText { get; init; } -> string?
+Fit { get; init; } -> PictureFit
+FocalPoint { get; init; } -> OutlineFocalPoint?
+OutlineImage() -> void
+Source { get; init; } -> string
+override ToString() -> string
+```
+
+#### OutlineSection
+
+```text
+Name { get; init; } -> string
+OutlineSection() -> void
+Slides { get; init; } -> System.Collections.Generic.IReadOnlyList<OutlineSlide>
+override ToString() -> string
+```
+
+#### OutlineSeries
+
+```text
+Name { get; init; } -> string
+OutlineSeries() -> void
+Values { get; init; } -> System.Collections.Generic.IReadOnlyList<double?>
+override ToString() -> string
+```
+
+#### OutlineSlide
+
+```text
+Body { get; init; } -> string?
+Bullets { get; init; } -> System.Collections.Generic.IReadOnlyList<OutlineBullet>
+Chart { get; init; } -> OutlineChart?
+Image { get; init; } -> OutlineImage?
+Kind { get; init; } -> SlideKind?
+Left { get; init; } -> OutlineColumn?
+Notes { get; init; } -> string?
+OutlineSlide() -> void
+Right { get; init; } -> OutlineColumn?
+Subtitle { get; init; } -> string?
+Table { get; init; } -> OutlineTable?
+Title { get; init; } -> string?
+override ToString() -> string
+```
+
+#### OutlineTable
+
+```text
+HeaderRow { get; init; } -> bool
+OutlineTable() -> void
+Rows { get; init; } -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string>>
+override ToString() -> string
+```
+
+#### OverflowPolicy
+
+```text
+MaxContinuationSlides { get; init; } -> int
+MinFontSizePoints { get; init; } -> double
+OverflowPolicy() -> void
+Steps { get; init; } -> System.Collections.Generic.IReadOnlyList<OverflowStep>
+override ToString() -> string
+```
+
+#### OverflowStep
+
+```text
+Autofit = 0 -> OverflowStep
+Error = 3 -> OverflowStep
+Shrink = 1 -> OverflowStep
+Split = 2 -> OverflowStep
+```
+
+#### PictureFit
+
+```text
+Contain = 1 -> PictureFit
+Cover = 0 -> PictureFit
+```
+
+#### SlideKind
+
+```text
+Blank = 9 -> SlideKind
+Bullets = 2 -> SlideKind
+Chart = 6 -> SlideKind
+Closing = 10 -> SlideKind
+Comparison = 4 -> SlideKind
+Picture = 5 -> SlideKind
+Quote = 8 -> SlideKind
+Section = 1 -> SlideKind
+Table = 7 -> SlideKind
+Title = 0 -> SlideKind
+TwoColumn = 3 -> SlideKind
+```
+
+### PowerSharp.AgentInterface.Chunking
+
+#### ChunkMetadata
+
+```text
+ChunkMetadata() -> void
+DeckTitle { get; init; } -> string?
+Language { get; init; } -> string?
+Refs { get; init; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>
+Section { get; init; } -> string?
+SlideId { get; init; } -> uint?
+SlideIndex { get; init; } -> int?
+override ToString() -> string
+```
+
+#### ChunkOptions
+
+```text
+ChunkOptions() -> void
+IncludeHidden { get; init; } -> bool
+IncludeNotes { get; init; } -> bool
+MaxTokens { get; init; } -> int?
+OverlapTokens { get; init; } -> int
+Strategy { get; init; } -> ChunkStrategy
+override ToString() -> string
+```
+
+#### ChunkStrategy
+
+```text
+Section = 1 -> ChunkStrategy
+ShapeGroup = 2 -> ChunkStrategy
+Slide = 0 -> ChunkStrategy
+```
+
+#### DeckChunk
+
+```text
+DeckChunk() -> void
+Id { get; init; } -> string
+Metadata { get; init; } -> ChunkMetadata
+Text { get; init; } -> string
+ToJson() -> string
+override ToString() -> string
+static FromJson(string json) -> DeckChunk
+```
+
 ### PowerSharp.AgentInterface.Contracts
 
 #### PptxSaveRequest
@@ -766,6 +978,7 @@ ScopeNotFound = 3 -> LintNoteKind
 #### LintOptions
 
 ```text
+BrandKit { get; init; } -> PowerSharp.BrandKit?
 CheckExternalLinks { get; init; } -> bool
 Diagnostics { get; init; } -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions
 Limits { get; init; } -> PowerSharp.Primitives.Limits.ResourceLimits
@@ -2062,6 +2275,89 @@ Style = 3 -> DetailLevel
 Contribute(object node, DeckViewNodeBuilder builder) -> void
 Fields { get; } -> System.Collections.Generic.IReadOnlyList<DeckViewField>
 NodeType { get; } -> System.Type
+```
+
+#### TemplateColor
+
+```text
+Hex { get; init; } -> string
+Slot { get; init; } -> PowerSharp.Themes.ThemeColorSlot
+TemplateColor(PowerSharp.Themes.ThemeColorSlot Slot, string Hex) -> void
+override ToString() -> string
+```
+
+#### TemplateFonts
+
+```text
+ComplexScript { get; init; } -> string
+EastAsian { get; init; } -> string
+Latin { get; init; } -> string
+TemplateFonts(string Latin, string EastAsian, string ComplexScript) -> void
+override ToString() -> string
+```
+
+#### TemplateLayout
+
+```text
+Hint { get; init; } -> PowerSharp.AgentInterface.Builder.SlideKind?
+Name { get; init; } -> string
+Placeholders { get; init; } -> System.Collections.Generic.IReadOnlyList<TemplatePlaceholder>
+Ref { get; init; } -> PowerSharp.AgentInterface.ElementRef
+TemplateLayout() -> void
+Type { get; init; } -> PowerSharp.SlideLayoutType
+override ToString() -> string
+```
+
+#### TemplatePlaceholder
+
+```text
+Bounds { get; init; } -> PowerSharp.Primitives.Geometry.Rect2D?
+CapacityCharacters { get; init; } -> int?
+CapacityLines { get; init; } -> int?
+FontSizePoints { get; init; } -> double?
+Index { get; init; } -> uint
+Role { get; init; } -> PowerSharp.PlaceholderType
+TemplatePlaceholder() -> void
+override ToString() -> string
+```
+
+#### TemplateSlideSize
+
+```text
+HeightEmu { get; init; } -> long
+Orientation { get; init; } -> string
+Preset { get; init; } -> string
+TemplateSlideSize(long WidthEmu, long HeightEmu, string Preset, string Orientation) -> void
+WidthEmu { get; init; } -> long
+override ToString() -> string
+```
+
+#### TemplateTheme
+
+```text
+Colors { get; init; } -> System.Collections.Generic.IReadOnlyList<TemplateColor>
+Major { get; init; } -> TemplateFonts
+Master { get; init; } -> PowerSharp.AgentInterface.ElementRef
+Minor { get; init; } -> TemplateFonts
+Name { get; init; } -> string
+TemplateTheme() -> void
+override ToString() -> string
+```
+
+#### TemplateView
+
+```text
+Layouts { get; init; } -> System.Collections.Generic.IReadOnlyList<TemplateLayout>
+SlideSize { get; init; } -> TemplateSlideSize
+TemplateView() -> void
+Themes { get; init; } -> System.Collections.Generic.IReadOnlyList<TemplateTheme>
+override ToString() -> string
+```
+
+#### TemplateViewBuilder
+
+```text
+static DescribeTemplate(this PowerSharp.Presentation presentation) -> TemplateView
 ```
 
 ### PowerSharp.Rendering.Lint

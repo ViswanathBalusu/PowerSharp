@@ -89,6 +89,9 @@ public sealed record LintOptions : OptionsBase
     /// <summary>Gets the clock that times <see cref="ResourceLimits.MaxDuration"/>. The default is <see cref="System.TimeProvider.System"/>.</summary>
     public TimeProvider TimeProvider { get; init; } = TimeProvider.System;
 
+    /// <summary>Gets the brand kit of the brand rules PSL4001 to PSL4005, which report nothing without one (spec 40 FR-ENH-910).</summary>
+    public BrandKit? BrandKit { get; init; }
+
     /// <summary>Returns these options with the settings of one rule replaced.</summary>
     /// <param name="ruleId">The code of the rule, for example <c>PSL3824</c>.</param>
     /// <param name="settings">The settings.</param>

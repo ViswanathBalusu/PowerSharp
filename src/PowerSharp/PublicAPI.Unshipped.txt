@@ -15371,3 +15371,460 @@ static PowerSharp.Media.MediaVolume.operator !=(PowerSharp.Media.MediaVolume lef
 static PowerSharp.Media.MediaVolume.operator ==(PowerSharp.Media.MediaVolume left, PowerSharp.Media.MediaVolume right) -> bool
 static PowerSharp.Media.MissingMedia.operator !=(PowerSharp.Media.MissingMedia? left, PowerSharp.Media.MissingMedia? right) -> bool
 static PowerSharp.Media.MissingMedia.operator ==(PowerSharp.Media.MissingMedia? left, PowerSharp.Media.MissingMedia? right) -> bool
+override PowerSharp.AgentInterface.Builder.BuildOptions.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.BuildOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.BuildOptions.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.DeckOutline.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.DeckOutline.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.DeckOutline.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OutlineBullet.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OutlineBullet.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OutlineBullet.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OutlineChart.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OutlineChart.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OutlineChart.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OutlineColumn.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OutlineColumn.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OutlineColumn.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OutlineFocalPoint.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OutlineFocalPoint.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OutlineFocalPoint.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OutlineImage.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OutlineImage.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OutlineImage.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OutlineSection.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OutlineSection.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OutlineSection.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OutlineSeries.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OutlineSeries.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OutlineSeries.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OutlineSlide.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OutlineSlide.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OutlineSlide.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OutlineTable.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OutlineTable.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OutlineTable.ToString() -> string!
+override PowerSharp.AgentInterface.Builder.OverflowPolicy.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Builder.OverflowPolicy.GetHashCode() -> int
+override PowerSharp.AgentInterface.Builder.OverflowPolicy.ToString() -> string!
+override PowerSharp.AgentInterface.Chunking.ChunkMetadata.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Chunking.ChunkMetadata.GetHashCode() -> int
+override PowerSharp.AgentInterface.Chunking.ChunkMetadata.ToString() -> string!
+override PowerSharp.AgentInterface.Chunking.ChunkOptions.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Chunking.ChunkOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.Chunking.ChunkOptions.ToString() -> string!
+override PowerSharp.AgentInterface.Chunking.DeckChunk.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Chunking.DeckChunk.GetHashCode() -> int
+override PowerSharp.AgentInterface.Chunking.DeckChunk.ToString() -> string!
+override PowerSharp.AgentInterface.Views.TemplateColor.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Views.TemplateColor.GetHashCode() -> int
+override PowerSharp.AgentInterface.Views.TemplateColor.ToString() -> string!
+override PowerSharp.AgentInterface.Views.TemplateFonts.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Views.TemplateFonts.GetHashCode() -> int
+override PowerSharp.AgentInterface.Views.TemplateFonts.ToString() -> string!
+override PowerSharp.AgentInterface.Views.TemplateLayout.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Views.TemplateLayout.GetHashCode() -> int
+override PowerSharp.AgentInterface.Views.TemplateLayout.ToString() -> string!
+override PowerSharp.AgentInterface.Views.TemplatePlaceholder.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Views.TemplatePlaceholder.GetHashCode() -> int
+override PowerSharp.AgentInterface.Views.TemplatePlaceholder.ToString() -> string!
+override PowerSharp.AgentInterface.Views.TemplateSlideSize.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Views.TemplateSlideSize.GetHashCode() -> int
+override PowerSharp.AgentInterface.Views.TemplateSlideSize.ToString() -> string!
+override PowerSharp.AgentInterface.Views.TemplateTheme.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Views.TemplateTheme.GetHashCode() -> int
+override PowerSharp.AgentInterface.Views.TemplateTheme.ToString() -> string!
+override PowerSharp.AgentInterface.Views.TemplateView.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Views.TemplateView.GetHashCode() -> int
+override PowerSharp.AgentInterface.Views.TemplateView.ToString() -> string!
+PowerSharp.AgentInterface.Builder.BuildOptions
+PowerSharp.AgentInterface.Builder.BuildOptions.<Clone>$() -> PowerSharp.AgentInterface.Builder.BuildOptions!
+PowerSharp.AgentInterface.Builder.BuildOptions.BuildOptions() -> void
+PowerSharp.AgentInterface.Builder.BuildOptions.Equals(PowerSharp.AgentInterface.Builder.BuildOptions? other) -> bool
+PowerSharp.AgentInterface.Builder.BuildOptions.Overflow.get -> PowerSharp.AgentInterface.Builder.OverflowPolicy!
+PowerSharp.AgentInterface.Builder.BuildOptions.Overflow.init -> void
+PowerSharp.AgentInterface.Builder.BuildOptions.ResolveImage.get -> System.Func<string!, System.ReadOnlyMemory<byte>?>?
+PowerSharp.AgentInterface.Builder.BuildOptions.ResolveImage.init -> void
+PowerSharp.AgentInterface.Builder.BuildOptions.ResolveTemplate.get -> System.Func<string!, PowerSharp.Presentation?>?
+PowerSharp.AgentInterface.Builder.BuildOptions.ResolveTemplate.init -> void
+PowerSharp.AgentInterface.Builder.BuildOptions.Template.get -> PowerSharp.Presentation?
+PowerSharp.AgentInterface.Builder.BuildOptions.Template.init -> void
+PowerSharp.AgentInterface.Builder.DeckOutline
+PowerSharp.AgentInterface.Builder.DeckOutline.<Clone>$() -> PowerSharp.AgentInterface.Builder.DeckOutline!
+PowerSharp.AgentInterface.Builder.DeckOutline.DeckOutline() -> void
+PowerSharp.AgentInterface.Builder.DeckOutline.Equals(PowerSharp.AgentInterface.Builder.DeckOutline? other) -> bool
+PowerSharp.AgentInterface.Builder.DeckOutline.Sections.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.OutlineSection!>!
+PowerSharp.AgentInterface.Builder.DeckOutline.Sections.init -> void
+PowerSharp.AgentInterface.Builder.DeckOutline.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.OutlineSlide!>!
+PowerSharp.AgentInterface.Builder.DeckOutline.Slides.init -> void
+PowerSharp.AgentInterface.Builder.DeckOutline.Template.get -> string?
+PowerSharp.AgentInterface.Builder.DeckOutline.Template.init -> void
+PowerSharp.AgentInterface.Builder.DeckOutline.Theme.get -> string?
+PowerSharp.AgentInterface.Builder.DeckOutline.Theme.init -> void
+PowerSharp.AgentInterface.Builder.DeckOutline.Title.get -> string?
+PowerSharp.AgentInterface.Builder.DeckOutline.Title.init -> void
+PowerSharp.AgentInterface.Builder.DeckOutline.ToJson() -> string!
+PowerSharp.AgentInterface.Builder.OutlineBullet
+PowerSharp.AgentInterface.Builder.OutlineBullet.<Clone>$() -> PowerSharp.AgentInterface.Builder.OutlineBullet!
+PowerSharp.AgentInterface.Builder.OutlineBullet.Equals(PowerSharp.AgentInterface.Builder.OutlineBullet? other) -> bool
+PowerSharp.AgentInterface.Builder.OutlineBullet.Items.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.OutlineBullet!>!
+PowerSharp.AgentInterface.Builder.OutlineBullet.Items.init -> void
+PowerSharp.AgentInterface.Builder.OutlineBullet.OutlineBullet() -> void
+PowerSharp.AgentInterface.Builder.OutlineBullet.Text.get -> string!
+PowerSharp.AgentInterface.Builder.OutlineBullet.Text.init -> void
+PowerSharp.AgentInterface.Builder.OutlineChart
+PowerSharp.AgentInterface.Builder.OutlineChart.<Clone>$() -> PowerSharp.AgentInterface.Builder.OutlineChart!
+PowerSharp.AgentInterface.Builder.OutlineChart.Categories.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Builder.OutlineChart.Categories.init -> void
+PowerSharp.AgentInterface.Builder.OutlineChart.Equals(PowerSharp.AgentInterface.Builder.OutlineChart? other) -> bool
+PowerSharp.AgentInterface.Builder.OutlineChart.OutlineChart() -> void
+PowerSharp.AgentInterface.Builder.OutlineChart.Series.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.OutlineSeries!>!
+PowerSharp.AgentInterface.Builder.OutlineChart.Series.init -> void
+PowerSharp.AgentInterface.Builder.OutlineChart.Title.get -> string?
+PowerSharp.AgentInterface.Builder.OutlineChart.Title.init -> void
+PowerSharp.AgentInterface.Builder.OutlineChart.Type.get -> PowerSharp.Charts.ChartType
+PowerSharp.AgentInterface.Builder.OutlineChart.Type.init -> void
+PowerSharp.AgentInterface.Builder.OutlineColumn
+PowerSharp.AgentInterface.Builder.OutlineColumn.<Clone>$() -> PowerSharp.AgentInterface.Builder.OutlineColumn!
+PowerSharp.AgentInterface.Builder.OutlineColumn.Body.get -> string?
+PowerSharp.AgentInterface.Builder.OutlineColumn.Body.init -> void
+PowerSharp.AgentInterface.Builder.OutlineColumn.Bullets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.OutlineBullet!>!
+PowerSharp.AgentInterface.Builder.OutlineColumn.Bullets.init -> void
+PowerSharp.AgentInterface.Builder.OutlineColumn.Equals(PowerSharp.AgentInterface.Builder.OutlineColumn? other) -> bool
+PowerSharp.AgentInterface.Builder.OutlineColumn.Heading.get -> string?
+PowerSharp.AgentInterface.Builder.OutlineColumn.Heading.init -> void
+PowerSharp.AgentInterface.Builder.OutlineColumn.Image.get -> PowerSharp.AgentInterface.Builder.OutlineImage?
+PowerSharp.AgentInterface.Builder.OutlineColumn.Image.init -> void
+PowerSharp.AgentInterface.Builder.OutlineColumn.OutlineColumn() -> void
+PowerSharp.AgentInterface.Builder.OutlineFocalPoint
+PowerSharp.AgentInterface.Builder.OutlineFocalPoint.<Clone>$() -> PowerSharp.AgentInterface.Builder.OutlineFocalPoint!
+PowerSharp.AgentInterface.Builder.OutlineFocalPoint.Deconstruct(out double X, out double Y) -> void
+PowerSharp.AgentInterface.Builder.OutlineFocalPoint.Equals(PowerSharp.AgentInterface.Builder.OutlineFocalPoint? other) -> bool
+PowerSharp.AgentInterface.Builder.OutlineFocalPoint.OutlineFocalPoint(double X, double Y) -> void
+PowerSharp.AgentInterface.Builder.OutlineFocalPoint.X.get -> double
+PowerSharp.AgentInterface.Builder.OutlineFocalPoint.X.init -> void
+PowerSharp.AgentInterface.Builder.OutlineFocalPoint.Y.get -> double
+PowerSharp.AgentInterface.Builder.OutlineFocalPoint.Y.init -> void
+PowerSharp.AgentInterface.Builder.OutlineImage
+PowerSharp.AgentInterface.Builder.OutlineImage.<Clone>$() -> PowerSharp.AgentInterface.Builder.OutlineImage!
+PowerSharp.AgentInterface.Builder.OutlineImage.AltText.get -> string?
+PowerSharp.AgentInterface.Builder.OutlineImage.AltText.init -> void
+PowerSharp.AgentInterface.Builder.OutlineImage.Equals(PowerSharp.AgentInterface.Builder.OutlineImage? other) -> bool
+PowerSharp.AgentInterface.Builder.OutlineImage.Fit.get -> PowerSharp.AgentInterface.Builder.PictureFit
+PowerSharp.AgentInterface.Builder.OutlineImage.Fit.init -> void
+PowerSharp.AgentInterface.Builder.OutlineImage.FocalPoint.get -> PowerSharp.AgentInterface.Builder.OutlineFocalPoint?
+PowerSharp.AgentInterface.Builder.OutlineImage.FocalPoint.init -> void
+PowerSharp.AgentInterface.Builder.OutlineImage.OutlineImage() -> void
+PowerSharp.AgentInterface.Builder.OutlineImage.Source.get -> string!
+PowerSharp.AgentInterface.Builder.OutlineImage.Source.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSection
+PowerSharp.AgentInterface.Builder.OutlineSection.<Clone>$() -> PowerSharp.AgentInterface.Builder.OutlineSection!
+PowerSharp.AgentInterface.Builder.OutlineSection.Equals(PowerSharp.AgentInterface.Builder.OutlineSection? other) -> bool
+PowerSharp.AgentInterface.Builder.OutlineSection.Name.get -> string!
+PowerSharp.AgentInterface.Builder.OutlineSection.Name.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSection.OutlineSection() -> void
+PowerSharp.AgentInterface.Builder.OutlineSection.Slides.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.OutlineSlide!>!
+PowerSharp.AgentInterface.Builder.OutlineSection.Slides.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSeries
+PowerSharp.AgentInterface.Builder.OutlineSeries.<Clone>$() -> PowerSharp.AgentInterface.Builder.OutlineSeries!
+PowerSharp.AgentInterface.Builder.OutlineSeries.Equals(PowerSharp.AgentInterface.Builder.OutlineSeries? other) -> bool
+PowerSharp.AgentInterface.Builder.OutlineSeries.Name.get -> string!
+PowerSharp.AgentInterface.Builder.OutlineSeries.Name.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSeries.OutlineSeries() -> void
+PowerSharp.AgentInterface.Builder.OutlineSeries.Values.get -> System.Collections.Generic.IReadOnlyList<double?>!
+PowerSharp.AgentInterface.Builder.OutlineSeries.Values.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide
+PowerSharp.AgentInterface.Builder.OutlineSlide.<Clone>$() -> PowerSharp.AgentInterface.Builder.OutlineSlide!
+PowerSharp.AgentInterface.Builder.OutlineSlide.Body.get -> string?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Body.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Bullets.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.OutlineBullet!>!
+PowerSharp.AgentInterface.Builder.OutlineSlide.Bullets.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Chart.get -> PowerSharp.AgentInterface.Builder.OutlineChart?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Chart.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Equals(PowerSharp.AgentInterface.Builder.OutlineSlide? other) -> bool
+PowerSharp.AgentInterface.Builder.OutlineSlide.Image.get -> PowerSharp.AgentInterface.Builder.OutlineImage?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Image.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Kind.get -> PowerSharp.AgentInterface.Builder.SlideKind?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Kind.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Left.get -> PowerSharp.AgentInterface.Builder.OutlineColumn?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Left.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Notes.get -> string?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Notes.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.OutlineSlide() -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Right.get -> PowerSharp.AgentInterface.Builder.OutlineColumn?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Right.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Subtitle.get -> string?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Subtitle.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Table.get -> PowerSharp.AgentInterface.Builder.OutlineTable?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Table.init -> void
+PowerSharp.AgentInterface.Builder.OutlineSlide.Title.get -> string?
+PowerSharp.AgentInterface.Builder.OutlineSlide.Title.init -> void
+PowerSharp.AgentInterface.Builder.OutlineTable
+PowerSharp.AgentInterface.Builder.OutlineTable.<Clone>$() -> PowerSharp.AgentInterface.Builder.OutlineTable!
+PowerSharp.AgentInterface.Builder.OutlineTable.Equals(PowerSharp.AgentInterface.Builder.OutlineTable? other) -> bool
+PowerSharp.AgentInterface.Builder.OutlineTable.HeaderRow.get -> bool
+PowerSharp.AgentInterface.Builder.OutlineTable.HeaderRow.init -> void
+PowerSharp.AgentInterface.Builder.OutlineTable.OutlineTable() -> void
+PowerSharp.AgentInterface.Builder.OutlineTable.Rows.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<string!>!>!
+PowerSharp.AgentInterface.Builder.OutlineTable.Rows.init -> void
+PowerSharp.AgentInterface.Builder.OverflowPolicy
+PowerSharp.AgentInterface.Builder.OverflowPolicy.<Clone>$() -> PowerSharp.AgentInterface.Builder.OverflowPolicy!
+PowerSharp.AgentInterface.Builder.OverflowPolicy.Equals(PowerSharp.AgentInterface.Builder.OverflowPolicy? other) -> bool
+PowerSharp.AgentInterface.Builder.OverflowPolicy.MaxContinuationSlides.get -> int
+PowerSharp.AgentInterface.Builder.OverflowPolicy.MaxContinuationSlides.init -> void
+PowerSharp.AgentInterface.Builder.OverflowPolicy.MinFontSizePoints.get -> double
+PowerSharp.AgentInterface.Builder.OverflowPolicy.MinFontSizePoints.init -> void
+PowerSharp.AgentInterface.Builder.OverflowPolicy.OverflowPolicy() -> void
+PowerSharp.AgentInterface.Builder.OverflowPolicy.Steps.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Builder.OverflowStep>!
+PowerSharp.AgentInterface.Builder.OverflowPolicy.Steps.init -> void
+PowerSharp.AgentInterface.Builder.OverflowStep
+PowerSharp.AgentInterface.Builder.OverflowStep.Autofit = 0 -> PowerSharp.AgentInterface.Builder.OverflowStep
+PowerSharp.AgentInterface.Builder.OverflowStep.Error = 3 -> PowerSharp.AgentInterface.Builder.OverflowStep
+PowerSharp.AgentInterface.Builder.OverflowStep.Shrink = 1 -> PowerSharp.AgentInterface.Builder.OverflowStep
+PowerSharp.AgentInterface.Builder.OverflowStep.Split = 2 -> PowerSharp.AgentInterface.Builder.OverflowStep
+PowerSharp.AgentInterface.Builder.PictureFit
+PowerSharp.AgentInterface.Builder.PictureFit.Contain = 1 -> PowerSharp.AgentInterface.Builder.PictureFit
+PowerSharp.AgentInterface.Builder.PictureFit.Cover = 0 -> PowerSharp.AgentInterface.Builder.PictureFit
+PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Blank = 9 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Bullets = 2 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Chart = 6 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Closing = 10 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Comparison = 4 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Picture = 5 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Quote = 8 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Section = 1 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Table = 7 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.Title = 0 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Builder.SlideKind.TwoColumn = 3 -> PowerSharp.AgentInterface.Builder.SlideKind
+PowerSharp.AgentInterface.Chunking.ChunkMetadata
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.<Clone>$() -> PowerSharp.AgentInterface.Chunking.ChunkMetadata!
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.ChunkMetadata() -> void
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.DeckTitle.get -> string?
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.DeckTitle.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.Equals(PowerSharp.AgentInterface.Chunking.ChunkMetadata? other) -> bool
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.Language.get -> string?
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.Language.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.Refs.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.Section.get -> string?
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.Section.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.SlideId.get -> uint?
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.SlideId.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.SlideIndex.get -> int?
+PowerSharp.AgentInterface.Chunking.ChunkMetadata.SlideIndex.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkOptions
+PowerSharp.AgentInterface.Chunking.ChunkOptions.<Clone>$() -> PowerSharp.AgentInterface.Chunking.ChunkOptions!
+PowerSharp.AgentInterface.Chunking.ChunkOptions.ChunkOptions() -> void
+PowerSharp.AgentInterface.Chunking.ChunkOptions.Equals(PowerSharp.AgentInterface.Chunking.ChunkOptions? other) -> bool
+PowerSharp.AgentInterface.Chunking.ChunkOptions.IncludeHidden.get -> bool
+PowerSharp.AgentInterface.Chunking.ChunkOptions.IncludeHidden.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkOptions.IncludeNotes.get -> bool
+PowerSharp.AgentInterface.Chunking.ChunkOptions.IncludeNotes.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkOptions.MaxTokens.get -> int?
+PowerSharp.AgentInterface.Chunking.ChunkOptions.MaxTokens.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkOptions.OverlapTokens.get -> int
+PowerSharp.AgentInterface.Chunking.ChunkOptions.OverlapTokens.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkOptions.Strategy.get -> PowerSharp.AgentInterface.Chunking.ChunkStrategy
+PowerSharp.AgentInterface.Chunking.ChunkOptions.Strategy.init -> void
+PowerSharp.AgentInterface.Chunking.ChunkStrategy
+PowerSharp.AgentInterface.Chunking.ChunkStrategy.Section = 1 -> PowerSharp.AgentInterface.Chunking.ChunkStrategy
+PowerSharp.AgentInterface.Chunking.ChunkStrategy.ShapeGroup = 2 -> PowerSharp.AgentInterface.Chunking.ChunkStrategy
+PowerSharp.AgentInterface.Chunking.ChunkStrategy.Slide = 0 -> PowerSharp.AgentInterface.Chunking.ChunkStrategy
+PowerSharp.AgentInterface.Chunking.DeckChunk
+PowerSharp.AgentInterface.Chunking.DeckChunk.<Clone>$() -> PowerSharp.AgentInterface.Chunking.DeckChunk!
+PowerSharp.AgentInterface.Chunking.DeckChunk.DeckChunk() -> void
+PowerSharp.AgentInterface.Chunking.DeckChunk.Equals(PowerSharp.AgentInterface.Chunking.DeckChunk? other) -> bool
+PowerSharp.AgentInterface.Chunking.DeckChunk.Id.get -> string!
+PowerSharp.AgentInterface.Chunking.DeckChunk.Id.init -> void
+PowerSharp.AgentInterface.Chunking.DeckChunk.Metadata.get -> PowerSharp.AgentInterface.Chunking.ChunkMetadata!
+PowerSharp.AgentInterface.Chunking.DeckChunk.Metadata.init -> void
+PowerSharp.AgentInterface.Chunking.DeckChunk.Text.get -> string!
+PowerSharp.AgentInterface.Chunking.DeckChunk.Text.init -> void
+PowerSharp.AgentInterface.Chunking.DeckChunk.ToJson() -> string!
+PowerSharp.AgentInterface.Views.TemplateColor
+PowerSharp.AgentInterface.Views.TemplateColor.<Clone>$() -> PowerSharp.AgentInterface.Views.TemplateColor!
+PowerSharp.AgentInterface.Views.TemplateColor.Deconstruct(out PowerSharp.Themes.ThemeColorSlot Slot, out string! Hex) -> void
+PowerSharp.AgentInterface.Views.TemplateColor.Equals(PowerSharp.AgentInterface.Views.TemplateColor? other) -> bool
+PowerSharp.AgentInterface.Views.TemplateColor.Hex.get -> string!
+PowerSharp.AgentInterface.Views.TemplateColor.Hex.init -> void
+PowerSharp.AgentInterface.Views.TemplateColor.Slot.get -> PowerSharp.Themes.ThemeColorSlot
+PowerSharp.AgentInterface.Views.TemplateColor.Slot.init -> void
+PowerSharp.AgentInterface.Views.TemplateColor.TemplateColor(PowerSharp.Themes.ThemeColorSlot Slot, string! Hex) -> void
+PowerSharp.AgentInterface.Views.TemplateFonts
+PowerSharp.AgentInterface.Views.TemplateFonts.<Clone>$() -> PowerSharp.AgentInterface.Views.TemplateFonts!
+PowerSharp.AgentInterface.Views.TemplateFonts.ComplexScript.get -> string!
+PowerSharp.AgentInterface.Views.TemplateFonts.ComplexScript.init -> void
+PowerSharp.AgentInterface.Views.TemplateFonts.Deconstruct(out string! Latin, out string! EastAsian, out string! ComplexScript) -> void
+PowerSharp.AgentInterface.Views.TemplateFonts.EastAsian.get -> string!
+PowerSharp.AgentInterface.Views.TemplateFonts.EastAsian.init -> void
+PowerSharp.AgentInterface.Views.TemplateFonts.Equals(PowerSharp.AgentInterface.Views.TemplateFonts? other) -> bool
+PowerSharp.AgentInterface.Views.TemplateFonts.Latin.get -> string!
+PowerSharp.AgentInterface.Views.TemplateFonts.Latin.init -> void
+PowerSharp.AgentInterface.Views.TemplateFonts.TemplateFonts(string! Latin, string! EastAsian, string! ComplexScript) -> void
+PowerSharp.AgentInterface.Views.TemplateLayout
+PowerSharp.AgentInterface.Views.TemplateLayout.<Clone>$() -> PowerSharp.AgentInterface.Views.TemplateLayout!
+PowerSharp.AgentInterface.Views.TemplateLayout.Equals(PowerSharp.AgentInterface.Views.TemplateLayout? other) -> bool
+PowerSharp.AgentInterface.Views.TemplateLayout.Hint.get -> PowerSharp.AgentInterface.Builder.SlideKind?
+PowerSharp.AgentInterface.Views.TemplateLayout.Hint.init -> void
+PowerSharp.AgentInterface.Views.TemplateLayout.Name.get -> string!
+PowerSharp.AgentInterface.Views.TemplateLayout.Name.init -> void
+PowerSharp.AgentInterface.Views.TemplateLayout.Placeholders.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.TemplatePlaceholder!>!
+PowerSharp.AgentInterface.Views.TemplateLayout.Placeholders.init -> void
+PowerSharp.AgentInterface.Views.TemplateLayout.Ref.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Views.TemplateLayout.Ref.init -> void
+PowerSharp.AgentInterface.Views.TemplateLayout.TemplateLayout() -> void
+PowerSharp.AgentInterface.Views.TemplateLayout.Type.get -> PowerSharp.SlideLayoutType
+PowerSharp.AgentInterface.Views.TemplateLayout.Type.init -> void
+PowerSharp.AgentInterface.Views.TemplatePlaceholder
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.<Clone>$() -> PowerSharp.AgentInterface.Views.TemplatePlaceholder!
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.Bounds.get -> PowerSharp.Primitives.Geometry.Rect2D?
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.Bounds.init -> void
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.CapacityCharacters.get -> int?
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.CapacityCharacters.init -> void
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.CapacityLines.get -> int?
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.CapacityLines.init -> void
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.Equals(PowerSharp.AgentInterface.Views.TemplatePlaceholder? other) -> bool
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.FontSizePoints.get -> double?
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.FontSizePoints.init -> void
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.Index.get -> uint
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.Index.init -> void
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.Role.get -> PowerSharp.PlaceholderType
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.Role.init -> void
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.TemplatePlaceholder() -> void
+PowerSharp.AgentInterface.Views.TemplateSlideSize
+PowerSharp.AgentInterface.Views.TemplateSlideSize.<Clone>$() -> PowerSharp.AgentInterface.Views.TemplateSlideSize!
+PowerSharp.AgentInterface.Views.TemplateSlideSize.Deconstruct(out long WidthEmu, out long HeightEmu, out string! Preset, out string! Orientation) -> void
+PowerSharp.AgentInterface.Views.TemplateSlideSize.Equals(PowerSharp.AgentInterface.Views.TemplateSlideSize? other) -> bool
+PowerSharp.AgentInterface.Views.TemplateSlideSize.HeightEmu.get -> long
+PowerSharp.AgentInterface.Views.TemplateSlideSize.HeightEmu.init -> void
+PowerSharp.AgentInterface.Views.TemplateSlideSize.Orientation.get -> string!
+PowerSharp.AgentInterface.Views.TemplateSlideSize.Orientation.init -> void
+PowerSharp.AgentInterface.Views.TemplateSlideSize.Preset.get -> string!
+PowerSharp.AgentInterface.Views.TemplateSlideSize.Preset.init -> void
+PowerSharp.AgentInterface.Views.TemplateSlideSize.TemplateSlideSize(long WidthEmu, long HeightEmu, string! Preset, string! Orientation) -> void
+PowerSharp.AgentInterface.Views.TemplateSlideSize.WidthEmu.get -> long
+PowerSharp.AgentInterface.Views.TemplateSlideSize.WidthEmu.init -> void
+PowerSharp.AgentInterface.Views.TemplateTheme
+PowerSharp.AgentInterface.Views.TemplateTheme.<Clone>$() -> PowerSharp.AgentInterface.Views.TemplateTheme!
+PowerSharp.AgentInterface.Views.TemplateTheme.Colors.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.TemplateColor!>!
+PowerSharp.AgentInterface.Views.TemplateTheme.Colors.init -> void
+PowerSharp.AgentInterface.Views.TemplateTheme.Equals(PowerSharp.AgentInterface.Views.TemplateTheme? other) -> bool
+PowerSharp.AgentInterface.Views.TemplateTheme.Major.get -> PowerSharp.AgentInterface.Views.TemplateFonts!
+PowerSharp.AgentInterface.Views.TemplateTheme.Major.init -> void
+PowerSharp.AgentInterface.Views.TemplateTheme.Master.get -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.AgentInterface.Views.TemplateTheme.Master.init -> void
+PowerSharp.AgentInterface.Views.TemplateTheme.Minor.get -> PowerSharp.AgentInterface.Views.TemplateFonts!
+PowerSharp.AgentInterface.Views.TemplateTheme.Minor.init -> void
+PowerSharp.AgentInterface.Views.TemplateTheme.Name.get -> string!
+PowerSharp.AgentInterface.Views.TemplateTheme.Name.init -> void
+PowerSharp.AgentInterface.Views.TemplateTheme.TemplateTheme() -> void
+PowerSharp.AgentInterface.Views.TemplateView
+PowerSharp.AgentInterface.Views.TemplateView.<Clone>$() -> PowerSharp.AgentInterface.Views.TemplateView!
+PowerSharp.AgentInterface.Views.TemplateView.Equals(PowerSharp.AgentInterface.Views.TemplateView? other) -> bool
+PowerSharp.AgentInterface.Views.TemplateView.Layouts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.TemplateLayout!>!
+PowerSharp.AgentInterface.Views.TemplateView.Layouts.init -> void
+PowerSharp.AgentInterface.Views.TemplateView.SlideSize.get -> PowerSharp.AgentInterface.Views.TemplateSlideSize!
+PowerSharp.AgentInterface.Views.TemplateView.SlideSize.init -> void
+PowerSharp.AgentInterface.Views.TemplateView.TemplateView() -> void
+PowerSharp.AgentInterface.Views.TemplateView.Themes.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Views.TemplateTheme!>!
+PowerSharp.AgentInterface.Views.TemplateView.Themes.init -> void
+PowerSharp.AgentInterface.Views.TemplateViewBuilder
+static PowerSharp.AgentInterface.Builder.BuildOptions.operator !=(PowerSharp.AgentInterface.Builder.BuildOptions? left, PowerSharp.AgentInterface.Builder.BuildOptions? right) -> bool
+static PowerSharp.AgentInterface.Builder.BuildOptions.operator ==(PowerSharp.AgentInterface.Builder.BuildOptions? left, PowerSharp.AgentInterface.Builder.BuildOptions? right) -> bool
+static PowerSharp.AgentInterface.Builder.DeckOutline.FromJson(string! json) -> PowerSharp.AgentInterface.Builder.DeckOutline!
+static PowerSharp.AgentInterface.Builder.DeckOutline.operator !=(PowerSharp.AgentInterface.Builder.DeckOutline? left, PowerSharp.AgentInterface.Builder.DeckOutline? right) -> bool
+static PowerSharp.AgentInterface.Builder.DeckOutline.operator ==(PowerSharp.AgentInterface.Builder.DeckOutline? left, PowerSharp.AgentInterface.Builder.DeckOutline? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineBullet.operator !=(PowerSharp.AgentInterface.Builder.OutlineBullet? left, PowerSharp.AgentInterface.Builder.OutlineBullet? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineBullet.operator ==(PowerSharp.AgentInterface.Builder.OutlineBullet? left, PowerSharp.AgentInterface.Builder.OutlineBullet? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineChart.operator !=(PowerSharp.AgentInterface.Builder.OutlineChart? left, PowerSharp.AgentInterface.Builder.OutlineChart? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineChart.operator ==(PowerSharp.AgentInterface.Builder.OutlineChart? left, PowerSharp.AgentInterface.Builder.OutlineChart? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineColumn.operator !=(PowerSharp.AgentInterface.Builder.OutlineColumn? left, PowerSharp.AgentInterface.Builder.OutlineColumn? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineColumn.operator ==(PowerSharp.AgentInterface.Builder.OutlineColumn? left, PowerSharp.AgentInterface.Builder.OutlineColumn? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineFocalPoint.operator !=(PowerSharp.AgentInterface.Builder.OutlineFocalPoint? left, PowerSharp.AgentInterface.Builder.OutlineFocalPoint? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineFocalPoint.operator ==(PowerSharp.AgentInterface.Builder.OutlineFocalPoint? left, PowerSharp.AgentInterface.Builder.OutlineFocalPoint? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineImage.operator !=(PowerSharp.AgentInterface.Builder.OutlineImage? left, PowerSharp.AgentInterface.Builder.OutlineImage? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineImage.operator ==(PowerSharp.AgentInterface.Builder.OutlineImage? left, PowerSharp.AgentInterface.Builder.OutlineImage? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineSection.operator !=(PowerSharp.AgentInterface.Builder.OutlineSection? left, PowerSharp.AgentInterface.Builder.OutlineSection? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineSection.operator ==(PowerSharp.AgentInterface.Builder.OutlineSection? left, PowerSharp.AgentInterface.Builder.OutlineSection? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineSeries.operator !=(PowerSharp.AgentInterface.Builder.OutlineSeries? left, PowerSharp.AgentInterface.Builder.OutlineSeries? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineSeries.operator ==(PowerSharp.AgentInterface.Builder.OutlineSeries? left, PowerSharp.AgentInterface.Builder.OutlineSeries? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineSlide.operator !=(PowerSharp.AgentInterface.Builder.OutlineSlide? left, PowerSharp.AgentInterface.Builder.OutlineSlide? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineSlide.operator ==(PowerSharp.AgentInterface.Builder.OutlineSlide? left, PowerSharp.AgentInterface.Builder.OutlineSlide? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineTable.operator !=(PowerSharp.AgentInterface.Builder.OutlineTable? left, PowerSharp.AgentInterface.Builder.OutlineTable? right) -> bool
+static PowerSharp.AgentInterface.Builder.OutlineTable.operator ==(PowerSharp.AgentInterface.Builder.OutlineTable? left, PowerSharp.AgentInterface.Builder.OutlineTable? right) -> bool
+static PowerSharp.AgentInterface.Builder.OverflowPolicy.operator !=(PowerSharp.AgentInterface.Builder.OverflowPolicy? left, PowerSharp.AgentInterface.Builder.OverflowPolicy? right) -> bool
+static PowerSharp.AgentInterface.Builder.OverflowPolicy.operator ==(PowerSharp.AgentInterface.Builder.OverflowPolicy? left, PowerSharp.AgentInterface.Builder.OverflowPolicy? right) -> bool
+static PowerSharp.AgentInterface.Chunking.ChunkMetadata.operator !=(PowerSharp.AgentInterface.Chunking.ChunkMetadata? left, PowerSharp.AgentInterface.Chunking.ChunkMetadata? right) -> bool
+static PowerSharp.AgentInterface.Chunking.ChunkMetadata.operator ==(PowerSharp.AgentInterface.Chunking.ChunkMetadata? left, PowerSharp.AgentInterface.Chunking.ChunkMetadata? right) -> bool
+static PowerSharp.AgentInterface.Chunking.ChunkOptions.operator !=(PowerSharp.AgentInterface.Chunking.ChunkOptions? left, PowerSharp.AgentInterface.Chunking.ChunkOptions? right) -> bool
+static PowerSharp.AgentInterface.Chunking.ChunkOptions.operator ==(PowerSharp.AgentInterface.Chunking.ChunkOptions? left, PowerSharp.AgentInterface.Chunking.ChunkOptions? right) -> bool
+static PowerSharp.AgentInterface.Chunking.DeckChunk.FromJson(string! json) -> PowerSharp.AgentInterface.Chunking.DeckChunk!
+static PowerSharp.AgentInterface.Chunking.DeckChunk.operator !=(PowerSharp.AgentInterface.Chunking.DeckChunk? left, PowerSharp.AgentInterface.Chunking.DeckChunk? right) -> bool
+static PowerSharp.AgentInterface.Chunking.DeckChunk.operator ==(PowerSharp.AgentInterface.Chunking.DeckChunk? left, PowerSharp.AgentInterface.Chunking.DeckChunk? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateColor.operator !=(PowerSharp.AgentInterface.Views.TemplateColor? left, PowerSharp.AgentInterface.Views.TemplateColor? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateColor.operator ==(PowerSharp.AgentInterface.Views.TemplateColor? left, PowerSharp.AgentInterface.Views.TemplateColor? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateFonts.operator !=(PowerSharp.AgentInterface.Views.TemplateFonts? left, PowerSharp.AgentInterface.Views.TemplateFonts? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateFonts.operator ==(PowerSharp.AgentInterface.Views.TemplateFonts? left, PowerSharp.AgentInterface.Views.TemplateFonts? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateLayout.operator !=(PowerSharp.AgentInterface.Views.TemplateLayout? left, PowerSharp.AgentInterface.Views.TemplateLayout? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateLayout.operator ==(PowerSharp.AgentInterface.Views.TemplateLayout? left, PowerSharp.AgentInterface.Views.TemplateLayout? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplatePlaceholder.operator !=(PowerSharp.AgentInterface.Views.TemplatePlaceholder? left, PowerSharp.AgentInterface.Views.TemplatePlaceholder? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplatePlaceholder.operator ==(PowerSharp.AgentInterface.Views.TemplatePlaceholder? left, PowerSharp.AgentInterface.Views.TemplatePlaceholder? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateSlideSize.operator !=(PowerSharp.AgentInterface.Views.TemplateSlideSize? left, PowerSharp.AgentInterface.Views.TemplateSlideSize? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateSlideSize.operator ==(PowerSharp.AgentInterface.Views.TemplateSlideSize? left, PowerSharp.AgentInterface.Views.TemplateSlideSize? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateTheme.operator !=(PowerSharp.AgentInterface.Views.TemplateTheme? left, PowerSharp.AgentInterface.Views.TemplateTheme? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateTheme.operator ==(PowerSharp.AgentInterface.Views.TemplateTheme? left, PowerSharp.AgentInterface.Views.TemplateTheme? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateView.operator !=(PowerSharp.AgentInterface.Views.TemplateView? left, PowerSharp.AgentInterface.Views.TemplateView? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateView.operator ==(PowerSharp.AgentInterface.Views.TemplateView? left, PowerSharp.AgentInterface.Views.TemplateView? right) -> bool
+static PowerSharp.AgentInterface.Views.TemplateViewBuilder.DescribeTemplate(this PowerSharp.Presentation! presentation) -> PowerSharp.AgentInterface.Views.TemplateView!
+const PowerSharp.Sanitization.PiiRedactionOptions.DefaultMask = "[redacted]" -> string!
+override PowerSharp.Sanitization.PiiRedactionOptions.<Clone>$() -> PowerSharp.Sanitization.PiiRedactionOptions!
+override PowerSharp.Sanitization.PiiRedactionOptions.Equals(object? obj) -> bool
+override PowerSharp.Sanitization.PiiRedactionOptions.GetHashCode() -> int
+override PowerSharp.Sanitization.PiiRedactionOptions.ToString() -> string!
+override PowerSharp.Sanitization.PiiRedactionOptions.Validate() -> void
+override PowerSharp.Sanitization.SanitizeOptions.<Clone>$() -> PowerSharp.Sanitization.SanitizeOptions!
+override PowerSharp.Sanitization.SanitizeOptions.Equals(object? obj) -> bool
+override PowerSharp.Sanitization.SanitizeOptions.GetHashCode() -> int
+override PowerSharp.Sanitization.SanitizeOptions.ToString() -> string!
+override PowerSharp.Sanitization.SanitizeOptions.Validate() -> void
+override sealed PowerSharp.Sanitization.PiiRedactionOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+override sealed PowerSharp.Sanitization.SanitizeOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.AgentInterface.Lint.LintOptions.BrandKit.get -> PowerSharp.BrandKit?
+PowerSharp.AgentInterface.Lint.LintOptions.BrandKit.init -> void
+PowerSharp.Sanitization.PiiKind
+PowerSharp.Sanitization.PiiKind.EmailAddress = 0 -> PowerSharp.Sanitization.PiiKind
+PowerSharp.Sanitization.PiiKind.Iban = 3 -> PowerSharp.Sanitization.PiiKind
+PowerSharp.Sanitization.PiiKind.IpAddress = 4 -> PowerSharp.Sanitization.PiiKind
+PowerSharp.Sanitization.PiiKind.PaymentCardNumber = 2 -> PowerSharp.Sanitization.PiiKind
+PowerSharp.Sanitization.PiiKind.PhoneNumber = 1 -> PowerSharp.Sanitization.PiiKind
+PowerSharp.Sanitization.PiiRedactionOptions
+PowerSharp.Sanitization.PiiRedactionOptions.Equals(PowerSharp.Sanitization.PiiRedactionOptions? other) -> bool
+PowerSharp.Sanitization.PiiRedactionOptions.Kinds.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Sanitization.PiiKind>!
+PowerSharp.Sanitization.PiiRedactionOptions.Kinds.init -> void
+PowerSharp.Sanitization.PiiRedactionOptions.Mask.get -> string!
+PowerSharp.Sanitization.PiiRedactionOptions.Mask.init -> void
+PowerSharp.Sanitization.PiiRedactionOptions.Patterns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Sanitization.PiiRedactionOptions.Patterns.init -> void
+PowerSharp.Sanitization.PiiRedactionOptions.PiiRedactionOptions() -> void
+PowerSharp.Sanitization.SanitizeOptions
+PowerSharp.Sanitization.SanitizeOptions.Categories.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Sanitization.SanitizeCategory>!
+PowerSharp.Sanitization.SanitizeOptions.Categories.init -> void
+PowerSharp.Sanitization.SanitizeOptions.Equals(PowerSharp.Sanitization.SanitizeOptions? other) -> bool
+PowerSharp.Sanitization.SanitizeOptions.PiiRedaction.get -> PowerSharp.Sanitization.PiiRedactionOptions!
+PowerSharp.Sanitization.SanitizeOptions.PiiRedaction.init -> void
+PowerSharp.Sanitization.SanitizeOptions.SanitizeOptions() -> void
+PowerSharp.Sanitization.SanitizeRemoval
+PowerSharp.Sanitization.SanitizeRemoval.BytesFreed.get -> long
+PowerSharp.Sanitization.SanitizeRemoval.Category.get -> PowerSharp.Sanitization.SanitizeCategory
+PowerSharp.Sanitization.SanitizeRemoval.PartNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Sanitization.SanitizeRemoval.Refs.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef!>!
+PowerSharp.Sanitization.SanitizeRemoval.SanitizeRemoval(PowerSharp.Sanitization.SanitizeCategory category, System.Collections.Generic.IEnumerable<PowerSharp.AgentInterface.ElementRef!>? refs = null, System.Collections.Generic.IEnumerable<string!>? partNames = null, long bytesFreed = 0) -> void
+PowerSharp.Sanitization.SanitizeResult
+PowerSharp.Sanitization.SanitizeResult.BytesFreed.get -> long
+PowerSharp.Sanitization.SanitizeResult.Removals.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Sanitization.SanitizeRemoval!>!
+PowerSharp.Sanitization.SanitizeResult.SanitizeResult(System.Collections.Generic.IEnumerable<PowerSharp.Sanitization.SanitizeRemoval!>! removals) -> void
+static PowerSharp.Sanitization.PiiRedactionOptions.operator !=(PowerSharp.Sanitization.PiiRedactionOptions? left, PowerSharp.Sanitization.PiiRedactionOptions? right) -> bool
+static PowerSharp.Sanitization.PiiRedactionOptions.operator ==(PowerSharp.Sanitization.PiiRedactionOptions? left, PowerSharp.Sanitization.PiiRedactionOptions? right) -> bool
+static PowerSharp.Sanitization.SanitizeOptions.operator !=(PowerSharp.Sanitization.SanitizeOptions? left, PowerSharp.Sanitization.SanitizeOptions? right) -> bool
+static PowerSharp.Sanitization.SanitizeOptions.operator ==(PowerSharp.Sanitization.SanitizeOptions? left, PowerSharp.Sanitization.SanitizeOptions? right) -> bool

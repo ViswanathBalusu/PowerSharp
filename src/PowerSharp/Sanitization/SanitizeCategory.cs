@@ -12,8 +12,8 @@ namespace PowerSharp.Sanitization;
 /// The values are explicit and never change, so a stored value stays valid.
 /// </para>
 /// <para>
-/// The sanitizer itself (<c>SanitizeOptions</c>, <c>SanitizeResult</c> and the removers) arrives with T40.14.01 and the tasks after it; this
-/// enum is the part that the inspection model of T40.12.01 needs.
+/// <see cref="SanitizeOptions"/> selects the categories and <see cref="SanitizeResult"/> reports the removals; the removers arrive with the
+/// tasks after T40.14.01.
 /// </para>
 /// </remarks>
 public enum SanitizeCategory

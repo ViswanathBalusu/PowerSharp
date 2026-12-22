@@ -64,6 +64,14 @@ The operation named by the `op` member; its schema is the document `operations/{
 
 ChangeSet, ChangeSetScope, ChangeSetSource, ElementRef, ElementRefJsonConverter, IRefStepResolver, RefAliasResult, RefAliases, RefError, RefErrorReason, RefRange, RefResolution, RefResolver, RefScope, RefScopeKind, RefStep, RefStepKind, RefStepResult, RefSyntaxError, TextRange, TextRangeSegment, TextRefKind, TextRefResolver, TextRefTarget
 
+### PowerSharp.AgentInterface.Builder
+
+BuildOptions, DeckOutline, OutlineBullet, OutlineChart, OutlineColumn, OutlineFocalPoint, OutlineImage, OutlineSection, OutlineSeries, OutlineSlide, OutlineTable, OverflowPolicy, OverflowStep, PictureFit, SlideKind
+
+### PowerSharp.AgentInterface.Chunking
+
+ChunkMetadata, ChunkOptions, ChunkStrategy, DeckChunk
+
 ### PowerSharp.AgentInterface.Contracts
 
 PptxSaveRequest
@@ -94,7 +102,7 @@ BulletJson, BulletKindJson, TextContentJson, TextLinkJson, TextParagraphJson, Te
 
 ### PowerSharp.AgentInterface.Views
 
-DeckView, DeckViewChange, DeckViewContributor<TNode>, DeckViewContributors, DeckViewField, DeckViewFieldKind, DeckViewNode, DeckViewNodeBuilder, DeckViewObject, DeckViewValue, DeckViewValueKind, DescribeOptions, Describer, DetailLevel, IDeckViewContributor
+DeckView, DeckViewChange, DeckViewContributor<TNode>, DeckViewContributors, DeckViewField, DeckViewFieldKind, DeckViewNode, DeckViewNodeBuilder, DeckViewObject, DeckViewValue, DeckViewValueKind, DescribeOptions, Describer, DetailLevel, IDeckViewContributor, TemplateColor, TemplateFonts, TemplateLayout, TemplatePlaceholder, TemplateSlideSize, TemplateTheme, TemplateView, TemplateViewBuilder
 
 ### PowerSharp.Rendering.Lint
 
