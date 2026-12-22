@@ -3,8 +3,8 @@
 use crate::alloc::Memory;
 use crate::error::Error;
 use crate::features::FeatureSet;
-use crate::header::{Layout, SectionKind};
-use crate::model::{Effect, EffectKind, Layer, Mask, MaskKind};
+use crate::header::{LAYER_RECORD_1_0, Layout, SectionKind};
+use crate::model::{CompositeOperator, Effect, EffectKind, Layer, Mask, MaskKind};
 use crate::paths::Tiling;
 use crate::reader::Reader;
 
@@ -185,10 +185,27 @@ pub(crate) fn read_layers(
             mask: record.optional_index(12, layout.count(SectionKind::Masks))?,
             effects: tiling.next(&record, 16)?,
             bounds,
+            composite: if section.stride > LAYER_RECORD_1_0 {
+                read_operator(&record, layout.minor)?
+            } else {
+                CompositeOperator::SourceOver
+            },
         };
         features.add_blend(layer.blend);
+        features.add_operator(layer.composite);
         layers.push(layer);
     }
     tiling.finish()?;
     Ok(layers)
+}
+
+/// The fields that minor version 1 appended to a record.
+fn read_operator(record: &Reader<'_>, minor: u16) -> Result<CompositeOperator, Error> {
+    const AT: usize = 40;
+    let operator = record.member(AT)?;
+    if operator != CompositeOperator::SourceOver && minor == 0 {
+        return Err(record.malformed(AT, "a file of minor version 0 has no composite operators"));
+    }
+    record.zero(AT + 1, 3, "a reserved field is not 0")?;
+    Ok(operator)
 }

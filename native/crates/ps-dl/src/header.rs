@@ -6,14 +6,16 @@ use crate::reader::{Reader, WireEnum, first_non_zero, wire_enum};
 
 /// The major version this decoder reads.
 pub const MAJOR: u16 = 1;
-/// The highest minor version whose additions this decoder knows; T26.02.07 raises it to 1.
-pub const KNOWN_MINOR: u16 = 0;
+/// The highest minor version whose additions this decoder knows (section 11).
+pub const KNOWN_MINOR: u16 = 1;
 /// The number of section kinds.
 pub const SECTION_KINDS: usize = 29;
 
 const HEADER_LENGTH: usize = 16;
 const ENTRY_LENGTH: usize = 24;
 const ARRAY_HEADER_LENGTH: u64 = 8;
+/// The size of a `LAYERS` record of minor version 0, which has no composite operator.
+pub(crate) const LAYER_RECORD_1_0: u32 = 40;
 
 wire_enum! {
     /// The section kinds of section 4.
@@ -115,10 +117,18 @@ impl SectionKind {
             Self::Images => 128,
             Self::ImageEffects | Self::Tags => 48,
             Self::Glyphs => 32,
-            Self::Layers => 40,
+            Self::Layers => 44,
             Self::Masks => 288,
             Self::RunInfo => 72,
             Self::RunText => 2,
+        }
+    }
+
+    /// The smallest record size of major version 1: that of minor version 0.
+    const fn first_record_size(self) -> u32 {
+        match self {
+            Self::Layers => LAYER_RECORD_1_0,
+            _ => self.record_size(),
         }
     }
 
@@ -511,7 +521,7 @@ fn read_array_header<'a>(
         if stride != known {
             return Err(header.malformed(4, "the stride is not the fixed stride of the section"));
         }
-    } else if stride < known || stride % 4 != 0 {
+    } else if stride < kind.first_record_size() || stride % 4 != 0 {
         return Err(header.malformed(
             4,
             "the stride is below the record size or not a multiple of 4",

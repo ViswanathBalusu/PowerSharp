@@ -42,6 +42,7 @@ impl Fixture {
             memory_budget_bytes: 0,
             max_effect_radius_px: 0.0,
             simd_override: 0,
+            ..PsContextOptions::DEFAULT
         };
         let mut ctx = ptr::null_mut();
         let mut list = ptr::null_mut();

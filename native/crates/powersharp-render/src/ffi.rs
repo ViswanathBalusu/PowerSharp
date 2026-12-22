@@ -42,8 +42,8 @@ pub fn entry<T>(slot: Option<&ErrorSlot>, body: impl FnOnce() -> Result<T, Error
 ///
 /// # Safety
 ///
-/// `ctx` must be null, point to a live [`PsContext`] that stays valid for `'a` and that no other thread uses, or satisfy
-/// [`crate::handles::kind_of`].
+/// `ctx` must be null, point to a live [`PsContext`] that stays valid for `'a`, or satisfy
+/// [`crate::handles::kind_of`]. A call of another thread may be using the context.
 pub unsafe fn error_slot<'a>(ctx: *const PsContext) -> Option<&'a ErrorSlot> {
     // SAFETY: the contract of `context_ref` is part of this function's contract.
     unsafe { crate::handles::context_ref(ctx) }

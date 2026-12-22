@@ -104,6 +104,10 @@ fn rust_layouts() -> BTreeMap<String, Layout> {
             memory_budget_bytes,
             max_effect_radius_px,
             simd_override,
+            max_display_list_commands,
+            max_display_list_path_points,
+            max_display_list_resources_per_kind,
+            max_sub_list_depth,
         }
     );
     layout!(
@@ -248,8 +252,8 @@ fn baseline_sanity_every_field_fits_in_its_struct_and_is_aligned() {
 #[test]
 fn the_1_0_struct_sizes_are_the_documented_ones() {
     let pointer = size_of::<usize>();
-    // The options struct is 56 bytes (T26.01.04) and the function table is 20 header bytes plus 16 pointers, padded.
-    assert_eq!(size_of::<PsContextOptions>(), 56);
+    // The options struct is 72 bytes (T26.01.04) and the function table is 20 header bytes plus 16 pointers, padded.
+    assert_eq!(size_of::<PsContextOptions>(), 72);
     assert_eq!(size_of::<PsRenderParams>(), 36);
     assert_eq!(size_of::<PsIslandParams>(), 36);
     assert_eq!(size_of::<PsRenderResult>(), 8);

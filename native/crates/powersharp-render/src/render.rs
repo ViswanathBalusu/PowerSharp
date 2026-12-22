@@ -6,12 +6,14 @@
 //! 1. the handles, the target description, its pixel limit, the parameters and the callbacks are validated;
 //! 2. the memory of the display list is charged to the budget of the context for the length of the call, because the list
 //!    belongs to no context (FR-NAT-031);
-//! 3. [`prefetch::scan`] walks the commands: layer limits, and the images with their sizes;
-//! 4. [`ImageTable::fetch`] calls `get_image`; the table releases the images however the call ends.
+//! 3. [`prefetch::scan`] walks the commands: layer limits, the images with their sizes, and the glyph outlines;
+//! 4. [`GlyphCache::prefetch`](crate::glyph_cache::GlyphCache::prefetch) calls `get_glyph_outline` for the outlines that
+//!    neither the list nor the context has;
+//! 5. [`ImageTable::fetch`] calls `get_image`; the table releases the images however the call ends.
 //!
 //! Rasterization follows with S26.05; until then a call that comes this far is `PS_ERR_UNSUPPORTED`.
 
-use ps_dl::{Command, DisplayList, Matrix};
+use ps_dl::{Command, DisplayList, FeatureSet, Matrix, PaintKind};
 
 use crate::abi_types::{
     PS_ISLAND_INCLUDE_BACKDROP, PsCallbacks, PsContext, PsDisplayList, PsIslandParams,
@@ -20,7 +22,7 @@ use crate::abi_types::{
 use crate::callbacks::{Callbacks, ImageTable, read_sized};
 use crate::error::Error;
 use crate::prefetch::{self, Extent};
-use crate::{handles, limits, surface};
+use crate::{context, handles, limits, surface};
 
 /// The highest `interpolation_override`: 1 + `ImageInterpolation.HighQuality`.
 const MAX_INTERPOLATION_OVERRIDE: u32 = 4;
@@ -79,7 +81,7 @@ fn island_extent(what: &str, list: &DisplayList, params: &PsIslandParams) -> Res
 ///
 /// # Safety
 ///
-/// The handles of `arguments` must satisfy [`handles::kind_of`], and no other thread may use a live context. `params`,
+/// The handles of `arguments` must satisfy [`handles::kind_of`], and stay live during the call. `params`,
 /// `callbacks` and `target` must be null or valid for the reads of [`read_sized`], [`Callbacks::read`] and
 /// [`surface::read_surface_desc`]; the pixels of the target must satisfy [`surface::surface_mut`].
 pub(crate) unsafe fn render_page(
@@ -134,6 +136,21 @@ pub(crate) unsafe fn render_island(
     }
 }
 
+/// Refuses what no part of the core draws yet, before any callback; the binding then renders the page with the managed
+/// backend (FR-NAT-094).
+fn check_features(what: &str, features: &FeatureSet) -> Result<(), Error> {
+    let feature = if features.has_paint(PaintKind::SweepGradient) {
+        "sweep gradients"
+    } else if features.has_other_operators() {
+        "composite operators other than SourceOver"
+    } else {
+        return Ok(());
+    };
+    Err(Error::unsupported(format!(
+        "{what}: {feature} are not implemented yet"
+    )))
+}
+
 /// The steps of the module comment.
 ///
 /// # Safety
@@ -145,10 +162,12 @@ unsafe fn render(
     check_target: fn(&limits::ResolvedLimits, u64) -> Result<(), Error>,
     select: impl FnOnce(&DisplayList) -> Result<(Matrix, Extent), Error>,
 ) -> Result<(), Error> {
-    // SAFETY: the contract of `context_ref` is part of this function's contract.
-    let context = unsafe { handles::context_ref(arguments.ctx) }?;
+    // SAFETY: the contract of `acquire` is part of this function's contract.
+    let mut held = unsafe { context::acquire(arguments.ctx) }?;
+    let context = held.context();
     // SAFETY: as above, for `list_ref`.
-    let list = unsafe { handles::list_ref(arguments.list) }?.list();
+    let handle = unsafe { handles::list_ref(arguments.list) }?;
+    let list = handle.list();
     // SAFETY: the target is null or readable (this function's contract).
     let desc = unsafe { surface::read_surface_desc(what, arguments.target) }?;
     let geometry = surface::describe_surface(what, &desc)?;
@@ -163,19 +182,19 @@ unsafe fn render(
     let callbacks = unsafe { Callbacks::read(what, arguments.callbacks) }?;
 
     let budget = context.budget();
-    let _list_charge = budget
-        .charge(list.memory_bytes())
-        .map_err(|error| limits::budget_error(error, "display list"))?;
-    let images = prefetch::scan(
+    let _list_charge = held.charge(list.memory_bytes(), "display list")?;
+    check_features(what, &list.features)?;
+    let needs = prefetch::scan(
         list,
         limits,
         budget,
-        callbacks.cancellation(),
+        callbacks.cancel(),
         &device,
         (desc.width, desc.height),
         extent,
     )?;
-    let _table = ImageTable::fetch(&callbacks, images.requests())?;
-    callbacks.cancellation().check()?;
+    let (glyphs, sink) = held.parts();
+    glyphs.prefetch(handle, needs.outlines(), &callbacks, sink, budget)?;
+    let _table = ImageTable::fetch(&callbacks, needs.images())?;
     Err(Error::unsupported(format!("{what} is not implemented yet")))
 }

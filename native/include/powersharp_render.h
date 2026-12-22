@@ -114,17 +114,21 @@ typedef struct PsImageDesc {
     uint32_t format;
 } PsImageDesc;
 
-/* Callbacks and the cancellation flag of one render call (FR-NAT-027..030). */
+/*
+ * Callbacks and the cancellation flag of one render call (FR-NAT-027..030). render_page and render_island refuse a null
+ * PsCallbacks pointer and a null function pointer with PS_ERR_INVALID_ARGUMENT; only cancel_flag may be null, and then the
+ * call cannot be cancelled. `user` is passed back unchanged and may hold any value.
+ */
 typedef struct PsCallbacks {
     uint32_t size; /* sizeof(PsCallbacks) as compiled by the caller */
     void* user;
     PsStatus (*get_image)(void* user, uint32_t image_id, uint32_t target_w, uint32_t target_h, PsImageDesc* out);
     void (*release_image)(void* user, uint32_t image_id, const PsImageDesc* image);
     PsStatus (*get_glyph_outline)(void* user, uint32_t outline_id, PsPathSink* sink);
-    const volatile int32_t* cancel_flag; /* non-zero requests cancellation */
+    const volatile int32_t* cancel_flag; /* non-zero requests cancellation; may be null */
 } PsCallbacks;
 
-/* Limits and options of a context (FR-NAT-072, FR-NAT-152). */
+/* Limits and options of a context (FR-NAT-072, FR-NAT-152). A limit of 0 selects the default of the library. */
 typedef struct PsContextOptions {
     uint32_t size;
     uint32_t max_threads;
@@ -135,9 +139,14 @@ typedef struct PsContextOptions {
     uint64_t memory_budget_bytes;
     float max_effect_radius_px; /* MaxEffectRadiusPoints converted to pixels by the binding */
     uint32_t simd_override;     /* 0 auto, 1 scalar, 2 sse41, 3 avx2, 4 avx512, 5 neon (tests only, FR-NAT-152) */
+    /* Limits of display_list_load, named after MaxDisplayListCommands and so on of chapter 05. */
+    uint32_t max_display_list_commands;           /* commands of the page and of each sub-list */
+    uint32_t max_display_list_path_points;        /* points of all paths and glyph outlines */
+    uint32_t max_display_list_resources_per_kind; /* entries of each resource table */
+    uint32_t max_sub_list_depth; /* levels; a list deeper than 64 is PS_ERR_UNSUPPORTED whatever the limit */
 } PsContextOptions;
 
-/* Parameters of one page render; background, sizing and post-processing stay managed. */
+/* Parameters of one page render, never null; background, sizing and post-processing stay managed. */
 typedef struct PsRenderParams {
     uint32_t size;
     uint32_t flags;                  /* PS_RENDER_ANTIALIAS, PS_RENDER_TRANSPARENT_BACKGROUND */
@@ -145,7 +154,7 @@ typedef struct PsRenderParams {
     uint32_t interpolation_override; /* 0 = none, else 1 + ImageInterpolation */
 } PsRenderParams;
 
-/* Parameters of one raster-island render. */
+/* Parameters of one raster-island render, never null. */
 typedef struct PsIslandParams {
     uint32_t size;
     uint32_t flags;              /* PS_ISLAND_INCLUDE_BACKDROP */

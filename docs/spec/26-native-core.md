@@ -80,7 +80,7 @@ typedef struct PsCallbacks {
     PsStatus (*get_image)(void* user, uint32_t image_id, uint32_t target_w, uint32_t target_h, PsImageDesc* out);
     void     (*release_image)(void* user, uint32_t image_id, const PsImageDesc* image);
     PsStatus (*get_glyph_outline)(void* user, uint32_t outline_id, PsPathSink* sink);
-    const volatile int32_t* cancel_flag; /* non-zero requests cancellation */
+    const volatile int32_t* cancel_flag; /* non-zero requests cancellation; the only pointer that may be null besides user */
 } PsCallbacks;
 
 typedef struct PsContextOptions {
@@ -88,7 +88,9 @@ typedef struct PsContextOptions {
     uint64_t max_layer_pixels; uint64_t max_island_pixels; uint64_t memory_budget_bytes;
     float max_effect_radius_px;      /* MaxEffectRadiusPoints converted by the binding */
     uint32_t simd_override;          /* 0 auto, 1 scalar, 2 sse41, 3 avx2, 4 avx512, 5 neon (tests only, FR-NAT-152) */
-} PsContextOptions;
+    uint32_t max_display_list_commands; uint32_t max_display_list_path_points;  /* limits of display_list_load */
+    uint32_t max_display_list_resources_per_kind; uint32_t max_sub_list_depth;
+} PsContextOptions;                  /* a limit of 0 selects the default */
 
 typedef struct PsRenderParams {      /* one page; background, sizing and post-processing stay managed */
     uint32_t size;
@@ -182,7 +184,7 @@ internal sealed class NativeRasterBackend : IDisplayListBackend, IRasterIslandRe
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-NAT-020 | `ps_get_api(major, min_minor, out)` MUST return the function table when `major` equals the library's ABI major and `min_minor` is at most its minor, and `PS_ERR_ABI_MISMATCH` otherwise without touching `out`. | P1 | M3 | U |
-| FR-NAT-021 | The table and every input struct MUST begin with a `size` field; the library MUST accept structs at least as large as the version it was built with requires and read only the fields that version defines. | P1 | M3 | U |
+| FR-NAT-021 | The table and every input struct MUST begin with a `size` field; the library MUST accept structs at least as large as the version it was built with requires and read only the fields that version defines. `render_page` and `render_island` MUST refuse null `params`, null `callbacks` and a null callback function with `PS_ERR_INVALID_ARGUMENT`; only `cancel_flag`, `user` and `result` MAY be null. | P1 | M3 | U |
 | FR-NAT-022 | Additive changes (new functions at the end of the table, new trailing struct fields) MUST increment the minor version; any other change MUST increment the major version. | P1 | M3 | A |
 | FR-NAT-023 | Every function MUST return a `PsStatus` from section 6.2 (or nothing for release functions); functions taking a context MUST store a UTF-8 message for every error, retrievable with `last_error(ctx, …)`, while `ps_get_api` and `context_create` report through their status only (`last_error` with a null context reports the fixed message "no context", so a caller always gets text; T26.01.03 settled this, the earlier text said it returns 0). | P1 | M3 | U |
 | FR-NAT-024 | Contexts and display lists MUST be opaque handles created and destroyed only by the library; destroy and release functions MUST accept null. | P1 | M3 | U |
@@ -212,7 +214,7 @@ internal sealed class NativeRasterBackend : IDisplayListBackend, IRasterIslandRe
 | FR-NAT-069 | Worker threads MUST belong to a pool owned by the context, created lazily, never more than `max_threads − 1`, and joined in `context_destroy`. | P1 | M6 | U |
 | FR-NAT-070 | `resample` and `blur` MUST implement the chapter 14 resampling filters and the chapter 25 blur bit-identically to the managed kernels. | P2 | M6 | U |
 | FR-NAT-071 | Image decoding (PNG, JPEG) in the core MAY be added behind a minor ABI version; decoded pixels MUST match the managed decoders exactly. | P3 | M7 | U |
-| FR-NAT-072 | Pixel and memory limits in `PsContextOptions` MUST be enforced with `PS_ERR_LIMIT` before allocation; the effect-radius limit MUST be clamped inside the core exactly as the managed backend does (FR-RAS-239) and set `PS_DEGRADED_EFFECT_RADIUS` in `PsRenderResult.degraded_flags`; a page whose layers exceed `max_layer_depth` or `max_layer_pixels` MUST be refused by the prefetch pre-scan with `PS_ERR_UNSUPPORTED` before any write, so it renders with the managed backend, which degrades it with PS2502 (FR-RAS-023); the core never sets the layer degradation flags. (Exception recorded by T26.03.05: degrading layers inside the core would duplicate the managed layer policy.) | P1 | M3 | U |
+| FR-NAT-072 | Pixel and memory limits in `PsContextOptions` MUST be enforced with `PS_ERR_LIMIT` before allocation; the effect-radius limit MUST be clamped inside the core exactly as the managed backend does (FR-RAS-239) and set `PS_DEGRADED_EFFECT_RADIUS` in `PsRenderResult.degraded_flags`; a page whose layers exceed `max_layer_depth` or `max_layer_pixels` MUST be refused by the prefetch pre-scan with `PS_ERR_UNSUPPORTED` before any write, so it renders with the managed backend, which degrades it with PS2502 (FR-RAS-023); the core never sets the layer degradation flags. (Exception recorded by T26.03.05: degrading layers inside the core would duplicate the managed layer policy.) The pre-scan MUST also refuse with `PS_ERR_UNSUPPORTED` a pattern tile of more than `max_layer_pixels`, which the managed backend skips with a diagnostic, and a page that executes more than 4,194,304 commands, where the commands of a sub-list count each time it is drawn and eight points of a clip path count as one command: sub-lists that draw each other twice would otherwise double the work with each level. | P1 | M3 | U |
 | FR-NAT-074 | Sweep gradients and composite operators MUST be implemented exactly as FR-RAS-141 and FR-RAS-208 specify. | P1 | M5 | U |
 | FR-NAT-075 | The decoder MUST read records longer than it knows up to its known fields, ignore unknown trailing fields whose bytes are all zero (03 §8, encoders write new fields' defaults as zero) and return `PS_ERR_UNSUPPORTED` for a non-zero unknown field, and the binding MUST use the managed backend for display lists whose minor version is above `display_list_max_minor`, so newer semantics are never silently dropped. | P1 | M3 | U |
 | FR-NAT-073 | An unsupported command or feature MUST return `PS_ERR_UNSUPPORTED` before writing to the target, so the binding can render that page with the managed backend. | P1 | M4 | U |
@@ -367,7 +369,7 @@ For each benchmark page p: t_m(p) and t_n(p) are the medians of 15 timed renders
 | PS2604 | NativeRenderFallback | warning | Native render failed for a page (status and message); page rendered by the managed backend |
 | PS2605 | NativeNotEnabledByGate | info | Native core not enabled for this RID or CPU by the gate; managed backend used |
 
-Limits come from the chapter 05 and chapter 25 limits (`Raster.*`) and are passed in `PsContextOptions`. Security rules are FR-NAT-032, FR-NAT-033 and FR-NAT-240..243.
+Limits come from the chapter 05 and chapter 25 limits (`Raster.*`) and are passed in `PsContextOptions`; `display_list_load` applies the display-list limits (`MaxDisplayListCommands`, `MaxDisplayListPathPoints`, `MaxDisplayListResourcesPerKind`, `MaxSubListDepth`). The core draws at most 64 levels of sub-lists; a deeper list that the caller's limit allows is `PS_ERR_UNSUPPORTED`. Security rules are FR-NAT-032, FR-NAT-033 and FR-NAT-240..243.
 
 ## 9. Non-functional requirements
 

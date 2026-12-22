@@ -18,7 +18,9 @@ use ps_raster::ImageRef;
 use crate::abi_types::{
     GetGlyphOutlineFn, GetImageFn, PS_OK, PsCallbacks, PsImageDesc, ReleaseImageFn,
 };
+use crate::cancel::Cancel;
 use crate::error::Error;
+use crate::path_sink::PsPathSink;
 use crate::prefetch::ImageRequest;
 use crate::surface;
 
@@ -52,32 +54,6 @@ pub(crate) unsafe fn read_sized<T: Copy>(what: &str, pointer: *const T) -> Resul
     Ok(unsafe { pointer.read() })
 }
 
-/// The cancellation flag of a call.
-#[derive(Debug, Clone, Copy)]
-pub struct Cancellation(*const i32);
-
-impl Cancellation {
-    /// A call that cannot be cancelled.
-    #[must_use]
-    pub const fn none() -> Self {
-        Self(ptr::null())
-    }
-
-    /// Fails once the flag is not 0.
-    ///
-    /// # Errors
-    ///
-    /// `PS_ERR_CANCELLED`.
-    pub fn check(self) -> Result<(), Error> {
-        // SAFETY: the flag is null or, by the contract of `Callbacks::read`, readable for the whole call. Another thread
-        // may write it, so the read is volatile as the ABI states.
-        if !self.0.is_null() && unsafe { self.0.read_volatile() } != 0 {
-            return Err(Error::cancelled("the cancel flag was set"));
-        }
-        Ok(())
-    }
-}
-
 /// The validated callbacks of one call.
 #[derive(Debug, Clone, Copy)]
 pub struct Callbacks {
@@ -85,7 +61,7 @@ pub struct Callbacks {
     get_image: GetImageFn,
     release_image: ReleaseImageFn,
     get_glyph_outline: GetGlyphOutlineFn,
-    cancellation: Cancellation,
+    cancel_flag: *const i32,
 }
 
 impl Callbacks {
@@ -118,20 +94,34 @@ impl Callbacks {
             get_glyph_outline: raw
                 .get_glyph_outline
                 .ok_or_else(|| missing("get_glyph_outline"))?,
-            cancellation: Cancellation(raw.cancel_flag),
+            cancel_flag: raw.cancel_flag,
         })
     }
 
     /// The cancellation flag.
     #[must_use]
-    pub const fn cancellation(&self) -> Cancellation {
-        self.cancellation
+    pub const fn cancel(&self) -> Cancel<'_> {
+        // SAFETY: `read` checked the alignment, and its contract keeps the flag null or readable while `self` is used.
+        unsafe { Cancel::from_ptr(self.cancel_flag) }
     }
 
-    /// The function that delivers a glyph outline (FR-NAT-028).
-    #[must_use]
-    pub const fn glyph_outline_source(&self) -> GetGlyphOutlineFn {
-        self.get_glyph_outline
+    /// Calls `get_glyph_outline` (FR-NAT-028), which writes into `sink`.
+    ///
+    /// # Errors
+    ///
+    /// `PS_ERR_CALLBACK` when it returns a status other than 0.
+    pub fn deliver_glyph_outline(&self, outline: u32, sink: &PsPathSink) -> Result<(), Error> {
+        let pointer = ptr::from_ref(sink).cast_mut();
+        // SAFETY: the function is one that the caller supplied for this call. The sink is only read through the pointer;
+        // what changes in it are cells.
+        let status = unsafe { (self.get_glyph_outline)(self.user, outline, pointer) };
+        if status == PS_OK {
+            Ok(())
+        } else {
+            Err(Error::callback(format!(
+                "get_glyph_outline returned status {status} for outline {outline}"
+            )))
+        }
     }
 }
 
@@ -151,7 +141,7 @@ pub struct ImageTable<'a> {
 }
 
 impl<'a> ImageTable<'a> {
-    /// Calls `get_image` for each request, in their order, which must be ascending. The cancel flag is read before each call.
+    /// Calls `get_image` for each request, in their order, which must be ascending. The cancel flag is polled before and after each call.
     ///
     /// # Errors
     ///
@@ -169,7 +159,7 @@ impl<'a> ImageTable<'a> {
             .try_reserve_exact(requests.len())
             .map_err(|_| Error::out_of_memory("could not allocate memory (image table)"))?;
         for &request in requests {
-            callbacks.cancellation.check()?;
+            callbacks.cancel().check()?;
             let mut desc = PsImageDesc {
                 pixels: ptr::null(),
                 width: 0,
@@ -193,6 +183,7 @@ impl<'a> ImageTable<'a> {
             }
             table.images.push(Fetched { request, desc });
             surface::describe_image("get_image", &desc)?;
+            callbacks.cancel().check()?;
         }
         Ok(table)
     }

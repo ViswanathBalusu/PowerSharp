@@ -180,7 +180,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.02.07 — Sweep-gradient paints and layer composite operators
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.02.05, T03.14.05
 - Spec: FR-DLS-087, FR-DLS-038, FR-DLS-047, SR-NAT-003, SR-NAT-005
@@ -225,7 +225,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.03 — Glyph outline sink and per-context cache
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.03.02
 - Spec: FR-NAT-028, FR-NAT-029, FR-NAT-242
@@ -235,7 +235,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.04 — Cancellation flag
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.03.02
 - Spec: FR-NAT-030, FR-NAT-243
@@ -255,7 +255,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.03.06 — Context threading model
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.03.02
 - Spec: FR-NAT-031, FR-NAT-029, FR-NAT-033
@@ -373,27 +373,27 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.02 — Device transform and flattening
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.05.01, S26.02, S26.03
 - Spec: FR-NAT-061, RR-NAT-001, FR-DLS-024
 - Files: native/crates/ps-geom/src/matrix.rs, native/crates/ps-geom/src/path.rs, native/crates/ps-geom/src/flatten.rs, native/tests/fixtures/kernels/flatten.txt, tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureWriter.cs
-- Done when: `Matrix` composition and point transforms use the managed `float` operation order without fused multiply-add; quadratics and cubics flatten with Wang's formula of chapter 25 §6.2 (τ = 0.1 device pixel, n clamped to [1, 1024], equal parameter steps evaluated as `PathGeometry` flattening does); coordinates beyond ±2^23 device pixels are clipped before fixed-point conversion as FR-RAS-044 requires; `flatten.txt` covers 1,000 random quadratics and cubics under 10 transforms, degenerate curves and n at both clamps.
+- Done when: `Matrix` composition and point transforms use the managed operation order without fused multiply-add, with points mapped in `double` and rounded once to `float`, as the managed rasterizer does; quadratics and cubics flatten with Wang's formula of chapter 25 §6.2 (τ = 0.1 device pixel, n clamped to [1, 1024], equal parameter steps evaluated as `PathGeometry` flattening does); coordinates beyond ±2^23 device pixels are clipped before fixed-point conversion as FR-RAS-044 requires; `flatten.txt` covers 1,000 random quadratics and cubics under 10 transforms, degenerate curves and n at both clamps.
 - Tests: native/crates/ps-geom/tests/flatten.rs (every `flatten.txt` case bit-exact).
 
 #### T26.05.03 — Fixed-point edges and cell accumulation
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T26.05.02, T26.03.05
 - Spec: FR-NAT-062, RR-NAT-001
 - Files: native/crates/ps-raster/src/fixed.rs, native/crates/ps-raster/src/edges.rs, native/crates/ps-raster/src/cells.rs, native/crates/ps-raster/src/sweep.rs
-- Done when: Steps 1–4 of chapter 25 §6.3 are implemented in integer arithmetic: 24.8 conversion with round half to even, vertical clipping with left-of-clip extents folded into the first column, per-cell `cover` and `area` accumulation along each edge, and the per-row sweep with a running cover giving signed coverage (C × 512 − area) ÷ 131,072, using `i64` wherever a product can exceed `i32`; cell buffers are pooled per context, budget-accounted and visited in a deterministic row and column order.
+- Done when: Steps 1–4 of chapter 25 §6.3 are implemented in integer arithmetic: 24.8 conversion with round half to even, vertical clipping with left-of-clip extents folded into the first column, per-cell `cover` and `area` accumulation along each edge, and the per-row sweep with a running cover giving signed coverage (C × 512 − area) ÷ 131,072, with cell sums in wrapping `i32` as in the managed rasterizer, which is exact up to a winding number of 16,383; cell buffers are pooled per context, budget-accounted and visited in a deterministic row and column order.
 - Tests: native/crates/ps-raster/tests/cells.rs (cover and area of single edges at all 256 subpixel x offsets against hand-derived values; edges crossing many cells; edges left of and above the clip; a 10^6-pixel-tall edge without overflow).
 
 #### T26.05.04 — Fill rules, rounding and non-antialiased coverage
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T26.05.03
 - Spec: FR-NAT-062

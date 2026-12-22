@@ -298,7 +298,7 @@ fn every_paint_kind_is_read_field_by_field() {
 
 #[test]
 fn an_unknown_paint_kind_or_enum_depends_on_the_minor_version() {
-    for (at, value) in [(0, 7), (0, 255), (1, 3), (2, 2), (3, 2)] {
+    for (at, value) in [(0, 8), (0, 255), (1, 3), (2, 2), (3, 2)] {
         let mut file = paint_file(paint(1, [0; 6], (0, 1), 0, G4), &[0.5]);
         file.patch(PAINTS, at, Bytes(vec![value]));
         file.assert_error(ErrorKind::Decode, PAINTS, at as u64);

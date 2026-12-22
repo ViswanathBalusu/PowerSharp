@@ -47,6 +47,10 @@ internal static class PsLayout
         entries.Add(new("PsContextOptions.memory_budget_bytes", (int)((byte*)&vContextOptions.MemoryBudgetBytes - (byte*)&vContextOptions), sizeof(ulong)));
         entries.Add(new("PsContextOptions.max_effect_radius_px", (int)((byte*)&vContextOptions.MaxEffectRadiusPx - (byte*)&vContextOptions), sizeof(float)));
         entries.Add(new("PsContextOptions.simd_override", (int)((byte*)&vContextOptions.SimdOverride - (byte*)&vContextOptions), sizeof(uint)));
+        entries.Add(new("PsContextOptions.max_display_list_commands", (int)((byte*)&vContextOptions.MaxDisplayListCommands - (byte*)&vContextOptions), sizeof(uint)));
+        entries.Add(new("PsContextOptions.max_display_list_path_points", (int)((byte*)&vContextOptions.MaxDisplayListPathPoints - (byte*)&vContextOptions), sizeof(uint)));
+        entries.Add(new("PsContextOptions.max_display_list_resources_per_kind", (int)((byte*)&vContextOptions.MaxDisplayListResourcesPerKind - (byte*)&vContextOptions), sizeof(uint)));
+        entries.Add(new("PsContextOptions.max_sub_list_depth", (int)((byte*)&vContextOptions.MaxSubListDepth - (byte*)&vContextOptions), sizeof(uint)));
         PsRenderParams vRenderParams = default;
         entries.Add(new("PsRenderParams", 0, sizeof(PsRenderParams)));
         entries.Add(new("PsRenderParams.size", (int)((byte*)&vRenderParams.Size - (byte*)&vRenderParams), sizeof(uint)));

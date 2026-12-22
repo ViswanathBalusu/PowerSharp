@@ -9,7 +9,7 @@
 
 mod support;
 
-use ps_dl::{DecodeLimits, Error, ErrorKind, Place, SectionKind};
+use ps_dl::{DecodeLimits, Error, ErrorKind, KNOWN_MINOR, Place, SectionKind};
 use support::*;
 
 // The minimal file: the header, two table entries at 16 and 40, PAGE at 64 and STRING_INDEX at 128.
@@ -61,12 +61,12 @@ fn every_minor_version_is_accepted() {
 }
 
 #[test]
-fn unknown_flags_are_malformed_in_minor_0_and_unsupported_in_a_newer_file() {
+fn unknown_flags_are_malformed_in_a_known_minor_and_unsupported_in_a_newer_file() {
     for at in [8, 20] {
         let mut file = File::minimal().bytes();
         file[at] |= 2;
         let old = ps_dl::decode(&file, &DecodeLimits::default()).unwrap_err();
-        file[6] = 1;
+        file[6..8].copy_from_slice(&(KNOWN_MINOR + 1).to_le_bytes());
         let new = ps_dl::decode(&file, &DecodeLimits::default()).unwrap_err();
         assert_eq!(
             (old.kind, new.kind),

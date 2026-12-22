@@ -4,7 +4,11 @@ using System.Runtime.InteropServices;
 
 namespace PowerSharp.Rendering.Native.Interop;
 
-/// <summary>The function table that <c>ps_get_api</c> returns, ABI 1.0, in the order of the header.</summary>
+/// <summary>
+/// The function table that <c>ps_get_api</c> returns, ABI 1.0, in the order of the header. <c>RenderPage</c> and
+/// <c>RenderIsland</c> refuse null parameters, callbacks and targets with <see cref="PsStatus.InvalidArgument"/>; only their result
+/// may be null.
+/// </summary>
 // SAFETY: the pointers come from the library's immutable table and are called with the signatures of powersharp_render.h.
 [StructLayout(LayoutKind.Sequential)]
 internal unsafe struct PsApi

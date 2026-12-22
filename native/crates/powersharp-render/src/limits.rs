@@ -15,6 +15,10 @@
 //! | `max_layer_pixels` | 1,073,741,824 (1 Gi pixels, `MaxRasterLayerPixels`) |
 //! | `memory_budget_bytes` | 2,147,483,648 (2 GiB, `MemoryBudgetBytes`) |
 //! | `max_effect_radius_px` | 500 (`MaxEffectRadiusPoints`, taken as pixels) |
+//! | `max_display_list_commands`, `max_display_list_path_points`, `max_display_list_resources_per_kind`, `max_sub_list_depth` | those of [`DecodeLimits`] (the chapter 05 limits of the same names) |
+//!
+//! The core walks sub-lists by recursion, so it draws at most [`MAX_SUB_LIST_DEPTH`] levels, the `Trusted` preset of
+//! `MaxSubListDepth`. A list that is deeper but within a higher limit of the caller is `PS_ERR_UNSUPPORTED`.
 //!
 //! # Messages
 //!
@@ -34,6 +38,7 @@
 //! `PS_DEGRADED_EFFECT_RADIUS` in `PsRenderResult.degraded_flags`; `PS_DEGRADED_LAYER_DEPTH` and `PS_DEGRADED_LAYER_PIXELS`
 //! stay defined for the ABI but the core never sets them.
 
+use ps_dl::DecodeLimits;
 use ps_raster::BudgetError;
 
 use crate::abi_types::{PS_DEGRADED_EFFECT_RADIUS, PsContextOptions};
@@ -55,6 +60,9 @@ pub const DEFAULT_MAX_LAYER_PIXELS: u64 = 1_073_741_824;
 pub const DEFAULT_MEMORY_BUDGET_BYTES: u64 = 2_147_483_648;
 /// Default of `max_effect_radius_px` (chapter 25 `MaxEffectRadiusPoints`).
 pub const DEFAULT_MAX_EFFECT_RADIUS_PX: f32 = 500.0;
+
+/// The most levels of sub-lists that the core draws.
+pub const MAX_SUB_LIST_DEPTH: u32 = 64;
 
 /// Message token of the target-size limit.
 pub const TOKEN_MAX_PIXELS: &str = "max_pixels";
@@ -82,10 +90,28 @@ pub struct ResolvedLimits {
     pub memory_budget_bytes: u64,
     /// Largest effect radius in device pixels.
     pub max_effect_radius_px: f32,
+    /// The limits of the decoder; its memory fields are those of no context.
+    pub decode: DecodeLimits,
 }
 
 const fn or_default(value: u64, default: u64) -> u64 {
     if value == 0 { default } else { value }
+}
+
+/// The decoder limits of a context.
+fn decode_limits(limits: &Limits) -> DecodeLimits {
+    let default = DecodeLimits::default();
+    let or = |value: u32, default: u32| if value == 0 { default } else { value };
+    DecodeLimits {
+        max_commands: or(limits.max_display_list_commands, default.max_commands),
+        max_path_points: or(limits.max_display_list_path_points, default.max_path_points),
+        max_resources_per_kind: or(
+            limits.max_display_list_resources_per_kind,
+            default.max_resources_per_kind,
+        ),
+        max_sub_list_depth: or(limits.max_sub_list_depth, default.max_sub_list_depth),
+        ..default
+    }
 }
 
 impl ResolvedLimits {
@@ -110,6 +136,7 @@ impl ResolvedLimits {
             } else {
                 limits.max_effect_radius_px
             },
+            decode: decode_limits(limits),
         }
     }
 

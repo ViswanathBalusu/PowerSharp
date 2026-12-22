@@ -100,7 +100,7 @@ fn table_header_matches_the_header_file_constants() {
     assert_eq!(api.abi_major, 1);
     assert_eq!(api.abi_minor, 0);
     assert_eq!(api.display_list_major, 1);
-    assert_eq!(api.display_list_max_minor, 0);
+    assert_eq!(api.display_list_max_minor, 1);
 }
 
 #[test]

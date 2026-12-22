@@ -4,13 +4,14 @@
 //! buffer survives the call (FR-NAT-025) and the caller may overwrite or free the buffer right away. The decoder validates
 //! everything a renderer relies on (docs/formats/psdl.md section 9), allocates fallibly (FR-NAT-032) and pays for its
 //! buffers against the memory budget of the context (FR-NAT-242). The list is immutable once built, so several contexts may
-//! use it concurrently (FR-NAT-031).
+//! use it concurrently (FR-NAT-031); the assertion below keeps it free of interior mutability.
 
 use core::ptr;
+use std::sync::Arc;
 
 use ps_dl::{DecodeLimits, DisplayList, ErrorKind};
 
-use crate::context::PsContext;
+use crate::context::{self, PsContext};
 use crate::error::Error;
 use crate::handles::{self, DISPLAY_LIST_TAG, HandleKind, RELEASED_TAG};
 use crate::limits;
@@ -23,21 +24,26 @@ use crate::limits;
 pub struct PsDisplayList {
     tag: u64,
     list: DisplayList,
+    identity: Arc<()>,
 }
+
+const fn assert_shareable<T: Send + Sync>() {}
+const _: () = assert_shareable::<PsDisplayList>();
 
 impl PsDisplayList {
     /// A live handle value of a decoded list.
     #[must_use]
-    pub const fn new(list: DisplayList) -> Self {
+    pub fn new(list: DisplayList) -> Self {
         Self {
             tag: DISPLAY_LIST_TAG,
             list,
+            identity: Arc::new(()),
         }
     }
 
     /// An empty page of size 0 (not loadable through the ABI; used by in-crate tests).
     #[must_use]
-    pub const fn empty() -> Self {
+    pub fn empty() -> Self {
         Self::new(DisplayList::empty())
     }
 
@@ -45,6 +51,12 @@ impl PsDisplayList {
     #[must_use]
     pub const fn list(&self) -> &DisplayList {
         &self.list
+    }
+
+    /// What tells this list from every other one, for as long as a weak reference to it exists.
+    #[must_use]
+    pub const fn identity(&self) -> &Arc<()> {
+        &self.identity
     }
 
     /// Marks the list as released. The store is volatile so that it survives the free that follows.
@@ -56,8 +68,14 @@ impl PsDisplayList {
 
 /// Maps a refusal of the decoder to its status (docs/formats/psdl.md section 9.2). The message names the section, the
 /// command index and the byte offset; that of an exceeded limit starts with the name of the limit, as in [`crate::limits`].
-fn decode_error(error: &ps_dl::Error) -> Error {
+fn decode_error(error: &ps_dl::Error, allowed_depth: u32) -> Error {
     let message = error.to_string();
+    let depth = error
+        .limit
+        .filter(|limit| limit.token == "max_sub_list_depth");
+    if depth.is_some_and(|limit| limit.requested <= u64::from(allowed_depth)) {
+        return Error::unsupported(message);
+    }
     match error.kind {
         ErrorKind::Decode => Error::decode(message),
         ErrorKind::UnsupportedVersion => Error::unsupported_version(message),
@@ -74,15 +92,16 @@ fn decode_error(error: &ps_dl::Error) -> Error {
 ///
 /// # Errors
 ///
-/// - `PS_ERR_INVALID_ARGUMENT`: `ctx` is null or not a live context, `out` is null, or `data` is null.
+/// - `PS_ERR_INVALID_ARGUMENT`: `ctx` is null, not a live context or in use, `out` is null, or `data` is null.
 /// - `PS_ERR_LIMIT`: `length` is above `isize::MAX`, the list would exceed `memory_budget_bytes` (checked before anything
-///   is allocated), or a count of the list is above a limit of [`DecodeLimits`].
-/// - `PS_ERR_DECODE`, `PS_ERR_UNSUPPORTED_VERSION`, `PS_ERR_UNSUPPORTED`: the decoder refused the bytes.
+///   is allocated), or a count of the list is above a limit of the context.
+/// - `PS_ERR_DECODE`, `PS_ERR_UNSUPPORTED_VERSION`, `PS_ERR_UNSUPPORTED`: the decoder refused the bytes, or sub-lists that
+///   the limit of the context allows are nested deeper than [`limits::MAX_SUB_LIST_DEPTH`].
 /// - `PS_ERR_OUT_OF_MEMORY`: an allocation failed.
 ///
 /// # Safety
 ///
-/// `ctx` must satisfy [`handles::context_ref`]; `data` must be null or valid for reads of `length` bytes (the check
+/// `ctx` must satisfy [`context::acquire`]; `data` must be null or valid for reads of `length` bytes (the check
 /// `length <= isize::MAX` comes first); `out` must be null or valid for the write of one pointer.
 pub unsafe fn load(
     ctx: *const PsContext,
@@ -95,8 +114,9 @@ pub unsafe fn load(
     }
     // SAFETY: `out` is not null and the caller guarantees it is valid and aligned for one pointer write.
     unsafe { out.write(ptr::null_mut()) };
-    // SAFETY: the contract of `context_ref` is part of this function's contract.
-    let context = unsafe { handles::context_ref(ctx) }?;
+    // SAFETY: the contract of `acquire` is part of this function's contract.
+    let mut held = unsafe { context::acquire(ctx) }?;
+    let context = held.context();
     if data.is_null() {
         return Err(Error::invalid_argument("display_list_load: data is null"));
     }
@@ -109,19 +129,24 @@ pub unsafe fn load(
     let bytes = unsafe { core::slice::from_raw_parts(data, length) };
     let budget = context.budget();
     // The decoded list is about as large as its bytes, so a list above the budget is refused before it is read.
-    drop(
-        budget
-            .charge(length)
-            .map_err(|error| limits::budget_error(error, "display list"))?,
-    );
+    drop(held.charge(length, "display list")?);
     // The decoder counts its buffers on top of what the context holds now. Nothing stays charged when the call ends: the
     // list belongs to the caller and may be shared by contexts, so each render call accounts it again.
-    let limits = DecodeLimits {
-        memory_used_bytes: budget.used(),
-        memory_budget_bytes: budget.limit(),
-        ..DecodeLimits::default()
+    let allowed = context.resolved_limits().decode;
+    let decode = || {
+        let limits = DecodeLimits {
+            memory_used_bytes: budget.used(),
+            memory_budget_bytes: budget.limit(),
+            max_sub_list_depth: allowed.max_sub_list_depth.min(limits::MAX_SUB_LIST_DEPTH),
+            ..allowed
+        };
+        ps_dl::decode(bytes, &limits)
     };
-    let list = ps_dl::decode(bytes, &limits).map_err(|error| decode_error(&error))?;
+    let list = match decode() {
+        Err(error) if error.kind == ErrorKind::Limit && held.clear_glyphs() => decode(),
+        result => result,
+    }
+    .map_err(|error| decode_error(&error, allowed.max_sub_list_depth))?;
     let handle = handles::allocate(PsDisplayList::new(list))?;
     // SAFETY: as for the first write.
     unsafe { out.write(handle) };

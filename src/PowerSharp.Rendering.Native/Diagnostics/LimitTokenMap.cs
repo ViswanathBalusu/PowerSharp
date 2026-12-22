@@ -31,6 +31,10 @@ internal static class LimitTokenMap
             "memory_budget_bytes" => LimitIds.MemoryBudgetBytes,
             "max_layer_depth" => LimitIds.MaxRasterLayerDepth,
             "max_layer_pixels" => LimitIds.MaxRasterLayerPixels,
+            "max_display_list_commands" => LimitIds.MaxDisplayListCommands,
+            "max_display_list_path_points" => LimitIds.MaxDisplayListPathPoints,
+            "max_display_list_resources_per_kind" => LimitIds.MaxDisplayListResourcesPerKind,
+            "max_sub_list_depth" => LimitIds.MaxSubListDepth,
             _ => LimitIds.MaxRenderPixels,
         };
         return new NativeLimit(limit, Number(text, AllowedPrefix), Number(text, RequestedPrefix));

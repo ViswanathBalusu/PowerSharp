@@ -88,7 +88,8 @@ pub unsafe fn kind_of(handle: *const c_void) -> HandleKind {
 ///
 /// # Safety
 ///
-/// `ctx` must satisfy [`kind_of`]; when it is a live context it must stay valid for `'a` and no other thread may use it.
+/// `ctx` must satisfy [`kind_of`]; when it is a live context it must stay valid for `'a`. Other
+/// threads may use it at the same time: [`crate::context::acquire`] keeps their calls apart.
 pub unsafe fn context_ref<'a>(ctx: *const PsContext) -> Result<&'a PsContext, Error> {
     // SAFETY: the contract of this function is that of `kind_of`.
     match unsafe { kind_of(ctx.cast()) } {

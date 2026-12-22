@@ -11,6 +11,7 @@ use core::ffi::{c_char, c_void};
 
 pub use crate::context::PsContext;
 pub use crate::display_list::PsDisplayList;
+pub use crate::path_sink::PsPathSink;
 pub use crate::status::{
     PS_ERR_ABI_MISMATCH, PS_ERR_CALLBACK, PS_ERR_CANCELLED, PS_ERR_DECODE, PS_ERR_INTERNAL,
     PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT, PS_ERR_OUT_OF_MEMORY, PS_ERR_UNSUPPORTED,
@@ -51,13 +52,6 @@ pub const PS_CPU_SIMD128: u64 = 1 << 24;
 // `PsContext` and `PsDisplayList` live in `crate::context` and `crate::display_list` and are re-exported above: they are
 // opaque to callers, so only their names belong to the ABI, but their first field is the handle tag of `crate::handles`.
 
-/// Opaque path sink that the library owns and passes to `get_glyph_outline`; the `path_sink_*` functions fill it.
-#[repr(C)]
-#[derive(Debug)]
-pub struct PsPathSink {
-    _private: [u8; 0],
-}
-
 /// Caller-owned target pixels, premultiplied RGBA8 (FR-NAT-026).
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
@@ -95,7 +89,8 @@ pub type ReleaseImageFn =
 pub type GetGlyphOutlineFn =
     unsafe extern "C" fn(user: *mut c_void, outline_id: u32, sink: *mut PsPathSink) -> PsStatus;
 
-/// Callbacks and the cancellation flag of one render call (FR-NAT-027..030).
+/// Callbacks and the cancellation flag of one render call (FR-NAT-027..030). A null function pointer is
+/// `PS_ERR_INVALID_ARGUMENT`; only `cancel_flag` may be null.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
 pub struct PsCallbacks {
@@ -105,7 +100,7 @@ pub struct PsCallbacks {
     pub get_image: Option<GetImageFn>,
     pub release_image: Option<ReleaseImageFn>,
     pub get_glyph_outline: Option<GetGlyphOutlineFn>,
-    /// Non-zero requests cancellation; read with a volatile load.
+    /// Non-zero requests cancellation; read with a relaxed atomic load.
     pub cancel_flag: *const i32,
 }
 
@@ -124,6 +119,33 @@ pub struct PsContextOptions {
     pub max_effect_radius_px: f32,
     /// 0 auto, 1 scalar, 2 sse41, 3 avx2, 4 avx512, 5 neon (tests only).
     pub simd_override: u32,
+    /// Commands of the page and of each sub-list that `display_list_load` accepts.
+    pub max_display_list_commands: u32,
+    /// Points of all paths and glyph outlines.
+    pub max_display_list_path_points: u32,
+    /// Entries of each resource table.
+    pub max_display_list_resources_per_kind: u32,
+    /// Levels of sub-list references.
+    pub max_sub_list_depth: u32,
+}
+
+impl PsContextOptions {
+    /// The options that select every default.
+    pub const DEFAULT: Self = Self {
+        size: size_of::<Self>() as u32,
+        max_threads: 0,
+        max_pixels: 0,
+        max_layer_depth: 0,
+        max_layer_pixels: 0,
+        max_island_pixels: 0,
+        memory_budget_bytes: 0,
+        max_effect_radius_px: 0.0,
+        simd_override: 0,
+        max_display_list_commands: 0,
+        max_display_list_path_points: 0,
+        max_display_list_resources_per_kind: 0,
+        max_sub_list_depth: 0,
+    };
 }
 
 /// Parameters of one page render; background, sizing and post-processing stay managed.

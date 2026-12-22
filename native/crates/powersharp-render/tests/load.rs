@@ -7,8 +7,10 @@
     reason = "a helper of a test reads files and fails the test"
 )]
 
+#[path = "../../ps-dl/tests/support/mod.rs"]
+mod support;
+
 use core::ffi::{CStr, c_char};
-use core::mem::size_of;
 use core::ptr;
 use std::path::Path;
 
@@ -17,6 +19,7 @@ use powersharp_render::abi_types::{
     PsContextOptions, PsStatus,
 };
 use powersharp_render::ps_get_api;
+use support::{Bytes, File, draw_list};
 
 fn table() -> &'static PsApi {
     let mut out: *const PsApi = ptr::null();
@@ -29,24 +32,17 @@ fn table() -> &'static PsApi {
 
 /// Loads `bytes` into a new context; the status and `last_error`.
 fn load(bytes: &[u8]) -> (PsStatus, String) {
+    load_with(bytes, &PsContextOptions::DEFAULT)
+}
+
+fn load_with(bytes: &[u8], options: &PsContextOptions) -> (PsStatus, String) {
     let api = table();
-    let options = PsContextOptions {
-        size: size_of::<PsContextOptions>() as u32,
-        max_threads: 0,
-        max_pixels: 0,
-        max_layer_depth: 0,
-        max_layer_pixels: 0,
-        max_island_pixels: 0,
-        memory_budget_bytes: 0,
-        max_effect_radius_px: 0.0,
-        simd_override: 0,
-    };
     let mut ctx = ptr::null_mut();
     let mut list = ptr::null_mut();
     let mut buffer = [0 as c_char; 512];
     // SAFETY: every pointer is to a live local or a live handle, and each handle is freed once.
     unsafe {
-        assert_eq!((api.context_create)(&options, &mut ctx), PS_OK);
+        assert_eq!((api.context_create)(options, &mut ctx), PS_OK);
         let status = (api.display_list_load)(ctx, bytes.as_ptr(), bytes.len(), &mut list);
         assert_eq!(list.is_null(), status != PS_OK);
         (api.last_error)(ctx, buffer.as_mut_ptr(), buffer.len());
@@ -118,4 +114,80 @@ fn every_class_of_the_decoder_has_its_status() {
         text.starts_with("max_display_list_commands: requested 1000001, allowed 1000000"),
         "{text}"
     );
+}
+
+/// A page that draws sub-list `depth - 1`, where each sub-list draws the one before it.
+fn nested(depth: u32) -> Vec<u8> {
+    let bodies: Vec<Vec<Bytes>> = (0..depth)
+        .map(|index| index.checked_sub(1).map(draw_list).into_iter().collect())
+        .collect();
+    let bodies: Vec<&[Bytes]> = bodies.iter().map(Vec::as_slice).collect();
+    let mut file = File::full();
+    file.streams(&[draw_list(depth - 1)], &bodies);
+    file.bytes()
+}
+
+#[test]
+fn the_limits_of_the_context_replace_the_defaults() {
+    // The star has one path with 10 points or more, one paint and one command.
+    let refused = |options: PsContextOptions, token: &str| {
+        let (status, text) = load_with(&golden(), &options);
+        assert_eq!(status, PS_ERR_LIMIT, "{text}");
+        assert!(text.starts_with(token), "{text}");
+    };
+    refused(
+        PsContextOptions {
+            max_display_list_path_points: 2,
+            ..PsContextOptions::DEFAULT
+        },
+        "max_display_list_path_points: requested ",
+    );
+    let two_deep = PsContextOptions {
+        max_sub_list_depth: 2,
+        ..PsContextOptions::DEFAULT
+    };
+    assert_eq!(load_with(&nested(2), &two_deep).0, PS_OK);
+    let (status, text) = load_with(&nested(3), &two_deep);
+    assert_eq!(status, PS_ERR_LIMIT);
+    assert!(
+        text.starts_with("max_sub_list_depth: requested 3, allowed 2"),
+        "{text}"
+    );
+
+    let mut commands = golden();
+    let page = section(&commands, 1);
+    commands[page + 8 + 44..][..4].copy_from_slice(&8_u32.to_le_bytes());
+    let options = PsContextOptions {
+        max_display_list_commands: 7,
+        ..PsContextOptions::DEFAULT
+    };
+    let (status, text) = load_with(&commands, &options);
+    assert_eq!(status, PS_ERR_LIMIT);
+    assert!(
+        text.starts_with("max_display_list_commands: requested 8, allowed 7"),
+        "{text}"
+    );
+
+    let one = PsContextOptions {
+        max_display_list_resources_per_kind: 1,
+        ..PsContextOptions::DEFAULT
+    };
+    let (status, text) = load_with(&nested(2), &one);
+    assert_eq!(status, PS_ERR_LIMIT);
+    assert!(
+        text.starts_with("max_display_list_resources_per_kind: requested "),
+        "{text}"
+    );
+}
+
+#[test]
+fn sub_lists_deeper_than_the_core_draws_are_unsupported_when_the_caller_allows_them() {
+    let raised = PsContextOptions {
+        max_sub_list_depth: 100,
+        ..PsContextOptions::DEFAULT
+    };
+
+    assert_eq!(load(&nested(33)).0, PS_ERR_LIMIT);
+    assert_eq!(load_with(&nested(64), &raised).0, PS_OK);
+    assert_eq!(load_with(&nested(65), &raised).0, PS_ERR_UNSUPPORTED);
 }

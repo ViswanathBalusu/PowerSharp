@@ -74,6 +74,25 @@ wire_enum! {
         ShapeGradient = 4,
         Pattern = 5,
         Image = 6,
+        SweepGradient = 7,
+    }
+}
+wire_enum! {
+    /// How the result of a layer is composited with its backdrop (FR-DLS-047).
+    CompositeOperator {
+        SourceOver = 0,
+        Clear = 1,
+        Copy = 2,
+        Destination = 3,
+        DestinationOver = 4,
+        SourceIn = 5,
+        DestinationIn = 6,
+        SourceOut = 7,
+        DestinationOut = 8,
+        SourceAtop = 9,
+        DestinationAtop = 10,
+        Xor = 11,
+        PlusLighter = 12,
     }
 }
 wire_enum! {
@@ -290,6 +309,13 @@ pub enum PaintSource {
         /// The colors.
         gradient: Gradient,
     },
+    /// Colors by the angle around `center`, from the positive x axis toward the positive y axis of the paint space, in radians.
+    Sweep {
+        center: Point,
+        start_angle: f32,
+        end_angle: f32,
+        gradient: Gradient,
+    },
     /// A repeated tile.
     Pattern {
         /// The content.
@@ -329,6 +355,7 @@ impl Paint {
             PaintSource::Radial { .. } => PaintKind::RadialGradient,
             PaintSource::Rect { .. } => PaintKind::RectGradient,
             PaintSource::Shape { .. } => PaintKind::ShapeGradient,
+            PaintSource::Sweep { .. } => PaintKind::SweepGradient,
             PaintSource::Pattern { .. } => PaintKind::Pattern,
             PaintSource::Image { .. } => PaintKind::Image,
         }
@@ -415,6 +442,8 @@ pub struct Layer {
     pub effects: Range,
     /// The bounds hint.
     pub bounds: Option<Rect>,
+    /// The operator that composites the blended result; `SourceOver` in a file of minor version 0.
+    pub composite: CompositeOperator,
 }
 
 /// A layer effect. Radii and distances are at least 0, angles are radians.

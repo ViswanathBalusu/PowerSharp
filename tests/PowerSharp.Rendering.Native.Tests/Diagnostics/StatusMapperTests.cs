@@ -57,6 +57,10 @@ public sealed class StatusMapperTests
     [DataRow("max_island_pixels: requested 9, allowed 8 (island target)", "MaxRasterIslandPixels", 8L, 9L)]
     [DataRow("memory_budget_bytes: requested 20, allowed 10 (surface)", "MemoryBudgetBytes", 10L, 20L)]
     [DataRow("max_layer_depth: requested 65, allowed 64 (layers)", "MaxRasterLayerDepth", 64L, 65L)]
+    [DataRow("max_display_list_commands: requested 9, allowed 8 (section COMMANDS)", "MaxDisplayListCommands", 8L, 9L)]
+    [DataRow("max_display_list_path_points: requested 9, allowed 8 (section PATHS)", "MaxDisplayListPathPoints", 8L, 9L)]
+    [DataRow("max_display_list_resources_per_kind: requested 9, allowed 8 (section PAINTS)", "MaxDisplayListResourcesPerKind", 8L, 9L)]
+    [DataRow("max_sub_list_depth: requested 33, allowed 32 (section SUBLISTS)", "MaxSubListDepth", 32L, 33L)]
     [DataRow("max_layer_pixels: requested 18446744073709551615, allowed 2 (layer)", "MaxRasterLayerPixels", 2L, long.MaxValue)]
     [DataRow("surface: the extent overflows", "MaxRenderPixels", 0L, 0L)]
     public void Apply_Limit_ThrowsWithTheChapter05Limit(string message, string limit, long configured, long observed)

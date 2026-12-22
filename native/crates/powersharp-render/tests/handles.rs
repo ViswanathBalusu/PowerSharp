@@ -102,6 +102,7 @@ fn options() -> PsContextOptions {
         memory_budget_bytes: 1 << 29,
         max_effect_radius_px: 120.0,
         simd_override: 1,
+        ..PsContextOptions::DEFAULT
     }
 }
 

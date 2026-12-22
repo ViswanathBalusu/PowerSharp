@@ -2,7 +2,7 @@
 //!
 //! [`scan`] visits the commands that the call will execute, sub-lists, pattern tiles, vector images, soft masks and fill
 //! overlays included, with nothing but a transform, a clip box and the bounds of the open layers. It gives the images the
-//! call needs with their pixel sizes, and refuses a page whose layers are beyond the limits before any callback or write.
+//! call needs with their pixel sizes and the glyph outlines that the list does not embed, and refuses a page whose layers are beyond the limits before any callback or write.
 //!
 //! # Sizes
 //!
@@ -25,20 +25,22 @@
 //! # Work
 //!
 //! Sub-lists that draw each other twice double the work with each of the 32 levels a list may have. The walk stops with
-//! `PS_ERR_UNSUPPORTED` after [`MAX_WORK`] commands, and it reads the cancel flag every 1024.
+//! `PS_ERR_UNSUPPORTED` after [`MAX_WORK`] commands, and it polls the cancel flag at each command.
 
 use core::mem::size_of;
 
-use ps_dl::{Command, Commands, DisplayList, Effect, Image, Matrix, PaintSource, Rect, Tile};
+use ps_dl::{
+    Command, Commands, DisplayList, Effect, GlyphOutline, Image, Matrix, PaintSource, Rect, Tile,
+};
 use ps_raster::{Budget, Charge};
 
-use crate::callbacks::Cancellation;
+use crate::cancel::Cancel;
 use crate::error::Error;
 use crate::limits::{self, LayerScan, ResolvedLimits};
 
-/// The most commands one walk visits; the points of a clip path count as an eighth of a command each.
+/// The most commands one walk visits; the points of a clip path, and the glyphs of a run in a list
+/// that does not embed every outline, count as an eighth of a command each.
 pub const MAX_WORK: u64 = 1 << 22;
-const WORK_PER_POLL: u64 = 1024;
 const TOLERANCE: f64 = 1e-3;
 const DEFAULT_DPI: f64 = 96.0;
 const POINTS_PER_INCH: f64 = 72.0;
@@ -202,16 +204,24 @@ fn vector_transform(image: &Image, size: [f32; 2], source: &Rect, matrix: &Matri
     .map(|value| value as f32)
 }
 
-/// The images found so far: a sorted, distinct head and a tail that is folded in when the memory is full, so repeated
+/// The images or glyph outlines found so far: a sorted, distinct head and a tail that is folded in when the memory is full, so repeated
 /// requests take no memory.
-struct Requests<'a> {
+struct Requests<'a, T> {
     budget: &'a Budget,
-    items: Vec<ImageRequest>,
+    items: Vec<T>,
     charge: Option<Charge<'a>>,
 }
 
-impl<'a> Requests<'a> {
-    fn push(&mut self, request: ImageRequest) -> Result<(), Error> {
+impl<'a, T: Copy + Ord> Requests<'a, T> {
+    const fn new(budget: &'a Budget) -> Self {
+        Self {
+            budget,
+            items: Vec::new(),
+            charge: None,
+        }
+    }
+
+    fn push(&mut self, request: T) -> Result<(), Error> {
         if self.items.last() == Some(&request) {
             return Ok(());
         }
@@ -232,14 +242,16 @@ impl<'a> Requests<'a> {
 
     fn grow(&mut self) -> Result<(), Error> {
         let capacity = self.items.capacity().saturating_mul(2).max(16);
-        let bytes = capacity.saturating_mul(size_of::<ImageRequest>());
+        let bytes = capacity.saturating_mul(size_of::<T>());
         let charge = self
             .budget
             .charge(bytes)
-            .map_err(|error| limits::budget_error(error, "image requests"))?;
+            .map_err(|error| limits::budget_error(error, "image and outline requests"))?;
         self.items
             .try_reserve_exact(capacity - self.items.len())
-            .map_err(|_| Error::out_of_memory("could not allocate memory (image requests)"))?;
+            .map_err(|_| {
+                Error::out_of_memory("could not allocate memory (image and outline requests)")
+            })?;
         self.charge = Some(charge);
         Ok(())
     }
@@ -274,12 +286,13 @@ struct Scope {
 struct Walk<'a> {
     list: &'a DisplayList,
     limits: &'a ResolvedLimits,
-    cancellation: Cancellation,
+    cancel: Cancel<'a>,
     layers: LayerScan,
     live_pixels: u64,
-    requests: Requests<'a>,
+    requests: Requests<'a, ImageRequest>,
+    /// The glyph outlines that are not in the list; `None` when it has them all.
+    outlines: Option<Requests<'a, u32>>,
     work: u64,
-    next_poll: u64,
 }
 
 impl Walk<'_> {
@@ -290,11 +303,7 @@ impl Walk<'_> {
                 "the page executes more than {MAX_WORK} commands"
             )));
         }
-        if self.work >= self.next_poll {
-            self.next_poll = self.work.saturating_add(WORK_PER_POLL);
-            self.cancellation.check()?;
-        }
-        Ok(())
+        Ok(self.cancel.check()?)
     }
 
     fn stream(
@@ -371,6 +380,7 @@ impl Walk<'_> {
                 let bounds = self.path_bounds(path, &state.transform)?;
                 state.clip = state.clip.intersect(&bounds);
             }
+            Command::PushClipGlyphs(run) if draws => self.glyph_run(run)?,
             Command::PushLayer(layer) if draws => return self.layer(layer, state).map(Some),
             _ => {}
         }
@@ -454,7 +464,10 @@ impl Walk<'_> {
             Command::FillPath { paint, .. } | Command::StrokePath { paint, .. } => {
                 self.paint(paint, &state.transform)
             }
-            Command::DrawGlyphRun { fill, stroke, .. } => {
+            Command::DrawGlyphRun {
+                run, fill, stroke, ..
+            } => {
+                self.glyph_run(run)?;
                 let stroke = stroke.map(|(_, paint)| paint);
                 for paint in fill.into_iter().chain(stroke) {
                     self.paint(paint, &state.transform)?;
@@ -483,6 +496,32 @@ impl Walk<'_> {
             }
             _ => Ok(()),
         }
+    }
+
+    /// Notes the outlines of a glyph run that the list does not have.
+    fn glyph_run(&mut self, run: u32) -> Result<(), Error> {
+        let list = self.list;
+        if self.outlines.is_none() {
+            return Ok(());
+        }
+        let glyphs = usize::try_from(run)
+            .ok()
+            .and_then(|run| list.glyph_runs.get(run))
+            .map(|run| run.glyphs.of(&list.glyphs))
+            .unwrap_or_default();
+        self.spend(glyphs.len() as u64 / 8)?;
+        let Some(outlines) = &mut self.outlines else {
+            return Ok(());
+        };
+        for glyph in glyphs {
+            let outline = usize::try_from(glyph.outline)
+                .ok()
+                .and_then(|outline| list.outlines.get(outline));
+            if outline == Some(&GlyphOutline::Requested) {
+                outlines.push(glyph.outline)?;
+            }
+        }
+        Ok(())
     }
 
     fn image(&self, index: u32) -> Option<Image> {
@@ -642,18 +681,25 @@ fn natural_size(image: &Image) -> [f64; 2] {
     ]
 }
 
-/// The images that a call needs, each (image, size) once, ordered by image, width and height.
+/// What a call needs from its callbacks.
 #[derive(Debug)]
-pub struct Images<'a> {
-    requests: Vec<ImageRequest>,
-    _charge: Option<Charge<'a>>,
+pub struct Needs<'a> {
+    images: Vec<ImageRequest>,
+    outlines: Vec<u32>,
+    _charges: [Option<Charge<'a>>; 2],
 }
 
-impl Images<'_> {
-    /// The requests.
+impl Needs<'_> {
+    /// Each (image, size) once, ordered by image, width and height.
     #[must_use]
-    pub fn requests(&self) -> &[ImageRequest] {
-        &self.requests
+    pub fn images(&self) -> &[ImageRequest] {
+        &self.images
+    }
+
+    /// The IDs of the glyph outlines that are not in the list, each once in ascending order.
+    #[must_use]
+    pub fn outlines(&self) -> &[u32] {
+        &self.outlines
     }
 }
 
@@ -667,32 +713,32 @@ pub fn scan<'a>(
     list: &'a DisplayList,
     limits: &'a ResolvedLimits,
     budget: &'a Budget,
-    cancellation: Cancellation,
+    cancel: Cancel<'a>,
     device: &Matrix,
     (width, height): (u32, u32),
     extent: Extent,
-) -> Result<Images<'a>, Error> {
-    cancellation.check()?;
+) -> Result<Needs<'a>, Error> {
+    cancel.check()?;
+    let requests_outlines = list.outlines.contains(&GlyphOutline::Requested);
     let mut walk = Walk {
         list,
         limits,
-        cancellation,
+        cancel,
         layers: LayerScan::new(limits),
         live_pixels: 0,
-        requests: Requests {
-            budget,
-            items: Vec::new(),
-            charge: None,
-        },
+        requests: Requests::new(budget),
+        outlines: requests_outlines.then(|| Requests::new(budget)),
         work: 0,
-        next_poll: WORK_PER_POLL,
     };
     let state = State::of_surface(*device, width, height);
     walk.stream(list.page_commands(), state, extent)?;
-    let mut requests = walk.requests;
-    requests.fold();
-    Ok(Images {
-        requests: requests.items,
-        _charge: requests.charge,
+    let mut images = walk.requests;
+    images.fold();
+    let mut outlines = walk.outlines.unwrap_or_else(|| Requests::new(budget));
+    outlines.fold();
+    Ok(Needs {
+        images: images.items,
+        outlines: outlines.items,
+        _charges: [images.charge, outlines.charge],
     })
 }

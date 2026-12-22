@@ -22,7 +22,10 @@ public sealed class NativeLibraryLoaderTests
             ProbePlatform platform = ProbePlatform.Current;
             string file = Path.GetFileName(ProbePlan.Create(null, directory.FullName, platform)[0]);
             File.WriteAllBytes(Path.Combine(directory.FullName, file), []);
-            IReadOnlyList<string> plan = ProbePlan.Create(Path.Combine(directory.FullName, "missing", file), directory.FullName, platform);
+            string[] plan = [.. ProbePlan.Create(Path.Combine(directory.FullName, "missing", file), directory.FullName, platform)];
+
+            // The bare name finds the library when another test of this process has loaded it.
+            plan[^1] = "powersharp_render_that_does_not_exist";
 
             NativeLoadResult result = new NativeLibraryLoader().Load(plan);
 

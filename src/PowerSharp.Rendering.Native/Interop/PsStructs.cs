@@ -38,6 +38,7 @@ internal unsafe struct PsImageDesc
     public uint Format;
 }
 
+/// <summary>The callbacks of one render call. The core refuses a null function pointer; only <see cref="CancelFlag"/> may be null.</summary>
 // SAFETY: the function pointers are [UnmanagedCallersOnly] methods of this assembly and user and cancel_flag outlive the call.
 [StructLayout(LayoutKind.Sequential)]
 internal unsafe struct PsCallbacks
@@ -50,6 +51,7 @@ internal unsafe struct PsCallbacks
     public int* CancelFlag;
 }
 
+/// <summary>The limits of a context; 0 selects the default of the core. <c>ContextOptions</c> fills it.</summary>
 [StructLayout(LayoutKind.Sequential)]
 internal struct PsContextOptions
 {
@@ -62,6 +64,10 @@ internal struct PsContextOptions
     public ulong MemoryBudgetBytes;
     public float MaxEffectRadiusPx;
     public uint SimdOverride;
+    public uint MaxDisplayListCommands;
+    public uint MaxDisplayListPathPoints;
+    public uint MaxDisplayListResourcesPerKind;
+    public uint MaxSubListDepth;
 }
 
 // SAFETY: a fixed-size buffer of six floats inside the struct; no pointer leaves it.

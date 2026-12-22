@@ -39,12 +39,14 @@
 
 use core::ffi::c_char;
 use core::mem::size_of;
-use core::ptr;
+
+use ps_dl::{Point, Verb};
 
 use crate::abi_types::{
     PsApi, PsCallbacks, PsContext, PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams,
     PsPathSink, PsRenderParams, PsRenderResult, PsStatus, PsSurfaceDesc,
 };
+use crate::context::InUse;
 use crate::error::Error;
 use crate::version::{
     ABI_MAJOR, ABI_MINOR, DISPLAY_LIST_MAJOR, DISPLAY_LIST_MAX_MINOR, version_ptr,
@@ -70,8 +72,8 @@ pub static API_TABLE: PsApi = PsApi {
     resample: entry_resample,
     blur: entry_blur,
     last_error: entry_last_error,
-    path_sink_move_to: entry_path_sink_point,
-    path_sink_line_to: entry_path_sink_point,
+    path_sink_move_to: entry_path_sink_move,
+    path_sink_line_to: entry_path_sink_line,
     path_sink_quad_to: entry_path_sink_quad,
     path_sink_cubic_to: entry_path_sink_cubic,
     path_sink_close: entry_path_sink_close,
@@ -204,6 +206,19 @@ unsafe fn check_handle_kinds(
     Ok(())
 }
 
+/// Starts a call on a context that is not null.
+///
+/// # Safety
+///
+/// `ctx` must satisfy [`context::acquire`].
+unsafe fn acquire_if_given<'a>(ctx: *const PsContext) -> Result<Option<InUse<'a>>, Error> {
+    if ctx.is_null() {
+        return Ok(None);
+    }
+    // SAFETY: the contract of `acquire` is that of this function.
+    unsafe { context::acquire(ctx) }.map(Some)
+}
+
 /// `context_create`: see [`context::create`]. It has no context to hold a message and reports through its status only.
 unsafe extern "C" fn entry_context_create(
     options: *const PsContextOptions,
@@ -226,7 +241,7 @@ unsafe extern "C" fn entry_display_list_load(
     length: usize,
     out: *mut *mut PsDisplayList,
 ) -> PsStatus {
-    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    // SAFETY: the caller passes null or a live context.
     let slot = unsafe { ffi::error_slot(ctx) };
     // SAFETY: the pointers satisfy the ABI contract of `display_list_load`: null or valid.
     ffi::entry(slot, || unsafe {
@@ -249,7 +264,7 @@ unsafe extern "C" fn entry_render_page(
     target: *mut PsSurfaceDesc,
     _result: *mut PsRenderResult,
 ) -> PsStatus {
-    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    // SAFETY: the caller passes null or a live context.
     let slot = unsafe { ffi::error_slot(ctx) };
     ffi::entry::<()>(slot, || {
         // SAFETY: the handles are null or handles of this library (the ABI contract).
@@ -274,7 +289,7 @@ unsafe extern "C" fn entry_render_island(
     target: *mut PsSurfaceDesc,
     _result: *mut PsRenderResult,
 ) -> PsStatus {
-    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    // SAFETY: the caller passes null or a live context.
     let slot = unsafe { ffi::error_slot(ctx) };
     ffi::entry::<()>(slot, || {
         // SAFETY: the handles are null or handles of this library (the ABI contract).
@@ -296,11 +311,11 @@ unsafe extern "C" fn entry_resample(
     _target: *mut PsSurfaceDesc,
     _filter: u32,
 ) -> PsStatus {
-    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    // SAFETY: the caller passes null or a live context.
     let slot = unsafe { ffi::error_slot(ctx) };
     ffi::entry::<()>(slot, || {
         // SAFETY: the handle is null or a handle of this library (the ABI contract).
-        unsafe { check_handle_kinds(ctx, ptr::null()) }?;
+        let _held = unsafe { acquire_if_given(ctx) }?;
         Err(not_implemented("resample is not implemented yet"))
     })
 }
@@ -311,11 +326,11 @@ unsafe extern "C" fn entry_blur(
     _sigma_x: f32,
     _sigma_y: f32,
 ) -> PsStatus {
-    // SAFETY: the caller passes null or a live context that no other thread uses (FR-NAT-031).
+    // SAFETY: the caller passes null or a live context.
     let slot = unsafe { ffi::error_slot(ctx) };
     ffi::entry::<()>(slot, || {
         // SAFETY: the handle is null or a handle of this library (the ABI contract).
-        unsafe { check_handle_kinds(ctx, ptr::null()) }?;
+        let _held = unsafe { acquire_if_given(ctx) }?;
         Err(not_implemented("blur is not implemented yet"))
     })
 }
@@ -330,29 +345,52 @@ unsafe extern "C" fn entry_last_error(
     unsafe { ffi::last_error(ctx, buffer, capacity) }
 }
 
-unsafe extern "C" fn entry_path_sink_point(_sink: *mut PsPathSink, _x: f32, _y: f32) {}
+/// The sink behind a pointer that a callback passed; null and a misaligned pointer are ignored.
+///
+/// # Safety
+///
+/// `sink` must be null or the pointer that a `get_glyph_outline` got from a context that is still live, and the call must
+/// come from the thread that got it.
+unsafe fn sink_push(sink: *mut PsPathSink, verb: Verb, points: &[Point]) {
+    if sink.is_null() || !sink.is_aligned() {
+        return;
+    }
+    // SAFETY: the sink lives as long as its context (this function's contract), and only shared references to it exist.
+    unsafe { &*sink }.push(verb, points);
+}
 
-unsafe extern "C" fn entry_path_sink_quad(
-    _sink: *mut PsPathSink,
-    _x1: f32,
-    _y1: f32,
-    _x: f32,
-    _y: f32,
-) {
+unsafe extern "C" fn entry_path_sink_move(sink: *mut PsPathSink, x: f32, y: f32) {
+    // SAFETY: the ABI contract of the path-sink functions.
+    unsafe { sink_push(sink, Verb::MoveTo, &[[x, y]]) };
+}
+
+unsafe extern "C" fn entry_path_sink_line(sink: *mut PsPathSink, x: f32, y: f32) {
+    // SAFETY: the ABI contract of the path-sink functions.
+    unsafe { sink_push(sink, Verb::LineTo, &[[x, y]]) };
+}
+
+unsafe extern "C" fn entry_path_sink_quad(sink: *mut PsPathSink, x1: f32, y1: f32, x: f32, y: f32) {
+    // SAFETY: the ABI contract of the path-sink functions.
+    unsafe { sink_push(sink, Verb::QuadTo, &[[x1, y1], [x, y]]) };
 }
 
 unsafe extern "C" fn entry_path_sink_cubic(
-    _sink: *mut PsPathSink,
-    _x1: f32,
-    _y1: f32,
-    _x2: f32,
-    _y2: f32,
-    _x: f32,
-    _y: f32,
+    sink: *mut PsPathSink,
+    x1: f32,
+    y1: f32,
+    x2: f32,
+    y2: f32,
+    x: f32,
+    y: f32,
 ) {
+    // SAFETY: the ABI contract of the path-sink functions.
+    unsafe { sink_push(sink, Verb::CubicTo, &[[x1, y1], [x2, y2], [x, y]]) };
 }
 
-unsafe extern "C" fn entry_path_sink_close(_sink: *mut PsPathSink) {}
+unsafe extern "C" fn entry_path_sink_close(sink: *mut PsPathSink) {
+    // SAFETY: the ABI contract of the path-sink functions.
+    unsafe { sink_push(sink, Verb::Close, &[]) };
+}
 
 #[cfg(test)]
 mod tests {

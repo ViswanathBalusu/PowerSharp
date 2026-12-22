@@ -21,6 +21,40 @@ public sealed class KernelFixtureTests
         Verify("math.sums", math.Sums);
     }
 
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Flatten_Regenerated_EqualsTheCommittedFile()
+    {
+        KernelFixture flatten = KernelFixtureWriter.Flatten();
+
+        Verify("flatten.txt", flatten.Cases);
+        Verify("flatten.sums", flatten.Sums);
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Coverage_Regenerated_EqualsTheCommittedFile()
+    {
+        KernelFixture coverage = KernelFixtureWriter.Coverage();
+
+        Verify("coverage.txt", coverage.Cases);
+        Verify("coverage.sums", coverage.Sums);
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Clips_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("clip.txt", KernelFixtureWriter.Clips());
+    }
+
+    [TestMethod]
+    [Requirement("RR-NAT-001")]
+    public void Strokes_Regenerated_EqualTheCommittedFile()
+    {
+        Verify("stroke.txt", KernelFixtureWriter.Strokes());
+    }
+
     private static void Verify(string file, string generated)
     {
         string path = RepositoryFiles.Path(KernelFixtureWriter.Directory + "/" + file);

@@ -1,0 +1,41 @@
+psdl 1.1
+section PAGE 1 x 56
+section COMMANDS 64 x 1
+section STRING_INDEX 1 x 8
+section STRING_BYTES 30 x 1
+section PATHS 4 x 16
+section PATH_VERBS 20 x 1
+section PATH_POINTS 16 x 8
+section PAINTS 4 x 80
+section GRADIENT_STOPS 10 x 20
+section LAYERS 4 x 44
+section BOUNDS 12 x 16
+page Slide 0 size 430a0000 42900000 background 3f59e000 3f59e000 3f59e000 3f800000
+paths 4
+path 0 verbs 0+5 01114 points 0+4 41400000 41400000 42400000 41400000 42400000 42700000 41400000 42700000
+path 1 verbs 5+5 01114 points 4+4 40c00000 40c00000 42840000 40c00000 42840000 42840000 40c00000 42840000
+path 2 verbs 10+5 01114 points 8+4 429c0000 41400000 42e40000 41400000 42e40000 42700000 429c0000 42700000
+path 3 verbs 15+5 01114 points 12+4 42900000 40c00000 43040000 40c00000 43040000 42840000 42900000 42840000
+paints 4
+paint 0 LinearGradient start 41400000 00000000 end 42400000 00000000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000 Pad Srgb Premultiplied stops 0+2 (00000000 3dd10000 3e9aa000 3f4cd000 3f800000) (3f800000 3e4cc000 3f4cd000 3eccc000 3eccc000)
+paint 1 LinearGradient start 40c00000 40c00000 end 42840000 42840000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000 Pad Srgb Premultiplied stops 2+3 (00000000 3f733000 3ee66000 3dcd0000 00000000) (3e4cc000 3f733000 3ee66000 3dcd0000 00000000) (3f800000 3f666000 3dcd0000 3f000000 3f800000)
+paint 2 LinearGradient start 429c0000 00000000 end 42e40000 00000000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000 Pad Srgb Premultiplied stops 5+2 (00000000 3dd10000 3e9aa000 3f4cd000 3f800000) (3f800000 3e4cc000 3f4cd000 3eccc000 3eccc000)
+paint 3 LinearGradient start 42900000 40c00000 end 43040000 42840000 transform 3f800000 00000000 00000000 3f800000 00000000 00000000 Pad Srgb Premultiplied stops 7+3 (00000000 3f733000 3ee66000 3dcd0000 00000000) (3e4cc000 3f733000 3ee66000 3dcd0000 00000000) (3f800000 3f666000 3dcd0000 3f000000 3f800000)
+layers 4
+layer 0 opacity 3f800000 Normal isolated true clip - mask - effects 0+0
+layer 1 opacity 3f800000 Normal isolated false clip - mask - effects 0+0 composite SourceAtop
+layer 2 opacity 3f800000 Normal isolated true clip - mask - effects 0+0
+layer 3 opacity 3f200000 Normal isolated false clip - mask - effects 0+0 composite SourceAtop
+page commands 12
+  PushLayer 0
+    FillPath path 0 paint 0 NonZero
+    PushLayer 1
+      FillPath path 1 paint 1 NonZero
+    PopLayer
+  PopLayer
+  PushLayer 2
+    FillPath path 2 paint 2 NonZero
+    PushLayer 3
+      FillPath path 3 paint 3 NonZero
+    PopLayer
+  PopLayer

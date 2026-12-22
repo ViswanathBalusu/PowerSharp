@@ -106,6 +106,7 @@ const ZERO: PsContextOptions = PsContextOptions {
     memory_budget_bytes: 0,
     max_effect_radius_px: 0.0,
     simd_override: 0,
+    ..PsContextOptions::DEFAULT
 };
 
 fn create(options: &PsContextOptions) -> (PsStatus, *mut PsContext) {

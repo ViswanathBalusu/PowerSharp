@@ -41,6 +41,9 @@ pub(crate) fn read(
     for (record, index) in section.iter().zip(0_u32..) {
         let record = record?;
         let kind = record.member(0)?;
+        if kind == PaintKind::SweepGradient && layout.minor == 0 {
+            return Err(record.malformed(0, "a file of minor version 0 has no sweep gradients"));
+        }
         let paint = read_paint(&record, kind, layout, &mut tiling, &stops, &stop_section)?;
         let target = match paint.source {
             PaintSource::Pattern { tile, .. } => Some(match tile {
@@ -80,7 +83,8 @@ fn read_paint(
         PaintKind::LinearGradient
         | PaintKind::RadialGradient
         | PaintKind::RectGradient
-        | PaintKind::ShapeGradient => read_gradient(record, kind, tiling, stops, stop_section)?,
+        | PaintKind::ShapeGradient
+        | PaintKind::SweepGradient => read_gradient(record, kind, tiling, stops, stop_section)?,
         PaintKind::Solid | PaintKind::Pattern | PaintKind::Image => {
             record.zero(8, 8, UNUSED)?;
             Gradient {
@@ -136,6 +140,17 @@ fn read_paint(
                 gradient,
             }
         }
+        PaintKind::SweepGradient => {
+            const ANGLE: &str = "a sweep angle is not finite";
+            record.zero(REF, 4, UNUSED)?;
+            record.zero(G4, 16, UNUSED)?;
+            PaintSource::Sweep {
+                center: record.point(G0, "the gradient center is not finite")?,
+                start_angle: record.f32(G2, ANGLE)?,
+                end_angle: record.f32(60, ANGLE)?,
+                gradient,
+            }
+        }
         PaintKind::Pattern => {
             record.zero(1, 5, UNUSED)?;
             record.zero(G4, 16, UNUSED)?;
@@ -174,7 +189,10 @@ fn read_gradient(
     stops: &[GradientStop],
     stop_section: &Section<'_>,
 ) -> Result<Gradient, Error> {
-    let extend = if matches!(kind, PaintKind::LinearGradient | PaintKind::RadialGradient) {
+    let extend = if matches!(
+        kind,
+        PaintKind::LinearGradient | PaintKind::RadialGradient | PaintKind::SweepGradient
+    ) {
         record.member(1)?
     } else {
         record.zero(1, 1, UNUSED)?;

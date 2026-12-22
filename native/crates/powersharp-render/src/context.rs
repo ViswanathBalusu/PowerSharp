@@ -20,16 +20,25 @@
 //!
 //! # Threads (FR-NAT-031)
 //!
-//! A context is used by one thread at a time; the binding serializes calls per context. Nothing here locks.
+//! A context is used by one call at a time; the binding serializes the calls of a context. [`acquire`] enforces it: it
+//! swaps the in-use flag of the context, so a call from a second thread and a call that a callback makes on its own context
+//! fail with `PS_ERR_INVALID_ARGUMENT` and the message "context in use", and it hands out the only access to the scratch
+//! state: the path sink and the glyph outlines. Only `last_error` works on a context in use.
 
+use core::cell::UnsafeCell;
+use core::fmt;
+use core::marker::PhantomData;
 use core::ptr;
+use core::sync::atomic::{AtomicBool, Ordering};
 
-use ps_raster::Budget;
+use ps_raster::{Budget, Charge};
 
 use crate::abi_types::PsContextOptions;
 use crate::error::{Error, ErrorSlot};
+use crate::glyph_cache::GlyphCache;
 use crate::handles::{self, CONTEXT_TAG, HandleKind, RELEASED_TAG};
 use crate::limits::{self, ResolvedLimits};
+use crate::path_sink::PsPathSink;
 
 /// The limits and options of a context, copied from [`PsContextOptions`] (FR-NAT-072, FR-NAT-152).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -50,6 +59,14 @@ pub struct Limits {
     pub max_effect_radius_px: f32,
     /// 0 auto, 1 scalar, 2 sse41, 3 avx2, 4 avx512, 5 neon (tests only).
     pub simd_override: u32,
+    /// Commands of the page and of each sub-list of a display list.
+    pub max_display_list_commands: u32,
+    /// Points of all paths and glyph outlines of a display list.
+    pub max_display_list_path_points: u32,
+    /// Entries of each resource table of a display list.
+    pub max_display_list_resources_per_kind: u32,
+    /// Levels of sub-list references of a display list.
+    pub max_sub_list_depth: u32,
 }
 
 impl Limits {
@@ -63,6 +80,10 @@ impl Limits {
         memory_budget_bytes: 0,
         max_effect_radius_px: 0.0,
         simd_override: 0,
+        max_display_list_commands: 0,
+        max_display_list_path_points: 0,
+        max_display_list_resources_per_kind: 0,
+        max_sub_list_depth: 0,
     };
 
     /// The limits of the 1.0 fields of `options`.
@@ -77,22 +98,130 @@ impl Limits {
             memory_budget_bytes: options.memory_budget_bytes,
             max_effect_radius_px: options.max_effect_radius_px,
             simd_override: options.simd_override,
+            max_display_list_commands: options.max_display_list_commands,
+            max_display_list_path_points: options.max_display_list_path_points,
+            max_display_list_resources_per_kind: options.max_display_list_resources_per_kind,
+            max_sub_list_depth: options.max_sub_list_depth,
         }
     }
 }
 
 /// Opaque, single-threaded rendering context (FR-NAT-024, FR-NAT-031).
 ///
-/// It starts with the handle tag (see [`crate::handles`]) and holds the limits, the memory account and the error slot that
-/// `last_error` reads.
+/// It starts with the handle tag (see [`crate::handles`]) and holds the limits, the memory account, the error slot that
+/// `last_error` reads and the state that [`InUse`] guards.
 #[repr(C)]
-#[derive(Debug)]
 pub struct PsContext {
     tag: u64,
     limits: Limits,
     resolved: ResolvedLimits,
     budget: Budget,
     errors: ErrorSlot,
+    in_use: AtomicBool,
+    sink: PsPathSink,
+    glyphs: UnsafeCell<GlyphCache>,
+}
+
+// SAFETY: `sink` and `glyphs` are the only fields that are not `Sync`. They are reached through `InUse` alone, of which one
+// exists at a time (`in_use`) and which stays on its thread; the swap and the store of the flag order the accesses of
+// one holder before those of the next. The functions of the path sink are called on the thread of the callback, which is
+// that of the holder (the ABI contract).
+unsafe impl Sync for PsContext {}
+
+impl fmt::Debug for PsContext {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("PsContext")
+            .field("limits", &self.limits)
+            .field("budget", &self.budget)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The exclusive use of a context by one call; dropping it frees the context for the next call.
+#[derive(Debug)]
+pub struct InUse<'a> {
+    context: &'a PsContext,
+    /// Keeps the value on the thread that acquired it.
+    _thread: PhantomData<*const ()>,
+}
+
+impl<'a> InUse<'a> {
+    /// The context.
+    #[must_use]
+    pub const fn context(&self) -> &'a PsContext {
+        self.context
+    }
+
+    /// The path sink.
+    #[must_use]
+    pub const fn sink(&self) -> &PsPathSink {
+        &self.context.sink
+    }
+
+    /// The glyph outlines.
+    #[must_use]
+    pub const fn glyphs(&self) -> &GlyphCache {
+        // SAFETY: only `parts` gives a mutable reference, and it borrows `self` mutably, so none exists now.
+        unsafe { &*self.context.glyphs.get() }
+    }
+
+    /// The glyph outlines and the sink that fills them.
+    pub const fn parts(&mut self) -> (&mut GlyphCache, &PsPathSink) {
+        // SAFETY: `self` is the only access to the cache (see the `Sync` implementation) and is borrowed mutably.
+        (
+            unsafe { &mut *self.context.glyphs.get() },
+            &self.context.sink,
+        )
+    }
+
+    /// Discards the glyph outlines; whether that freed memory.
+    pub fn clear_glyphs(&mut self) -> bool {
+        let budget = self.context.budget();
+        self.parts().0.clear(budget)
+    }
+
+    /// Pays for a buffer, for which it discards the glyph outlines when the budget does not allow it otherwise.
+    ///
+    /// # Errors
+    ///
+    /// As [`limits::budget_error`].
+    pub fn charge(&mut self, bytes: usize, what: &str) -> Result<Charge<'a>, Error> {
+        let budget = self.context.budget();
+        match budget.charge(bytes) {
+            Err(_) if self.clear_glyphs() => budget.charge(bytes),
+            result => result,
+        }
+        .map_err(|error| limits::budget_error(error, what))
+    }
+}
+
+impl Drop for InUse<'_> {
+    fn drop(&mut self) {
+        self.context.in_use.store(false, Ordering::Release);
+    }
+}
+
+/// Starts a call on a context.
+///
+/// # Errors
+///
+/// `PS_ERR_INVALID_ARGUMENT` when `ctx` is null or not a live context, and with the message "context in use" while another
+/// call runs on it.
+///
+/// # Safety
+///
+/// `ctx` must satisfy [`handles::context_ref`].
+pub unsafe fn acquire<'a>(ctx: *const PsContext) -> Result<InUse<'a>, Error> {
+    // SAFETY: the contract of `context_ref` is that of this function.
+    let context = unsafe { handles::context_ref(ctx) }?;
+    if context.in_use.swap(true, Ordering::Acquire) {
+        return Err(Error::invalid_argument("context in use"));
+    }
+    Ok(InUse {
+        context,
+        _thread: PhantomData,
+    })
 }
 
 impl PsContext {
@@ -112,6 +241,9 @@ impl PsContext {
             budget: Budget::new(resolved.memory_budget_bytes),
             resolved,
             errors: ErrorSlot::new(),
+            in_use: AtomicBool::new(false),
+            sink: PsPathSink::new(),
+            glyphs: UnsafeCell::new(GlyphCache::new()),
         }
     }
 
@@ -224,7 +356,8 @@ pub unsafe fn create(
 }
 
 /// Implements `context_destroy`: frees a live context; null, an already released handle and anything that is not a context
-/// are ignored (FR-NAT-024). There is no status to report them with.
+/// are ignored (FR-NAT-024), and so is a context that a call uses, because that call would go on with freed memory. There is
+/// no status to report them with.
 ///
 /// # Safety
 ///
@@ -234,6 +367,12 @@ pub unsafe fn destroy(ctx: *mut PsContext) {
     // SAFETY: the contract of `kind_of` is part of this function's contract.
     if unsafe { handles::kind_of(ctx.cast_const().cast()) } != HandleKind::Context {
         return;
+    }
+    // SAFETY: the tag says that `ctx` is a live context.
+    match unsafe { acquire(ctx) } {
+        // The context stays in use until it is gone.
+        Ok(held) => core::mem::forget(held),
+        Err(_) => return,
     }
     // SAFETY: the tag says `ctx` is a live context made by `create`, which the caller owns and no one else uses.
     let mut owned = unsafe { Box::from_raw(ctx) };
@@ -255,12 +394,16 @@ mod tests {
             memory_budget_bytes: 1 << 30,
             max_effect_radius_px: 250.5,
             simd_override: 0,
+            max_display_list_commands: 11,
+            max_display_list_path_points: 12,
+            max_display_list_resources_per_kind: 13,
+            max_sub_list_depth: 14,
         }
     }
 
     #[test]
-    fn the_1_0_options_struct_is_56_bytes() {
-        assert_eq!(size_of::<PsContextOptions>(), 56);
+    fn the_1_0_options_struct_is_72_bytes() {
+        assert_eq!(size_of::<PsContextOptions>(), 72);
     }
 
     #[test]
@@ -290,5 +433,9 @@ mod tests {
         assert_eq!(limits.max_island_pixels, 1 << 24);
         assert_eq!(limits.memory_budget_bytes, 1 << 30);
         assert_eq!(limits.simd_override, 0);
+        assert_eq!(limits.max_display_list_commands, 11);
+        assert_eq!(limits.max_display_list_path_points, 12);
+        assert_eq!(limits.max_display_list_resources_per_kind, 13);
+        assert_eq!(limits.max_sub_list_depth, 14);
     }
 }

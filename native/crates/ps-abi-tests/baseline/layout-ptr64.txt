@@ -24,7 +24,7 @@ PsCallbacks.release_image 24 8 8
 PsCallbacks.get_glyph_outline 32 8 8
 PsCallbacks.cancel_flag 40 8 8
 
-PsContextOptions 0 56 8
+PsContextOptions 0 72 8
 PsContextOptions.size 0 4 4
 PsContextOptions.max_threads 4 4 4
 PsContextOptions.max_pixels 8 8 8
@@ -34,6 +34,10 @@ PsContextOptions.max_island_pixels 32 8 8
 PsContextOptions.memory_budget_bytes 40 8 8
 PsContextOptions.max_effect_radius_px 48 4 4
 PsContextOptions.simd_override 52 4 4
+PsContextOptions.max_display_list_commands 56 4 4
+PsContextOptions.max_display_list_path_points 60 4 4
+PsContextOptions.max_display_list_resources_per_kind 64 4 4
+PsContextOptions.max_sub_list_depth 68 4 4
 
 PsRenderParams 0 36 4
 PsRenderParams.size 0 4 4

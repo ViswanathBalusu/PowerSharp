@@ -8,23 +8,23 @@
 )]
 
 mod calls;
+mod scene;
 #[path = "../../ps-dl/tests/support/mod.rs"]
 mod support;
 
-use core::ffi::{CStr, c_char, c_void};
+use core::ffi::c_void;
 use core::mem::size_of;
 use core::ptr;
 use std::thread::ThreadId;
 
 use powersharp_render::abi_types::{
     PS_ERR_CALLBACK, PS_ERR_CANCELLED, PS_ERR_DECODE, PS_ERR_INVALID_ARGUMENT, PS_ERR_LIMIT,
-    PS_ERR_UNSUPPORTED, PS_FORMAT_RGBA8_PREMUL, PS_ISLAND_INCLUDE_BACKDROP, PS_OK, PsApi,
-    PsCallbacks, PsContext, PsContextOptions, PsDisplayList, PsImageDesc, PsIslandParams,
-    PsRenderParams, PsStatus, PsSurfaceDesc,
+    PS_ERR_UNSUPPORTED, PS_FORMAT_RGBA8_PREMUL, PS_ISLAND_INCLUDE_BACKDROP, PS_OK, PsCallbacks,
+    PsContextOptions, PsImageDesc, PsIslandParams, PsRenderParams, PsStatus,
 };
 use powersharp_render::callbacks::{Callbacks, ImageTable};
 use powersharp_render::prefetch::ImageRequest;
-use powersharp_render::ps_get_api;
+use scene::{OPTIONS, Scene, on_target, table};
 use support::*;
 
 /// What `render_page` returns after the prefetch while nothing rasterizes.
@@ -113,80 +113,7 @@ unsafe extern "C" fn release_image(user: *mut c_void, image: u32, desc: *const P
     host.threads.push(std::thread::current().id());
 }
 
-fn table() -> &'static PsApi {
-    let mut out: *const PsApi = ptr::null();
-    // SAFETY: `out` is a valid, aligned local pointer.
-    assert_eq!(unsafe { ps_get_api(1, 0, &mut out) }, PS_OK);
-    // SAFETY: a successful `ps_get_api` returns a pointer to the immutable `'static` table.
-    unsafe { &*out }
-}
-
-const OPTIONS: PsContextOptions = PsContextOptions {
-    size: size_of::<PsContextOptions>() as u32,
-    max_threads: 0,
-    max_pixels: 0,
-    max_layer_depth: 0,
-    max_layer_pixels: 0,
-    max_island_pixels: 0,
-    memory_budget_bytes: 0,
-    max_effect_radius_px: 0.0,
-    simd_override: 0,
-};
-
-/// A context and a list, freed on drop.
-struct Scene {
-    ctx: *mut PsContext,
-    list: *mut PsDisplayList,
-}
-
 impl Scene {
-    fn new(file: &File) -> Self {
-        Self::with(file, &OPTIONS)
-    }
-
-    fn with(file: &File, options: &PsContextOptions) -> Self {
-        let mut scene = Self {
-            ctx: ptr::null_mut(),
-            list: ptr::null_mut(),
-        };
-        let bytes = file.bytes();
-        // SAFETY: valid options, bytes and out pointers.
-        let (created, loaded) = unsafe {
-            let created = (table().context_create)(options, &mut scene.ctx);
-            let load = table().display_list_load;
-            let loaded = load(scene.ctx, bytes.as_ptr(), bytes.len(), &mut scene.list);
-            (created, loaded)
-        };
-        assert_eq!((created, loaded), (PS_OK, PS_OK), "{}", scene.last_error());
-        scene
-    }
-
-    fn last_error(&self) -> String {
-        let mut buffer = [0 as c_char; 256];
-        // SAFETY: the context is live, and the library writes a NUL-terminated string into the buffer.
-        unsafe {
-            (table().last_error)(self.ctx, buffer.as_mut_ptr(), buffer.len());
-            CStr::from_ptr(buffer.as_ptr()).to_str().unwrap().to_owned()
-        }
-    }
-
-    /// Renders a page on a 100 x 50 target.
-    fn page(&self, params: *const PsRenderParams, callbacks: *const PsCallbacks) -> PsStatus {
-        on_target(|target| {
-            // SAFETY: live handles and a valid target; the other pointers are valid or the case under test.
-            unsafe {
-                (table().render_page)(
-                    self.ctx,
-                    self.list,
-                    params,
-                    callbacks,
-                    target,
-                    ptr::null_mut(),
-                )
-            }
-        })
-    }
-
     fn island(&self, params: &PsIslandParams, host: &mut Host) -> PsStatus {
         on_target(|target| {
             // SAFETY: live handles, valid structs and a valid target.
@@ -221,33 +148,6 @@ impl Scene {
         assert_eq!(host.released, asked);
         host.got
     }
-}
-
-impl Drop for Scene {
-    fn drop(&mut self) {
-        // SAFETY: each handle is null or live and freed once.
-        unsafe {
-            (table().display_list_release)(self.list);
-            (table().context_destroy)(self.ctx);
-        }
-    }
-}
-
-fn on_target(render: impl FnOnce(*mut PsSurfaceDesc) -> PsStatus) -> PsStatus {
-    let mut pixels = vec![0x5A_u8; 100 * 50 * 4];
-    let mut target = PsSurfaceDesc {
-        pixels: pixels.as_mut_ptr(),
-        width: 100,
-        height: 50,
-        stride: 400,
-        format: PS_FORMAT_RGBA8_PREMUL,
-    };
-    let status = render(&mut target);
-    assert!(
-        pixels.iter().all(|byte| *byte == 0x5A),
-        "the target is untouched"
-    );
-    status
 }
 
 /// A list whose image 0 is raster image 7 (40 x 20 pixels at 96 dpi).
@@ -802,4 +702,23 @@ fn callbacks_and_parameters_are_validated() {
     };
     assert_eq!(scene.page(&calls::PAGE_PARAMS, &newer), DONE);
     assert_eq!(host.got.len(), 2);
+}
+
+#[test]
+fn a_composite_operator_is_unsupported_before_any_callback() {
+    let mut file = File::full();
+    file.streams(&[draw_image(0)], &[&[]]);
+    file.minor = 1;
+    let mut record = layer(NONE, NONE, 0, 0);
+    record.0.extend([11, 0, 0, 0]);
+    file.put(LAYERS, 44, record);
+    let scene = Scene::new(&file);
+
+    let status = scene.page(&calls::PAGE_PARAMS, &calls::callbacks());
+
+    assert_eq!(status, PS_ERR_UNSUPPORTED);
+    assert_eq!(
+        scene.last_error(),
+        "render_page: composite operators other than SourceOver are not implemented yet"
+    );
 }

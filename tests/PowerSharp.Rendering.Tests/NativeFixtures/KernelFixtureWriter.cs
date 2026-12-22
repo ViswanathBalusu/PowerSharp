@@ -15,7 +15,7 @@ internal sealed record KernelFixture(string Cases, string Sums);
 /// bit operations and IEEE arithmetic only, and <c>native/crates/ps-geom/tests/math.rs</c> repeats it step for step. The
 /// format is described in the README beside the files.
 /// </summary>
-internal static class KernelFixtureWriter
+internal static partial class KernelFixtureWriter
 {
     public const string Directory = "native/tests/fixtures/kernels";
 
@@ -99,7 +99,11 @@ internal static class KernelFixtureWriter
     /// <summary>FNV-1a 64 over the eight bytes of the value's bits, lowest first.</summary>
     private static ulong Fnv(ulong hash, double value)
     {
-        ulong bits = BitConverter.DoubleToUInt64Bits(value);
+        return Fnv(hash, BitConverter.DoubleToUInt64Bits(value));
+    }
+
+    private static ulong Fnv(ulong hash, ulong bits)
+    {
         for (int shift = 0; shift < 64; shift += 8)
         {
             hash = (hash ^ ((bits >> shift) & 0xFF)) * 0x100000001B3;

@@ -336,6 +336,7 @@ fn a_layer_with_every_effect_is_read_field_by_field() {
             mask: Some(0),
             effects: Range { first: 0, count: 7 },
             bounds: Some([1.0, 2.0, 3.0, 4.0]),
+            composite: CompositeOperator::SourceOver,
         }
     );
     assert_eq!(

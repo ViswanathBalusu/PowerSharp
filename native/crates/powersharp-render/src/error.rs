@@ -6,12 +6,12 @@
 //! caller reads it back with `last_error`.
 //!
 //! There is no global or thread-local error state (FR-NAT-033): the slot lives inside the context, which is used by one
-//! thread at a time (FR-NAT-031). `ps_get_api` and `context_create` have no context to hold a message and report through
+//! call at a time (FR-NAT-031). `ps_get_api` and `context_create` have no context to hold a message and report through
 //! their status only.
 
-use core::cell::RefCell;
 use core::fmt;
 use std::borrow::Cow;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use crate::status::{
     PS_ERR_ABI_MISMATCH, PS_ERR_CALLBACK, PS_ERR_CANCELLED, PS_ERR_DECODE, PS_ERR_INTERNAL,
@@ -143,12 +143,11 @@ impl std::error::Error for Error {}
 
 /// The most recent failure message of one context (the error slot of FR-NAT-023).
 ///
-/// The slot is written by [`crate::ffi::entry`] and read by `last_error`; both happen on the one thread that currently
-/// owns the context (FR-NAT-031), so interior mutability without a lock is enough. Borrow conflicts are reported as
-/// "nothing to do" instead of panicking (FR-NAT-032).
+/// The slot is written by [`crate::ffi::entry`] and read by `last_error`. A lock guards it, because a second thread that is
+/// refused a context in use records its message too (FR-NAT-031).
 #[derive(Debug, Default)]
 pub struct ErrorSlot {
-    message: RefCell<String>,
+    message: Mutex<String>,
 }
 
 impl ErrorSlot {
@@ -156,7 +155,7 @@ impl ErrorSlot {
     #[must_use]
     pub const fn new() -> Self {
         Self {
-            message: RefCell::new(String::new()),
+            message: Mutex::new(String::new()),
         }
     }
 
@@ -165,21 +164,21 @@ impl ErrorSlot {
     /// The copy is fallible: when the memory for it cannot be reserved the slot is left empty, so a failed allocation
     /// loses the message but never aborts and never keeps a stale one.
     pub fn record(&self, text: &str) {
-        let Ok(mut stored) = self.message.try_borrow_mut() else {
-            return;
-        };
+        let mut stored = self.lock();
         stored.clear();
         if stored.try_reserve_exact(text.len()).is_ok() {
             stored.push_str(text);
         }
     }
 
-    /// Runs `read` on the stored message (the empty string when nothing was recorded).
+    fn lock(&self) -> MutexGuard<'_, String> {
+        // No holder panics, and a poisoned text would still be a text.
+        self.message.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Runs `read` on the stored message (the empty string when nothing was recorded). `read` must not use the slot.
     pub fn with_message<R>(&self, read: impl FnOnce(&str) -> R) -> R {
-        match self.message.try_borrow() {
-            Ok(stored) => read(&stored),
-            Err(_) => read(""),
-        }
+        read(&self.lock())
     }
 
     /// `true` when no failure has been recorded.

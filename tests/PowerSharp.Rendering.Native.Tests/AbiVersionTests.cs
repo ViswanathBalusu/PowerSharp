@@ -80,7 +80,7 @@ public sealed class AbiVersionTests
         Assert.AreEqual(AbiMajor, (ushort)Marshal.ReadInt16(api, 4));
         Assert.AreEqual(AbiMinor, (ushort)Marshal.ReadInt16(api, 6));
         Assert.AreEqual((ushort)1, (ushort)Marshal.ReadInt16(api, 8));
-        Assert.AreEqual((ushort)0, (ushort)Marshal.ReadInt16(api, 10));
+        Assert.AreEqual((ushort)1, (ushort)Marshal.ReadInt16(api, 10));
         for (int i = 0; i < TableFunctionCount; i++)
         {
             Assert.AreNotEqual(IntPtr.Zero, Marshal.ReadIntPtr(api, firstFunction + (i * IntPtr.Size)), $"table entry {i} is null");

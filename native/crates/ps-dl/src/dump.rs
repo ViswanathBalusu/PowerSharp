@@ -7,8 +7,8 @@ use core::fmt::{self, Formatter, Write};
 
 use crate::commands::{Command, Commands, Opcode};
 use crate::model::{
-    DisplayList, Effect, GlyphOutline, Gradient, Image, Layer, Mask, Paint, PaintSource, Path,
-    Range, Tile,
+    CompositeOperator, DisplayList, Effect, GlyphOutline, Gradient, Image, Layer, Mask, Paint,
+    PaintSource, Path, Range, Tile,
 };
 
 /// The dump of a list, written by `Display`.
@@ -205,6 +205,16 @@ fn write_paint(f: &mut Formatter<'_>, list: &DisplayList, paint: &Paint) -> fmt:
             write!(f, "boundary {boundary} focus {}", Hex(focus))?;
             Some(gradient)
         }
+        PaintSource::Sweep {
+            center,
+            start_angle,
+            end_angle,
+            gradient,
+        } => {
+            let angles = [*start_angle, *end_angle];
+            write!(f, "center {} angles {}", Hex(center), Hex(&angles))?;
+            Some(gradient)
+        }
         PaintSource::Pattern { tile, rect } => {
             match tile {
                 Tile::SubList(list) => write!(f, "sub-list {list}")?,
@@ -276,10 +286,13 @@ fn write_layer(f: &mut Formatter<'_>, layer: &Layer) -> fmt::Result {
         Optional(layer.mask),
         layer.effects
     )?;
-    match &layer.bounds {
-        Some(bounds) => write!(f, " bounds {}", Hex(bounds)),
-        None => Ok(()),
+    if let Some(bounds) = &layer.bounds {
+        write!(f, " bounds {}", Hex(bounds))?;
     }
+    if layer.composite != CompositeOperator::SourceOver {
+        write!(f, " composite {:?}", layer.composite)?;
+    }
+    Ok(())
 }
 
 fn write_effect(f: &mut Formatter<'_>, effect: &Effect) -> fmt::Result {

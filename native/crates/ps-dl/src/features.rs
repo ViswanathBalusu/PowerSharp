@@ -1,15 +1,16 @@
 //! What a display list uses (spec 26 FR-NAT-079).
 
 use crate::commands::Opcode;
-use crate::model::{BlendMode, EffectKind, MaskKind, PaintKind};
+use crate::model::{BlendMode, CompositeOperator, EffectKind, MaskKind, PaintKind};
 
-/// The opcodes, paint kinds, blend modes, mask kinds and layer effects of a display list, as sets of the numeric values of
-/// the format. A table entry counts even when no command reaches it.
+/// The opcodes, paint kinds, blend modes, composite operators, mask kinds and layer effects of a display list, as sets of
+/// the numeric values of the format. A table entry counts even when no command reaches it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct FeatureSet {
     opcodes: u32,
     paints: u32,
     blends: u32,
+    operators: u32,
     masks: u32,
     effects: u32,
 }
@@ -26,6 +27,7 @@ impl FeatureSet {
         opcodes: 0,
         paints: 0,
         blends: 0,
+        operators: 0,
         masks: 0,
         effects: 0,
     };
@@ -40,6 +42,10 @@ impl FeatureSet {
 
     pub(crate) const fn add_blend(&mut self, blend: BlendMode) {
         self.blends |= bit(blend.value());
+    }
+
+    pub(crate) const fn add_operator(&mut self, operator: CompositeOperator) {
+        self.operators |= bit(operator.value());
     }
 
     pub(crate) const fn add_mask(&mut self, kind: MaskKind) {
@@ -66,6 +72,18 @@ impl FeatureSet {
     #[must_use]
     pub const fn has_blend(&self, blend: BlendMode) -> bool {
         self.blends & bit(blend.value()) != 0
+    }
+
+    /// Whether a layer uses the composite operator.
+    #[must_use]
+    pub const fn has_operator(&self, operator: CompositeOperator) -> bool {
+        self.operators & bit(operator.value()) != 0
+    }
+
+    /// Whether a layer uses an operator other than `SourceOver`.
+    #[must_use]
+    pub const fn has_other_operators(&self) -> bool {
+        self.operators & !bit(CompositeOperator::SourceOver.value()) != 0
     }
 
     /// Whether the list has a soft mask of the kind.

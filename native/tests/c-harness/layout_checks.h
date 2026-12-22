@@ -71,8 +71,8 @@ PS_FIELD(PsCallbacks, release_image, PS_PTRSZ(24, 12), PS_PTRSZ(8, 4));
 PS_FIELD(PsCallbacks, get_glyph_outline, PS_PTRSZ(32, 16), PS_PTRSZ(8, 4));
 PS_FIELD(PsCallbacks, cancel_flag, PS_PTRSZ(40, 20), PS_PTRSZ(8, 4));
 
-/* PsContextOptions: 56 bytes on both; 8-byte aligned wherever a uint64_t is. */
-PS_STRUCT(PsContextOptions, 56, PS_PTRSZ(8, PS_ALIGN_U64));
+/* PsContextOptions: 72 bytes on both; 8-byte aligned wherever a uint64_t is. */
+PS_STRUCT(PsContextOptions, 72, PS_PTRSZ(8, PS_ALIGN_U64));
 PS_FIELD(PsContextOptions, size, 0, 4);
 PS_FIELD(PsContextOptions, max_threads, 4, 4);
 PS_FIELD(PsContextOptions, max_pixels, 8, 8);
@@ -82,6 +82,10 @@ PS_FIELD(PsContextOptions, max_island_pixels, 32, 8);
 PS_FIELD(PsContextOptions, memory_budget_bytes, 40, 8);
 PS_FIELD(PsContextOptions, max_effect_radius_px, 48, 4);
 PS_FIELD(PsContextOptions, simd_override, 52, 4);
+PS_FIELD(PsContextOptions, max_display_list_commands, 56, 4);
+PS_FIELD(PsContextOptions, max_display_list_path_points, 60, 4);
+PS_FIELD(PsContextOptions, max_display_list_resources_per_kind, 64, 4);
+PS_FIELD(PsContextOptions, max_sub_list_depth, 68, 4);
 
 /* PsRenderParams: 36 bytes on both. */
 PS_STRUCT(PsRenderParams, 36, 4);
