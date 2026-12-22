@@ -1085,7 +1085,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.06 — Vector shape pages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.14.01, T24.14.02
 - Spec: FR-SCN-387, FR-SCN-388
@@ -1443,7 +1443,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.01 — BuildDisplayList and BuildScene for slides and shapes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.14.06
 - Spec: FR-SCN-490, FR-SCN-494, FR-SCN-495
@@ -1453,7 +1453,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.02 — RenderToImage through backend selection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.20.01
 - Spec: FR-SCN-491
@@ -1473,7 +1473,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.20.04 — Exporter page source
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.20.01
 - Spec: FR-SCN-493, FR-SCN-494
