@@ -403,6 +403,7 @@ public sealed class DeckViewContributors
         // Drafts in creation order: a child is always created after its parent, so building in reverse order builds children first.
         private readonly List<Draft> _drafts = [];
         private readonly Stack<Draft> _pending = new();
+        private readonly HashSet<object> _met = new(ReferenceEqualityComparer.Instance);
         private readonly Dictionary<Type, Registration[]> _byType = [];
         private readonly DeckViewNodeBuilder _builder;
 
@@ -475,6 +476,14 @@ public sealed class DeckViewContributors
             return _include is null || _include(node, reference);
         }
 
+        /// <summary>Determines whether this run has created a draft of a node.</summary>
+        /// <param name="node">The node.</param>
+        /// <returns><see langword="true"/> when it has.</returns>
+        internal bool HasMet(object node)
+        {
+            return _met.Contains(node);
+        }
+
         /// <summary>Creates the draft of a node and schedules its contributors.</summary>
         /// <param name="node">The node.</param>
         /// <param name="reference">Its ref.</param>
@@ -484,6 +493,7 @@ public sealed class DeckViewContributors
         {
             var draft = new Draft(this, node, reference, parent);
             _drafts.Add(draft);
+            _ = _met.Add(node);
             _pending.Push(draft);
             return draft;
         }

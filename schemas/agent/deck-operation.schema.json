@@ -8,10 +8,28 @@
       "$ref": "#/$defs/operation-alignShapes"
     },
     {
+      "$ref": "#/$defs/operation-connectShapes"
+    },
+    {
+      "$ref": "#/$defs/operation-deleteElement"
+    },
+    {
       "$ref": "#/$defs/operation-distributeShapes"
     },
     {
+      "$ref": "#/$defs/operation-rerouteConnector"
+    },
+    {
+      "$ref": "#/$defs/operation-setBounds"
+    },
+    {
+      "$ref": "#/$defs/operation-setCustomGeometry"
+    },
+    {
       "$ref": "#/$defs/operation-setFlip"
+    },
+    {
+      "$ref": "#/$defs/operation-setGeometry"
     },
     {
       "$ref": "#/$defs/operation-setRotation"
@@ -112,6 +130,160 @@
       "title": "alignShapes",
       "description": "The Shapes operation alignShapes: idempotent."
     },
+    "operation-connectShapes": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "connectShapes",
+          "start": {
+            "shape": "slide:256/shape:2",
+            "site": "auto"
+          },
+          "end": {
+            "shape": "slide:256/shape:3",
+            "site": 1
+          },
+          "routing": "elbow"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "connectShapes",
+          "description": "The operation name."
+        },
+        "connector": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "shape": {
+              "type": "string"
+            },
+            "site": {
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "pattern": "^auto$",
+              "minimum": 0,
+              "description": "A connection site index, or auto."
+            }
+          },
+          "required": [
+            "shape"
+          ],
+          "additionalProperties": false
+        },
+        "end": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "shape": {
+              "type": "string"
+            },
+            "site": {
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ],
+              "pattern": "^auto$",
+              "minimum": 0,
+              "description": "A connection site index, or auto."
+            }
+          },
+          "required": [
+            "shape"
+          ],
+          "additionalProperties": false
+        },
+        "routing": {
+          "enum": [
+            "straight",
+            "elbow",
+            "curved",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "connectShapes",
+      "description": "The Shapes operation connectShapes: it changes the presentation and is not idempotent."
+    },
+    "operation-deleteElement": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "deleteElement",
+          "targets": [
+            "slide:256/shape:2"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "deleteElement",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of shapes."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets"
+      ],
+      "title": "deleteElement",
+      "description": "The Shapes operation deleteElement: destructive."
+    },
     "operation-distributeShapes": {
       "type": "object",
       "additionalProperties": false,
@@ -196,6 +368,372 @@
       "title": "distributeShapes",
       "description": "The Shapes operation distributeShapes: it changes the presentation and is not idempotent."
     },
+    "operation-rerouteConnector": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "rerouteConnector",
+          "targets": [
+            "slide:256/shape:4"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "rerouteConnector",
+          "description": "The operation name."
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "description": "Refs of connectors."
+        },
+        "mode": {
+          "enum": [
+            "powerpoint",
+            "smart"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "targets"
+      ],
+      "title": "rerouteConnector",
+      "description": "The Shapes operation rerouteConnector: idempotent."
+    },
+    "operation-setBounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setBounds",
+          "target": "slide:256/shape:2",
+          "x": "1in",
+          "width": "50%",
+          "keepAspect": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setBounds",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "x": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "y": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "height": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lengthValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "anchor": {
+          "enum": [
+            "topLeft",
+            "center"
+          ]
+        },
+        "keepAspect": {
+          "type": "boolean"
+        },
+        "snap": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "enabled": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tolerance": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/lengthValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "connectors": {
+          "enum": [
+            "follow",
+            "reroute",
+            "none"
+          ]
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setBounds",
+      "description": "The Shapes operation setBounds: idempotent."
+    },
+    "operation-setCustomGeometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setCustomGeometry",
+          "target": "slide:256/shape:2",
+          "paths": [
+            {
+              "width": 100,
+              "height": 100,
+              "commands": [
+                [
+                  "M",
+                  0,
+                  0
+                ],
+                [
+                  "L",
+                  100,
+                  0
+                ],
+                [
+                  "L",
+                  50,
+                  100
+                ],
+                [
+                  "Z"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setCustomGeometry",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "paths": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "height": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "fill": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "norm",
+                  "none",
+                  "lighten",
+                  "lightenLess",
+                  "darken",
+                  "darkenLess",
+                  null
+                ]
+              },
+              "stroke": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "commands": {
+                "type": "array",
+                "minItems": 1,
+                "description": "Arrays: [M, x, y], [L, x, y], [A, wR, hR, startDeg, swingDeg], [Q, x1, y1, x, y], [C, x1, y1, x2, y2, x, y] or [Z]."
+              }
+            },
+            "required": [
+              "commands"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "svgPath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "viewBox": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "minX, minY, width and height of svgPath."
+        },
+        "textRect": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "l": {
+              "type": "integer"
+            },
+            "t": {
+              "type": "integer"
+            },
+            "r": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "l",
+            "t",
+            "r",
+            "b"
+          ],
+          "additionalProperties": false
+        },
+        "connectionSites": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "integer"
+              },
+              "y": {
+                "type": "integer"
+              },
+              "angle": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setCustomGeometry",
+      "description": "The Shapes operation setCustomGeometry: idempotent."
+    },
     "operation-setFlip": {
       "type": "object",
       "additionalProperties": false,
@@ -253,6 +791,69 @@
       ],
       "title": "setFlip",
       "description": "The Shapes operation setFlip: it changes the presentation and is not idempotent."
+    },
+    "operation-setGeometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setGeometry",
+          "target": "slide:256/shape:2",
+          "preset": "roundRect",
+          "adjustments": {
+            "adj": 25000
+          }
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setGeometry",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "preset": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "adjustments": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "resetAdjustments": {
+          "type": "boolean"
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setGeometry",
+      "description": "The Shapes operation setGeometry: idempotent."
     },
     "operation-setRotation": {
       "type": "object",

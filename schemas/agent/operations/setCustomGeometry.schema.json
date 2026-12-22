@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json",
+  "title": "setCustomGeometry",
+  "description": "The Shapes operation setCustomGeometry: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setCustomGeometry",
+      "target": "slide:256/shape:2",
+      "paths": [
+        {
+          "width": 100,
+          "height": 100,
+          "commands": [
+            [
+              "M",
+              0,
+              0
+            ],
+            [
+              "L",
+              100,
+              0
+            ],
+            [
+              "L",
+              50,
+              100
+            ],
+            [
+              "Z"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setCustomGeometry",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "paths": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "fill": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "norm",
+              "none",
+              "lighten",
+              "lightenLess",
+              "darken",
+              "darkenLess",
+              null
+            ]
+          },
+          "stroke": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "commands": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Arrays: [M, x, y], [L, x, y], [A, wR, hR, startDeg, swingDeg], [Q, x1, y1, x, y], [C, x1, y1, x2, y2, x, y] or [Z]."
+          }
+        },
+        "required": [
+          "commands"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "svgPath": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "viewBox": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "number"
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "minX, minY, width and height of svgPath."
+    },
+    "textRect": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "l": {
+          "type": "integer"
+        },
+        "t": {
+          "type": "integer"
+        },
+        "r": {
+          "type": "integer"
+        },
+        "b": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "l",
+        "t",
+        "r",
+        "b"
+      ],
+      "additionalProperties": false
+    },
+    "connectionSites": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer"
+          },
+          "y": {
+            "type": "integer"
+          },
+          "angle": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

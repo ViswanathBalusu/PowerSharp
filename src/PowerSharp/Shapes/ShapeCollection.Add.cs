@@ -120,6 +120,18 @@ public sealed partial class ShapeCollection
         return InsertNew(Count, line, NamingOptions.GetPresetName(PresetShape.Line));
     }
 
+    // A connector without ends, in the form that AddLine gives a line; connectShapes glues and routes it.
+    internal Connector AddStraightConnector()
+    {
+        var connector = new Connector
+        {
+            DeclaredTransform = CreateFrame(default, null, null, nameof(Connector)),
+            DeclaredGeometry = PresetGeometry.Create(PresetShape.StraightConnector1),
+        };
+        ShapeDefaults.ApplyToLine(connector, FindTheme());
+        return InsertNew(Count, connector, NamingOptions.GetPresetName(PresetShape.StraightConnector1));
+    }
+
     private ShapeNamingOptions NamingOptions => FindPresentation()?.ShapeNaming ?? ShapeNamingOptions.Default;
 
     /// <summary>

@@ -240,7 +240,8 @@ public sealed class DeckViewNodeBuilder
                     + "\" has no canonical ref; register a step resolver that addresses it or pass its ref (spec 38 section 5.1: every node carries a ref).");
         }
 
-        for (DeckViewContributors.Draft? ancestor = draft; ancestor is not null; ancestor = ancestor.Parent)
+        // Only a node that this run has met before can be an ancestor, so the walk is skipped for all others; it would make deep trees quadratic.
+        for (DeckViewContributors.Draft? ancestor = draft.Run.HasMet(node) ? draft : null; ancestor is not null; ancestor = ancestor.Parent)
         {
             if (ReferenceEquals(ancestor.Source, node))
             {

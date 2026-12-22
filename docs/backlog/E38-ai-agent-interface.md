@@ -905,7 +905,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.11.06 — Typed-API bridge
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T38.03.08
 - Spec: FR-AIX-144

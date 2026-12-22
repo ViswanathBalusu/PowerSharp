@@ -964,7 +964,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.04 — Preset catalog and suggestions
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T09.03.01
 - Spec: FR-SHP-090, FR-SHP-411, FR-SHP-451, TR-SHP-012
@@ -974,7 +974,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.05 — deleteElement for shapes
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.08.05, T38.16.01
 - Spec: FR-SHP-412, TR-SHP-012
@@ -994,7 +994,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.07 — setGeometry
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.03.06, T38.16.01
 - Spec: FR-SHP-420, TR-SHP-012
@@ -1004,7 +1004,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.08 — setCustomGeometry with command arrays
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.04.04, T38.16.01
 - Spec: FR-SHP-421, TR-SHP-012
@@ -1026,7 +1026,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.14.01 — setBounds
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T09.13.01, T09.11.07, T38.16.01
 - Spec: FR-SHP-414, TR-SHP-012
@@ -1066,7 +1066,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.14.05 — connectShapes and rerouteConnector
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T09.11.06, T38.16.01
 - Spec: FR-SHP-422, FR-SHP-423, TR-SHP-012

@@ -19,9 +19,9 @@ internal sealed class ShapeDeck
 {
     private static readonly Guid s_seed = new("3c7a1d52-90be-4c86-9a31-5f2e6d7b8c90");
 
-    public ShapeDeck()
+    public ShapeDeck(bool history = true)
     {
-        Presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed, EnableHistory = true });
+        Presentation = Presentation.Create(new CreateOptions { IdSeed = s_seed, EnableHistory = history });
         Presentation.EditDiagnostics = new DiagnosticsReporter(Sink);
         Master = new SlideMaster(Presentation);
         Presentation.PageIds.AssignNewId(Master);

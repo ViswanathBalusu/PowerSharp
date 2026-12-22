@@ -23,6 +23,9 @@ internal static class ShapeOps
         AutoShape a = Add(deck.Slide, new AutoShape { Name = "A" }, transform: Full(100, 200, 400, 100));
         AutoShape b = Add(deck.Slide, new AutoShape { Name = "B" }, transform: Full(1000, 500, 200, 300));
         AutoShape c = Add(deck.Slide, new AutoShape { Name = "C" }, transform: Full(2000, 900, 100, 100));
+        // Created on first use; an operation that reads them must not count as a change.
+        _ = deck.Master.Theme;
+        _ = deck.Slide.Comments;
         return (deck, a, b, c);
     }
 
@@ -44,7 +47,7 @@ internal static class ShapeOps
     /// <summary>The order, names, transforms and locks of the shapes; the history that an undo leaves behind is not part of it.</summary>
     internal static string State(ShapeDeck deck)
     {
-        return string.Join(";", deck.Slide.Shapes.Shapes.Select(static shape => shape.Name + " " + shape.Transform + " " + shape.Locks));
+        return string.Join(";", deck.Slide.Shapes.Shapes.Select(static shape => shape.Name + " " + shape.Transform + " " + shape.Locks + " " + shape.DeclaredGeometry));
     }
 
     /// <summary>Runs the checks that every operation needs: dry run equal to the real run, one undo step, and a rejected batch without a trace.</summary>

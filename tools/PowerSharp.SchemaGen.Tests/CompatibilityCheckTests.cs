@@ -367,7 +367,7 @@ public sealed class CompatibilityCheckTests
         (int exit, string output, string error) = Compat(directory.Path, schemas, baseline);
 
         Assert.AreEqual(Cli.Success, exit, error);
-        Assert.AreEqual("The schemas in " + schemas + " follow the version policy against the baseline in " + baseline + ": 8 documents compared.\n", output);
+        Assert.AreEqual("The schemas in " + schemas + " follow the version policy against the baseline in " + baseline + ": 14 documents compared.\n", output);
     }
 
     [TestMethod]

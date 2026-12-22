@@ -33,8 +33,8 @@ public sealed class SchemaGenTests
     {
         IReadOnlyList<SchemaDocument> documents = SchemaGenerator.Generate(SchemaSources.Default);
 
-        // The two contracts, the five shape operations and the combined operation document.
-        Assert.HasCount(8, documents);
+        // The two contracts, the operations with a contract and the combined operation document.
+        Assert.HasCount(14, documents);
         SchemaDocument view = Find(documents, "deck-view");
         Assert.AreEqual("deck-view.schema.json", view.Path);
         Assert.AreEqual("https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json", view.Id);

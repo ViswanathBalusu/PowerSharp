@@ -14,8 +14,14 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 | `deck-operation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-operation/1.0/deck-operation.schema.json` |
 | `deck-view` | 1.0 | generated | `https://schemas.powersharp.dev/agent/deck-view/1.0/deck-view.schema.json` |
 | `operations/alignShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json` |
+| `operations/connectShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json` |
+| `operations/deleteElement` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json` |
 | `operations/distributeShapes` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json` |
+| `operations/rerouteConnector` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json` |
+| `operations/setBounds` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json` |
+| `operations/setCustomGeometry` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json` |
 | `operations/setFlip` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setFlip/1.0/setFlip.schema.json` |
+| `operations/setGeometry` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json` |
 | `operations/setRotation` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json` |
 | `operations/setZOrder` | 1.0 | generated | `https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json` |
 | `presentation-text` | 1.0 | written by hand | `https://schemas.powersharp.dev/agent/presentation-text/1.0/presentation-text.schema.json` |
@@ -26,8 +32,14 @@ All schemas are JSON Schema 2020-12 and self-contained: the only references are 
 - `deck-operation`: One operation of a batch: an object whose op member names the operation and selects its schema.
 - `deck-view`: The JSON that DeckView.ToJson writes: a deterministic description of a presentation at one detail level (spec 38 section 5.1).
 - `operations/alignShapes`: The Shapes operation alignShapes: idempotent.
+- `operations/connectShapes`: The Shapes operation connectShapes: it changes the presentation and is not idempotent.
+- `operations/deleteElement`: The Shapes operation deleteElement: destructive.
 - `operations/distributeShapes`: The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
+- `operations/rerouteConnector`: The Shapes operation rerouteConnector: idempotent.
+- `operations/setBounds`: The Shapes operation setBounds: idempotent.
+- `operations/setCustomGeometry`: The Shapes operation setCustomGeometry: idempotent.
 - `operations/setFlip`: The Shapes operation setFlip: it changes the presentation and is not idempotent.
+- `operations/setGeometry`: The Shapes operation setGeometry: idempotent.
 - `operations/setRotation`: The Shapes operation setRotation: it changes the presentation and is not idempotent.
 - `operations/setZOrder`: The Shapes operation setZOrder: it changes the presentation and is not idempotent.
 - `presentation-text`: The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writes it: one object per slide, in slide order (spec 34 section 6.7, FR-LOW-128). Every text uses LF as its only line break, has no white space at the end of a line and no LF at the end of the text; a part that is not extracted is the empty string.

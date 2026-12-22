@@ -12350,3 +12350,210 @@ PowerSharp.AgentInterface.Lint.LintOptions.CheckExternalLinks.get -> bool
 PowerSharp.AgentInterface.Lint.LintOptions.CheckExternalLinks.init -> void
 PowerSharp.AgentInterface.Lint.LintOptions.Resources.get -> PowerSharp.Primitives.Resources.ResourceResolutionOptions!
 PowerSharp.AgentInterface.Lint.LintOptions.Resources.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.BoundsAnchor
+PowerSharp.AgentInterface.Operations.Shapes.BoundsAnchor.Center = 1 -> PowerSharp.AgentInterface.Operations.Shapes.BoundsAnchor
+PowerSharp.AgentInterface.Operations.Shapes.BoundsAnchor.TopLeft = 0 -> PowerSharp.AgentInterface.Operations.Shapes.BoundsAnchor
+PowerSharp.AgentInterface.Operations.Shapes.BoundsConnectorMode
+PowerSharp.AgentInterface.Operations.Shapes.BoundsConnectorMode.Follow = 0 -> PowerSharp.AgentInterface.Operations.Shapes.BoundsConnectorMode
+PowerSharp.AgentInterface.Operations.Shapes.BoundsConnectorMode.None = 2 -> PowerSharp.AgentInterface.Operations.Shapes.BoundsConnectorMode
+PowerSharp.AgentInterface.Operations.Shapes.BoundsConnectorMode.Reroute = 1 -> PowerSharp.AgentInterface.Operations.Shapes.BoundsConnectorMode
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.ConnectShapesOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Connector.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Connector.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.End.get -> PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.End.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Routing.get -> PowerSharp.Shapes.ConnectorRouting?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Routing.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Start.get -> PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Start.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson!
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.ConnectionSiteJson() -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.Degrees.get -> double
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.Degrees.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.Equals(PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.X.get -> long
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.X.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.Y.get -> long
+PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.Y.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson!
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.ConnectorEndJson() -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.Equals(PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.Shape.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.Shape.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.Site.get -> int?
+PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.Site.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson!
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Commands.get -> System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>!
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Commands.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.CustomPathJson() -> void
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Equals(PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Fill.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Fill.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Height.get -> long?
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Height.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Stroke.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Stroke.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Width.get -> long?
+PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Width.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation
+PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.DeleteElementOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation
+PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.Mode.get -> PowerSharp.AgentInterface.Operations.Shapes.RerouteMode
+PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.RerouteConnectorOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.RerouteMode
+PowerSharp.AgentInterface.Operations.Shapes.RerouteMode.Powerpoint = 0 -> PowerSharp.AgentInterface.Operations.Shapes.RerouteMode
+PowerSharp.AgentInterface.Operations.Shapes.RerouteMode.Smart = 1 -> PowerSharp.AgentInterface.Operations.Shapes.RerouteMode
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Anchor.get -> PowerSharp.AgentInterface.Operations.Shapes.BoundsAnchor
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Anchor.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Connectors.get -> PowerSharp.AgentInterface.Operations.Shapes.BoundsConnectorMode
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Connectors.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Height.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Height.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.KeepAspect.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.KeepAspect.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.SetBoundsOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Snap.get -> PowerSharp.AgentInterface.Operations.Shapes.SnapJson?
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Snap.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Width.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.X.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.X.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Y.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Y.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.ConnectionSites.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson!>?
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.ConnectionSites.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.Paths.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson!>?
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.Paths.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.SetCustomGeometryOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.SvgPath.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.SvgPath.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.TextRect.get -> PowerSharp.AgentInterface.Operations.Shapes.TextRectJson?
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.TextRect.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.ViewBox.get -> System.Collections.Generic.IReadOnlyList<double>?
+PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.ViewBox.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.Adjustments.get -> System.Collections.Generic.IReadOnlyDictionary<string!, long>?
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.Adjustments.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.Equals(PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.Preset.get -> string?
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.Preset.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.ResetAdjustments.get -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.ResetAdjustments.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.SetGeometryOperation() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SnapJson
+PowerSharp.AgentInterface.Operations.Shapes.SnapJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SnapJson!
+PowerSharp.AgentInterface.Operations.Shapes.SnapJson.Enabled.get -> bool?
+PowerSharp.AgentInterface.Operations.Shapes.SnapJson.Enabled.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.SnapJson.Equals(PowerSharp.AgentInterface.Operations.Shapes.SnapJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.SnapJson.SnapJson() -> void
+PowerSharp.AgentInterface.Operations.Shapes.SnapJson.Tolerance.get -> PowerSharp.AgentInterface.Operations.LengthJson?
+PowerSharp.AgentInterface.Operations.Shapes.SnapJson.Tolerance.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.TextRectJson!
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.B.get -> long
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.B.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.Equals(PowerSharp.AgentInterface.Operations.Shapes.TextRectJson? other) -> bool
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.L.get -> long
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.L.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.R.get -> long
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.R.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.T.get -> long
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.T.init -> void
+PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.TextRectJson() -> void
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation!
+override PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.SnapJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.SnapJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.SnapJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation? left, PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation? left, PowerSharp.AgentInterface.Operations.Shapes.ConnectShapesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson? left, PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson? left, PowerSharp.AgentInterface.Operations.Shapes.ConnectionSiteJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson? left, PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson? left, PowerSharp.AgentInterface.Operations.Shapes.ConnectorEndJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson? left, PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson? left, PowerSharp.AgentInterface.Operations.Shapes.CustomPathJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation? left, PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation? left, PowerSharp.AgentInterface.Operations.Shapes.DeleteElementOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation? left, PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation? left, PowerSharp.AgentInterface.Operations.Shapes.RerouteConnectorOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetBoundsOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetCustomGeometryOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation? left, PowerSharp.AgentInterface.Operations.Shapes.SetGeometryOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SnapJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.SnapJson? left, PowerSharp.AgentInterface.Operations.Shapes.SnapJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.SnapJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.SnapJson? left, PowerSharp.AgentInterface.Operations.Shapes.SnapJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.operator !=(PowerSharp.AgentInterface.Operations.Shapes.TextRectJson? left, PowerSharp.AgentInterface.Operations.Shapes.TextRectJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.Shapes.TextRectJson.operator ==(PowerSharp.AgentInterface.Operations.Shapes.TextRectJson? left, PowerSharp.AgentInterface.Operations.Shapes.TextRectJson? right) -> bool

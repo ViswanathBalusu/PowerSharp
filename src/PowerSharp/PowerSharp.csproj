@@ -36,6 +36,12 @@
   -->
   <ItemGroup>
     <EmbeddedResource Include="Agent\Catalog\codes.json" LogicalName="PowerSharp.Agent.Schemas.codes.json" />
+    <EmbeddedResource Include="Agent\Schemas\preset-catalog.json" LogicalName="PowerSharp.Agent.Schemas.preset-catalog.json" />
+  </ItemGroup>
+
+  <!-- The built-in themes (FR-THM-185, T08.07.02), which BuiltInThemes reads. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Themes\*.theme.xml" LogicalName="PowerSharp.Themes.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!--

@@ -56,6 +56,18 @@ internal static class ShapeSchemaConstraints
             Example(typeof(DistributeShapesOperation), """{ "op": "distributeShapes", "targets": [ "slide:256/shape:2", "slide:256/shape:3", "slide:256/shape:4" ], "direction": "horizontal", "relativeTo": "slide" }"""),
             Targets(typeof(DistributeShapesOperation)),
             new(typeof(DistributeShapesOperation), "relativeTo", """{ "enum": [ "selection", "slide" ], "description": "What the shapes are distributed against." }"""),
+            Example(typeof(DeleteElementOperation), """{ "op": "deleteElement", "targets": [ "slide:256/shape:2" ] }"""),
+            new(typeof(DeleteElementOperation), "targets", """{ "minItems": 1, "description": "Refs of shapes." }"""),
+            Example(typeof(SetBoundsOperation), """{ "op": "setBounds", "target": "slide:256/shape:2", "x": "1in", "width": "50%", "keepAspect": true }"""),
+            Example(typeof(SetGeometryOperation), """{ "op": "setGeometry", "target": "slide:256/shape:2", "preset": "roundRect", "adjustments": { "adj": 25000 } }"""),
+            Example(typeof(SetCustomGeometryOperation), """{ "op": "setCustomGeometry", "target": "slide:256/shape:2", "paths": [ { "width": 100, "height": 100, "commands": [ [ "M", 0, 0 ], [ "L", 100, 0 ], [ "L", 50, 100 ], [ "Z" ] ] } ] }"""),
+            new(typeof(SetCustomGeometryOperation), "viewBox", """{ "minItems": 4, "maxItems": 4, "description": "minX, minY, width and height of svgPath." }"""),
+            new(typeof(CustomPathJson), "commands", """{ "minItems": 1, "description": "Arrays: [M, x, y], [L, x, y], [A, wR, hR, startDeg, swingDeg], [Q, x1, y1, x, y], [C, x1, y1, x2, y2, x, y] or [Z]." }"""),
+            new(typeof(CustomPathJson), "fill", """{ "enum": [ "norm", "none", "lighten", "lightenLess", "darken", "darkenLess", null ] }"""),
+            Example(typeof(ConnectShapesOperation), """{ "op": "connectShapes", "start": { "shape": "slide:256/shape:2", "site": "auto" }, "end": { "shape": "slide:256/shape:3", "site": 1 }, "routing": "elbow" }"""),
+            new(typeof(ConnectorEndJson), "site", """{ "type": [ "integer", "string", "null" ], "pattern": "^auto$", "minimum": 0, "description": "A connection site index, or auto." }"""),
+            Example(typeof(RerouteConnectorOperation), """{ "op": "rerouteConnector", "targets": [ "slide:256/shape:4" ] }"""),
+            new(typeof(RerouteConnectorOperation), "targets", """{ "minItems": 1, "description": "Refs of connectors." }"""),
         ];
 
         return SchemaConstraints.Create([.. core.Definitions, .. definitions], [.. core.Constraints, .. constraints]);

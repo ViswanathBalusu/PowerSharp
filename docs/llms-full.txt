@@ -59,6 +59,26 @@ The Shapes operation alignShapes: idempotent.
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json","title":"alignShapes","description":"The Shapes operation alignShapes: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"alignShapes","targets":["slide:256/shape:2","slide:256/shape:3"],"alignment":"left"}],"properties":{"op":{"type":"string","const":"alignShapes","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":1,"description":"Refs of shapes that have the same parent."},"alignment":{"enum":["left","center","right","top","middle","bottom"]},"relativeTo":{"enum":["selection","slide","keyShape"]},"keyShape":{"type":["string","null"]},"bounds":{"enum":["frame","rotatedFrame","visual",null]},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets","alignment"]}
 ```
 
+### operations/connectShapes 1.0
+
+`https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json`
+
+The Shapes operation connectShapes: it changes the presentation and is not idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json","title":"connectShapes","description":"The Shapes operation connectShapes: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"connectShapes","start":{"shape":"slide:256/shape:2","site":"auto"},"end":{"shape":"slide:256/shape:3","site":1},"routing":"elbow"}],"properties":{"op":{"type":"string","const":"connectShapes","description":"The operation name."},"connector":{"type":["string","null"]},"start":{"type":["object","null"],"properties":{"shape":{"type":"string"},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."}},"required":["shape"],"additionalProperties":false},"end":{"type":["object","null"],"properties":{"shape":{"type":"string"},"site":{"type":["integer","string","null"],"pattern":"^auto$","minimum":0,"description":"A connection site index, or auto."}},"required":["shape"],"additionalProperties":false},"routing":{"enum":["straight","elbow","curved",null]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op"]}
+```
+
+### operations/deleteElement 1.0
+
+`https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json`
+
+The Shapes operation deleteElement: destructive.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json","title":"deleteElement","description":"The Shapes operation deleteElement: destructive.","type":"object","additionalProperties":false,"examples":[{"op":"deleteElement","targets":["slide:256/shape:2"]}],"properties":{"op":{"type":"string","const":"deleteElement","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":1,"description":"Refs of shapes."},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets"]}
+```
+
 ### operations/distributeShapes 1.0
 
 `https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json`
@@ -69,6 +89,36 @@ The Shapes operation distributeShapes: it changes the presentation and is not id
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json","title":"distributeShapes","description":"The Shapes operation distributeShapes: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"distributeShapes","targets":["slide:256/shape:2","slide:256/shape:3","slide:256/shape:4"],"direction":"horizontal","relativeTo":"slide"}],"properties":{"op":{"type":"string","const":"distributeShapes","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":1,"description":"Refs of shapes that have the same parent."},"direction":{"enum":["horizontal","vertical"]},"relativeTo":{"enum":["selection","slide"],"description":"What the shapes are distributed against."},"spacing":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"bounds":{"enum":["frame","rotatedFrame","visual",null]},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets","direction"],"$defs":{"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
 ```
 
+### operations/rerouteConnector 1.0
+
+`https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json`
+
+The Shapes operation rerouteConnector: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json","title":"rerouteConnector","description":"The Shapes operation rerouteConnector: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"rerouteConnector","targets":["slide:256/shape:4"]}],"properties":{"op":{"type":"string","const":"rerouteConnector","description":"The operation name."},"targets":{"type":"array","items":{"type":"string"},"minItems":1,"description":"Refs of connectors."},"mode":{"enum":["powerpoint","smart"]},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","targets"]}
+```
+
+### operations/setBounds 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json`
+
+The Shapes operation setBounds: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json","title":"setBounds","description":"The Shapes operation setBounds: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setBounds","target":"slide:256/shape:2","x":"1in","width":"50%","keepAspect":true}],"properties":{"op":{"type":"string","const":"setBounds","description":"The operation name."},"target":{"type":"string"},"x":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"y":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"width":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"height":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]},"anchor":{"enum":["topLeft","center"]},"keepAspect":{"type":"boolean"},"snap":{"type":["object","null"],"properties":{"enabled":{"type":["boolean","null"]},"tolerance":{"anyOf":[{"$ref":"#/$defs/lengthValue"},{"type":"null"}]}},"additionalProperties":false},"connectors":{"enum":["follow","reroute","none"]},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"],"$defs":{"lengthValue":{"type":["integer","string"],"maxLength":1024,"pattern":"^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$","description":"A length. An integer is a count of EMU (914400 EMU are one inch). A string is a number with a unit, written as 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu, a whole number of EMU as text, or a percent such as 50%. A percent is a percent of the slide width for x and width and of the slide height for y and height, and is accepted only where the member says so. Results always report EMU integers."}}}
+```
+
+### operations/setCustomGeometry 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json`
+
+The Shapes operation setCustomGeometry: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json","title":"setCustomGeometry","description":"The Shapes operation setCustomGeometry: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setCustomGeometry","target":"slide:256/shape:2","paths":[{"width":100,"height":100,"commands":[["M",0,0],["L",100,0],["L",50,100],["Z"]]}]}],"properties":{"op":{"type":"string","const":"setCustomGeometry","description":"The operation name."},"target":{"type":"string"},"paths":{"type":["array","null"],"items":{"type":"object","properties":{"width":{"type":["integer","null"]},"height":{"type":["integer","null"]},"fill":{"type":["string","null"],"enum":["norm","none","lighten","lightenLess","darken","darkenLess",null]},"stroke":{"type":["boolean","null"]},"commands":{"type":"array","minItems":1,"description":"Arrays: [M, x, y], [L, x, y], [A, wR, hR, startDeg, swingDeg], [Q, x1, y1, x, y], [C, x1, y1, x2, y2, x, y] or [Z]."}},"required":["commands"],"additionalProperties":false}},"svgPath":{"type":["string","null"]},"viewBox":{"type":["array","null"],"items":{"type":"number"},"minItems":4,"maxItems":4,"description":"minX, minY, width and height of svgPath."},"textRect":{"type":["object","null"],"properties":{"l":{"type":"integer"},"t":{"type":"integer"},"r":{"type":"integer"},"b":{"type":"integer"}},"required":["l","t","r","b"],"additionalProperties":false},"connectionSites":{"type":["array","null"],"items":{"type":"object","properties":{"x":{"type":"integer"},"y":{"type":"integer"},"angle":{"type":"number"}},"required":["x","y"],"additionalProperties":false}},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
 ### operations/setFlip 1.0
 
 `https://schemas.powersharp.dev/agent/operations/setFlip/1.0/setFlip.schema.json`
@@ -77,6 +127,16 @@ The Shapes operation setFlip: it changes the presentation and is not idempotent.
 
 ```json
 {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setFlip/1.0/setFlip.schema.json","title":"setFlip","description":"The Shapes operation setFlip: it changes the presentation and is not idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setFlip","target":"slide:256/shape:2","horizontal":true,"toggle":true}],"properties":{"op":{"type":"string","const":"setFlip","description":"The operation name."},"target":{"type":"string"},"horizontal":{"type":["boolean","null"]},"vertical":{"type":["boolean","null"]},"toggle":{"type":"boolean"},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
+```
+
+### operations/setGeometry 1.0
+
+`https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json`
+
+The Shapes operation setGeometry: idempotent.
+
+```json
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json","title":"setGeometry","description":"The Shapes operation setGeometry: idempotent.","type":"object","additionalProperties":false,"examples":[{"op":"setGeometry","target":"slide:256/shape:2","preset":"roundRect","adjustments":{"adj":25000}}],"properties":{"op":{"type":"string","const":"setGeometry","description":"The operation name."},"target":{"type":"string"},"preset":{"type":["string","null"]},"adjustments":{"type":["object","null"],"additionalProperties":{"type":"integer"}},"resetAdjustments":{"type":"boolean"},"overrideLocks":{"type":"boolean"},"id":{"type":["string","null"]},"as":{"type":["string","null"]}},"required":["op","target"]}
 ```
 
 ### operations/setRotation 1.0
@@ -114,8 +174,14 @@ The text of a presentation as PowerSharp.Conversion.PresentationText.ToJson writ
 The operation named by the `op` member; its schema is the document `operations/{op}`, and `deck-operation` combines them all.
 
 - [alignShapes](https://schemas.powersharp.dev/agent/operations/alignShapes/1.0/alignShapes.schema.json): The Shapes operation alignShapes: idempotent.
+- [connectShapes](https://schemas.powersharp.dev/agent/operations/connectShapes/1.0/connectShapes.schema.json): The Shapes operation connectShapes: it changes the presentation and is not idempotent.
+- [deleteElement](https://schemas.powersharp.dev/agent/operations/deleteElement/1.0/deleteElement.schema.json): The Shapes operation deleteElement: destructive.
 - [distributeShapes](https://schemas.powersharp.dev/agent/operations/distributeShapes/1.0/distributeShapes.schema.json): The Shapes operation distributeShapes: it changes the presentation and is not idempotent.
+- [rerouteConnector](https://schemas.powersharp.dev/agent/operations/rerouteConnector/1.0/rerouteConnector.schema.json): The Shapes operation rerouteConnector: idempotent.
+- [setBounds](https://schemas.powersharp.dev/agent/operations/setBounds/1.0/setBounds.schema.json): The Shapes operation setBounds: idempotent.
+- [setCustomGeometry](https://schemas.powersharp.dev/agent/operations/setCustomGeometry/1.0/setCustomGeometry.schema.json): The Shapes operation setCustomGeometry: idempotent.
 - [setFlip](https://schemas.powersharp.dev/agent/operations/setFlip/1.0/setFlip.schema.json): The Shapes operation setFlip: it changes the presentation and is not idempotent.
+- [setGeometry](https://schemas.powersharp.dev/agent/operations/setGeometry/1.0/setGeometry.schema.json): The Shapes operation setGeometry: idempotent.
 - [setRotation](https://schemas.powersharp.dev/agent/operations/setRotation/1.0/setRotation.schema.json): The Shapes operation setRotation: it changes the presentation and is not idempotent.
 - [setZOrder](https://schemas.powersharp.dev/agent/operations/setZOrder/1.0/setZOrder.schema.json): The Shapes operation setZOrder: it changes the presentation and is not idempotent.
 
@@ -632,11 +698,13 @@ ScopeNotFound = 3 -> LintNoteKind
 #### LintOptions
 
 ```text
+CheckExternalLinks { get; init; } -> bool
 Diagnostics { get; init; } -> PowerSharp.Primitives.Diagnostics.DiagnosticsOptions
 Limits { get; init; } -> PowerSharp.Primitives.Limits.ResourceLimits
 LintOptions() -> void
 MaxFindingsPerRule { get; init; } -> int
 OnlyEnabledRules { get; init; } -> bool
+Resources { get; init; } -> PowerSharp.Primitives.Resources.ResourceResolutionOptions
 Rules { get; init; } -> System.Collections.Generic.IReadOnlyDictionary<string, LintRuleSettings>
 Scope { get; init; } -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.ElementRef>?
 TimeProvider { get; init; } -> System.TimeProvider
@@ -1384,6 +1452,72 @@ Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
 override ToString() -> string
 ```
 
+#### BoundsAnchor
+
+```text
+Center = 1 -> BoundsAnchor
+TopLeft = 0 -> BoundsAnchor
+```
+
+#### BoundsConnectorMode
+
+```text
+Follow = 0 -> BoundsConnectorMode
+None = 2 -> BoundsConnectorMode
+Reroute = 1 -> BoundsConnectorMode
+```
+
+#### ConnectShapesOperation
+
+```text
+ConnectShapesOperation() -> void
+Connector { get; init; } -> string?
+End { get; init; } -> ConnectorEndJson?
+Routing { get; init; } -> PowerSharp.Shapes.ConnectorRouting?
+Start { get; init; } -> ConnectorEndJson?
+override ToString() -> string
+```
+
+#### ConnectionSiteJson
+
+```text
+ConnectionSiteJson() -> void
+Degrees { get; init; } -> double
+X { get; init; } -> long
+Y { get; init; } -> long
+override ToString() -> string
+```
+
+#### ConnectorEndJson
+
+```text
+ConnectorEndJson() -> void
+Shape { get; init; } -> string
+Site { get; init; } -> int?
+override ToString() -> string
+```
+
+#### CustomPathJson
+
+```text
+Commands { get; init; } -> System.Collections.Generic.IReadOnlyList<System.Text.Json.JsonElement>
+CustomPathJson() -> void
+Fill { get; init; } -> string?
+Height { get; init; } -> long?
+Stroke { get; init; } -> bool?
+Width { get; init; } -> long?
+override ToString() -> string
+```
+
+#### DeleteElementOperation
+
+```text
+DeleteElementOperation() -> void
+OverrideLocks { get; init; } -> bool
+Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
+override ToString() -> string
+```
+
 #### DistributeShapesOperation
 
 ```text
@@ -1397,6 +1531,53 @@ Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
 override ToString() -> string
 ```
 
+#### RerouteConnectorOperation
+
+```text
+Mode { get; init; } -> RerouteMode
+RerouteConnectorOperation() -> void
+Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
+override ToString() -> string
+```
+
+#### RerouteMode
+
+```text
+Powerpoint = 0 -> RerouteMode
+Smart = 1 -> RerouteMode
+```
+
+#### SetBoundsOperation
+
+```text
+Anchor { get; init; } -> BoundsAnchor
+Connectors { get; init; } -> BoundsConnectorMode
+Height { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+KeepAspect { get; init; } -> bool
+OverrideLocks { get; init; } -> bool
+SetBoundsOperation() -> void
+Snap { get; init; } -> SnapJson?
+Target { get; init; } -> string
+Width { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+X { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+Y { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+override ToString() -> string
+```
+
+#### SetCustomGeometryOperation
+
+```text
+ConnectionSites { get; init; } -> System.Collections.Generic.IReadOnlyList<ConnectionSiteJson>?
+OverrideLocks { get; init; } -> bool
+Paths { get; init; } -> System.Collections.Generic.IReadOnlyList<CustomPathJson>?
+SetCustomGeometryOperation() -> void
+SvgPath { get; init; } -> string?
+Target { get; init; } -> string
+TextRect { get; init; } -> TextRectJson?
+ViewBox { get; init; } -> System.Collections.Generic.IReadOnlyList<double>?
+override ToString() -> string
+```
+
 #### SetFlipOperation
 
 ```text
@@ -1406,6 +1587,18 @@ SetFlipOperation() -> void
 Target { get; init; } -> string
 Toggle { get; init; } -> bool
 Vertical { get; init; } -> bool?
+override ToString() -> string
+```
+
+#### SetGeometryOperation
+
+```text
+Adjustments { get; init; } -> System.Collections.Generic.IReadOnlyDictionary<string, long>?
+OverrideLocks { get; init; } -> bool
+Preset { get; init; } -> string?
+ResetAdjustments { get; init; } -> bool
+SetGeometryOperation() -> void
+Target { get; init; } -> string
 override ToString() -> string
 ```
 
@@ -1428,6 +1621,26 @@ Index { get; init; } -> int?
 SetZOrderOperation() -> void
 Step { get; init; } -> PowerSharp.Shapes.ZOrderStep
 Targets { get; init; } -> System.Collections.Generic.IReadOnlyList<string>
+override ToString() -> string
+```
+
+#### SnapJson
+
+```text
+Enabled { get; init; } -> bool?
+SnapJson() -> void
+Tolerance { get; init; } -> PowerSharp.AgentInterface.Operations.LengthJson?
+override ToString() -> string
+```
+
+#### TextRectJson
+
+```text
+B { get; init; } -> long
+L { get; init; } -> long
+R { get; init; } -> long
+T { get; init; } -> long
+TextRectJson() -> void
 override ToString() -> string
 ```
 
@@ -1645,19 +1858,19 @@ An operation error comes back in the result of an apply with its code, a JSON Po
 - `PSA0410` LiteralTooLongOrDeep: Literal too long or nested too deeply.
   Remediation: The literal is longer than the length limit for its parameter, or it is nested too deeply. Shorten the literal to the limit in spec 04 section 8.
 - `PSA0501` ResourceLimitWouldBeExceeded: An operation would exceed a resource limit.
-  Remediation: "Split the work or ask the host to raise the limit"
+  Remediation: Split the work into smaller batches, or ask the host to raise the limit.
 - `PSA0502` BatchCancelled: The batch was cancelled and rolled back.
-  Remediation: "Retry the batch"
+  Remediation: The deck is unchanged: retry the batch when it is not going to be cancelled.
 - `PSA0503` ExternalResourceDenied: An external resource was denied by the resolver or sandbox.
-  Remediation: "Use an embedded image or a path inside the allowed roots"
+  Remediation: Use an embedded image or a path inside the allowed roots and schemes.
 - `PSA0504` ExternalResourceNotFound: An external resource was not found.
-  Remediation: "Check the path"
+  Remediation: Check that the path or URI exists and that the host can reach it.
 - `PSA0505` ExternalResourceTooLarge: An external resource is too large.
-  Remediation: "Use a smaller file"
+  Remediation: Use a smaller file, or ask the host to raise the resource byte limit.
 - `PSA0506` ExternalResourceMediaTypeUnacceptable: An external resource has an unacceptable media type.
-  Remediation: "Use a supported format"
+  Remediation: Use a file in one of the media types that the error lists.
 - `PSA0507` TimeBudgetExceeded: The operation exceeded its time budget.
-  Remediation: "Split the batch"
+  Remediation: Split the batch into smaller batches, or ask the host for a longer time budget.
 - `PSA0601` CompressionLevelOutOfRange: Compression level outside 0 to 9.
   Remediation: "6 is the default; 0 stores without compression"
 - `PSA0602` Zip64Required: zip64: never but the deck needs Zip64.
@@ -2258,11 +2471,11 @@ An operation error comes back in the result of an apply with its code, a JSON Po
 A lint finding carries the rule code, its severity, the ref, measured values and, for some rules, operations that fix it (spec 38 section 7).
 
 - `PSL0501` LinkedResourceUnresolvable (warning): A linked picture, media file, OLE object or workbook cannot be resolved by the configured resolver (only with CheckExternalLinks).
-  Remediation: chapter 40's inspector can remove or embed links
+  Remediation: Fix or restore the linked target, embed the resource, or remove the link.
 - `PSL0502` ExternalResourcesPresent (info): The deck depends on external resources (count and kinds), which limits portability.
-  Remediation: none written yet.
+  Remediation: Embed the linked resources when the deck has to work on another machine.
 - `PSL0503` UnsafeLinkedResource (warning): A linked resource uses a UNC path, a file: URI outside the document folder, or a scheme other than http, https or file.
-  Remediation: chapter 40 sanitization
+  Remediation: Embed the resource, or replace the link with an http, https or relative one.
 - `PSL0601` OrphanedParts (info): Parts not reachable from the package relationships (orphans).
   Remediation: chapter 40 sanitization removes them
 - `PSL0602` PackageRepairedAtLoad (info): The package needed structural repairs at load (PS06xx warnings); saving will normalize it.

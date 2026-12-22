@@ -37,6 +37,24 @@ internal sealed class ShapeOperationModule : IOperationModule
         new OperationDescriptor<DistributeShapesOperation>(
             "distributeShapes", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.DistributeShapesOperation,
             static () => Schema("distributeShapes"), DistributeOperations.Validate, DistributeOperations.Apply),
+        new OperationDescriptor<DeleteElementOperation>(
+            "deleteElement", "Shapes", OperationFlags.Destructive, ShapeOperationJsonContext.Default.DeleteElementOperation,
+            static () => Schema("deleteElement"), DeleteShapeApplier.Validate, DeleteShapeApplier.Apply),
+        new OperationDescriptor<SetBoundsOperation>(
+            "setBounds", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetBoundsOperation,
+            static () => Schema("setBounds"), SetBoundsOperations.Validate, SetBoundsOperations.Apply),
+        new OperationDescriptor<SetGeometryOperation>(
+            "setGeometry", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetGeometryOperation,
+            static () => Schema("setGeometry"), SetGeometryOperations.Validate, SetGeometryOperations.Apply),
+        new OperationDescriptor<SetCustomGeometryOperation>(
+            "setCustomGeometry", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.SetCustomGeometryOperation,
+            static () => Schema("setCustomGeometry"), SetCustomGeometryOperations.Validate, SetCustomGeometryOperations.Apply),
+        new OperationDescriptor<ConnectShapesOperation>(
+            "connectShapes", "Shapes", OperationFlags.None, ShapeOperationJsonContext.Default.ConnectShapesOperation,
+            static () => Schema("connectShapes"), ConnectShapesOperations.Validate, ConnectShapesOperations.Apply),
+        new OperationDescriptor<RerouteConnectorOperation>(
+            "rerouteConnector", "Shapes", OperationFlags.Idempotent, ShapeOperationJsonContext.Default.RerouteConnectorOperation,
+            static () => Schema("rerouteConnector"), RerouteConnectorOperations.Validate, RerouteConnectorOperations.Apply),
     ];
 
     private static JsonElement Schema(string name)
@@ -159,4 +177,10 @@ internal sealed class DistributeDirectionConverter() : JsonStringEnumConverter<D
 [JsonSerializable(typeof(SetFlipOperation))]
 [JsonSerializable(typeof(AlignShapesOperation))]
 [JsonSerializable(typeof(DistributeShapesOperation))]
+[JsonSerializable(typeof(DeleteElementOperation))]
+[JsonSerializable(typeof(SetBoundsOperation))]
+[JsonSerializable(typeof(SetGeometryOperation))]
+[JsonSerializable(typeof(SetCustomGeometryOperation))]
+[JsonSerializable(typeof(ConnectShapesOperation))]
+[JsonSerializable(typeof(RerouteConnectorOperation))]
 internal sealed partial class ShapeOperationJsonContext : JsonSerializerContext;
