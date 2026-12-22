@@ -121,8 +121,8 @@ public sealed class AreaMapperRegistrationTests
             Assert.AreEqual("/ppt/media/image1.png", ((PictureFrame)pictures[0]).Image!.Value.PartName);
             Assert.IsInstanceOfType<PresetGeometry>(((Connector)connectors[0]).Geometry);
 
-            // The understood set of this milestone has no p14, so ink inside alternate content loads as its fallback picture; the content part without alternate content loads as ink.
-            Assert.IsInstanceOfType<PictureFrame>(ink[0]);
+            // Ink inside alternate content and the content part without it both load as ink.
+            Assert.IsInstanceOfType<InkShape>(ink[0]);
             Assert.IsInstanceOfType<InkShape>(ink[1]);
             AssertFrame(ink[1], 1000, 2000, 3000, 4000);
         }

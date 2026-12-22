@@ -3,7 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
+using System.Threading;
 using PowerSharp.RichText;
 
 namespace PowerSharp.SmartArt;
@@ -12,7 +12,11 @@ namespace PowerSharp.SmartArt;
 public sealed class SmartArtDiagram : ModelNode
 {
     private SmartArtDrawingState _drawingState = SmartArtDrawingState.Absent;
+    private readonly Lock _drawingGate = new();
     private SmartArtDrawing? _drawing;
+
+    // Reads the drawing part on first use; null when it was read or there is none.
+    private Func<SmartArtDrawing?>? _readDrawing;
 
     internal SmartArtDiagram()
         : this(new SmartArtDataModel())
@@ -38,11 +42,14 @@ public sealed class SmartArtDiagram : ModelNode
     public SmartArtBackground Background => Data.Background;
 
     /// <summary>Gets the cached drawing, or <see langword="null"/> when there is none or it was not read.</summary>
-    public SmartArtDrawing? Drawing => _drawing;
+    public SmartArtDrawing? Drawing => Volatile.Read(ref _readDrawing) is null ? _drawing : ReadDrawing();
 
     /// <summary>Gets the raw points and connections (FR-SMA-020).</summary>
     [EditorBrowsable(EditorBrowsableState.Advanced)]
     public SmartArtDataModel Data { get; }
+
+    // Null for a diagram whose definitions nobody has set.
+    internal SmartArtDefinitions? Definitions { get; set; }
 
     /// <summary>Returns every node, assistants included, a parent before its children and siblings in order, without <see cref="Document"/> (FR-SMA-023).</summary>
     /// <returns>The nodes.</returns>
@@ -80,6 +87,16 @@ public sealed class SmartArtDiagram : ModelNode
         _drawingState = drawing is null ? SmartArtDrawingState.Absent : SmartArtDrawingState.Fresh;
     }
 
+    // A drawing part that is read when somebody asks for the drawing (NFR-SMA-001).
+    internal void LoadLater(Func<SmartArtDrawing?> readDrawing)
+    {
+        _readDrawing = readDrawing;
+        _drawingState = SmartArtDrawingState.Fresh;
+    }
+
+    // The drawing without reading its part.
+    internal SmartArtDrawing? DrawingIfRead => Volatile.Read(ref _readDrawing) is null ? _drawing : null;
+
     // The content of the drawing part. Reading it is no change of the diagram.
     internal void LoadDrawing(SmartArtDrawing drawing)
     {
@@ -89,11 +106,7 @@ public sealed class SmartArtDiagram : ModelNode
     // The shapes that show a data point, in z-order: those of the presentation points that presOf leads to (FR-SMA-029).
     internal IReadOnlyList<SmartArtDrawingShape> GetDrawingShapes(SmartArtPoint point)
     {
-        return _drawing is null
-            ? []
-            : _drawing.FindShapes(Data.GetConnectionsFrom(point.ModelId)
-                .Where(static connection => connection.Type == ConnectionType.PresentationOf)
-                .Select(static connection => connection.DestinationId));
+        return Drawing is { } drawing ? DrawingLinker.FindShapes(Data, drawing, point) : [];
     }
 
     // Derived from the change that calls it, which records itself; a transaction still restores it.
@@ -109,15 +122,40 @@ public sealed class SmartArtDiagram : ModelNode
 
     internal SmartArtDiagram Copy(TextCloneMap? map = null)
     {
+        // The copy can outlive the package, so what was not read yet is read now. That can also tell that the drawing is unreadable, which changes the state.
+        SmartArtDrawing? drawing = Drawing;
         var copy = new SmartArtDiagram(Data.Copy(map))
         {
             _drawingState = _drawingState,
+            Definitions = Definitions?.Detach(),
         };
-        if (_drawing is not null)
+        if (drawing is not null)
         {
-            copy.LoadDrawing(_drawing.Copy(map));
+            copy.LoadDrawing(drawing.Copy(map));
         }
 
         return copy;
+    }
+
+    private SmartArtDrawing? ReadDrawing()
+    {
+        lock (_drawingGate)
+        {
+            if (_readDrawing is { } read)
+            {
+                if (read() is { } drawing)
+                {
+                    LoadDrawing(drawing);
+                }
+                else
+                {
+                    _drawingState = SmartArtDrawingState.Absent;
+                }
+
+                Volatile.Write(ref _readDrawing, null);
+            }
+
+            return _drawing;
+        }
     }
 }

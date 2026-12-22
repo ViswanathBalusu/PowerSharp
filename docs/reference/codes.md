@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1166 codes in 38 chapters.
+1168 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -24,10 +24,10 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 15](#chapter-15) | 38 | [spec 15](../spec/15-media-ole-ink-zoom.md) |
 | [Chapter 16](#chapter-16) | 57 | [spec 16](../spec/16-charts-model-data.md) |
 | [Chapter 17](#chapter-17) | 27 | [spec 17](../spec/17-charts-rendering.md) |
-| [Chapter 18](#chapter-18) | 42 | [spec 18](../spec/18-smartart.md) |
+| [Chapter 18](#chapter-18) | 43 | [spec 18](../spec/18-smartart.md) |
 | [Chapter 19](#chapter-19) | 21 | [spec 19](../spec/19-math.md) |
 | [Chapter 20](#chapter-20) | 49 | [spec 20](../spec/20-animation-transitions.md) |
-| [Chapter 21](#chapter-21) | 31 | [spec 21](../spec/21-pptx-io.md) |
+| [Chapter 21](#chapter-21) | 32 | [spec 21](../spec/21-pptx-io.md) |
 | [Chapter 22](#chapter-22) | 51 | [spec 22](../spec/22-ppt-binary-io.md) |
 | [Chapter 23](#chapter-23) | 69 | [spec 23](../spec/23-odp-io.md) |
 | [Chapter 24](#chapter-24) | 22 | [spec 24](../spec/24-scene-construction.md) |
@@ -6379,6 +6379,20 @@ Remediation: _not written yet_
 
 Requirements: SR-SMA-006
 
+<a id="ps1816"></a>
+
+### PS1816 DiagramEditNotWritten
+
+Diagnostic, severity warning, category DataLoss, since 1.0.0
+
+Message: `Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded.`
+
+Arguments: `frame`
+
+Remediation: This version cannot write changes to an existing SmartArt diagram yet. Make the change in PowerPoint, or undo it before you save. The placeholder frame names the slide and the shape of the diagram. Reported once per diagram.
+
+Requirements: FR-SMA-204
+
 <a id="psa1801"></a>
 
 ### PSA1801 TargetIsNotSmartArtFrame
@@ -7726,6 +7740,18 @@ Operation error, since 1.0.0
 Message: `The preserved content kind is unknown.`
 
 Remediation: _not written yet_
+
+<a id="psa2104"></a>
+
+### PSA2104 PreservedContentRemoved
+
+Operation error, since 1.0.0
+
+Message: `Preserved content was removed.`
+
+Remediation: Nothing to do; the warning lists what removePreservedContent removed. Run the request as a dry run to see it first.
+
+Requirements: FR-PPTX-302
 
 <a id="psl2101"></a>
 

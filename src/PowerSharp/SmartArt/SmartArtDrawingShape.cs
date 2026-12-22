@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Linq;
 using PowerSharp.Formatting;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -42,9 +41,7 @@ public sealed class SmartArtDrawingShape : ModelNode
     /// <summary>
     /// Gets the node that the shape shows, or <see langword="null"/> for a decoration and for a shape of a transition. Of several nodes in one shape it is the first.
     /// </summary>
-    public SmartArtNode? Node => FindAncestor<SmartArtDiagram>()?.Data.GetConnectionsTo(ModelId)
-        .Where(static connection => connection.Type == ConnectionType.PresentationOf && connection.Source is { IsNode: true })
-        .MinBy(static connection => connection.DestinationOrder)?.Source?.Node;
+    public SmartArtNode? Node => FindAncestor<SmartArtDiagram>() is { } diagram ? DrawingLinker.FindNode(diagram.Data, this) : null;
 
     /// <summary>Gets the name of the shape (<c>dsp:cNvPr@name</c>).</summary>
     public string Name { get; }

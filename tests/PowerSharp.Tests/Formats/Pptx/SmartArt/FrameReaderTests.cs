@@ -68,9 +68,26 @@ public sealed class FrameReaderTests
     }
 
     [TestMethod]
-    public void UnreadableDrawing_KeepsTheFrameOpaque()
+    [DataRow(false, DisplayName = "read on first access")]
+    [DataRow(true, DisplayName = "read with the page")]
+    public void UnreadableDrawing_LeavesADiagramWithoutDrawing(bool hasRelationship)
     {
-        AssertOpaque(new SmartArtDeck { DrawingXml = "<dsp:drawing xmlns:dsp=\"" + SmartArtDeck.Dsp + "\">" }, "PS1801");
+        var deck = new SmartArtDeck { DrawingXml = "<dsp:drawing xmlns:dsp=\"" + SmartArtDeck.Dsp + "\">" };
+        if (hasRelationship)
+        {
+            deck.Relate = static (_, drawing) => _ = drawing.AddRelationship("http://schemas.openxmlformats.org/officeDocument/2006/relationships/image", "../media/image1.png", id: "rId1");
+        }
+
+        SmartArtDiagram diagram = deck.LoadDiagram(out Presentation presentation);
+        using (presentation)
+        {
+            Assert.AreEqual(hasRelationship ? "PS1801" : string.Empty, deck.SmartArtCodes);
+            Assert.IsNull(diagram.Drawing);
+            Assert.IsNull(diagram.Drawing);
+            Assert.AreEqual("PS1801", deck.SmartArtCodes);
+            Assert.AreEqual(SmartArtDrawingState.Absent, diagram.DrawingState);
+            Assert.HasCount(1, diagram.Nodes);
+        }
     }
 
     [TestMethod]
@@ -145,6 +162,7 @@ public sealed class FrameReaderTests
         Assert.AreEqual("2976 2032992 4063007", string.Join(' ', diagram.Nodes.Select(static node => node.GetDrawingShapes().Single().Transform!.Offset!.Value.X.Emu)));
         Assert.IsTrue(diagram.Nodes.All(static node => node.ParentTransition is not null && node.SiblingTransition is not null));
         Assert.IsFalse(diagram.Data.Points.Any(static point => point.HasPreserved));
+        Assert.IsEmpty(SmartArtInvariants.Check(diagram));
     }
 
     private static void AssertOpaque(SmartArtDeck deck, string code)

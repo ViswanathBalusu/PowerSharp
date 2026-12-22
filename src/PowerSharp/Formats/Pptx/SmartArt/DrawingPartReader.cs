@@ -152,7 +152,7 @@ internal sealed class DrawingPartReader
         }
 
         var kept = new DiagramContentReader.Holder();
-        var values = new DiagramAttributes(content);
+        DiagramAttributes values = content.GetAttributes();
         string modelId = values.RequiredString("modelId");
         PreservedPayload? nonVisual = null;
         SmartArtShapeProperties? properties = null;

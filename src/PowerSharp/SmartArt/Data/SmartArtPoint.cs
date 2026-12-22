@@ -34,7 +34,7 @@ public sealed class SmartArtPoint : ModelNode, ITextBodyOwner
     }
 
     internal SmartArtPoint(string modelId, PointType type)
-        : this(modelId, DataModelTokens.ToToken(type))
+        : this(modelId, type == PointType.Node ? null : DataModelTokens.ToToken(type))
     {
     }
 

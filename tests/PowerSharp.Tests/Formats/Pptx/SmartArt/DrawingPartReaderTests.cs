@@ -124,7 +124,9 @@ public sealed class DrawingPartReaderTests
     private static SmartArtDrawing Load(string shapes)
     {
         SmartArtDiagram diagram = new SmartArtDeck { Shapes = shapes }.LoadDiagram(out Presentation presentation);
-        presentation.Dispose();
-        return diagram.Drawing!;
+        using (presentation)
+        {
+            return diagram.Drawing!;
+        }
     }
 }

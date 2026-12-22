@@ -3255,6 +3255,18 @@
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1815"
     },
     {
+      "code": "PS1816",
+      "name": "DiagramEditNotWritten",
+      "kind": "diagnostic",
+      "chapter": 18,
+      "severity": "warning",
+      "category": "DataLoss",
+      "message": "Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded.",
+      "remediation": "This version cannot write changes to an existing SmartArt diagram yet. Make the change in PowerPoint, or undo it before you save. The placeholder frame names the slide and the shape of the diagram. Reported once per diagram.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#ps1816"
+    },
+    {
       "code": "PS1901",
       "name": "UnknownOMMLElementOrAttributePreserved",
       "kind": "diagnostic",
@@ -9961,6 +9973,18 @@
       "remediation": "",
       "status": "active",
       "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2103"
+    },
+    {
+      "code": "PSA2104",
+      "name": "PreservedContentRemoved",
+      "kind": "operationError",
+      "chapter": 21,
+      "severity": null,
+      "category": null,
+      "message": "Preserved content was removed.",
+      "remediation": "Nothing to do; the warning lists what removePreservedContent removed. Run the request as a dry run to see it first.",
+      "status": "active",
+      "helpUrl": "https://github.com/REPLACE-WITH-OWNER/PowerSharp/blob/main/docs/reference/codes.md#psa2104"
     },
     {
       "code": "PSA2201",

@@ -1076,6 +1076,8 @@ report PS1806 once with the count of omitted drawings
 
 PowerPoint lays out a diagram from its data and layout parts when the drawing is missing (to be confirmed per layout family by TR-SMA-017); consumers without a layout engine then show nothing for that frame, which is why `Regenerate` is the default and the rendering package registers the service by default.
 
+Until the save writes edited diagrams (T18.07.04), a diagram whose data model differs from what was loaded is saved as it was loaded, and PS1816 is reported once per frame. The comparison is one of content, so an edit that was taken back is not reported.
+
 ### 6.10 Organization-chart branch styles
 
 The hierarchy-root presentation point of a node is the presentation point associated with it whose layout node runs the `hierRoot` algorithm. `SetBranchStyle` writes `dgm:presLayoutVars/dgm:hierBranch@val` there; when the layout has no such point for the node, it writes to the node's primary presentation point, where the value is stored but unused (FR-SMA-233). The variable applies to the node's descendants through FR-SMA-138, so setting a branch on a manager changes how that manager's subordinates hang.
@@ -1162,6 +1164,7 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 | PS1813 | Info | Node text does not fit after all rules (node key, overflow in points) |
 | PS1814 | Warning | Animation targets of deleted or converted diagram elements were removed |
 | PS1815 | Info | A diagram part shared by several frames was split into per-frame copies |
+| PS1816 | Warning | Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded |
 
 ### 8.2 Repair
 

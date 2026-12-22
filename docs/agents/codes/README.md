@@ -4,7 +4,7 @@
 
 Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code registry, with severity, meaning and remediation. Each code links to its full entry in [the code reference](../../reference/codes.md). Meanings are message templates: `{name}` stands for a value of the message. The registry gives operation errors no severity: they are listed as `operation error`, and they reject the operation unless the page of their area says they are warnings.
 
-1166 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md).
+1168 codes. Area pages: [PSA09xx, shape operations](PSA09xx.md).
 
 ## PS codes
 
@@ -281,6 +281,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS1813](../../reference/codes.md#ps1813) | info | Node text does not fit after all rules (node key, overflow in points). | _not written yet_ |
 | [PS1814](../../reference/codes.md#ps1814) | warning | Animation targets of deleted or converted diagram elements were removed. | _not written yet_ |
 | [PS1815](../../reference/codes.md#ps1815) | info | A diagram part shared by several frames was split into per-frame copies. | _not written yet_ |
+| [PS1816](../../reference/codes.md#ps1816) | warning | Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded. | This version cannot write changes to an existing SmartArt diagram yet. Make the change in PowerPoint, or undo it before you save. The placeholder frame names the slide and the shape of the diagram. Reported once per diagram. |
 | [PS1901](../../reference/codes.md#ps1901) | warning | Unknown OMML element or attribute preserved. | _not written yet_ |
 | [PS1902](../../reference/codes.md#ps1902) | info | a14:m read without the shape-level mc:AlternateContent; the wrapper is added on save. | _not written yet_ |
 | [PS1903](../../reference/codes.md#ps1903) | info | Fallback picture regenerated because the math changed. | _not written yet_ |
@@ -845,6 +846,7 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA2101](../../reference/codes.md#psa2101) | operation error | The deck has macro content, macros is set to fail and the target format has no macros. | _not written yet_ |
 | [PSA2102](../../reference/codes.md#psa2102) | operation error | The option is not valid for the target format. | _not written yet_ |
 | [PSA2103](../../reference/codes.md#psa2103) | operation error | The preserved content kind is unknown. | _not written yet_ |
+| [PSA2104](../../reference/codes.md#psa2104) | operation error | Preserved content was removed. | Nothing to do; the warning lists what removePreservedContent removed. Run the request as a dry run to see it first. |
 | [PSA2201](../../reference/codes.md#psa2201) | operation error | The conversion preview format is unknown. | _not written yet_ |
 | [PSA2202](../../reference/codes.md#psa2202) | operation error | A PPT save option is invalid. | _not written yet_ |
 | [PSA2203](../../reference/codes.md#psa2203) | operation error | The save would lose content and the loss policy is fail; nothing was written. | The result carries the conversion report. |

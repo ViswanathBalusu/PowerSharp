@@ -4592,6 +4592,21 @@
       ]
     },
     {
+      "code": "PS1816",
+      "name": "DiagramEditNotWritten",
+      "kind": "diagnostic",
+      "chapter": 18,
+      "severity": "warning",
+      "category": "DataLoss",
+      "message": "Edits to the SmartArt diagram {frame} could not be written; the diagram was saved as it was loaded.",
+      "remediation": "This version cannot write changes to an existing SmartArt diagram yet. Make the change in PowerPoint, or undo it before you save. The placeholder frame names the slide and the shape of the diagram. Reported once per diagram.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-SMA-204"
+      ]
+    },
+    {
       "code": "PS1901",
       "name": "UnknownOMMLElementOrAttributePreserved",
       "kind": "diagnostic",
@@ -12202,6 +12217,19 @@
       "status": "active",
       "since": "1.0.0",
       "requirements": []
+    },
+    {
+      "code": "PSA2104",
+      "name": "PreservedContentRemoved",
+      "kind": "operationError",
+      "chapter": 21,
+      "message": "Preserved content was removed.",
+      "remediation": "Nothing to do; the warning lists what removePreservedContent removed. Run the request as a dry run to see it first.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-PPTX-302"
+      ]
     },
     {
       "code": "PSA2201",

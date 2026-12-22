@@ -25,11 +25,15 @@ internal sealed class DiagramContentReader
 {
     private static readonly PptxElementHandlerTable s_noRows = new([]);
 
+    // What the read of an element without content records: that the file has the element.
+    private static readonly SmartArtShapeReadDetails s_emptyShapeDetails = new(null, new ShapeGeometryTable.Entry(null, null, [], [], null, []));
+
     private readonly ShapeReadServices _services;
     private readonly IHyperlinkReadHost _hyperlinks;
     private readonly IBlipReadHost _images;
     private readonly ListStyleElementReader _listStyles;
     private readonly ShapeFormatReader _formats;
+    private DiagramAttributes? _attributes;
 
     public DiagramContentReader(PptxReadContext context, PptxPartReader reader, ModelNode root, IBlipReadHost images, IHyperlinkReadHost hyperlinks)
     {
@@ -71,6 +75,14 @@ internal sealed class DiagramContentReader
 
     public PreservedXmlRecorder Recorder { get; }
 
+    /// <summary>Gets the attributes of the element that the reader is on. The next call takes them back, so an element reads all of its attributes before its children.</summary>
+    /// <returns>The attributes.</returns>
+    public DiagramAttributes GetAttributes()
+    {
+        (_attributes ??= new DiagramAttributes(this)).Start();
+        return _attributes;
+    }
+
     /// <summary>Reads a whole part whose root element must be the expected one.</summary>
     /// <param name="namespaceUri">The namespace of the root element.</param>
     /// <param name="localName">The local name of the root element.</param>
@@ -109,6 +121,12 @@ internal sealed class DiagramContentReader
     /// <param name="countBefore">Gives the number of counted items in front of a child, or <see langword="null"/> to count the children that were read.</param>
     public void ReadElement(ModelNode node, Func<string, string, bool> isKnownAttribute, ChildReader readChild, Func<int, int>? countBefore = null)
     {
+        // Nearly every element of a diagram is empty, and has nothing that is not read (NFR-SMA-001).
+        if (Reader.IsEmptyElement && Recorder.HasNothingToKeep(isKnownAttribute))
+        {
+            return;
+        }
+
         var tracker = new ShapeChildTracker();
         using (Recorder.Enter(node, countBefore ?? tracker.KnownBefore))
         {
@@ -155,6 +173,12 @@ internal sealed class DiagramContentReader
     /// <returns>The properties.</returns>
     public SmartArtShapeProperties ReadShapeProperties()
     {
+        // Nearly every point of a diagram has an empty element (NFR-SMA-001).
+        if (Reader is { IsEmptyElement: true, AttributeCount: 0 } && Recorder.HasNothingToKeep(static (_, _) => false))
+        {
+            return new SmartArtShapeProperties { ReadDetails = s_emptyShapeDetails };
+        }
+
         // The mapping of chapters 09 and 10 fills a shape and the tables of its part, so it fills one that only lives for this read.
         var shape = new AutoShape();
         var transforms = new ShapeTransformTable();

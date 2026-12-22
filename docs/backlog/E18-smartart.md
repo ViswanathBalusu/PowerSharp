@@ -483,7 +483,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.07.01 — Data model writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T18.04.03
 - Spec: SR-SMA-033, SR-SMA-034, SR-SMA-123, FR-SMA-010
@@ -555,7 +555,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.08.01 — Invariant checker
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T18.02.03
 - Spec: FR-SMA-400, FR-SMA-402

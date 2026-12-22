@@ -35,7 +35,7 @@ public sealed class SmartArtConnection : ModelNode
     }
 
     internal SmartArtConnection(string modelId, ConnectionType type, string sourceId, string destinationId, uint sourceOrder = 0, uint destinationOrder = 0)
-        : this(modelId, DataModelTokens.ToToken(type), sourceId, destinationId, sourceOrder, destinationOrder)
+        : this(modelId, type == ConnectionType.ParentOf ? null : DataModelTokens.ToToken(type), sourceId, destinationId, sourceOrder, destinationOrder)
     {
     }
 

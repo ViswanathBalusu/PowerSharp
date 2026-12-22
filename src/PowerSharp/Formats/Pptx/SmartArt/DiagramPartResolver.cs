@@ -17,12 +17,23 @@ internal sealed record DiagramParts(OpcPart Data, OpcPart Layout, OpcPart QuickS
 /// <param name="relationships">The relationships of the page.</param>
 /// <param name="findPart">Finds a part of the package.</param>
 /// <param name="hosts">What the relationships of a diagram part lead to.</param>
-internal sealed class DiagramPartResolver(RelationshipCollection relationships, Func<PartName, OpcPart?> findPart, DataPartRelationships hosts)
+/// <param name="late">Reads parts after the load.</param>
+/// <param name="claims">The parts that the frames of the package use.</param>
+/// <param name="page">The name of the page.</param>
+internal sealed class DiagramPartResolver(
+    RelationshipCollection relationships,
+    Func<PartName, OpcPart?> findPart,
+    DataPartRelationships hosts,
+    LatePartReads late,
+    DiagramPartClaims claims,
+    PartName page)
 {
     // The relationship IDs of the drawings that the data parts of the page name.
     private HashSet<string>? _claims;
 
     internal DataPartRelationships Hosts { get; } = hosts;
+
+    internal LatePartReads Late { get; } = late;
 
     /// <summary>Finds the four required parts by relationship type and content type.</summary>
     /// <param name="ids">The relationship IDs.</param>
@@ -47,8 +58,19 @@ internal sealed class DiagramPartResolver(RelationshipCollection relationships, 
         return true;
     }
 
+    /// <summary>Claims the parts of a diagram for the frame that was read.</summary>
+    /// <param name="parts">The four required parts.</param>
+    /// <param name="drawing">The drawing, or <see langword="null"/>.</param>
+    /// <returns>The parts that an earlier frame has, or <see langword="null"/>.</returns>
+    public IReadOnlySet<PartName>? Claim(DiagramParts parts, OpcPart? drawing)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        PartName[] required = [parts.Data.Name, parts.Layout.Name, parts.QuickStyle.Name, parts.Colors.Name];
+        return claims.Claim(page, drawing is null ? required : [.. required, drawing.Name]);
+    }
+
     /// <summary>
-    /// Finds the drawing: the one that the data part names, or else the only one of the page that no data part names.
+    /// Finds the drawing: the one that the data part names, or else the only one of the page that no data part names and no earlier frame has.
     /// </summary>
     /// <param name="context">The context to read other data parts in.</param>
     /// <param name="drawingId">The relationship ID that the data part names, or <see langword="null"/>.</param>
@@ -75,7 +97,7 @@ internal sealed class DiagramPartResolver(RelationshipCollection relationships, 
             }
         }
 
-        return found;
+        return found is not null && claims.IsClaimed(found.Name) ? null : found;
     }
 
     private static bool IsOfKind(Relationship relationship, PartKind kind)

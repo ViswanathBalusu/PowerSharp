@@ -20,7 +20,7 @@ internal static class PropertySetReader
 
     public static PointPropertySet Read(DiagramContentReader content)
     {
-        var values = new DiagramAttributes(content);
+        DiagramAttributes values = content.GetAttributes();
         var set = new PointPropertySet
         {
             PresentationAssociationId = values.String("presAssocID"),
@@ -82,7 +82,7 @@ internal static class PropertySetReader
                 return ChildResult.Unread;
             }
 
-            var values = new DiagramAttributes(content);
+            DiagramAttributes values = content.GetAttributes();
             var variable = new PointLayoutVariable(name, values.String("val"));
             content.ReadElement(variable, values.IsRead, static (_, _) => ChildResult.Unread);
             variables.Add(variable);
@@ -105,12 +105,18 @@ internal sealed class DiagramAttributes
     public DiagramAttributes(DiagramContentReader content)
     {
         _reader = content.Reader;
-        _ = _reader.MoveToElement();
         _values = new PptxValueReader(content.Context, _reader);
         IsRead = (namespaceUri, name) => namespaceUri.Length == 0 && _read.Contains(name);
     }
 
     public Func<string, string, bool> IsRead { get; }
+
+    /// <summary>Starts with the element that the reader is on.</summary>
+    public void Start()
+    {
+        _ = _reader.MoveToElement();
+        _read.Clear();
+    }
 
     public string? String(string name)
     {

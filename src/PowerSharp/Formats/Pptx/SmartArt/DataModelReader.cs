@@ -108,7 +108,7 @@ internal sealed class DataModelReader
             return ChildResult.Uncounted;
         }
 
-        var values = new DiagramAttributes(_content);
+        DiagramAttributes values = _content.GetAttributes();
         var point = new SmartArtPoint(values.RequiredString("modelId"), values.String("type")) { ConnectionId = values.String("cxnId") };
         bool hasExtensions = false;
         _content.ReadElement(point, values.IsRead, (childNamespace, child) =>
@@ -154,7 +154,7 @@ internal sealed class DataModelReader
             return ChildResult.Uncounted;
         }
 
-        var values = new DiagramAttributes(_content);
+        DiagramAttributes values = _content.GetAttributes();
         var connection = new SmartArtConnection(
             values.RequiredString("modelId"),
             values.String("type"),

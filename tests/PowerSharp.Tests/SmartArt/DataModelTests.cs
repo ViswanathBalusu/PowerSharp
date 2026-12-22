@@ -40,7 +40,8 @@ public sealed class DataModelTests
         Assert.AreEqual(token, point.TypeToken);
         if (token is not null && expected != PointType.Unknown)
         {
-            Assert.AreEqual(token, new SmartArtPoint("1", expected).TypeToken);
+            // A new point leaves out the token that is the default of the schema (spec 18 section 2.1).
+            Assert.AreEqual(expected == PointType.Node ? null : token, new SmartArtPoint("1", expected).TypeToken);
         }
     }
 
@@ -59,7 +60,7 @@ public sealed class DataModelTests
         Assert.AreEqual(token, connection.TypeToken);
         if (token is not null && expected != ConnectionType.Unknown)
         {
-            Assert.AreEqual(token, new SmartArtConnection("5", expected, "1", "2").TypeToken);
+            Assert.AreEqual(expected == ConnectionType.ParentOf ? null : token, new SmartArtConnection("5", expected, "1", "2").TypeToken);
         }
     }
 

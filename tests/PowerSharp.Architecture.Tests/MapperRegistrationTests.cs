@@ -25,11 +25,6 @@ public sealed partial class MapperRegistrationTests
     private static readonly Dictionary<string, string> s_pending = new(StringComparer.Ordinal)
     {
         ["PicLocksReader"] = "T16.15.01",
-        ["ConstraintReader"] = "T18.04.06",
-        ["DefinitionElementReader"] = "T18.04.06",
-        ["IterationReader"] = "T18.04.06",
-        ["LayoutDefinitionReader"] = "T18.04.06",
-        ["LayoutElementReader"] = "T18.04.06",
     };
 
     [GeneratedRegex(@"^(?:public|internal) (?:(?:static|sealed|abstract|partial|readonly) )*(?:class|struct|record|record struct) (?<name>\w+)", RegexOptions.CultureInvariant | RegexOptions.Multiline, matchTimeoutMilliseconds: 2000)]
