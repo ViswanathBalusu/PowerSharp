@@ -87,8 +87,29 @@ public sealed class RequestError
         Message = message;
     }
 
-    /// <summary>Gets the operation error code: <c>PSA3805</c>, <c>PSA3807</c> or <c>PSA3808</c>.</summary>
+    /// <summary>Creates the error of a shared JSON value (a length, a color) that has its own code and hint.</summary>
+    /// <param name="code">The code of the value, such as <c>PSA0401</c>.</param>
+    /// <param name="pointer">The JSON Pointer.</param>
+    /// <param name="operationIndex">The index of the operation in <c>ops</c>, or -1.</param>
+    /// <param name="expected">The forms that are allowed.</param>
+    /// <param name="found">The value found, or <see langword="null"/>.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="hint">The hint, or <see langword="null"/> for the default hint of the code.</param>
+    internal RequestError(string code, string pointer, int operationIndex, IReadOnlyList<string> expected, string? found, string message, string? hint)
+        : this(RequestErrorKind.InvalidValue, pointer, operationIndex, expected, found, message)
+    {
+        Code = code;
+        Hint = hint;
+    }
+
+    /// <summary>
+    /// Gets the operation error code: <c>PSA3805</c>, <c>PSA3807</c> or <c>PSA3808</c>, or the code of a shared value that does not parse
+    /// (<c>PSA0401</c> for a length, <c>PSA0404</c> or <c>PSA0405</c> for a color string, <c>PSA1001</c> for a color object).
+    /// </summary>
     public string Code { get; }
+
+    /// <summary>Gets how to fix the error, or <see langword="null"/> when the default hint of <see cref="Code"/> applies.</summary>
+    public string? Hint { get; }
 
     /// <summary>Gets what is wrong.</summary>
     public RequestErrorKind Kind { get; }

@@ -120,7 +120,7 @@ public sealed class OpError
     /// <returns>The error.</returns>
     internal static OpError From(RequestError error)
     {
-        return new OpError(error.Code, error.OperationIndex, null, error.JsonPointer, error.Message, null, error.Expected, error.Found, null);
+        return new OpError(error.Code, error.OperationIndex, null, error.JsonPointer, error.Message, null, error.Expected, error.Found, error.Hint);
     }
 
     /// <summary>Makes the error of an operation that the schema stage or its validator rejected.</summary>

@@ -2599,9 +2599,9 @@ Operation error, since 1.0.0
 
 Message: `Unknown preset geometry name.`
 
-Remediation: Lists the nearest tokens with display names
+Remediation: The preset geometry name is not an ST_ShapeType token. Use one of the nearest tokens the error lists, written exactly as listed (case-sensitive, such as rect or roundRect); the display name beside each token says what the shape looks like.
 
-Requirements: FR-SHP-411
+Requirements: FR-SHP-402, FR-SHP-411
 
 <a id="psa0902"></a>
 
@@ -2611,7 +2611,9 @@ Operation error, since 1.0.0
 
 Message: `Unknown adjustment name or value outside the preset's range.`
 
-Remediation: Lists the preset's adjustments with default, minimum and maximum
+Remediation: The adjustment name is not one of the preset's adjustments, or its value is outside the allowed range. Use a name from the list in the error and a value between the minimum and maximum it gives; omit the adjustment to keep the default.
+
+Requirements: FR-SHP-402
 
 <a id="psa0903"></a>
 
@@ -2621,7 +2623,9 @@ Operation error, since 1.0.0
 
 Message: `The parent cannot contain shapes.`
 
-Remediation: Names valid parent kinds
+Remediation: The parent you named cannot contain shapes, for example a picture, a table or a chart. Use a slide, layout, master, notes page or group as the parent; the error names the parent kinds that are valid for this operation.
+
+Requirements: FR-SHP-402
 
 <a id="psa0904"></a>
 
@@ -2631,7 +2635,9 @@ Operation error, since 1.0.0
 
 Message: `Grouping needs two or more shapes with the same parent.`
 
-Remediation: Lists each target's parent
+Remediation: Grouping needs at least two shapes, and all of them must have the same parent. List two or more targets from one slide or one group; the error lists the parent of each target so you can drop or move the odd one out.
+
+Requirements: FR-SHP-402
 
 <a id="psa0905"></a>
 
@@ -2641,9 +2647,9 @@ Operation error, since 1.0.0
 
 Message: `The shape is locked against this change.`
 
-Remediation: Names the lock; suggests overrideLocks: true
+Remediation: The shape has a lock that forbids this change. The error names the lock. Remove the lock with setLocks, or repeat the operation with overrideLocks set to true when the change is intended.
 
-Requirements: FR-SHP-042
+Requirements: FR-SHP-042, FR-SHP-402
 
 <a id="psa0906"></a>
 
@@ -2653,7 +2659,9 @@ Operation error, since 1.0.0
 
 Message: `Placeholders cannot be grouped.`
 
-Remediation: Names the placeholder targets
+Remediation: Placeholders cannot be grouped, because a placeholder takes its place from the layout. Leave the placeholder targets out of the group (the error names them), or convert the placeholder to an ordinary shape first.
+
+Requirements: FR-SHP-402
 
 <a id="psa0907"></a>
 
@@ -2663,7 +2671,9 @@ Operation error, since 1.0.0
 
 Message: `Ungroup dropped group-level formatting or animations (warning).`
 
-Remediation: Lists what was dropped
+Remediation: Warning: ungrouping dropped formatting or animations that belonged to the group itself, since the children cannot hold them. The warning lists what was dropped; apply the formatting to the child shapes again if it is still wanted.
+
+Requirements: FR-SHP-402
 
 <a id="psa0908"></a>
 
@@ -2673,7 +2683,9 @@ Operation error, since 1.0.0
 
 Message: `The shape kind does not support rotation or flips.`
 
-Remediation: Names the kind
+Remediation: The shape kind does not support rotation or flips, for example a table or a chart frame. The error names the kind. Rotate or flip only auto shapes, text boxes, lines, pictures and groups.
+
+Requirements: FR-SHP-402
 
 <a id="psa0909"></a>
 
@@ -2683,7 +2695,9 @@ Operation error, since 1.0.0
 
 Message: `Invalid custom geometry.`
 
-Remediation: Points at the path and command
+Remediation: The custom geometry is invalid. The error points at the path and the command that is wrong. Fix that command: every path needs a start point, a command needs the number of points its kind takes, and all numbers must be finite.
+
+Requirements: FR-SHP-402
 
 <a id="psa0910"></a>
 
@@ -2693,7 +2707,9 @@ Operation error, since 1.0.0
 
 Message: `Connection site index out of range.`
 
-Remediation: Gives the target's site count
+Remediation: The connection site index is outside the target shape's sites. The error gives the number of sites the target has; use an index from 0 up to that number minus one, or use "auto" to let the library pick the nearest site.
+
+Requirements: FR-SHP-402
 
 <a id="psa0911"></a>
 
@@ -2703,7 +2719,9 @@ Operation error, since 1.0.0
 
 Message: `Decorative shape given alternative text (warning).`
 
-Remediation: Suggests setDecorative false
+Remediation: Warning: the shape is marked decorative but was given alternative text. Decorative shapes should have none. Call setDecorative with false when the shape carries meaning, or remove the alternative text.
+
+Requirements: FR-SHP-402
 
 <a id="psa0912"></a>
 
@@ -2713,7 +2731,9 @@ Operation error, since 1.0.0
 
 Message: `Duplicate shape name on the slide (warning).`
 
-Remediation: Suggests a unique name
+Remediation: Warning: another shape on the slide has the same name. Names do not have to be unique, but lookups by name become ambiguous. Use the suggested unique name with setShapeName, or refer to shapes by ref instead of by name.
+
+Requirements: FR-SHP-402
 
 <a id="psa0913"></a>
 
@@ -2723,7 +2743,9 @@ Operation error, since 1.0.0
 
 Message: `Lock not applicable to the shape kind.`
 
-Remediation: Lists supported locks
+Remediation: The lock does not apply to this kind of shape. The error lists the locks that the kind supports; use one of those names, or leave the lock out.
+
+Requirements: FR-SHP-402
 
 <a id="psa0914"></a>
 
@@ -2733,7 +2755,9 @@ Operation error, since 1.0.0
 
 Message: `Too few shapes for the arrangement.`
 
-Remediation: States the minimum
+Remediation: There are too few shapes for the arrangement. The error states the minimum (distributeShapes needs three shapes when it distributes the selection without spacing; alignShapes warns that one shape aligned to the selection changes nothing). Add the missing targets, or set spacing.
+
+Requirements: FR-SHP-402
 
 <a id="psa0915"></a>
 
@@ -2743,7 +2767,9 @@ Operation error, since 1.0.0
 
 Message: `Targets have different parents, trees or presentations.`
 
-Remediation: Lists the parents
+Remediation: The targets do not share one parent, one tree or one presentation. The error lists the parents. Pick targets that all belong to the same slide or group in the same presentation, or run the operation once for each parent.
+
+Requirements: FR-SHP-402
 
 <a id="psa0916"></a>
 
@@ -2753,9 +2779,9 @@ Operation error, since 1.0.0
 
 Message: `SVG path data error.`
 
-Remediation: Gives the character offset and expected token
+Remediation: The SVG path data is invalid or too large. The error gives the character offset of the problem and the token that was expected there; fix the text at that offset. The grammar is the SVG path d attribute (M, L, H, V, C, S, Q, T, A, Z); at most 1 MiB and 100,000 commands are accepted.
 
-Requirements: FR-SHP-306
+Requirements: FR-SHP-306, FR-SHP-402
 
 <a id="psa0917"></a>
 
@@ -2765,7 +2791,9 @@ Operation error, since 1.0.0
 
 Message: `Coordinate out of range.`
 
-Remediation: Gives the allowed range
+Remediation: A coordinate is outside the range that a presentation can hold. The error gives the allowed range in EMU. Use a smaller value, or a value that keeps the shape on the slide.
+
+Requirements: FR-SHP-402
 
 <a id="psa0918"></a>
 
@@ -2775,7 +2803,9 @@ Operation error, since 1.0.0
 
 Message: `Smart routing fell back to standard routing (warning).`
 
-Remediation: Names the blocking reason
+Remediation: Warning: smart routing could not be used and the connector was routed with standard routing instead. The warning names the blocking reason, such as no free route or a target on another slide. Choose routing straight, elbow or curved to avoid the warning.
+
+Requirements: FR-SHP-402
 
 <a id="psl0901"></a>
 
@@ -3019,7 +3049,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid color value.`
 
-Remediation: Lists theme slot names and the nearest preset color names
+Remediation: The color object is not valid. Give exactly one base member (theme, rgb, system or hsl), optionally with lumMod, lumOff, tint, shade, satMod or alpha where the base takes them (theme: all six; rgb and hsl: alpha only; system: none), for example {"theme": "accent1", "lumMod": 0.75}. The error names the member that is wrong. A color written as a string has its own codes: PSA0404 for an invalid color, PSA0405 for an unknown name, PSA0410 for a string that is too long.
 
 Requirements: FR-FMT-401
 

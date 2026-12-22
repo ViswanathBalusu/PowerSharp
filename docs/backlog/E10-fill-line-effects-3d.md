@@ -1136,7 +1136,7 @@ E14 and E24 consume this epic, so they are not listed in the epic's `Depends on`
 
 #### T10.16.01 — ColorValue
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: S38.03, S04.03, T38.16.01
 - Spec: FR-FMT-401

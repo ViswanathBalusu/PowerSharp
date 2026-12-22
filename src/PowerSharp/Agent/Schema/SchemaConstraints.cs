@@ -247,6 +247,7 @@ public sealed class SchemaConstraints
                   "additionalProperties": { "$ref": "#/$defs/deckViewValue" }
                 }
                 """),
+            .. OperationValueSchemas.Definitions,
         ];
 
         SchemaConstraint[] constraints =

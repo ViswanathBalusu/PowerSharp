@@ -774,6 +774,36 @@ static IsAliasRef(string? text) -> bool
 static IsValidName(string? alias) -> bool
 ```
 
+#### BoundsJson
+
+```text
+BoundsJson() -> void
+Height { get; init; } -> LengthJson
+TryResolve(ValidationContext context, string relativePointer, PowerSharp.SlideSize slide, out PowerSharp.Primitives.Geometry.Rect2D result) -> bool
+Width { get; init; } -> LengthJson
+X { get; init; } -> LengthJson
+Y { get; init; } -> LengthJson
+override ToString() -> string
+static Create(LengthJson x, LengthJson y, LengthJson width, LengthJson height) -> BoundsJson
+```
+
+#### ColorValueJson
+
+```text
+Color { get; } -> PowerSharp.Primitives.Colors.ColorSpec
+override ToString() -> string
+static FromColor(PowerSharp.Primitives.Colors.ColorSpec color) -> ColorValueJson
+static TryParse(string? text, out ColorValueJson? value) -> bool
+```
+
+#### ColorValueJsonConverter
+
+```text
+ColorValueJsonConverter() -> void
+override Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options) -> ColorValueJson?
+override Write(System.Text.Json.Utf8JsonWriter writer, ColorValueJson value, System.Text.Json.JsonSerializerOptions options) -> void
+```
+
 #### CommonChecks
 
 ```text
@@ -853,6 +883,30 @@ Keyword { get; } -> string
 Message { get; } -> string
 SchemaPointer { get; } -> string
 override ToString() -> string
+```
+
+#### LengthJson
+
+```text
+AbsoluteLength { get; } -> PowerSharp.Primitives.Length?
+IsPercent { get; } -> bool
+Percent { get; } -> PowerSharp.Primitives.Ratio?
+Resolve(PowerSharp.Primitives.Length reference) -> PowerSharp.Primitives.Length
+TryResolve(ValidationContext context, string relativePointer, PowerSharp.Primitives.Length? reference, out PowerSharp.Primitives.Length result) -> bool
+const MaxTextLength = 1024 -> int
+override ToString() -> string
+static FromEmu(long emu) -> LengthJson
+static FromLength(PowerSharp.Primitives.Length length) -> LengthJson
+static FromPercent(PowerSharp.Primitives.Ratio percent) -> LengthJson
+static TryParse(string? text, out LengthJson? value) -> bool
+```
+
+#### LengthJsonConverter
+
+```text
+LengthJsonConverter() -> void
+override Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options) -> LengthJson?
+override Write(System.Text.Json.Utf8JsonWriter writer, LengthJson value, System.Text.Json.JsonSerializerOptions options) -> void
 ```
 
 #### OpError
@@ -999,6 +1053,17 @@ static TryCreate(string? requestKey, string jsonPointer, out OpError? error, int
 static TryReport(ValidationContext context, string? requestKey, string relativePointer, string? target = null) -> bool
 ```
 
+#### PointJson
+
+```text
+PointJson() -> void
+TryResolve(ValidationContext context, string relativePointer, PowerSharp.SlideSize slide, out PowerSharp.Primitives.Geometry.Point2D result) -> bool
+X { get; init; } -> LengthJson
+Y { get; init; } -> LengthJson
+override ToString() -> string
+static Create(LengthJson x, LengthJson y) -> PointJson
+```
+
 #### PresentationOperations
 
 ```text
@@ -1028,6 +1093,7 @@ static TryGet(string? code, out PowerSharp.Diagnostics.CodeInfo? info) -> bool
 Code { get; } -> string
 Expected { get; } -> System.Collections.Generic.IReadOnlyList<string>
 Found { get; } -> string?
+Hint { get; } -> string?
 JsonPointer { get; } -> string
 Kind { get; } -> RequestErrorKind
 Message { get; } -> string
@@ -1459,43 +1525,43 @@ An operation error comes back in the result of an apply with its code, a JSON Po
 - `PSA0810` ShapeKindHasNoStyle: The shape kind has no style reference.
   Remediation: none written yet.
 - `PSA0901` UnknownPresetGeometryName: Unknown preset geometry name.
-  Remediation: Lists the nearest tokens with display names
+  Remediation: The preset geometry name is not an ST_ShapeType token. Use one of the nearest tokens the error lists, written exactly as listed (case-sensitive, such as rect or roundRect); the display name beside each token says what the shape looks like.
 - `PSA0902` UnknownAdjustmentNameOrValueOutside: Unknown adjustment name or value outside the preset's range.
-  Remediation: Lists the preset's adjustments with default, minimum and maximum
+  Remediation: The adjustment name is not one of the preset's adjustments, or its value is outside the allowed range. Use a name from the list in the error and a value between the minimum and maximum it gives; omit the adjustment to keep the default.
 - `PSA0903` ParentCannotContainShapes: The parent cannot contain shapes.
-  Remediation: Names valid parent kinds
+  Remediation: The parent you named cannot contain shapes, for example a picture, a table or a chart. Use a slide, layout, master, notes page or group as the parent; the error names the parent kinds that are valid for this operation.
 - `PSA0904` GroupingNeedsTwoOrMoreShapes: Grouping needs two or more shapes with the same parent.
-  Remediation: Lists each target's parent
+  Remediation: Grouping needs at least two shapes, and all of them must have the same parent. List two or more targets from one slide or one group; the error lists the parent of each target so you can drop or move the odd one out.
 - `PSA0905` ShapeIsLockedAgainstThisChange: The shape is locked against this change.
-  Remediation: Names the lock; suggests overrideLocks: true
+  Remediation: The shape has a lock that forbids this change. The error names the lock. Remove the lock with setLocks, or repeat the operation with overrideLocks set to true when the change is intended.
 - `PSA0906` PlaceholdersCannotBeGrouped: Placeholders cannot be grouped.
-  Remediation: Names the placeholder targets
+  Remediation: Placeholders cannot be grouped, because a placeholder takes its place from the layout. Leave the placeholder targets out of the group (the error names them), or convert the placeholder to an ordinary shape first.
 - `PSA0907` UngroupDroppedGroupLevelFormatting: Ungroup dropped group-level formatting or animations (warning).
-  Remediation: Lists what was dropped
+  Remediation: Warning: ungrouping dropped formatting or animations that belonged to the group itself, since the children cannot hold them. The warning lists what was dropped; apply the formatting to the child shapes again if it is still wanted.
 - `PSA0908` ShapeKindDoesNotSupportRotation: The shape kind does not support rotation or flips.
-  Remediation: Names the kind
+  Remediation: The shape kind does not support rotation or flips, for example a table or a chart frame. The error names the kind. Rotate or flip only auto shapes, text boxes, lines, pictures and groups.
 - `PSA0909` InvalidCustomGeometry: Invalid custom geometry.
-  Remediation: Points at the path and command
+  Remediation: The custom geometry is invalid. The error points at the path and the command that is wrong. Fix that command: every path needs a start point, a command needs the number of points its kind takes, and all numbers must be finite.
 - `PSA0910` ConnectionSiteIndexOutOfRange: Connection site index out of range.
-  Remediation: Gives the target's site count
+  Remediation: The connection site index is outside the target shape's sites. The error gives the number of sites the target has; use an index from 0 up to that number minus one, or use "auto" to let the library pick the nearest site.
 - `PSA0911` DecorativeShapeGivenAlternativeText: Decorative shape given alternative text (warning).
-  Remediation: Suggests setDecorative false
+  Remediation: Warning: the shape is marked decorative but was given alternative text. Decorative shapes should have none. Call setDecorative with false when the shape carries meaning, or remove the alternative text.
 - `PSA0912` DuplicateShapeNameOnSlide: Duplicate shape name on the slide (warning).
-  Remediation: Suggests a unique name
+  Remediation: Warning: another shape on the slide has the same name. Names do not have to be unique, but lookups by name become ambiguous. Use the suggested unique name with setShapeName, or refer to shapes by ref instead of by name.
 - `PSA0913` LockNotApplicableToShapeKind: Lock not applicable to the shape kind.
-  Remediation: Lists supported locks
+  Remediation: The lock does not apply to this kind of shape. The error lists the locks that the kind supports; use one of those names, or leave the lock out.
 - `PSA0914` TooFewShapesForArrangement: Too few shapes for the arrangement.
-  Remediation: States the minimum
+  Remediation: There are too few shapes for the arrangement. The error states the minimum (distributeShapes needs three shapes when it distributes the selection without spacing; alignShapes warns that one shape aligned to the selection changes nothing). Add the missing targets, or set spacing.
 - `PSA0915` TargetsHaveDifferentParentsTrees: Targets have different parents, trees or presentations.
-  Remediation: Lists the parents
+  Remediation: The targets do not share one parent, one tree or one presentation. The error lists the parents. Pick targets that all belong to the same slide or group in the same presentation, or run the operation once for each parent.
 - `PSA0916` SVGPathDataError: SVG path data error.
-  Remediation: Gives the character offset and expected token
+  Remediation: The SVG path data is invalid or too large. The error gives the character offset of the problem and the token that was expected there; fix the text at that offset. The grammar is the SVG path d attribute (M, L, H, V, C, S, Q, T, A, Z); at most 1 MiB and 100,000 commands are accepted.
 - `PSA0917` CoordinateOutOfRange: Coordinate out of range.
-  Remediation: Gives the allowed range
+  Remediation: A coordinate is outside the range that a presentation can hold. The error gives the allowed range in EMU. Use a smaller value, or a value that keeps the shape on the slide.
 - `PSA0918` SmartRoutingFellBackToStandard: Smart routing fell back to standard routing (warning).
-  Remediation: Names the blocking reason
+  Remediation: Warning: smart routing could not be used and the connector was routed with standard routing instead. The warning names the blocking reason, such as no free route or a target on another slide. Choose routing straight, elbow or curved to avoid the warning.
 - `PSA1001` InvalidColorValue: Invalid color value.
-  Remediation: Lists theme slot names and the nearest preset color names
+  Remediation: The color object is not valid. Give exactly one base member (theme, rgb, system or hsl), optionally with lumMod, lumOff, tint, shade, satMod or alpha where the base takes them (theme: all six; rgb and hsl: alpha only; system: none), for example {"theme": "accent1", "lumMod": 0.75}. The error names the member that is wrong. A color written as a string has its own codes: PSA0404 for an invalid color, PSA0405 for an unknown name, PSA0410 for a string that is too long.
 - `PSA1002` InvalidGradient: Invalid gradient (fewer than two stops, more than 1,024, or a position outside 0–1).
   Remediation: States the valid ranges
 - `PSA1003` UnknownPatternPreset: Unknown pattern preset.

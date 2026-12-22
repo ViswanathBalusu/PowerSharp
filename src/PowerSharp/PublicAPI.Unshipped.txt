@@ -11076,3 +11076,75 @@ PowerSharp.ExternalResourceInfo.IsHyperlink.init -> void
 PowerSharp.ExternalResourceInfo.SourcePartName.get -> string?
 PowerSharp.ExternalResourceInfo.SourcePartName.init -> void
 PowerSharp.Presentation.ExternalResourceGaps.get -> PowerSharp.ExternalResourceGaps
+PowerSharp.AgentInterface.Operations.BoundsJson
+PowerSharp.AgentInterface.Operations.BoundsJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.BoundsJson!
+PowerSharp.AgentInterface.Operations.BoundsJson.BoundsJson() -> void
+PowerSharp.AgentInterface.Operations.BoundsJson.Equals(PowerSharp.AgentInterface.Operations.BoundsJson? other) -> bool
+PowerSharp.AgentInterface.Operations.BoundsJson.Height.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.BoundsJson.Height.init -> void
+PowerSharp.AgentInterface.Operations.BoundsJson.TryResolve(PowerSharp.AgentInterface.Operations.ValidationContext! context, string! relativePointer, PowerSharp.SlideSize slide, out PowerSharp.Primitives.Geometry.Rect2D result) -> bool
+PowerSharp.AgentInterface.Operations.BoundsJson.Width.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.BoundsJson.Width.init -> void
+PowerSharp.AgentInterface.Operations.BoundsJson.X.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.BoundsJson.X.init -> void
+PowerSharp.AgentInterface.Operations.BoundsJson.Y.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.BoundsJson.Y.init -> void
+PowerSharp.AgentInterface.Operations.ColorValueJson
+PowerSharp.AgentInterface.Operations.ColorValueJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.ColorValueJson!
+PowerSharp.AgentInterface.Operations.ColorValueJson.Color.get -> PowerSharp.Primitives.Colors.ColorSpec!
+PowerSharp.AgentInterface.Operations.ColorValueJson.Equals(PowerSharp.AgentInterface.Operations.ColorValueJson? other) -> bool
+PowerSharp.AgentInterface.Operations.ColorValueJsonConverter
+PowerSharp.AgentInterface.Operations.ColorValueJsonConverter.ColorValueJsonConverter() -> void
+PowerSharp.AgentInterface.Operations.LengthJson
+PowerSharp.AgentInterface.Operations.LengthJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.LengthJson.AbsoluteLength.get -> PowerSharp.Primitives.Length?
+PowerSharp.AgentInterface.Operations.LengthJson.Equals(PowerSharp.AgentInterface.Operations.LengthJson? other) -> bool
+PowerSharp.AgentInterface.Operations.LengthJson.IsPercent.get -> bool
+PowerSharp.AgentInterface.Operations.LengthJson.Percent.get -> PowerSharp.Primitives.Ratio?
+PowerSharp.AgentInterface.Operations.LengthJson.Resolve(PowerSharp.Primitives.Length reference) -> PowerSharp.Primitives.Length
+PowerSharp.AgentInterface.Operations.LengthJson.TryResolve(PowerSharp.AgentInterface.Operations.ValidationContext! context, string! relativePointer, PowerSharp.Primitives.Length? reference, out PowerSharp.Primitives.Length result) -> bool
+PowerSharp.AgentInterface.Operations.LengthJsonConverter
+PowerSharp.AgentInterface.Operations.LengthJsonConverter.LengthJsonConverter() -> void
+PowerSharp.AgentInterface.Operations.PointJson
+PowerSharp.AgentInterface.Operations.PointJson.<Clone>$() -> PowerSharp.AgentInterface.Operations.PointJson!
+PowerSharp.AgentInterface.Operations.PointJson.Equals(PowerSharp.AgentInterface.Operations.PointJson? other) -> bool
+PowerSharp.AgentInterface.Operations.PointJson.PointJson() -> void
+PowerSharp.AgentInterface.Operations.PointJson.TryResolve(PowerSharp.AgentInterface.Operations.ValidationContext! context, string! relativePointer, PowerSharp.SlideSize slide, out PowerSharp.Primitives.Geometry.Point2D result) -> bool
+PowerSharp.AgentInterface.Operations.PointJson.X.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.PointJson.X.init -> void
+PowerSharp.AgentInterface.Operations.PointJson.Y.get -> PowerSharp.AgentInterface.Operations.LengthJson!
+PowerSharp.AgentInterface.Operations.PointJson.Y.init -> void
+PowerSharp.AgentInterface.Operations.RequestError.Hint.get -> string?
+const PowerSharp.AgentInterface.Operations.LengthJson.MaxTextLength = 1024 -> int
+override PowerSharp.AgentInterface.Operations.BoundsJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.BoundsJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.BoundsJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.ColorValueJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.ColorValueJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.ColorValueJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.ColorValueJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+override PowerSharp.AgentInterface.Operations.ColorValueJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.AgentInterface.Operations.ColorValueJson! value, System.Text.Json.JsonSerializerOptions! options) -> void
+override PowerSharp.AgentInterface.Operations.LengthJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.LengthJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.LengthJson.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.LengthJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.AgentInterface.Operations.LengthJson?
+override PowerSharp.AgentInterface.Operations.LengthJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.AgentInterface.Operations.LengthJson! value, System.Text.Json.JsonSerializerOptions! options) -> void
+override PowerSharp.AgentInterface.Operations.PointJson.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.PointJson.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.PointJson.ToString() -> string!
+static PowerSharp.AgentInterface.Operations.BoundsJson.Create(PowerSharp.AgentInterface.Operations.LengthJson! x, PowerSharp.AgentInterface.Operations.LengthJson! y, PowerSharp.AgentInterface.Operations.LengthJson! width, PowerSharp.AgentInterface.Operations.LengthJson! height) -> PowerSharp.AgentInterface.Operations.BoundsJson!
+static PowerSharp.AgentInterface.Operations.BoundsJson.operator !=(PowerSharp.AgentInterface.Operations.BoundsJson? left, PowerSharp.AgentInterface.Operations.BoundsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.BoundsJson.operator ==(PowerSharp.AgentInterface.Operations.BoundsJson? left, PowerSharp.AgentInterface.Operations.BoundsJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.ColorValueJson.FromColor(PowerSharp.Primitives.Colors.ColorSpec! color) -> PowerSharp.AgentInterface.Operations.ColorValueJson!
+static PowerSharp.AgentInterface.Operations.ColorValueJson.TryParse(string? text, out PowerSharp.AgentInterface.Operations.ColorValueJson? value) -> bool
+static PowerSharp.AgentInterface.Operations.ColorValueJson.operator !=(PowerSharp.AgentInterface.Operations.ColorValueJson? left, PowerSharp.AgentInterface.Operations.ColorValueJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.ColorValueJson.operator ==(PowerSharp.AgentInterface.Operations.ColorValueJson? left, PowerSharp.AgentInterface.Operations.ColorValueJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.LengthJson.FromEmu(long emu) -> PowerSharp.AgentInterface.Operations.LengthJson!
+static PowerSharp.AgentInterface.Operations.LengthJson.FromLength(PowerSharp.Primitives.Length length) -> PowerSharp.AgentInterface.Operations.LengthJson!
+static PowerSharp.AgentInterface.Operations.LengthJson.FromPercent(PowerSharp.Primitives.Ratio percent) -> PowerSharp.AgentInterface.Operations.LengthJson!
+static PowerSharp.AgentInterface.Operations.LengthJson.TryParse(string? text, out PowerSharp.AgentInterface.Operations.LengthJson? value) -> bool
+static PowerSharp.AgentInterface.Operations.LengthJson.operator !=(PowerSharp.AgentInterface.Operations.LengthJson? left, PowerSharp.AgentInterface.Operations.LengthJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.LengthJson.operator ==(PowerSharp.AgentInterface.Operations.LengthJson? left, PowerSharp.AgentInterface.Operations.LengthJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.PointJson.Create(PowerSharp.AgentInterface.Operations.LengthJson! x, PowerSharp.AgentInterface.Operations.LengthJson! y) -> PowerSharp.AgentInterface.Operations.PointJson!
+static PowerSharp.AgentInterface.Operations.PointJson.operator !=(PowerSharp.AgentInterface.Operations.PointJson? left, PowerSharp.AgentInterface.Operations.PointJson? right) -> bool
+static PowerSharp.AgentInterface.Operations.PointJson.operator ==(PowerSharp.AgentInterface.Operations.PointJson? left, PowerSharp.AgentInterface.Operations.PointJson? right) -> bool

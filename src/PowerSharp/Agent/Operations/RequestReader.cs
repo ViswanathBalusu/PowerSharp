@@ -894,8 +894,14 @@ public static class RequestReader
             {
                 _ = JsonSerializer.Deserialize(value, info);
             }
-            catch (JsonException)
+            catch (JsonException exception)
             {
+                if (ValueLiteralException.TryGetFailure(exception, out ValueFailure? failure))
+                {
+                    AddValueFailure(value, failure);
+                    return;
+                }
+
                 string? expected = JsonTypeName(type);
                 if (expected is not null && !Matches(expected, value.ValueKind))
                 {
@@ -912,6 +918,21 @@ public static class RequestReader
                     KindName(value.ValueKind),
                     "The " + KindName(value.ValueKind) + " at " + Where(pointer) + " is not a valid " + name + ".");
             }
+        }
+
+        // A shared value (a length, a color) that does not parse: its own code and hint, the pointer of the offending part and the allowed forms.
+        private void AddValueFailure(JsonElement value, ValueFailure failure)
+        {
+            if (Full)
+            {
+                _hasMoreErrors = true;
+                return;
+            }
+
+            string pointer = _tracker.ToString() + failure.MemberPointer;
+            string kind = KindName(value.ValueKind);
+            string message = PsaCodes.Format(failure.Code, "At " + Where(pointer) + ": " + failure.Text);
+            _errors.Add(new RequestError(failure.Code, pointer, _operationIndex, failure.Expected, failure.Found ?? kind, message, failure.Hint));
         }
 
         private static JsonPropertyInfo? Find(IList<JsonPropertyInfo> properties, string name)

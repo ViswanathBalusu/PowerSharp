@@ -934,7 +934,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.01 — Length, Bounds and Point JSON values
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: S38.03, T38.16.01
 - Spec: FR-SHP-401
@@ -944,7 +944,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.02 — Shape operation error catalog
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: XS
 - Depends on: S38.03, T38.16.01
 - Spec: FR-SHP-402

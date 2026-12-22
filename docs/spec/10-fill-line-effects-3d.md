@@ -1013,7 +1013,7 @@ These types are used by every operation that takes colors, fills, lines or effec
 
 | Code | Meaning | Hint pattern |
 |---|---|---|
-| PSA1001 | Invalid color value | Lists theme slot names and the nearest preset color names |
+| PSA1001 | Invalid color value | Color objects only: names the one base member and the adjustments it takes; color strings use PSA0401–PSA0410 (FR-FMT-401) |
 | PSA1002 | Invalid gradient (fewer than two stops, more than 1,024, or a position outside 0–1) | States the valid ranges |
 | PSA1003 | Unknown pattern preset | Lists the nearest pattern names |
 | PSA1004 | Picture-fill image not found or not decodable | Names the source and the supported formats |
@@ -1112,4 +1112,5 @@ Thresholds are configurable through `LintOptions`. Text contrast (PSL3823) and o
 38. Light rigs and materials, found by T10.04.05. Measured behaviour the chapter does not describe: dir turns the rig in steps of 45°, a:rot replaces dir, lights are fixed to the scene and not to the camera, some lights have negative intensity or make highlights only, and materials have emission, whitening, tinted highlights and opacity. Estimates: the highlights of flat, the split between the two front lights of legacyFlat1, legacyNormal1 and legacyHarsh1, and legacyWireframe, for which PowerPoint draws no faces. Unknown resolves to threePt and warmMatte.
 39. Effect round trips, found by T10.03.08. A second a14:imgLayer in one a14:imgProps keeps its r:embed as read, because only the first layer is remapped; when the saved part gives that relationship another ID, the second layer points at nothing. This is a case of question 18. Hidden effects, Strict packages and effects in theme styles, runs, tables and backgrounds have no fixtures yet.
 40. Formatting of shapes, found by T10.26.02. The chapter does not say how long unmodelled details of a file stay after an edit: those of a fill stay while the kind of fill is the same, those of line, scene and 3D until the member is cleared, and those of effects while the value is an effect list. Alternate content inside a fill, line or effect is read as its selected branch, and the block is not kept yet. The canonical writer of T21.23.01 must include the formatting. Cross-deck import must map image handles in fills and effects.
+41. Values of operations, found by T10.16.01. Fractions of color adjustments are 0 to 1 by the text, but lumMod and satMod exceed 1 in real decks: they take 0 to 1000, lumOff takes -1 to 1, the others 0 to 1. Function forms such as rgb() and lighter() are rejected with PSA0404 until T04.10.02 brings the full literal grammar; ColorLiteral is the one place to change. The definitions are named lengthValue, pointValue, boundsValue and colorValue, because T04.10.05 will define length and color for the primitive types.
 
