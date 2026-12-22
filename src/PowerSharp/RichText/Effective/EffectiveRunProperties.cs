@@ -14,7 +14,7 @@ namespace PowerSharp.RichText;
 /// <para>
 /// A property comes from the item itself, the default run properties of its paragraph (<c>a:pPr/a:defRPr</c>), the list style of the text body, the style of the table, the list styles of the layout and master placeholders, the font reference of the shape
 /// style, the text style of the master or the default text style of the presentation, whichever declares it first, else from the built-in defaults. Fill, outline and effects are taken as
-/// a whole. Colors are not resolved, and the look of a hyperlink (theme color and underline) is not applied to <see cref="Fill"/> and <see cref="Underline"/>.
+/// a whole. Colors are not resolved. On a run or field with a click hyperlink, <see cref="Fill"/> and <see cref="Underline"/> are those of the link (spec 11 section 6.10).
 /// </para>
 /// <para>The object is an immutable snapshot and may be shared between threads; two snapshots with the same values are equal.</para>
 /// </remarks>
@@ -108,12 +108,16 @@ public sealed record EffectiveRunProperties
     /// <summary>Gets a value indicating whether the text is not checked for errors.</summary>
     public bool NoProof { get; internal init; }
 
+    // Set when a click hyperlink decides Fill and Underline (HyperlinkAppearance).
+    internal bool HasHyperlinkAppearance { get; init; }
+
     /// <summary>Explains where a property comes from: every level of its chain, what it declares and which one counts (FR-TXT-141).</summary>
     /// <param name="property">The property.</param>
     /// <returns>The explanation, computed from the presentation as it is now.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="property"/> is not a member of <see cref="RunProperty"/>.</exception>
     public EffectiveExplanation Explain(RunProperty property)
     {
-        return RunChains.Explain(property, _source.Query);
+        EffectiveExplanation chain = RunChains.Explain(property, _source.Query);
+        return HasHyperlinkAppearance ? HyperlinkAppearance.Explain(property, this, chain) : chain;
     }
 }

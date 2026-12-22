@@ -1227,7 +1227,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.18.01 — Presentation fonts model
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-LYT-391

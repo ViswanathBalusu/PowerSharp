@@ -51,4 +51,9 @@ internal static class OfficeDeviations
     /// Row 3: text with a click hyperlink is drawn with a single underline, whatever the run declares (measured with <c>none</c>, <c>dbl</c> and <c>heavy</c>).
     /// </summary>
     internal static TextUnderline HyperlinkUnderline => TextUnderline.Single;
+
+    /// <summary>
+    /// Row 3: whether a run that has only a hover hyperlink looks like one with a click hyperlink, as PowerPoint 2019 draws it. With <see langword="false"/> such a run keeps its look.
+    /// </summary>
+    internal static bool HoverHyperlinkChangesAppearance => true;
 }

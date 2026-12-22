@@ -1050,7 +1050,7 @@ The register lists where PowerPoint behaviour and ECMA-376 text differ or ECMA-3
 |---|---|---|---|---|---|
 | 1 | `a:rPr@kern` | Absent means kerning at all sizes | `kern="0"` turns kerning off; text without `kern` at any level is not kerned | Follow Office | verified, PowerPoint 2019 |
 | 2 | Bullets on empty paragraphs | Silent | No bullet drawn | Follow Office (FR-TXT-066) | verified, PowerPoint 2019 |
-| 3 | Hyperlinked run colour and underline | Silent | Theme `hlink` colour unless the colour source is `tx`; always a single underline, whatever `u` declares | Follow Office (section 6.10) | verified, PowerPoint 2019 |
+| 3 | Hyperlinked run colour and underline | Silent | Theme `hlink` colour unless the colour source is `tx`; always a single underline, whatever `u` declares; a hover hyperlink alone does the same | Follow Office (section 6.10) | verified, PowerPoint 2019 |
 | 4 | `a:pPr/a:defRPr` on slide paragraphs | Defines paragraph defaults | Honoured, between the run and the shape's list style | Apply (level 2) | verified, PowerPoint 2019 |
 | 5 | `a:defPPr` inside list styles | Defines defaults | Ignored in every list style and text style ([MS-OI29500] 2.1.1383(a), 2.1.1387(a)) | Follow Office: keep, do not apply (FR-TXT-133) | verified, PowerPoint 2019 |
 | 6 | `p:style/a:fontRef` position in the chain | Silent | Overrides master text styles, overridden by list styles | Level 7 | verified, PowerPoint 2019 |
@@ -1066,7 +1066,8 @@ When a run (or field) has an effective click hyperlink:
 
 - Fill: the theme `hlink` scheme colour, unless the hyperlink colour source ([07], `ahyp:hlinkClr@val="tx"`) says "use text colour", in which case the run's own effective fill applies. Visited state is not tracked; static outputs use `hlink`.
 - Underline: always single, whatever `u` declares (register row 3).
-- Hover hyperlinks alone do not change appearance.
+- A run with only a hover hyperlink looks the same, as PowerPoint 2019 draws it (`OfficeDeviations.HoverHyperlinkChangesAppearance` switches it off).
+- A link without a target (an empty `r:id`, or `ppaction://noaction`) counts too. A bullet that follows the text keeps the fill of the run.
 
 ### 6.11 Script-to-language map (Enhancement)
 
@@ -1376,4 +1377,5 @@ Operation error codes:
 20. Effective text, found by T11.03.05. When no level declares a color or a font, PowerPoint 2019 draws black and reports an empty font name; the code gives tx1 and +mn-lt (section 6.1.7). Assumed and not measured: the style of hdr, of title placeholders and table cells on notes, of the handout master, and of shapes on layouts and masters. Only [MS-OI29500] supports the defaults of line breaks, noProof, cap, anchorCtr, forceAA, fromWordArt and rtlCol. The renderer has to apply the look of linked text and the rule for kerning from OfficeDeviations.
 21. Fields, found by T11.05.01 to T11.05.03. PS1106 is reported when an unknown field is evaluated and not when it is loaded. An empty footer or header text counts as unset, so the field shows its cached text. Only en-US date patterns exist until S11.07.
 22. Numbering, found by T11.06.04: PowerPoint draws the two Wd circle schemes with Wingdings, while the labels here are the Unicode characters U+2776 and U+2780 onward, so layout and rendering must choose that font.
+23. The done line of T11.08.03 lets a declared underline win, while section 6.10 and the measurements say always single; the code follows section 6.10.
 

@@ -7,7 +7,7 @@ namespace PowerSharp.RichText;
 public sealed partial class Run
 {
     private static readonly EffectiveGroup<Run, EffectiveRunProperties> s_effective =
-        new("EffectiveRunProperties", static run => RunChains.Resolve(TextQuery.Of(run.Paragraph, run.Properties)));
+        new("EffectiveRunProperties", static run => HyperlinkAppearance.Apply(RunChains.Resolve(TextQuery.Of(run.Paragraph, run.Properties))));
 
     /// <summary>Gets the formatting of the run after inheritance (FR-TXT-130).</summary>
     /// <returns>An immutable snapshot, cached until the presentation changes. Safe to call from several threads while nothing changes the presentation.</returns>
@@ -21,7 +21,7 @@ public sealed partial class Run
 public sealed partial class TextField
 {
     private static readonly EffectiveGroup<TextField, EffectiveRunProperties> s_effective =
-        new("EffectiveRunProperties", static field => RunChains.Resolve(TextQuery.Of(field.Paragraph, field.Properties)));
+        new("EffectiveRunProperties", static field => HyperlinkAppearance.Apply(RunChains.Resolve(TextQuery.Of(field.Paragraph, field.Properties))));
 
     /// <summary>Gets the formatting of the field after inheritance, with the same chain as a run (FR-TXT-143).</summary>
     /// <returns>An immutable snapshot, cached until the presentation changes.</returns>

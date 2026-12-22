@@ -267,7 +267,13 @@ internal static class SetCustomGeometryOperations
         }
         catch (SvgPathException exception)
         {
-            _ = ShapeOperationErrors.Report(context!, "/svgPath", ShapeOperationErrors.SvgPathError(exception.Offset, exception.Expected));
+            _ = ShapeOperationErrors.Report(context!, "/svgPath", ShapeOperationErrors.SvgPathError(exception.Offset, exception.IsLimitExceeded ? "shorter path data" : exception.Expected));
+            return null;
+        }
+        catch (ArgumentException)
+        {
+            // A shape without a size takes the size of the view box, which may be more than the geometry holds.
+            context!.Report(PsaCodes.ValueOutOfRange, "/viewBox", "viewBox is too large for a shape that has no size.", null, ["a smaller viewBox"], null, "Give the shape a size or a smaller viewBox.");
             return null;
         }
     }

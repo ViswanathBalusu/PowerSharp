@@ -1308,4 +1308,5 @@ Operation error codes:
 11. Whether `LayoutCompatibility.Typographic` and `LineBreakingMode.Optimal` ship in 1.0 or stay `[Experimental]`. Decides: API review.
 12. TrueType hinting, AAT `morx`/`kerx`, Graphite and Type 1 support stay out of 1.0 (P3). Decides: owner. Tracked as D-033.
 13. `FontSubstitutionInfo` (section 3.3, `PowerSharp.Text.Fonts`) carries `IReadOnlyList<ElementRef> Where`, and `ElementRef` lives in the document core (`PowerSharp.AgentInterface`), which `PowerSharp.Text` must not reference (IR-LYT-001). Proposed: move `FontSubstitutionInfo` to `PowerSharp.Rendering.Text`, the namespace of `GetSubstitutions` that returns it, and update docs/api/namespaces.md. Decides: E12.
+14. Fonts of a presentation, found by T12.18.01. TextSettings.Kinsoku forwards to Presentation.Kinsoku and is one value, since p:kinsoku occurs once. EmbeddedFont has the data of its four styles as properties, because FontFaceStyle is in an assembly the core does not reference. The list stays empty for loaded decks until T12.18.02.
 

@@ -12864,3 +12864,36 @@ static PowerSharp.Objects.OleObjectSource.operator ==(PowerSharp.Objects.OleObje
 virtual PowerSharp.Objects.OleObjectSource.EqualityContract.get -> System.Type!
 virtual PowerSharp.Objects.OleObjectSource.Equals(PowerSharp.Objects.OleObjectSource? other) -> bool
 virtual PowerSharp.Objects.OleObjectSource.PrintMembers(System.Text.StringBuilder! builder) -> bool
+PowerSharp.EmbeddedFont
+PowerSharp.EmbeddedFont.Bold.get -> PowerSharp.Primitives.Blobs.IBlobSource?
+PowerSharp.EmbeddedFont.BoldItalic.get -> PowerSharp.Primitives.Blobs.IBlobSource?
+PowerSharp.EmbeddedFont.Charset.get -> byte?
+PowerSharp.EmbeddedFont.Font.get -> PowerSharp.RichText.TextFont!
+PowerSharp.EmbeddedFont.Format.get -> PowerSharp.EmbeddedFontFormat
+PowerSharp.EmbeddedFont.IsSubset.get -> bool
+PowerSharp.EmbeddedFont.Italic.get -> PowerSharp.Primitives.Blobs.IBlobSource?
+PowerSharp.EmbeddedFont.Panose.get -> string?
+PowerSharp.EmbeddedFont.PitchFamily.get -> byte?
+PowerSharp.EmbeddedFont.Regular.get -> PowerSharp.Primitives.Blobs.IBlobSource?
+PowerSharp.EmbeddedFont.Typeface.get -> string!
+PowerSharp.EmbeddedFontFormat
+PowerSharp.EmbeddedFontFormat.Eot = 1 -> PowerSharp.EmbeddedFontFormat
+PowerSharp.EmbeddedFontFormat.Obfuscated = 5 -> PowerSharp.EmbeddedFontFormat
+PowerSharp.EmbeddedFontFormat.Sfnt = 2 -> PowerSharp.EmbeddedFontFormat
+PowerSharp.EmbeddedFontFormat.Unknown = 0 -> PowerSharp.EmbeddedFontFormat
+PowerSharp.EmbeddedFontFormat.Woff = 3 -> PowerSharp.EmbeddedFontFormat
+PowerSharp.EmbeddedFontFormat.Woff2 = 4 -> PowerSharp.EmbeddedFontFormat
+PowerSharp.FontEmbeddingScope
+PowerSharp.FontEmbeddingScope.AllCharacters = 1 -> PowerSharp.FontEmbeddingScope
+PowerSharp.FontEmbeddingScope.UsedCharacters = 0 -> PowerSharp.FontEmbeddingScope
+PowerSharp.Presentation.Fonts.get -> PowerSharp.PresentationFonts!
+PowerSharp.Presentation.TextSettings.get -> PowerSharp.PresentationTextSettings!
+PowerSharp.PresentationFonts
+PowerSharp.PresentationFonts.EmbeddedFonts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.EmbeddedFont!>!
+PowerSharp.PresentationFonts.EmbedScope.get -> PowerSharp.FontEmbeddingScope
+PowerSharp.PresentationFonts.EmbedScope.set -> void
+PowerSharp.PresentationFonts.EmbedTrueTypeFonts.get -> bool
+PowerSharp.PresentationFonts.EmbedTrueTypeFonts.set -> void
+PowerSharp.PresentationTextSettings
+PowerSharp.PresentationTextSettings.Kinsoku.get -> PowerSharp.KinsokuSettings?
+PowerSharp.PresentationTextSettings.Kinsoku.set -> void
