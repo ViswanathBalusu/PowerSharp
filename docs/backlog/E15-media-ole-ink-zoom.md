@@ -84,7 +84,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.01.06 — Posters and media replacement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.01.04
 - Spec: FR-MED-026, FR-MED-027
@@ -106,7 +106,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.02.01 — Legacy media element reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.01.04, T09.02.04
 - Spec: SR-MED-001, SR-MED-002, SR-MED-003, SR-MED-004, SR-MED-005
@@ -116,7 +116,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.02.02 — p14:media reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.02.01, T15.01.05
 - Spec: SR-MED-006, SR-MED-007, SR-MED-008, SR-MED-009
@@ -126,7 +126,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.02.03 — Media writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T15.02.02, S21.02
 - Spec: SR-MED-010, SR-MED-011, SR-MED-012, FR-MED-006
@@ -136,7 +136,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.02.04 — New media frame markup
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.02.03
 - Spec: FR-MED-031, IR-MED-003
@@ -146,7 +146,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.02.05 — Missing media parts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T15.02.02
 - Spec: FR-MED-032
@@ -168,7 +168,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.03.01 — Playback value types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T15.01.03
 - Spec: FR-MED-042, FR-MED-043, FR-MED-044
@@ -178,7 +178,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.03.02 — Timing service contract
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.03.01
 - Spec: IR-MED-007, FR-MED-040, SR-MED-014
@@ -188,7 +188,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.03.03 — Defaults without a service
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T15.03.02
 - Spec: FR-MED-041
@@ -198,7 +198,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.03.04 — Shared path for operations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.03.02
 - Spec: FR-MED-045, TR-MED-010
@@ -220,7 +220,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.04.01 — WebVTT parser
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-MED-061, FR-MED-062, TR-MED-003
@@ -230,7 +230,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.04.02 — Caption track model
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.04.01, T15.01.03
 - Spec: FR-MED-060, FR-MED-067
@@ -250,7 +250,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.04.04 — SubRip import
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.04.02
 - Spec: FR-MED-064, TR-MED-003
@@ -324,7 +324,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.06.01 — ISO base media probing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T15.01.02
 - Spec: FR-MED-080, FR-MED-081
@@ -334,7 +334,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.06.02 — RIFF and ASF probing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.06.01
 - Spec: FR-MED-080
@@ -344,7 +344,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.06.03 — MPEG audio probing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.06.01
 - Spec: FR-MED-080
@@ -448,7 +448,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.08.01 — Classification and CompObj parsing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: S06.04, T15.07.02
 - Spec: FR-MED-110, FR-MED-111
@@ -458,7 +458,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.08.02 — Package native data
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.08.01
 - Spec: FR-MED-112
@@ -468,7 +468,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.08.03 — Native data extraction
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.08.02
 - Spec: FR-MED-113
@@ -478,7 +478,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.08.04 — Package object writer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T15.08.02, T15.07.04
 - Spec: FR-MED-094, FR-MED-115, SR-MED-027
@@ -488,7 +488,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.08.05 — OOXML and linked embedding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.08.04
 - Spec: FR-MED-095, FR-MED-096, SR-MED-028, IR-MED-003
@@ -498,7 +498,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.08.06 — Replacement and invalid storages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T15.08.04
 - Spec: FR-MED-114, FR-MED-116, FR-MED-117
