@@ -451,7 +451,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.06.01 — Camera preset table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SCN-185
@@ -546,7 +546,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.07.01 — Scene contributors and SceneContext
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.03
 - Spec: FR-SCN-230, FR-SCN-238
@@ -763,7 +763,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.10.01 — Comment collection and ordering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.01.02
 - Spec: FR-SCN-301, FR-SCN-302
@@ -881,7 +881,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.12.01 — RenderOptions record and validation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.01, T24.01.02, T24.01.07
 - Spec: FR-SCN-360, FR-SCN-363
@@ -1110,7 +1110,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.01 — Link target mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.02
 - Spec: FR-SCN-400, FR-SCN-401, FR-SCN-402, SR-SCN-010
@@ -1130,7 +1130,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.15.03 — Structure tagging core
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.03
 - Spec: FR-SCN-403, FR-SCN-410, RR-SCN-016, FR-SCN-503
@@ -1724,7 +1724,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.25.01 — Scene snapshot conventions and suite runner
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.01.03, S03.09
 - Spec: TR-SCN-001
