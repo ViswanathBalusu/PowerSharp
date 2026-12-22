@@ -136,11 +136,15 @@ public sealed class PathTests
             var expected = new RectangleF(round, -round, 10f + round, 20f);
             var results = new RectangleF[8];
             using var start = new Barrier(results.Length);
-            Parallel.For(0, results.Length, new ParallelOptions { MaxDegreeOfParallelism = results.Length }, i =>
+
+            // Threads of their own: Parallel.For waits for the pool of a busy process to give it a thread for each reader.
+            Thread[] readers = [.. Enumerable.Range(0, results.Length).Select(i => new Thread(() =>
             {
                 start.SignalAndWait();
                 results[i] = path.GetOrComputeBounds(_ => expected);
-            });
+            }))];
+            Array.ForEach(readers, static reader => reader.Start());
+            Array.ForEach(readers, static reader => reader.Join());
 
             foreach (RectangleF result in results)
             {

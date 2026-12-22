@@ -1570,3 +1570,7 @@ static PowerSharp.Text.Layout.TextDecoration.operator !=(PowerSharp.Text.Layout.
 static PowerSharp.Text.Layout.TextDecoration.operator ==(PowerSharp.Text.Layout.TextDecoration? left, PowerSharp.Text.Layout.TextDecoration? right) -> bool
 PowerSharp.Text.Shaping.ShapingRequest.Coordinates.get -> PowerSharp.Text.Fonts.VariationCoordinates
 PowerSharp.Text.Shaping.ShapingRequest.Coordinates.init -> void
+PowerSharp.Text.Layout.TextDecoration.IsHairline.get -> bool
+PowerSharp.Text.Layout.TextDecoration.IsHairline.init -> void
+PowerSharp.Text.Layout.PositionedGlyphRun.HasVerticalMetrics.get -> bool
+PowerSharp.Text.Layout.PositionedGlyphRun.HasVerticalMetrics.init -> void

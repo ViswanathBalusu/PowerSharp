@@ -2,6 +2,7 @@
 
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
+using PowerSharp.Graphics.Resources;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
@@ -122,6 +123,28 @@ public sealed class GlyphRunEmitterTests
             drawn.Select(static command => command.Opcode).ToList());
         ColorF[] colors = [.. drawn.Where(static command => command.Opcode == Opcode.FillPath).Select(command => ((SolidPaint)page.DisplayList.Resources.Paints[command.AsFillPath().Paint]).Color)];
         CollectionAssert.AreEqual(new List<ColorF> { new(1, 1, 0, 1), new(1, 1, 1, 1), new(1, 1, 1, 1) }, colors);
+    }
+
+    /// <summary>PowerPoint draws the wave of a thin wavy underline one pixel wide at every resolution, and fills that of a heavy one.</summary>
+    [TestMethod]
+    [DataRow(TextUnderline.Wavy, true)]
+    [DataRow(TextUnderline.WavyDouble, true)]
+    [DataRow(TextUnderline.WavyHeavy, false)]
+    public void ThinWavyUnderlines_AreHairlines(TextUnderline underline, bool expected)
+    {
+        using TestSceneEnvironment scene = NewScene(SceneComponents.Default with { Fill = TestPart.Nothing, Line = TestPart.Nothing });
+        RunProperties format = Format("en-US");
+        format.Underline = underline;
+        _ = AddText(scene).Paragraphs[0].AppendRun("One", format);
+
+        ScenePage page = scene.BuildSlide(0);
+
+        Assert.HasCount(expected ? 0 : 1, page.Commands(Opcode.FillPath).ToArray());
+        Assert.HasCount(expected ? 1 : 0, page.Commands(Opcode.StrokePath).ToArray());
+        if (expected)
+        {
+            Assert.AreEqual(0f, page.DisplayList.Resources.Strokes[new StrokeId(0)].Width);
+        }
     }
 
     [TestMethod]

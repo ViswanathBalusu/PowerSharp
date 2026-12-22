@@ -11,6 +11,7 @@ using PowerSharp.Rendering.Scene;
 using PowerSharp.Rendering.Tests.Scene.Paints;
 using PowerSharp.Rendering.Tests.Scene.Testing;
 using PowerSharp.Shapes;
+using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Rendering.Tests.Scene.Effects;
 
@@ -63,6 +64,20 @@ public sealed class EffectBoundsTests
         LayerParams layer = Build(new EffectList(SoftEdge: new SoftEdge(Length.FromPoints(6))), lineWidth: 6);
 
         Assert.AreEqual(new RectangleF(47, 47, 106, 56), layer.Bounds);
+    }
+
+    /// <summary>Arrowheads leave the box by more than the line does, so the layer has no hint.</summary>
+    [TestMethod]
+    public void LineWithArrowheads_HasNoBounds()
+    {
+        using var scene = new TestSceneEnvironment(slides: 1);
+        AutoShape shape = scene.Presentation.Slides[0].Shapes.Shapes.AddAutoShape(PresetShape.Line, TestSceneEnvironment.Box(50, 50, 100, 50));
+        shape.Format.Line = new LineProperties(Length.FromPoints(6), fill: Fill.Solid(s_color), tail: new LineEnd(LineEndType.Triangle));
+        shape.Format.Effects = new EffectList(Glow: new Glow(s_color, Length.FromPoints(8)));
+
+        ScenePage page = scene.BuildSlide(0);
+
+        Assert.IsNull(page.Commands(Opcode.PushLayer).Single().AsPushLayer(page.DisplayList.Payloads).Parameters.Bounds);
     }
 
     [TestMethod]

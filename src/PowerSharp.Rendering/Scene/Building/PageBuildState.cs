@@ -6,6 +6,7 @@ using System.Threading;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Resources;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 
@@ -51,7 +52,7 @@ internal sealed class PageBuildState
     internal Dictionary<PatternTileKey, SubListId> PatternTiles { get; } = [];
 
     /// <summary>Gets what makes the input of text layout; its fields show the values of this page.</summary>
-    internal TextLayoutInputBuilder TextInputs => field ??= new TextLayoutInputBuilder(Fields);
+    internal TextLayoutInputBuilder TextInputs => field ??= new TextLayoutInputBuilder(Fields, new MathInlineObjectProvider(Snapshot.Fonts, Snapshot.Reporter));
 
     /// <summary>Gets the texts that were drawn, in drawing order.</summary>
     internal List<SceneText> Texts { get; } = [];

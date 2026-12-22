@@ -1,0 +1,25 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 107.2 53.6]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 18
+      origin (163.7031 102.5532)
+      lang "en-US"
+      text "Hollow"
+      glyph 43 13.338 (0 0) 0 1
+      glyph 82 10.89 (0 0) 1 1
+      glyph 79 4.644 (0 0) 2 1
+      glyph 79 4.644 (0 0) 3 1
+      glyph 82 10.53 (0 0) 4 1
+      glyph 90 14.148 (0 0) 5 1
+    }
+    stroke1 = width 2 join Round miterLimit 8 dash 8 6
+    paint1 = Solid rgba(1 0 0 1)
+    DrawGlyphRun run1 stroke stroke1 paint1
+  PopTransform
+EndElement

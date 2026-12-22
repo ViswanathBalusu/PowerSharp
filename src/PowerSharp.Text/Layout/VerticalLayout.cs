@@ -59,6 +59,14 @@ internal static class VerticalLayout
         return (metrics.Ascent + metrics.Descent) * emSize * profile.StackedCellHeight;
     }
 
+    /// <summary>Gets how far the baseline of text that lies along the column is from the center line, when the font height is centered there.</summary>
+    internal static double GetCenterToBaseline(LayoutItem item, float fontScale)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var metrics = FaceLineMetrics.Get(item.Face);
+        return (metrics.Ascent - metrics.Descent) / 2 * item.Style.SizePt * fontScale;
+    }
+
     /// <summary>Gets where the baseline of a character is below the top of its cell.</summary>
     internal static double GetCellBaseline(FontFace? face, double emSize, LayoutCompatibility profile)
     {

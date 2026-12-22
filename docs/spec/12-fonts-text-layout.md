@@ -364,7 +364,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 |---|---|---|---|---|
 | FR-LYT-001 | The sfnt reader MUST parse the offset table (`0x00010000`, `true`, `OTTO`) and table records, reject records whose offset plus length exceeds the data, keep the first of duplicate tags with PS1202, and not require tags to be sorted. | P0 | M2 | U, F |
 | FR-LYT-002 | Font collections (`ttcf` headers version 1 and 2, TTC and OTC) MUST expose every face by index, sharing table data between faces. | P0 | M2 | U |
-| FR-LYT-003 | Opening a face MUST read only the table directory and the small tables (`head`, `hhea`, `maxp`, `OS/2`, `name`, `post`, `cmap` header); other tables MUST load on first use from a blob-store-backed source without copying the whole file into memory. | P0 | M2 | B |
+| FR-LYT-003 | Opening a face MUST read only the table directory and the small tables (`head`, `hhea`, `maxp`, `OS/2`, `name`, `post`, `cmap` header); other tables MUST load on first use from a blob-store-backed source without copying the whole file into memory. Indexing a file MUST open it once for all of its faces and tables. | P0 | M2 | B |
 | FR-LYT-004 | `head` MUST supply units per em (16–16384), flags, `macStyle`, `indexToLocFormat` and the font bounding box; a wrong magic number MUST be reported with PS1202 and tolerated. | P0 | M2 | U |
 | FR-LYT-005 | `hhea` and `hmtx` MUST supply ascender, descender, line gap and per-glyph advance and left side bearing, repeating the last advance for glyphs beyond `numberOfHMetrics`. | P0 | M2 | U |
 | FR-LYT-006 | `maxp` versions 0.5 and 1.0 MUST supply the glyph count, which bounds every glyph ID used. | P0 | M2 | U |
@@ -469,7 +469,7 @@ public sealed record SubsetRequest(IReadOnlySet<int> CodePoints, IReadOnlySet<us
 | FR-LYT-145 | Default features MUST be those of section 6.10.3 for each shaper, with `kern` controlled by the run's kerning threshold ([11]). | P0 | M2 | U |
 | FR-LYT-146 | When GPOS has no `kern` feature for the script, the legacy `kern` table MUST supply pair adjustments. | P0 | M2 | U |
 | FR-LYT-147 | When GPOS does not position a combining mark, fallback mark positioning MUST place it by canonical combining class relative to the base glyph's bounds (section 6.10.4). | P1 | M2 | U, V |
-| FR-LYT-148 | `TextLayoutOptions.DisableLigatures` MUST turn off `liga`, `clig`, `dlig` and `hlig`, and a run with non-zero character spacing MUST also turn them off; required features (`rlig`, `ccmp`, script features) MUST never be disabled. | P0 | M2 | U |
+| FR-LYT-148 | `liga` and `clig` MUST be off for scripts without a shaper of their own (Latin, Greek, Cyrillic and others of the default shaper), as in PowerPoint 16.0 build 20625 (calibration `SimpleScriptLigatures`; `LayoutCompatibility.Typographic` applies them). `TextLayoutOptions.DisableLigatures` MUST turn off `liga`, `clig`, `dlig` and `hlig`, and a run with non-zero character spacing MUST also turn them off; required features (`rlig`, `ccmp`, script features) MUST never be disabled. | P0 | M2 | U |
 | FR-LYT-149 | Cluster values MUST be monotonic within an item and merged to grapheme clusters, so every glyph maps to a UTF-16 range for hit testing, `ActualText` and ToUnicode. | P0 | M2 | U |
 | FR-LYT-150 | Line breaking MUST reuse shaped glyphs across a break and reshape only around breaks flagged `UnsafeToBreak`. | P0 | M2 | U |
 | FR-LYT-151 | For variable fonts, shaping MUST apply feature variations and GDEF/GPOS variation deltas for the instance coordinates. | P1 | M3 | U |
@@ -978,7 +978,9 @@ When the lines do not fit, the columns are as high as they have to be for all li
 
 The first line is at the side that the anchor `t` names; insets stay on their sides of the shape. Vertical advances come from `vmtx` (or the FR-LYT-016 fallback).
 
-A cell of `wordArtVert` and `wordArtVertRtl` is 7/6 × (*A* + *D*) of its font high (calibration `StackedCellHeight`; *A* and *D* as in section 6.11.2), its baseline is *D* above its lower end, and the glyph is centred by its advance. Spaces have cells too, and words wrap. The line is as wide as its highest cell, with the font of the paragraph mark, and all characters stand on its centre. Measured in PowerPoint 16.0 build 20625 (T12.09.04).
+A cell of `wordArtVert` and `wordArtVertRtl` is 7/6 × (*A* + *D*) of its font high (calibration `StackedCellHeight`; *A* and *D* as in section 6.11.2), its baseline is *D* above its lower end, and the glyph is centred by its advance. Spaces have cells too, and words wrap. The line is as wide as its highest cell, with the font of the paragraph mark, and all characters stand on its centre. Punctuation with a vertical alternate (Vertical_Orientation Tu or Tr) has that glyph and its vertical advance instead of a cell (T24.03.06). Measured in PowerPoint 16.0 build 20625 (T12.09.04).
+
+In `eaVert` and `mongolianVert` every run stands on the centre line of the column: upright glyphs by half of their advance, and runs that lie on their side by the middle of the *A* and *D* of their own font, not on a common baseline (measured in PowerPoint 16.0 build 20625, T24.03.06). `LayoutCompatibility.Typographic` keeps the common baseline. `PositionedGlyphRun.HasVerticalMetrics` tells whether the origins of an upright run are vertical origins or baseline origins.
 
 #### 6.12.5 Rotation and upright
 
@@ -1046,11 +1048,14 @@ Thickness *t* = `post.underlineThickness` × *s* / upm (minimum 0.05 × *s* when
 | `dashLong`, `dashLongHeavy` | Dash 7*t*, gap 4*t* |
 | `dotDash`, `dotDashHeavy` | Dash 3*t*, gap 2*t*, dot *t*, gap 2*t* |
 | `dotDotDash`, `dotDotDashHeavy` | Dash 3*t*, gap 2*t*, dot *t*, gap 2*t*, dot *t*, gap 2*t* |
-| `wavy`, `wavyHeavy` | Triangular wave with a period of 4*t* (heavy: 3*t*) |
-| `wavyDbl` | Two triangular waves with a period of 2*t* |
+| `wavy` | Triangular wave 2*t* high with a period of 4*t*, drawn as a hairline (one device pixel wide at every resolution; `TextDecoration.IsHairline`) |
+| `wavyHeavy` | Triangular wave 1.5*t* high with a period of 3*t*, *t*/2 thick |
+| `wavyDbl` | Two triangular waves *t* high with a period of 2*t*, one *t* above the other, as hairlines |
 | `words` | `sng` drawn under non-white-space clusters only |
 
 The values follow PowerPoint 16.0 build 20625 as measured in T12.12.01. PowerPoint gives contiguous underlined text one position and one thickness, the averages of its runs weighted by width, across sizes and styles, and the default does the same. `LayoutCompatibility.Typographic` gives each style and size its own decoration; there, adjacent segments with the same style key, size and baseline merge so that patterns continue.
+
+In `eaVert`, `mongolianVert`, `wordArtVert` and `wordArtVertRtl` bodies PowerPoint 16.0 build 20625 draws underlines on the right side of the column: the near edge of a single line is half of *A* + *D* away from the centre line, for the smallest font height among the runs that lie on their side (or among all runs when none does), and the other styles keep their place relative to it. A strikethrough runs along the centre line in `eaVert` and `mongolianVert`; in the stacked modes every character has one of its own across the column, as wide as its advance. Not reproduced: a `dbl` underline is about 0.6*t* narrower there than in horizontal text, and in stacked text at 32 pt underlines lie 1.5 to 3 pt further out (T24.03.06).
 
 #### 6.15.2 Highlight band
 
@@ -1169,6 +1174,7 @@ Each constant is measured in S12.25 on team-authored reference decks rendered by
 | `ClipRectangle` | Text rectangle before insets (measured; a rule) | `vertOverflow="clip"` bodies |
 | `ColumnAnchoring` | Tallest column (measured; a rule) | Two- and three-column bodies with each anchor |
 | `StackedCellHeight` | 7/6 of ascent plus descent (measured) | `wordArtVert` bodies |
+| `SimpleScriptLigatures` | Off (measured) | "ti", "fi" and "office" in several fonts |
 | `TabBeyondLine` | Break before the tab's text | Tabs past the right margin |
 | `BulletOverlapRule` | Text starts at the end of the bullet (measured, T12.05.05) | Bullets wider than the hanging indent |
 | `PictureBulletAlignment` | Bottom on the baseline | Picture bullets at several sizes |
@@ -1384,7 +1390,7 @@ Operation error codes:
 1. Default fonts used when nothing declares a typeface (`Calibri`, `Yu Gothic`, `Segoe UI Symbol` proposed). Decides: owner. Tracked as D-031.
 2. Bundled metric-compatible and fallback fonts (Carlito, Caladea, Liberation, Selawik, Noto, STIX Two Math) as an optional package. Proposed default: separate optional package. Decides: owner (D-009).
 3. Values of the calibration constants of section 6.21. Proposed defaults: the table. Decides: E12 (S12.25) with PowerPoint reference renders (D-010).
-4. Does PowerPoint apply `liga` and `clig` by default? Proposed default: yes. Decides: E12 with reference renders.
+4. Does PowerPoint apply `liga` and `clig` by default? Resolved (T24.02.08, 2026-12-22): not in scripts without a shaper of their own, with every font measured; it applies `calt` there, and Arabic and Devanagari keep their ligatures. `LayoutCompatibility.Typographic` applies them everywhere.
 5. Kerning when no level declares `kern` ([11] register row 1). Proposed default: no kerning. Decides: E11/E12 with reference renders.
 6. Japanese line breaking without `p:kinsoku`: CJ as ID ("normal") or NS ("strict")? Resolved (T12.05.03, 2026-12-21): NS, as PowerPoint 16.0 breaks lines; `LayoutCompatibility.Typographic` keeps ID.
 7. May callers override `fsType` restrictions? Proposed default: no override API. Decides: owner with counsel (D-011).

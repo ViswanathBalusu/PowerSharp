@@ -131,7 +131,7 @@ Blur kernels are Gaussian with σ = radius / 2 evaluated to 3σ. Backends that a
 
 ### 4.6 Images
 
-`ImageResource`: source (`BlobId`, format, intrinsic pixel size, DPI, color space, optional ICC profile), crop rectangle, ordered image-effect chain ([10](10-fill-line-effects-3d.md) image effects such as duotone, grayscale, bi-level, recolor, brightness/contrast, alpha modulation), and a vector flag (EMF/WMF/SVG sources, which carry a sub-list instead of pixels).
+`ImageResource`: source (`BlobId`, format, intrinsic pixel size, DPI, color space, optional ICC profile), crop rectangle, ordered image-effect chain ([10](10-fill-line-effects-3d.md) image effects such as duotone, grayscale, bi-level, recolor, brightness/contrast, alpha modulation; the paint of a fill overlay is laid out in the pixels of the whole picture, before the crop), and a vector flag (EMF/WMF/SVG sources, which carry a sub-list instead of pixels).
 
 Backends obtain pixels through `IImageMaterializer.Materialize(ImageResource, targetPixelSize)`, which decodes, crops, applies effects and caches. A backend MAY pass the encoded source through unchanged (PDF DCT, SVG/HTML data URIs) only when `ImageResource.IsPassThroughEligible` is true: no effects, no crop, supported codec, no color-profile conversion needed.
 

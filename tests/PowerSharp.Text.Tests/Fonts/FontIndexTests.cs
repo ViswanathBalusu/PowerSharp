@@ -355,6 +355,30 @@ public sealed class FontIndexTests
         Assert.ThrowsExactly<FileNotFoundException>(() => new FontFileBlob(path + ".missing", 1).OpenRead());
     }
 
+    /// <summary>Indexing holds each file open, because opening it for each of its tables made the first use of the fonts of a host take seconds.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-003")]
+    public void FontFileBlob_HeldOpen_ReadsWithTheSameHandleUntilItIsReleased()
+    {
+        byte[] data = Font("Held");
+        string path = WriteFile("blob/held.ttf", data);
+        var blob = new FontFileBlob(path, data.Length);
+        byte[] range = new byte[8];
+
+        using (blob.Hold())
+        {
+            blob.Read(4, range);
+            CollectionAssert.AreEqual(data[4..12], range);
+            _ = Assert.ThrowsExactly<EndOfStreamException>(() => blob.Read(data.Length - 4, range));
+        }
+
+        blob.Read(0, range);
+        CollectionAssert.AreEqual(data[..8], range);
+        File.Delete(path);
+        _ = Assert.ThrowsExactly<FileNotFoundException>(() => blob.Read(0, range));
+        _ = Assert.ThrowsExactly<FileNotFoundException>(blob.Hold);
+    }
+
     // ------------------------------------------------------------------ memory and document fonts
 
     [TestMethod]

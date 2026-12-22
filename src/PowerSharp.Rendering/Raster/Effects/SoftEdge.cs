@@ -9,13 +9,13 @@ using PowerSharp.Rendering.Raster.Surfaces;
 namespace PowerSharp.Rendering.Raster.Effects;
 
 /// <summary>
-/// The soft edge of the raster backend (spec 25 section 6.7, FR-RAS-232, T25.05.07): the content's alpha eroded by half the radius with
-/// the exact distance transform, feathered with a Gaussian of σ = radius ÷ 4, and multiplied into the content.
+/// The soft edge of the raster backend (spec 25 section 6.7, FR-RAS-232, T25.05.07): the content's shape eroded by 0.885 of the radius
+/// with the exact distance transform, feathered with a Gaussian of σ = radius ÷ 3, and multiplied into the content.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <b>Formula.</b> With r the radius in device pixels (<see cref="EffectRadius"/>), M = 1 where the exact Euclidean distance from the pixel
-/// centre to the nearest pixel with A &lt; 128 exceeds r ÷ 2 and 0 elsewhere (<see cref="AlphaMorphology.Erode"/>); M' = G_{r÷4}(M) with
+/// centre to the nearest pixel with A = 0 exceeds 0.885 r + 0.5 and 0 elsewhere (<see cref="AlphaMorphology.Erode"/>); M' = G_{r÷3}(M) with
 /// <see cref="GaussianBlur.Blur"/>, the pixels outside the content being 0; and every premultiplied channel c of the content becomes
 /// div255(c × M'), M' as an 8-bit value. The factors are the constants of <see cref="AlphaMorphology"/>.
 /// </para>
@@ -67,7 +67,7 @@ internal static class SoftEdge
 
         var bounds = new LayerRect(0, 0, surface.Width, surface.Height);
         using Surface mask = context.Surfaces.Rent(surface.Width, surface.Height);
-        AlphaMorphology.Erode(context, surface, mask, radius * AlphaMorphology.SoftEdgeErosionFactor);
+        AlphaMorphology.Erode(context, surface, mask, (radius * AlphaMorphology.SoftEdgeErosionFactor) + AlphaMorphology.PixelEdge);
         GaussianBlur.Blur(context, mask, bounds, mask, bounds, radius * AlphaMorphology.SoftEdgeSigmaFactor);
         Multiply(context, surface, mask);
     }

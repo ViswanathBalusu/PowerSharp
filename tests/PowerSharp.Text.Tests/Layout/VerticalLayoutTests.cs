@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Numerics;
+using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 using PowerSharp.Text.Layout;
@@ -42,8 +44,9 @@ public sealed class VerticalLayoutTests
 
     [TestMethod]
     [Requirement("FR-LYT-246")]
-    [DataRow(LayoutVerticalType.EastAsianVertical, 94f, 100 - Baseline)]
-    [DataRow(LayoutVerticalType.MongolianVertical, 6f, 12 - Baseline)]
+    [DataRow(LayoutVerticalType.EastAsianVertical, 94f, 94f - 7.25f)]
+    [DataRow(LayoutVerticalType.MongolianVertical, 6f, 6f - 7.25f)]
+    // PowerPoint centers the 19 and 4.5 pt that the font has above and below its baseline on the column: (19 - 4.5) / 2 = 7.25.
     public void EastAsianText_StandsUprightAndLatinLies(LayoutVerticalType type, float center, float baseline)
     {
         TextLayout layout = Lay(type, Text);
@@ -140,6 +143,78 @@ public sealed class VerticalLayoutTests
         Assert.IsTrue(Matrix3x2.Invert(layout.FrameTransform, out Matrix3x2 inverse));
         var point = Vector2.Transform(new Vector2(x, 2), inverse);
         Assert.AreEqual(line, layout.HitTest(new PointF(point.X, point.Y)).LineIndex);
+    }
+
+    /// <summary>
+    /// PowerPoint draws the underline at the right side of the column, as far out as the font is high, and the strikethrough of upright and turned
+    /// characters together on the center line.
+    /// </summary>
+    [TestMethod]
+    [Requirement("FR-LYT-246")]
+    [DataRow(LayoutVerticalType.EastAsianVertical, 94f)]
+    [DataRow(LayoutVerticalType.MongolianVertical, 6f)]
+    [DataRow(LayoutVerticalType.WordArtVertical, Cell / 2)]
+    public void Underline_IsOnTheRightSide(LayoutVerticalType type, float center)
+    {
+        RectangleF bounds = GetDecoration(type, Style("Latin", language: "ja-JP") with { Underline = UnderlineStyle.Single });
+
+        Assert.AreEqual(center + (23.5f / 2), bounds.Right, 2e-3f);
+        Assert.IsGreaterThan(center + 10, bounds.Left);
+        Assert.AreEqual(0f, bounds.Top, 2e-3f);
+    }
+
+    [TestMethod]
+    [Requirement("FR-LYT-246")]
+    [DataRow(LayoutVerticalType.EastAsianVertical, 94f)]
+    [DataRow(LayoutVerticalType.MongolianVertical, 6f)]
+    public void Strikethrough_IsOnTheCenterLine(LayoutVerticalType type, float center)
+    {
+        RectangleF bounds = GetDecoration(type, Style("Latin", language: "ja-JP") with { Strike = StrikeStyle.Single });
+
+        Assert.AreEqual(center, (bounds.Left + bounds.Right) / 2, 2e-3f);
+        Assert.IsGreaterThan(20f, bounds.Height);
+    }
+
+    /// <summary>Every stacked character has a line of its own across the column, as wide as the character.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-246")]
+    public void Strikethrough_OfStackedTextIsAcross()
+    {
+        TextLayout layout = LayOut(s_font, 100, 200, NoInsets with { VerticalType = LayoutVerticalType.WordArtVertical }, Paragraph(null, (Text, Style("Latin") with { Strike = StrikeStyle.Single })));
+
+        var lines = new List<RectangleF>();
+        foreach (TextDecoration decoration in layout.GetDecorations())
+        {
+            foreach (Subpath line in decoration.Outline.EnumerateSubpaths())
+            {
+                lines.Add(OnPage(layout, line.Points));
+            }
+        }
+
+        Assert.AreEqual("10 5 5", string.Join(" ", lines.Select(static line => Math.Round(line.Width, 2).ToString(CultureInfo.InvariantCulture))));
+        Assert.IsTrue(lines.All(static line => Math.Abs(((line.Left + line.Right) / 2) - (Cell / 2)) < 2e-3f && line.Height < 3));
+        Assert.AreEqual(Cell, lines[1].Top - lines[0].Top, 2e-3f);
+    }
+
+    private static RectangleF GetDecoration(LayoutVerticalType type, LayoutRunStyle style)
+    {
+        TextLayout layout = LayOut(s_font, 100, 200, NoInsets with { VerticalType = type }, Paragraph(null, (Text, style)));
+        Vector2[] points = [.. layout.GetDecorations().SelectMany(static decoration => decoration.Outline.Points.ToArray())];
+        return OnPage(layout, points);
+    }
+
+    private static RectangleF OnPage(TextLayout layout, ReadOnlySpan<Vector2> points)
+    {
+        Vector2 from = new(float.PositiveInfinity);
+        Vector2 to = new(float.NegativeInfinity);
+        foreach (Vector2 point in points)
+        {
+            var place = Vector2.Transform(point, layout.FrameTransform);
+            from = Vector2.Min(from, place);
+            to = Vector2.Max(to, place);
+        }
+
+        return RectangleF.FromEdges(from.X, from.Y, to.X, to.Y);
     }
 
     private static TextLayout Lay(LayoutVerticalType type, string text)

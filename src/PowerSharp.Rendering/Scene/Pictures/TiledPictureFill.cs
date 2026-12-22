@@ -57,7 +57,7 @@ internal static class TiledPictureFill
         RectangleF bounds = GetBounds(area.Outline.Bounds, toFrame);
         float left = GetTileStart(origin.X, cell.X, bounds.Left, tile.Flip is TileFlip.X or TileFlip.XY);
         float top = GetTileStart(origin.Y, cell.Y, bounds.Top, tile.Flip is TileFlip.Y or TileFlip.XY);
-        PaintId paint = builder.AddPaint(new ImagePaint(builder.AddImage(image), Map(tile.Flip), ImageAlignment.TopLeft, scale.X / part.X, scale.Y / part.Y, frame.Transform));
+        PaintId paint = builder.AddPaint(new ImagePaint(builder.AddImage(image), Map(tile.Flip), ImageAlignment.TopLeft, scale.X / part.X, scale.Y / part.Y, Matrix3x2.Identity));
         const float Tolerance = 1e-3f;
         if (frame.Transform.IsIdentity && bounds.Left - left < Tolerance && bounds.Top - top < Tolerance)
         {
@@ -65,8 +65,10 @@ internal static class TiledPictureFill
             return;
         }
 
+        // The tiles are placed against the upright bounds of the rectangle, so its space must be the current one, not that of the paint.
         using BuilderScope clip = builder.Clip(builder.AddPath(area.Outline), area.FillRule);
-        builder.FillPath(builder.AddPath(GetCover(left, top, bounds, frame.Transform)), paint);
+        using BuilderScope transform = builder.Transform(frame.Transform);
+        builder.FillPath(builder.AddPath(GetCover(left, top, bounds)), paint);
     }
 
     /// <summary>Gets where the last tile that starts at or before a position does. Mirrored tiles are counted in pairs, because the first one is not mirrored.</summary>
@@ -79,13 +81,13 @@ internal static class TiledPictureFill
         return (float)(origin + (index * period));
     }
 
-    private static Path GetCover(float left, float top, RectangleF bounds, Matrix3x2 transform)
+    private static Path GetCover(float left, float top, RectangleF bounds)
     {
         return new PathBuilder()
-            .MoveTo(Vector2.Transform(new Vector2(left, top), transform))
-            .LineTo(Vector2.Transform(new Vector2(bounds.Right, top), transform))
-            .LineTo(Vector2.Transform(new Vector2(bounds.Right, bounds.Bottom), transform))
-            .LineTo(Vector2.Transform(new Vector2(left, bounds.Bottom), transform))
+            .MoveTo(new Vector2(left, top))
+            .LineTo(new Vector2(bounds.Right, top))
+            .LineTo(new Vector2(bounds.Right, bounds.Bottom))
+            .LineTo(new Vector2(left, bounds.Bottom))
             .Close()
             .ToPath();
     }

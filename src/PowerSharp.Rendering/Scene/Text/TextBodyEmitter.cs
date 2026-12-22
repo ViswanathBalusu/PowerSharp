@@ -28,42 +28,41 @@ internal sealed class TextBodyEmitter : IElementPart
         Matrix3x2 transform = layout.FrameTransform * placement.RectangleTransform;
         page.Texts.Add(new SceneText(element.Ref, body, layout, transform, GetLinks(body, layout)));
         using BuilderScope scope = element.Builder.Transform(transform);
-        EmitLines(page, layout, layout.GetDecorations());
+        using BuilderScope clip = TextClipEmitter.Push(element.Builder, layout);
+        bool isStacked = input.Box.VerticalType is LayoutVerticalType.WordArtVertical or LayoutVerticalType.WordArtVerticalRtl;
+        EmitLines(element, layout, layout.GetDecorations(), transform, isStacked);
     }
 
     /// <summary>
-    /// Draws the lines in their order. Per line that is: highlights, glyph runs in visual order after the bullet, underlines and strikethroughs. Run
-    /// outlines follow with T24.03.03.
+    /// Draws the lines in their order. Per line that is: highlights, glyph runs in visual order after the bullet, underlines and strikethroughs. A run
+    /// is drawn with its outline.
     /// </summary>
-    private static void EmitLines(PageBuildState page, TextLayout layout, IReadOnlyList<TextDecoration> decorations)
+    private static void EmitLines(ElementContext element, TextLayout layout, IReadOnlyList<TextDecoration> decorations, Matrix3x2 toPage, bool isStacked)
     {
         int nextDecoration = 0;
         int nextRun = 0;
         int nextBullet = 0;
         for (int line = 0; line < layout.Lines.Count; line++)
         {
+            TextLineFrame frame = TextLineFrame.Of(element, layout, line, toPage) with { IsStacked = isStacked };
             for (; IsNext(TextDecorationKind.Highlight, line); nextDecoration++)
             {
-                DecorationEmitter.Emit(page, decorations[nextDecoration]);
+                DecorationEmitter.Emit(decorations[nextDecoration], frame);
             }
 
             for (; nextBullet < layout.Bullets.Count && layout.Bullets[nextBullet].LineIndex == line; nextBullet++)
             {
-                // The runs of a picture bullet are empty (T24.03.05).
-                foreach (PositionedGlyphRun run in layout.Bullets[nextBullet].GlyphRuns)
-                {
-                    GlyphRunEmitter.Emit(page, run);
-                }
+                BulletEmitter.Emit(layout.Bullets[nextBullet], frame);
             }
 
             for (; nextRun < layout.GlyphRuns.Count && layout.GlyphRuns[nextRun].LineIndex == line; nextRun++)
             {
-                GlyphRunEmitter.Emit(page, layout.GlyphRuns[nextRun]);
+                GlyphRunEmitter.Emit(layout.GlyphRuns[nextRun], frame);
             }
 
             for (; IsNext(TextDecorationKind.Underline, line) || IsNext(TextDecorationKind.Strikethrough, line); nextDecoration++)
             {
-                DecorationEmitter.Emit(page, decorations[nextDecoration]);
+                DecorationEmitter.Emit(decorations[nextDecoration], frame);
             }
         }
 

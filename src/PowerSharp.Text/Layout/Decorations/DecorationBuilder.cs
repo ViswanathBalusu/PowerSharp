@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Text.Fonts;
 
@@ -17,8 +18,9 @@ namespace PowerSharp.Text.Layout;
 /// </summary>
 internal static class DecorationBuilder
 {
-    internal static IReadOnlyList<TextDecoration> Build(IReadOnlyList<LayoutLine> lines, IReadOnlyList<TextLayout.LineContent> content, TextLayoutRules rules)
+    internal static IReadOnlyList<TextDecoration> Build(IReadOnlyList<LayoutLine> lines, IReadOnlyList<TextLayout.LineContent> content, LayoutCompatibility profile)
     {
+        TextLayoutRules rules = profile.Rules;
         var result = new List<TextDecoration>();
         var cells = new List<Cell>();
         for (int i = 0; i < lines.Count; i++)
@@ -26,7 +28,7 @@ internal static class DecorationBuilder
             Collect(content[i], cells);
             AddHighlights(result, lines[i], i, cells, rules);
             AddUnderlines(result, lines[i], i, cells, rules);
-            AddStrikes(result, lines[i], i, cells);
+            AddStrikes(result, lines[i], i, cells, profile);
         }
 
         return result.AsReadOnly();
@@ -53,8 +55,52 @@ internal static class DecorationBuilder
                 paragraph.FontScale,
                 (float)place.LeftPt,
                 (float)(place.LeftPt + place.AdvancePt),
-                cluster.Kind is LayoutClusterKind.Space or LayoutClusterKind.Tab));
+                cluster.Kind is LayoutClusterKind.Space or LayoutClusterKind.Tab,
+                GetGlyphWidth(paragraph, cluster)));
         }
+    }
+
+    // How wide the glyphs of a stacked character are, whose advance is the height of its cell.
+    private static float GetGlyphWidth(BrokenParagraph paragraph, LayoutCluster cluster)
+    {
+        LayoutItem item = paragraph.Paragraph.Items[cluster.ItemIndex];
+        if (item.Orientation != LayoutItemOrientation.Stacked || paragraph.Pieces[cluster.PieceIndex].Glyphs is not { } glyphs)
+        {
+            return 0;
+        }
+
+        long width = 0;
+        for (int i = cluster.GlyphStart; i < cluster.GlyphStart + cluster.GlyphCount; i++)
+        {
+            width += glyphs.Positions[i].XAdvance;
+        }
+
+        return (float)((double)width * item.GetEmSize(paragraph.FontScale) / glyphs.Face.UnitsPerEm);
+    }
+
+    // The center line of the column of vertical text.
+    private static float GetCenter(LayoutLine line)
+    {
+        return line.BaselinePt + ((line.DescentPt - line.AscentPt) / 2);
+    }
+
+    /// <summary>
+    /// Gets half of the font height of underlined vertical text, which its underline is away from the center line. Characters from a fallback font do
+    /// not count beside others, and of several heights PowerPoint takes the smallest.
+    /// </summary>
+    private static double GetHalfHeight(ReadOnlySpan<Cell> cells)
+    {
+        double sideways = double.PositiveInfinity;
+        double all = double.PositiveInfinity;
+        foreach (Cell cell in cells)
+        {
+            var metrics = FaceLineMetrics.Get(cell.Item.Face);
+            double half = (metrics.Ascent + metrics.Descent) / 2 * cell.Item.Style.SizePt * cell.FontScale;
+            all = Math.Min(all, half);
+            sideways = cell.Item.Orientation == LayoutItemOrientation.Sideways ? Math.Min(sideways, half) : sideways;
+        }
+
+        return double.IsFinite(sideways) ? sideways : all;
     }
 
     private static void AddHighlights(List<TextDecoration> result, LayoutLine line, int lineIndex, List<Cell> cells, TextLayoutRules rules)
@@ -126,6 +172,12 @@ internal static class DecorationBuilder
 
             var average = new UnderlineMetrics(position / width, thickness / width);
             float baseline = line.BaselinePt - Lowering(first);
+            if (powerPoint && first.Item.Orientation != LayoutItemOrientation.Horizontal)
+            {
+                // The line is on the right side of the column, which is the upper side in the frame. A single one reaches as far out as the font.
+                baseline = (float)(GetCenter(line) - GetHalfHeight(CollectionsMarshal.AsSpan(cells)[start..end]) - average.PositionPt);
+            }
+
             for (int from = start, to; from < end; from = to)
             {
                 LayoutRunStyle style = cells[from].Item.Style;
@@ -157,12 +209,12 @@ internal static class DecorationBuilder
                     UnderlineGeometry.Add(path, style.Underline, cells[word].Left, cells[next - 1].Right, baseline, average);
                 }
 
-                Add(result, TextDecorationKind.Underline, line, lineIndex, style.StyleKey, path);
+                Add(result, TextDecorationKind.Underline, line, lineIndex, style.StyleKey, path, UnderlineGeometry.IsHairline(style.Underline));
             }
         }
     }
 
-    private static void AddStrikes(List<TextDecoration> result, LayoutLine line, int lineIndex, List<Cell> cells)
+    private static void AddStrikes(List<TextDecoration> result, LayoutLine line, int lineIndex, List<Cell> cells, LayoutCompatibility profile)
     {
         for (int start = 0, end; start < cells.Count; start = end)
         {
@@ -182,7 +234,31 @@ internal static class DecorationBuilder
 
             var path = new PathBuilder();
             float baseline = line.BaselinePt - BaselineShift.GetRisePt(style, first.FontScale);
-            StrikeGeometry.Add(path, style.Strike, first.Left, cells[end - 1].Right, baseline, StrikeMetrics.Get(first.Item.Face, first.Coordinates, size));
+            var metrics = StrikeMetrics.Get(first.Item.Face, first.Coordinates, size);
+            if (first.Item.Orientation == LayoutItemOrientation.Stacked)
+            {
+                // Every character is struck through on its own, across the column.
+                float center = GetCenter(line);
+                foreach (Cell cell in CollectionsMarshal.AsSpan(cells)[start..end])
+                {
+                    if (!cell.IsSpace)
+                    {
+                        float cellBaseline = cell.Left + (float)VerticalLayout.GetCellBaseline(cell.Item.Face, size, profile);
+                        StrikeGeometry.AddAcross(path, style.Strike, center - (cell.GlyphWidth / 2), center + (cell.GlyphWidth / 2), cellBaseline, metrics);
+                    }
+                }
+            }
+            else
+            {
+                if (profile.Rules == TextLayoutRules.PowerPoint && first.Item.Orientation != LayoutItemOrientation.Horizontal)
+                {
+                    // It runs along the center line of the column.
+                    baseline = (float)(GetCenter(line) + metrics.PositionPt - (metrics.ThicknessPt / 2));
+                }
+
+                StrikeGeometry.Add(path, style.Strike, first.Left, cells[end - 1].Right, baseline, metrics);
+            }
+
             Add(result, TextDecorationKind.Strikethrough, line, lineIndex, style.StyleKey, path);
         }
     }
@@ -201,15 +277,15 @@ internal static class DecorationBuilder
         return Math.Min(0, BaselineShift.GetRisePt(cell.Item.Style, cell.FontScale));
     }
 
-    private static void Add(List<TextDecoration> result, TextDecorationKind kind, LayoutLine line, int lineIndex, int styleKey, PathBuilder path)
+    private static void Add(List<TextDecoration> result, TextDecorationKind kind, LayoutLine line, int lineIndex, int styleKey, PathBuilder path, bool isHairline = false)
     {
         var outline = path.ToPath();
         if (outline.SubpathCount > 0)
         {
-            result.Add(new TextDecoration(kind, line.ParagraphIndex, lineIndex, styleKey, outline));
+            result.Add(new TextDecoration(kind, line.ParagraphIndex, lineIndex, styleKey, outline) { IsHairline = isHairline });
         }
     }
 
-    private readonly record struct Cell(LayoutItem Item, VariationCoordinates Coordinates, float FontScale, float Left, float Right, bool IsSpace);
+    private readonly record struct Cell(LayoutItem Item, VariationCoordinates Coordinates, float FontScale, float Left, float Right, bool IsSpace, float GlyphWidth);
 }
 #pragma warning restore PSR003

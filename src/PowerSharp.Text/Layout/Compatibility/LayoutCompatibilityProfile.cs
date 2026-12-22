@@ -59,6 +59,7 @@ public sealed record LayoutCompatibility
         DistributeComplexScripts = true,
         TateChuYokoDigits = 4,
         TateChuYokoCell = TateChuYokoCell.Em,
+        SimpleScriptLigatures = true,
     };
 
     /// <summary>Gets where the height of a line comes from (<c>LineMetricsSource</c>).</summary>
@@ -109,6 +110,12 @@ public sealed record LayoutCompatibility
     /// <summary>Gets how high such a cell is.</summary>
     internal TateChuYokoCell TateChuYokoCell { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the optional ligatures (<c>liga</c>, <c>clig</c>) of scripts without a shaper of their own, such as Latin,
+    /// Greek and Cyrillic, are on. PowerPoint draws "fi" and "ti" as two letters in every font.
+    /// </summary>
+    internal bool SimpleScriptLigatures { get; init; }
+
     /// <summary>Gets the height of the cell of a stacked character as a multiple of the ascent and descent of its font.</summary>
     internal double StackedCellHeight { get; init; }
 
@@ -136,6 +143,7 @@ public sealed record LayoutCompatibility
             DistributeComplexScripts = root.GetProperty(nameof(DistributeComplexScripts)).GetBoolean(),
             TateChuYokoDigits = root.GetProperty(nameof(TateChuYokoDigits)).GetInt32(),
             TateChuYokoCell = Enum.Parse<TateChuYokoCell>(root.GetProperty(nameof(TateChuYokoCell)).GetString()!),
+            SimpleScriptLigatures = root.GetProperty(nameof(SimpleScriptLigatures)).GetBoolean(),
             StackedCellHeight = root.GetProperty(nameof(StackedCellHeight)).GetDouble(),
         };
     }

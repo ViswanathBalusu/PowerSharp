@@ -14,9 +14,9 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Constants.</b> The threshold, the distance factors and the σ factors below are the formulas of spec 25 section 6.7 as written. Spec 25
-/// open question 3 (and chapter 10) may replace them with values measured against PowerPoint; they live here, and only here, so that the
-/// calibration changes this class alone.
+/// <b>Constants.</b> The threshold and the factors of the soft edge are measured in pictures that PowerPoint 16.0 build 20625 exported at
+/// three resolutions; the factors of the glow are those of spec 25 section 6.7, which open question 3 may still replace. They live here,
+/// and only here, so that a calibration changes this class alone.
 /// </para>
 /// <para>
 /// <b>Distances.</b> A distance is the one between pixel centres: the exact squared distance of
@@ -32,14 +32,17 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// </remarks>
 internal static class AlphaMorphology
 {
-    /// <summary>The alpha from which a pixel counts as inside the content: A ≥ 128 is inside, A &lt; 128 outside.</summary>
-    internal const int AlphaThreshold = 128;
+    /// <summary>The alpha from which a pixel counts as inside the content: every pixel that is drawn at all does, so that translucent shapes keep their effects.</summary>
+    internal const int AlphaThreshold = 1;
 
-    /// <summary>The soft edge erodes the alpha by this share of its radius: r ÷ 2.</summary>
-    internal const double SoftEdgeErosionFactor = 0.5;
+    /// <summary>The soft edge erodes the alpha by this share of its radius.</summary>
+    internal const double SoftEdgeErosionFactor = 0.885;
 
-    /// <summary>The soft edge feathers the eroded alpha with a Gaussian of σ = this share of its radius: r ÷ 4.</summary>
-    internal const double SoftEdgeSigmaFactor = 0.25;
+    /// <summary>The distance from the centre of a pixel to its edge, where the content starts that a soft edge erodes.</summary>
+    internal const double PixelEdge = 0.5;
+
+    /// <summary>The soft edge feathers the eroded alpha with a Gaussian of σ = this share of its radius: r ÷ 3.</summary>
+    internal const double SoftEdgeSigmaFactor = 1.0 / 3.0;
 
     /// <summary>The glow dilates the alpha by this share of its radius: r ÷ 2.</summary>
     internal const double GlowDilationFactor = 0.5;
@@ -58,7 +61,7 @@ internal static class AlphaMorphology
     /// <param name="context">The context of the render: buffers and cancellation.</param>
     /// <param name="content">The premultiplied pixels whose alpha is eroded.</param>
     /// <param name="mask">Receives the mask; it has the size of <paramref name="content"/>.</param>
-    /// <param name="distance">The distance in device pixels; 0 keeps every pixel with A ≥ 128.</param>
+    /// <param name="distance">The distance in device pixels; 0 keeps every pixel that is not transparent.</param>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The surfaces differ in size.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>

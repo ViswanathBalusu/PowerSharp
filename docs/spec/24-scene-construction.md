@@ -300,7 +300,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-101 | Line joins (`round`, `bevel`, `miter` with `lim` in 1/1000 percent) and caps (`rnd`, `sq`, `flat`) MUST map to the stroke style. | P0 | M2 | U |
 | FR-SCN-102 | Compound lines `dbl`, `thickThin`, `thinThick` and `tri` MUST be expanded into fills between offset outlines with the ratios of section 6.5. | P0 | M2 | V |
 | FR-SCN-103 | Inset alignment (`algn="in"`) MUST stroke closed paths at double width clipped to the path interior; an open path MUST move by half of the width to the right of its direction, as in PowerPoint. | P0 | M2 | V |
-| FR-SCN-104 | Arrowheads (`a:headEnd`, `a:tailEnd`: `triangle`, `stealth`, `diamond`, `oval`, `arrow`, sizes `sm`, `med`, `lg`) MUST be emitted as separate paths with the geometry and line shortening of section 6.5, on open paths only. | P0 | M2 | V |
+| FR-SCN-104 | Arrowheads (`a:headEnd`, `a:tailEnd`: `triangle`, `stealth`, `diamond`, `oval`, `arrow`, sizes `sm`, `med`, `lg`) MUST be emitted as separate paths with the geometry and line shortening of section 6.5.3, on open paths only. | P0 | M2 | V |
 | FR-SCN-105 | Gradient and pattern line fills MUST become the stroke paint of the line. | P1 | M2 | V |
 | FR-SCN-106 | Connectors MUST be emitted from the chapter 09 connector geometry like any other shape. | P0 | M2 | V |
 | FR-SCN-107 | Sketched lines (Office line-sketch styles curved, freehand and scribble) MUST be rendered by perturbing the outline with a deterministic pseudo-random sequence seeded by the shape ID (section 6.5.6). | P2 | M4 | V |
@@ -314,9 +314,9 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-131 | The text box transform MUST combine the shape transform with `bodyPr@rot` and `upright` per section 6.6: horizontal flips MUST NOT mirror text, vertical flips MUST rotate the text by 180°. | P0 | M2 | V |
 | FR-SCN-132 | `bodyPr@vert` values `vert` and `vert270` MUST rotate the text box by 90° and 270°; `eaVert`, `mongolianVert`, `wordArtVert` and `wordArtVertRtl` MUST pass the vertical mode to chapter 12 and emit its vertically oriented glyphs. | P0 | M2 | V |
 | FR-SCN-133 | Multi-column text (`numCol`, `spcCol`, `rtlCol`) MUST be emitted from the chapter 12 column layout. | P1 | M2 | V |
-| FR-SCN-134 | `vertOverflow="clip"` and `horzOverflow="clip"` MUST clip text to the text box; `ellipsis` MUST use the chapter 12 truncated layout; `overflow` MUST not clip. | P0 | M2 | V |
-| FR-SCN-135 | Run solid fills MUST be the glyph-run fill paint; gradient and pattern run fills MUST be paints mapped to the text box bounds; picture run fills MUST use `PushClipGlyphs` with the image drawn inside; `a:noFill` runs MUST draw no fill. | P0 | M2 | V |
-| FR-SCN-136 | Run outlines (`a:ln` in run properties) MUST become the glyph-run stroke with the line's width, dash, join and paint. | P0 | M2 | V |
+| FR-SCN-134 | `vertOverflow="clip"` and `horzOverflow="clip"` MUST clip text to the text rectangle before the insets, each on the sides that it names; `ellipsis` MUST use the chapter 12 truncated layout and clip like `clip`; `overflow` MUST not clip. | P0 | M2 | V |
+| FR-SCN-135 | Run solid fills MUST be the glyph-run fill paint; gradient run fills MUST be paints mapped to the box of the line (section 6.6.2) and pattern run fills paints aligned on the page; picture run fills MUST use `PushClipGlyphs` with the image drawn over the box of the line; `a:noFill` runs MUST draw no fill. | P0 | M2 | V |
+| FR-SCN-136 | Run outlines (`a:ln` in run properties) MUST become the glyph-run stroke with the line's width, dash, join and paint; a gradient spans the box of the line (section 6.6.2). | P0 | M2 | V |
 | FR-SCN-137 | Highlight (`a:highlight`) MUST be a rectangle behind the run from its ascent to its descent across its advance, drawn before all glyphs of the line. | P0 | M2 | V |
 | FR-SCN-138 | Underlines MUST be emitted as paths for every `u` value (`sng`, `dbl`, `heavy`, `dotted`, `dottedHeavy`, `dash`, `dashHeavy`, `dashLong`, `dashLongHeavy`, `dotDash`, `dotDashHeavy`, `dotDotDash`, `dotDotDashHeavy`, `wavy`, `wavyHeavy`, `wavyDbl`, `words`) with position and thickness from the font and the patterns of section 6.6.3. | P0 | M2 | V |
 | FR-SCN-139 | Underline colour MUST follow `a:uLnTx`/`a:uFillTx` (text colour) or the explicit `a:uLn`/`a:uFill`. | P0 | M2 | V |
@@ -339,7 +339,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-181 | `outerShdw`, `innerShdw`, `glow`, `softEdge`, `reflection`, `blur` and `fillOverlay` MUST map to the display-list effects with lengths converted to points and angles to radians. | P0 | M2 | U |
 | FR-SCN-182 | `prstShdw` presets `shdw1`–`shdw20` MUST map to one or two outer shadows with the table of chapter 10 section 6.13. | P1 | M2 | V |
 | FR-SCN-183 | `a:effectDag` MUST be linearized into an effect stack when its graph is a chain or a supported tree, and otherwise approximated by its first supported effects with `PS2404`. | P2 | M4 | V |
-| FR-SCN-184 | Group effects MUST apply to the composited group; picture effects to image plus outline; table effects to the whole table frame. | P0 | M2 | V |
+| FR-SCN-184 | Group effects MUST apply to the composited group, except `innerShdw`, `fillOverlay` and `prstShdw`, which a group ignores as in PowerPoint; picture effects to image plus outline; table effects to the cell fills and borders as one layer, without the text of the cells. | P0 | M2 | V |
 | FR-SCN-185 | `a:scene3d` cameras MUST be applied as the 2D projection of section 6.8.1: affine for orthographic, isometric and oblique presets, and perspective presets approximated by the best affine fit (P1) or a projective raster warp (P2). | P1 | M4 | V |
 | FR-SCN-186 | `a:sp3d` extrusion, contour and bevels MUST be approximated as section 6.8.2 defines, shaded from the light rig and material tables, reporting `PS2403` once per page. | P1 | M4 | V |
 | FR-SCN-187 | Shapes with `a:scene3d` but no depth, bevel or contour MUST be drawn flat with only the camera projection. | P1 | M4 | V |
@@ -603,7 +603,18 @@ With round or square caps the dash lengths are the caps' footprints minus the ca
 
 **6.5.2 Compound lines.** The line width W is split across the normal into bands (line, gap, line…): `dbl` 1 : 1 : 1; `thickThin` 3 : 1 : 1; `thinThick` 1 : 1 : 3; `tri` 1 : 1 : 2 : 1 : 1. Each line band is the region between the outlines offset by its inner and outer distances, filled with the line paint. Ratios are measured on PowerPoint exports.
 
-**6.5.3 Arrowheads.** Base b = max(W, 1 pt). Widths and lengths: `sm` 2b, `med` 3b, `lg` 5b (independently for `w` and `len`). Shapes, with the tip at the path end and the axis along the end tangent: `triangle` (filled isosceles triangle, base at the length); `stealth` (filled, back notch at 60% of the length); `diamond` (filled rhombus centred on the end); `oval` (filled ellipse centred on the end); `arrow` (open V of two strokes from the tip, stroked with the line width and joins). The line is shortened by the length for `triangle`, by 60% of the length for `stealth`, by W ÷ 2 for `arrow`, and not for `diamond` and `oval`. Factors are team-calibrated (open question 3).
+**6.5.3 Arrowheads.** Measured in PowerPoint 16.0 build 20625 (T24.02.08). Base b = max(W, 2 pt), also for hairlines. Factors `sm` 2, `med` 3, `lg` 5, independently for `w` and `len`; L and H are the length and width.
+
+| Type | Shape | Shortening | Reach |
+|---|---|---|---|
+| `triangle` | Filled triangle, tip at the path end, base at L | L − b ÷ 2 | L |
+| `stealth` | As `triangle` with a back notch at 1b, 2b or 3b (`sm`, `med`, `lg`) from the tip | the notch | the notch |
+| `diamond`, `oval` | Filled, L × H, centred on the path end | 0 | L ÷ 2 |
+| `arrow` | Open V with pen width W, round caps and a miter join; its arms run 2b, 3b or 4.5b back (`len`) and 1.25b, 1.75b or 2.5b to each side (`w`). The point of the miter is at the path end, so the centre lines start a = (W ÷ 2) ÷ sin α behind it, with tan α = side ÷ back | a | a |
+
+The axis runs from the path end to the first point of the path that is the reach away from it; the end tangent is its limit for a reach of 0. The path up to that point is dropped. The line starts on the axis, the shortening away from the path end, and goes straight to the end of the segment that holds the point, or, when that is a curve, to the point and on along the curve. Square caps are cut off by half the width more at `stealth` and `arrow`. When the path ends within the reach, the axis points to its other end and the line is what is left between the shortened ends, or nothing; heads never shrink. Dashes start at the shortened start.
+
+A path with a closed subpath has no heads. `headEnd` goes on every subpath of the first other stroked path and `tailEnd` on every subpath of the last one. Heads have the paint of the line, undivided for compound lines. With a translucent solid paint the line and its heads are one layer with that opacity, so they do not darken where they overlap.
 
 **6.5.4 Inset alignment.** The stroke is drawn at 2W, clipped to the path's interior by its fill rule. On an open path the line lies on the right side of the path direction: its centre moves by W ÷ 2.
 
@@ -615,9 +626,11 @@ With round or square caps the dash lengths are the caps' footprints minus the ca
 
 **6.6.1 Order per text body.** Highlights of a line, then glyph runs with their fills (and clip-based fills), then underlines and strikethroughs, then run outlines, then links. Each line keeps bidi visual order from chapter 12.
 
-**6.6.2 Clip-based fills.** Picture, gradient-in-text-box and pattern fills that cannot be a glyph-run paint use `PushClipGlyphs` with the glyph run, a fill of the text box bounds, and `PopClip`.
+Runs whose glyphs stand upright in vertical text are vertical glyph runs, drawn in a space that is turned back by 90°. Fills run along the column with the text, but those of `wordArtVert` and `wordArtVertRtl` lie upright in the box of the line (measured, T24.03.06).
 
-**6.6.3 Decorations.** Thickness t and offset come from the face's `post` underline metrics (strikeout from `OS/2`) at the run size. Patterns in multiples of t: `dotted` 1, 1; `dash` 4, 2; `dashLong` 8, 3; `dotDash` 4, 2, 1, 2; `dotDotDash` 4, 2, 1, 2, 1, 2; `heavy` variants use 2t; `dbl` two lines of t separated by t; `wavy` a cubic wave of amplitude 1.5t and wavelength 6t; `wavyHeavy` the same at 2t; `wavyDbl` two waves 2.5t apart; `words` skips spaces. Team-calibrated (open question 4).
+**6.6.2 Clip-based fills.** Picture fills, which cannot be a glyph-run paint, use `PushClipGlyphs` with the glyph run, the picture over the box of the line, and `PopClip`; the run is then drawn invisibly, so the text stays searchable. As measured in PowerPoint 16.0 (build 20625), fills and outlines are laid out per line and not in the text box. The box of a line is shared by all its runs, by its bullet and by its underlines and strikethroughs. It reaches from the bullet or the first character, white space included, to the last character that is not white space, and from the ascent to the descent, whatever the line spacing is. It turns with the text, also when `rotWithShape` is false.
+
+**6.6.3 Decorations.** Thickness t and offset come from the face's `post` underline metrics (strikeout from `OS/2`) at the run size. The patterns are those of [12 §6.15.1](12-fonts-text-layout.md), measured in PowerPoint; `wavy` and `wavyDbl` are stroked with width 0 (one device pixel). PowerPoint draws these without antialiasing and rounds half of their period down to an odd number of device pixels, which is not reproduced (open question 4).
 
 **6.6.4 Fields.** `slidenum` gives FR-SCN-023; `datetime` and `datetime1`–`datetime13` format the session time in the run's language with the chapter 11 format table; other field types use their cached run text.
 
@@ -639,7 +652,7 @@ With round or square caps the dash lengths are the caps' footprints minus the ca
 
 ### 6.9 Pictures and picture fills
 
-For the shape box B (w × h) and fill-rectangle insets (f_l, f_t, f_r, f_b): the destination rectangle D = (B.x + f_l w, B.y + f_t h, w (1 − f_l − f_r), h (1 − f_t − f_b)). For crop (l, t, r, b), the full image occupies I with I.w = D.w ÷ (1 − l − r), I.x = D.x − l I.w, I.h = D.h ÷ (1 − t − b), I.y = D.y − t I.h. The visible source rectangle in normalized image coordinates is [max(0, l), min(1, 1 − r)] × [max(0, t), min(1, 1 − b)]; when empty nothing is drawn. `DrawImage` maps the unit square to the part of I that this source rectangle covers, inside `PushClip` of the geometry (and of D when the insets are not zero). Tile mode fills the geometry with `ImagePaint`: tile size = natural size at the image DPI (or `blipFill@dpi` when set) times `sx`, `sy`; origin at the `algn` corner of B offset by `tx`, `ty`; flips per `flip`.
+For the shape box B (w × h) and fill-rectangle insets (f_l, f_t, f_r, f_b): the destination rectangle D = (B.x + f_l w, B.y + f_t h, w (1 − f_l − f_r), h (1 − f_t − f_b)). For crop (l, t, r, b), the full image occupies I with I.w = D.w ÷ (1 − l − r), I.x = D.x − l I.w, I.h = D.h ÷ (1 − t − b), I.y = D.y − t I.h. The visible source rectangle in normalized image coordinates is [max(0, l), min(1, 1 − r)] × [max(0, t), min(1, 1 − b)]; when empty nothing is drawn. `DrawImage` maps the unit square to the part of I that this source rectangle covers, inside `PushClip` of the geometry; the clip is omitted when the geometry is an upright rectangle around that part. The source rectangle travels as the crop of the image resource (RR-SCN-012). With `rotWithShape` false, B is the upright rectangle around the turned shape. Path fill modes tint the picture through a fill overlay in its effect chain. Tile mode fills the geometry with `ImagePaint`: tile size = natural size at the image DPI (96 when the file has none; `blipFill@dpi` is ignored, as in PowerPoint) times `sx`, `sy`; origin at the `algn` corner of B offset by `tx`, `ty`, which are not scaled; flips per `flip`. A fill with neither `a:stretch` nor `a:tile` is tiled with the default values, for pictures as well. A cropped tile keeps the size of the whole picture and the crop is stretched over it; a negative crop leaves no gaps: the tiles repeat at the size of the picture in the tile and the first one is moved by the padding. The first tile of an `ImagePaint` lies against the bounds of the filled area in the current space, so the filled area is a rectangle that starts at the corner of a tile, clipped to the geometry, in a space in which B is upright. These rules were measured in PowerPoint 16.0 (build 20625).
 
 ### 6.10 Graphic frames and hooks
 
@@ -731,7 +744,7 @@ Per element, outermost first: element marker, structure tag, effects layer, cont
 | RR-SCN-015 | Link commands MUST follow the content they cover and precede the next element. | P0 | M3 | U |
 | RR-SCN-016 | Structure tags MUST enclose exactly the commands of their element, including its effects layer. | P0 | M3 | U |
 | RR-SCN-017 | Overlay content MUST be in a final isolated layer inside a layout artifact. | P0 | M2 | U |
-| RR-SCN-018 | Text with `vertOverflow="clip"` MUST clip to the text box after insets. | P0 | M2 | V |
+| RR-SCN-018 | Text with `vertOverflow="clip"` or `"ellipsis"` MUST clip to the text rectangle before the insets (measured in PowerPoint 16.0 build 20625, T24.03.06). | P0 | M2 | V |
 | RR-SCN-019 | Picture outlines MUST be drawn after the image and inside the same effects layer. | P0 | M2 | V |
 | RR-SCN-020 | Element paints that reference images MUST reuse one image resource per (BlobId, crop, effect chain) within a page. | P1 | M2 | U |
 
@@ -879,8 +892,8 @@ Area-specific error codes: PSA2401 measurement unavailable (a measuring request 
 
 1. Does PowerPoint hide the fill and outline of empty placeholders in slide show and export? Proposed: yes (FR-SCN-044). E24 verifies by observation.
 2. Shade and tint amounts for `darken`, `darkenLess`, `lighten`, `lightenLess` path fills. Proposed values in section 6.4; E24 calibrates.
-3. Compound-line ratios and arrowhead size factors. Proposed in section 6.5; E24 calibrates.
-4. Underline and strikethrough pattern lengths and wave shape. Proposed in section 6.6.3; E24 calibrates.
+3. Compound-line ratios. Proposed in section 6.5; E24 calibrates. The arrowhead sizes are measured (T24.02.08).
+4. Should thin waves follow the pixel rounding of PowerPoint, which makes their period depend on the resolution? Proposed: no (T24.02.08).
 5. The black-and-white mapping table (section 6.15) is team-defined. E24 verifies against PowerPoint grayscale and black-and-white views.
 6. Default of an absent `rotWithShape` on gradient and picture fills. Proposed: true. E10 and E24 decide together.
 7. The display list (03 §4.8) has no `Link` structure role, which PDF/UA-2 needs for links. Proposed: add `Link` (and `Annot`) roles. Lead decides in E03.

@@ -55,5 +55,20 @@ internal static class StrikeGeometry
 
         UnderlineGeometry.Box(path, left, right, top, top + t);
     }
+
+    /// <summary>Adds the lines through a character that stands upright in a column; x runs down the page there and y to its left.</summary>
+    internal static void AddAcross(PathBuilder path, StrikeStyle style, float from, float to, float baseline, StrikeMetrics metrics)
+    {
+        float t = (float)metrics.ThicknessPt;
+        float top = baseline - (float)metrics.PositionPt;
+        if (style == StrikeStyle.Double)
+        {
+            UnderlineGeometry.Box(path, top - t, top, from, to);
+            UnderlineGeometry.Box(path, top + t, top + (2 * t), from, to);
+            return;
+        }
+
+        UnderlineGeometry.Box(path, top, top + t, from, to);
+    }
 }
 #pragma warning restore PSR003

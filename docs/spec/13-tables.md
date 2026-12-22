@@ -473,7 +473,7 @@ For `SplitCell(r, c, n, m)` on the area A containing (r, c) with w grid columns 
 | RR-TBL-001 | Tables MUST render inside their frame translated to the frame offset, ignoring rotation and flips ([09](09-shapes-geometry.md) §6.17). | P0 | M2 | V |
 | RR-TBL-002 | Drawing order MUST be: table background (style `tblBg`, then `a:tblPr` fill), cell fills in row-major order (each merge area once), cell 3D shading, borders and diagonals, then cell text (section 13). | P0 | M2 | V |
 | RR-TBL-003 | Cell fills MUST cover each cell or area rectangle exactly, without gaps or overlaps between neighbours. | P0 | M2 | V |
-| RR-TBL-004 | Table effects (`a:tblPr` effects and `tblBg` effect) MUST apply to the table composite as one layer. | P1 | M2 | V |
+| RR-TBL-004 | Table effects (`a:tblPr` effects and `tblBg` effect) MUST apply to the cell fills and borders as one layer; the text of the cells is drawn above it without the effects, as in PowerPoint. | P1 | M2 | V |
 | RR-TBL-005 | Borders MUST be stroked centred on grid lines with the resolved line properties of section 6.4, each edge drawn once. | P0 | M2 | V |
 | RR-TBL-006 | Horizontal and vertical borders meeting at a grid point MUST each extend by half of the other's width so corners close without gaps. | P1 | M2 | V |
 | RR-TBL-007 | Diagonal borders MUST run corner to corner across the cell or area rectangle. | P0 | M2 | V |

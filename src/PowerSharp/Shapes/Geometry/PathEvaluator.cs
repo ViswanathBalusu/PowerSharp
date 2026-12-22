@@ -14,9 +14,10 @@ namespace PowerSharp.Shapes.Geometry;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Coordinate space.</b> Each path has its own: when its width <c>w</c> (or height <c>h</c>) is above 0, every x (or y) value of
-/// the path, the radius <c>wR</c> (or <c>hR</c>) of an arc included, is scaled by the shape width ÷ <c>w</c> (or height ÷ <c>h</c>);
-/// otherwise values are shape-local EMU (FR-SHP-130). Angles are not scaled.
+/// <b>Coordinate space.</b> Each path has its own: the path is evaluated in it, arcs with their radii and angles included, and when its
+/// width <c>w</c> (or height <c>h</c>) is above 0, every x (or y) of the result is then scaled by the shape width ÷ <c>w</c> (or
+/// height ÷ <c>h</c>); otherwise values are shape-local EMU (FR-SHP-130). So the angles of an arc are those of the path, not of the
+/// stretched shape: with radii scaled first, the arcs of <c>cloud</c> do not meet unless the shape is square.
 /// </para>
 /// <para>
 /// <b>Commands.</b> <c>moveTo</c>, <c>lnTo</c>, <c>quadBezTo</c>, <c>cubicBezTo</c> and <c>close</c> become the segments of the
@@ -108,8 +109,6 @@ internal static class PathEvaluator
     internal static EvaluatedSegment[] EvaluatePath(CompiledPath path, ReadOnlySpan<double> slots, double width, double height, ref CancellationCheckpoint checkpoint)
     {
         ArgumentNullException.ThrowIfNull(path);
-        double scaleX = path.Width > 0 ? width / path.Width : 1.0;
-        double scaleY = path.Height > 0 ? height / path.Height : 1.0;
         var segments = new List<EvaluatedSegment>(path.Commands.Length + 4);
         ReadOnlySpan<GuideOperand> operands = path.Operands;
         int next = 0;
@@ -126,8 +125,8 @@ internal static class PathEvaluator
             switch (command)
             {
                 case PathCommandKind.MoveTo:
-                    x = Read(values[0], slots) * scaleX;
-                    y = Read(values[1], slots) * scaleY;
+                    x = Read(values[0], slots);
+                    y = Read(values[1], slots);
                     segments.Add(new EvaluatedSegment(SegmentKind.MoveTo, x, y, 0, 0, 0, 0));
                     startX = x;
                     startY = y;
@@ -136,8 +135,8 @@ internal static class PathEvaluator
 
                 case PathCommandKind.LineTo:
                     Open(segments, ref open, x, y, ref startX, ref startY);
-                    x = Read(values[0], slots) * scaleX;
-                    y = Read(values[1], slots) * scaleY;
+                    x = Read(values[0], slots);
+                    y = Read(values[1], slots);
                     segments.Add(new EvaluatedSegment(SegmentKind.LineTo, x, y, 0, 0, 0, 0));
                     break;
 
@@ -148,8 +147,8 @@ internal static class PathEvaluator
                             segments,
                             x,
                             y,
-                            Read(values[0], slots) * scaleX,
-                            Read(values[1], slots) * scaleY,
+                            Read(values[0], slots),
+                            Read(values[1], slots),
                             Read(values[2], slots),
                             Read(values[3], slots));
                         if (!open && segments.Count > mark)
@@ -168,10 +167,10 @@ internal static class PathEvaluator
                 case PathCommandKind.QuadraticBezierTo:
                     {
                         Open(segments, ref open, x, y, ref startX, ref startY);
-                        double cx = Read(values[0], slots) * scaleX;
-                        double cy = Read(values[1], slots) * scaleY;
-                        x = Read(values[2], slots) * scaleX;
-                        y = Read(values[3], slots) * scaleY;
+                        double cx = Read(values[0], slots);
+                        double cy = Read(values[1], slots);
+                        x = Read(values[2], slots);
+                        y = Read(values[3], slots);
                         segments.Add(new EvaluatedSegment(SegmentKind.QuadTo, cx, cy, x, y, 0, 0));
                         break;
                     }
@@ -179,12 +178,12 @@ internal static class PathEvaluator
                 case PathCommandKind.CubicBezierTo:
                     {
                         Open(segments, ref open, x, y, ref startX, ref startY);
-                        double c1x = Read(values[0], slots) * scaleX;
-                        double c1y = Read(values[1], slots) * scaleY;
-                        double c2x = Read(values[2], slots) * scaleX;
-                        double c2y = Read(values[3], slots) * scaleY;
-                        x = Read(values[4], slots) * scaleX;
-                        y = Read(values[5], slots) * scaleY;
+                        double c1x = Read(values[0], slots);
+                        double c1y = Read(values[1], slots);
+                        double c2x = Read(values[2], slots);
+                        double c2y = Read(values[3], slots);
+                        x = Read(values[4], slots);
+                        y = Read(values[5], slots);
                         segments.Add(new EvaluatedSegment(SegmentKind.CubicTo, c1x, c1y, c2x, c2y, x, y));
                         break;
                     }
@@ -202,7 +201,33 @@ internal static class PathEvaluator
             }
         }
 
-        return [.. segments];
+        return ToShapeSpace(segments, path.Width > 0 ? width / path.Width : 1.0, path.Height > 0 ? height / path.Height : 1.0);
+    }
+
+    private static EvaluatedSegment[] ToShapeSpace(List<EvaluatedSegment> segments, double scaleX, double scaleY)
+    {
+        EvaluatedSegment[] result = [.. segments];
+        if (scaleX == 1.0 && scaleY == 1.0)
+        {
+            return result;
+        }
+
+        for (int i = 0; i < result.Length; i++)
+        {
+            EvaluatedSegment s = result[i];
+
+            // Adding zero turns a negative zero into zero, as in Read.
+            result[i] = new EvaluatedSegment(
+                s.Kind,
+                (s.X1 * scaleX) + 0.0,
+                (s.Y1 * scaleY) + 0.0,
+                (s.X2 * scaleX) + 0.0,
+                (s.Y2 * scaleY) + 0.0,
+                (s.X3 * scaleX) + 0.0,
+                (s.Y3 * scaleY) + 0.0);
+        }
+
+        return result;
     }
 
     private static double Read(GuideOperand operand, ReadOnlySpan<double> slots)

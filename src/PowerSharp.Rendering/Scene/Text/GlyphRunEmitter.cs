@@ -2,42 +2,62 @@
 
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
-using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Resources;
-using PowerSharp.Primitives.Colors;
+using PowerSharp.Graphics.Text;
 using PowerSharp.Rendering.Text;
 using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Scene;
 
-/// <summary>Draws glyph runs with their fill (FR-SCN-130). The transform of the text frame is current.</summary>
+/// <summary>Draws glyph runs with their fill and outline (FR-SCN-130, FR-SCN-135, FR-SCN-136). The transform of the text frame is current.</summary>
 internal static class GlyphRunEmitter
 {
-    /// <summary>Draws a run. One without a fill is drawn invisibly, which keeps the text searchable.</summary>
-    internal static void Emit(PageBuildState page, PositionedGlyphRun run)
+    /// <summary>Draws a run.</summary>
+    internal static void Emit(PositionedGlyphRun run, in TextLineFrame line)
+    {
+        Emit(run, line.Element.Page.TextInputs.Paints[run.Style.StyleKey], line);
+    }
+
+    /// <summary>
+    /// Draws a run with the given formatting. One without a fill is drawn invisibly, which keeps the text searchable; so is one that a picture fills,
+    /// above the picture.
+    /// </summary>
+    internal static void Emit(PositionedGlyphRun run, in TextPaintSource source, in TextLineFrame line)
     {
         if (run.Run.GlyphCount == 0)
         {
             return;
         }
 
-        DisplayListBuilder builder = page.Builder;
-        TextPaintSource source = page.TextInputs.Paints[run.Style.StyleKey];
-        ColorSpec? color = source.BulletColor ?? GetColor(source.Run.Fill);
-        PaintId? paint = color is null ? null : builder.AddPaint(new SolidPaint(page.Colors.Resolve(color)));
-        builder.DrawGlyphRun(builder.AddGlyphRun(run.Run), paint);
+        DisplayListBuilder builder = line.Element.Builder;
+        if (run.IsUpright)
+        {
+            using BuilderScope upright = builder.Transform(VerticalTextEmitter.UprightToFrame);
+            Draw(builder, VerticalTextEmitter.Create(run), source, line.ToUpright());
+            return;
+        }
+
+        Draw(builder, run.Run, source, line);
     }
 
-    /// <summary>Gets one color for a fill. T24.03.03 draws the others as they are; until then they show the color that comes first.</summary>
-    internal static ColorSpec? GetColor(Fill fill)
+    private static void Draw(DisplayListBuilder builder, GlyphRun run, in TextPaintSource source, in TextLineFrame line)
     {
-        return fill switch
+        GlyphRunId glyphs = builder.AddGlyphRun(run);
+        Fill fill = RunPaintMapper.GetFill(source);
+        PaintId? paint = fill is PictureFill picture && TryFill(builder, glyphs, picture, line) ? null : RunPaintMapper.Add(fill, line);
+        if (RunPaintMapper.AddOutline(source.Run.Outline, line) is { } outline)
         {
-            NoFill => null,
-            SolidFill solid => solid.Color,
-            GradientFill { Stops: [var first, ..] } => first.Color,
-            PatternFill { Foreground: { } foreground } => foreground,
-            _ => ColorSpec.FromScheme(SchemeColor.Text1),
-        };
+            builder.DrawGlyphRun(glyphs, paint, outline.Stroke, outline.Paint);
+        }
+        else
+        {
+            builder.DrawGlyphRun(glyphs, paint);
+        }
+    }
+
+    private static bool TryFill(DisplayListBuilder builder, GlyphRunId glyphs, PictureFill picture, in TextLineFrame line)
+    {
+        using BuilderScope clip = builder.ClipGlyphs(glyphs);
+        return TextClipFillEmitter.TryDraw(picture, line);
     }
 }

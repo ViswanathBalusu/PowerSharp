@@ -233,15 +233,15 @@ public sealed class MorphologyEffectTests
     // ------------------------------------------------------------------ soft edge
 
     [TestMethod]
-    public void SoftEdge_LeavesPixelsFartherThanHalfTheRadiusPlus3SigmaUnchanged_AndFadesTheEdgeMonotonically()
+    public void SoftEdge_LeavesPixelsFartherThanTheErosionPlus3SigmaUnchanged_AndFadesTheEdgeMonotonically()
     {
-        // A 100-pixel square at [10, 110) on a 120-pixel surface; radius 8: erosion 4, sigma 2, 3 sigma 6, so r / 2 + 3 sigma = 10.
+        // A 100-pixel square at [10, 110) on a 120-pixel surface; radius 6: the erosion takes 5 pixels (5.31 + 0.5 = 5.81), 3 sigma is 6.
         const int Size = 120;
         using var harness = new Harness();
         using Surface surface = Square(harness.Pool, Size, 10, 10, 110, 110, 200, 100, 50, 255);
         byte[] before = Bytes(surface);
 
-        LayerContent result = SoftEdge.Apply(harness.Context, new SoftEdgeEffect(8f), new LayerContent(surface, Rect(surface)));
+        LayerContent result = SoftEdge.Apply(harness.Context, new SoftEdgeEffect(6f), new LayerContent(surface, Rect(surface)));
 
         Assert.AreSame(surface, result.Surface, "The soft edge works in place.");
         Assert.AreEqual(Rect(surface), result.Bounds);
@@ -251,7 +251,7 @@ public sealed class MorphologyEffectTests
             for (int x = 0; x < Size; x++)
             {
                 double fromEdge = Math.Min(Math.Min(x + 0.5 - 10, 110 - (x + 0.5)), Math.Min(y + 0.5 - 10, 110 - (y + 0.5)));
-                if (fromEdge > 10.0)
+                if (fromEdge > 11.0)
                 {
                     int p = 4 * ((y * Size) + x);
                     for (int c = 0; c < 4; c++)
@@ -268,7 +268,7 @@ public sealed class MorphologyEffectTests
             }
         }
 
-        Assert.AreEqual(80 * 80, unchanged, "Pixels 20 to 99 on both axes keep their colour.");
+        Assert.AreEqual(78 * 78, unchanged, "Pixels 21 to 98 on both axes keep their colour.");
 
         // Along the middle row the alpha rises from the edge inward, and every channel stays premultiplied.
         for (int x = 10; x < 60; x++)
@@ -278,7 +278,7 @@ public sealed class MorphologyEffectTests
         }
 
         Assert.IsLessThan((byte)64, Channel(surface, 10, 60, 3), "The outermost column has faded.");
-        Assert.IsLessThan((byte)255, Channel(surface, 15, 60, 3), "Within r / 2 + 3 sigma the edge is feathered.");
+        Assert.IsLessThan((byte)255, Channel(surface, 15, 60, 3), "Within the erosion and 3 sigma the edge is feathered.");
     }
 
     [TestMethod]
@@ -287,7 +287,7 @@ public sealed class MorphologyEffectTests
     [DataRow(13.0)]
     public void SoftEdge_MatchesTheBruteForceErosionAndTheFloat64FeatherWithinOneStep(double radius)
     {
-        // An opaque square with a disc bitten out of its corner and a soft (alpha 127) bar: every pixel is checked.
+        // An opaque square with a disc bitten out of its corner and a transparent bar with one faint row (alpha 1): every pixel is checked.
         const int Size = 60;
         using var harness = new Harness();
         using Surface surface = Square(harness.Pool, Size, 8, 8, 52, 52, 255, 255, 255, 255);
@@ -306,17 +306,18 @@ public sealed class MorphologyEffectTests
         {
             for (int x = 8; x < 40; x++)
             {
-                Set(surface, x, y, 127, 127, 127, 127);
+                byte faint = (byte)(y == 23 ? 1 : 0);
+                Set(surface, x, y, faint, faint, faint, faint);
             }
         }
 
-        // The pixels with A < 128, and the ring of transparent pixels around the surface.
+        // The pixels with A = 0, and the ring of transparent pixels around the surface.
         var outside = new List<(int X, int Y)>();
         for (int y = -1; y <= Size; y++)
         {
             for (int x = -1; x <= Size; x++)
             {
-                if (x < 0 || y < 0 || x >= Size || y >= Size || Channel(surface, x, y, 3) < 128)
+                if (x < 0 || y < 0 || x >= Size || y >= Size || Channel(surface, x, y, 3) == 0)
                 {
                     outside.Add((x, y));
                 }
@@ -328,11 +329,11 @@ public sealed class MorphologyEffectTests
         {
             for (int x = 0; x < Size; x++)
             {
-                mask[y, x] = Math.Sqrt(Nearest(outside, x, y)) > radius / 2.0;
+                mask[y, x] = Math.Sqrt(Nearest(outside, x, y)) > (0.885 * radius) + 0.5;
             }
         }
 
-        double[,] feather = ReferenceFeather(mask, radius / 4.0);
+        double[,] feather = ReferenceFeather(mask, radius / 3.0);
         byte[] before = Bytes(surface);
 
         SoftEdge.Apply(harness.Context, surface, radius);
@@ -347,6 +348,27 @@ public sealed class MorphologyEffectTests
                     Assert.AreEqual(expected, Channel(surface, x, y, c), 1.5, $"Channel {c} of ({x}, {y}), radius {radius}.");
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// The alpha across the edge of a black rectangle 100 pt high with an alpha of 40 % and a soft edge of 5 pt in a picture of PowerPoint
+    /// 16.0 build 20625 with 4 pixels to the point, as shares of the 40 %. Opaque shapes fade in the same way.
+    /// </summary>
+    [TestMethod]
+    [DataRow((byte)255)]
+    [DataRow((byte)102)]
+    public void SoftEdge_FadesAsInPowerPoint(byte alpha)
+    {
+        using var harness = new Harness();
+        using Surface surface = Square(harness.Pool, 200, 0, 0, 200, 200, 0, 0, 0, alpha);
+
+        SoftEdge.Apply(harness.Context, surface, 20.0);
+
+        (int X, double Share)[] measured = [(4, 0.02), (8, 0.0775), (12, 0.205), (18, 0.53), (24, 0.8325), (32, 0.99), (40, 1.0)];
+        foreach ((int x, double share) in measured)
+        {
+            Assert.AreEqual(share * alpha, Channel(surface, x, 100, 3), 0.02 * alpha, $"Column {x}.");
         }
     }
 
@@ -516,7 +538,7 @@ public sealed class MorphologyEffectTests
     }
 
     [TestMethod]
-    public void Glow_ComesFromThePixelsWithAlphaOfAtLeast128Only()
+    public void Glow_ComesFromEveryPixelThatIsNotTransparent()
     {
         using var harness = new Harness();
         using Surface faint = Square(harness.Pool, 20, 0, 0, 20, 20, 127, 0, 0, 127);
@@ -525,15 +547,9 @@ public sealed class MorphologyEffectTests
         try
         {
             Assert.AreEqual(new LayerRect(-9, -9, 29, 29), result.Bounds);
-            for (int y = 0; y < 38; y++)
-            {
-                for (int x = 0; x < 38; x++)
-                {
-                    bool inside = x >= 9 && x < 29 && y >= 9 && y < 29;
-                    Assert.AreEqual(inside ? 127 : 0, Channel(result.Surface, x, y, 3), $"({x}, {y}).");
-                    Assert.AreEqual(0, Channel(result.Surface, x, y, 2), "No glow at all.");
-                }
-            }
+            Assert.AreEqual(127, Channel(result.Surface, 19, 19, 0), "The middle of the content.");
+            Assert.AreEqual(128, Channel(result.Surface, 19, 19, 2), 1, "The whole glow lies under it, whatever its alpha.");
+            Assert.IsGreaterThan((byte)128, Channel(result.Surface, 7, 19, 2), "Two pixels beside the content the glow is as strong as beside an opaque one.");
         }
         finally
         {
@@ -620,7 +636,7 @@ public sealed class MorphologyEffectTests
         builder.PushLayer(new LayerParams(1f, isolated: true, effects: EffectStack.Create(new GlowEffect(new ColorF(0f, 0f, 1f, 1f), 8f)), bounds: new RectangleF(20, 20, 40, 40)));
         Fill(builder, 30, 30, 50, 50);
         builder.PopLayer();
-        builder.PushLayer(new LayerParams(1f, isolated: true, effects: EffectStack.Create(new SoftEdgeEffect(8f)), bounds: new RectangleF(57, 57, 40, 40)));
+        builder.PushLayer(new LayerParams(1f, isolated: true, effects: EffectStack.Create(new SoftEdgeEffect(6f)), bounds: new RectangleF(57, 57, 40, 40)));
         Fill(builder, 62, 62, 92, 92);
         builder.PopLayer();
 

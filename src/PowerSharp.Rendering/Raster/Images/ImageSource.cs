@@ -40,7 +40,7 @@ internal sealed class ImageSource : IDisposable
         {
             try
             {
-                result = new PageImage(materializer.Materialize(image, target, context.Cancellation));
+                result = new PageImage(ImageOverlays.Materialize(context, materializer, image, target));
             }
             catch (Exception exception) when (exception is not (OperationCanceledException or DiagnosticAbortedException or OutOfMemoryException))
             {

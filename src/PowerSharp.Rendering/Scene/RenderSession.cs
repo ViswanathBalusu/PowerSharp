@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.AgentInterface;
+using PowerSharp.Graphics.Images;
+using PowerSharp.Imaging;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.Text;
 using PowerSharp.Text.Fonts;
@@ -28,6 +30,7 @@ namespace PowerSharp.Rendering;
 public sealed class RenderSession : IDisposable
 {
     private readonly ISceneBuilder _builder;
+    private readonly MaterializationCache _images;
     private State? _state;
 
     private RenderSession(SessionSnapshot snapshot, ISceneBuilder builder)
@@ -36,6 +39,9 @@ public sealed class RenderSession : IDisposable
         Options = snapshot.Options;
         _builder = builder;
         _state = new State(snapshot, new SessionCaches());
+        _images = new MaterializationCache(
+            new ImageMaterializer(new ImageMaterializerOptions { Blobs = snapshot.Presentation.Blobs, Diagnostics = snapshot.Options.Diagnostics }),
+            SessionCaches.ImageBytes);
     }
 
     /// <summary>Gets the version of the presentation that the session shows.</summary>
@@ -43,6 +49,12 @@ public sealed class RenderSession : IDisposable
 
     /// <summary>Gets the options of the session.</summary>
     public RenderOptions Options { get; }
+
+    /// <summary>
+    /// Gets the source of the pixels of the pictures on the pages of the session. Pass it to the backend that draws them, for example as
+    /// <see cref="Raster.RasterBackendOptions.ImageMaterializer"/>. It keeps what it decoded and works until the session or the presentation is disposed.
+    /// </summary>
+    public IImageMaterializer ImageMaterializer => _images;
 
     /// <summary>Creates a session for the current version of a presentation.</summary>
     /// <param name="presentation">The presentation. It must not change or be disposed while the session builds pages.</param>
@@ -132,6 +144,7 @@ public sealed class RenderSession : IDisposable
         if (Interlocked.Exchange(ref _state, null) is { } state)
         {
             state.Caches.Clear();
+            _images.Dispose();
             _ = state.Snapshot.Reporter.Complete();
         }
     }

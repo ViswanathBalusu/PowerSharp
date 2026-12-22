@@ -37,6 +37,12 @@ public sealed record PositionedGlyphRun(GlyphRun Run, int ParagraphIndex, int Li
     /// <summary>Gets a value indicating whether the glyphs of vertical text stand upright instead of lying along the line.</summary>
     public bool IsUpright { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether the origins of the glyphs are their vertical origins on the center line. Otherwise upright glyphs have the
+    /// metrics of horizontal text, and their origins are on their baselines.
+    /// </summary>
+    public bool HasVerticalMetrics { get; init; }
+
     /// <summary>Gets the variation instance of the face; the default for a static face.</summary>
     public VariationCoordinates Coordinates { get; init; }
 
@@ -229,7 +235,7 @@ public sealed class TextLayout
     /// <returns>The outlines.</returns>
     public IReadOnlyList<TextDecoration> GetDecorations(LayoutCompatibility? compatibility = null)
     {
-        return DecorationBuilder.Build(Lines, _content, (compatibility ?? LayoutCompatibility.PowerPoint).Rules);
+        return DecorationBuilder.Build(Lines, _content, compatibility ?? LayoutCompatibility.PowerPoint);
     }
 
     /// <summary>Finds the line at a point, or the nearest one of the nearest column.</summary>

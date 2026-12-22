@@ -102,8 +102,10 @@ public sealed class PictureFillTests
         ScenePage page = scene.BuildSlide(0);
 
         Matrix3x2 toPage = SlideSpaceTransforms.Instance.GetShapeTransform(shape, out _);
-        GradientScene.AssertMatrix(Matrix3x2.Identity, page.Paints<ImagePaint>().Single().Transform * toPage);
-        var corner = Vector2.Transform(FillPath(page).Points[0], toPage);
+        Matrix3x2 current = page.Commands(Opcode.PushTransform).Last().AsPushTransform(page.DisplayList.Payloads).Transform;
+        GradientScene.AssertMatrix(Matrix3x2.Identity, current * toPage);
+        Assert.AreEqual(Matrix3x2.Identity, page.Paints<ImagePaint>().Single().Transform, "the first tile is placed against the bounds in the current space");
+        Vector2 corner = FillPath(page).Points[0];
         GradientScene.AssertPoint(70, -20, new PointF(corner.X, corner.Y));
     }
 

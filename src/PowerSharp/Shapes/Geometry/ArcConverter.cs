@@ -60,8 +60,8 @@ internal static class ArcConverter
     /// <param name="segments">The segments of the path, to append to.</param>
     /// <param name="x0">The x of the current point.</param>
     /// <param name="y0">The y of the current point.</param>
-    /// <param name="widthRadius">The horizontal radius <c>wR</c>, already scaled to shape space.</param>
-    /// <param name="heightRadius">The vertical radius <c>hR</c>, already scaled to shape space.</param>
+    /// <param name="widthRadius">The horizontal radius <c>wR</c>, in the coordinates of the path.</param>
+    /// <param name="heightRadius">The vertical radius <c>hR</c>, in the coordinates of the path.</param>
     /// <param name="startAngle">The start angle <c>stAng</c> in 60,000ths of a degree.</param>
     /// <param name="swingAngle">The swing angle <c>swAng</c> in 60,000ths of a degree; positive is clockwise.</param>
     /// <returns>The end point of the arc, which becomes the current point; the start point when nothing was emitted.</returns>

@@ -1,15 +1,18 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Formatting;
 using PowerSharp.Graphics.Building;
+using PowerSharp.Graphics.Layers;
+using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
 
 namespace PowerSharp.Rendering.Scene;
 
-/// <summary>Draws the outline of a shape (FR-SCN-099 to FR-SCN-105). Arrowheads follow with T24.02.08.</summary>
+/// <summary>Draws the outline of a shape (FR-SCN-099 to FR-SCN-106), connectors included, with its arrowheads.</summary>
 internal sealed class LineEmitter : IElementPart
 {
     public void Emit(ElementContext element)
@@ -23,17 +26,47 @@ internal sealed class LineEmitter : IElementPart
         StrokeStyle style = StrokeStyleMapper.Map(line);
         DisplayListBuilder builder = element.Builder;
         using BuilderScope transform = builder.Transform(element.Transform);
-        if (LinePaintMapper.Add(line, style, element) is not { } paint)
+        if (LinePaintMapper.Map(line, style, element) is not { } source)
         {
             return;
         }
 
-        foreach (ShapePath path in element.Outline.Paths)
+        ArrowheadShape? head = ArrowheadShape.Of(line.Head, style);
+        ArrowheadShape? tail = ArrowheadShape.Of(line.Tail, style);
+        List<Path> paths = [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(static path => path.Path)];
+
+        // PowerPoint puts the head on every subpath of the first open path and the tail on every subpath of the last one.
+        int first = head is null ? -1 : paths.FindIndex(static path => !LineEndShortening.HasClosedSubpath(path));
+        int last = tail is null ? -1 : paths.FindLastIndex(static path => !LineEndShortening.HasClosedSubpath(path));
+        if (first < 0 && last < 0)
         {
-            if (path.IsStroked && !path.Path.IsEmpty)
+            PaintId only = builder.AddPaint(source);
+            paths.ForEach(path => Draw(builder, path, style, line, only));
+            return;
+        }
+
+        // The line and its heads are one translucent area, which does not darken where they overlap.
+        float opacity = 1;
+        if (source is SolidPaint { Color.A: < 1 } translucent)
+        {
+            opacity = translucent.Color.A;
+            source = new SolidPaint(translucent.Color with { A = 1 });
+        }
+
+        PaintId paint = builder.AddPaint(source);
+        using BuilderScope layer = opacity < 1 ? builder.Layer(new LayerParams(opacity)) : default;
+        for (int i = 0; i < paths.Count; i++)
+        {
+            var heads = new List<ArrowheadPlacement>();
+            var tails = new List<ArrowheadPlacement>();
+            Path path = i == first || i == last ? LineEndShortening.Shorten(paths[i], i == first ? head : null, i == last ? tail : null, heads, tails) : paths[i];
+            if (!path.IsEmpty)
             {
-                Draw(builder, path.Path, style, line, paint);
+                Draw(builder, path, style, line, paint);
             }
+
+            ArrowheadEmitter.Emit(builder, head.GetValueOrDefault(), heads, paint);
+            ArrowheadEmitter.Emit(builder, tail.GetValueOrDefault(), tails, paint);
         }
     }
 

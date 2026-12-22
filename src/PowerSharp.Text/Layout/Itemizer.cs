@@ -376,7 +376,9 @@ internal sealed class Itemizer
             switch (verticalType)
             {
                 case LayoutVerticalType.WordArtVertical or LayoutVerticalType.WordArtVerticalRtl:
-                    return LayoutItemOrientation.Stacked;
+                    // Punctuation with a glyph for vertical text has that one and its vertical advance, not a cell.
+                    int stacked = GraphemeEnumerator.Decode(text, position, out int size);
+                    return VerticalOrientation.UsesVerticalAlternate(stacked) && HasVerticalGlyph(face, position, size) ? LayoutItemOrientation.Upright : LayoutItemOrientation.Stacked;
                 case LayoutVerticalType.EastAsianVertical or LayoutVerticalType.MongolianVertical:
                     if (kumimoji && TateChuYoko.IsDigit(text[position]) && GraphemeEnd(position, text.Length) == position + 1)
                     {

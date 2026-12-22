@@ -262,7 +262,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 |---|---|---|---|---|
 | FR-RAS-230 | Effect stacks MUST compose in the order of 03 §4.5: soft edge, blur, inner shadow, fill overlay on the content, then reflection, outer shadow and glow beneath the content. | P0 | M2 | U, V |
 | FR-RAS-231 | Gaussian blur MUST use σ = radius ÷ 2 with a kernel to 3σ in 16-bit fixed point, separably; for σ above 8 device pixels it MAY use the three-box approximation of the Filter Effects specification within the 03 §7 parity tolerance. | P0 | M2 | U |
-| FR-RAS-232 | Soft edges MUST erode the alpha by half the radius with the exact distance transform and feather it with a Gaussian of σ = radius ÷ 4 (section 6.7). | P0 | M2 | V |
+| FR-RAS-232 | Soft edges MUST erode the area of the content (alpha above 0) by 0.885 of the radius with the exact distance transform, feather it with a Gaussian of σ = radius ÷ 3 and multiply the content by it (section 6.7; measured in PowerPoint 16.0 build 20625, T24.02.08). | P0 | M2 | V |
 | FR-RAS-233 | Glow MUST dilate the alpha by half the radius, blur it with σ = radius ÷ 4, colourize it with the glow colour and composite it under the content. | P0 | M2 | V |
 | FR-RAS-234 | Outer shadows MUST blur the content alpha, scale and skew it about the alignment point of the content bounds, offset it by distance and direction, colourize it and composite it under the content. | P0 | M2 | V |
 | FR-RAS-235 | Inner shadows MUST blur the inverted alpha offset by distance and direction, colourize it and composite it inside the content alpha. | P0 | M2 | V |
@@ -387,12 +387,12 @@ Further fixed conventions:
 
 Let C be the layer content (premultiplied), A its alpha, r radii in device pixels, and Gσ a Gaussian blur.
 
-- Soft edge: M = 1 where the distance to the nearest pixel with A < 128 exceeds r ÷ 2, else 0; M' = G_{r÷4}(M); C ← C × M'.
+- Soft edge: M = 1 where the distance between the centres of the pixel and of the nearest pixel with A = 0 exceeds 0.885 r + 0.5 pixel, else 0; M' = G_{r÷3}(M); C ← C × M'. Every pixel with A > 0 counts as content, however transparent it is, and keeps its own alpha apart from M'. The managed and the native core share these constants.
 - Blur: C ← G_{r÷2}(C).
 - Inner shadow: S = G_{blur÷2}(shift(1 − A, distance, direction)) × colour; C ← C + S × A ÷ 255 composited source-atop.
 - Fill overlay: C ← blend(C, paint) within A.
 - Outer shadow: S = colourize(transform(G_{blur÷2}(A))), with transform = scale (s_x, s_y) and skew (k_x, k_y) about the alignment point of the content bounds, then translation by distance along direction.
-- Glow: D = 1 where the distance to the nearest pixel with A ≥ 128 is below r ÷ 2, else 0; S = colourize(G_{r÷4}(D)).
+- Glow: D = 1 where the distance to the nearest pixel with A > 0 is below r ÷ 2, else 0; S = colourize(G_{r÷4}(D)).
 - Reflection: R = mirror(C) about the alignment edge (bottom edge for `b`), multiplied by the alpha ramp from start opacity at start position to end opacity at end position along the fade direction, blurred with G_{blur÷2}, scaled, skewed and translated by distance along direction.
 - Output: reflection, then outer shadow, then glow, then C, composited source-over in that order.
 
@@ -517,7 +517,7 @@ Rendering does not change a deck, so this chapter adds no operations, `DeckView`
 
 1. Thin strokes as one pixel with scaled alpha (FR-RAS-112) versus PowerPoint's rendering of sub-pixel lines. E25 verifies by observation.
 2. Text rendering without gamma or contrast adjustment (FR-RAS-094) may look lighter than PowerPoint's. E25 decides after visual tests.
-3. Soft-edge and glow formulas (section 6.7). E10 and E25 calibrate against PowerPoint.
+3. Glow formula (section 6.7). PowerPoint 16.0 build 20625 takes every pixel with alpha above 0 as content, which is adopted; at the one radius measured (10 pt) half of the glow colour is reached 0.45 r from the edge with σ ≈ r ÷ 6, not r ÷ 2 with r ÷ 4. E25 measures more radii before the formula changes. The soft edge is measured (T24.02.08).
 4. Thresholds of the automatic black-and-white heuristic (section 6.8). E25 tunes on the corpus.
 5. JPEG subsampling rule (4:4:4 at quality 90 and above). Owner decides. Tracked as D-060.
 6. Default PNG compression level for servers (`Optimal` versus `Fastest`). Owner decides with benchmark data. Tracked as D-061.

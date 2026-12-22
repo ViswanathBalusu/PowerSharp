@@ -496,7 +496,7 @@ public enum SegmentKind { MoveTo, LineTo, QuadTo, CubicTo, Close }
 
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
-| FR-SHP-130 | Each path MUST evaluate in its own coordinate space: when `w` (or `h`) is greater than 0, every x (or y) value of that path, radii included, MUST be scaled by shape width ÷ `w` (or shape height ÷ `h`); otherwise values are shape-local EMU. | P0 | M1 | U |
+| FR-SHP-130 | Each path MUST evaluate in its own coordinate space: when `w` (or `h`) is greater than 0, every x (or y) value of the evaluated path MUST be scaled by shape width ÷ `w` (or shape height ÷ `h`), arcs after their conversion to curves with the unscaled radii and angles, as PowerPoint 16.0 build 20625 does; otherwise values are shape-local EMU. | P0 | M1 | U |
 | FR-SHP-131 | `moveTo`, `lnTo`, `quadBezTo`, `cubicBezTo` and `close` MUST produce the corresponding segments; a path whose first drawing command is not `moveTo` MUST start at (0, 0). | P0 | M1 | U |
 | FR-SHP-132 | `arcTo` MUST use geometric (not parametric) start and swing angles as specified in section 6.7 and emit cubic Béziers of at most 90° each. | P0 | M1 | U |
 | FR-SHP-133 | A swing angle whose magnitude is at least 21,600,000 MUST produce full turns plus the remainder; a zero radius MUST produce a line to the computed end point. | P0 | M1 | U |
@@ -783,7 +783,7 @@ The generator verifies this list against every name used in the two definition f
 
 ### 6.7 `arcTo` conversion
 
-Given current point P₀, radii wR and hR (after path scaling), start angle θ₁ and swing Δ (radians, from 60,000ths of a degree):
+Given current point P₀, radii wR and hR (in the coordinate space of the path, before it is scaled), start angle θ₁ and swing Δ (radians, from 60,000ths of a degree):
 
 0. The radii, angles and points of steps 1–6 are those of the path coordinate space; the Béziers are scaled to the shape afterwards (FR-SHP-130). Scaling the radii first gives other end points when the two scales differ (`cloud` at 2 : 1).
 1. If wR = 0 and hR = 0, do nothing. Otherwise compute the parametric start angle t₁ = atan2(wR·sin θ₁, hR·cos θ₁).

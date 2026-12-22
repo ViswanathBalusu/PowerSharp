@@ -16,18 +16,17 @@ namespace PowerSharp.Rendering.Scene;
 /// <summary>Makes the paint of a line (FR-SCN-105).</summary>
 internal static class LinePaintMapper
 {
-    /// <summary>Adds the paint, or returns <see langword="null"/> when the line draws nothing.</summary>
-    internal static PaintId? Add(LineProperties line, StrokeStyle style, ElementContext element)
+    /// <summary>Gets the paint, or <see langword="null"/> when the line draws nothing.</summary>
+    internal static Paint? Map(LineProperties line, StrokeStyle style, ElementContext element)
     {
         EffectiveTheme colors = element.Page.Colors.Theme;
-        Paint? paint = line.Fill switch
+        return line.Fill switch
         {
             SolidFill solid => SolidPaintMapper.Map(solid.Color, colors),
             GradientFill gradient => MapGradient(gradient, colors, style, element),
             PatternFill pattern => PatternPaintMapper.Map(pattern, element.Page, colors, element.Transform),
             _ => null,
         };
-        return paint is null ? null : element.Builder.AddPaint(paint);
     }
 
     /// <summary>The gradient of a line spans the outside of the line, not the box of the shape, as measured in PowerPoint.</summary>

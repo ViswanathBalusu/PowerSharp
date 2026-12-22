@@ -347,6 +347,39 @@ public sealed class PathEvaluatorTests
         IsSegment(segments[4], SegmentKind.CubicTo, 10, 40, 30, 80, 50, 120);
     }
 
+    /// <summary>
+    /// The angles belong to the path space: a quarter turn from 45 to 135 degrees on a circle of radius 10 ends √2 · 10 to the left of its
+    /// start, whatever the shape does to the path. Angles of the stretched ellipse would end elsewhere.
+    /// </summary>
+    [TestMethod]
+    [DataRow(1_000.0, 1_000.0)]
+    [DataRow(2_000.0, 1_000.0)]
+    [DataRow(500.0, 4_000.0)]
+    public void Path_WithItsOwnSize_KeepsTheAnglesOfArcs(double width, double height)
+    {
+        CompiledPath path = Path(100, 100, (PathCommandKind.MoveTo, [L(50), L(50)]), (PathCommandKind.ArcTo, [L(10), L(10), L(2_700_000), L(5_400_000)]));
+
+        EvaluatedSegment end = Run(path, width, height)[^1];
+
+        Assert.AreEqual((50 - (10 * Math.Sqrt(2))) * width / 100, end.X3, Tolerance);
+        Assert.AreEqual(50 * height / 100, end.Y3, Tolerance);
+    }
+
+    /// <summary>The arcs of the outline of a cloud meet where it started, at every ratio of its sides; its path is 43,200 wide and high.</summary>
+    [TestMethod]
+    [DataRow(PresetShape.Cloud, 2_000_000, 1_000_000)]
+    [DataRow(PresetShape.Cloud, 500_000, 2_000_000)]
+    [DataRow(PresetShape.CloudCallout, 5_000_000, 1_000_000)]
+    public void Preset_Cloud_IsClosedAtEveryRatio(PresetShape preset, long width, long height)
+    {
+        IReadOnlyList<EvaluatedSegment> outline = Evaluate(preset, width, height).Paths[0].Segments;
+
+        // The rounded numbers of the definition leave a gap of 36 by 135 of 43,200 units, whatever the ratio.
+        Assert.AreEqual(SegmentKind.Close, outline[^1].Kind);
+        Assert.AreEqual(outline[0].X1, outline[^2].X3, width * 140 / 43_200.0);
+        Assert.AreEqual(outline[0].Y1, outline[^2].Y3, height * 140 / 43_200.0);
+    }
+
     [TestMethod]
     public void Path_WithoutASize_IsInShapeCoordinates()
     {

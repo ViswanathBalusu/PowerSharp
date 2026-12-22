@@ -27,13 +27,19 @@ internal sealed class EffectLayerEmitter : IElementWrapper
     }
 
     /// <summary>
-    /// Tells whether the content is the outline alone. Text can leave its shape and contributors draw what they want.
+    /// Tells whether the content is the outline alone. Text and arrowheads can leave their shape and contributors draw what they want.
     /// </summary>
     private static bool StaysInside(ElementContext element)
     {
         return element.Shape is AutoShape or Connector or PictureFrame
             && (element.TextBody is not { } body || !PlaceholderFilter.HasContent(body))
+            && !HasArrowhead(element.Line)
             && StaysInside(element.Outline);
+    }
+
+    private static bool HasArrowhead(LineProperties line)
+    {
+        return (line.Head ?? LineDefaults.End).Type != LineEndType.None || (line.Tail ?? LineDefaults.End).Type != LineEndType.None;
     }
 
     /// <summary>Tells whether no path leaves the box; callouts, for example, do.</summary>

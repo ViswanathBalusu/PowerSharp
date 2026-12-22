@@ -176,6 +176,12 @@ internal sealed class TableSource
         }
 
         byte[] buffer = GC.AllocateUninitializedArray<byte>(length);
+        if (_blob is FontFileBlob file)
+        {
+            file.Read(offset, buffer);
+            return buffer;
+        }
+
         using Stream stream = _blob!.OpenRead();
         stream.Seek(offset, SeekOrigin.Begin);
         stream.ReadExactly(buffer);

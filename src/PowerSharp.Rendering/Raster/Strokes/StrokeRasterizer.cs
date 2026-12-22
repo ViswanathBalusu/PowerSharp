@@ -7,6 +7,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Execution;
@@ -128,7 +129,10 @@ internal sealed class StrokeRasterizer : IDisposable
             return;
         }
 
-        if (!ShaderFactory.TryCreate(context, paint, transform, out SpanSource source))
+        RectangleF area = path.Bounds;
+        float outset = style.Width / 2;
+        area = area.Inflate(outset, outset);
+        if (!ShaderFactory.TryCreate(context, paint, transform, out SpanSource source, box: area))
         {
             return;
         }

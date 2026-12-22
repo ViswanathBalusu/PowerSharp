@@ -36,11 +36,10 @@ internal readonly record struct UnderlineMetrics(double PositionPt, double Thick
 /// <summary>
 /// The outlines of the 18 underline styles (FR-LYT-291). The patterns are multiples of the thickness <c>t</c> as PowerPoint 16.0 build
 /// 20625 writes them into PDF: dashes start where the stretch starts and are cut at its end; waves are triangles with sides at 45
-/// degrees that always run a whole number of periods, and thin waves are hairlines.
+/// degrees that always run a whole number of periods, and thin waves are hairlines: one pixel wide at every resolution.
 /// </summary>
 internal static class UnderlineGeometry
 {
-    private const float Hairline = 0.12f;
     private const float MinThickness = 0.01f;
     private const int MaxRepeats = 1 << 16;
 
@@ -50,8 +49,14 @@ internal static class UnderlineGeometry
     private static readonly float[] s_dotDash = [3, 2, 1, 2];
     private static readonly float[] s_dotDotDash = [3, 2, 1, 2, 1, 2];
 
+    /// <summary>Tells whether a style is drawn as open lines to stroke with a hairline; the others are areas to fill.</summary>
+    internal static bool IsHairline(UnderlineStyle style)
+    {
+        return style is UnderlineStyle.Wavy or UnderlineStyle.WavyDouble;
+    }
+
     /// <summary>Adds the underline of a stretch of a line.</summary>
-    /// <param name="path">The path that receives closed contours.</param>
+    /// <param name="path">The path that receives closed contours, or open ones when the style <see cref="IsHairline">is a hairline</see>.</param>
     /// <param name="style">The style.</param>
     /// <param name="left">Where the stretch starts.</param>
     /// <param name="right">Where it ends.</param>
@@ -96,14 +101,14 @@ internal static class UnderlineGeometry
                 Dashes(path, s_dotDotDash, left, right, bandTop, bandBottom, t);
                 return;
             case UnderlineStyle.Wavy:
-                Wave(path, left, right, top - (t / 2), 2 * t, 4 * t, Hairline);
+                Wave(path, left, right, top - (t / 2), 2 * t, 4 * t, 0);
                 return;
             case UnderlineStyle.WavyHeavy:
                 Wave(path, left, right, top - (t / 2), 1.5f * t, 3 * t, t / 2);
                 return;
             case UnderlineStyle.WavyDouble:
-                Wave(path, left, right, top - t, t, 2 * t, Hairline);
-                Wave(path, left, right, top, t, 2 * t, Hairline);
+                Wave(path, left, right, top - t, t, 2 * t, 0);
+                Wave(path, left, right, top, t, 2 * t, 0);
                 return;
             default:
                 Box(path, left, right, bandTop, bandBottom);
@@ -128,7 +133,8 @@ internal static class UnderlineGeometry
         }
     }
 
-    // A zigzag whose upper vertices are at "top" and whose lower vertices are "height" below, as a band "thickness" high.
+    // A zigzag whose upper vertices are at "top" and whose lower vertices are "height" below, as a band "thickness" high or as a
+    // line when that is 0.
     private static void Wave(PathBuilder path, float left, float right, float top, float height, float period, float thickness)
     {
         int periods = (int)Math.Min(MaxRepeats, Math.Ceiling(((double)right - left) / period));
@@ -137,6 +143,11 @@ internal static class UnderlineGeometry
         for (int i = 1; i <= last; i++)
         {
             _ = path.LineTo(Vertex(i));
+        }
+
+        if (thickness == 0)
+        {
+            return;
         }
 
         for (int i = last; i >= 0; i--)

@@ -38,9 +38,9 @@ public sealed class UnderlineGeometryTests
     [DataRow(UnderlineStyle.DotDashHeavy, 7, 100f, 6f, 12f)]
     [DataRow(UnderlineStyle.DotDotDash, 7, 100f, 10f, 14f)]
     [DataRow(UnderlineStyle.DotDotDashHeavy, 7, 100f, 6f, 12f)]
-    [DataRow(UnderlineStyle.Wavy, 1, 112f, 8f, 16.12f)]
+    [DataRow(UnderlineStyle.Wavy, 1, 112f, 8f, 16f)]
     [DataRow(UnderlineStyle.WavyHeavy, 1, 108f, 8f, 16f)]
-    [DataRow(UnderlineStyle.WavyDouble, 2, 104f, 6f, 14.12f)]
+    [DataRow(UnderlineStyle.WavyDouble, 2, 104f, 6f, 14f)]
     public void EachStyle_HasItsPattern(UnderlineStyle style, int contours, float right, float top, float bottom)
     {
         var path = new PathBuilder();
@@ -54,6 +54,21 @@ public sealed class UnderlineGeometryTests
         Assert.AreEqual(right, bounds.Right, 1e-3f);
         Assert.AreEqual(top, bounds.Top, 1e-3f);
         Assert.AreEqual(bottom, bounds.Bottom, 1e-3f);
+        Assert.AreEqual(style is not (UnderlineStyle.Wavy or UnderlineStyle.WavyDouble), outline.Verbs.ToArray().Contains(PathVerb.Close), "Thin waves are open lines.");
+    }
+
+    /// <summary>PowerPoint draws thin waves one pixel wide at every resolution, so they are lines and not areas.</summary>
+    [TestMethod]
+    [Requirement("FR-LYT-291")]
+    [DataRow(UnderlineStyle.Wavy, true)]
+    [DataRow(UnderlineStyle.WavyDouble, true)]
+    [DataRow(UnderlineStyle.WavyHeavy, false)]
+    [DataRow(UnderlineStyle.Single, false)]
+    public void OnlyThinWavesAreHairlines(UnderlineStyle style, bool expected)
+    {
+        TextLayout layout = Layout(("aa", Style("Latin") with { Underline = style }));
+
+        Assert.AreEqual(expected, layout.GetDecorations().Single().IsHairline);
     }
 
     [TestMethod]

@@ -438,7 +438,19 @@ internal sealed class FontIndexBuilder
 
     private int AddFile(FontFileEntry file)
     {
-        IReadOnlyList<FontFace> faces = LoadFile(file.Path, file.Length, null, _reporter);
+        var blob = new FontFileBlob(file.Path, file.Length);
+        IDisposable? held = null;
+        try
+        {
+            held = blob.Hold();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // Loading reports it.
+        }
+
+        using IDisposable? _ = held;
+        IReadOnlyList<FontFace> faces = LoadFile(blob, file.Path, null, _reporter);
         FontIndexOrigin origin = file.IsSystem ? FontIndexOrigin.System : FontIndexOrigin.CallerFile;
         DiagnosticsReporter reporter = _reporter;
         foreach (FontFace face in faces)
@@ -453,7 +465,7 @@ internal sealed class FontIndexBuilder
                 length,
                 file.LastWriteTimeUtc,
                 _sequence++,
-                () => LoadFile(path, length, faceIndex, reporter) is [{ } reopened] ? reopened : null));
+                () => LoadFile(new FontFileBlob(path, length), path, faceIndex, reporter) is [{ } reopened] ? reopened : null));
         }
 
         return faces.Count;
@@ -463,11 +475,11 @@ internal sealed class FontIndexBuilder
     /// Reads the faces of a font file by range, so that the file is not loaded as a whole. A file that cannot be read, or that has
     /// another size than discovery saw, is skipped with PS1201.
     /// </summary>
-    private static IReadOnlyList<FontFace> LoadFile(string path, long length, int? faceIndex, DiagnosticsReporter reporter)
+    private static IReadOnlyList<FontFace> LoadFile(FontFileBlob blob, string path, int? faceIndex, DiagnosticsReporter reporter)
     {
         try
         {
-            return FontFace.Load(TableSource.FromBlob(new FontFileBlob(path, length), reporter, path), faceIndex, reporter);
+            return FontFace.Load(TableSource.FromBlob(blob, reporter, path), faceIndex, reporter);
         }
         catch (CorruptDocumentException)
         {
@@ -499,6 +511,7 @@ internal sealed class FontIndexBuilder
 internal sealed class FontFileBlob : IBlobSource
 {
     private readonly string _path;
+    private FileStream? _held;
 
     /// <summary>Initializes a blob over a file.</summary>
     /// <param name="path">The full path of the file.</param>
@@ -512,9 +525,48 @@ internal sealed class FontFileBlob : IBlobSource
     /// <inheritdoc/>
     public long Length { get; }
 
+    /// <summary>
+    /// Keeps the file open until the result is disposed, for a reader that needs many small ranges: indexing reads about ten tables of
+    /// every font of the host, and opening a file costs far more than reading them. Only the thread that indexes uses the blob then.
+    /// </summary>
+    /// <returns>Closes the file; the blob then opens it again for every read.</returns>
+    /// <exception cref="IOException">The file cannot be opened or has another length than <see cref="Length"/>.</exception>
+    internal IDisposable Hold()
+    {
+        _held = Open();
+        return new Holder(this);
+    }
+
+    /// <summary>Reads a range of the file.</summary>
+    /// <param name="offset">Where the range starts.</param>
+    /// <param name="buffer">Receives the whole range.</param>
+    /// <exception cref="IOException">The file cannot be opened, has another length than <see cref="Length"/> or ends inside the range.</exception>
+    internal void Read(long offset, Span<byte> buffer)
+    {
+        FileStream? held = _held;
+        FileStream stream = held ?? Open();
+        try
+        {
+            _ = stream.Seek(offset, SeekOrigin.Begin);
+            stream.ReadExactly(buffer);
+        }
+        finally
+        {
+            if (held is null)
+            {
+                stream.Dispose();
+            }
+        }
+    }
+
     /// <inheritdoc/>
     /// <exception cref="IOException">The file cannot be opened or has another length than <see cref="Length"/>.</exception>
     public Stream OpenRead()
+    {
+        return Open();
+    }
+
+    private FileStream Open()
     {
         var stream = new FileStream(_path, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 0, FileOptions.RandomAccess);
         if (stream.Length != Length)
@@ -524,5 +576,14 @@ internal sealed class FontFileBlob : IBlobSource
         }
 
         return stream;
+    }
+
+    private sealed class Holder(FontFileBlob blob) : IDisposable
+    {
+        public void Dispose()
+        {
+            blob._held?.Dispose();
+            blob._held = null;
+        }
     }
 }

@@ -239,9 +239,12 @@ internal sealed class ParagraphShaper
     private ShapingRequest CreateRequest(LayoutItem item, FontFace face, float emSize)
     {
         LayoutRunStyle style = item.Style;
+        var script = ScriptTag.FromScript(item.Script);
         var features = new FeatureSettings
         {
-            DisableLigatures = _disableLigatures || item.Orientation == LayoutItemOrientation.Stacked,
+            DisableLigatures = _disableLigatures
+                || item.Orientation == LayoutItemOrientation.Stacked
+                || (!_profile.SimpleScriptLigatures && ScriptShaper.For(script) == ScriptShaper.Default),
             CharacterSpacing = Length.FromPoints(style.SpacingPt),
             SmallCaps = item.UsesSmallCapsFeature,
             KerningMinSize = Length.FromPoints(style.KerningMinSizePt),
@@ -252,7 +255,7 @@ internal sealed class ParagraphShaper
             face,
             emSize,
             item.IsRightToLeft && !leftToRight ? TextDirection.RightToLeft : TextDirection.LeftToRight,
-            ScriptTag.FromScript(item.Script),
+            script,
             LanguageSystemTag.FromLanguage(style.Language),
             upright,
             features);

@@ -493,7 +493,7 @@ PPTX mapping only; PPT and ODP mappings are in [22](22-ppt-binary-io.md) and [23
 | SR-FMT-034 | `a:srcRect` (`l`, `t`, `r`, `b`; default 0) MUST map to `SourceRect`. | P0 | M1 | R |
 | SR-FMT-035 | `a:stretch` with optional `a:fillRect` (`l`, `t`, `r`, `b`; default 0) MUST map to `StretchMode`. | P0 | M1 | R |
 | SR-FMT-036 | `a:tile` MUST map `tx`, `ty` (default 0), `sx`, `sy` (default 100,000), `flip` (default `none`) and `algn` (`tl`, `t`, `tr`, `l`, `ctr`, `r`, `bl`, `b`, `br`; default `tl`) to `TileMode`. | P0 | M1 | R |
-| SR-FMT-037 | A `a:blipFill` with neither `a:tile` nor `a:stretch` MUST keep `Mode = null` and render as stretch with zero insets (section 13). | P1 | M1 | R |
+| SR-FMT-037 | A `a:blipFill` with neither `a:tile` nor `a:stretch` MUST keep `Mode = null` and render as tiles with the default values of `a:tile`, as PowerPoint does (section 13). | P1 | M1 | R |
 | SR-FMT-038 | Image relationships MUST be remapped on clone and import, and images deduplicated by content hash. | P0 | M1 | R |
 
 ### 5.5 Backgrounds
@@ -1082,7 +1082,7 @@ Thresholds are configurable through `LintOptions`. Text contrast (PSL3823) and o
 8. Luma coefficients for grayscale, bi-level and duotone (BT.601 or BT.709) and the `hsl`, `lum` and `tint` formulas (section 6.14). Proposed: BT.601 and the stated formulas, calibrated on PowerPoint renders. Decides: E10.
 9. Whether PowerPoint renders background effects and `shadeToTitle` (section 6.16). Proposed: preserved, not rendered. Decides: E10 by test.
 10. Inheritance of `p:style` through the placeholder chain (FR-FMT-210). Proposed: nearest declared style. Decides: E10 with E07.
-11. Rendering of a `blipFill` without a fill mode (SR-FMT-037). Proposed: stretch. Decides: E10 by test.
+11. Rendering of a `blipFill` without a fill mode (SR-FMT-037). Resolved by T24.05.03: PowerPoint 16.0 draws tiles of the natural size, for shapes and pictures.
 12. Default tolerance of `clrChange` (FR-FMT-160). Proposed: 0 with an option; "set transparent color" helper defaults to 2 per channel. Decides: E10.
 13. [03](03-display-list.md) §4.3 mentions 56 pattern presets; ECMA-376 defines 54 (`ST_PresetPatternVal`). Proposed: correct chapter 03 to 54. Decides: lead. Tracked as D-115.
 14. Gradient and pattern models, found by T10.01.02 and T10.01.03. RectCorner is used by the §3.3 sketch but never declared; it is TopLeft, TopRight, BottomLeft, BottomRight. GradientFocus is a static class and cannot be the PathGradient parameter type, so the helper takes the (Focus, Tile) pair the presets return. The corner preset values are from recollection of producer output, not checked against a file. PatternFill.Pattern hides Fill.Pattern, so it is declared new. The token table is named PresetPatternTokens. The helpers require two or more stops per FR-FMT-028, while the record accepts any count as declared.

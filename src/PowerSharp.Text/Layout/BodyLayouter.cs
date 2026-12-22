@@ -378,6 +378,12 @@ internal sealed class BodyLayouter
                 baseline = top + metrics.BaselinePt + ((metrics.DescentPt - metrics.AscentPt) / 2);
             }
 
+            else if (item.Orientation == LayoutItemOrientation.Sideways && _profile.Rules == TextLayoutRules.PowerPoint)
+            {
+                // PowerPoint centers every font on that line, not on a common baseline.
+                baseline = top + metrics.BaselinePt + ((metrics.DescentPt - metrics.AscentPt) / 2) + VerticalLayout.GetCenterToBaseline(item, _fontScale);
+            }
+
             baseline -= BaselineShift.GetRisePt(item.Style, _fontScale);
             if (CreateRun(paragraph, line, item, glyphs, piece?.Synthetic ?? hyphen!.Synthetic, segment, clusters, shift, baseline, metrics) is { } run)
             {
@@ -468,6 +474,7 @@ internal sealed class BodyLayouter
         return new PositionedGlyphRun(run, 0, 0, start, length, item.Style)
         {
             IsUpright = glyphs.IsVertical || isCell,
+            HasVerticalMetrics = glyphs.IsVertical && !isCell,
             Coordinates = synthetic.Coordinates,
             HeightTransforms = item.Style.NormalizeHeight ? GetHeights(glyphs.Face, ids, emSize, metrics) : null,
         };

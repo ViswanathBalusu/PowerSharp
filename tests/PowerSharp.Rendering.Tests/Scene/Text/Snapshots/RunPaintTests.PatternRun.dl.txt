@@ -1,0 +1,32 @@
+psdl-text 1
+page Slide 0 "1" lang "en-US" ref "slide:256"
+size 960 540
+background rgba(1 1 1 1)
+BeginElement "slide:256/shape:4"
+  PushTransform [1 0 0 1 107.2 53.6]
+    face1 = Face "Noto Sans" weight 400 stretch Normal style Normal index 0 hash sha256:f3961a9cde016d41a4879aecda1474d3a36d6bf54fa0e4643de029cc2248b0e8
+    run1 = GlyphRun {
+      face face1
+      em 18
+      origin (163.037 102.5532)
+      lang "en-US"
+      text "Checks"
+      glyph 38 11.376 (0 0) 0 1
+      glyph 75 11.124 (0 0) 1 1
+      glyph 72 10.152 (0 0) 2 1
+      glyph 70 8.64 (0 0) 3 1
+      glyph 78 9.612 (0 0) 4 1
+      glyph 86 8.622 (0 0) 5 1
+    }
+    sub1 = {
+      path1 = M 0 0 L 6 0 L 6 6 L 0 6 Z
+      paint1 = Solid rgba(0 0 1 1)
+      FillPath path1 paint1 NonZero
+      path2 = M 0 0 L 3 0 L 3 0.75 L 0 0.75 Z M 0 0.75 L 3 0.75 L 3 1.5 L 0 1.5 Z M 0 1.5 L 3 1.5 L 3 2.25 L 0 2.25 Z M 0 2.25 L 3 2.25 L 3 3 L 0 3 Z M 3 3 L 6 3 L 6 3.75 L 3 3.75 Z M 3 3.75 L 6 3.75 L 6 4.5 L 3 4.5 Z M 3 4.5 L 6 4.5 L 6 5.25 L 3 5.25 Z M 3 5.25 L 6 5.25 L 6 6 L 3 6 Z
+      paint2 = Solid rgba(1 0 0 1)
+      FillPath path2 paint2 NonZero
+    }
+    paint3 = Pattern sub1 tile (0 0 6 6) transform [1 0 0 1 -107.2 -53.6]
+    DrawGlyphRun run1 fill paint3
+  PopTransform
+EndElement

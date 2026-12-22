@@ -17,7 +17,7 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// <remarks>
 /// <para>
 /// <b>Formula.</b> With r the radius in device pixels (<see cref="EffectRadius"/>), D = 1 where the exact Euclidean distance from the pixel
-/// centre to the nearest pixel with A ≥ 128 is below r ÷ 2 and 0 elsewhere (<see cref="AlphaMorphology.Dilate"/>); D' = G_{r÷4}(D) with
+/// centre to the nearest pixel with A > 0 is below r ÷ 2 and 0 elsewhere (<see cref="AlphaMorphology.Dilate"/>); D' = G_{r÷4}(D) with
 /// <see cref="GaussianBlur.Blur"/>; the glow S has the channels div255(k × D') of the glow colour k, quantized with
 /// <see cref="ColorFExtensions.ToRgba8"/> and premultiplied by its alpha as a solid paint is (div255(channel × alpha)); and the result is
 /// the content composited source-over onto S, which is S beneath the content: C + div255(S × (255 − A)) on every channel. Semi-transparent

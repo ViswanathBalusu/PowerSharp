@@ -16,9 +16,7 @@ internal sealed record PageBuildRequest(SessionSnapshot Snapshot, SessionCaches 
     /// Gets what the text fields of the page show. Content of the layout and master has the values of the page it is drawn on; the number of a
     /// handout page is its own.
     /// </summary>
-    internal FieldContext Fields => Page.Kind == ScenePageKind.HandoutPage
-        ? FieldContext.For(Source) with { SlideNumber = Page.Index + 1 }
-        : FieldContext.For(Source);
+    internal FieldContext Fields => FieldValueResolver.Resolve(this);
 
     /// <summary>Gets the colors of the page, which every part of its build shares.</summary>
     internal PageColorContext Colors => field ??= new PageColorContext(Source);
