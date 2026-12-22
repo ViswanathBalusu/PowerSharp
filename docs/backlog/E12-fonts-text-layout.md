@@ -635,7 +635,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.09.01 — Text area, anchoring and anchor centre
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.05.06
 - Spec: FR-LYT-240, FR-LYT-241, FR-LYT-242
@@ -698,7 +698,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.10.01 — Applying declared normal autofit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.05.06
 - Spec: FR-LYT-260, FR-LYT-263
@@ -813,7 +813,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.12.01 — Underline metrics and styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.05.06
 - Spec: FR-LYT-290, FR-LYT-291
@@ -967,7 +967,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.14.03 — Layout cache
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T12.05.08
 - Spec: FR-LYT-413
@@ -1040,7 +1040,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.15.05 — Variable shaping and instance caches
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.15.03, T12.14.01
 - Spec: FR-LYT-151, FR-LYT-333
@@ -1606,7 +1606,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.23.01 — Layout snapshot harness
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T12.05.08
 - Spec: TR-LYT-005
@@ -1731,7 +1731,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.25.01 — Calibration decks and measurement tool
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T12.05.08
 - Spec: TR-LYT-006
