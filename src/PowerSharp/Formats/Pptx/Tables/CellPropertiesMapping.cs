@@ -204,6 +204,17 @@ internal static class CellPropertiesMapping
     // The details of the formats that were read. An entry lives as long as its format.
     private static readonly ConditionalWeakTable<CellFormat, CellPropertiesReadDetails> s_details = [];
 
+    /// <summary>Gives a copy of a format what the read of the original kept beside it, so that the copy is written like the original.</summary>
+    /// <param name="source">The original.</param>
+    /// <param name="copy">The copy.</param>
+    public static void CopyDetails(CellFormat source, CellFormat copy)
+    {
+        if (s_details.TryGetValue(source, out CellPropertiesReadDetails? details))
+        {
+            s_details.AddOrUpdate(copy, details);
+        }
+    }
+
     /// <summary>Gets what the file had that the format cannot hold.</summary>
     /// <param name="format">The format.</param>
     /// <param name="details">The details, or <see langword="null"/> when the cell had no <c>a:tcPr</c> or was not read from a file.</param>

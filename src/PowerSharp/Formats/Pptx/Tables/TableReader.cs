@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Xml;
 using PowerSharp.Diagnostics;
@@ -126,7 +127,7 @@ internal sealed class TablePreservation
     public TableElementNode TableElement { get; }
 
     /// <summary>
-    /// Gets the node with what <c>a:tblPr</c> keeps: its unknown attributes, children and extensions, and, until T13.01.08 maps them, its <c>a:tableStyle</c> or <c>a:tableStyleId</c>.
+    /// Gets the node with what <c>a:tblPr</c> keeps: its unknown attributes, children and extensions, and its <c>a:tableStyle</c> or <c>a:tableStyleId</c>.
     /// The anchors count the fill and the effects that were read.
     /// </summary>
     public TableElementNode Properties { get; }
@@ -221,8 +222,7 @@ internal sealed class TablePreservation
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Mapping.</b> <c>a:tblPr</c> gives <see cref="Table.Options"/>, <see cref="Table.Background"/> and <see cref="Table.Effects"/>; its table style is kept verbatim until the model
-/// has a place for it (T13.01.08). <c>a:gridCol</c> gives a column with <c>w</c> and <c>a16:colId</c>, <c>a:tr</c> a row with <c>h</c> and <c>a16:rowId</c>, and <c>a:tc</c> a cell
+/// <b>Mapping.</b> <c>a:tblPr</c> gives <see cref="Table.Options"/>, <see cref="Table.Background"/> and <see cref="Table.Effects"/>; its table style gives <see cref="Table.Style"/>. <c>a:gridCol</c> gives a column with <c>w</c> and <c>a16:colId</c>, <c>a:tr</c> a row with <c>h</c> and <c>a16:rowId</c>, and <c>a:tc</c> a cell
 /// with <c>id</c>, the spans and continuation flags, the text body and, through <see cref="CellPropertiesMapping"/>, the format. The text body goes to <see cref="TextBodyReader"/>;
 /// without one, or when it declines, the element is <see cref="TableCell.PreservedTextBody"/>. A cell without <c>a:txBody</c> gets an empty body with one paragraph, and PS1307 is
 /// reported once for the table; the body is a <see cref="TableCell.TextBody"/> when a <see cref="TextBodyReader"/> is registered (<see cref="CellTextBodyMapping"/>), else the preserved payload.
@@ -267,6 +267,12 @@ internal sealed class TableReader
     /// <summary>The URI of the <c>a:tr</c> extension of <c>a16:rowId</c> ([MS-ODRAWXML] 2.10).</summary>
     internal const string RowIdUri = "{0D108BD9-81ED-4DB2-BD59-A6C34878D82A}";
 
+    /// <summary>The local name of an inline table style.</summary>
+    internal const string StyleName = "tableStyle";
+
+    /// <summary>The local name of the reference to a table style.</summary>
+    internal const string StyleIdName = "tableStyleId";
+
     private const string A = PptxNames.DrawingMl;
     private const string A16 = "http://schemas.microsoft.com/office/drawing/2014/main";
     /// <summary>The local name of the element that holds the table in its graphic frame.</summary>
@@ -307,6 +313,8 @@ internal sealed class TableReader
     // The body of a cell that has none (FR-TBL-007): one empty paragraph. A payload is immutable, so the cells share it.
     private static readonly PreservedPayload s_emptyTextBody = CreateEmptyTextBody(A);
     private static readonly PreservedPayload s_emptyStrictTextBody = CreateEmptyTextBody(OoxmlNamespaces.DrawingMlStrict);
+
+    private static readonly XmlReaderSettings s_payloadSettings = new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
 
     private readonly NonVisualPropertiesReader? _nonVisual;
     private readonly ShapeTransformTable? _transforms;
@@ -419,6 +427,45 @@ internal sealed class TableReader
         }
 
         _frames.Clear();
+    }
+
+    /// <summary>Reads the GUID of a preserved <c>a:tableStyleId</c> that holds nothing but a braced GUID.</summary>
+    /// <param name="payload">The payload.</param>
+    /// <param name="id">The GUID.</param>
+    /// <returns><see langword="false"/> for any other payload and for an element with attributes or children.</returns>
+    internal static bool TryParseStyleId(PreservedPayload payload, out Guid id)
+    {
+        id = default;
+        if (payload is not { Kind: PreservedKind.Element, LocalName: StyleIdName, Text: { } xml })
+        {
+            return false;
+        }
+
+        try
+        {
+            using var text = new StringReader(xml);
+            using var reader = XmlReader.Create(text, s_payloadSettings);
+            if (reader.MoveToContent() != XmlNodeType.Element)
+            {
+                return false;
+            }
+
+            while (reader.MoveToNextAttribute())
+            {
+                if (reader.Prefix != "xmlns" && reader.Name != "xmlns")
+                {
+                    return false;
+                }
+            }
+
+            _ = reader.MoveToElement();
+            return !reader.IsEmptyElement && Guid.TryParseExact(reader.ReadElementContentAsString().Trim(), "B", out id);
+        }
+        catch (XmlException)
+        {
+            // Not readable on its own, or with a child element: it stays preserved.
+            return false;
+        }
     }
 
     // The state of the staging frame: the non-visual properties, bwMode, the transform and the payloads, with what the readers of those keep beside the model.
@@ -663,6 +710,32 @@ internal sealed class TableReader
                 }
 
                 EndChild(parent, tracker, index, childDepth, outcome);
+            }
+
+            ReadStyle(node);
+        }
+
+        // a:tableStyleId or a:tableStyle (SR-TBL-004, SR-TBL-005). Both stay preserved: the writer drops the payload of an identifier that the model holds.
+        private void ReadStyle(TableElementNode node)
+        {
+            if (node.PreservedOrNull is not { } content)
+            {
+                return;
+            }
+
+            foreach (PreservedPayload payload in content)
+            {
+                if (TryParseStyleId(payload, out Guid id))
+                {
+                    _table.LoadStyle(BuiltInTableStyleIds.TryFind(id, out BuiltInTableStyle style) ? new BuiltInTableStyleReference(style) : new TableStyleIdReference(id));
+                    return;
+                }
+
+                if (payload.LocalName == StyleName && payload.Kind == PreservedKind.Element)
+                {
+                    _table.LoadStyle(new InlineTableStyleReference());
+                    return;
+                }
             }
         }
 

@@ -329,7 +329,8 @@ internal sealed class TableWriter
         }
 
         // a:tblPr is optional, but Office always writes it; only a file that had none gets its table back without.
-        private bool NeedsProperties => _kept is null || _table.Options != default || _table.Background is not null || _table.Effects is not null;
+        private bool NeedsProperties =>
+            _kept is null || _table.Options != default || _table.Background is not null || _table.Effects is not null || _table.Style is not NoTableStyle;
 
         public void WriteGraphicData()
         {
@@ -414,8 +415,35 @@ internal sealed class TableWriter
             // The table style follows the fill and the effects in the schema, also when they are new and the anchor of the style does not count them.
             bool choicesWritten = false;
             var styles = new List<PreservedPayload>();
+            Guid? styleId = _table.Style switch
+            {
+                BuiltInTableStyleReference builtIn => BuiltInTableStyleIds.IdOf(builtIn.Style),
+                TableStyleIdReference other => other.StyleId,
+                _ => null,
+            };
+
+            // A preserved element that says the same, as PowerPoint writes it, goes back where it stood; else the identifier is written anew.
+            string? canonicalId = styleId?.ToString("B", CultureInfo.InvariantCulture).ToUpperInvariant();
+            PreservedPayload? keptId = null;
+            if (canonicalId is not null && node?.PreservedOrNull is { } content)
+            {
+                foreach (PreservedPayload payload in content)
+                {
+                    if (TableReader.TryParseStyleId(payload, out _) && payload.Text!.Contains(canonicalId, StringComparison.Ordinal))
+                    {
+                        keptId = payload;
+                        break;
+                    }
+                }
+            }
+
             TextWriteSupport.ChildGaps? gaps = CreateGaps(node, TableReader.PropertiesName, payload =>
             {
+                if (!ReferenceEquals(payload, keptId) && IsReplacedStyle(payload, styleId))
+                {
+                    return true;
+                }
+
                 if (!choicesWritten && (IsDrawingMl(payload, TableStyleName) || IsDrawingMl(payload, TableStyleIdName)))
                 {
                     styles.Add(payload);
@@ -446,6 +474,13 @@ internal sealed class TableWriter
                 _ = _emitter.WritePayload(_writer.Writer, style);
             }
 
+            if (canonicalId is not null && keptId is null)
+            {
+                _writer.StartElement(Prefix, TableStyleIdName);
+                _writer.Writer.WriteString(canonicalId);
+                _writer.EndElement();
+            }
+
             gaps?.Finish();
             WriteExtensions(node, TableReader.PropertiesName, ExtensionListHandler.Default);
             _writer.EndElement();
@@ -454,6 +489,20 @@ internal sealed class TableWriter
         private void WriteOption(string attribute, bool value, TableOptionAttributes flag)
         {
             _writer.WriteBoolean(attribute, value, _kept is not null && (_kept.DeclaredOptions & flag) != 0 ? null : false);
+        }
+
+        // A preserved style element that the model has replaced: every one when the model writes an identifier; else an inline style that the table no longer
+        // refers to, and an identifier that could be read and was taken away.
+        private bool IsReplacedStyle(PreservedPayload payload, Guid? styleId)
+        {
+            bool inline = IsDrawingMl(payload, TableStyleName);
+            if (!inline && !IsDrawingMl(payload, TableStyleIdName))
+            {
+                return false;
+            }
+
+            return styleId is not null
+                || (_table.Style is NoTableStyle && (inline || TableReader.TryParseStyleId(payload, out _)));
         }
 
         // A fill or effect choice that stands beside the one that was read and whose value has changed since: the schema has room for one.

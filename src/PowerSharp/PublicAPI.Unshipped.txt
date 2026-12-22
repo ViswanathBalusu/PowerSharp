@@ -11348,3 +11348,173 @@ static PowerSharp.AgentInterface.Operations.GuardValue.operator ==(PowerSharp.Ag
 static PowerSharp.AgentInterface.Operations.PositionalGuards.CheckExpectText(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? expectText, PowerSharp.AgentInterface.TextRefTarget! actual, string! relativePointer, string? target) -> bool
 static PowerSharp.AgentInterface.Operations.PositionalGuards.CheckExpectText(this PowerSharp.AgentInterface.Operations.ValidationContext! context, string? expectText, string! actual, string! relativePointer, string? target) -> bool
 static PowerSharp.AgentInterface.Operations.PositionalGuards.CheckExpectValue(this PowerSharp.AgentInterface.Operations.ValidationContext! context, PowerSharp.AgentInterface.Operations.GuardValue? expectValue, PowerSharp.AgentInterface.Operations.GuardValue! actual, string! relativePointer, string? target) -> bool
+PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1 = 60 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent1 = 61 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent2 = 62 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent3 = 63 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent4 = 64 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent5 = 65 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle1Accent6 = 66 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle2 = 67 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle2Accent1Accent2 = 68 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle2Accent3Accent4 = 69 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.DarkStyle2Accent5Accent6 = 70 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent1 = 14 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent2 = 15 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent3 = 16 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent4 = 17 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent5 = 18 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle1Accent6 = 19 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2 = 20 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent1 = 21 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent2 = 22 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent3 = 23 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent4 = 24 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent5 = 25 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle2Accent6 = 26 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3 = 27 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent1 = 28 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent2 = 29 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent3 = 30 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent4 = 31 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent5 = 32 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.LightStyle3Accent6 = 33 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1 = 34 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent1 = 35 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent2 = 36 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent3 = 37 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent4 = 38 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent5 = 39 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle1Accent6 = 40 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2 = 41 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent1 = 42 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent3 = 43 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent4 = 44 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle2Accent5 = 45 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3 = 46 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent1 = 47 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent2 = 48 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent3 = 49 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent4 = 50 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent5 = 51 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle3Accent6 = 52 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4 = 53 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent1 = 54 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent2 = 55 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent3 = 56 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent4 = 57 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent5 = 58 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.MediumStyle4Accent6 = 59 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.NoStyleNoGrid = 0 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.NoStyleTableGrid = 1 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle1Accent1 = 2 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle1Accent2 = 3 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle1Accent3 = 4 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle1Accent4 = 5 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle1Accent5 = 6 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle1Accent6 = 7 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle2Accent1 = 8 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle2Accent2 = 9 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle2Accent3 = 10 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle2Accent4 = 11 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle2Accent5 = 12 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyle.ThemedStyle2Accent6 = 13 -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.BuiltInTableStyleReference
+PowerSharp.Tables.BuiltInTableStyleReference.BuiltInTableStyleReference(PowerSharp.Tables.BuiltInTableStyle style) -> void
+PowerSharp.Tables.BuiltInTableStyleReference.Equals(PowerSharp.Tables.BuiltInTableStyleReference? other) -> bool
+PowerSharp.Tables.BuiltInTableStyleReference.Style.get -> PowerSharp.Tables.BuiltInTableStyle
+PowerSharp.Tables.DeleteOptions
+PowerSharp.Tables.DeleteOptions.<Clone>$() -> PowerSharp.Tables.DeleteOptions!
+PowerSharp.Tables.DeleteOptions.DeleteOptions() -> void
+PowerSharp.Tables.DeleteOptions.Equals(PowerSharp.Tables.DeleteOptions? other) -> bool
+PowerSharp.Tables.DeleteOptions.WholeMergeAreas.get -> bool
+PowerSharp.Tables.DeleteOptions.WholeMergeAreas.init -> void
+PowerSharp.Tables.FormatSource
+PowerSharp.Tables.FormatSource.After = 1 -> PowerSharp.Tables.FormatSource
+PowerSharp.Tables.FormatSource.Before = 0 -> PowerSharp.Tables.FormatSource
+PowerSharp.Tables.FormatSource.None = 2 -> PowerSharp.Tables.FormatSource
+PowerSharp.Tables.InlineTableStyleReference
+PowerSharp.Tables.InlineTableStyleReference.Equals(PowerSharp.Tables.InlineTableStyleReference? other) -> bool
+PowerSharp.Tables.NoTableStyle
+PowerSharp.Tables.NoTableStyle.Equals(PowerSharp.Tables.NoTableStyle? other) -> bool
+PowerSharp.Tables.NoTableStyle.NoTableStyle() -> void
+PowerSharp.Tables.Table.ApplyTextFormat(PowerSharp.Tables.TableRange range, PowerSharp.RichText.RunProperties? run = null, PowerSharp.RichText.ParagraphProperties? paragraph = null, PowerSharp.RichText.TextBodyProperties? body = null) -> void
+PowerSharp.Tables.Table.CloneColumns(int first, int count, int index) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableColumn!>!
+PowerSharp.Tables.Table.CloneRows(int first, int count, int index) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRow!>!
+PowerSharp.Tables.Table.DeleteColumns(int index, int count, PowerSharp.Tables.DeleteOptions? options = null) -> void
+PowerSharp.Tables.Table.DeleteRows(int index, int count, PowerSharp.Tables.DeleteOptions? options = null) -> void
+PowerSharp.Tables.Table.DistributeColumns(int first, int count) -> void
+PowerSharp.Tables.Table.DistributeRows(int first, int count) -> void
+PowerSharp.Tables.Table.InsertColumns(int index, int count, PowerSharp.Tables.FormatSource source = PowerSharp.Tables.FormatSource.Before) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableColumn!>!
+PowerSharp.Tables.Table.InsertColumnsKeepingWidth(int index, int count, PowerSharp.Tables.FormatSource source = PowerSharp.Tables.FormatSource.Before) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableColumn!>!
+PowerSharp.Tables.Table.InsertRows(int index, int count, PowerSharp.Tables.FormatSource source = PowerSharp.Tables.FormatSource.Before) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Tables.TableRow!>!
+PowerSharp.Tables.Table.SetBackgroundTransparency(PowerSharp.Primitives.Ratio transparency) -> void
+PowerSharp.Tables.Table.SetFillTransparency(PowerSharp.Tables.TableRange range, PowerSharp.Primitives.Ratio transparency) -> void
+PowerSharp.Tables.Table.SetText(int row, int column, string! text) -> void
+PowerSharp.Tables.Table.Style.get -> PowerSharp.Tables.TableStyleReference!
+PowerSharp.Tables.Table.Style.set -> void
+PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.Band1Horizontal = 1 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.Band1Vertical = 3 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.Band2Horizontal = 2 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.Band2Vertical = 4 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.FirstColumn = 7 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.FirstRow = 5 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.LastColumn = 8 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.LastRow = 6 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.NorthEastCell = 10 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.NorthWestCell = 9 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.SouthEastCell = 12 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.SouthWestCell = 11 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableRegion.WholeTable = 0 -> PowerSharp.Tables.TableRegion
+PowerSharp.Tables.TableStyleIdReference
+PowerSharp.Tables.TableStyleIdReference.Deconstruct(out System.Guid StyleId) -> void
+PowerSharp.Tables.TableStyleIdReference.Equals(PowerSharp.Tables.TableStyleIdReference? other) -> bool
+PowerSharp.Tables.TableStyleIdReference.StyleId.get -> System.Guid
+PowerSharp.Tables.TableStyleIdReference.StyleId.init -> void
+PowerSharp.Tables.TableStyleIdReference.TableStyleIdReference(System.Guid StyleId) -> void
+PowerSharp.Tables.TableStyleReference
+PowerSharp.Tables.TableStyleReference.TableStyleReference(PowerSharp.Tables.TableStyleReference! original) -> void
+abstract PowerSharp.Tables.TableStyleReference.<Clone>$() -> PowerSharp.Tables.TableStyleReference!
+override PowerSharp.Tables.BuiltInTableStyleReference.<Clone>$() -> PowerSharp.Tables.BuiltInTableStyleReference!
+override PowerSharp.Tables.BuiltInTableStyleReference.Equals(object? obj) -> bool
+override PowerSharp.Tables.BuiltInTableStyleReference.GetHashCode() -> int
+override PowerSharp.Tables.BuiltInTableStyleReference.ToString() -> string!
+override PowerSharp.Tables.DeleteOptions.Equals(object? obj) -> bool
+override PowerSharp.Tables.DeleteOptions.GetHashCode() -> int
+override PowerSharp.Tables.DeleteOptions.ToString() -> string!
+override PowerSharp.Tables.InlineTableStyleReference.<Clone>$() -> PowerSharp.Tables.InlineTableStyleReference!
+override PowerSharp.Tables.InlineTableStyleReference.Equals(object? obj) -> bool
+override PowerSharp.Tables.InlineTableStyleReference.GetHashCode() -> int
+override PowerSharp.Tables.InlineTableStyleReference.ToString() -> string!
+override PowerSharp.Tables.NoTableStyle.<Clone>$() -> PowerSharp.Tables.NoTableStyle!
+override PowerSharp.Tables.NoTableStyle.Equals(object? obj) -> bool
+override PowerSharp.Tables.NoTableStyle.GetHashCode() -> int
+override PowerSharp.Tables.NoTableStyle.ToString() -> string!
+override PowerSharp.Tables.TableStyleIdReference.<Clone>$() -> PowerSharp.Tables.TableStyleIdReference!
+override PowerSharp.Tables.TableStyleIdReference.Equals(object? obj) -> bool
+override PowerSharp.Tables.TableStyleIdReference.GetHashCode() -> int
+override PowerSharp.Tables.TableStyleIdReference.ToString() -> string!
+override PowerSharp.Tables.TableStyleReference.Equals(object? obj) -> bool
+override PowerSharp.Tables.TableStyleReference.GetHashCode() -> int
+override PowerSharp.Tables.TableStyleReference.ToString() -> string!
+override sealed PowerSharp.Tables.BuiltInTableStyleReference.Equals(PowerSharp.Tables.TableStyleReference? other) -> bool
+override sealed PowerSharp.Tables.InlineTableStyleReference.Equals(PowerSharp.Tables.TableStyleReference? other) -> bool
+override sealed PowerSharp.Tables.NoTableStyle.Equals(PowerSharp.Tables.TableStyleReference? other) -> bool
+override sealed PowerSharp.Tables.TableStyleIdReference.Equals(PowerSharp.Tables.TableStyleReference? other) -> bool
+static PowerSharp.Tables.BuiltInTableStyleReference.operator !=(PowerSharp.Tables.BuiltInTableStyleReference? left, PowerSharp.Tables.BuiltInTableStyleReference? right) -> bool
+static PowerSharp.Tables.BuiltInTableStyleReference.operator ==(PowerSharp.Tables.BuiltInTableStyleReference? left, PowerSharp.Tables.BuiltInTableStyleReference? right) -> bool
+static PowerSharp.Tables.DeleteOptions.operator !=(PowerSharp.Tables.DeleteOptions? left, PowerSharp.Tables.DeleteOptions? right) -> bool
+static PowerSharp.Tables.DeleteOptions.operator ==(PowerSharp.Tables.DeleteOptions? left, PowerSharp.Tables.DeleteOptions? right) -> bool
+static PowerSharp.Tables.InlineTableStyleReference.operator !=(PowerSharp.Tables.InlineTableStyleReference? left, PowerSharp.Tables.InlineTableStyleReference? right) -> bool
+static PowerSharp.Tables.InlineTableStyleReference.operator ==(PowerSharp.Tables.InlineTableStyleReference? left, PowerSharp.Tables.InlineTableStyleReference? right) -> bool
+static PowerSharp.Tables.NoTableStyle.operator !=(PowerSharp.Tables.NoTableStyle? left, PowerSharp.Tables.NoTableStyle? right) -> bool
+static PowerSharp.Tables.NoTableStyle.operator ==(PowerSharp.Tables.NoTableStyle? left, PowerSharp.Tables.NoTableStyle? right) -> bool
+static PowerSharp.Tables.TableStyleIdReference.operator !=(PowerSharp.Tables.TableStyleIdReference? left, PowerSharp.Tables.TableStyleIdReference? right) -> bool
+static PowerSharp.Tables.TableStyleIdReference.operator ==(PowerSharp.Tables.TableStyleIdReference? left, PowerSharp.Tables.TableStyleIdReference? right) -> bool
+static PowerSharp.Tables.TableStyleReference.operator !=(PowerSharp.Tables.TableStyleReference? left, PowerSharp.Tables.TableStyleReference? right) -> bool
+static PowerSharp.Tables.TableStyleReference.operator ==(PowerSharp.Tables.TableStyleReference? left, PowerSharp.Tables.TableStyleReference? right) -> bool
+virtual PowerSharp.Tables.TableStyleReference.EqualityContract.get -> System.Type!
+virtual PowerSharp.Tables.TableStyleReference.Equals(PowerSharp.Tables.TableStyleReference? other) -> bool
+virtual PowerSharp.Tables.TableStyleReference.PrintMembers(System.Text.StringBuilder! builder) -> bool

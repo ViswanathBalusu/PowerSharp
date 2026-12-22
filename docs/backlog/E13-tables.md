@@ -263,7 +263,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.04.01 — Region classification
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.01.02
 - Spec: FR-TBL-080, FR-TBL-089
@@ -303,7 +303,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.04.05 — Cell text-box defaults
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: T13.01.03
 - Spec: FR-TBL-084
@@ -355,7 +355,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.05.02 — Cell text helpers and bulk formatting
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.01.01, S11.01, T13.19.01
 - Spec: FR-TBL-101, FR-TBL-108, FR-TBL-047
@@ -365,7 +365,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.05.03 — Insert rows and columns
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T13.01.02
 - Spec: FR-TBL-102, FR-TBL-103, FR-TBL-104
@@ -375,7 +375,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.05.04 — Delete rows and columns
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T13.01.02
 - Spec: FR-TBL-105, FR-TBL-106
@@ -385,7 +385,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.05.05 — Distribute, clone and resize
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.05.03
 - Spec: FR-TBL-107, FR-TBL-109, FR-TBL-112
@@ -405,7 +405,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.05.07 — Identifiers for new rows and columns
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: XS
 - Depends on: T13.05.03
 - Spec: FR-TBL-005
