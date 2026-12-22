@@ -150,6 +150,10 @@ public sealed partial class ShapeCollection : ModelCollection<Shape>
     /// <remarks>Retargets the comments anchored to the shape or to a shape inside it to their slide (FR-DOM-168).</remarks>
     private protected override void OnDetached(Shape item)
     {
-        CommentAnchorTracker.OnShapeRemoved(OwningTree, item);
+        // A move keeps the anchors, and an undo restores them itself: they are fields that the journal holds.
+        if (!_isMovingOut && !IsUndoing)
+        {
+            CommentAnchorTracker.OnShapeRemoved(OwningTree, item);
+        }
     }
 }

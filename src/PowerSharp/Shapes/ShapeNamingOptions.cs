@@ -26,6 +26,7 @@ public sealed record ShapeNamingOptions
     private readonly FrozenDictionary<PresetShape, string> _presetNames = FrozenDictionary<PresetShape, string>.Empty;
     private readonly string _textBox = "TextBox";
     private readonly string _ink = "Ink";
+    private readonly string _group = "Group";
 
     /// <summary>Initializes options that give every shape its English default name.</summary>
     public ShapeNamingOptions()
@@ -74,6 +75,15 @@ public sealed record ShapeNamingOptions
         init => _ink = Check(value, nameof(Ink));
     }
 
+    /// <summary>Gets the display name of a group, by default <c>Group</c>.</summary>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The value is empty, white space or contains U+0000.</exception>
+    public string Group
+    {
+        get => _group;
+        init => _group = Check(value, nameof(Group));
+    }
+
     /// <summary>Returns whether the other options give every shape the same name; the order of <see cref="PresetNames"/> does not matter.</summary>
     /// <param name="other">The other options.</param>
     /// <returns><see langword="true"/> when all names are the same.</returns>
@@ -84,7 +94,7 @@ public sealed record ShapeNamingOptions
             return true;
         }
 
-        if (other is null || _textBox != other._textBox || _ink != other._ink || _presetNames.Count != other._presetNames.Count)
+        if (other is null || _textBox != other._textBox || _ink != other._ink || _group != other._group || _presetNames.Count != other._presetNames.Count)
         {
             return false;
         }
@@ -103,7 +113,7 @@ public sealed record ShapeNamingOptions
     /// <inheritdoc/>
     public override int GetHashCode()
     {
-        return HashCode.Combine(_textBox, _ink, _presetNames.Count);
+        return HashCode.Combine(_textBox, _ink, _group, _presetNames.Count);
     }
 
     /// <summary>Returns the display name of a preset: the one of <see cref="PresetNames"/>, else the English one.</summary>

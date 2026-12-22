@@ -11610,3 +11610,10 @@ static PowerSharp.Themes.StyleMatrixReference.operator ==(PowerSharp.Themes.Styl
 ~override PowerSharp.Themes.StyleMatrixEntry.ToString() -> string
 ~override PowerSharp.Themes.StyleMatrixReference.Equals(object obj) -> bool
 ~override PowerSharp.Themes.StyleMatrixReference.ToString() -> string
+PowerSharp.Shapes.GroupShape.RecalculateBounds() -> void
+PowerSharp.Shapes.Shape.MoveTo(PowerSharp.Shapes.ShapeCollection! target, int index) -> void
+PowerSharp.Shapes.ShapeCollection.InsertClone<T>(int index, T! source, PowerSharp.Primitives.Geometry.Point2D? position = null) -> T!
+PowerSharp.Shapes.ShapeNamingOptions.Group.get -> string!
+PowerSharp.Shapes.ShapeNamingOptions.Group.init -> void
+PowerSharp.Shapes.ShapeTree.Group(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes) -> PowerSharp.Shapes.GroupShape!
+PowerSharp.Shapes.ShapeTree.Ungroup(PowerSharp.Shapes.GroupShape! group) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>!

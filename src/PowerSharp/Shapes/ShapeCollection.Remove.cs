@@ -98,16 +98,7 @@ public sealed partial class ShapeCollection
         try
         {
             List<Shape> removed = ListSubtrees(roots);
-            if (OwningTree is { } tree)
-            {
-                foreach (IShapeRemovalListener listener in FindPresentation()?.ShapeRemovalListeners ?? [])
-                {
-                    foreach (Shape shape in removed)
-                    {
-                        listener.OnShapeRemoving(tree, shape);
-                    }
-                }
-            }
+            NotifyRemoving(removed);
 
             FreeConnectorEnds(removed);
             if (kind == ChangeKind.Clear)
@@ -170,7 +161,7 @@ public sealed partial class ShapeCollection
     }
 
     // The shapes and everything inside them in paint order, without recursion, so that the nesting depth does not touch the call stack.
-    private static List<Shape> ListSubtrees(IReadOnlyList<Shape> roots)
+    internal static List<Shape> ListSubtrees(IReadOnlyList<Shape> roots)
     {
         var shapes = new List<Shape>(roots.Count);
         var pending = new Stack<Shape>();

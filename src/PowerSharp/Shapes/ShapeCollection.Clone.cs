@@ -1,0 +1,89 @@
+// Copyright (c) PowerSharp contributors. Licensed under the MIT license.
+
+using System;
+using PowerSharp.Primitives.Geometry;
+
+namespace PowerSharp.Shapes;
+
+// Cloning (spec 09 section 6.15, FR-SHP-253, T09.08.06).
+public sealed partial class ShapeCollection
+{
+    /// <summary>
+    /// Inserts a deep copy of a shape of the same presentation, with everything inside it (spec 09 section 6.15, FR-SHP-253): formatting, text, table content, links and the content that PowerSharp keeps
+    /// without modelling it. The name stays; the clone and each shape inside it get a new ID and a new creation ID.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <b>Connectors.</b> An end that is glued to a shape inside the clone's original is glued to the clone of that shape; an end that is glued to any other shape is free in the clone. The images are not
+    /// copied: the original and the clone use the same ones. Comments and animations stay with the original.
+    /// </para>
+    /// <para>
+    /// <b>Placeholders.</b> The clone of a placeholder is a placeholder too, except on a layout or a master, where shapes become placeholders only through the placeholder API (FR-SHP-257). A clone that
+    /// does not inherit the frame of its original declares it.
+    /// </para>
+    /// <para>The clone is one change of the presentation and one undo step.</para>
+    /// </remarks>
+    /// <typeparam name="T">The type of the shape.</typeparam>
+    /// <param name="index">The z position of the clone, from 0 (backmost) to <see cref="ModelCollection{T}.Count"/> (frontmost).</param>
+    /// <param name="source">The shape to clone: a shape of any page of the presentation, or one that was removed from it.</param>
+    /// <param name="position">The offset of the clone in the coordinates of this collection, or <see langword="null"/> for the offset of the original.</param>
+    /// <returns>The clone.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or greater than the number of shapes, or <paramref name="position"/> is outside the coordinates of the format.</exception>
+    /// <exception cref="ArgumentException"><paramref name="source"/> belongs to another presentation.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// This collection belongs to a group that is in no tree, or the original keeps content that refers to parts of its page, which cannot be carried to another page.
+    /// </exception>
+    public T InsertClone<T>(int index, T source, Point2D? position = null)
+        where T : Shape
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentOutOfRangeException.ThrowIfNegative(index);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, Count);
+        if (position is { } point)
+        {
+            _ = TransformValidation.CheckOffset(point, nameof(position));
+        }
+
+        if (OwningTree is not { } tree || FindPresentation() is not { } presentation)
+        {
+            throw new InvalidOperationException("Cannot insert a clone into " + ((ModelNode)Owner).DiagnosticName + ": it is in no shape tree. Add it to a page first.");
+        }
+
+        Presentation? home = source.Presentation ?? (source.IdTree?.Parent as SlideBase)?.HomePresentation;
+        if (home is not null && !ReferenceEquals(home, presentation))
+        {
+            throw new ArgumentException(source.DiagnosticName + " belongs to another presentation; InsertClone copies within one presentation.", nameof(source));
+        }
+
+        // The copy is made whole and detached, so that a refusal leaves the model as it was.
+        ShapeFrame? frame = source.Placeholder is null ? null : source.GetEffectiveFrame().Value;
+        var cloner = new ShapeCloner(presentation, source, tree);
+        var clone = (T)cloner.Root;
+        var stamp = PresentationVersion.Find(Owner);
+        using var mutation = MutationScope.Begin(stamp);
+        stamp?.BeginBatch();
+        try
+        {
+            GiveIdentity(clone);
+            cloner.ApplyIdentity();
+            Insert(index, clone);
+            cloner.CopyKeptState();
+            if (frame is { } expected && clone.GetEffectiveFrame().Value != expected)
+            {
+                clone.DeclaredTransform = new DeclaredTransform(expected.Offset, expected.Extent, expected.Rotation, expected.FlipHorizontal, expected.FlipVertical);
+            }
+
+            if (position is { } offset)
+            {
+                ((Shape)clone).Transform = new DeclaredTransform(offset, null, null, null, null);
+            }
+        }
+        finally
+        {
+            stamp?.EndBatch(ChangeKind.Insert, Owner, clone, index, null);
+        }
+
+        return clone;
+    }
+}

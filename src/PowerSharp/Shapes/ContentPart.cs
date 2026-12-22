@@ -36,6 +36,8 @@ public abstract class ContentPart : Shape
 /// </summary>
 public sealed class UnknownContentPart : ContentPart
 {
+    private PreservedPayload _element;
+
     /// <summary>Initializes a detached content part that keeps <paramref name="element"/>.</summary>
     /// <param name="target">The part referenced by the element's <c>r:id</c>.</param>
     /// <param name="element">The <c>p:contentPart</c> or <c>p14:contentPart</c> element as read.</param>
@@ -44,7 +46,7 @@ public sealed class UnknownContentPart : ContentPart
         : base(target)
     {
         ArgumentNullException.ThrowIfNull(element);
-        Element = element;
+        _element = element;
     }
 
     /// <summary>Gets <see cref="ShapeKind.UnknownContentPart"/>.</summary>
@@ -54,7 +56,14 @@ public sealed class UnknownContentPart : ContentPart
     /// Gets the <c>p:contentPart</c> or <c>p14:contentPart</c> element exactly as read; its <c>r:id</c> is recorded as a
     /// relationship reference of the payload, so copies remap it (FR-SHP-006).
     /// </summary>
-    public PreservedPayload Element { get; }
+    public PreservedPayload Element => _element;
+
+    /// <summary>Replaces the element by the one with the ID that the shape got as a clone or on another page (T09.08.06, T09.08.08).</summary>
+    /// <param name="element">The element.</param>
+    internal void ReplaceElement(PreservedPayload element)
+    {
+        ModelProperty.Set(this, ref _element, element);
+    }
 }
 
 /// <summary>

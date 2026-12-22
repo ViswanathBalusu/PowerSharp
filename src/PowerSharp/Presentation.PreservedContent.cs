@@ -59,6 +59,17 @@ public sealed partial class Presentation
         }
     }
 
+    /// <summary>Tells whether a node was registered with <see cref="RegisterPreservedHolder"/>, which its clone then is too.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns><see langword="true"/> when the inventory lists the payloads of the node.</returns>
+    internal bool IsPreservedHolder(ModelNode node)
+    {
+        lock (_preservedLock)
+        {
+            return _preservedHolderSet.Contains(node);
+        }
+    }
+
     /// <summary>Stores the preserved parts of the package that the presentation was read from; the loader calls it once the model is built.</summary>
     /// <param name="parts">The parts, or <see langword="null"/> for none.</param>
     internal void SetPreservedParts(PreservedPartCopier? parts)
