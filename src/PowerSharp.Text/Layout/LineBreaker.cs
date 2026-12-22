@@ -79,6 +79,9 @@ internal interface ILineTabs
 /// <param name="Tabs">The tab stops, or <see langword="null"/> for the default stops only.</param>
 internal readonly record struct LineBreakSettings(LineAreas Areas, bool Wrap, bool HangingPunctuation, LineBreakBehavior Behavior = LineBreakBehavior.PowerPoint, ILineTabs? Tabs = null)
 {
+    /// <summary>Gets a value indicating whether a word that is wider than its line is divided.</summary>
+    internal bool BreakWords { get; init; } = true;
+
     /// <summary>Creates the settings of a paragraph.</summary>
     internal static LineBreakSettings Create(LayoutParagraphStyle style, float columnWidth, bool wrap, TextLayoutOptions? options = null, ILineTabs? tabs = null)
     {
@@ -381,6 +384,12 @@ internal sealed class LineBreaker
                     return new LineEnd(opportunity, LineEndReason.Opportunity);
                 }
 
+                if (!_settings.BreakWords)
+                {
+                    pen = next;
+                    continue;
+                }
+
                 return i > first ? new LineEnd(i, LineEndReason.Emergency) : SkipSpaces(i + 1, LineEndReason.Emergency, hangs: false);
             }
 
@@ -498,7 +507,14 @@ internal sealed class LineBreaker
                 }
             }
 
-            return position - 1 > first ? new LineEnd(position - 1, LineEndReason.Emergency) : null;
+            // White space stays at the end of the line, so the place is before the last cluster that is not white space.
+            int last = position - 1;
+            while (last > first && _clusters[last].Kind == LayoutClusterKind.Space)
+            {
+                last--;
+            }
+
+            return _settings.BreakWords && last > first ? new LineEnd(last, LineEndReason.Emergency) : null;
         }
 
         private void AddLine(int first, LineEnd end, LineArea area)

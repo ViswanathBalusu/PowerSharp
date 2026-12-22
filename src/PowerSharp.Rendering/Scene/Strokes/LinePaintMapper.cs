@@ -19,22 +19,34 @@ internal static class LinePaintMapper
     /// <summary>Gets the paint, or <see langword="null"/> when the line draws nothing.</summary>
     internal static Paint? Map(LineProperties line, StrokeStyle style, ElementContext element)
     {
-        EffectiveTheme colors = element.Page.Colors.Theme;
+        return Map(line, element.Page, element.Ref, element.Transform, () => GetBounds(element, style), () => element.Outline.Boundary);
+    }
+
+    /// <summary>Gets the paint of a line that is not the outline of a shape, or <see langword="null"/> when the line draws nothing.</summary>
+    /// <param name="line">The line.</param>
+    /// <param name="page">The page.</param>
+    /// <param name="elementRef">The ref for diagnostics.</param>
+    /// <param name="toPage">The matrix from the current space to the page.</param>
+    /// <param name="getBounds">Gets the box around the stroke in the current space.</param>
+    /// <param name="getBoundary">Gets the outline that a gradient of the kind "shape" follows.</param>
+    internal static Paint? Map(LineProperties line, PageBuildState page, string elementRef, Matrix3x2 toPage, Func<RectangleF> getBounds, Func<Path> getBoundary)
+    {
+        EffectiveTheme colors = page.Colors.Theme;
         return line.Fill switch
         {
             SolidFill solid => SolidPaintMapper.Map(solid.Color, colors),
-            GradientFill gradient => MapGradient(gradient, colors, style, element),
-            PatternFill pattern => PatternPaintMapper.Map(pattern, element.Page, colors, element.Transform),
+            GradientFill gradient => MapGradient(gradient, colors, page, elementRef, toPage, getBounds, getBoundary),
+            PatternFill pattern => PatternPaintMapper.Map(pattern, page, colors, toPage),
             _ => null,
         };
     }
 
     /// <summary>The gradient of a line spans the outside of the line, not the box of the shape, as measured in PowerPoint.</summary>
-    private static Paint? MapGradient(GradientFill gradient, EffectiveTheme colors, StrokeStyle style, ElementContext element)
+    private static Paint? MapGradient(GradientFill gradient, EffectiveTheme colors, PageBuildState page, string elementRef, Matrix3x2 toPage, Func<RectangleF> getBounds, Func<Path> getBoundary)
     {
         if (GradientStopMapper.Map(gradient, colors) is not { } stops)
         {
-            element.Page.ReportOnce(DiagnosticDescriptors.GradientWithNoStops, element.Ref, element.Ref);
+            page.ReportOnce(DiagnosticDescriptors.GradientWithNoStops, elementRef, elementRef);
             return null;
         }
 
@@ -43,12 +55,12 @@ internal static class LinePaintMapper
             return new SolidPaint(stops[0].Color);
         }
 
-        RectangleF bounds = GetBounds(element, style);
-        Matrix3x2 boxToPage = Matrix3x2.CreateTranslation(bounds.X, bounds.Y) * element.Transform;
-        var rotation = new FillRotation(new SizeF(bounds.Width, bounds.Height), boxToPage, element.Transform);
-        DisplayListBuilder builder = element.Builder;
+        RectangleF bounds = getBounds();
+        Matrix3x2 boxToPage = Matrix3x2.CreateTranslation(bounds.X, bounds.Y) * toPage;
+        var rotation = new FillRotation(new SizeF(bounds.Width, bounds.Height), boxToPage, toPage);
+        DisplayListBuilder builder = page.Builder;
         return gradient.Shading is PathShading shading
-            ? PathGradientMapper.Map(gradient, shading, stops, rotation, () => builder.AddPath(element.Outline.Boundary))
+            ? PathGradientMapper.Map(gradient, shading, stops, rotation, () => builder.AddPath(getBoundary()))
             : LinearGradientMapper.Map(gradient, stops, rotation);
     }
 

@@ -109,7 +109,7 @@ internal sealed class ImageCodecTable
     }
 
     /// <summary>Gets the table of the library.</summary>
-    internal static ImageCodecTable Default { get; } = new([new Png.PngDecoder(), new Jpeg.JpegDecoder()], [new Png.PngEncoder(), new Jpeg.JpegEncoder()]);
+    internal static ImageCodecTable Default { get; } = new([new Png.PngDecoder(), new Jpeg.JpegDecoder(), new Bmp.BmpDecoder(), new Gif.GifDecoder()], [new Png.PngEncoder(), new Jpeg.JpegEncoder(), new Bmp.BmpEncoder(), new Gif.GifEncoder(), new Tiff.TiffEncoder()]);
 
     /// <summary>Gets the entries in the order of <see cref="ImageFormat"/>, without <see cref="ImageFormat.Unknown"/>.</summary>
     internal IReadOnlyList<ImageCodecInfo> Entries => _entries;

@@ -4,8 +4,8 @@ using System;
 using System.Threading;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
+using PowerSharp.Imaging;
 using PowerSharp.Rendering.Raster.Compositing;
-using PowerSharp.Rendering.Raster.Islands;
 using PowerSharp.Rendering.Raster.Text;
 
 namespace PowerSharp.Rendering.Raster;
@@ -20,12 +20,13 @@ namespace PowerSharp.Rendering.Raster;
 /// raster output (FR-RAS-001).
 /// </para>
 /// <para>
-/// An instance holds no state between pages other than the document that is open and the caches of its options. Drawing pages is added by
-/// the raster pipeline (T25.09.08); until then <see cref="RenderPage"/> checks its arguments, honours cancellation and then throws
-/// <see cref="NotSupportedException"/>. <see cref="Render"/> renders raster islands (T25.06.01).
+/// An instance holds no state between pages other than the document that is open and the glyph masks, so the <c>Render</c> methods can run on
+/// several threads at once.
 /// </para>
 /// </remarks>
-public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRenderer
+#pragma warning disable CA1001 // The managed engine holds managed memory only; its Dispose does nothing.
+public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRenderer, IDisplayListRasterizer
+#pragma warning restore CA1001
 {
     // Every flag that the rasterizer draws natively; the list is explicit so that a flag that is added to the enum is a decision here
     // and not a silent claim.
@@ -44,7 +45,7 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         | BackendCapabilities.SweepGradients
         | BackendCapabilities.CompositeOperators;
 
-    private readonly RasterIslandRenderer _islands;
+    private readonly ManagedRasterEngine _engine;
     private int _documentOpen;
 
     /// <summary>Initializes a new instance.</summary>
@@ -55,9 +56,7 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         RasterBackendOptions resolved = options ?? RasterBackendOptions.Default;
         resolved.Validate();
         Options = resolved;
-        Simd = RasterSimd.Select(resolved.ForcedSimdWidth);
-        GlyphMasks = new GlyphMaskCache(resolved.GlyphCacheBytes);
-        _islands = new RasterIslandRenderer(resolved, Simd, GlyphMasks);
+        _engine = new ManagedRasterEngine(resolved);
     }
 
     /// <summary>Gets the constructs that the rasterizer draws natively: every <see cref="BackendCapabilities"/> flag.</summary>
@@ -67,14 +66,13 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
     internal RasterBackendOptions Options { get; }
 
     /// <summary>Gets the compositing kernels of this instance, chosen once from <see cref="RasterBackendOptions.ForcedSimdWidth"/> (FR-RAS-046).</summary>
-    internal RasterSimd Simd { get; }
+    internal RasterSimd Simd => _engine.Simd;
 
     /// <summary>
     /// Gets the glyph coverage mask cache of this instance, sized by <see cref="RasterBackendOptions.GlyphCacheBytes"/> and shared by every
-    /// render of the instance, on any thread (FR-RAS-093, T25.10.05). The pipeline that creates the <c>RenderContext</c> of a render sets
-    /// <c>RenderContext.GlyphMasks</c> to it.
+    /// render of the instance, on any thread (FR-RAS-093, T25.10.05).
     /// </summary>
-    internal GlyphMaskCache GlyphMasks { get; }
+    internal GlyphMaskCache GlyphMasks => _engine.GlyphMasks;
 
     /// <summary>Starts a document. A document that was left open by a failed render is abandoned.</summary>
     /// <param name="info">The document properties; the rasterizer renders pages independently and uses none of them.</param>
@@ -85,13 +83,12 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         Volatile.Write(ref _documentOpen, 1);
     }
 
-    /// <summary>Renders the next page of the document.</summary>
+    /// <summary>Renders the next page of the document with <see cref="RasterBackendOptions.PageOptions"/> and gives it to <see cref="RasterBackendOptions.PageSink"/>.</summary>
     /// <param name="page">The page, already rewritten for <see cref="Capabilities"/>.</param>
     /// <param name="ct">The token that stops the render.</param>
     /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
-    /// <exception cref="InvalidOperationException">No document was begun.</exception>
+    /// <exception cref="InvalidOperationException">No document was begun, or the options have no page sink.</exception>
     /// <exception cref="OperationCanceledException">The token was canceled.</exception>
-    /// <exception cref="NotSupportedException">Always, once the arguments and the state are checked: drawing is added by T25.08.03 and T25.09.08.</exception>
     public void RenderPage(DisplayList page, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(page);
@@ -101,7 +98,40 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         }
 
         ct.ThrowIfCancellationRequested();
-        throw new NotSupportedException("The managed rasterizer cannot draw pages yet: command execution is added by T25.08.03 and the page pipeline by T25.09.08.");
+        Action<RenderedImage> sink = Options.PageSink
+            ?? throw new InvalidOperationException("The pages of a document go to RasterBackendOptions.PageSink, which is not set.");
+        sink(Render(page, Options.PageOptions, ct));
+    }
+
+    /// <summary>Renders a page to an image. No document has to be open.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="options">The size, format and colours of the image, or <see langword="null"/> for a PNG at 96 dots per inch.</param>
+    /// <param name="ct">The token that stops the render.</param>
+    /// <returns>The image; the caller disposes it.</returns>
+    /// <remarks><see cref="RasterOptions.Backend"/> and <see cref="RasterOptions.BackendOptions"/> are not used: this is the managed backend, with the options that it was created with.</remarks>
+    /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">An option or the page is invalid.</exception>
+    /// <exception cref="OperationCanceledException">The token was canceled.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">A limit whose action is to fail was exceeded.</exception>
+    public RenderedImage Render(DisplayList page, RasterOptions? options = null, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return RasterPipeline.Render(page, options ?? new RasterOptions(), _engine, Options, presentationVersion: 0, ct);
+    }
+
+    /// <summary>Draws a page into a premultiplied image of a given size that starts transparent; the background colour of the page is not drawn.</summary>
+    /// <param name="list">The page, which is stretched to the size.</param>
+    /// <param name="size">The size of the image in pixels.</param>
+    /// <param name="ct">The token that stops the render.</param>
+    /// <returns>The image, <see cref="PixelFormat.Rgba32Premultiplied"/>; the caller disposes it.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="list"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="size"/> has a side below 1, or the page is invalid.</exception>
+    /// <exception cref="OperationCanceledException">The token was canceled.</exception>
+    /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The size is above a limit; it is never reduced.</exception>
+    public RasterImage Rasterize(DisplayList list, PixelSize size, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(list);
+        return RasterPipeline.Rasterize(list, size, _engine, Options, ct);
     }
 
     /// <summary>Finishes the document.</summary>
@@ -135,6 +165,6 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The island is above <c>MaxRasterIslandPixels</c> or the memory budget.</exception>
     public RasterIsland Render(IslandRequest request, CancellationToken ct)
     {
-        return _islands.Render(request, ct);
+        return _engine.Render(request, ct);
     }
 }

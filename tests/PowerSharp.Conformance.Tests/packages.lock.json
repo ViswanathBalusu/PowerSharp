@@ -149,6 +149,7 @@
         "dependencies": {
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "System.IO.Hashing": "[11.0.1, )",
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
@@ -162,10 +163,19 @@
           "Microsoft.Testing.Extensions.HangDump": "[2.5.3, )",
           "Microsoft.Testing.Extensions.TrxReport": "[2.5.3, )",
           "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Export.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Fuzz": "[0.1.0-dev, )",
           "PowerSharp.Imaging": "[0.1.0-dev, )",
           "PowerSharp.Packaging": "[0.1.0-dev, )",
           "PowerSharp.TestUtilities": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.export.pdf": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
       "powersharp.export.svg": {

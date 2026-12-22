@@ -5,6 +5,7 @@ using System.IO;
 using PowerSharp.Formatting;
 using PowerSharp.Media;
 using PowerSharp.Pictures;
+using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Shapes;
@@ -99,6 +100,12 @@ public sealed partial class ShapeCollection
     }
 
 #pragma warning restore RS0026
+
+    // The image that stands in where the caller gave no poster or icon (FR-MED-082).
+    internal static BlobId PlaceholderBlob(MediaKind kind)
+    {
+        return BlobId.Compute(Convert.FromBase64String(kind == MediaKind.Video ? DefaultPoster : DefaultIcon));
+    }
 
     private VideoFrame AddVideo(Func<Presentation, MediaSource> create, Rect2D bounds, ImageReference? poster)
     {

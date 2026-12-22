@@ -8,6 +8,7 @@ using System.Threading;
 using System.Xml.Linq;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Shapes;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Svg.Tests;
 
@@ -75,15 +76,15 @@ public sealed class SvgExportTests
     }
 
     [TestMethod]
-    public void SaveAsSvg_Text_IsReportedAsNotSupportedAndWritesNothing()
+    [Requirement("FR-SVG-060")]
+    public void SaveAsSvg_Text_IsATextElementWithItsCharacters()
     {
         using Presentation presentation = ExportDecks.Shapes(1);
         _ = presentation.Slides[0].Shapes.Shapes.AddTextBox(ExportDecks.Box(10, 10, 200, 40), "Hello");
-        using var output = new MemoryStream();
 
-        _ = Assert.ThrowsExactly<NotSupportedException>(() => presentation.Slides[0].SaveAsSvg(output));
+        var svg = XElement.Parse(presentation.Slides[0].ToSvgString(new SvgExportOptions { Fonts = SvgFontMode.SystemOnly }));
 
-        Assert.AreEqual(0L, output.Length);
+        Assert.AreEqual("Hello", string.Concat(svg.Descendants(svg.Name.Namespace + "text").Select(static e => e.Value)));
     }
 
     [TestMethod]

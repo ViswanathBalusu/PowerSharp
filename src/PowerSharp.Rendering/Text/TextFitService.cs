@@ -90,7 +90,7 @@ internal sealed class TextFitService : ITextFitService
     }
 
     // Masters and layouts come first, because the placeholders of slides inherit frames and values from them.
-    private static IEnumerable<SlideBase> EnumeratePages(Presentation presentation)
+    internal static IEnumerable<SlideBase> EnumeratePages(Presentation presentation)
     {
         IEnumerable<SlideBase> pages = [.. presentation.Masters, .. presentation.Layouts, .. presentation.Slides];
         if (presentation.NotesMaster is { } notesMaster)

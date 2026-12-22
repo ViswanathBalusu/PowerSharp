@@ -13,8 +13,8 @@ using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Svg;
 
-// The deck export of spec 29 section 6.2: pages in order, scene construction ahead in parallel, one file per page (FR-SVG-003). The images and
-// linked fonts that SharedResources concerns are written by later tasks (T29.07.02).
+// The deck export of spec 29 section 6.2: pages in order, scene construction ahead in parallel, one file per page (FR-SVG-003). The files that
+// SharedResources concerns are shared by the document writer, which writes the linked fonts after the last page.
 internal static class SvgDeckExporter
 {
     private const string MediaType = "image/svg+xml";
@@ -25,7 +25,7 @@ internal static class SvgDeckExporter
         ct.ThrowIfCancellationRequested();
         ExportSupport.ThrowIfLayoutNotDrawn(options.Layout);
         SvgExportOptions svg = options.Svg;
-        using var writer = SvgDocumentWriter.Start(presentation, svg, options.Layout);
+        using var writer = SvgDocumentWriter.Start(presentation, svg, options.Layout, options.SharedResources);
         return writer.Guard(() =>
         {
             IReadOnlyList<PageRef> pages = ExportSupport.GetPages(writer.Session, presentation, options.Pages, svg.Rendering.IncludeHiddenSlides);
@@ -59,6 +59,7 @@ internal static class SvgDeckExporter
                 svg.Runtime.Progress?.Report(new ExportProgress(files.Count, pages.Count, ExportProgress.WritePhase));
             }
 
+            writer.WriteSharedFiles();
             return new SvgDeckExportResult(writer.Summarize(files.Count, bytes), files.AsReadOnly());
         });
     }

@@ -182,6 +182,21 @@ internal sealed class ClonedParts
         _drafts.Add(name, new PartDraft(name, kind, PptxPartTable.Get(kind).WriteContentType!, [.. relationships]) { Write = stream => stream.Write(content) });
     }
 
+    /// <summary>Gets what an earlier step of the save wrote into a part, so that a second change starts from it.</summary>
+    /// <param name="part">The part.</param>
+    /// <returns>The bytes, or <see langword="null"/> when the part has its content of the file.</returns>
+    public byte[]? GetWritten(PartName part)
+    {
+        if (!_drafts.TryGetValue(part, out PartDraft? draft) || draft.Write is not { } write)
+        {
+            return null;
+        }
+
+        using var content = new MemoryStream();
+        write(content);
+        return content.ToArray();
+    }
+
     /// <summary>Gives a part of the save other content.</summary>
     /// <param name="part">The part, which keeps its relationships and content type.</param>
     /// <param name="content">The content.</param>

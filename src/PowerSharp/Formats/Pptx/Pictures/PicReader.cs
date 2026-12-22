@@ -137,6 +137,9 @@ internal sealed class PicReader
     /// <summary>Gets or sets the factory of the frame classes of chapter 15, or <see langword="null"/> while none exists.</summary>
     public PictureMediaFrameFactory? MediaFrameFactory { get; set; }
 
+    /// <summary>Gets or sets what makes a camera-feed frame of a picture that is marked as one; it declines with <see langword="null"/>.</summary>
+    public Func<PictureFrame, PictureFrame?>? CameraFeedFactory { get; set; }
+
     /// <summary>Sets the picture factory of the seams to this reader, and takes the seams for the readers of <c>p:spPr</c> and <c>p:style</c> that others register for <c>p:pic</c>.</summary>
     /// <param name="seams">The seams of the shape-tree read.</param>
     /// <exception cref="ArgumentNullException"><paramref name="seams"/> is <see langword="null"/>.</exception>
@@ -217,6 +220,12 @@ internal sealed class PicReader
             _nonVisual.TransferPreservation(frame, media);
             _ = services.Preserver?.Bind(media);
             result = media;
+        }
+        else if (preservation.Media == PictureMediaKind.None && CameraFeedFactory?.Invoke(frame) is { } camera)
+        {
+            _nonVisual.TransferPreservation(frame, camera);
+            _ = services.Preserver?.Bind(camera);
+            result = camera;
         }
 
         _preservation[result] = preservation;

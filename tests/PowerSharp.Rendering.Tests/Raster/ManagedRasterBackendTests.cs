@@ -107,6 +107,7 @@ public sealed class ManagedRasterBackendTests
         Assert.ThrowsExactly<ArgumentNullException>(() => backend.BeginDocument(null!));
         Assert.ThrowsExactly<ArgumentNullException>(() => backend.RenderPage(null!, CancellationToken.None));
         Assert.ThrowsExactly<ArgumentNullException>(() => backend.Render(null!, CancellationToken.None));
+        Assert.ThrowsExactly<ArgumentNullException>(() => backend.Render((DisplayList)null!));
     }
 
     [TestMethod]
@@ -120,14 +121,6 @@ public sealed class ManagedRasterBackendTests
         Assert.ThrowsExactly<OperationCanceledException>(() => backend.RenderPage(Page(), source.Token));
     }
 
-    [TestMethod]
-    public void RenderPage_BeforeDrawingExists_ThrowsNotSupported()
-    {
-        var backend = new ManagedRasterBackend();
-        backend.BeginDocument(DocumentInfo.Default);
-
-        Assert.ThrowsExactly<NotSupportedException>(() => backend.RenderPage(Page(), CancellationToken.None));
-    }
 
     [TestMethod]
     public void Options_Default_HasTheSpecDefaults()

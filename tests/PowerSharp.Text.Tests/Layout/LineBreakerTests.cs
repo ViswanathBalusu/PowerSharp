@@ -45,6 +45,24 @@ public sealed class LineBreakerTests
     }
 
     [TestMethod]
+    [Requirement("FR-TBL-140")]
+    [DataRow(true, "a|a|a |b|b|b|b")]
+    [DataRow(false, "aaa |bbbb")]
+    public void WithoutBreakWords_AWordStaysWholeAndIsWiderThanItsLine(bool breakWords, string expected)
+    {
+        using FontProvider provider = Provider(s_font, s_wide);
+        ItemizedParagraph paragraph = Itemizer(provider).Itemize(Paragraph(null, ("aaa bbbb", Style("Latin", "Wide"))));
+        LineBreakSettings settings = LineBreakSettings.Create(paragraph.Source.Style, 6, true, TextLayoutOptions.Default, null) with { BreakWords = breakWords };
+
+        BrokenParagraph result = new LineBreaker(new ParagraphShaper(provider)).Break(
+            new ParagraphShaper(provider).Shape(paragraph),
+            LineBreakOpportunities.Create(paragraph, null, LineBreakBehavior.PowerPoint),
+            settings);
+
+        Assert.AreEqual(expected, Lines(result));
+    }
+
+    [TestMethod]
     [Requirement("FR-LYT-194")]
     public void WhiteSpaceAtTheEndHangs_AndIsNotInTheWidth()
     {

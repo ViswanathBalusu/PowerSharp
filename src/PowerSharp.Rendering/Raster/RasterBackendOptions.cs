@@ -65,6 +65,21 @@ public sealed record RasterBackendOptions
     public long StrokeOutlineCacheBytes { get; init; } = DefaultStrokeOutlineCacheBytes;
 
     /// <summary>
+    /// Gets the raster backends that <see cref="RasterOptions.Backend"/> chooses from. The default is
+    /// <see cref="RasterBackendRegistry.ManagedOnly"/>; add the factory of the native core to use it (FR-RAS-353).
+    /// </summary>
+    public RasterBackendRegistry Backends { get; init; } = RasterBackendRegistry.ManagedOnly;
+
+    /// <summary>Gets the output options of the pages of a document (<see cref="ManagedRasterBackend.RenderPage"/>). The default is a PNG at 96 dots per inch.</summary>
+    public RasterOptions PageOptions { get; init; } = new();
+
+    /// <summary>
+    /// Gets what receives the pages of a document, in page order. It owns the images and disposes them. <see langword="null"/> (the default)
+    /// is enough for <see cref="ManagedRasterBackend.Render(PowerSharp.Graphics.DisplayList, RasterOptions?, System.Threading.CancellationToken)"/>.
+    /// </summary>
+    public Action<RenderedImage>? PageSink { get; init; }
+
+    /// <summary>
     /// Gets the SIMD width that the compositing kernels of the backend are forced to: 0 (scalar), 128, 256 or 512, or
     /// <see langword="null"/> to follow the hardware (FR-RAS-046, TR-RAS-011). The default is the value of the <see cref="AppContext"/>
     /// switch <c>PowerSharp.Rendering.Raster.ForceSimdWidth</c> read when the options are created, or <see langword="null"/> when it is
@@ -86,6 +101,17 @@ public sealed record RasterBackendOptions
             throw new ArgumentException("The value must not be null.", nameof(Limits));
         }
 
+        if (Backends is null)
+        {
+            throw new ArgumentException("The value must not be null.", nameof(Backends));
+        }
+
+        if (PageOptions is null)
+        {
+            throw new ArgumentException("The value must not be null.", nameof(PageOptions));
+        }
+
+        PageOptions.Validate();
         string? negative = FindNegativeLimit(limits);
         if (negative is not null)
         {

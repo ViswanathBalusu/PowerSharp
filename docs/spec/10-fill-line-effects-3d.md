@@ -695,7 +695,7 @@ The direction is the tangent of the path at the end (the derivative of the last 
 | `blur` | `Blur` | Radius, grow |
 | `fillOverlay` | `FillOverlay` | Paint from the fill over the shape's fill box; blend mode |
 
-Effects with zero radius and distance are not emitted, except an outer shadow that is scaled, skewed or mirrored, which stays visible (several preset shadows of section 6.13). The effect stack applies to the layer holding the shape's fill and line (or its text, FR-FMT-132). Composition follows [03](03-display-list.md) §4.5 with these refinements, to be confirmed by the calibration study of TR-FMT-008: the reflection is computed from the content after soft edge, blur, inner shadow and fill overlay plus the glow, and excludes the outer shadow; the outer shadow is computed from the same content without the glow.
+Effects with zero radius and distance are not emitted, except an outer shadow that is scaled, skewed or mirrored, which stays visible (several preset shadows of section 6.13). The effect stack applies to the layer holding the shape's fill and line (or its text, FR-FMT-132), except `fillOverlay`, which applies to the fill alone ([24 §6.7.1](24-scene-construction.md)). Composition follows [03](03-display-list.md) §4.5 with these refinements, to be confirmed by the calibration study of TR-FMT-008: the reflection is computed from the content after soft edge, blur, inner shadow and fill overlay plus the glow, and excludes the outer shadow; the outer shadow is computed from the same content without the glow.
 
 ### 6.13 Preset shadows
 

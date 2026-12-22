@@ -53,7 +53,7 @@ Out of scope: display-list types and backend contract ([03](03-display-list.md))
 
 ### 3.2 Pipeline
 
-For each page, the scene builder runs these stages in order: (1) resolve the page source, page size and effective colour map; (2) emit the background; (3) emit master content when shown; (4) emit layout content when shown; (5) emit page content in z-order, element by element (geometry → fill → text → line → effects wrap → links → structure); (6) apply the overlay; (7) finish metrics. Stages 3–5 recurse into groups and graphic frames. Effective values always come from the resolver of 01 §6.3.
+For each page, the scene builder runs these stages in order: (1) resolve the page source, page size and effective colour map; (2) emit the background; (3) emit master content when shown; (4) emit layout content when shown; (5) emit page content in z-order, element by element (geometry → fill → line → text → effects wrap → links → structure); (6) apply the overlay; (7) finish metrics. Stages 3–5 recurse into groups and graphic frames. Effective values always come from the resolver of 01 §6.3.
 
 ### 3.3 API sketch (`PowerSharp.Rendering`)
 
@@ -304,7 +304,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 | FR-SCN-105 | Gradient and pattern line fills MUST become the stroke paint of the line. | P1 | M2 | V |
 | FR-SCN-106 | Connectors MUST be emitted from the chapter 09 connector geometry like any other shape. | P0 | M2 | V |
 | FR-SCN-107 | Sketched lines (Office line-sketch styles curved, freehand and scribble) MUST be rendered by perturbing the outline with a deterministic pseudo-random sequence seeded by the shape ID (section 6.5.6). | P2 | M4 | V |
-| FR-SCN-108 | Fill and line draws MUST be emitted fill first, then text, then outline, as PowerPoint draws them. | P0 | M2 | V |
+| FR-SCN-108 | A shape MUST be emitted fill first, then outline, then text, as PowerPoint draws them (measured in PowerPoint 16.0 build 20625). | P0 | M2 | V |
 
 ### 4.6 Text
 
@@ -350,7 +350,7 @@ public enum BlackWhiteMode { Color, Automatic, Gray, LightGray, InverseGray, Gra
 |---|---|---|---|---|
 | FR-SCN-210 | Picture frames MUST be clipped to their geometry and draw the image placed by the crop and fill rectangle per section 6.9, then the outline. | P0 | M2 | V |
 | FR-SCN-211 | Image resources MUST carry the crop and the chapter 10 image-effect chain so the materializer (chapter 14) applies them. | P0 | M2 | U |
-| FR-SCN-212 | SVG references MUST be drawn from the chapter 14 SVG sub-list when `PreferSvg` and the SVG interprets, else from the raster fallback; EMF and WMF images MUST be drawn from their sub-lists. | P0 | M2 | V |
+| FR-SCN-212 | SVG references MUST be drawn from the chapter 14 SVG sub-list when `PreferSvg` and the SVG interprets, else from the raster fallback; EMF and WMF images MUST be drawn from their sub-lists. A picture with image effects or a shaded path MUST be drawn from its raster fallback when it has one, because these work on pixels. | P0 | M2 | V |
 | FR-SCN-213 | Negative crops MUST leave transparent padding inside the frame; crops covering no part of the image MUST draw nothing. | P0 | M2 | V |
 | FR-SCN-214 | Tiled picture fills MUST use `ImagePaint` with the offsets, scales, alignment and flips of `a:tile` and the image DPI. | P0 | M2 | V |
 | FR-SCN-215 | Missing or undecodable images MUST draw the chapter 14 placeholder inside the clip. | P0 | M2 | V |
@@ -622,9 +622,11 @@ A path with a closed subpath has no heads. `headEnd` goes on every subpath of th
 
 **6.5.6 Sketch styles.** The outline is flattened at 0.25 pt, resampled every 4 pt and each point displaced along the normal by a smooth noise of amplitude 0.5 W + 0.5 pt (`curved`), 1.5 W + 1 pt (`freehand`) or, for `scribble`, drawn twice with independent noise; noise comes from a xorshift32 generator seeded with the shape ID.
 
+**6.5.7 Outlines of pictures.** Measured in PowerPoint 16.0 build 20625: the outline of a picture lies fully outside of its frame, so its centre is W ÷ 2 outside of the geometry; `algn` is ignored and dashes begin at the last vertex. A shape with a picture fill keeps the centred line.
+
 ### 6.6 Text emission
 
-**6.6.1 Order per text body.** Highlights of a line, then glyph runs with their fills (and clip-based fills), then underlines and strikethroughs, then run outlines, then links. Each line keeps bidi visual order from chapter 12.
+**6.6.1 Order per text body.** Highlights of a line, then glyph runs with their fills (and clip-based fills), then underlines and strikethroughs, then links. A run is drawn with its outline. Each line keeps bidi visual order from chapter 12.
 
 Runs whose glyphs stand upright in vertical text are vertical glyph runs, drawn in a space that is turned back by 90°. Fills run along the column with the text, but those of `wordArtVert` and `wordArtVertRtl` lie upright in the box of the line (measured, T24.03.06).
 
@@ -632,13 +634,19 @@ Runs whose glyphs stand upright in vertical text are vertical glyph runs, drawn 
 
 **6.6.3 Decorations.** Thickness t and offset come from the face's `post` underline metrics (strikeout from `OS/2`) at the run size. The patterns are those of [12 §6.15.1](12-fonts-text-layout.md), measured in PowerPoint; `wavy` and `wavyDbl` are stroked with width 0 (one device pixel). PowerPoint draws these without antialiasing and rounds half of their period down to an odd number of device pixels, which is not reproduced (open question 4).
 
+An underline is filled with `uFill`, else the fill of the run, and outlined with `uLn`, else the outline of the run. A strikethrough has the fill and the outline of the run; a highlight has no outline.
+
 **6.6.4 Fields.** `slidenum` gives FR-SCN-023; `datetime` and `datetime1`–`datetime13` format the session time in the run's language with the chapter 11 format table; other field types use their cached run text.
 
 **6.6.5 Warps.** (1) Lay out the text unwarped in the text box. (2) Convert glyphs to outlines in text-box coordinates normalized to u ∈ [0, 1] across the line extent and v ∈ [0, 1] from the top of the first line to the bottom of the last. (3) Evaluate the warp's guide paths from `presetTextWarpDefinitions.xml` with the adjust values in the text box. One path: text follows the path (baseline along the curve by arc length, glyphs rotated to the tangent). Two paths: every point maps to lerp(top(u), bottom(u), v), with top and bottom sampled by normalized arc length. Four paths: lines in the upper half of the text use paths 1–2 and lines in the lower half paths 3–4, each half renormalized. (4) Flatten outline curves to 0.1 pt before mapping, re-fit to cubic segments after. (5) Emit the warped outlines as fills and strokes with the run paints, plus invisible glyph runs (FR-SCN-145).
 
+**6.6.6 Effects of text.** Measured in PowerPoint 16.0 build 20625. Neighbouring runs of a line with equal effects are one layer; bullets have the effects of the text; underlines and strikethroughs have layers of their own above the glyphs. Effects refer to the box of the line, and a reflection mirrors at the baseline. Lengths scale with the ascent A and the descent D of that box in points (Arial and Verdana, 8 pt to 220 pt): distance and blur of an outer shadow and the radius of a glow by 0.05 × A^0.7, distance and blur of an inner shadow by A ÷ 108, the distance of a reflection by D ÷ 4 and its blur by A ÷ 72 (an estimate from three sizes of one font). The σ of the blur of text is a third of the radius, not half of it. Preset shadows, soft edges and blurs are assumed to scale like the outer shadow (not measured).
+
 ### 6.7 Effects
 
 **6.7.1 Mapping.** `outerShdw`: blur radius `blurRad`, distance `dist`, direction `dir`, scale `sx`/`sy`, skew `kx`/`ky`, alignment `algn` (default `b`), `rotWithShape` (default true), colour. A skew moves a point by tan(`kx`) or tan(`ky`) times its distance in the unscaled content, so the display list, which skews the scaled content, gets atan(tan(`kx`) ÷ `sy`) and atan(tan(`ky`) ÷ `sx`). `innerShdw`: `blurRad`, `dist`, `dir`, colour; the shade lies on the side that `dir` points to, so the display list gets `dir` + 180°, and it always turns with the shape. `glow`: `rad`, colour. `softEdge`: `rad`. `reflection`: `blurRad`, `stA`, `stPos`, `endA`, `endPos`, `dist`, `dir`, `fadeDir`, `sx`, `sy`, `kx`, `ky`, `algn`, `rotWithShape`. `blur`: `rad`, `grow`. `fillOverlay`: fill paint and `blend`. EMU become points, 60,000ths of a degree become radians, 1/100,000 become fractions. Effects with `rotWithShape` false are computed in page orientation.
+
+`fillOverlay` changes only the fill of a shape or the image of a picture, not its outline or text (measured in PowerPoint 16.0 build 20625). It is laid out like a fill and covers the whole geometry, transparent parts included; without a fill it draws nothing, and neither does an overlay with `grpFill`. The scene therefore draws it with the fill, and not in the effect stack of the layer. `mult`, `screen`, `darken` and `lighten` are the W3C blend modes; `over` is the W3C mode Overlay for opaque overlays, and its result for translucent ones is open.
 
 **6.7.2 Preset shadows.** The 20 `prstShdw` presets map to one or two outer shadows (some skewed or mirrored) by the measured table of [chapter 10](10-fill-line-effects-3d.md) section 6.13, which `PresetShadowTable` in the core library holds; the method and the values are recorded in `docs/rendering/preset-shadows.md` (ADR-0006 §4).
 

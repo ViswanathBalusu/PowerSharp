@@ -9,6 +9,7 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Preservation;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Values;
@@ -24,7 +25,8 @@ namespace PowerSharp.Formats.Pptx.Objects;
 /// <param name="Description">The description.</param>
 /// <param name="Bounds">The place in the frame.</param>
 /// <param name="ImageDetails">The details of the picture.</param>
-internal sealed record SummaryZoomItemRead(SummaryZoomItem Item, int Index, ZoomReadState Values, string? Title, string? Description, Rect2D Bounds, FillReadDetails? ImageDetails);
+/// <param name="Format">What the read kept beside the formatting.</param>
+internal sealed record SummaryZoomItemRead(SummaryZoomItem Item, int Index, ZoomReadState Values, string? Title, string? Description, Rect2D Bounds, FillReadDetails? ImageDetails, ShapeFormatReadDetails Format);
 
 /// <summary>A summary zoom that was read.</summary>
 /// <param name="Layout">The layout.</param>
@@ -185,6 +187,7 @@ internal sealed class SummaryZoomMapping
 
         var item = new SummaryZoomItem(section) { Title = ReadText(reader, "title"), Description = ReadText(reader, "descr"), ReturnToParent = true };
         FillReadDetails? imageDetails = null;
+        ShapeFormatReadDetails format = ShapeFormatReadDetails.Empty;
         bool isRead = false;
         if (!reader.IsEmptyElement)
         {
@@ -198,7 +201,7 @@ internal sealed class SummaryZoomMapping
                 }
 
                 isRead = true;
-                ZoomObjectRead read = ZoomMapping.ReadObject(context, reader, images, () => ReadBounds(context, reader, item));
+                ZoomObjectRead read = ZoomMapping.ReadObject(context, reader, images, () => format = ZoomMapping.ReadProperties(context, reader, () => item.FrameFormat, images, () => ReadBounds(context, reader, item)));
                 item.ReturnToParent = read.ReturnToParent;
                 item.ShowBackground = read.ShowBackground;
                 item.ImageKind = read.ImageKind;
@@ -208,7 +211,7 @@ internal sealed class SummaryZoomMapping
             }
         }
 
-        return new SummaryZoomItemRead(item, index, Capture(item), item.Title, item.Description, item.Bounds, imageDetails);
+        return new SummaryZoomItemRead(item, index, Capture(item), item.Title, item.Description, item.Bounds, imageDetails, format);
     }
 
     private static string? ReadText(PptxPartReader reader, string attribute)
@@ -216,34 +219,24 @@ internal sealed class SummaryZoomMapping
         return reader.GetAttribute(attribute) is { Length: > 0 } text ? OoxmlValues.DecodeXstring(text).Value : null;
     }
 
+    // The reader is on a:xfrm.
     private static void ReadBounds(PptxReadContext context, PptxPartReader reader, SummaryZoomItem item)
     {
-        if (reader.IsEmptyElement)
-        {
-            return;
-        }
-
-        int depth = reader.Depth;
-        while (FillReader.NextChild(reader, depth))
-        {
-            if (reader.NamespaceURI == A && reader.LocalName == "xfrm")
-            {
-                DeclaredTransform transform = TransformReader.ReadTransform(context, reader).Transform;
-                item.Bounds = new Rect2D(transform.Offset ?? default, transform.Extent ?? default);
-            }
-            else
-            {
-                _ = reader.ReadRawElement(out _);
-            }
-        }
+        DeclaredTransform transform = TransformReader.ReadTransform(context, reader).Transform;
+        item.Bounds = new Rect2D(transform.Offset ?? default, transform.Extent ?? default);
     }
-
     // ---- writing ----
 
     private static ZoomReadState Capture(SummaryZoomItem item)
     {
+        ShapeFormat? format = item.FormatOrNull;
         return new ZoomReadState
         {
+            Fill = format?.Fill,
+            Line = format?.Line,
+            Effects = format?.Effects,
+            Scene3D = format?.Scene3D,
+            Shape3D = format?.Shape3D,
             TargetId = ZoomMapping.FormatId(item.Target.Id),
             ImageKind = item.ImageKind,
             ReturnToParent = item.ReturnToParent,
@@ -407,6 +400,8 @@ internal sealed class SummaryZoomMapping
         {
             shape.Add(new XElement(XName.Get("prstGeom", A), new XAttribute("prst", "rect"), new XElement(XName.Get("avLst", A))));
         }
+
+        ZoomMapping.PatchFormat(services, properties, values, read?.Values, KeptImageWriteHost.For(_images!, zoom), read?.Format ?? ShapeFormatReadDetails.Empty);
     }
 
     private static void SetPair(XElement transform, string child, string first, Primitives.Length firstValue, string second, Primitives.Length secondValue)

@@ -326,6 +326,16 @@ internal sealed class SvgXmlWriter : IDisposable
         return this;
     }
 
+    /// <summary>Writes text as a CDATA section, for example a style sheet. The end mark of a section in the text is divided between two sections.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>This writer.</returns>
+    public SvgXmlWriter CData(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        _xml.WriteCData(Sanitize(text));
+        return this;
+    }
+
     /// <summary>Ends the innermost open element. An element without content is written as <c>&lt;name/&gt;</c>.</summary>
     /// <returns>This writer.</returns>
     /// <exception cref="InvalidOperationException">No element is open.</exception>

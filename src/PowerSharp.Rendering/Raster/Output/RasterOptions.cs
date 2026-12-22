@@ -2,6 +2,7 @@
 
 using System;
 using System.IO.Compression;
+using System.Text.Json.Serialization;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
 using PowerSharp.Primitives.Colors;
@@ -32,8 +33,19 @@ public sealed record RasterOptions
     /// <summary>Gets a value that tells whether the page keeps its aspect ratio when both width and height are given.</summary>
     public bool PreserveAspectRatio { get; init; } = true;
 
-    /// <summary>Gets the file format.</summary>
-    public RasterFormat Format { get; init; } = RasterFormat.Png;
+    /// <summary>
+    /// Gets the file format. The default is PNG; <see cref="RenderedImage.Save(string)"/> takes the format from the extension of the path
+    /// unless this property was set.
+    /// </summary>
+    public RasterFormat Format
+    {
+        get;
+        init
+        {
+            field = value;
+            IsFormatSet = true;
+        }
+    } = RasterFormat.Png;
 
     /// <summary>Gets the pixel format.</summary>
     public RasterPixelFormat PixelFormat { get; init; } = RasterPixelFormat.Rgba32;
@@ -71,6 +83,16 @@ public sealed record RasterOptions
     /// <summary>Gets the raster backend.</summary>
     public RasterBackendKind Backend { get; init; } = RasterBackendKind.Auto;
 
+    /// <summary>
+    /// Gets the limits, diagnostics and backends of the render, or <see langword="null"/> for <see cref="RasterBackendOptions.Default"/>. It holds
+    /// objects of the calling program and is not part of the JSON form.
+    /// </summary>
+    [JsonIgnore]
+    public RasterBackendOptions? BackendOptions { get; init; }
+
+    /// <summary>Gets a value that tells whether <see cref="Format"/> was assigned, here or in the options that this is a copy of.</summary>
+    internal bool IsFormatSet { get; private init; }
+
     /// <summary>Checks the values.</summary>
     /// <exception cref="ArgumentException">A value is invalid; the parameter name is that of the property.</exception>
     public void Validate()
@@ -103,6 +125,8 @@ public sealed record RasterOptions
         {
             throw new ArgumentException("A colour background needs a background colour.", nameof(BackgroundColor));
         }
+
+        BackendOptions?.Validate();
     }
 
     private static void RequirePositive(int? value, string name)

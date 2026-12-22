@@ -31,8 +31,8 @@ public sealed class XpsExportTests
         Assert.AreEqual(3, XpsTestPackage.Check(bytes));
         Assert.AreEqual((3, (long)bytes.Length, "xps", XpsVariant.MsXps), (result.Summary.PageCount, result.Summary.BytesWritten, result.Summary.Format, result.Variant));
         Assert.IsTrue(XpsTestPackage.Read(bytes).ContainsKey("docProps/core.xml"));
-        // The outline and the thumbnail are on by default and are not written yet.
-        Assert.AreEqual(2, result.Summary.Diagnostics.Count(d => d.Code.ToString() == "PS2811"));
+        // The outline is on by default and is not written yet.
+        Assert.AreEqual(1, result.Summary.Diagnostics.Count(d => d.Code.ToString() == "PS2811"));
         Assert.AreEqual(version, presentation.Version);
     }
 
@@ -63,12 +63,10 @@ public sealed class XpsExportTests
     public void SaveAsXps_Path_FailureLeavesNoFile()
     {
         using Presentation presentation = XpsTestPackage.Deck(2);
-        _ = presentation.Slides[1].Shapes.Shapes.AddTextBox(
-            new PowerSharp.Primitives.Geometry.Rect2D(default, default, PowerSharp.Primitives.Length.FromPoints(100), PowerSharp.Primitives.Length.FromPoints(30)),
-            "Text");
         using var folder = new TempFolder();
+        var options = new XpsExportOptions { Runtime = new XpsExportOptions().Runtime with { Progress = new Failing() } };
 
-        _ = Assert.ThrowsExactly<NotSupportedException>(() => presentation.SaveAsXps(Path.Combine(folder.Path, "deck.xps")));
+        _ = Assert.ThrowsExactly<NotSupportedException>(() => presentation.SaveAsXps(Path.Combine(folder.Path, "deck.xps"), options));
 
         Assert.AreEqual(0, Directory.GetFileSystemEntries(folder.Path).Length);
     }
@@ -89,5 +87,13 @@ public sealed class XpsExportTests
         Assert.AreEqual("xps", ((IPageExporter)exporter).Format);
         CollectionAssert.AreEqual(one.ToArray(), two.ToArray());
         CollectionAssert.AreEqual(one.ToArray(), three.ToArray());
+    }
+
+    private sealed class Failing : IProgress<ExportProgress>
+    {
+        public void Report(ExportProgress value)
+        {
+            throw new NotSupportedException("The export fails part way.");
+        }
     }
 }

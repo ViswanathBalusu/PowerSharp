@@ -62,6 +62,7 @@ internal sealed class PageShapeWriters
         static writers => writers._tables.Register(writers.Seams),
         static writers => writers._read.Zooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.SummaryZooms.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
+        static writers => writers._read.LegacyDiagrams.RegisterWriter(writers.Seams),
         static writers => writers._read.Ole.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.Models.RegisterWriter(writers.Seams, writers._blips, writers._isCanonical),
         static writers => writers._read.SmartArt.RegisterWriter(writers.Seams, writers._isCanonical),
@@ -378,6 +379,7 @@ internal sealed class PageShapeWriters
             _owner._tables.Plan(session.Emitter, tree);
             _owner._read.Zooms.Plan(session.Emitter, tree);
             _owner._read.SummaryZooms.Plan(session.Emitter, tree);
+            _owner._read.LegacyDiagrams.Plan(session.Emitter, tree);
             _owner._read.Ole.Plan(session.Emitter, tree);
             _owner._read.Models.Plan(session.Emitter, tree);
             _owner._read.SmartArt.Plan(session.Emitter, tree);
@@ -398,6 +400,14 @@ internal sealed class PageShapeWriters
                 {
                     TextBodyWriter.Plan(session.Emitter, body);
                 }
+            }
+        }
+
+        public override void WriteControls(PageWriteSession session, SlideBase page)
+        {
+            if (_owner is { _cloned: { } cloned, _isCanonical: false } && _owner._source?.Controls.HasElement(page) != true)
+            {
+                Objects.ActiveXControlWriter.Write(session, page, _owner._blips, cloned);
             }
         }
 

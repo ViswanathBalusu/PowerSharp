@@ -7285,11 +7285,26 @@
       "chapter": 25,
       "severity": "info",
       "category": "MinorFormattingLoss",
-      "message": "Pixel format widened or reduced (for example to indexed colour for GIF) for the output format.",
+      "message": "The format {format} does not hold {requested} pixels; {used} was used.",
       "remediation": "",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
+    },
+    {
+      "code": "PS2509",
+      "name": "RasterFormatNotSupported",
+      "kind": "diagnostic",
+      "chapter": 25,
+      "severity": "error",
+      "category": "NotImplemented",
+      "message": "Images cannot be written as {format} yet.",
+      "remediation": "Choose another file format, such as PNG or JPEG.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-RAS-320"
+      ]
     },
     {
       "code": "PS2601",
@@ -13248,6 +13263,19 @@
       "since": "1.0.0",
       "requirements": [
         "FR-ENH-903"
+      ]
+    },
+    {
+      "code": "PSA4013",
+      "name": "BrandViolationNotFixed",
+      "kind": "operationError",
+      "chapter": 40,
+      "message": "A brand violation was not fixed.",
+      "remediation": "The warning names the rule and the element. Change it with other operations, or raise the tolerance of the kit and apply it again.",
+      "status": "active",
+      "since": "1.0.0",
+      "requirements": [
+        "FR-ENH-103"
       ]
     },
     {

@@ -687,14 +687,23 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("Page converted to 1-bit for a CCITT compression."),
         "ps2507");
 
-    /// <summary>PS2508 info: Pixel format widened or reduced (for example to indexed colour for GIF) for the output format.</summary>
+    /// <summary>PS2508 info: The format {format} does not hold {requested} pixels; {used} was used.</summary>
     public static readonly DiagnosticDescriptor OutputPixelFormatAdjusted = new(
         DiagnosticCode.Parse("PS2508"),
         "OutputPixelFormatAdjusted",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
-        CompositeFormatTemplate.Parse("Pixel format widened or reduced (for example to indexed colour for GIF) for the output format."),
+        CompositeFormatTemplate.Parse("The format {format} does not hold {requested} pixels; {used} was used."),
         "ps2508");
+
+    /// <summary>PS2509 error: Images cannot be written as {format} yet.</summary>
+    public static readonly DiagnosticDescriptor RasterFormatNotSupported = new(
+        DiagnosticCode.Parse("PS2509"),
+        "RasterFormatNotSupported",
+        DiagnosticSeverity.Error,
+        DiagnosticCategory.NotImplemented,
+        CompositeFormatTemplate.Parse("Images cannot be written as {format} yet."),
+        "ps2509");
 
     /// <summary>PS3801 warning: {count} of the oldest change sets, up to change set {lastId}, were discarded because the history exceeded HistoryOptions.MaxBytes of {maxBytes} bytes; they can no longer be undone.</summary>
     public static readonly DiagnosticDescriptor HistoryChangeSetsEvicted = new(

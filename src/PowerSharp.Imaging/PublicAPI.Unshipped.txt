@@ -516,3 +516,150 @@ static PowerSharp.Imaging.IccProfile.Srgb.get -> PowerSharp.Imaging.IccProfile!
 static PowerSharp.Imaging.IccProfile.SrgbV2.get -> PowerSharp.Imaging.IccProfile!
 static PowerSharp.Imaging.IccTransform.ToSrgb(PowerSharp.Imaging.IccProfile! source, PowerSharp.Imaging.IccRenderingIntent? intent = null) -> PowerSharp.Imaging.IccTransform!
 static PowerSharp.Imaging.IccTransform.TryToSrgb(PowerSharp.Imaging.IccProfile! source, PowerSharp.Imaging.IccRenderingIntent? intent, out PowerSharp.Imaging.IccTransform? transform) -> bool
+override PowerSharp.Imaging.Svg.SvgInterpretOptions.Equals(object? obj) -> bool
+override PowerSharp.Imaging.Svg.SvgInterpretOptions.GetHashCode() -> int
+override PowerSharp.Imaging.Svg.SvgInterpretOptions.ToString() -> string!
+override PowerSharp.Imaging.VectorImage.Equals(object? obj) -> bool
+override PowerSharp.Imaging.VectorImage.GetHashCode() -> int
+override PowerSharp.Imaging.VectorImage.ToString() -> string!
+PowerSharp.Imaging.Svg.SvgDocument.Interpret(PowerSharp.Imaging.Svg.SvgInterpretOptions! options, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Imaging.VectorImage!
+PowerSharp.Imaging.Svg.SvgDocument.IntrinsicSize.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Imaging.Svg.SvgInterpretOptions
+PowerSharp.Imaging.Svg.SvgInterpretOptions.<Clone>$() -> PowerSharp.Imaging.Svg.SvgInterpretOptions!
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Diagnostics.init -> void
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Equals(PowerSharp.Imaging.Svg.SvgInterpretOptions? other) -> bool
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Fonts.get -> PowerSharp.Text.Fonts.IFontProvider?
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Fonts.init -> void
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Limits.get -> PowerSharp.Imaging.ImageLimits!
+PowerSharp.Imaging.Svg.SvgInterpretOptions.Limits.init -> void
+PowerSharp.Imaging.Svg.SvgInterpretOptions.SvgInterpretOptions() -> void
+PowerSharp.Imaging.Svg.SvgInterpretOptions.SystemLanguages.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.Imaging.Svg.SvgInterpretOptions.SystemLanguages.init -> void
+PowerSharp.Imaging.VectorImage
+PowerSharp.Imaging.VectorImage.<Clone>$() -> PowerSharp.Imaging.VectorImage!
+PowerSharp.Imaging.VectorImage.Bounds.get -> PowerSharp.Primitives.Geometry.RectangleF
+PowerSharp.Imaging.VectorImage.Bounds.init -> void
+PowerSharp.Imaging.VectorImage.Content.get -> PowerSharp.Graphics.DisplayList!
+PowerSharp.Imaging.VectorImage.Content.init -> void
+PowerSharp.Imaging.VectorImage.Deconstruct(out PowerSharp.Graphics.DisplayList! Content, out PowerSharp.Primitives.Geometry.SizeF Size, out PowerSharp.Primitives.Geometry.RectangleF Bounds) -> void
+PowerSharp.Imaging.VectorImage.Equals(PowerSharp.Imaging.VectorImage? other) -> bool
+PowerSharp.Imaging.VectorImage.Size.get -> PowerSharp.Primitives.Geometry.SizeF
+PowerSharp.Imaging.VectorImage.Size.init -> void
+PowerSharp.Imaging.VectorImage.VectorImage(PowerSharp.Graphics.DisplayList! Content, PowerSharp.Primitives.Geometry.SizeF Size, PowerSharp.Primitives.Geometry.RectangleF Bounds) -> void
+static PowerSharp.Imaging.Svg.SvgInterpretOptions.operator !=(PowerSharp.Imaging.Svg.SvgInterpretOptions? left, PowerSharp.Imaging.Svg.SvgInterpretOptions? right) -> bool
+static PowerSharp.Imaging.Svg.SvgInterpretOptions.operator ==(PowerSharp.Imaging.Svg.SvgInterpretOptions? left, PowerSharp.Imaging.Svg.SvgInterpretOptions? right) -> bool
+static PowerSharp.Imaging.VectorImage.operator !=(PowerSharp.Imaging.VectorImage? left, PowerSharp.Imaging.VectorImage? right) -> bool
+static PowerSharp.Imaging.VectorImage.operator ==(PowerSharp.Imaging.VectorImage? left, PowerSharp.Imaging.VectorImage? right) -> bool
+static PowerSharp.Imaging.RasterImage.Create(int width, int height, PowerSharp.Imaging.PixelFormat format, double dpiX, double dpiY, PowerSharp.Primitives.Limits.ResourceBudget? budget) -> PowerSharp.Imaging.RasterImage!
+PowerSharp.Imaging.BmpBitsPerPixel.Bpp8 = 8 -> PowerSharp.Imaging.BmpBitsPerPixel
+PowerSharp.Imaging.BmpBitsPerPixel.Bpp32 = 32 -> PowerSharp.Imaging.BmpBitsPerPixel
+PowerSharp.Imaging.BmpBitsPerPixel.Bpp1 = 1 -> PowerSharp.Imaging.BmpBitsPerPixel
+PowerSharp.Imaging.BmpBitsPerPixel.Bpp24 = 24 -> PowerSharp.Imaging.BmpBitsPerPixel
+PowerSharp.Imaging.BmpBitsPerPixel.Bpp4 = 4 -> PowerSharp.Imaging.BmpBitsPerPixel
+PowerSharp.Imaging.BmpBitsPerPixel
+PowerSharp.Imaging.BmpEncoderOptions
+override PowerSharp.Imaging.BmpEncoderOptions.ToString() -> string!
+static PowerSharp.Imaging.BmpEncoderOptions.operator !=(PowerSharp.Imaging.BmpEncoderOptions? left, PowerSharp.Imaging.BmpEncoderOptions? right) -> bool
+static PowerSharp.Imaging.BmpEncoderOptions.operator ==(PowerSharp.Imaging.BmpEncoderOptions? left, PowerSharp.Imaging.BmpEncoderOptions? right) -> bool
+override PowerSharp.Imaging.BmpEncoderOptions.GetHashCode() -> int
+override PowerSharp.Imaging.BmpEncoderOptions.Equals(object? obj) -> bool
+override sealed PowerSharp.Imaging.BmpEncoderOptions.Equals(PowerSharp.Imaging.EncoderOptions? other) -> bool
+PowerSharp.Imaging.BmpEncoderOptions.Equals(PowerSharp.Imaging.BmpEncoderOptions? other) -> bool
+override PowerSharp.Imaging.BmpEncoderOptions.<Clone>$() -> PowerSharp.Imaging.BmpEncoderOptions!
+PowerSharp.Imaging.BmpEncoderOptions.Deconstruct(out PowerSharp.Imaging.BmpBitsPerPixel BitsPerPixel, out double? Dpi) -> void
+PowerSharp.Imaging.BmpEncoderOptions.BmpEncoderOptions(PowerSharp.Imaging.BmpBitsPerPixel BitsPerPixel = PowerSharp.Imaging.BmpBitsPerPixel.Bpp24, double? Dpi = null) -> void
+PowerSharp.Imaging.BmpEncoderOptions.BitsPerPixel.get -> PowerSharp.Imaging.BmpBitsPerPixel
+PowerSharp.Imaging.BmpEncoderOptions.BitsPerPixel.init -> void
+PowerSharp.Imaging.BmpEncoderOptions.Dpi.get -> double?
+PowerSharp.Imaging.BmpEncoderOptions.Dpi.init -> void
+PowerSharp.Imaging.GifDisposal.None = 0 -> PowerSharp.Imaging.GifDisposal
+PowerSharp.Imaging.GifDisposal.Keep = 1 -> PowerSharp.Imaging.GifDisposal
+PowerSharp.Imaging.GifDisposal.RestoreBackground = 2 -> PowerSharp.Imaging.GifDisposal
+PowerSharp.Imaging.GifDisposal.RestorePrevious = 3 -> PowerSharp.Imaging.GifDisposal
+PowerSharp.Imaging.GifDisposal
+PowerSharp.Imaging.GifEncoderOptions.AlphaThreshold.get -> byte
+PowerSharp.Imaging.GifWriter
+PowerSharp.Imaging.GifEncoderOptions.AlphaThreshold.init -> void
+PowerSharp.Imaging.GifEncoderOptions
+override PowerSharp.Imaging.GifEncoderOptions.ToString() -> string!
+static PowerSharp.Imaging.GifEncoderOptions.operator !=(PowerSharp.Imaging.GifEncoderOptions? left, PowerSharp.Imaging.GifEncoderOptions? right) -> bool
+static PowerSharp.Imaging.GifEncoderOptions.operator ==(PowerSharp.Imaging.GifEncoderOptions? left, PowerSharp.Imaging.GifEncoderOptions? right) -> bool
+override PowerSharp.Imaging.GifEncoderOptions.GetHashCode() -> int
+override PowerSharp.Imaging.GifEncoderOptions.Equals(object? obj) -> bool
+override sealed PowerSharp.Imaging.GifEncoderOptions.Equals(PowerSharp.Imaging.EncoderOptions? other) -> bool
+PowerSharp.Imaging.GifEncoderOptions.Equals(PowerSharp.Imaging.GifEncoderOptions? other) -> bool
+override PowerSharp.Imaging.GifEncoderOptions.<Clone>$() -> PowerSharp.Imaging.GifEncoderOptions!
+PowerSharp.Imaging.GifEncoderOptions.Deconstruct(out int MaxColors, out PowerSharp.Imaging.QuantizerKind Quantizer, out PowerSharp.Imaging.DitherKind Dither, out byte AlphaThreshold, out int LoopCount) -> void
+PowerSharp.Imaging.PixelPoint.X.get -> int
+PowerSharp.Imaging.PixelPoint.X.init -> void
+PowerSharp.Imaging.PixelPoint.Y.get -> int
+PowerSharp.Imaging.PixelPoint.Y.init -> void
+PowerSharp.Imaging.PixelPoint
+PowerSharp.Imaging.PixelPoint.PixelPoint() -> void
+~override PowerSharp.Imaging.PixelPoint.ToString() -> string
+static PowerSharp.Imaging.PixelPoint.operator !=(PowerSharp.Imaging.PixelPoint left, PowerSharp.Imaging.PixelPoint right) -> bool
+static PowerSharp.Imaging.PixelPoint.operator ==(PowerSharp.Imaging.PixelPoint left, PowerSharp.Imaging.PixelPoint right) -> bool
+override PowerSharp.Imaging.PixelPoint.GetHashCode() -> int
+~override PowerSharp.Imaging.PixelPoint.Equals(object obj) -> bool
+PowerSharp.Imaging.PixelPoint.Equals(PowerSharp.Imaging.PixelPoint other) -> bool
+PowerSharp.Imaging.PixelPoint.Deconstruct(out int X, out int Y) -> void
+PowerSharp.Imaging.GifEncoderOptions.GifEncoderOptions(int MaxColors = 256, PowerSharp.Imaging.QuantizerKind Quantizer = PowerSharp.Imaging.QuantizerKind.Wu, PowerSharp.Imaging.DitherKind Dither = PowerSharp.Imaging.DitherKind.FloydSteinberg, byte AlphaThreshold = 128, int LoopCount = 0) -> void
+PowerSharp.Imaging.GifEncoderOptions.MaxColors.get -> int
+PowerSharp.Imaging.GifEncoderOptions.MaxColors.init -> void
+PowerSharp.Imaging.GifEncoderOptions.Quantizer.get -> PowerSharp.Imaging.QuantizerKind
+PowerSharp.Imaging.GifEncoderOptions.Quantizer.init -> void
+PowerSharp.Imaging.GifEncoderOptions.Dither.get -> PowerSharp.Imaging.DitherKind
+PowerSharp.Imaging.GifEncoderOptions.Dither.init -> void
+PowerSharp.Imaging.GifEncoderOptions.LoopCount.get -> int
+PowerSharp.Imaging.GifEncoderOptions.LoopCount.init -> void
+PowerSharp.Imaging.GifWriter.GifWriter(System.IO.Stream! output, PowerSharp.Imaging.PixelSize canvas, PowerSharp.Imaging.GifEncoderOptions! options) -> void
+PowerSharp.Imaging.GifWriter.AddFrame(PowerSharp.Imaging.RasterImage! frame, System.TimeSpan delay, PowerSharp.Imaging.GifDisposal disposal = PowerSharp.Imaging.GifDisposal.None, PowerSharp.Imaging.PixelPoint offset = default(PowerSharp.Imaging.PixelPoint), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+PowerSharp.Imaging.GifWriter.Complete() -> void
+PowerSharp.Imaging.GifWriter.Dispose() -> void
+PowerSharp.Imaging.PixelPoint.PixelPoint(int X, int Y) -> void
+PowerSharp.Imaging.TiffCompression.None = 0 -> PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffCompression.PackBits = 1 -> PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffCompression.Lzw = 2 -> PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffCompression.Deflate = 3 -> PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffCompression.CcittRle = 4 -> PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffCompression.CcittGroup4 = 6 -> PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffCompression.Jpeg = 7 -> PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffCompression.CcittGroup3 = 5 -> PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffEncoderOptions
+override PowerSharp.Imaging.TiffEncoderOptions.ToString() -> string!
+static PowerSharp.Imaging.TiffEncoderOptions.operator !=(PowerSharp.Imaging.TiffEncoderOptions? left, PowerSharp.Imaging.TiffEncoderOptions? right) -> bool
+static PowerSharp.Imaging.TiffEncoderOptions.operator ==(PowerSharp.Imaging.TiffEncoderOptions? left, PowerSharp.Imaging.TiffEncoderOptions? right) -> bool
+override PowerSharp.Imaging.TiffEncoderOptions.GetHashCode() -> int
+override PowerSharp.Imaging.TiffEncoderOptions.Equals(object? obj) -> bool
+override sealed PowerSharp.Imaging.TiffEncoderOptions.Equals(PowerSharp.Imaging.EncoderOptions? other) -> bool
+PowerSharp.Imaging.TiffEncoderOptions.Equals(PowerSharp.Imaging.TiffEncoderOptions? other) -> bool
+override PowerSharp.Imaging.TiffEncoderOptions.<Clone>$() -> PowerSharp.Imaging.TiffEncoderOptions!
+PowerSharp.Imaging.TiffEncoderOptions.Deconstruct(out PowerSharp.Imaging.TiffCompression Compression, out bool HorizontalPredictor, out int StripTargetBytes, out double? Dpi) -> void
+PowerSharp.Imaging.TiffEncoderOptions.HorizontalPredictor.get -> bool
+PowerSharp.Imaging.TiffEncoderOptions.HorizontalPredictor.init -> void
+PowerSharp.Imaging.TiffPageInfo
+override PowerSharp.Imaging.TiffPageInfo.ToString() -> string!
+static PowerSharp.Imaging.TiffPageInfo.operator !=(PowerSharp.Imaging.TiffPageInfo? left, PowerSharp.Imaging.TiffPageInfo? right) -> bool
+static PowerSharp.Imaging.TiffPageInfo.operator ==(PowerSharp.Imaging.TiffPageInfo? left, PowerSharp.Imaging.TiffPageInfo? right) -> bool
+override PowerSharp.Imaging.TiffPageInfo.GetHashCode() -> int
+override PowerSharp.Imaging.TiffPageInfo.Equals(object? obj) -> bool
+PowerSharp.Imaging.TiffPageInfo.Equals(PowerSharp.Imaging.TiffPageInfo? other) -> bool
+PowerSharp.Imaging.TiffPageInfo.<Clone>$() -> PowerSharp.Imaging.TiffPageInfo!
+PowerSharp.Imaging.TiffPageInfo.Deconstruct(out string? PageName) -> void
+PowerSharp.Imaging.TiffWriter
+PowerSharp.Imaging.TiffPageInfo.PageName.get -> string?
+PowerSharp.Imaging.TiffPageInfo.PageName.init -> void
+PowerSharp.Imaging.TiffEncoderOptions.TiffEncoderOptions(PowerSharp.Imaging.TiffCompression Compression = PowerSharp.Imaging.TiffCompression.Lzw, bool HorizontalPredictor = true, int StripTargetBytes = 65536, double? Dpi = null) -> void
+PowerSharp.Imaging.TiffEncoderOptions.Compression.get -> PowerSharp.Imaging.TiffCompression
+PowerSharp.Imaging.TiffEncoderOptions.Compression.init -> void
+PowerSharp.Imaging.TiffEncoderOptions.StripTargetBytes.get -> int
+PowerSharp.Imaging.TiffEncoderOptions.StripTargetBytes.init -> void
+PowerSharp.Imaging.TiffEncoderOptions.Dpi.get -> double?
+PowerSharp.Imaging.TiffEncoderOptions.Dpi.init -> void
+PowerSharp.Imaging.TiffPageInfo.TiffPageInfo(string? PageName = null) -> void
+PowerSharp.Imaging.TiffWriter.TiffWriter(System.IO.Stream! output, bool bigEndian = false) -> void
+PowerSharp.Imaging.TiffWriter.AddPage(PowerSharp.Imaging.RasterImage! page, PowerSharp.Imaging.TiffEncoderOptions! options, PowerSharp.Imaging.TiffPageInfo? info = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
+PowerSharp.Imaging.TiffWriter.Complete() -> void
+PowerSharp.Imaging.TiffWriter.Dispose() -> void

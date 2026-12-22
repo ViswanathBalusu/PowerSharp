@@ -25,7 +25,11 @@ namespace PowerSharp.Formats.Pptx.Media;
 /// <param name="Trim">The trim.</param>
 /// <param name="Fade">The fade.</param>
 /// <param name="Bookmarks">The bookmarks, sorted by time.</param>
-internal sealed record MediaRead(MediaTrim Trim, MediaFade Fade, ReadOnlyCollection<MediaBookmark> Bookmarks);
+internal sealed record MediaRead(MediaTrim Trim, MediaFade Fade, ReadOnlyCollection<MediaBookmark> Bookmarks)
+{
+    /// <summary>The caption tracks that the model took from the file.</summary>
+    public IReadOnlyList<CaptionSnapshot> Captions { get; init; } = [];
+}
 
 /// <summary>What a relationship of a media element leads to.</summary>
 internal enum MediaTargetState
@@ -110,6 +114,7 @@ internal sealed class MediaElementReader
         if (_bindings is not null)
         {
             pictures.MediaFrameFactory = Read;
+            pictures.CameraFeedFactory = ReadCameraFeed;
         }
     }
 
@@ -145,6 +150,20 @@ internal sealed class MediaElementReader
             && payload.LocalName is "videoFile" or "audioFile" or "quickTimeFile" or "wavAudioFile" or "audioCd"
             && payload.NamespaceUri is { } uri
             && string.Equals(OoxmlNamespaces.ToTransitional(uri), A, StringComparison.Ordinal);
+    }
+
+    private CameraFeedFrame? ReadCameraFeed(PictureFrame staging)
+    {
+        if (!_nonVisual.TryGetPreservation(staging, out NonVisualPreservation? kept) || CameraFeedMapping.FindMarker(kept) is not { } marker)
+        {
+            return null;
+        }
+
+        var frame = new CameraFeedFrame(marker);
+        TableReader.TakeOver(staging, frame, _nonVisual, _transforms);
+        _geometries.Transfer(staging, frame);
+        frame.TakeOver(staging);
+        return frame;
     }
 
     private MediaFrame? Read(ShapeReadServices services, PptxPartReader reader, PictureFrame staging, PictureMediaKind kind)
@@ -205,11 +224,43 @@ internal sealed class MediaElementReader
             ? new AudioFrame(source)
             : new VideoFrame(source);
         frame.SetTimesFromFile(media.Trim, media.Fade, media.Bookmarks);
-        _reads.Add(frame, new MediaRead(media.Trim, media.Fade, media.Bookmarks));
+        var read = new MediaRead(media.Trim, media.Fade, media.Bookmarks);
+        if (frame is VideoFrame video && office is not null && _bindings is not null)
+        {
+            CaptionTrackMapping.Read(GraphicDataXml.Load(office, null), video, ReadTrackPart, () => reader.Report(DiagnosticDescriptors.InvalidCaptionTrackPreserved, default, key));
+            read = read with { Captions = CaptionTrackMapping.Snapshot(video) };
+        }
+
+        _reads.Add(frame, read);
         TableReader.TakeOver(staging, frame, _nonVisual, _transforms);
         _geometries.Transfer(staging, frame);
         frame.TakeOver(staging);
         return frame;
+    }
+
+    // The bytes of the track part of a relationship: null for a linked or missing track, and empty for one that is over the caption limit.
+    private byte[]? ReadTrackPart(string relationshipId)
+    {
+        if (Resolve(relationshipId) is not { State: MediaTargetState.Part } target || _bindings!.GetPart(target.Part) is not { } part)
+        {
+            return null;
+        }
+
+        using Stream content = part.OpenRead();
+        byte[] buffer = new byte[81920];
+        using var bytes = new MemoryStream();
+        int count;
+        while ((count = content.Read(buffer)) > 0)
+        {
+            if (bytes.Length + count > WebVttParser.MaxBytes)
+            {
+                return [];
+            }
+
+            bytes.Write(buffer, 0, count);
+        }
+
+        return bytes.ToArray();
     }
 
     private LegacyMedia ReadLegacy(PptxReadContext context, PreservedPayload payload, string? partName, DiagnosticLocation location)

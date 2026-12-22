@@ -15907,3 +15907,120 @@ PowerSharp.AgentInterface.Tools.CheckBrandKitResult.ErrorMessage.get -> string?
 PowerSharp.AgentInterface.Tools.CheckBrandKitTool
 static PowerSharp.AgentInterface.Tools.CheckBrandKitTool.Run(PowerSharp.Presentation! presentation, System.Text.Json.JsonElement kit, PowerSharp.AgentInterface.Tools.BrandReportFormat format = PowerSharp.AgentInterface.Tools.BrandReportFormat.Json, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Tools.CheckBrandKitResult!
 static PowerSharp.AgentInterface.Tools.CheckBrandKitTool.RunFromTemplate(PowerSharp.Presentation! presentation, PowerSharp.Presentation! template, PowerSharp.AgentInterface.Tools.BrandReportFormat format = PowerSharp.AgentInterface.Tools.BrandReportFormat.Json, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.AgentInterface.Tools.CheckBrandKitResult!
+override PowerSharp.Formats.TableFitReport.Equals(object? obj) -> bool
+override PowerSharp.Formats.TableFitReport.GetHashCode() -> int
+override PowerSharp.Formats.TableFitReport.ToString() -> string!
+PowerSharp.Formats.ITableFitService
+PowerSharp.Formats.ITableFitService.Apply(PowerSharp.Presentation! presentation, PowerSharp.Formats.AutofitRecompute scope, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Formats.TableFitReport!
+PowerSharp.Formats.ITableFitService.Measure(PowerSharp.Tables.TableCell! cell, System.Threading.CancellationToken cancellationToken) -> PowerSharp.Tables.TableCellBounds
+PowerSharp.Formats.LayoutServices.TableFit.get -> PowerSharp.Formats.ITableFitService?
+PowerSharp.Formats.LayoutServices.TableFit.init -> void
+PowerSharp.Formats.TableFitReport
+PowerSharp.Formats.TableFitReport.<Clone>$() -> PowerSharp.Formats.TableFitReport!
+PowerSharp.Formats.TableFitReport.Deconstruct(out int TablesExamined, out int TablesUpdated) -> void
+PowerSharp.Formats.TableFitReport.Equals(PowerSharp.Formats.TableFitReport? other) -> bool
+PowerSharp.Formats.TableFitReport.TableFitReport(int TablesExamined, int TablesUpdated) -> void
+PowerSharp.Formats.TableFitReport.TablesExamined.get -> int
+PowerSharp.Formats.TableFitReport.TablesExamined.init -> void
+PowerSharp.Formats.TableFitReport.TablesUpdated.get -> int
+PowerSharp.Formats.TableFitReport.TablesUpdated.init -> void
+static PowerSharp.Formats.TableFitReport.operator !=(PowerSharp.Formats.TableFitReport? left, PowerSharp.Formats.TableFitReport? right) -> bool
+static PowerSharp.Formats.TableFitReport.operator ==(PowerSharp.Formats.TableFitReport? left, PowerSharp.Formats.TableFitReport? right) -> bool
+PowerSharp.Media.CaptionGenerationRequest
+PowerSharp.Media.CaptionGenerationRequest.CaptionGenerationRequest() -> void
+PowerSharp.Media.CaptionGenerationRequest.<Clone>$() -> PowerSharp.Media.CaptionGenerationRequest!
+PowerSharp.Media.CaptionGenerationRequest.Equals(PowerSharp.Media.CaptionGenerationRequest? other) -> bool
+PowerSharp.Media.CaptionGenerationRequest.Label.get -> string!
+PowerSharp.Media.CaptionGenerationRequest.Label.init -> void
+PowerSharp.Media.CaptionGenerationRequest.Language.get -> string?
+PowerSharp.Media.CaptionGenerationRequest.Language.init -> void
+PowerSharp.Media.CaptionGenerationRequest.MaxCueLength.get -> int?
+PowerSharp.Media.CaptionGenerationRequest.MaxCueLength.init -> void
+override PowerSharp.Media.CaptionGenerationRequest.Equals(object? obj) -> bool
+override PowerSharp.Media.CaptionGenerationRequest.GetHashCode() -> int
+override PowerSharp.Media.CaptionGenerationRequest.ToString() -> string!
+static PowerSharp.Media.CaptionGenerationRequest.operator !=(PowerSharp.Media.CaptionGenerationRequest? left, PowerSharp.Media.CaptionGenerationRequest? right) -> bool
+static PowerSharp.Media.CaptionGenerationRequest.operator ==(PowerSharp.Media.CaptionGenerationRequest? left, PowerSharp.Media.CaptionGenerationRequest? right) -> bool
+PowerSharp.Media.CaptionTrackCollection.GenerateAsync(PowerSharp.Media.ICaptionGenerator! generator, PowerSharp.Media.CaptionGenerationRequest! request, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.ValueTask<PowerSharp.Media.CaptionTrack!>
+PowerSharp.Media.ICaptionGenerator
+PowerSharp.Media.ICaptionGenerator.GenerateWebVttAsync(System.IO.Stream! media, string! contentType, PowerSharp.Media.CaptionGenerationRequest! request, System.Threading.CancellationToken ct) -> System.Threading.Tasks.ValueTask<string!>
+PowerSharp.Media.MediaFrame.RendersPlaceholder.get -> bool
+PowerSharp.Media.MediaFrame.SetPoster(PowerSharp.Pictures.ImageReference image) -> void
+override PowerSharp.Objects.LegacyDiagramFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Objects.ActiveXControlCollection.AddWindowsMediaPlayer(PowerSharp.Primitives.Geometry.Rect2D bounds, System.Uri! url) -> PowerSharp.Objects.ActiveXControl!
+PowerSharp.Objects.ActiveXControlCollection.Remove(PowerSharp.Objects.ActiveXControl! control) -> bool
+PowerSharp.Objects.LegacyDiagramFrame
+PowerSharp.Objects.LegacyDiagramFrame.ConvertToGroup() -> PowerSharp.Shapes.GroupShape!
+PowerSharp.Objects.LegacyDiagramFrame.DiagramKind.get -> PowerSharp.Objects.LegacyDiagramKind
+PowerSharp.Objects.LegacyDiagramKind
+PowerSharp.Objects.LegacyDiagramKind.Cycle = 2 -> PowerSharp.Objects.LegacyDiagramKind
+PowerSharp.Objects.LegacyDiagramKind.OrganizationChart = 1 -> PowerSharp.Objects.LegacyDiagramKind
+PowerSharp.Objects.LegacyDiagramKind.Pyramid = 4 -> PowerSharp.Objects.LegacyDiagramKind
+PowerSharp.Objects.LegacyDiagramKind.Radial = 3 -> PowerSharp.Objects.LegacyDiagramKind
+PowerSharp.Objects.LegacyDiagramKind.Target = 6 -> PowerSharp.Objects.LegacyDiagramKind
+PowerSharp.Objects.LegacyDiagramKind.Unknown = 0 -> PowerSharp.Objects.LegacyDiagramKind
+PowerSharp.Objects.LegacyDiagramKind.Venn = 5 -> PowerSharp.Objects.LegacyDiagramKind
+PowerSharp.Objects.SummaryZoomFrame.ArrangeItems() -> void
+PowerSharp.Objects.SummaryZoomItem.FrameFormat.get -> PowerSharp.Formatting.ShapeFormat!
+PowerSharp.Equations.NaryBodyRule
+PowerSharp.Equations.NaryBodyRule.UntilRelationOrBinary = 0 -> PowerSharp.Equations.NaryBodyRule
+PowerSharp.Equations.MathConversionReport
+PowerSharp.Equations.LatexReadOptions
+override PowerSharp.Equations.LatexReadOptions.ToString() -> string!
+static PowerSharp.Equations.LatexReadOptions.operator !=(PowerSharp.Equations.LatexReadOptions? left, PowerSharp.Equations.LatexReadOptions? right) -> bool
+PowerSharp.Equations.LatexReadOptions.AllowUnknownCommandsAsText.get -> bool
+static PowerSharp.Equations.LatexReadOptions.operator ==(PowerSharp.Equations.LatexReadOptions? left, PowerSharp.Equations.LatexReadOptions? right) -> bool
+override PowerSharp.Equations.LatexReadOptions.GetHashCode() -> int
+PowerSharp.Equations.LatexWriteOptions.UseUnicodeSymbols.get -> bool
+override PowerSharp.Equations.LatexReadOptions.Equals(object? obj) -> bool
+PowerSharp.Equations.LatexWriteOptions.UseUnicodeSymbols.init -> void
+PowerSharp.Equations.LatexReadOptions.Equals(PowerSharp.Equations.LatexReadOptions? other) -> bool
+PowerSharp.Equations.LatexReadOptions.<Clone>$() -> PowerSharp.Equations.LatexReadOptions!
+PowerSharp.Equations.LatexReadOptions.AllowUnknownCommandsAsText.init -> void
+PowerSharp.Equations.LatexReadOptions.Deconstruct(out bool AllowUnknownCommandsAsText, out int MaxLength, out PowerSharp.Equations.NaryBodyRule NaryBody) -> void
+PowerSharp.Equations.LatexWriteOptions.AlwaysBrace.get -> bool
+PowerSharp.Equations.LatexWriteOptions.AlwaysBrace.init -> void
+PowerSharp.Equations.LatexWriteOptions
+override PowerSharp.Equations.LatexWriteOptions.ToString() -> string!
+static PowerSharp.Equations.LatexWriteOptions.operator !=(PowerSharp.Equations.LatexWriteOptions? left, PowerSharp.Equations.LatexWriteOptions? right) -> bool
+static PowerSharp.Equations.LatexWriteOptions.operator ==(PowerSharp.Equations.LatexWriteOptions? left, PowerSharp.Equations.LatexWriteOptions? right) -> bool
+override PowerSharp.Equations.LatexWriteOptions.GetHashCode() -> int
+override PowerSharp.Equations.LatexWriteOptions.Equals(object? obj) -> bool
+PowerSharp.Equations.LatexWriteOptions.Equals(PowerSharp.Equations.LatexWriteOptions? other) -> bool
+PowerSharp.Equations.LatexWriteOptions.<Clone>$() -> PowerSharp.Equations.LatexWriteOptions!
+PowerSharp.Equations.LatexWriteOptions.Deconstruct(out bool AlwaysBrace, out bool UseUnicodeSymbols) -> void
+PowerSharp.Equations.MathConverter
+PowerSharp.Equations.MathConversionReport.Losses.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Formats.Conversion.ConversionLoss!>!
+PowerSharp.Equations.MathConversionReport.IsLossless.get -> bool
+PowerSharp.Equations.LatexReadOptions.LatexReadOptions(bool AllowUnknownCommandsAsText = false, int MaxLength = 65536, PowerSharp.Equations.NaryBodyRule NaryBody = PowerSharp.Equations.NaryBodyRule.UntilRelationOrBinary) -> void
+PowerSharp.Equations.LatexReadOptions.MaxLength.get -> int
+PowerSharp.Equations.LatexReadOptions.MaxLength.init -> void
+PowerSharp.Equations.LatexReadOptions.NaryBody.init -> void
+PowerSharp.Equations.LatexReadOptions.NaryBody.get -> PowerSharp.Equations.NaryBodyRule
+PowerSharp.Equations.LatexWriteOptions.LatexWriteOptions(bool AlwaysBrace = true, bool UseUnicodeSymbols = false) -> void
+static PowerSharp.Equations.MathItem.FromLatex(string! latex, bool display = false, PowerSharp.Equations.LatexReadOptions? options = null) -> PowerSharp.Equations.MathItem!
+PowerSharp.Equations.MathItem.ToLatex(PowerSharp.Equations.LatexWriteOptions? options = null) -> string!
+static PowerSharp.Equations.MathConverter.ParseLatex(string! latex, bool display, PowerSharp.Equations.LatexReadOptions? options = null) -> PowerSharp.Equations.MathContent!
+static PowerSharp.Equations.MathConverter.ToLatex(PowerSharp.Equations.MathContent! content, PowerSharp.Equations.LatexWriteOptions? options = null) -> string!
+static PowerSharp.Equations.MathConverter.ToLatexWithReport(PowerSharp.Equations.MathContent! content, out PowerSharp.Equations.MathConversionReport! report, PowerSharp.Equations.LatexWriteOptions? options = null) -> string!
+override PowerSharp.Media.CameraFeedFrame.Kind.get -> PowerSharp.Shapes.ShapeKind
+PowerSharp.Media.CameraFeedFrame
+PowerSharp.Media.CameraFeedFrame.Extension.get -> PowerSharp.PreservedPayload!
+PowerSharp.Media.MediaFrame.IsNarration.get -> bool
+PowerSharp.Media.MediaFrame.Origin.get -> PowerSharp.Media.MediaOrigin
+PowerSharp.Media.MediaOrigin
+PowerSharp.Media.MediaOrigin.Inserted = 0 -> PowerSharp.Media.MediaOrigin
+PowerSharp.Media.MediaOrigin.ScreenRecording = 2 -> PowerSharp.Media.MediaOrigin
+PowerSharp.Media.MediaOrigin.SlideRecording = 1 -> PowerSharp.Media.MediaOrigin
+PowerSharp.Media.RecordingEntry
+PowerSharp.Media.RecordingEntry.Duration.get -> System.TimeSpan?
+PowerSharp.Media.RecordingEntry.Kind.get -> PowerSharp.Media.RecordingKind
+PowerSharp.Media.RecordingEntry.Shape.get -> PowerSharp.Shapes.Shape!
+PowerSharp.Media.RecordingKind
+PowerSharp.Media.RecordingKind.Ink = 2 -> PowerSharp.Media.RecordingKind
+PowerSharp.Media.RecordingKind.Narration = 0 -> PowerSharp.Media.RecordingKind
+PowerSharp.Media.RecordingKind.PresenterVideo = 1 -> PowerSharp.Media.RecordingKind
+PowerSharp.Media.SlideRecording
+PowerSharp.Media.SlideRecording.Entries.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Media.RecordingEntry!>!
+PowerSharp.Media.SlideRecording.Slide.get -> PowerSharp.Slide!
+PowerSharp.Presentation.Recordings.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Media.SlideRecording!>!

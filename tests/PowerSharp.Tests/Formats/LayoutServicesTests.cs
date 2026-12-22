@@ -30,6 +30,7 @@ public sealed class LayoutServicesTests
     private static readonly (Type Service, string Namespace)[] s_services =
     [
         (typeof(ITextFitService), "PowerSharp.Formats"),
+        (typeof(ITableFitService), "PowerSharp.Formats"),
         (typeof(ISmartArtLayoutService), "PowerSharp.SmartArt"),
         (typeof(IChartSnapshotService), "PowerSharp.Formats"),
         (typeof(IMathSnapshotService), "PowerSharp.Formats"),

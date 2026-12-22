@@ -57,18 +57,9 @@ internal sealed class OleVmlForm
             return;
         }
 
-        foreach (Relationship relationship in _page.Relationships.Where(static item =>
-            string.Equals(StrictNameTranslator.TranslateRelationshipType(item.Type), TransitionalOnlyContent.VmlDrawingRelationshipType, StringComparison.Ordinal)))
+        foreach ((PartName name, byte[] content) in ReadDrawings(_page, _getPart))
         {
-            if (relationship.ResolvedTarget is not { } name || _getPart(name) is not { } part)
-            {
-                continue;
-            }
-
-            using Stream content = part.OpenRead();
-            using var bytes = new MemoryStream();
-            content.CopyTo(bytes);
-            var drawing = new VmlDrawingPart(scope, name.Value, bytes.ToArray());
+            var drawing = new VmlDrawingPart(scope, name.Value, parts.GetWritten(name) ?? content);
             foreach ((OleObjectFrame frame, string shapeId) in moved)
             {
                 _ = drawing.TrySetFrame(shapeId, ShapeBounds.GetFrame(frame.GetLocalToSlideTransform()));
@@ -78,6 +69,29 @@ internal sealed class OleVmlForm
             {
                 _ = parts.SetContent(name, drawing.ToArray());
             }
+        }
+    }
+
+    /// <summary>Reads the VML drawing parts of a page.</summary>
+    /// <param name="page">The part of the page that was read.</param>
+    /// <param name="getPart">Gives a part of the package that was read.</param>
+    /// <returns>The parts with their bytes, in the order of the relationships.</returns>
+    public static IEnumerable<(PartName Name, byte[] Content)> ReadDrawings(OpcPart page, Func<PartName, OpcPart?> getPart)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(getPart);
+        foreach (Relationship relationship in page.Relationships.Where(static item =>
+            string.Equals(StrictNameTranslator.TranslateRelationshipType(item.Type), TransitionalOnlyContent.VmlDrawingRelationshipType, StringComparison.Ordinal)))
+        {
+            if (relationship.ResolvedTarget is not { } name || getPart(name) is not { } part)
+            {
+                continue;
+            }
+
+            using Stream content = part.OpenRead();
+            using var bytes = new MemoryStream();
+            content.CopyTo(bytes);
+            yield return (name, bytes.ToArray());
         }
     }
 }

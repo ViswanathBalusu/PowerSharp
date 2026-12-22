@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.AgentInterface;
+using PowerSharp.Media;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
@@ -42,6 +43,25 @@ internal static class TextScopeWalker
                     {
                         yield return new TextScopeParagraph(page, body, paragraphs[i], i);
                     }
+                }
+            }
+        }
+    }
+
+    /// <summary>The videos of the pages that the options name, for their captions.</summary>
+    internal static IEnumerable<(SlideBase Page, VideoFrame Video)> Videos(Presentation presentation, TextSearchOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(presentation);
+        ArgumentNullException.ThrowIfNull(options);
+        options.Validate();
+        HashSet<ModelNode>? within = ResolveWithin(presentation, options.Within);
+        foreach (SlideBase page in Pages(presentation, options))
+        {
+            foreach (Shape shape in page.Shapes.Descendants())
+            {
+                if (shape is VideoFrame video && (within is null || IsWithin(video, within)))
+                {
+                    yield return (page, video);
                 }
             }
         }

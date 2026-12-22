@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Formats.Pptx.Shapes;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.Objects;
@@ -41,6 +42,7 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
         {
             ModelProperty.ThrowIfUndefined(value, nameof(value));
             ModelProperty.Set(this, ref _layout, value);
+            ArrangeItems();
         }
     }
 
@@ -66,6 +68,7 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
 
         var item = new SummaryZoomItem(section);
         _items.AttachLast(item);
+        ArrangeItems();
         return item;
     }
 
@@ -87,6 +90,31 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
         }
 
         _ = _items.DetachItem(item);
+        ArrangeItems();
+    }
+
+    /// <summary>
+    /// Lays the items out by the grid rule when <see cref="Layout"/> is <see cref="SummaryZoomLayout.Grid"/> (spec 15 section 6.10, FR-MED-168); a fixed layout, and a frame without a size, keep their bounds.
+    /// Adding and removing items does this; call it after the size of the frame changed.
+    /// </summary>
+    public void ArrangeItems()
+    {
+        if (_layout != SummaryZoomLayout.Grid || Transform?.Extent is not { } extent)
+        {
+            return;
+        }
+
+        Presentation? presentation = Presentation ?? (_items.Count > 0 ? _items[0].Target.HomePresentation : null);
+        if (presentation is null)
+        {
+            return;
+        }
+
+        Rect2D[] places = SummaryZoomLayoutEngine.Arrange(extent, new Size2D(presentation.SlideSize.Width, presentation.SlideSize.Height), _items.Count);
+        for (int i = 0; i < places.Length; i++)
+        {
+            _items[i].Bounds = places[i];
+        }
     }
 
     /// <summary>Finds the item of a section.</summary>

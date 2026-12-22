@@ -127,6 +127,12 @@ internal sealed class ZoomFallbackGenerator : IFallbackGenerator
             WriteSize(writer, "ext", item.Bounds.Size);
             writer.EndElement();
             WriteRectangle(writer);
+            if (item.FormatOrNull is { } format)
+            {
+                _ = FillWriter.Write(writer, format.Fill, _images);
+                _ = LineWriter.Write(writer, format.Line, blipHost: _images);
+            }
+
             writer.EndElement();
             writer.EndElement();
         }

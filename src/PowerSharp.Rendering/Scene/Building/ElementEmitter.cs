@@ -105,7 +105,7 @@ internal sealed class ElementEmitter
             ShapeKind.Connector => [line],
             ShapeKind.Picture => [fill, new("picture", _components.Picture), line],
             ShapeKind.Audio or ShapeKind.Video or ShapeKind.CameraFeed => [fill, new("media", _components.Media), line],
-            ShapeKind.Table => [Frame("table", _components.Table, isContributor: true)],
+            ShapeKind.Table => [FrameOr("table", _components.Table, isContributor: true)],
             ShapeKind.Chart => [Frame("chart", _components.Chart, isContributor: true)],
             ShapeKind.SmartArt => [Frame("SmartArt", _components.SmartArt, isContributor: true)],
             ShapeKind.OleObject => [FrameOr("OLE object", _components.OleObject)],

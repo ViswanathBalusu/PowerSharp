@@ -62,6 +62,7 @@ internal sealed class PageShapeReaders
         static readers => readers.Ink.Register(readers.Seams),
         static readers => readers.Zooms.Register(readers.Seams),
         static readers => readers.SummaryZooms.Register(readers.Seams),
+        static readers => readers.LegacyDiagrams.Register(readers.Seams),
         static readers => readers.Ole.Register(readers.Seams),
         static readers => readers.Models.Register(readers.Seams),
         static readers => readers.SmartArt.Register(readers.Seams),
@@ -101,6 +102,7 @@ internal sealed class PageShapeReaders
         Ink = new InkContentPartMapping(NonVisual, contentParts ?? (static _ => null), inkParts ?? (static _ => null));
         Zooms = new ZoomMapping(NonVisual, Transforms, blips, objects);
         SummaryZooms = new SummaryZoomMapping(NonVisual, Transforms, blips, objects);
+        LegacyDiagrams = new LegacyDiagramMapping(NonVisual, Transforms, objects);
         Ole = new OleObjectReader(NonVisual, Transforms, blips, objects);
         Models = new Model3DMapping(NonVisual, Transforms, blips, objects);
         Controls = new ActiveXControlMapping(blips, objects);
@@ -144,6 +146,9 @@ internal sealed class PageShapeReaders
 
     /// <summary>Gets the mapping of summary zooms, which the writers use too.</summary>
     public SummaryZoomMapping SummaryZooms { get; }
+
+    /// <summary>Gets the mapping of legacy diagrams, which the writers use too.</summary>
+    public LegacyDiagramMapping LegacyDiagrams { get; }
 
     /// <summary>Gets the reader of embedded and linked objects, which the writers use too.</summary>
     public OleObjectReader Ole { get; }
@@ -282,6 +287,7 @@ internal sealed class PageShapeReaders
         Ink.CopyPreservation(from, to, target.Ink);
         Zooms.CopyPreservation(from, to, target.Zooms);
         SummaryZooms.CopyPreservation(from, to, target.SummaryZooms);
+        LegacyDiagrams.CopyPreservation(from, to, target.LegacyDiagrams);
         Ole.CopyPreservation(from, to, target.Ole);
         Models.CopyPreservation(from, to, target.Models);
         SmartArt.CopyPreservation(from, to, target.SmartArt);
@@ -295,6 +301,7 @@ internal sealed class PageShapeReaders
         Tables.CompleteFrames();
         Zooms.CompleteFrames();
         SummaryZooms.CompleteFrames();
+        LegacyDiagrams.CompleteFrames();
         Ole.CompleteFrames();
         Models.CompleteFrames();
         SmartArt.CompleteFrames();

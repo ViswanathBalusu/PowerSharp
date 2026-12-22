@@ -29,7 +29,7 @@ namespace PowerSharp.Rendering.Raster.Surfaces;
 /// that, every member that reaches the pixels throws <see cref="ObjectDisposedException"/>.
 /// </para>
 /// </remarks>
-internal sealed class Surface : IDisposable
+internal sealed class Surface : IRasterSurface
 {
     /// <summary>The bytes of one pixel: red, green, blue and alpha.</summary>
     internal const int BytesPerPixel = 4;
@@ -58,6 +58,10 @@ internal sealed class Surface : IDisposable
 
     /// <summary>Gets the height in pixels; at least 1.</summary>
     internal int Height { get; }
+
+    int IRasterSurface.Width => Width;
+
+    int IRasterSurface.Height => Height;
 
     /// <summary>Gets the part of the surface whose pixels are kept, never empty and inside the surface; the whole surface unless it was rented with a window.</summary>
     internal LayerRect Window { get; }
@@ -107,6 +111,11 @@ internal sealed class Surface : IDisposable
         }
 
         return Bytes.Slice(checked(y * StrideBytes), checked(Width * BytesPerPixel));
+    }
+
+    Span<byte> IRasterSurface.GetRow(int y)
+    {
+        return GetRow(y);
     }
 
     /// <summary>Gets the pixels of a part of one row, which must lie inside <see cref="Window"/>.</summary>

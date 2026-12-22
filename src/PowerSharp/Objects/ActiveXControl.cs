@@ -40,7 +40,6 @@ public static class ActiveXClassIds
 public sealed partial class ActiveXControl : ModelNode, IPreviewImageOwner
 {
     private string _name;
-    private ShapeFrame _frame;
     private PictureFill? _fallback;
     private readonly Lazy<BlobId>? _binaryData;
 
@@ -75,13 +74,6 @@ public sealed partial class ActiveXControl : ModelNode, IPreviewImageOwner
 
     /// <summary>Gets the binary persistence part, or <see langword="null"/>. It is kept byte for byte.</summary>
     public BlobId? BinaryData => _binaryData?.Value;
-
-    /// <summary>Gets or sets the position and size.</summary>
-    public ShapeFrame Frame
-    {
-        get => _frame;
-        set => ModelProperty.Set(this, ref _frame, value);
-    }
 
     /// <summary>Gets or sets the fallback picture.</summary>
     public PictureFill? Fallback

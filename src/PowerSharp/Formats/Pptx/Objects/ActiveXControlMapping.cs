@@ -11,6 +11,8 @@ using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Pptx.DrawingML;
 using PowerSharp.Formats.Pptx.Parts;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formats.Pptx.Vml;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Packaging.Opc;
@@ -59,6 +61,10 @@ internal sealed class ActiveXControlMapping
     private readonly Dictionary<ActiveXControl, ReadControl> _read = new(ReferenceEqualityComparer.Instance);
     private PreservedPayload? _payload;
 
+    // The slide that was read; only its collection says which controls were removed.
+    private SlideBase? _page;
+    private OpcPart? _pagePart;
+
     /// <summary>Initializes the mapping of one part.</summary>
     /// <param name="blips">What resolves the relationships of the part.</param>
     /// <param name="bindings">The parts of the package, or <see langword="null"/> to read no controls.</param>
@@ -89,6 +95,9 @@ internal sealed class ActiveXControlMapping
             return;
         }
 
+        _page = page;
+        _pagePart = _bindings.GetPart(PartName.Parse(partName));
+        XElement element = GraphicDataXml.Load(_payload, mapRelationship: null);
         var images = new KeptImageReadHost(_blips);
         using (PptxPartReader reader = GraphicDataXml.Open(context, _payload, partName, new DiagnosticLocation(PartName: partName)))
         {
@@ -99,7 +108,7 @@ internal sealed class ActiveXControlMapping
                     return false;
                 }
 
-                (ActiveXControl control, ReadControl state) = ReadElement(context, reader, images);
+                (ActiveXControl control, ReadControl state) = ReadElement(context, reader, images, element);
                 slide.Controls.Add(control);
                 _read.Add(control, state);
                 return true;
@@ -109,7 +118,7 @@ internal sealed class ActiveXControlMapping
         images.RecordFor(page);
     }
 
-    private (ActiveXControl Control, ReadControl State) ReadElement(PptxReadContext context, PptxPartReader reader, KeptImageReadHost images)
+    private (ActiveXControl Control, ReadControl State) ReadElement(PptxReadContext context, PptxPartReader reader, KeptImageReadHost images, XElement controls)
     {
         string? writtenName = reader.GetAttribute("name");
         string? relationshipId = reader.GetAttribute("id", PptxNames.Relationships);
@@ -133,6 +142,12 @@ internal sealed class ActiveXControlMapping
         });
         string name = writtenName is null ? string.Empty : OoxmlValues.DecodeXstring(writtenName).Value ?? string.Empty;
         DeclaredTransform? transform = picture?.Transform;
+
+        // The reader is in one branch of the element; the VML shape is named in whichever has a spid.
+        string? shapeId = controls.Descendants(XName.Get(ControlName, P))
+            .Where(element => element.Attribute(XName.Get("id", PptxNames.Relationships))?.Value == relationshipId)
+            .Select(static element => element.Attribute("spid")?.Value)
+            .FirstOrDefault(static id => id is { Length: > 0 });
         var frame = new ShapeFrame(
             transform?.Offset?.X ?? default,
             transform?.Offset?.Y ?? default,
@@ -141,8 +156,13 @@ internal sealed class ActiveXControlMapping
             transform?.Rotation ?? default,
             transform?.FlipHorizontal ?? false,
             transform?.FlipVertical ?? false);
+        if (picture?.Transform?.Offset is null && shapeId is not null && FindVmlFrame(context.Scope, shapeId) is { } shape)
+        {
+            frame = new ShapeFrame(shape.X, shape.Y, shape.Width, shape.Height, default, false, false);
+        }
+
         var control = new ActiveXControl(name, part?.ClassId ?? Guid.Empty, part?.Persistence ?? ActiveXPersistence.Unknown, frame, part?.Properties, part?.Binary, id => _bindings!.Presentation.Blobs.Get(id).OpenRead()) { Fallback = picture?.Fill };
-        return (control, new ReadControl(writtenName, relationshipId, target, name, frame, picture?.Fill, picture?.Details, control.WrittenProperties));
+        return (control, new ReadControl(writtenName, relationshipId, target, name, frame, picture?.Fill, picture?.Details, control.WrittenProperties, shapeId));
     }
 
     private ControlPart? ReadPart(PptxReadContext context, OpcPart part)
@@ -279,6 +299,7 @@ internal sealed class ActiveXControlMapping
         }
 
         XElement? element = null;
+        var shapes = new List<(string Id, ShapeFrame? Frame)>();
         foreach (ActiveXControl control in controls)
         {
             if (!_read.TryGetValue(control, out ReadControl? read))
@@ -292,10 +313,45 @@ internal sealed class ActiveXControlMapping
                 Patch(element, control, read, session, page, images);
             }
 
+            if (control.Frame != read.Frame && read.VmlShapeId is { } moved)
+            {
+                shapes.Add((moved, control.Frame));
+            }
+
             if (parts is not null && read.Part is { } part && !control.WrittenProperties.SequenceEqual(read.Properties) && _bindings?.GetPart(part) is { } source)
             {
                 _ = parts.SetContent(part, WriteProperties(source, read.Properties, control.WrittenProperties));
             }
+        }
+
+        if (ReferenceEquals(page, _page))
+        {
+            foreach ((ActiveXControl control, ReadControl read) in _read)
+            {
+                if (controls.Contains(control))
+                {
+                    continue;
+                }
+
+                element ??= GraphicDataXml.Load(_payload, mapRelationship: null);
+                Delete(element, read);
+                if (read.VmlShapeId is { } removed)
+                {
+                    shapes.Add((removed, null));
+                }
+            }
+        }
+
+        if (parts is not null)
+        {
+            ActiveXControl[] added = [.. controls.Where(control => !_read.ContainsKey(control))];
+            if (added.Length > 0)
+            {
+                element ??= GraphicDataXml.Load(_payload, mapRelationship: null);
+                element.Add(ActiveXControlWriter.CreateElements(session, page, added, images, parts));
+            }
+
+            EditVmlShapes(session.Writer.Scope, shapes, parts);
         }
 
         if (element is not null)
@@ -304,6 +360,52 @@ internal sealed class ActiveXControlMapping
         }
     }
 
+    /// <summary>Gets whether the controls of a page are written into an element that was read, so that new ones go there too.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns><see langword="true"/> when the page keeps such an element.</returns>
+    public bool HasElement(SlideBase page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return _payload is not null && page.HasPreserved && page.Preserved.Any(static payload => payload is { Kind: PreservedKind.Element, LocalName: PptxNames.Controls });
+    }
+
+    // The whole block of a control goes, so that no branch keeps it.
+    private static void Delete(XElement controls, ReadControl read)
+    {
+        var id = XName.Get("id", PptxNames.Relationships);
+        foreach (XElement element in controls.Descendants(XName.Get(ControlName, P)).Where(element => element.Attribute(id)?.Value == read.RelationshipId && element.Attribute("name")?.Value == read.WrittenName).ToArray())
+        {
+            XElement target = element.Parent is { Name.NamespaceName: ActiveXControlWriter.Mce, Parent: { } block } ? block : element;
+            if (target.Parent is not null)
+            {
+                target.Remove();
+            }
+        }
+    }
+
+    private void EditVmlShapes(OperationScope scope, List<(string Id, ShapeFrame? Frame)> shapes, ClonedParts parts)
+    {
+        if (shapes.Count == 0 || _pagePart is null)
+        {
+            return;
+        }
+
+        foreach ((PartName name, byte[] content) in OleVmlForm.ReadDrawings(_pagePart, _bindings!.GetPart))
+        {
+            var drawing = new VmlDrawingPart(scope, name.Value, parts.GetWritten(name) ?? content);
+            foreach ((string shapeId, ShapeFrame? frame) in shapes)
+            {
+                _ = frame is { } moved
+                    ? drawing.TrySetFrame(shapeId, new Rect2D(new Point2D(moved.X, moved.Y), new Size2D(moved.Width, moved.Height)))
+                    : drawing.TryRemoveShape(shapeId);
+            }
+
+            if (drawing.IsChanged)
+            {
+                _ = parts.SetContent(name, drawing.ToArray());
+            }
+        }
+    }
     private static void Patch(XElement controls, ActiveXControl control, ReadControl read, PageWriteSession session, SlideBase page, IBlipWriteHost images)
     {
         var id = XName.Get("id", PptxNames.Relationships);
@@ -395,5 +497,24 @@ internal sealed class ActiveXControlMapping
         ShapeFrame Frame,
         PictureFill? Fallback,
         FillReadDetails? Details,
-        IReadOnlyList<ActiveXProperty> Properties);
+        IReadOnlyList<ActiveXProperty> Properties,
+        string? VmlShapeId);
+
+    private Rect2D? FindVmlFrame(OperationScope scope, string shapeId)
+    {
+        if (_pagePart is null)
+        {
+            return null;
+        }
+
+        foreach ((PartName name, byte[] content) in OleVmlForm.ReadDrawings(_pagePart, _bindings!.GetPart))
+        {
+            if (new VmlDrawingPart(scope, name.Value, content).TryGetFrame(shapeId, out Rect2D frame))
+            {
+                return frame;
+            }
+        }
+
+        return null;
+    }
 }

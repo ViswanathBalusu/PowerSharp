@@ -33,9 +33,26 @@ internal sealed class LineEmitter : IElementPart
             return;
         }
 
+        Draw(
+            builder,
+            line,
+            style,
+            source,
+            [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(path => PictureLine.GetCenter(element, path.Path, style))],
+            !element.Page.Options.DisableLineEndCropping);
+    }
+
+    /// <summary>Draws paths with a line and its arrowheads.</summary>
+    /// <param name="builder">The builder.</param>
+    /// <param name="line">The line.</param>
+    /// <param name="style">Its stroke style.</param>
+    /// <param name="source">Its paint.</param>
+    /// <param name="paths">The paths.</param>
+    /// <param name="cropsEnds">Whether the line is shortened under its arrowheads.</param>
+    internal static void Draw(DisplayListBuilder builder, LineProperties line, StrokeStyle style, Paint source, List<Path> paths, bool cropsEnds)
+    {
         ArrowheadShape? head = ArrowheadShape.Of(line.Head, style);
         ArrowheadShape? tail = ArrowheadShape.Of(line.Tail, style);
-        List<Path> paths = [.. element.Outline.Paths.Where(static path => path.IsStroked && !path.Path.IsEmpty).Select(path => PictureLine.GetCenter(element, path.Path, style))];
 
         // PowerPoint puts the head on every subpath of the first open path and the tail on every subpath of the last one.
         int first = head is null ? -1 : paths.FindIndex(static path => !LineEndShortening.HasClosedSubpath(path));
@@ -61,7 +78,7 @@ internal sealed class LineEmitter : IElementPart
         {
             var heads = new List<ArrowheadPlacement>();
             var tails = new List<ArrowheadPlacement>();
-            Path path = i == first || i == last ? LineEndShortening.Shorten(paths[i], i == first ? head : null, i == last ? tail : null, heads, tails, !element.Page.Options.DisableLineEndCropping) : paths[i];
+            Path path = i == first || i == last ? LineEndShortening.Shorten(paths[i], i == first ? head : null, i == last ? tail : null, heads, tails, cropsEnds) : paths[i];
             if (!path.IsEmpty)
             {
                 StrokeEmitter.Draw(builder, path, style, line, paint, ShapeOutline.FillRule);

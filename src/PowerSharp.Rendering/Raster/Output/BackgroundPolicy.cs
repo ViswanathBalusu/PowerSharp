@@ -1,8 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Runtime.InteropServices;
 using PowerSharp.Graphics;
 using PowerSharp.Primitives.Colors;
-using PowerSharp.Rendering.Raster.Surfaces;
 
 namespace PowerSharp.Rendering.Raster.Output;
 
@@ -10,7 +10,7 @@ namespace PowerSharp.Rendering.Raster.Output;
 /// What a page starts with and what its transparency is flattened onto (spec 25 section 4.12, FR-RAS-282, FR-RAS-283, T25.09.03).
 /// </summary>
 /// <remarks>
-/// An output has alpha when it is <c>Rgba32</c>, or an indexed GIF with its transparent index, and not JPEG. The flattening colour is
+/// An output has alpha when it is <c>Rgba32</c>, or an indexed PNG or GIF with its transparent palette entry, and not JPEG. The flattening colour is
 /// <see cref="RasterOptions.BackgroundColor"/> when that is opaque, otherwise white: a translucent colour has already been filled as
 /// the background, over which white gives the colour as it looks on paper.
 /// </remarks>
@@ -26,7 +26,9 @@ internal readonly record struct BackgroundPolicy(Rgba32? Fill, bool SkipBackgrou
     {
         return options.Format != RasterFormat.Jpeg
             && (options.PixelFormat == RasterPixelFormat.Rgba32
-                || (options.Format == RasterFormat.Gif && options.PixelFormat is RasterPixelFormat.Indexed4 or RasterPixelFormat.Indexed8));
+                || (options.PixelFormat is RasterPixelFormat.Indexed4 or RasterPixelFormat.Indexed8
+                    && (options.Format is RasterFormat.Gif or RasterFormat.Png
+                        || (options.Format == RasterFormat.WebP && options.Background == RasterBackground.Transparent))));
     }
 
     /// <summary>Decides the policy of one page.</summary>
@@ -36,7 +38,7 @@ internal readonly record struct BackgroundPolicy(Rgba32? Fill, bool SkipBackgrou
     {
         bool alpha = HasAlpha(options);
         Rgba32? chosen = options.BackgroundColor?.ToRgba8();
-        Rgba32? onto = alpha ? null : chosen is { A: 255 } opaque ? opaque : s_white;
+        Rgba32? onto = alpha ? null : FlatteningColor(options);
         return options.Background switch
         {
             RasterBackground.Transparent => new BackgroundPolicy(null, true, onto),
@@ -48,13 +50,24 @@ internal readonly record struct BackgroundPolicy(Rgba32? Fill, bool SkipBackgrou
         };
     }
 
-    /// <summary>Fills a transparent page surface and tells the context what to leave out, before the page is executed.</summary>
-    internal void Begin(RenderContext context)
+    /// <summary>Gets the colour that transparency is flattened onto: the background colour of the options when it is opaque, otherwise white.</summary>
+    internal static Rgba32 FlatteningColor(RasterOptions options)
     {
-        context.SkipBackgroundArtifacts = SkipBackgroundArtifacts;
-        if (Fill is { } fill)
+        return options.BackgroundColor?.ToRgba8() is { A: 255 } opaque ? opaque : s_white;
+    }
+
+    /// <summary>Fills a transparent page surface before the page is drawn.</summary>
+    internal void Begin(IRasterSurface surface)
+    {
+        if (Fill is not { } fill)
         {
-            context.Target.Fill(fill.R, fill.G, fill.B, fill.A);
+            return;
+        }
+
+        uint pixel = MemoryMarshal.Read<uint>([fill.R, fill.G, fill.B, fill.A]);
+        for (int y = 0; y < surface.Height; y++)
+        {
+            MemoryMarshal.Cast<byte, uint>(surface.GetRow(y)).Fill(pixel);
         }
     }
 

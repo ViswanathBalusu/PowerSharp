@@ -16,6 +16,8 @@
     <ProjectReference Include="..\..\src\PowerSharp.Packaging\PowerSharp.Packaging.csproj" />
     <!-- T21.19.03: the PPTX conformance tests load and save through the public entry points of the core assembly. -->
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <!-- T27.11.03: the text extraction tests export decks through the public entry points of the PDF export. -->
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
@@ -56,6 +58,11 @@
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\DrawingML\RoundTrip\EffectFixtureCatalog.cs" Link="Formatting\Fixtures\EffectFixtureCatalog.cs" />
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\DrawingML\RoundTrip\EffectFixturePackage.cs" Link="Formatting\Fixtures\EffectFixturePackage.cs" />
     <Compile Include="..\PowerSharp.Tests\Formats\Pptx\DrawingML\RoundTrip\EffectSemanticComparer.cs" Link="Formatting\Fixtures\EffectSemanticComparer.cs" />
+  </ItemGroup>
+
+  <!-- T27.11.03: the text extractor of the tests of the PDF export; it reads the file with code of its own and uses no internal of the library. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Export.Pdf.Tests\Text\PdfTextExtractor.cs" Link="Pdf\PdfTextExtractor.cs" />
   </ItemGroup>
 
 </Project>

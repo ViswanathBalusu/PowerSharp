@@ -78,9 +78,13 @@ internal static class XpsTestPackage
                     Assert.IsTrue(parts.ContainsKey(target), name + " targets the missing part " + target);
                 }
             }
-            else if (!name.EndsWith(".png", StringComparison.Ordinal))
+            else if (IsMarkup(name))
             {
-                _ = Load(content);
+                XElement root = Load(content);
+                if (name.EndsWith(".fpage", StringComparison.Ordinal))
+                {
+                    CheckReferences(parts, name, root);
+                }
             }
         }
 
@@ -94,6 +98,27 @@ internal static class XpsTestPackage
         }
 
         return pages.Count;
+    }
+
+    // Every font and image of a page is a part that the page has a relationship to (FR-XPS-016).
+    private static void CheckReferences(Dictionary<string, byte[]> parts, string name, XElement page)
+    {
+        var baseUri = new Uri("http://package/" + name);
+        string relationships = name.Insert(name.LastIndexOf('/') + 1, "_rels/") + ".rels";
+        HashSet<string> related = parts.TryGetValue(relationships, out byte[]? content)
+            ? [.. Load(content).Elements().Select(r => new Uri(baseUri, (string)r.Attribute("Target")!).AbsolutePath[1..])]
+            : [];
+        foreach (XAttribute attribute in page.Descendants().Attributes().Where(a => a.Name.LocalName is "FontUri" or "ImageSource"))
+        {
+            string target = new Uri(baseUri, attribute.Value).AbsolutePath[1..];
+            Assert.IsTrue(parts.ContainsKey(target), name + " uses the missing part " + attribute.Value);
+            Assert.IsTrue(related.Contains(target), name + " has no relationship to " + attribute.Value);
+        }
+    }
+
+    private static bool IsMarkup(string name)
+    {
+        return name[(name.LastIndexOf('.') + 1)..] is "xml" or "fdseq" or "fdoc" or "fpage" or "dict" or "struct";
     }
 
     public static XElement Load(byte[] xml)

@@ -32,6 +32,7 @@ internal sealed record SceneComponents
         Line = new LineEmitter(),
         Effects = new EffectLayerEmitter(),
         Frames = new GraphicFrameDispatcher(),
+        Table = new TableSceneBuilder(),
         OleObject = new OlePreviewEmitter(),
         Media = new MediaPosterEmitter(),
     };

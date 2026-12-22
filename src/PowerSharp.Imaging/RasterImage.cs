@@ -111,6 +111,25 @@ public sealed partial class RasterImage : IDisposable
         }
     }
 
+    /// <summary>Creates a cleared image with a resolution, which the encoders write into the file.</summary>
+    /// <param name="width">The width in pixels; at least 1.</param>
+    /// <param name="height">The height in pixels; at least 1.</param>
+    /// <param name="format">The pixel format.</param>
+    /// <param name="dpiX">The horizontal resolution in dots per inch; a value outside 1 to 100,000 counts as not given.</param>
+    /// <param name="dpiY">The vertical resolution. When one of the two is not given it takes the other; when neither is, both are 96.</param>
+    /// <param name="budget">The budget of the operation that the pixels are charged to, which the image does not dispose, or <see langword="null"/> for a budget of its own.</param>
+    /// <returns>The image; dispose it to return its buffer.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="width"/> or <paramref name="height"/> is below 1, or <paramref name="format"/> is not a defined value.
+    /// </exception>
+    /// <exception cref="ResourceLimitExceededException">The pixels exceed <c>MemoryBudgetBytes</c> (PS0511 is reported first).</exception>
+    public static RasterImage Create(int width, int height, PixelFormat format, double dpiX, double dpiY, ResourceBudget? budget)
+    {
+        RasterImage image = budget is null ? Create(width, height, format) : Create(width, height, format, budget);
+        image.SetDpi(dpiX, dpiY);
+        return image;
+    }
+
     /// <summary>
     /// Creates a cleared image whose pixels are charged against <c>MemoryBudgetBytes</c> of an operation's budget; disposing the image
     /// releases them.

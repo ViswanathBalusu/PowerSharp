@@ -194,7 +194,7 @@ public sealed partial class ShapeFormat : ModelNode
     /// <param name="owner">The shape that owns the formatting.</param>
     /// <param name="slot">The field of <paramref name="owner"/> that holds it, <see langword="null"/> until it is first needed.</param>
     /// <returns>The formatting, never <see langword="null"/>.</returns>
-    internal static ShapeFormat GetOrCreate(Shape owner, ref ShapeFormat? slot)
+    internal static ShapeFormat GetOrCreate(ModelNode owner, ref ShapeFormat? slot)
     {
         ShapeFormat? existing = Volatile.Read(ref slot);
         if (existing is not null)

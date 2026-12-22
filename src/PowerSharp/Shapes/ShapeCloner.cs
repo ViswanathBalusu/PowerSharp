@@ -390,6 +390,11 @@ internal sealed class ShapeCloner
         {
             CopyTableElements(kept, clone, first);
         }
+
+        if (!source.IsLayoutDirty)
+        {
+            clone.MarkLayoutClean();
+        }
     }
 
     private void CopyCell(TableCell source, TableCell clone)

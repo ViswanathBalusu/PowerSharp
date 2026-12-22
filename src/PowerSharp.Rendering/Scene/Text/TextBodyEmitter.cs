@@ -28,11 +28,26 @@ internal sealed class TextBodyEmitter : IElementPart
         TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
         TextLayout layout = page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken);
         Matrix3x2 transform = layout.FrameTransform * placement.RectangleTransform;
-        page.Texts.Add(new SceneText(element.Ref, body, layout, transform, GetLinks(body, layout)));
-        using BuilderScope scope = element.Builder.Transform(transform);
-        using BuilderScope clip = TextClipEmitter.Push(element.Builder, layout);
-        bool isStacked = input.Box.VerticalType is LayoutVerticalType.WordArtVertical or LayoutVerticalType.WordArtVerticalRtl;
-        EmitLines(element, layout, layout.GetDecorations(), transform, isStacked);
+        Emit(element, new SceneText(element.Ref, body, layout, transform, GetLinks(body, layout)), IsStacked(input.Box.VerticalType), layout.Overflow.ClipRectangle);
+    }
+
+    /// <summary>Draws text that is laid out.</summary>
+    /// <param name="element">The shape that shows the text.</param>
+    /// <param name="text">The text and its place.</param>
+    /// <param name="isStacked">Whether the characters stand one below the other.</param>
+    /// <param name="clip">What is shown of the frame of the layout, or <see langword="null"/> for everything.</param>
+    internal static void Emit(ElementContext element, SceneText text, bool isStacked, RectangleF? clip)
+    {
+        element.Page.Texts.Add(text);
+        using BuilderScope scope = element.Builder.Transform(text.Transform);
+        using BuilderScope clipping = TextClipEmitter.Push(element.Builder, clip);
+        EmitLines(element, text.Layout, text.Layout.GetDecorations(), text.Transform, isStacked);
+    }
+
+    /// <summary>Tells whether the characters of a text direction stand one below the other.</summary>
+    internal static bool IsStacked(LayoutVerticalType vertical)
+    {
+        return vertical is LayoutVerticalType.WordArtVertical or LayoutVerticalType.WordArtVerticalRtl;
     }
 
     /// <summary>
@@ -121,7 +136,7 @@ internal sealed class TextBodyEmitter : IElementPart
         return bullet.GlyphRuns.Count > 0 ? line.Element.Page.TextInputs.Paints[bullet.GlyphRuns[0].Style.StyleKey].Run : null;
     }
 
-    private static List<TextLinkArea> GetLinks(TextBody body, TextLayout layout)
+    internal static List<TextLinkArea> GetLinks(TextBody body, TextLayout layout)
     {
         var links = new List<TextLinkArea>();
         int start = 0;

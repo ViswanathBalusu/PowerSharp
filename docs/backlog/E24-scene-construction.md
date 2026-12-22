@@ -259,7 +259,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.03.04 — Highlight and decorations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T24.03.02, T24.02.06
 - Spec: FR-SCN-137, FR-SCN-138, FR-SCN-139, FR-SCN-140, RR-SCN-006

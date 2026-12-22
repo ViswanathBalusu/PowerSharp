@@ -2,14 +2,18 @@
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Threading;
+using PowerSharp.Graphics.Building;
+using PowerSharp.Imaging.Svg.Filters;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Geometry;
 
 namespace PowerSharp.Imaging.Svg;
 
 /// <summary>
 /// A loaded SVG document: the element tree of an SVG file or SVGZ file, read safely from bytes (spec 14 section 4.21, FR-IMG-500,
-/// FR-IMG-501, FR-IMG-523, FR-IMG-525). Interpretation into a display list builds on the tree and is added by later tasks.
+/// FR-IMG-501, FR-IMG-523, FR-IMG-525), which <see cref="Interpret"/> turns into drawing commands.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -32,6 +36,12 @@ namespace PowerSharp.Imaging.Svg;
 /// </remarks>
 public sealed class SvgDocument
 {
+    /// <summary>A CSS pixel is 1/96 inch, a point 1/72.</summary>
+    private const double PointsPerPixel = 0.75;
+
+    /// <summary>The longest side in points; larger images are interpreted at a smaller scale.</summary>
+    private const double MaxSide = 100_000;
+
     private readonly Dictionary<string, SvgElement> _ids;
 
     internal SvgDocument(SvgElement root, Dictionary<string, SvgElement> ids, int elementCount, bool wasCompressed, bool hadSvgNamespace, bool isPartial)
@@ -77,6 +87,64 @@ public sealed class SvgDocument
     {
         ArgumentNullException.ThrowIfNull(options);
         return SvgLoader.Load(data, options, ct);
+    }
+
+    /// <summary>
+    /// Gets the natural size in points: the absolute <c>width</c> and <c>height</c> of the root, else those that follow from the <c>viewBox</c>, else 300 by
+    /// 150 pixels (spec 14 section 6.1.9). A side is at most 100,000 points; the other one shrinks with it.
+    /// </summary>
+    public SizeF IntrinsicSize
+    {
+        get
+        {
+            (double width, double height) = SvgImageElement.GetIntrinsicSize(this);
+            double scale = GetScale(width, height);
+            return new SizeF((float)(width * scale), (float)(height * scale));
+        }
+    }
+
+    /// <summary>Interprets the document at its natural size (RR-IMG-001, RR-IMG-010).</summary>
+    /// <remarks>
+    /// Nothing outside of the document is read. The <c>image</c> elements in it are not drawn, and filters that need pixels are left out with PS1410.
+    /// </remarks>
+    /// <param name="options">The options.</param>
+    /// <param name="ct">The token that cancels the interpretation.</param>
+    /// <returns>The image.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ResourceLimitExceededException">A limit was exceeded and <see cref="ImageLimits.Action"/> is <c>Fail</c>.</exception>
+    /// <exception cref="OperationCanceledException">The token was cancelled.</exception>
+    public VectorImage Interpret(SvgInterpretOptions options, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        (double width, double height) = SvgImageElement.GetIntrinsicSize(this);
+        double scale = GetScale(width, height);
+        SizeF size = IntrinsicSize;
+        var reporter = new DiagnosticsReporter(options.Diagnostics ?? DiagnosticsSinks.Null);
+        var builder = new DisplayListBuilder(size, diagnostics: reporter);
+        var tree = new SvgRenderTree(
+            this,
+            new SvgRenderOptions
+            {
+                Limits = options.Limits,
+                SystemLanguages = options.SystemLanguages,
+                PaintServers = new SvgPaintServers(),
+                Markers = new SvgMarkers(),
+                Text = options.Fonts is { } fonts ? new SvgTextSource(new SvgFontTextShaper(fonts)) : null,
+                Filters = new SvgFilterSettings(),
+            },
+            reporter,
+            ct);
+        using (builder.Transform(Matrix3x2.CreateScale((float)scale)))
+        {
+            tree.Render(builder, width, height);
+        }
+
+        return new VectorImage(builder.Build(), size, new RectangleF(0, 0, size.Width, size.Height));
+    }
+
+    private static double GetScale(double width, double height)
+    {
+        return Math.Min(PointsPerPixel, MaxSide / Math.Max(width, height));
     }
 
     /// <summary>Gets the element that owns an <c>id</c>: the first element in document order with that value (task T14.06.01).</summary>

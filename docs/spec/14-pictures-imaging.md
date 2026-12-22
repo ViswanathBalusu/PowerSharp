@@ -331,9 +331,13 @@ public sealed class SvgDocument
     public SizeF IntrinsicSize { get; }                            // points
     public VectorImage Interpret(SvgInterpretOptions options, CancellationToken ct = default);
 }
-public sealed record SvgInterpretOptions(IFontProvider Fonts, IResourceResolver? Resolver = null, Uri? BaseUri = null,
-    IReadOnlyList<string>? SystemLanguages = null, IDisplayListRasterizer? Rasterizer = null,
-    double FilterResolution = 2.0, ImageLimits? Limits = null, IDiagnosticsSink? Diagnostics = null);
+public sealed record SvgInterpretOptions   // init-only; Resolver, BaseUri, Rasterizer and FilterResolution come with images and raster filters
+{
+    public IFontProvider? Fonts { get; init; }
+    public IReadOnlyList<string>? SystemLanguages { get; init; }
+    public ImageLimits Limits { get; init; }
+    public IDiagnosticsSink? Diagnostics { get; init; }
+}
 
 public sealed record VectorImage(DisplayList Content, SizeF Size, RectangleF Bounds);   // sub-list in points
 
@@ -811,15 +815,15 @@ public sealed record ImageLimits(                                  // views of t
 | FR-IMG-610 | `IccProfile.Parse` MUST read v2 and v4 profiles (ICC.1:2022 normative): header fields, a bounds-checked tag table, and the tags `rXYZ`, `gXYZ`, `bXYZ`, `rTRC`, `gTRC`, `bTRC`, `kTRC`, `wtpt`, `chad`, `desc` (v2 text description or v4 `mluc`) and `cprt`. | P1 | M2 | U, F |
 | FR-IMG-611 | `curv` (identity, gamma, table) and `para` (function types 0–4) curves MUST be evaluated in float and tabulated to 4,096 entries. | P1 | M2 | U |
 | FR-IMG-612 | RGB matrix/TRC and gray TRC profiles MUST convert to sRGB through the D50 PCS with Bradford adaptation (section 6.12), clipping out-of-gamut values. | P1 | M2 | U |
-| FR-IMG-613 | Profiles equivalent to sRGB (primaries, white point and TRC within 0.5%) MUST be detected and skip conversion. | P1 | M2 | U, B |
-| FR-IMG-614 | Transforms MUST be cached per session by profile ID, or by SHA-256 of the profile when the ID is zero. | P1 | M2 | U |
+| FR-IMG-613 | Profiles equivalent to sRGB (primaries, white point and TRC within 0.5%) MUST be detected and skip conversion: every XYZ value of the D50 colorants and of their sum within 0.005 of sRGB, and every tone curve, taken through the sRGB encoding, within 0.005 of the identity. The tone curve alone decides for gray profiles. | P1 | M2 | U, B |
+| FR-IMG-614 | Transforms MUST be cached by the SHA-256 of the profile and the rendering intent, in one cache of the process that holds at most 32. The profile ID MUST NOT be a key: nothing checks it, so a file could replace the transform of the profile of another file. | P1 | M2 | U |
 | FR-IMG-615 | LUT-based profiles (`mft1`, `mft2`, `mAB `, `mBA `) and CMYK and Lab sources MUST convert through the profile's A2B tag for the rendering intent with tetrahedral interpolation. | P2 | M6 | U |
 | FR-IMG-616 | Invalid or unsupported profiles MUST be ignored (image treated as sRGB) with `PS1407`. | P1 | M2 | U, F |
 | FR-IMG-617 | With `ColorConversion.KeepProfile`, decoders MUST leave pixels in the source space with the profile attached, so PDF export can pass the profile through. | P1 | M3 | U |
 | FR-IMG-618 | `IccProfile` MUST be public API exposing version, class, data colour space, connection space, component count, header rendering intent, supported intents (intents with an A2B or B2A tag; all four for matrix/TRC and gray TRC profiles), description and profile ID, for chapters 27 (PDF ICC-based output) and 31 (PDF `ICCBased` colour spaces). | P1 | M2 | U, A |
-| FR-IMG-619 | `IccTransform.ToSrgb(profile, intent)` MUST build a cached, thread-safe transform to sRGB for every profile kind the implementation supports (gray and RGB matrix/TRC at P1; LUT, CMYK and Lab at P2), using the requested intent when the profile supports it and the header intent otherwise; unsupported profiles MUST raise `IccProfileException` (and `TryToSrgb` MUST return false). | P1 | M2 | U |
+| FR-IMG-619 | `IccTransform.ToSrgb(profile, intent)` MUST build a cached, thread-safe transform to sRGB for every profile kind the implementation supports (gray and RGB matrix/TRC at P1; LUT, CMYK and Lab at P2), using the requested intent when the profile supports it and the header intent otherwise (matrix/TRC profiles give the same colours for every intent, except that ICC-absolute scales XYZ by the media white over D50 unless the profile is for a display); unsupported profiles MUST raise `IccProfileException` (and `TryToSrgb` MUST return false). | P1 | M2 | U |
 | FR-IMG-620 | `ConvertColor` MUST map one colour with components in [0, 1] (Lab as L in [0, 100] and a, b in [−128, 127]) to an sRGB `ColorF`, and `ConvertPixels`/`ConvertPixels16` MUST convert interleaved 8- and 16-bit buffers in bulk with results within 1/255 of `ConvertColor`. | P1 | M2 | U |
-| FR-IMG-621 | `IccProfile.Srgb` (v4) and `IccProfile.SrgbV2` MUST be team-generated profiles built from the IEC 61966-2-1 primaries, white point and transfer function, for embedding in outputs (PDF/A output intents, PNG iCCP, JPEG APP2). | P1 | M2 | U |
+| FR-IMG-621 | `IccProfile.Srgb` (v4) and `IccProfile.SrgbV2` MUST be team-generated profiles built from the IEC 61966-2-1 primaries, white point and transfer function, for embedding in outputs (PDF/A output intents, PNG iCCP, JPEG APP2). Only the v4 profile states a profile ID; the v2 header reserves those bytes. | P1 | M2 | U |
 | FR-IMG-622 | `IccProfile.TryParse` MUST never throw, and every profile MUST be parsed within `MaxIccProfileBytes` with bounds-checked tags. | P1 | M2 | U, F |
 
 ### 4.25 Image materializer and image-effect kernels
@@ -1109,7 +1113,7 @@ MaskBlt uses the mask as alpha for the foreground operation. PlgBlt maps the uni
 1. Validate: header size equals data length or is smaller (trailing bytes ignored), signature `acsp`, tag offsets and sizes within the profile (overlapping tags allowed).
 2. RGB matrix/TRC: linearize each channel through its TRC; XYZ_D50 = M × rgb with M's columns `rXYZ`, `gXYZ`, `bXYZ`; convert to linear sRGB with the inverse of the sRGB matrix adapted to D50 by Bradford; encode with the sRGB transfer function; clip to [0, 1].
 3. Gray TRC: Y = kTRC(g); output gray = sRGB transfer(Y). With a PCSLAB connection space kTRC(g) is L* ÷ 100 and Y follows from the CIE lightness function. The D50 white is that of ICC.1:2022 §7.2.16; the sRGB matrix is that of CSS Color 4.
-4. The per-pixel path uses 256-entry (8-bit input) or 4,096-entry (16-bit input) float linearization tables, a float32 3×3 multiply in a fixed operation order without fused multiply-add, and a 4,096-entry output table, so results are identical on every RID.
+4. The per-pixel path uses 256-entry (8-bit input) or 4,096-entry (16-bit input, interpolated) float linearization tables, a float32 3×3 multiply in a fixed operation order without fused multiply-add, and a 4,096-entry output table, so results are identical on every RID.
 5. LUT profiles (P2): evaluate A2B for the profile's rendering intent (perceptual default) with tetrahedral interpolation in float, then PCS → sRGB as in step 2.
 
 ### 6.13 Image materialization

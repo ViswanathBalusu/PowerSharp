@@ -67,6 +67,33 @@ internal sealed class VmlDrawingPart
         return true;
     }
 
+    /// <summary>Reads the position and size of a shape from its style.</summary>
+    /// <param name="shapeId">The identifier (<c>id</c> or <c>o:spid</c>).</param>
+    /// <param name="frame">The frame.</param>
+    /// <returns><see langword="false"/> when the part has no such shape with a position and size.</returns>
+    public bool TryGetFrame(string shapeId, out Rect2D frame)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(shapeId);
+        frame = default;
+        return _text is { } text && FindStyle(text, shapeId) is (_, _, string style) && VmlValues.TryReadFrame(VmlValues.ReadStyle(style), out frame);
+    }
+
+    /// <summary>Removes a shape with everything in it; every other byte stays.</summary>
+    /// <param name="shapeId">The identifier.</param>
+    /// <returns><see langword="false"/> when the part has no such shape, or is not well-formed XML.</returns>
+    public bool TryRemoveShape(string shapeId)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(shapeId);
+        if (_text is not { } text || FindElement(text, shapeId) is not (int start, int end))
+        {
+            return false;
+        }
+
+        _text = text.Remove(start, end - start);
+        IsChanged = true;
+        return true;
+    }
+
     /// <summary>Gets the bytes of the part as it is now.</summary>
     /// <returns>The bytes.</returns>
     public byte[] ToArray()
@@ -144,6 +171,65 @@ internal sealed class VmlDrawingPart
         return (length.Emu / 12_700m).ToString("0.####", CultureInfo.InvariantCulture) + "pt";
     }
 
+    private static bool IsShape(XmlReader reader, string shapeId)
+    {
+        return reader.NodeType == XmlNodeType.Element
+            && reader.NamespaceURI == VmlNamespace
+            && (string.Equals(reader.GetAttribute("id"), shapeId, StringComparison.Ordinal) || string.Equals(reader.GetAttribute("spid", VmlValues.OfficeNamespace), shapeId, StringComparison.Ordinal));
+    }
+
+    // Where the element of a shape starts and ends.
+    private (int Start, int End)? FindElement(string text, string shapeId)
+    {
+        try
+        {
+            using var content = new MemoryStream(s_utf8.GetBytes(text));
+            using XmlReader reader = SafeXml.CreateReader(content, SafeXmlReaderOptions.Default, _scope, _name);
+            while (reader.Read())
+            {
+                if (!IsShape(reader, shapeId) || reader is not IXmlLineInfo info || !info.HasLineInfo())
+                {
+                    continue;
+                }
+
+                int start = OffsetOf(text, info.LineNumber, info.LinePosition) - 1;
+                if (!reader.IsEmptyElement)
+                {
+                    int depth = reader.Depth;
+                    while (reader.Read() && !(reader.NodeType == XmlNodeType.EndElement && reader.Depth == depth))
+                    {
+                    }
+
+                    int name = OffsetOf(text, info.LineNumber, info.LinePosition);
+                    return (start, text.IndexOf('>', name) + 1);
+                }
+
+                // The end of an empty element is the first > that is not in an attribute value.
+                char quote = '\0';
+                for (int i = start; i < text.Length; i++)
+                {
+                    if (quote == '\0' && text[i] == '>')
+                    {
+                        return (start, i + 1);
+                    }
+
+                    if (text[i] is '"' or '\'')
+                    {
+                        quote = quote == '\0' ? text[i] : quote == text[i] ? '\0' : quote;
+                    }
+                }
+
+                return null;
+            }
+        }
+        catch (XmlException)
+        {
+            // VML of HTML-like form is kept as it is.
+        }
+
+        return null;
+    }
+
     // Where the value of the style attribute of a shape is in the text.
     private (int Start, int End, string Style)? FindStyle(string text, string shapeId)
     {
@@ -153,10 +239,7 @@ internal sealed class VmlDrawingPart
             using XmlReader reader = SafeXml.CreateReader(content, SafeXmlReaderOptions.Default, _scope, _name);
             while (reader.Read())
             {
-                if (reader.NodeType == XmlNodeType.Element
-                    && reader.NamespaceURI == VmlNamespace
-                    && string.Equals(reader.GetAttribute("id"), shapeId, StringComparison.Ordinal)
-                    && reader.MoveToAttribute("style"))
+                if (IsShape(reader, shapeId) && reader.MoveToAttribute("style"))
                 {
                     if (reader is not IXmlLineInfo info || !info.HasLineInfo())
                     {

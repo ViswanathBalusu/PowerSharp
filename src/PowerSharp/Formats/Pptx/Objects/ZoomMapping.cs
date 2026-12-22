@@ -261,7 +261,7 @@ internal sealed class ZoomMapping
         }
 
         ShapeFormatReadDetails format = ShapeFormatReadDetails.Empty;
-        ZoomObjectRead read = ReadObject(context, reader, images, () => format = ReadProperties(context, reader, frame, images));
+        ZoomObjectRead read = ReadObject(context, reader, images, () => format = ReadProperties(context, reader, () => frame.FrameFormat, images));
         frame.ReturnToParent = read.ReturnToParent;
         frame.ShowBackground = read.ShowBackground;
         frame.ImageKind = read.ImageKind;
@@ -334,8 +334,8 @@ internal sealed class ZoomMapping
         return false;
     }
 
-    // p166:spPr: the formatting goes to the model; the transform and the geometry stay in the kept element.
-    private static ShapeFormatReadDetails ReadProperties(PptxReadContext context, PptxPartReader reader, ZoomFrame frame, KeptImageReadHost images)
+    // p166:spPr: the formatting goes to the model; the geometry, and the transform unless the caller reads it, stay in the kept element.
+    internal static ShapeFormatReadDetails ReadProperties(PptxReadContext context, PptxPartReader reader, Func<ShapeFormat> format, KeptImageReadHost images, Action? readTransform = null)
     {
         ShapeFormatReadDetails details = ShapeFormatReadDetails.Empty;
         if (reader.IsEmptyElement)
@@ -346,39 +346,43 @@ internal sealed class ZoomMapping
         int depth = reader.Depth;
         while (FillReader.NextChild(reader, depth))
         {
-            if (FillReader.IsFillChoice(reader) && !details.Has(ShapeFormatParts.Fill))
+            if (readTransform is not null && reader.NamespaceURI == A && reader.LocalName == "xfrm")
+            {
+                readTransform();
+            }
+            else if (FillReader.IsFillChoice(reader) && !details.Has(ShapeFormatParts.Fill))
             {
                 FillReadResult read = FillReader.Read(context, reader, images);
-                frame.FrameFormat.Fill = read.Fill;
+                format().Fill = read.Fill;
                 details = details with { Fill = read.Details, Parts = details.Parts | ShapeFormatParts.Fill };
             }
             else if (LineReader.IsLine(reader) && !details.Has(ShapeFormatParts.Line))
             {
                 (LineProperties line, LineReadDetails lineDetails) = LineReader.Read(context, reader, images);
-                frame.FrameFormat.Line = line;
+                format().Line = line;
                 details = details with { Line = lineDetails, Parts = details.Parts | ShapeFormatParts.Line };
             }
             else if (EffectDagMapping.IsEffectDag(reader) && !details.Has(ShapeFormatParts.Effects))
             {
-                frame.FrameFormat.Effects = EffectDagMapping.Read(context, reader, images);
+                format().Effects = EffectDagMapping.Read(context, reader, images);
                 details = details with { Parts = details.Parts | ShapeFormatParts.Effects };
             }
             else if (EffectListReader.IsEffectList(reader) && !details.Has(ShapeFormatParts.Effects))
             {
                 (EffectList effects, EffectListReadDetails effectDetails) = EffectListReader.Read(context, reader, images);
-                frame.FrameFormat.Effects = effects;
+                format().Effects = effects;
                 details = details with { Effects = effectDetails, Parts = details.Parts | ShapeFormatParts.Effects };
             }
             else if (ThreeDReader.IsScene3D(reader) && !details.Has(ShapeFormatParts.Scene3D))
             {
                 (Scene3D scene, ThreeDReadDetails sceneDetails) = ThreeDReader.ReadScene(context, reader, images);
-                frame.FrameFormat.Scene3D = scene;
+                format().Scene3D = scene;
                 details = details with { Scene3D = sceneDetails, Parts = details.Parts | ShapeFormatParts.Scene3D };
             }
             else if (ThreeDReader.IsShape3D(reader) && !details.Has(ShapeFormatParts.Shape3D))
             {
                 (Shape3D shape, ThreeDReadDetails shapeDetails) = ThreeDReader.ReadShape(context, reader, images);
-                frame.FrameFormat.Shape3D = shape;
+                format().Shape3D = shape;
                 details = details with { Shape3D = shapeDetails, Parts = details.Parts | ShapeFormatParts.Shape3D };
             }
             else
@@ -483,7 +487,18 @@ internal sealed class ZoomMapping
 
         IBlipWriteHost images = KeptImageWriteHost.For(_images!, zoom);
         PatchObject(services, properties, values, before, images, read?.ImageDetails);
-        ShapeFormatReadDetails details = read?.Format ?? ShapeFormatReadDetails.Empty;
+        PatchFormat(services, properties, values, before, images, read?.Format ?? ShapeFormatReadDetails.Empty);
+    }
+
+    /// <summary>Patches the changed formatting of a zoom object into its <c>spPr</c>.</summary>
+    /// <param name="services">The services of the write.</param>
+    /// <param name="properties">The <c>zmPr</c> element.</param>
+    /// <param name="values">The values.</param>
+    /// <param name="before">The values as read, or <see langword="null"/> for a new object.</param>
+    /// <param name="images">The images of the part.</param>
+    /// <param name="details">What the read kept beside the formatting.</param>
+    internal static void PatchFormat(ShapeWriteServices services, XElement properties, ZoomReadState values, ZoomReadState? before, IBlipWriteHost images, ShapeFormatReadDetails details)
+    {
         if (!Equals(before?.Fill, values.Fill))
         {
             Replace("solidFill", ns => FillWriter.RegisterNamespaces(ns, values.Fill, details.Fill), writer => FillWriter.Write(writer, values.Fill, images, details.Fill));

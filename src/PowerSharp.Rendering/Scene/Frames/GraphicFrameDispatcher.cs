@@ -10,8 +10,8 @@ using PowerSharp.Tables;
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>
-/// Draws a graphic frame by the URI of its <c>a:graphicData</c> (FR-SCN-230 to 233): tables, charts and SmartArt go to the contributors of the
-/// session, OLE objects, zooms and 3D models to the built-in parts, and what nobody draws takes the fallback chain.
+/// Draws a graphic frame by the URI of its <c>a:graphicData</c> (FR-SCN-230 to 233): charts, SmartArt and tables go to the contributors of the
+/// session, tables without one, OLE objects, zooms and 3D models to the built-in parts, and what nobody draws takes the fallback chain.
 /// </summary>
 internal sealed class GraphicFrameDispatcher : IElementPart
 {
@@ -33,7 +33,7 @@ internal sealed class GraphicFrameDispatcher : IElementPart
         switch (kind)
         {
             case GraphicDataKind.Table:
-                EmitContributed(element, frame, "table", contributors.Tables);
+                EmitTable(element, frame, contributors.Tables, components.Table);
                 break;
             case GraphicDataKind.Chart or GraphicDataKind.ChartEx:
                 EmitContributed(element, frame, "chart", contributors.Charts);
@@ -68,6 +68,19 @@ internal sealed class GraphicFrameDispatcher : IElementPart
         }
 
         _ = FrameFallbackChain.TryDraw(element);
+    }
+
+    // A contributor of the session replaces the built-in drawing of tables.
+    private static void EmitTable(ElementContext element, GraphicFrame frame, IGraphicFrameRenderer? renderer, IElementPart? builtIn)
+    {
+        if (renderer is null && builtIn is not null)
+        {
+            builtIn.Emit(element);
+        }
+        else
+        {
+            EmitContributed(element, frame, "table", renderer);
+        }
     }
 
     private static void EmitModel(ElementContext element, GraphicFrame frame, IModel3DRenderer? renderer, IElementPart? builtIn)

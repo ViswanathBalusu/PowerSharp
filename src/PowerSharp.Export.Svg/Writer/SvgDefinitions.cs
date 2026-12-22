@@ -187,16 +187,18 @@ internal sealed class SvgDefinitions
 
     /// <summary>Writes the <c>&lt;defs&gt;</c> element with every definition in the order of first use, or nothing when there is none.</summary>
     /// <param name="writer">The writer, positioned inside the root element after <c>&lt;title&gt;</c> and <c>&lt;desc&gt;</c>.</param>
+    /// <param name="writeStyle">Writes the <c>&lt;style&gt;</c> of the document before the definitions, or <see langword="null"/> when it has none (FR-SVG-064).</param>
     /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
-    public void WriteTo(SvgXmlWriter writer)
+    public void WriteTo(SvgXmlWriter writer, Action<SvgXmlWriter>? writeStyle = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
-        if (_ordered.Count == 0)
+        if (_ordered.Count == 0 && writeStyle is null)
         {
             return;
         }
 
         _ = writer.StartElement("defs");
+        writeStyle?.Invoke(writer);
         foreach ((SvgPageBuffer content, string id) in _ordered)
         {
             content.ReplayTo(writer, id);

@@ -8,6 +8,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
 using PowerSharp.SmartArt;
+using PowerSharp.Tables;
 
 namespace PowerSharp.Formats;
 
@@ -40,6 +41,12 @@ public sealed record LayoutServices
     /// absent (spec 12 FR-LYT-265). Without it a save keeps the declared <c>normAutofit</c> values and shape extents.
     /// </summary>
     public ITextFitService? TextFit { get; init; }
+
+    /// <summary>
+    /// Gets the service that lays out tables, or <see langword="null"/> when absent (spec 13 FR-TBL-133). Without it a save keeps the declared
+    /// row heights and frame extents and reports PS1306.
+    /// </summary>
+    public ITableFitService? TableFit { get; init; }
 
     /// <summary>
     /// Gets the service that lays out SmartArt diagrams, or <see langword="null"/> when absent (spec 18
@@ -185,6 +192,44 @@ public sealed record TextFitReport(int BodiesExamined, int BodiesUpdated);
 /// <param name="LineSpacingReduction">The line-spacing reduction that goes with <paramref name="FontScale"/>, <see cref="Ratio.Zero"/> when none is needed.</param>
 /// <param name="RequiredHeight">The height of the text rectangle the text needs at the declared sizes, insets included.</param>
 public sealed record TextFitMeasurement(bool Overflows, Ratio FontScale, Ratio LineSpacingReduction, Length RequiredHeight);
+
+/// <summary>
+/// The service that lays out tables: it gives the row heights that the content needs (spec 13 section 6.9, FR-TBL-008, FR-TBL-133, IR-ARC-008).
+/// </summary>
+/// <remarks>
+/// <c>PowerSharp.Rendering</c> implements the interface (<c>RenderingLayoutServices.Default</c>). Implementations are safe to call from several threads
+/// for different presentations and honour the cancellation token.
+/// </remarks>
+[EditorBrowsable(EditorBrowsableState.Advanced)]
+public interface ITableFitService
+{
+    /// <summary>
+    /// Writes the heights of rows that their content makes higher, the widths of columns that are too narrow for their margins, and the extent of the
+    /// frames into the model (FR-TBL-133). Tables outside the scope are left untouched. The call does not count as an edit: it does not change
+    /// <see cref="Presentation.Version"/>.
+    /// </summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="scope">Which tables to lay out; <see cref="AutofitRecompute.Dirty"/> selects those that changed since they were read or laid out.</param>
+    /// <param name="cancellationToken">A token that cancels the layout.</param>
+    /// <returns>How many tables were laid out and how many received new sizes.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    TableFitReport Apply(Presentation presentation, AutofitRecompute scope, CancellationToken cancellationToken);
+
+    /// <summary>Gets the place of a cell in its table; the model does not change.</summary>
+    /// <param name="cell">The cell, in a table. A cell that a merged area covers has the place of the area.</param>
+    /// <param name="cancellationToken">A token that cancels the layout.</param>
+    /// <returns>The place.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="cell"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="cell"/> is not in a table.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
+    TableCellBounds Measure(TableCell cell, CancellationToken cancellationToken);
+}
+
+/// <summary>The outcome of <see cref="ITableFitService.Apply"/>.</summary>
+/// <param name="TablesExamined">The number of tables that were laid out.</param>
+/// <param name="TablesUpdated">The number of those tables that received new row heights, column widths or a new frame extent.</param>
+public sealed record TableFitReport(int TablesExamined, int TablesUpdated);
 
 /// <summary>
 /// The save-time service that embeds and subsets fonts (spec 12 section 6.4, IR-ARC-008).

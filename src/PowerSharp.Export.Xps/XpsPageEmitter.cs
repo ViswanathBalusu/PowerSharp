@@ -2,14 +2,17 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Numerics;
 using System.Threading;
 using System.Xml;
+using PowerSharp.Export.Xps.Images;
 using PowerSharp.Export.Xps.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Images;
+using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Graphics.Resources;
@@ -124,6 +127,9 @@ internal sealed class XpsPageEmitter
     // The depth of the command stream that is being written: 0 for the page, one more for each sub-list inlined into it.
     private int _depth;
 
+    // Set while the text of a raster island is written over it: only glyph runs, transparent.
+    private bool _textOnly;
+
     /// <summary>Creates an emitter.</summary>
     /// <param name="page">The writer of the FixedPage part, just begun: only its root canvas is open.</param>
     /// <param name="content">The writer of the commands that draw something, or <see langword="null"/> to refuse them until their stories land.</param>
@@ -166,7 +172,14 @@ internal sealed class XpsPageEmitter
         Element,
         Transform,
         Clip,
+        Layer,
     }
+
+    /// <summary>Gets or sets the export that the emitter writes for: images, glyph runs, layers and raster islands need it.</summary>
+    public XpsRendition? Rendition { get; set; }
+
+    /// <summary>Gets a value that tells whether only the transparent text of a raster island is being written.</summary>
+    public bool IsTextOnly => _textOnly;
 
     /// <summary>Gets the writer of the page, for a <see cref="XpsContentHandler"/>: the canvases that the display-list scopes need are open once <see cref="PrepareContent"/> returned.</summary>
     public FixedPageWriter Page => _page;
@@ -226,8 +239,15 @@ internal sealed class XpsPageEmitter
         {
             if (_entries[index].IsClip)
             {
-                _page.StartCanvas(clip: _entries[index].Geometry);
-                _groups.Add(new Group(index + 1, Wrote: true));
+                Entry barrier = _entries[index];
+                bool wrote = barrier.Geometry is not null || barrier.Opacity < 1f || barrier.Mask is not null;
+                if (wrote)
+                {
+                    _page.StartCanvas(clip: barrier.Geometry, opacity: Math.Clamp(barrier.Opacity, 0f, 1f));
+                    barrier.Mask?.Invoke();
+                }
+
+                _groups.Add(new Group(index + 1, wrote));
                 index++;
                 continue;
             }
@@ -295,13 +315,13 @@ internal sealed class XpsPageEmitter
     {
         RequireFinite(transform);
         Matrix3x2 product = _entries.Count == 0 ? transform : Matrix3x2.Multiply(transform, _entries[^1].Product);
-        _entries.Add(new Entry(IsClip: false, transform, product, Geometry: null));
+        _entries.Add(new Entry(IsClip: false, transform, product, Geometry: null, Hides: false));
     }
 
     // A clip with a geometry, or with none (null) when its path is empty, which hides what is drawn inside.
     private void PushClipEntry(string? geometry)
     {
-        _entries.Add(new Entry(IsClip: true, Matrix3x2.Identity, CurrentTransform, geometry));
+        _entries.Add(new Entry(IsClip: true, Matrix3x2.Identity, CurrentTransform, geometry, Hides: geometry is null));
         if (geometry is null)
         {
             _hiddenClips++;
@@ -325,7 +345,7 @@ internal sealed class XpsPageEmitter
             }
         }
 
-        if (_entries[top].IsClip && _entries[top].Geometry is null)
+        if (_entries[top].Hides)
         {
             _hiddenClips--;
         }
@@ -350,6 +370,17 @@ internal sealed class XpsPageEmitter
             }
 
             Command command = commands[index];
+
+            // FR-XPS-052 to FR-XPS-054: content without a vector form is replaced by a raster island, its whole scope at once.
+            if (depth == 0 && !_textOnly && _hiddenClips == 0 && Rendition is { } rendition
+                && XpsRasterIslandWriter.Needs(rendition, display, command, payloads, depth))
+            {
+                int last = command.Opcode == Opcode.PushLayer ? Closing(commands, index) : index;
+                XpsRasterIslandWriter.Write(rendition, this, display, index, last, OutermostEnd(commands, index), ct);
+                index = last;
+                continue;
+            }
+
             switch (command.Opcode)
             {
                 case Opcode.BeginTag:
@@ -399,8 +430,18 @@ internal sealed class XpsPageEmitter
                     PopEntry();
                     break;
                 case Opcode.PushLayer:
+                    if (Rendition is null)
+                    {
+                        throw NotYet("A layer", "the opacity and group writer of T28.05.01, which needs the export that the page belongs to");
+                    }
+
+                    Open(ScopeKind.Layer);
+                    PushLayerEntry(command.AsPushLayer(payloads).Parameters);
+                    break;
                 case Opcode.PopLayer:
-                    throw NotYet("A layer", "the opacity and group writer of T28.05.01");
+                    Close(ScopeKind.Layer, command, index, scopesAtStart);
+                    PopEntry();
+                    break;
                 case Opcode.FillPath:
                     Draw(command, payloads, "A fill", string.Empty);
                     break;
@@ -432,6 +473,222 @@ internal sealed class XpsPageEmitter
         }
     }
 
+    // The command that closes the scope that the command at an index opens.
+    private static int Closing(ReadOnlySpan<Command> commands, int open)
+    {
+        int depth = 0;
+        for (int i = open; i < commands.Length; i++)
+        {
+            Opcode opcode = commands[i].Opcode;
+            if (opcode is Opcode.PushTransform or Opcode.PushClip or Opcode.PushClipGlyphs or Opcode.PushLayer or Opcode.BeginTag or Opcode.BeginArtifact or Opcode.BeginElement)
+            {
+                depth++;
+            }
+            else if (opcode is Opcode.PopTransform or Opcode.PopClip or Opcode.PopLayer or Opcode.EndTag or Opcode.EndArtifact or Opcode.EndElement && --depth == 0)
+            {
+                return i;
+            }
+        }
+
+        throw new ArgumentException("The display list is not balanced.", nameof(commands));
+    }
+
+    // The command that closes the outermost scope that is open around an index; -1 when none is.
+    private static int OutermostEnd(ReadOnlySpan<Command> commands, int index)
+    {
+        var open = new Stack<int>();
+        for (int i = 0; i < index; i++)
+        {
+            Opcode opcode = commands[i].Opcode;
+            if (opcode is Opcode.PushTransform or Opcode.PushClip or Opcode.PushClipGlyphs or Opcode.PushLayer or Opcode.BeginTag or Opcode.BeginArtifact or Opcode.BeginElement)
+            {
+                open.Push(i);
+            }
+            else if (opcode is Opcode.PopTransform or Opcode.PopClip or Opcode.PopLayer or Opcode.EndTag or Opcode.EndArtifact or Opcode.EndElement)
+            {
+                _ = open.Pop();
+            }
+        }
+
+        int outer = -1;
+        foreach (int i in open)
+        {
+            outer = i;
+        }
+
+        return outer < 0 ? -1 : Closing(commands, outer);
+    }
+
+    // FR-XPS-051, FR-XPS-052: a layer of Normal blend is a canvas with group opacity, its mask a VisualBrush or a gradient brush.
+    private void PushLayerEntry(LayerParams layer)
+    {
+        if (_textOnly)
+        {
+            _entries.Add(new Entry(IsClip: true, Matrix3x2.Identity, CurrentTransform, Geometry: null, Hides: false));
+            return;
+        }
+
+        string? clip = null;
+        bool hides = layer.Opacity <= 0f;
+        if (layer.ClipPathId is { } id)
+        {
+            clip = ClipGeometry(_display!.Resources[id], FillRule.NonZero);
+            hides |= clip is null;
+        }
+
+        Action? mask = layer.Mask is { } soft && !hides ? MaskWriter(soft) : null;
+        _entries.Add(new Entry(IsClip: true, Matrix3x2.Identity, CurrentTransform, clip, hides, layer.Opacity, mask));
+        if (hides)
+        {
+            _hiddenClips++;
+        }
+    }
+
+    private Action? MaskWriter(SoftMask mask)
+    {
+        DisplayList display = _display!;
+        if (!Matrix3x2.Invert(CurrentTransform, out Matrix3x2 inverse))
+        {
+            return null;
+        }
+
+        // The mask covers the page, expressed in the space of the layer.
+        RectangleF area = Affine(new RectangleF(0f, 0f, display.PageSize.Width, display.PageSize.Height), inverse);
+        int depth = _depth + 1;
+        return () =>
+        {
+            XmlWriter xml = _page.Xml;
+            string ns = _page.Namespace;
+            xml.WriteStartElement("Canvas.OpacityMask", ns);
+            if (mask.Kind == SoftMaskKind.Luminosity && XpsOpacityWriter.TryLuminosity(display, mask, out (Paint Paint, FillPathView Fill) converted))
+            {
+                // The gradient as alpha, over the path that the mask fills.
+                xml.WriteStartElement("VisualBrush", ns);
+                WriteMaskAttributes(xml, area);
+                xml.WriteStartElement("VisualBrush.Visual", ns);
+                var fragment = FixedPageWriter.CreateFragment(xml, ns);
+                fragment.StartCanvas();
+                Path path = display.Resources[converted.Fill.Path];
+                if (XpsBrushWriter.Plan(converted.Paint).Outcome == XpsBrushOutcome.Gradient)
+                {
+                    _ = XpsPathWriter.WriteFill(fragment, path, converted.Fill.FillRule, XpsBrushWriter.Prepare(converted.Paint)!);
+                }
+                else
+                {
+                    _ = XpsPathWriter.WriteFill(fragment, path, converted.Fill.FillRule, XpsBrushWriter.Plan(converted.Paint).Color);
+                }
+
+                fragment.EndCanvas();
+            }
+            else
+            {
+                xml.WriteStartElement("VisualBrush", ns);
+                WriteMaskAttributes(xml, area);
+                xml.WriteStartElement("VisualBrush.Visual", ns);
+                WriteTile(xml, ns, mask.SubList, depth);
+            }
+
+            xml.WriteEndElement();
+            xml.WriteEndElement();
+            xml.WriteEndElement();
+        };
+    }
+
+    private static void WriteMaskAttributes(XmlWriter xml, RectangleF area)
+    {
+        string box = string.Create(
+            CultureInfo.InvariantCulture,
+            $"{XpsNumberFormat.Coordinate(area.X)},{XpsNumberFormat.Coordinate(area.Y)},{XpsNumberFormat.Coordinate(area.Width)},{XpsNumberFormat.Coordinate(area.Height)}");
+        xml.WriteAttributeString("Viewbox", box);
+        xml.WriteAttributeString("ViewboxUnits", "Absolute");
+        xml.WriteAttributeString("Viewport", box);
+        xml.WriteAttributeString("ViewportUnits", "Absolute");
+    }
+
+    private static RectangleF Affine(RectangleF area, Matrix3x2 m)
+    {
+        var a = Vector2.Transform(new Vector2(area.Left, area.Top), m);
+        var b = Vector2.Transform(new Vector2(area.Right, area.Top), m);
+        var c = Vector2.Transform(new Vector2(area.Right, area.Bottom), m);
+        var d = Vector2.Transform(new Vector2(area.Left, area.Bottom), m);
+        var low = Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d));
+        var high = Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d));
+        return new RectangleF(low.X, low.Y, high.X - low.X, high.Y - low.Y);
+    }
+
+    /// <summary>Writes the glyph runs of a range of commands as transparent text (FR-XPS-057); the range is balanced.</summary>
+    internal void EmitTextOnly(int first, int count, CancellationToken ct)
+    {
+        DisplayList display = _display!;
+        _textOnly = true;
+        try
+        {
+            EmitCommands(display.Commands.Slice(first, count), display.Payloads, 0, ct);
+        }
+        finally
+        {
+            _textOnly = false;
+        }
+    }
+
+    /// <summary>Fills a path with a paint of the page, for a writer that draws outlines.</summary>
+    internal void FillShape(Path path, FillRule rule, Paint paint)
+    {
+        Fill(path, rule, paint);
+    }
+
+    /// <summary>Strokes a path with a paint of the page, for a writer that draws outlines.</summary>
+    internal void StrokeShape(Path path, StrokeStyle style, Paint paint)
+    {
+        Stroke(path, style, paint);
+    }
+
+    /// <summary>Fills a path that lies in a space of its own: a canvas with the transform around it.</summary>
+    internal void FillTransformed(Path path, Matrix3x2 transform, Paint paint)
+    {
+        if (_hiddenClips > 0)
+        {
+            return;
+        }
+
+        Open(ScopeKind.Transform);
+        PushTransformEntry(transform);
+        Fill(path, FillRule.NonZero, paint);
+        _scopes.RemoveAt(_scopes.Count - 1);
+        PopEntry();
+    }
+
+    /// <summary>Gets the brush element of a gradient or pattern paint.</summary>
+    internal bool TryGetBrush(Paint paint, [NotNullWhen(true)] out IXpsBrush? brush)
+    {
+        brush = null;
+        if (RoutePaint(paint, "A glyph run").Kind != Route.Brush || paint.Kind == PaintKind.Image)
+        {
+            return false;
+        }
+
+        brush = BrushOf(paint);
+        return true;
+    }
+
+    /// <summary>Writes a sub-list under a transform, clipped to a rectangle of its space: a vector image.</summary>
+    internal void EmitClipped(DisplayList display, SubListId id, Matrix3x2 transform, RectangleF clip, float opacity)
+    {
+        SubList subList = display.Resources.SubLists[id];
+        int depth = _depth + 1;
+        Open(ScopeKind.Transform);
+        PushTransformEntry(transform);
+        Open(ScopeKind.Clip);
+        PushClipEntry(ClipGeometry(Rectangle(clip), FillRule.NonZero));
+        _entries[^1] = _entries[^1] with { Opacity = opacity };
+        EmitCommands(subList.Commands, subList.Payloads, depth, default);
+        _scopes.RemoveAt(_scopes.Count - 1);
+        PopEntry();
+        _scopes.RemoveAt(_scopes.Count - 1);
+        PopEntry();
+        _depth = depth - 1;
+    }
+
     // The abbreviated geometry of a clip, or null for an empty path, which clips everything away.
     private static string? ClipGeometry(Path path, FillRule rule)
     {
@@ -455,7 +712,7 @@ internal sealed class XpsPageEmitter
     // The commands that draw something: invisible inside a clip with an empty path, otherwise the handler's, otherwise refused.
     private void Draw(Command command, CommandPayloads payloads, string construct, string owner)
     {
-        if (_hiddenClips > 0)
+        if (_hiddenClips > 0 || (_textOnly && command.Opcode != Opcode.DrawGlyphRun))
         {
             return;
         }
@@ -483,8 +740,11 @@ internal sealed class XpsPageEmitter
     private void EmitFill(FillPathView fill)
     {
         DisplayList display = _display!;
-        Path path = display.Resources[fill.Path];
-        Paint paint = display.Resources[fill.Paint];
+        Fill(display.Resources[fill.Path], fill.FillRule, display.Resources[fill.Paint]);
+    }
+
+    private void Fill(Path path, FillRule rule, Paint paint)
+    {
         PaintRoute route = RoutePaint(paint, "A fill");
         if (path.IsEmpty || route.Kind == Route.Nothing)
         {
@@ -495,12 +755,12 @@ internal sealed class XpsPageEmitter
         {
             case Route.Solid:
                 PrepareContent();
-                _ = XpsPathWriter.WriteFill(_page, path, fill.FillRule, route.Color);
+                _ = XpsPathWriter.WriteFill(_page, path, rule, route.Color);
                 break;
             case Route.Wedges:
                 {
                     // FR-XPS-043: clipped canvases; everything is formatted before the canvases that the scopes need are written.
-                    XpsRectGradientMarkup? markup = XpsRectGradientWriter.Prepare((RectGradientPaint)paint, path, fill.FillRule);
+                    XpsRectGradientMarkup? markup = XpsRectGradientWriter.Prepare((RectGradientPaint)paint, path, rule);
                     if (markup is not null)
                     {
                         PrepareContent();
@@ -513,9 +773,12 @@ internal sealed class XpsPageEmitter
             default:
                 {
                     // The brush is formatted before the canvases are written, so that a value that cannot be written leaves no canvas behind.
-                    IXpsBrush brush = BrushOf(paint);
-                    PrepareContent();
-                    _ = XpsPathWriter.WriteFill(_page, path, fill.FillRule, brush);
+                    IXpsBrush? brush = BrushFor(paint, path);
+                    if (brush is not null)
+                    {
+                        PrepareContent();
+                        _ = XpsPathWriter.WriteFill(_page, path, rule, brush);
+                    }
                     break;
                 }
         }
@@ -526,8 +789,11 @@ internal sealed class XpsPageEmitter
     {
         DisplayList display = _display!;
         Path path = display.Resources[stroke.Path];
-        StrokeStyle style = display.Resources[stroke.Stroke];
-        Paint paint = display.Resources[stroke.Paint];
+        Stroke(path, display.Resources[stroke.Stroke], display.Resources[stroke.Paint]);
+    }
+
+    private void Stroke(Path path, StrokeStyle style, Paint paint)
+    {
         PaintRoute route = RoutePaint(paint, "A stroke");
         if (path.IsEmpty || route.Kind == Route.Nothing)
         {
@@ -560,9 +826,12 @@ internal sealed class XpsPageEmitter
 
             default:
                 {
-                    IXpsBrush brush = BrushOf(paint);
-                    PrepareContent();
-                    _ = XpsPathWriter.WriteStroke(_page, path, style, brush);
+                    IXpsBrush? brush = BrushFor(paint, path);
+                    if (brush is not null)
+                    {
+                        PrepareContent();
+                        _ = XpsPathWriter.WriteStroke(_page, path, style, brush);
+                    }
                     break;
                 }
         }
@@ -580,7 +849,7 @@ internal sealed class XpsPageEmitter
 
     // FR-XPS-040 to FR-XPS-045: what a paint becomes. Solid colors are attributes, gradients and patterns brush elements, rectangle gradients clipped canvases; the sweep and shape gradients and the radial gradients
     // XPS cannot express are raster islands (T28.05.03), and picture fills belong to T28.04.04.
-    private static PaintRoute RoutePaint(Paint paint, string use)
+    private PaintRoute RoutePaint(Paint paint, string use)
     {
         switch (paint.Kind)
         {
@@ -617,10 +886,20 @@ internal sealed class XpsPageEmitter
             case PaintKind.SweepGradient:
                 throw NotYet(use + " with a SweepGradient paint", "the raster island writer of T28.05.03, because XPS has no sweep brush");
             case PaintKind.Image:
-                throw NotYet(use + " with an Image paint", "the image brush writer of T28.04.04");
+                return Rendition is null
+                    ? throw NotYet(use + " with an Image paint", "the export that its image belongs to")
+                    : new PaintRoute(Route.Brush);
             default:
                 throw NotYet(use + " with a " + paint.Kind + " paint", "a brush writer of S28.04");
         }
+    }
+
+    // An image paint needs the bounds of what it paints for its grid.
+    private IXpsBrush? BrushFor(Paint paint, Path path)
+    {
+        return paint is ImagePaint image
+            ? XpsImagePlacement.Brush(Rendition!, image, (ImageResource)_display!.Resources[image.Image], path.Bounds, CurrentTransform)
+            : BrushOf(paint);
     }
 
     // The brush of a paint whose route is Brush: a reference to the resource of the page when the brush is used more than once (FR-XPS-047), otherwise the element.
@@ -692,6 +971,11 @@ internal sealed class XpsPageEmitter
                 nameof(paint));
         }
 
+        if (Rendition is not null && (image.IsVector || !image.Effects.IsEmpty))
+        {
+            throw NotYet("A pattern whose tile is a vector image or has effects", "a raster island for pattern tiles");
+        }
+
         XpsPatternWriter.RequireBrushImage(image);
         return XpsPatternWriter.PrepareImage(paint, image, _images(display, id));
     }
@@ -702,7 +986,7 @@ internal sealed class XpsPageEmitter
     {
         var fragment = FixedPageWriter.CreateFragment(xml, ns);
         int remaining = (int)Math.Clamp(_maxCommands - _commandCount, 1L, int.MaxValue);
-        var emitter = new XpsPageEmitter(fragment, _content, remaining, resources: null, _images, shared: null);
+        var emitter = new XpsPageEmitter(fragment, _content, remaining, resources: null, _images, shared: null) { Rendition = Rendition, _textOnly = _textOnly };
         fragment.StartCanvas();
         emitter.EmitSubList(_display!, tile, depth);
         fragment.EndCanvas();
@@ -739,7 +1023,7 @@ internal sealed class XpsPageEmitter
             return;
         }
 
-        if (_shared is not null && _shared.TryReference(_display!, view.SubList, _content, _images, out XpsSharedReference reference))
+        if (_shared is not null && !_textOnly && (Rendition is null || IsVectorOnly(_display!, view.SubList, 0)) && _shared.TryReference(_display!, view.SubList, _content, _images, out XpsSharedReference reference))
         {
             // FR-XPS-029: a sub-list that the document draws more than once is a rectangle filled with its VisualBrush of the shared dictionary.
             if (!reference.IsEmpty)
@@ -761,6 +1045,34 @@ internal sealed class XpsPageEmitter
         EmitCommands(subList.Commands, subList.Payloads, depth + 1, ct);
         _scopes.RemoveAt(_scopes.Count - 1);
         PopEntry();
+    }
+
+    // A shared entry has no relationships to fonts or images and is written once: only paths go into it.
+    private static bool IsVectorOnly(DisplayList display, SubListId id, int depth)
+    {
+        if (depth >= MaxSubListDepth)
+        {
+            return false;
+        }
+
+        SubList subList = display.Resources.SubLists[id];
+        foreach (Command command in subList.Commands)
+        {
+            bool vector = command.Opcode switch
+            {
+                Opcode.DrawGlyphRun or Opcode.DrawImage or Opcode.PushLayer => false,
+                Opcode.FillPath => display.Resources[command.AsFillPath().Paint].Kind != PaintKind.Image,
+                Opcode.StrokePath => display.Resources[command.AsStrokePath().Paint].Kind != PaintKind.Image,
+                Opcode.DrawList => IsVectorOnly(display, command.AsDrawList(subList.Payloads).SubList, depth + 1),
+                _ => true,
+            };
+            if (!vector)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static Path Rectangle(RectangleF area)
@@ -805,7 +1117,7 @@ internal sealed class XpsPageEmitter
         _scopes.RemoveAt(_scopes.Count - 1);
     }
 
-    private readonly record struct Entry(bool IsClip, Matrix3x2 Matrix, Matrix3x2 Product, string? Geometry);
+    private readonly record struct Entry(bool IsClip, Matrix3x2 Matrix, Matrix3x2 Product, string? Geometry, bool Hides, float Opacity = 1f, Action? Mask = null);
 
     private readonly record struct Group(int End, bool Wrote);
 }

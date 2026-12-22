@@ -5,7 +5,6 @@ using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Geometry;
-using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Scene;
 
@@ -17,9 +16,9 @@ internal static class TextClipEmitter
     /// <c>horzOverflow</c> cut. The scope does nothing for text that may overflow.
     /// </summary>
     /// <remarks>The transform of the text frame is current.</remarks>
-    internal static BuilderScope Push(DisplayListBuilder builder, TextLayout layout)
+    internal static BuilderScope Push(DisplayListBuilder builder, RectangleF? clipRectangle)
     {
-        if (layout.Overflow.ClipRectangle is not { } clip)
+        if (clipRectangle is not { } clip)
         {
             return default;
         }

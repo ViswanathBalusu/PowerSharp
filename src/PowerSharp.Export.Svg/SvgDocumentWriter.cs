@@ -7,6 +7,8 @@ using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.Export.Shared;
 using PowerSharp.Export.Svg.Diagnostics;
+using PowerSharp.Export.Svg.Images;
+using PowerSharp.Export.Svg.Text;
 using PowerSharp.Export.Svg.Writer;
 using PowerSharp.Graphics;
 using PowerSharp.Primitives.Diagnostics;
@@ -28,8 +30,11 @@ internal sealed class SvgDocumentWriter : IDisposable
     private readonly long _version;
     private readonly CollectingDiagnosticsSink _collector = new();
     private readonly SvgEventAttributes _events;
+    private readonly bool _shareResources;
+    private readonly SvgResourceWriter? _resources;
+    private SvgFontFaces _fonts;
 
-    private SvgDocumentWriter(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout)
+    private SvgDocumentWriter(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout, bool shareResources)
     {
         _presentation = presentation;
         _options = options;
@@ -37,6 +42,9 @@ internal sealed class SvgDocumentWriter : IDisposable
         IDiagnosticsSink sink = ExportSupport.Sink(_collector, options.Runtime.Diagnostics, options.Rendering.Diagnostics);
         Reporter = new DiagnosticsReporter(sink);
         _events = new SvgEventAttributes(options.AllowEventAttributes, Reporter);
+        _shareResources = shareResources;
+        _resources = options.Resources is { } output ? new SvgResourceWriter(output, options.ResourceUrl, shareResources) : null;
+        _fonts = CreateFonts();
         Session = RenderSession.Create(presentation, options.Rendering with { PageLayout = layout, Diagnostics = sink });
     }
 
@@ -44,9 +52,10 @@ internal sealed class SvgDocumentWriter : IDisposable
 
     public DiagnosticsReporter Reporter { get; }
 
-    public static SvgDocumentWriter Start(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout)
+    // shareResources: the pages of a deck use the same image and font files (FR-SVG-052, FR-SVG-064).
+    public static SvgDocumentWriter Start(Presentation presentation, SvgExportOptions options, PageLayoutOptions layout, bool shareResources = false)
     {
-        return new SvgDocumentWriter(presentation, options, layout);
+        return new SvgDocumentWriter(presentation, options, layout, shareResources);
     }
 
     public static SvgExportResult WriteSlide(Slide slide, Stream output, SvgExportOptions options, bool declaration, CancellationToken ct)
@@ -107,6 +116,16 @@ internal sealed class SvgDocumentWriter : IDisposable
         var invoker = SvgCallbackInvoker.For(_options.Callbacks, _presentation, Reporter);
         int writtenBefore = _events.HandlersWritten;
         int droppedBefore = _events.HandlersDropped;
+        // An embedded subset holds the characters of its own page only.
+        if (!_shareResources || _options.Fonts != SvgFontMode.Link)
+        {
+            _fonts = CreateFonts();
+        }
+
+        _fonts.BeginPage();
+        _resources?.BeginPage();
+        var text = new SvgTextWriter(definitions, _fonts, _options.Profile, _options.Text, _options.Fonts, _presentation.Properties.Core.Language, Reporter);
+        var services = new SvgPageServices { Text = text, OnTextSpan = invoker.HasTextSpanCallback ? invoker.InvokeTextSpan : null };
         var emitter = new SvgPageEmitter(
             body,
             definitions,
@@ -119,7 +138,8 @@ internal sealed class SvgDocumentWriter : IDisposable
             shared,
             _options.Accessibility ? reference => reference.Resolve(_presentation).Node : null,
             splitRectGradients: _options.SplitRectGradients,
-            vectorMasks: !_options.CompatibilityMode);
+            vectorMasks: !_options.CompatibilityMode,
+            services: services);
         emitter.EmitPage(list, ct);
         _ = body.Seal();
         ThrowIfChanged();
@@ -135,7 +155,7 @@ internal sealed class SvgDocumentWriter : IDisposable
             _presentation.Properties.Core.Language);
         _ = SvgPageEmitter.WriteRootAccessibility(writer, _options.IdPrefix, _options.Accessibility);
         _ = SvgPageEmitter.WriteTitle(writer, _options.IdPrefix, _options.Accessibility, title, Math.Max(number, 1));
-        definitions.WriteTo(writer);
+        definitions.WriteTo(writer, _fonts.PageFontCount == 0 ? null : output => _fonts.WriteStyle(output, _options.Profile, _resources));
         body.ReplayTo(writer);
         _ = writer.EndElement();
         writer.Finish();
@@ -151,10 +171,19 @@ internal sealed class SvgDocumentWriter : IDisposable
             RasterIslands: 0,
             ImagesEmbedded: 0,
             ImagesExternal: 0,
-            FontsEmbedded: 0,
-            OutlinedRuns: 0,
+            _options.Fonts is SvgFontMode.EmbedWoff2 or SvgFontMode.EmbedWoff ? _fonts.PageFontCount : 0,
+            text.OutlinedRuns,
             _events.HandlersWritten - writtenBefore,
             _events.HandlersDropped - droppedBefore);
+    }
+
+    // The files that the pages of a deck share and that grow until the last page.
+    public void WriteSharedFiles()
+    {
+        if (_shareResources && _resources is not null)
+        {
+            _fonts.WriteSharedFiles(_resources);
+        }
     }
 
     public void Dispose()
@@ -162,4 +191,8 @@ internal sealed class SvgDocumentWriter : IDisposable
         Session.Dispose();
     }
 
+    private SvgFontFaces CreateFonts()
+    {
+        return new SvgFontFaces(_options.IdPrefix, _options.Fonts, Reporter, _shareResources);
+    }
 }

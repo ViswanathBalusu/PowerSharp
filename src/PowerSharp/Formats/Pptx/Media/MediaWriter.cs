@@ -99,7 +99,7 @@ internal sealed class MediaWriter
         ArgumentNullException.ThrowIfNull(frame);
         ArgumentNullException.ThrowIfNull(kept);
         bool isNewSource = frame.IsSourceReplaced;
-        if (!isNewSource && read is not null && frame.Trim == read.Trim && frame.Fade == read.Fade && frame.Bookmarks.SequenceEqual(read.Bookmarks))
+        if (!isNewSource && read is not null && frame.Trim == read.Trim && frame.Fade == read.Fade && frame.Bookmarks.SequenceEqual(read.Bookmarks) && HasSameCaptions(frame, read))
         {
             return;
         }
@@ -109,6 +109,7 @@ internal sealed class MediaWriter
         int office = payloads.FindIndex(Office2010MediaReader.IsMediaExtension);
         bool hasTimes = frame.Trim != default || frame.Fade != default || frame.Bookmarks.Count > 0;
         bool isLost = false;
+        bool hasCaptions = frame is VideoFrame { Captions.Count: > 0 };
 
         // PowerPoint does not open a file with p14:media next to a:wavAudioFile, so a sound with times or captions is an a:audioFile, which has no name.
         bool isWave = frame.Source is EmbeddedWave && !hasTimes && !(office >= 0 && FindMedia(GraphicDataXml.Load(payloads[office], map))?.Element(XName.Get("extLst", P14)) is not null);
@@ -135,7 +136,7 @@ internal sealed class MediaWriter
         if (frame.Source is CdAudio or MissingMedia && (isNewSource || office < 0))
         {
             // p14:media names media, which these have not; its times and captions have no other place.
-            isLost |= hasTimes || (office >= 0 && FindMedia(GraphicDataXml.Load(payloads[office], map)) is { HasElements: true });
+            isLost |= hasTimes || hasCaptions || (office >= 0 && FindMedia(GraphicDataXml.Load(payloads[office], map)) is { HasElements: true });
             if (office >= 0)
             {
                 payloads.RemoveAt(office);
@@ -164,6 +165,7 @@ internal sealed class MediaWriter
             }
 
             PatchTimes(media, frame);
+            PatchCaptions(media, frame, read);
             payloads[office] = payloads[office].WithText(Format(extension), []);
         }
         else
@@ -171,6 +173,7 @@ internal sealed class MediaWriter
             var media = new XElement(XName.Get("media", P14), new XAttribute(XNamespace.Xmlns + "p14", P14));
             SetTarget(media, frame);
             PatchTimes(media, frame);
+            PatchCaptions(media, frame, read);
             var extension = new XElement(
                 XName.Get("ext", P),
                 new XAttribute(XNamespace.Xmlns + "p", P),
@@ -189,6 +192,32 @@ internal sealed class MediaWriter
         }
 
         _written[frame] = payloads;
+    }
+
+    private static bool HasSameCaptions(MediaFrame frame, MediaRead read)
+    {
+        return frame is not VideoFrame video || CaptionTrackMapping.Snapshot(video).SequenceEqual(read.Captions);
+    }
+
+    private void PatchCaptions(XElement media, MediaFrame frame, MediaRead? read)
+    {
+        if (frame is VideoFrame video)
+        {
+            CaptionTrackMapping.Write(media, video, read?.Captions ?? [], AddTrackRelationship);
+        }
+    }
+
+    private string AddTrackRelationship(CaptionTrack track)
+    {
+        ReadOnlyMemory<byte> content = track.Content;
+        if (_parts is null)
+        {
+            // Nothing is written: the name only has to be the same for the same track.
+            return _part.CarryRelationship(new Relationship(string.Empty, CaptionTrackMapping.RelationshipType, "track:" + track.Data, TargetMode.External))!;
+        }
+
+        Packaging.Opc.PartName name = _parts.Add(PartKind.MediaFile, CaptionTrackMapping.ContentType, "vtt", content);
+        return _part.CarryRelationship(new Relationship(string.Empty, CaptionTrackMapping.RelationshipType, name.Value, TargetMode.Internal) { ResolvedTarget = name })!;
     }
 
     // The element of EG_Media for the source. An extension list goes with it where the schema has a place for one, which is everywhere but on a:wavAudioFile.

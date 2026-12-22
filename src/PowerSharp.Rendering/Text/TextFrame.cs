@@ -93,16 +93,7 @@ internal sealed record TextFrame(TextBody Body, SizeF TextRectangle, float Shape
             height += table.Rows[row + i].Height;
         }
 
-        EffectiveCellFormat format = table.GetEffectiveCellFormat(row, column);
-        var box = new CellBox(
-            Points(format.MarginLeft.Value),
-            Points(format.MarginTop.Value),
-            Points(format.MarginRight.Value),
-            Points(format.MarginBottom.Value),
-            format.Anchor.Value == TextAnchor.Unknown ? default : (LayoutAnchor)format.Anchor.Value,
-            format.AnchorCenter.Value,
-            cell.FormatOrNull?.Vertical is { } vertical and not VerticalTextKind.Unknown ? (LayoutVerticalType)vertical : default);
-        return new TextFrame(body, new SizeF(Points(width), Points(height)), 0, null, new Size2D(width, height), box);
+        return new TextFrame(body, new SizeF(Points(width), Points(height)), 0, null, new Size2D(width, height), CellBox.Of(table.GetEffectiveCellFormat(row, column)));
     }
 
     private static float Points(Length length)
@@ -116,7 +107,30 @@ internal sealed record TextFrame(TextBody Body, SizeF TextRectangle, float Shape
 /// <summary>The settings of a text box that a table cell keeps in its own properties (<c>a:tcPr</c>) and not in its text body.</summary>
 internal sealed record CellBox(float LeftPt, float TopPt, float RightPt, float BottomPt, LayoutAnchor Anchor, bool AnchorCenter, LayoutVerticalType VerticalType)
 {
-    /// <summary>Puts the settings into those of the body.</summary>
+    /// <summary>Gets the settings of a cell.</summary>
+    /// <param name="format">The effective formatting of the cell.</param>
+    internal static CellBox Of(EffectiveCellFormat format)
+    {
+        ArgumentNullException.ThrowIfNull(format);
+        return new CellBox(
+            Points(format.MarginLeft.Value),
+            Points(format.MarginTop.Value),
+            Points(format.MarginRight.Value),
+            Points(format.MarginBottom.Value),
+            format.Anchor.Value == TextAnchor.Unknown ? default : (LayoutAnchor)format.Anchor.Value,
+            format.AnchorCenter.Value,
+            format.Vertical.Value == VerticalTextKind.Unknown ? default : (LayoutVerticalType)format.Vertical.Value);
+
+        static float Points(Length length)
+        {
+            return (float)length.ToPoints();
+        }
+    }
+
+    /// <summary>
+    /// Puts the settings into those of the body. PowerPoint ignores what the body properties of a cell say about wrapping, columns, rotation and autofit
+    /// (measured in 16.0 build 20625), and cells never hide lines.
+    /// </summary>
     /// <param name="box">The settings of the body.</param>
     internal TextBoxSettings ApplyTo(TextBoxSettings box)
     {
@@ -130,6 +144,13 @@ internal sealed record CellBox(float LeftPt, float TopPt, float RightPt, float B
             Anchor = Anchor,
             AnchorCenter = AnchorCenter,
             VerticalType = VerticalType,
+            Wrap = true,
+            ColumnCount = 1,
+            RotationDegrees = 0,
+            Upright = false,
+            HorizontalOverflow = LayoutHorizontalOverflow.Overflow,
+            VerticalOverflow = LayoutVerticalOverflow.Overflow,
+            Autofit = LayoutAutofit.None,
         };
     }
 }

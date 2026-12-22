@@ -1042,7 +1042,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.14.03 — sRGB detection and transform cache
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.14.02
 - Spec: FR-IMG-613..614
@@ -1052,7 +1052,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.14.04 — Public IccTransform API
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T14.14.03
 - Spec: FR-IMG-618..620
@@ -1062,7 +1062,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.14.05 — Team-generated sRGB profiles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.14.01
 - Spec: FR-IMG-621
@@ -1072,7 +1072,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.14.06 — Decoder integration
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T14.14.04
 - Spec: FR-IMG-616..617

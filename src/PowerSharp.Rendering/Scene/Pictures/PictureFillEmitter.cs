@@ -43,6 +43,13 @@ internal sealed class PictureFillEmitter : IPictureFillEmitter
             return true;
         }
 
+        if (mode is not TileMode && VectorImageSelector.Select(page, fill.Blip, area.Mode) is { } vector)
+        {
+            using BuilderScope clip = ClipTo(page.Builder, placement, frame, area);
+            VectorImageSelector.Draw(page, vector, placement.Source, placement.Transform * frame.Transform);
+            return true;
+        }
+
         if (ImageResourceFactory.Create(page, fill.Blip, placement.Source, area.Colors, area.Mode, area.Ref) is not { } image)
         {
             return false;
@@ -62,10 +69,15 @@ internal sealed class PictureFillEmitter : IPictureFillEmitter
 
     private static void Stretch(DisplayListBuilder builder, ImageResource image, in PicturePlacement placement, in PaintFrame frame, FillArea area)
     {
-        // A clip at the edge of the picture would soften that edge twice.
-        bool isInside = frame.Transform.IsIdentity && IsRectangleAround(area.Outline, placement.Visible);
-        using BuilderScope clip = isInside ? default : builder.Clip(builder.AddPath(area.Outline), area.FillRule);
+        using BuilderScope clip = ClipTo(builder, placement, frame, area);
         builder.DrawImage(builder.AddImage(image), placement.Transform * frame.Transform, s_unitSquare);
+    }
+
+    /// <summary>Clips to the outline, unless the picture is inside of it: a clip at its edge would soften that edge twice.</summary>
+    private static BuilderScope ClipTo(DisplayListBuilder builder, in PicturePlacement placement, in PaintFrame frame, FillArea area)
+    {
+        bool isInside = frame.Transform.IsIdentity && IsRectangleAround(area.Outline, placement.Visible);
+        return isInside ? default : builder.Clip(builder.AddPath(area.Outline), area.FillRule);
     }
 
     /// <summary>Tells whether a path is an upright rectangle that holds another one.</summary>

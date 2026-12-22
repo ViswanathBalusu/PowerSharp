@@ -19,6 +19,13 @@ internal static class XpsDiagnostics
         reporter.ReportAndThrow(descriptor, exception);
     }
 
+    public static void ThrowFontMayNotBeEmbedded(DiagnosticsReporter reporter)
+    {
+        DiagnosticDescriptor descriptor = DiagnosticDescriptors.FontMayNotBeEmbedded2;
+        XpsExportException exception = new(descriptor.Code, descriptor.MessageTemplate.Format(ReadOnlySpan<KeyValuePair<string, string>>.Empty));
+        reporter.ReportAndThrow(descriptor, exception);
+    }
+
     public static void ReportExtensionMismatch(DiagnosticsReporter reporter)
     {
         reporter.Report(DiagnosticDescriptors.PathExtensionDoesNotMatchExplicit);

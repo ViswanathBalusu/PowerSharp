@@ -8,12 +8,15 @@ using System.Xml;
 using PowerSharp.Export.Shared;
 using PowerSharp.Export.Xps.Writer;
 using PowerSharp.Graphics;
+using PowerSharp.Export.Xps.Fonts;
+using PowerSharp.Export.Xps.Images;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Rendering.Raster;
 using PowerSharp.Rendering.Scene;
 
 namespace PowerSharp.Export.Xps;
@@ -56,10 +59,6 @@ internal static class XpsExportPipeline
             XpsDiagnostics.ReportNotWritten(reporter, nameof(XpsExportOptions.DocumentOutline));
         }
 
-        if (options.Thumbnail is not null)
-        {
-            XpsDiagnostics.ReportNotWritten(reporter, nameof(XpsExportOptions.Thumbnail));
-        }
 
         using var scope = new OperationScope(
             options.Runtime.Limits ?? ResourceLimits.Server,
@@ -84,19 +83,57 @@ internal static class XpsExportPipeline
             }
         }
 
+        var fonts = new XpsFontRegistry(names, options.Fonts.Obfuscate, reporter);
+        var images = new XpsImageRegistry(presentation, session.ImageMaterializer, options.Images, names);
+        var rendition = new XpsRendition(options, reporter, fonts, images, () => new ManagedRasterBackend(new RasterBackendOptions
+        {
+            ImageMaterializer = session.ImageMaterializer,
+            Diagnostics = sink,
+            Limits = RasterLimits.From(options.Runtime.Limits ?? ResourceLimits.Server),
+        }));
+
         var counted = new CountingStream(output);
         DocumentPropertiesSnapshot properties = Read(presentation);
         using var package = new XpsPackageWriter(counted, variant, scope, options.ZipCompression, properties.Core.Modified?.UtcDateTime);
         var infos = new List<XpsPageInfo>(pages.Count);
         bool referencesDictionary = false;
+        var held = new List<XpsHeldPage>(pages.Count);
+        MemoryStream? thumbnail = null;
         foreach (DisplayList list in Lists())
         {
             ct.ThrowIfCancellationRequested();
+            if (held.Count == 0 && options.Thumbnail is { } wanted)
+            {
+                thumbnail = XpsThumbnailWriter.Render(rendition.Backend, list, wanted, ct);
+            }
+
             bool usesShared = shared is not null && shared.UsesSharedContent(list);
             referencesDictionary |= usesShared;
-            WritePage(package, infos.Count + 1, variant, list, properties.Language, usesShared ? shared : null, ct);
+            held.Add(WritePage(rendition, variant, list, properties.Language, usesShared ? shared : null, ct));
             infos.Add(new XpsPageInfo(list.PageSize.Width, list.PageSize.Height));
             options.Runtime.Progress?.Report(new ExportProgress(infos.Count, pages.Count, ExportProgress.WritePhase));
+        }
+
+        // Fonts are named by their glyphs and images by their bytes: both are known only now (FR-XPS-018, FR-XPS-072, FR-XPS-081).
+        fonts.Seal();
+        images.Resolve(ct);
+        for (int i = 0; i < held.Count; i++)
+        {
+            rendition.Release(package, i + 1, held[i], ct);
+            held[i] = null!;
+        }
+
+        images.WriteParts(package, ct);
+        var restricted = new List<string>();
+        foreach (XpsFont font in fonts.Fonts)
+        {
+            ct.ThrowIfCancellationRequested();
+            XpsFontProgram program = fonts.Build(font);
+            FontObfuscator.WritePart(package, font, program);
+            if (font.IsPreviewAndPrint)
+            {
+                restricted.Add(font.PartName);
+            }
         }
 
         if (referencesDictionary)
@@ -117,9 +154,21 @@ internal static class XpsExportPipeline
             FixedDocumentWriter.WriteDocument(variant, infos, entry);
         }
 
+        if (restricted.Count != 0)
+        {
+            // FR-XPS-070.
+            _ = package.WriteFixedDocumentRelationships(documentStructure: false, restricted);
+        }
+
         using (Stream entry = package.BeginFixedDocumentSequence())
         {
             FixedDocumentWriter.WriteSequence(variant, entry);
+        }
+
+        if (thumbnail is not null)
+        {
+            using Stream entry = package.BeginThumbnail(options.Thumbnail!.Format == ThumbnailFormat.Jpeg ? XpsImageFormat.Jpeg : XpsImageFormat.Png);
+            thumbnail.CopyTo(entry);
         }
 
         if (options.CoreProperties && CorePropertiesWriter.HasValues(properties.Core))
@@ -135,7 +184,7 @@ internal static class XpsExportPipeline
         scope.Complete();
         _ = reporter.Complete();
         var summary = new ExportSummary("xps", infos.Count, counted.Written, collector.Diagnostics);
-        var statistics = new XpsExportStatistics(0, 0, 0, 0, 0, 0, 0, 0, referencesDictionary ? 1 : 0);
+        var statistics = new XpsExportStatistics(fonts.FontCount, rendition.OutlinedFonts.Count, images.Parts, images.PassedThrough, rendition.RasterIslands, rendition.RasterIslandPixels, 0, 0, referencesDictionary ? 1 : 0);
         return new XpsExportResult(summary, variant, statistics);
 
         // The display lists of the pages in order: those kept for counting, else built as they are written.
@@ -165,34 +214,32 @@ internal static class XpsExportPipeline
         return options.SlideFrame is { } style ? SlideFrameDecorator.AddFrame(page, style, reporter, options.Runtime.Limits) : page;
     }
 
-    private static void WritePage(
-        XpsPackageWriter package,
-        int number,
+    private static XpsHeldPage WritePage(
+        XpsRendition rendition,
         XpsVariant variant,
         DisplayList list,
         string? language,
         XpsSharedContent? shared,
         CancellationToken ct)
     {
-        using (Stream entry = package.BeginPage(number))
+        using var markup = new MemoryStream();
+        XpsContentHandler content = rendition.Write;
+        XpsImageSourceResolver images = rendition.ResolveTile;
+        var brushes = XpsPageBrushResources.Scan(list, variant);
+        using (var page = FixedPageWriter.Begin(
+            variant,
+            list.PageSize.Width,
+            list.PageSize.Height,
+            language,
+            rootName: null,
+            markup,
+            (xml, ns) => _ = brushes.Write(xml, ns, list, content, images, remoteSource: shared?.PartName)))
         {
-            var brushes = XpsPageBrushResources.Scan(list, variant);
-            using var page = FixedPageWriter.Begin(
-                variant,
-                list.PageSize.Width,
-                list.PageSize.Height,
-                language,
-                rootName: null,
-                entry,
-                (xml, ns) => _ = brushes.Write(xml, ns, list, remoteSource: shared?.PartName));
-            new XpsPageEmitter(page, resources: brushes, shared: shared).EmitPage(list, ct);
+            new XpsPageEmitter(page, content, resources: brushes, images: images, shared: shared) { Rendition = rendition }.EmitPage(list, ct);
             page.Complete();
         }
 
-        if (shared is not null)
-        {
-            _ = package.WritePageRelationships(number, [shared.PartName]);
-        }
+        return rendition.Hold(markup, shared?.PartName);
     }
 
     private static void WriteEmptyDictionary(XpsVariant variant, Stream output)

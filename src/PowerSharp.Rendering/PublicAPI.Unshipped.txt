@@ -799,3 +799,73 @@ static PowerSharp.Rendering.Tables.TextShrinkOptions.operator !=(PowerSharp.Rend
 static PowerSharp.Rendering.Tables.TextShrinkOptions.operator ==(PowerSharp.Rendering.Tables.TextShrinkOptions? left, PowerSharp.Rendering.Tables.TextShrinkOptions? right) -> bool
 static PowerSharp.Rendering.Tables.TextShrinkResult.operator !=(PowerSharp.Rendering.Tables.TextShrinkResult? left, PowerSharp.Rendering.Tables.TextShrinkResult? right) -> bool
 static PowerSharp.Rendering.Tables.TextShrinkResult.operator ==(PowerSharp.Rendering.Tables.TextShrinkResult? left, PowerSharp.Rendering.Tables.TextShrinkResult? right) -> bool
+PowerSharp.Rendering.Raster.IRasterBackendFactory
+PowerSharp.Rendering.Raster.RasterBackendRegistry
+override PowerSharp.Rendering.Raster.RasterBackendRegistry.ToString() -> string!
+static PowerSharp.Rendering.Raster.RasterBackendRegistry.operator !=(PowerSharp.Rendering.Raster.RasterBackendRegistry? left, PowerSharp.Rendering.Raster.RasterBackendRegistry? right) -> bool
+static PowerSharp.Rendering.Raster.RasterBackendRegistry.operator ==(PowerSharp.Rendering.Raster.RasterBackendRegistry? left, PowerSharp.Rendering.Raster.RasterBackendRegistry? right) -> bool
+override PowerSharp.Rendering.Raster.RasterBackendRegistry.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.RasterBackendRegistry.Equals(object? obj) -> bool
+PowerSharp.Rendering.Raster.RasterBackendRegistry.Equals(PowerSharp.Rendering.Raster.RasterBackendRegistry? other) -> bool
+PowerSharp.Rendering.Raster.RasterBackendRegistry.<Clone>$() -> PowerSharp.Rendering.Raster.RasterBackendRegistry!
+PowerSharp.Rendering.Raster.IRasterEngine
+PowerSharp.Rendering.Raster.IRasterSurface
+PowerSharp.Rendering.Raster.RasterDrawParameters
+override PowerSharp.Rendering.Raster.RasterDrawParameters.ToString() -> string!
+static PowerSharp.Rendering.Raster.RasterDrawParameters.operator !=(PowerSharp.Rendering.Raster.RasterDrawParameters? left, PowerSharp.Rendering.Raster.RasterDrawParameters? right) -> bool
+static PowerSharp.Rendering.Raster.RasterDrawParameters.operator ==(PowerSharp.Rendering.Raster.RasterDrawParameters? left, PowerSharp.Rendering.Raster.RasterDrawParameters? right) -> bool
+override PowerSharp.Rendering.Raster.RasterDrawParameters.GetHashCode() -> int
+override PowerSharp.Rendering.Raster.RasterDrawParameters.Equals(object? obj) -> bool
+PowerSharp.Rendering.Raster.RasterDrawParameters.Equals(PowerSharp.Rendering.Raster.RasterDrawParameters? other) -> bool
+PowerSharp.Rendering.Raster.RasterDrawParameters.<Clone>$() -> PowerSharp.Rendering.Raster.RasterDrawParameters!
+PowerSharp.Rendering.Raster.RasterDrawParameters.RasterDrawParameters() -> void
+PowerSharp.Rendering.Raster.RasterExportExtensions
+PowerSharp.Rendering.Raster.RasterSimulation
+PowerSharp.Rendering.Raster.RenderedImage
+PowerSharp.Rendering.Raster.IRasterBackendFactory.Kind.get -> PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Raster.IRasterBackendFactory.IsEnabledForCurrentPlatform.get -> bool
+PowerSharp.Rendering.Raster.IRasterBackendFactory.UnavailableReason.get -> string?
+PowerSharp.Rendering.Raster.IRasterBackendFactory.CreateEngine(PowerSharp.Rendering.Raster.RasterBackendOptions! options) -> PowerSharp.Rendering.Raster.IRasterEngine!
+PowerSharp.Rendering.Raster.IRasterBackendFactory.IsAvailable.get -> bool
+static PowerSharp.Rendering.Raster.RasterBackendRegistry.ManagedOnly.get -> PowerSharp.Rendering.Raster.RasterBackendRegistry!
+PowerSharp.Rendering.Raster.RasterBackendRegistry.Native.get -> PowerSharp.Rendering.Raster.IRasterBackendFactory?
+PowerSharp.Rendering.Raster.RasterBackendRegistry.WithNative(PowerSharp.Rendering.Raster.IRasterBackendFactory! factory) -> PowerSharp.Rendering.Raster.RasterBackendRegistry!
+PowerSharp.Rendering.Raster.IRasterEngine.Kind.get -> PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Raster.IRasterEngine.RentSurface(int width, int height, PowerSharp.Primitives.Limits.ResourceBudget! budget) -> PowerSharp.Rendering.Raster.IRasterSurface!
+PowerSharp.Rendering.Raster.IRasterEngine.Draw(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Raster.IRasterSurface! target, PowerSharp.Rendering.Raster.RasterDrawParameters! parameters, System.Threading.CancellationToken ct) -> void
+PowerSharp.Rendering.Raster.IRasterSurface.Width.get -> int
+PowerSharp.Rendering.Raster.IRasterSurface.Height.get -> int
+PowerSharp.Rendering.Raster.IRasterSurface.GetRow(int y) -> System.Span<byte>
+PowerSharp.Rendering.Raster.RasterDrawParameters.Budget.get -> PowerSharp.Primitives.Limits.ResourceBudget!
+PowerSharp.Rendering.Raster.RasterDrawParameters.Budget.init -> void
+PowerSharp.Rendering.Raster.RasterDrawParameters.DeviceTransform.get -> System.Numerics.Matrix3x2
+PowerSharp.Rendering.Raster.RasterDrawParameters.DeviceTransform.init -> void
+PowerSharp.Rendering.Raster.RasterDrawParameters.Antialias.get -> bool
+PowerSharp.Rendering.Raster.RasterDrawParameters.Antialias.init -> void
+PowerSharp.Rendering.Raster.RasterDrawParameters.InterpolationOverride.get -> PowerSharp.Graphics.Images.ImageInterpolation?
+PowerSharp.Rendering.Raster.RasterDrawParameters.InterpolationOverride.init -> void
+PowerSharp.Rendering.Raster.RasterDrawParameters.SkipBackgroundArtifacts.get -> bool
+PowerSharp.Rendering.Raster.RasterDrawParameters.SkipBackgroundArtifacts.init -> void
+PowerSharp.Rendering.Raster.ManagedRasterBackend.Render(PowerSharp.Graphics.DisplayList! page, PowerSharp.Rendering.Raster.RasterOptions? options = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Raster.RenderedImage!
+PowerSharp.Rendering.Raster.ManagedRasterBackend.Rasterize(PowerSharp.Graphics.DisplayList! list, PowerSharp.Imaging.PixelSize size, System.Threading.CancellationToken ct) -> PowerSharp.Imaging.RasterImage!
+static PowerSharp.Rendering.Raster.RasterSimulation.RequiresGrayscaleScene(PowerSharp.Rendering.Raster.RasterOptions! options) -> bool
+PowerSharp.Rendering.Raster.RasterOptions.BackendOptions.get -> PowerSharp.Rendering.Raster.RasterBackendOptions?
+PowerSharp.Rendering.Raster.RasterOptions.BackendOptions.init -> void
+static PowerSharp.Rendering.Raster.RasterExportExtensions.SaveAsImages(this PowerSharp.Presentation! presentation, System.Func<PowerSharp.Rendering.PageRef, System.IO.Stream!>! output, PowerSharp.Rendering.Raster.RasterOptions? options = null, PowerSharp.Rendering.RenderOptions? render = null, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions.Backends.get -> PowerSharp.Rendering.Raster.RasterBackendRegistry!
+PowerSharp.Rendering.Raster.RasterBackendOptions.PageOptions.get -> PowerSharp.Rendering.Raster.RasterOptions!
+PowerSharp.Rendering.Raster.RasterBackendOptions.PageOptions.init -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions.PageSink.get -> System.Action<PowerSharp.Rendering.Raster.RenderedImage!>?
+PowerSharp.Rendering.Raster.RasterBackendOptions.PageSink.init -> void
+PowerSharp.Rendering.Raster.RasterBackendOptions.Backends.init -> void
+PowerSharp.Rendering.Raster.RenderedImage.Width.get -> int
+PowerSharp.Rendering.Raster.RenderedImage.Height.get -> int
+PowerSharp.Rendering.Raster.RenderedImage.Dpi.get -> float
+PowerSharp.Rendering.Raster.RenderedImage.Palette.get -> System.ReadOnlyMemory<byte>
+PowerSharp.Rendering.Raster.RenderedImage.PresentationVersion.get -> long
+PowerSharp.Rendering.Raster.RenderedImage.Backend.get -> PowerSharp.Rendering.Raster.RasterBackendKind
+PowerSharp.Rendering.Raster.RenderedImage.Pixels.get -> PowerSharp.Imaging.RasterImage!
+PowerSharp.Rendering.Raster.RenderedImage.Save(System.IO.Stream! output, PowerSharp.Rendering.Raster.RasterFormat? format = null) -> void
+PowerSharp.Rendering.Raster.RenderedImage.Save(string! path) -> void
+PowerSharp.Rendering.Raster.RenderedImage.Encode(PowerSharp.Rendering.Raster.RasterFormat? format = null) -> System.ReadOnlyMemory<byte>
+PowerSharp.Rendering.Raster.RenderedImage.Dispose() -> void

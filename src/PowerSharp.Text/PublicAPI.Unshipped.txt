@@ -1576,3 +1576,5 @@ PowerSharp.Text.Layout.PositionedGlyphRun.HasVerticalMetrics.get -> bool
 PowerSharp.Text.Layout.PositionedGlyphRun.HasVerticalMetrics.init -> void
 PowerSharp.Text.Fonts.FontFace.TryGetFlattenedAccentGlyph(ushort glyphId, out ushort variant) -> bool
 PowerSharp.Text.Fonts.FontFace.TryGetMathScriptGlyph(ushort glyphId, int scriptLevel, out ushort variant) -> bool
+PowerSharp.Text.Layout.TextLayoutOptions.BreakWords.get -> bool
+PowerSharp.Text.Layout.TextLayoutOptions.BreakWords.init -> void

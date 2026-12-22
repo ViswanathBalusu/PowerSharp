@@ -32,6 +32,12 @@ public sealed record TextLayoutOptions
     public bool DisableLigatures { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether a word that is wider than its line is divided, as PowerPoint does. Without it such a word stays on one line and
+    /// counts as <see cref="OverflowInfo.ExcessWidthPt"/>, from which the smallest width of the text without divided words follows.
+    /// </summary>
+    public bool BreakWords { get; init; } = true;
+
+    /// <summary>
     /// Gets a value indicating whether the autofit of text that changed since it was fitted (<see cref="LayoutAutofit.IsStale"/>) is computed for the
     /// layout; else the layout has the declared values. The presentation never changes.
     /// </summary>

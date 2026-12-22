@@ -148,6 +148,8 @@ internal sealed class SvgPageEmitter
     private readonly bool _splitRectGradients;
     private readonly SvgImagePlacementWriter? _imageWriter;
     private readonly bool _vectorMasks;
+    private readonly SvgPageServices _services;
+    private readonly List<ElementRef> _runs = [];
     private readonly Dictionary<PatternPaint, string?> _tilePatterns = [];
     private readonly Dictionary<MaskKey, SvgMaskResult> _masks = [];
     private readonly HashSet<string> _ids = new(StringComparer.Ordinal);
@@ -184,6 +186,7 @@ internal sealed class SvgPageEmitter
     /// <see cref="EmitPage"/> sets it to the page. <see langword="null"/> when the placement of the content is not known, which makes a soft mask throw <see cref="NotSupportedException"/>.
     /// </param>
     /// <param name="vectorMasks"><see langword="false"/> (the <c>Simple</c> preset) when soft masks need raster islands.</param>
+    /// <param name="services">The writers of text and pictures that the emitters of a document share; <see langword="null"/> makes such content throw <see cref="NotSupportedException"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="body"/> or <paramref name="definitions"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="body"/> is sealed or already holds markup.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="hairlineWidth"/> is not positive and finite, or <paramref name="profile"/> is not defined.</exception>
@@ -202,7 +205,8 @@ internal sealed class SvgPageEmitter
         bool splitRectGradients = true,
         SvgImagePlacementWriter? imageWriter = null,
         SvgRegion? visibleRegion = null,
-        bool vectorMasks = true)
+        bool vectorMasks = true,
+        SvgPageServices? services = null)
     {
         ArgumentNullException.ThrowIfNull(body);
         ArgumentNullException.ThrowIfNull(definitions);
@@ -236,6 +240,7 @@ internal sealed class SvgPageEmitter
         _imageWriter = imageWriter;
         _visible = visibleRegion;
         _vectorMasks = vectorMasks;
+        _services = services ?? new SvgPageServices();
     }
 
     private enum ScopeKind : byte
@@ -424,7 +429,12 @@ internal sealed class SvgPageEmitter
             switch (command.Opcode)
             {
                 case Opcode.BeginElement:
-                    Open(ScopeKind.Element, TryOpenShapeGroup(command.AsBeginElement(payloads).ElementRef));
+                    {
+                        string marker = command.AsBeginElement(payloads).ElementRef;
+                        Open(ScopeKind.Element, TryOpenShapeGroup(marker));
+                        NoteRun(marker);
+                    }
+
                     break;
                 case Opcode.EndElement:
                     CloseGroup(ScopeKind.Element, command, index, floor);
@@ -493,7 +503,8 @@ internal sealed class SvgPageEmitter
                 case Opcode.DrawImage:
                     throw NotYet("An image", "the image writer of T29.07.01");
                 case Opcode.DrawGlyphRun:
-                    throw NotYet("A glyph run", "the text writer of T29.08.01");
+                    DrawGlyphRun(command.AsDrawGlyphRun(payloads), depth, ct);
+                    break;
                 case Opcode.DrawList:
                     DrawList(command.AsDrawList(payloads), depth, ct);
                     break;
@@ -572,7 +583,7 @@ internal sealed class SvgPageEmitter
     private SvgPageBuffer? DefineSubList(DisplayList page, SubListId id, int depth, CancellationToken ct)
     {
         var buffer = new SvgPageBuffer(_body.CoordinateDecimals);
-        var emitter = new SvgPageEmitter(buffer, _definitions, _accessibility, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, vectorMasks: _vectorMasks);
+        var emitter = new SvgPageEmitter(buffer, _definitions, _accessibility, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, vectorMasks: _vectorMasks, services: _services);
         _ = buffer.StartElement("g");
         emitter.EmitSubList(page, id, depth, ct);
         return buffer.OperationCount == 1 ? null : buffer.EndElement();
@@ -662,7 +673,7 @@ internal sealed class SvgPageEmitter
         }
 
         var content = new SvgPageBuffer(_body.CoordinateDecimals);
-        var emitter = new SvgPageEmitter(content, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: region, vectorMasks: _vectorMasks);
+        var emitter = new SvgPageEmitter(content, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: region, vectorMasks: _vectorMasks, services: _services);
         emitter.EmitSubList(_page!, mask.SubList, depth + 1, ct);
         SvgMaskResult result = SvgMaskWriter.Define(_definitions, _profile, mask, region, content);
         _masks.Add(key, result);
@@ -821,6 +832,11 @@ internal sealed class SvgPageEmitter
         }
 
         _scopes.RemoveAt(_scopes.Count - 1);
+        if (scope.IsRun)
+        {
+            _runs.RemoveAt(_runs.Count - 1);
+        }
+
         if (expected == ScopeKind.Transform)
         {
             // The group of a transform may be shared with the transforms around it, and is ended, or not written at all, by the group writer.
@@ -840,18 +856,21 @@ internal sealed class SvgPageEmitter
     {
         DisplayList page = _page!;
         Path path = page.Resources[fill.Path];
-        if (path.IsEmpty || !TryResolvePaint(page.Resources[fill.Paint], path, "A fill", depth, ct, out ResolvedPaint paint))
+        if (!path.IsEmpty && TryResolvePaint(page.Resources[fill.Paint], path, "A fill", depth, ct, out ResolvedPaint paint))
         {
-            return;
+            FillPath(path, fill.FillRule, paint);
         }
+    }
 
+    private void FillPath(Path path, FillRule rule, in ResolvedPaint paint)
+    {
         if (paint.Clipped is not null)
         {
-            DrawClipped(paint.Clipped, path, path, fill.FillRule);
+            DrawClipped(paint.Clipped, path, path, rule);
             return;
         }
 
-        WriteFilledPath(path, fill.FillRule, paint);
+        WriteFilledPath(path, rule, paint);
     }
 
     // The element of a filled path; the rule is written after the paint, as SR-SVG-004 lists it.
@@ -879,11 +898,14 @@ internal sealed class SvgPageEmitter
         DisplayList page = _page!;
         Path path = page.Resources[stroke.Path];
         StrokeStyle style = page.Resources[stroke.Stroke];
-        if (path.IsEmpty || !TryResolvePaint(page.Resources[stroke.Paint], path, "A stroke", depth, ct, out ResolvedPaint paint))
+        if (!path.IsEmpty && TryResolvePaint(page.Resources[stroke.Paint], path, "A stroke", depth, ct, out ResolvedPaint paint))
         {
-            return;
+            StrokePath(path, style, paint);
         }
+    }
 
+    private void StrokePath(Path path, StrokeStyle style, in ResolvedPaint paint)
+    {
         if (paint.Clipped is not null)
         {
             // FR-SVG-029, SR-SVG-012: content drawn through a clip can only be cut by a shape, so the stroke is its outline (the nonzero rule). A hairline has no outline in the space of the path.
@@ -920,6 +942,131 @@ internal sealed class SvgPageEmitter
         paint.WriteStroke(_body);
         SvgStrokeWriter.WriteAttributes(_body, style, _hairlineWidth);
         _ = _body.EndElement();
+    }
+
+    // FR-SVG-060 to FR-SVG-072: a glyph run as text, or as outlines with invisible text over them.
+    private void DrawGlyphRun(DrawGlyphRunView view, int depth, CancellationToken ct)
+    {
+        if (_services.Text is not { } writer)
+        {
+            throw NotYet("A glyph run", "a text writer");
+        }
+
+        DisplayList page = _page!;
+        if (page.Resources[view.GlyphRun] is not GlyphRun run || run.GlyphCount == 0)
+        {
+            return;
+        }
+
+        Path? outline = null;
+        ResolvedPaint fill = default;
+        ResolvedPaint stroke = default;
+        bool fills = view.FillPaint is { } fillPaint && Resolve(fillPaint, "Text", out fill);
+        bool strokes = view.Stroke is not null && view.StrokePaint is { } strokePaint && Resolve(strokePaint, "A text outline", out stroke);
+        if (!fills && !strokes)
+        {
+            return;
+        }
+
+        StrokeStyle? style = strokes ? page.Resources[view.Stroke!.Value] : null;
+        bool bold = run.SyntheticStyle.IsBold;
+
+        // What <text> cannot show as the display list means it: content cut to the glyphs, a stroke that is an outline, a paint in a skewed space, and an emboldened run whose
+        // extra stroke would show through a translucent fill or meet another stroke.
+        bool direct = fill.Clipped is null
+            && stroke.Clipped is null
+            && !(style is not null && SvgStrokeWriter.NeedsOutline(style))
+            && !(run.SyntheticStyle.IsOblique && (fill.ReferenceId is not null || strokes))
+            && !(bold && (strokes || fill.ReferenceId is not null || SvgPaintWriter.FormatOpacity(fill.Color) != "1"));
+        if (direct && writer.Plan(run) is { } plan)
+        {
+            _groups.Flush();
+            writer.Write(_body, run, plan, WritePaint, bold ? fill.Color : null, _runs.Count > 0 ? WriteSpan : null);
+            return;
+        }
+
+        if (fills && !strokes && !bold && fill is { Clipped: null, ReferenceId: null })
+        {
+            _groups.Flush();
+            writer.Outlines.Write(_body, run, fill.Color);
+        }
+        else if (!Outline().IsEmpty)
+        {
+            if (fills)
+            {
+                FillPath(Outline(), FillRule.NonZero, fill);
+            }
+
+            if (strokes)
+            {
+                StrokePath(Outline(), style!, stroke);
+            }
+        }
+
+        _groups.Flush();
+        writer.EndOutlined(_body, run, _accessibility);
+
+        Path Outline()
+        {
+            return outline ??= GlyphRunGeometry.GetOutline(run);
+        }
+
+        bool Resolve(PaintId id, string use, out ResolvedPaint resolved)
+        {
+            Paint paint = page.Resources[id];
+            return TryResolvePaint(paint, paint.Kind is PaintKind.Solid or PaintKind.LinearGradient or PaintKind.Pattern ? Path.Empty : Outline(), use, depth, ct, out resolved);
+        }
+
+        void WritePaint(SvgPageBuffer body)
+        {
+            if (fills)
+            {
+                fill.WriteFill(body);
+            }
+            else
+            {
+                _ = body.Attribute(SvgPaintWriter.FillAttribute, "none");
+            }
+
+            if (style is not null)
+            {
+                stroke.WriteStroke(body);
+                SvgStrokeWriter.WriteAttributes(body, style, _hairlineWidth);
+            }
+        }
+    }
+
+    // FR-SVG-086: the marker of a run around its glyph runs names the target of OnTextSpan.
+    private void NoteRun(string marker)
+    {
+        if (_services.OnTextSpan is not null && ElementRef.TryParse(marker, out ElementRef? reference) && reference.Range is null && reference.Steps[^1].Kind == RefStepKind.Run)
+        {
+            _runs.Add(reference);
+            _scopes[^1] = _scopes[^1] with { IsRun = true };
+        }
+    }
+
+    // The ID, class and data attributes that OnTextSpan gives the <tspan> of a run.
+    private void WriteSpan(SvgPageBuffer body)
+    {
+        ElementRef reference = _runs[^1];
+        var span = new SvgShapeGroup(reference, string.Empty);
+        _services.OnTextSpan!(span);
+        if (span.IdAssigned)
+        {
+            string id = Claim(span.Id, out bool collided);
+            if (collided)
+            {
+                ReportCollision(reference);
+            }
+
+            _ = body.Attribute("id", id);
+        }
+
+        foreach (KeyValuePair<string, string> attribute in span.Attributes)
+        {
+            _ = body.Attribute(attribute.Key, attribute.Value);
+        }
     }
 
     // Decides how a paint is written. Returns false when it draws nothing: a color or gradient that is invisible, or a paint that cannot be inverted (FR-DLS-037).
@@ -1134,7 +1281,7 @@ internal sealed class SvgPageEmitter
         var buffer = new SvgPageBuffer(_body.CoordinateDecimals);
         SvgTileGrid grid = SvgPatternWriter.GridOf(paint);
         var tileRegion = new SvgRegion(grid.OriginX, grid.OriginY, grid.OriginX + grid.TileWidth, grid.OriginY + grid.TileHeight);
-        var emitter = new SvgPageEmitter(buffer, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: tileRegion, vectorMasks: _vectorMasks);
+        var emitter = new SvgPageEmitter(buffer, _definitions, accessibility: false, onShape: null, _diagnostics, _hairlineWidth, _events, _profile, _shared, splitRectGradients: _splitRectGradients, imageWriter: _imageWriter, visibleRegion: tileRegion, vectorMasks: _vectorMasks, services: _services);
         SvgOpenTilePattern open = SvgPatternWriter.BeginTilePattern(buffer, grid, paint.Transform);
         emitter.EmitSubList(page, tile, depth + 1, ct);
         string? id = SvgPatternWriter.EndTilePattern(_definitions, open);
@@ -1155,7 +1302,7 @@ internal sealed class SvgPageEmitter
             nameof(id));
     }
 
-    private readonly record struct OpenScope(ScopeKind Kind, int Groups);
+    private readonly record struct OpenScope(ScopeKind Kind, int Groups, bool IsRun = false);
 
     // A soft mask in a region of its layer's space: the same mask over another part of the space is another <mask>.
     private readonly record struct MaskKey(SoftMask Mask, SvgRegion Region);

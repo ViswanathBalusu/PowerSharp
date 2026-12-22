@@ -59,7 +59,8 @@ public sealed class BackgroundPolicyTests
         using Surface target = pool.Rent(Size, Size);
         var context = new RenderContext(pool, target, budget, RasterLimits.Default);
         var policy = BackgroundPolicy.Resolve(options, page.Background);
-        policy.Begin(context);
+        policy.Begin(target);
+        context.SkipBackgroundArtifacts = policy.SkipBackgroundArtifacts;
         new CommandExecutor().RenderToSurface(page, context);
         if (policy.FlattenOnto is { } onto)
         {

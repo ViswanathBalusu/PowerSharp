@@ -8,7 +8,7 @@ namespace PowerSharp.Rendering;
 /// The renderers that draw what scene construction does not draw itself (spec 24 section 3.3). They are composed explicitly; nothing is
 /// discovered. An entry that is <see langword="null"/> is replaced by the fallback of FR-SCN-231.
 /// </summary>
-/// <param name="Tables">Draws tables.</param>
+/// <param name="Tables">Draws tables instead of the built-in drawing, which <see langword="null"/> selects.</param>
 /// <param name="Charts">Draws charts.</param>
 /// <param name="SmartArt">Draws SmartArt diagrams.</param>
 /// <param name="Math">Draws equations in text.</param>

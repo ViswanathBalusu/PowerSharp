@@ -4,7 +4,7 @@
 
 Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerSharp, from the code registry. The section of a code is the anchor in lower case, for example `#ps0411`; `DiagnosticDescriptor.HelpAnchor` holds it. Codes are never reused or removed: a code that is no longer raised stays here as retired.
 
-1169 codes in 38 chapters.
+1171 codes in 38 chapters.
 
 | Chapter | Codes | Spec |
 |---|---|---|
@@ -31,7 +31,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 22](#chapter-22) | 51 | [spec 22](../spec/22-ppt-binary-io.md) |
 | [Chapter 23](#chapter-23) | 69 | [spec 23](../spec/23-odp-io.md) |
 | [Chapter 24](#chapter-24) | 22 | [spec 24](../spec/24-scene-construction.md) |
-| [Chapter 25](#chapter-25) | 11 | [spec 25](../spec/25-raster-backend.md) |
+| [Chapter 25](#chapter-25) | 12 | [spec 25](../spec/25-raster-backend.md) |
 | [Chapter 26](#chapter-26) | 5 | [spec 26](../spec/26-native-core.md) |
 | [Chapter 27](#chapter-27) | 57 | [spec 27](../spec/27-pdf-export.md) |
 | [Chapter 28](#chapter-28) | 14 | [spec 28](../spec/28-xps-export.md) |
@@ -44,7 +44,7 @@ Every diagnostic (`PS`), operation error (`PSA`) and lint rule (`PSL`) of PowerS
 | [Chapter 35](#chapter-35) | 3 | [spec 35](../spec/35-nfr-performance.md) |
 | [Chapter 37](#chapter-37) | 2 | [spec 37](../spec/37-compat-out-of-scope.md) |
 | [Chapter 38](#chapter-38) | 29 | [spec 38](../spec/38-ai-agent-interface.md) |
-| [Chapter 40](#chapter-40) | 36 | [spec 40](../spec/40-enhancements.md) |
+| [Chapter 40](#chapter-40) | 37 | [spec 40](../spec/40-enhancements.md) |
 | [Chapter 41](#chapter-41) | 14 | [spec 41](../spec/41-agent-host-web-app.md) |
 
 <a id="chapter-01"></a>
@@ -9611,9 +9611,25 @@ Requirements: FR-RAS-324
 
 Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
 
-Message: `Pixel format widened or reduced (for example to indexed colour for GIF) for the output format.`
+Message: `The format {format} does not hold {requested} pixels; {used} was used.`
+
+Arguments: `format`, `requested`, `used`
 
 Remediation: _not written yet_
+
+<a id="ps2509"></a>
+
+### PS2509 RasterFormatNotSupported
+
+Diagnostic, severity error, category NotImplemented, since 1.0.0
+
+Message: `Images cannot be written as {format} yet.`
+
+Arguments: `format`
+
+Remediation: Choose another file format, such as PNG or JPEG.
+
+Requirements: FR-RAS-320
 
 <a id="psa2501"></a>
 
@@ -13124,6 +13140,18 @@ Message: `The deck-as-code document fails schema validation.`
 Remediation: A JSON Pointer names the offending location.
 
 Requirements: FR-ENH-903
+
+<a id="psa4013"></a>
+
+### PSA4013 BrandViolationNotFixed
+
+Operation error, since 1.0.0
+
+Message: `A brand violation was not fixed.`
+
+Remediation: The warning names the rule and the element. Change it with other operations, or raise the tolerance of the kit and apply it again.
+
+Requirements: FR-ENH-103
 
 <a id="psl4001"></a>
 

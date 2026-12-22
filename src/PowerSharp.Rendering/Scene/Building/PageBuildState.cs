@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Resources;
+using PowerSharp.Imaging;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering.Equations;
 using PowerSharp.Rendering.Text;
@@ -50,6 +51,9 @@ internal sealed class PageBuildState
 
     /// <summary>Gets the pattern tiles that the display list of the page has.</summary>
     internal Dictionary<PatternTileKey, SubListId> PatternTiles { get; } = [];
+
+    /// <summary>Gets the vector images that the display list of the page has.</summary>
+    internal Dictionary<VectorImage, SubListId> VectorImages { get; } = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Gets what makes the input of text layout; its fields show the values of this page.</summary>
     internal TextLayoutInputBuilder TextInputs => field ??= new TextLayoutInputBuilder(Fields, MathLayouts);

@@ -19,6 +19,7 @@ public sealed class SummaryZoomItem : ModelNode, IPreviewImageOwner
     private TimeSpan _transitionDuration = TimeSpan.FromSeconds(1);
     private PictureFill? _image;
     private Rect2D _bounds;
+    private ShapeFormat? _format;
 
     internal SummaryZoomItem(Section target)
     {
@@ -110,6 +111,11 @@ public sealed class SummaryZoomItem : ModelNode, IPreviewImageOwner
         set => ModelProperty.Set(this, ref _bounds, value);
     }
 
+    /// <summary>Gets the outline and effects of the item (FR-MED-169).</summary>
+    public ShapeFormat FrameFormat => ShapeFormat.GetOrCreate(this, ref _format);
+
+    internal ShapeFormat? FormatOrNull => System.Threading.Volatile.Read(ref _format);
+
     PictureFill? IPreviewImageOwner.PreviewImage
     {
         get => Image;
@@ -118,7 +124,7 @@ public sealed class SummaryZoomItem : ModelNode, IPreviewImageOwner
 
     internal SummaryZoomItem Copy()
     {
-        return new SummaryZoomItem(_target)
+        var copy = new SummaryZoomItem(_target)
         {
             _title = _title,
             _description = _description,
@@ -129,5 +135,11 @@ public sealed class SummaryZoomItem : ModelNode, IPreviewImageOwner
             _image = _image,
             _bounds = _bounds,
         };
+        if (FormatOrNull is { } format)
+        {
+            copy.FrameFormat.CopyStateFrom(format);
+        }
+
+        return copy;
     }
 }

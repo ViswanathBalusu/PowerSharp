@@ -413,6 +413,13 @@ internal sealed class PageWriteSession
         _shapeTree.Write(this, tree);
     }
 
+    /// <summary>Writes the <c>p:controls</c> of a page whose controls no preserved element holds.</summary>
+    /// <param name="page">The page.</param>
+    public void WriteControls(SlideBase page)
+    {
+        _shapeTree.WriteControls(this, page);
+    }
+
     /// <summary>Writes a node that a regenerated block holds; the writer of the shape tree knows the nodes that blocks produce.</summary>
     /// <param name="writer">The writer.</param>
     /// <param name="node">The node.</param>
@@ -432,6 +439,13 @@ internal abstract class PageShapeTreeWriter
     /// <param name="session">The write.</param>
     /// <param name="tree">The tree.</param>
     public abstract void Plan(PageWriteSession session, ShapeTree tree);
+
+    /// <summary>Writes <c>p:controls</c> where the file had none; nothing by default.</summary>
+    /// <param name="session">The write.</param>
+    /// <param name="page">The page.</param>
+    public virtual void WriteControls(PageWriteSession session, SlideBase page)
+    {
+    }
 
     /// <summary>Registers the namespaces that <see cref="Write"/> uses besides <c>p</c>, <c>a</c> and <c>r</c> on the root of the part (FR-PPTX-061); none by default.</summary>
     /// <param name="namespaces">The namespace set of the part.</param>
@@ -884,6 +898,7 @@ internal static class CommonSlideDataMapper
 
         _ = session.WriteGap(page, ControlsGap);
         WriteHandedOff(writer, handlers, kind, PptxNames.CSld, PptxNames.Controls, page);
+        session.WriteControls(page);
 
         _ = session.WriteGap(page, CommonSlideDataExtensionsGap);
         _ = session.Extensions.Write(
