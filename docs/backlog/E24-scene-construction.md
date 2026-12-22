@@ -1034,7 +1034,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.01 — Shape image pages for the three bounds kinds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T24.01.05, T24.16.01
 - Spec: FR-SCN-380, FR-SCN-381, FR-SCN-383
@@ -1044,7 +1044,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.14.02 — Background inclusion and transparency
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T24.14.01, T24.01.06
 - Spec: FR-SCN-382
