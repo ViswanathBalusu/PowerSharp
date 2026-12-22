@@ -22,11 +22,11 @@ namespace PowerSharp.Shapes;
 /// that is rolled back (a dry run or a rejected batch) were never given, so the next run gives the same ones; undo and redo keep the IDs.
 /// </para>
 /// <para>
-/// Grouping and ungrouping are added by S09.09, alignment and distribution by S09.12; the reader that fills
+/// Grouping and ungrouping are added by S09.09; the reader that fills
 /// <see cref="RootProperties"/> from a file is T09.02.03.
 /// </para>
 /// </remarks>
-public sealed class ShapeTree : ModelNode
+public sealed partial class ShapeTree : ModelNode
 {
     private const string PresentationMLNamespace = "http://schemas.openxmlformats.org/presentationml/2006/main";
     private const string DrawingMLNamespace = "http://schemas.openxmlformats.org/drawingml/2006/main";

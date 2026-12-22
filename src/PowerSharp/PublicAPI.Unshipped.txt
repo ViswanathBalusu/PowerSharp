@@ -11172,3 +11172,47 @@ override PowerSharp.Shapes.ShapeNamingOptions.ToString() -> string!
 static PowerSharp.Shapes.ShapeNamingOptions.Default.get -> PowerSharp.Shapes.ShapeNamingOptions!
 static PowerSharp.Shapes.ShapeNamingOptions.operator !=(PowerSharp.Shapes.ShapeNamingOptions? left, PowerSharp.Shapes.ShapeNamingOptions? right) -> bool
 static PowerSharp.Shapes.ShapeNamingOptions.operator ==(PowerSharp.Shapes.ShapeNamingOptions? left, PowerSharp.Shapes.ShapeNamingOptions? right) -> bool
+PowerSharp.Shapes.AlignOptions
+PowerSharp.Shapes.AlignOptions.<Clone>$() -> PowerSharp.Shapes.AlignOptions!
+PowerSharp.Shapes.AlignOptions.AlignOptions() -> void
+PowerSharp.Shapes.AlignOptions.Bounds.get -> PowerSharp.Shapes.BoundsKind?
+PowerSharp.Shapes.AlignOptions.Bounds.init -> void
+PowerSharp.Shapes.AlignOptions.Equals(PowerSharp.Shapes.AlignOptions? other) -> bool
+PowerSharp.Shapes.AlignOptions.KeyShape.get -> PowerSharp.Shapes.Shape?
+PowerSharp.Shapes.AlignOptions.KeyShape.init -> void
+PowerSharp.Shapes.AlignOptions.RelativeTo.get -> PowerSharp.Shapes.AlignReference
+PowerSharp.Shapes.AlignOptions.RelativeTo.init -> void
+PowerSharp.Shapes.AlignReference
+PowerSharp.Shapes.AlignReference.KeyShape = 2 -> PowerSharp.Shapes.AlignReference
+PowerSharp.Shapes.AlignReference.Selection = 0 -> PowerSharp.Shapes.AlignReference
+PowerSharp.Shapes.AlignReference.Slide = 1 -> PowerSharp.Shapes.AlignReference
+PowerSharp.Shapes.DistributeDirection
+PowerSharp.Shapes.DistributeDirection.Horizontal = 0 -> PowerSharp.Shapes.DistributeDirection
+PowerSharp.Shapes.DistributeDirection.Vertical = 1 -> PowerSharp.Shapes.DistributeDirection
+PowerSharp.Shapes.DistributeOptions
+PowerSharp.Shapes.DistributeOptions.<Clone>$() -> PowerSharp.Shapes.DistributeOptions!
+PowerSharp.Shapes.DistributeOptions.Bounds.get -> PowerSharp.Shapes.BoundsKind?
+PowerSharp.Shapes.DistributeOptions.Bounds.init -> void
+PowerSharp.Shapes.DistributeOptions.DistributeOptions() -> void
+PowerSharp.Shapes.DistributeOptions.Equals(PowerSharp.Shapes.DistributeOptions? other) -> bool
+PowerSharp.Shapes.DistributeOptions.RelativeTo.get -> PowerSharp.Shapes.AlignReference
+PowerSharp.Shapes.DistributeOptions.RelativeTo.init -> void
+PowerSharp.Shapes.ShapeAlignment
+PowerSharp.Shapes.ShapeAlignment.Bottom = 5 -> PowerSharp.Shapes.ShapeAlignment
+PowerSharp.Shapes.ShapeAlignment.Center = 1 -> PowerSharp.Shapes.ShapeAlignment
+PowerSharp.Shapes.ShapeAlignment.Left = 0 -> PowerSharp.Shapes.ShapeAlignment
+PowerSharp.Shapes.ShapeAlignment.Middle = 4 -> PowerSharp.Shapes.ShapeAlignment
+PowerSharp.Shapes.ShapeAlignment.Right = 2 -> PowerSharp.Shapes.ShapeAlignment
+PowerSharp.Shapes.ShapeAlignment.Top = 3 -> PowerSharp.Shapes.ShapeAlignment
+PowerSharp.Shapes.ShapeTree.Align(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes, PowerSharp.Shapes.ShapeAlignment alignment, PowerSharp.Shapes.AlignOptions? options = null) -> void
+PowerSharp.Shapes.ShapeTree.Distribute(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes, PowerSharp.Shapes.DistributeDirection direction, PowerSharp.Shapes.DistributeOptions? options = null) -> void
+override PowerSharp.Shapes.AlignOptions.Equals(object? obj) -> bool
+override PowerSharp.Shapes.AlignOptions.GetHashCode() -> int
+override PowerSharp.Shapes.AlignOptions.ToString() -> string!
+override PowerSharp.Shapes.DistributeOptions.Equals(object? obj) -> bool
+override PowerSharp.Shapes.DistributeOptions.GetHashCode() -> int
+override PowerSharp.Shapes.DistributeOptions.ToString() -> string!
+static PowerSharp.Shapes.AlignOptions.operator !=(PowerSharp.Shapes.AlignOptions? left, PowerSharp.Shapes.AlignOptions? right) -> bool
+static PowerSharp.Shapes.AlignOptions.operator ==(PowerSharp.Shapes.AlignOptions? left, PowerSharp.Shapes.AlignOptions? right) -> bool
+static PowerSharp.Shapes.DistributeOptions.operator !=(PowerSharp.Shapes.DistributeOptions? left, PowerSharp.Shapes.DistributeOptions? right) -> bool
+static PowerSharp.Shapes.DistributeOptions.operator ==(PowerSharp.Shapes.DistributeOptions? left, PowerSharp.Shapes.DistributeOptions? right) -> bool

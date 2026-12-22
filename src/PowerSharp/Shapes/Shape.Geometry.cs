@@ -1,10 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.Generic;
+using PowerSharp.Primitives;
+using PowerSharp.Shapes.Effective;
 using PowerSharp.Shapes.Geometry;
 
 namespace PowerSharp.Shapes;
 
-// The declared geometry of a shape (spec 09 sections 3.4 and 3.5, T09.28.01).
+// The declared geometry of a shape (spec 09 sections 3.4 and 3.5, T09.28.01) and what a change of it does to connectors (T09.29.04, FR-SHP-088).
 public abstract partial class Shape
 {
     private ShapeGeometry? _geometry;
@@ -15,10 +18,37 @@ public abstract partial class Shape
     /// takes it here. Auto shapes, connectors and pictures make it public; the other kinds have no geometry, and what is stored on one of them is
     /// not written.
     /// </summary>
+    /// <remarks>
+    /// A change of the geometry of a shape in a tree frees the connector ends of that tree that are glued to a connection site which the old geometry
+    /// had and the new one has not, in the same change (FR-SHP-088). While a reader builds the tree the ends stay as the file declares them.
+    /// </remarks>
     internal ShapeGeometry? DeclaredGeometry
     {
         get => _geometry;
-        set => ModelProperty.Set(this, ref _geometry, value);
+        set
+        {
+            if (Equals(_geometry, value)
+                || Tree is not { IsIdAssignmentDeferred: false } tree
+                || FindLostEnds(tree, value) is not { } lost)
+            {
+                ModelProperty.Set(this, ref _geometry, value);
+                return;
+            }
+
+            using var batch = ChangeBatch.Begin(tree);
+            ModelProperty.Set(this, ref _geometry, value);
+            foreach ((Connector connector, bool isStart) in lost)
+            {
+                if (isStart)
+                {
+                    connector.Start = null;
+                }
+                else
+                {
+                    connector.End = null;
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -27,4 +57,64 @@ public abstract partial class Shape
     /// model, so it is neither journaled nor versioned.
     /// </summary>
     internal bool IsFromFile { get; set; }
+
+    // The connector ends that lose their site when the declared geometry becomes the given one, or null when none does.
+    private List<(Connector Connector, bool IsStart)>? FindLostEnds(ShapeTree tree, ShapeGeometry? value)
+    {
+        int before = CountSites(_geometry ?? InheritedGeometry());
+        int after = CountSites(value ?? InheritedGeometry());
+        if (after >= before)
+        {
+            return null;
+        }
+
+        List<(Connector, bool)>? lost = null;
+        foreach (Shape shape in tree.Descendants())
+        {
+            if (shape is not Connector connector)
+            {
+                continue;
+            }
+
+            if (IsLost(connector.Start, before, after))
+            {
+                (lost ??= []).Add((connector, true));
+            }
+
+            if (IsLost(connector.End, before, after))
+            {
+                (lost ??= []).Add((connector, false));
+            }
+        }
+
+        return lost;
+    }
+
+    private bool IsLost(ConnectionEnd? end, int before, int after)
+    {
+        return end is { } glued && glued.ShapeId == Id && glued.SiteIndex >= after && glued.SiteIndex < before;
+    }
+
+    // What applies when the shape declares no geometry. Read from the shapes, not from the resolved value, which is cached per version and therefore
+    // stale inside a batch.
+    private ShapeGeometry InheritedGeometry()
+    {
+        foreach (Shape level in GetPlaceholderChain())
+        {
+            if (!ReferenceEquals(level, this) && level.DeclaredGeometry is { } geometry)
+            {
+                return geometry;
+            }
+        }
+
+        return EffectiveGeometryResolver.GetDefault(this);
+    }
+
+    // The number of sites does not depend on the size of the shape, so presets are evaluated in a box of one inch.
+    private static int CountSites(ShapeGeometry geometry)
+    {
+        return geometry is CustomGeometry custom
+            ? custom.ConnectionSites.Count
+            : GeometryEvaluator.Evaluate(geometry, new Length(914_400), new Length(914_400)).ConnectionSites.Count;
+    }
 }
