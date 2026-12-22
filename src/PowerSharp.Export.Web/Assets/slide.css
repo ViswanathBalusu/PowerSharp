@@ -9,12 +9,13 @@
 .ps-text table{border-collapse:collapse}
 .ps-text th,.ps-text td{border:1px solid;padding:.25em .5em;text-align:start;vertical-align:top}
 .ps-text figure{margin:1em 0}
-.ps-text .ps-table{overflow-x:auto}
+.ps-text:not(.ps-hidden) .ps-table{overflow-x:auto}
 a.ps-link:focus-visible{outline:3px solid var(--ps-focus,#0b57d0);outline-offset:-3px;box-shadow:inset 0 0 0 5px #fff}
 .ps-text img{max-width:100%;height:auto}
 .ps-player{position:absolute;background:#000}
-.ps-audio{left:min(var(--ps-left),100% - 7rem);top:min(var(--ps-top),100% - 3.375rem);width:7rem;max-width:100%;height:3.375rem;background:none}
-.ps-audio:hover,.ps-audio:focus-within{left:max(0px,min(var(--ps-left),100% - 18rem));z-index:1;width:18rem}
+.ps-audio{left:min(var(--ps-left),100% - 7rem);top:min(var(--ps-top),100% - 2.75rem);width:7rem;max-width:100%;height:2.75rem;background:none}
+/* A sound grows to the right only, and only for a pointer that can hover. So its play button never moves under a finger or a pointer: the first tap plays. */
+@media (hover:hover){.ps-audio:hover,.ps-audio:focus-within{z-index:1;width:clamp(7rem,100% - var(--ps-left),18rem)}}
 .ps-marker{position:absolute;display:flex;align-items:center;justify-content:center;min-width:1.75rem;height:1.75rem;box-sizing:border-box;padding:0 .25rem;font:bold .875rem/1 sans-serif;color:#1b1b1f;background:#ffe08a;border:1px solid #1b1b1f;border-radius:.25rem;text-decoration:none}
 .ps-marker:focus-visible{outline:3px solid var(--ps-focus,#0b57d0);outline-offset:-1px}
 .ps-notes,.ps-comments{margin:1rem 0;padding:.25rem 1rem;overflow-wrap:break-word;border:1px solid var(--ps-line,#767680);border-radius:.25rem;font-family:var(--ps-font,sans-serif)}

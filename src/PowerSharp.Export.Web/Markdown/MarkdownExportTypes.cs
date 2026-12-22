@@ -15,6 +15,18 @@ internal enum MarkdownContentKind
     Picture,
 }
 
+/// <summary>A table, or the data of a chart: every export type keeps it.</summary>
+/// <param name="Rows">The cells of each row as inline Markdown; the first row is the header.</param>
+/// <param name="Alignments">The alignment of each column: <c>left</c>, <c>center</c> or <c>right</c>.</param>
+internal sealed record MarkdownTableShape(IReadOnlyList<IReadOnlyList<string>> Rows, IReadOnlyList<string> Alignments) : MarkdownShape
+{
+    /// <inheritdoc />
+    internal override MarkdownContentKind Kind => MarkdownContentKind.Text;
+}
+
+/// <summary>A comment with its replies; the texts are inline Markdown.</summary>
+internal sealed record MarkdownComment(string Author, string? Date, string Text, IReadOnlyList<MarkdownComment> Replies);
+
 /// <summary>A shape of a slide as the Markdown writer sees it, in reading order.</summary>
 internal abstract record MarkdownShape
 {
@@ -25,7 +37,14 @@ internal abstract record MarkdownShape
 /// <summary>A picture whose link has been decided: the link of a picture shape, or of the image of a whole slide.</summary>
 /// <param name="AltText">The alternate text: for a picture shape its alternate text, else its name (FR-WEB-250); for a slide image the title of the slide, else <c>Slide &lt;n&gt;</c>.</param>
 /// <param name="Link">The link of the image, or <see langword="null"/> when the image is not saved or linked: only the alternate text is written (FR-WEB-230).</param>
-internal sealed record MarkdownPicture(string AltText, string? Link);
+internal sealed record MarkdownPicture(string AltText, string? Link)
+{
+    /// <summary>Gets the width in CSS pixels, or <see langword="null"/> when the flavor is not asked to set one.</summary>
+    public int? Width { get; init; }
+
+    /// <summary>Gets the height in CSS pixels.</summary>
+    public int? Height { get; init; }
+}
 
 /// <summary>A picture shape of a slide.</summary>
 /// <param name="Picture">The picture.</param>

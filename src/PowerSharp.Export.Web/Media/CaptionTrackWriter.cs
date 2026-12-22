@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -30,9 +31,25 @@ internal sealed class CaptionTrackWriter
     /// <param name="ct">Cancels the writing of files.</param>
     public void Write(HtmlWriter writer, VideoFrame video, string reference, CancellationToken ct)
     {
+        foreach ((CaptionTrack track, string url) in GetTracks(video, reference, ct))
+        {
+            _ = writer.StartElement("track").Attribute("kind", "captions").Attribute("label", HtmlExportSession.OneLine(track.Label));
+            ResourcePolicyEvaluator.WriteUrl(writer, "src", url);
+            if (!string.IsNullOrEmpty(track.Language))
+            {
+                _ = writer.Attribute("srclang", track.Language);
+            }
+
+            _ = writer.EndElement();
+        }
+    }
+
+    /// <summary>Gets the tracks of a video that are written, each with the address of its file.</summary>
+    public IEnumerable<(CaptionTrack Track, string Url)> GetTracks(VideoFrame video, string reference, CancellationToken ct)
+    {
         if (!_session.Options.Media.Captions)
         {
-            return;
+            yield break;
         }
 
         _ = ElementRef.TryParse(reference, out ElementRef? source);
@@ -49,14 +66,7 @@ internal sealed class CaptionTrackWriter
                 continue;
             }
 
-            _ = writer.StartElement("track").Attribute("kind", "captions").Attribute("label", HtmlExportSession.OneLine(track.Label));
-            ResourcePolicyEvaluator.WriteUrl(writer, "src", url);
-            if (!string.IsNullOrEmpty(track.Language))
-            {
-                _ = writer.Attribute("srclang", track.Language);
-            }
-
-            _ = writer.EndElement();
+            yield return (track, url);
         }
     }
 

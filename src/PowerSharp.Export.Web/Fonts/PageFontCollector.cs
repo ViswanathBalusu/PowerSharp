@@ -52,6 +52,12 @@ internal sealed class PageFontCollector
         }
     }
 
+    /// <summary>Gets the rules of the faces of the page and what each of them loads.</summary>
+    public (string Rules, IReadOnlyList<(string Family, IReadOnlyList<(string Url, string Format)> Sources)> Faces) GetFaces(string pagePath)
+    {
+        return _onPage.Count == 0 ? (string.Empty, []) : (_writer.GetRules(_onPage, pagePath), [.. _writer.GetSources(_onPage, pagePath)]);
+    }
+
     /// <summary>Writes the <c>style</c> element with the faces of the page, or nothing.</summary>
     public void WriteStyle(HtmlWriter writer, string pagePath)
     {

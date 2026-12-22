@@ -13,6 +13,8 @@ namespace PowerSharp.Export.Web.Tests.Notes;
 [TestCategory(TestCategories.Unit)]
 public sealed partial class NotesAndCommentsTests
 {
+    public required TestContext TestContext { get; set; }
+
     private static readonly DateTimeOffset s_time = new(2026, 3, 4, 7, 8, 9, TimeSpan.FromHours(2));
 
     private static Presentation CreateDeck()
@@ -74,6 +76,28 @@ public sealed partial class NotesAndCommentsTests
         Assert.IsLessThan(notes, comments);
         Assert.Contains("</section>\n</div>\n<div>\n<aside", markup);
         Assert.AreEqual(Regex.Count(markup, "<div"), Regex.Count(markup, "</div>"));
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-080")]
+    [Timeout(300_000, CooperativeCancellation = true)]
+    [DataRow(320, true)]
+    [DataRow(600, true)]
+    [DataRow(1280, false)]
+    public void NotesBesideTheSlide_AreBelowItOnANarrowPage(int width, bool isBelow)
+    {
+        using Presentation deck = CreateDeck();
+
+        string page = HtmlDeck.Export(deck, With(HtmlSidePlacement.Aside));
+        string[] places = HtmlDeck.MeasureAtWidth(
+            page,
+            width,
+            "(()=>{const s=d.querySelector('.ps-slide-box').getBoundingClientRect(),n=d.querySelector('.ps-notes').getBoundingClientRect();return [s.bottom,s.right,n.top,n.left].map(Math.round).join(';')})()",
+            TestContext.CancellationToken).Split(';');
+        int[] edges = [.. places.Select(static place => int.Parse(place, System.Globalization.CultureInfo.InvariantCulture))];
+
+        Assert.AreEqual(isBelow, edges[2] >= edges[0], "notes under the slide");
+        Assert.AreEqual(!isBelow, edges[3] >= edges[1], "notes beside the slide");
     }
 
     [TestMethod]

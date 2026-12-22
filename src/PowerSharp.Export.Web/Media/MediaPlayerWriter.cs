@@ -94,10 +94,10 @@ internal sealed class MediaPlayerWriter
     private static LinkOverlay ToOverlay(MediaItem item, string href)
     {
         (double left, double top, double width, double height) = item.Region;
-        return new LinkOverlay(left, top, width, height, href, item.Name, null, ContinuesPrevious: false);
+        return new LinkOverlay(left, top, width, height, href, item.Name, null, ContinuesPrevious: false) { Shape = item.Reference };
     }
 
-    // The icon of a sound has no room for controls. The style sheet makes them a button at the icon, which grows under the pointer or with the focus and stays on the slide.
+    // The icon of a sound has no room for controls. The style sheet makes them small ones at the icon, which grow to the right where the slide has room.
     private static string GetSoundPosition(MediaItem item)
     {
         return string.Create(CultureInfo.InvariantCulture, $"--ps-left:{item.Region.Left * 100:0.###}%;--ps-top:{item.Region.Top * 100:0.###}%");

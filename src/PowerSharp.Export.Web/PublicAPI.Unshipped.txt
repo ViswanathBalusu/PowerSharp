@@ -577,3 +577,61 @@ PowerSharp.Export.Web.IHtmlBuilder.TrustedHtml(string! html) -> PowerSharp.Expor
 PowerSharp.Export.Web.WebExportResult.TrustedHtmlFragments.get -> int
 PowerSharp.Export.Web.WebExportResult.TrustedHtmlFragments.init -> void
 static PowerSharp.Export.Web.HtmlNotesOptions.FromPageLayout(PowerSharp.Rendering.PageLayoutOptions! layout) -> PowerSharp.Export.Web.HtmlNotesOptions!
+override PowerSharp.Export.Web.TextToHtmlOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.TextToHtmlOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.TextToHtmlOptions.ToString() -> string!
+PowerSharp.Export.Web.TextHtml
+PowerSharp.Export.Web.TextInheritanceScope
+PowerSharp.Export.Web.TextInheritanceScope.All = 0 -> PowerSharp.Export.Web.TextInheritanceScope
+PowerSharp.Export.Web.TextInheritanceScope.ParagraphOnly = 2 -> PowerSharp.Export.Web.TextInheritanceScope
+PowerSharp.Export.Web.TextInheritanceScope.TextBody = 1 -> PowerSharp.Export.Web.TextInheritanceScope
+PowerSharp.Export.Web.TextToHtmlOptions
+PowerSharp.Export.Web.TextToHtmlOptions.<Clone>$() -> PowerSharp.Export.Web.TextToHtmlOptions!
+PowerSharp.Export.Web.TextToHtmlOptions.ClipboardFragmentHeader.get -> bool
+PowerSharp.Export.Web.TextToHtmlOptions.ClipboardFragmentHeader.init -> void
+PowerSharp.Export.Web.TextToHtmlOptions.Diagnostics.get -> PowerSharp.Primitives.Diagnostics.IDiagnosticsSink?
+PowerSharp.Export.Web.TextToHtmlOptions.Diagnostics.init -> void
+PowerSharp.Export.Web.TextToHtmlOptions.Encoding.get -> string!
+PowerSharp.Export.Web.TextToHtmlOptions.Encoding.init -> void
+PowerSharp.Export.Web.TextToHtmlOptions.Equals(PowerSharp.Export.Web.TextToHtmlOptions? other) -> bool
+PowerSharp.Export.Web.TextToHtmlOptions.Inheritance.get -> PowerSharp.Export.Web.TextInheritanceScope
+PowerSharp.Export.Web.TextToHtmlOptions.Inheritance.init -> void
+PowerSharp.Export.Web.TextToHtmlOptions.MathAsMathML.get -> bool
+PowerSharp.Export.Web.TextToHtmlOptions.MathAsMathML.init -> void
+PowerSharp.Export.Web.TextToHtmlOptions.ResourcePolicy.get -> PowerSharp.Export.Web.HtmlResourcePolicy?
+PowerSharp.Export.Web.TextToHtmlOptions.ResourcePolicy.init -> void
+PowerSharp.Export.Web.TextToHtmlOptions.Resources.get -> PowerSharp.Rendering.Export.IExportOutput?
+PowerSharp.Export.Web.TextToHtmlOptions.Resources.init -> void
+PowerSharp.Export.Web.TextToHtmlOptions.TextToHtmlOptions() -> void
+PowerSharp.Export.Web.TextToHtmlOptions.Validate() -> void
+static PowerSharp.Export.Web.TextHtml.ToHtml(this PowerSharp.RichText.TextBody! text, int firstParagraph, int paragraphCount, PowerSharp.Export.Web.TextToHtmlOptions? options = null) -> string!
+static PowerSharp.Export.Web.TextHtml.ToHtml(this PowerSharp.RichText.TextBody! text, PowerSharp.Export.Web.TextToHtmlOptions? options = null) -> string!
+static PowerSharp.Export.Web.TextHtml.ToHtmlBytes(this PowerSharp.RichText.TextBody! text, PowerSharp.Export.Web.TextToHtmlOptions? options = null) -> byte[]!
+static PowerSharp.Export.Web.TextToHtmlOptions.operator !=(PowerSharp.Export.Web.TextToHtmlOptions? left, PowerSharp.Export.Web.TextToHtmlOptions? right) -> bool
+static PowerSharp.Export.Web.TextToHtmlOptions.operator ==(PowerSharp.Export.Web.TextToHtmlOptions? left, PowerSharp.Export.Web.TextToHtmlOptions? right) -> bool
+override PowerSharp.Export.Web.Templating.WebModelOptions.Equals(object? obj) -> bool
+override PowerSharp.Export.Web.Templating.WebModelOptions.GetHashCode() -> int
+override PowerSharp.Export.Web.Templating.WebModelOptions.ToString() -> string!
+PowerSharp.Export.Web.Templating.WebModel
+PowerSharp.Export.Web.Templating.WebModelOptions
+PowerSharp.Export.Web.Templating.WebModelOptions.<Clone>$() -> PowerSharp.Export.Web.Templating.WebModelOptions!
+PowerSharp.Export.Web.Templating.WebModelOptions.AnimateShapes.get -> bool
+PowerSharp.Export.Web.Templating.WebModelOptions.AnimateShapes.init -> void
+PowerSharp.Export.Web.Templating.WebModelOptions.AnimateTransitions.get -> bool
+PowerSharp.Export.Web.Templating.WebModelOptions.AnimateTransitions.init -> void
+PowerSharp.Export.Web.Templating.WebModelOptions.EmbedImages.get -> bool
+PowerSharp.Export.Web.Templating.WebModelOptions.EmbedImages.init -> void
+PowerSharp.Export.Web.Templating.WebModelOptions.Equals(PowerSharp.Export.Web.Templating.WebModelOptions? other) -> bool
+PowerSharp.Export.Web.Templating.WebModelOptions.Html.get -> PowerSharp.Export.Web.HtmlExportOptions!
+PowerSharp.Export.Web.Templating.WebModelOptions.Html.init -> void
+PowerSharp.Export.Web.Templating.WebModelOptions.Output.get -> PowerSharp.Export.Web.Templating.WebOutput?
+PowerSharp.Export.Web.Templating.WebModelOptions.Output.init -> void
+PowerSharp.Export.Web.Templating.WebModelOptions.Validate() -> void
+PowerSharp.Export.Web.Templating.WebModelOptions.WebModelOptions() -> void
+static PowerSharp.Export.Web.Templating.WebModel.FromPresentation(PowerSharp.Presentation! presentation, PowerSharp.Export.Web.Templating.WebModelOptions? options = null) -> PowerSharp.Export.Web.Templating.WebValue!
+static PowerSharp.Export.Web.Templating.WebModelOptions.operator !=(PowerSharp.Export.Web.Templating.WebModelOptions? left, PowerSharp.Export.Web.Templating.WebModelOptions? right) -> bool
+static PowerSharp.Export.Web.Templating.WebModelOptions.operator ==(PowerSharp.Export.Web.Templating.WebModelOptions? left, PowerSharp.Export.Web.Templating.WebModelOptions? right) -> bool
+PowerSharp.Export.Web.MarkdownExportOptions.Rendering.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Export.Web.MarkdownExportOptions.Rendering.init -> void
+PowerSharp.Export.Web.MarkdownExportOptions.VisualImages.get -> PowerSharp.Export.Svg.SlideImageFormat!
+PowerSharp.Export.Web.MarkdownExportOptions.VisualImages.init -> void

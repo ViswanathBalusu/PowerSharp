@@ -186,6 +186,7 @@ public sealed record TextToHtmlOptions
     public HtmlResourcePolicy? ResourcePolicy { get; init; }                           // picture bullets and inline images
     public IExportOutput? Resources { get; init; }                                      // where linked resources go
     public bool MathAsMathML { get; init; } = true;                                     // MathML Core for formulas
+    public IDiagnosticsSink? Diagnostics { get; init; }                                  // dropped links, PS3007, PS3008
 }
 public enum TextInheritanceScope { All, TextBody, ParagraphOnly }
 ```
@@ -270,6 +271,8 @@ public abstract record WebValue                                // string, number
     public static WebValue Trusted(TrustedHtml html); public static WebValue Json(ReadOnlyMemory<byte> utf8Json); public static WebValue Resource(WebOutputFile file);
 }
 public static class WebModel { public static WebValue FromPresentation(Presentation presentation, WebModelOptions? options = null); }
+public sealed record WebModelOptions    // Html (HtmlExportOptions) decides the content; without Output everything is embedded
+{ HtmlExportOptions Html; bool EmbedImages = true; bool AnimateTransitions; bool AnimateShapes; WebOutput? Output; }
 
 public sealed class WebStorage
 {
@@ -325,6 +328,7 @@ public sealed record MarkdownExportOptions
     public bool IncludeRefs { get; init; }                                        // HTML comments with slide and shape refs (forced in LlmFriendly)
     public MarkdownImageSaving? ImageSaving { get; init; }                        // raster and SVG pictures
     public SlideImageFormat VisualImages { get; init; } = SlideImageFormat.Bitmap(); // for ExportType.Visual
+    public RenderOptions Rendering { get; init; } = new();                        // fonts of the slide images
     public ExportRuntimeOptions Runtime { get; init; } = new();
 }
 public enum MarkdownFlavor
@@ -718,7 +722,7 @@ public sealed class SlideAnimationPlayer                                        
 | SR-WEB-001 | A slide MUST map to `<section id="slide-<n>" aria-labelledby="slide-<n>-title">`; its title to `<h2 id="slide-<n>-title">` (or `<h3>` under deck sections); the deck title to `<h1>`; a deck section to `<section>` with `<h2>`. | P1 | M6 | U |
 | SR-WEB-002 | Body paragraphs MUST map to `<p>`; bulleted paragraphs to `<ul><li>`; numbered paragraphs to `<ol type start><li>`; line breaks to `<br>`; runs with formatting to `<strong>` (bold), `<em>` (italic), `<s>` (strikethrough), `<u>` (underline), `<sup>`/`<sub>` (baseline offsets) and `<code>` (monospace) in the semantic layer. | P1 | M6 | U |
 | SR-WEB-003 | Tables MUST map to `<table>` with `<caption>` (table name or alternate text), `<thead>` for header rows, `<tbody>`, `<tr>`, `<th scope="col">` and `<th scope="row">` for header cells, `<td>` for others, and `rowspan`/`colspan` for merged cells; cell text follows SR-WEB-002. | P1 | M6 | U |
-| SR-WEB-004 | Figures that are one picture MUST map to `<figure><img src alt width height></figure>` with `<figcaption>` when the deck has caption text; drawings to a `<figure>` with an element that has `role="img"` and the alternate text; charts to a `<figure>` with the image and a data `<table>`; SmartArt to a `<figure>` with the image and nested `<ul>`; formulas to `<math>` (MathML Core). | P1 | M6 | U |
+| SR-WEB-004 | Figures that are one picture MUST map to `<figure><img src alt width height></figure>` with `<figcaption>` when the deck has caption text (in a hidden semantic layer, a picture that would be embedded as a data URI MUST be an element with `role="img"` instead, so that the page does not hold its bytes twice); drawings to a `<figure>` with an element that has `role="img"` and the alternate text; charts to a `<figure>` with the image and a data `<table>`; SmartArt to a `<figure>` with the image and nested `<ul>`; formulas to `<math>` (MathML Core). | P1 | M6 | U |
 | SR-WEB-005 | Hyperlinks MUST map to `<a href title>`; slide jumps to `#slide-<n>` (single page) or `slide-<n>.html` (per-file layout). | P1 | M6 | U |
 | SR-WEB-006 | Notes MUST map to `<aside aria-label="Speaker notes">`; comments to `<section aria-label="Comments">` with `<article>`, author in `<strong>`, date in `<time datetime="YYYY-MM-DDThh:mm:ssZ">`, replies nested. | P1 | M6 | U |
 | SR-WEB-007 | Video frames MUST map to `<video controls preload="metadata" poster><source src type><track kind="captions" srclang label src></video>` and audio frames to `<audio controls preload="metadata"><source src type></audio>`. | P1 | M6 | U |
@@ -926,7 +930,7 @@ Transition visuals have one definition: `TransitionComposer.Compose` of [20](20-
 |---|---|---|
 | PS3001 | error | The presentation changed during export |
 | PS3002 | warning | URL with a forbidden scheme dropped |
-| PS3003 | warning | Custom CSS sanitized (imports or remote URLs removed) |
+| PS3003 | warning | Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element |
 | PS3004 | warning | A hook left elements open; they were closed |
 | PS3005 | error | A hook threw |
 | PS3006 | info | A resource was ignored by the resource policy |

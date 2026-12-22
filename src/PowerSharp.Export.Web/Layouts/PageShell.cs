@@ -2,10 +2,8 @@
 
 using System;
 using System.Text;
-using PowerSharp.Export.Svg.Text;
-using PowerSharp.Export.Web.Diagnostics;
+using PowerSharp.Export.Web.Assets;
 using PowerSharp.Export.Web.Html;
-using PowerSharp.Themes;
 
 namespace PowerSharp.Export.Web.Layouts;
 
@@ -31,7 +29,7 @@ internal static class PageShell
         // Without an icon a browser asks the server for one that is not there.
         _ = writer.StartElement("link").Attribute("rel", "icon").Attribute("href", "data:,").EndElement().NewLine();
         session.Csp.Allow(CspDirective.Image, CspSource.Data);
-        string styles = GetStyles(session);
+        string styles = StylesheetProvider.GetStyles(session);
         WebResource sheet = session.Registry.Register(WebResourceKind.Stylesheet, "text/css", Encoding.UTF8.GetBytes(styles));
         (bool isInline, string? url) = session.Policy.ResolveText(sheet, pagePath, CspDirective.Style);
         if (isInline)
@@ -123,33 +121,5 @@ internal static class PageShell
         {
             _ = writer.Attribute("lang", InterfaceLanguage);
         }
-    }
-
-    private static string GetStyles(HtmlExportSession session)
-    {
-        StringBuilder styles = new StringBuilder(HtmlAssets.SlideStyles).Append(HtmlAssets.PageStyles);
-
-        // FR-WEB-075: transcripts name the fonts of the theme and carry none.
-        FontScheme fonts = session.Slides[0].Slide.GetEffectiveTheme().Fonts;
-        _ = styles.Append(":root{--ps-font:").Append(FontList(fonts.Minor)).Append(";--ps-heading-font:").Append(FontList(fonts.Major)).Append("}\n");
-        if (session.Options.Css is { } css && !string.IsNullOrWhiteSpace(css))
-        {
-            if (CssCheck.IsSafe(css))
-            {
-                _ = styles.Append(css.ReplaceLineEndings("\n")).Append('\n');
-            }
-            else
-            {
-                session.Reporter.Report(DiagnosticDescriptors.CustomCSSSanitized, deduplicationKey: "PS3003");
-            }
-        }
-
-        return styles.ToString();
-    }
-
-    private static string FontList(ThemeFontCollection fonts)
-    {
-        string name = fonts.Latin.Typeface;
-        return string.IsNullOrWhiteSpace(name) ? "sans-serif" : HtmlEscaper.CssString(name) + "," + SvgTextWriter.GenericFamily(name);
     }
 }

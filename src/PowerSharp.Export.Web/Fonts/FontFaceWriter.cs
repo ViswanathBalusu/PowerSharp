@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using PowerSharp.Export.Svg.Text;
@@ -40,9 +41,22 @@ internal sealed class FontFaceWriter
     public string GetRules(IReadOnlyList<SvgFontFace> faces, string pagePath)
     {
         var css = new StringBuilder();
+        foreach ((string family, IReadOnlyList<(string Url, string Format)> sources) in GetSources(faces, pagePath))
+        {
+            _ = css.Append("@font-face{font-family:\"").Append(family).Append("\";src:");
+            _ = css.AppendJoin(',', sources.Select(static source => "url(" + (source.Url.StartsWith("data:", StringComparison.Ordinal) ? source.Url : SvgFontFaces.CssString(source.Url, '"')) + ") format(\"" + source.Format + "\")"));
+            _ = css.Append(";font-weight:normal;font-style:normal;font-display:block}\n");
+        }
+
+        return css.ToString();
+    }
+
+    /// <summary>Gets the families of a page, each with the addresses and formats that its rule lists.</summary>
+    public IEnumerable<(string Family, IReadOnlyList<(string Url, string Format)> Sources)> GetSources(IReadOnlyList<SvgFontFace> faces, string pagePath)
+    {
         foreach (SvgFontFace face in faces)
         {
-            var sources = new List<string>();
+            var sources = new List<(string Url, string Format)>();
             ReadOnlyMemory<byte> program = default;
             foreach (WebResource file in GetFiles(face))
             {
@@ -72,18 +86,15 @@ internal sealed class FontFaceWriter
                 if (url is not null)
                 {
                     _session.Csp.AllowUrl(CspDirective.Font, url);
-                    sources.Add("url(" + (url.StartsWith("data:", StringComparison.Ordinal) ? url : SvgFontFaces.CssString(url, '"')) + ") format(\"" + GetFormat(file.MediaType) + "\")");
+                    sources.Add((url, GetFormat(file.MediaType)));
                 }
             }
 
             if (sources.Count > 0)
             {
-                _ = css.Append("@font-face{font-family:\"").Append(face.Family).Append("\";src:").AppendJoin(',', sources);
-                _ = css.Append(";font-weight:normal;font-style:normal;font-display:block}\n");
+                yield return (face.Family, sources);
             }
         }
-
-        return css.ToString();
     }
 
     /// <summary>Writes the files that the rules refer to.</summary>

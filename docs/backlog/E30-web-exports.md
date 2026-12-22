@@ -97,33 +97,33 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.02.01 — Options and entry points
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.01.01, T01.09.01
 - Spec: FR-WEB-001, FR-WEB-011, FR-WEB-012
 - Files: src/PowerSharp.Export.Web/HtmlExportOptions.cs, src/PowerSharp.Export.Web/HtmlExport.cs, src/PowerSharp.Export.Web/HtmlPageExporter.cs
 - Done when: The options of spec §3.3 exist with validation; `SaveAsHtml` (output and single-file stream) and `Slide.ToHtml` exist; selection, hidden slides, progress, cancellation and the version-change check (`PS3001`) work.
-- Tests: tests/PowerSharp.Export.Web.Tests/HtmlExportTests.cs (hidden slides, cancellation, mutating hook).
+- Tests: tests/PowerSharp.Export.Web.Tests/HtmlExportTests.cs (hidden slides, cancellation), tests/PowerSharp.Export.Web.Tests/Hooks/HtmlHooksTests.cs (mutating hook).
 
 #### T30.02.02 — Document layout
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.02.01
 - Spec: FR-WEB-020, FR-WEB-023, FR-WEB-024
 - Files: src/PowerSharp.Export.Web/Layouts/DocumentLayoutWriter.cs
 - Done when: `index.html` has the skip link, header, slide navigation, main, sections with headings that never skip levels (with deck sections as h2 and slide titles as h3), in the assembly order of spec §6.1.
-- Tests: tests/PowerSharp.Export.Web.Tests/Layouts/DocumentLayoutTests.cs (golden HTML with and without sections).
+- Tests: tests/PowerSharp.Export.Web.Tests/Layouts/LayoutTests.cs (golden HTML with and without sections).
 
 #### T30.02.03 — Slide-show layout
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.02.02
 - Spec: FR-WEB-021
 - Files: src/PowerSharp.Export.Web/Layouts/SlideShowLayoutWriter.cs, src/PowerSharp.Export.Web/Assets/slideshow.js
 - Done when: The carousel structure, buttons, keyboard handling and live region are written; without script the page shows all slides as in the document layout.
-- Tests: tests/PowerSharp.Export.Web.Tests/Layouts/SlideShowLayoutTests.cs and a Playwright keyboard test in tests/PowerSharp.Visual/Web/SlideShowKeyboardTests.cs.
+- Tests: tests/PowerSharp.Export.Web.Tests/Layouts/LayoutTests.cs (carousel markup; the keys in an installed browser, inconclusive without one).
 
 #### T30.02.04 — Per-slide-file layout
 
@@ -133,7 +133,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-022, FR-WEB-037
 - Files: src/PowerSharp.Export.Web/Layouts/SlidePerFileLayoutWriter.cs
 - Done when: `index.html` and `slide-<n>.html` files with first, previous, next and index navigation (`rel` links) are written and work without script.
-- Tests: tests/PowerSharp.Export.Web.Tests/Layouts/SlidePerFileLayoutTests.cs (link targets at the first and last slide).
+- Tests: tests/PowerSharp.Export.Web.Tests/Layouts/LayoutTests.cs (links of the pages in order).
 
 ### S30.03 — Semantic layer
 
@@ -155,7 +155,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-026, SR-WEB-002, SR-WEB-008
 - Files: src/PowerSharp.Export.Web/Semantic/SemanticTextWriter.cs, src/PowerSharp.Export.Web/Semantic/ListNester.cs
 - Done when: Paragraphs, inline semantics, language and direction attributes are written, and lists nest by the algorithm of spec §6.3 with numbering types and starts.
-- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/ListNesterTests.cs (level changes, kind changes, interrupted lists, numbering starts).
+- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/SemanticLayerTests.cs (level changes, kind changes, numbering starts).
 
 #### T30.03.02 — Tables
 
@@ -165,7 +165,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-026, SR-WEB-003
 - Files: src/PowerSharp.Export.Web/Semantic/SemanticTableWriter.cs
 - Done when: Tables get captions, header sections, `th` with row or column scope from the table flags, and spans for merged cells.
-- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/SemanticTableWriterTests.cs (merges, header row and first-column flags).
+- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/SemanticLayerTests.cs (merges, header row and first-column flags).
 
 #### T30.03.03 — Figures, charts, SmartArt and formulas
 
@@ -175,7 +175,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-026, FR-WEB-027, SR-WEB-004
 - Files: src/PowerSharp.Export.Web/Semantic/SemanticFigureWriter.cs
 - Done when: Pictures and graphic frames become figures with alternate text and captions; charts add a data table; SmartArt adds nested lists; formulas become MathML Core; decorative content is skipped.
-- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/SemanticFigureWriterTests.cs (chart data table, SmartArt hierarchy, MathML output).
+- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/SemanticLayerTests.cs (SmartArt hierarchy, MathML output; the chart data table is not written yet).
 
 #### T30.03.04 — Slide traversal, refs and visibility modes
 
@@ -185,7 +185,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-025, FR-WEB-028, SR-WEB-001
 - Files: src/PowerSharp.Export.Web/Semantic/SemanticLayerBuilder.cs
 - Done when: Shapes are walked in reading order per spec §6.2 with `data-ref` on every element; `VisuallyHidden`, `Visible` and `None` modes apply, and the visual layer gets `aria-hidden` when the semantic layer is present.
-- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/SemanticLayerBuilderTests.cs (order, refs, modes, alt fallback for `None`).
+- Tests: tests/PowerSharp.Export.Web.Tests/Semantic/SemanticLayerTests.cs (refs, modes), tests/PowerSharp.Export.Web.Tests/Visual/SlideVisualTests.cs (alt fallback for `None`).
 
 ### S30.04 — Slide visuals, responsive layout and link overlays
 
@@ -201,13 +201,13 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.04.01 — Inline and external SVG slides
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.02.01
 - Spec: FR-WEB-050, FR-WEB-051, FR-WEB-055
 - Files: src/PowerSharp.Export.Web/Visual/SvgSlideWriter.cs
 - Done when: Inline SVG uses per-slide ID prefixes and page-level fonts; external SVG files are self-contained and referenced by `<img>` with dimensions.
-- Tests: tests/PowerSharp.Export.Web.Tests/Visual/SvgSlideWriterTests.cs (ID uniqueness across 50 slides, self-contained external files).
+- Tests: tests/PowerSharp.Export.Web.Tests/Visual/SlideVisualTests.cs (ID uniqueness across 50 slides, self-contained external files).
 
 #### T30.04.02 — Bitmap slides
 
@@ -217,17 +217,17 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-052
 - Files: src/PowerSharp.Export.Web/Visual/BitmapSlideWriter.cs
 - Done when: Slides render at the chosen scale as PNG or JPEG with dimensions and a 2× `srcset` candidate.
-- Tests: tests/PowerSharp.Export.Web.Tests/Visual/BitmapSlideWriterTests.cs (pixel sizes, srcset).
+- Tests: tests/PowerSharp.Export.Web.Tests/Visual/SlideVisualTests.cs (pixel sizes, srcset).
 
 #### T30.04.03 — Responsive containers and link overlays
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.04.01, T30.04.02
 - Spec: FR-WEB-031, FR-WEB-053, FR-WEB-054, FR-WEB-056
 - Files: src/PowerSharp.Export.Web/Visual/SlideContainerWriter.cs, src/PowerSharp.Export.Web/Visual/LinkOverlayWriter.cs
 - Done when: Containers keep the slide aspect ratio and scale to the width; bitmap and external-SVG slides get percentage-positioned link overlays with accessible names; static pages contain no animation.
-- Tests: tests/PowerSharp.Export.Web.Tests/Visual/LinkOverlayWriterTests.cs (geometry math) and a Playwright reflow test at 320 px.
+- Tests: tests/PowerSharp.Export.Web.Tests/Visual/SlideVisualTests.cs (link geometry; reflow at 320 px in an installed browser, inconclusive without one).
 
 ### S30.05 — Fonts in pages
 
@@ -249,7 +249,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-070, FR-WEB-072, FR-WEB-073
 - Files: src/PowerSharp.Export.Web/Fonts/PageFontCollector.cs, src/PowerSharp.Export.Web/Fonts/FontFaceWriter.cs
 - Done when: Glyph usage from every slide's SVG text accumulates per face; subsets are WOFF2-encoded after the last slide and written at the end of `<body>` (single file) or as shared files; excluded families and non-embeddable fonts are skipped.
-- Tests: tests/PowerSharp.Export.Web.Tests/Fonts/PageFontCollectorTests.cs (one face per page, exclusions, fsType).
+- Tests: tests/PowerSharp.Export.Web.Tests/Fonts/PageFontTests.cs (one face per page, exclusions, fsType).
 
 #### T30.05.02 — WOFF, EOT and linked fonts
 
@@ -259,7 +259,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-071
 - Files: src/PowerSharp.Export.Web/Fonts/FontFaceWriter.cs
 - Done when: `Woff` writes WOFF 1.0, `Link` writes font files referenced by URL, and `Eot` (P3) adds an `embedded-opentype` source.
-- Tests: tests/PowerSharp.Export.Web.Tests/Fonts/FontFormatTests.cs (decoded fonts parse; `@font-face` source order).
+- Tests: tests/PowerSharp.Export.Web.Tests/Fonts/PageFontTests.cs (files in the formats of each mode).
 
 #### T30.05.03 — Font hook and transcript fonts
 
@@ -269,7 +269,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-074, FR-WEB-075
 - Files: src/PowerSharp.Export.Web/Fonts/FontHookInvoker.cs
 - Done when: The `Font` hook sees each embedded face and can skip it; transcripts and notes use theme font names with generic fallbacks and no data.
-- Tests: tests/PowerSharp.Export.Web.Tests/Fonts/FontHookTests.cs.
+- Tests: tests/PowerSharp.Export.Web.Tests/Fonts/PageFontTests.cs (the hook is asked once for each face and can refuse).
 
 ### S30.06 — Notes and comments
 
@@ -285,13 +285,13 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.06.01 — Notes placement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.03.01
 - Spec: FR-WEB-080, FR-WEB-083, FR-WEB-084
 - Files: src/PowerSharp.Export.Web/Notes/NotesWriter.cs
 - Done when: Notes become labelled `<aside>` elements below or beside the slide using the text converter at `ParagraphOnly` scope; layout options from chapter 24 map to placements.
-- Tests: tests/PowerSharp.Export.Web.Tests/Notes/NotesWriterTests.cs and a narrow-viewport visual test for `Aside`.
+- Tests: tests/PowerSharp.Export.Web.Tests/Notes/NotesAndCommentsTests.cs (notes, and `Aside` on a narrow and a wide page in an installed browser).
 
 #### T30.06.02 — Comments and markers
 
@@ -301,7 +301,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-081, FR-WEB-082, SR-WEB-006
 - Files: src/PowerSharp.Export.Web/Notes/CommentsWriter.cs
 - Done when: Comments become articles with author, `<time>` and replies, filtered by `CommentsWithoutAuthor`, with numbered on-slide markers linking to them.
-- Tests: tests/PowerSharp.Export.Web.Tests/Notes/CommentsWriterTests.cs (legacy and modern comments, replies, no-author filter).
+- Tests: tests/PowerSharp.Export.Web.Tests/Notes/NotesAndCommentsTests.cs (comments, replies, no-author filter, markers).
 
 ### S30.07 — Media players and captions
 
@@ -317,13 +317,13 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.07.01 — Video and audio elements
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.04.03
 - Spec: FR-WEB-090, FR-WEB-095, SR-WEB-007
 - Files: src/PowerSharp.Export.Web/Media/MediaPlayerWriter.cs
 - Done when: Media frames become positioned `<video>` and `<audio>` elements with posters, sources, accessible names, loop flags and media-fragment trims, without autoplay.
-- Tests: tests/PowerSharp.Export.Web.Tests/Media/MediaPlayerWriterTests.cs (markup goldens, trim fragments).
+- Tests: tests/PowerSharp.Export.Web.Tests/Media/MediaTests.cs (markup goldens, trim fragments).
 
 #### T30.07.02 — Media files, embedding and base URI
 
@@ -333,7 +333,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-091, FR-WEB-092, FR-WEB-094, FR-WEB-096
 - Files: src/PowerSharp.Export.Web/Media/MediaResourcePolicy.cs
 - Done when: Media are linked or embedded within `MaxEmbeddedBytes` (`PS3009` when linked instead), external media keep filtered URLs, `BaseUri` prefixes URLs, `Posters` and `Omit` modes apply, and online videos become poster links.
-- Tests: tests/PowerSharp.Export.Web.Tests/Media/MediaResourcePolicyTests.cs.
+- Tests: tests/PowerSharp.Export.Web.Tests/Media/MediaTests.cs.
 
 #### T30.07.03 — Caption tracks
 
@@ -343,7 +343,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-093
 - Files: src/PowerSharp.Export.Web/Media/CaptionTrackWriter.cs
 - Done when: Caption tracks become WebVTT files or data URIs referenced by `<track kind="captions" srclang label>`.
-- Tests: tests/PowerSharp.Export.Web.Tests/Media/CaptionTrackWriterTests.cs (WebVTT validity, language labels).
+- Tests: tests/PowerSharp.Export.Web.Tests/Media/MediaTests.cs (caption files and track elements).
 
 ### S30.08 — Hooks and the safe HTML builder
 
@@ -363,19 +363,19 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Estimate: S
 - Depends on: T30.02.02
 - Spec: FR-WEB-100, FR-WEB-104, FR-WEB-105
-- Files: src/PowerSharp.Export.Web/Hooks/HtmlHooks.cs, src/PowerSharp.Export.Web/Hooks/HtmlHookContext.cs
+- Files: src/PowerSharp.Export.Web/HtmlHooks.cs, src/PowerSharp.Export.Web/Hooks/HtmlHookContext.cs
 - Done when: Document, slide and shape hooks are invoked at the points of spec §6.1 with slide indices, neighbour indices and slide image size and unit; exceptions abort with `PS3005` and the ref.
-- Tests: tests/PowerSharp.Export.Web.Tests/Hooks/HtmlHooksTests.cs (call order, context at the first and last slide, exception wrapping).
+- Tests: tests/PowerSharp.Export.Web.Tests/Hooks/HtmlHooksTests.cs (call order, context, exceptions of hooks).
 
 #### T30.08.02 — Safe HTML builder
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.01.03
 - Spec: FR-WEB-101..103
 - Files: src/PowerSharp.Export.Web/Hooks/HtmlBuilder.cs, src/PowerSharp.Export.Web/Hooks/IHtmlBuilder.cs
 - Done when: Names are validated, dangerous elements and `on*` attributes are rejected, URL attributes are scheme-checked, `style` values sanitized, unclosed elements are closed with `PS3004`, over-closing throws, and `TrustedHtml` writes verbatim and is counted.
-- Tests: tests/PowerSharp.Export.Web.Tests/Hooks/HtmlBuilderTests.cs (each rejection, balancing, XSS corpus through `Text` and `Attribute`).
+- Tests: tests/PowerSharp.Export.Web.Tests/Hooks/HtmlHooksTests.cs (each rejection, balancing, attack texts through `Text` and `Attribute`).
 
 #### T30.08.03 — Custom stylesheet sanitizer
 
@@ -383,9 +383,9 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Estimate: S
 - Depends on: T30.01.02
 - Spec: FR-WEB-034
-- Files: src/PowerSharp.Export.Web/Html/CssSanitizer.cs
+- Files: src/PowerSharp.Export.Web/Html/CssCheck.cs
 - Done when: The custom stylesheet is tokenized per CSS Syntax Level 3; imports, remote `url()` values and legacy script constructs are removed with `PS3003`; `</` is escaped.
-- Tests: tests/PowerSharp.Export.Web.Tests/Html/CssSanitizerTests.cs (escape tricks in `url()`, comments and strings).
+- Tests: tests/PowerSharp.Export.Web.Tests/Resources/ResourcePolicyTests.cs (what the check refuses), tests/PowerSharp.Export.Web.Tests/HtmlExportTests.cs (`PS3003`).
 
 ### S30.09 — Resource policy and pictures
 
@@ -407,7 +407,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-110..113
 - Files: src/PowerSharp.Export.Web/Resources/ResourcePolicyEvaluator.cs
 - Done when: Every resource passes the policy: default, link (optionally with a validated caller URL and no file), embed, or ignore with the referring element omitted (`PS3006`); oversized resources in single-file exports fail with `PS3010` unless linked or ignored.
-- Tests: tests/PowerSharp.Export.Web.Tests/Resources/ResourcePolicyEvaluatorTests.cs (each decision per resource kind).
+- Tests: tests/PowerSharp.Export.Web.Tests/Resources/ResourcePolicyTests.cs (each decision).
 
 #### T30.09.02 — Pictures for pages
 
@@ -417,7 +417,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 - Spec: FR-WEB-120..122
 - Files: src/PowerSharp.Export.Web/Resources/WebPictureWriter.cs
 - Done when: Pictures are cropped, downsampled to `SufficientResolution`, re-encoded at `JpegQuality` or passed through, SVG pictures re-serialized through E29, and semantic-layer images get dimensions, `decoding="async"` and lazy loading after the first slide.
-- Tests: tests/PowerSharp.Export.Web.Tests/Resources/WebPictureWriterTests.cs.
+- Tests: tests/PowerSharp.Export.Web.Tests/Resources/ResourcePolicyTests.cs (picture elements, lazy loading).
 
 ### S30.10 — Text-to-HTML conversion
 
@@ -433,7 +433,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.10.01 — Inheritance scopes and run styles
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.01.02
 - Spec: FR-WEB-130..132
@@ -443,7 +443,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.10.02 — Paragraph styles and bullets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.10.01
 - Spec: FR-WEB-133, FR-WEB-134
@@ -453,7 +453,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.10.03 — Links, breaks, fields and math
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.10.01
 - Spec: FR-WEB-135, FR-WEB-136, FR-WEB-139
@@ -463,7 +463,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.10.04 — Clipboard header and encodings
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.10.01
 - Spec: FR-WEB-137, FR-WEB-138
@@ -485,27 +485,27 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.11.01 — Default stylesheet
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.02.02
 - Spec: FR-WEB-030..033, FR-WEB-036
-- Files: src/PowerSharp.Export.Web/Assets/powersharp.css, src/PowerSharp.Export.Web/Assets/StylesheetProvider.cs
+- Files: src/PowerSharp.Export.Web/Assets/slide.css, src/PowerSharp.Export.Web/Assets/page.css, src/PowerSharp.Export.Web/Assets/StylesheetProvider.cs
 - Done when: The versioned stylesheet provides themeable custom properties, visually-hidden class, focus styles, 24 px targets, light and dark chrome with the contrast thresholds, reflow at 320 px and a print style; it is inlined or written as an asset.
 - Tests: tests/PowerSharp.Export.Web.Tests/Assets/StylesheetTests.cs (contrast of declared colors computed in the test) and print-media visual tests.
 
 #### T30.11.02 — Focus order and duplicate tab stops
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.03.04
 - Spec: FR-WEB-029
 - Files: src/PowerSharp.Export.Web/Semantic/FocusOrderPolicy.cs
 - Done when: Interactive elements follow DOM order; links inside hidden visual layers get `tabindex="-1"` so each link has one tab stop.
-- Tests: Playwright tab-order test in tests/PowerSharp.Visual/Web/FocusOrderTests.cs.
+- Tests: tests/PowerSharp.Export.Web.Tests/Assets/StylesheetTests.cs (one tab stop per link; a browser tab-order test waits for D-075).
 
 #### T30.11.03 — Title, description and page metadata
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T30.02.01
 - Spec: FR-WEB-035
@@ -609,7 +609,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.13.03 — Standard web model
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.13.01, T30.03.04
 - Spec: FR-WEB-205, FR-WEB-212
@@ -819,7 +819,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.18.03 — Export types
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.18.02, T29.02.02
 - Spec: FR-WEB-233..235
@@ -841,7 +841,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.19.01 — Flavor feature sets
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.18.01
 - Spec: FR-WEB-231
@@ -851,7 +851,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.19.02 — Inline formatting and links
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T30.19.01
 - Spec: FR-WEB-237, SR-WEB-024
@@ -871,7 +871,7 @@ The `PowerSharp.Export.Web` package (HTML, text-to-HTML, HTML5, templating pipel
 
 #### T30.19.04 — Math and image sizes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T30.19.02
 - Spec: FR-WEB-240, FR-WEB-241

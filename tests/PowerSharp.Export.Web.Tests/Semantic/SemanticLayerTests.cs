@@ -232,4 +232,46 @@ public sealed class SemanticLayerBuilderTests
         Assert.Contains("<li><a href=\"#slide-1\">Sales &amp; costs</a></li>", page);
         Assert.AreEqual(2, page.Split("Sales &amp; costs").Length - 1);
     }
+
+    [TestMethod]
+    [Requirement("FR-WEB-027")]
+    public void SmartArt_IsAFigureWithTheTreeOfItsTexts()
+    {
+        using Presentation deck = HtmlDeck.Create(["A"]);
+        SmartArt.SmartArtFrame frame = SmartArt.SmartArtShapeCollectionExtensions.AddSmartArt(deck.Slides[0].Shapes.Shapes, HtmlDeck.Box(0, 100, 400, 300), SmartArt.SmartArtLayout.OrganizationChart);
+        foreach (SmartArt.SmartArtNode node in frame.Diagram.Nodes.ToArray())
+        {
+            frame.Diagram.RemoveNode(node);
+        }
+
+        SmartArt.SmartArtNode boss = frame.Diagram.AddNode("Boss <1>");
+        _ = boss.AddChild("Lead").AddChild("Dev");
+        _ = boss.AddChild("Ops");
+        frame.AltText = "The team";
+
+        string text = HtmlDeck.Text(HtmlDeck.Export(deck));
+        string figure = text[text.IndexOf("<figure", StringComparison.Ordinal)..(text.IndexOf("</figure>", StringComparison.Ordinal) + 9)];
+        string tree = System.Text.RegularExpressions.Regex.Replace(figure, " data-ref=\"[^\"]*\"", string.Empty).Replace("\n", string.Empty, StringComparison.Ordinal);
+
+        Assert.Contains("aria-label=\"The team\"", tree);
+        Assert.Contains("<ul><li>Boss &lt;1&gt;<ul><li>Lead<ul><li>Dev</li></ul></li><li>Ops</li></ul></li></ul></figure>", tree);
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-026")]
+    public void Formulas_AreMathML_InTheirParagraph_AndOnTheirOwn()
+    {
+        using Presentation deck = HtmlDeck.Create(["A"]);
+        TextBody body = HtmlDeck.Shape(deck, 0, 0).TextBody!;
+        body.Paragraphs[0].InsertMath(1, Equations.MathItem.FromLatex("x^2"));
+        _ = body.InsertMathParagraph(1, Equations.MathItem.FromLatex("\\frac{1}{2}", display: true));
+
+        string page = HtmlDeck.Export(deck);
+        string text = HtmlDeck.Text(page);
+
+        Assert.HasCount(2, System.Text.RegularExpressions.Regex.Matches(text, "<math[ >]"));
+        Assert.Contains("<msup><mi>x</mi><mn>2</mn></msup>", text);
+        Assert.Contains("<mfrac><mn>1</mn><mn>2</mn></mfrac>", text);
+        Assert.Contains("http://www.w3.org/1998/Math/MathML", text);
+    }
 }

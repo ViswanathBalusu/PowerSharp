@@ -21,13 +21,9 @@ namespace PowerSharp.Export.Web;
 /// break, one blank line between blocks and one LF at the end.
 /// </para>
 /// <para>
-/// <b>What the document holds today.</b> The title of the deck and a heading for each slide (see <see cref="MarkdownExportOptions"/> for
-/// the rules and the hidden-slide option), then the paragraphs, hard breaks, subtitles and nested lists of the text shapes (T30.18.02),
-/// kept as the <see cref="MarkdownExportOptions.ExportType"/> says (T30.18.03, see <see cref="MarkdownExportTypes"/>): <c>TextOnly</c>
-/// drops picture shapes, <c>Sequential</c> keeps them in reading order and <c>Visual</c> writes the picture of the whole slide after the
-/// heading. Slide titles, shapes and slide pictures are read as soon as the model exposes the text of shapes and the slide renderer is
-/// available: until then every slide has the fallback heading <c>## Slide &lt;n&gt;</c> and no content. The notes, comments, tables and
-/// the saving of pictures follow with T30.20.
+/// <b>What the document holds.</b> The title of the deck and a heading for each slide, then what the shapes of the slide say in the order of
+/// the shape tree: text with its inline formatting, lists, subtitles, tables, SmartArt as nested lists, the data of charts and, as the
+/// <see cref="MarkdownExportOptions.ExportType"/> says, pictures or the picture of the whole slide; then notes and comments.
 /// </para>
 /// </remarks>
 public static class MarkdownExport
@@ -61,48 +57,82 @@ public static class MarkdownExport
     /// <exception cref="ArgumentException">An option cannot work (<see cref="MarkdownExportOptions.Validate"/>).</exception>
     public static string ToMarkdown(this Presentation presentation, MarkdownExportOptions? options = null)
     {
-        return Render(presentation, options, titleOf: null, CancellationToken.None, out MarkdownDeck _);
+        return Render(presentation, options, titleOf: null, CancellationToken.None, out _);
     }
 
-    /// <summary>The save with a source of slide titles; the seam of the tests and of the later tasks.</summary>
+    /// <summary>The save with a source of slide titles; the seam of the tests.</summary>
     internal static MarkdownExportResult Save(Presentation presentation, IExportOutput output, MarkdownExportOptions? options, Func<Slide, string?>? titleOf, CancellationToken ct, Func<Slide, IReadOnlyList<MarkdownShape>?>? bodyOf = null, Func<Slide, MarkdownPicture?>? imageOf = null)
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(output);
         ct.ThrowIfCancellationRequested();
 
-        string text = Render(presentation, options, titleOf, ct, out MarkdownDeck deck, bodyOf, imageOf);
+        Document document = RenderDocument(presentation, options, titleOf, ct, out MarkdownDeck deck, bodyOf, imageOf, savesFiles: true);
         MarkdownExportOptions effective = options ?? new MarkdownExportOptions();
 
-        // The text is complete before the file is created, so a cancelled or failed export leaves no half file.
+        // Everything is complete before the first file is created, so a cancelled or failed export leaves no half document.
         ct.ThrowIfCancellationRequested();
-        byte[] bytes = s_utf8.GetBytes(text);
+        byte[] bytes = s_utf8.GetBytes(document.Text);
+        long total = bytes.LongLength;
+        var files = new List<string> { effective.FileName };
         using (Stream stream = output.CreateFile(effective.FileName, MediaType))
         {
             stream.Write(bytes);
         }
 
-        var summary = new ExportSummary("markdown", deck.Slides.Count, bytes.LongLength, Array.Empty<Diagnostic>());
-        return new MarkdownExportResult(summary, [effective.FileName], FeaturesFor(effective.Flavor));
+        foreach ((string path, ReadOnlyMemory<byte> data) in document.Files)
+        {
+            ct.ThrowIfCancellationRequested();
+            using Stream stream = output.CreateFile(path, GetMediaType(path));
+            stream.Write(data.Span);
+            total += data.Length;
+            files.Add(path);
+        }
+
+        var summary = new ExportSummary("markdown", deck.Slides.Count, total, document.Diagnostics);
+        return new MarkdownExportResult(summary, files, MarkdownFlavors.Get(effective.Flavor));
+    }
+
+    private static string GetMediaType(string path)
+    {
+        return Path.GetExtension(path) switch
+        {
+            ".png" => "image/png",
+            ".jpg" => "image/jpeg",
+            ".gif" => "image/gif",
+            ".svg" => "image/svg+xml",
+            ".bmp" => "image/bmp",
+            ".tiff" => "image/tiff",
+            ".webp" => "image/webp",
+            ".emf" => "image/emf",
+            ".wmf" => "image/wmf",
+            _ => "application/octet-stream",
+        };
     }
 
     /// <summary>The text of the document.</summary>
     internal static string Render(Presentation presentation, MarkdownExportOptions? options, Func<Slide, string?>? titleOf, CancellationToken ct, out MarkdownDeck deck, Func<Slide, IReadOnlyList<MarkdownShape>?>? bodyOf = null, Func<Slide, MarkdownPicture?>? imageOf = null)
     {
+        return RenderDocument(presentation, options, titleOf, ct, out deck, bodyOf, imageOf).Text;
+    }
+
+    private static Document RenderDocument(Presentation presentation, MarkdownExportOptions? options, Func<Slide, string?>? titleOf, CancellationToken ct, out MarkdownDeck deck, Func<Slide, IReadOnlyList<MarkdownShape>?>? bodyOf = null, Func<Slide, MarkdownPicture?>? imageOf = null, bool savesFiles = false)
+    {
         ArgumentNullException.ThrowIfNull(presentation);
         MarkdownExportOptions effective = options ?? new MarkdownExportOptions();
         effective.Validate();
 
-        deck = MarkdownDeckReader.Read(presentation, effective, titleOf, ct, bodyOf, imageOf);
-        var writer = new MarkdownWriter(FeaturesFor(effective.Flavor));
+        var collected = new CollectingDiagnosticsSink();
+        var reporter = new DiagnosticsReporter(effective.Runtime.Diagnostics is { } sink ? DiagnosticsSinks.Composite(collected, sink) : collected);
+        var content = new MarkdownDeckContent(presentation, effective, reporter, savesFiles, ct);
+
+        // The tests give their own shapes and pictures; then nothing of the slides is read here.
+        bool isSeam = bodyOf is not null || imageOf is not null;
+        deck = MarkdownDeckReader.Read(presentation, effective, titleOf ?? MarkdownDeckContent.TitleOf, ct, isSeam ? bodyOf : content.BodyOf, isSeam ? imageOf : content.ImageOf, content);
+        var writer = new MarkdownWriter(MarkdownFlavors.Get(effective.Flavor), MarkdownFlavors.IsGruber(effective.Flavor));
         writer.WriteDeck(deck, effective.Runtime.Progress, ct);
-        return writer.ToText();
+        return new Document(writer.ToText(), [.. content.Files], [.. collected.Diagnostics]);
     }
 
-    /// <summary>Gets the feature set of a flavor. Until the table of spec 30 section 6.11 is implemented (T30.19.01) every flavor has the feature set of <see cref="MarkdownFlavor.Default"/>.</summary>
-    private static MarkdownFeatureSet FeaturesFor(MarkdownFlavor flavor)
-    {
-        _ = flavor;
-        return MarkdownFeatureSet.DefaultSet;
-    }
+    private sealed record Document(string Text, IReadOnlyList<(string Path, ReadOnlyMemory<byte> Data)> Files, IReadOnlyList<Diagnostic> Diagnostics);
 }

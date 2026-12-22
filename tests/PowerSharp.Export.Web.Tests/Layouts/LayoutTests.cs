@@ -11,6 +11,72 @@ public sealed class DocumentLayoutTests
 {
     [TestMethod]
     [Requirement("FR-WEB-020")]
+    [Requirement("FR-WEB-024")]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void Page_IsTheGoldenOne(bool hasSections)
+    {
+        using Presentation deck = HtmlDeck.Create(["A"], ["B"]);
+        deck.Properties.Core.Title = "Report";
+        if (hasSections)
+        {
+            _ = deck.Sections.Add("Start", deck.Slides[0]);
+        }
+
+        string markup = HtmlDeck.Markup(HtmlDeck.Export(deck)).Replace(PowerSharp.Export.Web.Html.HtmlDocumentHeader.GeneratorContent(), "[generator]", StringComparison.Ordinal);
+
+        // The order of spec 30 section 6.1: head, skip link, header, list of slides, main with a section for each slide, fonts.
+        string head = """
+            <!DOCTYPE html>
+            <html lang="en-US">
+            <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="generator" content="[generator]">
+            <title>Report</title>
+            <link href="data:," rel="icon">
+            [style]
+            </head>
+            <body class="ps-document">
+            <a class="ps-skip" href="#main">Skip to slides</a>
+            <header class="ps-header"><h1>Report</h1></header>
+            <nav class="ps-nav" aria-label="Slides"><ol>
+            <li><a href="#slide-1">Slide 1</a></li>
+            <li><a href="#slide-2">Slide 2</a></li>
+            </ol></nav>
+            <main id="main" tabindex="-1">
+
+            """;
+        string Slide(int number, string level, string letter)
+        {
+            return $"""
+                <section id="slide-{number}" class="ps-slide" aria-labelledby="slide-{number}-title" data-ref="slide:{255 + number}">
+                <{level} id="slide-{number}-title">Slide {number}</{level}>
+                <div class="ps-slide-box" style="aspect-ratio:1280/720"><div class="ps-visual" aria-hidden="true">[svg]</div></div>
+                <div class="ps-text ps-hidden">
+                <p data-ref="slide:{255 + number}/shape:4/text/para:0">{letter}</p>
+                </div>
+                </section>
+
+                """;
+        }
+
+        const string Tail = """
+            </main>
+            [style]
+            </body>
+            </html>
+
+            """;
+        string slides = hasSections
+            ? "<section class=\"ps-section\" aria-labelledby=\"section-1\"><h2 id=\"section-1\">Start</h2>\n" + Slide(1, "h3", "A") + Slide(2, "h3", "B") + "</section>\n"
+            : Slide(1, "h2", "A") + Slide(2, "h2", "B");
+
+        Assert.AreEqual((head + slides + Tail).ReplaceLineEndings("\n"), markup);
+    }
+
+    [TestMethod]
+    [Requirement("FR-WEB-020")]
     [Requirement("FR-WEB-023")]
     public void Page_HasLandmarks_AndTheSkipLinkComesFirst()
     {
@@ -58,6 +124,39 @@ public sealed class DocumentLayoutTests
 [TestCategory(TestCategories.Unit)]
 public sealed class SlideShowLayoutTests
 {
+    public required TestContext TestContext { get; set; }
+
+    [TestMethod]
+    [Requirement("FR-WEB-021")]
+    [Timeout(300_000, CooperativeCancellation = true)]
+    public void Keys_MoveThroughTheSlides_InABrowser()
+    {
+        using Presentation deck = HtmlDeck.Create(["A"], ["B"], ["C"]);
+        string page = HtmlDeck.Export(deck, new HtmlExportOptions { Layout = HtmlLayout.SlideShow });
+        const string script = """
+            <script>
+            const seen = [];
+            const note = () => seen.push(document.querySelector('.ps-position').textContent + ' ' + [...document.querySelectorAll('.ps-slide')].filter(s => s.offsetParent !== null).map(s => s.id).join(','));
+            note();
+            for (const key of ['ArrowRight', 'PageDown', 'ArrowRight', 'ArrowLeft', 'End', 'Home', 'PageUp']) {
+                dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+                note();
+            }
+            dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', ctrlKey: true }));
+            note();
+            document.querySelector('.ps-next').click();
+            note();
+            document.documentElement.dataset.result = seen.join('|') + '|' + document.querySelector('.ps-status').textContent;
+            </script>
+            """;
+
+        string result = HtmlDeck.RunInBrowser(page.Replace("</body>", script + "</body>", StringComparison.Ordinal), TestContext.CancellationToken);
+
+        Assert.AreEqual(
+            "1 / 3 slide-1|2 / 3 slide-2|3 / 3 slide-3|3 / 3 slide-3|2 / 3 slide-2|3 / 3 slide-3|1 / 3 slide-1|1 / 3 slide-1|1 / 3 slide-1|2 / 3 slide-2|2 of 3: Slide 2",
+            result);
+    }
+
     [TestMethod]
     [Requirement("FR-WEB-021")]
     public void Page_IsACarousel_WhoseControlsWaitForTheScript()

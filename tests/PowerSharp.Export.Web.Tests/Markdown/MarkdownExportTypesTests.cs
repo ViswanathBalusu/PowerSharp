@@ -2,6 +2,7 @@
 
 using System.Text;
 using PowerSharp.Rendering.Export;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Export.Web.Tests;
@@ -244,6 +245,83 @@ public sealed class MarkdownExportTypesTests
         }
     }
 
+    // ------------------------------------------------------------------ a deck read from the model
+
+    private static Presentation RealDeck()
+    {
+        Presentation deck = HtmlDeck.Create(["A"]);
+        Slide slide = deck.Slides[0];
+        AutoShape box = HtmlDeck.Shape(deck, 0, 0);
+        box.TextBody!.Paragraphs[0].Runs.First().Properties.Bold = true;
+        Pictures.PresentationImage image = deck.Images.Add(HtmlDeck.Png(4, 4));
+        _ = slide.Shapes.Shapes.AddPicture(image.Reference, HtmlDeck.Box(10, 100, 72, 36));
+        _ = HtmlDeck.AddTable(slide, [["H1", "H|2"], ["a", "b"]]);
+        slide.EnsureNotes().NotesText!.SetText("Say this");
+        _ = slide.Comments.Add(deck.CommentAuthors.Add("Ann", "A"), "Why?", new CommentOptions { Created = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero) });
+        return deck;
+    }
+
+    private static MarkdownExportOptions Real(MarkdownExportType type)
+    {
+        return new MarkdownExportOptions { ExportType = type, IncludeComments = true, Rendering = HtmlDeck.Hermetic() };
+    }
+
+    [TestMethod]
+    public void TextOnly_OfADeck_HasTextTablesNotesAndComments()
+    {
+        using Presentation deck = RealDeck();
+
+        string markdown = deck.ToMarkdown(Real(MarkdownExportType.TextOnly));
+
+        Assert.AreEqual(
+            "# Presentation\n\n## Slide 1\n\n**A**\n\n| H1 | H\\|2 |\n| :--- | :--- |\n| a | b |\n\n> **Notes**\n>\n> Say this\n\n> **Ann** (2026-01-02): Why?\n",
+            markdown);
+    }
+
+    [TestMethod]
+    public void Sequential_OfADeck_SavesThePictures()
+    {
+        using Presentation deck = RealDeck();
+        var output = new MemoryExportOutput();
+
+        MarkdownExportResult result = deck.SaveAsMarkdown(output, Real(MarkdownExportType.Sequential));
+
+        Assert.HasCount(2, result.Files);
+        string name = result.Files[1];
+        Assert.StartsWith("images/", name);
+        Assert.EndsWith(".png", name);
+        Assert.Contains("**A**\n\n<img src=\"" + name + "\" alt=\"", Encoding.UTF8.GetString(output.Files["presentation.md"].Span));
+    }
+
+    [TestMethod]
+    [DataRow(false, ".png")]
+    [DataRow(true, ".svg")]
+    public void Visual_OfADeck_DrawsEachSlideWithVisualImages(bool isSvg, string extension)
+    {
+        using Presentation deck = RealDeck();
+        var output = new MemoryExportOutput();
+        MarkdownExportOptions options = Real(MarkdownExportType.Visual);
+        options = isSvg ? options with { VisualImages = Export.Svg.SlideImageFormat.Svg() } : options;
+
+        MarkdownExportResult result = deck.SaveAsMarkdown(output, options);
+
+        Assert.HasCount(2, result.Files);
+        Assert.EndsWith(extension, result.Files[1]);
+        string markdown = Encoding.UTF8.GetString(output.Files["presentation.md"].Span);
+        Assert.Contains("## Slide 1\n\n![Slide 1](" + result.Files[1] + ")\n\n**A**", markdown);
+        Assert.DoesNotContain("<img", markdown);
+    }
+
+    [TestMethod]
+    public void TheImageCallback_GivesTheLink_AndNoFileIsWritten()
+    {
+        using Presentation deck = RealDeck();
+        MarkdownExportOptions options = Real(MarkdownExportType.Sequential) with { ImageSaving = static image => "https://example.org/" + image.MediaType[6..] };
+
+        string markdown = deck.ToMarkdown(options);
+
+        Assert.Contains("<img src=\"https://example.org/png\"", markdown);
+    }
     // ------------------------------------------------------------------ the way a picture is written
 
     [TestMethod]

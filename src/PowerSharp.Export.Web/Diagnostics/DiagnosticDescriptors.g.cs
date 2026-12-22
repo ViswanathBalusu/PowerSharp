@@ -30,13 +30,13 @@ internal static partial class DiagnosticDescriptors
         CompositeFormatTemplate.Parse("URL with a forbidden scheme dropped."),
         "ps3002");
 
-    /// <summary>PS3003 warning: Custom CSS sanitized (imports or remote URLs removed).</summary>
+    /// <summary>PS3003 warning: Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element.</summary>
     public static readonly DiagnosticDescriptor CustomCSSSanitized = new(
         DiagnosticCode.Parse("PS3003"),
         "CustomCSSSanitized",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
-        CompositeFormatTemplate.Parse("Custom CSS sanitized (imports or remote URLs removed)."),
+        CompositeFormatTemplate.Parse("Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element."),
         "ps3003");
 
     /// <summary>PS3004 warning: A hook left elements open; they were closed.</summary>

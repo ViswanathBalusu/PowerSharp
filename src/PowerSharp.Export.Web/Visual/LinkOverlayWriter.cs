@@ -2,13 +2,15 @@
 
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using PowerSharp.Export.Web.Html;
+using PowerSharp.Export.Web.Semantic;
 
 namespace PowerSharp.Export.Web.Visual;
 
 /// <summary>
-/// Writes the links of a slide over its picture, placed in percent of the slide (T30.04.03, FR-WEB-054, spec 30 section 6.6). When the slide also has a
-/// semantic layer, whose links a keyboard and a screen reader use, the areas are for the pointer only (FR-WEB-029).
+/// Writes the links of a slide over its picture, placed in percent of the slide (T30.04.03, FR-WEB-054, spec 30 section 6.6). An area whose link the
+/// semantic layer has too is for the pointer only (FR-WEB-029).
 /// </summary>
 internal static class LinkOverlayWriter
 {
@@ -16,16 +18,17 @@ internal static class LinkOverlayWriter
     /// <param name="writer">The writer, inside the positioned container.</param>
     /// <param name="session">The export.</param>
     /// <param name="overlays">The areas.</param>
-    public static void Write(HtmlWriter writer, HtmlExportSession session, IReadOnlyList<LinkOverlay> overlays)
+    /// <param name="described">The shapes whose links the semantic layer has.</param>
+    public static void Write(HtmlWriter writer, HtmlExportSession session, IReadOnlyList<LinkOverlay> overlays, IReadOnlySet<string> described)
     {
         if (overlays.Count == 0)
         {
             return;
         }
 
-        bool pointerOnly = session.Options.SemanticLayer != HtmlSemanticLayer.None;
+        bool allCopies = overlays.All(overlay => FocusOrderPolicy.IsCopy(overlay, described));
         _ = writer.StartElement("div").Attribute("class", "ps-links");
-        if (pointerOnly)
+        if (allCopies)
         {
             _ = writer.Attribute("aria-hidden", "true");
         }
@@ -40,11 +43,12 @@ internal static class LinkOverlayWriter
                 _ = writer.Attribute("title", overlay.ScreenTip);
             }
 
-            if (pointerOnly || overlay.ContinuesPrevious)
+            bool isCopy = FocusOrderPolicy.IsCopy(overlay, described);
+            if (isCopy || overlay.ContinuesPrevious)
             {
                 // The further lines of a link are not further links.
                 _ = writer.Attribute("tabindex", "-1");
-                if (!pointerOnly)
+                if (!allCopies)
                 {
                     _ = writer.Attribute("aria-hidden", "true");
                 }

@@ -225,4 +225,52 @@ public sealed class HtmlHooksTests
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => kept!.Text("x"));
         _ = Assert.ThrowsExactly<InvalidOperationException>(() => kept!.TrustedHtml("x"));
     }
+
+    [TestMethod]
+    [Requirement("FR-WEB-101")]
+    [DataRow("<script>alert(1)</script>")]
+    [DataRow("</style></svg></script><img src=x onerror=alert(1)>")]
+    [DataRow("\" onmouseover=\"alert(1)")]
+    [DataRow("' onfocus=alert(1) autofocus x='")]
+    [DataRow("` onclick=alert(1)")]
+    [DataRow("<!--<![CDATA[]]>-->")]
+    [DataRow("&lt;script&gt; &#60; &amp")]
+    [DataRow("javascript:alert(1)")]
+    [DataRow("a\u0000b\u0001c\u000Bd\u001Be\u007Ff")]
+    [DataRow("\uD800 and \uDC00 and \uFFFE\uFFFF")]
+    [DataRow("\u2028\u2029\u202Eevil\uFEFF")]
+    public void Builder_KeepsAnAttackText(string attack)
+    {
+        string written = Write(html => html.StartElement("p").Attribute("title", attack).Attribute("data-note", attack).Text(attack).EndElement(), out _);
+
+        // Exactly one element, whose values have no quote and no angle bracket, and whose content has no angle bracket.
+        System.Text.RegularExpressions.Match element = System.Text.RegularExpressions.Regex.Match(written, "\\A<p data-note=\"([^\"<>]*)\" title=\"([^\"<>]*)\">([^<>]*)</p>");
+        if (!element.Success)
+        {
+            element = System.Text.RegularExpressions.Regex.Match(written, "\\A<p title=\"([^\"<>]*)\" data-note=\"([^\"<>]*)\">([^<>]*)</p>");
+        }
+
+        Assert.IsTrue(element.Success, written);
+
+        // A character that a page must not hold is left out or replaced; everything else comes back as it was.
+        Assert.IsFalse(written.Any(static character => char.IsControl(character) && character is not ('\n' or '\t' or '\r')), "control characters");
+        Assert.AreEqual(Kept(attack), System.Net.WebUtility.HtmlDecode(element.Groups[1].Value).Replace("\uFFFD", string.Empty, StringComparison.Ordinal));
+        Assert.AreEqual(Kept(attack), System.Net.WebUtility.HtmlDecode(element.Groups[3].Value).Replace("\uFFFD", string.Empty, StringComparison.Ordinal));
+    }
+
+    // HTML Standard 13.2.3.5: controls, lone surrogates and noncharacters are errors in a document.
+    private static string Kept(string text)
+    {
+        var kept = new System.Text.StringBuilder();
+        foreach (System.Text.Rune rune in text.EnumerateRunes())
+        {
+            bool isError = rune.Value == 0xFFFD || (rune.Value & 0xFFFE) == 0xFFFE || (System.Text.Rune.IsControl(rune) && rune.Value is not (0x09 or 0x0A or 0x0D));
+            if (!isError)
+            {
+                _ = kept.Append(rune.ToString());
+            }
+        }
+
+        return kept.ToString();
+    }
 }

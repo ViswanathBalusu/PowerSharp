@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Net;
+using System.Globalization;
+using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
@@ -168,6 +171,90 @@ internal static partial class HtmlDeck
             Assert.Contains("'sha256-" + Convert.ToBase64String(SHA256.HashData(Encoding.UTF8.GetBytes(content))) + "'", policy, content);
         }
     }
+
+    /// <summary>
+    /// Opens a page in an installed Chrome or Edge, or the Chromium that <c>POWERSHARP_BROWSER</c> names, and returns what its script wrote into the
+    /// <c>data-result</c> attribute of the root element. Inconclusive without a browser. A test adds the script to the page: the policy of a page is in
+    /// the result of an export and not in the file.
+    /// </summary>
+    public static string RunInBrowser(string page, CancellationToken ct)
+    {
+        string? program = Browsers().FirstOrDefault(File.Exists);
+        if (program is null)
+        {
+            Assert.Inconclusive("No Chromium browser is installed. Set POWERSHARP_BROWSER to one.");
+        }
+
+        string folder = Directory.CreateTempSubdirectory("powersharp-web-").FullName;
+        try
+        {
+            string file = Path.Combine(folder, "page.html");
+            File.WriteAllText(file, page);
+            var start = new ProcessStartInfo(program!) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
+            foreach (string argument in (string[])["--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir=" + Path.Combine(folder, "profile"),
+                "--window-size=1600,900", "--virtual-time-budget=5000", "--dump-dom", new Uri(file).AbsoluteUri])
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            using Process process = Process.Start(start)!;
+            Task<string> dom = process.StandardOutput.ReadToEndAsync(ct);
+            process.ErrorDataReceived += static (_, _) => { };
+            process.BeginErrorReadLine();
+            if (!dom.Wait(TimeSpan.FromSeconds(90), ct))
+            {
+                process.Kill(entireProcessTree: true);
+                Assert.Fail("The browser did not finish.");
+            }
+
+            Match result = ResultPattern().Match(dom.Result);
+            Assert.IsTrue(result.Success, "The script of the test wrote no result.");
+            return WebUtility.HtmlDecode(result.Groups[1].Value);
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                // A process of the browser still holds its profile; the folder is in the temporary directory.
+            }
+        }
+    }
+
+    /// <summary>Shows a page in a frame of a width, which is its viewport, and returns what an expression says about its document <c>d</c>.</summary>
+    public static string MeasureAtWidth(string page, int width, string expression, CancellationToken ct)
+    {
+        string frame = string.Create(CultureInfo.InvariantCulture, $"<!DOCTYPE html>\n<meta charset=\"utf-8\"><body><iframe style=\"width:{width}px;height:3000px;border:0\" srcdoc=\"{WebUtility.HtmlEncode(page)}\"></iframe>")
+            + "<script>const f=document.querySelector('iframe');f.addEventListener('load',()=>{const d=f.contentDocument;document.documentElement.dataset.result=String(" + expression + ");});</script>";
+        return RunInBrowser(frame, ct);
+    }
+
+    private static IEnumerable<string> Browsers()
+    {
+        if (Environment.GetEnvironmentVariable("POWERSHARP_BROWSER") is { Length: > 0 } named && !named.Contains("firefox", StringComparison.OrdinalIgnoreCase))
+        {
+            yield return named;
+        }
+
+        foreach (string root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) })
+        {
+            if (root.Length != 0)
+            {
+                yield return Path.Combine(root, "Google", "Chrome", "Application", "chrome.exe");
+                yield return Path.Combine(root, "Microsoft", "Edge", "Application", "msedge.exe");
+            }
+        }
+
+        yield return "/usr/bin/google-chrome";
+        yield return "/usr/bin/chromium";
+        yield return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+    }
+
+    [GeneratedRegex("<html[^>]* data-result=\"([^\"]*)\"")]
+    private static partial Regex ResultPattern();
 
     [GeneratedRegex("<svg .*?</svg>", RegexOptions.Singleline)]
     private static partial Regex PicturePattern();

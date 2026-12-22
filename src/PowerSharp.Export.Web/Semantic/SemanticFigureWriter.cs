@@ -68,9 +68,17 @@ internal sealed class SemanticFigureWriter
             isLink = shape.ClickAction is { } link && _text.BeginLink(writer, link, pageIndex, reference);
         }
 
-        if (_session.Pictures.Get(slide, shape, reference, WebResourceKind.Picture, ct) is not { } picture || !_session.Pictures.TryWrite(writer, slide, picture, label, ct))
+        bool isUnseen = _session.Options.SemanticLayer == HtmlSemanticLayer.VisuallyHidden;
+        if (_session.Pictures.Get(slide, shape, reference, WebResourceKind.Picture, ct) is not { } picture || !_session.Pictures.TryWrite(writer, slide, picture, label, isUnseen, ct))
         {
-            _ = writer.StartElement("span").Attribute("role", "img").Attribute("aria-label", label).EndElement();
+            _ = writer.StartElement("span").Attribute("role", "img").Attribute("aria-label", label);
+            if (isUnseen && isLink)
+            {
+                // The hidden layer shows when a link in it has the focus: there has to be something to see.
+                _ = writer.Text(label);
+            }
+
+            _ = writer.EndElement();
         }
 
         if (isLink)

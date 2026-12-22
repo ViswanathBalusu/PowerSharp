@@ -24,7 +24,11 @@ namespace PowerSharp.Export.Web.Visual;
 /// <param name="Name">The accessible name.</param>
 /// <param name="ScreenTip">The screen tip, or <see langword="null"/>.</param>
 /// <param name="ContinuesPrevious">Whether it is a further area of the link before it: another line of the same text.</param>
-internal readonly record struct LinkOverlay(double Left, double Top, double Width, double Height, string Href, string Name, string? ScreenTip, bool ContinuesPrevious);
+internal readonly record struct LinkOverlay(double Left, double Top, double Width, double Height, string Href, string Name, string? ScreenTip, bool ContinuesPrevious)
+{
+    /// <summary>Gets the ref of the shape that has the link, or <see langword="null"/> when it is not known.</summary>
+    public string? Shape { get; init; }
+}
 
 /// <summary>
 /// The links of an export: where a page is, where a hyperlink goes and which areas of a slide are links.
@@ -97,7 +101,7 @@ internal sealed class PageLinks
                     continue;
                 }
 
-                overlays.Add(new LinkOverlay(left, top, right - left, bottom - top, href, name ?? tip ?? href, tip, ReferenceEquals(previous, target)));
+                overlays.Add(new LinkOverlay(left, top, right - left, bottom - top, href, name ?? tip ?? href, tip, ReferenceEquals(previous, target)) { Shape = GetShape(region.ElementRef) });
                 previous = target;
             }
         }
@@ -119,6 +123,13 @@ internal sealed class PageLinks
             { Action: NamedAction.PreviousPage } when pageIndex > 0 => GetPageHref(pageIndex - 1),
             _ => null,
         };
+    }
+
+    // A region of text names the run in the shape.
+    private static string? GetShape(string? reference)
+    {
+        int text = reference?.IndexOf("/text", StringComparison.Ordinal) ?? -1;
+        return text < 0 ? reference : reference![..text];
     }
 
     private static double Clamp(double value)
@@ -150,7 +161,7 @@ internal sealed class PageLinks
             }
 
             string? name = null;
-            if (region.ElementRef is { } reference && (_shapes ??= FindShapes()).TryGetValue(reference, out Shape? shape))
+            if (GetShape(region.ElementRef) is { } reference && (_shapes ??= FindShapes()).TryGetValue(reference, out Shape? shape))
             {
                 int index = 0;
                 foreach ((Hyperlink link, string text) in GetNames(shape))

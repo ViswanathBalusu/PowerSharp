@@ -290,4 +290,23 @@ public sealed partial class MediaTests
 
     [GeneratedRegex("<source src=\"media/[0-9a-f]{12}\\.mp3\" type=\"audio/mpeg\">")]
     private static partial Regex SoundPattern();
+
+    [TestMethod]
+    [Requirement("SR-WEB-007")]
+    public void Players_AreTheGoldenOnes()
+    {
+        using Presentation deck = CreateDeck(out VideoFrame video);
+        _ = video.Captions.AddWebVtt(new MemoryStream(Encoding.UTF8.GetBytes(Captions)), "English", "en");
+        AudioFrame sound = deck.Slides[0].Shapes.Shapes.AddAudio(new byte[] { 1 }, HtmlDeck.Box(0, 0, 20, 20), "audio/mpeg");
+        sound.Name = "Song";
+
+        string page = HtmlDeck.ExportFiles(deck, new HtmlExportOptions()).Files["index.html"];
+        string players = string.Join('\n', Regex.Matches(page, "<(video|audio) .*?</\\1>", RegexOptions.Singleline).Select(static match => match.Value));
+        players = Regex.Replace(players, "[0-9a-f]{12}", "[hash]");
+        players = Regex.Replace(players, "data-ref=\"[^\"]*\"", "data-ref=\"[ref]\"");
+
+        const string Video = """<video class="ps-player" aria-label="A &quot;film&quot;" controls data-ref="[ref]" playsinline poster="images/[hash].png" preload="metadata" style="left:25%;top:50%;width:50%;height:25%"><source src="media/[hash].mp4" type="video/mp4"><track kind="captions" label="English" src="captions/[hash].vtt" srclang="en"></video>""";
+        const string Audio = """<audio class="ps-player ps-audio" aria-label="Song" controls data-ref="[ref]" preload="metadata" style="--ps-left:0%;--ps-top:0%"><source src="media/[hash].mp3" type="audio/mpeg"></audio>""";
+        Assert.AreEqual(Video + "\n" + Audio, players);
+    }
 }

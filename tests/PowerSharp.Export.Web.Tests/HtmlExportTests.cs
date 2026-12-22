@@ -224,4 +224,39 @@ public sealed class HtmlExportTests
         TestContext.WriteLine(FormattableString.Invariant($"{exported} of {files.Length} decks exported."));
         Assert.IsGreaterThan(0, exported);
     }
+
+    [TestMethod]
+    [Requirement("FR-WEB-012")]
+    public void Cancelling_EndsTheExport_AndWritesNoPage()
+    {
+        using Presentation deck = HtmlDeck.Create(["A"], ["B"], ["C"]);
+        using var before = new CancellationTokenSource();
+        before.Cancel();
+        using var stream = new MemoryStream();
+        _ = Assert.Throws<OperationCanceledException>(() => deck.SaveAsHtml(stream, new HtmlExportOptions { Rendering = HtmlDeck.Hermetic() }, before.Token));
+
+        // Between two slides: the slide that is done is reported, and then the export stops.
+        using var between = new CancellationTokenSource();
+        var done = new List<int>();
+        var options = new HtmlExportOptions
+        {
+            Rendering = HtmlDeck.Hermetic(),
+            Hooks = new HtmlHooks(SlideEnd: (context, _) =>
+            {
+                done.Add(context.SlideIndex);
+                between.Cancel();
+            }),
+        };
+
+        _ = Assert.Throws<OperationCanceledException>(() => deck.SaveAsHtml(stream, options, between.Token));
+        var files = new MemoryExportOutput();
+        using var single = new CancellationTokenSource();
+        var perFile = new HtmlExportOptions { Layout = HtmlLayout.SlidePerFile, Rendering = HtmlDeck.Hermetic(), Hooks = new HtmlHooks(SlideStart: (_, _) => single.Cancel()) };
+        _ = Assert.Throws<OperationCanceledException>(() => deck.SaveAsHtml(files, perFile, single.Token));
+
+        Assert.AreEqual(0, stream.Length);
+        Assert.AreEqual("0", string.Join(',', done));
+        Assert.IsFalse(files.Files.ContainsKey("slide-1.html"));
+        Assert.IsFalse(files.Files.ContainsKey("slide-2.html"));
+    }
 }

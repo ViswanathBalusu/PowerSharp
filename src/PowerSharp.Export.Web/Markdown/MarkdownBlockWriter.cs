@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace PowerSharp.Export.Web;
@@ -37,7 +38,11 @@ internal sealed record MarkdownParagraph(
     MarkdownListKind List = MarkdownListKind.None,
     int Level = 0,
     int StartNumber = 1,
-    string NumberingScheme = "");
+    string NumberingScheme = "")
+{
+    /// <summary>Gets a value indicating whether <see cref="Lines"/> are inline Markdown already and are not escaped again.</summary>
+    public bool IsMarkdown { get; init; }
+}
 
 /// <summary>What the Markdown writer needs to know about one text shape of a slide, other than the title.</summary>
 /// <param name="Paragraphs">The paragraphs of the shape, in order.</param>
@@ -121,6 +126,9 @@ internal sealed class MarkdownBlockWriter
             case MarkdownPictureShape picture:
                 WritePicture(picture.Picture);
                 break;
+            case MarkdownTableShape table:
+                WriteTable(table);
+                break;
             default:
                 throw new ArgumentException("The shape kind has no writer.", nameof(shape));
         }
@@ -144,32 +152,73 @@ internal sealed class MarkdownBlockWriter
             return;
         }
 
-        _writer.WriteBlock("![" + alt + "](" + EncodeDestination(picture.Link) + ")");
-    }
-
-    private static string EncodeDestination(string link)
-    {
-        var builder = new StringBuilder(link.Length);
-        Span<byte> bytes = stackalloc byte[4];
-        foreach (char c in link)
+        string link = MarkdownInlineWriter.EncodeDestination(picture.Link);
+        if (picture.Width is not { } width || picture.Height is not { } height)
         {
-            if (c <= ' ' || c == '\u007F' || c is '(' or ')' or '<' or '>' or '\\' or '\u0085' or '\u2028' or '\u2029')
-            {
-                Span<char> one = [c];
-
-                int count = Encoding.UTF8.GetBytes(one, bytes);
-                for (int i = 0; i < count; i++)
-                {
-                    _ = builder.Append('%').Append(bytes[i].ToString("X2", CultureInfo.InvariantCulture));
-                }
-            }
-            else
-            {
-                _ = builder.Append(c);
-            }
+            _writer.WriteBlock("![" + alt + "](" + link + ")");
+            return;
         }
 
-        return builder.ToString();
+        string image = "![" + alt + "](" + link + ")";
+        _writer.WriteBlock(_features.ImageSize switch
+        {
+            ImageSizeSyntax.Html when _features.InlineHtml => string.Create(CultureInfo.InvariantCulture, $"<img src=\"{Attribute(link)}\" alt=\"{Attribute(picture.AltText ?? string.Empty)}\" width=\"{width}\" height=\"{height}\">"),
+            ImageSizeSyntax.Pandoc => string.Create(CultureInfo.InvariantCulture, $"{image}{{width={width}px height={height}px}}"),
+            ImageSizeSyntax.Kramdown => string.Create(CultureInfo.InvariantCulture, $"{image}{{: width=\"{width}\" height=\"{height}\"}}"),
+            _ => image,
+        });
+    }
+
+    private static string Attribute(string value)
+    {
+        return System.Net.WebUtility.HtmlEncode(value.ReplaceLineEndings(" "));
+    }
+
+    // FR-WEB-239: a pipe table, else an HTML table, else a line for each row.
+    private void WriteTable(MarkdownTableShape table)
+    {
+        FlushList();
+        int columns = table.Rows.Max(static row => row.Count);
+        var lines = new List<string>(table.Rows.Count + 2);
+        if (_features.Tables)
+        {
+            lines.Add(Row(table.Rows[0], columns));
+            lines.Add("|" + string.Concat(Enumerable.Range(0, columns).Select(column => (column < table.Alignments.Count ? table.Alignments[column] : "left") switch
+            {
+                "center" => " :---: |",
+                "right" => " ---: |",
+                _ => " :--- |",
+            })));
+            lines.AddRange(table.Rows.Skip(1).Select(row => Row(row, columns)));
+        }
+        else if (_features.InlineHtml)
+        {
+            // The cells are Markdown, which an HTML block does not read; blank lines around each make most readers do so.
+            lines.Add("<table>");
+            for (int i = 0; i < table.Rows.Count; i++)
+            {
+                string tag = i == 0 ? "th" : "td";
+                lines.Add("<tr>" + string.Concat(table.Rows[i].Select(cell => "<" + tag + ">" + cell + "</" + tag + ">")) + "</tr>");
+            }
+
+            lines.Add("</table>");
+        }
+        else
+        {
+            foreach (IReadOnlyList<string> row in table.Rows)
+            {
+                _writer.WriteBlock(MarkdownEscaper.EscapeLineStart(string.Join(" | ", row), isGruber: false));
+            }
+
+            return;
+        }
+
+        _writer.WriteBlock(string.Join('\n', lines));
+    }
+
+    private static string Row(IReadOnlyList<string> cells, int columns)
+    {
+        return "|" + string.Concat(Enumerable.Range(0, columns).Select(column => " " + (column < cells.Count ? cells[column] : string.Empty) + " |"));
     }
 
     private void WriteTextShape(MarkdownTextShape shape)
@@ -209,12 +258,18 @@ internal sealed class MarkdownBlockWriter
             }
         }
 
+        if (shape.Paragraphs.Count > 0 && shape.Paragraphs[0].IsMarkdown)
+        {
+            _writer.WriteMarkdownSubtitle(builder.ToString());
+            return;
+        }
+
         _writer.WriteSubtitleHeading(builder.ToString());
     }
 
     private void WriteParagraph(MarkdownParagraph paragraph)
     {
-        List<string> segments = FormatSegments(paragraph.Lines);
+        List<string> segments = paragraph.IsMarkdown ? [.. paragraph.Lines.Where(static line => line.Length != 0)] : FormatSegments(paragraph.Lines);
         if (segments.Count == 0)
         {
             return;
@@ -316,7 +371,7 @@ internal sealed class MarkdownBlockWriter
         var lines = new List<string>(segments.Count);
         for (int i = 0; i < segments.Count; i++)
         {
-            string line = (i == 0 ? firstPrefix : otherPrefix) + segments[i];
+            string line = (i == 0 ? firstPrefix : otherPrefix) + MarkdownEscaper.EscapeLineStart(segments[i], _writer.IsGruber);
             lines.Add(i < segments.Count - 1 ? line + breakText : line);
         }
 

@@ -61,11 +61,17 @@ public sealed partial class ResourcePolicyTests
         _ = deck.Slides[0].Shapes.Shapes.AddPicture(image, HtmlDeck.Box(0, 0, 72, 36));
         deck.Slides[0].Shapes.Shapes.AddPicture(image, HtmlDeck.Box(100, 0, 72, 36)).IsDecorative = true;
 
-        string text = HtmlDeck.Text(HtmlDeck.Export(deck));
+        string page = HtmlDeck.Export(deck, new HtmlExportOptions { SemanticLayer = HtmlSemanticLayer.Visible });
+        string text = HtmlDeck.Text(page);
 
         Assert.HasCount(1, Regex.Matches(text, "<img "));
         Assert.DoesNotContain("loading", text);
         Assert.Contains("src=\"data:image/png;base64,", text);
+
+        // In the hidden layer of one file the picture has a name and no second copy of its bytes.
+        string hidden = HtmlDeck.Text(HtmlDeck.Export(deck));
+        Assert.HasCount(1, Regex.Matches(hidden, "role=\"img\""));
+        Assert.DoesNotContain("data:", hidden);
     }
 
     [TestMethod]

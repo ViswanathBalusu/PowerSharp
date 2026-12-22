@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Export.Svg;
+using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 
 namespace PowerSharp.Export.Web;
@@ -20,7 +22,6 @@ namespace PowerSharp.Export.Web;
 /// that callers need not change when the tasks that implement them land: the flavors and the feature sets (T30.19.01), line endings,
 /// repeated spaces and empty lines (T30.20.04), slide numbers, notes and comments (T30.20.03), pictures (T30.20.02) and the
 /// <see cref="MarkdownProfile.LlmFriendly"/> profile (T30.21.01). The <see cref="ExportType"/> takes effect (T30.18.03). The
-/// <c>VisualImages</c> option of the sketch is still missing, because the type it needs, <c>SlideImageFormat</c>, is not available yet
 /// (T29.02.02); it is added with the slide renderer that <see cref="MarkdownExportType.Visual"/> needs.
 /// </para>
 /// </remarks>
@@ -84,6 +85,12 @@ public sealed record MarkdownExportOptions
     /// </summary>
     public MarkdownImageSaving? ImageSaving { get; init; }
 
+    /// <summary>Gets how <see cref="MarkdownExportType.Visual"/> draws each slide: a bitmap or SVG (FR-WEB-235).</summary>
+    public SlideImageFormat VisualImages { get; init; } = SlideImageFormat.Bitmap();
+
+    /// <summary>Gets the options of the drawing of slides, such as the fonts.</summary>
+    public RenderOptions Rendering { get; init; } = new();
+
     /// <summary>Gets the settings that do not change the output: diagnostics, progress, parallelism, clock and limits.</summary>
     public ExportRuntimeOptions Runtime { get; init; } = new();
 
@@ -101,6 +108,8 @@ public sealed record MarkdownExportOptions
         WebOptionsValidation.RequireDefined(RepeatedSpaces, nameof(RepeatedSpaces));
         WebOptionsValidation.RequireRelativePath(FileName, nameof(FileName));
         WebOptionsValidation.RequireRelativePath(ImagesFolder, nameof(ImagesFolder));
+        WebOptionsValidation.RequireNotNull(VisualImages, nameof(VisualImages));
+        WebOptionsValidation.RequireNotNull(Rendering, nameof(Rendering));
         WebOptionsValidation.RequireSlideNumberFormat(SlideNumberFormat, nameof(SlideNumberFormat));
         if (BaseUrl is null)
         {

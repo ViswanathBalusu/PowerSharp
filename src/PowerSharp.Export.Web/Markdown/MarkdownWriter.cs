@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using PowerSharp.Rendering.Export;
@@ -45,10 +46,47 @@ internal sealed class MarkdownWriter
 
     /// <summary>Initializes a writer for a flavor.</summary>
     /// <param name="features">The feature set of the flavor.</param>
-    internal MarkdownWriter(MarkdownFeatureSet features)
+    /// <param name="isGruber">Whether the flavor is of Markdown 1.0.1.</param>
+    internal MarkdownWriter(MarkdownFeatureSet features, bool isGruber = false)
     {
         ArgumentNullException.ThrowIfNull(features);
         _features = features;
+        IsGruber = isGruber;
+    }
+
+    /// <summary>Gets a value indicating whether the flavor is of Markdown 1.0.1, which has fewer backslash escapes.</summary>
+    internal bool IsGruber { get; }
+
+    /// <summary>Writes a subtitle that is inline Markdown already.</summary>
+    internal void WriteMarkdownSubtitle(string markdown)
+    {
+        if (markdown.Length != 0)
+        {
+            _blocks.Add("### " + markdown);
+        }
+    }
+
+    // FR-WEB-242 and FR-WEB-243.
+    private void WriteNotes(IReadOnlyList<string> notes)
+    {
+        var lines = new List<string> { "> **Notes**" };
+        foreach (string note in notes)
+        {
+            lines.Add(">");
+            lines.AddRange(SplitLines(note).Select(line => "> " + MarkdownEscaper.EscapeLineStart(line, IsGruber)));
+        }
+
+        _blocks.Add(string.Join('\n', lines));
+    }
+
+    private static void WriteComment(MarkdownComment comment, string quote, List<string> lines)
+    {
+        lines.Add(quote + "**" + comment.Author + "**" + (comment.Date is null ? string.Empty : " (" + comment.Date + ")") + ": " + comment.Text);
+        foreach (MarkdownComment reply in comment.Replies)
+        {
+            lines.Add(quote.TrimEnd());
+            WriteComment(reply, quote + "> ", lines);
+        }
     }
 
     /// <summary>Gets the number of blocks written so far.</summary>
@@ -159,6 +197,18 @@ internal sealed class MarkdownWriter
                 blocks.WriteShapes(body);
             }
 
+            if (slide.Notes is { Count: > 0 } notes)
+            {
+                WriteNotes(notes);
+            }
+
+            foreach (MarkdownComment comment in slide.Comments ?? [])
+            {
+                var lines = new List<string>();
+                WriteComment(comment, "> ", lines);
+                _blocks.Add(string.Join('\n', lines));
+            }
+
             progress?.Report(new ExportProgress(i + 1, count, ExportProgress.WritePhase));
         }
     }
@@ -184,40 +234,7 @@ internal sealed class MarkdownWriter
     /// <summary>Escapes a folded line; a heading also escapes a trailing <c>#</c>.</summary>
     private string Escape(string folded, bool heading)
     {
-        var builder = new StringBuilder(folded.Length + 8);
-        for (int i = 0; i < folded.Length; i++)
-        {
-            char c = folded[i];
-            switch (c)
-            {
-                case '\\':
-                case '`':
-                case '*':
-                case '_':
-                case '[':
-                case ']':
-                    _ = builder.Append('\\').Append(c);
-                    break;
-                case '~' when _features.Strikethrough:
-                    _ = builder.Append('\\').Append(c);
-                    break;
-                case '<' when _features.InlineHtml:
-                    _ = builder.Append("&lt;");
-                    break;
-                case '&' when _features.InlineHtml:
-                    _ = builder.Append("&amp;");
-                    break;
-                case '#' when heading && i == folded.Length - 1:
-                    // A trailing # preceded by a space would be taken for the closing sequence of the heading.
-                    _ = builder.Append('\\').Append(c);
-                    break;
-                default:
-                    _ = builder.Append(c);
-                    break;
-            }
-        }
-
-        return builder.ToString();
+        return MarkdownEscaper.Escape(folded, _features, IsGruber, isHeading: heading);
     }
 
     /// <summary>
