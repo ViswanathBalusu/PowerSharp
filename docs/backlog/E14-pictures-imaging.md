@@ -950,7 +950,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S14.12
+- Depends on: T14.12.03
 - Spec: FR-IMG-590..595
 - Story: As a raster-output developer, I want deterministic palette quantization, dithering and black-and-white thresholding, so that GIF, indexed PNG and 1-bit TIFF outputs look good and never vary between machines.
 - Acceptance criteria:

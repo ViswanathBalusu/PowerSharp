@@ -130,7 +130,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.03 — Node tree view
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T18.02.02
 - Spec: FR-SMA-021, FR-SMA-022, FR-SMA-023
@@ -140,7 +140,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.04 — Node keys and model ID allocation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T18.02.03
 - Spec: FR-SMA-025, FR-SMA-026, FR-SMA-027
@@ -150,7 +150,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.05 — Node text, transitions and pictures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T18.02.03
 - Spec: FR-SMA-024, FR-SMA-028, FR-SMA-030, FR-SMA-031
@@ -183,7 +183,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S01.04, S04.03, S08.02, S10.01, S10.04
+- Depends on: S01.04, S04.03, S08.02, S10.01
 - Spec: FR-SMA-070..080
 - Story: As an engine implementer, I want immutable typed definition models with the full ECMA-376 vocabulary, so that the builder and engine evaluate any definition, built-in or custom.
 - Acceptance criteria:
@@ -193,7 +193,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.01 — Definition enumerations
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SMA-072, FR-SMA-075
@@ -203,7 +203,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.02 — Layout definition element tree
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T18.03.01
 - Spec: FR-SMA-070, FR-SMA-077, FR-SMA-078
@@ -213,7 +213,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.03 — Iterations, constraints, rules and variables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T18.03.02
 - Spec: FR-SMA-071, FR-SMA-073, FR-SMA-074
@@ -223,7 +223,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.03.04 — Typed algorithm parameter accessors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T18.03.01
 - Spec: FR-SMA-072
@@ -235,7 +235,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 - Status: todo
 - Estimate: S
-- Depends on: T18.03.01
+- Depends on: T18.03.01, S10.04
 - Spec: FR-SMA-076, FR-SMA-077
 - Files: src/PowerSharp/SmartArt/Definitions/ColorsDefinition.cs, src/PowerSharp/SmartArt/Definitions/ColorStyleLabel.cs, src/PowerSharp/SmartArt/Definitions/ColorList.cs, src/PowerSharp/SmartArt/Definitions/QuickStyleDefinition.cs, src/PowerSharp/SmartArt/Definitions/QuickStyleLabel.cs
 - Done when: Labels hold six color lists with `meth` and `hueDir` over [04]/[08] `ColorSpec`, and quick-style labels hold scene, shape 3D, text 3D and shape-style references from [10].
@@ -256,7 +256,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S18.02, S06.02, S09.02, S11.02, S21.01
+- Depends on: T18.02.02, S06.02, S09.02, S11.02, S21.01
 - Spec: SR-SMA-001..034, FR-SMA-010, FR-SMA-031, NFR-SMA-001
 - Story: As a content-processing developer, I want SmartArt frames and their data models read from PPTX, so that node text and structure are available to my code.
 - Acceptance criteria:
@@ -266,7 +266,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.01 — Graphic data reader and part resolution
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T18.02.01
 - Spec: SR-SMA-001, SR-SMA-002, SR-SMA-005
@@ -276,7 +276,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.02 — Data model point reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T18.02.02, T18.04.01
 - Spec: SR-SMA-020, SR-SMA-021, SR-SMA-022, SR-SMA-023, SR-SMA-024, SR-SMA-025, SR-SMA-026, SR-SMA-027
@@ -286,7 +286,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.03 — Connections, background and extension reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T18.04.02
 - Spec: SR-SMA-028, SR-SMA-029, SR-SMA-030, SR-SMA-031
@@ -296,7 +296,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.04.04 — Images and hyperlinks in the data part
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T18.04.02
 - Spec: SR-SMA-032, FR-SMA-031
@@ -411,7 +411,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 - Status: todo
 - Milestone: M4
 - Priority: P0
-- Depends on: S18.02, S09.02, S11.02, S21.01, S21.02
+- Depends on: T18.02.06, S09.02, S11.02, S21.01, S21.02
 - Spec: SR-SMA-100..107, FR-SMA-029, FR-SMA-206, FR-SMA-210
 - Story: As a server developer, I want the cached SmartArt drawing read and written faithfully, so that diagrams render without a layout pass and survive saves byte for byte when unchanged.
 - Acceptance criteria:
@@ -420,7 +420,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.06.01 — Drawing part reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T18.02.06, T18.04.01
 - Spec: SR-SMA-100, SR-SMA-101, SR-SMA-103, SR-SMA-104, SR-SMA-105, SR-SMA-106
