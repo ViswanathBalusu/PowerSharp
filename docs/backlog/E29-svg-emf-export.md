@@ -254,7 +254,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.05.03 — Raster islands and capabilities
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T29.05.01, T29.07.01
 - Spec: FR-SVG-047..049
@@ -276,7 +276,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.06.01 — Filter graph builder
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T29.05.01
 - Spec: FR-SVG-044, FR-SVG-046
@@ -319,7 +319,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.07.01 — Image encoding and data URIs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T29.01.03
 - Spec: FR-SVG-050, FR-SVG-051, FR-SVG-053, FR-SVG-055, FR-SVG-057
@@ -329,7 +329,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.07.02 — External resources
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T29.07.01, T27.02.03
 - Spec: FR-SVG-052
@@ -339,7 +339,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.07.03 — Crops and vector images
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T29.07.01
 - Spec: FR-SVG-054, FR-SVG-056
@@ -361,7 +361,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.08.01 — Text segmenting and positions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T29.01.04
 - Spec: FR-SVG-060, FR-SVG-061, FR-SVG-072
@@ -371,7 +371,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.08.02 — Font faces and synthetic styles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T29.08.01
 - Spec: FR-SVG-062, FR-SVG-063
@@ -381,7 +381,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.08.03 — WOFF2, WOFF and linked fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T29.08.02
 - Spec: FR-SVG-064, FR-SVG-065, FR-SVG-066
@@ -403,7 +403,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.09.01 — Glyph outline definitions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T29.01.03
 - Spec: FR-SVG-067, FR-SVG-071
@@ -413,7 +413,7 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.09.02 — Hybrid rule
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T29.09.01, T29.08.01
 - Spec: FR-SVG-069

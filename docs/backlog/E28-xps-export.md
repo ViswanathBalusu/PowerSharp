@@ -231,7 +231,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.04.04 — Image brushes for picture fills
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.04.01, T28.08.01
 - Spec: FR-XPS-046, SR-XPS-022
@@ -263,7 +263,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.05.01 — Element and group opacity
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.04.01
 - Spec: FR-XPS-050, FR-XPS-051, SR-XPS-012
@@ -283,7 +283,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.05.03 — Raster islands for XPS
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T28.05.01, T28.08.01
 - Spec: FR-XPS-053..057
@@ -305,7 +305,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.06.01 — Glyphs element and Indices
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T28.03.01, T28.07.01
 - Spec: FR-XPS-060..063, RR-XPS-004
@@ -315,7 +315,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.06.02 — Bidi and vertical runs
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T28.06.01
 - Spec: FR-XPS-060, FR-XPS-064
@@ -325,7 +325,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.06.03 — Synthetic styles and stroked text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.06.01
 - Spec: FR-XPS-065..067, RR-XPS-005
@@ -335,7 +335,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.06.04 — Glyph clips, color glyphs and .notdef
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.06.01
 - Spec: FR-XPS-074..076
@@ -377,7 +377,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.07.03 — Embedding permissions and restricted fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.07.01, T28.06.01
 - Spec: FR-XPS-070, FR-XPS-071
@@ -399,7 +399,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.08.01 — Image registry and encoding
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T28.01.03
 - Spec: FR-XPS-081..084, FR-XPS-087
@@ -409,7 +409,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.08.02 — Image placement
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.08.01
 - Spec: FR-XPS-080, FR-XPS-086
@@ -419,7 +419,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.08.03 — Vector images and metafiles
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T28.08.02
 - Spec: FR-XPS-085
@@ -471,7 +471,7 @@ The `PowerSharp.Export.Xps` package (package writer, FixedPage markup, brushes, 
 
 #### T28.09.04 — Package thumbnail
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: XS
 - Depends on: T28.01.03
 - Spec: FR-XPS-094
