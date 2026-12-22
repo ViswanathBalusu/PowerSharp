@@ -1,16 +1,17 @@
 #!/usr/bin/env dotnet
-// HtmlEntitiesGen: generates the named character reference tables of the Markdown parser (T40.10.03, FR-ENH-060) and
-// of the HTML tokenizer (T31.24.02, FR-IMP-344).
+// HtmlEntitiesGen: generates the named character reference tables of the Markdown parser (T40.10.03, FR-ENH-060), of
+// the HTML tokenizer (T31.24.02, FR-IMP-344) and of the Markdown subset of text bodies (T11.12.01, FR-TXT-251).
 //
 //   dotnet run tools/HtmlEntitiesGen/HtmlEntitiesGen.cs -- [--check] [--input <file>] [--root <dir>]
 //
 // Reads the table of section "Named character references" of the WHATWG HTML Living Standard from the local copy
 // docs/standards/cache/whatwg-html-living-standard.html (fetched by tools/fetch-standards, ignored by git) and writes
-// src/PowerSharp.Import.Markdown/Parsing/HtmlEntities.cs and src/PowerSharp.Import.Html/Tokenizer/NamedEntities.g.cs:
+// src/PowerSharp.Import.Markdown/Parsing/HtmlEntities.cs, src/PowerSharp.Import.Html/Tokenizer/NamedEntities.g.cs and
+// src/PowerSharp/RichText/Markdown/MarkdownEntities.g.cs:
 // every name as the standard lists it (with the trailing semicolon, and the legacy forms without it), sorted ordinally,
-// packed into one string with an offset table, and the replacement characters packed the same way. The two files
-// differ only in namespace, class name and comments, because each assembly references only the core (spec 31
-// section 3.3, spec 40). The output depends only on the table, so a regeneration from the same standard is
+// packed into one string with an offset table, and the replacement characters packed the same way. The files
+// differ only in namespace, class name and comments, because each importer references only the core (spec 31
+// section 3.3, spec 40), whose internals it does not see. The output depends only on the table, so a regeneration from the same standard is
 // byte-identical.
 //
 //   --check        write nothing; exit 1 when the committed file differs from a regeneration
@@ -65,6 +66,17 @@ internal static partial class HtmlEntitiesGenerator
             /// every name with the characters it stands for. Names are stored as the standard lists them, without the
             /// ampersand: with the trailing semicolon, and for the legacy references also without it. The tokenizer looks up
             /// the longest name that the input starts with (section 13.2.5.78).
+            """),
+        new(
+            "src/PowerSharp/RichText/Markdown/MarkdownEntities.g.cs",
+            "PowerSharp.RichText.Markdown",
+            "MarkdownEntities",
+            "T11.12.01, FR-TXT-251",
+            """
+            /// The named character references of HTML (WHATWG HTML Living Standard, section "Named character references"):
+            /// every name with the characters it stands for. Names are stored as the standard lists them, without the
+            /// ampersand: with the trailing semicolon, and for the legacy references also without it. CommonMark recognizes
+            /// only the forms with the semicolon (CommonMark 0.31.2, section 2.5).
             """),
     ];
 

@@ -48,6 +48,11 @@
     <None Include="..\..\corpus\shapes\connectors\measured.json" Link="Fixtures\Connectors\measured.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The examples of the CommonMark specification for the Markdown subset (T11.12.01); the tests of the Markdown importer own the file and its license. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\PowerSharp.Import.Markdown.Tests\Conformance\SpecExamples\commonmark-0.31.2.json" Link="Fixtures\Markdown\commonmark-0.31.2.json" LogicalName="commonmark-0.31.2.json" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />

@@ -2,6 +2,7 @@
 
 using System;
 using PowerSharp.Equations;
+using PowerSharp.Formats.Pptx.Text;
 
 namespace PowerSharp.RichText;
 
@@ -90,12 +91,9 @@ public sealed partial class Paragraph
             return;
         }
 
-        string text = split.Text;
-        int cut = offset - itemStart;
+        TextLimits.RequireItemRoom(this, 2);
         using var batch = ChangeBatch.Begin(this);
-        var right = new Run(text[cut..], split.Properties);
-        split.Text = text[..cut];
+        _ = SplitRun(index, offset - itemStart, TextEditReadState.Of(Body));
         Attach(index + 1, item);
-        Attach(index + 2, right);
     }
 }

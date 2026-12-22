@@ -12897,3 +12897,31 @@ PowerSharp.PresentationFonts.EmbedTrueTypeFonts.set -> void
 PowerSharp.PresentationTextSettings
 PowerSharp.PresentationTextSettings.Kinsoku.get -> PowerSharp.KinsokuSettings?
 PowerSharp.PresentationTextSettings.Kinsoku.set -> void
+override PowerSharp.RichText.TextRange.Equals(object? obj) -> bool
+override PowerSharp.RichText.TextRange.GetHashCode() -> int
+override PowerSharp.RichText.TextRange.ToString() -> string!
+PowerSharp.RichText.Paragraph.DecreaseLevel() -> void
+PowerSharp.RichText.Paragraph.GetRange(int start, int length) -> PowerSharp.RichText.TextRange
+PowerSharp.RichText.Paragraph.IncreaseLevel() -> void
+PowerSharp.RichText.Paragraph.MergeWithNext() -> void
+PowerSharp.RichText.Paragraph.SplitAt(int offset) -> PowerSharp.RichText.Paragraph!
+PowerSharp.RichText.Paragraph.Text.get -> string!
+PowerSharp.RichText.Paragraph.Text.set -> void
+PowerSharp.RichText.TextBody.GetRange(int start, int length) -> PowerSharp.RichText.TextRange
+PowerSharp.RichText.TextBody.SetText(string! text, PowerSharp.RichText.TextSetMode mode = PowerSharp.RichText.TextSetMode.KeepFormatting) -> void
+PowerSharp.RichText.TextRange
+PowerSharp.RichText.TextRange.Body.get -> PowerSharp.RichText.TextBody!
+PowerSharp.RichText.TextRange.Delete() -> void
+PowerSharp.RichText.TextRange.Equals(PowerSharp.RichText.TextRange other) -> bool
+PowerSharp.RichText.TextRange.Length.get -> int
+PowerSharp.RichText.TextRange.SetHyperlink(PowerSharp.Hyperlink? click, PowerSharp.Hyperlink? hover = null) -> void
+PowerSharp.RichText.TextRange.SetText(string! text) -> void
+PowerSharp.RichText.TextRange.Start.get -> int
+PowerSharp.RichText.TextRange.Text.get -> string!
+PowerSharp.RichText.TextRange.TextRange() -> void
+PowerSharp.RichText.TextRange.ToRef() -> PowerSharp.AgentInterface.ElementRef!
+PowerSharp.RichText.TextSetMode
+PowerSharp.RichText.TextSetMode.ClearFormatting = 1 -> PowerSharp.RichText.TextSetMode
+PowerSharp.RichText.TextSetMode.KeepFormatting = 0 -> PowerSharp.RichText.TextSetMode
+static PowerSharp.RichText.TextRange.operator !=(PowerSharp.RichText.TextRange left, PowerSharp.RichText.TextRange right) -> bool
+static PowerSharp.RichText.TextRange.operator ==(PowerSharp.RichText.TextRange left, PowerSharp.RichText.TextRange right) -> bool

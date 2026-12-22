@@ -596,6 +596,8 @@ public sealed class TextCloneTests
             body.MarkLayoutClean();
         }
 
+        // A range was made from the body, which the copy must not know.
+        _ = body.GetRange(0, 0);
         return body;
     }
 
@@ -957,6 +959,13 @@ public sealed class TextCloneTests
             string where = path + "/" + field.DeclaringType!.Name + "." + field.Name;
             object? sourceValue = field.GetValue(source);
             object? copyValue = field.GetValue(copy);
+            if (field.DeclaringType == typeof(TextBody) && field.Name == "_rangeMark")
+            {
+                // The mark of the ranges of a body belongs to that body: a range of the source must not fit the copy.
+                Assert.IsFalse(sourceValue is not null && ReferenceEquals(sourceValue, copyValue), where + ": the mark is shared.");
+                continue;
+            }
+
             if (field.DeclaringType == typeof(TextField) && field.Name == "_id")
             {
                 if (checkFieldIds)

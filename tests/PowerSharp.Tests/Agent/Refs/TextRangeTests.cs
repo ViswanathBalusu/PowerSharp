@@ -5,6 +5,7 @@ using PowerSharp.Equations;
 using PowerSharp.RichText;
 using PowerSharp.Testing;
 using static PowerSharp.Tests.Agent.Refs.RefFixtures;
+using TextRange = PowerSharp.AgentInterface.TextRange;
 
 namespace PowerSharp.Tests.Agent.Refs;
 

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace PowerSharp.RichText;
 
@@ -26,14 +27,17 @@ namespace PowerSharp.RichText;
 /// </para>
 /// <para>
 /// A shape kind that can hold text (chapter 09) or a table cell (chapter 13) hosts a body through the internal owner contract
-/// <c>ITextBodyOwner</c> (FR-TXT-009); <see cref="Owner"/> names it. The rest of the body arrives with the types it holds:
-/// <c>SetText</c> with T11.10.01.
+/// <c>ITextBodyOwner</c> (FR-TXT-009); <see cref="Owner"/> names it.
 /// </para>
 /// </remarks>
 public sealed partial class TextBody : ModelNode
 {
     private readonly ParagraphList _paragraphs;
     private bool _isLayoutDirty;
+
+    // The mark that the ranges made since the last change hold, or null when there are none (IR-TXT-005). Any change drops it, undoing one included, so a stale range never matches
+    // again. A counter would do the same, but it would stay changed after an undo, which must restore the exact state.
+    private object? _rangeMark;
 
     /// <summary>
     /// Initializes a detached body with one empty paragraph that is not layout-dirty. Bodies are created by the shapes and
@@ -76,6 +80,27 @@ public sealed partial class TextBody : ModelNode
     /// autofit has to be computed again (FR-TXT-014, FR-TXT-245).
     /// </summary>
     public bool IsLayoutDirty => _isLayoutDirty;
+
+    /// <summary>
+    /// Gets the mark for a new range. Ranges made without a change of the body, its paragraphs or the nodes inside them in between share it (IR-TXT-005). Safe to call from several threads.
+    /// </summary>
+    internal object GetRangeMark()
+    {
+        if (Volatile.Read(ref _rangeMark) is { } existing)
+        {
+            return existing;
+        }
+
+        object created = new();
+        return Interlocked.CompareExchange(ref _rangeMark, created, null) ?? created;
+    }
+
+    /// <summary>Tells whether nothing changed, and no change was undone, since a range got <paramref name="mark"/>.</summary>
+    /// <param name="mark">The mark of the range.</param>
+    internal bool IsCurrentRangeMark(object? mark)
+    {
+        return mark is not null && ReferenceEquals(mark, Volatile.Read(ref _rangeMark));
+    }
 
     /// <summary>
     /// Appends an empty paragraph formatted like the last paragraph, as <see cref="InsertParagraph(int, string?, FormatSource)"/>
@@ -178,7 +203,7 @@ public sealed partial class TextBody : ModelNode
             paragraph.AppendParagraphText(text, paragraph.EndProperties);
         }
 
-        _isLayoutDirty = true;
+        MarkEdited();
         _paragraphs.AttachAt(index, paragraph);
         return paragraph;
     }
@@ -198,7 +223,7 @@ public sealed partial class TextBody : ModelNode
         ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _paragraphs.Count);
         paragraph.ThrowIfCannotAttachTo(this);
         TextLimits.RequireParagraphRoom(this);
-        _isLayoutDirty = true;
+        MarkEdited();
         _paragraphs.AttachAt(index, paragraph);
         return paragraph;
     }
@@ -217,12 +242,12 @@ public sealed partial class TextBody : ModelNode
         if (_paragraphs.Count == 1)
         {
             Paragraph replacement = _paragraphs[0].CreateEmptyWithSameFormatting();
-            _isLayoutDirty = true;
+            MarkEdited();
             _paragraphs.ReplaceAt(0, replacement);
             return;
         }
 
-        _isLayoutDirty = true;
+        MarkEdited();
         _paragraphs.DetachAt(index);
     }
 
@@ -244,7 +269,7 @@ public sealed partial class TextBody : ModelNode
             return;
         }
 
-        _isLayoutDirty = true;
+        MarkEdited();
         _paragraphs.MoveItem(fromIndex, toIndex);
     }
 
@@ -278,7 +303,7 @@ public sealed partial class TextBody : ModelNode
         {
             if (current is TextBody body)
             {
-                body._isLayoutDirty = true;
+                body.MarkEdited();
                 return;
             }
         }
@@ -293,14 +318,47 @@ public sealed partial class TextBody : ModelNode
         _isLayoutDirty = false;
     }
 
+    private void MarkEdited()
+    {
+        _isLayoutDirty = true;
+        _rangeMark = null;
+    }
+
     // The paragraphs are the only collection of the body. When the readers of S11.02 keep unknown children of txBody, the
     // anchors count a:p only unless they decide that a:bodyPr and a:lstStyle take part, in which case this body overrides
     // PreservedChildBase to place the paragraphs after them.
     private sealed class ParagraphList : ModelCollection<Paragraph>
     {
+        private readonly TextBody _body;
+
         internal ParagraphList(TextBody owner)
             : base(owner)
         {
+            _body = owner;
+        }
+
+        // A mutator marks the body itself; undoing its change reaches the list directly.
+        private protected override void OnAttached(Paragraph item)
+        {
+            MarkUndone();
+        }
+
+        private protected override void OnRemoving(int index, Paragraph item)
+        {
+            MarkUndone();
+        }
+
+        private protected override void OnMoved(int fromIndex, int toIndex, Paragraph item)
+        {
+            MarkUndone();
+        }
+
+        private void MarkUndone()
+        {
+            if (IsUndoing)
+            {
+                _body.MarkEdited();
+            }
         }
     }
 }

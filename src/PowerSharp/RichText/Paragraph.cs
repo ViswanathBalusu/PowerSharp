@@ -19,26 +19,25 @@ namespace PowerSharp.RichText;
 /// </para>
 /// <para>
 /// <see cref="Properties"/> and <see cref="EndProperties"/> are owned by the paragraph from its creation and are never
-/// replaced and never <see langword="null"/>; they declare nothing until a value is set.
+/// <see langword="null"/>; they declare nothing until a value is set. <see cref="Properties"/> is never replaced;
+/// <see cref="EndProperties"/> is replaced only when the paragraph is merged with the next one (<see cref="MergeWithNext"/>, or
+/// deleting text across paragraphs), whose end-of-paragraph run properties it then takes.
 /// </para>
 /// <para>
 /// <see cref="Items"/> holds the content in document order: runs, line breaks, fields, math and preserved inline content
 /// (FR-TXT-002). Items follow single ownership too; every call that adds, inserts or removes one records one change.
 /// </para>
-/// <para>
-/// The remaining members arrive with the types they hold: <c>Text</c> with T11.10.01, <c>SplitAt</c> and <c>MergeWithNext</c>
-/// with T11.10.05.
-/// </para>
 /// </remarks>
 public sealed partial class Paragraph : ModelNode
 {
     private readonly InlineItemList _items;
+    private RunProperties? _endProperties;
 
     /// <summary>Initializes a detached, empty paragraph that declares no properties.</summary>
     public Paragraph()
     {
         Properties = Adopt(new ParagraphProperties());
-        EndProperties = Adopt(new RunProperties());
+        _endProperties = Adopt(new RunProperties());
         _items = new InlineItemList(this);
     }
 
@@ -53,7 +52,7 @@ public sealed partial class Paragraph : ModelNode
     /// mark and a run typed into an empty paragraph take (FR-TXT-002). The set exists from the creation of the paragraph and
     /// declares nothing until a value is set.
     /// </summary>
-    public RunProperties EndProperties { get; private set; }
+    public RunProperties EndProperties => _endProperties!;
 
     /// <summary>
     /// Gets or sets the outline level of the paragraph, from 0 to 8: the level declared by <see cref="Properties"/>, or 0 when
@@ -237,7 +236,7 @@ public sealed partial class Paragraph : ModelNode
         target.Properties.Detach();
         target.EndProperties.Detach();
         target.Properties = target.Adopt(properties);
-        target.EndProperties = target.Adopt(endProperties);
+        target._endProperties = target.Adopt(endProperties);
     }
 
     // Marks the body before the collection records the insertion, so that observers of the change see the body layout-dirty,
@@ -258,9 +257,36 @@ public sealed partial class Paragraph : ModelNode
     // paragraph overrides PreservedChildBase to place the items after a:pPr.
     private sealed class InlineItemList : ModelCollection<InlineItem>
     {
+        private readonly Paragraph _paragraph;
+
         internal InlineItemList(Paragraph owner)
             : base(owner)
         {
+            _paragraph = owner;
+        }
+
+        // A mutator marks the body itself; undoing its change reaches the list directly.
+        private protected override void OnAttached(InlineItem item)
+        {
+            MarkUndone();
+        }
+
+        private protected override void OnRemoving(int index, InlineItem item)
+        {
+            MarkUndone();
+        }
+
+        private protected override void OnMoved(int fromIndex, int toIndex, InlineItem item)
+        {
+            MarkUndone();
+        }
+
+        private void MarkUndone()
+        {
+            if (IsUndoing)
+            {
+                TextBody.MarkLayoutDirty(_paragraph);
+            }
         }
     }
 }
