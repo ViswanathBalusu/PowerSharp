@@ -1247,7 +1247,7 @@ Not in this epic: the text model and effective values (E11); scene construction 
 
 #### T12.18.03 — Used fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T12.18.01
 - Spec: FR-LYT-390

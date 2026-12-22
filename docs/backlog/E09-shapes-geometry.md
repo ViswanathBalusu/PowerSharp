@@ -634,7 +634,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.08.07 — Cross-presentation shape import
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T09.08.06, S07.01
 - Spec: FR-SHP-254
@@ -984,7 +984,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.06 — duplicateShape
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T09.08.06, T38.16.01
 - Spec: FR-SHP-413, TR-SHP-012

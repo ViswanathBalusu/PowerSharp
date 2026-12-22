@@ -137,7 +137,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.02.04 — Layout and Style levels
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T38.02.03, S08.02, S11.03
 - Spec: FR-AIX-010, TR-AIX-001
@@ -351,7 +351,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.04.05 — Text density and off-brand: PSL3828, PSL3829
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T38.04.01, S08.02, S11.03
 - Spec: FR-AIX-050

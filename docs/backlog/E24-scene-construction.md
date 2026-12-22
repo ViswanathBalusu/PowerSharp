@@ -41,7 +41,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.01 — Render session, scene page and initial options
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: none
 - Spec: FR-SCN-001, FR-SCN-002, FR-SCN-005, FR-SCN-007

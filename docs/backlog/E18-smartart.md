@@ -120,7 +120,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.02 — Raw data model: points, connections and property sets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T18.02.01
 - Spec: FR-SMA-020, FR-SMA-028
@@ -160,7 +160,7 @@ The SmartArt graphic-frame kind and its five parts (data model, layout, colors a
 
 #### T18.02.06 — Background and cached drawing model types
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T18.02.01
 - Spec: FR-SMA-005, FR-SMA-029

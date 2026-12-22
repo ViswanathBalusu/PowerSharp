@@ -1037,7 +1037,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.15.01 — BrandKit model
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: none
 - Spec: FR-ENH-100

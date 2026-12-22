@@ -582,7 +582,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.08.01 — Flat OPC read integration
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: S06.05, T21.01.02
 - Spec: FR-PPTX-200, SR-PPTX-051
@@ -830,7 +830,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.12.03 — Properties-only load
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T21.12.01
 - Spec: FR-PPTX-263
@@ -1223,7 +1223,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.19.04 — Inspect benchmark
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: XS
 - Depends on: T21.12.01
 - Spec: NFR-PPTX-004
@@ -1254,7 +1254,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.20.01 — PPTX I/O guide
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T21.09.02
 - Spec: FR-PPTX-220
@@ -1264,7 +1264,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.20.02 — Samples
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T21.05.02
 - Spec: FR-PPTX-001
