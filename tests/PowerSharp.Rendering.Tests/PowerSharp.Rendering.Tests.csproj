@@ -11,6 +11,8 @@
     <!-- T12.11.01: the reference evaluation of the attachment XML, shared with PowerSharp.Tests. -->
     <Compile Include="..\PowerSharp.Tests\Shapes\Geometry\ReferenceGeometry.cs" Link="Shared\ReferenceGeometry.cs" />
     <Compile Include="..\PowerSharp.Tests\Diagnostics\RepositoryFiles.cs" Link="Shared\RepositoryFiles.cs" />
+    <!-- T25.15.02: the display-list generator of the raster fuzz target; its project comes with T25.15.03. -->
+    <Compile Include="..\..\fuzz\PowerSharp.Fuzz.Raster\RandomDisplayListGenerator.cs" Link="Shared\RandomDisplayListGenerator.cs" />
     <!-- T25.01.08: BoxGlyphFontFace, the box-glyph face of S03.07, for the glyph clip tests. -->
     <ProjectReference Include="..\PowerSharp.Graphics.Testing\PowerSharp.Graphics.Testing.csproj" />
   </ItemGroup>

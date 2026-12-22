@@ -91,6 +91,7 @@ internal static class DisplayListValidator
             ReadOnlySpan<Paint>.CastUp(resources.Paints.AsSpan()),
             resources.SubLists.AsSpan(),
             counts,
+            VectorContents(resources.Images.AsSpan()),
             paramName);
         try
         {
@@ -100,6 +101,28 @@ internal static class DisplayListValidator
         {
             pass.Release();
         }
+    }
+
+    // The sub-list of each vector image, −1 for a raster image; null when no image is a vector image. DrawImage follows it like DrawList
+    // (FR-RAS-177), so it takes part in the cycle check.
+    private static int[]? VectorContents<TImage>(ReadOnlySpan<TImage> images)
+    {
+        int[]? contents = null;
+        for (int i = 0; i < images.Length; i++)
+        {
+            if (images[i] is PowerSharp.Graphics.Images.ImageResource { VectorContent: { } content })
+            {
+                if (contents is null)
+                {
+                    contents = new int[images.Length];
+                    Array.Fill(contents, -1);
+                }
+
+                contents[i] = content.Index;
+            }
+        }
+
+        return contents;
     }
 
     private readonly record struct Counts(int Paths, int Paints, int Strokes, int Images, int GlyphRuns, int SubLists, int Links, int Tags);
@@ -121,6 +144,7 @@ internal static class DisplayListValidator
         private readonly ReadOnlySpan<Paint> _paints;
         private readonly ReadOnlySpan<SubList> _subLists;
         private readonly Counts _counts;
+        private readonly int[]? _vectorContents;
         private readonly string _paramName;
 
         private ScopeEntry[]? _scopes;
@@ -136,8 +160,10 @@ internal static class DisplayListValidator
             ReadOnlySpan<Paint> paints,
             ReadOnlySpan<SubList> subLists,
             Counts counts,
+            int[]? vectorContents,
             string paramName)
         {
+            _vectorContents = vectorContents;
             _commands = commands;
             _payloads = payloads;
             _paints = paints;
@@ -329,6 +355,11 @@ internal static class DisplayListValidator
                             }
 
                             Require(view.Image.Index, _counts.Images, "image", node, i, opcode);
+                            if (_vectorContents is not null && _vectorContents[view.Image.Index] >= 0)
+                            {
+                                AddEdge(_vectorContents[view.Image.Index], node, i, opcode);
+                            }
+
                             break;
                         }
 

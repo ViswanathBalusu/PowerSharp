@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Images;
 using PowerSharp.Graphics.Paths;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
@@ -147,7 +148,7 @@ internal class CommandExecutor
             {
                 context.SetPosition(-1, index);
                 context.ThrowIfCancellationRequested();
-                _ = Dispatch(page, commands[index], page.Payloads, context);
+                _ = Dispatch(page, commands[index], page.Payloads, context, out _);
             }
 
             Execute(page, context, ref frames, -1, first, end);
@@ -230,7 +231,10 @@ internal class CommandExecutor
         context.Strokes.Stroke(context, command);
     }
 
-    /// <summary>Draws an image: the <see cref="Images.ImageDrawer"/> samples it over its destination parallelogram (T25.04.01).</summary>
+    /// <summary>
+    /// Draws a raster image: the <see cref="Images.ImageDrawer"/> samples it over its destination parallelogram (T25.04.01). A vector
+    /// image does not come here: its sub-list is entered like a <c>DrawList</c> (<see cref="Images.VectorImageDrawer"/>).
+    /// </summary>
     /// <param name="context">The context of the render, with the current state.</param>
     /// <param name="command">The fields of the command.</param>
     internal virtual void DrawImage(RenderContext context, DrawImageView command)
@@ -391,6 +395,31 @@ internal class CommandExecutor
             elementRef: context.State.ElementRef);
     }
 
+    private static bool IsBackgroundArtifact(Command command)
+    {
+        return command.Opcode == Opcode.BeginArtifact && command.AsBeginArtifact().Kind == ArtifactKind.Background;
+    }
+
+    // The index after the EndArtifact that matches the BeginArtifact at `begin`; the validator has checked that the scopes nest.
+    private static int AfterArtifact(ReadOnlySpan<Command> commands, int begin)
+    {
+        int depth = 0;
+        for (int i = begin; i < commands.Length; i++)
+        {
+            Opcode opcode = commands[i].Opcode;
+            if (opcode == Opcode.BeginArtifact)
+            {
+                depth++;
+            }
+            else if (opcode == Opcode.EndArtifact && --depth == 0)
+            {
+                return i + 1;
+            }
+        }
+
+        return commands.Length;
+    }
+
     // Walks the page and the sub-lists it draws. Each frame is one command stream that is being executed; a DrawList pushes a frame and the
     // end of a sub-list pops it, so the walk needs no recursion.
     // The walk starts with the commands of `first`: -1 for the page, or a sub-list whose state the caller has pushed.
@@ -410,12 +439,19 @@ internal class CommandExecutor
             CommandPayloads payloads = list is null ? page.Payloads : list.Payloads;
             int next = frames[count - 1].Next;
             int entered = -1;
+            VectorScope scope = VectorScope.None;
             int limit = count == 1 ? Math.Min(commands.Length, end) : commands.Length;
             while (next < limit)
             {
                 context.SetPosition(listIndex, next);
                 context.ThrowIfCancellationRequested();
-                entered = Dispatch(page, commands[next], payloads, context);
+                if (context.SkipBackgroundArtifacts && IsBackgroundArtifact(commands[next]))
+                {
+                    next = AfterArtifact(commands, next);
+                    continue;
+                }
+
+                entered = Dispatch(page, commands[next], payloads, context, out scope);
                 next++;
                 if (entered >= 0)
                 {
@@ -433,7 +469,7 @@ internal class CommandExecutor
                     frames = full;
                 }
 
-                frames[count++] = new Frame(entered, 0);
+                frames[count++] = new Frame(entered, 0, scope);
                 continue;
             }
 
@@ -442,13 +478,42 @@ internal class CommandExecutor
                 state.PopSubList();
             }
 
+            CloseVector(context, frames[count - 1].Close);
             count--;
         }
     }
 
-    // Executes one command. Returns the index of the sub-list that a DrawList entered (its state is pushed already), or -1.
-    private int Dispatch(DisplayList page, Command command, CommandPayloads payloads, RenderContext context)
+    // Closes the layer and the clip around the sub-list of a vector image (FR-RAS-177).
+    private void CloseVector(RenderContext context, VectorScope scope)
     {
+        if (scope == VectorScope.None)
+        {
+            return;
+        }
+
+        if (scope == VectorScope.ClipAndLayer)
+        {
+            try
+            {
+                PopLayer(context);
+            }
+            catch (OverflowException exception)
+            {
+                HandlerGuards.ReportOverflow(context, Opcode.PopLayer, exception);
+            }
+
+            context.State.PopLayer();
+        }
+
+        PopClip(context);
+        context.State.PopClip();
+    }
+
+    // Executes one command. Returns the index of the sub-list that a DrawList or a vector image entered (its state is pushed already),
+    // or -1; `scope` is what a vector image opened around it.
+    private int Dispatch(DisplayList page, Command command, CommandPayloads payloads, RenderContext context, out VectorScope scope)
+    {
+        scope = VectorScope.None;
         RasterState state = context.State;
         switch (command.Opcode)
         {
@@ -573,6 +638,24 @@ internal class CommandExecutor
                     DrawImageView view = command.AsDrawImage(payloads);
                     if (HandlerGuards.CanDrawImage(context, view))
                     {
+                        if (page.Resources.Images.TryGet(view.Image, out object? resource) && resource is ImageResource { IsVector: true } vector)
+                        {
+                            int depth = state.SubListDepth + 1;
+                            if (depth > context.Limits.MaxRasterLayerDepth)
+                            {
+                                ReportSubListTooDeep(context, vector.VectorContent!.Value.Index, depth);
+                                break;
+                            }
+
+                            int content = Images.VectorImageDrawer.Enter(context, view, vector, out bool layered);
+                            if (content >= 0)
+                            {
+                                scope = layered ? VectorScope.ClipAndLayer : VectorScope.Clip;
+                            }
+
+                            return content;
+                        }
+
                         try
                         {
                             DrawImage(context, view);
@@ -633,6 +716,13 @@ internal class CommandExecutor
         return -1;
     }
 
-    // One command stream being executed: the sub-list (-1 for the page) and the index of its next command.
-    private record struct Frame(int SubList, int Next);
+    private enum VectorScope
+    {
+        None,
+        Clip,
+        ClipAndLayer,
+    }
+
+    // One command stream being executed: the sub-list (-1 for the page), the index of its next command and what closes when it ends.
+    private record struct Frame(int SubList, int Next, VectorScope Close = VectorScope.None);
 }

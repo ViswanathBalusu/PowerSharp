@@ -20,7 +20,8 @@ namespace PowerSharp.Rendering.Raster.Images;
 /// </summary>
 /// <remarks>
 /// The image is materialized at its destination device size, and only the pixels of the parallelogram within the clip are visited.
-/// Vector resources (T25.04.07) and the placeholder of a failed materialization (T25.04.06) are not drawn yet.
+/// Vector resources are drawn by <see cref="VectorImageDrawer"/> through the executor, and a failed materialization draws the
+/// placeholder of <see cref="PlaceholderDrawer"/>.
 /// </remarks>
 internal static class ImageDrawer
 {
@@ -37,7 +38,6 @@ internal static class ImageDrawer
             || !page.Resources.Images.TryGet(command.Image, out object? resource)
             || resource is not ImageResource image
             || image.IsVector
-            || context.ImageMaterializer is not { } materializer
             || !HandlerGuards.TryGetImageBox(context, command, out HandlerGuards.PixelBox box))
         {
             return;
@@ -51,17 +51,74 @@ internal static class ImageDrawer
         }
 
         Size2I target = TargetSize(context, device, command.SourceRect, image.PixelSize);
-        using MaterializedImage pixels = materializer.Materialize(image, target, context.Cancellation);
+        if ((context.Images ??= new ImageSource()).Get(context, image, command.Image, target) is not { } materialized)
+        {
+            PlaceholderDrawer.Draw(context, device, box, opacity);
+            return;
+        }
+
+        MaterializedImage pixels = materialized.Pixels;
         if (!ImageMapping.TryCreate(device, command.SourceRect, pixels.Size, out ImageMapping mapping))
         {
             return;
         }
 
         ImageInterpolation mode = Samplers.Resolve(command.Interpolation, context.InterpolationOverride);
-        var source = SpanSource.FromShader(new ImageShader(pixels, mapping, mode, opacity));
+        var source = SpanSource.FromShader(Shader(context, materialized, mapping, device, command.SourceRect, mode, opacity));
         source = context.Layers.ApplyDirectOpacity(in source);
         ReadOnlySpan<FlatSubpath> contour = [new FlatSubpath(0, 4, true)];
         context.Fills.FillOutline(context, Opcode.DrawImage, s_unitSquare, contour, device, box, FillRule.NonZero, in source);
+    }
+
+    // A HighQuality image that is shrunk to less than half is sampled from the mip level of its source rectangle (FR-RAS-173).
+    private static ImageShader Shader(
+        RenderContext context,
+        PageImage image,
+        ImageMapping mapping,
+        Matrix3x2 device,
+        PowerSharp.Primitives.Geometry.RectangleF sourceRect,
+        ImageInterpolation mode,
+        byte opacity)
+    {
+        MaterializedImage pixels = image.Pixels;
+        int level = 0;
+        if (mode == ImageInterpolation.HighQuality)
+        {
+            double across = Math.Sqrt(((double)device.M11 * device.M11) + ((double)device.M12 * device.M12));
+            double down = Math.Sqrt(((double)device.M21 * device.M21) + ((double)device.M22 * device.M22));
+            double scale = Math.Min(across / ((double)sourceRect.Width * pixels.Size.Width), down / ((double)sourceRect.Height * pixels.Size.Height));
+            level = MipPyramid.LevelFor(scale);
+        }
+
+        if (level == 0)
+        {
+            return new ImageShader(
+                pixels.Memory,
+                pixels.Stride,
+                (mapping.FirstColumn, mapping.LastColumn),
+                (mapping.FirstRow, mapping.LastRow),
+                mapping,
+                (0, 0, 1.0),
+                mode,
+                opacity);
+        }
+
+        MipPyramid pyramid = image.Pyramid(
+            context,
+            mapping.FirstColumn,
+            mapping.FirstRow,
+            mapping.LastColumn - mapping.FirstColumn + 1,
+            mapping.LastRow - mapping.FirstRow + 1);
+        (ReadOnlyMemory<byte> texels, int stride, int width, int height) = pyramid.Level(ref level);
+        return new ImageShader(
+            texels,
+            stride,
+            (0, width - 1),
+            (0, height - 1),
+            mapping,
+            (mapping.FirstColumn, mapping.FirstRow, 1.0 / (1 << level)),
+            mode,
+            opacity);
     }
 
     // The device lengths of the edges of the parallelogram, rounded up, divided by the visible fraction of the source and capped by
@@ -92,15 +149,31 @@ internal static class ImageDrawer
 
     private sealed class ImageShader : ISpanShader
     {
-        private readonly MaterializedImage _image;
+        private readonly ReadOnlyMemory<byte> _pixels;
+        private readonly int _stride;
+        private readonly TexelAddressing _columns;
+        private readonly TexelAddressing _rows;
         private readonly ImageMapping _mapping;
+        private readonly (double Column, double Row, double Scale) _level;
         private readonly ImageInterpolation _mode;
         private readonly byte _opacity;
 
-        internal ImageShader(MaterializedImage image, ImageMapping mapping, ImageInterpolation mode, byte opacity)
+        internal ImageShader(
+            ReadOnlyMemory<byte> pixels,
+            int stride,
+            (int First, int Last) columns,
+            (int First, int Last) rows,
+            ImageMapping mapping,
+            (double Column, double Row, double Scale) level,
+            ImageInterpolation mode,
+            byte opacity)
         {
-            _image = image;
+            _pixels = pixels;
+            _stride = stride;
+            _columns = new TexelAddressing(columns.First, columns.Last, TexelAddressMode.Clamp);
+            _rows = new TexelAddressing(rows.First, rows.Last, TexelAddressMode.Clamp);
             _mapping = mapping;
+            _level = level;
             _mode = mode;
             _opacity = opacity;
         }
@@ -109,16 +182,12 @@ internal static class ImageDrawer
 
         public void Shade(int x, int y, Span<byte> destination)
         {
-            var grid = new TexelGrid(
-                _image.Pixels,
-                _image.Stride,
-                new TexelAddressing(_mapping.FirstColumn, _mapping.LastColumn, TexelAddressMode.Clamp),
-                new TexelAddressing(_mapping.FirstRow, _mapping.LastRow, TexelAddressMode.Clamp));
+            var grid = new TexelGrid(_pixels.Span, _stride, _columns, _rows);
             for (int i = 0; i < destination.Length / 4; i++)
             {
                 Span<byte> pixel = destination.Slice(i * 4, 4);
                 _mapping.Map(x + i, y, out double u, out double v);
-                Samplers.Sample(_mode, in grid, u, v, pixel);
+                Samplers.Sample(_mode, in grid, (u - _level.Column) * _level.Scale, (v - _level.Row) * _level.Scale, pixel);
                 if (_opacity != 255)
                 {
                     for (int channel = 0; channel < 4; channel++)

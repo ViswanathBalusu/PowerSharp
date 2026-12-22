@@ -16,9 +16,8 @@ namespace PowerSharp.Rendering.Raster;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The backend declares every <see cref="BackendCapabilities"/> flag except <see cref="BackendCapabilities.SweepGradients"/> and
-/// <see cref="BackendCapabilities.CompositeOperators"/>, which are added with the M3 paint features (T25.21.03), so that
-/// <see cref="BackendRunner"/> rewrites those constructs for it until then.
+/// The backend declares every <see cref="BackendCapabilities"/> flag, so the fallback planner leaves every construct as it is for
+/// raster output (FR-RAS-001).
 /// </para>
 /// <para>
 /// An instance holds no state between pages other than the document that is open and the caches of its options. Drawing pages is added by
@@ -28,8 +27,8 @@ namespace PowerSharp.Rendering.Raster;
 /// </remarks>
 public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRenderer
 {
-    // Every flag that the rasterizer draws natively. The two M3 flags are left out until T25.21.03; the list is explicit so that a flag
-    // that is added to the enum is a decision here and not a silent claim.
+    // Every flag that the rasterizer draws natively; the list is explicit so that a flag that is added to the enum is a decision here
+    // and not a silent claim.
     private const BackendCapabilities Supported =
         BackendCapabilities.BlendModes
         | BackendCapabilities.SoftMasks
@@ -41,7 +40,9 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         | BackendCapabilities.TextAsGlyphs
         | BackendCapabilities.Links
         | BackendCapabilities.StructureTags
-        | BackendCapabilities.Isolation;
+        | BackendCapabilities.Isolation
+        | BackendCapabilities.SweepGradients
+        | BackendCapabilities.CompositeOperators;
 
     private readonly RasterIslandRenderer _islands;
     private int _documentOpen;
@@ -59,10 +60,7 @@ public sealed class ManagedRasterBackend : IDisplayListBackend, IRasterIslandRen
         _islands = new RasterIslandRenderer(resolved, Simd, GlyphMasks);
     }
 
-    /// <summary>
-    /// Gets the constructs that the rasterizer draws natively: every <see cref="BackendCapabilities"/> flag except
-    /// <see cref="BackendCapabilities.SweepGradients"/> and <see cref="BackendCapabilities.CompositeOperators"/> (T25.21.03).
-    /// </summary>
+    /// <summary>Gets the constructs that the rasterizer draws natively: every <see cref="BackendCapabilities"/> flag.</summary>
     public BackendCapabilities Capabilities => Supported;
 
     /// <summary>Gets the validated options of the backend.</summary>

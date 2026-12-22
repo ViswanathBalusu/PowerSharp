@@ -20,7 +20,7 @@ internal static class Samplers
         return interpolationOverride ?? command;
     }
 
-    /// <summary>Samples one pixel. <see cref="ImageInterpolation.HighQuality"/> samples bicubically (the mip levels are T25.04.04).</summary>
+    /// <summary>Samples one pixel. <see cref="ImageInterpolation.HighQuality"/> samples bicubically of the grid it is given: <see cref="ImageDrawer"/> gives it a mip level (FR-RAS-173).</summary>
     internal static void Sample(ImageInterpolation mode, in TexelGrid grid, double x, double y, Span<byte> pixel)
     {
         switch (mode)

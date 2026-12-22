@@ -18,7 +18,7 @@ namespace PowerSharp.Rendering.Tests.Raster;
 public sealed class ManagedRasterBackendTests
 {
     // The flags as numbers of spec 03 section 5, written out so that the test does not use the implementation's own list.
-    private const int AllFlagsExceptM3 = 1 + 2 + 4 + 8 + 16 + 32 + 64 + 128 + 256 + 512 + 1024;
+    private const int AllFlags = 1 + 2 + 4 + 8 + 16 + 32 + 64 + 128 + 256 + 512 + 1024 + 2048 + 4096;
 
     private static DisplayList Page()
     {
@@ -26,7 +26,7 @@ public sealed class ManagedRasterBackendTests
     }
 
     [TestMethod]
-    public void Capabilities_AreEveryFlagExceptTheTwoM3Flags()
+    public void Capabilities_AreTheOrOfEveryFlag()
     {
         BackendCapabilities all = BackendCapabilities.None;
         foreach (BackendCapabilities flag in Enum.GetValues<BackendCapabilities>())
@@ -34,14 +34,10 @@ public sealed class ManagedRasterBackendTests
             all |= flag;
         }
 
-        BackendCapabilities expected = all & ~(BackendCapabilities.SweepGradients | BackendCapabilities.CompositeOperators);
-
         var backend = new ManagedRasterBackend();
 
-        Assert.AreEqual(expected, backend.Capabilities);
-        Assert.AreEqual(AllFlagsExceptM3, (int)backend.Capabilities);
-        Assert.IsFalse(backend.Capabilities.HasFlag(BackendCapabilities.SweepGradients));
-        Assert.IsFalse(backend.Capabilities.HasFlag(BackendCapabilities.CompositeOperators));
+        Assert.AreEqual(all, backend.Capabilities);
+        Assert.AreEqual(AllFlags, (int)backend.Capabilities);
     }
 
     [TestMethod]

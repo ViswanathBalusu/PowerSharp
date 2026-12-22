@@ -214,6 +214,7 @@ internal sealed class PatternTileRenderer : IDisposable
                 context.Cancellation)
             {
                 ImageMaterializer = context.ImageMaterializer,
+                SharedImages = context.Images ??= new Images.ImageSource(),
             };
             new CommandExecutor().RenderSubList(page, subList, tileContext);
             var tile = PatternTile.Scan(surface);
@@ -242,13 +243,19 @@ internal sealed class PatternTileRenderer : IDisposable
         if (paint.TileImage is not { } id
             || !page.Resources.Images.TryGet(id, out object? resource)
             || resource is not ImageResource image
-            || context.ImageMaterializer is not { } materializer)
+            || context.ImageMaterializer is null)
         {
             ReportImageUnavailable(context, paint);
             return null;
         }
 
-        using MaterializedImage pixels = materializer.Materialize(image, new Size2I(width, height), context.Cancellation);
+        // The page's image source reports a failed materialization; the pattern then draws nothing.
+        if ((context.Images ??= new Images.ImageSource()).Get(context, image, id, new Size2I(width, height)) is not { } materialized)
+        {
+            return null;
+        }
+
+        MaterializedImage pixels = materialized.Pixels;
         Surface surface = context.Surfaces.Rent(width, height);
         bool done = false;
         try

@@ -327,7 +327,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.04 — Mip pyramid and HighQuality sampling
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.04.03
 - Spec: FR-RAS-173
@@ -337,7 +337,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.05 — Parallelogram edge coverage and image opacity
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.04.02
 - Spec: FR-RAS-175, FR-RAS-176
@@ -347,7 +347,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.06 — Materializer integration and missing-image placeholder
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T25.04.01, S14.15
 - Spec: FR-RAS-171, FR-RAS-178
@@ -357,7 +357,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.07 — Vector image resources as sub-lists
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.04.01
 - Spec: FR-RAS-177
@@ -731,7 +731,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.03 — Background modes and alpha flattening
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.09.02
 - Spec: FR-RAS-282, FR-RAS-283
@@ -1138,7 +1138,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.15.02 — Random display-list generator
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: TR-RAS-012
@@ -1235,7 +1235,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.16.06 — Raster trim and NativeAOT analysis
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: S02.01
 - Spec: NFR-RAS-012, NFR-ARC-001
@@ -1505,7 +1505,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.21.03 — Capability flags and island support
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T25.21.01, T25.21.02
 - Spec: FR-RAS-001, FR-DLS-079

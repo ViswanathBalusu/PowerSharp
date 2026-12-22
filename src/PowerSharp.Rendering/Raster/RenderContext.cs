@@ -45,6 +45,8 @@ internal sealed class RenderContext
     private GlyphRunRenderer? _glyphs;
     private PatternTileRenderer? _patterns;
     private ShapeGradientCache? _shapeGradients;
+    private Images.ImageSource? _images;
+    private bool _sharesImages;
 
     /// <summary>Initializes a context.</summary>
     /// <param name="surfaces">The pool of the render, from which the page surface was rented and from which layer surfaces are rented.</param>
@@ -185,6 +187,32 @@ internal sealed class RenderContext
     /// </summary>
     internal IImageMaterializer? ImageMaterializer { get; init; }
 
+    /// <summary>
+    /// Gets the materialized images of the page, <see langword="null"/> until the first image, and disposed when the page ends
+    /// (FR-RAS-171, T25.04.06). A context that renders a tile of a page is given those of the page, which it does not dispose.
+    /// </summary>
+    internal Images.ImageSource? Images
+    {
+        get => _images;
+        set => _images = value;
+    }
+
+    /// <summary>Sets the images of the page that this context renders a part of.</summary>
+    internal Images.ImageSource SharedImages
+    {
+        init
+        {
+            _images = value;
+            _sharesImages = true;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value that tells the executor to draw nothing inside background artifacts
+    /// (<c>RasterBackground.Transparent</c>, FR-RAS-282). Set it before the page is executed.
+    /// </summary>
+    internal bool SkipBackgroundArtifacts { get; set; }
+
     /// <summary>Gets the drawing state: the transform, clip and layer stack, and the surface that drawing goes to.</summary>
     internal RasterState State { get; }
 
@@ -262,6 +290,12 @@ internal sealed class RenderContext
         _patterns = null;
         _shapeGradients?.Dispose();
         _shapeGradients = null;
+        if (!_sharesImages)
+        {
+            _images?.Dispose();
+            _images = null;
+        }
+
         Page = null;
         SubListIndex = -1;
         CommandIndex = -1;
