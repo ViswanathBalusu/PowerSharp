@@ -19,7 +19,7 @@
   -->
   <PropertyGroup Condition="'$(PowerSharpProjectKind)' == ''">
     <PowerSharpProjectKind>test</PowerSharpProjectKind>
-    <PowerSharpProjectKind Condition="!$(MSBuildProjectName.EndsWith('.Tests')) and ('$(MSBuildProjectName)' == 'PowerSharp.Aot.Smoke' or '$(MSBuildProjectName)' == 'PowerSharp.Mcp.Smoke' or $(MSBuildProjectName.StartsWith('PowerSharp.Smoke.')))">smoke</PowerSharpProjectKind>
+    <PowerSharpProjectKind Condition="!$(MSBuildProjectName.EndsWith('.Tests')) and ('$(MSBuildProjectName)' == 'PowerSharp.Aot.Smoke' or '$(MSBuildProjectName)' == 'PowerSharp.Mcp.Smoke' or '$(MSBuildProjectName)' == 'PowerSharp.Rendering.Native.AotProbe' or $(MSBuildProjectName.StartsWith('PowerSharp.Smoke.')))">smoke</PowerSharpProjectKind>
   </PropertyGroup>
 
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />

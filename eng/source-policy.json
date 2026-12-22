@@ -3,6 +3,11 @@
   "description": "Settings of 'powersharp-eng check-sources' (FR-PLT-013, FR-PLT-027, T02.01.07). Paths are relative to the repository root and use '/'.",
   "osBranchAllowedFiles": [
     {
+      "path": "src/PowerSharp.Rendering.Native/Loading/ProbePlan.cs",
+      "reason": "Native library probing: the file name of the native core, its portable RID and static linking depend on the operating system (spec 26 section 4.4).",
+      "requirements": ["FR-PLT-013", "FR-NAT-091", "FR-NAT-092"]
+    },
+    {
       "path": "src/PowerSharp.Text/Fonts/Discovery/SystemFontFolders.cs",
       "reason": "Font-discovery defaults: the default system font folders depend on the operating system and are overridable (spec 02 section 3, spec 12).",
       "requirements": ["FR-PLT-013"]

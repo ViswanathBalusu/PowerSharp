@@ -16,11 +16,15 @@
   </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="PowerSharp.NativeTargetDir" Value="$(PowerSharpNativeTargetDir)" />
+    <!-- The layout baselines of the C ABI, compared by StructLayoutTests (T26.04.01). -->
+    <None Include="..\..\native\crates\ps-abi-tests\baseline\layout-ptr*.txt" Link="Baseline\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <!-- BoxGlyphFontFace for the glyph-outline callback tests (T26.04.04). -->
+    <ProjectReference Include="..\PowerSharp.Graphics.Testing\PowerSharp.Graphics.Testing.csproj" />
   </ItemGroup>
 
 </Project>

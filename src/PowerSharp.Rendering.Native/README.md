@@ -2,7 +2,7 @@
 
 Bindings to the optional Rust rendering core. When no native build exists for a platform, PowerSharp uses the managed rasterizer instead.
 
-> **Status: pre-release skeleton.** This package currently contains no public API. Its API is planned for milestone M3; it follows chapter 26 (native core) of the PowerSharp specification.
+> **Status: pre-release.** This package contains the loading options and the status of the native core; the raster backend that uses the core is not available yet. It follows chapter 26 (native core) of the PowerSharp specification.
 
 ## Install
 

@@ -3,6 +3,8 @@
   <PropertyGroup>
     <Description>Bindings to the optional Rust rendering core of PowerSharp.</Description>
     <PackageTags>powersharp;rendering;native;rust;performance</PackageTags>
+    <!-- The C ABI is called through unmanaged function pointers (FR-NAT-090); every unsafe block carries a SAFETY comment (FR-PLT-027). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

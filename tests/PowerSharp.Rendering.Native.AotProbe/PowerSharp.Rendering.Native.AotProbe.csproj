@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The NativeAOT probe of the native binding (T26.04.01, FR-NAT-090): negotiates the ABI, creates and destroys a context and
+    exits 0; 2 means that no native library was found next to the executable. Publish with every IL2xxx and IL3xxx warning as an
+    error: dotnet publish tests/PowerSharp.Rendering.Native.AotProbe -c Release -r <rid>, then copy the cargo library beside it.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PublishAot>true</PublishAot>
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
+    <TrimMode>full</TrimMode>
+    <IlcTreatWarningsAsErrors>true</IlcTreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering.Native\PowerSharp.Rendering.Native.csproj" />
+    <TrimmerRootAssembly Include="PowerSharp.Rendering.Native" />
+  </ItemGroup>
+
+</Project>

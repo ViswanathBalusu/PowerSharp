@@ -1,1 +1,51 @@
 #nullable enable
+override PowerSharp.Rendering.Native.NativeBackendOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Native.NativeBackendOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Native.NativeBackendOptions.ToString() -> string!
+override PowerSharp.Rendering.Native.NativeCoreStatus.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Native.NativeCoreStatus.GetHashCode() -> int
+override PowerSharp.Rendering.Native.NativeCoreStatus.ToString() -> string!
+PowerSharp.Rendering.Native.NativeBackendOptions
+PowerSharp.Rendering.Native.NativeBackendOptions.<Clone>$() -> PowerSharp.Rendering.Native.NativeBackendOptions!
+PowerSharp.Rendering.Native.NativeBackendOptions.Deconstruct(out PowerSharp.Rendering.Native.NativeMode Mode, out string? LibraryPath, out int? MaxThreads, out long? MemoryBudgetBytes) -> void
+PowerSharp.Rendering.Native.NativeBackendOptions.Equals(PowerSharp.Rendering.Native.NativeBackendOptions? other) -> bool
+PowerSharp.Rendering.Native.NativeBackendOptions.LibraryPath.get -> string?
+PowerSharp.Rendering.Native.NativeBackendOptions.LibraryPath.init -> void
+PowerSharp.Rendering.Native.NativeBackendOptions.MaxThreads.get -> int?
+PowerSharp.Rendering.Native.NativeBackendOptions.MaxThreads.init -> void
+PowerSharp.Rendering.Native.NativeBackendOptions.MemoryBudgetBytes.get -> long?
+PowerSharp.Rendering.Native.NativeBackendOptions.MemoryBudgetBytes.init -> void
+PowerSharp.Rendering.Native.NativeBackendOptions.Mode.get -> PowerSharp.Rendering.Native.NativeMode
+PowerSharp.Rendering.Native.NativeBackendOptions.Mode.init -> void
+PowerSharp.Rendering.Native.NativeBackendOptions.NativeBackendOptions(PowerSharp.Rendering.Native.NativeMode Mode = PowerSharp.Rendering.Native.NativeMode.Auto, string? LibraryPath = null, int? MaxThreads = null, long? MemoryBudgetBytes = null) -> void
+PowerSharp.Rendering.Native.NativeBackendOptions.Validate() -> void
+PowerSharp.Rendering.Native.NativeCoreStatus
+PowerSharp.Rendering.Native.NativeCoreStatus.<Clone>$() -> PowerSharp.Rendering.Native.NativeCoreStatus!
+PowerSharp.Rendering.Native.NativeCoreStatus.AbiMajor.get -> int
+PowerSharp.Rendering.Native.NativeCoreStatus.AbiMajor.init -> void
+PowerSharp.Rendering.Native.NativeCoreStatus.AbiMinor.get -> int
+PowerSharp.Rendering.Native.NativeCoreStatus.AbiMinor.init -> void
+PowerSharp.Rendering.Native.NativeCoreStatus.CpuFeatures.get -> ulong
+PowerSharp.Rendering.Native.NativeCoreStatus.CpuFeatures.init -> void
+PowerSharp.Rendering.Native.NativeCoreStatus.Deconstruct(out bool Loaded, out string? Version, out int AbiMajor, out int AbiMinor, out ulong CpuFeatures, out bool EnabledByGate, out System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>! Diagnostics) -> void
+PowerSharp.Rendering.Native.NativeCoreStatus.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>!
+PowerSharp.Rendering.Native.NativeCoreStatus.Diagnostics.init -> void
+PowerSharp.Rendering.Native.NativeCoreStatus.EnabledByGate.get -> bool
+PowerSharp.Rendering.Native.NativeCoreStatus.EnabledByGate.init -> void
+PowerSharp.Rendering.Native.NativeCoreStatus.Equals(PowerSharp.Rendering.Native.NativeCoreStatus? other) -> bool
+PowerSharp.Rendering.Native.NativeCoreStatus.Loaded.get -> bool
+PowerSharp.Rendering.Native.NativeCoreStatus.Loaded.init -> void
+PowerSharp.Rendering.Native.NativeCoreStatus.NativeCoreStatus(bool Loaded, string? Version, int AbiMajor, int AbiMinor, ulong CpuFeatures, bool EnabledByGate, System.Collections.Generic.IReadOnlyList<PowerSharp.Primitives.Diagnostics.Diagnostic!>! Diagnostics) -> void
+PowerSharp.Rendering.Native.NativeCoreStatus.Version.get -> string?
+PowerSharp.Rendering.Native.NativeCoreStatus.Version.init -> void
+PowerSharp.Rendering.Native.NativeMode
+PowerSharp.Rendering.Native.NativeMode.Auto = 0 -> PowerSharp.Rendering.Native.NativeMode
+PowerSharp.Rendering.Native.NativeMode.Disabled = 2 -> PowerSharp.Rendering.Native.NativeMode
+PowerSharp.Rendering.Native.NativeMode.Prefer = 1 -> PowerSharp.Rendering.Native.NativeMode
+PowerSharp.Rendering.Native.NativeRenderCore
+static PowerSharp.Rendering.Native.NativeBackendOptions.operator !=(PowerSharp.Rendering.Native.NativeBackendOptions? left, PowerSharp.Rendering.Native.NativeBackendOptions? right) -> bool
+static PowerSharp.Rendering.Native.NativeBackendOptions.operator ==(PowerSharp.Rendering.Native.NativeBackendOptions? left, PowerSharp.Rendering.Native.NativeBackendOptions? right) -> bool
+static PowerSharp.Rendering.Native.NativeCoreStatus.operator !=(PowerSharp.Rendering.Native.NativeCoreStatus? left, PowerSharp.Rendering.Native.NativeCoreStatus? right) -> bool
+static PowerSharp.Rendering.Native.NativeCoreStatus.operator ==(PowerSharp.Rendering.Native.NativeCoreStatus? left, PowerSharp.Rendering.Native.NativeCoreStatus? right) -> bool
+static PowerSharp.Rendering.Native.NativeRenderCore.IsAvailable.get -> bool
+static PowerSharp.Rendering.Native.NativeRenderCore.Status.get -> PowerSharp.Rendering.Native.NativeCoreStatus!

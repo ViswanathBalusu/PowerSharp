@@ -280,7 +280,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.01 — LibraryImport entry point and function-table wrapper
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T26.01.05
 - Spec: FR-NAT-090, FR-PLT-027
@@ -290,7 +290,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.02 — DllImportResolver probing
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T26.04.01
 - Spec: FR-NAT-091, FR-NAT-092, FR-NAT-093, FR-PLT-013
@@ -300,17 +300,17 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.03 — Status mapping and fallback diagnostics
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T26.04.01, T05.01.01
 - Spec: FR-NAT-093, FR-NAT-094, FR-NAT-097
 - Files: src/PowerSharp.Rendering.Native/Diagnostics/NativeDiagnosticCodes.cs, src/PowerSharp.Rendering.Native/Diagnostics/StatusMapper.cs, src/PowerSharp.Rendering.Native/Diagnostics/LimitTokenMap.cs, tests/PowerSharp.Rendering.Native.Tests/Diagnostics/StatusMapperTests.cs
-- Done when: PS2601 (info), PS2602 (warning), PS2603 (warning), PS2604 (warning) and PS2605 (info) are registered with the chapter 05 code registry; `StatusMapper` returns an action per status following spec 26 §6.2 and FR-NAT-094: `PS_ERR_ABI_MISMATCH` and `PS_ERR_UNSUPPORTED_VERSION` disable the core for the process with PS2602 naming both versions; a `context_create` failure gives PS2603 and managed rendering on that thread; `PS_ERR_UNSUPPORTED` re-renders the page with the managed backend and reports PS2604 at info severity; `PS_ERR_INVALID_ARGUMENT`, `PS_ERR_DECODE`, `PS_ERR_OUT_OF_MEMORY`, `PS_ERR_CALLBACK` and `PS_ERR_INTERNAL` re-render with PS2604 (warning) carrying the status name, the `last_error` text and, for `PS_ERR_CALLBACK`, the captured exception (FR-NAT-094 is followed where the §6.2 table says "rethrow"; gap reported), except that a captured `OperationCanceledException` is rethrown; `PS_ERR_LIMIT` throws `ResourceLimitExceededException` with the chapter 05 limit name looked up from the message token; `PS_ERR_CANCELLED` throws `OperationCanceledException` for the caller's token; an unknown negative status is treated as `PS_ERR_INTERNAL`.
+- Done when: PS2601 (info), PS2602 (warning), PS2603 (warning), PS2604 (warning) and PS2605 (info) are registered with the chapter 05 code registry; `StatusMapper` returns an action per status following spec 26 §6.2 and FR-NAT-094: `PS_ERR_ABI_MISMATCH` and `PS_ERR_UNSUPPORTED_VERSION` disable the core for the process with PS2602 naming both versions; a `context_create` failure gives PS2603 and managed rendering on that thread; `PS_ERR_UNSUPPORTED` re-renders the page with the managed backend and reports PS2604 at info severity; `PS_ERR_INVALID_ARGUMENT`, `PS_ERR_DECODE`, `PS_ERR_OUT_OF_MEMORY` and `PS_ERR_INTERNAL` re-render with PS2604 (warning) carrying the status name and the `last_error` text; `PS_ERR_CALLBACK` rethrows the captured exception (FR-NAT-094); `PS_ERR_LIMIT` throws `ResourceLimitExceededException` with the chapter 05 limit name looked up from the message token; `PS_ERR_CANCELLED` throws `OperationCanceledException` for the caller's token; an unknown negative status is treated as `PS_ERR_INTERNAL`.
 - Tests: tests/PowerSharp.Rendering.Native.Tests/Diagnostics/StatusMapperTests.cs (every status: action, code, severity and message; each limit token; an unknown status; a captured cancellation rethrown).
 
 #### T26.04.04 — Pinned surfaces, encoded-list cache and callbacks
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T26.04.01
 - Spec: FR-NAT-095, FR-NAT-096, FR-NAT-097
@@ -363,12 +363,12 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.01 — Deterministic math and kernel fixtures
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T26.01.01, S25.01
 - Spec: FR-NAT-151, RR-NAT-004, RR-NAT-001
 - Files: native/crates/ps-geom/src/math.rs, native/crates/ps-geom/tests/math.rs, native/tests/fixtures/kernels/README.md, native/tests/fixtures/kernels/math.txt, tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureWriter.cs, tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureTests.cs
-- Done when: `ps-geom::math` implements `exp`, `ln`, `pow`, `sin`, `cos` and `atan2` for `f32` with the same range reduction, polynomial coefficients and operation order as the managed backend's deterministic math, never calling platform libm (if the managed backend calls `MathF` directly, which is not deterministic across RIDs, the task stops and reports the gap to E25 before porting); `KernelFixtureWriter`, in the E25 test project so it can reach internal managed kernels, is the single generator of cross-language fixtures under `native/tests/fixtures/kernels/`: plain-text files with one case per line (`<case id> <inputs as hex> => <expected outputs as hex>`), rewritten only when `POWERSHARP_UPDATE_SNAPSHOTS=1` is set; `math.txt` holds 100,000 inputs per function including range-reduction boundaries, subnormals, zeros and infinities.
+- Done when: `ps-geom::math` implements `exp`, `ln`, `pow`, `sin`, `cos`, `tan` and `atan2` for `f64`, the type of the managed math, with the same range reduction, polynomial coefficients and operation order as the managed backend's deterministic math, never calling platform libm (if the managed backend calls `MathF` directly, which is not deterministic across RIDs, the task stops and reports the gap to E25 before porting); `KernelFixtureWriter`, in the E25 test project so it can reach internal managed kernels, is the single generator of cross-language fixtures under `native/tests/fixtures/kernels/`: plain-text files with one case per line (`<case id> <inputs as hex> => <expected outputs as hex>`), rewritten only when `POWERSHARP_UPDATE_SNAPSHOTS=1` is set; both sides test 100,000 inputs per function from a fixed seed, including range-reduction boundaries, subnormals, zeros and infinities; `math.sums` holds a checksum per 1,000 cases and `math.txt` a readable sample.
 - Tests: native/crates/ps-geom/tests/math.rs (every `math.txt` case bit-exact on each CI RID); tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureTests.cs (regenerating every fixture reproduces the committed files, so a managed change cannot silently diverge from the native core).
 
 #### T26.05.02 — Device transform and flattening

@@ -483,12 +483,13 @@ public sealed class SourcePolicyTests
     // ----- policy file and tree walking -----
 
     [TestMethod]
-    public void RealPolicyFile_ListsTheFourAllowedAreasOfFrPlt013()
+    public void RealPolicyFile_ListsTheAllowedAreasOfFrPlt013()
     {
         var policy = SourcePolicySettings.Load(RepoPaths.Combine("eng", "source-policy.json"));
 
         Assert.AreEqual(Path.GetFullPath(RepoPaths.Root), policy.RootDirectory);
-        Assert.HasCount(5, policy.OsBranchAllowedFiles);
+        Assert.HasCount(6, policy.OsBranchAllowedFiles);
+        Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Rendering.Native/Loading/ProbePlan.cs"), "native library probing");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp/Loading/SourceFileStream.cs"), "path of the open source file");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Contains("src/PowerSharp.Rendering/Export/DirectoryExportOutput.cs"), "export directory path comparison");
         Assert.IsTrue(policy.OsBranchAllowedFiles.Any(static path => path.Contains("Fonts/Discovery", StringComparison.Ordinal)), "font-discovery defaults");
