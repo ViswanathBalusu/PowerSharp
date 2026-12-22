@@ -24,6 +24,7 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Scene;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
 using PowerSharp.Text;
@@ -44,6 +45,7 @@ internal sealed class PdfExportJob : IDisposable
     private readonly DiagnosticsReporter _reporter;
     private readonly IDiagnosticsSink _sink;
     private PdfExportOptions _options;
+    private ExportPageSource? _scene;
     private RenderSession? _session;
     private PdfPageSource? _source;
     private PdfNavigation? _navigation;
@@ -84,14 +86,17 @@ internal sealed class PdfExportJob : IDisposable
         _options = PdfProfileResolver.Apply(_options, profile);
         PdfProfileResolver.Report(profile, _reporter);
         PdfDiagnostics.ReportPendingOptions(_options, _reporter);
-        _session = RenderSession.Create(_presentation, _options.Rendering with
+        _scene = new ExportPageSource(
+            _presentation,
+            _options.Rendering with
             {
-                PageLayout = _options.Layout,
                 Diagnostics = _sink,
                 Structure = _options.Accessibility.Tagged ? StructureMode.Tagged : StructureMode.None,
                 ColorGlyphs = _options.Fonts.ColorGlyphs ? _options.Rendering.ColorGlyphs : ColorGlyphMode.Never,
-            });
-        _source = new PdfPageSource(_session, _presentation, _options, _reporter);
+            },
+            _options.Layout);
+        _session = _scene.Session;
+        _source = new PdfPageSource(_scene, _options, _reporter);
         _pages = _source.Build(_ct).GetEnumerator();
         bool hasPage = MoveNext();
         int[] slides = [.. (_options.Rendering.IncludeHiddenSlides ? _options.Pages with { IncludeHidden = true } : _options.Pages).Resolve(_presentation).Select(static position => position - 1)];
@@ -173,7 +178,7 @@ internal sealed class PdfExportJob : IDisposable
     {
         _pages?.Dispose();
         _writer?.Dispose();
-        _session?.Dispose();
+        _scene?.Dispose();
         _fallbackFonts?.Dispose();
     }
 

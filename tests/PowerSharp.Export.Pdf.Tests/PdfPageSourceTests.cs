@@ -98,13 +98,24 @@ public sealed partial class PdfPageSourceTests
     }
 
     [TestMethod]
-    public void NotesPages_AreRefusedUntilTheSceneHasThem()
+    public void NotesPages_HaveTheSizeOfTheNotesPage()
     {
-        // The scene cannot list notes pages before T24.09.01; the size of the notes page is checked here then.
+        // 6858000 x 9144000 EMU.
+        using Presentation deck = TestDeck.Create(2);
+        deck.Slides[0].EnsureNotes().Text = "Spoken";
+        (byte[] file, _) = TestDeck.Export(deck, TestDeck.Plain with { Layout = new NotesPageLayout() });
+
+        Assert.HasCount(2, ExportedPdf.ContentStreams(file));
+        Assert.AreEqual(3, TestDeck.ExportedPdfText(file).Split("/MediaBox[0 0 540 720]").Length);
+    }
+
+    [TestMethod]
+    public void NotesPages_WithComments_AreWider()
+    {
         using Presentation deck = TestDeck.Create(1);
-        using var output = new MemoryStream();
-        _ = Assert.ThrowsExactly<NotSupportedException>(() => deck.SaveAsPdf(output, new PdfExportOptions { Layout = new NotesPageLayout() }));
-        Assert.AreEqual(0, output.Length);
+        (byte[] file, _) = TestDeck.Export(deck, TestDeck.Plain with { Layout = new NotesPageLayout { Comments = CommentsPlacement.Right } });
+
+        Assert.Contains("/MediaBox[0 0 720 720]", TestDeck.ExportedPdfText(file));
     }
 
     [TestMethod]

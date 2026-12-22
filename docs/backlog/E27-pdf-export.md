@@ -1014,7 +1014,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.15.01 — Profile constraints and identification
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.03.03, T27.14.02
 - Spec: FR-PDF-290..293, FR-PDF-299, FR-PDF-305, SR-PDF-008
@@ -1024,7 +1024,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.15.02 — Output intent
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: XS
 - Depends on: T27.04.04
 - Spec: FR-PDF-300, SR-PDF-007
@@ -1034,7 +1034,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.15.03 — Transparency flattening for PDF/A-1
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: L
 - Depends on: T27.05.05
 - Spec: FR-PDF-102, FR-PDF-291, RR-PDF-014
@@ -1044,7 +1044,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.15.04 — Forbidden constructs and implementation limits
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.15.01
 - Spec: FR-PDF-043, FR-PDF-066, FR-PDF-291, FR-PDF-302..304
@@ -1054,7 +1054,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.15.05 — Associated-file writer
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.15.01
 - Spec: FR-PDF-286, FR-PDF-296, FR-PDF-442
@@ -1086,7 +1086,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.01 — Structure tree builder
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.01.08
 - Spec: FR-PDF-330..333, FR-PDF-348
@@ -1096,7 +1096,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.02 — Marked content and artifacts
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.16.01
 - Spec: FR-PDF-062, FR-PDF-063, FR-PDF-065, FR-PDF-340, SR-PDF-029, SR-PDF-030
@@ -1106,7 +1106,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.03 — Structure attributes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.16.01
 - Spec: FR-PDF-334, FR-PDF-335, FR-PDF-337, FR-PDF-338, FR-PDF-347, SR-PDF-100
@@ -1116,7 +1116,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.04 — Annotations in the structure tree
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.16.01, T27.12.01
 - Spec: FR-PDF-237, FR-PDF-238
@@ -1126,7 +1126,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.05 — PDF/UA-1 identification and checks
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.16.03, T27.14.04
 - Spec: FR-PDF-336, FR-PDF-339, FR-PDF-341, FR-PDF-369

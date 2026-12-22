@@ -6,7 +6,6 @@ using System.Globalization;
 using System.Numerics;
 using System.Threading;
 using PowerSharp.Export.Pdf.Diagnostics;
-using PowerSharp.Export.Shared;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Primitives.Diagnostics;
@@ -33,22 +32,21 @@ internal sealed class PdfPageSource
     /// <summary>The longest page side of a PDF page in units.</summary>
     public const double MaximumSide = 14400;
 
-    private readonly RenderSession _session;
+    private readonly ExportPageSource _scene;
     private readonly PdfExportOptions _options;
     private readonly DiagnosticsReporter _reporter;
 
     /// <summary>Initializes a new instance and finds the pages.</summary>
-    /// <param name="session">The session, made with the layout of the options.</param>
-    /// <param name="presentation">The presentation.</param>
+    /// <param name="scene">The pages, made with the layout of the options.</param>
     /// <param name="options">The effective options.</param>
     /// <param name="reporter">The reporter.</param>
     /// <exception cref="PdfExportException">There is no page to export (<c>PS2704</c>).</exception>
-    public PdfPageSource(RenderSession session, Presentation presentation, PdfExportOptions options, DiagnosticsReporter reporter)
+    public PdfPageSource(ExportPageSource scene, PdfExportOptions options, DiagnosticsReporter reporter)
     {
-        _session = session;
+        _scene = scene;
         _options = options;
         _reporter = reporter;
-        Pages = ExportSupport.GetPages(session, presentation, options.Pages, options.Rendering.IncludeHiddenSlides);
+        Pages = scene.GetPages(options.Pages);
         if (Pages.Count == 0)
         {
             PdfExportException.Throw(reporter, DiagnosticDescriptors.SelectionProducesNoPages, "The presentation has no slide to export, or every selected slide is hidden.");
@@ -64,7 +62,7 @@ internal sealed class PdfPageSource
     public IEnumerable<PdfSourcePage> Build(CancellationToken ct)
     {
         int index = 0;
-        foreach (ScenePage page in ExportSupport.BuildPages(_session, Pages, _options.Runtime.MaxDegreeOfParallelism, ct))
+        foreach (ScenePage page in _scene.Build(Pages, _options.Runtime.MaxDegreeOfParallelism, ct))
         {
             DisplayList list = page.DisplayList;
             if (_options.SlideFrame is { } frame && page.Page.Kind == ScenePageKind.Slide)
