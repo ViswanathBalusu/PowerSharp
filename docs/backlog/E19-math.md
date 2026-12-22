@@ -159,7 +159,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.02.06 — Math deviation register audit
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T19.02.05
 - Spec: SR-MTH-004, FR-MTH-053
@@ -335,7 +335,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.05.05 — Editing structures and items
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T19.05.01, T11.11.01
 - Spec: FR-MTH-070..076
@@ -742,7 +742,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.13.03 — Inline and display placement
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T19.13.01, T12.05.08
 - Spec: FR-MTH-188, FR-MTH-189, RR-MTH-007, RR-MTH-008

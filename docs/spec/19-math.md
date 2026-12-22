@@ -711,16 +711,26 @@ At save, for each shape whose math changed since load or is new: with `MathFallb
 
 ### 6.9 PowerPoint deviation register
 
-T19.02.06 reads the [MS-OI29500] entries for §22.1 and adds a row for each documented Office deviation; rows below are working assumptions until confirmed with reference files.
+The rows come from the [MS-OI29500] entries of §22.1, which mostly describe Word, and from files made in PowerPoint 16.0 build 20625. The evidence and the list of entries are in [docs/research/math/powerpoint-math-storage.md](../research/math/powerpoint-math-storage.md). `MathDeviationTests` has one test per row.
 
 | # | Behaviour | PowerSharp | Status |
 |---|---|---|---|
-| 1 | PowerPoint stores mathematical alphanumeric characters in `m:t` | Preserve; recognize as styled letters (FR-MTH-053) | to verify |
-| 2 | PowerPoint uses `a:rPr` in runs and control properties | Read and write `a:rPr`; preserve `w:rPr` | to verify |
-| 3 | Shapes with math are wrapped in `mc:AlternateContent` with a picture fallback | SR-MTH-004 to SR-MTH-008 | to verify |
-| 4 | Limit location when `m:limLoc` is absent | Section 6.1 | to verify |
-| 5 | Long display equations wrap inside the text box | FR-MTH-190 (P2) | to verify |
-| 6 | Upper-case Greek letters render upright | Section 6.6.3 | to verify |
+| 1 | PowerPoint stores mathematical alphanumeric characters in `m:t` | Preserve; recognize as styled letters (FR-MTH-053) | confirmed (PowerPoint) |
+| 2 | PowerPoint uses `a:rPr` in runs and control properties, and writes `w:rPr` input back as `a:rPr` | Read and write `a:rPr`; preserve `w:rPr` | confirmed (PowerPoint) |
+| 3 | Shapes with math are wrapped in `mc:AlternateContent`; an edited shape gets a picture fallback | SR-MTH-004 to SR-MTH-008 | confirmed (PowerPoint) |
+| 4 | Without `m:limLoc`, display math puts integral limits beside the operator and other n-ary limits under and over it; the element is not added on save ([MS-OI29500] `naryLim`, `intLim`) | Section 6.1 | confirmed (PowerPoint) |
+| 5 | Long display equations wrap inside the text box, before a binary operator, and continue at the left edge | FR-MTH-190 (P2); the model gets no break | confirmed (PowerPoint) |
+| 6 | Upper-case Greek letters are italic, not upright as first assumed | Kept as stored; the default of section 6.6.3 is decided by S19.21 | corrected (PowerPoint) |
+| 7 | Inline math puts n-ary limits beside the operator even with `m:limLoc` `undOvr` | Keep the declared value; layout follows PowerPoint | observed (PowerPoint) |
+| 8 | Without `m:pos`, bars and group characters are at the bottom (the standard says top for bars) | Default `bot` | confirmed (PowerPoint, `barPr`, `pos`) |
+| 9 | `m:noBreak` is on when absent; an operator emulator is a binary operator and never breaks | Default on | [MS-OI29500] `noBreak`, `opEmu` |
+| 10 | Without justification the zones are centred as a group, left-aligned with each other, inside the margins | `centerGroup` | confirmed (PowerPoint, `ST_Jc`) |
+| 11 | Office follows the schema where the prose is narrower or wrong: `sSup` is a superscript; `sub`, `sup`, `lim`, `baseJc`, `rSp`, `rSpRule` and `mc` serve every parent the schema allows; an omitted `supHide` shows the upper limit | Follow the schema | [MS-OI29500] |
+| 12 | Omitted values: `count` 1, `scr` roman, `sty` italic, `rSpRule` single. Word requires the `val` of `scr`, `sty`, `defJc` and `mathFont` | Same defaults; an absent `val` is tolerated | [MS-OI29500] |
+| 13 | Word limits counts and values (64 matrix columns, `cSp` 31680, `alnAt` below the operator index, `unsignedShort` for unsigned values); PowerPoint keeps a 65-column matrix | Not enforced; the limits of spec 04 apply | confirmed (PowerPoint, columns) |
+| 14 | Word merges adjacent zones, refuses nesting and `br`, ignores `tab`, allows hyperlinks, smart tags and revision marks, and always keeps spaces in `m:t` | Preserve what is read; keep spaces | [MS-OI29500] `oMath`, `oMathPara`, `r`, `t` |
+| 15 | Document math settings (`defJc`, margins, `dispDef`, `mathFont`, spacing) are Word features | A presentation has none; nothing is applied | [MS-OI29500] |
+| 16 | Layout behaviours: `aln`, `alnAt` and `brk`, `grow` and `shp`, hidden non-empty arguments, `smallFrac`, `maxDist`, `objDist`, `transp`, `ST_BreakBin`, `baseJc` alignment | Keep the declared values; the layout tasks of S19.14 to S19.21 confirm each in PowerPoint | [MS-OI29500], not observed |
 
 ## 7. Rendering rules
 

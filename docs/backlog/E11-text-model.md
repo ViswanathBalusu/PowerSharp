@@ -517,7 +517,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.07.02 — Patterns for European languages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.07.01
 - Spec: FR-TXT-164
@@ -527,7 +527,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.07.03 — Patterns for Asian, right-to-left and Indic languages
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.07.01
 - Spec: FR-TXT-164

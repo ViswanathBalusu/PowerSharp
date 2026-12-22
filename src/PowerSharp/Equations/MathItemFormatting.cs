@@ -24,10 +24,6 @@ public sealed partial class MathItem
     /// keep the change, and the one change of the call is recorded all the same.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="format"/> is <see langword="null"/>.</exception>
-    /// <remarks>
-    /// Spec 19 FR-MTH-075 names the parameter type <c>RunFormatPatch</c> of chapter 11, which is added by T11.11.01 and does not exist
-    /// yet; its overload is a call of this method that applies the patch to each set of properties.
-    /// </remarks>
     public void ApplyFormat(Action<RunProperties> format)
     {
         ArgumentNullException.ThrowIfNull(format);
@@ -82,6 +78,23 @@ public sealed partial class MathItem
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Applies a run-format patch to every math run and every structure's control properties of the item (FR-MTH-075), as
+    /// <see cref="ApplyFormat(Action{RunProperties})"/> visits them. The call records one change.
+    /// </summary>
+    /// <param name="patch">The change.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="patch"/> or its <see cref="RunFormatPatch.Clear"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">A value of the patch is not one that the run properties accept; nothing changes.</exception>
+    public void ApplyFormat(RunFormatPatch patch)
+    {
+        ArgumentNullException.ThrowIfNull(patch);
+        ArgumentNullException.ThrowIfNull(patch.Clear, nameof(patch));
+
+        // Tried on a detached set first, which refuses invalid values before anything changes.
+        TextRange.ApplyPatch(new RunProperties(), patch);
+        ApplyFormat(properties => TextRange.ApplyPatch(properties, patch));
     }
 
     private static void PushReversed(Stack<MathNode> pending, IReadOnlyList<MathNode> nodes)

@@ -666,3 +666,4 @@ PowerSharp.Rendering.IGraphicFrameRenderer.Render(PowerSharp.Shapes.GraphicFrame
 PowerSharp.Rendering.RenderingLayoutServices
 static PowerSharp.Rendering.RenderingLayoutServices.Create(PowerSharp.Text.Fonts.IFontProvider! fonts) -> PowerSharp.Formats.LayoutServices!
 static PowerSharp.Rendering.RenderingLayoutServices.Default.get -> PowerSharp.Formats.LayoutServices!
+PowerSharp.Rendering.RenderSession.ImageMaterializer.get -> PowerSharp.Graphics.Images.IImageMaterializer!

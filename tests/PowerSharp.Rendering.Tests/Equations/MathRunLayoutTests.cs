@@ -324,7 +324,7 @@ public sealed class MathRunLayoutTests
     /// <c>-10 g</c> to <c>400 + 30 g</c>, the others are empty. The character map is a format 12 subtable of the characters given; an optional
     /// MATH table is added.
     /// </summary>
-    private static class TestFont
+    internal static class TestFont
     {
         public static FontFace Load(int unitsPerEm, byte[]? math, Dictionary<int, ushort> map)
         {

@@ -14907,3 +14907,4 @@ static PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperat
 static PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.operator ==(PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? left, PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation? right) -> bool
 override PowerSharp.AgentInterface.Operations.Package.RemovePreservedContentOperation.ToString() -> string!
 PowerSharp.PresentationFonts.RemoveEmbeddedFont(string! typeface) -> bool
+PowerSharp.Equations.MathItem.ApplyFormat(PowerSharp.RichText.RunFormatPatch! patch) -> void

@@ -806,7 +806,7 @@ public sealed class MathEditingTests
     {
         (_, _, MathItem item, _) = NewEquation();
 
-        Assert.ThrowsExactly<ArgumentNullException>(() => item.ApplyFormat(null!));
+        Assert.ThrowsExactly<ArgumentNullException>(() => item.ApplyFormat((Action<RunProperties>)null!));
     }
 
     // ---- Paragraph.InsertMath (FR-MTH-076) ----
@@ -1010,6 +1010,44 @@ public sealed class MathEditingTests
 
         Assert.HasCount(1, body.Paragraphs);
         Assert.AreSame(body.Paragraphs[0], owned.Parent);
+    }
+
+    // ---- ApplyFormat with a patch (FR-MTH-075) ----
+
+    [TestMethod]
+    public void ApplyFormatPatch_SetsAndClearsOnRunsAndControlProperties()
+    {
+        var run = new MathRun("a");
+        var fraction = new MathFraction();
+        fraction.Numerator.Add(run);
+        (Presentation presentation, TextBody body, MathItem item, _) = NewEquation(fraction);
+
+        item.ApplyFormat(new RunFormatPatch { Bold = true, Italic = true });
+        long after = presentation.Version;
+        item.ApplyFormat(new RunFormatPatch { Italic = false, Clear = new HashSet<RunProperty> { RunProperty.Bold } });
+
+        Assert.IsNull(run.DrawingProperties!.Bold);
+        Assert.AreEqual(false, run.DrawingProperties.Italic);
+        Assert.IsNull(fraction.ControlProperties!.Bold);
+        Assert.AreEqual(false, fraction.ControlProperties.Italic);
+        Assert.AreEqual(after + 1, presentation.Version);
+        Assert.IsTrue(body.IsLayoutDirty);
+    }
+
+    [TestMethod]
+    public void ApplyFormatPatch_WithABadValue_ChangesNothing()
+    {
+        var run = new MathRun("a");
+        (Presentation presentation, TextBody body, MathItem item, _) = NewEquation(run);
+        body.MarkLayoutClean();
+
+        AssertNoChange(presentation, body, () =>
+        {
+            Assert.ThrowsExactly<ArgumentNullException>(() => item.ApplyFormat((RunFormatPatch)null!));
+            Assert.Throws<ArgumentException>(() => item.ApplyFormat(new RunFormatPatch { Bold = true, Size = Length.FromPoints(100000) }));
+        });
+
+        Assert.IsNull(run.DrawingProperties?.Bold, "The valid value of the patch is not applied either.");
     }
 
     // ---- Fixtures: a host for the text body ----
