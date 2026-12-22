@@ -286,7 +286,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S25.01, S03.06, S14.15
+- Depends on: S25.01, S03.06
 - Spec: FR-RAS-170..178, RR-RAS-007
 - Story: As a rendering developer, I want images drawn by exact inverse mapping with specified sampling kernels, so that pictures stay sharp, never bleed outside their crop and match the native core.
 - Acceptance criteria:
@@ -297,7 +297,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.01 — DrawImage inverse mapping and source-rectangle clamp
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T25.01.06
 - Spec: FR-RAS-170, FR-RAS-174
@@ -307,7 +307,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.02 — Nearest and bilinear samplers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T25.04.01
 - Spec: FR-RAS-172, RR-RAS-007
@@ -317,7 +317,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.04.03 — Bicubic Catmull–Rom sampler
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T25.04.02
 - Spec: FR-RAS-172
@@ -699,7 +699,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S25.08, S14.12, S14.13
+- Depends on: S25.08
 - Spec: FR-RAS-280..284, FR-RAS-300..305
 - Story: As an application developer, I want one options record that controls output size, DPI, background, pixel format and colour post-processing, so that slide images come out at the size and colour depth my pipeline needs.
 - Acceptance criteria:
@@ -711,9 +711,9 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.01 — RasterOptions record, enums and validation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
-- Depends on: S24.01
+- Depends on: T24.01.01
 - Spec: FR-RAS-280, IR-ARC-005
 - Files: src/PowerSharp.Rendering/Raster/Output/RasterOptions.cs, src/PowerSharp.Rendering/Raster/Output/RasterEnums.cs, src/PowerSharp.Rendering/PublicAPI.Unshipped.txt
 - Done when: `RasterOptions` is a sealed record with the properties and defaults of spec §3.3 (`Width`, `Height`, `Scale`, `Dpi` 96, `MaxLongEdge`, `PreserveAspectRatio` true, `Format` Png, `PixelFormat` Rgba32, `Background` Page, `BackgroundColor`, `Antialias` true, `InterpolationOverride`, `BlackWhite` Auto using the chapter 24 enum, `IndexedDither` FloydSteinberg, `Simulation` None, `JpegQuality` 90, `PngCompression` Optimal, `TiffCompression` (`TiffOutputCompression`) Default, `Backend` Auto); the enums `RasterFormat`, `RasterPixelFormat`, `TiffCompression`, `RasterBackground`, `VisionSimulation` and `RasterBackendKind` exist as listed (the clash of `TiffCompression` with the chapter 14 enum of the same name is raised for API review); `Validate()` throws `ArgumentException` naming the property for non-positive or non-finite `Width`, `Height`, `Scale`, `Dpi` or `MaxLongEdge`, `JpegQuality` outside 1–100, `Background = Color` without `BackgroundColor`, and undefined enum values.
@@ -721,7 +721,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.09.02 — Output size resolution and device transform
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T25.09.01, T25.08.05
 - Spec: FR-RAS-280, FR-RAS-281, FR-RAS-284
@@ -743,7 +743,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 - Status: todo
 - Estimate: S
-- Depends on: T25.09.03
+- Depends on: T25.09.03, S14.12, S14.13
 - Spec: FR-RAS-300, FR-RAS-301
 - Files: src/PowerSharp.Rendering/Raster/Output/PostProcessing/PixelFormatConverter.cs
 - Done when: `Rgba32` unpremultiplies with c = 0 when a = 0 and min(255, (c' × 255 + a ÷ 2) ÷ a) otherwise (chapter 14 §6.11.1, through the chapter 14 converter); `Rgb24` flattens first and drops alpha; `Gray8` flattens and computes L = (77 R + 150 G + 29 B + 128) >> 8; the result is a chapter 14 `RasterImage` in straight alpha with the effective DPI, produced in one pass over the rows with no per-pixel allocation.
@@ -1024,7 +1024,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S25.05, S25.07, S36.01
+- Depends on: S25.05, S36.01
 - Spec: TR-RAS-001..008, TR-RAS-011
 - Story: As a rasterizer maintainer, I want every algorithm checked against an independent double-precision reference, so that coverage, paints, blending, effects, sampling, islands and outputs are proven correct rather than merely stable.
 - Acceptance criteria:
@@ -1035,7 +1035,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.01 — Double-precision coverage reference
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: TR-RAS-001, RR-RAS-002
@@ -1045,7 +1045,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.02 — Fill-rule, clip and stroke goldens with analytic checks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T25.14.01, T25.02.02, T25.02.03, T25.02.04
 - Spec: TR-RAS-002, RR-RAS-005, RR-RAS-006, RR-RAS-011
@@ -1065,7 +1065,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.04 — Blend-mode and soft-mask references
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T36.01.01
 - Spec: TR-RAS-004, RR-RAS-009, RR-RAS-003
@@ -1097,7 +1097,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 - Status: todo
 - Estimate: M
-- Depends on: T36.01.01
+- Depends on: T36.01.01, S25.07
 - Spec: TR-RAS-008, SR-RAS-001..007
 - Files: tests/PowerSharp.Rendering.Tests/Raster/Reference/OutputFormatMatrixTests.cs, tests/PowerSharp.Rendering.Tests/Raster/Reference/TiffTagDump.cs, tests/fixtures/raster/tiff/README.md
 - Done when: Every `RasterFormat` × `RasterPixelFormat` combination except WebP (with the conversions of T25.07.02) is encoded from a fixed test page, decoded with the chapter 14 decoders and compared with the expected pixels (exactly for lossless formats, PSNR ≥ 40 dB for JPEG at quality 90); the metadata of spec §5 is checked per format; Floyd–Steinberg and Bayer dithering and every `BlackWhiteConversion` mode have goldens; multi-page TIFF files are dumped tag by tag with `TiffTagDump` and compared with committed `.tagdump.txt` files under `tests/fixtures/raster/tiff/`.
@@ -1474,7 +1474,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S03.14, S25.03, S25.05
+- Depends on: S03.14, S25.05
 - Spec: FR-DLS-038, FR-DLS-047, FR-DLS-048, FR-DLS-079, RR-DLS-003, TR-DLS-008, FR-RAS-001, FR-RAS-141, FR-RAS-208
 - Story: As the colour-font renderer, I want the managed rasterizer to draw sweep gradients and Porter-Duff composite operators natively, so that `COLR` v1 colour glyphs render exactly in raster output and in the raster islands of backends that lack the new capabilities.
 - Acceptance criteria:
@@ -1485,7 +1485,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.21.01 — Sweep-gradient shader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T25.03.02, S03.14
 - Spec: FR-DLS-038, RR-DLS-003, FR-RAS-135, FR-RAS-141
@@ -1495,7 +1495,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.21.02 — Composite operators at PopLayer
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T25.05.03, S03.14
 - Spec: FR-DLS-047, FR-DLS-048, RR-DLS-003, FR-RAS-204, FR-RAS-208

@@ -51,7 +51,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.02 — Page references, selection and page geometry
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T24.01.01
 - Spec: FR-SCN-003, FR-SCN-004, FR-SCN-006, FR-SCN-020, FR-SCN-021, FR-SCN-022, FR-SCN-023, SR-SCN-004, SR-SCN-006
@@ -61,7 +61,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.03 — Scene builder pipeline, element emission skeleton and test environment
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T24.01.02, S03.09, T36.01.01
 - Spec: FR-SCN-007, FR-SCN-040, FR-SCN-500, RR-SCN-001, RR-SCN-002, FR-DLS-019
@@ -71,7 +71,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.04 — Master, layout and slide layering
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T24.01.03
 - Spec: FR-SCN-040, FR-SCN-041, FR-SCN-042, FR-SCN-043, FR-SCN-045, SR-SCN-003, RR-SCN-007
@@ -101,7 +101,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.07 — Group traversal, z-order and scene limits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T24.01.03
 - Spec: FR-SCN-047, FR-SCN-048, FR-SCN-051, SR-SCN-016, RR-SCN-002
@@ -124,7 +124,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S24.01, S09.03, S09.04, S10.01, S10.02, S03.03, S03.04
+- Depends on: T24.01.07, S09.03, S09.04, S10.01, S10.02, S03.03, S03.04
 - Spec: FR-SCN-090..106, FR-SCN-108, SR-SCN-012..014, RR-SCN-011, RR-SCN-013, RR-SCN-003, TR-SCN-004
 - Story: As a rendering developer, I want every shape's transform, geometry, fill and outline emitted as PowerPoint draws them, so that all backends show the same outlines, paints, dashes and arrowheads.
 - Acceptance criteria:
@@ -218,7 +218,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 - Status: todo
 - Milestone: M2
 - Priority: P0
-- Depends on: S24.01, S12.05, S11.03, S03.07
+- Depends on: T24.02.01, S11.03, S03.07
 - Spec: FR-SCN-130..145, FR-SCN-147, SR-SCN-011, SR-SCN-015, RR-SCN-005..006, RR-SCN-018, FR-SCN-023, RR-SCN-003
 - Story: As a rendering developer, I want text bodies laid out by chapter 12 and emitted as glyph runs with their fills, outlines, decorations, bullets and fields, so that slide text looks like PowerPoint's and stays searchable in every export.
 - Acceptance criteria:
@@ -241,7 +241,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 - Status: todo
 - Estimate: M
-- Depends on: T24.03.01
+- Depends on: T24.03.01, S12.05
 - Spec: FR-SCN-130, FR-SCN-147, RR-SCN-005
 - Files: src/PowerSharp.Rendering/Scene/Text/TextBodyEmitter.cs, src/PowerSharp.Rendering/Scene/Text/GlyphRunEmitter.cs
 - Done when: Each text body is laid out once per page build through the chapter 12 `TextLayoutExtensions.Layout`, and each positioned glyph run becomes a `DrawGlyphRun` with its font face reference, em size, glyph IDs, advances and offsets, baseline origin, bidi level, language tag, source text and cluster map inside the text frame transform; lines keep the chapter 12 visual order; each text body follows the order of §6.6.1 (highlights, glyph runs with fills, decorations, run outlines, links); hyperlink runs record their line-box rectangles (`TextLayout.GetRangeRectangles`) for the link emitter of T24.15.02; the `TextLayout` is kept on the page build state for scene metrics.

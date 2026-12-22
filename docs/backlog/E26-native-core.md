@@ -268,7 +268,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Status: todo
 - Milestone: M3
 - Priority: P1
-- Depends on: S26.01, S25.08, S25.12
+- Depends on: S26.01, S25.08
 - Spec: FR-NAT-090..100, FR-NAT-075
 - Story: As a .NET application developer, I want `PowerSharp.Rendering.Native` to use the core when it is present and enabled and to fall back to the managed backend with a diagnostic otherwise, so that adding the package can make rendering faster but never breaks it.
 - Acceptance criteria:
@@ -280,7 +280,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.01 — LibraryImport entry point and function-table wrapper
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T26.01.05
 - Spec: FR-NAT-090, FR-PLT-027
@@ -290,7 +290,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.02 — DllImportResolver probing
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T26.04.01
 - Spec: FR-NAT-091, FR-NAT-092, FR-NAT-093, FR-PLT-013
@@ -300,7 +300,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.04.03 — Status mapping and fallback diagnostics
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T26.04.01, T05.01.01
 - Spec: FR-NAT-093, FR-NAT-094, FR-NAT-097
@@ -322,7 +322,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: M
-- Depends on: T26.04.03, T26.04.04, T26.03.02, S03.12
+- Depends on: T26.04.03, T26.04.04, T26.03.02, S03.12, S25.12
 - Spec: FR-NAT-094, FR-NAT-095, FR-NAT-098
 - Files: src/PowerSharp.Rendering.Native/NativeRasterBackend.cs, src/PowerSharp.Rendering.Native/Rendering/NativeRenderCall.cs, tests/PowerSharp.Rendering.Native.Tests/NativeRasterBackendTests.cs, tests/PowerSharp.Rendering.Native.Tests/Fakes/FakeNativeApi.cs
 - Done when: `internal sealed class NativeRasterBackend : IDisplayListBackend, IRasterIslandRenderer` declares every `BackendCapabilities` flag and plugs into the S25.12 selection hook, so device transform, sizing, background, post-processing and encoding stay in the managed pipeline; `RenderPage` takes a pooled surface, fills `PsRenderParams` from the managed device transform and options, calls `render_page` with the call's callbacks and a cancellation flag mirrored from the caller's token, and on any fallback status renders the same page with `ManagedRasterBackend` through the S25.12 hook, reporting as `StatusMapper` directs; `RenderIsland` does the same with `render_island` and the island grid computed by the managed island helper.
@@ -353,7 +353,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Status: todo
 - Milestone: M4
 - Priority: P1
-- Depends on: S26.02, S26.03, S25.01
+- Depends on: S25.01
 - Spec: FR-NAT-061..062, RR-NAT-001, FR-NAT-151
 - Story: As a performance-focused user, I want the native core to flatten, fill, clip and composite paths with exactly the managed algorithms, so that native fills are byte-identical to managed ones and the later native stories build on a proven base.
 - Acceptance criteria:
@@ -363,7 +363,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 #### T26.05.01 — Deterministic math and kernel fixtures
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T26.01.01, S25.01
 - Spec: FR-NAT-151, RR-NAT-004, RR-NAT-001
@@ -375,7 +375,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 
 - Status: todo
 - Estimate: S
-- Depends on: T26.05.01
+- Depends on: T26.05.01, S26.02, S26.03
 - Spec: FR-NAT-061, RR-NAT-001, FR-DLS-024
 - Files: native/crates/ps-geom/src/matrix.rs, native/crates/ps-geom/src/path.rs, native/crates/ps-geom/src/flatten.rs, native/tests/fixtures/kernels/flatten.txt, tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureWriter.cs
 - Done when: `Matrix` composition and point transforms use the managed `float` operation order without fused multiply-add; quadratics and cubics flatten with Wang's formula of chapter 25 §6.2 (τ = 0.1 device pixel, n clamped to [1, 1024], equal parameter steps evaluated as `PathGeometry` flattening does); coordinates beyond ±2^23 device pixels are clipped before fixed-point conversion as FR-RAS-044 requires; `flatten.txt` covers 1,000 random quadratics and cubics under 10 transforms, degenerate curves and n at both clamps.
