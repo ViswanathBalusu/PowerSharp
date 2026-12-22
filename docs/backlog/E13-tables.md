@@ -201,7 +201,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.03.02 — Reference capture procedure
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S36.02
 - Spec: FR-TBL-060
@@ -685,7 +685,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.10.01 — CellValue and CellFormatSpec
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T10.16.02, T10.16.03, T38.16.01
 - Spec: FR-TBL-401
