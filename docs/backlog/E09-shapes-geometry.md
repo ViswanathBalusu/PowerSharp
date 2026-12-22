@@ -954,7 +954,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.13.03 — addShape
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T09.13.01, T09.08.03, T09.11.02, T09.29.02, T38.16.01
 - Spec: FR-SHP-410, TR-SHP-012

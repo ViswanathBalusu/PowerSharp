@@ -810,7 +810,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.12.01 — Inspect fast path
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T07.15.04, T21.01.02
 - Spec: FR-PPTX-260
@@ -820,7 +820,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.12.02 — PPTX property updater
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T07.15.05, T07.17.03
 - Spec: FR-PPTX-261
