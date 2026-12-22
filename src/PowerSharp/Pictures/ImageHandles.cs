@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using PowerSharp.Formatting;
@@ -24,32 +25,10 @@ internal static class ImageHandles
     /// <param name="uses">The list that receives the handles; <c>default(ImageReference)</c> refers to no image and is left out.</param>
     internal static void Collect(Fill? fill, ModelNode node, ImageUsageKind kind, List<(ImageReference Reference, ImageUsage Usage)> uses)
     {
-        if (fill is not PictureFill { Blip: { } blip })
+        // The closure of the walk is made after this check, so that a fill that is not a picture allocates nothing.
+        if (fill is PictureFill)
         {
-            return;
-        }
-
-        Add(blip.Image, ImageUsageRole.Image);
-        Add(blip.SvgImage, ImageUsageRole.Svg);
-        Add(blip.ImageLayer?.Original, ImageUsageRole.LayerOriginal);
-        foreach (ImageEffect effect in blip.Effects)
-        {
-            if (effect is FillOverlayImageEffect overlay)
-            {
-                Collect(overlay.Fill, node, kind, uses);
-            }
-            else if (effect is AlphaModulateEffect modulate)
-            {
-                Collect(modulate.Container, node, kind, uses);
-            }
-        }
-
-        void Add(ImageReference? image, ImageUsageRole role)
-        {
-            if (image is { IsDefault: false } reference)
-            {
-                uses.Add((reference, new ImageUsage(node, kind, role)));
-            }
+            CollectPicture(fill, node, kind, uses);
         }
     }
 
@@ -66,43 +45,123 @@ internal static class ImageHandles
         }
         else if (effects is EffectDag dag)
         {
-            int first = uses.Count;
-            Collect(dag.Root, node, kind, uses);
+            CollectDag(dag, node, kind, uses);
+        }
+    }
 
-            // The text of the graph is written back, so an image that only the text names (the tree is not complete) is in use too.
-            foreach (EffectDagRelationship relationship in dag.Source.Relationships)
+    /// <summary>
+    /// Calls <paramref name="visit"/> for the blip of a picture fill and then for the blips that its image effects hold, depth first in the order of the effects. It is the one
+    /// walk over the places where a fill holds another fill (a fill overlay, an alpha-modulate container), shared by <c>Collect</c> and by the reader of the external links of
+    /// blips (<c>ModelExternalResourceSources</c>), so that the two cannot disagree about where a picture can be.
+    /// </summary>
+    /// <param name="fill">The fill, or <see langword="null"/>; a fill that is not a picture fill has no blip.</param>
+    /// <param name="visit">The function that receives each blip.</param>
+    internal static void VisitBlips(Fill? fill, Action<Blip> visit)
+    {
+        if (fill is not PictureFill { Blip: { } blip })
+        {
+            return;
+        }
+
+        visit(blip);
+        foreach (ImageEffect effect in blip.Effects)
+        {
+            if (effect is FillOverlayImageEffect overlay)
             {
-                if (relationship.Image is { IsDefault: false } image && uses.FindIndex(first, use => use.Reference == image) < 0)
+                VisitBlips(overlay.Fill, visit);
+            }
+            else if (effect is AlphaModulateEffect modulate)
+            {
+                VisitBlips(modulate.Container, visit);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Calls <paramref name="visit"/> for the blips that the fill overlay of an effect list or the tree of an effect graph holds, and then, for a graph, calls
+    /// <paramref name="visitRelationship"/> for each relationship that the text of the graph names (the text of a graph is written back, so a relationship that no blip of the tree
+    /// names is still in use).
+    /// </summary>
+    /// <param name="effects">The effects, or <see langword="null"/>.</param>
+    /// <param name="visit">The function that receives each blip.</param>
+    /// <param name="visitRelationship">The function that receives each relationship of the text of a graph, or <see langword="null"/> for none.</param>
+    internal static void VisitBlips(EffectProperties? effects, Action<Blip> visit, Action<EffectDagRelationship>? visitRelationship = null)
+    {
+        if (effects is EffectList { FillOverlay: { } overlay })
+        {
+            VisitBlips(overlay.Fill, visit);
+        }
+        else if (effects is EffectDag dag)
+        {
+            VisitBlips(dag.Root, visit);
+            if (visitRelationship is not null)
+            {
+                foreach (EffectDagRelationship relationship in dag.Source.Relationships)
                 {
-                    uses.Add((image, new ImageUsage(node, kind, ImageUsageRole.Image)));
+                    visitRelationship(relationship);
                 }
             }
         }
     }
 
-    private static void Collect(EffectContainer container, ModelNode node, ImageUsageKind kind, List<(ImageReference Reference, ImageUsage Usage)> uses)
+    private static void CollectPicture(Fill fill, ModelNode node, ImageUsageKind kind, List<(ImageReference Reference, ImageUsage Usage)> uses)
+    {
+        VisitBlips(fill, blip => AddHandles(blip, node, kind, uses));
+    }
+
+    private static void CollectDag(EffectDag dag, ModelNode node, ImageUsageKind kind, List<(ImageReference Reference, ImageUsage Usage)> uses)
+    {
+        int first = uses.Count;
+        VisitBlips(dag.Root, blip => AddHandles(blip, node, kind, uses));
+
+        // The text of the graph is written back, so an image that only the text names (the tree is not complete) is in use too.
+        foreach (EffectDagRelationship relationship in dag.Source.Relationships)
+        {
+            if (relationship.Image is { IsDefault: false } image && uses.FindIndex(first, use => use.Reference == image) < 0)
+            {
+                uses.Add((image, new ImageUsage(node, kind, ImageUsageRole.Image)));
+            }
+        }
+    }
+
+    private static void AddHandles(Blip blip, ModelNode node, ImageUsageKind kind, List<(ImageReference Reference, ImageUsage Usage)> uses)
+    {
+        Add(blip.Image, ImageUsageRole.Image);
+        Add(blip.SvgImage, ImageUsageRole.Svg);
+        Add(blip.ImageLayer?.Original, ImageUsageRole.LayerOriginal);
+
+        void Add(ImageReference? image, ImageUsageRole role)
+        {
+            if (image is { IsDefault: false } reference)
+            {
+                uses.Add((reference, new ImageUsage(node, kind, role)));
+            }
+        }
+    }
+
+    private static void VisitBlips(EffectContainer container, Action<Blip> visit)
     {
         foreach (DagEffect child in container.Children)
         {
             switch (child)
             {
                 case DagContainer nested:
-                    Collect(nested.Container, node, kind, uses);
+                    VisitBlips(nested.Container, visit);
                     break;
                 case DagBlend blend:
-                    Collect(blend.Container, node, kind, uses);
+                    VisitBlips(blend.Container, visit);
                     break;
                 case DagFill fill:
-                    Collect(fill.Fill, node, kind, uses);
+                    VisitBlips(fill.Fill, visit);
                     break;
                 case DagListEffect list:
-                    Collect(list.Effect, node, kind, uses);
+                    VisitBlips(list.Effect, visit);
                     break;
                 case DagImageEffect { Effect: AlphaModulateEffect modulate }:
-                    Collect(modulate.Container, node, kind, uses);
+                    VisitBlips(modulate.Container, visit);
                     break;
                 case DagImageEffect { Effect: FillOverlayImageEffect overlay }:
-                    Collect(overlay.Fill, node, kind, uses);
+                    VisitBlips(overlay.Fill, visit);
                     break;
                 default:
                     break;

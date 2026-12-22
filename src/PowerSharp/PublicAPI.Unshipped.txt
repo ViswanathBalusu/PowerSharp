@@ -11067,3 +11067,12 @@ static PowerSharp.RichText.Bullet.Picture.operator !=(PowerSharp.RichText.Bullet
 static PowerSharp.RichText.Bullet.Picture.operator ==(PowerSharp.RichText.Bullet.Picture? left, PowerSharp.RichText.Bullet.Picture? right) -> bool
 static PowerSharp.RichText.TextWarp.operator !=(PowerSharp.RichText.TextWarp? left, PowerSharp.RichText.TextWarp? right) -> bool
 static PowerSharp.RichText.TextWarp.operator ==(PowerSharp.RichText.TextWarp? left, PowerSharp.RichText.TextWarp? right) -> bool
+PowerSharp.ExternalResourceGaps
+PowerSharp.ExternalResourceGaps.None = 0 -> PowerSharp.ExternalResourceGaps
+PowerSharp.ExternalResourceGaps.PreservedPayloadRelationships = 1 -> PowerSharp.ExternalResourceGaps
+PowerSharp.ExternalResourceGaps.UnrecordedExternalRelationships = 2 -> PowerSharp.ExternalResourceGaps
+PowerSharp.ExternalResourceInfo.IsHyperlink.get -> bool
+PowerSharp.ExternalResourceInfo.IsHyperlink.init -> void
+PowerSharp.ExternalResourceInfo.SourcePartName.get -> string?
+PowerSharp.ExternalResourceInfo.SourcePartName.init -> void
+PowerSharp.Presentation.ExternalResourceGaps.get -> PowerSharp.ExternalResourceGaps

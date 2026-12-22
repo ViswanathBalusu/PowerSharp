@@ -4,9 +4,11 @@ using System.Text;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Preservation;
+using PowerSharp.Formatting;
 using PowerSharp.Inspection;
 using PowerSharp.Inspection.Detectors;
 using PowerSharp.Packaging.Opc;
+using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
@@ -189,7 +191,11 @@ public sealed class PackageDetectorTests
         Assert.AreEqual(FontsFinding(), findings.Single(static f => f.Category == InspectionCategory.EmbeddedFonts));
         Assert.AreEqual(MacrosFinding(), findings.Single(static f => f.Category == InspectionCategory.Macros));
         Assert.AreEqual(LabelPartFinding(), findings.Single(static f => f.Category == InspectionCategory.SensitivityLabels));
-        Assert.IsFalse(findings.Any(static f => f.Category == InspectionCategory.ExternalLinks));
+        // The slide's external OLE relationship is kept with the slide, and the inventory lists it (T05.16.01); the hyperlinks of the deck are not
+        // kept by this predicate (it treats every other relationship as read), so they are not part of it.
+        Assert.AreEqual(
+            new InspectionFinding(InspectionCategory.ExternalLinks, 1, detail: "Linked OleObject x1"),
+            findings.Single(static f => f.Category == InspectionCategory.ExternalLinks));
     }
 
     [TestMethod]
@@ -322,6 +328,23 @@ public sealed class PackageDetectorTests
             finding);
     }
 
+    [TestMethod]
+    public void TheLinksOfTheModel_AreCountedOnceTheLinkedPictureAsALinkedResourceAndTheHyperlinkAsAnExternalLink()
+    {
+        using Presentation presentation = NewDeck();
+        Slide slide = RefFixtures.AddSlide(presentation);
+        var picture = new PictureFrame { Fill = new PictureFill(new Blip(link: new Uri("https://example.com/pixel.gif"))) };
+        slide.Shapes.Shapes.Add(picture);
+        var web = new AutoShape { ClickAction = Hyperlink.ToUrl("https://example.com/a") };
+        slide.Shapes.Shapes.Add(web);
+
+        IReadOnlyList<InspectionFinding> findings = PackageDetectors.Detect(presentation, Only(InspectionCategory.ExternalLinks));
+
+        // The inventory also lists the hyperlink (kind Hyperlink); the hyperlink detector has already counted it, so the linked-resource finding does not.
+        Assert.HasCount(2, findings);
+        Assert.IsTrue(findings.Any(static f => f.Detail == "ExternalWeb x1" && f.Count == 1));
+        Assert.IsTrue(findings.Any(f => f.Detail == "Linked Image x1" && f.Count == 1 && f.Refs.Single().ToString() == "slide:" + Id(slide.Id) + "/shape:" + Id(picture.Id)));
+    }
     // ---- recordings and timings -----------------------------------------------------------------------------------------------------------
 
     [TestMethod]

@@ -255,8 +255,9 @@ internal sealed class ImageUsageTracker
         };
     }
 
-    // The pages in the order of FR-IMG-040. The notes slides belong between the masters and the notes master; the model links them to their slides in T07.11.01.
-    private static IEnumerable<SlideBase> EnumeratePages(Presentation presentation)
+    // The pages in the order of FR-IMG-040. The notes slides belong between the masters and the notes master; the model links them to their slides in T07.11.01. The inventory of external
+    // resources (T05.16.01) lists in the same order, so that a link and an image of one page come out in one sequence.
+    internal static IEnumerable<SlideBase> EnumeratePages(Presentation presentation)
     {
         foreach (Slide slide in presentation.Slides)
         {

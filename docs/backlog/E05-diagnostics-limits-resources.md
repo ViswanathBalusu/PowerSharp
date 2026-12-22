@@ -933,7 +933,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.16.01 — Pictures, hyperlinks and preserved relationships
 
-- Status: in-progress (claude, 2026-12-18)
+- Status: done
 - Estimate: S
 - Depends on: T05.04.06, T14.01.03, T07.07.04, T21.03.05
 - Spec: FR-DIA-244

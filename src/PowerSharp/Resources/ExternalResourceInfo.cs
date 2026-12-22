@@ -14,8 +14,10 @@ namespace PowerSharp;
 /// The record is immutable and safe to share between threads. It holds the same facts as the matching members of
 /// <see cref="ResourceRequest"/> (<see cref="ResourceRequest.Kind"/>, <see cref="ResourceRequest.OwnerRef"/>,
 /// <see cref="ResourceRequest.Target"/> and <see cref="ResourceRequest.RelationshipId"/>), so that a caller that decides to
-/// resolve an item can build the request from it. Hyperlinks are not external resources: PowerSharp never fetches them
-/// (spec 05 section 1), and <see cref="Presentation.Hyperlinks"/> lists them.
+/// resolve an item can build the request from it. Hyperlinks are listed too, so that a review of the links of a deck is complete: their
+/// <see cref="Kind"/> is <see cref="ResourceKind.Other"/> and <see cref="IsHyperlink"/> is <see langword="true"/>. PowerSharp never fetches them (spec 05
+/// section 1): a caller that resolves what the inventory lists leaves them out, and <see cref="Presentation.Hyperlinks"/> has the links with their
+/// actions and triggers.
 /// </remarks>
 /// <param name="Kind">The kind of content the target is expected to be.</param>
 /// <param name="OwnerRef">
@@ -31,6 +33,19 @@ public sealed record ExternalResourceInfo(ResourceKind Kind, string? OwnerRef, s
     private readonly ResourceKind _kind = CheckKind(Kind, nameof(Kind));
 
     private readonly string _target = CheckTarget(Target, nameof(Target));
+
+    /// <summary>
+    /// Gets the name of the package part that holds the reference, as the package the presentation was read from names it (for example <c>/ppt/charts/chart1.xml</c>), or
+    /// <see langword="null"/> when the model holds the reference itself: a linked picture, a hyperlink, and a reference of a package relationship. It is set for the external
+    /// relationships of content that is kept as it was read (a preserved part, or a relationship that no reader of the model claims), which have no element to own them.
+    /// </summary>
+    public string? SourcePartName { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the target is the address of a hyperlink (a link that a person follows, never content that the library loads): the address of a
+    /// shape or text link, or a relationship of the hyperlink type in content that is kept as it was read. <see cref="Kind"/> is then <see cref="ResourceKind.Other"/>.
+    /// </summary>
+    public bool IsHyperlink { get; init; }
 
     /// <summary>Gets the kind of content the target is expected to be.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is not a member of <see cref="ResourceKind"/>.</exception>

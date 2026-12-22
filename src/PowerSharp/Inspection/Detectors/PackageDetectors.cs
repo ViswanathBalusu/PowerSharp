@@ -338,8 +338,14 @@ internal static class PackageDetectors
         var group = new LinkGroup();
         foreach (ExternalResourceInfo resource in presentation.GetExternalResources())
         {
+            // The hyperlinks of the model are the ones DetectHyperlinks classified; only those of preserved parts, which the model does not hold, are new here.
+            if (resource.IsHyperlink && resource.SourcePartName is null)
+            {
+                continue;
+            }
+
             ElementRef? owner = ElementRef.TryParse(resource.OwnerRef, out ElementRef? parsed) ? parsed : null;
-            group.Add("Linked " + resource.Kind.ToString(), owner, 0);
+            group.Add(resource.IsHyperlink ? "Linked Hyperlink" : "Linked " + resource.Kind.ToString(), owner, 0);
         }
 
         if (group.Count > 0)
