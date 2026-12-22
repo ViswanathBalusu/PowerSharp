@@ -1,0 +1,396 @@
+{
+  "schemaVersion": 1,
+  "description": "The simple types of attributes and element texts (FR-TST-113, FR-TST-116, FR-TST-117). Source: the Transitional schemas of ECMA-376 4th edition Part 4 (December 2012), checked against the Strict schemas of ECMA-376-1:2016 (OfficeOpenXML-XMLSchema-Strict.zip in the archive that eng/ecma376/versions.json pins), which give the same type for each attribute below. Each line names the schema file and the type. Listed are the elements that the PPTX files of the corpus store, the minimal presentation of the test utilities and the effect fixtures of T10.03.08 use; strings and enumerations are not listed, because they are compared as written, and neither are unions with a free string (ST_AdjCoordinate, where a guide may be called 007). The owning epics add the rest, here or in a file of their own.",
+  "types": [
+    {
+      "source": "shared-relationshipReference.xsd ST_RelationshipId: every attribute of the relationships namespace",
+      "elements": ["*"],
+      "attributes": { "r:*": "relationshipId" }
+    },
+    {
+      "source": "vml-officeDrawing.xsd ST_RelationshipId: the reference of VML pictures, fills and strokes",
+      "elements": ["*"],
+      "attributes": { "o:relid": "relationshipId" }
+    },
+    {
+      "source": "[MS-ODRAWXML] dataModelExt, spec 18 SR-SMA-030: a relationship of the part that hosts the diagram",
+      "elements": ["dsp:dataModelExt"],
+      "attributes": { "relId": "relationshipId" }
+    },
+    {
+      "source": "ECMA-376-3:2015 section 7: the attributes of markup compatibility",
+      "elements": ["*"],
+      "attributes": { "mc:Ignorable": "namespacePrefixes", "mc:MustUnderstand": "namespacePrefixes", "mc:ProcessContent": "qualifiedNames", "mc:PreserveElements": "qualifiedNames", "mc:PreserveAttributes": "qualifiedNames" }
+    },
+    {
+      "source": "ECMA-376-3:2015 section 7: the namespaces a choice requires",
+      "elements": ["mc:Choice"],
+      "attributes": { "Requires": "namespacePrefixes" }
+    },
+    {
+      "source": "XML Schema Part 1 section 2.6.1",
+      "elements": ["*"],
+      "attributes": { "xsi:type": "qualifiedName" }
+    },
+    {
+      "source": "dml-main.xsd CT_AlphaBiLevelEffect",
+      "elements": ["a:alphaBiLevel"],
+      "attributes": { "thresh": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_AlphaModulateFixedEffect",
+      "elements": ["a:alphaModFix"],
+      "attributes": { "amt": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_AlphaOutsetEffect",
+      "elements": ["a:alphaOutset"],
+      "attributes": { "rad": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_AlphaReplaceEffect",
+      "elements": ["a:alphaRepl"],
+      "attributes": { "a": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_BiLevelEffect",
+      "elements": ["a:biLevel"],
+      "attributes": { "thresh": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_BlurEffect",
+      "elements": ["a:blur"],
+      "attributes": { "grow": "boolean", "rad": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_ColorChangeEffect",
+      "elements": ["a:clrChange"],
+      "attributes": { "useA": "boolean" }
+    },
+    {
+      "source": "dml-main.xsd CT_FixedPercentage",
+      "elements": ["a:alphaOff"],
+      "attributes": { "val": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_GlowEffect",
+      "elements": ["a:glow"],
+      "attributes": { "rad": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_GradientFillProperties",
+      "elements": ["a:gradFill"],
+      "attributes": { "rotWithShape": "boolean" }
+    },
+    {
+      "source": "dml-main.xsd CT_GradientStop",
+      "elements": ["a:gs"],
+      "attributes": { "pos": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_Transform2D and CT_GroupTransform2D",
+      "elements": ["a:xfrm"],
+      "attributes": { "flipH": "boolean", "flipV": "boolean", "rot": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_HSLEffect",
+      "elements": ["a:hsl"],
+      "attributes": { "hue": "integer", "lum": "percentage", "sat": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_HslColor",
+      "elements": ["a:hslClr"],
+      "attributes": { "hue": "integer", "lum": "percentage", "sat": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_InnerShadowEffect",
+      "elements": ["a:innerShdw"],
+      "attributes": { "blurRad": "integer", "dir": "integer", "dist": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_LineJoinMiterProperties",
+      "elements": ["a:miter"],
+      "attributes": { "lim": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_LineProperties",
+      "elements": ["a:ln"],
+      "attributes": { "w": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_LinearShadeProperties",
+      "elements": ["a:lin"],
+      "attributes": { "ang": "integer", "scaled": "boolean" }
+    },
+    {
+      "source": "dml-main.xsd CT_LuminanceEffect",
+      "elements": ["a:lum"],
+      "attributes": { "bright": "percentage", "contrast": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_OuterShadowEffect",
+      "elements": ["a:outerShdw"],
+      "attributes": { "blurRad": "integer", "dir": "integer", "dist": "integer", "kx": "integer", "ky": "integer", "rotWithShape": "boolean", "sx": "percentage", "sy": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_Percentage",
+      "elements": ["a:lum", "a:lumMod", "a:satMod"],
+      "attributes": { "val": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_PictureLocking",
+      "elements": ["a:picLocks"],
+      "attributes": { "noAdjustHandles": "boolean", "noChangeArrowheads": "boolean", "noChangeAspect": "boolean", "noChangeShapeType": "boolean", "noCrop": "boolean", "noEditPoints": "boolean", "noGrp": "boolean", "noMove": "boolean", "noResize": "boolean", "noRot": "boolean", "noSelect": "boolean" }
+    },
+    {
+      "source": "dml-main.xsd CT_Point2D",
+      "elements": ["a:chOff", "a:off"],
+      "attributes": { "x": "integer", "y": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_PositiveFixedPercentage",
+      "elements": ["a:alpha", "a:shade", "a:tint"],
+      "attributes": { "val": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_PositivePercentage",
+      "elements": ["a:alphaMod"],
+      "attributes": { "val": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_PositiveSize2D",
+      "elements": ["a:chExt", "a:ext"],
+      "attributes": { "cx": "integer", "cy": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_PresetShadowEffect",
+      "elements": ["a:prstShdw"],
+      "attributes": { "dir": "integer", "dist": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_ReflectionEffect",
+      "elements": ["a:reflection"],
+      "attributes": { "blurRad": "integer", "dir": "integer", "dist": "integer", "endA": "percentage", "endPos": "percentage", "fadeDir": "integer", "kx": "integer", "ky": "integer", "rotWithShape": "boolean", "stA": "percentage", "stPos": "percentage", "sx": "percentage", "sy": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_RelativeOffsetEffect",
+      "elements": ["a:relOff"],
+      "attributes": { "tx": "percentage", "ty": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_RelativeRect",
+      "elements": ["a:fillRect"],
+      "attributes": { "b": "percentage", "l": "percentage", "r": "percentage", "t": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_SRgbColor",
+      "elements": ["a:srgbClr"],
+      "attributes": { "val": "hexColor" }
+    },
+    {
+      "source": "dml-main.xsd CT_ScRgbColor",
+      "elements": ["a:scrgbClr"],
+      "attributes": { "b": "percentage", "g": "percentage", "r": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_ShapeLocking",
+      "elements": ["a:spLocks"],
+      "attributes": { "noAdjustHandles": "boolean", "noChangeArrowheads": "boolean", "noChangeAspect": "boolean", "noChangeShapeType": "boolean", "noEditPoints": "boolean", "noGrp": "boolean", "noMove": "boolean", "noResize": "boolean", "noRot": "boolean", "noSelect": "boolean", "noTextEdit": "boolean" }
+    },
+    {
+      "source": "dml-main.xsd CT_SoftEdgesEffect",
+      "elements": ["a:softEdge"],
+      "attributes": { "rad": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_SystemColor",
+      "elements": ["a:sysClr"],
+      "attributes": { "lastClr": "hexColor" }
+    },
+    {
+      "source": "dml-main.xsd CT_TableStyleList",
+      "elements": ["a:tblStyleLst"],
+      "attributes": { "def": "guid" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextBodyProperties",
+      "elements": ["a:bodyPr"],
+      "attributes": { "anchorCtr": "boolean", "bIns": "integer", "compatLnSpc": "boolean", "forceAA": "boolean", "fromWordArt": "boolean", "lIns": "integer", "numCol": "integer", "rIns": "integer", "rot": "integer", "rtlCol": "boolean", "spcCol": "integer", "spcFirstLastPara": "boolean", "tIns": "integer", "upright": "boolean" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextCharacterProperties",
+      "elements": ["a:defRPr", "a:endParaRPr", "a:rPr"],
+      "attributes": { "b": "boolean", "baseline": "percentage", "dirty": "boolean", "err": "boolean", "i": "boolean", "kern": "integer", "kumimoji": "boolean", "noProof": "boolean", "normalizeH": "boolean", "smtClean": "boolean", "smtId": "integer", "spc": "integer", "sz": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextField",
+      "elements": ["a:fld"],
+      "attributes": { "id": "guid" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextFont",
+      "elements": ["a:buFont", "a:cs", "a:ea", "a:latin"],
+      "attributes": { "charset": "integer", "panose": "hexBinary", "pitchFamily": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextNormalAutofit",
+      "elements": ["a:normAutofit"],
+      "attributes": { "fontScale": "percentage", "lnSpcReduction": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextParagraphProperties",
+      "elements": ["a:defPPr", "a:lvl1pPr", "a:lvl2pPr", "a:lvl3pPr", "a:lvl4pPr", "a:lvl5pPr", "a:lvl6pPr", "a:lvl7pPr", "a:lvl8pPr", "a:lvl9pPr", "a:pPr"],
+      "attributes": { "defTabSz": "integer", "eaLnBrk": "boolean", "hangingPunct": "boolean", "indent": "integer", "latinLnBrk": "boolean", "lvl": "integer", "marL": "integer", "marR": "integer", "rtl": "boolean" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextSpacingPercent",
+      "elements": ["a:spcPct"],
+      "attributes": { "val": "percentage" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextSpacingPoint",
+      "elements": ["a:spcPts"],
+      "attributes": { "val": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_TintEffect",
+      "elements": ["a:tint"],
+      "attributes": { "amt": "percentage", "hue": "integer" }
+    },
+    {
+      "source": "dml-main.xsd CT_TransformEffect",
+      "elements": ["a:xfrm"],
+      "attributes": { "kx": "integer", "ky": "integer", "sx": "percentage", "sy": "percentage", "tx": "integer", "ty": "integer" }
+    },
+    {
+      "source": "pml.xsd CT_ApplicationNonVisualDrawingProps",
+      "elements": ["p:nvPr"],
+      "attributes": { "isPhoto": "boolean", "userDrawn": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_BlipFillProperties",
+      "elements": ["p:blipFill"],
+      "attributes": { "dpi": "integer", "rotWithShape": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_ExtensionListModify",
+      "elements": ["p:extLst"],
+      "attributes": { "mod": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_HeaderFooter",
+      "elements": ["p:hf"],
+      "attributes": { "dt": "boolean", "ftr": "boolean", "hdr": "boolean", "sldNum": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_NonVisualDrawingProps",
+      "elements": ["p:cNvPr"],
+      "attributes": { "hidden": "boolean", "id": "integer" }
+    },
+    {
+      "source": "pml.xsd CT_NonVisualDrawingShapeProps",
+      "elements": ["p:cNvSpPr"],
+      "attributes": { "txBox": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_NonVisualPictureProperties",
+      "elements": ["p:cNvPicPr"],
+      "attributes": { "preferRelativeResize": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_NotesSlide",
+      "elements": ["p:notes"],
+      "attributes": { "showMasterPhAnim": "boolean", "showMasterSp": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_OutlineViewSlideEntry",
+      "elements": ["p:sld"],
+      "attributes": { "collapse": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_Placeholder",
+      "elements": ["p:ph"],
+      "attributes": { "hasCustomPrompt": "boolean", "idx": "integer" }
+    },
+    {
+      "source": "pml.xsd CT_PositiveSize2D",
+      "elements": ["p:gridSpacing", "p:notesSz"],
+      "attributes": { "cx": "integer", "cy": "integer" }
+    },
+    {
+      "source": "pml.xsd CT_Presentation",
+      "elements": ["p:presentation"],
+      "attributes": { "autoCompressPictures": "boolean", "bookmarkIdSeed": "integer", "compatMode": "boolean", "embedTrueTypeFonts": "boolean", "firstSlideNum": "integer", "removePersonalInfoOnSave": "boolean", "rtl": "boolean", "saveSubsetFonts": "boolean", "serverZoom": "percentage", "showSpecialPlsOnTitleSld": "boolean", "strictFirstAndLastChars": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_Shape",
+      "elements": ["p:sp"],
+      "attributes": { "useBgFill": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_Slide",
+      "elements": ["p:sld"],
+      "attributes": { "show": "boolean", "showMasterPhAnim": "boolean", "showMasterSp": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_SlideIdListEntry",
+      "elements": ["p:sldId"],
+      "attributes": { "id": "integer" }
+    },
+    {
+      "source": "pml.xsd CT_SlideLayout",
+      "elements": ["p:sldLayout"],
+      "attributes": { "preserve": "boolean", "showMasterPhAnim": "boolean", "showMasterSp": "boolean", "userDrawn": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_SlideLayoutIdListEntry",
+      "elements": ["p:sldLayoutId"],
+      "attributes": { "id": "integer" }
+    },
+    {
+      "source": "pml.xsd CT_SlideMaster",
+      "elements": ["p:sldMaster"],
+      "attributes": { "preserve": "boolean" }
+    },
+    {
+      "source": "pml.xsd CT_SlideMasterIdListEntry",
+      "elements": ["p:sldMasterId"],
+      "attributes": { "id": "integer" }
+    },
+    {
+      "source": "pml.xsd CT_SlideSize",
+      "elements": ["p:sldSz"],
+      "attributes": { "cx": "integer", "cy": "integer" }
+    },
+    {
+      "source": "pml.xsd CT_StyleMatrixReference",
+      "elements": ["p:bgRef"],
+      "attributes": { "idx": "integer" }
+    },
+    {
+      "source": "pml.xsd CT_ViewProperties",
+      "elements": ["p:viewPr"],
+      "attributes": { "showComments": "boolean" }
+    },
+    {
+      "source": "shared-documentPropertiesExtended.xsd xsd:boolean",
+      "elements": ["ep:HyperlinksChanged", "ep:LinksUpToDate", "ep:ScaleCrop", "ep:SharedDoc"],
+      "text": "boolean"
+    },
+    {
+      "source": "shared-documentPropertiesExtended.xsd xsd:int",
+      "elements": ["ep:HiddenSlides", "ep:MMClips", "ep:Notes", "ep:Paragraphs", "ep:Slides", "ep:TotalTime", "ep:Words"],
+      "text": "integer"
+    },
+    {
+      "source": "shared-documentPropertiesVariantTypes.xsd CT_Vector",
+      "elements": ["vt:vector"],
+      "attributes": { "size": "integer" }
+    },
+    {
+      "source": "shared-documentPropertiesVariantTypes.xsd xsd:int",
+      "elements": ["vt:i4"],
+      "text": "integer"
+    }
+  ]
+}

@@ -342,6 +342,23 @@ public sealed class EffectRoundTripTests
         }
     }
 
+    [TestMethod]
+    public void Comparer_HasTheDefaultsOfTheSchemaAndNoOther()
+    {
+        foreach ((string key, string schemaDefault) in EffectSemanticComparer.Defaults)
+        {
+            string[] parts = key.Split('@');
+            string Element(string? value)
+            {
+                return "<a:" + parts[0] + (value is null ? string.Empty : " " + parts[1] + "=\"" + value + "\"") + "/>";
+            }
+
+            Assert.IsEmpty(EffectSemanticComparer.Compare(Element(null), Element(schemaDefault)), key);
+            string other = schemaDefault switch { "1" => "0", "0" => "1", "b" => "t", "sib" => "tree", _ => "77" };
+            Assert.IsNotEmpty(EffectSemanticComparer.Compare(Element(null), Element(other)), key);
+        }
+    }
+
     // ---- the comparison itself --------------------------------------------------------------------------------------------------------
 
     [TestMethod]
@@ -360,17 +377,18 @@ public sealed class EffectRoundTripTests
 
         IReadOnlyList<string> value = EffectSemanticComparer.Compare(Expected, Expected.Replace("rad=\"5\"", "rad=\"6\"", StringComparison.Ordinal));
         Assert.AreEqual(1, value.Count);
-        StringAssert.StartsWith(value[0], "/a:effectLst[0]/a:glow[0]/@rad: expected \"5\", actual \"6\"");
+        StringAssert.StartsWith(value[0], "/w/a:effectLst/a:glow@rad: AttributeValue, expected \"5\", actual \"6\"");
 
         IReadOnlyList<string> color = EffectSemanticComparer.Compare(Expected, Expected.Replace("FF0000", "FF0001", StringComparison.Ordinal));
-        StringAssert.StartsWith(color.Single(), "/a:effectLst[0]/a:glow[0]/a:srgbClr[0]/@val");
+        StringAssert.StartsWith(color.Single(), "/w/a:effectLst/a:glow/a:srgbClr@val");
 
         IReadOnlyList<string> order = EffectSemanticComparer.Compare(Expected, "<a:effectLst><a:softEdge rad=\"1\"/><a:glow rad=\"5\"><a:srgbClr val=\"FF0000\"/></a:glow></a:effectLst>");
         Assert.IsNotEmpty(order, "Child order is significant.");
 
         Assert.IsNotEmpty(EffectSemanticComparer.Compare(Expected, "<a:effectLst><a:glow rad=\"5\"><a:srgbClr val=\"FF0000\"/></a:glow></a:effectLst>"), "A missing element.");
         Assert.IsNotEmpty(EffectSemanticComparer.Compare("<a:blur/>", "<a:blur grow=\"0\"/>"), "A default away from the default.");
-        Assert.IsNotEmpty(EffectSemanticComparer.Compare("<a:blur rad=\"10\"/>", "<a:blur rad=\"010\"/>"), "Numbers are compared as written.");
+        Assert.IsNotEmpty(EffectSemanticComparer.Compare("<a:blur rad=\"10\"/>", "<a:blur rad=\"011\"/>"), "Another number.");
+        Assert.IsEmpty(EffectSemanticComparer.Compare("<a:blur rad=\"10\"/>", "<a:blur rad=\"010\"/>"), "The same number (NR-36-04).");
         Assert.IsNotEmpty(EffectSemanticComparer.Compare("<a:blur/>", "<a:softEdge/>"), "Another element.");
     }
 

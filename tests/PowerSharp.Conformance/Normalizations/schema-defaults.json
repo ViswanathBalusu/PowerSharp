@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "description": "Schema defaults that count as an absent attribute (FR-TST-111, rule NR-36-03). Source: the Transitional schemas of ECMA-376 4th edition Part 4 (December 2012), checked against the Strict schemas of ECMA-376-1:2016 (OfficeOpenXML-XMLSchema-Strict.zip in the archive that eng/ecma376/versions.json pins); a default is listed only when both editions state the same one. Each line names the schema file and the type, and the chapter that owns the element. Listed are the elements that the PPTX files of the corpus store, the minimal presentation of the test utilities and the effect fixtures of T10.03.08 use; the owning epics add the rest, here or in a file of their own.",
+  "notDefaults": [
+    {
+      "elements": ["a:rPr", "a:defRPr", "a:endParaRPr"],
+      "attributes": ["cap"],
+      "reason": "only the Strict schema of the 5th edition states cap=none; an absent cap is inherited, so an explicit none can change the text"
+    },
+    {
+      "elements": ["a:gradFill"],
+      "attributes": ["flip"],
+      "reason": "only the Strict schema of the 5th edition states flip=none, the Transitional one has no default"
+    },
+    {
+      "elements": ["a:bodyPr"],
+      "attributes": ["upright"],
+      "reason": "body properties are inherited from the placeholder of the layout and the master, so an explicit false can matter although the schema default is false"
+    },
+    {
+      "elements": ["p:cNvPr"],
+      "attributes": ["descr", "title"],
+      "reason": "an empty alternative text can be a statement of the author, which an absent one is not; its loss must be seen"
+    },
+    {
+      "elements": ["a:blip"],
+      "attributes": ["r:embed", "r:link"],
+      "reason": "an empty reference says which of the two forms the picture has"
+    }
+  ],
+  "defaults": [
+    {
+      "source": "dml-main.xsd CT_AlphaModulateFixedEffect",
+      "chapter": 10,
+      "elements": ["a:alphaModFix"],
+      "attributes": { "amt": "100%" }
+    },
+    {
+      "source": "dml-main.xsd CT_AlphaOutsetEffect",
+      "chapter": 10,
+      "elements": ["a:alphaOutset"],
+      "attributes": { "rad": "0" }
+    },
+    {
+      "source": "dml-main.xsd CT_Blip",
+      "chapter": 14,
+      "elements": ["a:blip"],
+      "attributes": { "cstate": "none" }
+    },
+    {
+      "source": "dml-main.xsd CT_BlurEffect",
+      "chapter": 10,
+      "elements": ["a:blur"],
+      "attributes": { "grow": "true", "rad": "0" }
+    },
+    {
+      "source": "dml-main.xsd CT_ColorChangeEffect",
+      "chapter": 10,
+      "elements": ["a:clrChange"],
+      "attributes": { "useA": "true" }
+    },
+    {
+      "source": "dml-main.xsd CT_EffectContainer",
+      "chapter": 10,
+      "elements": ["a:cont", "a:effectDag"],
+      "attributes": { "type": "sib" }
+    },
+    {
+      "source": "dml-main.xsd CT_GlowEffect",
+      "chapter": 10,
+      "elements": ["a:glow"],
+      "attributes": { "rad": "0" }
+    },
+    {
+      "source": "dml-main.xsd CT_Transform2D and CT_GroupTransform2D",
+      "chapter": 9,
+      "elements": ["a:xfrm"],
+      "attributes": { "flipH": "false", "flipV": "false", "rot": "0" }
+    },
+    {
+      "source": "dml-main.xsd CT_HSLEffect",
+      "chapter": 10,
+      "elements": ["a:hsl"],
+      "attributes": { "hue": "0", "lum": "0%", "sat": "0%" }
+    },
+    {
+      "source": "dml-main.xsd CT_InnerShadowEffect",
+      "chapter": 10,
+      "elements": ["a:innerShdw"],
+      "attributes": { "blurRad": "0", "dir": "0", "dist": "0" }
+    },
+    {
+      "source": "dml-main.xsd CT_LuminanceEffect",
+      "chapter": 10,
+      "elements": ["a:lum"],
+      "attributes": { "bright": "0%", "contrast": "0%" }
+    },
+    {
+      "source": "dml-main.xsd CT_OfficeStyleSheet",
+      "chapter": 8,
+      "elements": ["a:theme"],
+      "attributes": { "name": "" }
+    },
+    {
+      "source": "dml-main.xsd CT_OuterShadowEffect",
+      "chapter": 10,
+      "elements": ["a:outerShdw"],
+      "attributes": { "algn": "b", "blurRad": "0", "dir": "0", "dist": "0", "kx": "0", "ky": "0", "rotWithShape": "true", "sx": "100%", "sy": "100%" }
+    },
+    {
+      "source": "dml-main.xsd CT_PictureLocking",
+      "chapter": 14,
+      "elements": ["a:picLocks"],
+      "attributes": { "noAdjustHandles": "false", "noChangeArrowheads": "false", "noChangeAspect": "false", "noChangeShapeType": "false", "noCrop": "false", "noEditPoints": "false", "noGrp": "false", "noMove": "false", "noResize": "false", "noRot": "false", "noSelect": "false" }
+    },
+    {
+      "source": "dml-main.xsd CT_PresetShadowEffect",
+      "chapter": 10,
+      "elements": ["a:prstShdw"],
+      "attributes": { "dir": "0", "dist": "0" }
+    },
+    {
+      "source": "dml-main.xsd CT_ReflectionEffect",
+      "chapter": 10,
+      "elements": ["a:reflection"],
+      "attributes": { "algn": "b", "blurRad": "0", "dir": "0", "dist": "0", "endA": "0%", "endPos": "100%", "fadeDir": "5400000", "kx": "0", "ky": "0", "rotWithShape": "true", "stA": "100%", "stPos": "0%", "sx": "100%", "sy": "100%" }
+    },
+    {
+      "source": "dml-main.xsd CT_RelativeOffsetEffect",
+      "chapter": 10,
+      "elements": ["a:relOff"],
+      "attributes": { "tx": "0%", "ty": "0%" }
+    },
+    {
+      "source": "dml-main.xsd CT_RelativeRect",
+      "chapter": 10,
+      "elements": ["a:fillRect"],
+      "attributes": { "b": "0%", "l": "0%", "r": "0%", "t": "0%" }
+    },
+    {
+      "source": "dml-main.xsd CT_ShapeLocking",
+      "chapter": 9,
+      "elements": ["a:spLocks"],
+      "attributes": { "noAdjustHandles": "false", "noChangeArrowheads": "false", "noChangeAspect": "false", "noChangeShapeType": "false", "noEditPoints": "false", "noGrp": "false", "noMove": "false", "noResize": "false", "noRot": "false", "noSelect": "false", "noTextEdit": "false" }
+    },
+    {
+      "source": "dml-main.xsd CT_StyleMatrix",
+      "chapter": 8,
+      "elements": ["a:fmtScheme"],
+      "attributes": { "name": "" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextCharacterProperties",
+      "chapter": 11,
+      "elements": ["a:defRPr", "a:endParaRPr", "a:rPr"],
+      "attributes": { "dirty": "true", "err": "false", "smtClean": "true", "smtId": "0" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextFont",
+      "chapter": 11,
+      "elements": ["a:buFont", "a:cs", "a:ea", "a:latin"],
+      "attributes": { "charset": "1", "pitchFamily": "0" }
+    },
+    {
+      "source": "dml-main.xsd CT_TextNormalAutofit",
+      "chapter": 11,
+      "elements": ["a:normAutofit"],
+      "attributes": { "fontScale": "100%", "lnSpcReduction": "0%" }
+    },
+    {
+      "source": "dml-main.xsd CT_TintEffect",
+      "chapter": 10,
+      "elements": ["a:tint"],
+      "attributes": { "amt": "0%", "hue": "0" }
+    },
+    {
+      "source": "dml-main.xsd CT_TransformEffect",
+      "chapter": 10,
+      "elements": ["a:xfrm"],
+      "attributes": { "kx": "0", "ky": "0", "sx": "100%", "sy": "100%", "tx": "0", "ty": "0" }
+    },
+    {
+      "source": "pml.xsd CT_ApplicationNonVisualDrawingProps",
+      "chapter": 14,
+      "elements": ["p:nvPr"],
+      "attributes": { "isPhoto": "false", "userDrawn": "false" }
+    },
+    {
+      "source": "pml.xsd CT_Background",
+      "chapter": 8,
+      "elements": ["p:bg"],
+      "attributes": { "bwMode": "white" }
+    },
+    {
+      "source": "pml.xsd CT_CommonSlideData",
+      "chapter": 7,
+      "elements": ["p:cSld"],
+      "attributes": { "name": "" }
+    },
+    {
+      "source": "pml.xsd CT_ExtensionListModify",
+      "chapter": 7,
+      "elements": ["p:extLst"],
+      "attributes": { "mod": "false" }
+    },
+    {
+      "source": "pml.xsd CT_HeaderFooter",
+      "chapter": 7,
+      "elements": ["p:hf"],
+      "attributes": { "dt": "true", "ftr": "true", "hdr": "true", "sldNum": "true" }
+    },
+    {
+      "source": "pml.xsd CT_NonVisualDrawingProps",
+      "chapter": 9,
+      "elements": ["p:cNvPr"],
+      "attributes": { "hidden": "false" }
+    },
+    {
+      "source": "pml.xsd CT_NonVisualDrawingShapeProps",
+      "chapter": 9,
+      "elements": ["p:cNvSpPr"],
+      "attributes": { "txBox": "false" }
+    },
+    {
+      "source": "pml.xsd CT_NonVisualPictureProperties",
+      "chapter": 14,
+      "elements": ["p:cNvPicPr"],
+      "attributes": { "preferRelativeResize": "true" }
+    },
+    {
+      "source": "pml.xsd CT_NotesSlide",
+      "chapter": 7,
+      "elements": ["p:notes"],
+      "attributes": { "showMasterPhAnim": "true", "showMasterSp": "true" }
+    },
+    {
+      "source": "pml.xsd CT_OutlineViewSlideEntry",
+      "chapter": 7,
+      "elements": ["p:sld"],
+      "attributes": { "collapse": "false" }
+    },
+    {
+      "source": "pml.xsd CT_Placeholder",
+      "chapter": 8,
+      "elements": ["p:ph"],
+      "attributes": { "hasCustomPrompt": "false", "idx": "0", "orient": "horz", "sz": "full", "type": "obj" }
+    },
+    {
+      "source": "pml.xsd CT_Presentation",
+      "chapter": 7,
+      "elements": ["p:presentation"],
+      "attributes": { "autoCompressPictures": "true", "bookmarkIdSeed": "1", "compatMode": "false", "embedTrueTypeFonts": "false", "firstSlideNum": "1", "removePersonalInfoOnSave": "false", "rtl": "false", "saveSubsetFonts": "false", "serverZoom": "50%", "showSpecialPlsOnTitleSld": "true", "strictFirstAndLastChars": "true" }
+    },
+    {
+      "source": "pml.xsd CT_Shape",
+      "chapter": 9,
+      "elements": ["p:sp"],
+      "attributes": { "useBgFill": "false" }
+    },
+    {
+      "source": "pml.xsd CT_Slide",
+      "chapter": 7,
+      "elements": ["p:sld"],
+      "attributes": { "show": "true", "showMasterPhAnim": "true", "showMasterSp": "true" }
+    },
+    {
+      "source": "pml.xsd CT_SlideLayout",
+      "chapter": 7,
+      "elements": ["p:sldLayout"],
+      "attributes": { "matchingName": "", "preserve": "false", "showMasterPhAnim": "true", "showMasterSp": "true", "type": "cust", "userDrawn": "false" }
+    },
+    {
+      "source": "pml.xsd CT_SlideMaster",
+      "chapter": 7,
+      "elements": ["p:sldMaster"],
+      "attributes": { "preserve": "false" }
+    },
+    {
+      "source": "pml.xsd CT_SlideSize",
+      "chapter": 7,
+      "elements": ["p:sldSz"],
+      "attributes": { "type": "custom" }
+    },
+    {
+      "source": "pml.xsd CT_ViewProperties",
+      "chapter": 7,
+      "elements": ["p:viewPr"],
+      "attributes": { "lastView": "sldView", "showComments": "true" }
+    }
+  ]
+}

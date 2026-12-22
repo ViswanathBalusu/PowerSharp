@@ -43,6 +43,7 @@
     <Project Path="tests/PowerSharp.Aot.Smoke/PowerSharp.Aot.Smoke.csproj" />
     <Project Path="tests/PowerSharp.Architecture.Tests/PowerSharp.Architecture.Tests.csproj" />
     <Project Path="tests/PowerSharp.Cli.Tests/PowerSharp.Cli.Tests.csproj" />
+    <Project Path="tests/PowerSharp.Conformance.Tests/PowerSharp.Conformance.Tests.csproj" />
     <Project Path="tests/PowerSharp.Conformance/PowerSharp.Conformance.csproj" />
     <Project Path="tests/PowerSharp.Conversion.Tests/PowerSharp.Conversion.Tests.csproj" />
     <Project Path="tests/PowerSharp.Eng.Tests/PowerSharp.Eng.Tests.csproj" />

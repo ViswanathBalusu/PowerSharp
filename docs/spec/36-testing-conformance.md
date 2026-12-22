@@ -626,4 +626,5 @@ Requirements: FR-TST-390 to FR-TST-416.
 6. Whether LibreOffice cross-check results should ever gate merges. Default: no, informational only. Decides: owner. Tracked as D-095.
 7. Whether the Open XML SDK may be used as an additional test-time validator (ADR-0002 allows it only with owner approval). Default: no; the schema harness covers validation. Decides: owner. Tracked as D-096.
 8. OpenSSF Scorecard threshold (7.0). Default: as written. Decides: owner. Tracked as D-097.
+9. Round-trip harness, found by T36.03.01 to T36.03.04. The speed of NFR-TST-005 is not shown yet: 1.3 s at best on a busy machine against 1 s, and the test allows 3 s. Section 6.2 is silent on relative against absolute relationship targets, unused content-type entries and prefix lists of markup compatibility, which are accepted, and on folder entries, archive comments, lost empty relationship parts and renamed parts, which are reported. Schema defaults cover only the elements of the present decks; the area epics extend them. The project PowerSharp.Conformance.Tests is not listed in this chapter or in chapter 02.
 

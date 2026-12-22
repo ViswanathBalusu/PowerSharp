@@ -49,7 +49,7 @@
 
   <!--
     T10.03.08: the effects round trip. The fixtures of the effects, effect graphs, image effects and image layers are generated text (the catalog), the package that holds them is built in
-    memory with the OPC builder of the test utilities, and the comparison is the minimal semantic one that stands in for the XML semantic diff of S36.03; none uses an internal of the
+    memory with the OPC builder of the test utilities, and the comparison calls the XML semantic diff of the test utilities; none uses an internal of the
     library, so this project compiles the three files that tests/PowerSharp.Tests compiles for its tests of the real readers and writers.
   -->
   <ItemGroup>

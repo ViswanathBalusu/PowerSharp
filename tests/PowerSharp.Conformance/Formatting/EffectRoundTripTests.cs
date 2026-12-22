@@ -15,8 +15,8 @@ namespace PowerSharp.Conformance.Formatting;
 /// <para>
 /// <b>Status.</b> While <c>PptxFormat.Write</c> throws <see cref="FeatureNotSupportedException"/> (the saver of T21.22.02), the end-to-end test ends as inconclusive, with the reason; it is
 /// not a pass. No assembly grants <c>InternalsVisibleTo</c> to this project (FR-TST-010), so the real readers and writers are driven over the same fixtures by
-/// <c>EffectRoundTripTests</c> in <c>tests/PowerSharp.Tests</c>, which compiles the same fixture sources. The semantic comparison is the minimal one of
-/// <c>EffectSemanticComparer</c>, which stands in for the XML semantic diff of S36.03 (T36.03.03) until that exists.
+/// <c>EffectRoundTripTests</c> in <c>tests/PowerSharp.Tests</c>, which compiles the same fixture sources. The semantic comparison is
+/// <c>XmlSemanticDiff</c>, through <c>EffectSemanticComparer</c>.
 /// </para>
 /// </remarks>
 [TestClass]
