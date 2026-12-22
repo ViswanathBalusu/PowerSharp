@@ -32,6 +32,10 @@ internal static class ThemeNodes
         {
             yield return variant;
             yield return variant.Colors;
+            if (variant.Map is { } map)
+            {
+                yield return map;
+            }
         }
 
         yield return theme.CustomColors;

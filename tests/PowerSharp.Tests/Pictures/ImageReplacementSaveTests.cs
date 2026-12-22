@@ -88,8 +88,7 @@ public sealed class ImageReplacementSaveTests
 
         deck.Images.ReplaceEverywhere(deck.Images.Single(), deck.Images.Add(Png(9)));
 
-        // The change is one of the presentation, so the main part is dirty too.
-        CollectionAssert.AreEquivalent(new[] { RepairDeck.Main, RepairDeck.Slide1 }, tracker.DirtyParts.Select(static name => name.Value).Except(before).ToArray());
+        CollectionAssert.AreEquivalent(new[] { RepairDeck.Slide1 }, tracker.DirtyParts.Select(static name => name.Value).Except(before).ToArray());
     }
 
     [TestMethod]

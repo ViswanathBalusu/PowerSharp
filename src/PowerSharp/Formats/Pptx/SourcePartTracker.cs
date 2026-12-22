@@ -57,6 +57,9 @@ internal sealed record SourcePart(PartName Name, string ContentType, ImmutableAr
 /// presentation-level content (section 6.6: the main part is dirty whenever the slide, master, section or custom show lists change). A removal also
 /// marks every part registered inside the removed subtree: edits of a detached subtree are not reported (it belongs to no presentation), so a subtree
 /// that is inserted again later must not be copied from its source. The tracker records edits, not differences: an edit that is undone still counts.
+/// The mutations inside a change batch count one by one (<see cref="PresentationVersion.Mutated"/>), because the one change of the batch does not name
+/// the parts it touched: applying a theme or a footer changes many pages as one change. That one change marks nothing itself, so a part that the batch
+/// left alone is copied from the source. An undo, a redo and a rollback put back what a change marked before.
 /// A change that is reported before the main part is registered makes every part dirty.
 /// </para>
 /// <para>
@@ -74,6 +77,9 @@ internal sealed class SourcePartTracker : IDisposable
     private readonly HashSet<PartName> _dirty = [];
     private PresentationVersion? _stamp;
     private bool _everythingDirty;
+
+    // The scope of the last change whose part was marked. A scope below it needs no second look; a node cannot come to another part without a change of another scope in between.
+    private ModelNode? _lastMarked;
 
     /// <summary>Gets the main part, the target of the <c>officeDocument</c> package relationship, or <see langword="null"/> while it is not registered.</summary>
     public PartName? MainPart { get; private set; }
@@ -240,6 +246,7 @@ internal sealed class SourcePartTracker : IDisposable
         }
 
         _nodes[node] = part;
+        _lastMarked = null;
     }
 
     /// <summary>Finds the source part of a node: its own, or that of its nearest registered ancestor.</summary>
@@ -284,7 +291,7 @@ internal sealed class SourcePartTracker : IDisposable
         }
 
         _stamp = presentation.VersionStamp;
-        _stamp.Changed += OnChanged;
+        _stamp.Mutated += OnMutated;
     }
 
     /// <summary>Marks a part dirty: it is written from the model on the next save. Writers and lazy parts use it for changes that the model does not report.</summary>
@@ -310,7 +317,7 @@ internal sealed class SourcePartTracker : IDisposable
     {
         if (_stamp is { } stamp)
         {
-            stamp.Changed -= OnChanged;
+            stamp.Mutated -= OnMutated;
             _stamp = null;
         }
     }
@@ -337,30 +344,42 @@ internal sealed class SourcePartTracker : IDisposable
     }
 
     // Observers must not throw (PresentationVersion): nothing here can, apart from running out of memory.
-    private void OnChanged(PresentationChange change)
+    private void OnMutated(ChangeKind kind, object scope, ModelNode? node, ModelNode? previous, IReadOnlyList<ModelNode>? removed)
     {
-        switch (change.Kind)
+        switch (kind)
         {
             case ChangeKind.Remove:
-                MarkSubtree(change.Node);
+                MarkSubtree(node);
                 break;
             case ChangeKind.Replace:
-                MarkSubtree(change.Previous);
+                MarkSubtree(previous);
                 break;
-            case ChangeKind.Clear when change.Removed is { } removed:
-                foreach (ModelNode node in removed)
+            case ChangeKind.Clear when removed is not null:
+                foreach (ModelNode child in removed)
                 {
-                    MarkSubtree(node);
+                    MarkSubtree(child);
                 }
 
                 break;
         }
 
-        if (change.Scope is ModelNode scope && TryGetSourcePart(scope, out PartName part))
+        for (var current = scope as ModelNode; current is not null; current = current.Parent)
         {
-            _dirty.Add(part);
+            if (ReferenceEquals(current, _lastMarked))
+            {
+                return;
+            }
+
+            if (_nodes.TryGetValue(current, out PartName part))
+            {
+                _dirty.Add(part);
+                _lastMarked = (ModelNode)scope;
+                return;
+            }
         }
-        else if (MainPart is { } main)
+
+        _lastMarked = null;
+        if (MainPart is { } main)
         {
             _dirty.Add(main);
         }
@@ -373,8 +392,9 @@ internal sealed class SourcePartTracker : IDisposable
     // A removed subtree may be edited while detached, which is not reported; mark the parts registered inside it.
     private void MarkSubtree(ModelNode? root)
     {
-        if (root is null)
+        if (root is null or RichText.Paragraph or RichText.InlineItem)
         {
+            // Text holds no node of another part, and text edits remove many of them: they need no look at every registered node.
             return;
         }
 

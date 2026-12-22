@@ -102,14 +102,17 @@ public sealed class ColorMapMapperTests
     }
 
     [TestMethod]
-    public void ThemePart_ExtraSchemeMap_IsReadAndWrittenBack()
+    [DataRow("", "", DisplayName = "only what the schema allows")]
+    [DataRow(" krlHink=\"x\"", "", DisplayName = "an unknown attribute")]
+    [DataRow(" krlHink=\"x\"", "<a:future/>", DisplayName = "an unknown attribute and child")]
+    public void ThemePart_ExtraSchemeMap_IsReadAndWrittenBack(string unknown, string child)
     {
         const string Scheme = "<a:clrScheme name=\"v\"><a:dk1><a:srgbClr val=\"000000\"/></a:dk1><a:lt1><a:srgbClr val=\"FFFFFF\"/></a:lt1>"
             + "<a:dk2><a:srgbClr val=\"111111\"/></a:dk2><a:lt2><a:srgbClr val=\"EEEEEE\"/></a:lt2><a:accent1><a:srgbClr val=\"100000\"/></a:accent1>"
             + "<a:accent2><a:srgbClr val=\"200000\"/></a:accent2><a:accent3><a:srgbClr val=\"300000\"/></a:accent3><a:accent4><a:srgbClr val=\"400000\"/></a:accent4>"
             + "<a:accent5><a:srgbClr val=\"500000\"/></a:accent5><a:accent6><a:srgbClr val=\"600000\"/></a:accent6><a:hlink><a:srgbClr val=\"700000\"/></a:hlink>"
             + "<a:folHlink><a:srgbClr val=\"800000\"/></a:folHlink></a:clrScheme>";
-        string xml = ThemePartReaderTests.MinimalTheme(after: $"<a:extraClrSchemeLst><a:extraClrScheme>{Scheme}<a:clrMap {Shuffled}/></a:extraClrScheme></a:extraClrSchemeLst>");
+        string xml = ThemePartReaderTests.MinimalTheme(after: $"<a:extraClrSchemeLst><a:extraClrScheme>{Scheme}<a:clrMap {Shuffled}{unknown}>{child}</a:clrMap></a:extraClrScheme></a:extraClrSchemeLst>");
         using var scope = new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(new RecordingDiagnosticsSink()));
         var context = new PptxReadContext(scope);
         using PptxPartReader reader = context.OpenStream(new MemoryStream(Encoding.UTF8.GetBytes(xml)), "/ppt/theme/theme1.xml", ownsStream: true);
@@ -128,7 +131,8 @@ public sealed class ColorMapMapperTests
         }
 
         XElement written = XDocument.Parse(Encoding.UTF8.GetString(stream.ToArray()).TrimStart('\uFEFF')).Root!.Descendants(XName.Get("clrMap", A)).Single();
-        Assert.AreEqual(Shuffled, string.Join(' ', written.Attributes().Select(a => $"{a.Name.LocalName}=\"{a.Value}\"")));
+        CollectionAssert.AreEquivalent((Shuffled + unknown).Split(' '), written.Attributes().Select(a => $"{a.Name.LocalName}=\"{a.Value}\"").ToArray());
+        Assert.AreEqual(child.Length > 0 ? 1 : 0, written.Elements().Count(), "The child is kept too.");
     }
 
     private static XmlReader Open(string xml)

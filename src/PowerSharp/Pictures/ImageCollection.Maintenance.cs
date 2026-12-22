@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
-using PowerSharp.Packaging.Opc;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -75,12 +74,6 @@ public sealed partial class ImageCollection
                     continue;
                 }
 
-                if (usage.Kind != ImageUsageKind.Preserved || ImageUsageTracker.CanRetarget(usage.Node))
-                {
-                    // The change that is recorded has the presentation as its scope, so the part that holds the use is marked here.
-                    MarkSourceDirty(usage.Node);
-                }
-
                 switch (usage.Kind)
                 {
                     case ImageUsageKind.Picture when usage.Node is IPreviewImageOwner preview:
@@ -125,7 +118,7 @@ public sealed partial class ImageCollection
                         RetargetPreserved(usage.Node, old, replacement);
 
                         // The list of preserved uses is not a field of a node, so an open transaction learns that it cannot undo this part.
-                        stamp.Record(ChangeKind.Property, _presentation, null);
+                        stamp.Record(ChangeKind.Property, usage.Node, usage.Node);
                         break;
                     default:
                         throw new InvalidOperationException("The image usage kind " + usage.Kind + " has no replacement rule.");
@@ -182,15 +175,6 @@ public sealed partial class ImageCollection
             }
 
             return removed;
-        }
-    }
-
-    // A part that was read from a file is written from the model on the next save, and not copied.
-    private void MarkSourceDirty(ModelNode node)
-    {
-        if (_presentation.SourcePackage?.Content.Tracker is { } tracker && tracker.TryGetSourcePart(node, out PartName part))
-        {
-            tracker.MarkDirty(part);
         }
     }
 

@@ -85,6 +85,14 @@ internal sealed class PresentationChange
     public IReadOnlyList<ModelNode>? Removed { get; }
 }
 
+/// <summary>Observes the mutations of a presentation one by one; see <see cref="PresentationVersion.Mutated"/>.</summary>
+/// <param name="kind">The kind of the change.</param>
+/// <param name="scope">The node or presentation whose state or children changed.</param>
+/// <param name="node">The node that changed, was inserted, removed or moved; <see langword="null"/> for a clear.</param>
+/// <param name="previous">The node a replace took out of a slot.</param>
+/// <param name="removed">The nodes a clear removed.</param>
+internal delegate void MutationObserver(ChangeKind kind, object scope, ModelNode? node, ModelNode? previous, IReadOnlyList<ModelNode>? removed);
+
 /// <summary>
 /// The version stamp and change feed of one presentation (FR-ARC-031). Every mutation of the model calls
 /// <see cref="Record"/> exactly once, which increments the version and tells the observers what changed. The version
@@ -135,13 +143,19 @@ internal sealed class PresentationVersion
     internal event Action<PresentationChange>? Changed;
 
     /// <summary>
+    /// Raised for every mutation with its own scope, also inside a change batch, for which <see cref="Changed"/> reports one change that names only the scope of the batch; that one change is not
+    /// reported here. Whoever keeps state for each part of the presentation needs this event. The rules of <see cref="Changed"/> apply; inside a batch the version has not grown yet.
+    /// </summary>
+    internal event MutationObserver? Mutated;
+
+    /// <summary>
     /// Gets the current version: it grows with every mutation, and only <see cref="RestoreAfterExactRollback"/> sets it back, to the
     /// version of a state that an exact rollback restored.
     /// </summary>
     internal long Current => Volatile.Read(ref _current);
 
     /// <summary>Gets a value indicating whether anything observes changes, so callers can skip building snapshots for them.</summary>
-    internal bool HasObservers => Changed is not null;
+    internal bool HasObservers => Changed is not null || Mutated is not null;
 
     /// <summary>
     /// Gets a value indicating whether a change batch is open: the model may then change without <see cref="Current"/> changing, so a result that is
@@ -343,7 +357,7 @@ internal sealed class PresentationVersion
         _batchChanged = false;
 
         // The one change of a batch is made of mutations that were each journaled (or reported) already.
-        _ = RecordCore(ChangeKind.Property, scope, scope as ModelNode);
+        _ = RecordCore(ChangeKind.Property, scope, scope as ModelNode, endsBatch: true);
     }
 
     /// <summary>
@@ -364,7 +378,7 @@ internal sealed class PresentationVersion
         }
 
         _batchChanged = false;
-        _ = RecordCore(kind, scope, node, index, removed: removed);
+        _ = RecordCore(kind, scope, node, index, removed: removed, endsBatch: true);
     }
 
     // The last part of the outermost batch, so that shapes and their connectors are one change.
@@ -392,12 +406,18 @@ internal sealed class PresentationVersion
         int index = -1,
         int previousIndex = -1,
         ModelNode? previous = null,
-        IReadOnlyList<ModelNode>? removed = null)
+        IReadOnlyList<ModelNode>? removed = null,
+        bool endsBatch = false)
     {
         // The span of the recording, observers included, is a mutation as far as the detector is concerned. Structural
         // mutators already hold a scope that began before they changed their storage; the guard counts nested scopes of the
         // same thread.
         using var mutation = MutationScope.Begin(this);
+        if (!endsBatch)
+        {
+            Mutated?.Invoke(kind, scope, node, previous, removed);
+        }
+
         if (_batchDepth > 0)
         {
             // Inside a change batch the mutation is part of the one change that the batch records when it ends.
@@ -412,8 +432,7 @@ internal sealed class PresentationVersion
         }
 
         long version = Interlocked.Increment(ref _current);
-        Action<PresentationChange>? observers = Changed;
-        observers?.Invoke(new PresentationChange(version, kind, scope, node, index, previousIndex, previous, removed));
+        Changed?.Invoke(new PresentationChange(version, kind, scope, node, index, previousIndex, previous, removed));
         return version;
     }
 }

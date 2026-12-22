@@ -89,10 +89,6 @@ public abstract partial class Shape
                     Placeholder = null;
                     IsUserDrawn = true;
                 }
-
-                // The change that is recorded has the presentation as its scope, so the parts of the two pages are marked here.
-                MarkSourceDirty(presentation, tree);
-                MarkSourceDirty(presentation, targetTree);
             }
 
             if (after != before || !sameTree)
@@ -105,15 +101,6 @@ public abstract partial class Shape
         finally
         {
             stamp?.EndBatch(sameTree ? tree : presentation, changed: false);
-        }
-    }
-
-    // A page that was read from a file is written from the model on the next save, and not copied.
-    private static void MarkSourceDirty(Presentation presentation, ShapeTree tree)
-    {
-        if (tree.Parent is SlideBase page && presentation.SourcePackage is { } source && source.Pages.TryGetValue(page, out Formats.Pptx.SourcePage? kept))
-        {
-            source.Content.Tracker?.MarkDirty(kept.Part.Name);
         }
     }
 

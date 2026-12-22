@@ -159,6 +159,10 @@ internal static class ThemePartWriter
             {
                 Plan(variant);
                 Plan(variant.Colors);
+                if (variant.Map is { } map)
+                {
+                    Plan(map);
+                }
             }
 
             Plan(theme.CustomColors);
