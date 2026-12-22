@@ -468,7 +468,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.05.04 — Flat OPC round-trip against PPTX
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T06.05.02, S36.03
 - Spec: TR-PKG-012
@@ -896,7 +896,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.12.01 — Package-level corpus round-trip
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T06.09.04, T36.03.04, T36.02.04
 - Spec: TR-PKG-009
@@ -906,7 +906,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.12.02 — ZipArchive differential tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T06.01.04, T36.06.02
 - Spec: TR-PKG-002
@@ -927,7 +927,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.12.04 — Cross-RID package determinism
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T06.09.03
 - Spec: TR-PKG-015
@@ -937,7 +937,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.12.05 — Zip64 large-archive tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: M
 - Depends on: T06.01.07
 - Spec: TR-PKG-004

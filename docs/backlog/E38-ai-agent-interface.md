@@ -915,7 +915,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.11.07 — Determinism of applied batches
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T38.03.07, S21.02, S36.03, T38.16.02
 - Spec: FR-AIX-036

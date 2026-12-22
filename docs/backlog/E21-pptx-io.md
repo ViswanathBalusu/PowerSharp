@@ -446,7 +446,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.05.04 — Variant round trips
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-21)
 - Estimate: S
 - Depends on: T21.05.03, S36.03, T21.22.02
 - Spec: FR-PPTX-163
