@@ -437,8 +437,16 @@ internal sealed class TableWriter
                 }
             }
 
+            // An inline style that was edited is written from the model in place of the element it was read from.
+            TableStyle? inline = (_table.Style as InlineTableStyleReference)?.Style;
+            bool writeInline = inline is { IsAsRead: false };
             TextWriteSupport.ChildGaps? gaps = CreateGaps(node, TableReader.PropertiesName, payload =>
             {
+                if (writeInline && IsDrawingMl(payload, TableStyleName))
+                {
+                    return true;
+                }
+
                 if (!ReferenceEquals(payload, keptId) && IsReplacedStyle(payload, styleId))
                 {
                     return true;
@@ -479,6 +487,11 @@ internal sealed class TableWriter
                 _writer.StartElement(Prefix, TableStyleIdName);
                 _writer.Writer.WriteString(canonicalId);
                 _writer.EndElement();
+            }
+
+            if (writeInline)
+            {
+                TableStylesPartWriter.WriteStyle(_writer, TableStyleName, inline!, _owner._blipHost);
             }
 
             gaps?.Finish();

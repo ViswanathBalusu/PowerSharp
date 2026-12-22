@@ -42,14 +42,18 @@ public sealed record BuiltInTableStyleReference : TableStyleReference
 public sealed record TableStyleIdReference(Guid StyleId) : TableStyleReference;
 
 /// <summary>
-/// A style written inside the table (<c>a:tblPr/a:tableStyle</c>). The definition is kept as read; a table keeps the reference it was read with, and it cannot be
-/// given to another table.
+/// A style written inside the table (<c>a:tblPr/a:tableStyle</c>, FR-TBL-066). The style can be edited; a table keeps the reference it was read with, and it cannot
+/// be given to another table.
 /// </summary>
 public sealed record InlineTableStyleReference : TableStyleReference
 {
-    internal InlineTableStyleReference()
+    internal InlineTableStyleReference(TableStyle style)
     {
+        Style = style;
     }
+
+    /// <summary>Gets the style.</summary>
+    public TableStyle Style { get; }
 }
 
 public sealed partial class Table
@@ -82,6 +86,12 @@ public sealed partial class Table
     // The reader brings the reference of the file, the inline one too.
     internal void LoadStyle(TableStyleReference style)
     {
+        if (style is InlineTableStyleReference inline)
+        {
+            // Edits of the style are changes of the table.
+            _ = Adopt(inline.Style);
+        }
+
         _ = ModelProperty.Set(this, ref _style, style is NoTableStyle ? null : style);
     }
 }

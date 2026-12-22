@@ -129,7 +129,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.02.01 — Table style model and collection
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T13.01.08, T10.01.01
 - Spec: FR-TBL-009, FR-TBL-065
@@ -139,7 +139,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.02.02 — Table styles part reader
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: M
 - Depends on: T13.02.01, S21.01
 - Spec: SR-TBL-030, SR-TBL-031, SR-TBL-032, SR-TBL-033, SR-TBL-034, SR-TBL-035, SR-TBL-036
@@ -149,7 +149,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.02.03 — Table styles part writer
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.02.02, S21.02
 - Spec: SR-TBL-031, SR-TBL-038, SR-TBL-039
@@ -159,7 +159,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.02.04 — Inline styles
 
-- Status: in-progress (claude, 2026-12-21)
+- Status: done
 - Estimate: S
 - Depends on: T13.02.02
 - Spec: FR-TBL-066, SR-TBL-037

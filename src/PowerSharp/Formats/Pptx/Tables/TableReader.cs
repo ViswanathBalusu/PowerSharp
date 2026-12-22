@@ -715,7 +715,7 @@ internal sealed class TableReader
             ReadStyle(node);
         }
 
-        // a:tableStyleId or a:tableStyle (SR-TBL-004, SR-TBL-005). Both stay preserved: the writer drops the payload of an identifier that the model holds.
+        // a:tableStyleId or a:tableStyle (SR-TBL-004, SR-TBL-005, SR-TBL-037). Both stay preserved: the writer drops the payload that the model no longer matches.
         private void ReadStyle(TableElementNode node)
         {
             if (node.PreservedOrNull is not { } content)
@@ -733,7 +733,7 @@ internal sealed class TableReader
 
                 if (payload.LocalName == StyleName && payload.Kind == PreservedKind.Element)
                 {
-                    _table.LoadStyle(new InlineTableStyleReference());
+                    _table.LoadStyle(new InlineTableStyleReference(TableStylesPartReader.ReadStyle(_context, payload.Text!, _owner._blipHost)));
                     return;
                 }
             }

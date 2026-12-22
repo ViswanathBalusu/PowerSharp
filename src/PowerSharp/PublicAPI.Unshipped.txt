@@ -11617,3 +11617,276 @@ PowerSharp.Shapes.ShapeNamingOptions.Group.get -> string!
 PowerSharp.Shapes.ShapeNamingOptions.Group.init -> void
 PowerSharp.Shapes.ShapeTree.Group(System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>! shapes) -> PowerSharp.Shapes.GroupShape!
 PowerSharp.Shapes.ShapeTree.Ungroup(PowerSharp.Shapes.GroupShape! group) -> System.Collections.Generic.IReadOnlyList<PowerSharp.Shapes.Shape!>!
+PowerSharp.Presentation.TableStyles.get -> PowerSharp.Tables.TableStyleCollection!
+PowerSharp.Tables.DirectStyledEffect
+PowerSharp.Tables.DirectStyledEffect.Deconstruct(out PowerSharp.Formatting.EffectList! Effects) -> void
+PowerSharp.Tables.DirectStyledEffect.DirectStyledEffect(PowerSharp.Formatting.EffectList! Effects) -> void
+PowerSharp.Tables.DirectStyledEffect.Effects.get -> PowerSharp.Formatting.EffectList!
+PowerSharp.Tables.DirectStyledEffect.Effects.init -> void
+PowerSharp.Tables.DirectStyledEffect.Equals(PowerSharp.Tables.DirectStyledEffect? other) -> bool
+PowerSharp.Tables.DirectStyledFill
+PowerSharp.Tables.DirectStyledFill.Deconstruct(out PowerSharp.Formatting.Fill! Fill) -> void
+PowerSharp.Tables.DirectStyledFill.DirectStyledFill(PowerSharp.Formatting.Fill! Fill) -> void
+PowerSharp.Tables.DirectStyledFill.Equals(PowerSharp.Tables.DirectStyledFill? other) -> bool
+PowerSharp.Tables.DirectStyledFill.Fill.get -> PowerSharp.Formatting.Fill!
+PowerSharp.Tables.DirectStyledFill.Fill.init -> void
+PowerSharp.Tables.DirectStyledLine
+PowerSharp.Tables.DirectStyledLine.Deconstruct(out PowerSharp.Formatting.LineProperties! Line) -> void
+PowerSharp.Tables.DirectStyledLine.DirectStyledLine(PowerSharp.Formatting.LineProperties! Line) -> void
+PowerSharp.Tables.DirectStyledLine.Equals(PowerSharp.Tables.DirectStyledLine? other) -> bool
+PowerSharp.Tables.DirectStyledLine.Line.get -> PowerSharp.Formatting.LineProperties!
+PowerSharp.Tables.DirectStyledLine.Line.init -> void
+PowerSharp.Tables.InlineTableStyleReference.Style.get -> PowerSharp.Tables.TableStyle!
+PowerSharp.Tables.OnOffStyle
+PowerSharp.Tables.OnOffStyle.Default = 0 -> PowerSharp.Tables.OnOffStyle
+PowerSharp.Tables.OnOffStyle.Off = 2 -> PowerSharp.Tables.OnOffStyle
+PowerSharp.Tables.OnOffStyle.On = 1 -> PowerSharp.Tables.OnOffStyle
+PowerSharp.Tables.ReferencedStyledEffect
+PowerSharp.Tables.ReferencedStyledEffect.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Tables.ReferencedStyledEffect.Color.init -> void
+PowerSharp.Tables.ReferencedStyledEffect.Deconstruct(out int Index, out PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Tables.ReferencedStyledEffect.Equals(PowerSharp.Tables.ReferencedStyledEffect? other) -> bool
+PowerSharp.Tables.ReferencedStyledEffect.Index.get -> int
+PowerSharp.Tables.ReferencedStyledEffect.Index.init -> void
+PowerSharp.Tables.ReferencedStyledEffect.ReferencedStyledEffect(int Index, PowerSharp.Primitives.Colors.ColorSpec? Color = null) -> void
+PowerSharp.Tables.ReferencedStyledFill
+PowerSharp.Tables.ReferencedStyledFill.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Tables.ReferencedStyledFill.Color.init -> void
+PowerSharp.Tables.ReferencedStyledFill.Deconstruct(out int Index, out PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Tables.ReferencedStyledFill.Equals(PowerSharp.Tables.ReferencedStyledFill? other) -> bool
+PowerSharp.Tables.ReferencedStyledFill.Index.get -> int
+PowerSharp.Tables.ReferencedStyledFill.Index.init -> void
+PowerSharp.Tables.ReferencedStyledFill.ReferencedStyledFill(int Index, PowerSharp.Primitives.Colors.ColorSpec? Color = null) -> void
+PowerSharp.Tables.ReferencedStyledLine
+PowerSharp.Tables.ReferencedStyledLine.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Tables.ReferencedStyledLine.Color.init -> void
+PowerSharp.Tables.ReferencedStyledLine.Deconstruct(out int Index, out PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Tables.ReferencedStyledLine.Equals(PowerSharp.Tables.ReferencedStyledLine? other) -> bool
+PowerSharp.Tables.ReferencedStyledLine.Index.get -> int
+PowerSharp.Tables.ReferencedStyledLine.Index.init -> void
+PowerSharp.Tables.ReferencedStyledLine.ReferencedStyledLine(int Index, PowerSharp.Primitives.Colors.ColorSpec? Color = null) -> void
+PowerSharp.Tables.ReferencedTableFontStyle
+PowerSharp.Tables.ReferencedTableFontStyle.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Tables.ReferencedTableFontStyle.Color.init -> void
+PowerSharp.Tables.ReferencedTableFontStyle.Deconstruct(out PowerSharp.Tables.TableFontIndex Index, out PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Tables.ReferencedTableFontStyle.Equals(PowerSharp.Tables.ReferencedTableFontStyle? other) -> bool
+PowerSharp.Tables.ReferencedTableFontStyle.Index.get -> PowerSharp.Tables.TableFontIndex
+PowerSharp.Tables.ReferencedTableFontStyle.Index.init -> void
+PowerSharp.Tables.ReferencedTableFontStyle.ReferencedTableFontStyle(PowerSharp.Tables.TableFontIndex Index, PowerSharp.Primitives.Colors.ColorSpec? Color = null) -> void
+PowerSharp.Tables.StyledEffect
+PowerSharp.Tables.StyledEffect.StyledEffect(PowerSharp.Tables.StyledEffect! original) -> void
+PowerSharp.Tables.StyledFill
+PowerSharp.Tables.StyledFill.StyledFill(PowerSharp.Tables.StyledFill! original) -> void
+PowerSharp.Tables.StyledLine
+PowerSharp.Tables.StyledLine.StyledLine(PowerSharp.Tables.StyledLine! original) -> void
+PowerSharp.Tables.TableBackgroundStyle
+PowerSharp.Tables.TableBackgroundStyle.<Clone>$() -> PowerSharp.Tables.TableBackgroundStyle!
+PowerSharp.Tables.TableBackgroundStyle.Deconstruct(out PowerSharp.Tables.StyledFill? Fill, out PowerSharp.Tables.StyledEffect? Effect) -> void
+PowerSharp.Tables.TableBackgroundStyle.Effect.get -> PowerSharp.Tables.StyledEffect?
+PowerSharp.Tables.TableBackgroundStyle.Effect.init -> void
+PowerSharp.Tables.TableBackgroundStyle.Equals(PowerSharp.Tables.TableBackgroundStyle? other) -> bool
+PowerSharp.Tables.TableBackgroundStyle.Fill.get -> PowerSharp.Tables.StyledFill?
+PowerSharp.Tables.TableBackgroundStyle.Fill.init -> void
+PowerSharp.Tables.TableBackgroundStyle.TableBackgroundStyle(PowerSharp.Tables.StyledFill? Fill, PowerSharp.Tables.StyledEffect? Effect) -> void
+PowerSharp.Tables.TableBorderStyle
+PowerSharp.Tables.TableBorderStyle.<Clone>$() -> PowerSharp.Tables.TableBorderStyle!
+PowerSharp.Tables.TableBorderStyle.Bottom.get -> PowerSharp.Tables.StyledLine?
+PowerSharp.Tables.TableBorderStyle.Bottom.init -> void
+PowerSharp.Tables.TableBorderStyle.Deconstruct(out PowerSharp.Tables.StyledLine? Left, out PowerSharp.Tables.StyledLine? Right, out PowerSharp.Tables.StyledLine? Top, out PowerSharp.Tables.StyledLine? Bottom, out PowerSharp.Tables.StyledLine? InsideHorizontal, out PowerSharp.Tables.StyledLine? InsideVertical, out PowerSharp.Tables.StyledLine? DiagonalDown, out PowerSharp.Tables.StyledLine? DiagonalUp) -> void
+PowerSharp.Tables.TableBorderStyle.DiagonalDown.get -> PowerSharp.Tables.StyledLine?
+PowerSharp.Tables.TableBorderStyle.DiagonalDown.init -> void
+PowerSharp.Tables.TableBorderStyle.DiagonalUp.get -> PowerSharp.Tables.StyledLine?
+PowerSharp.Tables.TableBorderStyle.DiagonalUp.init -> void
+PowerSharp.Tables.TableBorderStyle.Equals(PowerSharp.Tables.TableBorderStyle? other) -> bool
+PowerSharp.Tables.TableBorderStyle.InsideHorizontal.get -> PowerSharp.Tables.StyledLine?
+PowerSharp.Tables.TableBorderStyle.InsideHorizontal.init -> void
+PowerSharp.Tables.TableBorderStyle.InsideVertical.get -> PowerSharp.Tables.StyledLine?
+PowerSharp.Tables.TableBorderStyle.InsideVertical.init -> void
+PowerSharp.Tables.TableBorderStyle.Left.get -> PowerSharp.Tables.StyledLine?
+PowerSharp.Tables.TableBorderStyle.Left.init -> void
+PowerSharp.Tables.TableBorderStyle.Right.get -> PowerSharp.Tables.StyledLine?
+PowerSharp.Tables.TableBorderStyle.Right.init -> void
+PowerSharp.Tables.TableBorderStyle.TableBorderStyle(PowerSharp.Tables.StyledLine? Left, PowerSharp.Tables.StyledLine? Right, PowerSharp.Tables.StyledLine? Top, PowerSharp.Tables.StyledLine? Bottom, PowerSharp.Tables.StyledLine? InsideHorizontal, PowerSharp.Tables.StyledLine? InsideVertical, PowerSharp.Tables.StyledLine? DiagonalDown, PowerSharp.Tables.StyledLine? DiagonalUp) -> void
+PowerSharp.Tables.TableBorderStyle.Top.get -> PowerSharp.Tables.StyledLine?
+PowerSharp.Tables.TableBorderStyle.Top.init -> void
+PowerSharp.Tables.TableCellStyle
+PowerSharp.Tables.TableCellStyle.<Clone>$() -> PowerSharp.Tables.TableCellStyle!
+PowerSharp.Tables.TableCellStyle.Borders.get -> PowerSharp.Tables.TableBorderStyle?
+PowerSharp.Tables.TableCellStyle.Borders.init -> void
+PowerSharp.Tables.TableCellStyle.Cell3D.get -> PowerSharp.Tables.Cell3D?
+PowerSharp.Tables.TableCellStyle.Cell3D.init -> void
+PowerSharp.Tables.TableCellStyle.Deconstruct(out PowerSharp.Tables.TableBorderStyle? Borders, out PowerSharp.Tables.StyledFill? Fill, out PowerSharp.Tables.Cell3D? Cell3D) -> void
+PowerSharp.Tables.TableCellStyle.Equals(PowerSharp.Tables.TableCellStyle? other) -> bool
+PowerSharp.Tables.TableCellStyle.Fill.get -> PowerSharp.Tables.StyledFill?
+PowerSharp.Tables.TableCellStyle.Fill.init -> void
+PowerSharp.Tables.TableCellStyle.TableCellStyle(PowerSharp.Tables.TableBorderStyle? Borders, PowerSharp.Tables.StyledFill? Fill, PowerSharp.Tables.Cell3D? Cell3D) -> void
+PowerSharp.Tables.TableCellTextStyle
+PowerSharp.Tables.TableCellTextStyle.<Clone>$() -> PowerSharp.Tables.TableCellTextStyle!
+PowerSharp.Tables.TableCellTextStyle.Bold.get -> PowerSharp.Tables.OnOffStyle?
+PowerSharp.Tables.TableCellTextStyle.Bold.init -> void
+PowerSharp.Tables.TableCellTextStyle.Color.get -> PowerSharp.Primitives.Colors.ColorSpec?
+PowerSharp.Tables.TableCellTextStyle.Color.init -> void
+PowerSharp.Tables.TableCellTextStyle.Deconstruct(out PowerSharp.Tables.OnOffStyle? Bold, out PowerSharp.Tables.OnOffStyle? Italic, out PowerSharp.Tables.TableFontStyle? Font, out PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Tables.TableCellTextStyle.Equals(PowerSharp.Tables.TableCellTextStyle? other) -> bool
+PowerSharp.Tables.TableCellTextStyle.Font.get -> PowerSharp.Tables.TableFontStyle?
+PowerSharp.Tables.TableCellTextStyle.Font.init -> void
+PowerSharp.Tables.TableCellTextStyle.Italic.get -> PowerSharp.Tables.OnOffStyle?
+PowerSharp.Tables.TableCellTextStyle.Italic.init -> void
+PowerSharp.Tables.TableCellTextStyle.TableCellTextStyle(PowerSharp.Tables.OnOffStyle? Bold, PowerSharp.Tables.OnOffStyle? Italic, PowerSharp.Tables.TableFontStyle? Font, PowerSharp.Primitives.Colors.ColorSpec? Color) -> void
+PowerSharp.Tables.TableFontIndex
+PowerSharp.Tables.TableFontIndex.Major = 0 -> PowerSharp.Tables.TableFontIndex
+PowerSharp.Tables.TableFontIndex.Minor = 1 -> PowerSharp.Tables.TableFontIndex
+PowerSharp.Tables.TableFontIndex.None = 2 -> PowerSharp.Tables.TableFontIndex
+PowerSharp.Tables.TableFontStyle
+PowerSharp.Tables.TableFontStyle.TableFontStyle(PowerSharp.Tables.TableFontStyle! original) -> void
+PowerSharp.Tables.TableStyle
+PowerSharp.Tables.TableStyle.Background.get -> PowerSharp.Tables.TableBackgroundStyle?
+PowerSharp.Tables.TableStyle.Background.set -> void
+PowerSharp.Tables.TableStyle.BuiltIn.get -> PowerSharp.Tables.BuiltInTableStyle?
+PowerSharp.Tables.TableStyle.Name.get -> string!
+PowerSharp.Tables.TableStyle.Name.set -> void
+PowerSharp.Tables.TableStyle.StyleId.get -> System.Guid
+PowerSharp.Tables.TableStyle.this[PowerSharp.Tables.TableRegion region].get -> PowerSharp.Tables.TableStylePart?
+PowerSharp.Tables.TableStyle.this[PowerSharp.Tables.TableRegion region].set -> void
+PowerSharp.Tables.TableStyleCollection
+PowerSharp.Tables.TableStyleCollection.AddCustom(string! name, PowerSharp.Tables.TableStyle? basedOn = null) -> PowerSharp.Tables.TableStyle!
+PowerSharp.Tables.TableStyleCollection.DefaultStyleId.get -> System.Guid
+PowerSharp.Tables.TableStyleCollection.DefaultStyleId.set -> void
+PowerSharp.Tables.TableStyleCollection.Find(System.Guid styleId) -> PowerSharp.Tables.TableStyle?
+PowerSharp.Tables.TableStyleCollection.Remove(PowerSharp.Tables.TableStyle! style) -> void
+PowerSharp.Tables.TableStylePart
+PowerSharp.Tables.TableStylePart.<Clone>$() -> PowerSharp.Tables.TableStylePart!
+PowerSharp.Tables.TableStylePart.Cell.get -> PowerSharp.Tables.TableCellStyle?
+PowerSharp.Tables.TableStylePart.Cell.init -> void
+PowerSharp.Tables.TableStylePart.Deconstruct(out PowerSharp.Tables.TableCellTextStyle? Text, out PowerSharp.Tables.TableCellStyle? Cell) -> void
+PowerSharp.Tables.TableStylePart.Equals(PowerSharp.Tables.TableStylePart? other) -> bool
+PowerSharp.Tables.TableStylePart.TableStylePart(PowerSharp.Tables.TableCellTextStyle? Text, PowerSharp.Tables.TableCellStyle? Cell) -> void
+PowerSharp.Tables.TableStylePart.Text.get -> PowerSharp.Tables.TableCellTextStyle?
+PowerSharp.Tables.TableStylePart.Text.init -> void
+PowerSharp.Tables.TypefaceTableFontStyle
+PowerSharp.Tables.TypefaceTableFontStyle.ComplexScript.get -> PowerSharp.RichText.TextFont?
+PowerSharp.Tables.TypefaceTableFontStyle.ComplexScript.init -> void
+PowerSharp.Tables.TypefaceTableFontStyle.Deconstruct(out PowerSharp.RichText.TextFont? Latin, out PowerSharp.RichText.TextFont? EastAsian, out PowerSharp.RichText.TextFont? ComplexScript) -> void
+PowerSharp.Tables.TypefaceTableFontStyle.EastAsian.get -> PowerSharp.RichText.TextFont?
+PowerSharp.Tables.TypefaceTableFontStyle.EastAsian.init -> void
+PowerSharp.Tables.TypefaceTableFontStyle.Equals(PowerSharp.Tables.TypefaceTableFontStyle? other) -> bool
+PowerSharp.Tables.TypefaceTableFontStyle.Latin.get -> PowerSharp.RichText.TextFont?
+PowerSharp.Tables.TypefaceTableFontStyle.Latin.init -> void
+PowerSharp.Tables.TypefaceTableFontStyle.TypefaceTableFontStyle(PowerSharp.RichText.TextFont? Latin, PowerSharp.RichText.TextFont? EastAsian, PowerSharp.RichText.TextFont? ComplexScript) -> void
+abstract PowerSharp.Tables.StyledEffect.<Clone>$() -> PowerSharp.Tables.StyledEffect!
+abstract PowerSharp.Tables.StyledFill.<Clone>$() -> PowerSharp.Tables.StyledFill!
+abstract PowerSharp.Tables.StyledLine.<Clone>$() -> PowerSharp.Tables.StyledLine!
+abstract PowerSharp.Tables.TableFontStyle.<Clone>$() -> PowerSharp.Tables.TableFontStyle!
+override PowerSharp.Tables.DirectStyledEffect.<Clone>$() -> PowerSharp.Tables.DirectStyledEffect!
+override PowerSharp.Tables.DirectStyledEffect.Equals(object? obj) -> bool
+override PowerSharp.Tables.DirectStyledEffect.GetHashCode() -> int
+override PowerSharp.Tables.DirectStyledEffect.ToString() -> string!
+override PowerSharp.Tables.DirectStyledFill.<Clone>$() -> PowerSharp.Tables.DirectStyledFill!
+override PowerSharp.Tables.DirectStyledFill.Equals(object? obj) -> bool
+override PowerSharp.Tables.DirectStyledFill.GetHashCode() -> int
+override PowerSharp.Tables.DirectStyledFill.ToString() -> string!
+override PowerSharp.Tables.DirectStyledLine.<Clone>$() -> PowerSharp.Tables.DirectStyledLine!
+override PowerSharp.Tables.DirectStyledLine.Equals(object? obj) -> bool
+override PowerSharp.Tables.DirectStyledLine.GetHashCode() -> int
+override PowerSharp.Tables.DirectStyledLine.ToString() -> string!
+override PowerSharp.Tables.ReferencedStyledEffect.<Clone>$() -> PowerSharp.Tables.ReferencedStyledEffect!
+override PowerSharp.Tables.ReferencedStyledEffect.Equals(object? obj) -> bool
+override PowerSharp.Tables.ReferencedStyledEffect.GetHashCode() -> int
+override PowerSharp.Tables.ReferencedStyledEffect.ToString() -> string!
+override PowerSharp.Tables.ReferencedStyledFill.<Clone>$() -> PowerSharp.Tables.ReferencedStyledFill!
+override PowerSharp.Tables.ReferencedStyledFill.Equals(object? obj) -> bool
+override PowerSharp.Tables.ReferencedStyledFill.GetHashCode() -> int
+override PowerSharp.Tables.ReferencedStyledFill.ToString() -> string!
+override PowerSharp.Tables.ReferencedStyledLine.<Clone>$() -> PowerSharp.Tables.ReferencedStyledLine!
+override PowerSharp.Tables.ReferencedStyledLine.Equals(object? obj) -> bool
+override PowerSharp.Tables.ReferencedStyledLine.GetHashCode() -> int
+override PowerSharp.Tables.ReferencedStyledLine.ToString() -> string!
+override PowerSharp.Tables.ReferencedTableFontStyle.<Clone>$() -> PowerSharp.Tables.ReferencedTableFontStyle!
+override PowerSharp.Tables.ReferencedTableFontStyle.Equals(object? obj) -> bool
+override PowerSharp.Tables.ReferencedTableFontStyle.GetHashCode() -> int
+override PowerSharp.Tables.ReferencedTableFontStyle.ToString() -> string!
+override PowerSharp.Tables.StyledEffect.Equals(object? obj) -> bool
+override PowerSharp.Tables.StyledEffect.GetHashCode() -> int
+override PowerSharp.Tables.StyledEffect.ToString() -> string!
+override PowerSharp.Tables.StyledFill.Equals(object? obj) -> bool
+override PowerSharp.Tables.StyledFill.GetHashCode() -> int
+override PowerSharp.Tables.StyledFill.ToString() -> string!
+override PowerSharp.Tables.StyledLine.Equals(object? obj) -> bool
+override PowerSharp.Tables.StyledLine.GetHashCode() -> int
+override PowerSharp.Tables.StyledLine.ToString() -> string!
+override PowerSharp.Tables.TableBackgroundStyle.Equals(object? obj) -> bool
+override PowerSharp.Tables.TableBackgroundStyle.GetHashCode() -> int
+override PowerSharp.Tables.TableBackgroundStyle.ToString() -> string!
+override PowerSharp.Tables.TableBorderStyle.Equals(object? obj) -> bool
+override PowerSharp.Tables.TableBorderStyle.GetHashCode() -> int
+override PowerSharp.Tables.TableBorderStyle.ToString() -> string!
+override PowerSharp.Tables.TableCellStyle.Equals(object? obj) -> bool
+override PowerSharp.Tables.TableCellStyle.GetHashCode() -> int
+override PowerSharp.Tables.TableCellStyle.ToString() -> string!
+override PowerSharp.Tables.TableCellTextStyle.Equals(object? obj) -> bool
+override PowerSharp.Tables.TableCellTextStyle.GetHashCode() -> int
+override PowerSharp.Tables.TableCellTextStyle.ToString() -> string!
+override PowerSharp.Tables.TableFontStyle.Equals(object? obj) -> bool
+override PowerSharp.Tables.TableFontStyle.GetHashCode() -> int
+override PowerSharp.Tables.TableFontStyle.ToString() -> string!
+override PowerSharp.Tables.TableStylePart.Equals(object? obj) -> bool
+override PowerSharp.Tables.TableStylePart.GetHashCode() -> int
+override PowerSharp.Tables.TableStylePart.ToString() -> string!
+override PowerSharp.Tables.TypefaceTableFontStyle.<Clone>$() -> PowerSharp.Tables.TypefaceTableFontStyle!
+override PowerSharp.Tables.TypefaceTableFontStyle.Equals(object? obj) -> bool
+override PowerSharp.Tables.TypefaceTableFontStyle.GetHashCode() -> int
+override PowerSharp.Tables.TypefaceTableFontStyle.ToString() -> string!
+override sealed PowerSharp.Tables.DirectStyledEffect.Equals(PowerSharp.Tables.StyledEffect? other) -> bool
+override sealed PowerSharp.Tables.DirectStyledFill.Equals(PowerSharp.Tables.StyledFill? other) -> bool
+override sealed PowerSharp.Tables.DirectStyledLine.Equals(PowerSharp.Tables.StyledLine? other) -> bool
+override sealed PowerSharp.Tables.ReferencedStyledEffect.Equals(PowerSharp.Tables.StyledEffect? other) -> bool
+override sealed PowerSharp.Tables.ReferencedStyledFill.Equals(PowerSharp.Tables.StyledFill? other) -> bool
+override sealed PowerSharp.Tables.ReferencedStyledLine.Equals(PowerSharp.Tables.StyledLine? other) -> bool
+override sealed PowerSharp.Tables.ReferencedTableFontStyle.Equals(PowerSharp.Tables.TableFontStyle? other) -> bool
+override sealed PowerSharp.Tables.TypefaceTableFontStyle.Equals(PowerSharp.Tables.TableFontStyle? other) -> bool
+static PowerSharp.Tables.DirectStyledEffect.operator !=(PowerSharp.Tables.DirectStyledEffect? left, PowerSharp.Tables.DirectStyledEffect? right) -> bool
+static PowerSharp.Tables.DirectStyledEffect.operator ==(PowerSharp.Tables.DirectStyledEffect? left, PowerSharp.Tables.DirectStyledEffect? right) -> bool
+static PowerSharp.Tables.DirectStyledFill.operator !=(PowerSharp.Tables.DirectStyledFill? left, PowerSharp.Tables.DirectStyledFill? right) -> bool
+static PowerSharp.Tables.DirectStyledFill.operator ==(PowerSharp.Tables.DirectStyledFill? left, PowerSharp.Tables.DirectStyledFill? right) -> bool
+static PowerSharp.Tables.DirectStyledLine.operator !=(PowerSharp.Tables.DirectStyledLine? left, PowerSharp.Tables.DirectStyledLine? right) -> bool
+static PowerSharp.Tables.DirectStyledLine.operator ==(PowerSharp.Tables.DirectStyledLine? left, PowerSharp.Tables.DirectStyledLine? right) -> bool
+static PowerSharp.Tables.ReferencedStyledEffect.operator !=(PowerSharp.Tables.ReferencedStyledEffect? left, PowerSharp.Tables.ReferencedStyledEffect? right) -> bool
+static PowerSharp.Tables.ReferencedStyledEffect.operator ==(PowerSharp.Tables.ReferencedStyledEffect? left, PowerSharp.Tables.ReferencedStyledEffect? right) -> bool
+static PowerSharp.Tables.ReferencedStyledFill.operator !=(PowerSharp.Tables.ReferencedStyledFill? left, PowerSharp.Tables.ReferencedStyledFill? right) -> bool
+static PowerSharp.Tables.ReferencedStyledFill.operator ==(PowerSharp.Tables.ReferencedStyledFill? left, PowerSharp.Tables.ReferencedStyledFill? right) -> bool
+static PowerSharp.Tables.ReferencedStyledLine.operator !=(PowerSharp.Tables.ReferencedStyledLine? left, PowerSharp.Tables.ReferencedStyledLine? right) -> bool
+static PowerSharp.Tables.ReferencedStyledLine.operator ==(PowerSharp.Tables.ReferencedStyledLine? left, PowerSharp.Tables.ReferencedStyledLine? right) -> bool
+static PowerSharp.Tables.ReferencedTableFontStyle.operator !=(PowerSharp.Tables.ReferencedTableFontStyle? left, PowerSharp.Tables.ReferencedTableFontStyle? right) -> bool
+static PowerSharp.Tables.ReferencedTableFontStyle.operator ==(PowerSharp.Tables.ReferencedTableFontStyle? left, PowerSharp.Tables.ReferencedTableFontStyle? right) -> bool
+static PowerSharp.Tables.StyledEffect.operator !=(PowerSharp.Tables.StyledEffect? left, PowerSharp.Tables.StyledEffect? right) -> bool
+static PowerSharp.Tables.StyledEffect.operator ==(PowerSharp.Tables.StyledEffect? left, PowerSharp.Tables.StyledEffect? right) -> bool
+static PowerSharp.Tables.StyledFill.operator !=(PowerSharp.Tables.StyledFill? left, PowerSharp.Tables.StyledFill? right) -> bool
+static PowerSharp.Tables.StyledFill.operator ==(PowerSharp.Tables.StyledFill? left, PowerSharp.Tables.StyledFill? right) -> bool
+static PowerSharp.Tables.StyledLine.operator !=(PowerSharp.Tables.StyledLine? left, PowerSharp.Tables.StyledLine? right) -> bool
+static PowerSharp.Tables.StyledLine.operator ==(PowerSharp.Tables.StyledLine? left, PowerSharp.Tables.StyledLine? right) -> bool
+static PowerSharp.Tables.TableBackgroundStyle.operator !=(PowerSharp.Tables.TableBackgroundStyle? left, PowerSharp.Tables.TableBackgroundStyle? right) -> bool
+static PowerSharp.Tables.TableBackgroundStyle.operator ==(PowerSharp.Tables.TableBackgroundStyle? left, PowerSharp.Tables.TableBackgroundStyle? right) -> bool
+static PowerSharp.Tables.TableBorderStyle.operator !=(PowerSharp.Tables.TableBorderStyle? left, PowerSharp.Tables.TableBorderStyle? right) -> bool
+static PowerSharp.Tables.TableBorderStyle.operator ==(PowerSharp.Tables.TableBorderStyle? left, PowerSharp.Tables.TableBorderStyle? right) -> bool
+static PowerSharp.Tables.TableCellStyle.operator !=(PowerSharp.Tables.TableCellStyle? left, PowerSharp.Tables.TableCellStyle? right) -> bool
+static PowerSharp.Tables.TableCellStyle.operator ==(PowerSharp.Tables.TableCellStyle? left, PowerSharp.Tables.TableCellStyle? right) -> bool
+static PowerSharp.Tables.TableCellTextStyle.operator !=(PowerSharp.Tables.TableCellTextStyle? left, PowerSharp.Tables.TableCellTextStyle? right) -> bool
+static PowerSharp.Tables.TableCellTextStyle.operator ==(PowerSharp.Tables.TableCellTextStyle? left, PowerSharp.Tables.TableCellTextStyle? right) -> bool
+static PowerSharp.Tables.TableFontStyle.operator !=(PowerSharp.Tables.TableFontStyle? left, PowerSharp.Tables.TableFontStyle? right) -> bool
+static PowerSharp.Tables.TableFontStyle.operator ==(PowerSharp.Tables.TableFontStyle? left, PowerSharp.Tables.TableFontStyle? right) -> bool
+static PowerSharp.Tables.TableStylePart.operator !=(PowerSharp.Tables.TableStylePart? left, PowerSharp.Tables.TableStylePart? right) -> bool
+static PowerSharp.Tables.TableStylePart.operator ==(PowerSharp.Tables.TableStylePart? left, PowerSharp.Tables.TableStylePart? right) -> bool
+static PowerSharp.Tables.TypefaceTableFontStyle.operator !=(PowerSharp.Tables.TypefaceTableFontStyle? left, PowerSharp.Tables.TypefaceTableFontStyle? right) -> bool
+static PowerSharp.Tables.TypefaceTableFontStyle.operator ==(PowerSharp.Tables.TypefaceTableFontStyle? left, PowerSharp.Tables.TypefaceTableFontStyle? right) -> bool
+virtual PowerSharp.Tables.StyledEffect.EqualityContract.get -> System.Type!
+virtual PowerSharp.Tables.StyledEffect.Equals(PowerSharp.Tables.StyledEffect? other) -> bool
+virtual PowerSharp.Tables.StyledEffect.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Tables.StyledFill.EqualityContract.get -> System.Type!
+virtual PowerSharp.Tables.StyledFill.Equals(PowerSharp.Tables.StyledFill? other) -> bool
+virtual PowerSharp.Tables.StyledFill.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Tables.StyledLine.EqualityContract.get -> System.Type!
+virtual PowerSharp.Tables.StyledLine.Equals(PowerSharp.Tables.StyledLine? other) -> bool
+virtual PowerSharp.Tables.StyledLine.PrintMembers(System.Text.StringBuilder! builder) -> bool
+virtual PowerSharp.Tables.TableFontStyle.EqualityContract.get -> System.Type!
+virtual PowerSharp.Tables.TableFontStyle.Equals(PowerSharp.Tables.TableFontStyle? other) -> bool
+virtual PowerSharp.Tables.TableFontStyle.PrintMembers(System.Text.StringBuilder! builder) -> bool
