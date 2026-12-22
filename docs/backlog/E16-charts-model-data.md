@@ -778,7 +778,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.11.01 — Verify chart extension URIs, hosts and names
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: SR-CHM-080, SR-CHM-085, FR-GEN-005
@@ -788,7 +788,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.11.02 — Extension list dispatch and namespaces
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.11.01
 - Spec: SR-CHM-080, SR-CHM-085, FR-CHM-411
@@ -798,7 +798,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.11.03 — c14 extensions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P1
 - Depends on: T16.11.02
@@ -809,7 +809,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.11.04 — c15 series extensions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P1
 - Depends on: T16.11.02, T16.07.04
@@ -820,7 +820,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.11.05 — c15 data-label extensions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.11.02
@@ -831,7 +831,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.11.06 — c15 filtered series
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P1
 - Depends on: T16.11.02
@@ -842,7 +842,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.11.07 — c16, c16r2, c16r3 and presentation-level chart extensions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P1
 - Depends on: T16.11.02, S21.04
@@ -1023,7 +1023,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.01 — Verify chartEx Requires prefixes per layout
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: none
 - Spec: SR-CHM-011, SR-CHM-012
@@ -1033,7 +1033,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.02 — Extended series settings model
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-213, FR-CHM-214, FR-CHM-215, FR-CHM-216, FR-CHM-217, FR-CHM-218
@@ -1043,7 +1043,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.03 — cx: chart space and data blocks read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.14.02, T16.11.01, T16.07.05
 - Spec: SR-CHM-100, SR-CHM-101, SR-CHM-102, FR-CHM-210, FR-CHM-211, FR-CHM-212
@@ -1053,7 +1053,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.04 — cx:series and layout properties read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.14.03, T16.16.01
 - Spec: SR-CHM-103, SR-CHM-104, FR-CHM-093, FR-CHM-213, FR-CHM-214, FR-CHM-215, FR-CHM-216
@@ -1063,7 +1063,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.05 — cx:axis read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.14.04
 - Spec: SR-CHM-105, FR-CHM-112
@@ -1073,7 +1073,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.06 — cx: title, legend, data labels and data points read and write
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.14.04
 - Spec: SR-CHM-106, FR-CHM-094, FR-CHM-219
@@ -1083,7 +1083,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.07 — Region-map geography cache
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Priority: P1
 - Depends on: T16.14.04
@@ -1094,7 +1094,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.14.08 — Extended-chart restrictions and Pareto behaviour
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: S
 - Depends on: T16.14.02
 - Spec: FR-CHM-217, FR-CHM-220
@@ -1170,7 +1170,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.16.01 — PowerPoint observation corpus and notes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: none
 - Spec: TR-CHM-007, FR-CHM-043, FR-CHM-149
@@ -1180,7 +1180,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.16.02 — Effective formatting chain and explain
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-194, FR-CHM-010, FR-CHM-401, FR-CHM-005
@@ -1190,7 +1190,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.16.03 — Automatic formatting tables and automatic colors
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T16.16.02
 - Spec: FR-CHM-026, FR-CHM-048, FR-CHM-095, FR-CHM-109
@@ -1200,7 +1200,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.16.04 — Chart text defaults and effective text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.16.02
 - Spec: FR-CHM-195, FR-CHM-196
@@ -1210,7 +1210,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.16.05 — Effective data labels, legend entry text and label text
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.16.03, T16.24.02, T16.24.03
 - Spec: FR-CHM-124, FR-CHM-140, FR-CHM-148, FR-CHM-149, FR-CHM-150
@@ -1245,7 +1245,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.01 — Data edit pipeline and cache synchronization
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: S38.03
 - Spec: FR-CHM-250, FR-CHM-259, FR-CHM-260, FR-CHM-261, FR-CHM-008
@@ -1255,7 +1255,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.02 — Workbook layout of chart data
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.19.02, T16.19.06
 - Spec: FR-CHM-250, FR-CHM-256
@@ -1265,7 +1265,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.03 — Categories API
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.17.01, T16.17.02, T16.20.07
 - Spec: FR-CHM-082, FR-CHM-083, FR-CHM-084, FR-CHM-085
@@ -1275,7 +1275,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.04 — Series API
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: L
 - Depends on: T16.17.03, T16.19.08
 - Spec: FR-CHM-046, FR-CHM-049, FR-CHM-251, FR-CHM-252
@@ -1295,7 +1295,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.06 — References, literals and template data
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.17.04, T16.20.03, T16.24.03
 - Spec: FR-CHM-066, FR-CHM-255, FR-CHM-262
@@ -1305,7 +1305,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.07 — Data ranges and switch row and column
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Priority: P1
 - Depends on: T16.17.04
@@ -1316,7 +1316,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.17.08 — PowerPoint-equivalence scenarios for data edits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.17.05, T16.17.06, T16.17.07
 - Spec: TR-CHM-016
@@ -1340,7 +1340,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.01 — Chart types and traits
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: none
 - Spec: FR-CHM-380, FR-CHM-381, FR-CHM-382
@@ -1350,7 +1350,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.02 — Chart type derivation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.18.01
 - Spec: FR-CHM-235
@@ -1360,7 +1360,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.03 — Preset configurations, new-chart defaults and sample data
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.18.02
 - Spec: FR-CHM-231, FR-CHM-237
@@ -1380,7 +1380,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.05 — Combination rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.18.02
 - Spec: FR-CHM-240, FR-CHM-241, FR-CHM-242, FR-CHM-243, FR-CHM-244, FR-CHM-246, TR-CHM-017
@@ -1390,7 +1390,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.06 — Series type changes and secondary axes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.18.05
 - Spec: FR-CHM-234, FR-CHM-047, FR-CHM-111, FR-CHM-032
@@ -1400,7 +1400,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.07 — Chart type changes
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-22)
 - Estimate: M
 - Depends on: T16.18.06
 - Spec: FR-CHM-232, FR-CHM-233
