@@ -544,6 +544,10 @@ jobs:
       # T05.02.01: ResourceLimits and LimitIds are generated from the limit catalog eng/limits/limits.json (SR-DIA-007); fails on drift.
       - name: Resource limits are up to date
         run: dotnet run tools/CodeGen/Limits.cs -- --check
+      # T11.07.01, FR-TXT-164: the month and day names of date fields are generated from pinned Unicode CLDR files (downloaded from the official
+      # cldr-json distribution when not in eng/cldr, verified by SHA-256); fails on drift.
+      - name: Calendar names are up to date
+        run: dotnet run tools/CldrGen/CldrGen.cs -- calendar --check
       # T38.10.02, FR-AIX-201: the JSON schemas of the agent interface under schemas/agent are generated from the contracts by
       # tools/PowerSharp.SchemaGen (and embedded in the PowerSharp assembly). The step fails, with exit code 3 and the files named,
       # when a generated schema is missing or differs, a schema file has no contract, or a hand-written schema is missing. The test

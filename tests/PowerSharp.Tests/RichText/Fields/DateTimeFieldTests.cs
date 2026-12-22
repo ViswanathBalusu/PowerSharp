@@ -2,7 +2,6 @@
 
 using System.Globalization;
 using PowerSharp.RichText;
-using PowerSharp.Spreadsheet;
 using PowerSharp.Testing;
 using PowerSharp.Tests.Slides;
 
@@ -69,7 +68,7 @@ public sealed class DateTimeFieldTests
         Assert.AreEqual(expected, DateTimeFieldFormatter.Format(FieldType.DateTimeFormat(12), new DateTime(2026, 1, 2, hour, 5, 0), null));
     }
 
-    // The table of the library has en-US only until S11.07; the lookup is checked with a table that has German.
+    // The lookup is checked with a table of its own.
     [TestMethod]
     [DataRow("de-AT", "02.März 26 'x'")]
     [DataRow("DE", "02.März 26 'x'")]
@@ -77,9 +76,9 @@ public sealed class DateTimeFieldTests
     [DataRow(null, "3/2/2026")]
     public void Lookup_GoesFromTheTagToTheLanguageToEnglish(string? tag, string expected)
     {
-        NumberFormatCulture names = NumberFormatCulture.Invariant with { MonthNames = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"] };
-        var german = new FieldDateTimeLanguage([.. Enumerable.Repeat("dd'.'MMMM yy \\'x\\'", 13)], names);
-        var table = new FieldDateTimePatterns([new("en-US", FieldDateTimePatterns.EnglishUnitedStates), new("de-DE", german)]);
+        CalendarNameSet names = CalendarNames.All[0] with { Months = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"] };
+        var german = new FieldDateTimeLanguage([.. Enumerable.Repeat("dd'.'MMMM yy \\'x\\'", 13)], names, "AM", "PM");
+        var table = new FieldDateTimePatterns([new("en-US", FieldDateTimePatterns.Default.Find("en-US")), new("de-DE", german)]);
 
         Assert.AreEqual(expected, DateTimeFieldFormatter.Format(FieldType.DateTime, new DateTime(2026, 3, 2), tag, table));
     }
@@ -89,7 +88,7 @@ public sealed class DateTimeFieldTests
     {
         var context = new FieldContext { TimeProvider = new Ahead() };
 
-        Assert.AreEqual("1:28", new TextField(FieldType.DateTimeFormat(10)).Evaluate(context));
+        Assert.AreEqual("01:28", new TextField(FieldType.DateTimeFormat(10)).Evaluate(context));
         Assert.AreEqual("10/13/2006", new TextField(FieldType.DateTime).Evaluate(context));
     }
 

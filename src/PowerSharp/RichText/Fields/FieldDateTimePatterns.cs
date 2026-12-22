@@ -2,18 +2,22 @@
 
 using System;
 using System.Collections.Generic;
-using PowerSharp.Spreadsheet;
+using System.IO;
+using System.Text.Json;
 
 namespace PowerSharp.RichText;
 
 /// <summary>The date and time formats of one language.</summary>
-/// <param name="Patterns">The patterns of <c>datetime1</c> to <c>datetime13</c>, in .NET custom format syntax.</param>
-/// <param name="Names">The names of the months and days and the designators of the halves of the day, from the generated tables.</param>
-internal sealed record FieldDateTimeLanguage(IReadOnlyList<string> Patterns, NumberFormatCulture Names);
+/// <param name="Patterns">The patterns of <c>datetime1</c> to <c>datetime13</c>: .NET custom format syntax, with <c>L</c> for a month name that stands alone and <c>TT</c> for the English <c>AM</c> or <c>PM</c>.</param>
+/// <param name="Names">The names of the months and days, from the generated tables.</param>
+/// <param name="Am">The designator of the hours before noon.</param>
+/// <param name="Pm">The designator of the hours after noon.</param>
+/// <param name="EnglishFormats">The numbers of the formats that PowerPoint writes with English names, or <see langword="null"/>.</param>
+internal sealed record FieldDateTimeLanguage(IReadOnlyList<string> Patterns, CalendarNameSet Names, string Am, string Pm, IReadOnlySet<int>? EnglishFormats = null);
 
 /// <summary>
-/// The date and time formats by language (spec 11 sections 6.4.2 and 6.4.3, FR-TXT-164). This is the one place to add languages: S11.07 replaces the entries of
-/// <see cref="Default"/> with its generated table; until then it holds <c>en-US</c> only, which every other language falls back to.
+/// The date and time formats by language (spec 11 sections 6.4.2 and 6.4.3, FR-TXT-164). The formats of the library are in
+/// <c>Resources/Fields/DateTimePatterns.json</c>, which was recorded from PowerPoint output (docs/research/field-patterns).
 /// </summary>
 internal sealed class FieldDateTimePatterns
 {
@@ -21,6 +25,10 @@ internal sealed class FieldDateTimePatterns
     internal const int FormatCount = 13;
 
     private const string FallbackTag = "en-US";
+
+    private const string ResourceName = "PowerSharp.Fields.DateTimePatterns.json";
+
+    private static readonly Lazy<FieldDateTimePatterns> s_default = new(Load);
 
     private readonly Dictionary<string, FieldDateTimeLanguage> _byTag = new(StringComparer.OrdinalIgnoreCase);
     private readonly FieldDateTimeLanguage _fallback;
@@ -46,26 +54,7 @@ internal sealed class FieldDateTimePatterns
     }
 
     /// <summary>Gets the table of the library.</summary>
-    internal static FieldDateTimePatterns Default { get; } = new([new(FallbackTag, EnglishUnitedStates)]);
-
-    /// <summary>Gets the <c>en-US</c> formats of spec 11 section 6.4.2.</summary>
-    internal static FieldDateTimeLanguage EnglishUnitedStates => new(
-        [
-            "M/d/yyyy",
-            "dddd, MMMM d, yyyy",
-            "d MMMM yyyy",
-            "MMMM d, yyyy",
-            "d-MMM-yy",
-            "MMMM yy",
-            "MMM-yy",
-            "M/d/yyyy h:mm tt",
-            "M/d/yyyy h:mm:ss tt",
-            "H:mm",
-            "H:mm:ss",
-            "h:mm tt",
-            "h:mm:ss tt",
-        ],
-        NumberFormatCulture.Invariant);
+    internal static FieldDateTimePatterns Default => s_default.Value;
 
     /// <summary>Finds the formats of a language: its full tag, then its language subtag, then <c>en-US</c>.</summary>
     /// <param name="tag">The BCP 47 tag, or <see langword="null"/>.</param>
@@ -84,5 +73,44 @@ internal sealed class FieldDateTimePatterns
     {
         int end = tag.IndexOf('-', StringComparison.Ordinal);
         return end < 0 ? tag : tag[..end];
+    }
+
+    private static FieldDateTimePatterns Load()
+    {
+        var names = new Dictionary<string, CalendarNameSet>(StringComparer.Ordinal);
+        foreach (CalendarNameSet set in CalendarNames.All)
+        {
+            names.Add(set.Tag, set);
+        }
+
+        using Stream resource = typeof(FieldDateTimePatterns).Assembly.GetManifestResourceStream(ResourceName)!;
+        using var table = JsonDocument.Parse(resource);
+        var languages = new List<KeyValuePair<string, FieldDateTimeLanguage>>(names.Count);
+        foreach (JsonElement entry in table.RootElement.GetProperty("languages").EnumerateArray())
+        {
+            string tag = entry.GetProperty("tag").GetString()!;
+            CalendarNameSet set = names[tag];
+            var patterns = new List<string>(FormatCount);
+            foreach (JsonElement pattern in entry.GetProperty("patterns").EnumerateArray())
+            {
+                patterns.Add(pattern.GetString()!);
+            }
+
+            HashSet<int>? english = null;
+            if (entry.TryGetProperty("englishNames", out JsonElement formats))
+            {
+                english = [];
+                foreach (JsonElement format in formats.EnumerateArray())
+                {
+                    _ = english.Add(format.GetInt32());
+                }
+            }
+
+            string am = entry.TryGetProperty("am", out JsonElement morning) ? morning.GetString()! : set.Am;
+            string pm = entry.TryGetProperty("pm", out JsonElement evening) ? evening.GetString()! : set.Pm;
+            languages.Add(new(tag, new FieldDateTimeLanguage(patterns, set, am, pm, english)));
+        }
+
+        return new FieldDateTimePatterns(languages);
     }
 }

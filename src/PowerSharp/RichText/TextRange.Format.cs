@@ -24,7 +24,7 @@ public readonly partial struct TextRange
     {
         ArgumentNullException.ThrowIfNull(patch);
         ArgumentNullException.ThrowIfNull(patch.Clear, nameof(patch));
-        Format(properties => Apply(properties, patch));
+        Format(properties => ApplyPatch(properties, patch));
     }
 
     /// <summary>
@@ -42,7 +42,8 @@ public readonly partial struct TextRange
         Format(target => Clear(target, properties));
     }
 
-    private static void Apply(RunProperties target, RunFormatPatch patch)
+    // Applies a patch to one set of run properties; also the bulk formatting of TextBody.Format.
+    internal static void ApplyPatch(RunProperties target, RunFormatPatch patch)
     {
         Clear(target, patch.Clear);
         target.Size = patch.Size ?? target.Size;

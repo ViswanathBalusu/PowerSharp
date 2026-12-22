@@ -14745,3 +14745,9 @@ PowerSharp.RichText.TextSearchOptions.Within.get -> System.Collections.Generic.I
 PowerSharp.RichText.TextSearchOptions.Within.init -> void
 PowerSharp.RichText.TextSearchOptions.MaxMatches.get -> int
 PowerSharp.RichText.TextSearchOptions.MaxMatches.init -> void
+PowerSharp.Shapes.Shape.ApplyParagraphFormat(PowerSharp.RichText.ParagraphFormatPatch! patch) -> void
+PowerSharp.Shapes.Shape.ApplyRunFormat(PowerSharp.RichText.RunFormatPatch! patch) -> void
+PowerSharp.Shapes.Shape.MaterializeText() -> void
+PowerSharp.SlideBase.ApplyParagraphFormat(PowerSharp.RichText.ParagraphFormatPatch! patch) -> void
+PowerSharp.SlideBase.ApplyRunFormat(PowerSharp.RichText.RunFormatPatch! patch) -> void
+PowerSharp.SlideBase.MaterializeText() -> void

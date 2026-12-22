@@ -3,7 +3,6 @@
 using System;
 using System.Globalization;
 using System.Text;
-using PowerSharp.Spreadsheet;
 
 namespace PowerSharp.RichText;
 
@@ -23,13 +22,20 @@ internal static class DateTimeFieldFormatter
     {
         FieldDateTimeLanguage formats = (patterns ?? FieldDateTimePatterns.Default).Find(language);
         int number = type.DateTimeFormatNumber is { } declared and > 0 ? declared : 1;
-        return Write(formats.Patterns[number - 1], local, formats.Names);
+        if (formats.EnglishFormats?.Contains(number) == true)
+        {
+            FieldDateTimeLanguage english = (patterns ?? FieldDateTimePatterns.Default).Find(null);
+            return Write(formats.Patterns[number - 1], local, english);
+        }
+
+        return Write(formats.Patterns[number - 1], local, formats);
     }
 
-    // The custom format syntax of .NET, as far as the patterns use it: d, M, y, H, h, m, s and t, text in single quotes, and a backslash before a literal character. Every other
-    // character is written as it is; the separators are not replaced by those of a culture.
-    private static string Write(string pattern, DateTime time, NumberFormatCulture names)
+    // The custom format syntax of .NET, as far as the patterns use it: d, M, y, H, h, m, s and t, text in single quotes, and a backslash before a literal character; in addition L for
+    // a month written on its own and T for the English designators. Every other character is written as it is; the separators are not replaced by those of a culture.
+    private static string Write(string pattern, DateTime time, FieldDateTimeLanguage language)
     {
+        CalendarNameSet names = language.Names;
         var text = new StringBuilder(pattern.Length + 16);
         int position = 0;
         while (position < pattern.Length)
@@ -60,19 +66,22 @@ internal static class DateTimeFieldFormatter
             position += length;
             _ = symbol switch
             {
-                'd' when length >= 4 => text.Append(names.DayNames[(int)time.DayOfWeek]),
-                'd' when length == 3 => text.Append(names.AbbreviatedDayNames[(int)time.DayOfWeek]),
+                'd' when length >= 4 => text.Append(names.Days[(int)time.DayOfWeek]),
+                'd' when length == 3 => text.Append(names.AbbreviatedDays[(int)time.DayOfWeek]),
                 'd' => Append(text, time.Day, length),
-                'M' when length >= 4 => text.Append(names.MonthNames[time.Month - 1]),
-                'M' when length == 3 => text.Append(names.AbbreviatedMonthNames[time.Month - 1]),
+                'M' when length >= 4 => text.Append(names.Months[time.Month - 1]),
+                'M' when length == 3 => text.Append(names.AbbreviatedMonths[time.Month - 1]),
                 'M' => Append(text, time.Month, length),
+                'L' when length >= 4 => text.Append(names.StandAloneMonths[time.Month - 1]),
+                'L' => text.Append(names.AbbreviatedStandAloneMonths[time.Month - 1]),
                 'y' when length <= 2 => Append(text, time.Year % 100, length),
                 'y' => Append(text, time.Year, length),
                 'H' => Append(text, time.Hour, length),
                 'h' => Append(text, time.Hour % 12 == 0 ? 12 : time.Hour % 12, length),
                 'm' => Append(text, time.Minute, length),
                 's' => Append(text, time.Second, length),
-                't' => text.Append(time.Hour < 12 ? names.AMDesignator : names.PMDesignator),
+                't' => text.Append(time.Hour < 12 ? language.Am : language.Pm),
+                'T' => text.Append(time.Hour < 12 ? "AM" : "PM"),
                 _ => text.Append(symbol, length),
             };
         }

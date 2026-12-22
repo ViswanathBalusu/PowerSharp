@@ -96,6 +96,8 @@ public sealed class TextBody : ModelNode
     public void SetText(string text, TextSetMode mode = TextSetMode.KeepFormatting);  // "\n" = paragraph, "\v" = line break
     public void SetMarkdown(string markdown, MarkdownTextOptions? options = null);    // Enhancement (FR-TXT-251)
     public string ToMarkdown(MarkdownTextOptions? options = null);                      // Enhancement (FR-TXT-252)
+    public IReadOnlyList<Paragraph> PasteParagraphs(int index, IEnumerable<Paragraph> source, PasteMode mode);  // FR-TXT-247
+    public void Materialize();                               // FR-TXT-246; also Paragraph.Materialize(), Shape/SlideBase.MaterializeText()
     public string GetPlainText(PlainTextOptions? options = null);
     public string GetAgentText();                             // paragraphs joined by "\n" (section 6.5)
     public TextRange GetRange(int start, int length);         // agent-text offsets over the whole body
@@ -356,6 +358,8 @@ public readonly struct TextRange                              // not a model nod
     public string Text { get; }
     public ElementRef ToRef();                                // slide:257/shape:4/text@10..25 or .../para:1@3..8
     public void SetText(string text);                         // keeps the formatting of the run at Start
+    public void CopyFormatFrom(TextRange source, bool includeParagraph = false);   // FR-TXT-243; hyperlinks, bookmarks and proofing stay
+    public void Paste(TextRange source, PasteMode mode);      // FR-TXT-247; PasteMode { KeepSourceFormatting, UseDestinationStyles }
     public void Delete();
     public void ApplyRunFormat(RunFormatPatch patch);
     public void ClearRunFormat(IReadOnlySet<RunProperty> properties);
@@ -1015,7 +1019,7 @@ Deleting a range removes the covered characters and items. Runs left empty are r
 | Backslash escapes, entity references | Literal characters (CommonMark 0.31.2 rules) |
 | Anything else (headings, tables, images, HTML) | Literal text, with a `MarkdownIgnored` warning in the result |
 
-`ToMarkdown` writes the inverse, escaping Markdown metacharacters in run text.
+`ToMarkdown` writes the inverse, escaping Markdown metacharacters in run text. A list level that no item of the level above precedes cannot be expressed in Markdown and is written as deep as the open lists allow.
 
 ### 6.7 Run normalization
 

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using PowerSharp.Formats.Pptx.Text;
 using PowerSharp.Primitives;
 
 namespace PowerSharp.RichText;
@@ -436,6 +437,9 @@ public sealed class ParagraphProperties : ModelNode
         if (DefaultRunPropertiesOrNull is { } defaultRunProperties)
         {
             copy._defaultRunProperties = copy.Adopt(defaultRunProperties.Clone());
+
+            // That an a:defRPr which declares nothing was in the file goes with every copy.
+            ListStyleMapper.CopyReadState(defaultRunProperties, copy._defaultRunProperties);
         }
 
         PreservedContent? preserved = PreservedOrNull;

@@ -1,9 +1,11 @@
 #!/usr/bin/env dotnet
-// CldrGen: generates the culture tables of the number-format engine (T16.24.08, FR-CHM-372).
+// CldrGen: generates the culture tables of the number-format engine (T16.24.08, FR-CHM-372) and the month and day names of date fields
+// (T11.07.01, FR-TXT-164).
 //
 //   dotnet run tools/CldrGen/CldrGen.cs -- verify
 //   dotnet run tools/CldrGen/CldrGen.cs -- generate [--check]
 //   dotnet run tools/CldrGen/CldrGen.cs -- fetch [--pin] [--refresh]
+//   dotnet run tools/CldrGen/CldrGen.cs -- calendar [--check] [--pin]
 //
 // Reads the pinned Unicode CLDR JSON files under eng/cldr/<version>/ (month and day names, AM/PM designators, short date,
 // full date and medium time patterns, number symbols, currency patterns and symbols for the 22 languages of spec 16 section
@@ -28,9 +30,12 @@
 //   generate  verifies, then writes the C# source (--check writes nothing and exits 1 when the committed file differs)
 //   fetch     downloads missing files from https://raw.githubusercontent.com/unicode-org/cldr-json/<version>/ (the official
 //             CLDR JSON distribution) and verifies them; --pin records the SHA-256 of files the manifest does not list yet
+//   calendar  writes src/PowerSharp/Resources/Fields/CalendarNames.g.cs: the names of the months and days and AM/PM of the 44 languages of
+//             spec 11 section 6.4.3. A file that is not under eng/cldr is downloaded into artifacts/cldr (ignored by git, never committed) and
+//             must have the SHA-256 that "calendarFiles" of eng/cldr/versions.json pins (--pin records it); --check as for generate
 //
 // Exit codes: 0 success, 1 check mismatch or verification failure, 2 usage or input error. The tool uses the network only
-// for fetch, only for raw.githubusercontent.com/unicode-org/cldr-json. It is a repository tool, never library code.
+// for fetch and calendar, only for raw.githubusercontent.com/unicode-org/cldr-json. It is a repository tool, never library code.
 //
 // File-based apps publish with NativeAOT by default, which would restore the ILCompiler packages. This repository
 // allows no packages beyond the .NET shared framework for tools (spec 02 section 2), so it is off.
@@ -81,6 +86,20 @@ internal static class CldrGenerator
         new("nb-NO", 0x0414, "nb", "NO"),
     ];
 
+    private const string CalendarOutputPath = "src/PowerSharp/Resources/Fields/CalendarNames.g.cs";
+    private const string CacheDirectory = "artifacts/cldr";
+
+    // The languages of spec 11 section 6.4.3, in its order, with their CLDR locale directories.
+    private static readonly (string Tag, string Dir)[] s_calendarLocales =
+    [
+        ("en-US", "en"), ("en-GB", "en-GB"), ("en-AU", "en-AU"), ("en-CA", "en-CA"), ("de-DE", "de"), ("de-CH", "de-CH"), ("fr-FR", "fr"), ("fr-CA", "fr-CA"),
+        ("es-ES", "es"), ("es-MX", "es-MX"), ("it-IT", "it"), ("pt-BR", "pt"), ("pt-PT", "pt-PT"), ("nl-NL", "nl"), ("sv-SE", "sv"), ("da-DK", "da"),
+        ("nb-NO", "nb"), ("fi-FI", "fi"), ("pl-PL", "pl"), ("cs-CZ", "cs"), ("sk-SK", "sk"), ("hu-HU", "hu"), ("ro-RO", "ro"), ("bg-BG", "bg"),
+        ("el-GR", "el"), ("tr-TR", "tr"), ("ru-RU", "ru"), ("uk-UA", "uk"), ("he-IL", "he"), ("ar-SA", "ar-SA"), ("hi-IN", "hi"), ("th-TH", "th"),
+        ("vi-VN", "vi"), ("id-ID", "id"), ("ja-JP", "ja"), ("zh-CN", "zh-Hans"), ("zh-TW", "zh-Hant"), ("ko-KR", "ko"), ("hr-HR", "hr"), ("sl-SI", "sl"),
+        ("et-EE", "et"), ("lv-LV", "lv"), ("lt-LT", "lt"), ("ca-ES", "ca"),
+    ];
+
     private static readonly string[] s_positivePatterns = ["$n", "n$", "$ n", "n $"];
 
     private static readonly string[] s_negativePatterns =
@@ -94,7 +113,7 @@ internal static class CldrGenerator
     {
         if (args.Length == 0)
         {
-            error.WriteLine("Usage: CldrGen verify | generate [--check] | fetch [--pin] [--refresh] [--root <dir>]");
+            error.WriteLine("Usage: CldrGen verify | generate [--check] | fetch [--pin] [--refresh] | calendar [--check] [--pin] [--root <dir>]");
             return 2;
         }
 
@@ -142,6 +161,8 @@ internal static class CldrGenerator
                     return Verify(root, output, error);
                 case "generate":
                     return Generate(root, check, output, error);
+                case "calendar":
+                    return Calendar(root, check, pin, output, error);
                 default:
                     error.WriteLine($"Unknown command: {command}");
                     return 2;
@@ -195,7 +216,7 @@ internal static class CldrGenerator
         return Path.Combine(root, DataDirectory, "versions.json");
     }
 
-    private static SortedDictionary<string, string> ReadManifest(string root)
+    private static SortedDictionary<string, string> ReadManifest(string root, string section = "files")
     {
         var files = new SortedDictionary<string, string>(StringComparer.Ordinal);
         string path = ManifestPath(root);
@@ -205,7 +226,12 @@ internal static class CldrGenerator
         }
 
         using var document = JsonDocument.Parse(File.ReadAllText(path));
-        foreach (JsonElement file in document.RootElement.GetProperty("files").EnumerateArray())
+        if (!document.RootElement.TryGetProperty(section, out JsonElement list))
+        {
+            return files;
+        }
+
+        foreach (JsonElement file in list.EnumerateArray())
         {
             files.Add(file.GetProperty("name").GetString()!, file.GetProperty("sha256").GetString()!);
         }
@@ -213,12 +239,22 @@ internal static class CldrGenerator
         return files;
     }
 
-    private static void WriteManifest(string root, SortedDictionary<string, string> files)
+    private static void WriteManifest(string root, SortedDictionary<string, string> files, SortedDictionary<string, string> calendarFiles)
     {
         var builder = new StringBuilder();
         builder.Append("{\n  \"schemaVersion\": 1,\n  \"version\": \"").Append(Version).Append("\",\n");
         builder.Append("  \"source\": \"https://github.com/unicode-org/cldr-json/tree/").Append(Version).Append("\",\n");
-        builder.Append("  \"license\": \"Unicode-3.0\",\n  \"files\": [\n");
+        builder.Append("  \"license\": \"Unicode-3.0\",\n");
+        AppendFiles(builder, "files", files);
+        builder.Append(",\n");
+        AppendFiles(builder, "calendarFiles", calendarFiles);
+        builder.Append("\n}\n");
+        File.WriteAllText(ManifestPath(root), builder.ToString(), new UTF8Encoding(false));
+    }
+
+    private static void AppendFiles(StringBuilder builder, string section, SortedDictionary<string, string> files)
+    {
+        builder.Append("  \"").Append(section).Append("\": [\n");
         int index = 0;
         foreach ((string name, string hash) in files)
         {
@@ -226,8 +262,105 @@ internal static class CldrGenerator
             builder.Append(++index < files.Count ? ",\n" : "\n");
         }
 
-        builder.Append("  ]\n}\n");
-        File.WriteAllText(ManifestPath(root), builder.ToString(), new UTF8Encoding(false));
+        builder.Append("  ]");
+    }
+
+    private static int Calendar(string root, bool check, bool pin, TextWriter output, TextWriter error)
+    {
+        SortedDictionary<string, string> committed = ReadManifest(root);
+        SortedDictionary<string, string> cached = ReadManifest(root, "calendarFiles");
+        using var client = new HttpClient();
+        var paths = new Dictionary<string, string>(StringComparer.Ordinal);
+        bool changed = false;
+        foreach ((_, string dir) in s_calendarLocales)
+        {
+            string name = dir + "/ca-gregorian.json";
+            string? pinned = committed.GetValueOrDefault(name) ?? cached.GetValueOrDefault(name);
+            string path = File.Exists(FilePath(root, name)) ? FilePath(root, name) : Path.Combine(root, CacheDirectory, Version, name);
+            byte[] bytes = File.Exists(path) ? File.ReadAllBytes(path) : client.GetByteArrayAsync(SourceUrl(name)).GetAwaiter().GetResult();
+            string hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            if (pinned is null && pin)
+            {
+                cached[name] = hash;
+                changed = true;
+            }
+            else if (hash != pinned)
+            {
+                error.WriteLine(pinned is null ? $"{name}: not pinned in eng/cldr/versions.json." : $"{name}: SHA-256 differs from the manifest.");
+                return 1;
+            }
+
+            if (!File.Exists(path))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllBytes(path, bytes);
+            }
+
+            paths[dir] = path;
+        }
+
+        if (changed)
+        {
+            WriteManifest(root, committed, cached);
+        }
+
+        return WriteOrCheck(root, CalendarOutputPath, EmitCalendar(paths), check, $"calendar: {s_calendarLocales.Length} languages", output, error);
+    }
+
+    private static string EmitCalendar(Dictionary<string, string> paths)
+    {
+        var builder = new StringBuilder();
+        builder.Append("// <auto-generated>\n");
+        builder.Append("// Generated by tools/CldrGen/CldrGen.cs from the Unicode CLDR ").Append(Version).Append(" JSON files pinned in eng/cldr/versions.json. Do not edit.\n");
+        builder.Append("// Source: https://github.com/unicode-org/cldr-json/tree/").Append(Version).Append(" (cldr-dates-full).\n");
+        builder.Append("// Copyright © 2001–2026 Unicode, Inc. Unicode Data Files and Software: Unicode License v3 (SPDX Unicode-3.0), see THIRD-PARTY-NOTICES.md.\n");
+        builder.Append("// </auto-generated>\n\n");
+        builder.Append("using System.Collections.Generic;\n\n");
+        builder.Append("namespace PowerSharp.RichText;\n\n");
+        builder.Append("/// <summary>The names of one language in the Gregorian calendar. Month names start with January and day names with Sunday.</summary>\n");
+        builder.Append("/// <param name=\"Tag\">The BCP 47 tag.</param>\n");
+        builder.Append("/// <param name=\"Months\">The wide month names as used in a date with a day.</param>\n");
+        builder.Append("/// <param name=\"AbbreviatedMonths\">The abbreviated month names as used in a date with a day.</param>\n");
+        builder.Append("/// <param name=\"StandAloneMonths\">The wide month names used on their own.</param>\n");
+        builder.Append("/// <param name=\"AbbreviatedStandAloneMonths\">The abbreviated month names used on their own.</param>\n");
+        builder.Append("/// <param name=\"Days\">The wide day names.</param>\n");
+        builder.Append("/// <param name=\"AbbreviatedDays\">The abbreviated day names.</param>\n");
+        builder.Append("/// <param name=\"Am\">The designator of the hours before noon.</param>\n");
+        builder.Append("/// <param name=\"Pm\">The designator of the hours after noon.</param>\n");
+        builder.Append("internal sealed record CalendarNameSet(\n");
+        builder.Append("    string Tag,\n    IReadOnlyList<string> Months,\n    IReadOnlyList<string> AbbreviatedMonths,\n    IReadOnlyList<string> StandAloneMonths,\n");
+        builder.Append("    IReadOnlyList<string> AbbreviatedStandAloneMonths,\n    IReadOnlyList<string> Days,\n    IReadOnlyList<string> AbbreviatedDays,\n    string Am,\n    string Pm);\n\n");
+        builder.Append("/// <summary>The month and day names of the languages of spec 11 section 6.4.3, compiled from Unicode CLDR ").Append(Version).Append(".</summary>\n");
+        builder.Append("internal static class CalendarNames\n{\n");
+        builder.Append("    /// <summary>The version of the Unicode CLDR data.</summary>\n");
+        builder.Append("    internal const string CldrVersion = \"").Append(Version).Append("\";\n\n");
+        builder.Append("    /// <summary>Gets the names by language, in the order of the spec.</summary>\n");
+        builder.Append("    internal static IReadOnlyList<CalendarNameSet> All { get; } =\n    [\n");
+        foreach ((string tag, string dir) in s_calendarLocales)
+        {
+            using var dates = JsonDocument.Parse(File.ReadAllText(paths[dir]));
+            JsonElement gregorian = dates.RootElement.GetProperty("main").GetProperty(dir).GetProperty("dates").GetProperty("calendars").GetProperty("gregorian");
+            JsonElement months = gregorian.GetProperty("months");
+            JsonElement days = gregorian.GetProperty("days").GetProperty("format");
+            JsonElement periods = gregorian.GetProperty("dayPeriods").GetProperty("format").GetProperty("abbreviated");
+            builder.Append("        new(\n            \"").Append(tag).Append("\",\n");
+            AppendNames(builder, Months(months.GetProperty("format").GetProperty("wide")));
+            AppendNames(builder, Months(months.GetProperty("format").GetProperty("abbreviated")));
+            AppendNames(builder, Months(months.GetProperty("stand-alone").GetProperty("wide")));
+            AppendNames(builder, Months(months.GetProperty("stand-alone").GetProperty("abbreviated")));
+            AppendNames(builder, s_dayKeys.Select(k => days.GetProperty("wide").GetProperty(k).GetString()!));
+            AppendNames(builder, s_dayKeys.Select(k => days.GetProperty("abbreviated").GetProperty(k).GetString()!));
+            builder.Append("            \"").Append(Escape(periods.GetProperty("am").GetString()!)).Append("\",\n");
+            builder.Append("            \"").Append(Escape(periods.GetProperty("pm").GetString()!)).Append("\"),\n");
+        }
+
+        builder.Append("    ];\n}\n");
+        return builder.ToString();
+    }
+
+    private static void AppendNames(StringBuilder builder, IEnumerable<string> names)
+    {
+        builder.Append("            [").AppendJoin(", ", names.Select(n => "\"" + Escape(n) + "\"")).Append("],\n");
     }
 
     private static string FilePath(string root, string name)
@@ -276,7 +409,7 @@ internal static class CldrGenerator
 
         if (changed)
         {
-            WriteManifest(root, manifest);
+            WriteManifest(root, manifest, ReadManifest(root, "calendarFiles"));
         }
 
         output.WriteLine($"fetch: {downloaded} files downloaded, {manifest.Count} pinned.");
@@ -322,26 +455,31 @@ internal static class CldrGenerator
             return 1;
         }
 
-        string source = Emit(root);
-        string path = Path.Combine(root, OutputPath);
+        return WriteOrCheck(root, OutputPath, Emit(root), check, $"generate: {s_locales.Length} languages", output, error);
+    }
+
+    private static int WriteOrCheck(string root, string relative, string source, bool check, string summary, TextWriter output, TextWriter error)
+    {
+        string path = Path.Combine(root, relative);
         if (check)
         {
             if (!File.Exists(path) || File.ReadAllText(path) != source)
             {
-                error.WriteLine($"{OutputPath} differs from a regeneration.");
+                error.WriteLine($"{relative} differs from a regeneration.");
                 return 1;
             }
 
-            output.WriteLine("generate --check: the committed file matches.");
+            output.WriteLine($"{summary}; the committed file matches.");
             return 0;
         }
 
         if (!File.Exists(path) || File.ReadAllText(path) != source)
         {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, source, new UTF8Encoding(false));
         }
 
-        output.WriteLine($"generate: {s_locales.Length} languages, {source.Length} characters.");
+        output.WriteLine($"{summary}, {source.Length} characters.");
         return 0;
     }
 

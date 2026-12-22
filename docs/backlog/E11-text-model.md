@@ -507,7 +507,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.07.01 — CLDR name tables generator
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: FR-TXT-164
@@ -737,7 +737,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.11.02 — Bulk formatting
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.11.01
 - Spec: FR-TXT-242
@@ -747,7 +747,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.11.03 — Format painter
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.11.01
 - Spec: FR-TXT-243
@@ -757,7 +757,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.11.04 — Materialize and paste modes
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.11.01, T11.08.04
 - Spec: FR-TXT-246, FR-TXT-247
@@ -809,7 +809,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.12.03 — Writing Markdown
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T11.12.02
 - Spec: FR-TXT-252
@@ -841,7 +841,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.13.01 — Run property equality
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T11.01.06, T11.08.02
 - Spec: FR-TXT-271, FR-TXT-273
