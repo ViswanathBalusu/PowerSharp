@@ -1606,7 +1606,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.01 — Structure tree reader
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.06.03
 - Spec: FR-IMP-109
@@ -1616,7 +1616,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.02 — Structure-driven grouping and order
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.21.01, T31.17.04
 - Spec: FR-IMP-109
@@ -1626,7 +1626,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.03 — Language tags
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.21.01, T31.13.04
 - Spec: FR-IMP-108
@@ -1636,7 +1636,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.04 — Figures, artifacts and decorative marks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.21.01, T31.16.06
 - Spec: FR-IMP-302, SR-IMP-020
@@ -1646,7 +1646,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.05 — Tagged tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.21.01, T31.18.04
 - Spec: FR-IMP-333
@@ -1656,7 +1656,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.21.06 — Title detection and semantic placeholders
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.21.02, T31.19.02
 - Spec: FR-IMP-281
@@ -1678,7 +1678,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.01 — Outlines to sections
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.06.03, S07.03
 - Spec: FR-IMP-110, SR-IMP-023
@@ -1688,7 +1688,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.02 — Sticky notes to comments
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.14.05, S07.04
 - Spec: FR-IMP-265, SR-IMP-023
@@ -1698,7 +1698,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.03 — Form XObject grouping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: XS
 - Depends on: T31.16.08
 - Spec: FR-IMP-303
@@ -1708,7 +1708,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.04 — Unruled table detection
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.18.04
 - Spec: FR-IMP-334
@@ -1718,7 +1718,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.22.05 — Rebuilt embedded fonts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T31.12.05, S12.06
 - Spec: FR-IMP-203
@@ -1750,7 +1750,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.23.01 — PDF limit tests
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.19.04
 - Spec: FR-IMP-500, TR-IMP-016
@@ -1760,7 +1760,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.23.02 — Fuzzing syntax, cross-reference, object streams and filters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.23.01
 - Spec: TR-IMP-010
@@ -1770,7 +1770,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.23.03 — Fuzzing content, fonts, CMaps and functions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T31.23.02
 - Spec: TR-IMP-010, FR-IMP-506
@@ -1780,7 +1780,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.23.04 — Fuzzing JPEG 2000 and JBIG2
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.23.02, T31.10.07
 - Spec: TR-IMP-010
@@ -1790,7 +1790,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.23.05 — Recursion guard audit
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T31.23.01
 - Spec: FR-IMP-503
