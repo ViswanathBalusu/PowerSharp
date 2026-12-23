@@ -225,7 +225,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.04.01 — Main masters, color schemes and theme synthesis
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.03.03
 - Spec: FR-PPT-064, FR-PPT-065, SR-PPT-020
@@ -235,7 +235,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.04.02 — Title masters as title layouts
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.04.01
 - Spec: FR-PPT-066
@@ -245,7 +245,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.04.03 — Placeholder mapping and layout synthesis
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T22.04.01
 - Spec: FR-PPT-067, FR-PPT-069, FR-PPT-070
@@ -255,7 +255,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.04.04 — Slide-level color schemes through derived masters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.04.03
 - Spec: FR-PPT-063
@@ -277,7 +277,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.05.01 — Slide containers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.04.03
 - Spec: FR-PPT-060, FR-PPT-061, FR-PPT-062, FR-PPT-074, FR-PPT-075
@@ -287,7 +287,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.05.02 — Notes slides and notes master
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.05.01
 - Spec: FR-PPT-071, FR-PPT-072
@@ -297,7 +297,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.05.03 — Handout master
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: XS
 - Depends on: T22.05.01
 - Spec: FR-PPT-073
@@ -307,7 +307,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.05.04 — Headers and footers
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.05.01
 - Spec: FR-PPT-250, FR-PPT-251
@@ -329,7 +329,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.01 — Text sources and characters
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.05.01
 - Spec: FR-PPT-090, FR-PPT-091, FR-PPT-092, FR-PPT-093, FR-PPT-111
@@ -339,7 +339,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.02 — Style run splitting
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.06.01
 - Spec: FR-PPT-094, FR-PPT-095, FR-PPT-096, FR-PPT-101
@@ -349,7 +349,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.03 — Paragraph exception mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.06.02
 - Spec: FR-PPT-097, SR-PPT-030, SR-PPT-031
@@ -359,7 +359,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.04 — Character exception mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.06.02, T22.03.02
 - Spec: FR-PPT-099, FR-PPT-100, SR-PPT-005, SR-PPT-032, SR-PPT-033
@@ -369,7 +369,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.05 — Rulers, special information and languages
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.06.02
 - Spec: FR-PPT-102, FR-PPT-103, SR-PPT-034
@@ -379,7 +379,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.06.06 — Fields, bookmarks and text hyperlinks
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.06.02
 - Spec: FR-PPT-104, FR-PPT-105, FR-PPT-106, FR-PPT-107, FR-PPT-108
@@ -401,7 +401,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.07.01 — Master styles by text type
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.06.03, T22.06.04
 - Spec: FR-PPT-110, FR-PPT-041
@@ -411,7 +411,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.07.02 — Picture and auto-number bullets
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.07.01
 - Spec: FR-PPT-098
@@ -421,7 +421,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.07.03 — PP10 and PP11 text extensions
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.07.01
 - Spec: FR-PPT-109
@@ -431,7 +431,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.07.04 — Kinsoku settings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: XS
 - Depends on: T22.03.01
 - Spec: FR-PPT-112
@@ -453,7 +453,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.01 — Drawing group and drawings
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.03.01
 - Spec: FR-PPT-048, FR-PPT-130, FR-PPT-131
@@ -463,7 +463,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.02 — Anchors, groups, flips and rotation
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.08.01
 - Spec: FR-PPT-132, FR-PPT-133, FR-PPT-134, SR-PPT-002
@@ -473,7 +473,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.03 — Property tables
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.08.01
 - Spec: FR-PPT-137, FR-PPT-138, FR-PPT-154, FR-PPT-155
@@ -483,7 +483,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.04 — Client data and client text box dispatch
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.08.03
 - Spec: FR-PPT-149, FR-PPT-153
@@ -493,7 +493,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.05 — Shape kinds
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.08.04
 - Spec: FR-PPT-135, FR-PPT-136, FR-PPT-150, FR-PPT-151, FR-PPT-152
@@ -503,7 +503,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.08.06 — Names, alt text, locks, hidden flag, legacy diagrams
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.08.03
 - Spec: FR-PPT-147, FR-PPT-148, FR-PPT-156
@@ -525,7 +525,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.01 — Color references
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.08.03, T22.04.01
 - Spec: SR-PPT-004, SR-PPT-006, SR-PPT-007
@@ -535,7 +535,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.02 — Fill mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T22.09.01
 - Spec: FR-PPT-141, SR-PPT-051
@@ -545,7 +545,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.03 — Line mapping
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.09.01
 - Spec: FR-PPT-142, SR-PPT-052
@@ -555,7 +555,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.04 — Shadows and legacy 3D
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.09.01
 - Spec: FR-PPT-143, FR-PPT-144
@@ -565,7 +565,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.05 — Defaults and placeholder inheritance rules
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.09.02, T22.09.03
 - Spec: FR-PPT-139, FR-PPT-140, SR-PPT-011
@@ -575,7 +575,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.09.06 — Text-box properties
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.08.03
 - Spec: FR-PPT-145, SR-PPT-050
@@ -597,7 +597,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.01 — MSOSPT table
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.08.05
 - Spec: FR-PPT-135, SR-PPT-041
@@ -607,7 +607,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.02 — Adjust value conversion
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T22.10.01
 - Spec: SR-PPT-040
@@ -617,7 +617,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.03 — Custom geometry paths
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: L
 - Depends on: T22.08.03
 - Spec: SR-PPT-042
@@ -627,7 +627,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.04 — Guide formulas
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.10.03
 - Spec: SR-PPT-042
@@ -637,7 +637,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.10.05 — WordArt
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.10.01, T22.06.04
 - Spec: FR-PPT-146
@@ -659,7 +659,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.01 — FBSE entries and the Pictures stream
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.08.01
 - Spec: FR-PPT-170, FR-PPT-171, FR-PPT-172
@@ -669,7 +669,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.02 — Metafile and bitmap blips
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.11.01
 - Spec: FR-PPT-173, FR-PPT-174, FR-PPT-175, FR-PPT-432
@@ -679,7 +679,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.03 — Deduplication and missing blips
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: XS
 - Depends on: T22.11.01
 - Spec: FR-PPT-176, FR-PPT-177
@@ -689,7 +689,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.04 — Crop, adjustments and recolor
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: M
 - Depends on: T22.11.01, T22.09.01
 - Spec: FR-PPT-178
@@ -699,7 +699,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.11.05 — Linked pictures and the thumbnail
 
-- Status: todo
+- Status: in-progress (claude, 2026-12-23)
 - Estimate: S
 - Depends on: T22.11.01, T22.03.05
 - Spec: FR-PPT-179, FR-PPT-180
