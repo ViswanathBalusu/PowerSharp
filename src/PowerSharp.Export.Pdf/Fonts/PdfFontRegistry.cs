@@ -69,6 +69,9 @@ internal sealed class PdfFontRegistry
     private readonly Dictionary<FontKey, FontParts> _parts = [];
     private bool _written;
 
+    /// <summary>Gets or sets the token that cancels <see cref="WriteBodies"/>, checked before every font (FR-PDF-433).</summary>
+    public System.Threading.CancellationToken CancellationToken { get; set; }
+
     /// <summary>Creates an empty registry.</summary>
     /// <param name="objects">The object layer that numbers the fonts.</param>
     /// <param name="instancer">Makes the static instance of a variable face at coordinates (the coordinates are limited to the axes of the face and not the default); <see langword="null"/> for <see cref="StaticInstancer.Instantiate"/>. A seam for tests of the failure path.</param>
@@ -219,6 +222,7 @@ internal sealed class PdfFontRegistry
             ?? throw new InvalidOperationException("The document uses fonts but no font body writer is set.");
         foreach (PdfFont font in _fonts)
         {
+            CancellationToken.ThrowIfCancellationRequested();
             if (_objects.OpenObjectNumber != 0)
             {
                 throw new InvalidOperationException("Object " + _objects.OpenObjectNumber.ToString(CultureInfo.InvariantCulture) + " is open; the fonts are written at the top level.");

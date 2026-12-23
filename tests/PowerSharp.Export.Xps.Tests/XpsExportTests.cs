@@ -31,8 +31,9 @@ public sealed class XpsExportTests
         Assert.AreEqual(3, XpsTestPackage.Check(bytes));
         Assert.AreEqual((3, (long)bytes.Length, "xps", XpsVariant.MsXps), (result.Summary.PageCount, result.Summary.BytesWritten, result.Summary.Format, result.Variant));
         Assert.IsTrue(XpsTestPackage.Read(bytes).ContainsKey("docProps/core.xml"));
-        // The outline is on by default and is not written yet.
-        Assert.AreEqual(1, result.Summary.Diagnostics.Count(d => d.Code.ToString() == "PS2811"));
+        // The outline is on by default and is written.
+        Assert.IsTrue(XpsTestPackage.Read(bytes).ContainsKey("Documents/1/Structure/DocStructure.struct"));
+        Assert.AreEqual(0, result.Summary.Diagnostics.Count(d => d.Code.ToString() == "PS2811"));
         Assert.AreEqual(version, presentation.Version);
     }
 

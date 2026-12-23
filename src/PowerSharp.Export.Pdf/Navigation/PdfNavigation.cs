@@ -12,6 +12,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Scene;
 using PowerSharp.RichText;
+using PowerSharp.Transitions;
 
 namespace PowerSharp.Export.Pdf.Navigation;
 
@@ -101,6 +102,22 @@ internal sealed class PdfNavigation
         {
             return new Vector2(point.X, height - point.Y);
         }
+    }
+
+    /// <summary>Gives the writer the transition of the next page (FR-PDF-264); only the pages that show one slide as such have one.</summary>
+    /// <param name="writer">The document.</param>
+    /// <param name="pageIndex">The zero-based index of the page.</param>
+    public void SetTransition(PdfDocumentWriter writer, int pageIndex)
+    {
+        PageRef page = _pages[pageIndex];
+        if (!_options.PageTransitions || page.Kind != ScenePageKind.Slide)
+        {
+            return;
+        }
+
+        EffectiveTransition transition = _presentation.Slides[page.Index].GetEffectiveTransition();
+        writer.NextPageTransition = PageTransitionWriter.Map(transition);
+        writer.NextPageAdvanceAfter = transition.AdvanceAfter?.TotalSeconds;
     }
 
     /// <summary>Writes the outline, the labels and the named destinations, and tells the writer what the catalog says about them.</summary>

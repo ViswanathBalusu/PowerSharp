@@ -68,14 +68,14 @@ public sealed class PdfAProfileTests
     [Requirement("FR-PDF-305")]
     [DataRow("notes")]
     [DataRow("handout")]
-    public void LevelA_OfPagesWhoseStructureIsNotComplete_IsRefusedBeforeTheFirstByte(string kind)
+    public void LevelA_OfPagesWithComments_IsRefusedBeforeTheFirstByte(string kind)
     {
         using Presentation deck = TextDeck();
         using var output = new MemoryStream();
         PdfExportOptions options = s_options with
         {
             Compliance = PdfCompliance.Parse("pdfa-2a"),
-            Layout = kind == "notes" ? new NotesPageLayout() : new HandoutPageLayout(),
+            Layout = kind == "notes" ? new NotesPageLayout { Comments = CommentsPlacement.Bottom } : new HandoutPageLayout { IncludeCommentPages = true },
         };
 
         PdfExportException exception = Assert.ThrowsExactly<PdfExportException>(() => deck.SaveAsPdf(output, options));

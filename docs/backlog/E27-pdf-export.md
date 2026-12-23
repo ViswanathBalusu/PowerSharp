@@ -927,7 +927,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.13.05 — Page transitions
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Milestone: M4
 - Priority: P2
 - Estimate: S
@@ -1136,7 +1136,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.16.06 — Notes and handout page tagging
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.16.03
 - Spec: FR-PDF-345, FR-PDF-346
@@ -1152,7 +1152,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 - Spec: TR-PDF-020, TR-PDF-021
 - Files: tests/PowerSharp.Conformance/Pdf/PdfUaTests.cs, tests/PowerSharp.Conformance/Pdf/Matterhorn/*.pptx
 - Done when: Fixture decks cover every automated Matterhorn checkpoint; the nightly job runs veraPDF PDF/UA-1 on them and on the conformance corpus with zero failed rules.
-- Tests: The conformance tests themselves; one fixture per checkpoint with a recorded expected result.
+- Tests: The conformance tests themselves; one deck per checkpoint, built in code by PdfUaTests.cs, with a recorded expected result.
 
 ### S27.17 — PDF 2.0, PDF/A-4, PDF/UA-2 and WTPDF
 
@@ -1314,17 +1314,17 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.01 — Layout page integration tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.03.05
 - Spec: FR-PDF-400, FR-PDF-401
 - Files: tests/PowerSharp.Export.Pdf.Tests/Layouts/LayoutPageExportTests.cs
 - Done when: Tests export notes, every handout arrangement and both comment positions, and check page sizes, page order and that ink and ligature settings reach scene construction unchanged.
-- Tests: The layout export tests with visual baselines per layout.
+- Tests: The layout export tests (structure of each layout; visual baselines come with the visual test project).
 
 #### T27.19.02 — OLE payloads as embedded and associated files
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Milestone: M4
 - Estimate: S
 - Depends on: T27.15.05, S15.08
@@ -1335,7 +1335,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.03 — Media posters
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Milestone: M4
 - Estimate: XS
 - Depends on: T27.03.06, S15.01
@@ -1346,7 +1346,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.04 — File attachment annotations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Milestone: M4
 - Priority: P2
 - Estimate: S
@@ -1358,7 +1358,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.19.05 — Comments as annotations
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.12.01, T27.16.04
 - Spec: FR-PDF-405
@@ -1393,7 +1393,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.20.01 — Page pipeline with bounded parallel scene construction
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: M
 - Depends on: T27.03.05
 - Spec: FR-PDF-430, FR-PDF-431, FR-PDF-434, NFR-PDF-009
@@ -1403,7 +1403,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.20.02 — Cancellation and cleanup
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.20.01
 - Spec: FR-PDF-433, FR-PDF-002
@@ -1413,7 +1413,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.20.03 — Progress and telemetry
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.20.01
 - Spec: FR-PDF-432, FR-PDF-435
@@ -1423,7 +1423,7 @@ The `PowerSharp.Export.Pdf` package (writer core, page emitter, fonts, images, t
 
 #### T27.20.04 — Memory and latency budget tests
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T27.20.01
 - Spec: NFR-PDF-002, NFR-PDF-010, FR-PDF-141

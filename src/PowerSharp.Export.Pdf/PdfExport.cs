@@ -68,8 +68,8 @@ public static class PdfExport
 
     /// <summary>Writes a presentation as a PDF file to a stream with asynchronous writes.</summary>
     /// <remarks>
-    /// The pages are built and encoded on the thread pool and are written one by one, so that at most one page and the objects at the end
-    /// of the file are held in memory. The stream stays open.
+    /// The pages are built and encoded on the thread pool and are written one by one, so that at most one page and 1 MiB of output
+    /// are held in memory. The stream stays open.
     /// </remarks>
     /// <param name="presentation">The presentation. It is not changed, and must not be changed during the export.</param>
     /// <param name="output">The stream.</param>
@@ -143,30 +143,21 @@ public static class PdfExport
 
     private static async ValueTask<PdfExportResult> ExportAsync(Presentation presentation, Stream output, PdfExportOptions options, CancellationToken ct)
     {
-        // The writer writes synchronously, so every step writes to memory, and the stream of the caller sees only asynchronous calls.
-        using var buffer = new MemoryStream();
-        using var job = new PdfExportJob(presentation, buffer, options, ct);
+        // The writer writes synchronously into a bridge, so that the stream of the caller sees only asynchronous calls.
+        using var bridge = new PdfAsyncBridgeStream(output, ct);
+        using var job = new PdfExportJob(presentation, bridge, options, ct);
         await Task.Run(job.Begin, ct).ConfigureAwait(false);
-        await FlushAsync().ConfigureAwait(false);
+        await bridge.DrainAsync().ConfigureAwait(false);
         bool more = true;
         while (more)
         {
             more = await Task.Run(job.WriteNextPage, ct).ConfigureAwait(false);
-            await FlushAsync().ConfigureAwait(false);
+            await bridge.DrainAsync().ConfigureAwait(false);
         }
 
         await Task.Run(job.Finish, ct).ConfigureAwait(false);
-        await FlushAsync().ConfigureAwait(false);
+        await bridge.DrainAsync().ConfigureAwait(false);
         await output.FlushAsync(ct).ConfigureAwait(false);
         return job.Complete();
-
-        async ValueTask FlushAsync()
-        {
-            if (buffer.Length > 0)
-            {
-                await output.WriteAsync(buffer.GetBuffer().AsMemory(0, (int)buffer.Length), ct).ConfigureAwait(false);
-                buffer.SetLength(0);
-            }
-        }
     }
 }

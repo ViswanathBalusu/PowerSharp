@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Security.Cryptography;
 using PowerSharp.Export.Pdf.Writer;
 
@@ -78,11 +79,11 @@ internal sealed class AssociatedFileWriter(PdfObjectWriter objects, DateTimeOffs
         return _pages.TryGetValue(page, out List<int>? files) ? [.. files] : [];
     }
 
-    /// <summary>Gets the file specifications for the <c>/AF</c> of the catalog: all of them, in the order in which they were added.</summary>
+    /// <summary>Gets the file specifications for the <c>/AF</c> of the catalog: the associated ones, in the order in which they were added.</summary>
     /// <returns>The object numbers.</returns>
     public int[] GetFiles()
     {
-        return [.. _entries.ConvertAll(static entry => entry.Number)];
+        return [.. _entries.Where(static entry => entry.Payload.IsAssociated).Select(static entry => entry.Number)];
     }
 
     /// <summary>Writes the files, their specifications and the name tree.</summary>

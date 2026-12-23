@@ -15,6 +15,9 @@ internal sealed record AssociatedFilePayload(string? FileName, string MediaType,
     /// <summary>Gets the extension with its period for a payload without a name.</summary>
     public string Extension { get; init; } = ".bin";
 
+    /// <summary>Gets a value that tells whether the catalog and pages list the file in <c>/AF</c>.</summary>
+    public bool IsAssociated { get; init; } = true;
+
     /// <summary>Gets when the file was changed, or <see langword="null"/> for the date that the writer has.</summary>
     public DateTimeOffset? Modified { get; init; }
 }

@@ -77,10 +77,14 @@ internal static class PdfProfileResolver
         if (pdfA && compliance.PdfA is not (PdfAPart.A3a or PdfAPart.A3b or PdfAPart.A3u or PdfAPart.A4f))
         {
             disabled.Add(new PdfProfileRule("EmbedOleData", False, name + " does not allow embedded files.", options.Attachments.EmbedOleData));
+            if (options.Attachments.FileAttachmentAnnotations)
+            {
+                disabled.Add(new PdfProfileRule("FileAttachmentAnnotations", False, name + " does not allow embedded files.", true));
+            }
         }
 
         // FR-PDF-297. An extension can add files, which is known only at the end of the export, so it keeps the level.
-        if (compliance.PdfA == PdfAPart.A4f && !options.Attachments.EmbedOleData && options.Extension is null)
+        if (compliance.PdfA == PdfAPart.A4f && !options.Attachments.EmbedOleData && !options.Attachments.FileAttachmentAnnotations && options.Extension is null)
         {
             compliance = compliance with { PdfA = PdfAPart.A4 };
             forced.Add(new PdfProfileRule("PdfA", compliance.PdfA.ToString(), "PDF/A-4f is for documents with embedded files, and nothing is embedded.", true));
@@ -138,6 +142,7 @@ internal static class PdfProfileResolver
             "PageTransitions" => options with { Navigation = options.Navigation with { PageTransitions = false } },
             "ObjectStreams" => options with { Compression = options.Compression with { ObjectStreams = false } },
             "EmbedOleData" => options with { Attachments = options.Attachments with { EmbedOleData = false } },
+            "FileAttachmentAnnotations" => options with { Attachments = options.Attachments with { FileAttachmentAnnotations = false } },
             "ExtractForAccessibility" => options with
             {
                 Encryption = options.Encryption! with { Permissions = options.Encryption.Permissions | PdfPermissions.ExtractForAccessibility },

@@ -41,12 +41,6 @@ internal static class XpsRelationships
     /// <summary>The prefix of every identifier: <c>R</c>, followed by the number from 1.</summary>
     public const string IdPrefix = "R";
 
-    // The base of the relationship types of MS XPS 1.0 and of OpenXPS (spec 28 section 6.1); the document structure namespace and the
-    // markup namespace of each variant are the business of the variant table (T28.10.01).
-    private const string MsXpsTypeBase = "http://schemas.microsoft.com/xps/2005/06";
-
-    private const string OpenXpsTypeBase = "http://schemas.openxps.org/oxps/v1.0";
-
     /// <summary>The relationship type of the core properties part (ECMA-376-2 clause 10.1.2), the same in both variants.</summary>
     public const string CoreProperties = CorePropertiesCodec.RelationshipType;
 
@@ -59,12 +53,7 @@ internal static class XpsRelationships
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="variant"/> is not a defined variant.</exception>
     public static string TypeBase(XpsVariant variant)
     {
-        return variant switch
-        {
-            XpsVariant.MsXps => MsXpsTypeBase,
-            XpsVariant.OpenXps => OpenXpsTypeBase,
-            _ => throw new ArgumentOutOfRangeException(nameof(variant)),
-        };
+        return XpsVariantInfo.Get(variant).RelationshipTypeBase;
     }
 
     /// <summary>Gets the type of the relationship from the package to the FixedDocumentSequence.</summary>

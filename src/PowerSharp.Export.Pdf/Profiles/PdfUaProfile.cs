@@ -34,17 +34,16 @@ internal static class PdfUaProfile
         [new XmpExtensionProperty("part", "Integer", "internal", "Indicates which part of ISO 14289 the document follows")]);
 
     /// <summary>
-    /// Fails for pages whose structure is not made for assistive technology yet, before anything is written: notes pages and handouts
-    /// (T27.16.06).
+    /// Fails for pages whose structure is not made for assistive technology yet, before anything is written: comments.
     /// </summary>
     /// <param name="compliance">The compliance, which needs a structure.</param>
     /// <param name="layout">The layout of the pages.</param>
     /// <param name="reporter">Receives the error.</param>
     public static void RequireSlides(PdfCompliance compliance, PageLayoutOptions layout, DiagnosticsReporter? reporter)
     {
-        if (layout is not SlidePageLayout { Comments: CommentsPlacement.None })
+        if (layout is not (SlidePageLayout { Comments: CommentsPlacement.None } or NotesPageLayout { Comments: CommentsPlacement.None } or HandoutPageLayout { IncludeCommentPages: false }))
         {
-            Refuse(compliance, "the structure of notes pages, handouts and comments is not complete yet", reporter);
+            Refuse(compliance, "the structure of comments is not complete yet", reporter);
         }
     }
 

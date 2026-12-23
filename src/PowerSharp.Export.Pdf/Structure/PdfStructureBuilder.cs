@@ -42,6 +42,9 @@ internal sealed class PdfStructureBuilder
         _open.Add(_root);
     }
 
+    /// <summary>Gets a value that tells whether the file is PDF 2.0.</summary>
+    public bool IsPdf20 => _pdf20;
+
     /// <summary>Gets the writer of the attributes.</summary>
     public StructureAttributeWriter Attributes { get; }
 
@@ -315,7 +318,7 @@ internal sealed class PdfStructureBuilder
         values.WriteName("Type"u8);
         values.WriteName("StructElem"u8);
         values.WriteName("S"u8);
-        values.WriteName(StructureAttributeWriter.GetTypeName(element.Role, _pdf20));
+        values.WriteName(element.TypeName ?? StructureAttributeWriter.GetTypeName(element.Role, _pdf20));
         if (space != 0)
         {
             values.WriteName("NS"u8);

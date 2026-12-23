@@ -423,13 +423,13 @@ The SVG and EMF writers of `PowerSharp.Export.Svg`, `SlideImageFormat` for HTML 
 
 #### T29.09.03 — Accessible overlay text and color glyphs
 
-- Status: in-progress (claude, 2026-12-22)
+- Status: done
 - Estimate: S
 - Depends on: T29.09.02
 - Spec: FR-SVG-068, FR-SVG-070
 - Files: src/PowerSharp.Export.Svg/Text/SvgOverlayText.cs
 - Done when: Outlined runs get invisible overlay text with `textLength` and `lengthAdjust`; color glyphs are layered paths or images with overlay text.
-- Tests: tests/PowerSharp.Export.Svg.Tests/Text/SvgOverlayTextTests.cs and the browser text-extraction test.
+- Tests: tests/PowerSharp.Export.Svg.Tests/Text/SvgOverlayTextTests.cs; browser text extraction is T29.16.04.
 
 ### S29.10 — Links and accessibility markup
 

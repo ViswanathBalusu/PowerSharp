@@ -24,11 +24,7 @@ internal static class PdfDiagnostics
         // Each entry has the setting, whether the options ask for it, and the value used instead. The story is the one that adds the feature.
         (string Setting, bool Asked, string Value)[] pending =
         [
-            ("PageTransitions", options.Navigation.PageTransitions, False), // S27.13
-            ("CommentsAsAnnotations", options.Navigation.CommentsAsAnnotations, False), // S27.12
             ("PagePerBuildStep", options.PagePerBuildStep, False),
-            ("EmbedOleData", options.Attachments.EmbedOleData, False), // S27.17
-            ("FileAttachmentAnnotations", options.Attachments.FileAttachmentAnnotations, False), // S27.17
         ];
         foreach ((string setting, bool asked, string value) in pending)
         {

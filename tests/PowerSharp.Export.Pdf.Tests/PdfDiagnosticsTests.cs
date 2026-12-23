@@ -77,11 +77,7 @@ public sealed partial class PdfDiagnosticsTests
                 Navigation = new PdfNavigationOptions { NamedDestinations = true, PageTransitions = true, CommentsAsAnnotations = true, PageMode = PdfPageMode.UseOutlines },
                 Attachments = new PdfAttachmentOptions { EmbedOleData = true, FileAttachmentAnnotations = true },
             }).Result;
-        string[] settings =
-        [
-            "PageTransitions", "CommentsAsAnnotations", "PagePerBuildStep",
-            "EmbedOleData", "FileAttachmentAnnotations",
-        ];
+        string[] settings = ["PagePerBuildStep"];
         CollectionAssert.AreEquivalent(settings, PdfExportTests.Of(result, "PS2702").Select(static item => item.Arguments.Single(static argument => argument.Key == "setting").Value).ToArray());
 
         // Without them and without text there is nothing to say.
@@ -101,7 +97,7 @@ public sealed partial class PdfDiagnosticsTests
     {
         using Presentation deck = TestDeck.Create(1);
         var sink = new CollectingDiagnosticsSink();
-        PdfExportResult result = TestDeck.Export(deck, new PdfExportOptions { Navigation = new PdfNavigationOptions { PageTransitions = true }, Runtime = new Rendering.Export.ExportRuntimeOptions { Diagnostics = sink } }).Result;
+        PdfExportResult result = TestDeck.Export(deck, new PdfExportOptions { PagePerBuildStep = true, Runtime = new Rendering.Export.ExportRuntimeOptions { Diagnostics = sink } }).Result;
         Assert.IsGreaterThan(0, result.Summary.Diagnostics.Count);
         Assert.HasCount(result.Summary.Diagnostics.Count, sink.Diagnostics);
     }

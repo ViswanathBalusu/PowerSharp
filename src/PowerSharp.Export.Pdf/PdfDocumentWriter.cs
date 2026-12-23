@@ -22,6 +22,7 @@ using PowerSharp.Export.Pdf.Structure;
 using PowerSharp.Export.Pdf.Text;
 using PowerSharp.Export.Pdf.Transparency;
 using PowerSharp.Export.Pdf.Writer;
+using PowerSharp.Graphics.Tags;
 using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Images;
@@ -312,6 +313,18 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
     /// <summary>Gets or sets the links of the page that is rendered next, whose annotations follow <see cref="NextPageAnnotations"/>.</summary>
     public IReadOnlyList<PdfPageLink> NextPageLinks { get; set; } = [];
 
+    /// <summary>Gets or sets the transition of the page that is rendered next (FR-PDF-264).</summary>
+    public PdfPageTransition? NextPageTransition { get; set; }
+
+    /// <summary>Gets or sets the seconds after which a viewer leaves the page that is rendered next, its <c>/Dur</c>.</summary>
+    public double? NextPageAdvanceAfter { get; set; }
+
+    /// <summary>Gets or sets the annotations of the next page that are not links.</summary>
+    internal IReadOnlyList<PdfPageAnnotation> NextPageMarkups { get; set; } = [];
+
+    /// <summary>Gets the spelling of dates in the version of the file.</summary>
+    internal PdfDateForm DateForm => _settings.MajorVersion >= 2 ? PdfDateForm.Pdf2 : PdfDateForm.Pdf1;
+
     /// <summary>Gets or sets what <see cref="EndDocument"/> changes in the catalog: outline, labels, destinations and viewer settings.</summary>
     public Func<PdfCatalogEntries, PdfCatalogEntries>? CatalogAdditions { get; set; }
 
@@ -339,6 +352,12 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         body(_packer!.BeginObject(number));
         _packer.EndObject();
         return number;
+    }
+
+    /// <summary>Hands the buffered bytes to the output stream.</summary>
+    public void Flush()
+    {
+        _output?.Flush();
     }
 
     /// <summary>Gets or sets the token that cancels the work of <see cref="EndDocument"/>.</summary>
@@ -623,11 +642,14 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         _ = _streams!.Write(contentsNumber, buffer.WrittenSpan, filter);
 
         // FR-PDF-098: the page group of a page that uses transparency, in its own content or through a group, Form XObject or pattern it draws.
-        int[] annotations = [.. NextPageAnnotations.Span, .. WriteLinks(tags)];
+        int[] annotations = [.. NextPageAnnotations.Span, .. WriteLinks(tags), .. WriteMarkups(tags, pageIndex)];
         bool pageGroup = PdfAPart != 1 && _transparency!.Uses(emitter.Resources);
-        _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources, annotations, StructParents: tags?.Key, TabOrderFollowsStructure: tags is not null && annotations.Length > 0, TransparencyGroup: pageGroup, UserUnit: userUnit, AssociatedFiles: _files!.GetPageFiles(pageIndex)));
+        _ = _pages.AddPage(new PdfPageEntry(page.PageSize.Width, page.PageSize.Height, contentsNumber, emitter.Resources, annotations, StructParents: tags?.Key, TabOrderFollowsStructure: tags is not null && annotations.Length > 0, TransitionObject: NextPageTransition is { } transition ? PageTransitionWriter.Write(_objects, transition) : 0, AdvanceAfterSeconds: NextPageAdvanceAfter, TransparencyGroup: pageGroup, UserUnit: userUnit, AssociatedFiles: _files!.GetPageFiles(pageIndex)));
         NextPageAnnotations = default;
         NextPageLinks = [];
+        NextPageMarkups = [];
+        NextPageTransition = null;
+        NextPageAdvanceAfter = null;
 
         ReportClampedValues(pageIndex, content.ClampedValueCount + _forms!.TakeClampedValueCount() + _patterns!.TakeClampedValueCount() + _layers!.TakeClampedValueCount() + _softMasks!.TakeClampedValueCount() + _paints!.TakeClampedValueCount());
         _state = State.Open;
@@ -725,7 +747,8 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         var catalog = new PdfCatalogEntries { Language = _language, AdobeExtensionLevel = _encryptionVersion.AdobeExtensionLevel, DisplayDocTitle = _settings.DisplayDocTitle, PageMode = _settings.PageMode };
         catalog = CatalogAdditions?.Invoke(catalog) ?? catalog;
         deferred.Add(PdfDeferredPhase.Catalog, () => CatalogWriter.Write(objects, catalog with { OutputIntents = intents, EmbeddedFiles = embedded, AssociatedFiles = _files!.GetFiles(), Metadata = xmpNumber, StructTreeRoot = structureNumber, Marked = structureNumber != 0 }, packer));
-        deferred.WriteAll();
+        _fonts.CancellationToken = FinishToken;
+        deferred.WriteAll(FinishToken);
         _checker?.Finish(objects.ObjectCount);
         ReportClampedValues(null, _clampedTexts + objects.Values.ClampedStringCount + packer.ClampedStringCount);
 
@@ -887,6 +910,92 @@ internal sealed class PdfDocumentWriter : IDisplayListBackend, IDisposable
         }
 
         return numbers;
+    }
+
+    // The annotations of comments and paperclips, each with its appearance and, in a tagged file, in an Annot element of the page.
+    private int[] WriteMarkups(MarkedContentWriter? tags, int pageIndex)
+    {
+        if (NextPageMarkups.Count == 0)
+        {
+            return [];
+        }
+
+        PdfStructureElement? section = tags is null ? null : _structure!.PageElement;
+        if (section is not null)
+        {
+            _structure!.Reopen(section);
+        }
+
+        int[] numbers = new int[NextPageMarkups.Count];
+        for (int i = 0; i < numbers.Length; i++)
+        {
+            PdfPageAnnotation annotation = NextPageMarkups[i];
+            numbers[i] = _objects!.AllocateObjectNumber();
+            int appearance = _objects.AllocateObjectNumber();
+            _ = _streams!.Write(appearance, annotation.Appearance.Span, _settings.CompressContentStreams ? PdfStreamFilter.Flate : PdfStreamFilter.None, annotation, WriteAppearanceEntries);
+            int key = 0;
+            if (tags is not null)
+            {
+                _structure!.Open(new StructureTag(StructureRole.Annot, alternateText: annotation.Contents));
+                key = _structure.AddAnnotation(numbers[i]);
+                _structure.Close();
+            }
+
+            PdfValueWriter values = _packer!.BeginObject(numbers[i]);
+            values.BeginDictionary();
+            values.WriteName("Type"u8);
+            values.WriteName("Annot"u8);
+            values.WriteName("Rect"u8);
+            values.BeginArray();
+            values.WriteReal(annotation.X);
+            values.WriteReal(annotation.Y);
+            values.WriteReal(annotation.X + annotation.Width);
+            values.WriteReal(annotation.Y + annotation.Height);
+            values.EndArray();
+            values.WriteName("F"u8);
+            values.WriteInteger(4);
+            values.WriteName("Contents"u8);
+            values.WriteTextString(annotation.Contents);
+            values.WriteName("AP"u8);
+            values.BeginDictionary();
+            values.WriteName("N"u8);
+            values.WriteReference(appearance);
+            values.EndDictionary();
+            annotation.WriteEntries(values);
+            if (tags is not null)
+            {
+                values.WriteName("StructParent"u8);
+                values.WriteInteger(key);
+            }
+
+            values.EndDictionary();
+            _packer.EndObject();
+        }
+
+        if (section is not null)
+        {
+            _structure!.Close();
+        }
+
+        return numbers;
+    }
+
+    private static void WriteAppearanceEntries(PdfValueWriter values, PdfPageAnnotation annotation)
+    {
+        values.WriteName("Type"u8);
+        values.WriteName("XObject"u8);
+        values.WriteName("Subtype"u8);
+        values.WriteName("Form"u8);
+        values.WriteName("BBox"u8);
+        values.BeginArray();
+        values.WriteInteger(0);
+        values.WriteInteger(0);
+        values.WriteReal(annotation.Width);
+        values.WriteReal(annotation.Height);
+        values.EndArray();
+        values.WriteName("Resources"u8);
+        values.BeginDictionary();
+        values.EndDictionary();
     }
 
     private void RequireOpen()

@@ -49,11 +49,10 @@ internal sealed class PdfExportJob : IDisposable
     private RenderSession? _session;
     private PdfPageSource? _source;
     private PdfNavigation? _navigation;
-    private IEnumerator<PdfSourcePage>? _pages;
+    private PdfExportPipeline? _pipeline;
     private PdfDocumentWriter? _writer;
     private PlannerOptions _planner = PlannerOptions.Default;
     private FontProvider? _fallbackFonts;
-    private int _written;
 
     /// <summary>Initializes a new instance and validates the options.</summary>
     /// <param name="presentation">The presentation.</param>
@@ -98,9 +97,9 @@ internal sealed class PdfExportJob : IDisposable
             _options.Layout);
         _session = _scene.Session;
         _source = new PdfPageSource(_scene, _options, _reporter);
-        _pages = _source.Build(_ct).GetEnumerator();
-        bool hasPage = MoveNext();
         int[] slides = [.. (_options.Rendering.IncludeHiddenSlides ? _options.Pages with { IncludeHidden = true } : _options.Pages).Resolve(_presentation).Select(static position => position - 1)];
+        PdfMediaPolicy.Report(_presentation, slides, _reporter);
+        _pipeline = new PdfExportPipeline(_source, _options, new PdfPageExtras(_presentation, _source.Pages, slides, _options), _ct);
         _navigation = new PdfNavigation(_presentation, _source.Pages, slides, _options.Navigation, _reporter);
 
         ResourceLimits limits = _options.Runtime.Limits ?? ResourceLimits.Server;
@@ -108,7 +107,7 @@ internal sealed class PdfExportJob : IDisposable
         _writer = new PdfDocumentWriter(_output, CreateSettings(limits));
         _reporter.ThrowIfAborted();
         _writer.BeginDocument(new DocumentInfo(pageCountHint: _source.Pages.Count));
-        if (!hasPage)
+        if (!_pipeline.HasPage)
         {
             throw new InvalidOperationException("The scene has fewer pages than it listed.");
         }
@@ -118,18 +117,9 @@ internal sealed class PdfExportJob : IDisposable
     /// <returns>Whether another page is to be written.</returns>
     public bool WriteNextPage()
     {
-        _ct.ThrowIfCancellationRequested();
-        PdfSourcePage page = _pages!.Current;
-        // The resolution is per inch of the page, which has UserUnit points to the unit.
-        PlannerOptions planner = page.UserUnit == 1 ? _planner : _planner with { IslandDpi = (float)(_planner.EffectiveIslandDpi * page.UserUnit) };
-        DisplayList list = _writer!.PrepareForProfile(page.DisplayList, planner.EffectiveIslandDpi, planner.Limits, _ct);
-        DisplayList planned = FallbackRewriter.Rewrite(FallbackPlanner.Plan(list, _writer.Capabilities), planner);
-        _writer.NextPageLinks = _navigation!.GetLinks(_writer, page, _written);
-        _writer.RenderScaledPage(planned, page.UserUnit, _ct);
-        _written++;
-        Report(_written, ExportProgress.WritePhase);
+        bool more = _pipeline!.WriteNext(_writer!, _navigation!, _planner);
         _reporter.ThrowIfAborted();
-        return MoveNext();
+        return more;
     }
 
     /// <summary>Ends the file.</summary>
@@ -137,12 +127,12 @@ internal sealed class PdfExportJob : IDisposable
     {
         _ct.ThrowIfCancellationRequested();
         CheckStructure();
-        Report(_written, ExportProgress.FontsPhase);
+        _pipeline!.Report(_pipeline.Written, ExportProgress.FontsPhase);
         _navigation!.Finish(_writer!);
         _writer!.FinishToken = _ct;
         _writer.EndDocument();
         _reporter.ThrowIfAborted();
-        Report(_written, ExportProgress.FinishPhase);
+        _pipeline.Report(_pipeline.Written, ExportProgress.FinishPhase);
     }
 
     /// <summary>Closes the job and returns its result.</summary>
@@ -169,15 +159,18 @@ internal sealed class PdfExportJob : IDisposable
         long bytes = writer.BytesWritten;
         ReadOnlyMemory<byte> fileId = writer.FileId!.Value;
 
+        int written = _pipeline!.Written;
+        PdfTelemetry.Finished(bytes, statistics.FontsSubset + statistics.FontsFull);
+
         // The session reports its summary when it closes, which belongs to the result.
         Dispose();
         _ = _reporter.Complete();
-        return new PdfExportResult(new ExportSummary("pdf", _written, bytes, _collector.Diagnostics), _options.Compliance, fileId, statistics);
+        return new PdfExportResult(new ExportSummary("pdf", written, bytes, _collector.Diagnostics), _options.Compliance, fileId, statistics);
     }
 
     public void Dispose()
     {
-        _pages?.Dispose();
+        _pipeline?.Dispose();
         _writer?.Dispose();
         _scene?.Dispose();
         _fallbackFonts?.Dispose();
@@ -197,24 +190,11 @@ internal sealed class PdfExportJob : IDisposable
         ILookup<int, PdfStructureElement> pages = elements.ToLookup(static element => element.PageIndex);
         for (int page = 0; page < _source.Pages.Count; page++)
         {
-            PdfUaProfile.CheckSlide([.. pages[page]], _presentation.Slides[_source.Pages[page].Index], compliance, _reporter);
+            if (_source.Pages[page].Kind == ScenePageKind.Slide)
+            {
+                PdfUaProfile.CheckSlide([.. pages[page]], _presentation.Slides[_source.Pages[page].Index], compliance, _reporter);
+            }
         }
-    }
-
-    private bool MoveNext()
-    {
-        if (!_pages!.MoveNext())
-        {
-            return false;
-        }
-
-        Report(_written + 1, ExportProgress.ScenePhase);
-        return true;
-    }
-
-    private void Report(int pagesDone, string phase)
-    {
-        _options.Runtime.Progress?.Report(new ExportProgress(pagesDone, _source!.Pages.Count, phase));
     }
 
     private PdfDocumentWriterSettings CreateSettings(ResourceLimits limits)

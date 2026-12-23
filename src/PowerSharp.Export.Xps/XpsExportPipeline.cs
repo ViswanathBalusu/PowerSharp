@@ -3,13 +3,16 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Xml;
 using PowerSharp.Export.Shared;
 using PowerSharp.Export.Xps.Writer;
 using PowerSharp.Graphics;
+using PowerSharp.Export.Xps.Diagnostics;
 using PowerSharp.Export.Xps.Fonts;
 using PowerSharp.Export.Xps.Images;
+using PowerSharp.Export.Xps.Navigation;
 using PowerSharp.Packaging.Xml;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -54,11 +57,8 @@ internal static class XpsExportPipeline
             XpsDiagnostics.ReportExtensionMismatch(reporter);
         }
 
-        if (options.DocumentOutline)
-        {
-            XpsDiagnostics.ReportNotWritten(reporter, nameof(XpsExportOptions.DocumentOutline));
-        }
-
+        int[] slides = [.. (options.Rendering.IncludeHiddenSlides ? options.Pages with { IncludeHidden = true } : options.Pages).Resolve(presentation).Select(static position => position - 1)];
+        var targets = new XpsLinkTargets(presentation, pages, slides, reporter);
 
         using var scope = new OperationScope(
             options.Runtime.Limits ?? ResourceLimits.Server,
@@ -72,14 +72,14 @@ internal static class XpsExportPipeline
         int degree = options.Runtime.MaxDegreeOfParallelism;
 
         // Shared content needs the number of uses of every sub-list before the first page is written.
-        var framed = new List<DisplayList>();
+        var framed = new List<(DisplayList List, IReadOnlyList<DroppedLink> Dropped)>();
         if (shared is not null)
         {
             foreach (ScenePage page in scene.Build(pages, degree, ct))
             {
                 DisplayList list = Frame(page, options, reporter);
                 shared.CountUses(list);
-                framed.Add(list);
+                framed.Add((list, page.DroppedLinks));
             }
         }
 
@@ -99,7 +99,7 @@ internal static class XpsExportPipeline
         bool referencesDictionary = false;
         var held = new List<XpsHeldPage>(pages.Count);
         MemoryStream? thumbnail = null;
-        foreach (DisplayList list in Lists())
+        foreach ((DisplayList list, IReadOnlyList<DroppedLink> dropped) in Lists())
         {
             ct.ThrowIfCancellationRequested();
             DisplayList drawn = rewrite?.Invoke(list) ?? list;
@@ -110,8 +110,14 @@ internal static class XpsExportPipeline
 
             bool usesShared = shared is not null && shared.UsesSharedContent(drawn);
             referencesDictionary |= usesShared;
-            held.Add(WritePage(rendition, variant, drawn, properties.Language, usesShared ? shared : null, ct));
-            infos.Add(new XpsPageInfo(drawn.PageSize.Width, drawn.PageSize.Height));
+            int index = held.Count;
+            foreach (DroppedLink link in dropped)
+            {
+                targets.Report(link.Hyperlink.ActionType == HyperlinkActionType.Slide ? DiagnosticDescriptors.LinkToEndShowAction : DiagnosticDescriptors.LinkWithForbiddenSchemeDropped2, index);
+            }
+
+            held.Add(WritePage(rendition, variant, drawn, properties.Language, usesShared ? shared : null, targets, index, ct));
+            infos.Add(new XpsPageInfo(drawn.PageSize.Width, drawn.PageSize.Height, targets.GetNames(index) is { Count: > 0 } named ? named : null));
             options.Runtime.Progress?.Report(new ExportProgress(infos.Count, pages.Count, ExportProgress.WritePhase));
         }
 
@@ -155,15 +161,22 @@ internal static class XpsExportPipeline
             FixedDocumentWriter.WriteDocument(variant, infos, entry);
         }
 
-        if (restricted.Count != 0)
+        IReadOnlyList<DocumentStructureWriter.Entry> outline = options.DocumentOutline ? DocumentStructureWriter.Build(presentation, slides, targets) : [];
+        if (restricted.Count != 0 || outline.Count != 0)
         {
-            // FR-XPS-070.
-            _ = package.WriteFixedDocumentRelationships(documentStructure: false, restricted);
+            // FR-XPS-070, FR-XPS-093.
+            _ = package.WriteFixedDocumentRelationships(documentStructure: outline.Count != 0, restricted);
         }
 
         using (Stream entry = package.BeginFixedDocumentSequence())
         {
             FixedDocumentWriter.WriteSequence(variant, entry);
+        }
+
+        if (outline.Count != 0)
+        {
+            using Stream entry = package.BeginDocumentStructure();
+            DocumentStructureWriter.Write(variant, properties.Language, outline, entry);
         }
 
         if (thumbnail is not null)
@@ -189,14 +202,14 @@ internal static class XpsExportPipeline
         return new XpsExportResult(summary, variant, statistics);
 
         // The display lists of the pages in order: those kept for counting, else built as they are written.
-        IEnumerable<DisplayList> Lists()
+        IEnumerable<(DisplayList List, IReadOnlyList<DroppedLink> Dropped)> Lists()
         {
             if (shared is not null)
             {
                 for (int i = 0; i < framed.Count; i++)
                 {
-                    DisplayList kept = framed[i];
-                    framed[i] = null!;
+                    (DisplayList List, IReadOnlyList<DroppedLink> Dropped) kept = framed[i];
+                    framed[i] = default;
                     yield return kept;
                 }
 
@@ -205,7 +218,7 @@ internal static class XpsExportPipeline
 
             foreach (ScenePage page in scene.Build(pages, degree, ct))
             {
-                yield return Frame(page, options, reporter);
+                yield return (Frame(page, options, reporter), page.DroppedLinks);
             }
         }
     }
@@ -224,6 +237,8 @@ internal static class XpsExportPipeline
         DisplayList list,
         string? language,
         XpsSharedContent? shared,
+        XpsLinkTargets targets,
+        int pageIndex,
         CancellationToken ct)
     {
         using var markup = new MemoryStream();
@@ -235,11 +250,12 @@ internal static class XpsExportPipeline
             list.PageSize.Width,
             list.PageSize.Height,
             language,
-            rootName: null,
+            rootName: targets.GetNames(pageIndex) is [string name, ..] ? name : null,
             markup,
             (xml, ns) => _ = brushes.Write(xml, ns, list, content, images, remoteSource: shared?.PartName)))
         {
             new XpsPageEmitter(page, content, resources: brushes, images: images, shared: shared) { Rendition = rendition }.EmitPage(list, ct);
+            XpsLinkWriter.Write(page, variant, list, targets, pageIndex);
             page.Complete();
         }
 

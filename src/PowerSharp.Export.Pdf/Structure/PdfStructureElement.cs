@@ -27,7 +27,10 @@ internal sealed class PdfStructureElement(StructureTag tag, PdfStructureElement?
     public StructureRole Role => Tag.Role;
 
     /// <summary>Gets the parent, or <see langword="null"/> for the Document element.</summary>
-    public PdfStructureElement? Parent { get; } = parent;
+    public PdfStructureElement? Parent { get; set; } = parent;
+
+    /// <summary>Gets or sets a structure type that stands for the one of the role, such as <c>Aside</c>, or <see langword="null"/>.</summary>
+    public string? TypeName { get; init; }
 
     /// <summary>Gets the 0-based index of the page whose content opened the element.</summary>
     public int PageIndex { get; } = pageIndex;

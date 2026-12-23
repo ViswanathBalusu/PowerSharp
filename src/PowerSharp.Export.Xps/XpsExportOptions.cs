@@ -37,10 +37,10 @@ public sealed record XpsExportOptions
     /// <summary>Gets the image options.</summary>
     public XpsImageOptions Images { get; init; } = new();
 
-    /// <summary>Gets a value indicating whether the document has an outline. Not written by this version (<c>PS2811</c>).</summary>
+    /// <summary>Gets a value indicating whether the document has an outline of its sections and slides (spec 28 FR-XPS-093).</summary>
     public bool DocumentOutline { get; init; } = true;
 
-    /// <summary>Gets the thumbnail, or <see langword="null"/> for none. Not written by this version (<c>PS2811</c>).</summary>
+    /// <summary>Gets the thumbnail, or <see langword="null"/> for none.</summary>
     public XpsThumbnailOptions? Thumbnail { get; init; } = new();
 
     /// <summary>Gets a value indicating whether the core properties are written.</summary>

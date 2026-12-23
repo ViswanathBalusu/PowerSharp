@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace PowerSharp.Export.Pdf.Writer;
 
@@ -46,7 +47,7 @@ internal enum PdfDeferredPhase
 /// </summary>
 /// <remarks>
 /// A writer may add another writer to its own phase or a later one while the queue runs (a font may defer its descendant font), but not to an
-/// earlier phase, whose objects were written already. The queue is empty after <see cref="WriteAll"/>. An instance is not thread-safe.
+/// earlier phase, whose objects were written already. The queue is empty after <see cref="WriteAll()"/>. An instance is not thread-safe.
 /// </remarks>
 internal sealed class DeferredObjectQueue
 {
@@ -82,7 +83,7 @@ internal sealed class DeferredObjectQueue
 
     /// <summary>Adds a writer to a phase.</summary>
     /// <param name="phase">The phase, which fixes where in the file the objects of the writer go.</param>
-    /// <param name="write">Writes the objects; it runs once in <see cref="WriteAll"/>.</param>
+    /// <param name="write">Writes the objects; it runs once in <see cref="WriteAll()"/>.</param>
     /// <exception cref="ArgumentNullException"><paramref name="write"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="phase"/> is not a defined value.</exception>
     /// <exception cref="InvalidOperationException">The queue is running and has passed <paramref name="phase"/>.</exception>
@@ -106,6 +107,15 @@ internal sealed class DeferredObjectQueue
     /// <exception cref="InvalidOperationException">The queue is running already.</exception>
     public void WriteAll()
     {
+        WriteAll(CancellationToken.None);
+    }
+
+    /// <summary>Runs every writer as <see cref="WriteAll()"/> does.</summary>
+    /// <param name="ct">Checked before every writer (FR-PDF-433).</param>
+    /// <exception cref="InvalidOperationException">The queue is running already.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was canceled.</exception>
+    public void WriteAll(CancellationToken ct)
+    {
         if (_runningPhase >= 0)
         {
             throw new InvalidOperationException("The deferred objects are being written already.");
@@ -119,6 +129,7 @@ internal sealed class DeferredObjectQueue
                 List<Action> writers = _writers[phase];
                 for (int index = 0; index < writers.Count; index++)
                 {
+                    ct.ThrowIfCancellationRequested();
                     writers[index]();
                 }
 
