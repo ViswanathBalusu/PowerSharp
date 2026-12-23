@@ -4,7 +4,7 @@ PowerSharp is licensed under the MIT license (see `LICENSE`). This file lists th
 
 ## Code dependencies
 
-The managed packages depend only on the .NET shared framework and on Microsoft-published .NET packages (spec 02 section 2). These are licensed under the MIT license and are declared in each package's `.nuspec`; they are not copied into the PowerSharp assemblies. The software bill of materials of each release (SPDX and CycloneDX, FR-PLT-044) lists the exact packages and versions.
+The managed packages depend only on the .NET shared framework, on Microsoft-published .NET packages and, in `PowerSharp.Mcp` and what is built on it, on the official C# SDK of the Model Context Protocol (spec 02 section 2). The Microsoft packages are licensed under the MIT license. The SDK (`ModelContextProtocol` and `ModelContextProtocol.Core`, https://github.com/modelcontextprotocol/csharp-sdk, © Model Context Protocol a Series of LF Projects, LLC.) is licensed under the Apache License 2.0. All of them are declared in each package's `.nuspec`; they are not copied into the PowerSharp assemblies. The software bill of materials of each release (SPDX and CycloneDX, FR-PLT-044) lists the exact packages and versions.
 
 The optional native rendering core (`PowerSharp.Rendering.Native`) is built from Rust crates under MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, Zlib, ISC or Unicode-3.0 licenses only. That package carries its own `THIRD-PARTY-NOTICES.txt`, generated from `cargo-deny` or `cargo about` output at release time (spec 02 section 7, FR-NAT-210).
 

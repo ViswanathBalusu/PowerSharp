@@ -18,8 +18,8 @@ internal static class JoseText
             }
         }
 
-        byte[] bytes = new byte[Base64Url.GetMaxDecodedLength(text.Length)];
-        return Base64Url.TryDecodeFromChars(text, bytes, out int written) ? bytes[..written] : null;
+        // The methods that decode throw when the text is damaged.
+        return Base64Url.IsValid(text) ? Base64Url.DecodeFromChars(text) : null;
     }
 
     internal static byte[]? Decode(string? text)

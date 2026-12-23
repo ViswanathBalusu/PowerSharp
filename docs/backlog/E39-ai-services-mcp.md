@@ -297,7 +297,7 @@
 
 #### T39.03.02 — Elicitation for approvals and parameters
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.02.03
 - Spec: FR-AIS-114
@@ -311,17 +311,17 @@
 - Estimate: S
 - Depends on: T39.02.03, T38.11.05
 - Spec: FR-AIS-116
-- Files: src/PowerSharp.Mcp/Client/ProgressBridge.cs
+- Files: src/PowerSharp.Mcp/Client/ProgressBridge.cs, src/PowerSharp.Ai/Tools/ToolCallContext.cs
 - Done when: Engine and export progress map to `notifications/progress` with increasing progress values on the response stream of the originating request when it carries a progress token.
 - Tests: tests/PowerSharp.Mcp.Tests/Client/ProgressTests.cs.
 
 #### T39.03.04 — Cancellation
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.02.03
 - Spec: FR-AIS-116
-- Files: src/PowerSharp.Mcp/Client/CancellationBridge.cs
+- Files: src/PowerSharp.Mcp/Sandbox/SessionLimits.cs, src/PowerSharp.Mcp/Hosting/SdkServerCore.cs
 - Done when: `notifications/cancelled` on stdio, and the transport's signal that the client closed the response stream on HTTP, cancel the request's token; work stops within 200 ms, the change is rolled back and no result is sent.
 - Tests: tests/PowerSharp.Mcp.Tests/Client/CancellationTests.cs measures latency for both signals with a fake transport.
 
@@ -331,13 +331,13 @@
 - Estimate: M
 - Depends on: T39.03.03, T39.03.04
 - Spec: FR-AIS-117
-- Files: src/PowerSharp.Mcp/Server/TaskManager.cs
+- Files: src/PowerSharp.Mcp/Server/TaskManager.cs, src/PowerSharp.Mcp/Protocol/TaskMessages.cs
 - Done when: Export, contact-sheet, generation and import tools support the MCP Tasks extension (`io.modelcontextprotocol/tasks`) for requests that declare it: a task result instead of the final result, `tasks/get`, `tasks/update` and `tasks/cancel`, unguessable task IDs bound to the principal, and results released after the task's `ttlMs`.
 - Tests: tests/PowerSharp.Mcp.Tests/Server/TaskManagerTests.cs with a fake `TimeProvider` and a second principal.
 
 #### T39.03.06 — Request-state protection
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.03.02
 - Spec: FR-AIS-128
@@ -411,7 +411,7 @@
 
 #### T39.05.01 — stdio transport
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.02.02
 - Spec: FR-AIS-120
@@ -421,17 +421,17 @@
 
 #### T39.05.02 — Streamable HTTP transport
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.02.02, T39.02.09
 - Spec: FR-AIS-091, FR-AIS-121, FR-AIS-126, FR-AIS-129
-- Files: src/PowerSharp.Mcp/Transports/StreamableHttpTransport.cs, src/PowerSharp.Mcp/Transports/HttpHeaderChecks.cs
+- Files: src/PowerSharp.Mcp/Transports/StreamableHttpTransport.cs, src/PowerSharp.Mcp/Transports/HttpHeaderChecks.cs, src/PowerSharp.Mcp/Transports/PowerSharpMcpHttp.cs, src/PowerSharp.Mcp/Transports/McpHttpOptions.cs, src/PowerSharp.Mcp/Protocol/ExchangeTransport.cs
 - Done when: One endpoint on ASP.NET Core accepts POST only and answers GET and DELETE with 405; requests are answered with `application/json` or `text/event-stream` and notifications with 202; a closed response stream cancels the request; `Origin` is validated, with 403 for unexpected origins; no session ID is minted, required or echoed and no stream resumption is offered; `MCP-Protocol-Version`, `Mcp-Method` and, where required, `Mcp-Name` are checked against the message body (400 with `HeaderMismatch` -32020, 404 with -32601 for an unknown method); streamed responses send `X-Accel-Buffering: no`; and the legacy handshake of T39.02.09 is served without a session ID when legacy clients are enabled.
-- Tests: tests/PowerSharp.Mcp.Tests/Transports/StreamableHttpTests.cs with an in-memory test server, including each header error, GET and DELETE, a client that closes the stream and a legacy client.
+- Tests: tests/PowerSharp.Mcp.Tests/Transports/StreamableHttpTests.cs with a server on a free loopback port, including each header error, GET and DELETE, a client that closes the stream and a legacy client.
 
 #### T39.05.03 — Binding rules
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: XS
 - Depends on: T39.05.02
 - Spec: FR-AIS-122
@@ -441,7 +441,7 @@
 
 #### T39.05.04 — Protected-resource metadata and challenges
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.05.02
 - Spec: FR-AIS-123
@@ -451,7 +451,7 @@
 
 #### T39.05.05 — Bearer token validation
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.05.04
 - Spec: FR-AIS-123, FR-AIS-124
@@ -461,7 +461,7 @@
 
 #### T39.05.06 — Scopes per tool group
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.05.05
 - Spec: FR-AIS-125
@@ -565,7 +565,7 @@
 
 #### T39.07.01 — Path canonicalization and root checks
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: M
 - Depends on: T39.02.01
 - Spec: FR-AIS-115, FR-AIS-130
@@ -575,7 +575,7 @@
 
 #### T39.07.02 — Limits
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.07.01
 - Spec: FR-AIS-131
@@ -585,7 +585,7 @@
 
 #### T39.07.03 — Deck isolation, handles and expiry
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.07.01
 - Spec: FR-AIS-132
@@ -595,7 +595,7 @@
 
 #### T39.07.04 — Sandbox escape tests
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.07.03
 - Spec: FR-AIS-092
@@ -605,7 +605,7 @@
 
 #### T39.07.05 — Security conformance of the MCP server
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Estimate: S
 - Depends on: T39.05.06, T39.07.04
 - Spec: NFR-NFR-179, FR-AIS-132
@@ -615,7 +615,7 @@
 
 #### T39.07.06 — Opt-in audit log of applied operations
 
-- Status: in-progress (claude, 2026-12-23)
+- Status: done
 - Priority: P2
 - Estimate: S
 - Depends on: T39.07.03, T39.01.05

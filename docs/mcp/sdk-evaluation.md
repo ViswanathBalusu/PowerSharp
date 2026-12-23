@@ -11,9 +11,9 @@ PowerSharp uses the official C# SDK. That is the default of D-012, whose two con
 | Question | Official SDK 2.4.1 | Implementation of our own |
 |---|---|---|
 | Revision 2026-07-28 | Discovery, metadata, `resultType`, caching fields, structured content, subscriptions and the new error codes are there. We close four gaps ourselves (see below). | Everything has to be written and kept current. |
-| Tasks extension | In the separate package `ModelContextProtocol.Extensions.Tasks`, which is not on the allow-list. | Has to be written. |
+| Tasks extension | In the separate package `ModelContextProtocol.Extensions.Tasks`. The core package has the hooks for an extension, which are marked experimental (`MCPEXP002`). | Has to be written. |
 | MCP Apps | A UI resource and `_meta` on a tool; the low-level types carry both. | Same work. |
-| Streamable HTTP | In the separate package `ModelContextProtocol.AspNetCore`, which is not on the allow-list. | Has to be written on ASP.NET Core. |
+| Streamable HTTP | In the separate package `ModelContextProtocol.AspNetCore`. The core package has the transport interface below it. | Has to be written on ASP.NET Core. |
 | Clients of earlier revisions | The `initialize` handshake with version negotiation is there. | Has to be written and tested for each revision. |
 | NativeAOT | Works with the low-level handlers, which take delegates and source-generated contracts. The attributes and `McpServerTool.Create` use reflection; we do not use them. | Works, with contracts of our own. |
 | License | Apache-2.0 | MIT |
@@ -31,7 +31,13 @@ Observed by sending JSON-RPC lines to a server over pipes in memory. Each point 
 3. Notifications that the server sends by itself carry no subscription ID. Our own handler for `subscriptions/listen` sends the acknowledgement and tags every notification.
 4. The SDK's code for a missing resource, -32002, belongs to the older revisions. A client of revision 2026-07-28 gets -32602 with the URI.
 
-## Open
+## HTTP and tasks without the two other packages
 
-- Streamable HTTP (S39.05) and long-running tasks (S39.03) need the two packages above, which the allow-list of spec 02 section 2 does not have. That takes an ADR or an implementation of our own for these parts.
-- Changing the core means writing one more class that implements `IMcpServerCore`, and moving the two filter rules of `Protocol` to it.
+[ADR-0012](../spec/adr/0012-mcp-http-and-tasks-packages.md) has the evaluation of `ModelContextProtocol.AspNetCore` and `ModelContextProtocol.Extensions.Tasks`. PowerSharp references neither:
+
+- `Transports/StreamableHttpTransport.cs` is an endpoint on the ASP.NET Core shared framework. It checks address, `Host`, `Origin`, token, headers and scope before the SDK sees a message, and gives each request to the SDK through a transport for one exchange (`Protocol/ExchangeTransport.cs`).
+- `Server/TaskManager.cs` holds the tasks, and `Protocol/TaskMessages.cs` has their messages. `SdkServerCore` connects them through `RequestHandlers` and `CallToolWithAlternateHandler`, the two experimental members of the SDK that we use.
+
+## Changing the core
+
+Write one more class that implements `IMcpServerCore`, and move the two filter rules of `Protocol` to it.

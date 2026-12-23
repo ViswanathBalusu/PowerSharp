@@ -28,6 +28,7 @@ Package-scoped additions (only the named package may reference the dependency; a
 | `Microsoft.ML.Tokenizers` | `PowerSharp.Ai.Tokenizers` | Exact token counts for budgeting |
 | ASP.NET Core shared framework | `PowerSharp.Mcp`, `PowerSharp.Agents.AgUi`, `PowerSharp.Agents.A2A` | Streamable HTTP transport; the AG-UI and A2A endpoints, written in-house on this framework ([41](41-agent-host-web-app.md); the extension to the two adapter packages is pending owner decision D-108) |
 | `ModelContextProtocol` 2.x (official MCP C# SDK, maintained by the MCP project with Microsoft, Apache-2.0) | `PowerSharp.Mcp` | Pending owner decision D-012; the 2.x line implements MCP revision 2026-07-28; otherwise an in-house MCP implementation |
+| `ModelContextProtocol.AspNetCore` and `ModelContextProtocol.Extensions.Tasks`, same version as `ModelContextProtocol` (same source and license) | none today; only `PowerSharp.Mcp` may reference them | Approved by [ADR-0012](adr/0012-mcp-http-and-tasks-packages.md) as the alternative to the in-house HTTP endpoint and task store of [39](39-ai-services-mcp.md) §7; they enter `eng/dependency-allowlist.json` only when they are referenced |
 | `System.Formats.Cbor` | `PowerSharp.Provenance` | CBOR/COSE for C2PA manifests ([40](40-enhancements.md)); pending owner decision D-016 |
 | `Microsoft.CodeAnalysis.CSharp` (build-time analyzer reference) | `PowerSharp.Generators` | Source generator; never a runtime dependency of user apps |
 

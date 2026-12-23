@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+#pragma warning disable MCPEXP002 // The hooks for the messages of an extension. The version of the SDK is pinned, and this file is the only one that uses them.
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -13,7 +15,9 @@ using System.Threading.Tasks;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using PowerSharp.Mcp.Client;
 using PowerSharp.Mcp.Protocol;
+using InputRequiredResult = PowerSharp.Mcp.Client.InputRequiredResult;
 
 namespace PowerSharp.Mcp.Hosting;
 
@@ -27,6 +31,8 @@ internal sealed class SdkServerCore : IMcpServerCore
     private static readonly BoundedChannelOptions s_changes = new(1024) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true };
 
     private static readonly byte[] s_noRequest = """{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"The body is not a JSON-RPC request."}}"""u8.ToArray();
+
+    private static readonly BoundedChannelOptions s_progress = new(256) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true };
 
     public async Task RunAsync(IMcpApplication application, string principal, Stream input, Stream output, CancellationToken cancellationToken)
     {
@@ -48,6 +54,7 @@ internal sealed class SdkServerCore : IMcpServerCore
             }
         });
         Connect(options.Handlers, application, principal, legacy, changes.Writer);
+        options.RequestHandlers = TaskHandlers(application, principal);
         var transport = new StreamServerTransport(input, output, application.Info.Name);
         await using (transport.ConfigureAwait(false))
         {
@@ -71,7 +78,8 @@ internal sealed class SdkServerCore : IMcpServerCore
 
     public async Task RunAsync(IMcpApplication application, McpHttpRequest request, IMcpHttpReply reply, CancellationToken cancellationToken)
     {
-        if (ExchangeTransport.Read(request.Body.Span) is not { } message)
+        // The body is read a second time here. What was checked before must be what runs now.
+        if (ExchangeTransport.Read(request.Body.Span) is not { } message || message.Method != request.Method)
         {
             await reply.WriteSingleAsync(s_noRequest, (int)McpErrorCode.InvalidRequest, cancellationToken).ConfigureAwait(false);
             return;
@@ -95,7 +103,8 @@ internal sealed class SdkServerCore : IMcpServerCore
 
             return next(context, token);
         });
-        Connect(options.Handlers, application, request.Principal, legacy, Channel.CreateBounded<McpChange>(s_changes).Writer);
+        options.RequestHandlers = TaskHandlers(application, request.Principal);
+        Connect(options.Handlers, application, request.Principal, legacy, Channel.CreateBounded<McpChange>(s_changes).Writer, request);
         var transport = new ExchangeTransport(message, reply);
         await using (transport.ConfigureAwait(false))
         {
@@ -109,15 +118,17 @@ internal sealed class SdkServerCore : IMcpServerCore
         }
     }
 
-    private static void Connect(McpServerHandlers handlers, IMcpApplication application, string principal, LegacyHandshake legacy, ChannelWriter<McpChange> changes)
+    private static void Connect(McpServerHandlers handlers, IMcpApplication application, string principal, LegacyHandshake legacy, ChannelWriter<McpChange> changes, McpHttpRequest? http = null)
     {
         handlers.ListToolsHandler = (request, token) => Guard(request, principal, async caller =>
         {
             McpPage<McpTool> page = await application.ListToolsAsync(caller, request.Params?.Cursor, token).ConfigureAwait(false);
             return new ListToolsResult { Tools = [.. page.Items.Select(ToTool)], NextCursor = page.NextCursor, TimeToLive = page.Cache.TimeToLive, CacheScope = ScopeOf(page.Cache) };
         });
-        handlers.CallToolHandler = (request, token) => Guard(request, principal, async caller =>
-            ToResult(await application.CallToolAsync(caller, NameOf(request.Params?.Name), request.Params!.Arguments ?? new Dictionary<string, JsonElement>(), token).ConfigureAwait(false)));
+        handlers.CallToolWithAlternateHandler = (request, token) => Guard(request, principal, caller =>
+            http is not null && request.Params?.Name != http.Tool
+                ? throw new McpFailureException(McpFailureKind.InvalidParameters, "The name of the tool is not clear.")
+                : CallToolAsync(application, caller, request, token));
         handlers.ListPromptsHandler = (request, token) => Guard(request, principal, async caller =>
         {
             McpPage<McpPrompt> page = await application.ListPromptsAsync(caller, request.Params?.Cursor, token).ConfigureAwait(false);
@@ -180,7 +191,12 @@ internal sealed class SdkServerCore : IMcpServerCore
         string? version = request.JsonRpcRequest.Context?.ProtocolVersion ?? request.Server.NegotiatedProtocolVersion;
         try
         {
-            return await handle(new McpCaller(principal, version)).ConfigureAwait(false);
+            return await handle(CallerOf(request.JsonRpcRequest, principal, version)).ConfigureAwait(false);
+        }
+        catch (InputRequiredResult question)
+        {
+            // The result of the protocol is an exception in the SDK, and one of ours up to here.
+            throw new InputRequiredException(question.Questions.ToDictionary(static item => item.Key, static item => ToRequest(item.Value)), question.RequestState);
         }
         catch (McpFailureException failure) when (failure.Kind == McpFailureKind.MissingClientCapability)
         {
@@ -198,6 +214,147 @@ internal sealed class SdkServerCore : IMcpServerCore
 
             throw error;
         }
+    }
+
+    private static McpCaller CallerOf(JsonRpcRequest request, string principal, string? version)
+    {
+        // What an old client declared holds for its connection, and it does not know the questions of the new revision.
+        ClientCapabilities? capabilities = version is not null && string.CompareOrdinal(version, Discovery.CurrentVersion) >= 0 ? request.Context?.ClientCapabilities : null;
+        return new McpCaller(principal, version)
+        {
+            CanElicit = capabilities?.Elicitation?.Form is not null,
+            CanRunTasks = capabilities?.Extensions?.ContainsKey(TaskMessages.Extension) == true,
+        };
+    }
+
+    private static async Task<ResultOrAlternate<CallToolResult>> CallToolAsync(
+        IMcpApplication application, McpCaller caller, RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken)
+    {
+        CallToolRequestParams parameters = request.Params!;
+        caller = caller with { RequestState = parameters.RequestState, Answers = ToAnswers(parameters.InputResponses) };
+        IDictionary<string, JsonElement> arguments = parameters.Arguments ?? new Dictionary<string, JsonElement>();
+        McpToolResult result;
+        if (parameters.ProgressToken is not { } progress)
+        {
+            result = await application.CallToolAsync(caller, NameOf(parameters.Name), arguments, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            // The tool reports from the thread that works. The messages go out in their order, and all of them before the result.
+            var reports = Channel.CreateBounded<McpProgress>(s_progress);
+            Task sending = SendProgressAsync(request.Server, progress, reports.Reader, cancellationToken);
+            try
+            {
+                result = await application.CallToolAsync(caller with { Progress = report => reports.Writer.TryWrite(report) }, NameOf(parameters.Name), arguments, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                _ = reports.Writer.TryComplete();
+                await sending.ConfigureAwait(false);
+            }
+        }
+
+        return result.Task is { } task
+            ? ResultOrAlternate<CallToolResult>.FromAlternate(TaskMessages.ToCreated(task), TaskJsonContext.Default.CreatedTaskResult)
+            : ToResult(result);
+    }
+
+    private static async Task SendProgressAsync(McpServer server, ProgressToken token, ChannelReader<McpProgress> reports, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await foreach (McpProgress report in reports.ReadAllAsync(cancellationToken).ConfigureAwait(false))
+            {
+                var parameters = new JsonObject
+                {
+                    ["progressToken"] = token.Token is long number ? JsonValue.Create(number) : JsonValue.Create(Convert.ToString(token.Token, CultureInfo.InvariantCulture)),
+                    ["progress"] = report.Fraction,
+                    ["total"] = 1,
+                };
+                if (report.Message is { } message)
+                {
+                    parameters["message"] = message;
+                }
+
+                await server.SendMessageAsync(new JsonRpcNotification { Method = NotificationMethods.ProgressNotification, Params = parameters }, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        catch (Exception exception) when (exception is OperationCanceledException or IOException or ObjectDisposedException)
+        {
+            // Nobody listens any more. That is no reason to fail the call.
+        }
+    }
+
+    private static List<McpServerRequestHandler> TaskHandlers(IMcpApplication application, string principal)
+    {
+        return
+        [
+            Handler(TaskMessages.Get, (caller, id) => TaskMessages.ToState(application.GetTask(caller, id), ToResult)),
+            Handler(TaskMessages.Update, (caller, id) =>
+            {
+                // Our tasks ask nothing, and answers to questions that nobody asked are to be ignored.
+                _ = application.GetTask(caller, id);
+                return Done();
+            }),
+            Handler(TaskMessages.Cancel, (caller, id) =>
+            {
+                application.CancelTask(caller, id);
+                return Done();
+            }),
+        ];
+
+        McpServerRequestHandler Handler(string method, Func<McpCaller, string, JsonObject> handle)
+        {
+            return new McpServerRequestHandler
+            {
+                Method = method,
+                RoutingNameParameter = TaskMessages.TaskId,
+                Handler = (request, _) => Guard(request, principal, caller => Task.FromResult<JsonNode?>(handle(caller, TaskIdOf(request.Params)))),
+            };
+        }
+
+        static JsonObject Done()
+        {
+            return new JsonObject { ["resultType"] = "complete" };
+        }
+    }
+
+    private static string TaskIdOf(JsonNode? parameters)
+    {
+        return parameters is JsonObject item && item[TaskMessages.TaskId] is JsonValue id && id.GetValueKind() == JsonValueKind.String
+            ? id.GetValue<string>()
+            : throw new McpFailureException(McpFailureKind.InvalidParameters, "The request lacks 'taskId'.");
+    }
+
+    private static InputRequest ToRequest(McpQuestion question)
+    {
+        return InputRequest.ForElicitation(new ElicitRequestParams
+        {
+            Mode = "form",
+            Message = question.Message,
+            RequestedSchema = (ElicitRequestParams.RequestSchema)question.Schema.Deserialize(McpJsonUtilities.DefaultOptions.GetTypeInfo(typeof(ElicitRequestParams.RequestSchema)))!,
+        });
+    }
+
+    private static Dictionary<string, McpAnswer> ToAnswers(IDictionary<string, InputResponse>? responses)
+    {
+        var answers = new Dictionary<string, McpAnswer>(StringComparer.Ordinal);
+        foreach ((string key, InputResponse response) in responses ?? new Dictionary<string, InputResponse>())
+        {
+            try
+            {
+                if (response.Deserialize(InputResponse.ElicitResultJsonTypeInfo) is { } result)
+                {
+                    answers[key] = new McpAnswer(result.Action, new Dictionary<string, JsonElement>(result.Content ?? new Dictionary<string, JsonElement>(), StringComparer.Ordinal));
+                }
+            }
+            catch (JsonException)
+            {
+                throw new McpFailureException(McpFailureKind.InvalidParameters, "An input response does not have the form of an elicitation result.");
+            }
+        }
+
+        return answers;
     }
 
     // One stream of notifications: the acknowledgement first, then the changes in their order, each with the ID of the subscription (FR-AIS-221).
@@ -298,7 +455,9 @@ internal sealed class SdkServerCore : IMcpServerCore
     private static ClientCapabilities CapabilityOf(string name)
     {
         // Every capability is an object, so the name alone says what the client has to declare.
-        return new JsonObject { [name] = new JsonObject() }.Deserialize(McpJsonUtilities.DefaultOptions.GetTypeInfo(typeof(ClientCapabilities))) as ClientCapabilities ?? new ClientCapabilities();
+        // Extensions are named with a slash and sit one level deeper.
+        var part = new JsonObject { [name] = new JsonObject() };
+        return (name.Contains('/', StringComparison.Ordinal) ? new JsonObject { ["extensions"] = part } : part).Deserialize(McpJsonUtilities.DefaultOptions.GetTypeInfo(typeof(ClientCapabilities))) as ClientCapabilities ?? new ClientCapabilities();
     }
 
     private static CacheScope ScopeOf(McpCache cache)

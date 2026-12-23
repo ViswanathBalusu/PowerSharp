@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Primitives;
 using PowerSharp.Mcp.Hosting;
+using PowerSharp.Mcp.Protocol;
+using PowerSharp.Mcp.Transports;
 
 namespace PowerSharp.Mcp.Auth;
 
@@ -71,10 +73,14 @@ internal sealed class ScopePolicy(McpAuthorizationOptions options, McpApplicatio
             case "server/discover" or "initialize" or "ping":
                 return null;
             case "tools/call":
+                group = StreamableHttpTransport.ToolOf(message) is { } tool ? application.GroupOf(tool) : ToolGroup.Write;
+                break;
+            case TaskMessages.Cancel:
+                // Stopping a tool is as much as starting it. A task that is not there needs only what asking for it needs.
                 group = message.TryGetProperty("params", out JsonElement parameters) && parameters.ValueKind == JsonValueKind.Object
-                    && parameters.TryGetProperty("name", out JsonElement name) && name.ValueKind == JsonValueKind.String
-                    ? application.GroupOf(name.GetString()!)
-                    : ToolGroup.Write;
+                    && parameters.TryGetProperty(TaskMessages.TaskId, out JsonElement id) && id.ValueKind == JsonValueKind.String
+                    ? application.GroupOfTask(principal.Id, id.GetString()!) ?? ToolGroup.Read
+                    : ToolGroup.Read;
                 break;
             default:
                 group = ToolGroup.Read;

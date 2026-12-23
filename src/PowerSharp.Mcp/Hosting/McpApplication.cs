@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -9,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Ai;
 using PowerSharp.Mcp.Auth;
+using PowerSharp.Mcp.Client;
 using PowerSharp.Mcp.Sandbox;
 using PowerSharp.Mcp.Server;
 
@@ -19,6 +21,7 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
 {
     private readonly SessionManager _sessions;
     private readonly AuditLog? _audit;
+    private readonly TaskManager _tasks;
     private readonly ToolHandler _tools;
     private readonly SubscriptionHandler _subscriptions = new();
     private readonly Action<Exception, string>? _unexpected;
@@ -26,9 +29,10 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
     internal McpApplication(PowerSharpMcpServerOptions options)
     {
         _unexpected = options.Tools.UnexpectedError;
-        _audit = options.Audit is { } audit ? new AuditLog(audit, options.TimeProvider, options.Tools.UnexpectedError) : null;
+        _audit = options.Audit is { } audit ? new AuditLog(audit, options.TimeProvider, options.Tools.UnexpectedError!) : null;
         var limits = new SessionLimits(options.CallTimeout, options.TimeProvider);
-        _tools = new ToolHandler(options.Tools, new PathSandbox(options.AllowedRoots), limits, _audit);
+        _tasks = new TaskManager(options.TimeProvider, ReportUnexpected);
+        _tools = new ToolHandler(options.Tools, new SandboxProvider(options.AllowedRoots, options.RootsOfPrincipal, options.AllowOverwriteWithoutApproval), limits, _audit, new RequestStateProtector(options.TimeProvider));
         _sessions = new SessionManager(options.Sessions, options.Session, options.DeckIdleTimeout, options.TimeProvider);
         Info = new McpServerInfo(Catalog.ServerName, Catalog.ServerTitle, VersionOf(typeof(McpApplication).Assembly), Catalog.Instructions, options.AcceptLegacyClients);
         Resources = new ResourceHandler(options.Tools, limits);
@@ -41,6 +45,7 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
     /// <summary>Closes the sessions that the server made itself, and the log.</summary>
     public void Dispose()
     {
+        _tasks.Dispose();
         _sessions.Dispose();
         _audit?.Dispose();
     }
@@ -54,8 +59,41 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
     public async ValueTask<McpToolResult> CallToolAsync(
         McpCaller caller, string name, IEnumerable<KeyValuePair<string, JsonElement>> arguments, CancellationToken cancellationToken)
     {
+        if (caller.CanRunTasks && _tools.RunsAsTask(name, caller))
+        {
+            // The message that the arguments are part of is gone when the task reads them.
+            KeyValuePair<string, JsonElement>[] kept = [.. arguments.Select(static item => KeyValuePair.Create(item.Key, item.Value.Clone()))];
+            McpCaller later = caller with { CanRunTasks = false, Progress = null };
+            if (_tasks.TryStart(caller.Principal, stop => CallToolAsync(later, name, kept, stop).AsTask(), GroupOf(name)) is { } task)
+            {
+                return new McpToolResult(string.Empty) { Task = task };
+            }
+
+            arguments = kept;
+        }
+
         using SessionLease lease = await _sessions.AcquireAsync(caller.Principal, cancellationToken).ConfigureAwait(false);
         return await _tools.CallAsync(lease, caller, name, arguments, cancellationToken).ConfigureAwait(false);
+    }
+
+    public McpTask GetTask(McpCaller caller, string id)
+    {
+        RequireTasks(caller);
+        return _tasks.Get(caller.Principal, id);
+    }
+
+    public void CancelTask(McpCaller caller, string id)
+    {
+        RequireTasks(caller);
+        _tasks.Cancel(caller.Principal, id);
+    }
+
+    private static void RequireTasks(McpCaller caller)
+    {
+        if (!caller.CanRunTasks)
+        {
+            throw new McpFailureException(McpFailureKind.MissingClientCapability, "The request must declare the Tasks extension.", Protocol.TaskMessages.Extension);
+        }
     }
 
     public ValueTask<McpPage<McpPrompt>> ListPromptsAsync(McpCaller caller, string? cursor, CancellationToken cancellationToken)
@@ -105,6 +143,12 @@ internal sealed class McpApplication : IMcpApplication, IDisposable
     internal ToolGroup GroupOf(string tool)
     {
         return _tools.GroupOf(tool);
+    }
+
+    /// <summary>Gets what the tool of a task does, or <see langword="null"/> when the principal has no such task.</summary>
+    internal ToolGroup? GroupOfTask(string principal, string id)
+    {
+        return _tasks.GroupOf(principal, id);
     }
 
     /// <summary>Tells the host about a failure that the client only sees as one.</summary>

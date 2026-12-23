@@ -172,7 +172,7 @@ public sealed class PathSandboxTests
         Assert.IsEmpty(Directory.GetFiles(folder.Path, "*", SearchOption.AllDirectories));
     }
 
-    private static void Link(string link, string target)
+    internal static void Link(string link, string target)
     {
         try
         {

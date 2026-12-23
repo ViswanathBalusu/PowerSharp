@@ -3,6 +3,10 @@
   <!-- Unit tests of src/PowerSharp.Mcp (T01.01.03). The assembly grants InternalsVisibleTo to this project through Directory.Build.targets. MSTest.Sdk is pinned in global.json. -->
   <PropertyGroup>
     <RootNamespace>PowerSharp.Mcp.Tests</RootNamespace>
+    <!-- MSTest blocks a thread of the pool for each running test. The servers and clients of these tests need threads as well, and on a busy computer the pool grows too slowly. -->
+    <ThreadPoolMinThreads>128</ThreadPoolMinThreads>
+    <!-- The server collector, which the SDK of the tests turns on, needs a free processor for each of its threads, or every collection waits. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>

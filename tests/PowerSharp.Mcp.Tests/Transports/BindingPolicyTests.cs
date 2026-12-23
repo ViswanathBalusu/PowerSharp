@@ -30,13 +30,21 @@ public sealed class BindingPolicyTests
     public async Task Address_ThatOthersReach_NeedsAuthorization(string text, bool isLoopback)
     {
         var address = IPAddress.Parse(text);
-        Assert.AreEqual(isLoopback, BindingPolicy.Allows(address, hasAuthorization: false));
-        Assert.IsTrue(BindingPolicy.Allows(address, hasAuthorization: true));
+        Assert.AreEqual(isLoopback, BindingPolicy.Allows(address, hasAuthorization: false, isEncrypted: true));
+        Assert.AreEqual(isLoopback, BindingPolicy.Allows(address, hasAuthorization: true, isEncrypted: false));
+        Assert.IsTrue(BindingPolicy.Allows(address, hasAuthorization: true, isEncrypted: true));
         var options = new McpHttpOptions { Endpoint = new IPEndPoint(address, 0) };
         using var issuer = new TestIssuer();
-        (options with { Authorization = issuer.Authorization() }).Validate();
-        if (!isLoopback)
+        McpHttpOptions authorized = options with { Authorization = issuer.Authorization() };
+        (authorized with { TlsTerminatedByProxy = true }).Validate();
+        if (isLoopback)
         {
+            authorized.Validate();
+        }
+        else
+        {
+            Assert.Contains("TlsTerminatedByProxy", Assert.ThrowsExactly<ArgumentException>(authorized.Validate).Message);
+
             // The start fails before a port is opened.
             using var server = new PowerSharpMcpServer();
             ArgumentException refusal = await Assert.ThrowsExactlyAsync<ArgumentException>(async () => await server.StartHttpAsync(options));

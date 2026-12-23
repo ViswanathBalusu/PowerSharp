@@ -32,6 +32,12 @@ internal sealed class HttpTestServer : IAsyncDisposable
         return new HttpTestServer(server, await server.StartHttpAsync((http ?? new McpHttpOptions()) with { Endpoint = new IPEndPoint(IPAddress.Loopback, 0) }));
     }
 
+    /// <summary>Opens a port for a server that the test has and disposes, which can be done twice.</summary>
+    internal static async Task<HttpTestServer> StartAsync(PowerSharpMcpServer server, McpHttpOptions http)
+    {
+        return new HttpTestServer(server, await server.StartHttpAsync(http with { Endpoint = new IPEndPoint(IPAddress.Loopback, 0) }));
+    }
+
     public async ValueTask DisposeAsync()
     {
         Http.Dispose();

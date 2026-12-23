@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text.Json;
+using Microsoft.Extensions.AI;
+using PowerSharp.Mcp.Hosting;
 using PowerSharp.Ai;
 using PowerSharp.Testing;
 
@@ -34,7 +36,7 @@ public sealed class AuditLogTests
         string deck;
         await using (var client = TestClient.Create(Options(folder) with { TimeProvider = clock }))
         {
-            deck = await client.BuildAsync();
+            deck = (await client.UseAsync("build_from_outline", "{\"outline\":" + TestClient.Outline.ReplaceLineEndings(" ") + "}")).GetProperty("deck").GetString()!;
             string set = "{\"op\":\"addSlide\",\"layout\":\"blank\"}";
             _ = await client.UseAsync("describe_presentation");
             _ = await client.UseAsync("apply_operations", """{"dryRun":true,"ops":[{"op":"deleteSlide","slides":["slide#2"]}]}""");
@@ -83,7 +85,7 @@ public sealed class AuditLogTests
     public async Task Log_RefusedApproval_IsDenied()
     {
         using var folder = new TestFolder();
-        await using (var client = TestClient.Create(Options(folder) with { Tools = new ToolsetOptions { Approval = new Refuser() } }))
+        await using (var client = TestClient.Create(Options(folder) with { Tools = new ToolsetOptions { Approval = new Refuser(), UnexpectedError = static (_, _) => { } } }))
         {
             _ = await client.BuildAsync();
             _ = await client.FailAsync("apply_operations", """{"ops":[{"op":"deleteSlide","slides":["slide#2"]}]}""", "PSA3901");
@@ -114,13 +116,58 @@ public sealed class AuditLogTests
     public void Log_ThatCannotBeOpened_FailsAtTheStart()
     {
         using var folder = new TestFolder();
-        _ = Assert.Throws<IOException>(() => new PowerSharpMcpServer(new PowerSharpMcpServerOptions { Audit = new McpAuditOptions { File = folder.File("none/audit.log") } }));
+        _ = Assert.Throws<IOException>(() => new PowerSharpMcpServer(Options(folder) with { Audit = new McpAuditOptions { File = folder.File("none/audit.log") } }));
         _ = Assert.ThrowsExactly<ArgumentException>(static () => new PowerSharpMcpServer(new PowerSharpMcpServerOptions { Audit = new McpAuditOptions { File = "audit.log" } }));
+    }
+
+    [TestMethod]
+    public void Log_WithoutSomebodyWhoHearsOfGaps_IsRefused()
+    {
+        using var folder = new TestFolder();
+        PowerSharpMcpServerOptions options = Options(folder) with { Tools = ToolsetOptions.Default };
+        Assert.AreEqual("Audit", Assert.ThrowsExactly<ArgumentException>(options.Validate).ParamName);
+    }
+
+    [TestMethod]
+    public async Task Log_ToolsOfTheHost_AreInIt()
+    {
+        using var folder = new TestFolder();
+        AIFunction good = AIFunctionFactory.Create(static (JsonElement text) => "done", "good", "Works.");
+        AIFunction bad = AIFunctionFactory.Create(static string () => throw new IOException(Marker), "bad", "Fails.");
+        var tools = new ToolsetOptions { AdditionalTools = [good, bad], UnexpectedError = static (_, _) => { } };
+        await using (var client = TestClient.Create(Options(folder) with { Tools = tools }))
+        {
+            _ = await client.CallAsync("good", "{\"text\":\"" + Marker + "\"}");
+            _ = await client.CallAsync("bad");
+        }
+
+        JsonElement[] lines = Read(folder);
+        Assert.AreEqual("good applied, bad failed", string.Join(", ", lines.Select(static line => line.GetProperty("tool").GetString() + " " + line.GetProperty("outcome").GetString())));
+        Assert.AreEqual("PSA3809", lines[1].GetProperty("code").GetString());
+        Assert.DoesNotContain(Marker, await File.ReadAllTextAsync(folder.File("audit.log")));
+    }
+
+    [TestMethod]
+    public void Log_ArgumentsWithHalfACharacter_AreInItAllTheSame()
+    {
+        using var folder = new TestFolder();
+        using (var log = new AuditLog(new McpAuditOptions { File = folder.File("audit.log") }, TimeProvider.System, static (exception, _) => Assert.Fail(exception.Message)))
+        {
+            foreach (string text in new[] { """\ud800""", """\ud801""", "x" })
+            {
+                var arguments = new Dictionary<string, JsonElement> { ["text"] = JsonElement.Parse("\"" + text + "\"") };
+                log.Write("s", "good", arguments, new McpToolResult("no JSON") { IsError = true });
+            }
+        }
+
+        JsonElement[] lines = Read(folder);
+        Assert.HasCount(3, lines);
+        Assert.HasCount(3, lines.Select(static line => line.GetProperty("operations")[0].GetString()).Distinct());
     }
 
     private static PowerSharpMcpServerOptions Options(TestFolder folder)
     {
-        return new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path], Audit = new McpAuditOptions { File = folder.File("audit.log") } };
+        return new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path], Audit = new McpAuditOptions { File = folder.File("audit.log") }, Tools = new ToolsetOptions { UnexpectedError = static (_, _) => { } } };
     }
 
     private static JsonElement[] Read(TestFolder folder)

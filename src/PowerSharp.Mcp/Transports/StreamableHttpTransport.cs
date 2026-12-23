@@ -14,6 +14,7 @@ using Microsoft.Extensions.Primitives;
 using Microsoft.Net.Http.Headers;
 using PowerSharp.Mcp.Auth;
 using PowerSharp.Mcp.Hosting;
+using PowerSharp.Mcp.Protocol;
 
 namespace PowerSharp.Mcp.Transports;
 
@@ -25,12 +26,14 @@ namespace PowerSharp.Mcp.Transports;
 internal sealed class StreamableHttpTransport
 {
     private const int ParseError = -32700;
+    private const int FirstBuffer = 64 * 1024;
     private const string Json = "application/json";
     private const string EventStream = "text/event-stream";
 
     private static readonly HashSet<string> s_methods = new(StringComparer.Ordinal)
     {
         "server/discover", "tools/list", "tools/call", "prompts/list", "prompts/get", "resources/list", "resources/templates/list", "resources/read", "subscriptions/listen",
+        "tasks/get", "tasks/update", "tasks/cancel",
     };
 
     private static readonly HashSet<string> s_legacyMethods = new(StringComparer.Ordinal)
@@ -41,6 +44,7 @@ internal sealed class StreamableHttpTransport
     private readonly PowerSharpMcpServer _server;
     private readonly McpHttpOptions _options;
     private readonly ScopePolicy? _scopes;
+    private readonly PrincipalGate _gate;
     private readonly HashSet<string> _hosts;
     private readonly HashSet<string> _origins;
     private readonly int _maxBody;
@@ -50,6 +54,7 @@ internal sealed class StreamableHttpTransport
         _server = server;
         _options = options;
         _scopes = options.Authorization is { } authorization ? new ScopePolicy(authorization, server.Application) : null;
+        _gate = new PrincipalGate(options.MaxConcurrentCalls, options.MaxSubscriptions);
         _hosts = new HashSet<string>(options.AllowedHosts, StringComparer.OrdinalIgnoreCase) { "localhost", "127.0.0.1", "[::1]" };
         if (options.Authorization is { } remote)
         {
@@ -97,7 +102,7 @@ internal sealed class StreamableHttpTransport
     {
         HttpRequest request = context.Request;
         context.Response.Headers.CacheControl = "no-store";
-        if (!IsExpectedPlace(context) || !BindingPolicy.Allows(context.Connection.LocalIpAddress, _options.Authorization is not null))
+        if (!IsExpectedPlace(context) || !BindingPolicy.Allows(context.Connection.LocalIpAddress, _options.Authorization is not null, request.IsHttps || _options.TlsTerminatedByProxy))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
@@ -138,26 +143,42 @@ internal sealed class StreamableHttpTransport
             return;
         }
 
+        // Before the body is read, because bodies are what takes memory. The header is compared with the body later on.
+        string owner = principal?.Id ?? PowerSharpMcpServer.LocalPrincipal;
+        using IDisposable? place = _gate.TryEnter(owner, request.Headers[HttpHeaderChecks.Method] == "subscriptions/listen");
+        if (place is null)
+        {
+            context.Response.Headers.RetryAfter = "1";
+            context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+            return;
+        }
+
         if (await ReadBodyAsync(context).ConfigureAwait(false) is not { } body)
         {
             context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
             return;
         }
 
-        JsonElement message;
+        JsonElement message = default;
         try
         {
-            message = JsonElement.Parse(body.Span, new JsonDocumentOptions { MaxDepth = 256, AllowDuplicateProperties = false });
+            message = !JsonText.IsUnicode(body.Span) ? throw new JsonException() : JsonElement.Parse(body.Span, new JsonDocumentOptions { MaxDepth = 256, AllowDuplicateProperties = false });
         }
         catch (JsonException)
         {
-            await RefuseAsync(context, default, new HttpRefusal(StatusCodes.Status400BadRequest, ParseError, "The body is not valid JSON.")).ConfigureAwait(false);
+            await RefuseAsync(context, default, new HttpRefusal(StatusCodes.Status400BadRequest, ParseError, "The body is not valid JSON in Unicode.")).ConfigureAwait(false);
             return;
         }
 
         if (message.ValueKind != JsonValueKind.Object || !message.TryGetProperty("jsonrpc", out JsonElement version) || version.ValueKind != JsonValueKind.String || !version.ValueEquals("2.0"))
         {
             await RefuseAsync(context, default, new HttpRefusal(StatusCodes.Status400BadRequest, HttpHeaderChecks.InvalidRequest, "The body must be one JSON-RPC 2.0 message.")).ConfigureAwait(false);
+            return;
+        }
+
+        if (JsonText.HasAmbiguousNames(message))
+        {
+            await RefuseAsync(context, default, new HttpRefusal(StatusCodes.Status400BadRequest, HttpHeaderChecks.InvalidRequest, "The message has two names that differ only in case.")).ConfigureAwait(false);
             return;
         }
 
@@ -203,15 +224,29 @@ internal sealed class StreamableHttpTransport
             return;
         }
 
-        await ServeAsync(context, new McpHttpRequest(principal?.Id ?? PowerSharpMcpServer.LocalPrincipal, body, kind.Version, kind.IsLegacy), principal?.ExpiresAt).ConfigureAwait(false);
+        await ServeAsync(context, new McpHttpRequest(owner, method, method == "tools/call" ? ToolOf(message) : null, body, kind.Version, kind.IsLegacy), principal?.ExpiresAt).ConfigureAwait(false);
+    }
+
+    /// <summary>Gets the name of the tool of a call, or <see langword="null"/>.</summary>
+    internal static string? ToolOf(JsonElement message)
+    {
+        return message.TryGetProperty("params", out JsonElement parameters) && parameters.ValueKind == JsonValueKind.Object
+            && parameters.TryGetProperty("name", out JsonElement name) && name.ValueKind == JsonValueKind.String
+            ? name.GetString()
+            : null;
     }
 
     private async Task ServeAsync(HttpContext context, McpHttpRequest request, DateTimeOffset? expiresAt)
     {
         // A subscription can stay open for days; it must not outlive the token that opened it.
         TimeSpan left = expiresAt is { } end ? end - _server.Options.TimeProvider.GetUtcNow() : Timeout.InfiniteTimeSpan;
-        using var token = new CancellationTokenSource(
-            left == Timeout.InfiniteTimeSpan || left.TotalMilliseconds > int.MaxValue ? Timeout.InfiniteTimeSpan : left > TimeSpan.Zero ? left : TimeSpan.Zero, _server.Options.TimeProvider);
+        if (left != Timeout.InfiniteTimeSpan)
+        {
+            // A timer cannot wait longer than this, about 24 days. The client then subscribes again.
+            left = TimeSpan.FromTicks(Math.Clamp(left.Ticks, 0, int.MaxValue * TimeSpan.TicksPerMillisecond));
+        }
+
+        using var token = new CancellationTokenSource(left, _server.Options.TimeProvider);
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, token.Token);
         try
         {
@@ -271,7 +306,8 @@ internal sealed class StreamableHttpTransport
             feature.MaxRequestBodySize = (long)_maxBody + 1;
         }
 
-        var body = new ArrayBufferWriter<byte>((int)(context.Request.ContentLength ?? 0) + 1);
+        // The announced length is only a claim: the memory grows with what arrives.
+        var body = new ArrayBufferWriter<byte>((int)Math.Min(context.Request.ContentLength + 1 ?? 4096, FirstBuffer));
         while (true)
         {
             int read = await context.Request.Body.ReadAsync(body.GetMemory(4096), context.RequestAborted).ConfigureAwait(false);

@@ -47,7 +47,7 @@ public sealed class SessionToolTests
     {
         using var folder = new TestFolder();
         await File.WriteAllTextAsync(folder.File("old.pptx"), "old");
-        await using var client = TestClient.Create(new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path] });
+        await using var client = TestClient.Create(new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path], AllowOverwriteWithoutApproval = true });
         _ = await client.BuildAsync();
         JsonElement error = await client.FailAsync("save_presentation", """{"path":"old.pptx"}""", "PSA3902");
         Assert.AreEqual("/path", error.GetProperty("jsonPointer").GetString());
@@ -56,6 +56,20 @@ public sealed class SessionToolTests
 
         Assert.IsTrue((await client.UseAsync("save_presentation", """{"path":"old.pptx","overwrite":true}""")).GetProperty("replaced").GetBoolean());
         Assert.IsGreaterThan(1000, new FileInfo(folder.File("old.pptx")).Length);
+    }
+
+    [TestMethod]
+    [Requirement("FR-AIS-011")]
+    public async Task Save_OverAFile_WithNobodyToAsk_IsRefused()
+    {
+        using var folder = new TestFolder();
+        await File.WriteAllTextAsync(folder.File("old.pptx"), "old");
+        await using var client = TestClient.Create(new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path] });
+        _ = await client.BuildAsync();
+        _ = await client.FailAsync("save_presentation", """{"path":"old.pptx","overwrite":true}""", "PSA3901");
+        Assert.AreEqual("old", await File.ReadAllTextAsync(folder.File("old.pptx")));
+        _ = await client.UseAsync("save_presentation", """{"path":"new.pptx","overwrite":true}""");
+        Assert.HasCount(2, Directory.GetFiles(folder.Path));
     }
 
     [TestMethod]

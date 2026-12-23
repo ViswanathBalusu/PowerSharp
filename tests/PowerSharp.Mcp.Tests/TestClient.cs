@@ -18,10 +18,16 @@ internal sealed class TestClient : IAsyncDisposable
           {"kind":"bullets","title":"Goals","bullets":[{"text":"Grow in the North"},{"text":"Learn faster"}],"notes":"Speak slowly."}]}
         """;
 
+    private const string Slides =
+        """{"op":"addSlide","layout":{"hint":"title"},"placeholders":{"title":"Plan 2027","subtitle":"Draft"}},{"op":"addSlide","layout":{"hint":"bullets"},"placeholders":{"title":"Goals","body":"Grow in the North\nLearn faster"},"notes":"Speak slowly."}""";
+
     internal const string Meta =
         """ "_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}} """;
 
     private static readonly TimeSpan s_patience = TimeSpan.FromSeconds(60);
+
+    // The deck of the outline, built once.
+    private static readonly Lazy<Task<byte[]>> s_deck = new(SaveAsync);
 
     private readonly Pipe _input = new();
     private readonly Pipe _output = new();
@@ -41,6 +47,9 @@ internal sealed class TestClient : IAsyncDisposable
 
     /// <summary>Gets whether requests go without the metadata of revision 2026-07-28.</summary>
     internal bool IsLegacy { get; init; }
+
+    /// <summary>Gets the capabilities that each request declares, as JSON.</summary>
+    internal string Capabilities { get; init; } = "{}";
 
     internal static TestClient Create(PowerSharpMcpServerOptions? options = null)
     {
@@ -71,7 +80,8 @@ internal sealed class TestClient : IAsyncDisposable
     internal async Task<int> SendAsync(string method, string parameters = "")
     {
         int id = ++_id;
-        string body = IsLegacy ? parameters : parameters.Length == 0 ? Meta : parameters + "," + Meta;
+        string meta = Meta.Replace("Capabilities\":{}", "Capabilities\":" + Capabilities, StringComparison.Ordinal);
+        string body = IsLegacy ? parameters : parameters.Length == 0 ? meta : parameters + "," + meta;
         await WriteAsync("{\"jsonrpc\":\"2.0\",\"id\":" + id.ToString(CultureInfo.InvariantCulture) + ",\"method\":\"" + method + "\",\"params\":{" + body + "}}");
         return id;
     }
@@ -104,6 +114,12 @@ internal sealed class TestClient : IAsyncDisposable
     internal Task<JsonElement> ResponseAsync(int id)
     {
         return ReadAsync(message => message.TryGetProperty("id", out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.GetInt32() == id && !message.TryGetProperty("method", out _));
+    }
+
+    /// <summary>Tells whether an answer that nobody asked for has arrived so far.</summary>
+    internal bool HasResponse(int id)
+    {
+        return _waiting.Exists(message => message.TryGetProperty("id", out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.GetInt32() == id);
     }
 
     internal Task<JsonElement> NotificationAsync(string method)
@@ -168,13 +184,24 @@ internal sealed class TestClient : IAsyncDisposable
     /// <summary>Makes a deck of two slides and gives its handle.</summary>
     internal async Task<string> BuildAsync()
     {
-        JsonElement report = await UseAsync("build_from_outline", "{\"outline\":" + Outline.ReplaceLineEndings(" ") + "}");
-        return report.GetProperty("deck").GetString()!;
+        // The slides of the outline, without the search for a layout that fits, which is most of the work of build_from_outline.
+        string deck = (await UseAsync("create_presentation", """{"name":"Plan 2027"}""")).GetProperty("deck").GetString()!;
+        _ = await UseAsync("apply_operations", "{\"deck\":\"" + deck + "\",\"ops\":[" + Slides + "]}");
+        return deck;
     }
 
     internal static async Task<DeckHandle> BuildAsync(PresentationSession session)
     {
-        return (await session.BuildAsync(DeckOutline.FromJson(Outline))).Deck!.Value;
+        return await session.OpenAsync(new MemoryStream(await s_deck.Value, writable: false), "Plan 2027");
+    }
+
+    private static async Task<byte[]> SaveAsync()
+    {
+        using var session = new PresentationSession();
+        DeckHandle deck = (await session.BuildAsync(DeckOutline.FromJson(Outline))).Deck!.Value;
+        using var stream = new MemoryStream();
+        await session.SaveAsync(deck, stream, DocumentFormat.Pptx);
+        return stream.ToArray();
     }
 
     private async Task RunAsync(PowerSharpMcpServer server, string principal)

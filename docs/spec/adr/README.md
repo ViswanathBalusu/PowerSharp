@@ -13,5 +13,6 @@
 | [0009](0009-mit-license.md) | MIT license | Accepted |
 | [0010](0010-agent-host-and-web-app.md) | Agent host, open agent protocols and a Svelte web app | Accepted for the direction; dependency, priority and deployment choices pending D-107 to D-111 |
 | [0011](0011-logging-bridge.md) | `PowerSharp.Extensions.Logging` bridge and `Microsoft.Extensions.Logging.Abstractions` for that package only | Accepted (D-007; standing approval D-151) |
+| [0012](0012-mcp-http-and-tasks-packages.md) | `ModelContextProtocol.AspNetCore` and `ModelContextProtocol.Extensions.Tasks`: approved for `PowerSharp.Mcp`, not referenced | Accepted under D-151, for review by the owner |
 
 Template: Context · Decision · Consequences · Alternatives considered. New ADRs take the next number and are linked here.

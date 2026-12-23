@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading;
 using PowerSharp.Ai;
 using PowerSharp.Mcp.Sandbox;
@@ -21,7 +20,25 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
     /// sends can widen them (FR-AIS-115, FR-AIS-130). Without a directory the tools <c>open_presentation</c> and <c>save_presentation</c> refuse every
     /// path. A relative path in a call is below the first directory.
     /// </summary>
+    /// <remarks>
+    /// Files are not isolated: every principal of the server can read, and with the scope replace, every file below these directories, also those that another
+    /// principal saved. Only open decks belong to one principal. A server for several users needs <see cref="RootsOfPrincipal"/>.
+    /// </remarks>
     public IReadOnlyList<string> AllowedRoots { get; init; } = [];
+
+    /// <summary>
+    /// Gets what gives each principal directories of its own, by <see cref="McpPrincipal.Id"/> or the principal of <see cref="PowerSharpMcpServer.RunAsync"/>,
+    /// or <see langword="null"/>, the default, for <see cref="AllowedRoots"/> for everybody. When it is set, <see cref="AllowedRoots"/> is not used. It returns
+    /// absolute paths, or none for a principal without file access, and is called for each call that needs a file, concurrently.
+    /// </summary>
+    /// <remarks>The ID of a principal comes from a token and can have any character: look it up or hash it, and never make a path of it.</remarks>
+    public Func<string, IReadOnlyList<string>>? RootsOfPrincipal { get; init; }
+
+    /// <summary>
+    /// Gets whether <c>save_presentation</c> may replace a file when nobody can be asked, that is without <see cref="ToolsetOptions.Approval"/> and with a client
+    /// that shows no forms. The default is <see langword="false"/>: such a call is refused.
+    /// </summary>
+    public bool AllowOverwriteWithoutApproval { get; init; }
 
     /// <summary>Gets the tools, the approval handler and the size budget. The server sets <see cref="ToolsetOptions.Session"/> itself, for each principal.</summary>
     public ToolsetOptions Tools { get; init; } = ToolsetOptions.Default;
@@ -45,7 +62,10 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
     /// <summary>Gets how long a call may take, 60 seconds by default (FR-AIS-131), or <see cref="Timeout.InfiniteTimeSpan"/>. A call that takes longer is taken back and fails.</summary>
     public TimeSpan CallTimeout { get; init; } = SessionLimits.DefaultCallTimeout;
 
-    /// <summary>Gets the settings of the audit log, or <see langword="null"/>, the default, for none (NFR-NFR-180).</summary>
+    /// <summary>
+    /// Gets the settings of the audit log, or <see langword="null"/>, the default, for none (NFR-NFR-180). It needs <see cref="ToolsetOptions.UnexpectedError"/>
+    /// in <see cref="Tools"/>, which hears of a line that could not be written.
+    /// </summary>
     public McpAuditOptions? Audit { get; init; }
 
     /// <summary>Gets the clock of the timeouts and of the audit log.</summary>
@@ -60,12 +80,9 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
         RequireNotNull(AllowedRoots, nameof(AllowedRoots));
         RequireNotNull(Tools, nameof(Tools));
         RequireNotNull(Session, nameof(Session));
-        foreach (string root in AllowedRoots)
+        if (!SandboxProvider.AreValid(AllowedRoots))
         {
-            if (string.IsNullOrEmpty(root) || !Path.IsPathFullyQualified(root))
-            {
-                ThrowInvalid(nameof(AllowedRoots), "AllowedRoots takes absolute paths of directories.");
-            }
+            ThrowInvalid(nameof(AllowedRoots), "AllowedRoots takes absolute paths of directories.");
         }
 
         if (Tools.Session is not null)
@@ -76,6 +93,11 @@ public sealed record PowerSharpMcpServerOptions : OptionsBase
         Tools.Validate();
         Session.Validate();
         Audit?.Validate();
+        if (Audit is not null && Tools.UnexpectedError is null)
+        {
+            ThrowInvalid(nameof(Audit), "An audit log needs Tools.UnexpectedError, or nobody hears of a line that could not be written.");
+        }
+
         RequireNotNull(TimeProvider, nameof(TimeProvider));
         RequireDuration(DeckIdleTimeout, nameof(DeckIdleTimeout));
         RequireDuration(CallTimeout, nameof(CallTimeout));

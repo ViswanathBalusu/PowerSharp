@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,13 +24,13 @@ internal static class SessionTools
         "isModified": { "type": "boolean", "description": "Whether there are changes that were not saved." }
         """;
 
-    internal static IEnumerable<AIFunction> Create(ToolsetOptions options, PathSandbox sandbox)
+    internal static IEnumerable<AIFunction> Create(ToolsetOptions options, SandboxProvider sandboxes)
     {
-        yield return new OpenPresentationTool(options, sandbox);
+        yield return new OpenPresentationTool(options, sandboxes);
         yield return new CreatePresentationTool(options);
         if (!options.ReadOnly)
         {
-            yield return new SavePresentationTool(options, sandbox);
+            yield return new SavePresentationTool(options, sandboxes);
         }
 
         yield return new ClosePresentationTool(options);
@@ -55,7 +54,7 @@ internal static class SessionTools
 }
 
 /// <summary><c>open_presentation</c>.</summary>
-internal sealed class OpenPresentationTool(ToolsetOptions options, PathSandbox sandbox)
+internal sealed class OpenPresentationTool(ToolsetOptions options, SandboxProvider sandboxes)
     : Tool<OpenArguments>(s_definition, options, SessionToolJsonContext.Default.OpenArguments)
 {
     private static readonly ToolDefinition s_definition = new(
@@ -73,22 +72,17 @@ internal sealed class OpenPresentationTool(ToolsetOptions options, PathSandbox s
 
     private protected override async ValueTask<ToolOutcome> RunAsync(OpenArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
-        string path = await sandbox.ResolveInputAsync(arguments.Path, cancellationToken).ConfigureAwait(false);
         long limit = Session.Options.Limits.MaxInputBytes;
         try
         {
-            using var file = new FileStream(
-                path,
-                new FileStreamOptions { Mode = FileMode.Open, Access = FileAccess.Read, Share = FileShare.Read, Options = FileOptions.Asynchronous | FileOptions.SequentialScan });
-            if (!file.CanSeek || file.Length > limit)
+            using FileStream file = await sandboxes.For(Principal).OpenInputAsync(arguments.Path, cancellationToken).ConfigureAwait(false);
+            if (file.Length > limit)
             {
                 string bytes = PowerSharp.Primitives.Diagnostics.MessageText.Invariant(limit);
                 throw new ToolFailureException(ToolError.Of("PSA0505", "The limit is " + bytes + " bytes.") with { Pointer = "/path", Expected = [bytes + " bytes"] });
             }
 
-            // Again, now that the file is open: a link that was put in its place after the first check does not get through.
-            _ = await sandbox.ResolveInputAsync(arguments.Path, cancellationToken).ConfigureAwait(false);
-            DeckHandle deck = await Session.OpenAsync(file, arguments.Name ?? Path.GetFileName(path), cancellationToken: cancellationToken).ConfigureAwait(false);
+            DeckHandle deck = await Session.OpenAsync(file, arguments.Name ?? Path.GetFileName(file.Name), cancellationToken: cancellationToken).ConfigureAwait(false);
             return SessionTools.Describe(Session, deck);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
@@ -119,7 +113,7 @@ internal sealed class CreatePresentationTool(ToolsetOptions options) : Tool<Crea
 }
 
 /// <summary><c>save_presentation</c>. Replacing a file is destructive (decision D-140).</summary>
-internal sealed class SavePresentationTool(ToolsetOptions options, PathSandbox sandbox)
+internal sealed class SavePresentationTool(ToolsetOptions options, SandboxProvider sandboxes)
     : Tool<SaveArguments>(s_definition, options, SessionToolJsonContext.Default.SaveArguments)
 {
     private const string FileExists = "PSA3902";
@@ -156,10 +150,20 @@ internal sealed class SavePresentationTool(ToolsetOptions options, PathSandbox s
             throw new ToolFailureException(ToolError.Argument("/path", "The extension names no format that decks are saved in.") with { Expected = [".pptx"], Hint = "Use a path that ends in .pptx." });
         }
 
+        PathSandbox sandbox = sandboxes.For(Principal);
         (string path, bool exists) = await sandbox.ResolveOutputAsync(arguments.Path, cancellationToken).ConfigureAwait(false);
         if (exists && !arguments.Overwrite)
         {
             throw Exists();
+        }
+
+        if (exists && Approval is null && !sandboxes.MayOverwrite)
+        {
+            throw new ToolFailureException(ToolError.Of(ToolError.ApprovalRefused, "Replacing a file needs an approval, and there is nobody to ask.") with
+            {
+                Pointer = "/path",
+                Hint = "Save under another name.",
+            });
         }
 
         long version = await Session.ReadAsync(deck, static presentation => presentation.Version, cancellationToken).ConfigureAwait(false);
@@ -170,19 +174,20 @@ internal sealed class SavePresentationTool(ToolsetOptions options, PathSandbox s
                 cancellationToken).ConfigureAwait(false);
         }
 
-        // Written next to the target and moved, so that a failure or a cancellation never leaves half a file. A move replaces a link instead of following it.
-        string temporary = Path.Join(Path.GetDirectoryName(path), "." + RandomNumberGenerator.GetHexString(24, lowercase: true) + ".tmp");
         try
         {
             long bytes;
-            var file = new FileStream(temporary, new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.ReadWrite, Options = FileOptions.Asynchronous });
+            OutputFile file = await sandbox.CreateOutputAsync(arguments.Path, cancellationToken).ConfigureAwait(false);
             await using (file.ConfigureAwait(false))
             {
-                await Session.SaveAsync(deck, file, format, origin: Options.Origin, cancellationToken: cancellationToken).ConfigureAwait(false);
-                bytes = file.Length;
+                SaveOptions? save = Progress is { } progress ? new SaveOptions { Limits = Session.Options.Limits, Progress = progress } : null;
+                await Session.SaveAsync(deck, file.Stream, format, save, origin: Options.Origin, cancellationToken: cancellationToken).ConfigureAwait(false);
+                bytes = file.Stream.Length;
+
+                // Only a file that was there when the approval was asked for is replaced.
+                await file.CommitAsync(replace: exists, cancellationToken).ConfigureAwait(false);
             }
 
-            File.Move(temporary, path, arguments.Overwrite);
             return new ToolOutcome(ToolJson.Write(writer =>
             {
                 writer.WriteString("deck", deck.ToString());
@@ -196,31 +201,15 @@ internal sealed class SavePresentationTool(ToolsetOptions options, PathSandbox s
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw !arguments.Overwrite && File.Exists(path)
+            throw !exists && File.Exists(path)
                 ? Exists()
                 : new ToolFailureException(ToolError.Of("PSA0503", "The file cannot be written.") with { Pointer = "/path", Hint = "Another program may be using it. Save under another name." });
-        }
-        finally
-        {
-            Delete(temporary);
         }
     }
 
     private static ToolFailureException Exists()
     {
         return new ToolFailureException(ToolError.Of(FileExists) with { Pointer = "/path" });
-    }
-
-    private static void Delete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // What the call answers does not depend on a file that is left over.
-        }
     }
 }
 

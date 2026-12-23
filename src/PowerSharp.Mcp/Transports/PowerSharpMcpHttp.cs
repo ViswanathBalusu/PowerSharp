@@ -51,10 +51,11 @@ public static class PowerSharpMcpHttp
     /// <param name="cancellationToken">Cancels the start.</param>
     /// <returns>The running host.</returns>
     /// <remarks>
-    /// The host speaks plain HTTP. On another address than loopback it belongs behind a proxy with TLS, because tokens are readable on the way otherwise.
+    /// The host speaks plain HTTP unless <see cref="McpHttpOptions.Certificate"/> is set. On another address than loopback it needs the certificate or a proxy
+    /// with TLS (<see cref="McpHttpOptions.TlsTerminatedByProxy"/>), because tokens are readable on the way otherwise.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="server"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException">The settings are invalid, for example an address other than loopback without authorization.</exception>
+    /// <exception cref="ArgumentException">The settings are invalid, for example an address other than loopback without authorization or over plain HTTP.</exception>
     /// <exception cref="System.IO.IOException">The port is in use.</exception>
     public static async Task<McpHttpHost> StartHttpAsync(this PowerSharpMcpServer server, McpHttpOptions? options = null, CancellationToken cancellationToken = default)
     {
@@ -68,8 +69,20 @@ public static class PowerSharpMcpHttp
         _ = builder.WebHost.UseKestrelCore().ConfigureKestrel(kestrel =>
         {
             kestrel.AddServerHeader = false;
-            kestrel.Listen(options.Endpoint);
+            kestrel.Limits.MaxConcurrentConnections = options.MaxConnections;
+            kestrel.Listen(options.Endpoint, listen =>
+            {
+                if (options.Certificate is { } certificate)
+                {
+                    _ = listen.UseHttps(certificate);
+                }
+            });
         });
+        if (options.Certificate is not null)
+        {
+            _ = builder.WebHost.UseKestrelHttpsConfiguration();
+        }
+
         WebApplication application = builder.Build();
         try
         {

@@ -142,3 +142,17 @@ static PowerSharp.Mcp.McpPrincipal.operator !=(PowerSharp.Mcp.McpPrincipal? left
 static PowerSharp.Mcp.McpPrincipal.operator ==(PowerSharp.Mcp.McpPrincipal? left, PowerSharp.Mcp.McpPrincipal? right) -> bool
 static PowerSharp.Mcp.PowerSharpMcpHttp.MapPowerSharpMcp(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder! endpoints, PowerSharp.Mcp.PowerSharpMcpServer! server, PowerSharp.Mcp.McpHttpOptions? options = null) -> Microsoft.AspNetCore.Builder.IEndpointConventionBuilder!
 static PowerSharp.Mcp.PowerSharpMcpHttp.StartHttpAsync(this PowerSharp.Mcp.PowerSharpMcpServer! server, PowerSharp.Mcp.McpHttpOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<PowerSharp.Mcp.McpHttpHost!>!
+PowerSharp.Mcp.McpHttpOptions.Certificate.get -> System.Security.Cryptography.X509Certificates.X509Certificate2?
+PowerSharp.Mcp.McpHttpOptions.Certificate.init -> void
+PowerSharp.Mcp.McpHttpOptions.MaxConcurrentCalls.get -> int
+PowerSharp.Mcp.McpHttpOptions.MaxConcurrentCalls.init -> void
+PowerSharp.Mcp.McpHttpOptions.MaxConnections.get -> int
+PowerSharp.Mcp.McpHttpOptions.MaxConnections.init -> void
+PowerSharp.Mcp.McpHttpOptions.MaxSubscriptions.get -> int
+PowerSharp.Mcp.McpHttpOptions.MaxSubscriptions.init -> void
+PowerSharp.Mcp.McpHttpOptions.TlsTerminatedByProxy.get -> bool
+PowerSharp.Mcp.McpHttpOptions.TlsTerminatedByProxy.init -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.AllowOverwriteWithoutApproval.get -> bool
+PowerSharp.Mcp.PowerSharpMcpServerOptions.AllowOverwriteWithoutApproval.init -> void
+PowerSharp.Mcp.PowerSharpMcpServerOptions.RootsOfPrincipal.get -> System.Func<string!, System.Collections.Generic.IReadOnlyList<string!>!>?
+PowerSharp.Mcp.PowerSharpMcpServerOptions.RootsOfPrincipal.init -> void

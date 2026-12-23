@@ -55,8 +55,9 @@ internal static class HttpHeaderChecks
         {
             if (acceptsLegacy)
             {
+                // Such a client need not send the other headers. When they are there, a gateway may have decided by them.
                 kind = new HttpRequestKind(method == "initialize" ? null : inHeader ?? OldestHttpVersion, IsLegacy: true);
-                return null;
+                return CheckMethod(headers, method, isRequired: false) ?? CheckName(headers, method, parameters, isRequired: false);
             }
 
             return method == "initialize"
@@ -92,6 +93,7 @@ internal static class HttpHeaderChecks
         {
             "tools/call" or "prompts/get" => "name",
             "resources/read" => "uri",
+            "tasks/get" or "tasks/update" or "tasks/cancel" => "taskId",
             _ => null,
         };
     }
@@ -105,27 +107,33 @@ internal static class HttpHeaderChecks
             : null;
     }
 
-    private static HttpRefusal? CheckMethod(IHeaderDictionary headers, string method)
+    private static HttpRefusal? CheckMethod(IHeaderDictionary headers, string method, bool isRequired = true)
     {
-        return !TryGetSingle(headers, Method, out string? value) || value is null ? Mismatch(Method + " is missing or there more than once.")
-            : value != method ? Mismatch(Method + " differs from the method in the body.")
+        return !TryGetSingle(headers, Method, out string? value) || (value is null && isRequired) ? Mismatch(Method + " is missing or there more than once.")
+            : value is not null && value != method ? Mismatch(Method + " differs from the method in the body.")
             : null;
     }
 
-    private static HttpRefusal? CheckName(IHeaderDictionary headers, string method, JsonElement parameters)
+    private static HttpRefusal? CheckName(IHeaderDictionary headers, string method, JsonElement parameters, bool isRequired = true)
     {
-        if (NameParameterOf(method) is not { } parameter)
-        {
-            return null;
-        }
-
-        if (!TryGetSingle(headers, Name, out string? value) || value is null)
+        string? parameter = NameParameterOf(method);
+        if (!TryGetSingle(headers, Name, out string? value) || (value is null && isRequired && parameter is not null))
         {
             return Mismatch(Name + " is missing or there more than once.");
         }
 
+        if (value is null)
+        {
+            return null;
+        }
+
+        if (parameter is null)
+        {
+            return Mismatch(Name + " is there, but the method names nothing.");
+        }
+
         // A name that is not there or no string is the next check's business; the header cannot agree with it.
-        return parameters.TryGetProperty(parameter, out JsonElement name) && name.ValueKind == JsonValueKind.String && HeaderText.Decode(value) == name.GetString()
+        return parameters.ValueKind == JsonValueKind.Object && parameters.TryGetProperty(parameter, out JsonElement name) && name.ValueKind == JsonValueKind.String && HeaderText.Decode(value) == name.GetString()
             ? null
             : Mismatch(Name + " differs from '" + parameter + "' in the body.");
     }

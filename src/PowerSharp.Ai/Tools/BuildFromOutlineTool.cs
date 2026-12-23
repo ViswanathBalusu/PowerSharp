@@ -63,7 +63,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options) : Tool<BuildA
         outline = outline with { Template = null };
         using var images = new ImageReader(Session.Options, cancellationToken);
         var build = new BuildOptions { Layout = Session.Options.Layout, Capacity = new LayoutCapacityEstimator(), ResolveImage = images.Read };
-        if (Options.Approval is not null && Options.ApprovalScope == ApprovalScope.EveryChange && !arguments.DryRun)
+        if (Approval is not null && Options.ApprovalScope == ApprovalScope.EveryChange && !arguments.DryRun)
         {
             await RequireApprovalAsync(new ApprovalRequest { Tool = Name, Summary = "Make a new deck from an outline.", Arguments = json }, cancellationToken).ConfigureAwait(false);
         }

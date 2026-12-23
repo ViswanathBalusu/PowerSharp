@@ -25,10 +25,12 @@ internal interface IMcpServerCore
 
 /// <summary>A request that came over HTTP and passed the checks of the transport.</summary>
 /// <param name="Principal">The owner of the decks.</param>
+/// <param name="Method">The method that the transport found in the body and checked.</param>
+/// <param name="Tool">The tool that a call names, or <see langword="null"/>.</param>
 /// <param name="Body">The JSON-RPC message.</param>
 /// <param name="ProtocolVersion">The revision, or <see langword="null"/> for the handshake of an old client.</param>
 /// <param name="IsLegacy">Whether the client speaks a revision before 2026-07-28.</param>
-internal sealed record McpHttpRequest(string Principal, ReadOnlyMemory<byte> Body, string? ProtocolVersion, bool IsLegacy);
+internal sealed record McpHttpRequest(string Principal, string Method, string? Tool, ReadOnlyMemory<byte> Body, string? ProtocolVersion, bool IsLegacy);
 
 /// <summary>Takes the messages of the server for one HTTP request: either one single message, or events.</summary>
 internal interface IMcpHttpReply
@@ -50,6 +52,14 @@ internal interface IMcpApplication
     ValueTask<McpPage<McpTool>> ListToolsAsync(McpCaller caller, string? cursor, CancellationToken cancellationToken);
 
     ValueTask<McpToolResult> CallToolAsync(McpCaller caller, string name, IEnumerable<KeyValuePair<string, JsonElement>> arguments, CancellationToken cancellationToken);
+
+    /// <summary>Gives a task of the caller.</summary>
+    /// <exception cref="McpFailureException">The caller has no such task.</exception>
+    McpTask GetTask(McpCaller caller, string id);
+
+    /// <summary>Asks a task to stop. It says so itself when it has.</summary>
+    /// <exception cref="McpFailureException">The caller has no such task.</exception>
+    void CancelTask(McpCaller caller, string id);
 
     ValueTask<McpPage<McpPrompt>> ListPromptsAsync(McpCaller caller, string? cursor, CancellationToken cancellationToken);
 
@@ -73,8 +83,59 @@ internal sealed record McpServerInfo(string Name, string Title, string Version, 
 /// <param name="ProtocolVersion">The revision, or <see langword="null"/> when it is not known.</param>
 internal sealed record McpCaller(string Principal, string? ProtocolVersion)
 {
+    /// <summary>Gets whether the request declares that the client can show a form to a person.</summary>
+    internal bool CanElicit { get; init; }
+
+    /// <summary>Gets whether the request declares the Tasks extension.</summary>
+    internal bool CanRunTasks { get; init; }
+
+    /// <summary>Gets the state that the server gave the client with a question, or <see langword="null"/>. It comes from the client, so it proves nothing by itself.</summary>
+    internal string? RequestState { get; init; }
+
+    /// <summary>Gets the answers to the questions.</summary>
+    internal IReadOnlyDictionary<string, McpAnswer> Answers { get; init; } = new Dictionary<string, McpAnswer>();
+
+    /// <summary>Gets what reports progress to the client, or <see langword="null"/> when it did not ask for it. It returns at once.</summary>
+    internal Action<McpProgress>? Progress { get; init; }
+
     // Resource links in tool results came with revision 2025-06-18. The names are dates, so their order is that of the revisions.
     internal bool KnowsResourceLinks => ProtocolVersion is not null && string.CompareOrdinal(ProtocolVersion, "2025-06-18") >= 0;
+}
+
+/// <summary>A question to the person behind the client, as a form.</summary>
+/// <param name="Message">What it is about.</param>
+/// <param name="Schema">The flat JSON Schema of the form.</param>
+internal sealed record McpQuestion(string Message, JsonElement Schema);
+
+/// <summary>The answer to a question.</summary>
+/// <param name="Action"><c>accept</c>, <c>decline</c> or <c>cancel</c>.</param>
+/// <param name="Content">The fields of the form.</param>
+internal sealed record McpAnswer(string Action, IReadOnlyDictionary<string, JsonElement> Content)
+{
+    internal bool IsAccepted => Action == "accept";
+}
+
+/// <summary>How far a call is.</summary>
+/// <param name="Fraction">The share that is done, from 0 to 1.</param>
+/// <param name="Message">What is being done, without text of a deck.</param>
+internal readonly record struct McpProgress(double Fraction, string? Message);
+
+internal enum McpTaskStatus
+{
+    Working,
+    Completed,
+    Failed,
+    Cancelled,
+}
+
+/// <summary>The state of a task (FR-AIS-117).</summary>
+internal sealed record McpTask(string Id, McpTaskStatus Status, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, TimeSpan TimeToLive, TimeSpan PollInterval)
+{
+    /// <summary>Gets the result of a completed task.</summary>
+    internal McpToolResult? Result { get; init; }
+
+    /// <summary>Gets the failure of the protocol that ended a failed task, or <see langword="null"/> for a defect.</summary>
+    internal McpFailureException? Failure { get; init; }
 }
 
 /// <summary>How long and by whom a result may be kept (FR-AIS-220).</summary>
@@ -107,6 +168,9 @@ internal sealed record McpToolResult(string Text)
     internal IReadOnlyList<McpResource> Links { get; init; } = [];
 
     internal bool IsError { get; init; }
+
+    /// <summary>Gets the task that makes the result, or <see langword="null"/> when this is the result.</summary>
+    internal McpTask? Task { get; init; }
 }
 
 internal sealed record McpSubscriptionFilter(bool Tools, bool Prompts, bool Resources, IReadOnlyList<string> Uris);

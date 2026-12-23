@@ -3,6 +3,7 @@
 using System.Text.Json;
 using PowerSharp.Ai;
 using PowerSharp.Mcp.Hosting;
+using PowerSharp.Mcp.Client;
 using PowerSharp.Mcp.Sandbox;
 using PowerSharp.Mcp.Server;
 using PowerSharp.Testing;
@@ -47,7 +48,7 @@ public sealed class PromptHandlerTests
     public void Texts_NameOnlyToolsThatExist()
     {
         using var session = new PresentationSession();
-        HashSet<string> tools = [.. new ToolHandler(new ToolsetOptions(), new PathSandbox([]), new SessionLimits(Timeout.InfiniteTimeSpan, TimeProvider.System), null).List(session, null).Items.Select(static item => item.Name)];
+        HashSet<string> tools = [.. new ToolHandler(new ToolsetOptions(), new SandboxProvider([], null, false), new SessionLimits(Timeout.InfiniteTimeSpan, TimeProvider.System), null, new RequestStateProtector(TimeProvider.System)).List(session, null).Items.Select(static item => item.Name)];
         var values = new Dictionary<string, string> { ["outline"] = "x", ["language"] = "x" };
         string[] texts =
         [

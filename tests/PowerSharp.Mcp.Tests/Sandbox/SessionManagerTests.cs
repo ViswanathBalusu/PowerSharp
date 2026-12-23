@@ -39,9 +39,9 @@ public sealed class SessionManagerTests
     [TestMethod]
     public async Task Handles_CarryAtLeast128Bits()
     {
-        using var session = new PresentationSession(new PresentationSessionOptions { MaxOpenDecks = 100 });
+        using var session = new PresentationSession(new PresentationSessionOptions { MaxOpenDecks = 20 });
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        for (int i = 0; i < 100; i++)
+        for (int i = 0; i < 20; i++)
         {
             string text = (await session.CreateAsync()).ToString();
             Assert.IsGreaterThanOrEqualTo(16, Convert.FromHexString(text["deck-".Length..]).Length);

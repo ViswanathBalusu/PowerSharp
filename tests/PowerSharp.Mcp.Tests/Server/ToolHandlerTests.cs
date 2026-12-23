@@ -5,6 +5,7 @@ using Microsoft.Extensions.AI;
 using PowerSharp.Ai;
 using PowerSharp.Ai.Tests;
 using PowerSharp.Mcp.Hosting;
+using PowerSharp.Mcp.Client;
 using PowerSharp.Mcp.Sandbox;
 using PowerSharp.Mcp.Server;
 using PowerSharp.Testing;
@@ -96,7 +97,7 @@ public sealed class ToolHandlerTests
     [TestMethod]
     public void List_SmallPages_GiveEveryToolOnce()
     {
-        var handler = new ToolHandler(new ToolsetOptions(), new PathSandbox([]), new SessionLimits(Timeout.InfiniteTimeSpan, TimeProvider.System), null);
+        var handler = new ToolHandler(new ToolsetOptions(), new SandboxProvider([], null, false), new SessionLimits(Timeout.InfiniteTimeSpan, TimeProvider.System), null, new RequestStateProtector(TimeProvider.System));
         using var session = new PresentationSession();
         var names = new List<string>();
         string? cursor = null;

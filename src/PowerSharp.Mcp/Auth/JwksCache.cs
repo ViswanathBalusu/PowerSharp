@@ -2,13 +2,13 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using PowerSharp.Mcp.Protocol;
 
 namespace PowerSharp.Mcp.Auth;
 
@@ -16,7 +16,6 @@ namespace PowerSharp.Mcp.Auth;
 internal sealed record JsonWebKey(string? Id, string? Algorithm, RSAParameters? Rsa, ECParameters? Curve);
 
 /// <summary>The keys of an issuer (RFC 7517), fetched seldom and fetched again when a key is unknown, so that the issuer can change its keys (FR-AIS-124).</summary>
-[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The semaphore never makes the wait handle that would need it.")]
 internal sealed class JwksCache(Func<CancellationToken, ValueTask<ReadOnlyMemory<byte>>> fetch, TimeSpan lifetime, TimeProvider clock)
 {
     private const int MaxBytes = 1024 * 1024;
@@ -29,8 +28,9 @@ internal sealed class JwksCache(Func<CancellationToken, ValueTask<ReadOnlyMemory
     private static readonly TimeSpan s_longestUse = TimeSpan.FromDays(1);
     private static readonly TimeSpan s_patience = TimeSpan.FromSeconds(10);
 
-    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly Lock _lock = new();
     private volatile State? _state;
+    private Task? _running;
     private long _lastTry;
     private bool _tried;
     private Exception? _failure;
@@ -60,7 +60,7 @@ internal sealed class JwksCache(Func<CancellationToken, ValueTask<ReadOnlyMemory
         JsonElement root;
         try
         {
-            root = JsonElement.Parse(json.Span);
+            root = !JsonText.IsUnicode(json.Span) ? throw new JsonException() : JsonElement.Parse(json.Span);
         }
         catch (JsonException exception)
         {
@@ -80,50 +80,63 @@ internal sealed class JwksCache(Func<CancellationToken, ValueTask<ReadOnlyMemory
         return id is null ? state.Keys : state.Keys.Where(key => key.Id == id);
     }
 
+    // One fetch serves everybody who waits. It belongs to nobody: a client that hangs up stops waiting and changes nothing, neither the fetch nor the pause after it.
     private async Task<State> RefreshAsync(State? seen, CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
+        Task? running;
+        lock (_lock)
         {
             if (_state is { } current && !ReferenceEquals(current, seen))
             {
-                // Somebody else fetched them while this call waited.
+                // Somebody else fetched them in the meantime.
                 return current;
             }
 
-            if (!_tried || clock.GetElapsedTime(_lastTry) >= s_coolDown)
+            if (_running is null && (!_tried || clock.GetElapsedTime(_lastTry) >= s_coolDown))
             {
                 _tried = true;
                 _lastTry = clock.GetTimestamp();
-                using var time = new CancellationTokenSource(s_patience);
-                using var either = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, time.Token);
-                try
-                {
-                    _state = new State(Read(await fetch(either.Token).AsTask().WaitAsync(either.Token).ConfigureAwait(false)), clock.GetTimestamp());
-                    _failure = null;
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    // A client that hangs up says nothing about the issuer: the next one may try at once.
-                    _tried = false;
-                    throw;
-                }
-                catch (Exception exception)
-                {
-                    _failure = exception;
-                }
+                _running = Task.Run(FetchAsync, CancellationToken.None);
             }
 
+            running = _running;
+        }
+
+        if (running is not null)
+        {
+            await running.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        lock (_lock)
+        {
             return _state is { } usable && clock.GetElapsedTime(usable.Fetched) < s_longestUse
                 ? usable
                 : throw new InvalidOperationException("The keys of the issuer could not be fetched.", _failure);
         }
-        finally
-        {
-            _ = _gate.Release();
-        }
     }
 
+    // Never fails: what went wrong is kept for those who wait.
+    private async Task FetchAsync()
+    {
+        State? fresh = null;
+        Exception? failure = null;
+        using var time = new CancellationTokenSource(s_patience);
+        try
+        {
+            fresh = new State(Read(await fetch(time.Token).AsTask().WaitAsync(time.Token).ConfigureAwait(false)), clock.GetTimestamp());
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+        }
+
+        lock (_lock)
+        {
+            _state = fresh ?? _state;
+            _failure = failure;
+            _running = null;
+        }
+    }
     private static JsonWebKey? ReadKey(JsonElement key)
     {
         if (key.ValueKind != JsonValueKind.Object || TextOf(key, "use") is not (null or "sig") || !MayVerify(key))

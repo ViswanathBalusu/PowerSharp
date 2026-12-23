@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.AI;
 using PowerSharp.Ai;
 using PowerSharp.Mcp.Auth;
+using PowerSharp.Mcp.Client;
 using PowerSharp.Mcp.Hosting;
 using PowerSharp.Mcp.Sandbox;
 
@@ -23,9 +24,13 @@ internal sealed class ToolHandler
     // The tools that write files. An export tool belongs in here as well.
     private static readonly HashSet<string> s_exports = new(StringComparer.Ordinal) { "save_presentation" };
 
+    // The tools that can take long (FR-AIS-117). Exports and imports belong in here as well.
+    private static readonly HashSet<string> s_long = new(StringComparer.Ordinal) { "render_contact_sheet", "build_from_outline" };
+
+    private readonly RequestStateProtector _protector;
     private readonly Dictionary<string, ToolGroup> _groups;
     private readonly ToolsetOptions _options;
-    private readonly PathSandbox _sandbox;
+    private readonly SandboxProvider _sandboxes;
     private readonly SessionLimits _limits;
     private readonly AuditLog? _audit;
 
@@ -34,12 +39,13 @@ internal sealed class ToolHandler
 
     /// <summary>Initializes the handler. Wrong settings of the tools show now, and not at the first call.</summary>
     /// <exception cref="ArgumentException">The settings name a tool that does not exist, or two tools have the same name.</exception>
-    internal ToolHandler(ToolsetOptions options, PathSandbox sandbox, SessionLimits limits, AuditLog? audit)
+    internal ToolHandler(ToolsetOptions options, SandboxProvider sandboxes, SessionLimits limits, AuditLog? audit, RequestStateProtector protector)
     {
+        _protector = protector;
         _limits = limits;
         _audit = audit;
         _options = options;
-        _sandbox = sandbox;
+        _sandboxes = sandboxes;
         using var probe = new PresentationSession();
         _groups = Create(probe).ByName.ToDictionary(
             static tool => tool.Key,
@@ -51,6 +57,13 @@ internal sealed class ToolHandler
     internal ToolGroup GroupOf(string name)
     {
         return _groups.GetValueOrDefault(name, ToolGroup.Write);
+    }
+
+    /// <summary>Gets whether a call becomes a task. A call that may have a question for the client does not: questions come before a task.</summary>
+    internal bool RunsAsTask(string name, McpCaller caller)
+    {
+        bool asks = caller.CanElicit && _options.ApprovalScope == ApprovalScope.EveryChange && GroupOf(name) != ToolGroup.Read;
+        return s_long.Contains(name) && _groups.ContainsKey(name) && caller.RequestState is null && !asks;
     }
 
     internal McpPage<McpTool> List(PresentationSession session, string? cursor, int pageSize = CacheMetadata.PageSize)
@@ -71,29 +84,71 @@ internal sealed class ToolHandler
         IEnumerable<KeyValuePair<string, object?>> values = given.Select(static item => KeyValuePair.Create(item.Key, (object?)item.Value));
         if (function is not PowerSharpToolFunction tool)
         {
-            return await _limits.RunAsync(token => CallAddedAsync(function, values, token), static result => result.IsError, ErrorMapping.ToResult, cancellationToken).ConfigureAwait(false);
+            return await RunAsync(
+                lease, function, given, () => _limits.RunAsync(token => CallAddedAsync(function, values, token), static result => result.IsError, ErrorMapping.ToResult, cancellationToken), cancellationToken).ConfigureAwait(false);
         }
 
-        AuditLog? audit = _audit is not null && AuditLog.Covers(tool, given) ? _audit : null;
-        ToolOutcome outcome;
+        ProgressBridge? progress = caller.Progress is { } send ? new ProgressBridge(send) : null;
+        ElicitationApprovalHandler? asking = null;
+        if (caller.CanElicit || caller.RequestState is not null)
+        {
+            asking = new ElicitationApprovalHandler(_protector, caller, name, given);
+            try
+            {
+                given = asking.Complete(given, tool.JsonSchema);
+            }
+            catch (ToolFailureException failure)
+            {
+                return ErrorMapping.ToResult(ToolOutcome.Failure(failure.Error));
+            }
+
+            if (asking.FindStale(lease.Session.GetDecks()) is { } stale)
+            {
+                return ErrorMapping.ToResult(ToolOutcome.Failure(stale));
+            }
+
+            values = given.Select(static item => KeyValuePair.Create(item.Key, (object?)item.Value));
+        }
+
+        // Without the capability the approval is that of the host, also when a state comes along.
+        var context = new ToolCallContext { Approval = caller.CanElicit ? asking : null, Principal = caller.Principal, Progress = progress };
+        progress?.Start();
+        return await RunAsync(
+            lease,
+            tool,
+            given,
+            async () =>
+            {
+                ToolOutcome outcome = await _limits.RunAsync(token => tool.CallAsync(values, context, token), cancellationToken).ConfigureAwait(false);
+                return ErrorMapping.ToResult(outcome) with
+                {
+                    Images = [.. outcome.Images.Select(static image => new McpImage(image.Data, image.MediaType))],
+                    Links = caller.KnowsResourceLinks ? LinksOf(outcome) : [],
+                };
+            },
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    // Runs a call and writes it into the log.
+    private async ValueTask<McpToolResult> RunAsync(
+        SessionLease lease, AIFunction tool, IReadOnlyDictionary<string, JsonElement> arguments, Func<ValueTask<McpToolResult>> call, CancellationToken cancellationToken)
+    {
+        AuditLog? audit = _audit is not null && AuditLog.Covers(tool, arguments) ? _audit : null;
+        McpToolResult result;
         try
         {
-            outcome = await _limits.RunAsync(token => tool.CallAsync(values, token), cancellationToken).ConfigureAwait(false);
+            result = await call().ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
-            audit?.Write(lease.Id, name, given, null);
+            audit?.Write(lease.Id, tool.Name, arguments, null);
             throw;
         }
 
         // What was done is in the log even when nobody waits for the answer any more.
-        audit?.Write(lease.Id, name, given, outcome);
+        audit?.Write(lease.Id, tool.Name, arguments, result);
         cancellationToken.ThrowIfCancellationRequested();
-        return ErrorMapping.ToResult(outcome) with
-        {
-            Images = [.. outcome.Images.Select(static image => new McpImage(image.Data, image.MediaType))],
-            Links = caller.KnowsResourceLinks ? LinksOf(outcome) : [],
-        };
+        return result;
     }
 
     private static List<McpResource> LinksOf(ToolOutcome outcome)
@@ -178,7 +233,7 @@ internal sealed class ToolHandler
     private Toolset Create(PresentationSession session)
     {
         ToolsetOptions withSession = _options with { Session = session };
-        IReadOnlyList<AIFunction> tools = PowerSharpTools.Create(withSession with { AdditionalTools = [.. SessionTools.Create(withSession, _sandbox), .. _options.AdditionalTools] });
+        IReadOnlyList<AIFunction> tools = PowerSharpTools.Create(withSession with { AdditionalTools = [.. SessionTools.Create(withSession, _sandboxes), .. _options.AdditionalTools] });
         return new Toolset(tools);
     }
 

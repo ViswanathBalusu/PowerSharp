@@ -50,7 +50,7 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpTo
                 .Distinct(StringComparer.Ordinal),
         ];
         bool changes = request.Operations.Any(operation => !registry.GetDescriptor(operation).IsReadOnly);
-        bool asks = Options.Approval is not null
+        bool asks = Approval is not null
             && !request.Options.DryRun
             && (destructive.Length > 0 || (Options.ApprovalScope == ApprovalScope.EveryChange && changes));
         if (asks)
@@ -79,6 +79,11 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : PowerSharpTo
                 },
                 cancellationToken).ConfigureAwait(false);
             request = new ApplyRequest(request.Operations, request.Options with { IfMatchVersion = dryRun.VersionBefore });
+        }
+
+        if (Progress is { } progress)
+        {
+            request = new ApplyRequest(request.Operations, request.Options with { Progress = progress });
         }
 
         return Outcome(deck, await Session.ApplyAsync(deck, request, Options.Origin, cancellationToken).ConfigureAwait(false), registry);

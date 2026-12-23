@@ -108,6 +108,10 @@ public sealed class JwtTokenValidatorTests
             token + "=",
             parts[0] + "." + parts[1] + "." + (parts[2][0] == 'A' ? 'B' : 'A') + parts[2][1..],
             parts[0] + ". " + parts[1] + "." + parts[2],
+            "a.b.c",
+            "!!.!!.!!",
+            parts[0] + "." + parts[1] + ".a",
+            parts[0] + "." + parts[1] + "." + parts[2] + "a",
             string.Empty,
             "..",
             new string('.', 5000),
@@ -124,6 +128,60 @@ public sealed class JwtTokenValidatorTests
         using var issuer = new TestIssuer();
         string claims = Claims().Replace("{", "{\"sub\":\"root\",", StringComparison.Ordinal);
         Assert.IsNull(await Validator(issuer).ValidateAsync(issuer.Sign(Header(), claims), CancellationToken.None));
+    }
+
+    [TestMethod]
+    public async Task Text_WithHalfACharacter_IsNoValidToken()
+    {
+        using var issuer = new TestIssuer();
+        JwtTokenValidator validator = Validator(issuer);
+        foreach (string bad in new[] { """\ud800""", """\udc00""", """\ud800\u0041""", """\ud800x""" })
+        {
+            Assert.IsNull(await validator.ValidateAsync(issuer.Sign(Header(), Claims().Replace("ann", bad, StringComparison.Ordinal)), CancellationToken.None), bad);
+            Assert.IsNull(await validator.ValidateAsync(issuer.Sign("{\"alg\":\"RS256\",\"kid\":\"" + bad + "\"}", Claims()), CancellationToken.None), bad);
+            Assert.IsNull(await validator.ValidateAsync(issuer.Sign("{\"alg\":\"RS256\",\"kid\":\"r1\",\"typ\":\"" + bad + "\"}", Claims()), CancellationToken.None), bad);
+        }
+
+        Assert.IsNotNull(await validator.ValidateAsync(issuer.Sign(Header(), Claims().Replace("ann", """\ud83d\ude00 \\ud800""", StringComparison.Ordinal)), CancellationToken.None));
+    }
+
+    [TestMethod]
+    public async Task Keys_RequestThatHangsUp_NeitherStopsTheFetchNorThePause()
+    {
+        using var issuer = new TestIssuer();
+        var fetching = new TaskCompletionSource();
+        var release = new TaskCompletionSource();
+        int fetched = 0;
+        CancellationToken ofTheFetch = default;
+        var validator = new JwtTokenValidator(new JwtTokenValidatorOptions
+        {
+            Issuer = TestIssuer.Issuer,
+            Audience = TestIssuer.Resource,
+            TimeProvider = new TestClock(),
+            FetchKeys = async token =>
+            {
+                _ = Interlocked.Increment(ref fetched);
+                ofTheFetch = token;
+                _ = fetching.TrySetResult();
+                await release.Task;
+                return Encoding.UTF8.GetBytes(issuer.Keys());
+            },
+        });
+        string good = issuer.Sign(Header(), Claims());
+        for (int i = 0; i < 3; i++)
+        {
+            using var hangUp = new CancellationTokenSource();
+            Task<McpPrincipal?> stranger = validator.ValidateAsync(issuer.Sign(Header(key: "invented"), Claims()), hangUp.Token).AsTask();
+            await fetching.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await hangUp.CancelAsync();
+            _ = await Assert.ThrowsAsync<OperationCanceledException>(async () => await stranger);
+        }
+
+        Task<McpPrincipal?> waiting = validator.ValidateAsync(good, CancellationToken.None).AsTask();
+        Assert.IsFalse(ofTheFetch.IsCancellationRequested);
+        release.SetResult();
+        Assert.IsNotNull(await waiting);
+        Assert.AreEqual(1, fetched);
     }
 
     [TestMethod]

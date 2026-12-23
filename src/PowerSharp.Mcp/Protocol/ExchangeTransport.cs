@@ -18,6 +18,9 @@ namespace PowerSharp.Mcp.Protocol;
 /// </summary>
 internal sealed class ExchangeTransport : ITransport
 {
+    // Names are read exactly, as the checks before read them.
+    private static readonly JsonSerializerOptions s_strict = new(McpJsonUtilities.DefaultOptions) { PropertyNameCaseInsensitive = false };
+
     private readonly Channel<JsonRpcMessage> _incoming = Channel.CreateUnbounded<JsonRpcMessage>();
     private readonly SemaphoreSlim _order = new(1, 1);
     private readonly IMcpHttpReply _reply;
@@ -36,7 +39,7 @@ internal sealed class ExchangeTransport : ITransport
     /// <summary>Gets whether the result is sent.</summary>
     internal bool IsAnswered { get; private set; }
 
-    private static JsonTypeInfo<JsonRpcMessage> TypeInfo => (JsonTypeInfo<JsonRpcMessage>)McpJsonUtilities.DefaultOptions.GetTypeInfo(typeof(JsonRpcMessage));
+    private static JsonTypeInfo<JsonRpcMessage> TypeInfo => (JsonTypeInfo<JsonRpcMessage>)s_strict.GetTypeInfo(typeof(JsonRpcMessage));
 
     public async Task SendMessageAsync(JsonRpcMessage message, CancellationToken cancellationToken = default)
     {

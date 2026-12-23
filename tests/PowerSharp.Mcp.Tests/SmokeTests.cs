@@ -22,6 +22,20 @@ public sealed class SmokeTests
         _ = await client.UseAsync("lint_presentation");
         _ = await client.UseAsync("save_presentation", """{"path":"warm.pptx"}""");
         _ = await client.UseAsync("open_presentation", """{"path":"warm.pptx"}""");
+        await using (TestClient asking = Client.ElicitationTests.Asking())
+        {
+            const string Delete = """{"ops":[{"op":"deleteSlide","slides":["slide#2"]}]}""";
+            _ = await asking.BuildAsync();
+            _ = await Client.ElicitationTests.RetryAsync(asking, "apply_operations", Delete, await asking.CallAsync("apply_operations", Delete), "approval", """{"action":"accept","content":{"approve":true}}""");
+        }
+
+        using (var session = new PowerSharp.Ai.PresentationSession())
+        {
+            _ = await TestClient.BuildAsync(session);
+        }
+
+        await using HttpTestServer server = await HttpTestServer.StartAsync();
+        _ = await server.UseAsync("create_presentation");
         context.CancellationToken.ThrowIfCancellationRequested();
     }
 

@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using PowerSharp.Mcp.Auth;
+using PowerSharp.Mcp.Protocol;
 
 namespace PowerSharp.Mcp;
 
@@ -140,7 +141,7 @@ public sealed class JwtTokenValidator : IMcpTokenValidator
 
     private static JsonElement? ReadObject(string part)
     {
-        if (JoseText.Decode(part) is not { } json)
+        if (JoseText.Decode(part) is not { } json || !JsonText.IsUnicode(json))
         {
             return null;
         }

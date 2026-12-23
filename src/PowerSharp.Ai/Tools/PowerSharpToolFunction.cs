@@ -11,6 +11,7 @@ using Microsoft.Extensions.AI;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Progress;
 
 namespace PowerSharp.Ai;
 
@@ -32,6 +33,8 @@ namespace PowerSharp.Ai;
 [ModelHierarchy]
 public abstract class PowerSharpToolFunction : AIFunction
 {
+    private static readonly AsyncLocal<ToolCallContext?> s_context = new();
+
     private readonly ToolDefinition _definition;
 
     private protected PowerSharpToolFunction(ToolDefinition definition, ToolsetOptions options)
@@ -65,6 +68,24 @@ public abstract class PowerSharpToolFunction : AIFunction
 
     private protected ToolDefinition Definition => _definition;
 
+    /// <summary>Gets who approves this call, or <see langword="null"/> when nobody is asked.</summary>
+    private protected IApprovalHandler? Approval => s_context.Value?.Approval ?? Options.Approval;
+
+    /// <summary>Gets who hears of the progress of this call, or <see langword="null"/>.</summary>
+    private protected static IProgress<ProgressInfo>? Progress => s_context.Value?.Progress;
+
+    /// <summary>Gets for whom a server makes this call, or <see langword="null"/>.</summary>
+    private protected static string? Principal => s_context.Value?.Principal;
+
+    /// <summary>Calls the tool with an approver and a listener of its own.</summary>
+    /// <exception cref="ToolInterruptedException">The approver needs another call for the answer.</exception>
+    internal async ValueTask<ToolOutcome> CallAsync(IEnumerable<KeyValuePair<string, object?>> arguments, ToolCallContext context, CancellationToken cancellationToken)
+    {
+        // The value belongs to this asynchronous flow and is gone when the method returns.
+        s_context.Value = context;
+        return await CallAsync(arguments, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Calls the tool. Everything but a cancellation becomes an outcome.</summary>
     internal async ValueTask<ToolOutcome> CallAsync(IEnumerable<KeyValuePair<string, object?>> arguments, CancellationToken cancellationToken)
     {
@@ -92,7 +113,7 @@ public abstract class PowerSharpToolFunction : AIFunction
                 Hint = "Close a deck that is no longer needed, then try again.",
             };
         }
-        catch (OperationCanceledException)
+        catch (Exception exception) when (exception is OperationCanceledException or ToolInterruptedException)
         {
             throw;
         }
@@ -187,7 +208,7 @@ public abstract class PowerSharpToolFunction : AIFunction
     /// <summary>Asks for approval when the settings demand it, and ends the call when it is refused.</summary>
     private protected async ValueTask RequireApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken)
     {
-        if (Options.Approval is not { } handler)
+        if (Approval is not { } handler)
         {
             return;
         }

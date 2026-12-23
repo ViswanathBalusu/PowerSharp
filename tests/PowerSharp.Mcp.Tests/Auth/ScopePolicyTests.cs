@@ -51,6 +51,26 @@ public sealed class ScopePolicyTests
     }
 
     [TestMethod]
+    [Requirement("FR-AIS-117")]
+    public async Task CancellingATask_NeedsTheScopeOfItsTool()
+    {
+        using var issuer = new TestIssuer();
+        await using HttpTestServer server = await StartAsync(issuer);
+        string outline = "{\"outline\":" + TestClient.Outline.ReplaceLineEndings(" ") + "}";
+        string task = (await server.SendAsync(WithTasks(server.Call("build_from_outline", outline, issuer.Token())), HttpStatusCode.OK)).GetProperty("result").GetProperty("taskId").GetString()!;
+        HttpRequestMessage Cancel(string id, string scope)
+        {
+            return WithTasks(server.Request("tasks/cancel", "\"taskId\":\"" + id + "\"", id, issuer.Token(scope: scope)));
+        }
+
+        _ = await server.SendAsync(Cancel(task, "slides:read"), HttpStatusCode.Forbidden);
+        _ = await server.SendAsync(Cancel(task, "slides:write"), HttpStatusCode.OK);
+
+        // Nothing tells a stranger whether there is such a task.
+        Assert.AreEqual(-32602, (await server.SendAsync(Cancel("task-0", "slides:read"), HttpStatusCode.OK)).GetProperty("error").GetProperty("code").GetInt32());
+    }
+
+    [TestMethod]
     public async Task Scopes_CanBeRenamedOrLeftOut()
     {
         using var issuer = new TestIssuer();
@@ -75,6 +95,13 @@ public sealed class ScopePolicyTests
 
         // Another token of the same subject finds the deck again.
         Assert.AreEqual(1, (await server.UseAsync("list_open_presentations", token: issuer.Token("ann", "slides:read"))).GetProperty("decks").GetArrayLength());
+    }
+
+    private static HttpRequestMessage WithTasks(HttpRequestMessage request)
+    {
+        string body = request.Content!.ReadAsStringAsync().Result.Replace("Capabilities\":{}", "Capabilities\":{\"extensions\":{\"io.modelcontextprotocol/tasks\":{}}}", StringComparison.Ordinal);
+        request.Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+        return request;
     }
 
     private static Task<HttpTestServer> StartAsync(TestIssuer issuer)

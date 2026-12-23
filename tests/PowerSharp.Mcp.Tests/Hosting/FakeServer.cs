@@ -26,6 +26,16 @@ internal sealed class FakeApplication : IMcpApplication
         return Failure is null ? ValueTask.FromResult(new McpToolResult("{}")) : throw Failure;
     }
 
+    public McpTask GetTask(McpCaller caller, string id)
+    {
+        throw new McpFailureException(McpFailureKind.InvalidParameters, "Unknown task.");
+    }
+
+    public void CancelTask(McpCaller caller, string id)
+    {
+        _ = GetTask(caller, id);
+    }
+
     public ValueTask<McpPage<McpPrompt>> ListPromptsAsync(McpCaller caller, string? cursor, CancellationToken cancellationToken)
     {
         return ValueTask.FromResult(new McpPage<McpPrompt>([], null, s_cache));
