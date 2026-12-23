@@ -80,9 +80,9 @@ internal sealed class FindTextTool(ToolsetOptions options) : Tool<FindTextArgume
                 WholeWords = arguments.WholeWords,
                 Scopes = scopes,
                 Within = ResolveRefs(deck.Presentation, arguments.Within, "/within"),
-                MaxMatches = arguments.MaxMatches + 1,
+                MaxMatches = arguments.MaxMatches,
             };
-            IReadOnlyList<TextMatch> matches;
+            TextSearchResult matches;
             try
             {
                 matches = deck.Presentation.FindText(arguments.Query, search);
@@ -99,18 +99,18 @@ internal sealed class FindTextTool(ToolsetOptions options) : Tool<FindTextArgume
             {
                 writer.WriteNumber("version", deck.Presentation.Version);
                 writer.WriteStartArray("matches");
-                for (int i = 0; i < Math.Min(matches.Count, arguments.MaxMatches); i++)
+                foreach (TextMatch match in matches)
                 {
                     writer.WriteStartObject();
-                    writer.WriteString("range", matches[i].Range.ToString());
-                    writer.WriteString("ref", matches[i].Container.ToString());
-                    writer.WriteString("text", matches[i].Value);
-                    writer.WriteString("snippet", matches[i].Context);
+                    writer.WriteString("range", match.Range.ToString());
+                    writer.WriteString("ref", match.Container.ToString());
+                    writer.WriteString("text", match.Value);
+                    writer.WriteString("snippet", match.Context);
                     writer.WriteEndObject();
                 }
 
                 writer.WriteEndArray();
-                writer.WriteBoolean("hasMore", matches.Count > arguments.MaxMatches);
+                writer.WriteBoolean("hasMore", matches.Skipped.Count > 0);
             });
         }
     }

@@ -22333,6 +22333,11 @@ PowerSharp.RichText.TextReplaceResult.Replaced.init -> void
 PowerSharp.RichText.TextReplaceResult.Skipped.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.SkippedMatch!>!
 PowerSharp.RichText.TextReplaceResult.Skipped.init -> void
 PowerSharp.RichText.TextReplaceResult.TextReplaceResult(int Replaced, System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>! Matches, System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.SkippedMatch!>! Skipped) -> void
+PowerSharp.RichText.TextSearchResult
+PowerSharp.RichText.TextSearchResult.Count.get -> int
+PowerSharp.RichText.TextSearchResult.GetEnumerator() -> System.Collections.Generic.IEnumerator<PowerSharp.RichText.TextMatch!>!
+PowerSharp.RichText.TextSearchResult.Skipped.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.SkippedMatch!>!
+PowerSharp.RichText.TextSearchResult.this[int index].get -> PowerSharp.RichText.TextMatch!
 static PowerSharp.RichText.ReplaceOptions.operator !=(PowerSharp.RichText.ReplaceOptions? left, PowerSharp.RichText.ReplaceOptions? right) -> bool
 static PowerSharp.RichText.ReplaceOptions.operator ==(PowerSharp.RichText.ReplaceOptions? left, PowerSharp.RichText.ReplaceOptions? right) -> bool
 static PowerSharp.RichText.SkippedMatch.operator !=(PowerSharp.RichText.SkippedMatch? left, PowerSharp.RichText.SkippedMatch? right) -> bool
@@ -22481,13 +22486,13 @@ PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Superscript.get -> bool?
 PowerSharp.AgentInterface.Operations.Text.RunFormatJson.Superscript.init -> void
 PowerSharp.Presentation.HighlightText(string! pattern, PowerSharp.Primitives.Colors.ColorSpec? color, PowerSharp.RichText.TextSearchOptions? options = null) -> int
 PowerSharp.Presentation.ReplaceText(string! pattern, string! replacement, PowerSharp.RichText.TextSearchOptions? options = null, PowerSharp.RichText.ReplaceOptions? replaceOptions = null) -> PowerSharp.RichText.TextReplaceResult!
-PowerSharp.RichText.TextBody.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.RichText.TextBody.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options = null) -> PowerSharp.RichText.TextSearchResult!
 PowerSharp.RichText.TextBody.HighlightText(string! pattern, PowerSharp.Primitives.Colors.ColorSpec? color, PowerSharp.RichText.TextSearchOptions? options = null) -> int
 PowerSharp.RichText.TextBody.ReplaceText(string! pattern, string! replacement, PowerSharp.RichText.TextSearchOptions? options = null, PowerSharp.RichText.ReplaceOptions? replaceOptions = null) -> PowerSharp.RichText.TextReplaceResult!
-PowerSharp.Shapes.Shape.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.Shapes.Shape.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options = null) -> PowerSharp.RichText.TextSearchResult!
 PowerSharp.Shapes.Shape.HighlightText(string! pattern, PowerSharp.Primitives.Colors.ColorSpec? color, PowerSharp.RichText.TextSearchOptions? options = null) -> int
 PowerSharp.Shapes.Shape.ReplaceText(string! pattern, string! replacement, PowerSharp.RichText.TextSearchOptions? options = null, PowerSharp.RichText.ReplaceOptions? replaceOptions = null) -> PowerSharp.RichText.TextReplaceResult!
-PowerSharp.SlideBase.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options = null) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
+PowerSharp.SlideBase.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options = null) -> PowerSharp.RichText.TextSearchResult!
 PowerSharp.SlideBase.HighlightText(string! pattern, PowerSharp.Primitives.Colors.ColorSpec? color, PowerSharp.RichText.TextSearchOptions? options = null) -> int
 PowerSharp.SlideBase.ReplaceText(string! pattern, string! replacement, PowerSharp.RichText.TextSearchOptions? options = null, PowerSharp.RichText.ReplaceOptions? replaceOptions = null) -> PowerSharp.RichText.TextReplaceResult!
 static PowerSharp.AgentInterface.Operations.Text.FormatTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.FormatTextOperation? left, PowerSharp.AgentInterface.Operations.Text.FormatTextOperation? right) -> bool
@@ -22502,9 +22507,9 @@ static PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperat
 static PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation? left, PowerSharp.AgentInterface.Operations.Text.RemoveRedundantFormattingOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation? left, PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation? right) -> bool
 static PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation? left, PowerSharp.AgentInterface.Operations.Text.ReplaceTextOperation? right) -> bool
-PowerSharp.Presentation.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
-PowerSharp.Presentation.FindText(string! pattern) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!
-PowerSharp.Presentation.FindText(System.Collections.Generic.IReadOnlyList<string!>! patterns, PowerSharp.RichText.TextSearchOptions! options) -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextMatch!>!>!
+PowerSharp.Presentation.FindText(string! pattern, PowerSharp.RichText.TextSearchOptions? options) -> PowerSharp.RichText.TextSearchResult!
+PowerSharp.Presentation.FindText(string! pattern) -> PowerSharp.RichText.TextSearchResult!
+PowerSharp.Presentation.FindText(System.Collections.Generic.IReadOnlyList<string!>! patterns, PowerSharp.RichText.TextSearchOptions! options) -> System.Collections.Generic.IReadOnlyList<PowerSharp.RichText.TextSearchResult!>!
 const PowerSharp.AgentInterface.Views.PromptProfiles.CompactTokens = 6000 -> int
 PowerSharp.AgentInterface.Views.DeckView.ToPromptText() -> string!
 PowerSharp.AgentInterface.Views.DescribeOptions.MaxTokens.get -> int?

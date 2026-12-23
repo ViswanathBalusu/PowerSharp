@@ -1222,11 +1222,11 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.17.03 — Untrusted text handling
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T09.16.04
 - Spec: FR-SHP-305
-- Files: src/PowerSharp/Agent/DeckView/Shapes/ShapeContentDescriber.cs
+- Files: src/PowerSharp/Agent/Views/ContentContributor.cs, src/PowerSharp/Agent/Views/DocumentModelViewBuilder.cs, src/PowerSharp/Agent/DeckView/Shapes/ShapeLayoutDescriber.cs
 - Done when: Every agent representation that includes names, alternative text or titles routes them through the shared untrusted-text escaper.
 - Tests: tests/PowerSharp.Tests/Agent/DeckView/ShapeUntrustedTextTests.cs scans all describer outputs for unescaped bidi overrides and delimiter strings.
 

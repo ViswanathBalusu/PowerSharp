@@ -98,4 +98,9 @@
     <None Include="..\..\corpus\fixtures\themes\fonts\expected.json" Link="Fixtures\theme-fonts-expected.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- T38.11.07: the batches that ApplyDeterminismTests applies; embedded, so that its child process has them too. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Agent\Recordings\*.json" LogicalName="Recordings/%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

@@ -399,7 +399,8 @@ public sealed record TextReplaceResult(int Replaced, IReadOnlyList<TextMatch> Ma
 public sealed record SkippedMatch(TextMatch Match, SkipReason Reason);   // SpansField, SpansMath, SpansPreserved, LimitReached
 
 // Extension methods (document core), mirrored by agent operations (FR-ARC-090):
-public static IReadOnlyList<TextMatch> FindText(this Presentation p, string pattern, TextSearchOptions? options = null);
+// TextSearchResult is an IReadOnlyList<TextMatch> with IReadOnlyList<SkippedMatch> Skipped.
+public static TextSearchResult FindText(this Presentation p, string pattern, TextSearchOptions? options = null);
 public static TextReplaceResult ReplaceText(this Presentation p, string pattern, string replacement, TextSearchOptions? options = null);
 public static int HighlightText(this Presentation p, string pattern, ColorSpec? color, TextSearchOptions? options = null);
 // Same three methods exist on Slide, Shape and TextBody with the scope fixed to that node.
@@ -631,9 +632,9 @@ public sealed record TextOptions                               // on LoadOptions
 | FR-TXT-299 | Matches that would split or partly cover a field, math item or preserved inline item MUST be skipped and reported in `Skipped` with the reason. | P0 | M1 | U |
 | FR-TXT-300 | `HighlightText` MUST set, or with a `null` colour remove, `a:highlight` on exactly the matched characters by splitting runs, and MUST return the number of highlighted matches. | P0 | M1 | U |
 | FR-TXT-301 | Replace and highlight MUST be atomic per call: on a timeout or limit no paragraph is changed, and `RegexMatchTimeoutException` MUST surface as `PowerSharpException` (PSA1105 in operations). | P0 | M1 | U |
-| FR-TXT-302 | `MaxMatches` MUST bound search and replace work; reaching it MUST stop the search and add a `LimitReached` entry. | P0 | M1 | U |
+| FR-TXT-302 | `MaxMatches` MUST bound search and replace work; reaching it MUST stop the search and add a `LimitReached` entry, which `FindText` reports in `TextSearchResult.Skipped`. | P0 | M1 | U |
 | FR-TXT-303 | Each match MUST carry a context snippet of up to 40 UTF-16 units on each side, never cut inside a surrogate pair. | P1 | M1 | U |
-| FR-TXT-304 | Enhancement: `FindText(IReadOnlyList<string> patterns, options)` MUST search several patterns in one pass and return per-pattern results, for glossary checks and redaction (chapter 40). | P2 | M1 | U |
+| FR-TXT-304 | Enhancement: `FindText(IReadOnlyList<string> patterns, options)` MUST search several patterns in one pass and return per-pattern results, for glossary checks and redaction (chapter 40). `MaxMatches` MUST count the matches of all patterns together. | P2 | M1 | U |
 
 ### 4.14 Text projections
 

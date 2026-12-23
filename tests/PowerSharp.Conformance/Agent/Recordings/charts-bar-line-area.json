@@ -1,0 +1,10 @@
+{
+  "ops": [
+    { "op": "setChartType", "target": "slide:256/shape:2/chart", "type": "clusteredBar" },
+    { "op": "setChartTitle", "target": "slide:256/shape:2/chart", "text": "Sales" },
+    { "op": "setLegend", "target": "slide:257/shape:2/chart", "visible": true, "position": "top" },
+    { "op": "setDataLabels", "target": "slide:257/shape:2/chart", "show": { "value": true } },
+    { "op": "addTrendline", "target": "slide:256/shape:2/chart/series:0", "type": "linear" },
+    { "op": "setPointFormat", "target": "slide:256/shape:2/chart/series:0/point:1", "fill": "accent4" }
+  ]
+}

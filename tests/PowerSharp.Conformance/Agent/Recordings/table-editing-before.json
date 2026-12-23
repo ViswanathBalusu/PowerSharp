@@ -1,0 +1,10 @@
+{
+  "ops": [
+    { "op": "insertRows", "target": "slide:256/shape:2", "index": 1 },
+    { "op": "insertColumns", "target": "slide:257/shape:2", "index": 1 },
+    { "op": "deleteRows", "target": "slide:258/shape:2", "index": 0 },
+    { "op": "mergeCells", "target": "slide:259/shape:2", "range": { "row": 0, "column": 0, "rowSpan": 2, "columnSpan": 2 } },
+    { "op": "setTableStyle", "target": "slide:256/shape:2", "style": "Light Style 1 - Accent 2" },
+    { "op": "setCellFormat", "target": "slide:257/shape:2", "range": { "row": 0, "column": 0 }, "format": { "fill": "accent1" } }
+  ]
+}

@@ -193,15 +193,16 @@ internal static class ChartLayoutViewProvider
             return Object(members);
         }
 
+        // The number format of the label can hold any text of the file (FR-AIX-014).
         string[] parts = label.Text.Split('\n');
         if (input.ShowsEquation)
         {
-            members.Add(new("equation", DeckViewValue.FromToken(parts[0].TrimEnd('\r'))));
+            members.Add(new("equation", DeckViewValue.FromText(parts[0].TrimEnd('\r'))));
         }
 
         if (input.ShowsRSquared)
         {
-            members.Add(new("rSquared", DeckViewValue.FromToken(parts[^1])));
+            members.Add(new("rSquared", DeckViewValue.FromText(parts[^1])));
         }
 
         return Object(members);

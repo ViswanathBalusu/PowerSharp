@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using PowerSharp.AgentInterface;
 
@@ -15,6 +17,48 @@ namespace PowerSharp.RichText;
 /// <param name="Length">The length of the match in UTF-16 code units of agent text.</param>
 public sealed record TextMatch(ElementRef Range, ElementRef Container, string Value, string Context, int ParagraphIndex, int Start, int Length);
 
+/// <summary>What a search found (spec 11 FR-TXT-290, FR-TXT-302): the matches in document order, and an entry when the search stopped early.</summary>
+/// <remarks>The result is the list of its matches. A search that found everything has an empty <see cref="Skipped"/>.</remarks>
+public sealed class TextSearchResult : IReadOnlyList<TextMatch>
+{
+    private readonly List<TextMatch> _matches;
+
+    internal TextSearchResult(List<TextMatch> matches, IReadOnlyList<SkippedMatch> skipped)
+    {
+        _matches = matches;
+        Skipped = skipped;
+    }
+
+    /// <summary>
+    /// Gets the matches that are not in the list: one entry with <see cref="SkipReason.LimitReached"/> when there are more than
+    /// <see cref="TextSearchOptions.MaxMatches"/>, which holds the match where the search stopped, and nothing otherwise. What follows
+    /// that match was not searched. A search of several patterns stops for all of them, so each result has the entry, and its match can be
+    /// one of another pattern.
+    /// </summary>
+    public IReadOnlyList<SkippedMatch> Skipped { get; }
+
+    /// <summary>Gets the number of matches.</summary>
+    public int Count => _matches.Count;
+
+    /// <summary>Gets a match.</summary>
+    /// <param name="index">The index in document order.</param>
+    /// <returns>The match.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or not less than <see cref="Count"/>.</exception>
+    public TextMatch this[int index] => _matches[index];
+
+    /// <inheritdoc/>
+    public IEnumerator<TextMatch> GetEnumerator()
+    {
+        return _matches.GetEnumerator();
+    }
+
+    /// <inheritdoc/>
+    IEnumerator IEnumerable.GetEnumerator()
+    {
+        return GetEnumerator();
+    }
+}
+
 /// <summary>Why a match was left as it was (FR-TXT-299, FR-TXT-302).</summary>
 public enum SkipReason
 {
@@ -27,11 +71,14 @@ public enum SkipReason
     /// <summary>The match covers inline content that is only preserved.</summary>
     SpansPreserved = 2,
 
-    /// <summary>There are more matches than <see cref="TextSearchOptions.MaxMatches"/>, so nothing was changed.</summary>
+    /// <summary>
+    /// There are more matches than <see cref="TextSearchOptions.MaxMatches"/>: a search stopped at this match, and a replacement or a highlight
+    /// changed nothing.
+    /// </summary>
     LimitReached = 3,
 }
 
-/// <summary>A match that was not changed.</summary>
+/// <summary>A match that was not changed, or that a search did not return.</summary>
 /// <param name="Match">The match.</param>
 /// <param name="Reason">Why it was left.</param>
 public sealed record SkippedMatch(TextMatch Match, SkipReason Reason);

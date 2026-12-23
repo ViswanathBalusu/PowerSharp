@@ -924,7 +924,7 @@ Not in this epic: fonts, shaping, line breaking, autofit computation, warp geome
 
 #### T11.14.04 — Match results and limits
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T11.14.02, T11.14.03
 - Spec: FR-TXT-302, FR-TXT-303, FR-TXT-304

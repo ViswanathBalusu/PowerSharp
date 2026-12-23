@@ -56,6 +56,12 @@ internal static class DocumentModelViewBuilder
         return DeckViewValue.FromToken(JsonNamingPolicy.CamelCase.ConvertName(value.ToString()));
     }
 
+    // A type that is not known keeps the file's own text, which a token must not carry; a TemplateView says unknown too.
+    private static DeckViewValue TypeToken(SlideLayout layout)
+    {
+        return DeckViewValue.FromToken(layout.LayoutType == SlideLayoutType.Unknown ? "unknown" : layout.LayoutTypeToken);
+    }
+
     private static DeckViewValue SlideRefs(IEnumerable<Slide> slides, DeckViewNodeBuilder builder)
     {
         var refs = new List<DeckViewValue>();
@@ -267,7 +273,7 @@ internal static class DocumentModelViewBuilder
             {
                 _ = builder.Set(
                     s_layout,
-                    new Members().Add("ref", DeckViewValue.FromRef(layoutRef)).Add("name", DeckViewValue.FromText(layout.Name ?? string.Empty)).Add("type", DeckViewValue.FromToken(layout.LayoutTypeToken))
+                    new Members().Add("ref", DeckViewValue.FromRef(layoutRef)).Add("name", DeckViewValue.FromText(layout.Name ?? string.Empty)).Add("type", TypeToken(layout))
                         .ToValue());
             }
 
@@ -368,7 +374,7 @@ internal static class DocumentModelViewBuilder
         protected override void ContributeCore(SlideLayout node, DeckViewNodeBuilder builder)
         {
             _ = builder.Set(s_name, DeckViewValue.FromText(node.Name ?? string.Empty));
-            _ = builder.Set(s_type, DeckViewValue.FromToken(node.LayoutTypeToken));
+            _ = builder.Set(s_type, TypeToken(node));
             _ = builder.Set(s_placeholders, DeckViewValue.FromArray(node.Shapes.Descendants().Where(static shape => shape.Placeholder is not null).Select(Describe)));
         }
 

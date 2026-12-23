@@ -465,7 +465,7 @@ public sealed class DryRunSaveTests
     }
 
     // One loaded package with something for every operation.
-    private static byte[] Package()
+    internal static byte[] Package()
     {
         using Presentation deck = ObjectDecks.Load(ObjectDecks.Plain(out _, out _));
         Slide slide = deck.Slides[0];

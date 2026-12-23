@@ -1,0 +1,13 @@
+{
+  "ops": [
+    { "op": "setText", "target": "slide:256/shape:2", "text": "Quarterly results" },
+    { "op": "setRotation", "target": "slide:256/shape:2", "degrees": 30 },
+    { "op": "setFlip", "target": "slide:256/shape:3", "horizontal": true },
+    { "op": "alignShapes", "targets": [ "slide:256/shape:2", "slide:256/shape:3" ], "alignment": "left", "relativeTo": "slide", "bounds": "rotatedFrame" },
+    { "op": "setZOrder", "targets": [ "slide:256/shape:3" ], "action": "sendToBack" },
+    { "op": "addTable", "parent": "slide:256", "bounds": { "x": "1in", "y": "1.5in", "width": "8in" }, "headers": [ "Region", "Sales" ], "data": [ [ "North", "120" ], [ "South", "80" ] ] },
+    { "op": "addChart", "slide": "slide:256", "bounds": { "x": "1in", "y": "3in", "width": "4in", "height": "3in" }, "type": "clusteredColumn", "csv": "k,North\r\nQ1,1\r\nQ2,2.5" },
+    { "op": "addSmartArt", "target": "slide:256", "bounds": { "x": "5in", "y": "3in", "width": "4in", "height": "3in" }, "nodes": [ { "text": "Plan" }, { "text": "Build" } ] },
+    { "op": "addComment", "slide": "slide:256", "text": "Check the numbers", "author": { "name": "Reviewer" } }
+  ]
+}

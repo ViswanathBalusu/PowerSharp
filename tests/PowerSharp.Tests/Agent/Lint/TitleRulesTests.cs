@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Globalization;
+using PowerSharp.Agent.TestKit;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
+using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Equations;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
@@ -14,7 +16,7 @@ namespace PowerSharp.Tests.Agent.Lint;
 
 /// <summary>
 /// The title and placeholder rules PSL3801 to PSL3803 (T38.04.02), run through <see cref="DeckLinter"/> with the core registry. Slide IDs of
-/// the fixtures start at 256 and shape IDs at 2. The fixture harness of T38.04.08 does not exist yet, so the tests build their decks by hand.
+/// the fixtures start at 256 and shape IDs at 2. Each rule also has fixtures in the lint harness (<see cref="LintTestKit"/>), which applies what a finding suggests.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -163,8 +165,9 @@ public sealed class TitleRulesTests
         Assert.AreEqual("index", finding.Values[1].Name);
         Assert.AreEqual(1d, finding.Values[1].Number);
 
-        // The registry has neither deleteElement (T09.13.05) nor setText (T11.18.01) yet, so the finding suggests nothing.
-        Assert.IsEmpty(finding.SuggestedOps);
+        var delete = (DeleteElementOperation)finding.SuggestedOps.Single();
+        Assert.AreEqual("slide:256/shape:2", delete.Targets.Single());
+        Assert.IsFalse(delete.OverrideLocks);
     }
 
     [TestMethod]
@@ -178,6 +181,53 @@ public sealed class TitleRulesTests
         Assert.AreEqual(
             EmptyPlaceholder + " The ctrTitle placeholder (index 0) has no text. Fill it with the slide title: deleting it would leave the slide without a title.",
             finding.Message);
+        Assert.IsEmpty(finding.SuggestedOps);
+    }
+
+    [TestMethod]
+    public void EmptyPlaceholder_ThatALockProtects_IsReportedWithoutASuggestion()
+    {
+        using Presentation presentation = RefFixtures.NewPresentation();
+        AddPlaceholder(RefFixtures.AddSlide(presentation), PlaceholderType.Body, index: 1).Locks = ShapeLockFlags.Select;
+
+        LintFinding finding = Run(presentation).Single(static finding => finding.RuleId == "PSL3802");
+
+        Assert.IsEmpty(finding.SuggestedOps);
+    }
+
+    // ---- The fixtures of the harness ----
+
+    [TestMethod]
+    public void MissingTitle_Fixtures_AreReportedAndNot()
+    {
+        LintTestKit.For().Verify(new LintFixture { RuleId = "PSL3801", Positive = static () => Deck(null), Negative = static () => Deck("Plan", "Result") });
+    }
+
+    [TestMethod]
+    public void EmptyPlaceholders_Fixtures_AreReportedAndTheFixClears()
+    {
+        LintTestKit.For().Verify(new LintFixture
+        {
+            RuleId = "PSL3802",
+            Positive = static () => Deck("Plan", "Result"),
+            Negative = static () =>
+            {
+                Presentation presentation = Deck("Plan", "Result");
+                foreach (AutoShape shape in presentation.Slides.SelectMany(static slide => slide.Shapes.Shapes).OfType<AutoShape>())
+                {
+                    shape.EnsureTextBody().Paragraphs[0].AppendRun("Filled");
+                }
+
+                return presentation;
+            },
+            SuggestsFix = true,
+        });
+    }
+
+    [TestMethod]
+    public void DuplicateTitles_Fixtures_AreReportedAndNot()
+    {
+        LintTestKit.For().Verify(new LintFixture { RuleId = "PSL3803", Positive = static () => Deck("Plan", "plan "), Negative = static () => Deck("Plan", "Result") });
     }
 
     [TestMethod]
@@ -476,6 +526,22 @@ public sealed class TitleRulesTests
     }
 
     // ---- Helpers ----
+
+    // Slides of the layout "Title and Content" as a new deck has them: the body stays empty, and so does a title that is null.
+    private static Presentation Deck(params string?[]? titles)
+    {
+        var presentation = Presentation.Create();
+        foreach (string? title in titles ?? [null])
+        {
+            Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[1]);
+            if (title is not null)
+            {
+                _ = ((AutoShape)TitleOf(slide)).EnsureTextBody().Paragraphs[0].AppendRun(title);
+            }
+        }
+
+        return presentation;
+    }
 
     private static LintFinding[] Run(Presentation presentation, LintOptions? options = null)
     {

@@ -16,8 +16,8 @@ namespace PowerSharp.RichText
     {
         private const int ContextLength = 40;
 
-        // Runs the patterns over the paragraphs; a match stops the pass when it is one more than the limit.
-        internal static IReadOnlyList<List<TextMatch>> Find(IEnumerable<TextScopeParagraph> scope, IReadOnlyList<string> patterns, TextSearchOptions options)
+        // Runs the patterns over the paragraphs; a match stops the pass when it is one more than the limit, and every result then says so.
+        internal static TextSearchResult[] Find(IEnumerable<TextScopeParagraph> scope, IReadOnlyList<string> patterns, TextSearchOptions options)
         {
             var matchers = new TextMatcher[patterns.Count];
             var found = new List<TextMatch>[patterns.Count];
@@ -37,20 +37,26 @@ namespace PowerSharp.RichText
                 {
                     foreach (FoundText match in matchers[i].Match(entry.Paragraph, text))
                     {
-                        if (count == options.MaxMatches)
-                        {
-                            return found;
-                        }
-
                         (int from, int to) = AgentSpan(entry.Paragraph, text, match.Start, match.Length);
                         int bodyStart = starts.Of(entry.Body, entry.ParagraphIndex);
-                        found[i].Add(Match(refs.Of(entry.Body), bodyStart + from, to - from, Value(text, match), Context(text.Text, match.Start, match.Length), entry.ParagraphIndex, from));
+                        TextMatch place = Match(refs.Of(entry.Body), bodyStart + from, to - from, Value(text, match), Context(text.Text, match.Start, match.Length), entry.ParagraphIndex, from);
+                        if (count == options.MaxMatches)
+                        {
+                            return Results(found, [new SkippedMatch(place, SkipReason.LimitReached)]);
+                        }
+
+                        found[i].Add(place);
                         count++;
                     }
                 }
             }
 
-            return found;
+            return Results(found, []);
+        }
+
+        private static TextSearchResult[] Results(List<TextMatch>[] found, IReadOnlyList<SkippedMatch> skipped)
+        {
+            return Array.ConvertAll(found, matches => new TextSearchResult(matches, skipped));
         }
 
         internal static TextMatch Match(ElementRef container, int bodyStart, int length, string value, string context, int paragraphIndex, int start)
@@ -195,8 +201,8 @@ namespace PowerSharp.RichText
         /// <summary>Finds a pattern in a text body.</summary>
         /// <param name="pattern">The pattern.</param>
         /// <param name="options">The options.</param>
-        /// <returns>The matches.</returns>
-        public IReadOnlyList<TextMatch> FindText(string pattern, TextSearchOptions? options = null)
+        /// <returns>The matches, and in <see cref="TextSearchResult.Skipped"/> whether the limit stopped the search.</returns>
+        public TextSearchResult FindText(string pattern, TextSearchOptions? options = null)
         {
             options ??= TextSearchOptions.Default;
             return TextSearch.Find(TextSearch.Of(this, options), [pattern], options)[0];
@@ -234,8 +240,8 @@ namespace PowerSharp.Shapes
         /// <summary>Finds a pattern in every text of a shape.</summary>
         /// <param name="pattern">The pattern.</param>
         /// <param name="options">The options.</param>
-        /// <returns>The matches.</returns>
-        public IReadOnlyList<TextMatch> FindText(string pattern, TextSearchOptions? options = null)
+        /// <returns>The matches, and in <see cref="TextSearchResult.Skipped"/> whether the limit stopped the search.</returns>
+        public TextSearchResult FindText(string pattern, TextSearchOptions? options = null)
         {
             options ??= TextSearchOptions.Default;
             return TextSearch.Find(TextSearch.Of(this, options), [pattern], options)[0];
@@ -273,8 +279,8 @@ namespace PowerSharp
         /// <summary>Finds a pattern in the text of a page; its notes too with <see cref="TextSearchScopes.Notes"/>.</summary>
         /// <param name="pattern">The pattern.</param>
         /// <param name="options">The options.</param>
-        /// <returns>The matches.</returns>
-        public IReadOnlyList<TextMatch> FindText(string pattern, TextSearchOptions? options = null)
+        /// <returns>The matches, and in <see cref="TextSearchResult.Skipped"/> whether the limit stopped the search.</returns>
+        public TextSearchResult FindText(string pattern, TextSearchOptions? options = null)
         {
             options ??= TextSearchOptions.Default;
             return TextSearch.Find(TextSearch.Of(this, options), [pattern], options)[0];
@@ -310,8 +316,8 @@ namespace PowerSharp
     {
         /// <summary>Finds a text in the slides, without regard to case (FR-TXT-290).</summary>
         /// <param name="pattern">The text.</param>
-        /// <returns>The matches in document order.</returns>
-        public IReadOnlyList<TextMatch> FindText(string pattern)
+        /// <returns>The matches in document order, and in <see cref="TextSearchResult.Skipped"/> whether the limit stopped the search.</returns>
+        public TextSearchResult FindText(string pattern)
         {
             return FindText(pattern, TextSearchOptions.Default);
         }
@@ -319,8 +325,10 @@ namespace PowerSharp
         /// <summary>Finds a pattern in the text of a presentation, in document order (FR-TXT-290).</summary>
         /// <param name="pattern">The text, or with <see cref="TextSearchOptions.UseRegex"/> the regular expression.</param>
         /// <param name="options">The options, or <see langword="null"/> for <see cref="TextSearchOptions.Default"/>.</param>
-        /// <returns>The matches, at most <see cref="TextSearchOptions.MaxMatches"/>.</returns>
-        public IReadOnlyList<TextMatch> FindText(string pattern, TextSearchOptions? options)
+        /// <returns>
+        /// The matches, at most <see cref="TextSearchOptions.MaxMatches"/>; <see cref="TextSearchResult.Skipped"/> says whether there are more.
+        /// </returns>
+        public TextSearchResult FindText(string pattern, TextSearchOptions? options)
         {
             options ??= TextSearchOptions.Default;
             return TextSearch.Find(TextScopeWalker.Walk(this, options), [pattern], options)[0];
@@ -330,7 +338,7 @@ namespace PowerSharp
         /// <param name="patterns">The patterns.</param>
         /// <param name="options">The options; <see cref="TextSearchOptions.MaxMatches"/> bounds the matches of all patterns together.</param>
         /// <returns>The matches of each pattern, in the order of <paramref name="patterns"/>.</returns>
-        public IReadOnlyList<IReadOnlyList<TextMatch>> FindText(IReadOnlyList<string> patterns, TextSearchOptions options)
+        public IReadOnlyList<TextSearchResult> FindText(IReadOnlyList<string> patterns, TextSearchOptions options)
         {
             ArgumentNullException.ThrowIfNull(patterns);
             ArgumentNullException.ThrowIfNull(options);

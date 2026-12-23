@@ -10,7 +10,7 @@ namespace PowerSharp.AgentInterface.Views;
 
 /// <summary>
 /// The Layout fields of a shape that <see cref="LayoutContributor"/> does not write (spec 09 section 12.1, FR-SHP-441): <c>paintOrder</c>, the position of the
-/// shape in the paint order of its whole page, groups before their children; <c>geometry</c>, the preset token or <c>custom</c>; <c>adjustments</c>, the
+/// shape in the paint order of its whole page, groups before their children; <c>geometry</c>, the preset token, <c>unknown</c> for one that is not known, or <c>custom</c>; <c>adjustments</c>, the
 /// adjust values that differ from the preset's defaults; <c>connector</c> {<c>start</c>, <c>end</c>: {<c>ref</c>, <c>site</c>}, <c>routing</c>}; <c>locks</c>,
 /// the names of the set lock flags.
 /// </summary>
@@ -111,7 +111,8 @@ internal sealed class ShapeLayoutDescriber : DeckViewContributor<Shape>
             return;
         }
 
-        _ = builder.Set(s_geometry, DeckViewValue.FromToken(preset.RawToken ?? PresetShapeTokens.ToToken(preset.Preset)));
+        // The token of a preset that is not known is the file's own text, which a token must not carry (FR-SHP-305).
+        _ = builder.Set(s_geometry, DeckViewValue.FromToken(preset.Preset == PresetShape.Unknown ? "unknown" : PresetShapeTokens.ToToken(preset.Preset)));
         List<KeyValuePair<string, DeckViewValue>> changed = [];
         foreach (AdjustmentInfo adjustment in preset.DescribeAdjustments())
         {

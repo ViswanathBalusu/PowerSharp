@@ -1,0 +1,24 @@
+{
+  "ops": [
+    { "op": "setText", "target": "slide:256/shape:2", "text": "Quarterly results" },
+    { "op": "formatText", "target": "slide:256/shape:3/text", "format": { "bold": true, "size": 20 } },
+    { "op": "replaceText", "find": "point", "replace": "topic" },
+    { "op": "setBullets", "target": "slide:257/shape:3", "bullet": { "kind": "number" } },
+    { "op": "setNotes", "slide": "slide:257", "text": "Thank the team." },
+    { "op": "setCells", "target": "slide:258/shape:2", "start": { "row": 0, "column": 0 }, "values": [ [ "Region" ] ] },
+    { "op": "insertRows", "target": "slide:258/shape:2", "index": 1 },
+    { "op": "setFill", "targets": [ "slide:258/shape:3" ], "fill": "accent2" },
+    { "op": "setLine", "targets": [ "slide:258/shape:4" ], "line": { "width": "2pt", "color": "accent3" } },
+    { "op": "setEffects", "targets": [ "slide:258/shape:3" ], "effects": { "outerShadow": "mediumShadow" } },
+    { "op": "setHyperlink", "target": "slide:258/shape:4", "event": "click", "link": { "url": "https://example.com/" } },
+    { "op": "setAltText", "target": "slide:258/shape:7", "altText": "A picture" },
+    { "op": "duplicateShape", "target": "slide:258/shape:3" },
+    { "op": "addSlide", "layout": { "hint": "bullets" }, "placeholders": { "title": "Results", "body": "Revenue grew" } },
+    { "op": "duplicateSlide", "slide": "slide:257" },
+    { "op": "moveSlide", "slides": [ "slide:258" ], "position": 0 },
+    { "op": "addSection", "name": "Results", "firstSlide": "slide:257" },
+    { "op": "setThemeColors", "colors": { "accent1": "#123456" } },
+    { "op": "setProperties", "core": { "title": "Quarterly results" } },
+    { "op": "addComment", "slide": "slide:256", "text": "Check the numbers", "author": { "name": "Reviewer" } }
+  ]
+}

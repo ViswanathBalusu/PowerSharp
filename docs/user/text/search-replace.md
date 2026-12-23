@@ -8,12 +8,13 @@ This guide says how to find and replace text while keeping its formatting. The r
 using var presentation = Presentation.Create();
 Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
 AutoShape box = slide.Shapes.Shapes.AddTextBox(new Rect2D(Length.FromInches(1), Length.FromInches(1), Length.FromInches(8), Length.FromInches(2)), "Revenue 2025 and revenue 2026");
-IReadOnlyList<TextMatch> matches = presentation.FindText("revenue");
-IReadOnlyList<TextMatch> exact = presentation.FindText("revenue", new TextSearchOptions { MatchCase = true, WholeWords = true });
+TextSearchResult matches = presentation.FindText("revenue");
+TextSearchResult exact = presentation.FindText("revenue", new TextSearchOptions { MatchCase = true, WholeWords = true });
 string context = matches[0].Context;
+bool isComplete = matches.Skipped.Count == 0;
 ```
 
-The search covers the slides, and `TextSearchOptions.Scopes` adds notes and other parts. A match can lie across several runs.
+The search covers the slides, and `TextSearchOptions.Scopes` adds notes and other parts. A match can lie across several runs. `TextSearchOptions.MaxMatches` bounds a search; when there are more matches, `Skipped` has one entry with the reason `LimitReached` and the match where the search stopped.
 
 ## Replacing
 

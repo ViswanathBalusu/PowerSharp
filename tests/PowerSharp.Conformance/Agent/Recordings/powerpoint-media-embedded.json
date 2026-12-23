@@ -1,0 +1,7 @@
+{
+  "ops": [
+    { "op": "setMediaPlayback", "target": "slide:256/shape:3", "loop": true },
+    { "op": "setMediaBookmarks", "target": "slide:256/shape:2", "bookmarks": [ { "name": "Start", "time": 100 } ] },
+    { "op": "setTransition", "slides": "all", "kind": "push", "options": { "direction": "up" } }
+  ]
+}

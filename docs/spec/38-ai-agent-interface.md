@@ -278,7 +278,7 @@ public sealed record VisionRenderOptions(
 | FR-AIX-040 | `History` MUST undo and redo both API mutations and operation batches within its memory bound. | P1 | M2 | U |
 | FR-AIX-050 | Structural lint rules in section 7 marked "core" MUST run without `PowerSharp.Rendering`. | P0 | M1 | U |
 | FR-AIX-051 | Layout lint rules marked "rendering" MUST use the same layout engine as rendering. | P0 | M2 | V |
-| FR-AIX-052 | Findings MUST include `suggestedOps` for PSL3802, PSL3810 when the graphic has an alternative-text title (without one an agent has to look at it first; a suggested `setDecorative` would hide informative graphics from blind readers), PSL3820, PSL3821, PSL3824 and PSL3826, and applying them MUST clear or reduce the finding. | P0 | M2 | U |
+| FR-AIX-052 | Findings MUST include `suggestedOps` for PSL3802 (`deleteElement`; none for an empty title, whose fix is to fill it, or for a shape that is locked against selection), PSL3810 when the graphic has an alternative-text title (without one an agent has to look at it first; a suggested `setDecorative` would hide informative graphics from blind readers), PSL3820, PSL3821, PSL3824 and PSL3826, and applying them MUST clear or reduce the finding. | P0 | M2 | U |
 | FR-AIX-060 | `RenderForVision` MUST honour the pixel budget, and MUST return a `MarkMap` whose bounds match the drawn marks. | P0 | M2 | V |
 | FR-AIX-061 | Contact sheets, element crops and before/after diffs MUST be available. | P1 | M2 | V |
 | FR-AIX-070 | `DeckBuilder` MUST implement section 9, including layout scoring, the Markdown subset, overflow policy and `BuildReport`. | P0 | M2 | U |

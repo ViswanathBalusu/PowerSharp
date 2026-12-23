@@ -1,0 +1,7 @@
+{
+  "ops": [
+    { "op": "setSmartArtNodes", "target": "slide:256/shape:20", "nodes": [ { "text": "Plan" }, { "text": "Build" }, { "text": "Ship" } ] },
+    { "op": "setSmartArtLayout", "target": "slide:256/shape:20", "layout": "BasicProcess" },
+    { "op": "setSmartArtStyle", "target": "slide:256/shape:20", "quickStyle": "WhiteOutline" }
+  ]
+}

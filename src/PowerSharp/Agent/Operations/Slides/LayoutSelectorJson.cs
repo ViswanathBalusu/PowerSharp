@@ -180,7 +180,7 @@ internal static class LayoutSelection
         }
 
         IEnumerable<SlideLayout> known = only is null ? context.Presentation.Masters.SelectMany(static master => master.Layouts) : only.Layouts;
-        string[] names = [.. known.Take(MaxListed).Select(static item => MessageText.Sanitize(item.Name ?? string.Empty) + " (" + item.LayoutTypeToken + ")")];
+        string[] names = [.. known.Take(MaxListed).Select(static item => MessageText.Sanitize(item.Name ?? string.Empty) + " (" + MessageText.Sanitize(item.LayoutTypeToken) + ")")];
         string asked = selector.Ref ?? selector.Name ?? selector.Type ?? selector.Hint.ToString()!;
         context.Report(
             SlideErrors.LayoutNotFound,

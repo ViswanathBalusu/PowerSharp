@@ -1022,7 +1022,7 @@ Exit criteria for E09:
 |---|---|
 | `Outline` | None (slide-level fields come from [07](07-document-model.md)) |
 | `Content` | Per shape: `ref`, `kind` (section 3.3 vocabulary), `name`, `altText`, `altTitle`, `decorative`, `hidden` (only with `IncludeHidden`), `hyperlink` (shape click target summary), and `children` for groups in paint order |
-| `Layout` | `bounds` {x, y, cx, cy} in EMU with {xPct, yPct, cxPct, cyPct} (percent of slide size), `rotation` (degrees), `flipH`, `flipV`, `zOrder` (index in parent), `paintOrder` (slide-wide), `geometry` (preset token or `custom`), `adjustments` (non-default values only), `connector` {start: {ref, site}, end: {ref, site}, routing family}, `locks` (names of set flags) |
+| `Layout` | `bounds` {x, y, cx, cy} in EMU with {xPct, yPct, cxPct, cyPct} (percent of slide size), `rotation` (degrees), `flipH`, `flipV`, `zOrder` (index in parent), `paintOrder` (slide-wide), `geometry` (preset token, `unknown` for a preset that is not known, or `custom`), `adjustments` (non-default values only), `connector` {start: {ref, site}, end: {ref, site}, routing family}, `locks` (names of set flags) |
 | `Style` | Formatting fields from [10](10-fill-line-effects-3d.md) |
 | `Full` | `creationId`, `customGeometry` {paths, segments, sites}, `alternateContent` {requires, fallbackKind}, `unknownExtensions` (URIs), `userDrawn`, `isPhoto`, `blackWhiteMode` |
 

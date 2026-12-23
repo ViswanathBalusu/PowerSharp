@@ -106,7 +106,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T14.12.04` | Lanczos takes 77.8 ms, budget 25 ms (NFR-IMG-005); measure again |
 | `T18.04.06` | 50 nodes take 1.35 MB, budget 1 MB; 0.59 MB of it is the text reader of chapter 11 |
 | `T16.29.01`, `.04`, `.05`, `T16.30.03` | Limit for user shapes, scan for missing diagnostics, fuzz campaigns, samples checked against the schema |
-| `T11.14.04` | `LimitReached` in `FindText` |
 | `T15.06.03` | Durations for MPEG Layer I and MPEG-2/2.5 Layer III. Do not take code or tables from other projects |
 | `T15.08.04` | The icon preview has no file name label |
 | `T15.15.06`, `T15.21.04`, `T15.23.01` | Ink textures, checks in PowerPoint, documentation remarks |
@@ -124,6 +123,6 @@ Code for most of these exists; look for it first and finish what is named here. 
 | `T30.03.03`, `T30.11.04`, `T30.19.03` | Chart data table; axe-core (needs an ADR); escaping compared with a reference implementation |
 | `T31.08.02` | CMYK ICC profiles need FR-IMG-615 (M6) |
 | `T32.06.07` | No signature made by PowerPoint; PowerPoint accepts only XAdES `SigningCertificate` version 1 |
-| `T07.16.07`, `T12.21.04`, `T16.03.01`, `T16.06.05`, `T16.17.06`, `T16.17.08`, `T18.19.06`, `T21.11.04`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02`, `T38.04.02`, `T38.11.07` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
+| `T07.16.07`, `T12.21.04`, `T16.03.01`, `T16.06.05`, `T16.17.06`, `T16.17.08`, `T18.19.06`, `T21.11.04`, `T21.19.05`, `T27.07.04`, `T28.06.04`, `T32.04.02` | Begun, state not recorded: compare "Done when" with the code. Some may be complete |
 
 Other follow-ups without a task: 58 number formats, `POWER(-8,1/3)` and `COUNTIF` with text differ from Excel; `setZoomOptions.refreshImage` does nothing; some media limits are constants and not in `eng/limits/limits.json`; six corpus files show PowerPoint's own icons (`ole-embedded` and five with the audio icon).

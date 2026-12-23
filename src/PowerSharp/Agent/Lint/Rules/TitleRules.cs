@@ -4,6 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using PowerSharp.AgentInterface.Lint.Shapes;
+using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Equations;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
@@ -19,9 +21,8 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// <para>
 /// <b>The title of a slide</b> is the first placeholder of type <c>title</c> or <c>ctrTitle</c> in paint order, at any depth, as
 /// <c>SlideBase.GetTitle</c> (FR-DOM-007) and the <c>title</c> field of the outline view define it. A later title placeholder does not stand in
-/// for an empty first one. A slide is not asked what its layout offers: the model does not bind slides to layouts yet (T07.09.01), and a
-/// slide of a layout without a title is as hard to navigate and to read aloud as any other, so it is reported too. The fix there is
-/// another layout, which no operation does mechanically.
+/// for an empty first one. A slide is not asked what its layout offers: a slide of a layout without a title is as hard to navigate and to
+/// read aloud as any other, so it is reported too. The fix there is another layout, and which one is the author's choice.
 /// </para>
 /// <para>
 /// <b>Text counts</b> when it holds a character that is not white space: a run or the cached text of a field with such a character, or a
@@ -35,7 +36,7 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// until it is filled with a picture, table, chart or other graphic) without text. Pictures, tables, charts, SmartArt, media, OLE objects
 /// and every other kind in a placeholder are content, and so are date, footer, slide number and header placeholders: they are empty or
 /// not as the header and footer settings say, and rendering draws no empty placeholder (FR-SCN-044), so formatting of an empty one does not
-/// make it content. An auto shape that cannot hold a text body yet (chapter 11 has not hooked it up) has no text.
+/// make it content.
 /// </para>
 /// <para>
 /// <b>Duplicate titles</b> (PSL3803) compare the text of the titles ordinally and ignoring case (<see cref="StringComparison.OrdinalIgnoreCase"/>,
@@ -44,10 +45,10 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// slides take part. The first slide in show order that uses a title is the original; each later slide with the same title gets a finding.
 /// </para>
 /// <para>
-/// <b>Suggested operations:</b> none yet. The fix of PSL3802 is <c>deleteElement</c> (T09.13.05, chapter 09) or, to fill the placeholder,
-/// <c>setText</c> (T11.18.01, chapter 11); neither operation exists, and a rule does not suggest an operation the registry does not know.
-/// The task that adds the operation adds its suggestion to <see cref="EmptyPlaceholderRule"/> (FR-AIX-052). PSL3801 and PSL3803 are not
-/// mechanical: the text of a title is the author's.
+/// <b>Suggested operations:</b> an empty placeholder is deleted with <c>deleteElement</c> (FR-AIX-052), which needs no text and changes nothing
+/// that a reader sees; the message names filling it as the other fix. Two get no suggestion: a title, because without its placeholder the
+/// slide would only be harder to give a title, and a shape whose lock forbids selecting it, because the operation would be refused. PSL3801 and
+/// PSL3803 are not mechanical: the text of a title is the author's.
 /// </para>
 /// </remarks>
 internal static class TitleRules
@@ -246,8 +247,8 @@ internal sealed class EmptyPlaceholderRule : ILintRule
                 continue;
             }
 
-            // A fix is not suggested yet: deleteElement (T09.13.05) and setText (T11.18.01) are not in the operation registry.
-            string detail = marker.Type is PlaceholderType.Title or PlaceholderType.CenteredTitle
+            bool isTitle = marker.Type is PlaceholderType.Title or PlaceholderType.CenteredTitle;
+            string detail = isTitle
                 ? "The {placeholderType} placeholder (index {index}) has no text. Fill it with the slide title: deleting it would leave the slide without a title."
                 : "The {placeholderType} placeholder (index {index}) has no content. Fill it, or delete it if the slide does not need it.";
             context.Report(
@@ -256,7 +257,8 @@ internal sealed class EmptyPlaceholderRule : ILintRule
                 [
                     new LintValue("placeholderType", marker.TypeToken is { Length: > 0 } token ? token : "unknown"),
                     new LintValue("index", marker.EffectiveIndex),
-                ]);
+                ],
+                isTitle || ShapeRules.IsLocked(shape, ShapeLockFlags.Select) ? null : [new DeleteElementOperation { Targets = [target.ToString()] }]);
         }
     }
 

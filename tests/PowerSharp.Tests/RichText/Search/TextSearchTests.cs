@@ -26,7 +26,7 @@ public sealed class TextSearchTests
     {
         using Presentation deck = LoadDeck(P(R("one two")) + P(R("tw"), R("o", "b=\"1\""), R(" three")));
 
-        IReadOnlyList<TextMatch> matches = deck.FindText("two");
+        TextSearchResult matches = deck.FindText("two");
 
         Assert.HasCount(2, matches);
         CollectionAssert.AreEqual(new[] { "slide:256/shape:2/text@4..7", "slide:256/shape:2/text@8..11" }, matches.Select(static match => match.Range.ToString()).ToArray());
@@ -56,13 +56,41 @@ public sealed class TextSearchTests
     {
         using Presentation deck = LoadDeck(P(R("a b a b a")));
 
-        Assert.HasCount(2, deck.FindText("a", new TextSearchOptions { MaxMatches = 2 }));
-        IReadOnlyList<IReadOnlyList<TextMatch>> both = deck.FindText(["a", "b", "c"], TextSearchOptions.Default);
-        CollectionAssert.AreEqual(new[] { 3, 2, 0 }, both.Select(static found => found.Count).ToArray());
+        TextSearchResult found = deck.FindText("a", new TextSearchOptions { MaxMatches = 2 });
+        Assert.HasCount(2, found);
+        SkippedMatch left = found.Skipped.Single();
+        Assert.AreEqual((SkipReason.LimitReached, "slide:256/shape:2/text@8..9", "a"), (left.Reason, left.Match.Range.ToString(), left.Match.Value));
+
+        // As many matches as the limit are all of them.
+        Assert.IsEmpty(deck.FindText("a", new TextSearchOptions { MaxMatches = 3 }).Skipped);
+
+        IReadOnlyList<TextSearchResult> both = deck.FindText(["a", "b", "c"], TextSearchOptions.Default);
+        CollectionAssert.AreEqual(new[] { 3, 2, 0 }, both.Select(static one => one.Count).ToArray());
+        Assert.IsTrue(both.All(static one => one.Skipped.Count == 0));
+
+        // The limit counts the matches of all patterns, and no result passes for complete when it stopped the pass.
+        IReadOnlyList<TextSearchResult> cut = deck.FindText(["a", "b"], new TextSearchOptions { MaxMatches = 4 });
+        CollectionAssert.AreEqual(new[] { 3, 1 }, cut.Select(static one => one.Count).ToArray());
+        Assert.IsTrue(cut.All(static one => one.Skipped.Single().Reason == SkipReason.LimitReached));
 
         TextReplaceResult result = deck.ReplaceText("a", "x", new TextSearchOptions { MaxMatches = 2 });
         Assert.AreEqual((0, SkipReason.LimitReached), (result.Replaced, result.Skipped.Single().Reason));
         Assert.AreEqual("a b a b a", BodyOf(deck).Paragraphs[0].Text);
+    }
+
+    [TestMethod]
+    public void TheLimitIsReportedByShapesSlidesAndBodiesToo()
+    {
+        using Presentation deck = LoadDeck(P(R("one one")));
+        var options = new TextSearchOptions { MaxMatches = 1 };
+
+        TextSearchResult[] results = [deck.Slides[0].FindText("one", options), deck.Slides[0].Shapes.Shapes[0].FindText("one", options), BodyOf(deck).FindText("one", options)];
+
+        foreach (TextSearchResult result in results)
+        {
+            Assert.AreEqual("slide:256/shape:2/text@0..3", result.Single().Range.ToString());
+            Assert.AreEqual("slide:256/shape:2/text@4..7", result.Skipped.Single().Match.Range.ToString());
+        }
     }
 
     [TestMethod]

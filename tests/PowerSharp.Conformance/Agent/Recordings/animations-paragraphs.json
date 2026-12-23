@@ -1,0 +1,8 @@
+{
+  "ops": [
+    { "op": "insertParagraph", "target": "slide:256/shape:2/text", "text": "Five" },
+    { "op": "setAnimation", "target": "slide:257/shape:2", "effect": "fade", "class": "entrance" },
+    { "op": "deleteElement", "targets": [ "slide:258/shape:2" ] },
+    { "op": "duplicateSlide", "slide": "slide:259" }
+  ]
+}

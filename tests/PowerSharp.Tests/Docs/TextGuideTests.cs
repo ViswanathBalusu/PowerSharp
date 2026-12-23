@@ -122,9 +122,10 @@ public sealed partial class TextGuideTests
         using var presentation = Presentation.Create();
         Slide slide = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
         AutoShape box = slide.Shapes.Shapes.AddTextBox(new Rect2D(Length.FromInches(1), Length.FromInches(1), Length.FromInches(8), Length.FromInches(2)), "Revenue 2025 and revenue 2026");
-        IReadOnlyList<TextMatch> matches = presentation.FindText("revenue");
-        IReadOnlyList<TextMatch> exact = presentation.FindText("revenue", new TextSearchOptions { MatchCase = true, WholeWords = true });
+        TextSearchResult matches = presentation.FindText("revenue");
+        TextSearchResult exact = presentation.FindText("revenue", new TextSearchOptions { MatchCase = true, WholeWords = true });
         string context = matches[0].Context;
+        bool isComplete = matches.Skipped.Count == 0;
         TextReplaceResult result = presentation.ReplaceText("revenue", "income", replaceOptions: new ReplaceOptions { PreserveCase = true });
         int count = result.Replaced;
         var regex = new TextSearchOptions { UseRegex = true, RegexTimeout = TimeSpan.FromSeconds(1) };
@@ -132,6 +133,7 @@ public sealed partial class TextGuideTests
         int highlighted = box.EnsureTextBody().HighlightText("income", ColorSpec.FromSrgb(255, 255, 0));
 
         Assert.HasCount(2, matches);
+        Assert.IsTrue(isComplete);
         Assert.HasCount(1, exact);
         Assert.Contains("Revenue", context, StringComparison.Ordinal);
         Assert.AreEqual(2, count);

@@ -24,7 +24,7 @@ public sealed class DeterminismChildTests
 
 /// <summary>
 /// The hashes of the outputs for the comparison across RIDs (T36.16.03): when <c>POWERSHARP_DETERMINISM_HASHES</c> names a file, every
-/// registered subject runs once over the inputs and its lines go to the file (<c>tools/determinism/CompareHashes.cs</c>); otherwise nothing runs.
+/// subject of <see cref="DeterminismSubjects.Hashed"/> runs once over the inputs and its lines go to the file (<c>tools/determinism/CompareHashes.cs</c>); otherwise nothing runs.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
@@ -32,6 +32,7 @@ public sealed class DeterminismChildTests
 public sealed class DeterminismHashTests
 {
     [TestMethod]
+    [Timeout(900_000, CooperativeCancellation = true)] // as the other suites over the whole corpus
     public void Hashes_OfTheOutputs_AreWrittenWhenAsked()
     {
         if (Environment.GetEnvironmentVariable("POWERSHARP_DETERMINISM_HASHES") is not { Length: > 0 } file)
@@ -40,7 +41,7 @@ public sealed class DeterminismHashTests
         }
 
         List<string> lines = [];
-        foreach (DeterminismSubject subject in DeterminismSubjects.All)
+        foreach (DeterminismSubject subject in DeterminismSubjects.Hashed)
         {
             foreach ((string name, byte[] data) in DeterminismTests.Inputs())
             {
